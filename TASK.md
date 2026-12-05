@@ -66,3 +66,8 @@ Goal: make the collection feel varied and real, not 5,000 near-copies; add the d
 - Recipes: filter and sort chips scroll sideways on phones instead of taking four rows.
 - You: jump links to You, Health, Food rules, Money, Targets and Doctor report.
 - Verified at 393 px and 1280 px, light and dark, EN and RO: no overflow, no undefined/NaN, 0 broken plate SVGs across 5,931 recipes.
+
+## Round 8 (2026-12-05): honest day score + richer shopping list
+- Today's score counts only meals ticked as eaten: "–" and a hint until the first tick, "score so far" until every meal is ticked, then "day score". Bars show what has been eaten. Plan page labels its number "plan fit".
+- Shopping list: add your own items (tick, delete, included in Copy list); "Add to shopping list" on every recipe adds its ingredients at the chosen portion (removable under "Extra recipes").
+- Verified at 393 px in EN and RO: no overflow, no undefined/NaN; week total rose 140 → 144 lei after adding one recipe.
