@@ -101,3 +101,10 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Daily targets as tiles (limits marked amber), fit-score explainer collapsible, About-you form in two columns, condition/medicine guidance next to the picker with the doctor report.
 - Live sign-in with Supabase confirmed working by Daniel.
 - Verified 393 px and 1280 px, light and dark, EN and RO: no overflow, no undefined/NaN.
+
+## Round 12 (2026-12-05): settings controls and sign-in placement
+- Settings: steppers (− value +) for age, height, weight, budget and people; segmented buttons for sex, goal, cooking time and currency; choice cards with hints for activity, diet and shop prices. Label on the left, control on the right, same rows in onboarding.
+- Sign-in is now where people look for it: a "Sign in" button in the top bar on every page (phone) and in the side rail (desktop), a sync strip at the top of the profile card, and "Already use Nouri on another device? Sign in" on the first onboarding screen. Each opens You → Account scrolled to the sync card. Signed in it becomes the person's initial with a green dot (synced) or amber dot (passphrase needed).
+- "Data & sync" tab renamed Account (sync first, backup second); button now says "Email me a sign-in link", matching the emails Supabase sends.
+- Fixed: the account's encryption key was saved as "{}" and read back after a reload as if sync were unlocked, so pushes would fail until re-unlock; the key is no longer stored and a stale one is ignored.
+- Verified 393 px and 1280 px, dark and light, EN and RO: stepper saves and keeps scroll, onboarding choices work, all three sign-in entry points land on the sync card, normal navigation still starts at the top, no script errors. Offline cache v12.
