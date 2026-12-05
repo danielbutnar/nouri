@@ -85,3 +85,11 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Accounts (cloud sync) not built yet: needs a server and Daniel's decision (see the conversation of 2026-12-05).
 
 - Design check (same day): diary empty state rebuilt (one clear message instead of three "–" stats and an empty chart); empty days show as visible markers, today in green; fixed a dashed smudge above today.
+
+## Round 10 (2026-12-05): encrypted cloud sync (accounts)
+- Sign-in: email + one-time 6-digit code (no password, no Claude account). Data encrypted on the device with AES-256-GCM, key from a sync passphrase (PBKDF2-SHA256, 600k rounds); the server stores only salt, IV and ciphertext.
+- Auto-sync 2.5 s after any change, pull on open/focus, push when going offline→online; last-write-wins with a "which data should this device use?" choice on first unlock; sign out keeps local data; delete account removes the login and vault (delete_me RPC, on delete cascade).
+- Supabase REST called directly (no library, no CDN); hidden until SUPA url/key are set, and hidden inside the claude.ai artifact (points to the web app instead).
+- supabase/setup.sql (table, RLS, delete_me), supabase/SETUP.md (Daniel's steps), privacy.html (EN/RO, GDPR consent basis).
+- Verified against a local mock of the Supabase API: consent required, wrong code refused, short passphrase refused, vault holds no plaintext, auto-sync, second device (wrong passphrase refused, choice shown, nothing pushed while choosing), device A pulls B's change, delete account empties server and keeps local data; EN and RO.
+- Waiting on Daniel: Supabase project + Project URL and anon key; then a live sign-in test.
