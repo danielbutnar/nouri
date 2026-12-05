@@ -109,3 +109,12 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Fixed: the account's encryption key was saved as "{}" and read back after a reload as if sync were unlocked, so pushes would fail until re-unlock; the key is no longer stored and a stale one is ignored.
 - Verified 393 px and 1280 px, dark and light, EN and RO: stepper saves and keeps scroll, onboarding choices work, all three sign-in entry points land on the sync card, normal navigation still starts at the top, no script errors. Offline cache v12.
 - Follow-up: desktop rail "Deblochează sincronizarea" wrapped to two lines and cut the email. Now one line ("Deblochează" / "Unlock sync", hint "Cere fraza" / "Needs passphrase"), amber dot on the initial and amber outline, email as tooltip. Checked EN and RO, no truncation. Offline cache v13.
+
+## Round 13 (2026-12-06): diary with reflection
+- Reflect card on Today: how you felt (Low/OK/Good/Great), hunger (still hungry / just right / too full), optional note; saved on this device and synced with the rest.
+- Last 14 days: Score / kcal / Spend switch, mood dots under each day, trend vs the week before; every day is tappable.
+- Day sheet: score with nutrients/limits/energy split (only for complete days), what was low or over the limit, tick or untick that day's planned meals, add something off-plan by searching recipes or from saved recipes, remove extras, and that day's reflection.
+- "Reflect: what your last 14 days say": score trend, most common missing nutrient with a tip, limits most often exceeded (salt etc.), meal slot most often not ticked, mood vs score, hunger pattern, best day with "Shop for it again". Plus one focus for 7 days (suggested from the patterns or your own), ticked off in each day's reflection, with a kept-on count.
+- "I ate this today" on every recipe; extras count in Today's score.
+- Diary entries now keep the meals eaten, sub-scores and gaps, so past days stay correct after a new plan.
+- Verified 393 px and 1280 px, dark and light, EN and RO, with 10 seeded days and a fresh profile: reflection saves without jumping, note saves, focus set and ticked, day sheet tick/add/remove update the score, recipe search ranks whole words first, recipe button logs today; no script errors. Offline cache v14.
