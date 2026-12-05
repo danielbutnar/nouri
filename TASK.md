@@ -108,3 +108,4 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - "Data & sync" tab renamed Account (sync first, backup second); button now says "Email me a sign-in link", matching the emails Supabase sends.
 - Fixed: the account's encryption key was saved as "{}" and read back after a reload as if sync were unlocked, so pushes would fail until re-unlock; the key is no longer stored and a stale one is ignored.
 - Verified 393 px and 1280 px, dark and light, EN and RO: stepper saves and keeps scroll, onboarding choices work, all three sign-in entry points land on the sync card, normal navigation still starts at the top, no script errors. Offline cache v12.
+- Follow-up: desktop rail "Deblochează sincronizarea" wrapped to two lines and cut the email. Now one line ("Deblochează" / "Unlock sync", hint "Cere fraza" / "Needs passphrase"), amber dot on the initial and amber outline, email as tooltip. Checked EN and RO, no truncation. Offline cache v13.
