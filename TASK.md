@@ -93,3 +93,5 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - supabase/setup.sql (table, RLS, delete_me), supabase/SETUP.md (Daniel's steps), privacy.html (EN/RO, GDPR consent basis).
 - Verified against a local mock of the Supabase API: consent required, wrong code refused, short passphrase refused, vault holds no plaintext, auto-sync, second device (wrong passphrase refused, choice shown, nothing pushed while choosing), device A pulls B's change, delete account empties server and keeps local data; EN and RO.
 - Waiting on Daniel: Supabase project + Project URL and anon key; then a live sign-in test.
+
+- Connected to Supabase project ojgoequubgtcjiywgoqa (Frankfurt). Default emails carry a sign-in link (templates locked without SMTP), so Nouri now also signs in from the link (#access_token hash). Verified: project reachable from the app with CORS, anon cannot read vaults (401). Live sign-in test by Daniel pending.

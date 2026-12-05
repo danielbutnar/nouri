@@ -1,4 +1,8 @@
-# Turning on cloud sync (about 5 minutes)
+# Cloud sync setup
+
+Done on 2026-12-05: project `nouri` (ref `ojgoequubgtcjiywgoqa`, Central EU Frankfurt, free), setup.sql run, Site URL and redirect URLs set, publishable key in index.html. Supabase only allows editing email templates after custom SMTP is set, so users get a sign-in **link** (Nouri handles it); adding SMTP later and the template below turns on 6-digit codes.
+
+## Original steps
 
 Cloud sync is built into Nouri but stays hidden until it is connected to a Supabase project. Supabase's free plan is enough.
 
