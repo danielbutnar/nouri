@@ -6,6 +6,8 @@ Eat healthy, eat tasty, on your budget. Nouri is a personal meal planner in a si
 - Personal targets from your age, sex, height, weight and activity, adjusted for 12 health conditions and 7 medicines (for example warfarin, MAOIs, lithium)
 - A weekly planner that balances nutrient coverage, budget, variety and food waste
 - Fridge mode, a shopping list, cook mode with read-aloud steps and timers, and a one-page report for your doctor
+- A private 14-day diary: day scores, a streak and what you spent against your budget, from the meals you tick as eaten
+- Share your week as a link: a friend opens it, sees the cost and fit for them, and meals that break their food rules (diet, allergies, dislikes) are swapped automatically
 
 ## Run it
 

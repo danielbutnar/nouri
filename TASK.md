@@ -71,3 +71,10 @@ Goal: make the collection feel varied and real, not 5,000 near-copies; add the d
 - Today's score counts only meals ticked as eaten: "–" and a hint until the first tick, "score so far" until every meal is ticked, then "day score". Bars show what has been eaten. Plan page labels its number "plan fit".
 - Shopping list: add your own items (tick, delete, included in Copy list); "Add to shopping list" on every recipe adds its ingredients at the chosen portion (removable under "Extra recipes").
 - Verified at 393 px in EN and RO: no overflow, no undefined/NaN; week total rose 140 → 144 lei after adding one recipe.
+
+## Round 9 (2026-12-05): 30-minute challenge, retention and sharing
+Budget: weekly usage about 96% used; one solo pass, no workflow agents.
+- [x] Progress diary on Today: last 14 days as day-score bars, streak, average score, money under/over budget on fully ticked days; logged when a meal is ticked; empty state explains it
+- [x] Share week: link with the 28 recipe ids; opening it shows cost and fit for the receiver, swaps meals that break their rules for distinct best-fit dishes, resizes portions; new users finish onboarding first
+- [x] Link-preview tags (Open Graph) and offline cache bumped to v6
+Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped, 28 distinct meals, plan applied; invalid link shows a toast; no overflow, no undefined/NaN, console clean.
