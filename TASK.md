@@ -57,3 +57,12 @@ Goal: make the collection feel varied and real, not 5,000 near-copies; add the d
 - [x] New recipes: 746, all bilingual. Romanian stews (pea, green bean, ghiveci, braised cabbage, mushroom and potato tocăniță, dill zucchini) 108; meatball ciorbă 16; cream soups 120; stuffed peppers 36; baked patties 56; tex-mex 90; pilaf 80; fish with mujdei 32; frittatas 45; egg muffins 15; chia pudding 24; baked oats 12; pancakes 9; breakfast burritos 20; Romanian breakfast plates 12; Bircher muesli 12; snacks 59. Total 5,931; breakfasts 236 → 385; snacks 24 → 83.
 - [x] Planner: penalties for the same dish type in the same slot on consecutive days, or more than twice a week. Test week: max 2 per type (snacks aside), cost 151 → 140 lei, all nutrients still at 105% or more.
 - [x] Checks: 0 undefined/NaN in EN or RO; search finds ciorba, stuffed peppers, mujdei and sarmale (diacritics optional); "1 recipe" singular and Romanian "de rețete" plural; no overflow on any screen at 393 px; console clean.
+
+## Round 7 (2026-12-05): every page's design + a longer no list
+- Plan: rebuilt as a week summary, a day strip, one day's meals at a time with swap buttons, then nutrients and priorities.
+- No list ("Foods you never want"): every ingredient except oil, spices and stock (78), grouped by type, with a live "recipes still match" count and Clear all. Disliked ingredients now remove recipes everywhere; the planner falls back safely if a meal type runs empty.
+- Fridge: ingredients grouped by type, a "picked" summary and a "See N meals" jump button.
+- Shop: whole row is the tap target, quantity under each name, per-aisle tick count and total, progress bar.
+- Recipes: filter and sort chips scroll sideways on phones instead of taking four rows.
+- You: jump links to You, Health, Food rules, Money, Targets and Doctor report.
+- Verified at 393 px and 1280 px, light and dark, EN and RO: no overflow, no undefined/NaN, 0 broken plate SVGs across 5,931 recipes.
