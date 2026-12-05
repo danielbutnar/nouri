@@ -9,7 +9,9 @@ Eat healthy, eat tasty, on your budget. Nouri is a personal meal planner in a si
 
 ## Run it
 
-Open `index.html` in any modern browser. There's nothing to install or build. Your data stays in the browser's local storage on that device.
+Live: https://danielbutnar.github.io/nouri/ (works offline after the first visit; use "Add to Home screen" on a phone to install it with the Nouri icon).
+
+Or open `index.html` in any modern browser. There is nothing to install or build. Your data stays in the browser's local storage on that device.
 
 ## Disclaimer
 
