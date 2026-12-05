@@ -2,7 +2,7 @@
 
 Eat healthy, eat tasty, on your budget. Nouri is a personal meal planner in a single HTML file. It works on phones and computers, offline, in English and Romanian.
 
-- 5,185 recipes, each with nutrition and cost calculated from USDA ingredient data and Romanian prices
+- 5,931 recipes (Romanian home cooking, soups, stews, tex-mex, patties, breakfasts and snacks), each with nutrition and cost calculated from USDA ingredient data and Romanian prices
 - Personal targets from your age, sex, height, weight and activity, adjusted for 12 health conditions and 7 medicines (for example warfarin, MAOIs, lithium)
 - A weekly planner that balances nutrient coverage, budget, variety and food waste
 - Fridge mode, a shopping list, cook mode with read-aloud steps and timers, and a one-page report for your doctor
