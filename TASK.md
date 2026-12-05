@@ -83,3 +83,5 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - You → "Your data": Save backup file (share sheet on phones, download on computers), Copy backup code (NOURI1: + base64 JSON, ~1.5 KB), Restore from file or code with a replace-confirmation; last-backup date shown; asks the browser for persistent storage.
 - Verified: code and file round trips restore profile, plan, favourites and own items (Romanian letters intact); invalid input shows "That is not a Nouri backup"; 393 px no overflow; EN and RO clean.
 - Accounts (cloud sync) not built yet: needs a server and Daniel's decision (see the conversation of 2026-12-05).
+
+- Design check (same day): diary empty state rebuilt (one clear message instead of three "–" stats and an empty chart); empty days show as visible markers, today in green; fixed a dashed smudge above today.
