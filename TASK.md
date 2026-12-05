@@ -95,3 +95,9 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Waiting on Daniel: Supabase project + Project URL and anon key; then a live sign-in test.
 
 - Connected to Supabase project ojgoequubgtcjiywgoqa (Frankfurt). Default emails carry a sign-in link (templates locked without SMTP), so Nouri now also signs in from the link (#access_token hash). Verified: project reachable from the app with CORS, anon cannot read vaults (401). Live sign-in test by Daniel pending.
+
+## Round 11 (2026-12-05): profile page redesign
+- Header card (initial avatar, age/sex/height/weight/activity, diet/condition/medicine tags, daily energy, BMI, weekly budget, Re-plan and Edit buttons) + four tabs (Overview, Settings, Health, Data & sync) instead of one long scroll.
+- Daily targets as tiles (limits marked amber), fit-score explainer collapsible, About-you form in two columns, condition/medicine guidance next to the picker with the doctor report.
+- Live sign-in with Supabase confirmed working by Daniel.
+- Verified 393 px and 1280 px, light and dark, EN and RO: no overflow, no undefined/NaN.
