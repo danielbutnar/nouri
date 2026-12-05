@@ -126,3 +126,8 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Settings: three collapsible sections (About you, Food rules, Money), each with a one-line summary; About you open by default; open state kept while editing. "Foods you never want" is now the chosen foods + a search box, with the full list behind "Browse all foods" (also in onboarding).
 - Overview ("Pe scurt"): one plain sentence for the day, "Get at least" (4 main, 7 more folded) and "Keep under" lists with what each does and where to find it, salt in grams instead of sodium in mg; formulas moved to "How these numbers are worked out". Header says "for 1 person" instead of "just you".
 - Verified 393 px and 1280 px, dark and light, EN and RO: 17 Romanian queries, × clear, idea chips, food-rules link, dislike search add/remove/browse, onboarding picker; no script errors. Offline cache v15.
+
+## Round 15 (2026-12-06): desktop and iPhone polish
+- Reflect card: the "How did you feel" and "Hunger" answers no longer run together ("Încă flămândExact bine"); on wide screens the two questions sit side by side, and segmented buttons wrap their words instead of overflowing.
+- Long segmented choices in Settings wrap the same way; the page never scrolls sideways.
+- Verified in RO at 1024x700 (a non-maximised window), 1280 and 1440 wide, and 393x852 (iPhone 14 Pro, with safe areas for the notch and home bar). Offline cache v16.
