@@ -118,3 +118,11 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - "I ate this today" on every recipe; extras count in Today's score.
 - Diary entries now keep the meals eaten, sub-scores and gaps, so past days stay correct after a new plan.
 - Verified 393 px and 1280 px, dark and light, EN and RO, with 10 seeded days and a fresh profile: reflection saves without jumping, note saves, focus set and ticked, day sheet tick/add/remove update the score, recipe search ranks whole words first, recipe button logs today; no script errors. Offline cache v14.
+
+## Round 14 (2026-12-06): search, settings length, plain-language overview
+- Recipes search updates as you type, so clearing with × (or deleting the text) brings every recipe back; "Clear search" button; idea chips (soups, salads, desserts, pasta, quick breakfast, fish, high protein, under 5 lei, gluten-free, curry, pancakes, oven-baked).
+- Search understands dish types and categories in EN and RO, diacritics optional: ciorbă/supă, salate, paste, desert/dulce/prăjitură (pancakes, chia, yogurt, smoothies, porridge, fruit snacks), clătite, omletă, tocăniță/chili, sote/wok, curry, boluri, wrapuri/mexican, la cuptor, chiftele, umplute, pilaf, sandvișuri, smoothie, pește, carne, leguminoase, legume, fără gluten/lactate/ouă/nuci/soia/pește/miere. "Cartofi dulci" stays sweet potato, "fără carne" stays vegetarian.
+- When nothing shows because of the person's own food rules, the page says how many recipes match and which excluded foods hide them, with a button to the food rules.
+- Settings: three collapsible sections (About you, Food rules, Money), each with a one-line summary; About you open by default; open state kept while editing. "Foods you never want" is now the chosen foods + a search box, with the full list behind "Browse all foods" (also in onboarding).
+- Overview ("Pe scurt"): one plain sentence for the day, "Get at least" (4 main, 7 more folded) and "Keep under" lists with what each does and where to find it, salt in grams instead of sodium in mg; formulas moved to "How these numbers are worked out". Header says "for 1 person" instead of "just you".
+- Verified 393 px and 1280 px, dark and light, EN and RO: 17 Romanian queries, × clear, idea chips, food-rules link, dislike search add/remove/browse, onboarding picker; no script errors. Offline cache v15.
