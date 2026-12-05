@@ -131,3 +131,8 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Reflect card: the "How did you feel" and "Hunger" answers no longer run together ("Încă flămândExact bine"); on wide screens the two questions sit side by side, and segmented buttons wrap their words instead of overflowing.
 - Long segmented choices in Settings wrap the same way; the page never scrolls sideways.
 - Verified in RO at 1024x700 (a non-maximised window), 1280 and 1440 wide, and 393x852 (iPhone 14 Pro, with safe areas for the notch and home bar). Offline cache v16.
+
+## Round 16 (2026-12-06): Recipes rows and Plan score ring
+- Recipes: "Ideas", "Meal" (new label) and "Sort" sit in a fixed label column, so all three chip rows start at the same line; on phones the labels no longer fade at the screen edge or scroll away, and on desktop each label lines up with the first line of its wrapped chips.
+- Plan: the day's score ring is 66 px and the "fit / potrivire" label fits inside it.
+- Verified at 393x852 and 1024x700 in RO, with and without a search; no sideways scroll. Offline cache v17.
