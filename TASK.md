@@ -19,7 +19,8 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 
 ## Status
 - [x] Scope agreed
-- [ ] Research: 9 areas, each researched then independently fact-checked (every citation retrieved), completeness critic, synthesis → `research/` (running, multi-agent workflow)
+- [x] Research: 9 areas researched and fact-checked (all 'sound after fixes'; no fabricated references; 12 misattributed fixed), critic review, synthesis → `research/` (2026-12-15)
+- [ ] Verification sprint: re-open web-only sources (KDIGO, ADA, SmPCs, EAU, WHO salt substitutes, EU law, licences) + new areas 10–11 (gestational diabetes, vegan pregnancy, refeeding, stones, more medicine classes, RO helplines) (running)
 - [x] Decision records set up: docs/decisions/ (0000 accepted; 0001 platform: Flutter, accepted)
 - [ ] NEXT after safety part 7: discuss how behavioural science is built into Nouri (Daniel: "really important"; evidence in research/areas/09)
 - [ ] Research reviewed with Daniel
