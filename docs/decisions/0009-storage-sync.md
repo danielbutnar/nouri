@@ -34,7 +34,7 @@ Full control and relational. But Oracle needs a card to verify, free servers can
 
 ## Consequences
 - Daniel must create the Firebase project, in his Google account and in an EU location (Claude will give the steps). Sign-in setup for Android and iOS needs the app IDs and signing keys.
-- Health data sits on Google's servers in the EU. That needs a privacy notice and a consent step (GDPR Art. 9), plus account deletion that removes the server data. Optional end-to-end encryption of the logs is to be decided in 0003.
+- Health data sits on Google's servers in the EU. That needs a privacy notice and a consent step (GDPR Art. 9), plus account deletion that removes the server data. End-to-end encryption was considered and **not chosen** (0003 part 6): the server can read data so that server-side processing is possible; data is encrypted in transit and at rest.
 - Spark plan limits (Firestore daily reads/writes, Auth) are generous for a personal app. Sync is batched so normal use stays far below them.
 - Conflicts between devices: last write wins per record, with timestamps. Logs are append-mostly, which keeps conflicts rare.
 - To check before building: the current Spark plan limits and the Firestore locations offered, from Firebase's official pages.

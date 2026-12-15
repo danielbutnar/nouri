@@ -81,7 +81,7 @@ All sources were retrieved in this session (PubMed or web search, December 2026)
 6. **Number of BCTs.** More BCTs predicted bigger effects in some analyses [5, 9], but not in another [6].
 7. **Rule 11 reform.** A Commission proposal (COM(2025) 1023) would relax Rule 11 so more software defaults to class I; status unverified [59].
 8. **AI Act timing.** Digital Omnibus (reported as Regulation (EU) 2026/1744) defers high-risk obligations; exact dates differ between sources [60].
-9. **Language about weight.** The obesity-medicine consensus favours person-first terms ("person with obesity") [55]; weight-neutral advocates prefer "higher weight". Evidence on which users prefer is thin [56]. Safe default: neutral terms ("your weight"), avoid "obese" as an adjective, let users choose.
+9. **Language about weight.** The consensus statement [55] calls for non-stigmatising language; the obesity-medicine literature usually uses person-first wording ("person with obesity"), while weight-neutral advocates prefer "higher weight" (this split is the fact-checker's background knowledge, not a retrieved source; see Unverified). The only retrieved survey is of UK trainee health professionals, not users [56]. Safe default: neutral terms ("your weight"), avoid "obese" as an adjective, let users choose.
 
 ---
 
@@ -222,6 +222,7 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 - "Romania had no notified body as of late 2024" [66]: not re-verified; check the NANDO database.
 - EHDS "phased application from 2027 onward" for wellness-app labelling [64]: the exact date for wellness-app provisions was not confirmed; check Art. 105 of Reg. 2025/327.
 - How well any photo-AI handles Romanian dishes: no study found.
+- That the Rubino consensus [55] specifically recommends person-first language, and that weight-neutral groups prefer "higher weight": only the abstract of [55] was read; wording not confirmed.
 
 ---
 
@@ -300,3 +301,36 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 71. Hampl SE, et al. Clinical practice guideline for the evaluation and treatment of children and adolescents with obesity. Pediatrics. 2023;151(2). PMID 36622115. DOI 10.1542/peds.2022-060640 (added by fact-checker; abstract not available in PubMed, cited only for its existence and scope)
 72. Wing RR, et al. Innovative self-regulation strategies to reduce weight gain in young adults: the SNAP randomized clinical trial. JAMA Intern Med. 2016;176(6):755–762. PMID 27136493. DOI 10.1001/jamainternmed.2016.1236 (added by fact-checker)
 73. Jebeile H, et al. Eating disorder risk during behavioral weight management in adults with overweight or obesity: a systematic review with meta-analysis. Obes Rev. 2023;24(6):e13561. PMID 36919475. DOI 10.1111/obr.13561 (added by fact-checker)
+
+---
+
+## Fact-check log
+
+Independent fact-check, 15 Dec 2026. Tools: PubMed MCP (metadata and abstracts for all 56 PubMed-indexed references). Web search budget was exhausted and the legal/regulator sites were unreachable, so the 12 web-only references (Lally 2010 and [57]–[68]) could not be re-opened.
+
+**References checked (PubMed): 56 of 56 exist.** PMID, DOI, first author, year, journal and title match for all of [1]–[14] and [16]–[56]. No fabricated or mismatched PubMed reference was found. [36] is confirmed as a medRxiv preprint. [8] author affiliations confirmed (Sidekick Health).
+
+**Web references [15], [57]–[68]: not re-verified** (kept, flagged in Unverified). No sign of fabrication; the core legal statements match the fact-checker's background knowledge, but that is not a retrieval.
+
+**Corrections made**
+1. Lally 2010: "mean 66 days" changed to "median 66 days" (Summary, R6). The 2024 meta-analysis [16] lists 59–66 days as medians.
+2. Cochrane 2024 [4]: "moderate-certainty, mostly" was wrong for the main outcome. Weight at 12 months is low certainty (MD −2.5 kg, 95% CI −6.8 to 1.7); BMI at 12 months and weight at 24 months are moderate certainty. Summary reworded.
+3. R2: "Most effective apps use these BCTs" changed. [5] reports these as the most *frequently used* BCTs, not the most effective. Grade A/B changed to B.
+4. R7: added that the 12-month data in [17] had no control group (waitlist not followed), n = 75. Grade changed from B to C/B.
+5. R8: grade A changed to B. It rests on one 6-month RCT plus a narrative systematic review with no pooled estimate.
+6. R1: grade A kept, but now backed by a network meta-analysis of 121 RCTs [69] (added). Noted that Dansinger [1] is small (n = 160) and limited to adults with CV risk factors.
+7. R10: added the −57 kcal/day result when app and reference used the same food table [26].
+8. R11: added that the preprint [36] found MAPE 52–90%, which is worse than the ~36% in [31]. The single "~36%" figure was one-sided.
+9. R4: added that [14] found a moderate effect for reducing fat (d = 0.49), so "avoid" plans are not useless.
+10. R14: split the grade. Test accuracy is A. The screening gate itself is C: the USPSTF 2022 I statement [70] (added) says evidence is insufficient to screen people without symptoms, and SCOFF is best validated in young women with AN/BN [53].
+11. R16: grade B/C changed to C (product safety rule). Added the AAP 2023 guideline [71], which supports clinician-led intensive treatment for youth with obesity. The rule is limited to an unsupervised app.
+12. R17: added the 2023 adult meta-analysis [73] (49 trials, ED scores fell on average, 0–6.5% new symptoms in a subset) and the SNAP RCT [72].
+13. R18: [56] is a survey of UK trainee health professionals, not users; population corrected. Added a conflict entry on person-first vs. "higher weight" wording.
+14. R20–R23: "A (law)" relabelled. The law is binding, but its application to Nouri is interpretation (C). Food-claim rules may not bind an app.
+15. Summary: clarified that [21, 22] are cohort/algorithm studies, not outcome trials. The habit-programme claim is now limited to a single small RCT.
+16. Conflict 2: confirmed the Sidekick Health affiliation of [8] from PubMed and added I² = 79%.
+17. Unverified section: added all web-only references, the Romanian notified-body claim, the EHDS wellness-app date, and the language-preference claim.
+
+**Checked and found correct:** Dansinger r = 0.60/0.07; DIETFITS 0.7 kg (−0.2 to 1.6), n = 609; Samdal 48 studies and BCT predictors; Harvey 2.4 vs 1.6 logins/day, 23.2→14.6 min/day, 24-week programme, BMI 35.8, 90.8% female; Adriaanse d = 0.51/0.29; Carrero d = 0.33/0.18, age, plan-check and student moderators; Vilà men > women; Singh medians 59–66, means 106–154, range 4–335, high risk of bias; Food4Me salt −0.65 g, SFA −1.14 %E, HEI +1.27, n = 1269, 7 countries; Ben-Yacov time >140 and HbA1c values; ZOE TG −0.13 mmol/L, LDL ns, ages 41–70; Hollands null DNA-risk effect; Zhang −202 kcal/day; Fridolfsson MAPE 35.8% energy and portion-size bias; Gravellier 57% within ±10 g and 312% drinks MAPE; Nakagawa energy R² up to 0.60, packaged > meals; Chen ±10–20% energy; Li 2024 Western over-/Asian under-estimation; Levinson 73%; Jospe n = 250, BMI ≥27, no EDE-Q change; Rohde OR 3.90, college students with weight concerns, n = 762; Wing 2015 BMI 21–29.9, age 18–35; Galmiche 8.4%/2.2%; Cotton ESP LR values; Kutz 0.86/0.83; Feltner 84%/80% in adults; Michie 93 BCTs in 16 groups.
+
+**Remaining gaps:** no study on Romanian dishes in photo AI; no EU-specific (EFSA/ESPEN) guidance on app-based tracking safety was retrieved; the NICE eating-disorder guideline (NG69) on screening tools was not retrieved (web unavailable).

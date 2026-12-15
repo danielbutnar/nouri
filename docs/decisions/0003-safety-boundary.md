@@ -1,6 +1,6 @@
 # 0003. Safety and regulation boundary
 
-- **Status:** In progress. Parts 1–5 accepted (2026-12-15); parts 6–7 still to discuss one by one.
+- **Status:** In progress. Parts 1–6 accepted (2026-12-15); part 7 still to discuss one by one.
 - **Depends on:** 0002, research/areas/09-behaviour-safety-regulation.md (to check these parts against when it lands)
 
 ## What we are deciding
@@ -43,8 +43,16 @@ Numbers come from the research draft for area 04 (being fact-checked) and go int
 - **Pregnancy and breastfeeding:** no weight-loss goals or deficits. Key nutrients get raised targets: folate (600 µg DFE in pregnancy; folic acid 400 µg/day around conception for anyone who could become pregnant), iodine (200 µg), iron, choline, B12, DHA. Energy rises modestly by trimester (EFSA: about +70, +260, +500 kcal/day). **Food-safety hard rules**: no alcohol; caffeine ≤ 200 mg/day; no liver or liver products; no listeria-risk foods (unpasteurised dairy, cold smoked fish, leftovers not reheated until steaming); no raw or undercooked meat or fish; fish limited to low-mercury kinds. Plans and recipes respect these automatically.
 - **Older adults (65+):** protein 1.0–1.2 g/kg/day (≥ 1.2 if active, 1.2–1.5 if ill), except in severe kidney disease where clinician targets win; vitamin D and calcium for bones; hydration watched more closely (thirst blunts with age; offer at least about 1.6 L of drinks a day for women and 2.0 L for men unless a condition limits fluid); appetite loss is flagged; extra care with interactions because of multiple medicines.
 
+## Part 6. Privacy: **Accepted (2026-12-15)**
+Health data is a special category under GDPR (Art. 9).
+- **Explicit consent**, asked clearly before anything health-related is stored, with **separate switches** per kind of data (e.g. conditions and medicines, symptoms, test results, weight). Consent can be withdrawn at any time.
+- **Synced to a server** (Firebase, see 0009) for backup and multiple devices, **hosted in the EU**.
+- **The server can read the data** (no end-to-end encryption): Daniel's choice, so that heavier processing (e.g. a language model over a person's logs, see 0005) can run on the server. Data is **encrypted in transit (TLS) and at rest** (Firestore's default encryption). Each user can reach only their own data (security rules).
+- **One-tap deletion** of everything, on the device and on the server, and **export** of all your data in a readable format.
+- Data minimisation: only what a feature needs is collected; optional profile depth stays optional.
+- *Consequence:* Google acts as a data processor, under the Firebase data processing terms. Any server-side model use must also be EU-compliant; decided in 0005.
+
 ## Still to discuss (one by one, each kept only if it earns its place)
-6. Privacy: GDPR Art. 9 health data, consent, encryption, deletion (ties to 0009).
 7. Rule conflict order (proposed in 0004): safety > clinician-set targets > conditions and medicines > life stage > goals > preferences.
 
 ## Open question carried to 0005 (engine)
