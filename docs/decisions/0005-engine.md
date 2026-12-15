@@ -25,7 +25,7 @@ How a person's profile, logs and the knowledge become targets, suggestions, warn
 
 ## Still open
 1. **Which model and provider**: quality in Romanian and English, tool-calling, EU data terms (no training on users' data, EU processing or adequate safeguards), cost per active user. **Any paid API needs Daniel's approval before use.**
-2. **Where model calls run.** Firebase Cloud Functions require the paid Blaze plan, which conflicts with 0009 (Spark plan, no billing account). Options to check: a model service usable from the app with a free tier and acceptable data terms (verify whether free tiers use data for training); a separate small server; or on-device models for some tasks. To be researched against current official terms before deciding.
+2. **Where model calls run.** Firebase Cloud Functions require the paid Blaze plan, which conflicts with 0009 (Spark plan, no billing account). Options to check: a model service usable from the app with a free tier and acceptable data terms (verify whether free tiers use data for training); a separate small server; or on-device models for some tasks. To be researched against current official terms before deciding. **Daniel leans towards a separate server (2026-12-15) but wants the research to decide.** Research running: `research/engine-hosting/` (servers, model providers, open-weight self-hosting, on-device models).
 3. **Separate consent** for sending health data to the model provider (0003 part 6).
 4. Format of the compiled knowledge asset (JSON vs SQLite) and the engine's public interface.
 5. Adaptive estimates (e.g. real energy needs from the intake and weight trend; research area 03).
