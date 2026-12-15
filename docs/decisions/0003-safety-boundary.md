@@ -1,6 +1,6 @@
 # 0003. Safety and regulation boundary
 
-- **Status:** In progress. Parts 1–6 accepted (2026-12-15); part 7 still to discuss one by one.
+- **Status:** Accepted (2026-12-15): all seven parts
 - **Depends on:** 0002, research/areas/09-behaviour-safety-regulation.md (to check these parts against when it lands)
 
 ## What we are deciding
@@ -52,8 +52,18 @@ Health data is a special category under GDPR (Art. 9).
 - Data minimisation: only what a feature needs is collected; optional profile depth stays optional.
 - *Consequence:* Google acts as a data processor, under the Firebase data processing terms. Any server-side model use must also be EU-compliant; decided in 0005.
 
-## Still to discuss (one by one, each kept only if it earns its place)
-7. Rule conflict order (proposed in 0004): safety > clinician-set targets > conditions and medicines > life stage > goals > preferences.
+## Part 7. When rules clash: **Accepted (2026-12-15)**
+**Order, strongest first:**
+1. Safety and red flags (part 2), eating-disorder protection (part 4), vulnerable-group hard rules (part 5)
+2. Targets set by the person's clinician (e.g. a CKD protein limit, a fluid restriction, insulin plans)
+3. Medical conditions and medicines (part 3)
+4. Life stage (age, pregnancy, breastfeeding)
+5. Goals (longevity, endurance, strength, body composition, everyday health)
+6. Preferences (likes, dislikes, budget, cooking time)
+
+Examples: muscle-gain goal + a doctor's CKD protein limit → the doctor's limit wins. Loves grapefruit + a statin it affects → the medicine rule wins over the preference.
+
+**No ambiguity ships:** if two rules at the same level contradict each other for the same person and neither says which wins, the automatic check fails when a new version is built, and that version is not produced until the rules are fixed (see 0004). People never see conflicting advice.
 
 ## Open question carried to 0005 (engine)
 Whether any part of Nouri's advice uses a language model at run time, or everything comes from the rule engine. Red flags (part 2) are rule-based either way.
