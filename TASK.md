@@ -1,4 +1,44 @@
-# TASK — Nouri (healthy, tasty, on budget)
+# TASK — Nouri v2 (native rebuild from scratch)
+
+## Goal
+Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist in your pocket that tracks what you eat and gives advice specific to *you* (goals, body, life stage, conditions, medications, symptoms, region), not generic. Pillars: nutrition, recipes, sport, personalisation. The product is reverse-engineered from an evidence review: the research decides what Nouri asks, tracks and recommends.
+
+## Decisions so far (Daniel, 2026-12-15)
+- Why rebuild: all of it — code unmaintainable, product feels wrong, wants native, recipes not good enough. Start from scratch; no old code carried over.
+- Platform: native (Expo / React Native, TypeScript, iOS + Android). Not published to stores for now: must stay free (run via Expo Go / dev builds).
+- Old single-file web app (v1) is replaced; it stays in git history (commit a6b1cc6 and earlier).
+- No building until the research is done and discussed.
+- Everything important is committed and pushed as it is produced, so nothing is lost to context compaction.
+
+## Research scope (agreed on the call, 2026-12-15)
+1. Goals: longevity/healthspan, endurance, strength, both combined (concurrent), body composition, everyday health (energy, sleep, mood, focus, prevention).
+2. Who you are: age, sex, life stage.
+3. Medical context: diet for known conditions, food–medication interactions, nutrition for symptoms, red flags ("see a doctor").
+4. Region: medicines by active ingredient (INN / WHO ATC) mapped to local brand names; sunlight/vitamin D, local foods, prices, fortification (EU vs US).
+5. Cross-cutting: diet choices (vegetarian, vegan, Romanian Orthodox fasting), supplements, behaviour science (adherence), tracking safety (disordered eating), hydration / water intake, EU regulation (MDR, AI Act, GDPR, health claims).
+
+## Status
+- [x] Scope agreed
+- [ ] Research: 9 areas, each researched then independently fact-checked (every citation retrieved), completeness critic, synthesis → `research/` (running, multi-agent workflow)
+- [ ] Research reviewed with Daniel
+- [ ] Product definition (from research)
+- [ ] Design
+- [ ] Build
+- [ ] Verified on a real phone
+
+## Done criteria (research phase)
+- [ ] `research/areas/01..09-*.md` exist, each with recommendations, grades, inputs, tracking, rules, red flags, data sources and references
+- [ ] Every area has a fact-check log; no fabricated references remain (verifier verdict recorded)
+- [ ] `research/gaps-and-crosscutting.md` covers stacked cases and contradictions
+- [ ] `research/README.md` maps evidence → product (inputs, tracking, rule engine, safety, data, open questions)
+- [ ] All of it committed and pushed to `claude/focused-hawking-xurfby`
+
+## Budget
+Ultracode on (Daniel opted in): token cost not a constraint for research; still no paid services.
+
+---
+# History: Nouri v1 (single-file web app, 2026-12-05 → 12-06)
+## v1 task log — Nouri (healthy, tasty, on budget)
 ## Goal
 Complete single-file app (phone + desktop, works offline after download) that tells each person what healthy means *for them*, plans tasty meals, and keeps food spending inside their budget.
 ## Budget
