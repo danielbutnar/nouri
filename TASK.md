@@ -21,6 +21,7 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - [x] Scope agreed
 - [ ] Research: 9 areas, each researched then independently fact-checked (every citation retrieved), completeness critic, synthesis → `research/` (running, multi-agent workflow)
 - [x] Decision records set up: docs/decisions/ (0000 accepted; 0001 platform: Flutter, accepted)
+- [ ] NEXT after safety part 7: discuss how behavioural science is built into Nouri (Daniel: "really important"; evidence in research/areas/09)
 - [ ] Research reviewed with Daniel
 - [ ] Product definition (from research)
 - [ ] Design
