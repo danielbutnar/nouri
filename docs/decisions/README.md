@@ -20,6 +20,6 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0006](0006-food-data.md) | Food composition and product data sources | 0002 | Proposed |
 | [0007](0007-medicine-data.md) | Medicine identity data (INN / ATC / brand names by country) | 0002 | Proposed |
 | [0008](0008-recipes.md) | Where recipes come from | 0002, 0006 | Proposed |
-| [0009](0009-storage-sync.md) | Storage, privacy and sync | 0001, 0003 | Proposed |
+| [0009](0009-storage-sync.md) | Storage, accounts and sync: local-first + Firebase | 0001, 0003 | Accepted |
 | [0010](0010-verification.md) | How we prove it works (tests, personas, real phone) | 0001, 0005 | Proposed |
 | [0011](0011-design.md) | Design system and screens | 0002, 0005 | Proposed |
