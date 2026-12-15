@@ -5,7 +5,7 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 
 ## Decisions so far (Daniel, 2026-12-15)
 - Why rebuild: all of it — code unmaintainable, product feels wrong, wants native, recipes not good enough. Start from scratch; no old code carried over.
-- Platform: native (Expo / React Native, TypeScript, iOS + Android). Not published to stores for now: must stay free (run via Expo Go / dev builds).
+- Platform: Flutter (Dart), one codebase for iOS, Android, web and desktop. Not published to stores for now; keep it free. See docs/decisions/0001-platform.md.
 - Old single-file web app (v1) is replaced; it stays in git history (commit a6b1cc6 and earlier).
 - No building until the research is done and discussed.
 - Everything important is committed and pushed as it is produced, so nothing is lost to context compaction.

@@ -1,6 +1,6 @@
 # 0001. Platform and framework
 
-- **Status:** Proposed: Daniel to confirm. TASK.md says Expo / React Native, but the voice call (2026-12-15) mentioned Flutter. One of them must be chosen here.
+- **Status:** Accepted (2026-12-15): Flutter
 - **Depends on:** none
 
 ## What we are deciding
@@ -27,7 +27,11 @@ What the native app is built with.
 **A. Expo**, mainly because of criterion 1: it is the only option that puts a real native app on Daniel's iPhone for free without a Mac. If Daniel has a Mac, or prefers Flutter for another reason, B is viable, and the engine and knowledge decisions (0004, 0005) don't depend on this choice.
 
 ## Decision
-Pending Daniel.
+**B. Flutter (Dart)**, chosen by Daniel on 2026-12-15. It overrides Claude's recommendation of Expo. The main reason: one codebase that also covers desktop (macOS, Windows, Linux) as well as iOS, Android and web, which Expo does not.
 
 ## Consequences
-Pending.
+- The engine (0005) is a pure Dart package with no Flutter dependency, so it can be tested on its own.
+- **Running on Daniel's iPhone needs a Mac with Xcode.** With a free Apple ID the installed app expires after 7 days and has to be reinstalled; avoiding that costs $99 a year (decide later). Android, web and desktop builds are free.
+- Claude can install the Flutter SDK in the cloud container (from storage.googleapis.com and pub.dev, which are both allowed) to build and test the engine, and to run the web and Linux builds for screenshots. iOS builds can only be checked on a Mac or in macOS CI (GitHub Actions has macOS runners; free minutes are limited for private repos).
+- The parked Expo starter is discarded.
+- Open: what Daniel will run day to day (which phone or desktop), which sets the first build target.
