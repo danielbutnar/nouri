@@ -97,7 +97,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 **What.** Make the new behaviour automatic through repetition in a stable context. Programmes include Ten Top Tips (10TT) and "Do Something Different" (DSD; breaks old habits by varying routines).
 
 **How it works.** Habit is "a process by which a stimulus generates an impulse to act as a result of a learned stimulus–response association" [9]. Repetition in the same context builds automaticity. Pleasure and intrinsic motivation make each repetition build *more* habit strength. Context stability mediated the repetition → habit link [10]. (Judah 2018 is one exploratory single-group study, n = 118, of flossing and vitamin C tablets over 16 weeks, not eating; C.)
-- Lally 2010 (the source of "66 days"): 96 adults (82 completed) repeated one self-chosen daily behaviour for 84 days; average time to plateau automaticity ~66 days, range 18 to a *model-predicted* 254 days (i.e. extrapolated beyond the 84-day study); one missed day had little effect, but repeated omissions lowered the plateau [web summaries only; see Unverified].
+- Lally 2010 (the source of "66 days"): 96 adults (82 completed) repeated one self-chosen daily behaviour for 84 days; average time to plateau automaticity ~66 days, range 18 to a *model-predicted* 254 days (i.e. extrapolated beyond the 84-day study); one missed day had little effect, but repeated omissions lowered the plateau [95, web summaries only; see Unverified].
 
 **Evidence.**
 - 10TT leaflet in primary care (RCT, n = 537, BMI ≥ 30): −0.87 kg vs usual care at 3 months (95% CI −1.47 to −0.27). At 24 months 10TT had maintained its loss but usual care had caught up. Cost about £23 per person [3]. Cost-effectiveness over 2 years: costs and QALYs were about equal to usual care [4]. B.
@@ -417,7 +417,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 | **Information-only nudges and "educational" messages** | Bias-corrected effect of "information" nudges ≈ 0 (BF01 ≈ 34) [50]. Adult SSB interventions (mainly education/counselling): −13 mL/day, NS [44] | B (bias-corrected reanalysis) / A (SSB meta-analysis) |
 | **Consequence "scare" messages** | The BCT "information about social and environmental consequences" was associated with smaller self-efficacy gains in digital interventions [60]. Health-consequence scare messages specifically were not tested there (inference, C) | A (small, moderator) / C |
 | **Relying on willpower / "stay strong" framing** | Ego-depletion model failed two preregistered multilab replications (d = 0.04 [86]; d = 0.06 [93]). Design around cues instead | B |
-| **"21 days to form a habit"** | No support: medians 59–66 days, range 4–335 days [7]; Lally's ~66-day average (Unverified, web) | B |
+| **"21 days to form a habit"** | No support: medians 59–66 days, range 4–335 days [7]; Lally's ~66-day average [95, web; Unverified] | B |
 | **Checking or grading the user's plan** | Instructor-checked if-then plans were less effective [16] | C (meta-regression) |
 | **Many changes at once, imposed** | Not worse on average [12, 14], but self-monitoring decayed from 96% to 55% of days even in the best trial [14]. Imposed goals reduce autonomy [71] | B/C |
 | **Expecting sugar "detox" to reset taste preference quickly** | 3 months: intensity up, liking unchanged [41]. 6 days: no change in liking or intake [42] | B |
@@ -594,3 +594,36 @@ PubMed items list PMID and DOI. Web items are marked [web] with URL.
 95. Lally 2010 web summaries [web, snippets only]: https://bps.org.uk/research-digest/how-form-habit ; https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit ; https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/ (added by fact-check). Primary: Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. Eur J Soc Psychol. 2010;40:998–1009. DOI 10.1002/ejsp.674 (not opened)
 
 Internal cross-references: `research/areas/09-behaviour-safety-regulation.md` (area 09), `research/behaviour/01-disengagement-attrition.md` (file 01), `research/behaviour/02-low-burden-capture.md` (file 02).
+
+---
+
+## Fact-check log
+
+Independent fact-check, 15 Dec 2026. Method: PubMed metadata/abstracts re-opened for all 89 PubMed-indexed references (PMIDs, DOIs, first authors, years, volumes and pages all matched; no fabricated references found); full text opened for Maier 2022 [50] (Table 1 values confirmed). Web search re-run for Gollwitzer & Sheeran 2006 [22] (d = 0.65, 94 tests confirmed at abstract level), the Swann open-vs-SMART walking study [56], Lally 2010 [95] and the UPDATE trial results [94]. Fogg [87], Locke & Latham numbers [57] and the FORRT replication note [78] were not re-opened and stay in Unverified. Some hosts (ucl.ac.uk) were unreachable.
+
+Corrections made:
+1. Lin 2022 [18]: moderators (men, older adults, health-care provider delivery) applied to physical activity, not diet. Corrected.
+2. Linardon 2018 [85]: the file implied flexible restraint was protective; in fact flexible restraint *positively* predicted binge severity, most in women with moderate-to-high self-efficacy. Corrected in S13, Summary item 10 and the "does not work" table.
+3. Newby 2021 [60]: the BCT was "information about social and environmental consequences", not health-consequence scare messages. The "does not work" row was relabelled and the health-consequence extension marked as inference (C).
+4. Carrero 2019 [16]: "a single plan is better than complex ones" misread a finding about plan *complexity*; the 1–2 plan limit is now labelled a Nouri design choice.
+5. Wolz 2020 [31]: the authors grouped *suppression* with reappraisal and distraction as cognitive regulation; omission corrected and reconciled with the ironic-rebound argument.
+6. Inhibitory control training [32–34]: the single "food g −0.21 to 0.36" range mixed food-only, food+alcohol and multi-behaviour pools; each estimate now stated with its scope.
+7. Kahathuduwa 2017 [37]: downgraded from A/B to B/C (pre–post within calorie-restriction trials in people with obesity, no control).
+8. Singh 2024 [7]: "morning and self-chosen habits got stronger faster" changed to "generally exhibited greater strength" (the abstract does not say faster); noted only 4 studies reported formation times.
+9. Zhu 2024 [11]: "mostly physical activity" changed to physical activity only (inclusion criterion).
+10. Rogers 2017 [27]: "RCTs: BMI g = 0.43, ACT best" clarified (higher-quality RCT subset; ACT the only significant BMI effect, g = 0.66; mixed designs).
+11. Maier 2022 [50]: grade for "information nudges don't work" downgraded from A to B (a reanalysis letter, contested); added that these nudges are imposed by others, not self-nudges.
+12. OnTrack [80]: flagged that the positive subgroup arose from an unplanned mid-trial programme change (post hoc); grade B to B/C.
+13. MBC2 [14]: added that both arms had coaching and incentives and differed only in the timing of physical activity targets.
+14. Gollwitzer & Sheeran [22]: added caveat that d = 0.65 is an older cross-domain estimate without modern bias correction; diet-specific effects are 0.18–0.51.
+15. Healthy-eater identity [74, 75]: "beyond knowledge and self-efficacy" was only true for [75]; populations added.
+16. Judah 2018 [10]: noted single exploratory study on flossing and vitamin C (C), and softened the Summary claim.
+17. Ego depletion: added the second preregistered multisite null, Vohs 2021 (d = 0.06) [93].
+18. "21 days to form a habit": added explicitly as a myth to the "does not work" table, with [7] and the Lally web summaries [95]. Lally's 254-day upper bound is a model extrapolation, now stated.
+19. UPDATE trial: results reported via web snippets added to Unverified [94]; not used for claims in the main text.
+20. Refs [30] and [72] were listed but uncited; now cited where they apply (S5 ethics, S7). Refs [8] and [89] are marked as background/context only.
+
+Checked and confirmed without change: Graham [1], ASPIRE [2], 10TT [3, 4], Lally 2008 [5], Cleo [6], James [12], Spring 2004 [13], Adriaanse 2011 [15] and [21], Vilà [17], Melum [19], Turton [20], Boswell & Kober [23], Allameh [24], Kao [25], Carrière [26], Fuentes Artiles [28], Liu [29], Colton [36], Meule [38], Hill [39], Hall [40], Wise [41], Bielat [42], Nguyen [43], Vargas-Garcia [44], Chen [45], Zhang [46], Praxedes [47], Burrows [48], Mertens [49], Gorin [51, 52], Hayes [53], Adams [54], Epton [55], Swann [56], Samdal [58], Olander [59], Zhang HAPA [61], Michie [62, 63], Prestwich [64], Kroeze [65], MI meta-analyses [66–69], Ng [70], Ntoumanis [71], Caldwell [73], Paquin [76], Bryan [77] (11–14 pp confirmed via [78] abstract), Gerber [78], Hartmann-Boyce [79], Goldstein [81–83] (no MRT results found in PubMed), Westenhoefer [84], Hagger [86], Dicken protocol [88], Calabro [90], Hernández-Cordero [91], Masheb [92].
+
+Overclaim watch: no gamification, priming or "21 days" claims were used as evidence; identity priming is correctly reported as failing replication; ego depletion correctly reported as not replicated; nudge effects correctly reported as shrinking after bias correction.
+

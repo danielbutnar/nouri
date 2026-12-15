@@ -64,8 +64,8 @@ Scope: all nine files in `research/areas/`, read in full.
 
 ### 1.6 Drinks target vs total water (01 vs 08)
 - 01 rule 17 compares logged drinks with the total-water AI (2.0 L women, 2.5 L men). That is an error. Total water includes water in food.
-- 08 rule 3 uses the EFSA drinks-only figures of about 1.6 L women and 2.0 L men (cited by area file 08).
-- Resolution: use 08. Fix 01 rule 17. Also 01's "food gives 20-30% of water" is unverified in 01; 08 should be the single source.
+- 08 rule 3 uses drinks-only figures of about 1.6 L women and 2.0 L men (cited by area file 08). Verification/v5: these are not EFSA AIs but a derivation (80% of the EFSA total-water AIs, Gandy 2015 table footnote); with EFSA's 20-30% from food, drinks are about 1.4-1.6 L (women) and 1.75-2.0 L (men).
+- Resolution: use 08. Fix 01 rule 17. Also 01's "food gives 20-30% of water" is now confirmed as EFSA's estimate (verification/v5); 08 should be the single source.
 
 ### 1.7 Calcium during Orthodox fasting (07 vs 04)
 - 07 rule 11 uses 700 mg calcium (unverified).
