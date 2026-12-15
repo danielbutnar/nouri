@@ -280,12 +280,12 @@ These items were not confirmed from a source retrieved in this session. Do not b
 - Romania-specific obesity guidance, Romanian food composition tables and their licences, and Romanian prevalence data.
 - NIH Body Weight Planner URL and terms of use.
 - Ages for using adult WHtR cut-offs in people >50 (some sources give age-adjusted cut-offs; not NICE).
-- Exact refeeding-syndrome risk criteria (search did not return a relevant source).
+- Exact refeeding-syndrome risk criteria: now in 10-pregnancy-diabetes-vegan-refeeding-stones.md section C (NICE CG32 via reproductions; ASPEN 2020).
 - (Moved here by fact-check) "~30% energy deficit" as an AHA/ACC/TOS option. The retrieved guideline summaries list only 500–750 kcal/day deficits or 1,200–1,500 / 1,500–1,800 kcal/day intakes [14].
 - (Moved here by fact-check) Delphi GLP-1 consensus [63] numeric statements that sit in its consensus tables, which were not retrievable this session: fibre ≥25 g/day (women), ≥30 g/day (men), ≥35 g/day (diabetes); healthy fat 25–60 g/day on 1,200–1,500 kcal; protein ≥0.8 g/kg/day in the maintenance phase; ">2 L" fluid wording. The running text was read and gives fluids as 2–4 L/day or ~35 mL/kg.
 - (Moved here by fact-check) Zinc and vitamins E, K and C as named at-risk nutrients on GLP-1 therapy (not found in [62] or [63] text).
-- (Moved here by fact-check) EFSA adequate intake for fibre (25 g/day for adults) — not retrieved this session.
-- KDIGO 2024 protein targets for CKD stages G3–G5 and for dialysis (guideline located [79]; abstract not available, values not read).
+- (Resolved in verification/v5) EFSA adequate intake for fibre: 25 g/day for adults, set for normal laxation (EFSA extracts).
+- KDIGO 2024 protein targets: 0.8 g/kg/day in CKD G3–G5 (Rec 3.3.1.1, 2C) and avoid >1.3 g/kg/day in CKD at risk of progression (PP 3.3.1.1), confirmed via search-index extracts in verification/v1 (primary not opened). Dialysis: 1.0–1.2 g/kg/day is a KDIGO 2022 (diabetes and CKD) practice point; Nouri leaves dialysis protein to the clinician.
 - Whether Regulation (EU) 2017/1798 Annex I adopted EFSA's 600 kcal / 75 g protein minimum exactly.
 
 ---

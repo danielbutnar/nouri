@@ -310,7 +310,7 @@ Hard limits Nouri should not exceed in suggestions:
 
 | Source | What | Access / licence |
 |---|---|---|
-| 2024 Adult Compendium of Physical Activities, Older Adult Compendium, Youth Compendium | 1114 activities with MET values (912 measured) | Website https://pacompendium.com [69]. Licence terms not checked in this session (see Unverified) |
+| 2024 Adult Compendium of Physical Activities, Older Adult Compendium, Youth Compendium | 1114 activities with MET values (912 measured) | Website https://pacompendium.com [69]. Site states Adult, Older Adult and Wheelchair Compendia are free to use incl. for commercial purposes; do not change MET values; cite the Compendium (v6). Youth Compendium terms not checked |
 | Apple HealthKit / Android Health Connect | Workouts, heart rate, active energy, menstrual data | Platform APIs (user permission required); device EE accuracy is limited [66, 67] |
 | Strava / Garmin / Polar APIs | Session type, duration, HR, power | Partner APIs, terms vary (not verified here) |
 | IOC REDs CAT2 | Clinical severity tool | For clinicians; Nouri can mirror screening questions, not the diagnosis [40] |
@@ -332,7 +332,7 @@ These items are commonly stated but were **not** confirmed from a source retriev
 - **Unverified:** "No caffeine within 6 h of bedtime" rule. ISSN confirms caffeine harms sleep [49], but the 6 h cut-off was not retrieved.
 - **Unverified:** The EU regulatory status of sports supplements (Directive 2002/46/EC; novel-food rules) and Romanian ANSVSA/MS rules for supplements. Not retrieved.
 - **Unverified:** WADA caffeine monitoring status, the WADA Prohibited List, and Informed Sport / NSF certification details.
-- **Unverified:** Licence terms for the Compendium data on pacompendium.com and for Strava/Garmin/Polar APIs.
+- **Unverified:** Formal licence text for the Compendium (usage notes found in v6) and terms for Strava/Garmin/Polar APIs.
 - **Unverified:** Whether Romanian Orthodox fasting periods have specific sport-nutrition studies; none were retrieved in this area.
 - **Unverified:** Carbohydrate periodisation "fuel for the work required" frameworks (Impey et al.) — not retrieved; only the train-low meta-analysis [12] was.
 

@@ -131,7 +131,7 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 - Endurance/strength in women: REDs screening (missed periods are a warning sign) [69].
 
 **Region**
-- Romania: universal salt iodisation since 2003 (Government Decision 568/2002) [61]; a 2022 draft law proposed repealing it, current status not verified (see Unverified). In a 2016 study of 118 third-trimester pregnant women from endemic and non-endemic areas, median urinary iodine was 206 µg/L (sufficient); bread made with iodised salt was a key source [59], but 47.3% were insufficient in a 2025 Dobrogea sample [60]. So pregnancy iodine is a real topic for Romanian users.
+- Romania: universal salt iodisation since 2003 (Government Decision 568/2002) [61]; it remains in force (30 mg iodine/kg salt, tolerance 25–40 mg/kg); repeal bills in 2022 and 2026 were not adopted (see verification/v5). In a 2016 study of 118 third-trimester pregnant women from endemic and non-endemic areas, median urinary iodine was 206 µg/L (sufficient); bread made with iodised salt was a key source [59], but 47.3% were insufficient in a 2025 Dobrogea sample [60]. So pregnancy iodine is a real topic for Romanian users.
 - Central and Eastern Europe vitamin D consensus: 800-2000 IU/day (20-50 µg) for adults who want to ensure sufficiency [40]. This is above the EFSA AI (15 µg) [74].
 - Fish advice differs: EU (EFSA) per-serving advice vs US FDA "Best Choices" chart [28, 57].
 
@@ -206,7 +206,7 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 
 ## Rules Nouri could implement (if/then)
 
-1. IF sex at birth = female AND age ≥18 AND not postmenopausal THEN iron target = 16 mg/day; ELSE IF adult male OR postmenopausal THEN 11 mg/day [75]. (EFSA values for 12-17 year olds and for pregnancy/lactation were not retrieved; see Unverified.)
+1. IF sex at birth = female AND age ≥18 AND not postmenopausal THEN iron target = 16 mg/day; ELSE IF adult male OR postmenopausal THEN 11 mg/day [75]. IF age 12-17 THEN iron target = 11 mg/day (boys) or 13 mg/day (girls); IF pregnant OR lactating THEN 16 mg/day (EFSA 2015: "the same as for premenopausal women") [75].
 2. IF female AND (trying to conceive OR "could become pregnant") THEN show daily folic acid 400 µg reminder until week 12 of pregnancy [47, 50]. (Week-12 stop point: national practice, Unverified here.)
 3. IF pregnant THEN energy target += 70 (T1) / 260 (T2) / 500 (T3) kcal/day; protein += 1 / 9 / 28 g/day [2, 3].
 4. IF pregnant THEN folate 600 µg DFE, iodine 200 µg, vitamin A 700 µg RE, choline 480 mg, B12 4.5 µg; DHA +100-200 mg; total water +300 mL [76, 77, 9, 10, 11, 13, 78].
@@ -267,9 +267,9 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 
 These items could not be confirmed from a retrieved primary source in this session. Do not use them as hard rules until checked.
 
-- EFSA iron PRI for adolescents 15-17 years and for pregnancy/lactation (believed 16 mg/day; not retrieved).
-- EFSA protein PRI for older adults specifically (believed to be the same 0.83 g/kg; press summary did not state it explicitly).
-- EFSA iodine AI for 15-17 year olds (not retrieved).
+- (Resolved in verification/v5) EFSA iron PRI: boys 12-17 y 11 mg/day; girls 12-17 y 13 mg/day; pregnancy and lactation 16 mg/day (same as premenopausal women).
+- (Resolved in verification/v5) EFSA press release 120209 states the 0.83 g/kg PRI applies to adults "including older adults".
+- (Resolved in verification/v5) EFSA iodine AI 15-17 y: 130 µg/day (11-14 y: 120 µg/day), via BfR restatement; abstract confirms child AIs up to 130 µg/day.
 - US values from secondary tables: iron RDA (8 / 18 / 27 / 9 mg), iodine 220/290 µg, folate 600/500 µg DFE, B12 2.4 µg, choline 550/425 mg, protein ~71 g in pregnancy, calcium 1000/1200 mg in older adults. US adult folate RDA 400 µg DFE and US fibre AI 14 g/1000 kcal were not retrieved at all.
 - IOM 2009 gestational weight gain ranges (not retrieved).
 - The 5%-in-3-months weight-loss threshold in rule 15 (common screening tools; not retrieved in this session).
@@ -280,8 +280,8 @@ These items could not be confirmed from a retrieved primary source in this sessi
 - High-mercury species list for Europe (EFSA statement mentions limiting high-methylmercury species; exact species list not retrieved). FDA "Fish to Avoid" list not retrieved.
 - Romania-specific national pregnancy supplement guidance (Ministry of Health) not retrieved.
 - "Most European countries advise 400 µg folic acid from before conception to week 12": the national policy survey behind this was not retrieved. The 400 µg dose is supported by WHO and the Cochrane review [47, 50]; the exact start and stop timing is not.
-- Current legal status of Romanian HG 568/2002: a 2022 draft law (Senate document found by web search) proposed repealing it; whether it passed was not checked.
-- EFSA caffeine opinion: one EFSA stakeholder slide was reported to list 400 mg/day as acceptable for lactating women, which conflicts with the 200 mg/day in the opinion abstract. This file uses 200 mg/day (the abstract value); full text not re-read.
+- (Resolved in verification/v5) Romanian HG 568/2002 appears still in force (30 mg iodine/kg salt, tolerance 25–40 mg/kg). The 2022 repeal bill was not adopted; the 2026 bill L609/2026 was reportedly rejected by the Senate (Dec 2026). Re-check legislatie.just.ro before stating legal status in the app.
+- EFSA caffeine opinion: one EFSA stakeholder slide was reported to list 400 mg/day as acceptable for lactating women, which conflicts with the 200 mg/day in the opinion abstract. This file uses 200 mg/day, which is the value in the opinion abstract ("Single doses of caffeine and habitual caffeine intakes up to 200 mg consumed by lactating women do not give rise to safety concerns for breastfed infants"); the 400 mg figure is from a slide deck only. PDF still not opened (see verification/v5).
 - "Vitamin C with plant iron" (L21) and "reach a healthy weight before conception" have no retrieved source in this file.
 - Nutrient needs for transgender people on gender-affirming hormones: no reference values found.
 - Network access: www.efsa.europa.eu, efsa.onlinelibrary.wiley.com, ods.od.nih.gov and ueaeprints.uea.ac.uk were blocked from this machine. Allowing them would let a later pass verify the items above.

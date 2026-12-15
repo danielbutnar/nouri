@@ -1,6 +1,6 @@
 # Nouri: from evidence to product
 
-This is the synthesis of Nouri's evidence review. It turns nine area files and one critic review into design decisions.
+This is the synthesis of Nouri's evidence review. It turns eleven area files, one critic review and six verification files into design decisions.
 
 Audience: Daniel. Plain English. Short sentences.
 
@@ -31,7 +31,10 @@ The area files:
 | 07 | [07-region-diet-choices.md](areas/07-region-diet-choices.md) | Romania/EU, Orthodox fasting, vegetarian and vegan diets |
 | 08 | [08-hydration.md](areas/08-hydration.md) | Water intake, heat, exercise, fluid limits |
 | 09 | [09-behaviour-safety-regulation.md](areas/09-behaviour-safety-regulation.md) | Adherence, tracking accuracy, eating-disorder safety, EU law |
+| 10 | [10-pregnancy-diabetes-vegan-refeeding-stones.md](areas/10-pregnancy-diabetes-vegan-refeeding-stones.md) | Gestational diabetes, vegan pregnancy, refeeding risk, kidney-stone diet |
+| 11 | [11-more-medicines-and-support.md](areas/11-more-medicines-and-support.md) | Isotretinoin, antiseizure drugs, corticosteroids, ADHD stimulants, antipsychotics, SSRIs, Romanian support contacts |
 | — | [gaps-and-crosscutting.md](gaps-and-crosscutting.md) | Contradictions between files, stacked cases, missing pieces |
+| — | [verification/](verification/) (v1-v6) | Re-checks of web-only sources behind hard rules (2026-12-15); see section 9.3 |
 
 ---
 
@@ -61,7 +64,7 @@ These are the highest-impact, best-evidenced levers across all goals. They are o
 | 18 | **Iron: the biggest sex gap** | EFSA PRI 16 mg/day for premenopausal women, 11 mg/day for men and postmenopausal women. Supplements only after a blood test. | A: EFSA DRV | 04 V6, L21; 04 Rule 19 |
 | 19 | **A short list of food-drug interactions really matters** | Vitamin K antagonists (keep greens steady), grapefruit with some CYP3A4 drugs, tyramine with MAOIs, potassium with spironolactone and similar drugs, timing rules for levothyroxine, bisphosphonates, some antibiotics and oral semaglutide, salt and fluid with lithium. | Mixed: A for grapefruit-simvastatin PK and several label rules; B/C for others (see section 5) | 06 Summary 1; 06 A1-A26 |
 | 20 | **Caffeine: within EFSA limits and away from bedtime** | 400 mg/day (adults), 200 mg single dose, 200 mg/day in pregnancy and breastfeeding. Stop caffeine about 8-9 hours before bed. | A for EFSA limits; B for timing (meta-analysis of small lab studies) | 01 R18-R20; gaps §1.1 |
-| 21 | **Hydration: modest default, all drinks count, never overdrink** | EFSA drinks about 1.6 L (women) and 2.0 L (men). Coffee, tea and milk count. In sport, overdrinking (hyponatraemia) is the dangerous error; "drink to thirst" is the safe default. | A for EFSA values and sport consensus; B for "all drinks count" (two RCTs in men) | 08 R1, R7, R10-R11; gaps §1.6 |
+| 21 | **Hydration: modest default, all drinks count, never overdrink** | Drinks about 1.6 L (women) and 2.0 L (men), derived as 80% of the EFSA total-water AIs (EFSA estimates 20-30% of water comes from food, so 1.4-1.6 / 1.75-2.0 L). Coffee, tea and milk count. In sport, overdrinking (hyponatraemia) is the dangerous error; "drink to thirst" is the safe default. | A for EFSA values and sport consensus; B for "all drinks count" (two RCTs in men) | 08 R1, R7, R10-R11; gaps §1.6 |
 | 22 | **Older adults need a different default** | More protein, drinks offered proactively (1.6 L women, 2.0 L men), no weight-loss diet unless obese with weight-related problems, and screening for appetite loss. | A/B: ESPEN geriatric guideline, PROT-AGE | 01 R24, R30; 04 L14-L16; 08 R5-R6 |
 | 23 | **Screen for eating-disorder risk before showing numbers** | SCOFF (5 yes/no items, 2+ = positive): sensitivity 84-86%, specificity 80-83% in adults. Weaker in men. Numbers are opt-in. | A for test accuracy; C for the gate itself (USPSTF found screening benefit unproven) | 09 R14-R16; 05 F3 |
 | 24 | **Red flags override every other rule** | Unintentional weight loss (more than 5% in 6 months or more than 10% beyond 6 months, GLIM), dysphagia, GI bleeding, chest pain, severe hypoglycaemia, missed periods in active women. | A for GLIM thresholds as clinical consensus; B as an app referral trigger | gaps §1.5; 05 red flags |
@@ -104,7 +107,7 @@ Two more rules come from the critic review:
 | Conflict | Evidence on each side | Nouri's resolution | Grade |
 |---|---|---|---|
 | **Protein in mid-life: longevity vs strength** | Against high protein: one NHANES analysis (ages 50-65) linked high protein to +75% overall mortality, weaker when protein was plant-based (01 [48]). For: a meta-analysis of 32 cohorts (715,128 people) found total protein linked to slightly *lower* mortality and plant protein lower still (01 [47]). Lifters gain more lean mass at about 1.6 g/kg (02 [18, 78]). | No protein restriction for healthy adults. Lifters get about 1.6 g/kg (range 1.4-2.2). Nudge toward plant protein for everyone. Default cap 2.0 g/kg for general users; up to 2.2 g/kg for resistance-trained users in a deficit; higher only if the user opts in (gaps §1.8; 01 Conflict 3; 02 Conflict 2). | B for the default; C for the cap (app choice) |
-| **Protein: older adult vs kidney disease** | PROT-AGE raises protein after 65 except eGFR below 30 (01 R24). KDIGO 2024 suggests 0.8 g/kg in CKD G3-G5 (from web summaries, 05 C1). These clash at eGFR 30-59. | Anyone who reports CKD of any stage: no raise above 0.8 g/kg; the clinician sets the target. Dialysis: no default at all (gaps §1.3; 05 Rule 15). | C until KDIGO full text is read |
+| **Protein: older adult vs kidney disease** | PROT-AGE raises protein after 65 except eGFR below 30 (01 R24). KDIGO 2024 suggests 0.8 g/kg in CKD G3-G5 (Rec 3.3.1.1, 2C) but also says "in older adults with underlying conditions such as frailty and sarcopenia, consider higher protein and calorie dietary targets" (PP 3.3.1.5). These clash at eGFR 30-59. | Anyone who reports CKD of any stage: no automatic raise above 0.8 g/kg (app safety choice, stricter than KDIGO); if older and frail or sarcopenic, prompt the user to ask their clinician for a higher target. Dialysis: no default at all (gaps §1.3; 05 Rule 15). | B/C (KDIGO 2C; practice point C; confirmed via index extracts, v1-kidney-stones.md) |
 | **Protein in a deficit: athletes vs GLP-1/obesity advisory** | ISSN: 2.3-3.1 g/kg (2017) or 1.9-3.2 g/kg (2026) for lean trained people cutting (02 C2). GLP-1 advisory: avoid prolonged intake at or above 2 g/kg/day (03 Conflict 4). Different populations. | Lean, trained, healthy: higher range allowed. Obesity: compute on adjusted weight or fat-free mass (03 Rule 14). Never high protein with kidney disease. | B/C |
 | **Fat loss vs endurance and strength performance** | Deficits risk low energy availability and muscle loss (02 F1-F7; 03 R8). | Loss capped at 1% body weight per week, 0.7% if lean and lifting. Protect carbohydrate around key sessions. Warn if carbohydrate falls below 3 g/kg, protein below 1.2 g/kg or fat below 0.5 g/kg in daily trainers (02 Rules 18, 22; 03 Rule 9). REDs symptoms stop the deficit (02 Rule 20). | B for rate; C for floors |
 | **Endurance carbohydrate vs "limit sugars"** | In-session fuel of 30-90 g/h is mostly sugars (02 B2-B3). WHO free sugars below 10% (01 R13). | Count in-session sport fuel separately from everyday free-sugar nudges. Sugar nudges apply to daily eating, not to fuel during long sessions. | C (app choice; no source addresses this directly) |
@@ -164,7 +167,7 @@ Store all health data locally by default, with separate explicit consent per cat
 | Insulin, sulfonylurea, SGLT2 inhibitor, GLP-1 detail and dose | Diabetes or weight medicine reported | Hypoglycaemia rules; ketogenic block; GLP-1 mode | 05 Rules 3-7; 03 Rule 21 |
 | Timing of key medicines (levothyroxine, bisphosphonate, oral semaglutide, rivaroxaban, lithium, weekly methotrexate day) | Those medicines reported | Timing reminders | 06 inputs |
 | Supplements and doses (incl. herbal products, teas) | Any supplement or interaction feature | Upper-limit stacking; supplement-drug rules | 06 inputs; 06 Rule 25 |
-| Alcohol (drinks per week, binge days) | Liver disease, diabetes on insulin or sulfonylurea, VKA, metronidazole, MAOI, gout, pregnancy, or longevity goal | Alcohol rules | 01 inputs; 06 inputs |
+| Alcohol (drinks per week, binge days) | Liver disease, diabetes on insulin or sulfonylurea, metformin (SmPC: alcohol intoxication raises lactic acidosis risk, especially with fasting), VKA, metronidazole, MAOI, gout, pregnancy, or longevity goal | Alcohol rules | 01 inputs; 06 inputs |
 | Usual bedtime and wake time | Caffeine or sleep features | Caffeine cut-off | 01 inputs |
 | Kidney stones history | Hydration features | 2.5-3.0 L/day target | 08 Rule 6 |
 | Pre-pregnancy weight, trimester or due date | Pregnant | Weight-gain range; trimester increments | 04 inputs |
@@ -260,7 +263,7 @@ Each rule is a record with (05 "Safety design"):
 
 - Source ID and year, evidence grade, population, exclusions.
 - Which fields a clinician can override.
-- A "last reviewed" date. ADA updates every January, so ADA rules need an annual review job.
+- A "last reviewed" date. ADA updates every January, so ADA rules need an annual review job. The 2027 Standards (Diabetes Care 2027;50 Suppl 1) are already published; ADA-based rules (A1–A11, F4) cite 2026 and should be re-checked against 2027.
 - The phrase "supports, does not replace, your doctor" and a link to the source.
 - A severity: **nudge** (gentle suggestion), **warn** (clear message), **block** (refuse and refer) (01 Rules).
 
@@ -270,10 +273,10 @@ Examples below are concrete. Unless marked, numbers are the area file's.
 
 ### 5.2 Targets
 
-1. **Protein by age and goal.** IF age 65+ AND no CKD THEN protein at least 1.0 g/kg (1.2 if active; 1.2-1.5 if ill). IF CKD of any stage THEN no raise above 0.8 g/kg; clinician sets it. (04 Rule 12; gaps §1.3.) Grade A/B for older adults; C for the CKD merge.
+1. **Protein by age and goal.** IF age 65+ AND no CKD THEN protein at least 1.0 g/kg (1.2 if active; 1.2-1.5 if ill). IF CKD of any stage THEN no automatic raise above 0.8 g/kg (KDIGO 2024 Rec 3.3.1.1, 2C, for G3-G5; KDIGO 2022 Rec 3.1.1, 2C, for diabetes plus CKD at any non-dialysis stage; otherwise an app safety choice); the clinician sets it. IF CKD AND older AND frail or sarcopenic THEN say "ask your clinician whether you need a higher protein target" (KDIGO PP 3.3.1.5 says consider higher targets; no number). (04 Rule 12; gaps §1.3; verification/v1.) Grade A/B for older adults; B/C for the CKD rule.
 2. **Fat-loss deficit.** IF goal is fat loss AND no hard stop THEN target = estimated TDEE − 500 kcal (range 500-750), never below 1,200 kcal (women) or 1,500 kcal (men) without supervision. IF target falls below 1,200 (women) or 1,800 (men) THEN add a micronutrient check. (03 Rules 5-7.) Grade A for the deficit; C for floors.
 3. **Daily carbohydrate for endurance.** IF planned training today is about 1 h moderate THEN 5-7 g/kg; 1-3 h moderate-to-high THEN 6-10 g/kg; 4+ h THEN 8-12 g/kg. (02 Rules 1-3.) Grade A.
-4. **Iron by sex and life stage.** IF female, 18+, not postmenopausal THEN 16 mg/day; ELSE 11 mg/day. (04 Rule 1.) Grade A.
+4. **Iron by sex and life stage.** IF female, 18+, not postmenopausal THEN 16 mg/day; IF pregnant or breastfeeding THEN 16 mg/day; IF age 12-17 THEN 11 mg/day (boys) or 13 mg/day (girls); ELSE 11 mg/day. (04 Rule 1; verification/v5.) Grade A.
 5. **Pregnancy increments.** IF pregnant THEN energy +70 / +260 / +500 kcal/day by trimester; protein +1 / +9 / +28 g/day; folate 600 µg DFE; iodine 200 µg; B12 4.5 µg; choline 480 mg; DHA +100-200 mg. (04 Rules 3-4.) Grade A.
 
 ### 5.3 Food choices
@@ -288,16 +291,16 @@ Examples below are concrete. Unless marked, numbers are the area file's.
 
 All medicines are matched by INN and ATC code, not by brand (06 Summary 11).
 
-1. **Vitamin K antagonists** (acenocoumarol, warfarin, phenprocoumon). Show "keep greens steady, do not avoid them". Block any vitamin K or K2 supplement and flag multivitamins with vitamin K. IF the user turns on an Orthodox or other fasting calendar THEN show once at the start and once at the end: "Big diet changes can change your INR. Tell your anticoagulation clinic." Do not apply this rule to DOACs. (06 Rules 1-2; gaps §2.2.) Grade C for "keep steady"; B for the K2 block.
+1. **Vitamin K antagonists** (acenocoumarol, warfarin, phenprocoumon). Show "keep greens steady from week to week; avoid sudden big changes or very large amounts". Advise avoiding cranberry juice and supplements. IF the user also starts semaglutide THEN say "tell your anticoagulation clinic" (EMA PSUSA 2024: INR may fall). Block any vitamin K or K2 supplement and flag multivitamins with vitamin K. IF the user turns on an Orthodox or other fasting calendar THEN show once at the start and once at the end: "Big diet changes can change your INR. Tell your anticoagulation clinic." Do not apply this rule to DOACs. (06 Rules 1-2; gaps §2.2.) Grade B for "avoid sudden changes or very large amounts" and for cranberry (label wording, search extracts, verification/v3); C for the "keep steady" mechanism; B for the K2 block and the semaglutide note (EMA PSUSA, extract).
 2. **Grapefruit.** IF the drug is on the grapefruit list (at least simvastatin, lovastatin, felodipine, ciclosporin; full list from a licensed database) AND the user logs grapefruit, pomelo or Seville orange THEN alert. Do not suggest spacing doses: the effect lasts more than 24 hours. (06 Rule 5; 06 A6.) Grade A.
-3. **Potassium salt substitutes (merged rule).** Hard block for: CKD any stage, potassium-sparing diuretics, MRAs (spironolactone, eplerenone, finerenone), potassium supplements, trimethoprim, known high potassium, heart failure. ACE inhibitor or ARB without CKD: do not suggest; "ask your doctor first". Everyone else: may mention it after first cutting total salt. Also excluded by WHO: pregnancy and children. (gaps §1.4; 01 R3.) Grade C for the merge.
+3. **Potassium salt substitutes (merged rule).** Hard block for: CKD any stage, potassium-sparing diuretics, MRAs (spironolactone, eplerenone, finerenone), potassium supplements, trimethoprim, known high potassium, heart failure. ACE inhibitor or ARB without CKD: do not suggest; "ask your doctor first". Everyone else: may mention it after first cutting total salt. Pregnancy and children: do not suggest. WHO 2025 makes no recommendation for them (its conditional recommendation covers adults in the general population only), so this block is an app choice. Do not suggest it for family meals if anyone in the household is at risk of high potassium (WHO). (gaps §1.4; 01 R3; verification/v5, WHO PDF not opened.) Grade C for the merge.
 4. **MAOIs and linezolid.** Turn on a tyramine filter: aged cheese, cured or fermented meats, tap beer, large amounts of soy sauce, spoiled leftovers. (06 Rule 6.) Grade B.
-5. **SGLT2 inhibitors.** IF the user picks very low-carb or ketogenic AND takes an SGLT2 inhibitor THEN block: "Ask your doctor first. This combination can cause ketoacidosis." Also block "train low" plans. (05 Rule 3; gaps §2.1.) Grade C (case reports and mechanism).
+5. **SGLT2 inhibitors.** IF the user picks very low-carb or ketogenic AND takes an SGLT2 inhibitor THEN block: "Ask your doctor first. This combination can cause ketoacidosis." Also block "train low" plans. (05 Rule 3; gaps §2.1; 06 A27.) Grade B for the ketogenic block (US Jardiance label names "ketogenic diet"; ADA "should be avoided"). Grade A for warning on fasting, restricted food intake, severe dehydration and alcohol (EU SmPC 4.4, search extract).
 
 ### 5.5 Timing
 
-1. **Levothyroxine.** Tablet on waking with water; food and coffee 30-60 min later; calcium, iron, magnesium, antacids and soy 4 h apart. Consistency matters more than clock time; bedtime dosing is an option with the doctor's agreement. (06 Rule 9; 05 E3.) Grade B at most until the SmPC is opened (gaps §1.9).
-2. **Oral bisphosphonates.** Plain water only, upright, at least 30 min before any food, drink or medicine. Coffee or orange juice cut absorption about 60%. (06 Rule 10; 06 A14.) Grade A (B until the SmPC is opened, gaps §3).
+1. **Levothyroxine.** Tablet on waking with water; food and coffee at least 30 min later (EU label: "at least half an hour before breakfast"; 30-60 min is US wording); calcium, iron, magnesium and antacids at least 4 h apart (UK SmPC: 4-5 h); soy and coffee also kept apart (not in EU SmPC excerpts; grade C for coffee). Consistency matters more than clock time; bedtime dosing is an option with the doctor's agreement. (06 Rule 9; 05 E3.) Grade B (UK SmPC search extracts, verification/v3; gaps §1.9).
+2. **Oral bisphosphonates.** Plain water only, upright, at least 30 min (alendronate, risedronate) or 60 min (ibandronate tablet) before any food, drink or medicine. Coffee or orange juice cut absorption about 60%. (06 Rule 10; 06 A14.) Grade A for the alendronate absorption data (Gertz 1995); B for the label timing (search extracts, verification/v3; SmPC not opened).
 3. **Fluoroquinolones and tetracyclines.** For the course: flag dairy, calcium-fortified drinks and mineral supplements near the dose. Ciprofloxacin with milk or yoghurt: absorption down 30-36%. (06 Rule 11; 06 A13.) Grade B. The exact window per drug is unverified.
 4. **Caffeine and sleep.** IF last caffeine is less than about 8-9 hours before usual bedtime AND the user reports poor sleep THEN suggest an earlier cut-off. (01 Rule 14; gaps §1.1.) Grade B.
 5. **Medicine schedule clashes.** IF the user has two or more medicines with timing rules that may clash (for example levothyroxine plus a bisphosphonate) THEN do not build a timetable. Say "ask your pharmacist for a schedule". (gaps §2.5.) Grade C.
@@ -305,7 +308,7 @@ All medicines are matched by INN and ATC code, not by brand (06 Summary 11).
 ### 5.6 Hydration
 
 1. **Clinician limit wins.** IF a clinician-set fluid limit exists THEN target = that limit; disable all "drink more" prompts, heat boosts and streaks. IF heart failure, dialysis, SIAD or cirrhosis with ascites is reported without a limit THEN set no target. (08 Rules 1-2.) Grade A/C.
-2. **Default by region.** EU: drinks 1.6 L (women) / 2.0 L (men), shown as total water 2.0 / 2.5 L. US: NAM 2.2 / 3.0 L drinks. Pregnancy +0.3 L; breastfeeding +0.6-0.7 L. (08 Rules 3-4; gaps §1.6.) Grade A.
+2. **Default by region.** EU: drinks 1.6 L (women) / 2.0 L (men), shown as total water 2.0 / 2.5 L. US: NAM 2.2 / 3.0 L drinks. Pregnancy +0.3 L; breastfeeding +0.6-0.7 L. (08 Rules 3-4; gaps §1.6.) Grade A for EFSA total water (2.0 / 2.5 L, +300 / +700 mL; verification/v5). The drinks split is derived as 80% of total water, not an EFSA value: grade B.
 3. **Older adults.** IF 65+ THEN spaced prompts with meals, floor of 1.6 L (women) / 2.0 L (men) unless rule 1 applies, and hide the urine-colour feature. (08 Rule 5.) Grade B.
 4. **Exercise.** IF no sweat test THEN "drink when thirsty; do not drink so much that you gain weight". IF pre/post weights are logged THEN compute sweat rate; warn if the user gained weight. (08 Rules 10-11.) Grade A.
 5. **Hard cap.** No suggestion above 1.0 L in any hour (Nouri cap) or about 11 L in a day. Heat prompts add "ask your pharmacist whether your doses need review" for diuretics, ACE inhibitors/ARBs, anticholinergics or antipsychotics. (08 Rules 9, 14.) Grade C.
@@ -322,9 +325,9 @@ All medicines are matched by INN and ATC code, not by brand (06 Summary 11).
 
 1. **Unintentional weight loss.** IF the user did not try to lose weight AND lost more than 5% in 6 months or more than 10% over a longer time THEN stop any deficit and show "see your doctor". For over-65s, an earlier soft nudge at 5% in 3 months (app choice). (gaps §1.5.) Grade A for the GLIM thresholds; B as a trigger.
 2. **Missed periods.** IF a training woman reports no period for more than 90 days (not pregnant, breastfeeding, menopausal or on an LNG-IUS) THEN pause deficit advice and show "see a doctor". (02 Rule 20; gaps §1.11.) Grade A.
-3. **Hypoglycaemia.** IF on insulin or a sulfonylurea AND glucose below 70 mg/dL (3.9 mmol/L) THEN show the 15-15 rule. IF below 54 mg/dL (3.0 mmol/L) or confusion THEN urgent alert, "call 112 if unconscious". (05 Rules 5-6.) Grade B until the ADA source is opened (gaps §3).
+3. **Hypoglycaemia.** IF on insulin or a sulfonylurea AND glucose below 70 mg/dL (3.9 mmol/L) THEN show the 15-15 rule. IF below 54 mg/dL (3.0 mmol/L) THEN treat as above with a stronger warning (Level 2). IF confusion, seizure, unconsciousness or needing help (Level 3, no glucose threshold) THEN urgent alert, "call 112 if unconscious". (05 Rules 5-6.) Grade A for the level definitions (ISPAD 2022 full text; ADA by snippet); B for the 15–20 g dose (ADA 2026/2027 Section 6 full text still not opened; see verification/v2-diabetes.md).
 4. **Eating-disorder signals.** IF SCOFF 2+ OR purging, laxative misuse, compensatory exercise, or the user says they feel controlled by the app THEN hide numbers, pause deficits, show support resources, suggest a GP. (09 Rules 3-4; 09 red flags.) Grade C.
-5. **Very low intake.** IF intake has been very low for more than about 5 days, or SCOFF is positive, THEN do not raise targets quickly (refeeding risk); refer. (gaps §4.1.) Grade C; NICE criteria not retrieved.
+5. **Very low intake / refeeding risk.** IF any NICE CG32 single criterion (BMI <16; unintentional weight loss >15% in 3-6 months; little or no intake >10 days) OR two or more of (BMI <18.5; weight loss >10% in 3-6 months; little or no intake >5 days; alcohol misuse or insulin/chemotherapy/antacids/diuretics) OR any ASPEN 2020 significant-risk criterion is met, OR SCOFF is positive with any low-intake signal, THEN freeze energy targets, never generate a refeeding plan, and refer for blood tests. (10 Rules 12-17; NICE criteria via peer-reviewed reproductions [10 R10, R12].) Grade C (consensus criteria).
 
 ---
 
@@ -401,8 +404,8 @@ This is interpretation of law from secondary sources. The fact-checker could not
 | Topic | Personal, unpublished build (Daniel only) | Published build (app store, even free) |
 |---|---|---|
 | **Medical device law (MDR Rule 11)** | A tool used only by its developer is likely not "placed on the market" (interpretation, unverified). | Software giving information used for diagnostic or therapeutic decisions is at least class IIa. Likely device features: individual therapeutic targets for a diagnosed disease, insulin or carb dosing support, medication-dose-dependent diet rules, symptom-based diagnosis, lab interpretation for treatment. Grey zone: general guideline information filtered by a condition the user reports. Options per feature: remove, reframe as general information plus "agree your target with your doctor", or CE-mark (09 Rule 14). |
-| **GDPR** | Household exemption may apply (interpretation, unverified). | Health data are special-category. Explicit, granular, revocable consent per category. Local-first storage. Romania's digital consent age is 16. A DPIA before launch (09 R21; GDPR section). |
-| **EU AI Act** | Not relevant for personal use. | Tell users they are talking to an AI (Art. 50(1), from 2 August 2026). A lifestyle chatbot is not high-risk unless it is itself a class IIa+ device (09 R22). |
+| **GDPR** | Household exemption may apply (interpretation, unverified). | Health data are special-category. Explicit, granular, revocable consent per category. Local-first storage. Romania's digital consent age is 16 (GDPR default; a stricter "Digital Age of Majority" bill passed the Senate in October 2025 but was not found promulgated, v6). A DPIA before launch (09 R21; GDPR section). |
+| **EU AI Act** | Not relevant for personal use. | Tell users they are talking to an AI (Art. 50(1), from 2 August 2026). A lifestyle chatbot is not high-risk unless it is itself a class IIa+ device (09 R22). Annex III health entries (public benefits, health/life insurance pricing, emergency triage) do not cover a consumer nutrition app (v6). |
 | **Food claims law** | Not relevant. | Never say a food prevents, treats or cures disease; never promise a rate or amount of weight loss. Whether this binds an app that sells no food is unsettled; follow it anyway (09 R23). |
 | **European Health Data Space** | Not relevant. | Do not claim interoperability with health records unless ready to comply (09 EHDS section). |
 | **Romania** | — | ANMDMR is the competent authority for devices. Romania reportedly had no notified body as of late 2024 (unverified) (09 [66]). |
@@ -419,9 +422,9 @@ Licences below are as reported by the area files. Several were not re-checked by
 
 | Source | What | Licence (as reported) | Recommendation | Source |
 |---|---|---|---|---|
-| Open Food Facts | Barcode, ingredients, nutrients, Nutri-Score, NOVA, allergens; many Romanian products | Database ODbL (share-alike), contents DbCL, images CC BY-SA; read API about 100 requests/min | **Primary source for packaged food.** Plan for share-alike if Nouri adapts and redistributes the database. Crowd data: quality varies | 07 [55]; 09 [68] |
-| ANSES CIQUAL (France) | About 3,000 generic foods | Open licence (Etalab; exact version unverified) | **Primary source for generic EU foods** | 07 [57] |
-| USDA FoodData Central | Full nutrient profiles incl. water and phylloquinone (vitamin K) | Public domain / CC0; API key, about 1,000 requests/hour | **Fallback for nutrients missing in CIQUAL** (e.g. vitamin K for VKA users). Beware: US grains are folic-acid fortified | 07 [56]; gaps §5 |
+| Open Food Facts | Barcode, ingredients, nutrients, Nutri-Score, NOVA, allergens; many Romanian products | Database ODbL (share-alike), contents DbCL, images CC BY-SA; API about 100 requests/min for product reads and 10/min per IP for searches (v6) | **Primary source for packaged food.** Plan for share-alike if Nouri adapts and redistributes the database. Crowd data: quality varies | 07 [55]; 09 [68] |
+| ANSES CIQUAL (France) | About 3,000 generic foods | Free open access; source citation mandatory; licence name not found (Etalab unconfirmed, v6). Current version: Ciqual 2025 (published 19 Nov 2025) | **Primary source for generic EU foods** | 07 [57] |
+| USDA FoodData Central | Full nutrient profiles incl. water and phylloquinone (vitamin K) | Public domain / CC0; API key, about 1,000 requests/hour per IP (confirmed, v6) | **Fallback for nutrients missing in CIQUAL** (e.g. vitamin K for VKA users). Beware: US grains are folic-acid fortified | 07 [56]; gaps §5 |
 | EFSA EU food composition database | 16+ harmonised national databases | Open access planned mid-2026; release not confirmed | Watch for release | 07 [62] |
 | EuroFIR FoodEXplorer | About 40 national databases | Membership needed | Not first choice | 07 [61] |
 | Frida (Denmark) | Danish table | Licence not confirmed | Check before use | 07 [60] |
@@ -448,21 +451,21 @@ No area file found a licensed recipe dataset. Recommended approach:
 
 | Source | What | Access (as reported) | Recommendation | Source |
 |---|---|---|---|---|
-| WHO ATC/DDD Index | ATC codes for active substances; yearly update | Free lookup; commercial embedding terms need checking | **Core identity model:** INN + ATC + strength + form + country + local brand | 06 [75] |
-| ANMDMR Nomenclator (Romania) | Every medicine authorised in Romania, with SmPC (RCP) and leaflet PDFs | No bulk export or API confirmed | **Romanian brand-to-INN mapping.** Ask ANMDMR about data access | 06 [79] |
+| WHO ATC/DDD Index | ATC codes for active substances; yearly update | Free lookup; yearly update each January; cite the WHO Collaborating Centre. Machine-readable file and commercial embedding terms not verified: ask whocc@fhi.no (v4) | **Core identity model:** INN + ATC + strength + form + country + local brand | 06 [75] |
+| ANMDMR Nomenclator (Romania) | Every medicine authorised in Romania, with SmPC (RCP) and leaflet PDFs | No bulk export, API, update frequency or reuse terms found (v4). RCP and leaflet PDFs at anm.ro/_/_RCP/ and anm.ro/_/_PRO/. Centrally authorised products: use EMA "_ro" product information | **Romanian brand-to-INN mapping.** Ask ANMDMR about data access | 06 [79] |
 | CNAS / Ministry of Health lists (HG 720/2008) | Reimbursed medicines by INN (DCI) with ATC | Public PDFs | Supplementary Romanian mapping | 06 [79] |
 | EMA EPARs and SPOR/PMS | EU product data; SmPC sections 4.2 and 4.5 | Public; PMS API announced for 2026 (dates may move) | EU mapping and food-timing text | 06 [78, 81] |
-| RxNorm / RxNav | US names and ingredients; RxClass links to ATC | Free APIs; full download needs a free UMLS licence | US users | 06 [76] |
-| openFDA drug labels | US labels incl. interaction text | Free API key; CC0 reported in a secondary source | US users | 06 [77] |
+| RxNorm / RxNav | US names and ingredients; RxClass links to ATC | Free APIs (20 requests/s per IP; getProprietaryInformation needs a UMLS licence; cache 12-24 h); full download needs a free UMLS licence (v4) | US users | 06 [76] |
+| openFDA drug labels | US labels incl. interaction text | Free API key; 240 requests/min and 120,000/day per key; CC0 1.0 (open.fda.gov/license, v4) | US users | 06 [77] |
 | Interaction knowledge | — | Licensed clinical database (cost not assessed) | **Do not build a full interaction database.** Use the curated short list in 06 table A, plus a licensed database for production | 06 data sources |
 
-Note: ATC codes quoted in 06 (e.g. B01AA07 for acenocoumarol) were from memory and must be checked in the WHO index (06 Unverified).
+Note: ATC codes for the medicines in 06 were checked against the WHO ATC/DDD Index 2026 by search extract (verification/v4-smpc-b-atc.md); aliskiren is still open. Store ATC per product and refresh yearly.
 
 ### 7.4 Prices
 
 | Source | What | Licence (as reported) | Recommendation | Source |
 |---|---|---|---|---|
-| Monitorul Prețurilor (Competition Council, run by GS1) | Retail food prices from major chains, updated at least weekly | Public site and app; no open-data licence found | **Ask for permission or a data agreement** before reuse | 07 [64] |
+| Monitorul Prețurilor (Competition Council; data uploaded by partner retailers; GS1 role unconfirmed in v6) | Retail food prices from major chains, updated at least weekly | Public site and app; no open-data licence found | **Ask for permission or a data agreement** before reuse | 07 [64] |
 | INS Romania CPI | Monthly food price indices | Public statistics | Use for trends, not item prices | 07 [63] |
 | Retailer websites | Item prices | Scraping may breach site terms; the CJEU Ryanair ruling lets owners restrict use by contract | **Avoid scraping** without legal review | 07 [65] |
 
@@ -473,10 +476,10 @@ Note: ATC codes quoted in 06 (e.g. B01AA07 for acenocoumarol) were from memory a
 | Orthodox fasting calendar | Romanian Patriarchate (basilica.ro); compute Easter yearly; Old Calendar users differ by 13 days | Not re-verified | 07 [27]; gaps §5 |
 | Ramadan dates | Must be computed | Source unverified | gaps §5 |
 | Weather and heat alerts | National meteorological administration or open weather APIs | Licence to check; Romanian heat-code thresholds not retrieved | 08 data sources |
-| Exercise energy | 2024 Adult and Older Adult Compendium of Physical Activities (1,114 activities) | Licence not checked | 02 [69] |
+| Exercise energy | 2024 Adult and Older Adult Compendium of Physical Activities (1,114 activities) | pacompendium.com: Adult, Older Adult and Wheelchair Compendia free to use incl. commercially; do not alter MET values; cite the Compendium (v6; no formal licence text found) | 02 [69] |
 | Wearables | Apple HealthKit, Android Health Connect; Strava, Garmin, Polar APIs | Platform permissions; partner terms vary. Device calorie estimates are poor | 02 data sources; 02 I3 |
 | Reference values | EFSA DRV Finder and opinions | Public; reuse terms not checked | 04 data sources |
-| Screening tools | SCOFF, ESP, LEAF-Q, LEAM-Q | Reuse terms not checked | 09 data sources; 02 data sources |
+| Screening tools | SCOFF, ESP, LEAF-Q, LEAM-Q | No reuse licence found for SCOFF (v6): ask BMJ or the authors before public release. Others not checked | 09 data sources; 02 data sources |
 | Claims wording | EU Register of nutrition and health claims | Public | 09 data sources |
 | Allergens and gluten-free | Reg. 1169/2011 Annex II; Reg. 828/2014 | EU law, free | 05 data sources |
 
@@ -499,9 +502,9 @@ These are decisions the research cannot make for you.
 11. **Storage and AI.** Local-only, or cloud sync? Will a third-party AI model process photos or chat? Each needs its own consent.
 12. **Paid data.** Budget for a licensed drug-interaction database, Monash FODMAP data, or a price-data agreement?
 13. **Clinical review.** Will a clinician or dietitian review the rule packs before they go live? Who signs off on red-flag wording?
-14. **Verification sprint.** Before coding hard rules, will you re-open the unverified sources in section 9.2 (KDIGO 2024, ADA hypoglycaemia, key SmPCs, EAU stones, WHO 2025 salt substitutes, EU legal texts)?
+14. **Verification sprint.** A first sprint (2026-12-15, section 9.3) re-checked the section 9.2 items, but mostly through search-engine extracts and PubMed: the primary hosts (KDIGO, EAU, ADA journal pages, EMA, EMC, ANMDMR, WHO, EFSA, EUR-Lex) were blocked by this environment's network settings. Will you allow those hosts (or open the documents yourself) before hard rules are coded?
 15. **Price-aware recipes.** Is cost a core feature (needs a data agreement) or a later extra?
-16. **Uncovered groups.** Gestational diabetes, refeeding risk, isotretinoin, antiepileptics, corticosteroids, ADHD stimulants and antipsychotics are not researched (gaps §4, §7). Block these users from specific advice until researched, or research them first?
+16. **Newly covered groups.** Gestational diabetes, refeeding risk, vegan pregnancy and the kidney-stone diet are now in area 10; isotretinoin, antiseizure drugs, corticosteroids, ADHD stimulants, antipsychotics and SSRIs in area 11. The area 11 label sources (SmPCs) and all Romanian helpline details are still unopened. Give these users only general advice plus the area 10/11 safety warnings until the labels are opened and the helplines are called?
 17. **Wearables.** Which integrations first (HealthKit, Health Connect, Garmin, Strava)? Device calories will be shown as rough ranges.
 
 ---
@@ -531,11 +534,11 @@ From gaps §7 and the area files' Unverified sections:
 
 1. KDIGO 2024 CKD protein, sodium and potassium numbers (05 C1; gaps §1.3).
 2. ADA hypoglycaemia levels and the Riddell 2017 exercise-diabetes numbers (05 A9, A11).
-3. SmPCs for levothyroxine, bisphosphonates, VKAs (incl. Romanian Trombostop), metformin, SGLT2 inhibitors, spironolactone, lithium, tirzepatide, oral semaglutide (06 fact-check "Remaining limitations").
+3. SmPCs for levothyroxine, bisphosphonates, VKAs (incl. Romanian Trombostop), metformin (06 fact-check "Remaining limitations"). SGLT2 inhibitors, spironolactone, eplerenone, lithium, tirzepatide, oral semaglutide and rivaroxaban were checked by search extract in v4; full EU SmPC read (EMA) still needed for the EU Mounjaro 4.5 text and EU SGLT2 4.4 wording.
 4. EAU kidney-stone fluid targets and KDIGO ADPKD fluid advice (08 R16, R19).
 5. WHO 2025 salt-substitute guideline: one verified citation for all files (gaps §1.4).
 6. EU legal texts: MDR Rule 11 and Recital 19, MDCG 2019-11 Rev.1, AI Act Art. 50 dates, GDPR articles, Romanian consent age (09 Unverified).
-7. ATC codes and the ANMDMR data access route (06 Unverified).
-8. Romanian iodised-salt law status (HG 568/2002) and Romanian salt intake (04, 07 Unverified).
+7. ANMDMR Nomenclator machine-readable access and reuse terms; WHO ATC commercial terms; EMA API Terms and Conditions (v4: ATC codes themselves now verified).
+8. Romanian iodised-salt law status (HG 568/2002) and Romanian salt intake: partly resolved in verification/v5 (law appears in force, 30 mg/kg; intake about 11.5 g/day from secondary sources). Still needs the legislatie.just.ro text and the SEPHAR primary paper.
 9. All data licences: Open Food Facts, CIQUAL, USDA, Compendium, SCOFF, Monitorul Prețurilor (07, 09 Unverified).
-10. Not yet researched at all: gestational diabetes, refeeding criteria, pregnancy in vegans, isotretinoin, antiepileptics, corticosteroids, stimulants, antipsychotics, kidney-stone diet beyond fluid, Romanian eating-disorder helplines (gaps §4, §7).
+10. Not yet researched at all: isotretinoin, antiepileptics, corticosteroids, stimulants, antipsychotics, Romanian eating-disorder helplines (gaps §4, §7). Gestational diabetes, refeeding criteria, pregnancy in vegans and kidney-stone diet beyond fluid are now in 10-pregnancy-diabetes-vegan-refeeding-stones.md (NICE NG3, ADA 2026 Section 15, FIGO 2015, EAU and AUA 2026 full texts still not opened).

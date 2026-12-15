@@ -13,7 +13,7 @@ All sources were retrieved in this session (December 2026), through PubMed (abst
 ## Summary (one screen)
 
 1. **Change one keystone behaviour at a time, small and specific, then stack.** Small-change programmes prevent weight gain (−0.7 kg vs control at programme end; A, but only 2 of 21 trials had low risk of bias). They do **not** produce more weight loss than standard programmes [1]. Sequential and simultaneous multi-behaviour programmes perform about the same [12, 14]. So the case for one change at a time rests on burden, self-efficacy and retention, not on bigger effects.
-2. **Habit formation is the engine for lasting change.** Use the same cue, same context, every day, a behaviour the person chose and enjoys. Habit leaflets beat usual care in primary care (−0.87 kg at 3 months, B) [3], and both "make new habits" and "break old habits" programmes kept weight off at 12 months (uncontrolled follow-up) [6]. Pleasure and intrinsic motivation make each repetition count more [10]. Expect about 2 months per habit, with wide spread (4–335 days) [7].
+2. **Habit formation is the engine for lasting change.** Use the same cue, same context, every day, a behaviour the person chose and enjoys. Habit leaflets beat usual care in primary care (−0.87 kg at 3 months, B) [3], and both "make new habits" and "break old habits" programmes kept weight off at 12 months (uncontrolled follow-up) [6]. Pleasure and intrinsic motivation made each repetition count more in one exploratory study (flossing, vitamin C) [10]. Expect about 2 months per habit, with wide spread (4–335 days) [7]; "21 days" is a myth.
 3. **Plan with "If [cue], then I will [replacement]".** Never use "if [cue], then I won't [old habit]". If-then plans for *adding* healthy foods: d ≈ 0.33–0.51. For *cutting* unhealthy foods: d ≈ 0.18–0.29 [15, 16]. Negation plans ("then I won't eat chips") **ironically strengthened** the old habit in lab studies [21]. Replacement is the default.
 4. **Engineer the home before relying on willpower.** A home-environment programme beat standard behavioural weight loss at 6 months, but not at 18 months [51]. Reducing high-energy foods at home tracked with child weight outcomes [53]. Nudges look strong for food (d = 0.66 unadjusted) but shrink toward zero after correction for publication bias [49, 50]. Treat home restructuring as the person's own choice architecture: helpful, cheap, not magic.
 5. **Cravings are learned cues. Teach people to ride them out, not fight them.** Craving and cue reactivity predict eating (r = 0.33) [23]. Mindfulness and decentering lower craving intensity a little (g = 0.28, low certainty) [24] and sweet intake (g = −0.39) [25]. Short-term selective deprivation raises craving for the banned food [38, 39], while longer moderate energy restriction lowers cravings, including for sweets and fast food [37]. Avoid "forbidden food" rules. Shrink and replace.
@@ -21,7 +21,7 @@ All sources were retrieved in this session (December 2026), through PubMed (abst
 7. **Autonomy support beats persuasion.** SDT-informed interventions produce small-to-moderate behaviour gains, mediated by autonomous motivation [71]. MI adds little or nothing over equally intensive programmes for weight (−0.18 to −1.36 kg, NS) [67, 68]. Borrow MI's *spirit* (ask, reflect, let the user decide). Don't build a costly "MI chatbot" expecting weight effects.
 8. **Diagnose with COM-B, then pick the technique.** Is the barrier capability (doesn't know how to cook a quick dinner), opportunity (vending machine at work, partner buys sweets) or motivation (habit, emotions, low value)? The Behaviour Change Wheel maps each deficit to intervention functions [62]. This is the method; the evidence that "theory-based" alone helps is weak [64].
 9. **Identity is an output, not an input.** Identity as a "healthy eater" correlates with maintaining weight loss [73] and with healthier diet [74, 75]. The famous one-word identity nudge ("be a voter") **failed to replicate** [77, 78]. Let identity grow from evidence of repeated action ("you've had a home breakfast 23 times this month"). Don't label people.
-10. **Safety.** Never use "good/bad food", "cheat", forbidden lists, guilt or weight-loss streaks. Rigid rules go with binge eating; flexible control goes with better weight outcomes [84]. All ED gates from area 09 apply before any reduction goal.
+10. **Safety.** Never use "good/bad food", "cheat", forbidden lists, guilt or weight-loss streaks. Rigid rules go with binge eating; flexible control goes with better weight outcomes [84], though flexible restraint was also linked to binge severity in one cross-sectional sample [85] (correlational, C). All ED gates from area 09 apply before any reduction goal.
 
 ---
 
@@ -39,7 +39,7 @@ All sources were retrieved in this session (December 2026), through PubMed (abst
 | **Ultra-processed food (UPF) environment overrides good intentions** | Under ad-libitum conditions, people ate ~500 kcal/day more on a UPF diet than on an unprocessed diet matched for presented calories, sugar, fat, fibre and sodium | Hall 2019, inpatient crossover RCT, n = 20, 2 + 2 weeks: +508 ± 106 kcal/day; +0.9 kg vs −0.9 kg [40]. B (small, inpatient, US) |
 | **Banning a food raises craving for it** | Short-term selective deprivation increases craving for the avoided food. Ironic thought suppression and conditioning are likely mechanisms | Reviews of experimental work [38, 39]. C/B |
 | **Sweet preference changes slowly, if at all** | Cutting sugar for 3 months made sweet foods taste ~40% sweeter, but did **not** change how pleasant they were. A 6-day whole-diet sweet reduction changed neither liking nor intake | Wise 2016, RCT n = 29 completers, 3 months [41]; Bielat 2025, RCT n = 104, 6 days [42]. B (small) |
-| **Willpower-based plans assume a resource model that failed replication** | "Ego depletion" (self-control as a fuel tank) did not replicate in 23 labs: d = 0.04 (95% CI −0.07 to 0.15) | Hagger 2016 [86]. B (field-level). Implication: design around cues and environment, not "being stronger" |
+| **Willpower-based plans assume a resource model that failed replication** | "Ego depletion" (self-control as a fuel tank) did not replicate in 23 labs (N = 2,141): d = 0.04 (95% CI −0.07 to 0.15). A second preregistered multisite test (36 labs, N = 3,531) also found d = 0.06 (NS; data ~4× more likely under the null) | Hagger 2016 [86]; Vohs 2021 [93]. B (two preregistered multilab replications, lab sequential-task paradigm, not eating-specific). Implication: design around cues and environment, not "being stronger" |
 | **Lapse → all-or-nothing collapse** | Rigid rules turn a single lapse into "I've blown it". Rigid restraint went with more binge eating and higher BMI; flexible control went with less binge eating and more weight-loss success | Westenhoefer 1999, n = 54,517 programme users plus a population sample of 1,838 [84]; also file 01 (abstinence-violation effect). C. In people with binge eating disorder the flexible/rigid distinction did not predict binge frequency [92] |
 | **Goals are distal, vague or imposed** | "Lose 15 kg" or "eat healthier" gives no daily guidance. Externally imposed or checked plans weaken ownership | Instructor-checked if-then plans had lower efficacy [16]. SDT: controlled motivation does not predict behaviour change; autonomous motivation does [71]. A/B |
 | **People start with very different barriers** | Lack of skills, lack of access/time/money, social pressure, low confidence, low value. One-size programmes miss most of them | COM-B framework [62]. Food insecurity limited improvements to diet quality and the home food environment during adolescent weight treatment [54]. C |
@@ -48,7 +48,7 @@ All sources were retrieved in this session (December 2026), through PubMed (abst
 
 - **Food addiction symptoms** (Yale Food Addiction Scale): weighted prevalence 20% across 272 studies. 55% in people with binge eating [47]. Food-addiction scores correlate with binge eating (r = 0.60), depression (r = 0.46) and anxiety (r = 0.48) [48]. C. These users need the ED-safe route (area 09), not a "detox".
 - **Craving** is reported by most young adults [39]. C.
-- **Habit formation time:** medians 59–66 days and means 106–154 days for health behaviours, with an individual range of 4–335 days; morning and self-chosen habits got stronger faster [7]. B (small meta-analysis, high risk of bias).
+- **Habit formation time:** medians 59–66 days and means 106–154 days for health behaviours (only 4 studies reported times), with an individual range of 4–335 days; morning and self-selected habits "generally exhibit[ed] greater strength" [7]. B (small meta-analysis, 20 studies, 11 at high risk of bias; self-report automaticity). The popular "21 days to form a habit" figure has no support in these data.
 - **Self-monitoring decays** even in successful multi-behaviour programmes: 96% of days at baseline, 72% at 3 months, 55% at 9 months [14]. B.
 
 ### 3. Mechanisms (why), in COM-B terms [62]
@@ -72,11 +72,11 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 **How it works.** It delegates control to the cue. The situation becomes mentally accessible and the response starts automatically [22, web]. It creates the cue → response link that habit formation then strengthens [9].
 
 **Evidence.**
-- Across goals in general: d = 0.65 across 94 tests (Gollwitzer & Sheeran 2006) [22, web; abstract-level only].
+- Across goals in general: d = 0.65 across 94 tests (Gollwitzer & Sheeran 2006) [22, web; abstract-level only]. This is an older pooled estimate across many domains without modern publication-bias correction; the diet-specific meta-analyses below give much smaller effects (d 0.18–0.51), so plan around those.
 - Healthy eating: add healthy d = 0.51 vs cut unhealthy d = 0.29 (23 studies) [15]. Meta-regression of 70 interventions (n = 9,689): 0.33 vs 0.18. Effects are larger in non-students, younger people, with some initial training, with simple if-then plans rather than complex ones, and when the plan is **not checked** by the instructor [16].
 - Reducing fat: d = 0.49 (12 studies, n = 3,323), larger in men and *without* monitoring during the intervention [17].
 - Strict if-then plans for fruit and vegetables (10 RCTs, n = 2,399, active controls): +0.29 portions/day (95% CI 0.11–0.48). Small, cheap, all self-report [19].
-- People with chronic conditions (54 studies): diet SMD 0.25. Larger effects for men, older adults, and when delivered by a health-care provider [18].
+- People with chronic conditions (54 studies): diet behaviour SMD 0.25 (reported as −0.25, 95% CI −0.34 to −0.15, direction = improvement). The moderators (larger effects for men, older adults, and delivery by a health-care provider) were reported for *physical activity*, not diet [18].
 - In healthy controls the effect fades over time and did not change weight [20].
 
 **Grade.** A for diet behaviour (several meta-analyses, mostly self-report, short follow-up). C for any weight effect.
@@ -88,7 +88,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 **Nouri implementation.**
 - *Plan builder screen* (after choosing a change, see S3): three slots, "When / where…" (cue, from the user's routine anchors), "…I will…" (replacement), "Backup if that fails…" (a coping plan). Show 3 examples drawn from the person's own logs, e.g. "You logged a croissant at 10:30 on 4 of the last 7 days."
 - Validator (rule engine): if the "then" contains negation words (RO: *nu, fără, evit, renunț*; EN: *not, no, avoid, stop, never*), show: "Plans that say what you *will* do work better than plans that say what you won't. What could you have instead?" Grade C rule based on [21].
-- Max 1–2 active plans. A single plan is better than complex ones [16].
+- Max 1–2 active plans (Nouri design choice, C). Keep each plan a simple, specific if-then: specific if-then plans outperformed complex plans [16]. (That finding is about plan *complexity*, not the number of plans.)
 - Reminder at the cue time (the user chooses whether to get one). Then a single tap: "Did the plan happen? Yes / Partly / Not today", no reasons required.
 - Data: cue time/place, replacement food, completion ticks, self-rated difficulty (1–5).
 
@@ -96,14 +96,15 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 
 **What.** Make the new behaviour automatic through repetition in a stable context. Programmes include Ten Top Tips (10TT) and "Do Something Different" (DSD; breaks old habits by varying routines).
 
-**How it works.** Habit is "a process by which a stimulus generates an impulse to act as a result of a learned stimulus–response association" [9]. Repetition in the same context builds automaticity. Pleasure and intrinsic motivation make each repetition build *more* habit strength. Context stability mediated the repetition → habit link [10].
+**How it works.** Habit is "a process by which a stimulus generates an impulse to act as a result of a learned stimulus–response association" [9]. Repetition in the same context builds automaticity. Pleasure and intrinsic motivation make each repetition build *more* habit strength. Context stability mediated the repetition → habit link [10]. (Judah 2018 is one exploratory single-group study, n = 118, of flossing and vitamin C tablets over 16 weeks, not eating; C.)
+- Lally 2010 (the source of "66 days"): 96 adults (82 completed) repeated one self-chosen daily behaviour for 84 days; average time to plateau automaticity ~66 days, range 18 to a *model-predicted* 254 days (i.e. extrapolated beyond the 84-day study); one missed day had little effect, but repeated omissions lowered the plateau [web summaries only; see Unverified].
 
 **Evidence.**
 - 10TT leaflet in primary care (RCT, n = 537, BMI ≥ 30): −0.87 kg vs usual care at 3 months (95% CI −1.47 to −0.27). At 24 months 10TT had maintained its loss but usual care had caught up. Cost about £23 per person [3]. Cost-effectiveness over 2 years: costs and QALYs were about equal to usual care [4]. B.
 - Early exploratory RCT (n = 104): −2.0 vs −0.4 kg at 8 weeks. 26% lost ≥ 5% at 32 weeks (intention to treat) [5]. B.
 - TTT vs DSD vs waitlist (n = 75): −3.3 and −2.9 vs −0.4 kg at 12 weeks; further loss to 12 months, but the 12-month data had no control group [6]. B/C.
 - Habit-strength gains after interventions across behaviours: SMD 0.69 [7]. B (high risk of bias).
-- Digital habit design (41 studies, mostly physical activity): most use self-monitoring, goal setting and prompts. "Implicit" designs (making the cue part of the environment) are under-used [11]. C.
+- Digital habit design (41 studies; physical activity only, an inclusion criterion of the review): most use self-monitoring, goal setting and prompts. "Implicit" designs (making the cue part of the environment) are under-used [11]. C.
 
 **Grade.** B (diet/weight RCTs, modest effects, UK/Australia).
 
@@ -128,7 +129,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 - Small-change meta-analysis (21 trials): weight-gain prevention −0.7 kg at programme end (95% CI −1.0 to −0.4) and −0.9 kg at last follow-up (95% CI −1.5 to −0.3). **Not effective for weight loss**. Only 2 of 21 trials had low risk of bias [1]. A (low quality).
 - ASPIRE (participant-chosen cumulative small changes, n = 59): −4.4 kg vs −1.1 kg (standard education) vs +0.1 kg (waitlist) at 4 months, maintained 3 months later [2]. B (small).
 - Meta-regression of BCTs (48 RCTs, adults with obesity): *graded tasks* and *adding objects to the environment* predicted long-term effect [58]. B (between-study).
-- Sequential vs simultaneous: systematic review of 6 RCTs. Mostly no difference; 2 favoured sequential (smoking), 1 favoured simultaneous (fat intake); retention was equal [12]. Make Better Choices 2 (n = 212): both arms brought all diet and activity targets to guideline levels at 9 months (+6.5 fruit/veg servings/day, −3.6% saturated fat), with no difference between them [14]. In smokers, adding diet *after* quitting slowed weight gain; adding it at the same time did not [13].
+- Sequential vs simultaneous: systematic review of 6 RCTs. Mostly no difference; 2 favoured sequential (smoking), 1 favoured simultaneous (fat intake); retention was equal [12]. Make Better Choices 2 (n = 212): both arms brought all diet and activity targets to guideline levels at 9 months (+6.5 fruit/veg servings/day, −3.6% saturated fat), with no difference between them [14] (Chicago adults; both arms included remote coaching and $5/week incentives for 12 weeks; the arms differed only in whether physical activity was targeted at once or after the diet targets). In female smokers, adding diet *after* quitting slowed weight gain; adding it at the same time did not [13].
 
 **Grade.** A for gain prevention (low certainty). B for "sequential ≈ simultaneous". C for "small changes give better retention" (plausible, not proven).
 
@@ -183,18 +184,18 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 **Evidence.**
 - Mindfulness-based interventions (MBIs) on food craving (24 controlled trials, n = 1,920): intensity g = 0.28 (95% CI 0.07–0.48; **low certainty**); frequency NS. Decentering was the strongest strategy [24]. A (low).
 - MBIs on obesogenic eating: external eating g = −0.62, sweet intake g = −0.39, energy intake g = −0.60, impulsive food choice g = −0.43. Emotional eating NS (g = −0.27) [25]. A.
-- MBIs for weight: pre–post g = 0.42 [26] (pre–post, not vs control). RCTs: BMI g = 0.43, acceptance and commitment therapy (ACT) best [27]. Mindful/intuitive eating vs no intervention: −0.35 kg; **no difference vs conventional diets** [28]. A (small effects).
+- MBIs for weight: pre–post g = 0.42 [26] (pre–post, not vs control). Higher-quality RCT subset: BMI g = 0.43; acceptance and commitment therapy (ACT) was the only approach with a significant BMI effect (g = 0.66) [27] (15 studies, n = 560, mixed RCT and cohort designs). Mindful/intuitive eating vs no intervention: −0.35 kg; **no difference vs conventional diets** [28]. A (small effects).
 - Binge eating: MBIs vs non-psychological controls g = −0.65; vs active psychological controls g ≈ 0 [29].
-- Lab craving interventions (69 studies): small–medium effects. Cognitive regulation (reappraisal, distraction) had the most robust effect on subjective craving; imagined (*in sensu*) cue exposure had the most effect on intake [31]. C/B (lab).
-- EFT in adults with higher weight (12 studies, n = 951): delay discounting g = 0.55, food choice g = 0.31 [36]. A (short-term).
-- Inhibitory control training (go/no-go): food g ≈ −0.21 to 0.36, mostly single-session lab effects [32, 33, 34]. Cognitive training reviews: mostly short-term, normal-weight samples [35]. C for real-world use.
-- Long-term (≥ 12 weeks) energy restriction *reduced* cravings: sweet −0.41, fast food −0.34 (8 studies) [37]. A/B (observational within trials). Message: "cravings usually fade as new habits settle".
+- Lab craving interventions (69 studies): small–medium effects. Cognitive regulation (reappraisal, *suppression* and distraction, as grouped by the authors) had the most robust effect on subjective craving; imagined (*in sensu*) cue exposure had the most effect on intake [31]. C/B (lab, short-term). Note: brief lab suppression reducing self-rated craving does not contradict the ironic-rebound concern for longer-term "don't" rules [21, 38]; Nouri still frames urges as "notice and choose", not "suppress".
+- EFT in adults with overweight/obesity (12 studies, n = 951): delay discounting g = 0.55, food choice g = 0.31 [36]. A (short-term, lab/task outcomes).
+- Inhibitory control training (go/no-go, stop-signal): food consumption/choice g = −0.21 (32 studies; robust mainly for a single go/no-go session) [34]; SMD 0.36 across food *and alcohol* lab studies [32]; SMD 0.24 across 46 articles on eating, drinking, smoking and gambling, significant for eating behaviour outcomes but not self-report [33]. Cognitive training reviews: mostly short-term, normal-weight samples [35]. C for real-world use.
+- Long-term (≥ 12 weeks) calorie restriction in people with obesity was associated with *reduced* cravings (pre–post): sweet −0.41, fast food −0.34 (8 studies) [37]. B/C (pre–post within trials, no restriction-free control). Message: "cravings usually fade as new habits settle".
 
 **Grade.** A (low certainty) for mindfulness/decentering on craving and sweet intake. A for EFT on food choice (short-term). C for go/no-go training as a real-world tool.
 
 **Who it works for / not.** People with high external or cue-driven eating benefit most [25, 31]. Emotional/stress eating responds less [25]. Route repeated binge-type episodes to the ED pathway (area 09), not to a craving game.
 
-**Ethical risks.** Mindfulness framed as "control your urges" can feed restraint. Frame it as curiosity, not suppression. Go/no-go "games" that devalue foods could foster food fear in vulnerable users. Do not ship them as a default; experimental only, adults with a negative screen.
+**Ethical risks.** Third-wave (ACT, DBT, mindfulness, compassion) programmes improved disordered-eating risk factors in people without an ED (vs waitlist g = 0.39; no different from other interventions, g = 0.25 NS) [30], so the craving flow is unlikely to add ED risk if framed well. Mindfulness framed as "control your urges" can feed restraint. Frame it as curiosity, not suppression. Go/no-go "games" that devalue foods could foster food fear in vulnerable users. Do not ship them as a default; experimental only, adults with a negative screen.
 
 **Nouri implementation.**
 - *"Craving now" button* (home screen and widget): a 90-second flow.
@@ -214,9 +215,9 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 
 **Evidence.**
 - Home-environment weight-loss RCT (n = 201): better 6-month weight loss than standard behavioural weight loss (p = .017), **no difference at 18 months**. Women benefited more; men did worse at 18 months. Household partners lost more weight [51]. B.
-- Look AHEAD spouses: untreated spouses of intensive-lifestyle participants lost −2.2 vs −0.2 kg. This tracked with fewer high-fat foods at home [52]. B (secondary).
+- Look AHEAD spouses (357 pairs, participants with type 2 diabetes, 12 months): untreated spouses of intensive-lifestyle participants lost −2.2 vs −0.2 kg. Spouse weight loss was associated with fewer high-fat foods at home (p = 0.05) [52]. B (secondary analysis).
 - Family-based child treatment: reducing high-energy, low-nutrient (RED) foods at home was linked to better child weight outcomes [53]. C.
-- Nudges: Mertens 2022 (>200 studies, n = 2.1 million): d = 0.45 overall, food d up to 2.5× other domains, "decision structure" (defaults, placement, portion size) best [49]. After robust Bayesian publication-bias correction: overall 0.04 (credible interval 0.00–0.14). Food 0.02 (−0.09 to 0.32), or 0.27 (0.00–0.64) using only the most precise studies. Structure interventions 0.12–0.23, still undecided [50]. **A for "information-only nudges don't work"; uncertain for structure nudges.**
+- Nudges: Mertens 2022 (>200 studies, n = 2.1 million): d = 0.45 overall, food d up to 2.5× other domains, "decision structure" (defaults, placement, portion size) best [49]. After robust Bayesian publication-bias correction (Maier 2022, a reanalysis letter): overall 0.04 (credible interval 0.00–0.14). Food 0.02 (−0.09 to 0.32), or 0.27 (0.00–0.64) using only the most precise studies. Structure interventions 0.12–0.23, still undecided [50]. **B (bias-corrected reanalysis, itself debated) for "information-only nudges show no effect after correction"; uncertain for structure nudges.** These are mostly nudges applied *by others* in canteens, shops etc., not self-chosen home changes.
 - BCT "adding objects to the environment" predicted long-term effect [58]. B.
 - Food insecurity limited home-environment change [54]. C.
 
@@ -247,7 +248,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 
 **Evidence.**
 - SDT intervention meta-analysis (73 studies): small-to-medium effects on health behaviours at the end of the intervention *and* at follow-up. Changes in need support and autonomous motivation mediated behaviour change [71]. A.
-- Correlational meta-analysis, 184 data sets: autonomy support → need satisfaction → better health outcomes [70]. C.
+- Correlational meta-analysis, 184 data sets: autonomy support → need satisfaction → better health outcomes [70]. C. Integrated TPB–SDT meta-analysis (36 studies): self-determined motivation predicted intentions and behaviour, partly via attitudes and perceived control [72]. C.
 - Autonomy-supportive, person-centred methods (as in MI), together with behaviour goal setting and feedback on outcomes, explained all between-study variation in long-term effect in diet/activity RCTs for adults with obesity [58]. B (meta-regression).
 - **MI for weight:**
   - Early meta-analysis: −1.47 kg vs controls [66].
@@ -336,7 +337,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 **What.** Confidence to do the behaviour in hard situations. It comes from mastery, vicarious experience, persuasion and managing emotional states.
 
 **Evidence.**
-- Automated digital interventions raised self-efficacy a little (g = 0.19; 20 studies; eating k = 4). Adding "information about social and environmental consequences" *reduced* self-efficacy [60]. A (small).
+- Automated digital interventions raised self-efficacy a little (g = 0.19; 20 studies, n = 5,624, non-clinical; eating k = 4). Including the BCT "information about social and environmental consequences" was associated with *lower* self-efficacy gains (Δg = −0.30) [60]. A (small; between-study moderator, not tested for the separate "health consequences" BCT).
 - In adults with obesity, interventions raised physical-activity self-efficacy d = 0.23 and behaviour d = 0.50. **Self-efficacy change did not track behaviour change**. Action planning, time management, self-monitoring of outcomes and planning social support raised self-efficacy [59]. A (physical activity).
 - HAPA: volitional (maintenance) self-efficacy had larger effects on *diet* behaviour than on physical activity [61]. C.
 - Healthy-eater identity plus self-efficacy predicted fruit/vegetable and junk-food intake 2 weeks later [74]. C.
@@ -347,14 +348,14 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 - *Mastery evidence:* "proof cards" summarising completed reps ("12 home breakfasts in 3 weeks"). This is factual, not hype.
 - *Confidence ruler* gating step size (S7).
 - *Coping plans for high-risk situations* (parties, holidays such as Paște and Crăciun, travel): "If I'm at a party and there's cake, then I'll have one slice and enjoy it."
-- No guilt or "consequences" scare messaging (risk of lower self-efficacy [60]).
+- No guilt or "consequences" scare messaging (social/environmental-consequence content was linked to lower self-efficacy gains [60]; extending this to health-consequence scare messages is an inference, C).
 
 ### S11. Just-in-time support for high-risk moments (JITAI), learned from the person's own data
 
 **What.** Predict the person's risky moments (time, place, mood, sleep, what they skipped) and deliver a brief, relevant support right then.
 
 **Evidence.**
-- OnTrack (machine-learning lapse prediction + tailored micro-interventions; RCT n = 181, 10 weeks): with a structured WW plan, 4.7% vs 2.6% weight loss. **No benefit** when the base plan changed to a flexible one [80]. B (qualified).
+- OnTrack (machine-learning lapse prediction + tailored micro-interventions; RCT n = 181, 85% women, 10 weeks): with a structured WW plan, 4.7% vs 2.6% weight loss. **No benefit** when the base plan changed to a flexible one [80]. The split arose from an *unplanned* mid-trial change of WW programme (a natural experiment), so the positive subgroup is post hoc. B/C (qualified).
 - Lapse frequency was not associated with weight loss overall; the association depended on engagement [81].
 - More EMA questions improved the algorithm but lowered adherence [83].
 - An MRT protocol tests which intervention type (education, self-efficacy, motivation, self-regulation, or a generic alert) prevents lapses in the next 2.5 hours [82]. No result retrieved.
@@ -374,7 +375,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 
 **Evidence.**
 - Healthy-eater identity: 4-item scale validated in the International Weight Control Registry (n = 1,709). Scores were higher in successful maintainers than in regainers. Associational [73].
-- Healthy-eater identity predicted intake beyond knowledge and self-efficacy [74, 75]. C.
+- Healthy-eater identity predicted intake 2 weeks later after controlling for nutrition knowledge (101 university students and staff; self-efficacy added further prediction) [74], and predicted self-reported diet and BMI beyond dietary beliefs and self-efficacy in a cross-sectional online survey (n = 340, Los Angeles) [75]. C.
 - Identity in reasoned-action models: identity measures behave like intentions; stronger when the identity matches the behaviour [76]. C.
 - Reframing "diet" as "a way of life" helped maintenance in qualitative studies, sometimes with identity change [79]. C.
 - One-word identity nudge: "being a voter" raised turnout by 11–14 percentage points in the original study [77]. A large field replication found **no difference** (point estimate ≈ 0) [78]. Evidence against cheap identity priming.
@@ -394,7 +395,7 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 
 **Evidence.**
 - Rigid vs flexible control (n = 54,517 programme users; population sample n = 1,838): rigid control went with more binge eating and higher BMI; flexible control with less binge eating and more weight-loss success [84]. C.
-- Women: rigid and flexible restraint and low self-efficacy each predicted binge severity. Flexible restraint mattered most in those with moderate-to-high self-efficacy [85]. C.
+- Women (cross-sectional, n = 237): rigid restraint, **flexible restraint** and poorer eating self-efficacy each predicted *more* binge-eating severity. The (positive) flexible restraint–binge link was largest in women with moderate-to-strong self-efficacy [85]. C. This contradicts a simple "flexible = safe" reading: flexible guidelines still carry some restraint, so ED gates apply to them too.
 - In binge eating disorder, the distinction did not predict binge frequency [92]. C.
 - Behavioural strategies including relapse prevention improved programme attendance [69]. A.
 - Abstinence-violation effect and shame-free re-entry: file 01.
@@ -412,10 +413,11 @@ Ranking uses evidence strength and relevance to diet (not just effect size). Eac
 | Technique | Evidence | Grade |
 |---|---|---|
 | **Negation plans** ("if X, then I won't eat Y") | Ironic rebound strengthened the habit, especially strong habits [21] | B (lab) |
-| **Forbidden-food lists / short-term selective deprivation** | Raises craving for the avoided food [38, 39]. Rigid control goes with binge eating and higher BMI [84] | C/B |
-| **Information-only nudges and "educational" messages** | Bias-corrected effect of "information" nudges ≈ 0 (BF01 ≈ 34) [50]. Education-only adult SSB interventions: −13 mL/day, NS [44] | A |
-| **Health-consequence scare messages** | "Information about social and environmental consequences" lowered self-efficacy in digital interventions [60] | A (small) |
-| **Relying on willpower / "stay strong" framing** | Ego-depletion model failed multilab replication (d = 0.04) [86]. Design around cues instead | B |
+| **Forbidden-food lists / short-term selective deprivation** | Raises craving for the avoided food [38, 39]. Rigid control goes with binge eating and higher BMI [84] (but in one sample flexible restraint did too [85]) | C/B |
+| **Information-only nudges and "educational" messages** | Bias-corrected effect of "information" nudges ≈ 0 (BF01 ≈ 34) [50]. Adult SSB interventions (mainly education/counselling): −13 mL/day, NS [44] | B (bias-corrected reanalysis) / A (SSB meta-analysis) |
+| **Consequence "scare" messages** | The BCT "information about social and environmental consequences" was associated with smaller self-efficacy gains in digital interventions [60]. Health-consequence scare messages specifically were not tested there (inference, C) | A (small, moderator) / C |
+| **Relying on willpower / "stay strong" framing** | Ego-depletion model failed two preregistered multilab replications (d = 0.04 [86]; d = 0.06 [93]). Design around cues instead | B |
+| **"21 days to form a habit"** | No support: medians 59–66 days, range 4–335 days [7]; Lally's ~66-day average (Unverified, web) | B |
 | **Checking or grading the user's plan** | Instructor-checked if-then plans were less effective [16] | C (meta-regression) |
 | **Many changes at once, imposed** | Not worse on average [12, 14], but self-monitoring decayed from 96% to 55% of days even in the best trial [14]. Imposed goals reduce autonomy [71] | B/C |
 | **Expecting sugar "detox" to reset taste preference quickly** | 3 months: intensity up, liking unchanged [41]. 6 days: no change in liking or intake [42] | B |
@@ -480,12 +482,12 @@ All experiments: opt-in research consent, ED-screen gate, no deception about wha
 
 - **Gollwitzer & Sheeran 2006** d = 0.65 across 94 tests: from the abstract via web search (Konstanz and NCI pages) [22]. The full paper and the >8,000-participant figure were not checked.
 - **Locke & Latham 2002** effect-size ranges (d = 0.42–0.82 in different passages) were from snippets with unclear comparisons [57]. Not used as numbers.
-- **Swann walking study** (n = 78; SMART → more pressure, open goals → more interest) and the **Hawkins 2025** one-week null: web-search summaries only [56 context].
+- **Swann walking study** (SMART → more pressure/tension, open goals → more perceived performance and interest in repeating; outcome was a single 6-minute walk in a lab-type session) and the one-week follow-up null (no goal type beat control): web-search summaries only [56 context]. The sample size (n = 78) and the "Hawkins 2025" attribution of the one-week study could not be confirmed.
 - **Fogg Tiny Habits:** no controlled trial found. "Habits can form in a few days with celebration" and the coaching numbers (40,000 people) are Fogg's own claims [87, web]. The *anchor* idea is consistent with if-then planning [15, 16]; "celebration" is consistent with reward/pleasure speeding habit formation [10] (C), but untested as a package.
-- **UPF in free-living conditions:** the UPDATE trial (UK, 8-week crossover then 6-month behavioural support) is protocol-only here [88]. Its results were not retrieved, so free-living UPF vs minimally processed evidence beyond Hall 2019 [40] is not summarised.
+- **UPF in free-living conditions:** the UPDATE trial protocol is in PubMed [88]. Results were reportedly published in *Nature Medicine* (Aug 2025): 55 randomised, both diets following UK Eatwell guidance with all food delivered, 8 weeks each; weight fell on both, more on the minimally processed diet (≈ −2.1% vs ≈ −1.0%; within-person difference ≈ −1.0%, 95% CI −1.87 to −0.14), with better self-reported craving control [94, web search snippets only; publisher and UCL pages unreachable; not in PubMed index searches]. Do not quote these numbers in product copy until the paper is opened.
 - **Gerber et al. 2017–2020 preregistered replication** ("Voting behavior is unaffected by subtle linguistic cues") was seen only as a web snippet. The 2016 PNAS field study [78] was retrieved.
 - **"Cravings pass in about X minutes":** no retrieved source gives a duration. Nouri copy must not quote a number.
-- **Lally 2010** (66 days) is cited via area 09, not re-retrieved here.
+- **Lally 2010** (66 days): not in PubMed; the paper itself was not opened. Web summaries (BPS Research Digest; UCL news 2009; UCL blog "Busting the 21 days habit formation myth", 2012) agree: 96 recruited, 82 completed, 84 days, average ~66 days to plateau, range 18 to a *predicted* 254 days, a single missed day had little effect but repeated omissions lowered the plateau. Area 09 reports 66 days as a median.
 - **COM-B quick check items, graduation thresholds, SRBAI ≥ 5 cut-off, "≥ 30% change = working":** these are Nouri design heuristics (C), not validated cut-offs.
 - **Romanian food examples and swap energy differences:** illustrative. Need a Romanian food-composition source (see area 09 data sources).
 
@@ -502,7 +504,7 @@ PubMed items list PMID and DOI. Web items are marked [web] with URL.
 5. Lally P, Chipperfield A, Wardle J. Healthy habits: efficacy of simple advice on weight control based on a habit-formation model. Int J Obes. 2008;32:700–7. PMID 18071344. DOI 10.1038/sj.ijo.0803771
 6. Cleo G, et al. Habit-based interventions for weight loss maintenance in adults with overweight and obesity: RCT. Int J Obes. 2019;43:374–83. PMID 29686382. DOI 10.1038/s41366-018-0067-4
 7. Singh B, et al. Time to form a habit: SR and MA of health behaviour habit formation and its determinants. Healthcare. 2024;12:2488. PMID 39685110. DOI 10.3390/healthcare12232488
-8. Gardner B, Lally P, Wardle J. Making health habitual: the psychology of 'habit-formation' and general practice. Br J Gen Pract. 2012;62:664–6. PMID 23211256. DOI 10.3399/bjgp12X659466
+8. (Background only; not cited in the text; PMC returned no full text.) Gardner B, Lally P, Wardle J. Making health habitual: the psychology of 'habit-formation' and general practice. Br J Gen Pract. 2012;62:664–6. PMID 23211256. DOI 10.3399/bjgp12X659466
 9. Gardner B. A review and analysis of the use of 'habit' in understanding, predicting and influencing health-related behaviour. Health Psychol Rev. 2015;9:277–95. PMID 25207647. DOI 10.1080/17437199.2013.876238
 10. Judah G, et al. Exploratory study of the impact of perceived reward on habit formation. BMC Psychol. 2018;6:62. PMID 30572936. DOI 10.1186/s40359-018-0270-z
 11. Zhu Y, et al. Digital behavior change intervention designs for habit formation: SR. J Med Internet Res. 2024;26:e54375. PMID 38787601. DOI 10.2196/54375
@@ -583,9 +585,12 @@ PubMed items list PMID and DOI. Web items are marked [web] with URL.
 86. Hagger MS, et al. A multilab preregistered replication of the ego-depletion effect. Perspect Psychol Sci. 2016;11:546–73. PMID 27474142. DOI 10.1177/1745691616652873
 87. Fogg BJ. Tiny Habits (method descriptions and coaching claims). [web] https://www.npr.org/2020/02/25/809256398/tiny-habits-are-the-key-to-behavioral-change ; https://www.ted.com/ideas/how-you-can-use-the-power-of-celebration-to-make-new-habits-stick/ (2020)
 88. Dicken SJ, et al. UPDATE trial protocol: ultra-processed vs minimally processed diets following UK dietary guidance. BMJ Open. 2024;14:e079027. PMID 38471681. DOI 10.1136/bmjopen-2023-079027
-89. Metzendorf MI, et al. Mobile health (m-health) smartphone interventions for adolescents and adults with overweight or obesity. Cochrane Database Syst Rev. 2024;2:CD013591. PMID 38375882. DOI 10.1002/14651858.CD013591.pub2 (context; detailed in area 09)
+89. (Context only; not cited in the text above.) Metzendorf MI, et al. Mobile health (m-health) smartphone interventions for adolescents and adults with overweight or obesity. Cochrane Database Syst Rev. 2024;2:CD013591. PMID 38375882. DOI 10.1002/14651858.CD013591.pub2 (context; detailed in area 09)
 90. Calabro R, Kemps E, Prichard I. Socio-cognitive determinants of sugar-sweetened beverage consumption among young people: SR and MA. Appetite. 2023;180:106334. PMID 36209669. DOI 10.1016/j.appet.2022.106334
 91. Hernández-Cordero S, et al. Substituting water for sugar-sweetened beverages reduces circulating triglycerides and the prevalence of metabolic syndrome in obese but not in overweight Mexican women in an RCT. J Nutr. 2014;144:1742–52. PMID 25332472. DOI 10.3945/jn.114.193490
 92. Masheb RM, Grilo CM. On the relation of flexible and rigid control of eating to BMI and overeating in patients with binge eating disorder. Int J Eat Disord. 2002;31:82–91. PMID 11835301. DOI 10.1002/eat.10001
+93. Vohs KD, et al. A multisite preregistered paradigmatic test of the ego-depletion effect. Psychol Sci. 2021;32:1566–81. PMID 34520296. DOI 10.1177/0956797621989733 (added by fact-check)
+94. Dicken SJ, et al. UPDATE trial results, Nat Med 2025 (ultra-processed vs minimally processed diets following UK dietary guidance). [web, snippets only] https://discovery.ucl.ac.uk/id/eprint/10212054 ; https://www.ucl.ac.uk/news/2025/aug/less-processed-diet-may-be-more-beneficial-weight-loss (added by fact-check; not opened)
+95. Lally 2010 web summaries [web, snippets only]: https://bps.org.uk/research-digest/how-form-habit ; https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit ; https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/ (added by fact-check). Primary: Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. Eur J Soc Psychol. 2010;40:998–1009. DOI 10.1002/ejsp.674 (not opened)
 
 Internal cross-references: `research/areas/09-behaviour-safety-regulation.md` (area 09), `research/behaviour/01-disengagement-attrition.md` (file 01), `research/behaviour/02-low-burden-capture.md` (file 02).

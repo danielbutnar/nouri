@@ -46,7 +46,7 @@ All sources were retrieved in this session (PubMed or web search, December 2026)
 | R19 | Frame advice around health behaviours, not weight; favour flexibility over rigid plans. | Strategies rated most likely to raise ED risk: weight focus, prescriptive diets, calorie counting | Adults in weight programmes | C: Delphi-style consensus (n = 87) | [48, 49] |
 | R20 | Stay a lifestyle/well-being product unless you are ready for MDR: no diagnosis, no dose calculation, no disease-specific therapeutic targets presented as treatment. | Rule 11: decision-support software ≥ class IIa | Any published version | Law is binding; its application to Nouri features is interpretation (C). Wording from secondary sources, not re-verified by fact-checker | [57, 58] |
 | R21 | Process health data only with explicit, granular, revocable consent; store locally by default; minimise fields. | Age of digital consent in Romania: 16 y | All EU users | Law is binding; Romanian age 16 from secondary sources, not re-verified by fact-checker | [61, 65] |
-| R22 | Disclose AI use in chat ("You are talking to an AI"). | AI Act Art. 50(1) applies from 2 Aug 2026 (secondary sources) | Any EU deployment | Law is binding (Art. 50 date from secondary sources, not re-verified by fact-checker) | [60] |
+| R22 | Disclose AI use in chat ("You are talking to an AI"). | AI Act Art. 50(1) applies from 2 Aug 2026; inform users from the start of the first interaction (Commission Art. 50 guidelines), unless AI use is obvious to a reasonably well-informed person (Art. 50(1) text via AI Act Service Desk; v6) | Any EU deployment | Law is binding (Art. 50 date from secondary sources, not re-verified by fact-checker) | [60] |
 | R23 | Never word food advice as preventing, treating or curing disease, nor promise a rate or amount of weight loss. | — | All published text | Law binds food business operators; whether it binds an app is unsettled (C) | [62, 63] |
 
 ---
@@ -54,7 +54,7 @@ All sources were retrieved in this session (PubMed or web search, December 2026)
 ## What changes the advice (modifiers)
 
 - **Age.**
-  - Under 18: no deficits, no calorie numbers by default, focus on healthy lifestyle not weight (AAP 2016 clinical report) [49]. The AAP 2023 clinical practice guideline recommends clinician-led intensive treatment for children and adolescents with obesity [71]; that is professional care, which Nouri is not. Structured, professionally run paediatric obesity care lowered ED risk [47]; a consumer app is not that. Under 16 in Romania, consent-based processing needs a parent (Art. 8 GDPR) [65].
+  - Under 18: no deficits, no calorie numbers by default, focus on healthy lifestyle not weight (AAP 2016 clinical report) [49]. The AAP 2023 clinical practice guideline recommends clinician-led intensive treatment for children and adolescents with obesity [71]; that is professional care, which Nouri is not. Structured, professionally run paediatric obesity care lowered ED risk [47]; a consumer app is not that. Under 16 in Romania, consent-based processing for an online service offered directly to a child needs a parent (Art. 8(1) GDPR, which applies to Art. 6(1)(a) consent); applying the same rule to Art. 9(2)(a) health-data consent is a cautious inference [65, v6].
   - Young adults (18–25): highest ED onset risk. Frequent self-weighing in weight-concerned college students predicted onset of compensatory behaviours (OR 3.90) and more, not less, weight gain [45]. App use in emerging adults was linked to disordered weight-control behaviours [41]. Use stricter defaults here.
   - Younger users respond better to implementation-intention plans (effect falls with age) [13].
 - **Sex.** ED prevalence: lifetime ~8.4% women vs 2.2% men [50]. SCOFF is less sensitive in men and in binge eating [53], so a negative SCOFF in a man is weaker reassurance. Implementation intentions for fat reduction worked better in men [14].
@@ -80,7 +80,7 @@ All sources were retrieved in this session (PubMed or web search, December 2026)
 5. **Self-report under-reporting.** Some argue self-reported energy is useless; Subar et al. argue it is still useful for food patterns, just not as true energy intake [27].
 6. **Number of BCTs.** More BCTs predicted bigger effects in some analyses [5, 9], but not in another [6].
 7. **Rule 11 reform.** A Commission proposal (COM(2025) 1023) would relax Rule 11 so more software defaults to class I; status unverified [59].
-8. **AI Act timing.** Digital Omnibus (reported as Regulation (EU) 2026/1744) defers high-risk obligations; exact dates differ between sources [60].
+8. **AI Act timing.** Digital Omnibus = Regulation (EU) 2026/1744 (OJ 24 July 2026): Annex III high-risk to 2 Dec 2027, Annex I route to 2 Aug 2028; Art. 50(1) unchanged from 2 Aug 2026. Consistent across secondaries; OJ text not opened (v6) [60].
 9. **Language about weight.** The consensus statement [55] calls for non-stigmatising language; the obesity-medicine literature usually uses person-first wording ("person with obesity"), while weight-neutral advocates prefer "higher weight" (this split is the fact-checker's background knowledge, not a retrieved source; see Unverified). The only retrieved survey is of UK trainee health professionals, not users [56]. Safe default: neutral terms ("your weight"), avoid "obese" as an adjective, let users choose.
 
 ---
@@ -145,7 +145,7 @@ All sources were retrieved in this session (PubMed or web search, December 2026)
 
 Nouri must stop optimising and say "please see a doctor" (or emergency services where marked) when:
 
-- **Eating-disorder signals:** positive SCOFF/ESP; self-induced vomiting, laxative or diuretic misuse; repeated fasting beyond the user's stated religious/planned pattern; compensatory exercise; strong distress after eating; user says they feel controlled by the app [40, 51–54]. Action: hide numbers, pause deficit features, show local support resources, suggest GP.
+- **Eating-disorder signals:** positive SCOFF/ESP; self-induced vomiting, laxative or diuretic misuse; repeated fasting beyond the user's stated religious/planned pattern; compensatory exercise; strong distress after eating; user says they feel controlled by the app [40, 51–54]. Action: hide numbers, pause deficit features, show local support resources (Romanian contacts and their verification status: areas/11 section M; no dedicated Romanian eating-disorder helpline was verified), suggest GP.
 - **Medical-risk thresholds used in eating-disorder care (adults, RCPsych MEED 2022, via secondary sources; not re-verified by fact-checker) [67]:** BMI < 13, heart rate < 40 bpm, systolic BP < 90 mmHg, fainting or postural drop, temperature < 35.5 °C, refusing fluids. Nouri cannot measure most of these; if the user reports them, advise urgent medical care. BMI alone should not decide; risk can exist at normal BMI [67].
 - **Refuse to advise:** diagnosis of any condition; medication dose changes; insulin dosing from photo carb estimates [36]; diets for under-18s with weight loss as the goal [49]; weight-loss plans for anyone with BMI < 18.5 or an active ED.
 - **Limits on targets:** see areas 03 and 04 for numeric energy-deficit limits; this area adds only the "who must not receive a deficit" rule.
@@ -156,9 +156,9 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 
 | Source | What | Licence / note |
 |---|---|---|
-| Open Food Facts | Barcode-based product data incl. EU/Romanian products | Database ODbL, contents DbCL, images CC BY-SA; attribution and share-alike; read API ~100 requests/min [68] |
+| Open Food Facts | Barcode-based product data incl. EU/Romanian products | Database ODbL, contents DbCL, images CC BY-SA (photo only; not third-party trademark rights in packaging); attribution and share-alike; API limits 100 req/min for product reads, 10 req/min/IP for searches (HTTP 503 if exceeded) [68, v6] |
 | BCT Taxonomy v1 (93 techniques, 16 groups) | Label app features by BCT for design and evaluation | Published taxonomy [3] |
-| SCOFF (5 items), ESP (4 items) | In-app screening | Published in BMJ 1999 and JGIM 2003 [51, 52]; check reuse terms (Unverified) |
+| SCOFF (5 items), ESP (4 items) | In-app screening | Published in BMJ 1999 and JGIM 2003 [51, 52]; no reuse licence found (v6): ask BMJ permissions or the authors before public release (Unverified) |
 | SRBAI (habit automaticity) | Optional habit-strength check | Used in habit meta-analysis [16] |
 | Public benchmark image sets (Nutrition5k, SNAPMe) | Test any photo-logging pipeline before release | Used in validation studies [33, 34, 35]; licences not checked (Unverified) |
 | EU Register of nutrition and health claims | Allowed wording for claims | EU Commission register [62] |
@@ -171,8 +171,8 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 ### 1. Is Nouri a medical device? (MDR 2017/745 + MDCG 2019-11)
 
 - **Test = intended purpose.** Intended purpose comes from the label, instructions and promotional material. Software for "life-style and well-being purposes" is not a medical device (MDR Recital 19, quoted in secondary sources) [57, 58].
-- **Rule 11 (Annex VIII), as quoted in secondary sources [57]:** software that provides information used to take decisions with diagnostic or therapeutic purposes is class IIa, rising to IIb where those decisions could seriously affect the patient; all other software is class I. (The class III branch and the physiological-monitoring branch are not in the retrieved snippets; see Unverified.)
-- **MDCG 2019-11 Rev.1 (June 2025)** keeps the qualification logic and adds examples, including on illness-prevention software; secondary sources say suggesting measures such as diet to reduce disease risk is discussed as an example [58]. I could not read the primary text (see Unverified).
+- **Rule 11 (Annex VIII)** (verbatim as reproduced in Keutzer & Simonsson, JMIR mHealth uHealth 2020, PMID 32589154; EUR-Lex not opened): "Software intended to provide information which is used to take decisions with diagnosis or therapeutic purposes is classified as class IIa, except if such decisions have an impact that may cause: death or an irreversible deterioration of a person's state of health, in which case it is in class III; or a serious deterioration of a person's state of health or a surgical intervention, in which case it is classified as class IIb. Software intended to monitor physiological processes is classified as class IIa, except if it is intended for monitoring of vital physiological parameters, where the nature of variations of those parameters is such that it could result in immediate danger to the patient, in which case it is classified as class IIb. All other software are classified as class I." [57, v6]
+- **MDCG 2019-11 Rev.1 (17 June 2025)** keeps the qualification logic and adds examples, including on illness-prevention software; secondary sources say suggesting measures such as diet to reduce disease risk is discussed as an example [58]. I could not read the primary text (see Unverified).
 - **Practical reading for Nouri (interpretation, grade C):**
   - Likely NOT a device: food logging, general healthy-eating advice, recipes, habit coaching, general sport nutrition, general reminders based on public guidelines, a "talk to your doctor" pointer.
   - Grey zone: general guideline information filtered by a condition the user tells Nouri (e.g. "people with hypertension are advised to keep salt below X"), if clearly informational.
@@ -184,12 +184,12 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 
 - An AI system that is itself a medical device needing third-party conformity assessment (in practice class IIa and above) is high-risk under Art. 6(1) [60]. A lifestyle nutrition chatbot is not in that route.
 - Art. 50(1) transparency (tell people they are interacting with an AI) applies from 2 August 2026 and was not deferred by the Digital Omnibus [60].
-- High-risk deadlines were deferred (reported: Annex III to 2 Dec 2027; Annex I product route to 2 Aug 2028) by the Digital Omnibus (reported as Reg. (EU) 2026/1744); confirm in the Official Journal [60].
+- High-risk deadlines were deferred by the Digital Omnibus on AI, Regulation (EU) 2026/1744 (OJ 24 July 2026, in force 27 July 2026): Annex III high-risk obligations to 2 December 2027; Annex I product route (incl. MDR devices) to 2 August 2028. Art. 50 was not deferred, except that generative systems already on the market before 2 Aug 2026 have until 2 Dec 2026 for the Art. 50(2) machine-readable marking duty (new Art. 111(4)) [60, v6; consistent secondaries, OJ text not opened].
 
 ### 3. GDPR
 
 - Health data are special-category; explicit consent for specified purposes is the usual legal basis for consumer health apps (Art. 9(2)(a)) [61]. Member States may add conditions for health data (Art. 9(4)) [61].
-- Romania: age of digital consent 16; a draft "Digital Age of Majority" law (Senate approved Oct 2025) would require verified parental consent under 16; status unverified [65].
+- Romania: age of digital consent 16 (GDPR Art. 8 default; Romania did not lower it, per White & Case and FRA). A draft "Digital Age of Majority" law (Senate adopted 6 Oct 2025) would require verified parental consent under 16; reported stuck in the Chamber of Deputies (Feb-Mar 2026) and not found promulgated (v6) [65].
 - Design rules: local-first storage; separate consent toggles (conditions, meds, photos, sync, AI processing by a third-party model); easy export and delete; no secondary use; a DPIA before public launch (Art. 35, not retrieved; Unverified).
 
 ### 4. Food information and claims
@@ -206,19 +206,19 @@ Nouri must stop optimising and say "please see a doctor" (or emergency services 
 
 ## Unverified
 
-- Rule 11 class III branch (decisions that may cause death or irreversible deterioration) and the class IIa rule for software monitoring physiological processes: known from general knowledge, not retrieved in this session.
-- Exact MDR Rule 11 and Recital 19 wording: taken from secondary sources (Johner Institute, CMS, openregulatory), not from EUR-Lex, which was blocked.
-- MDCG 2019-11 Rev.1 content (diet example, illness-prevention examples): only seen in secondary summaries.
+- Rule 11 class III branch and physiological-monitoring branch: retrieved verbatim from a peer-reviewed reproduction (PMID 32589154) in verification v6; EUR-Lex itself still not opened.
+- Exact MDR Rule 11 and Recital 19 wording: taken from secondary sources, not from EUR-Lex, which was blocked again in verification v6. V6 found Rule 11 verbatim in a peer-reviewed reproduction (PMID 32589154) and identical Recital 19 wording in several secondaries.
+- MDCG 2019-11 Rev.1 (17 June 2025) content: only the data-action test and the individual-patient-benefit test were confirmed (v6, secondaries); the diet / illness-prevention example was NOT FOUND. PDF not opened.
 - Status of the Commission's Rule 11 amendment proposal COM(2025) 1023: unverified.
-- AI Act Digital Omnibus final dates and Regulation number 2026/1744: sources conflict; not confirmed in the Official Journal.
+- AI Act Digital Omnibus: Regulation (EU) 2026/1744 and its dates are consistent across secondaries and an EUR-Lex ELI record exists (v6), but the OJ text was not opened.
 - That a personal app used only by its developer is outside MDR (not "placed on the market") and that GDPR's household exemption (Art. 2(2)(c)) covers it: my interpretation; not confirmed by a retrieved source.
 - Whether Reg. 1924/2006 and 1169/2011 apply to an app that does not sell food: not confirmed.
 - GDPR Art. 4(15), Art. 25 and Art. 35 (DPIA) wording: not retrieved.
-- Romanian "Digital Age of Majority" law: draft status only.
+- Romanian "Digital Age of Majority" law: Senate adopted 6 Oct 2025; reported stuck in the Chamber of Deputies (Feb-Mar 2026); not found promulgated (v6).
 - MEED thresholds: from secondary summaries of the RCPsych report, not the report itself.
-- Licences/reuse terms for SCOFF, ESP, Nutrition5k, SNAPMe: not checked.
+- Licences/reuse terms for SCOFF (v6: none found; ask BMJ or the authors), ESP, Nutrition5k, SNAPMe: not checked.
 - Lally 2010 (not indexed in PubMed): fact-checker could not re-open it (web search budget exhausted, publisher site blocked). The 66-day figure is a median (consistent with [16]); "missing a day did not matter" and the 18–254 range rely on the original author's retrieval.
-- All web-only references [57]–[68] (MDR, MDCG, COM(2025) 1023, AI Act/Digital Omnibus, GDPR, claims regulations, EHDS, Romanian consent age and ANMDMR, MEED, Open Food Facts) could NOT be re-opened by the fact-checker in this session (sites unreachable, search budget exhausted). They are kept as the original author's retrievals. The core legal statements (Rule 11 classes, Reg. 1924/2006 Art. 12, Reg. 1169/2011 Art. 7(3)-(4), GDPR Art. 9(2)(a), AI Act Art. 50 from 2 Aug 2026) are consistent with the fact-checker's background knowledge, but that is not a retrieval. Re-verify on EUR-Lex before any public launch.
+- All web-only references [57]–[68] could NOT be re-opened as primary pages (EUR-Lex and other official hosts blocked again in verification v6). V6 confirmed the core wording via verbatim secondaries: Rule 11 in full (PMID 32589154), Recital 19, AI Act Art. 50(1) (AI Act Service Desk), GDPR Art. 9(2)(a)/8(1), Reg. 1924/2006 Art. 12(a)-(b), Reg. 1169/2011 Art. 7(3), Romania age 16. They were first retrieved by the original author and could NOT be re-opened by the first fact-checker (sites unreachable, search budget exhausted). They are kept as the original author's retrievals. The core legal statements (Rule 11 classes, Reg. 1924/2006 Art. 12, Reg. 1169/2011 Art. 7(3)-(4), GDPR Art. 9(2)(a), AI Act Art. 50 from 2 Aug 2026) are consistent with the fact-checker's background knowledge, but that is not a retrieval. Re-verify on EUR-Lex before any public launch.
 - "Romania had no notified body as of late 2024" [66]: not re-verified; check the NANDO database.
 - EHDS "phased application from 2027 onward" for wellness-app labelling [64]: the exact date for wellness-app provisions was not confirmed; check Art. 105 of Reg. 2025/327.
 - How well any photo-AI handles Romanian dishes: no study found.
