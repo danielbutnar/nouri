@@ -1,6 +1,6 @@
 # 0002. Product scope
 
-- **Status:** In progress (13 of 17 answered). Settled items are recorded below; the remaining questions are being taken in batches (2026-12-15).
+- **Status:** Accepted (2026-12-15): all 17 research questions answered
 - **Depends on:** research/README.md section 8 (17 open questions), and decisions 0003, 0005, 0009
 
 ## What we are deciding
@@ -31,5 +31,12 @@ What Nouri does first, for whom, and how deep it goes. The research synthesis li
 | 7 | Vitamin D | **Inform, don't dose.** Nouri explains winter UVB at Romania's latitude and food sources, flags risk groups (65+, pregnancy, darker skin, little sun, vegans) to discuss with a doctor, and tailors advice if the user enters a 25(OH)D result. **Daniel's addition:** Nouri also states what official bodies recommend for winter (e.g. EFSA's intake value, the Endocrine Society 2024 position, Romanian guidance), with sources, without prescribing a personal dose. Never auto-prescribe; never exceed the EFSA upper limit (100 µg/day) in any statement. |
 | 9 | Religious calendars | **Romanian Orthodox calendar, all strictness levels** (general, strict, monastic; fish and oil days), with nutrient checks during fasts and the INR-check prompt for vitamin K antagonists at the start and end of long fasts. Other calendars later. |
 
-## Still to answer
-12 paid data · 13 clinical review · 15 price-aware recipes · 17 wearables
+## Answered 2026-12-15 (batch 3)
+| # | Question | Answer |
+|---|---|---|
+| 12 | Paid data | **Free now, paid if published.** Personal build: interaction rules hand-built from SmPCs and the research; FODMAP from published lists; prices estimated. Licences (interaction database, FODMAP, price data) revisited before any publication. |
+| 13 | Clinical review | **Claude plus an independent AI reviewer now**: every rule is traced to its source and checked by a separate reviewer agent before it ships. **A human dietitian or doctor must review the rules and red-flag wording before any publication.** |
+| 15 | Food cost | **Core feature, with estimated Romanian prices** per ingredient (no scraping), refined later. |
+| 17 | Wearables | **Apple Health and Health Connect, Garmin, and Strava.** Order to set in design: the phone hubs first (they also bring data from other devices), then Garmin (needs developer programme approval) and Strava. Device calorie numbers are shown as rough ranges (research). |
+
+All 17 questions from research §8 are answered. Next: the open questions in research/behaviour/README.md §7 (decision 0012).
