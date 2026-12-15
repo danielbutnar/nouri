@@ -199,7 +199,7 @@ Ranking weighs (a) grade, (b) how close the evidence is to nutrition/weight apps
 
 ### S11. Onboarding that sets up effective engagement in week 1
 **What.** Fast, value-first onboarding: first personal insight within the first session, an explicit expectation ("2 meals a day, most days, for 4 weeks is enough"), a chosen prompt schedule, and implementation intentions (area 09).
-**Evidence.** Steep early decline [8, 9, 10]. Early consistent logging marks later success [12]. Prompts sent soon after starting work best [28]. Smartphone logging beats web and paper on retention [11]. Users want app guidance, a positive tone and personalisation [16]. A smartphone app needs to reach users who are "ready to self-monitor" [9]. **B/C** overall (no RCT of onboarding variants in nutrition apps found).
+**Evidence.** Steep early decline [8, 9, 10]. Early consistent logging marks later success [12]. Prompts sent soon after starting may work best (one small study in [28]). Smartphone logging beats web and paper on retention [11]. Users want app guidance, a positive tone and personalisation [16]. A smartphone app needs to reach users who are "ready to self-monitor" [9]. **B/C** overall (no RCT of onboarding variants in nutrition apps found).
 **Ethical risks.** Long questionnaires before value. Excess data collection (GDPR minimisation). Over-promising results (EU claims rules; area 09).
 **Nouri implementation.**
 - Max 90 seconds to the first log. Ask goal, "why", prompt-time preference and the SCOFF gate (area 09). Defer everything else.
@@ -227,10 +227,10 @@ Ranking weighs (a) grade, (b) how close the evidence is to nutrition/weight apps
 | Highlighting a broken streak; "streak lost" messaging | Broken streaks lower later engagement, worse with self-blame [web, 64]; character-based lapse attributions predict worse weight loss and earlier dropout [65] | B/C |
 | Gamification as the core retention engine | Small effects that decay [51, 52, 54]; no weight effect in LOSE IT [47]; linked to higher attrition in mental-health app RCTs [5] | A/B |
 | Tangible, expected, engagement-contingent rewards | Undermine intrinsic motivation (d −0.28 to −0.40) [59] | A (lab) |
-| Fixed-frequency, never-changing prompts | Weaker than individualised or decreasing schedules [30]; the proximal effect of prompts shrinks over time [27]; a fixed notification policy works for some users but not others [8] | A/B |
+| Fixed-frequency, never-changing prompts | Weaker than individualised or decreasing schedules [30]; the proximal effect of prompts shrank over time in HeartSteps [27] (though not significantly in Drink Less [25]); a fixed notification policy works for some users but not others [8] | A/B |
 | More notifications to "fix" retention | MRT: big proximal effect, but no difference in time to disengagement [25] | B |
 | Team-only incentives | No effect vs control [48] | B |
-| Incentives without a plan for after they stop | Effects disappear at follow-up [57, 56, 48] | B |
+| Incentives without a plan for after they stop | Effects disappeared at follow-up in three trials [57, 56, 48] (one trial, ACTIVE REWARD, kept an effect over 8 weeks [58]) | B |
 | Public social feeds for diet | Little to no effect on diet [45]; ED and body-image risks (area 09) | A |
 | Guilt, false urgency, "we miss you, you're slipping" | Mechanism: AVE and shame [65, 66]; EU DFA flags false urgency and addictive design [web, 72] | C (regulatory risk real) |
 | Maximising raw engagement | Not the target; effective engagement is [13, 14]; only 8% of megastudy interventions lasted beyond the programme [61] | C/B |
