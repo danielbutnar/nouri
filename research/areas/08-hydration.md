@@ -1,0 +1,332 @@
+# Hydration and water intake
+
+Scope: how much to drink, for whom, in which conditions. It covers heat, exercise, medical conditions that need less or more fluid, the different drinks (including Romanian mineral waters), hydration and the brain, and what Nouri should log, remind and cap.
+
+Evidence was retrieved in this session (December 2026) from PubMed and official web sources. Numbers in brackets, like [7], point to the reference list at the end.
+
+---
+
+## Summary
+
+- **The default target is a range, not "8 glasses".** EFSA (EU) sets Adequate Intakes for *total* water (drinks plus food moisture). They are 2.0 L/day for adult women and 2.5 L/day for adult men, in a mild climate with moderate activity. About 20% comes from food, so drinks are about 1.6 L (women) and 2.0 L (men) [1][3]. The US NAM values are higher (3.7 L men / 2.7 L women total water). They are based on what Americans usually drink, not on a proven need [2]. Nouri should use EFSA for EU users and show NAM for US users.
+- **Coffee, tea, milk and most drinks count.** A cross-over RCT found no difference between 4 x 200 mL of coffee and water across all hydration markers in habitual coffee drinkers [20]. The Beverage Hydration Index RCT showed that coffee, tea, cola, beer (lager) and juice hydrate like water. Milk and oral rehydration solution are retained about 1.5 times better than water [21]. Nouri should log all drinks toward the fluid total. It should still flag sugar, alcohol and caffeine totals separately.
+- **Overdrinking is the dangerous error in sport, not mild dehydration.** In the 2002 Boston Marathon, 13% of finishers had hyponatraemia. Gaining weight during the race was the main risk factor [10]. The 2015 international consensus says "drink to thirst" is the safest default [9]. ACSM/NATA aim to stop body-mass loss from going above 2%, and also warn against gaining weight [7][8]. Nouri must never push fixed large volumes during exercise. It should cap any suggestion well below about 1.4 L/h, the US Army ceiling [19].
+- **Some people must drink less, and Nouri must not override their doctor.** Heart failure (restriction of 1.5-2 L/day is considered only in selected patients [31][32]), dialysis, SIAD/hyponatraemia (restriction below 1 L/day is standard in trials [29]) and cirrhosis with low sodium (restriction only if Na below 125 mmol/L [39]). Any user who has a clinician-set fluid limit gets *that* limit, and Nouri sends no "drink more" nudges.
+- **Some people benefit from drinking more, with good evidence.** Kidney stone formers: RR of recurrence about 0.40 with high fluid intake in RCTs. The EAU target is 2.5-3.0 L/day of intake and 2.0-2.5 L/day of urine [43][44][46]. Women with recurrent cystitis who drink less than 1.5 L/day: adding 1.5 L water/day roughly halved episodes in a 12-month RCT [47]. Constipation with a high-fibre diet: about 2 L/day improved results in one RCT [48].
+- **Older adults are the highest-risk group for low intake.** Thirst is blunted with age [6]. ESPEN says all older people should be treated as at risk of low-intake dehydration. Older women should be offered at least 1.6 L and older men at least 2.0 L of drinks a day, unless a condition requires otherwise [3][4]. Simple signs (dry mouth, skin turgor, urine colour) do not reliably detect dehydration in older people [5].
+- **Heat is the main regional modifier for Romania.** Heat stress raises natural mortality in Romania's five largest cities. Most deaths come on the first hot day [24]. Diuretics, ACE inhibitors/ARBs, anticholinergics and psychotropic drugs raise heat-illness risk [25][26]. Nouri should use weather plus medication data to raise intake prompts in heatwaves, except in fluid-restricted users.
+- **Mineral water matters for sodium.** Many Romanian carbonated mineral waters are high in bicarbonate. Some contain over 50 mg/L sodium [62]. EU law only allows a "suitable for a low-sodium diet" claim below 20 mg/L sodium, counting all chemical forms [61]. Sodium bicarbonate waters seem to raise blood pressure less than sodium chloride waters in small RCTs [58][59]. Nouri should still count the sodium for users on sodium limits.
+- **Hydration and the brain: real but modest effects.** Losing more than 2% of body mass impairs attention, executive function and motor coordination (small effect, ES about -0.28) [14]. Losing about 1.4% worsened mood, fatigue and headache in young women [15]. Drinking 1.5 L/day more improved headache quality of life, but not headache days [52].
+- **Tracking should be simple and non-judgmental.** There is evidence that urine colour charts are only fair (about 70-80% accuracy against urine specific gravity) [63][64]. Water reminders with smart tracking are being trialled but are not yet proven [67]. Water-loading is a known eating-disorder behaviour, so Nouri must not gamify drinking toward extremes (see area files on disordered eating).
+
+---
+
+## Recommendations
+
+| # | Recommendation | Value + unit | Applies to | Grade + reason | Sources |
+|---|---|---|---|---|---|
+| R1 | Default daily total water (drinks + food) | Women 2.0 L/day; men 2.5 L/day. Drinks alone about 1.6 L (W) and 2.0 L (M) | Healthy adults (and teens 14+) in the EU, mild climate, moderate activity (PAL 1.6) | A for being the official reference value. Note it is an *Adequate Intake* based on observed intakes, not an RCT-proven optimum | [1] |
+| R2 | US alternative | Total water 3.7 L/day men; 2.7 L/day women. Drinks are about 3.0 / 2.2 L | US adults 19-30 (NAM). Based on US median intakes | A (official), but based on survey medians | [2] |
+| R3 | Children | Total water 1.6 L/day (age 4-8); 2.1 L (boys 9-13); 1.9 L (girls 9-13); infants 6-12 mo 0.8-1.0 L | EU children | A (official AI). Low trial evidence | [1] |
+| R4 | Pregnancy and lactation | Add about 0.3 L/day in pregnancy; add 0.6-0.7 L/day in lactation (on top of the 2.0 L) | Pregnant / breastfeeding women | A (official AI). Derived from energy intake and milk volume | [1] |
+| R5 | Older adults: offer drinks proactively | At least 1.6 L/day drinks (women), at least 2.0 L/day (men), unless a clinical condition needs otherwise | Age 65+ | A (ESPEN guideline). Thirst is blunted, and dehydration is common | [3][4][6] |
+| R6 | Do not use urine colour, dry mouth or skin turgor to judge hydration in older adults | n/a | Age 65+ | A (Cochrane diagnostic review: no single sign worked across studies) | [5][3] |
+| R7 | All drinks count toward fluid: water, coffee, tea, milk, juice, soft drinks; moderate beer | Count 1:1 by volume. Milk and ORS are retained about 1.5x better | Healthy adults | B (RCTs in men; few women) | [20][21] |
+| R8 | Keep caffeine within EFSA limits | 400 mg/day maximum habitual intake; 200 mg single dose; 200 mg/day in pregnancy and lactation | Non-pregnant adults; pregnant / lactating women | A (EFSA opinion) | [22] |
+| R9 | Prefer water over sugar-sweetened drinks | Each extra daily SSB serving: +27% T2D risk, +9% CVD risk | Adults | B (dose-response meta-analysis of cohorts) | [57] |
+| R10 | Exercise: start euhydrated, then drink to limit loss | Aim for body-mass loss of no more than 2% during exercise. Never gain weight during exercise | Active adults, endurance and team sport | A for "avoid >2% and avoid gain" (ACSM, NATA). Contested for performance, see conflicts | [7][8][10] |
+| R11 | Exercise default when no sweat test has been done: drink to thirst | Thirst-guided intake | Recreational athletes, races, hikes | A (EAH consensus 2015) | [9] |
+| R12 | Personalise with a sweat-rate test | Sweat rate = (pre-mass - post-mass + fluid drunk - urine) / hours. Typical 0.5-2.0 L/h; can be above 3 L/h | Anyone training more than 1 h, or in heat | A (ACSM, NATA, method review) | [7][8][11] |
+| R13 | Sodium in long or hot sessions | Whole-body sweat sodium is about 10-70 mmol/L, so needs vary a lot. Use a drink with electrolytes for sessions over about 1 h or heavy sweating | Endurance athletes, heavy or salty sweaters | B (ACSM says it helps "under certain circumstances"; exact dose unverified, see Unverified) | [7][11] |
+| R14 | Rehydration after dehydration | 1.25-1.5 L of fluid per kg of body mass lost, with food or electrolytes | After sweaty exercise | B (meta-analysis context; ACSM) | [16][7] |
+| R15 | Hard safety cap on any drinking suggestion | Never suggest more than 1.0 L/h (Nouri design limit). Absolute ceilings in use elsewhere: about 1.4 L/h and about 11.4 L/day (US Army, 1.5 qt/h and 12 qt/day) | Everyone | C (military doctrine plus case series of overdrinking at 2 qt/h or more). The 1.0 L/h figure is a conservative Nouri choice | [18][19] |
+| R16 | Kidney stones: drink to make urine | Intake 2.5-3.0 L/day; urine output 2.0-2.5 L/day; urine SG below 1.010; water preferred | Adults with past stones, unless a fluid limit applies | A (EAU guideline + meta-analyses of RCTs, RR about 0.40) | [43][44][45][46] |
+| R17 | Recurrent cystitis | Add 1.5 L water/day if the usual intake is below 1.5 L | Premenopausal women, 3 or more episodes a year | B (one good RCT: 1.7 vs 3.2 episodes/yr) | [47] |
+| R18 | Functional constipation on high-fibre diet | About 1.5-2.0 L/day fluid with about 25 g fibre | Adults 18-50 with chronic constipation | B for adults (one RCT); no benefit shown in children | [48][49] |
+| R19 | ADPKD (polycystic kidney disease) | 2-3 L/day water, individualised, if eGFR is 25 or more and no condition or drug impairs urine dilution | Adults with ADPKD | B (KDIGO 2025, limited trial data) | [42] |
+| R20 | Non-ADPKD chronic kidney disease: no proof that extra water helps | Coached +0.6 L/day urine did not slow eGFR decline over 1 yr | Stage 3 CKD | B (one RCT, possibly underpowered) | [41] |
+| R21 | Heart failure: follow the clinician. Routine restriction is not proven | Restriction of 1.5-2 L/day is "considered" only in selected patients (severe HF, congestion). Liberal intake in stable chronic HF was safe in FRESH-UP | HF patients | A for "only in selected patients" (ESC + HFA consensus). B for liberal intake being safe in stable HF | [31][32][33][34][35] |
+| R22 | SIAD / chronic hyponatraemia: fluid restriction is first-line, set by a doctor | Typical restriction below 1,000 mL/24 h | Diagnosed SIAD | A (European guideline; used as standard care in RCTs) | [28][29] |
+| R23 | Cirrhosis with ascites | Restrict fluid (1-1.5 L/day) only if clinically overloaded with serum Na below 125 mmol/L | Cirrhosis patients | B/C (BSG/BASL 2021, weak recommendation, low-quality evidence) | [38][39] |
+| R24 | Dialysis | Fluid limit set by the renal team. Nouri does not invent one | Haemodialysis patients | C for Nouri rule. Note that both high fluid overload *and* very low weight gain predict mortality | [40] |
+| R25 | Heatwaves | Drink regularly. Avoid alcohol and sugary drinks. Stay cool in the hottest hours. Check on isolated people | Everyone, especially 65+ and people on diuretics, ACEi/ARB, anticholinergics, psychotropics | A for public-health advice (WHO Europe); B/C for medication risk | [23][24][25][26] |
+| R26 | Altitude: stay hydrated, but forced overhydration does not prevent altitude sickness and raises hyponatraemia risk | Normal thirst-guided intake | Trekkers, skiers, travellers | B (WMS guideline) | [68] |
+| R27 | Pre-meal water as a weight-loss helper | 500 mL water before each main meal, with a hypocaloric diet | Overweight adults 55-75 | B (one RCT: about 2 kg more loss over 12 weeks); C for other ages | [55][53] |
+| R28 | Headache: a trial of drinking more is reasonable | +1.5 L/day | Adults with recurrent headache who drink less than 2.5 L/day | C/B (one RCT: better quality of life, but no fewer headache days) | [52] |
+| R29 | Hypertension or sodium limit: check mineral water sodium | Prefer waters below 20 mg/L Na for a strict low-sodium diet. Count sodium from all waters | Users with hypertension, HF, CKD, cirrhosis | A for the legal threshold. C for health impact (small RCTs suggest NaHCO3 waters have less BP effect) | [61][58][59][60] |
+| R30 | Gout: limit alcohol of any type. Do not drink to dehydration | More than 1-2 drinks in 24 h raises the risk of a flare (OR about 1.36-1.51) | People with gout | B (case-crossover studies). The water-intake benefit itself is unverified | [50][51] |
+
+---
+
+## What changes the advice
+
+**Age**
+- *Children:* lower absolute needs (R3). Data on thirst control in children are scarce [6]. A meta-analysis found no benefit of increasing water alone for childhood constipation [49].
+- *Older adults (65+):* thirst is blunted, the osmotic set-point is higher, and fluid restoration after a deficit is slower [6]. Offer drinks proactively (R5). Do not rely on signs or urine colour (R6) [5]. Highest heat-death risk [24]. Polypharmacy adds risk [25][26].
+
+**Sex**
+- Men need more in absolute terms (R1). In marathons, women and runners with low BMI were more prone to overdrinking hyponatraemia [10].
+
+**Life stage**
+- Pregnancy adds about 0.3 L/day; lactation adds 0.6-0.7 L/day [1]. Caffeine limit falls to 200 mg/day [22].
+
+**Body size and activity**
+- EFSA values assume moderate activity (PAL 1.6) and mild temperatures. Heavy activity, heat or large body size raise needs [1][2]. Sweat rates of 0.5-2.0 L/h, and sometimes above 3 L/h, mean that two people can differ by litres a day [11].
+
+**Goals**
+- *Endurance:* the heaviest fluid and sodium needs. Personalise with a sweat test (R12). Avoid overdrinking (R10, R11).
+- *Strength / concurrent training:* same rules. The meta-analysis evidence on fluid benefits for resistance exercise is less clear than for continuous exercise [16].
+- *Fat loss:* pre-meal water is a cheap aid with modest evidence [55][53]. Swapping SSBs for water cuts sugar and calories and lowers T2D and CVD risk [57].
+- *Everyday wellbeing / focus:* avoid deficits of more than 1-2% body mass for mood and attention [14][15].
+- *Longevity:* only observational data. Higher-normal serum sodium in middle age (above 142 mmol/L), used as a proxy for low intake, was linked with more chronic disease and faster biological ageing [56]. This is not causal evidence (grade C).
+
+**Conditions that need LESS fluid (clinician sets the target)**
+- Heart failure, especially severe or with congestion [31][32].
+- Haemodialysis / advanced CKD with oliguria [40].
+- SIAD and other chronic hyponatraemia [28][29].
+- Cirrhosis with ascites *and* serum Na below 125 mmol/L [39].
+- Anyone taking drugs that impair water excretion, such as thiazides. Thiazides should be avoided in people with chronically high water intake (frail older adults, psychogenic polydipsia, heavy beer drinking) [27].
+
+**Conditions that need MORE fluid**
+- Kidney stones (R16), recurrent cystitis (R17), constipation with fibre (R18), ADPKD (R19), fever, diarrhoea and vomiting (unverified figures; see Unverified), and heat exposure (R25).
+
+**Medications**
+- Raise dehydration or heat risk: diuretics (especially combined with ACEi/ARB), anticholinergics, psychotropics/antipsychotics [25][26]. SGLT2 inhibitors cause osmotic diuresis. Empagliflozin raised plasma sodium in SIAD patients [29], which shows a real effect on water balance.
+- Raise hyponatraemia risk with high intake: thiazides [27]. SSRIs and other drugs are also known to (unverified here; see Unverified).
+
+**Region and climate**
+- Romanian summers: heat stress raises natural mortality in Bucharest, Cluj-Napoca, Constanța, Iași and Timișoara. The first day of a heat event is the deadliest [24].
+- Altitude: do not force fluids [68].
+- EU versus US: EFSA total-water AIs are lower than NAM AIs (2.0/2.5 L vs 2.7/3.7 L). EU mineral-water labelling has a legal low-sodium claim threshold (below 20 mg/L) [61].
+
+**Diet pattern and religion**
+- Dry fasts (no water by day, e.g. Ramadan) cause daytime hypohydration. First-morning urine colour/SG and pre/post-exercise weighing are suggested monitoring tools in athletes [69]. Romanian Orthodox fasts restrict food types, not water, on most days (see area 07). Strict total-fast days are treated as Unverified for fluid guidance.
+
+---
+
+## Conflicts and open debates
+
+1. **EFSA vs NAM targets.** The EFSA values (2.0/2.5 L total) and the NAM values (2.7/3.7 L total) differ by about 0.7-1.2 L/day [1][2]. Both are "adequate intakes" from observed intakes, not proven optimal amounts. A 2024 systematic review found only 18 RCTs of changing daily water intake. Positive results were mainly for weight loss and kidney stones [53]. *Nouri approach:* use the regional reference and present it as a range, not a hard target.
+
+2. **"Drink to thirst" vs "drink to a plan".** The EAH consensus (2015) says thirst is the safest default [9]. ACSM (2007) and NATA (2017) recommend sweat-rate-based personalised plans to keep loss at or below 2% [7][8]. Meta-analyses of time-trial performance found that losses up to about 4% did not impair real-world (self-paced) endurance performance. Drinking to thirst did better than drinking below it [12][13]. Fixed-intensity (lab or military) protocols do show impairment at 2% or more [13]. *Both views agree on one point:* do not gain weight during exercise [7][10].
+
+3. **The 2% threshold for cognition.** Effects are small and bigger above 2% [14]. Mood effects appear around 1.4% in women [15]. A meta-analysis on fluid intake after dehydration found little clear effect on cognition [16]. *Nouri approach:* use deficits to explain mood and focus as "possible contributors", not as certainties.
+
+4. **Fluid restriction in heart failure.** Long-standing practice versus new evidence. In the systematic review (4 RCTs, 682 patients), no trial showed a difference in mortality or HF admissions. Restriction caused more thirst distress [33]. In FRESH-UP (n=504, stable chronic HF), liberal intake was safe. The actual difference in intake was only about 284 mL/day [35]. ESC still allows 1.5-2 L/day in selected patients [31][32]. *Nouri approach:* always defer to the patient's cardiologist.
+
+5. **Caffeine in heat.** WHO Europe heat advice says to avoid caffeinated drinks in heatwaves [23]. RCTs show moderate coffee hydrates like water in habitual drinkers [20][21]. *Nouri approach:* count coffee as fluid; in heatwaves suggest water as the main drink without banning coffee.
+
+6. **Sodium bicarbonate mineral waters and blood pressure.** Small RCTs (n=16 to n=94) found no BP rise with sodium bicarbonate-rich waters. Sodium chloride-rich water blunted the BP fall seen with low-sodium water [58][59]. The EU court still counts *all* sodium for the low-sodium label [61]. *Nouri approach:* count the sodium. Explain that the bicarbonate form may matter less, but the evidence is small.
+
+7. **Interdialytic weight gain.** Both high fluid overload and *low* IDWG were tied to higher mortality in 38,614 haemodialysis patients [40]. "Less is always better" is not true. This is a renal-team decision.
+
+8. **Urine colour charts.** In athletes, colour charts are about 70-80% accurate against USG 1.020. Bright light improves accuracy, while dim light reads 1.5-2 shades darker [63][64]. Digital charts on a phone screen performed about as well as paper ones (r = 0.93) [65]. In frail older adults, correlations were weaker (r 0.3-0.7) [66], and ESPEN advises against urine colour for older people [3]. *Nouri approach:* offer it as an optional self-check for healthy adults under 65 only.
+
+---
+
+## What Nouri must ask the user (inputs)
+
+| Input | Essential / optional | Why |
+|---|---|---|
+| Age, sex | Essential | Selects the AI (R1-R5). Age 65+ triggers proactive prompts and disables the urine-colour feature [1][3][5] |
+| Pregnant or breastfeeding | Essential (if female, 14-55) | +0.3 / +0.6-0.7 L/day; caffeine limit 200 mg [1][22] |
+| Region / country (and city for weather) | Essential | EFSA vs NAM values; heatwave prompts [1][2][24] |
+| "Has a doctor told you to limit how much you drink? If yes, how much?" | **Essential (safety gate)** | Overrides every other target (R21-R24) |
+| Heart failure, kidney disease (stage, dialysis), liver cirrhosis/ascites, low blood sodium/SIAD | Essential | Fluid restriction states [28][29][31][39][40] |
+| Kidney stones history (and stone type if known) | Essential | Raises target to 2.5-3.0 L [46] |
+| Recurrent UTIs/cystitis (women) | Optional | +1.5 L/day if low intake [47] |
+| ADPKD | Optional (essential if CKD is reported) | 2-3 L/day [42] |
+| Constipation, recurrent headache, gout | Optional | R18, R28, R30 |
+| Medications (by active ingredient): diuretics, ACEi/ARB, SGLT2 inhibitors, anticholinergics, antipsychotics, lithium, SSRIs | Essential | Heat risk and hyponatraemia risk [25][26][27] |
+| Usual daily drinks (water, coffee, tea, milk, soft drinks, alcohol) | Essential at onboarding (rough estimate) | Baseline; caffeine and sugar totals [20][22][57] |
+| Usual mineral water brand | Optional | Sodium and bicarbonate counting [61][62] |
+| Training type, weekly hours, typical session length, climate | Essential if sport goals are on | Exercise rules R10-R14 |
+| Body mass before and after a typical session (sweat test) | Optional | Personal sweat rate [7][11] |
+| Hypertension / sodium-restricted diet | Essential | Mineral water sodium counting [61] |
+| Eating disorder history (screen) | Essential (shared with other areas) | Disables targets/streaks that could reward water-loading |
+| Religious or dry fasting | Optional | Time-window hydration advice [69] |
+
+---
+
+## What Nouri should track over time, and how often
+
+| Item | How | How often |
+|---|---|---|
+| Fluid intake by drink type (volume) | One-tap quick-add with presets (glass 250 mL, bottle 500 mL, cup 150 mL). Optional smart bottle import | Each drink; daily total |
+| Caffeine (mg) | Derived from drink type | Daily total vs 400 / 200 mg [22] |
+| Alcohol (units / g) | Derived | Daily and weekly |
+| Free sugar from drinks (g) | Derived | Daily |
+| Sodium from drinks (mg), incl. mineral water | Brand composition database | Daily (only shown to sodium-restricted or hypertensive users) |
+| Water from food | Estimate from food log (food databases include moisture) | Daily, so total water can be compared with the EFSA AI |
+| Session body mass pre/post (optional) | Manual entry | Per training session; compute % loss and sweat rate |
+| Weather (max temperature, heat alerts) | Weather API by city | Daily |
+| Weight trend for fluid-restricted users | Only if the clinician plan says to weigh daily | Daily (HF / dialysis plans often do; unverified threshold, see Unverified) |
+| Symptoms: headache, fatigue, dizziness, cramps, very dark urine, swelling, sudden weight gain | Optional symptom tags | When the user reports them |
+| Urine colour self-check | Optional chart, healthy adults under 65 only | Morning check, optional [63][64][65] |
+
+Reminders: there is no completed RCT yet showing that app reminders improve health outcomes. The sip^IT trial (just-in-time reminders plus semi-automated tracking for stone formers) is under way [67]. Reminders should be opt-in. They should be adaptive (only when behind plan) and switched off for restricted users.
+
+---
+
+## Rules Nouri could implement
+
+Each rule names its source. "Target" means total fluid from drinks unless stated.
+
+1. **IF** user reports a clinician-set fluid limit **THEN** target = that limit; disable all "drink more" prompts, heat boosts and streaks; show the intake count against the limit. [31][28][39][40]
+2. **IF** user reports heart failure, dialysis, SIAD/hyponatraemia, or cirrhosis with ascites, **AND** no limit has been entered, **THEN** do not set any target. Ask the user to get one from their doctor. [31][32][28][39][40]
+3. **IF** region = EU/EEA (or unknown) **THEN** drinks target is 1.6 L (women) or 2.0 L (men), shown as total water 2.0/2.5 L. **IF** region = US **THEN** show NAM 2.2/3.0 L drinks (2.7/3.7 L total). [1][2]
+4. **IF** pregnant **THEN** add 0.3 L/day; **IF** breastfeeding **THEN** add 0.6-0.7 L/day; set the caffeine cap to 200 mg/day. [1][22]
+5. **IF** age 65 or more **THEN** use proactive spaced prompts (for example, with each meal and between meals). Hide the urine-colour feature. Floor targets at 1.6 L (W) or 2.0 L (M) unless rule 1 applies. [3][5][6]
+6. **IF** kidney-stone history **AND** no fluid limit **THEN** target intake 2.5-3.0 L/day; prefer water; suggest checking that urine output is 2.0-2.5 L/day with the urologist. [46][43][44]
+7. **IF** female with 3 or more cystitis episodes a year **AND** usual intake below 1.5 L **THEN** suggest adding up to 1.5 L water/day. [47]
+8. **IF** ADPKD **AND** eGFR is 25 or more **AND** no thiazide or other diluting-impairing drug or condition **THEN** suggest 2-3 L/day after checking with the nephrologist. [42]
+9. **IF** a heat alert is active or the max temperature is high (threshold to be set from national heat-warning codes; see Unverified) **AND** not fluid-restricted **THEN** send heat advice: drink regularly; avoid alcohol and sugary drinks; stay cool. **IF** the user also takes diuretics, ACEi/ARB, anticholinergics or antipsychotics **THEN** add "ask your pharmacist or doctor whether your doses need review in hot weather". [23][25][26]
+10. **IF** an exercise session is planned **AND** no sweat test is on file **THEN** advise "drink when thirsty; do not drink so much that you gain weight". [9][10]
+11. **IF** pre/post body mass are logged **THEN** sweat rate (L/h) = (pre - post + intake - urine) / duration. **IF** loss is more than 2% **THEN** suggest drinking a little more next time (to stay at or below 2%). **IF** the user *gained* weight **THEN** warn about overdrinking and hyponatraemia. [7][8][10][11]
+12. **IF** a session is longer than about 60 min, or sweat rate is high, **THEN** suggest a drink with electrolytes and carbohydrate rather than plain water alone. [7][11]
+13. **IF** body-mass loss after exercise is logged **THEN** suggest a rehydration volume of 1.25-1.5 L per kg lost, spread over the next hours, with food. [16][7]
+14. **ALWAYS:** no suggestion may exceed 1.0 L in any hour (Nouri cap) or about 11 L in a day (absolute ceiling). **IF** the user logs more than 1.0 L/h for 2 hours or more, or more than 5 L/day without a reported hot or long exercise context, **THEN** show a gentle overdrinking safety note. [18][19][10]
+15. **IF** the user takes a thiazide (e.g. hydrochlorothiazide, indapamide; by ATC C03A/C03B) **AND** logs high daily intake (e.g. above 3 L) **THEN** show a note on hyponatraemia risk and suggest talking to the doctor. Do not suggest increases. [27]
+16. **IF** caffeine is above 400 mg/day (or 200 mg in pregnancy) **THEN** inform the user. [22]
+17. **IF** SSB intake is 1 or more servings/day **THEN** suggest swaps (water, unsweetened tea, mineral water) and show the dose-response risk. [57]
+18. **IF** the user is hypertensive or sodium-restricted **AND** logs a mineral water with Na of 20 mg/L or more **THEN** add its sodium to the daily sodium total and label it "not low-sodium". [61][62]
+19. **IF** the user has gout **AND** logs alcohol of more than 1-2 drinks in 24 h **THEN** flag a higher flare risk. [50][51]
+20. **IF** the goal is fat loss **AND** age 55-75 (or any adult, as a lower-grade suggestion) **AND** no fluid limit **THEN** offer the "500 mL water before meals" habit. [55]
+21. **IF** going to altitude **THEN** advise normal thirst-guided drinking; do not force fluids. [68]
+22. **IF** the user reports an eating-disorder history **OR** patterns like very large intake around weigh-ins **THEN** remove streaks and targets and show neutral logging only (link to area safety rules).
+23. **IF** age is under 65 **AND** healthy **THEN** the optional urine-colour chart may be offered with a "check in bright light" note. [63][64][65]
+
+---
+
+## Red flags and safety limits
+
+Nouri must say "see a doctor / seek urgent care" for these:
+
+- **Signs of hyponatraemia after exercise or heavy drinking:** confusion, vomiting, severe headache, seizures, weight *gain* after a race or hike. These were the main symptoms in hyponatraemic soldiers (mental status change 88%, vomiting 65%, seizures 31%) [18]. This is an emergency. Nouri must not suggest more water.
+- **Heat illness:** confusion, collapse, or very high body temperature during exercise in heat. This is an emergency. Exertional heat stroke needs on-site cooling [70].
+- **Heart failure user:** rapid weight gain, more breathlessness, swelling. Contact the HF team (thresholds per the personal plan; see Unverified).
+- **Dialysis user:** any change to fluid limits goes to the renal team only [40].
+- **Known low sodium (below 135 mmol/L) or SIAD:** do not advise on volume. Follow the doctor [28].
+- **Signs of dehydration that do not settle with drinking:** very little urine for many hours, fainting, a fast heartbeat at rest, ongoing vomiting or diarrhoea (especially in older people, infants, or people on diuretics or SGLT2 inhibitors). Seek medical help. (Specific thresholds unverified; see Unverified.)
+- **Excessive thirst plus large urine volumes** (for example with weight loss or tiredness) may point to diabetes or other disease. Suggest a doctor visit; do not diagnose. (Clinical link is standard medicine but not retrieved here; see Unverified.)
+- **Refuse:** fluid targets for infants under 12 months beyond the EFSA AI, IV/ORS dosing for illness, fluid plans for HF, dialysis, cirrhosis or SIAD without a clinician limit, and any "water fast" or "water flush" protocols.
+
+Hard caps (non-negotiable product limits):
+- No suggestion above 1.0 L/h (Nouri design choice, below the 1.4 L/h military ceiling) [19].
+- No daily suggestion above about 4 L for sedentary users. Higher amounts only with logged heat and exercise context, never above about 11 L/day [19]. (The 4 L figure is a Nouri design choice set near the EFSA male P95 of 4.0 L [1].)
+- Fluid-restricted users: never a target above the clinician limit.
+
+---
+
+## Data sources Nouri could use
+
+| Source | What | Licence / access (if known) |
+|---|---|---|
+| EFSA DRV Finder and the 2010 water opinion | Official EU water AIs by age and sex | Free public; EFSA reuse with attribution [1] |
+| NAM DRI tables (2004/2005) | US water AIs | Free to read on nap.edu [2] |
+| Food composition databases (e.g. USDA FoodData Central; national EU tables via EuroFIR) | Water content of foods; caffeine | USDA is public domain; EuroFIR varies (licence not verified) |
+| Mineral water labels / producer analyses; Studia UBB Chemia study of 21 Romanian bottled waters | Na, HCO3-, Ca, Mg per litre | Label data are free to transcribe; journal article open access [62] |
+| EU list of recognised natural mineral waters (Official Journal) and Directive 2009/54/EC | Legal status and claim thresholds | EUR-Lex, free [61] |
+| Weather and heat alerts (Romania: national meteorological administration; others: national services or open weather APIs) | Daily max temp, heat codes | Licence to be checked (not verified) |
+| Open Food Facts | Barcode drink data incl. sugar, caffeine (partial) | ODbL (open) — licence known in general, not re-verified here |
+| WHO ATC/DDD index | Map drugs (diuretics C03, ACEi C09A, ARB C09C, SGLT2i A10BK) to rules | WHO, free lookup; bulk use licence to be checked |
+| Smart bottle / HealthKit / Health Connect | Automatic intake logging | Platform APIs |
+
+---
+
+## Unverified
+
+These items were not confirmed from a primary source in this session. They must not be used as hard rules until checked.
+
+- **ACSM 2007 numeric details:** sodium in drinks of about 20-30 mEq/L and the 1.5 L per kg rehydration factor as worded in ACSM. Only the abstract was retrieved. The 1.25-1.5 L/kg figure is from McCartney 2017 [16].
+- **NAM pregnancy and lactation totals** (often quoted as 3.0 L and 3.8 L total water). Not retrieved.
+- **ESPEN wording on serum osmolality above 300 mOsm/kg** as the action threshold, and whether the 1.6/2.0 L figures are drinks only. Seen only in web snippets and secondary sources; the guideline text itself was not read.
+- **ESC 2021 class and level of evidence** for HF fluid restriction. Only the secondary HFA consensus wording was retrieved [32].
+- **EASL 2018 exact wording** on fluid restriction in cirrhosis. The Na below 125 mmol/L threshold comes from secondary snippets attributed to the BSG/BASL 2021 guideline [39]. Direct text not read.
+- **KDIGO 2024 CKD guideline** advice on fluid intake: not found.
+- **Gout:** any direct evidence that drinking more water reduces flares. Only alcohol-trigger evidence was retrieved [50][51].
+- **Specific Romanian mineral water compositions:** Perla Harghitei sparkling (HCO3- 661 mg/L, Na 56.9 mg/L) and still (HCO3- 324, Na 7.1) come from retailer listings. Borsec values (HCO3- about 1,800; Na about 53) come from conflicting secondary sources. Use producer labels.
+- **Heat thresholds** for Romanian heat warnings (national "cod galben/portocaliu/roșu" criteria). Not retrieved.
+- **Fluid needs in fever, diarrhoea and vomiting,** and ORS dosing. Not retrieved.
+- **Drug-induced hyponatraemia from SSRIs, carbamazepine, desmopressin, etc.** Not retrieved here (see area 06).
+- **Heart failure weight-gain alert thresholds** (e.g. "more than 2 kg in 3 days"). Not retrieved.
+- **Daily hydration needs during Orthodox strict-fast days with no food or drink.** Not retrieved.
+- **The 2024 WMS altitude update wording** on overhydration. Only the 2014 guideline record and a 2020 AAFP summary were retrieved [68].
+- **Very high thirst and urine output as a sign of diabetes.** Standard medical knowledge, not retrieved here.
+
+---
+
+## References
+
+1. EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA). Scientific Opinion on Dietary reference values for water. EFSA Journal 2010;8(3):1459. EFSA DRV topic page: https://www.efsa.europa.eu/topics/topic/dietary-reference-values (values confirmed via secondary tables, e.g. https://pmc.ncbi.nlm.nih.gov/articles/PMC4473081/table/Tab1).
+2. National Academies (Institute of Medicine). Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Press release, Feb 2004. https://www.nationalacademies.org/news/2004/02/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk
+3. Volkert D, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr. 2022;41(4):958-989. PMID 35306388. DOI 10.1016/j.clnu.2022.01.024. (Drink volumes via https://pmc.ncbi.nlm.nih.gov/articles/PMC8470893)
+4. Volkert D, et al. ESPEN guideline on clinical nutrition and hydration in geriatrics. Clin Nutr. 2019;38(1):10-47. PMID 30005900. DOI 10.1016/j.clnu.2018.05.024.
+5. Hooper L, et al. Clinical symptoms, signs and tests for identification of impending and current water-loss dehydration in older people. Cochrane Database Syst Rev. 2015. PMID 25924806. DOI 10.1002/14651858.CD009647.pub2.
+6. Kenney WL, Chiu P. Influence of age on thirst and fluid intake. Med Sci Sports Exerc. 2001. PMID 11528342. DOI 10.1097/00005768-200109000-00016.
+7. American College of Sports Medicine; Sawka MN, et al. Exercise and fluid replacement (position stand). Med Sci Sports Exerc. 2007;39(2):377-90. PMID 17277604. DOI 10.1249/mss.0b013e31802ca597.
+8. McDermott BP, et al. National Athletic Trainers' Association Position Statement: Fluid Replacement for the Physically Active. J Athl Train. 2017. PMID 28985128. DOI 10.4085/1062-6050-52.9.02.
+9. Hew-Butler T, et al. Statement of the Third International Exercise-Associated Hyponatremia Consensus Development Conference, Carlsbad, 2015. Clin J Sport Med. 2015;25(4):303-20. PMID 26102445. DOI 10.1097/JSM.0000000000000221. Also Br J Sports Med. 2015;49(22):1432-46. PMID 26227507. DOI 10.1136/bjsports-2015-095004.
+10. Almond CS, et al. Hyponatremia among runners in the Boston Marathon. N Engl J Med. 2005. PMID 15829535. DOI 10.1056/NEJMoa043901.
+11. Baker LB. Sweating rate and sweat sodium concentration in athletes: a review of methodology and intra/interindividual variability. Sports Med. 2017. PMID 28332116. DOI 10.1007/s40279-017-0691-5.
+12. Goulet ED. Effect of exercise-induced dehydration on time-trial exercise performance: a meta-analysis. Br J Sports Med. 2011. PMID 21454440. DOI 10.1136/bjsm.2010.077966.
+13. Goulet ED. Effect of exercise-induced dehydration on endurance performance: evaluating the impact of exercise protocols on outcomes using a meta-analytic procedure. Br J Sports Med. 2013. PMID 22763119. DOI 10.1136/bjsports-2012-090958.
+14. Wittbrodt MT, Millard-Stafford M. Dehydration impairs cognitive performance: a meta-analysis. Med Sci Sports Exerc. 2018. PMID 29933347. DOI 10.1249/MSS.0000000000001682.
+15. Armstrong LE, et al. Mild dehydration affects mood in healthy young women. J Nutr. 2012. PMID 22190027. DOI 10.3945/jn.111.142000.
+16. McCartney D, et al. The effect of fluid intake following dehydration on subsequent athletic and cognitive performance: a systematic review and meta-analysis. Sports Med Open. 2017. PMID 28316054. DOI 10.1186/s40798-017-0079-y.
+17. Thomas DT, Erdman KA, Burke LM. ACSM Joint Position Statement. Nutrition and Athletic Performance. Med Sci Sports Exerc. 2016. PMID 26891166. DOI 10.1249/MSS.0000000000000852.
+18. O'Brien KK, et al. Hyponatremia associated with overhydration in U.S. Army trainees. Mil Med. 2001;166(5):405-10. PMID 11370203.
+19. US Army. Heat can kill you (Army Combat Readiness Center), citing doctrine "do not exceed 1.5 quarts per hour or 12 quarts per 24 hours". https://www.army.mil/article-amp/186280/heat_can_kill_you ; CHPPM Heat Injury Prevention Card 2004 (archived): https://webharvest.gov/peth04/20041014224746/http://chppm-www.apgea.army.mil/doem/pgm34/HIPP/HeatInjuryPreventionCard2004.pdf
+20. Killer SC, Blannin AK, Jeukendrup AE. No evidence of dehydration with moderate daily coffee intake: a counterbalanced cross-over study in a free-living population. PLoS One. 2014. PMID 24416202. DOI 10.1371/journal.pone.0084154.
+21. Maughan RJ, et al. A randomized trial to assess the potential of different beverages to affect hydration status: development of a beverage hydration index. Am J Clin Nutr. 2016. PMID 26702122. DOI 10.3945/ajcn.115.114769.
+22. EFSA NDA Panel. Scientific Opinion on the safety of caffeine. EFSA Journal 2015;13(5):4102. https://efsa.europa.eu/en/efsajournal/pub/4102
+23. WHO Regional Office for Europe. #KeepCool in the heat (fact sheet, 2024) and Staying safe in the heat (2022). https://www.who.int/europe/news-room/fact-sheets/item/keepcool-in-the-heat ; https://www.who.int/europe/news/item/27-07-2022-staying-safe-in-the-heat--health-advice-for-times-of-extreme-temperature-and-wildfires ; WHO/Europe statement 2024 (175,000 deaths/year): https://www.who.int/europe/news-room/01-08-2024-statement--heat-claims-more-than-175-000-lives-annually-in-the-who-european-region--with-numbers-set-to-soar
+24. Scripcă AS, et al. The impact of extreme temperatures on human mortality in the most populated cities of Romania. Int J Biometeorol. 2022. PMID 34739588. DOI 10.1007/s00484-021-02206-w.
+25. Westaway K, et al. Medicines can affect thermoregulation and accentuate the risk of dehydration and heat-related illness during hot weather. J Clin Pharm Ther. 2015. PMID 26073686. DOI 10.1111/jcpt.12294.
+26. Recognizing and Mitigating the Effects of Medication on Heat-Related Illness in Older Adults: A Scoping Review. Pharmacy (Basel). 2026. PMID 42200961. DOI 10.3390/pharmacy14030074.
+27. Hix JK, et al. Diuretic-associated hyponatremia. Semin Nephrol. 2011. PMID 22099512. DOI 10.1016/j.semnephrol.2011.09.010.
+28. Spasovski G, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia (ESICM/ESE/ERBP). Eur J Endocrinol. 2014. PMID 24569125. DOI 10.1530/EJE-13-1020.
+29. Refardt J, et al. A randomized trial of empagliflozin to increase plasma sodium levels in patients with the syndrome of inappropriate antidiuresis. J Am Soc Nephrol. 2020. PMID 32019783. DOI 10.1681/ASN.2019090944.
+30. Chander S, et al. Urea to treat hyponatremia due to SIADH: a systematic review and meta-analysis. Am J Kidney Dis. 2025. PMID 39362395. DOI 10.1053/j.ajkd.2024.07.011.
+31. McDonagh TA, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J. 2021. PMID 34447992. DOI 10.1093/eurheartj/ehab368.
+32. Mullens W, et al. Dietary sodium and fluid intake in heart failure. A clinical consensus statement of the Heart Failure Association of the ESC. Eur J Heart Fail. 2024. PMID 38606657. DOI 10.1002/ejhf.3244.
+33. Herrmann JJ, et al. Fluid restriction in patients with heart failure: a systematic review. Heart. 2026. PMID 41529956. DOI 10.1136/heartjnl-2025-326784.
+34. Herrmann JJ, et al. The effect of a change in fluid intake advice on outcomes in chronic heart failure: a prespecified subanalysis of the FRESH-UP study. ESC Heart Fail. 2026. PMID 42522568. DOI 10.1093/eschf/xvag197.
+35. Cosic L, et al. Let the drinks flow in chronic heart failure? Insights from the FRESH-UP study. Heart Fail Rev. 2025. PMID 40663214. DOI 10.1007/s10741-025-10544-9.
+36. Herrmann JJ, et al. Fluid REStriction in Heart Failure vs Liberal Fluid UPtake: rationale and design of the randomized FRESH-UP study. J Card Fail. 2022. PMID 35705150. DOI 10.1016/j.cardfail.2022.05.015.
+37. Ezekowitz JA, et al. Reduction of dietary sodium to less than 100 mmol in heart failure (SODIUM-HF). Lancet. 2022. PMID 35381194. DOI 10.1016/S0140-6736(22)00369-5.
+38. European Association for the Study of the Liver. EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis. J Hepatol. 2018. PMID 29653741. DOI 10.1016/j.jhep.2018.03.024.
+39. Aithal GP, et al. Guidelines on the management of ascites in cirrhosis (BSG/BASL). Gut. 2021. PMID 33067334. DOI 10.1136/gutjnl-2020-321790.
+40. Hecking M, et al. Greater fluid overload and lower interdialytic weight gain are independently associated with mortality in a large international hemodialysis population. Nephrol Dial Transplant. 2018. PMID 29688512. DOI 10.1093/ndt/gfy083.
+41. Clark WF, et al. Effect of coaching to increase water intake on kidney function decline in adults with CKD: the CKD WIT randomized clinical trial. JAMA. 2018. PMID 29801012. DOI 10.1001/jama.2018.4930.
+42. KDIGO. KDIGO 2025 Clinical Practice Guideline for the Evaluation, Management, and Treatment of Autosomal Dominant Polycystic Kidney Disease (ADPKD). https://kdigo.org/wp-content/uploads/2025/01/KDIGO-2025-ADPKD-Guideline.pdf
+43. Borghi L, et al. Urinary volume, water and recurrences in idiopathic calcium nephrolithiasis: a 5-year randomized prospective study. J Urol. 1996. PMID 8583588.
+44. Cheungpasitporn W, et al. Treatment effect, adherence, and safety of high fluid intake for the prevention of incident and recurrent kidney stones: a systematic review and meta-analysis. J Nephrol. 2016. PMID 26022722. DOI 10.1007/s40620-015-0210-4.
+45. Wang H, et al. Effect of dietary treatment and fluid intake on the prevention of recurrent calcium stones and changes in urine composition: a meta-analysis and systematic review. PLoS One. 2021. PMID 33872340. DOI 10.1371/journal.pone.0250257.
+46. European Association of Urology. EAU Guidelines on Urolithiasis, chapter 4: Metabolic evaluation and recurrence prevention. https://uroweb.org/guidelines/urolithiasis/chapter/metabolic-evaluation-and-recurrence-prevention (accessed Dec 2026).
+47. Hooton TM, et al. Effect of increased daily water intake in premenopausal women with recurrent urinary tract infections: a randomized clinical trial. JAMA Intern Med. 2018. PMID 30285042. DOI 10.1001/jamainternmed.2018.4204.
+48. Anti M, et al. Water supplementation enhances the effect of high-fiber diet on stool frequency and laxative consumption in adult patients with functional constipation. Hepatogastroenterology. 1998. PMID 9684123.
+49. Wegh CAM, et al. Nonpharmacologic treatment for children with functional constipation: a systematic review and meta-analysis. J Pediatr. 2022. PMID 34536492. DOI 10.1016/j.jpeds.2021.09.010.
+50. Neogi T, et al. Alcohol quantity and type on risk of recurrent gout attacks: an internet-based case-crossover study. Am J Med. 2014. PMID 24440541. DOI 10.1016/j.amjmed.2013.12.019.
+51. Zhang Y, et al. Alcohol consumption as a trigger of recurrent gout attacks. Am J Med. 2006. PMID 16945617. DOI 10.1016/j.amjmed.2006.01.020.
+52. Spigt M, et al. A randomized trial on the effects of regular water intake in patients with recurrent headaches. Fam Pract. 2012. PMID 22113647. DOI 10.1093/fampra/cmr112.
+53. Hakam N, et al. Outcomes in randomized clinical trials testing changes in daily water intake: a systematic review. JAMA Netw Open. 2024. PMID 39585691. DOI 10.1001/jamanetworkopen.2024.47621.
+54. Liska D, et al. Narrative review of hydration and selected health outcomes in the general population. Nutrients. 2019. PMID 30609670. DOI 10.3390/nu11010070.
+55. Dennis EA, et al. Water consumption increases weight loss during a hypocaloric diet intervention in middle-aged and older adults. Obesity. 2010. PMID 19661958. DOI 10.1038/oby.2009.235.
+56. Dmitrieva NI, et al. Middle-age high normal serum sodium as a risk factor for accelerated biological aging, chronic diseases, and premature mortality. EBioMedicine. 2023. PMID 36599719. DOI 10.1016/j.ebiom.2022.104404.
+57. Meng Y, et al. Sugar- and artificially sweetened beverages consumption linked to type 2 diabetes, cardiovascular diseases, and all-cause mortality: a systematic review and dose-response meta-analysis of prospective cohort studies. Nutrients. 2021. PMID 34444794. DOI 10.3390/nu13082636.
+58. Schorr U, et al. Effect of sodium chloride- and sodium bicarbonate-rich mineral water on blood pressure and metabolic parameters in elderly normotensive individuals: a randomized double-blind crossover trial. J Hypertens. 1996. PMID 12013486.
+59. Mansouri et al. Blood pressure stability and plasma aldosterone reduction: the effects of a sodium and bicarbonate-rich water — a randomized controlled intervention study. Blood Press. 2024. PMID 38124675. DOI 10.1080/08037051.2023.2291411.
+60. Santos A, et al. Sodium-rich carbonated natural mineral water ingestion and blood pressure. Rev Port Cardiol. 2010. PMID 20545244.
+61. Directive 2009/54/EC on the exploitation and marketing of natural mineral waters, Annex III ("suitable for a low-sodium diet": sodium below 20 mg/L). https://eur-lex.europa.eu/eli/dir/2009/54/oj/eng ; CJEU judgment C-157/14 (2015), total sodium includes sodium bicarbonate: https://fra.europa.eu/en/node/20272
+62. Levei E, et al. Chemical composition of some Romanian bottled natural mineral waters. Studia UBB Chemia. 2016;61(3). https://studia.reviste.ubbcluj.ro/index.php/chemia/article/view/8361
+63. Wardenaar FC, et al. Validity of urine color scoring using different light conditions and scoring techniques to assess urine concentration. J Athl Train. 2022. PMID 35201303. DOI 10.4085/1062-6050-0389.21.
+64. Wardenaar FC, et al. A lavatory urine color (LUC) chart method can identify hypohydration in a physically active population. Eur J Nutr. 2021. PMID 33416980. DOI 10.1007/s00394-020-02460-5.
+65. Sekiguchi Y, et al. Comparison between digital and paper urine color to assess hydration status. Eur J Nutr. 2023. PMID 36723707. DOI 10.1007/s00394-022-03037-0.
+66. Mentes JC, et al. Use of a urine color chart to monitor hydration status in nursing home residents. Biol Res Nurs. 2006. PMID 16552947. DOI 10.1177/1099800405281607.
+67. Conroy DE, et al. Promoting fluid intake to increase urine volume for kidney stone prevention: protocol for a randomized controlled efficacy trial of the sipIT intervention. Contemp Clin Trials. 2024. PMID 38253254. DOI 10.1016/j.cct.2024.107454.
+68. Luks AM, et al. Wilderness Medical Society practice guidelines for the prevention and treatment of acute altitude illness: 2014 update. Wilderness Environ Med. 2014. PMID 25498261. DOI 10.1016/j.wem.2014.06.017. Summary of the 2019 update (overhydration statement): AAFP 2020, https://www.aafp.org/pubs/afp/issues/2020/0415/p505.html
+69. Trabelsi K, et al. Assessment of hydration status and sleep in athletes during Ramadan month. Tunis Med. 2025. PMID 41741344. DOI 10.62438/tunismed.v103i7.5828.
+70. Hosokawa Y, et al. Prehospital management of exertional heat stroke at sports competitions: IOC Adverse Weather Impact Expert Working Group for Tokyo 2020. Br J Sports Med. 2021. PMID 33888465. DOI 10.1136/bjsports-2020-103854.
+71. Namineni N, et al. Marathon runners' knowledge and strategies for hydration. Clin J Sport Med. 2022. PMID 34723866. DOI 10.1097/JSM.0000000000000990. (Under 5% of marathoners named "drink to thirst" as a strategy; it supports education prompts.)
+72. Tyler CJ, et al. The effects of heat adaptation on physiology, perception and exercise performance in the heat: a meta-analysis. Sports Med. 2016. PMID 27106556. DOI 10.1007/s40279-016-0538-5.
