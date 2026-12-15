@@ -13,7 +13,7 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 |---|----------|-----------|--------|
 | [0000](0000-decision-records.md) | How we make decisions | none | Accepted |
 | [0001](0001-platform.md) | Platform and framework: Flutter | none | Accepted |
-| [0002](0002-product-scope.md) | Product scope: what Nouri does, for whom, in what order | research | In progress (9 of 17 answered) |
+| [0002](0002-product-scope.md) | Product scope: what Nouri does, for whom, in what order | research | In progress (13 of 17 answered) |
 | [0003](0003-safety-boundary.md) | Safety and regulation boundary | 0002, research area 09 | Accepted |
 | [0004](0004-knowledge-format.md) | Knowledge format: sourced YAML in the repo, CI-checked, bundled per build | 0002 | Accepted |
 | [0005](0005-engine.md) | Engine: rule engine + language model (hybrid) | 0001, 0004 | In progress (part 1 accepted) |

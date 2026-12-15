@@ -1,6 +1,6 @@
 # 0002. Product scope
 
-- **Status:** In progress. Settled items are recorded below; the remaining questions are being taken in batches (2026-12-15).
+- **Status:** In progress (13 of 17 answered). Settled items are recorded below; the remaining questions are being taken in batches (2026-12-15).
 - **Depends on:** research/README.md section 8 (17 open questions), and decisions 0003, 0005, 0009
 
 ## What we are deciding
@@ -23,5 +23,13 @@ What Nouri does first, for whom, and how deep it goes. The research synthesis li
 | 8 | Regions at launch | **Romania first, EU-ready**: Romanian foods, prices and medicine brand names; EFSA reference values, so other EU countries are a data addition later, not a rewrite. |
 | 10 | Language | **Romanian and English from day one.** All text, rules and messages are bilingual. |
 
+## Answered 2026-12-15 (batch 2)
+| # | Question | Answer |
+|---|---|---|
+| 5 | Onboarding depth | **Keep Tier 0 as proposed** (about 2 minutes): birth date, sex, height and weight, country and city, goals, pregnancy status, eating pattern and fasting, allergies, a short conditions list, medicines (INN/ATC), clinician-set limits, SCOFF plus eating-disorder history, numbers on or off, activity level. Every screen says why it asks. Everything else is asked just in time (Tier 1) or is optional (Tier 2); see research/README.md §3. |
+| 6 | Default protein cap | **2.0 g/kg by default; 2.2 g/kg for resistance-trained users in a deficit**; higher only if the user opts in. Kidney-disease and clinician limits always win (0003 part 7). |
+| 7 | Vitamin D | **Inform, don't dose.** Nouri explains winter UVB at Romania's latitude and food sources, flags risk groups (65+, pregnancy, darker skin, little sun, vegans) to discuss with a doctor, and tailors advice if the user enters a 25(OH)D result. **Daniel's addition:** Nouri also states what official bodies recommend for winter (e.g. EFSA's intake value, the Endocrine Society 2024 position, Romanian guidance), with sources, without prescribing a personal dose. Never auto-prescribe; never exceed the EFSA upper limit (100 µg/day) in any statement. |
+| 9 | Religious calendars | **Romanian Orthodox calendar, all strictness levels** (general, strict, monastic; fish and oil days), with nutrient checks during fasts and the INR-check prompt for vitamin K antagonists at the start and end of long fasts. Other calendars later. |
+
 ## Still to answer
-5 onboarding depth (Tier 0 list) · 6 default protein cap · 7 vitamin D stance · 9 religious calendars · 12 paid data · 13 clinical review · 15 price-aware recipes · 17 wearables
+12 paid data · 13 clinical review · 15 price-aware recipes · 17 wearables
