@@ -1,6 +1,6 @@
 # 0003. Safety and regulation boundary
 
-- **Status:** In progress. Parts 1 and 2 accepted (2026-12-15); parts 3–7 still to discuss one by one.
+- **Status:** In progress. Parts 1–3 accepted (2026-12-15); parts 4–7 still to discuss one by one.
 - **Depends on:** 0002, research/areas/09-behaviour-safety-regulation.md (to check these parts against when it lands)
 
 ## What we are deciding
@@ -22,8 +22,15 @@ How Nouri behaves around health risk. Daniel wants the highest quality of advice
 - Level 3 (and the level 2 red flags) is checked **first**, by **fixed, explicit rules** in the knowledge files (0004), never by a model's judgement. It **cannot be switched off**.
 - Red-flag lists come from the research (area 05) and clinical guidelines, each with its source.
 
+## Part 3. Medicines: **Accepted (2026-12-15)**
+**Decision:**
+- **Hard line:** Nouri never starts, stops, changes or doses a medicine, and never suggests doing so.
+- **Interactions are flagged:** when a person's medicines (identified by active ingredient, INN/ATC, see 0007) interact with a food, drink or supplement, Nouri shows the interaction, what it does, and the practical food rule. For clinically significant ones it adds "check with your doctor or pharmacist".
+- **Food and timing tips are allowed**, because they are food guidance, not medical instructions. Examples: take levothyroxine on an empty stomach, apart from coffee, calcium, iron and soy; keep vitamin K intake *consistent* (not avoided) on warfarin or acenocoumarol; avoid grapefruit with the statins it affects. Exact timings and lists come from the knowledge files, each sourced from product information (SmPC) or the research (area 06).
+- Nouri's meal plans and recipe suggestions respect these rules automatically (e.g. no grapefruit in a plan for someone on simvastatin, no high-tyramine foods on an MAO inhibitor).
+- Supplements are checked against medicines in the same way.
+
 ## Still to discuss (one by one, each kept only if it earns its place)
-3. Medicines: how interactions are shown; "never suggest changing a dose" (already implied by part 1).
 4. Eating-disorder protection: screening, calorie floors, an option to hide numbers, rapid weight-loss alerts.
 5. Vulnerable groups: under-18s, pregnancy, older adults.
 6. Privacy: GDPR Art. 9 health data, consent, encryption, deletion (ties to 0009).
