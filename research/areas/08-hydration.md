@@ -260,9 +260,9 @@ These items were not confirmed from a primary source in this session. They must 
 
 ## References
 
-1. EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA). Scientific Opinion on Dietary reference values for water. EFSA Journal 2010;8(3):1459. EFSA DRV topic page: https://www.efsa.europa.eu/topics/topic/dietary-reference-values (values confirmed via secondary tables, e.g. https://pmc.ncbi.nlm.nih.gov/articles/PMC4473081/table/Tab1).
+1. EFSA Panel on Dietetic Products, Nutrition and Allergies (NDA). Scientific Opinion on Dietary reference values for water. EFSA Journal 2010;8(3):1459. EFSA DRV topic page: https://www.efsa.europa.eu/topics/topic/dietary-reference-values (values confirmed via the secondary table in Gandy 2015 [73]).
 2. National Academies (Institute of Medicine). Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Press release, Feb 2004. https://www.nationalacademies.org/news/2004/02/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk
-3. Volkert D, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr. 2022;41(4):958-989. PMID 35306388. DOI 10.1016/j.clnu.2022.01.024. (Drink volumes via https://pmc.ncbi.nlm.nih.gov/articles/PMC8470893)
+3. Volkert D, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr. 2022;41(4):958-989. PMID 35306388. DOI 10.1016/j.clnu.2022.01.024. (Drink volumes and grades via Beck 2021 [74]; PMC8470893 is that review, not the guideline.)
 4. Volkert D, et al. ESPEN guideline on clinical nutrition and hydration in geriatrics. Clin Nutr. 2019;38(1):10-47. PMID 30005900. DOI 10.1016/j.clnu.2018.05.024.
 5. Hooper L, et al. Clinical symptoms, signs and tests for identification of impending and current water-loss dehydration in older people. Cochrane Database Syst Rev. 2015. PMID 25924806. DOI 10.1002/14651858.CD009647.pub2.
 6. Kenney WL, Chiu P. Influence of age on thirst and fluid intake. Med Sci Sports Exerc. 2001. PMID 11528342. DOI 10.1097/00005768-200109000-00016.
@@ -276,7 +276,7 @@ These items were not confirmed from a primary source in this session. They must 
 14. Wittbrodt MT, Millard-Stafford M. Dehydration impairs cognitive performance: a meta-analysis. Med Sci Sports Exerc. 2018. PMID 29933347. DOI 10.1249/MSS.0000000000001682.
 15. Armstrong LE, et al. Mild dehydration affects mood in healthy young women. J Nutr. 2012. PMID 22190027. DOI 10.3945/jn.111.142000.
 16. McCartney D, et al. The effect of fluid intake following dehydration on subsequent athletic and cognitive performance: a systematic review and meta-analysis. Sports Med Open. 2017. PMID 28316054. DOI 10.1186/s40798-017-0079-y.
-17. Thomas DT, Erdman KA, Burke LM. ACSM Joint Position Statement. Nutrition and Athletic Performance. Med Sci Sports Exerc. 2016. PMID 26891166. DOI 10.1249/MSS.0000000000000852.
+17. (Background; not cited in text.) Thomas DT, Erdman KA, Burke LM. ACSM Joint Position Statement. Nutrition and Athletic Performance. Med Sci Sports Exerc. 2016. PMID 26891166. DOI 10.1249/MSS.0000000000000852.
 18. O'Brien KK, et al. Hyponatremia associated with overhydration in U.S. Army trainees. Mil Med. 2001;166(5):405-10. PMID 11370203.
 19. US Army. Heat can kill you (Army Combat Readiness Center), citing doctrine "do not exceed 1.5 quarts per hour or 12 quarts per 24 hours". https://www.army.mil/article-amp/186280/heat_can_kill_you ; CHPPM Heat Injury Prevention Card 2004 (archived): https://webharvest.gov/peth04/20041014224746/http://chppm-www.apgea.army.mil/doem/pgm34/HIPP/HeatInjuryPreventionCard2004.pdf
 20. Killer SC, Blannin AK, Jeukendrup AE. No evidence of dehydration with moderate daily coffee intake: a counterbalanced cross-over study in a free-living population. PLoS One. 2014. PMID 24416202. DOI 10.1371/journal.pone.0084154.
@@ -285,18 +285,18 @@ These items were not confirmed from a primary source in this session. They must 
 23. WHO Regional Office for Europe. #KeepCool in the heat (fact sheet, 2024) and Staying safe in the heat (2022). https://www.who.int/europe/news-room/fact-sheets/item/keepcool-in-the-heat ; https://www.who.int/europe/news/item/27-07-2022-staying-safe-in-the-heat--health-advice-for-times-of-extreme-temperature-and-wildfires ; WHO/Europe statement 2024 (175,000 deaths/year): https://www.who.int/europe/news-room/01-08-2024-statement--heat-claims-more-than-175-000-lives-annually-in-the-who-european-region--with-numbers-set-to-soar
 24. Scripcă AS, et al. The impact of extreme temperatures on human mortality in the most populated cities of Romania. Int J Biometeorol. 2022. PMID 34739588. DOI 10.1007/s00484-021-02206-w.
 25. Westaway K, et al. Medicines can affect thermoregulation and accentuate the risk of dehydration and heat-related illness during hot weather. J Clin Pharm Ther. 2015. PMID 26073686. DOI 10.1111/jcpt.12294.
-26. Recognizing and Mitigating the Effects of Medication on Heat-Related Illness in Older Adults: A Scoping Review. Pharmacy (Basel). 2026. PMID 42200961. DOI 10.3390/pharmacy14030074.
+26. Tews, Abazia, et al. Recognizing and Mitigating the Effects of Medication on Heat-Related Illness in Older Adults: A Scoping Review. Pharmacy (Basel). 2026. PMID 42200961. DOI 10.3390/pharmacy14030074.
 27. Hix JK, et al. Diuretic-associated hyponatremia. Semin Nephrol. 2011. PMID 22099512. DOI 10.1016/j.semnephrol.2011.09.010.
 28. Spasovski G, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia (ESICM/ESE/ERBP). Eur J Endocrinol. 2014. PMID 24569125. DOI 10.1530/EJE-13-1020.
 29. Refardt J, et al. A randomized trial of empagliflozin to increase plasma sodium levels in patients with the syndrome of inappropriate antidiuresis. J Am Soc Nephrol. 2020. PMID 32019783. DOI 10.1681/ASN.2019090944.
-30. Chander S, et al. Urea to treat hyponatremia due to SIADH: a systematic review and meta-analysis. Am J Kidney Dis. 2025. PMID 39362395. DOI 10.1053/j.ajkd.2024.07.011.
+30. (Background; not cited in text.) Chander S, et al. Urea to treat hyponatremia due to SIADH: a systematic review and meta-analysis. Am J Kidney Dis. 2025. PMID 39362395. DOI 10.1053/j.ajkd.2024.07.011.
 31. McDonagh TA, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J. 2021. PMID 34447992. DOI 10.1093/eurheartj/ehab368.
 32. Mullens W, et al. Dietary sodium and fluid intake in heart failure. A clinical consensus statement of the Heart Failure Association of the ESC. Eur J Heart Fail. 2024. PMID 38606657. DOI 10.1002/ejhf.3244.
 33. Herrmann JJ, et al. Fluid restriction in patients with heart failure: a systematic review. Heart. 2026. PMID 41529956. DOI 10.1136/heartjnl-2025-326784.
 34. Herrmann JJ, et al. The effect of a change in fluid intake advice on outcomes in chronic heart failure: a prespecified subanalysis of the FRESH-UP study. ESC Heart Fail. 2026. PMID 42522568. DOI 10.1093/eschf/xvag197.
 35. Cosic L, et al. Let the drinks flow in chronic heart failure? Insights from the FRESH-UP study. Heart Fail Rev. 2025. PMID 40663214. DOI 10.1007/s10741-025-10544-9.
-36. Herrmann JJ, et al. Fluid REStriction in Heart Failure vs Liberal Fluid UPtake: rationale and design of the randomized FRESH-UP study. J Card Fail. 2022. PMID 35705150. DOI 10.1016/j.cardfail.2022.05.015.
-37. Ezekowitz JA, et al. Reduction of dietary sodium to less than 100 mmol in heart failure (SODIUM-HF). Lancet. 2022. PMID 35381194. DOI 10.1016/S0140-6736(22)00369-5.
+36. (Background; not cited in text.) Herrmann JJ, et al. Fluid REStriction in Heart Failure vs Liberal Fluid UPtake: rationale and design of the randomized FRESH-UP study. J Card Fail. 2022. PMID 35705150. DOI 10.1016/j.cardfail.2022.05.015.
+37. (Background; not cited in text.) Ezekowitz JA, et al. Reduction of dietary sodium to less than 100 mmol in heart failure (SODIUM-HF). Lancet. 2022. PMID 35381194. DOI 10.1016/S0140-6736(22)00369-5.
 38. European Association for the Study of the Liver. EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis. J Hepatol. 2018. PMID 29653741. DOI 10.1016/j.jhep.2018.03.024.
 39. Aithal GP, et al. Guidelines on the management of ascites in cirrhosis (BSG/BASL). Gut. 2021. PMID 33067334. DOI 10.1136/gutjnl-2020-321790.
 40. Hecking M, et al. Greater fluid overload and lower interdialytic weight gain are independently associated with mortality in a large international hemodialysis population. Nephrol Dial Transplant. 2018. PMID 29688512. DOI 10.1093/ndt/gfy083.
@@ -327,8 +327,50 @@ These items were not confirmed from a primary source in this session. They must 
 65. Sekiguchi Y, et al. Comparison between digital and paper urine color to assess hydration status. Eur J Nutr. 2023. PMID 36723707. DOI 10.1007/s00394-022-03037-0.
 66. Mentes JC, et al. Use of a urine color chart to monitor hydration status in nursing home residents. Biol Res Nurs. 2006. PMID 16552947. DOI 10.1177/1099800405281607.
 67. Conroy DE, et al. Promoting fluid intake to increase urine volume for kidney stone prevention: protocol for a randomized controlled efficacy trial of the sipIT intervention. Contemp Clin Trials. 2024. PMID 38253254. DOI 10.1016/j.cct.2024.107454.
-68. Luks AM, et al. Wilderness Medical Society practice guidelines for the prevention and treatment of acute altitude illness: 2014 update. Wilderness Environ Med. 2014. PMID 25498261. DOI 10.1016/j.wem.2014.06.017. Summary of the 2019 update (overhydration statement): AAFP 2020, https://www.aafp.org/pubs/afp/issues/2020/0415/p505.html
+68. Luks AM, et al. Wilderness Medical Society practice guidelines for the prevention and treatment of acute altitude illness: 2014 update. Wilderness Environ Med. 2014. PMID 25498261. DOI 10.1016/j.wem.2014.06.017. Superseded by the 2024 update [77]. Summary of the 2019 update (overhydration statement): AAFP 2020, https://www.aafp.org/pubs/afp/issues/2020/0415/p505.html (not re-opened in fact-check).
 69. Trabelsi K, et al. Assessment of hydration status and sleep in athletes during Ramadan month. Tunis Med. 2025. PMID 41741344. DOI 10.62438/tunismed.v103i7.5828.
 70. Hosokawa Y, et al. Prehospital management of exertional heat stroke at sports competitions: IOC Adverse Weather Impact Expert Working Group for Tokyo 2020. Br J Sports Med. 2021. PMID 33888465. DOI 10.1136/bjsports-2020-103854.
 71. Namineni N, et al. Marathon runners' knowledge and strategies for hydration. Clin J Sport Med. 2022. PMID 34723866. DOI 10.1097/JSM.0000000000000990. (Under 5% of marathoners named "drink to thirst" as a strategy; it supports education prompts.)
-72. Tyler CJ, et al. The effects of heat adaptation on physiology, perception and exercise performance in the heat: a meta-analysis. Sports Med. 2016. PMID 27106556. DOI 10.1007/s40279-016-0538-5.
+72. (Background; not cited in text.) Tyler CJ, et al. The effects of heat adaptation on physiology, perception and exercise performance in the heat: a meta-analysis. Sports Med. 2016. PMID 27106556. DOI 10.1007/s40279-016-0538-5.
+73. Gandy J. Water intake: validity of population assessment and recommendations. Eur J Nutr. 2015;54 Suppl 2:11-6. PMID 26048039. DOI 10.1007/s00394-015-0944-8. (Table 1: EFSA and IOM AIs; EFSA estimates 20-30% of water from food.)
+74. Beck AM, Seemer J, Knudsen AW, Munk T. Narrative review of low-intake dehydration in older adults. Nutrients. 2021;13(9):3142. PMID 34579019. DOI 10.3390/nu13093142. (Reproduces ESPEN hydration recommendations with grades.)
+75. Bennett BL, Hew-Butler T, Rosner MH, et al. Wilderness Medical Society Clinical Practice Guidelines for the Management of Exercise-Associated Hyponatremia: 2019 Update. Wilderness Environ Med. 2020;31(1):50-62. PMID 32044213. DOI 10.1016/j.wem.2019.11.003.
+76. Torres VE, et al. KDIGO 2025 clinical practice guideline for the evaluation, management, and treatment of ADPKD: executive summary. Kidney Int. 2025;107(2):234-254. PMID 39848746. DOI 10.1016/j.kint.2024.07.010.
+77. Luks AM, et al. Wilderness Medical Society Clinical Practice Guidelines for the Prevention, Diagnosis, and Treatment of Acute Altitude Illness: 2024 Update. Wilderness Environ Med. 2024;35(1_suppl):2S-19S. PMID 37833187. DOI 10.1016/j.wem.2023.05.013.
+
+---
+
+## Fact-check log
+
+Independent fact-check, December 2026. Method: every PMID was re-retrieved from PubMed (get_article_metadata) and title, first author, journal, year and DOI were compared. Abstracts were read for every cited number. Full text was read for Baker 2017 [11], BSG/BASL 2021 [39], Gandy 2015 [73], Beck 2021 [74] and Liska 2019 [54]. Web search was unavailable to the fact-checker (shared search budget used up), so web-only sources were not re-opened; they are listed under Unverified.
+
+**References checked.** 63 PubMed records (refs 3-18, 20-21, 24-41, 43-45, 47-60, 63-72) plus 5 added (73-77): all exist, and PMID, DOI, first author, title and year match. No fabricated reference was found. 9 web-only references (1, 2, 19, 22, 23, 42, 46, 61, 62) and the AAFP link in 68 could not be re-opened.
+
+**Reference defects fixed.**
+- Ref 3 pointed to PMC8470893 as the ESPEN source. That PMC record is Beck 2021, a narrative review, not the guideline. Added as [74] and relabelled.
+- Ref 1 relied on an unlabelled PMC table link. It is Gandy 2015; added as [73].
+- Ref 68 (WMS altitude 2014) is superseded by the 2024 update; added [77].
+- Refs 17, 30, 36, 37, 72 were never cited in the text; marked as background.
+- Ref 26 had no author; added.
+
+**Claims corrected.**
+- Boston Marathon [10]: weight gain was not "the main" risk factor; race time over 4 h had the larger adjusted OR (7.4 vs 4.2). Female sex was not an independent risk factor after adjustment (the text said women were more prone). Fixed in Summary and "Sex".
+- Romanian heat study [24]: "most deaths come on the first hot day" overstated; the paper says deaths peak on the first day. Fixed.
+- EFSA food share: EFSA says 20-30% from food, not "about 20%"; the 1.6/2.0 L drinks figures assume 80% from drinks [73]. Fixed.
+- NAM population: AIs apply to all adults 19+, not only 19-30. Fixed.
+- ESPEN 1.6/2.0 L drinks (R5): ESPEN graded it B, not A. Downgraded. ESPEN "shall NOT use simple signs" is grade A [74]; added.
+- Coffee and BHI trials [20][21]: men only (the text said "few women"). Fixed.
+- Rehydration 1.25-1.5 L/kg (R14): McCartney quotes it as background advice and did not test it. Downgraded B to C.
+- Cirrhosis (R23): BSG/BASL text verified. Restriction applies to clinically hypervolaemic patients with Na below 125 mmol/L; graded weak / low quality. Downgraded B/C to C; removed from Unverified.
+- Altitude (R26): the overhydration wording is not in any retrieved guideline text. Downgraded B to C.
+- Gout (R30): case-crossover data, borderline CI, and the 2006 study found no rise for 1-2 drinks. Downgraded B to B/C.
+- SSB (R9): added that artificially sweetened drinks were also linked with T2D in the same meta-analysis, so diet drinks should not be suggested as the swap.
+- Sweat rate range (R12): verified in Baker full text. Added population (about 500 athletes, Gatorade-run testing) and that over 3 L/h is rare (about 2%).
+- "EFSA male P95 of 4.0 L": no source found; moved to Unverified.
+
+**Checked and confirmed (no change).** Wittbrodt ES -0.28 above 2% [14]; Armstrong 1.36% [15]; Goulet up to 4% and drink-to-thirst [12][13]; O'Brien symptoms and 2 qt/h [18]; Hooton 1.7 vs 3.2 episodes [47]; Cheungpasitporn RR 0.40 [44]; Wang RR 0.39 [45]; Borghi 12/99 vs 27/100 [43]; Anti 2.1 vs 1.1 L [48]; Wegh no benefit of water in children [49]; Spigt [52]; Dennis 2 kg / 44% [55]; Dmitrieva Na above 142 [56]; Meng +27% / +9% [57]; Schorr, Mansouri, Santos [58-60]; urine colour accuracy 72-80% [63][64]; Sekiguchi r 0.93 [65]; Mentes r 0.3-0.7 [66]; CKD WIT [41]; Hecking [40]; Refardt below 1000 mL [29]; Herrmann 4 RCTs, 682 patients [33]; FRESH-UP 284 mL [35]; HFA 1.5-2 L in selected patients [32]; Westaway and Tews drug classes [25][26]; Hix thiazides [27]; Cochrane signs review [5]; Kenney thirst [6].
+
+**Added evidence.** WMS EAH 2019 update [75]; KDIGO ADPKD 2025 executive summary [76]; WMS altitude 2024 update [77]; FRESH-UP subanalysis conclusion (no need to routinely start or continue restriction in stable chronic HF) [34]; under 5% of marathoners know "drink to thirst" [71].
+
+**Remaining concerns.** The web-only guideline numbers (EFSA caffeine, EAU 2.5-3.0 L and urine 2.0-2.5 L, KDIGO ADPKD 2-3 L, Army 1.5 qt/h, EU 20 mg/L sodium claim, Romanian water compositions) should be re-opened before they become hard-coded rules. One secondary table [73] lists NAM adult totals as 3.3/2.3 L, conflicting with 3.7/2.7 L [2][54]; check the NAM report. The EAH consensus abstract [9] is not available in PubMed; "drink to thirst" is confirmed only via [71] and [75].
+
