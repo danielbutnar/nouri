@@ -86,7 +86,7 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 | L17 | Older adults: resistance + endurance exercise with protein | Individualised | Adults >65 | **A/B** - PROT-AGE; protein supplements add strength and lean mass in RET trials, effect smaller with age | [31, 68] |
 | L18 | Vitamin D supplements are not a fracture or fall treatment on their own | - | Community-dwelling adults | **A** - meta-analyses: fracture RR 1.00, falls RR 0.97 | [38, 39] |
 | L19 | Vitamin D + calcium for frail/institutionalised older adults | As prescribed | Older adults in care homes | **A** - Cochrane: hip fracture RR 0.84; ~9 fewer per 1000/year in institutions | [39] |
-| L20 | B12 attention after 50, with metformin or PPIs, or vegan diet | Fortified food or supplement; test if symptoms | Adults >50, vegans, metformin/PPI users | **B** - deficiency ~2-3% of US adults; vegans have lower B12 and higher homocysteine; supplements fix it | [36, 37] |
+| L20 | B12 attention after 50, with metformin or PPIs, or vegan diet | Fortified food or supplement; test if symptoms | Adults >50, vegans, metformin/PPI users | **B** - deficiency ~2-3% of US adults; functional B12 deficiency is more common in vegans; supplement users have better markers | [36, 37] |
 | L21 | Menstruating women: watch iron | 16 mg/day PRI; vitamin C with plant iron (C) | Premenopausal women, esp. heavy periods | **A** for PRI; **B** for prevalence data | [6, 41, 42] |
 | L22 | Menopause: protein, calcium, physical activity, heart-healthy pattern | Calcium 950 mg/day; protein ≥0.83 g/kg (higher if losing weight or >65) | Peri/postmenopausal women | **A** (PRIs), **B** (activity slows bone loss), **C** (protein above PRI before 65) | [4, 31, 64, 65, 67] |
 | L23 | Soy isoflavones for hot flushes: optional, modest | ~54 mg/day isoflavones (median in trials) | Menopausal women who want a non-hormonal option | **B** - RCT meta-analysis: frequency -21%, severity -26%; high heterogeneity | [66] |
@@ -123,8 +123,7 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 
 **Medications**
 - Metformin and proton-pump inhibitors: B12 risk [36].
-- Hormonal contraception: LNG-IUS reduces menstrual blood loss (MD about -106 mL/cycle) [43]. We did not retrieve good evidence on contraceptive "nutrient depletion" (see Unverified).
-- Antiseizure drugs in breastfeeding: individual counselling needed [this is in the medication area].
+- Hormonal contraception: LNG-IUS reduces menstrual blood loss (MD -105.7 mL/cycle, low certainty) [43]. We did not retrieve good evidence on contraceptive "nutrient depletion" (see Unverified).
 
 **Goals**
 - Muscle gain: protein supplementation in resistance training adds lean mass; benefit plateaus near 1.6 g/kg/day; smaller effect with age [68].
@@ -132,7 +131,7 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 - Endurance/strength in women: REDs screening (missed periods are a warning sign) [69].
 
 **Region**
-- Romania: universal salt iodisation since 2003 (Government Decision 568/2002) [61]. Pregnant women were iodine-sufficient in one 2016 Bucharest-area sample (median UIC 206 µg/L, bread a key source) [59], but 47.3% were insufficient in a 2025 Dobrogea sample [60]. So pregnancy iodine is a real topic for Romanian users.
+- Romania: universal salt iodisation since 2003 (Government Decision 568/2002) [61]. In a 2016 study of 118 third-trimester pregnant women from endemic and non-endemic areas, median urinary iodine was 206 µg/L (sufficient); bread made with iodised salt was a key source [59], but 47.3% were insufficient in a 2025 Dobrogea sample [60]. So pregnancy iodine is a real topic for Romanian users.
 - Central and Eastern Europe vitamin D consensus: 800-2000 IU/day (20-50 µg) for adults who want to ensure sufficiency [40]. This is above the EFSA AI (15 µg) [5].
 - Fish advice differs: EU (EFSA) per-serving advice vs US FDA "Best Choices" chart [28, 57].
 
@@ -144,8 +143,8 @@ Note: dietary reference values (DRVs) are population tools. They are set to cove
 2. **Vitamin D: how much, and does it matter?** EFSA AI 15 µg/day [5]; US RDA 15-20 µg [29]; CEE consensus 20-50 µg [40]. Trials show no fracture or fall benefit from vitamin D alone [38, 39]. Vitamin D plus calcium helps a little in institutionalised people [39]. Present the official value; do not promise bone benefit.
 3. **B12: EFSA AI 4 µg vs US RDA 2.4 µg.** Different methods (biomarker-based AI vs requirement-based RDA) [10, 30]. Both are fine for healthy omnivores. Vegans need a reliable source either way [37].
 4. **Folate: EFSA 330 µg DFE vs US 400 µg DFE for adults** (US value Unverified). Both agree on 400 µg folic acid before conception [7, 47].
-5. **Iodine in pregnancy: EFSA 200 µg vs US 220 µg; WHO-based figure cited as 250 µg** [9, 30, 60]. Supplements in mild deficiency have not shown child cognitive benefit in Cochrane reviews [58]. Some authors still advise supplements in borderline areas. Nouri: food/iodised salt first; supplement decision with the doctor.
-6. **Iron in pregnancy.** WHO advises routine 30-60 mg/day [50]. Cochrane shows less anaemia but unclear effects on birth outcomes, and more women with Hb >130 g/L [49]. Many EU countries test and treat instead (not verified here). Nouri should not prescribe a dose; it should flag "ask your doctor about iron".
+5. **Iodine in pregnancy: EFSA 200 µg vs US 220 µg** [9, 30]. Supplements in mild deficiency have not shown child cognitive benefit in Cochrane reviews [58]. Some authors still advise supplements in borderline areas. Nouri: food/iodised salt first; supplement decision with the doctor.
+6. **Iron in pregnancy.** WHO advises routine 30-60 mg/day [50]. Cochrane shows less anaemia at term (RR 0.30) and less iron deficiency (RR 0.43) [49]; effects on birth outcomes were not reviewed in this session. Many EU countries test and treat instead (not verified here). Nouri should not prescribe a dose; it should flag "ask your doctor about iron".
 7. **Caffeine in pregnancy.** EFSA: ≤200 mg/day raises no safety concern for the fetus [27]. Cohorts show a dose-response with pregnancy loss (+7% per 100 mg) but confounding by nausea and smoking is possible [54]. The 200 mg limit is the practical line.
 8. **Fish in pregnancy: benefit vs mercury.** EFSA finds 1-4 servings/week linked to better neurodevelopment, with no extra benefit above that; high-mercury species limit servings [28]. US advice is 2-3 servings/week [57]. Both agree: eat fish, choose low-mercury.
 9. **Raw eggs.** UK allows runny British Lion eggs in pregnancy since 2017; Ireland and others still say cook fully [62]. Nouri default for Romania: cook fully.
@@ -271,7 +270,7 @@ These items could not be confirmed from a retrieved primary source in this sessi
 - EFSA water AI increments in pregnancy (+300 mL/day) and lactation (+700 mL/day). The 2.0/2.5 L adult values were confirmed [12], but the increments were not (the 01 area file cites them; not re-verified here).
 - EFSA iron PRI for adolescents 15-17 years and for pregnancy/lactation (believed 16 mg/day; not retrieved).
 - EFSA protein PRI for older adults specifically (believed to be the same 0.83 g/kg; press summary did not state it explicitly).
-- EFSA iodine AI for 15-17 year olds (abstract gives a range of 70-130 µg/day for children).
+- EFSA iodine AI for 15-17 year olds (not retrieved).
 - US values from secondary tables: iron RDA (8 / 18 / 27 / 9 mg), iodine 220/290 µg, folate 600/500 µg DFE, B12 2.4 µg, choline 550/425 mg, protein ~71 g in pregnancy, calcium 1000/1200 mg in older adults. US adult folate RDA 400 µg DFE and US fibre AI 14 g/1000 kcal were not retrieved at all.
 - IOM 2009 gestational weight gain ranges (not retrieved).
 - The 5%-in-3-months weight-loss threshold in rule 15 (common screening tools; not retrieved in this session).
@@ -320,7 +319,7 @@ These items could not be confirmed from a retrieved primary source in this sessi
 30. Secondary US DRI tables for pregnancy and lactation: Linus Pauling Institute, Pregnancy and Lactation, https://lpi.oregonstate.edu/mic/life-stages/pregnancy-lactation ; Perinatology.com RDA tables https://perinatology.com/Reference/RDApregnancy.htm ; NCBI Bookshelf DRI reference tables https://www.ncbi.nlm.nih.gov/books/NBK208874/ (secondary; search summary)
 31. Bauer J, Biolo G, Cederholm T, et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. J Am Med Dir Assoc 2013;14(8):542-59. PMID 23867520. DOI 10.1016/j.jamda.2013.05.021
 32. Volkert D, Beck AM, Cederholm T, et al. ESPEN practical guideline: Clinical nutrition and hydration in geriatrics. Clin Nutr 2022;41(4):958-989. PMID 35306388. DOI 10.1016/j.clnu.2022.01.024 ; full guideline Clin Nutr 2019;38(1):10-47, PMID 30005900, DOI 10.1016/j.clnu.2018.05.024
-33. Narrative Review of Low-Intake Dehydration in Older Adults (restates ESPEN fluid recommendations: ≥1.6 L women, ≥2.0 L men, grade B; serum osmolality >300 mOsm/kg). Nutrients 2021;13(9):3142. PMID 34579019. DOI 10.3390/nu13093142
+33. Beck AM, Seemer J, Knudsen AW, et al. Narrative Review of Low-Intake Dehydration in Older Adults (restates ESPEN fluid recommendations: ≥1.6 L women, ≥2.0 L men, grade B; serum osmolality >300 mOsm/kg). Nutrients 2021;13(9):3142. PMID 34579019. DOI 10.3390/nu13093142
 34. Cruz-Jentoft AJ, Bahat G, Bauer J, et al. Sarcopenia: revised European consensus on definition and diagnosis (EWGSOP2). Age Ageing 2019;48(1):16-31. PMID 30312372. DOI 10.1093/ageing/afy169
 35. Fielding RA, Landi F, Smoyer KE, et al. Association of anorexia/appetite loss with malnutrition and mortality in older populations: a systematic literature review. J Cachexia Sarcopenia Muscle 2023;14(2):706-729. PMID 36807868. DOI 10.1002/jcsm.13186
 36. Patel H, McGuirk R. Vitamin B12 Deficiency: Common Questions and Answers. Am Fam Physician 2025;112(3):294-300. PMID 40961307
