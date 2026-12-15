@@ -1,6 +1,6 @@
 # 0003. Safety and regulation boundary
 
-- **Status:** In progress. Parts 1–4 accepted (2026-12-15); parts 5–7 still to discuss one by one.
+- **Status:** In progress. Parts 1–5 accepted (2026-12-15); parts 6–7 still to discuss one by one.
 - **Depends on:** 0002, research/areas/09-behaviour-safety-regulation.md (to check these parts against when it lands)
 
 ## What we are deciding
@@ -37,8 +37,13 @@ Numbers below come from the research drafts (areas 03 and 09, still being fact-c
 3. **Hide-numbers mode**: meals and days are described in words ("balanced", "a bit low in protein") with no calories. Users can turn it on permanently. It is automatic for under-18s, a positive screen or an eating-disorder history. *Open sub-question:* the research suggests numbers be **off by default** for everyone (grade C); decide in 0002 or 0011.
 4. **Rapid-loss and behaviour alerts**: Nouri watches the weight trend and logs. If weight falls faster than about 1% of body weight per week over a sustained period, or it sees very low intake, fasting streaks beyond the user's stated religious or planned pattern, or compensatory exercise, it pauses deficit advice, hides numbers and checks in kindly, with support resources and a GP suggestion.
 
+## Part 5. Vulnerable groups: **Accepted (2026-12-15)**
+Numbers come from the research draft for area 04 (being fact-checked) and go into the knowledge files with sources.
+- **Under-18s:** no calorie deficit (point to paediatric care for weight concerns); hide-numbers mode automatic; the focus is growth, energy, sport fuelling and habits, never weight.
+- **Pregnancy and breastfeeding:** no weight-loss goals or deficits. Key nutrients get raised targets: folate (600 µg DFE in pregnancy; folic acid 400 µg/day around conception for anyone who could become pregnant), iodine (200 µg), iron, choline, B12, DHA. Energy rises modestly by trimester (EFSA: about +70, +260, +500 kcal/day). **Food-safety hard rules**: no alcohol; caffeine ≤ 200 mg/day; no liver or liver products; no listeria-risk foods (unpasteurised dairy, cold smoked fish, leftovers not reheated until steaming); no raw or undercooked meat or fish; fish limited to low-mercury kinds. Plans and recipes respect these automatically.
+- **Older adults (65+):** protein 1.0–1.2 g/kg/day (≥ 1.2 if active, 1.2–1.5 if ill), except in severe kidney disease where clinician targets win; vitamin D and calcium for bones; hydration watched more closely (thirst blunts with age; offer at least about 1.6 L of drinks a day for women and 2.0 L for men unless a condition limits fluid); appetite loss is flagged; extra care with interactions because of multiple medicines.
+
 ## Still to discuss (one by one, each kept only if it earns its place)
-5. Vulnerable groups: under-18s, pregnancy, older adults.
 6. Privacy: GDPR Art. 9 health data, consent, encryption, deletion (ties to 0009).
 7. Rule conflict order (proposed in 0004): safety > clinician-set targets > conditions and medicines > life stage > goals > preferences.
 
