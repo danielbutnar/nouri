@@ -15,16 +15,16 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 
 ## Summary
 
-1. **Any equation is only a starting guess. The real weight trend is the truth.** Mifflin-St Jeor is the best-validated everyday equation. It predicted RMR within 10% for more people than other common equations, but errors for single people are still "noteworthy" [1, 2]. In athletes it was significantly biased; the Ten-Haaf equation was the most precise (80.2% within ±10%) [3]. Self-reported intake is also badly wrong: people who called themselves "diet-resistant" under-reported intake by 47% and over-reported exercise by 51% [10]. So Nouri must re-estimate each user's real energy needs from their logged intake plus their weight trend. A validated model did this using only weight data. The group average was within 40 kcal/day of the gold standard; for individuals, the typical error was about 215 kcal/day [9]. To get a 95% confidence interval narrower than 300 kcal/day, you need daily weighing for more than 28 days [8]. Grade B.
-2. **Weight responds slowly and non-linearly. The "7,700 kcal per kg" rule is wrong early on.** After a change in intake, the body-weight response has a half-time of about 1 year [6]. In the first weeks of a diet, each kg lost holds far less energy (about 4,860 kcal/kg at week 4, rising to about 6,040 by week 6) because of water and glycogen [7]. Nouri should not promise fixed weekly losses from a calorie number. Grade B.
+1. **Any equation is only a starting guess. The real weight trend is the truth.** Mifflin-St Jeor is the best-validated everyday equation. It predicted RMR within 10% for more people than other common equations, but errors for single people are still "noteworthy" [1, 2]. In athletes it was significantly biased; the Ten-Haaf equation was the most precise (80.2% within ±10%) [3]. Self-reported intake is also badly wrong: people who called themselves "diet-resistant" under-reported intake by 47% and over-reported exercise by 51% [10]. So Nouri must re-estimate each user's real energy needs from their logged intake plus their weight trend. A validated model estimated *changes* in energy intake using only weight data and starting demographics. The group average was within 40 kcal/day of the gold standard (doubly labelled water plus DXA); for individuals, the root-mean-square error was about 215 kcal/day [9]. In a simulation study, daily weighing for more than 28 days was needed to get a 95% confidence interval narrower than 300 kcal/day [8]. Grade B (one validation in CALERIE adults on 2 years of calorie restriction, plus simulation).
+2. **Weight responds slowly and non-linearly. The "7,700 kcal per kg" rule is wrong early on.** After a change in intake, the body-weight response has a half-time of about 1 year [6]. In the first weeks of a diet, each kg lost holds far less energy (about 4,860 kcal/kg at week 4, rising to about 6,040 by week 6, in 23 CALERIE adults with overweight) because early loss contains more water and lean tissue [7]. Nouri should not promise fixed weekly losses from a calorie number. Grade B.
 3. **The body does adapt, but less than the internet says.** A systematic review found adaptive thermogenesis in 27 of 33 studies. But it was small or not significant in the better-designed studies, and it faded once weight was stable [12]. The extreme "Biggest Loser" case (−58 kg in 30 weeks) showed RMR about 500 kcal/day below prediction 6 years later [13]. This is a reason to adapt targets from data. It is not a reason to say "your metabolism is broken." Grade B.
-4. **Safe pace: a moderate deficit and about 0.5–1% of body weight per week.** US guidelines prescribe a 500–750 kcal/day (or 30%) deficit, usually 1,200–1,500 kcal/day for women and 1,500–1,800 for men [14]. Lean, trained people kept more lean mass at 0.7%/week than at 1.4%/week [16], and 0.5–1%/week is the expert target for muscle retention [17]. For people with obesity, a faster supervised start did not cause more regain at about 3 years (both groups regained about 71%) [15]. Grade A for adults with overweight/obesity; B for lean athletes.
-5. **In a deficit, eat more protein and lift weights.** This is the strongest lever for keeping muscle. Higher-protein diets kept 0.43 kg more FFM in RCTs [22]. Adding RT to diet-based weight loss protected FFM (moderate certainty) and increased fat loss (high certainty) [27]. Protein targets: about 1.2–1.6 g/kg/day for most adults losing weight [23, 62]; 1.6 g/kg/day is roughly where gains from protein plus RT plateau [21]; 2.3–3.1 g/kg of FFM for lean, resistance-trained people in a deficit [18, 19, 20]. For people with obesity, base the target on adjusted body weight or FFM, not actual weight [62]. Grade A/B.
-6. **Diet type matters less than sticking to it.** In DIETFITS (609 adults), healthy low-fat and healthy low-carb lost the same weight at 12 months (−5.3 vs −6.0 kg). Genotype and insulin secretion did not predict who did better [32]. Intermittent fasting is about the same as normal advice (Cochrane 2026: mean difference −0.33% of body weight, low certainty) [44]. Mechanistic debate (carbohydrate-insulin model) is real but has not changed what works in practice [33–36]. Grade A.
+4. **Safe pace: a moderate deficit and about 0.5–1% of body weight per week.** US guidelines prescribe a 500–750 kcal/day deficit, or usually 1,200–1,500 kcal/day for women and 1,500–1,800 for men [14]. In a small RCT in 24 elite athletes, the group assigned to lose 0.7%/week gained lean mass (+2.1%), while the group assigned to 1.4%/week (actual loss about 1.0%/week) kept lean mass unchanged [16]; and 0.5–1%/week is the expert target for muscle retention [17]. For people with obesity, a faster supervised start did not cause more regain at 144 weeks (completers regained about 71% in both groups; 76% in both by intention-to-treat) [15]. Grade A for the deficit ranges in adults with overweight/obesity; B for the %/week targets (one small RCT plus expert review).
+5. **In a deficit, eat more protein and lift weights.** This is the strongest lever for keeping muscle. Higher-protein diets kept 0.43 kg more FFM in RCTs [22]. Adding RT to diet-based weight loss protected FFM (moderate certainty) and increased fat loss (high certainty) [27]. Protein targets: about 1.2–1.6 g/kg/day for most adults losing weight [23, 62]; about 1.6 g/kg/day is roughly where extra protein stops adding FFM during RT (meta-regression breakpoint) [21]; 2.3–3.1 g/kg of FFM for lean, resistance-trained people in a deficit [18, 19] (the ISSN protein stand states the same range per kg of *body weight* [20]). For people with obesity, the advisory says actual weight can overestimate needs and suggests adjusted body weight or FFM, but there is no consensus [62]. Grade A for "RT plus adequate protein protects FFM"; B for the exact g/kg targets.
+6. **Diet type matters less than sticking to it.** In DIETFITS (609 adults), healthy low-fat and healthy low-carb lost the same weight at 12 months (−5.3 vs −6.0 kg). Genotype and insulin secretion did not predict who did better [32]. Intermittent fasting is about the same as normal advice (Cochrane 2026: mean difference −0.33% of body weight, low certainty) [44]. Mechanistic debate (carbohydrate-insulin model) is real but has not changed what works in practice [33–36]. Grade A for "low-fat vs low-carb are similar" (large RCT plus guideline); B for intermittent fasting (low-certainty evidence).
 7. **Food quality drives how much people eat.** In a tightly controlled inpatient RCT, an ultra-processed diet led people to eat about 508 kcal/day more than an unprocessed diet matched for presented calories and macros. They gained 0.9 kg in 2 weeks, versus losing 0.9 kg on the unprocessed diet [37]. Lower energy density, more protein and more viscous fibre all help with fullness and modest weight loss [39–41]. Grade B (small RCTs; consistent direction).
-8. **Measures: use BMI plus waist-to-height ratio. Treat body-fat numbers from scales and watches as trends, not truth.** NICE: keep your waist below half your height. WHtR 0.5–0.59 means increased risk; ≥0.6 means high risk [54]. Lower BMI cut-offs apply to South Asian, Chinese, other Asian, Middle Eastern, Black African and African-Caribbean people (overweight from 23, obesity from 27.5) [54, 55]. A wrist BIA device had a mean absolute percentage error of 14.3% for body fat, and only weak agreement for muscle [60]. Grade A for WHtR/BMI use; B for device error.
-9. **GLP-1 users need a different mode: protein first, small meals, fluids, strength training, nutrient checks.** Semaglutide 2.4 mg gave −14.9% weight at 68 weeks [64]. Tirzepatide gave up to −20.9% at 72 weeks [65]. About a quarter to over a third of the weight lost is lean mass [62, 66, 67]. Intake falls by 16–39%, so micronutrient shortfalls are likely below about 1,200 kcal/day (women) or 1,800 kcal/day (men) [62]. Stopping semaglutide led to regain of two-thirds of the lost weight within a year [68]. Grade B (joint advisory + RCTs; nutrition advice itself is mostly expert opinion).
-10. **Hard stops.** Nouri must not set a calorie deficit for: anyone under 18 (refer to paediatric care), pregnancy or breastfeeding, BMI <18.5, current or past eating disorder, or signs of low energy availability in athletes. It must never go below about 1,200 kcal/day (women) or 1,500 kcal/day (men) without medical supervision [14, 62, 63]. VLCD (<800 kcal/day) only under medical supervision [14, 70]. Grade A/B for the floors; C for the exact app thresholds.
+8. **Measures: use BMI plus waist-to-height ratio. Treat body-fat numbers from scales and watches as trends, not truth.** NICE: keep your waist below half your height. WHtR 0.5–0.59 means increased risk; ≥0.6 means high risk [54]. Lower BMI cut-offs apply to South Asian, Chinese, other Asian, Middle Eastern, Black African and African-Caribbean people (overweight from 23, obesity from 27.5) [54, 55]. A wrist BIA smartwatch had a mean absolute percentage error of 14.3% for body fat versus DXA (a clinical InBody device: 21.1%), and only weak agreement for muscle [60]. Grade A for WHtR/BMI use; B for device error (one validation study in 108 active adults).
+9. **GLP-1 users need a different mode: protein first, small meals, fluids, strength training, nutrient checks.** Semaglutide 2.4 mg gave −14.9% weight at 68 weeks [64]. Tirzepatide gave up to −20.9% at 72 weeks [65]. About a quarter to over a third of the weight lost is lean mass [62, 66, 67]. Intake falls by 16–39%, so micronutrient shortfalls are likely below about 1,200 kcal/day (women) or 1,800 kcal/day (men) [62]. Stopping semaglutide (and the trial lifestyle programme) led to regain of two-thirds of the lost weight within a year in a 327-person extension subset [68]. Grade B (joint advisory + RCTs; nutrition advice itself is mostly expert opinion).
+10. **Hard stops.** Nouri must not set a calorie deficit for: anyone under 18 (refer to paediatric care), pregnancy or breastfeeding, BMI <18.5, current or past eating disorder, or signs of low energy availability in athletes. It must never go below about 1,200 kcal/day (women) or 1,500 kcal/day (men) without medical supervision (app choice built on the lower ends of the guideline ranges [14]; micronutrient risk below these levels [62]). VLCD (<800 kcal/day) only under medical supervision [14, 70]. Grade A/B for the floors; C for the exact app thresholds.
 
 ---
 
@@ -34,58 +34,58 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 |---|---|---|---|---|---|
 | R1 | Estimate starting RMR with Mifflin-St Jeor | Men: 10×kg + 6.25×cm − 5×age + 5. Women: same − 161 (kcal/day) | Adults 19–78, normal weight or obesity (derivation sample n=498) | **B** - systematic review: most reliable common equation, but individual errors remain | [1, 2] |
 | R2 | For lean athletes with known FFM, prefer an FFM-based or athlete-specific equation | Ten-Haaf most precise in athletes (80.2% within ±10%); Cunningham and Harris-Benedict unbiased on average but heterogeneous | Adult athletes | **B** - meta-analysis of 29 studies; Mifflin-St Jeor biased in athletes | [3] |
-| R3 | Multiply RMR by an activity factor (PAL) only as a first guess | Human PAL range in free-living adults about 1.2–4.5 × BMR (limits) | Adults | **B** - FAO/WHO/UNU-based review of doubly labelled water data; exact category multipliers not verified (see Unverified) | [4] |
-| R4 | Re-estimate TDEE from logged intake and weight trend every 2–4 weeks | Need daily weights >28 days for ±300 kcal/day precision; model error about 215 kcal/day per person | Adults tracking intake and weight | **B** - validated against doubly labelled water/DXA in CALERIE (n=140) | [8, 9] |
-| R5 | Assume intake logs are under-reported, especially when weight is stable on "low" reported intake | Under-reporting up to ~47% in "diet-resistant" adults; widespread in all self-report methods | All users who log food | **B** - doubly labelled water studies | [10, 11] |
-| R6 | Do not use "7,700 kcal = 1 kg" for short-term predictions | Energy content of early weight change ~4,860 kcal/kg (week 4) to ~6,040 kcal/kg (week 6); higher in women (~6,800) than men (~6,100) | Adults starting a deficit | **B** - DXA-based measurement in 98 adults | [7] |
-| R7 | Default fat-loss deficit | 500–750 kcal/day below needs, or ~30% deficit; typical intake 1,200–1,500 kcal/day (women), 1,500–1,800 kcal/day (men), adjusted for size and activity | Adults with overweight/obesity | **A** - AHA/ACC/TOS guideline, high strength of evidence | [14] |
-| R8 | Target rate of loss | ~0.5–1% body weight/week; ≤0.7%/week if lean and wanting to keep or gain muscle | Lean and resistance-trained adults; general adults as a safe default | **B** - one RCT in elite athletes (0.7 vs 1.4%/wk), expert review | [16, 17, 19] |
-| R9 | Flag weight loss that is too fast | >1.5 kg/week flagged as excessive in GLP-1 users (expert consensus) | GLP-1 users; reasonable general safety flag | **C** - Delphi consensus | [63] |
+| R3 | Multiply RMR by an activity factor (PAL) only as a first guess | Human PAL range in free-living adults about 1.2–4.5 × BMR (limits) | Adults | **C** - narrative review of doubly labelled water data; exact category multipliers not verified (see Unverified) | [4] |
+| R4 | Re-estimate TDEE from logged intake and weight trend every 2–4 weeks (interval is an app choice) | Simulation: daily weights >28 days for a 95% CI <300 kcal/day; validation: individual RMSD about 215 kcal/day for change in intake | Adults tracking intake and weight | **B** - one validation against doubly labelled water/DXA in CALERIE (n=140, 2 years of calorie restriction) plus a simulation study | [8, 9] |
+| R5 | Assume intake logs are under-reported, especially when weight is stable on "low" reported intake | Mean under-reporting 47% (SD 16%) in 10 "diet-resistant" adults with obesity; under-reporting found across populations and methods in doubly labelled water studies | All users who log food | **B** - small doubly labelled water/calorimetry study [10]; narrative review (focused on children) [11] | [10, 11] |
+| R6 | Do not use "7,700 kcal = 1 kg" for short-term predictions | Energy content of weight change ~4,860 kcal/kg (week 4) to ~6,040 kcal/kg (week 6) in 23 CALERIE adults; in a 13-week study (n=75), higher in women (~6,800) than men (~6,100) | Adults starting a deficit | **B** - DXA-based measurement in 98 adults (two cohorts) | [7] |
+| R7 | Default fat-loss deficit | 500–750 kcal/day below needs; or an intake of 1,200–1,500 kcal/day (women), 1,500–1,800 kcal/day (men), adjusted for body weight | Adults with overweight/obesity | **A** - AHA/ACC/TOS guideline, high strength of evidence | [14] |
+| R8 | Target rate of loss | ~0.5–1% body weight/week; ≤0.7%/week if lean and wanting to keep or gain muscle | Lean and resistance-trained adults; used as a safe default for others (extrapolation) | **B** - one small RCT in 24 elite athletes (target 0.7 vs 1.4%/wk; achieved 0.7 vs 1.0%/wk), expert review | [16, 17, 19] |
+| R9 | Flag weight loss that is too fast | Unexpected or excessive loss >1.5–2 kg/week "may indicate" underlying disease or disordered eating and needs monitoring (expert consensus text) | GLP-1 users; extrapolated as a general safety flag (app choice) | **C** - Delphi consensus | [63] |
 | R10 | Health-benefit target for people with overweight/obesity | Sustained 3–5% loss gives meaningful benefits (triglycerides, glucose, HbA1c, diabetes risk); more loss gives more benefit | Adults with overweight/obesity and risk factors | **A** - AHA/ACC/TOS guideline | [14] |
-| R11 | Protein during fat loss (general) | 1.2–1.6 g/kg/day; for obesity use adjusted body weight or ~1.5 g/kg FFM | Adults losing weight | **B** - meta-analysis of HP vs SP diets (+0.43 kg FFM) plus advisory statements | [22, 23, 62] |
-| R12 | Protein during fat loss (lean, lifting) | 2.3–3.1 g/kg FFM/day, higher the leaner and the bigger the deficit | Lean, resistance-trained adults | **B/C** - systematic review of 6 studies; ISSN position stands | [18, 19, 20] |
-| R13 | Protein for muscle gain or maintenance with training | 1.4–2.0 g/kg/day; gains plateau around 1.6 g/kg/day | Healthy exercising adults | **A** - meta-analysis of 49 RCTs (n=1,863) plus ISSN | [20, 21] |
+| R11 | Protein during fat loss (general) | 1.2–1.6 g/kg/day; for obesity the advisory cites 1.2–2.0 g/kg adjusted body weight, or 1.5 g/kg FFM, or 80–120 g/day (no consensus) | Adults losing weight | **B** - meta-analysis of HP vs SP diets (+0.43 kg FFM) plus advisory statements | [22, 23, 62] |
+| R12 | Protein during fat loss (lean, lifting) | 2.3–3.1 g/kg FFM/day, higher the leaner and the bigger the deficit (ISSN protein stand gives 2.3–3.1 g/kg body weight; the two ISSN papers differ on the denominator) | Lean, resistance-trained adults | **C** - systematic review of only 6 small studies; ISSN expert position stands | [18, 19, 20] |
+| R13 | Protein for muscle gain or maintenance with training | 1.4–2.0 g/kg/day; FFM gains plateau around 1.6 g/kg/day | Healthy exercising adults | **A** that protein supplementation adds FFM (+0.30 kg; meta-analysis of 49 RCTs, n=1,863); **B** for the 1.6 g/kg breakpoint (meta-regression) and the ISSN range (expert) | [20, 21] |
 | R14 | Protein per meal | ~0.25 g/kg or 20–40 g per meal, every 3–4 h; 0.4–0.55 g/kg/meal when gaining | Exercising adults | **C** - ISSN expert position, mechanistic data | [20, 30] |
-| R15 | Protein floor (never below) | Not below 0.4–0.5 g/kg/day; population reference intake 0.83 g/kg/day | All adults | **A** - EFSA PRI; advisory statement | [26, 62] |
+| R15 | Protein floor | Do not plan below the EFSA population reference intake, 0.83 g/kg/day. (The advisory notes intakes below 0.4–0.5 g/kg/day lead to muscle atrophy.) | All healthy adults (not CKD; see R16/Rule 17) | **A** - EFSA PRI; advisory statement | [26, 62] |
 | R16 | Protein in older adults | ≥1.0–1.2 g/kg/day; ≥1.2 if active; 1.2–1.5 if acute/chronic illness | Adults >65, except eGFR <30 not on dialysis | **B/C** - PROT-AGE consensus | [24] |
-| R17 | Strength training during any deficit | At least 2–3 sessions/week; GLP-1 advisory: ≥3×/week plus ≥150 min/week moderate aerobic | All adults losing weight, especially >50 and GLP-1 users | **A** - meta-analysis: FFM protected (SMD 0.40, moderate certainty), fat loss larger (SMD −0.36, high certainty) | [27, 28, 29, 62] |
+| R17 | Strength training during any deficit | Muscle-strengthening ≥2 days/week (WHO, all adults); 2–3 times/week in obesity guidelines cited by the Delphi; GLP-1 advisory: ≥3×/week plus ≥150 min/week moderate aerobic | Adults 18–65 with BMI ≥25 losing weight (meta-analysis population); also older adults and GLP-1 users | **A** - WHO strong recommendation; meta-analysis: FFM protected (SMD 0.40, moderate certainty), fat loss larger (SMD −0.36, high certainty) | [27, 28, 29, 62, 63, 78] |
 | R18 | Combine aerobic and resistance exercise in older adults who diet | Combined training gave best physical function; lean loss 2–3% vs 5% aerobic-only | Older adults (≥65) with obesity | **B** - RCT (n=160) | [29] |
 | R19 | Muscle-gain surplus | ~10–20% above maintenance; gain ~0.25–0.5% body weight/week (novice/intermediate), slower if advanced | Healthy adults doing RT | **C** - narrative reviews; optimal surplus unknown | [30, 31] |
-| R20 | Macronutrient split for weight loss: let the user choose | Low-fat or low-carb are equivalent for weight at 12 months (difference 0.7 kg, NS) | Adults 18–50, BMI 28–40, no diabetes (DIETFITS) | **A** - large RCT plus guideline (many diets work) | [14, 19, 32] |
-| R21 | Intermittent fasting is an option, not a superior method | Little or no difference vs regular advice (MD −0.33% weight) | Adults with overweight/obesity | **A** - Cochrane review of 22 RCTs (low certainty) | [44, 45, 19] |
+| R20 | Macronutrient split for weight loss: let the user choose | Low-fat or low-carb gave similar weight at 12 months (difference 0.7 kg, 95% CI −0.2 to 1.6) | Adults 18–50, BMI 28–40, no diabetes (DIETFITS) | **A** - large RCT plus guideline and ISSN position (many diets work) | [14, 19, 32] |
+| R21 | Intermittent fasting is an option, not a superior method | Little or no difference vs regular advice (MD −0.33% weight, 95% CI −0.92 to 0.26; follow-up ≤12 months) | Adults with overweight/obesity | **B** - Cochrane review of 22 RCTs, but GRADE low certainty; one other meta-analysis found a small advantage [45] | [44, 45, 19] |
 | R22 | Favour minimally processed foods to curb passive overeating | UPF diet: +508 kcal/day ad libitum vs unprocessed | Weight-stable adults (inpatient RCT, n=20) | **B** - one strong RCT; cohorts consistent (obesity OR 1.55, low quality) | [37, 38] |
 | R23 | Lower energy density: more water-rich foods (vegetables, fruit, soups) | Qualitative; lower dietary kcal/g reduces ad libitum intake | Adults and children | **B** - multiple lab RCTs (Rolls) | [39] |
-| R24 | Viscous fibre within a deficit | −0.81 kg body weight vs control (moderate certainty) | Adults with overweight on calorie-restricted diets | **A/B** - meta-analysis of 15 RCTs | [41] |
-| R25 | Fibre intake target | ≥25 g/day women, ≥30 g/day men (≥35 g with diabetes) | Adults (GLP-1 consensus; aligns with EFSA ≥25 g) | **B** - consensus citing guidelines | [63] |
+| R24 | Viscous fibre within a deficit | −0.81 kg body weight vs control (moderate certainty) | Adults with overweight on calorie-restricted diets | **B** - meta-analysis of 15 RCTs, moderate-certainty evidence, small effect | [41] |
+| R25 | Fibre intake target | Adequate fibre from food; psyllium if diet is not enough (GLP-1 consensus). Exact g/day targets not verified this session (see Unverified) | Adults | **C** - consensus text | [63] |
 | R26 | Diet breaks / intermittent restriction can be offered | 2 weeks on / 2 weeks at maintenance gave 14.1 vs 9.1 kg loss (completers) | Men with obesity (MATADOR, n=51) | **C/B** - one RCT, not replicated broadly; ISSN finds no consistent advantage | [42, 43, 19] |
-| R27 | Sleep ≥7 h during a deficit | 5.5 h vs 8.5 h sleep: fat loss 0.6 vs 1.4 kg; FFM loss 2.4 vs 1.5 kg in 14 days | Adults with overweight (n=10 crossover) | **C/B** - small RCT | [52] |
+| R27 | Sleep ≥7 h during a deficit (7 h is an app choice) | 5.5 h vs 8.5 h sleep opportunity: fat loss 0.6 vs 1.4 kg; FFM loss 2.4 vs 1.5 kg in 14 days | Adults with overweight (n=10 crossover) | **C** - one very small crossover RCT | [52] |
 | R28 | Weight-maintenance plan after loss | 200–300 min/week activity; weekly or more frequent self-weighing; higher protein helps prevent regain (SMD −0.17) | Adults after weight loss | **A/B** - guideline; meta-analysis | [14, 49, 50] |
 | R29 | Use WHtR alongside BMI | <0.5 healthy; 0.5–0.59 increased; ≥0.6 high | Adults with BMI <35, all sexes and ethnicities, incl. muscular adults | **A** - NICE (2022, kept in NG246 2025); meta-analysis (>300,000 adults) | [53, 54] |
 | R30 | Ethnicity-adjusted BMI | Overweight 23–27.4; obesity ≥27.5 kg/m² | South Asian, Chinese, other Asian, Middle Eastern, Black African, African-Caribbean adults | **A** - NICE NG246; WHO expert consultation | [54, 55] |
 | R31 | Treat BMI as a screening number only | Confirm excess fat with waist or a direct fat measure | All adults | **A** - Lancet Commission 2025; EASO framework | [56, 57] |
-| R32 | Show body-fat % from home BIA as a trend with a wide band | Wrist BIA MAPE 14.3%; hand-to-foot BIA 21.1% vs DXA; muscle-mass agreement weak | Active adults | **B** - validation study vs DXA (n=108) | [60, 61] |
-| R33 | GLP-1 users: protein | 1.2–1.5 g/kg actual weight/day during loss (Delphi); 1.2–1.6 g/kg proposed (advisory); ≥0.8 g/kg in maintenance | Adults on semaglutide/tirzepatide | **C** - expert consensus | [62, 63] |
-| R34 | GLP-1 users: fluids and fat | >2 L fluid/day; healthy fat 25–60 g/day on 1,200–1,500 kcal (gallbladder emptying, fat-soluble vitamins) | Adults on GLP-1 RA | **C** - expert consensus | [63] |
+| R32 | Show body-fat % from home BIA as a trend with a wide band | Wrist BIA (smartwatch) MAPE 14.3%; clinical hand-to-foot BIA 21.1% vs DXA; muscle-mass agreement weak | Active adults (n=108); field methods also poorly validated in adolescent athletes [61] | **B** - validation study vs DXA; systematic review | [60, 61] |
+| R33 | GLP-1 users: protein | High-protein diet "e.g., 1.2–1.5 g/kg of body weight per day" (Delphi); 1.2–1.6 g/kg proposed during active weight reduction (advisory) | Adults on semaglutide/tirzepatide | **C** - expert consensus | [62, 63] |
+| R34 | GLP-1 users: fluids | About 2–4 L/day, or about 35 mL/kg body weight, more in heat or with heavy activity; urine colour as a practical check | Adults on GLP-1 RA | **C** - expert consensus | [63] |
 | R35 | GLP-1 users: GI side effects | Small meals every 3–4 h; avoid very fatty or high-fibre food in first days of a dose step; adequate fluids | Adults starting or stepping up a GLP-1 RA | **C** - advisory statement | [62] |
-| R36 | Calorie floor without medical supervision | ≥1,200 kcal/day (women), ≥1,500 kcal/day (men); micronutrient risk below ~1,200 (women) / ~1,800 (men) | Adults | **A** for the guideline ranges; **C** for using them as hard floors | [14, 62, 63] |
-| R37 | VLCD and total diet replacement only with supervision | VLCD = <800 kcal/day; EU legal minimum for total diet replacement 600 kcal/day with ≥75 g protein | Adults with obesity under clinical care | **A** - guideline and EU law/EFSA | [14, 69, 70] |
-| R38 | Pregnancy: no deficit; follow weight-gain ranges | Total gain 12.5–18 kg (BMI <18.5); 11.5–16 (18.5–24.9); 7–11 (25–29.9); 5–9 (≥30) | Pregnant people | **A/B** - IOM 2009 ranges; meta-analysis of 1.3 million pregnancies | [72] |
+| R36 | Calorie floor without medical supervision | ≥1,200 kcal/day (women), ≥1,500 kcal/day (men) (lower ends of the AHA/ACC/TOS prescription ranges); micronutrient risk below ~1,200 (women) / ~1,800 (men) | Adults | **A** for the guideline ranges; **C** for using them as hard floors (no source defines them as floors) | [14, 62] |
+| R37 | VLCD and total diet replacement only with supervision | VLCD = <800 kcal/day (AHA/ACC/TOS; EU label wording "very low calorie diet" only below 800 kcal/day); EFSA-proposed minimum composition for total diet replacement 600 kcal/day with ≥75 g protein | Adults with obesity under clinical care | **A** - guideline; EU regulation and EFSA opinion | [14, 69, 70] |
+| R38 | Pregnancy: no deficit; follow weight-gain ranges | Total gain 12.5–18 kg (BMI <18.5); 11.5–16 (18.5–24.9); 7–11 (25–29.9); 5–9 (≥30) | Pregnant people | **B** - IOM 2009 ranges (as quoted by the meta-analysis); meta-analysis of observational studies, 1.3 million pregnancies | [72] |
 
 ---
 
 ## What changes the advice
 
 **Age**
-- Energy expenditure adjusted for FFM is stable from 20 to 60 years, then declines [5]. So do not reduce targets just for being 30 vs 50. Do lower them after 60.
+- Energy expenditure adjusted for FFM is stable from 20 to 60 years, then declines [5]. So age alone between 20 and 60 should not lower targets beyond what lower FFM explains; expect lower needs after 60. (Note: the Mifflin-St Jeor equation still subtracts 5 kcal per year of age [1]; the adaptive TDEE engine will correct this over time.)
 - Over 65: protein ≥1.0–1.2 g/kg/day [24]. Obesity care should focus on muscle and function, not weight alone. Use only moderate energy restriction plus exercise [59]. Check for sarcopenic obesity (low muscle function plus excess fat) [58]. Combined aerobic and resistance training works best for function [29].
 - Protein supplements add less FFM as age rises (−0.01 kg per year of age) [21].
 - Under 18: do not set calorie deficits. Paediatric obesity care is a clinical, family-based matter [73]. Structured paediatric programmes did not raise eating-disorder risk [74]. But that was under professional care, not a self-directed app.
 
 **Sex**
 - Equations differ by sex (−161 vs +5 kcal) [1].
-- Early weight loss holds more energy per kg in women than in men (about 6,800 vs 6,100 kcal/kg) [7]. So women may see slower early scale changes for the same deficit.
+- In a 13-week diet study (n=75), each kg lost held more energy in women than in men (about 6,800 vs 6,100 kcal/kg) [7]. So women may see somewhat slower scale changes for the same deficit.
 - On GLP-1 RAs, modelling suggests muscle is 10–15% of weight lost in women and 20–25% in men, without strength training [62].
-- Female athletes: low energy availability can cause REDs (e.g. menstrual disturbance, bone loss) [77].
+- Athletes of any sex: low energy availability can cause REDs; the IOC consensus covers female and male athletes (signs in women include menstrual disturbance) [77].
 
 **Life stage**
 - Pregnancy: FFM-adjusted energy expenditure does not rise much [5]. But a deficit is not appropriate. Gaining below the IOM ranges raised the risk of small-for-gestational-age babies (OR 1.53) and preterm birth (OR 1.70) [72].
@@ -105,14 +105,14 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 - Health (not appearance): 3–5% sustained loss already helps [14].
 
 **Conditions**
-- Type 2 diabetes: Look AHEAD shows lifestyle can keep ≥5% off in half of people at 8 years [48]. Fibre target ≥35 g/day [63]. (Diabetes-specific dosing is in the medical-conditions area file.)
-- Chronic kidney disease: high protein targets do not apply. PROT-AGE excludes eGFR <30 not on dialysis [24]. In healthy adults, higher protein did not change GFR [25].
+- Type 2 diabetes: in Look AHEAD, 50.3% of the intensive lifestyle group had lost ≥5% at 8 years (vs 35.7% with usual care) [48]. (Diabetes-specific dosing and fibre targets are in the medical-conditions area file.)
+- Chronic kidney disease: high protein targets do not apply. PROT-AGE excludes eGFR <30 not on dialysis [24]. In healthy adults, higher protein did not change GFR [25]. KDIGO 2024 is the current CKD guideline [79]; its protein values were not read this session (see Unverified). People on dialysis have different needs and must be managed by their renal team.
 - Gallstone risk: rapid loss and VLCDs raise gallstone risk. About 10 g fat per meal is needed for good gallbladder emptying [71]. One participant on rapid loss needed a cholecystectomy in Purcell [15].
 - Eating disorder history: no deficit and no calorie numbers by default (see Red flags).
 - Sleep restriction: less fat and more lean lost per kg [52].
 
 **Medicines**
-- GLP-1 RAs (semaglutide, tirzepatide, liraglutide): a separate mode. Appetite falls 16–39% [62], so the risk shifts from overeating to under-eating protein and micronutrients. Muscle loss is a concern: the median 28.3% of loss was from muscle-based measures across 35 RCTs [67]; about 25% lean in the SURMOUNT-1 DXA substudy [66]; 38% lean in STEP 1 [62]. GI effects are frequent: nausea 44% on semaglutide vs 16% placebo; vomiting 24% vs 6%; constipation 24% vs 11% [62]. Dehydration from vomiting can impair the kidneys [62]. Regain follows stopping [68]. Real-world discontinuation is ≥50% at one year [63].
+- GLP-1 RAs (semaglutide, tirzepatide, liraglutide): a separate mode. Observed energy intake falls by 16–39% [62], so the risk shifts from overeating to under-eating protein and micronutrients. Muscle loss is a concern: the median 28.3% of loss was from muscle-based measures across 35 RCTs [67]; about 25% lean in the SURMOUNT-1 DXA substudy [66]; 38% lean in STEP 1 [62]. GI effects are frequent: nausea 44% on semaglutide vs 16% placebo; vomiting 24% vs 6%; constipation 24% vs 11% [62]. Dehydration from vomiting can impair the kidneys [62]. Regain follows stopping [68]. Real-world discontinuation is ≥50% at one year [63].
 - Thyroid medicine: "diet-resistant" people used thyroid medicine often, but their measured expenditure was normal [10]. (Do not infer a slow metabolism from thyroid status.)
 - Other drugs that change weight (e.g. some antipsychotics, insulin, steroids) were not reviewed here (see Unverified).
 
@@ -126,10 +126,10 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 ## Conflicts and open debates
 
 1. **Carbohydrate-insulin model vs energy-balance model.** Ludwig argues high-glycaemic-load diets drive fat storage and hunger [35]. A trial during weight maintenance found TDEE was 209 kcal/day higher on a low-carb (20%) diet than a high-carb (60%) diet. The effect was larger in high insulin secretors [36]. Against this: in metabolic-ward studies, cutting fat caused more fat loss than cutting carbs at equal calories (89 vs 53 g/day) [33]. Ad libitum intake was 689 kcal/day lower on a plant-based low-fat diet than on an animal-based keto diet [34]. And DIETFITS found no difference at 12 months, with no insulin-secretion interaction [32]. **Nouri stance:** present both diets as valid. Let preference and adherence decide.
-2. **How big and how lasting is metabolic adaptation?** It can be large and persistent in extreme loss [13]. But the systematic review suggests it is small or absent with good methods and after weight stabilises [12]. MATADOR suggests diet breaks reduce it [42]. A 1-week diet break in athletes raised REE by ~200 kJ/day but did not change fat mass [43]. **Nouri stance:** adapt from data; do not promise diet breaks "fix" metabolism.
+2. **How big and how lasting is metabolic adaptation?** It can be large and persistent in extreme loss [13]. But the systematic review suggests it is small or absent with good methods and after weight stabilises [12]. MATADOR suggests diet breaks reduce it [42]. A 1-week diet break in 26 resistance-trained athletes raised REE by ~200 kJ/day (about 48 kcal/day) but did not change fat mass [43]. **Nouri stance:** adapt from data; do not promise diet breaks "fix" metabolism.
 3. **Fast vs slow weight loss.** Guidelines prefer gradual loss. But Purcell found rapid loss (12 weeks) did not lead to more regain than gradual loss (36 weeks) in obesity. More people reached the target with the fast plan [15]. In lean athletes, slower loss kept more muscle [16]. **Nouri stance:** depends on starting fat level and supervision. Default to moderate. Allow faster only with clinician involvement.
 4. **Protein upper level.** The GLP-1 advisory says "prolonged intake at or above 2 g/kg/day should be avoided" [62]. Sports bodies recommend 2.3–3.1 g/kg FFM in lean dieters [18, 20]. A meta-analysis found no GFR harm from higher protein in healthy adults [25]. These populations differ: the advisory targets people with obesity, often older, with comorbidities. **Nouri stance:** cap at 2.0 g/kg (actual weight) by default; allow higher only for lean, healthy, trained users; never for kidney disease.
-5. **What weight to use for protein in obesity.** Actual vs adjusted vs ideal weight vs FFM. No consensus [62]. The Delphi uses actual weight (1.2–1.5 g/kg) [63]; the advisory warns actual weight overestimates needs [62].
+5. **What weight to use for protein in obesity.** Actual vs adjusted vs ideal weight vs FFM. No consensus [62]. The Delphi says recommendations are often based on actual weight because that is simpler and better studied, gives 1.2–1.5 g/kg body weight as an example, and also lists adjusted-weight and absolute (80–120 g/day) options [63]; the advisory warns actual weight can significantly overestimate needs [62].
 6. **Intermittent fasting.** One meta-analysis found a small advantage (SMD −0.21) [45]. The 2026 Cochrane review found little or no difference versus regular advice [44]. The ISSN found no consistent body-composition advantage [19].
 7. **Ultra-processed food.** The causal RCT is small (n=20) and short (2 weeks) [37]. The cohort evidence for obesity is rated low quality [38]. NOVA definitions are debated. **Nouri stance:** encourage minimally processed foods. Avoid moralising.
 8. **Lean mass loss on GLP-1 RAs: is it worse than with diet?** SURMOUNT-1 found ~25% lean in both drug and placebo groups [66]. The 2026 Annals review found the median ~28% muscle-based loss exceeded its 25% benchmark in about two-thirds of studies. But no study measured physical function [67]. Lean mass loss is partly organ and water, not only muscle [62].
@@ -179,7 +179,7 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 | Strength (key lifts or simple tests) | Every 2–4 weeks if lifting | Proxy for muscle retention; strength rose with RT in diets [27] |
 | Training sessions (RT days/week) | Weekly | RT target [27, 62] |
 | Protein g/kg/day | Daily average per week | R11–R16 |
-| Fibre g/day | Weekly average | R24–R25 |
+| Fibre g/day | Weekly average | R24–R25 (exact g/day target not verified in this file) |
 | Body-fat % from home device | Monthly at most, same conditions | Trend only; error is wide [60] |
 | Sleep hours | Daily or weekly average | [52] |
 | GLP-1 users: dose changes, nausea/vomiting/diarrhoea/constipation, fluid intake, meals eaten | Daily during dose steps, then weekly | [62, 63] |
@@ -196,9 +196,9 @@ Each rule names its source. Thresholds marked "(app choice)" are Nouri design de
 2. **IF** pregnant **THEN** no deficit. Show the IOM gain range for the pre-pregnancy BMI: 12.5–18 / 11.5–16 / 7–11 / 5–9 kg [72].
 3. **IF** BMI <18.5 **AND** goal = lose weight **THEN** refuse the deficit and suggest a doctor (WHO underweight threshold, see Unverified for the source page; app choice).
 4. **IF** current or past ED, or SCOFF-style screen positive **THEN** turn off calorie and weight targets by default. Offer non-numeric tracking. Suggest professional support [75, 76].
-5. **IF** goal = fat loss **THEN** start with TDEE_estimate − 500 kcal (range 500–750, or −20 to −30%), and never below 1,200 (women) / 1,500 (men) kcal/day [14, 62].
+5. **IF** goal = fat loss **THEN** start with TDEE_estimate − 500 kcal (range 500–750 [14]; a percentage alternative of −20 to −30% is an app choice), and never below 1,200 (women) / 1,500 (men) kcal/day without medical supervision (app choice built on the lower ends of the guideline ranges [14]).
 6. **IF** computed target < floor **THEN** set target = floor. Explain that a slower rate is the safe option [14, 62].
-7. **IF** target intake <1,200 kcal (women) or <1,800 kcal (men) **THEN** add a micronutrient-adequacy check (iron, calcium, magnesium, zinc, vitamins A, D, E, K, B1, B12, C) [62].
+7. **IF** target intake <1,200 kcal (women) or <1,800 kcal (men) **THEN** add a micronutrient-adequacy check [62]. Nutrients named as at risk in obesity: vitamin D, vitamin A, thiamine (B1), folate, B12, iron, calcium, magnesium [63]; the advisory names vitamin D, calcium and B12 for supplements [62].
 8. **IF** user asks for <800 kcal/day **THEN** refuse to plan it in-app. Say it needs medical supervision [14, 70].
 9. **IF** lean (app choice: men <15% or women <25% body fat, or BMI <22) **AND** lifting **THEN** cap target loss at 0.7% body weight/week [16].
 10. **IF** smoothed loss >1%/week for 3 consecutive weeks (or >1.5 kg/week at any time) **THEN** suggest raising intake by ~10% (app choice) [17, 63].
@@ -208,11 +208,11 @@ Each rule names its source. Thresholds marked "(app choice)" are Nouri design de
 14. **IF** goal = fat loss **THEN** protein target = 1.2–1.6 g/kg/day. **IF** BMI ≥30 **THEN** compute protein on adjusted body weight or ~1.5 g/kg FFM if FFM is known [22, 23, 62].
 15. **IF** lean and lifting in a deficit **THEN** protein 2.3–3.1 g/kg FFM (app choice: default 2.4 g/kg FFM) [18, 20].
 16. **IF** age >65 **THEN** protein ≥1.0–1.2 g/kg (≥1.2 if active, 1.2–1.5 if ill) **UNLESS** eGFR <30 and not on dialysis [24].
-17. **IF** chronic kidney disease (any stage reported) **THEN** do not raise protein above 0.8 g/kg. Defer to the nephrology section and the user's doctor [24].
-18. **IF** goal = fat loss **AND** no RT logged **THEN** recommend RT ≥2–3×/week (≥3× for GLP-1 users) [27, 62].
+17. **IF** chronic kidney disease (any stage reported) **THEN** do not apply high-protein targets; default to about 0.8 g/kg (app choice, matching the general reference intake [26]) and defer to the nephrology section and the user's doctor [24, 79]. **IF** on dialysis **THEN** set no protein target; refer to the renal team.
+18. **IF** goal = fat loss **AND** no RT logged **THEN** recommend RT ≥2×/week, ideally 2–3× (≥3× for GLP-1 users) [27, 62, 63, 78].
 19. **IF** goal = muscle gain **THEN** surplus = +10–20% of TDEE. Target +0.25–0.5% body weight/week. Protein 1.6–2.2 g/kg [30].
 20. **IF** muscle gain **AND** weekly gain >0.5% body weight for 4 weeks **THEN** suggest reducing the surplus [30].
-21. **IF** on GLP-1 RA **THEN** switch to GLP-1 mode. Protein 1.2–1.5 g/kg/day; fluids >2 L/day; fibre ≥25/30 g/day as tolerated; small meals every 3–4 h; RT ≥3×/week; flag loss >1.5 kg/week [62, 63].
+21. **IF** on GLP-1 RA **THEN** switch to GLP-1 mode. Protein 1.2–1.5 g/kg/day; fluids about 2–4 L/day (~35 mL/kg); adequate fibre from food as tolerated; small meals every 3–4 h; avoid very fatty or high-fibre food in the first days of a dose step; RT ≥3×/week; flag loss >1.5 kg/week (app choice from the Delphi's 1.5–2 kg/week) [62, 63].
 22. **IF** on GLP-1 RA **AND** logged intake <1,000 kcal/day for ≥3 days (app choice) **THEN** prompt to contact the prescriber [62, 63].
 23. **IF** on GLP-1 RA **AND** user reports stopping it **THEN** switch to maintenance-support mode. Warn that regain is common (about two-thirds within a year in STEP 1) [68].
 24. **IF** WHtR ≥0.5 **THEN** say "increased central fat"; **IF** ≥0.6 **THEN** "high central fat; consider a check-up". Applies to BMI <35 [54].
@@ -234,7 +234,7 @@ Nouri must say "see a doctor" (and stop or refuse deficit advice) when:
 - **Underweight (BMI <18.5) wanting to lose weight**, or fast unexplained weight loss without trying (cancer, diabetes, thyroid and other causes are outside nutrition). Refer.
 - **Eating disorder history or current signs**: bingeing, purging, compensatory exercise, intense fear of weight gain, losing control over eating. Use a SCOFF-style screen [76]. Weight/shape-motivated app users report more ED symptoms [75]. Turn off numbers by default and suggest specialist help.
 - **Very-low-calorie requests (<800 kcal/day)** or total meal replacement: only under medical supervision [14, 70]. EU products need ≥600 kcal/day [69].
-- **Rapid loss >1.5 kg/week** (especially on GLP-1 RA) [63], or upper-right abdominal pain after rapid loss (gallstone risk) [15, 71].
+- **Rapid unexplained loss >1.5–2 kg/week** (especially on GLP-1 RA) [63], or upper-right abdominal pain after rapid loss (gallstone risk) [15, 71].
 - **GLP-1 users**: persistent vomiting, inability to keep fluids down, signs of dehydration, very low intake, or severe abdominal pain. Dehydration from GI effects has been linked to kidney injury in post-market reports [62]. Refer to the prescriber.
 - **Diabetes on insulin or sulfonylureas** starting a deficit or a low-carb diet: hypoglycaemia risk. Doctor should adjust medicines first (see medical-conditions file). A participant withdrew from a keto diet due to hypoglycaemia [34].
 - **Chronic kidney disease**: no high-protein plans [24].
@@ -281,6 +281,12 @@ These items were not confirmed from a source retrieved in this session. Do not b
 - NIH Body Weight Planner URL and terms of use.
 - Ages for using adult WHtR cut-offs in people >50 (some sources give age-adjusted cut-offs; not NICE).
 - Exact refeeding-syndrome risk criteria (search did not return a relevant source).
+- (Moved here by fact-check) "~30% energy deficit" as an AHA/ACC/TOS option. The retrieved guideline summaries list only 500–750 kcal/day deficits or 1,200–1,500 / 1,500–1,800 kcal/day intakes [14].
+- (Moved here by fact-check) Delphi GLP-1 consensus [63] numeric statements that sit in its consensus tables, which were not retrievable this session: fibre ≥25 g/day (women), ≥30 g/day (men), ≥35 g/day (diabetes); healthy fat 25–60 g/day on 1,200–1,500 kcal; protein ≥0.8 g/kg/day in the maintenance phase; ">2 L" fluid wording. The running text was read and gives fluids as 2–4 L/day or ~35 mL/kg.
+- (Moved here by fact-check) Zinc and vitamins E, K and C as named at-risk nutrients on GLP-1 therapy (not found in [62] or [63] text).
+- (Moved here by fact-check) EFSA adequate intake for fibre (25 g/day for adults) — not retrieved this session.
+- KDIGO 2024 protein targets for CKD stages G3–G5 and for dialysis (guideline located [79]; abstract not available, values not read).
+- Whether Regulation (EU) 2017/1798 Annex I adopted EFSA's 600 kcal / 75 g protein minimum exactly.
 
 ---
 
@@ -347,7 +353,7 @@ These items were not confirmed from a source retrieved in this session. Do not b
 59. Di Vincenzo O, et al. European Association for the Study of Obesity position statement on the diagnosis and management of obesity in older adults. Obes Facts. 2026. PMID 41308062. doi:10.1159/000549751
 60. Carrier B, et al. Wearables for health monitoring: body composition estimates of commercial smartwatch and clinical bioelectrical impedance device. Front Sports Act Living. 2025. PMID 41341278. doi:10.3389/fspor.2025.1644082
 61. Poureghbali S, et al. Body composition analysis methods in adolescent athletes: a systematic review. Sports Med Int Open. 2026. PMID 41567954. doi:10.1055/a-2751-5759
-62. Mozaffarian D, et al. Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society. Obesity (Silver Spring). 2025. PMID 40445127. doi:10.1002/oby.24336 (also Obes Pillars 2025, PMID 40673264, doi:10.1016/j.obpill.2025.100181)
+62. Mozaffarian D, et al. Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society. Obesity (Silver Spring). 2025. PMID 40445127. doi:10.1002/oby.24336 (also Obes Pillars 2025, PMID 40673264, doi:10.1016/j.obpill.2025.100181; full text read via PMC12264624. Two corrections were published in Obes Pillars 2026;18:100263 and 100269 — their content was not read)
 63. Sievenpiper JL, et al. Nutritional and lifestyle supportive care recommendations for management of obesity with GLP-1-based therapies: an expert consensus statement using a modified Delphi approach. Obes Pillars. 2026. PMID 41502845. doi:10.1016/j.obpill.2025.100228
 64. Wilding JPH, et al. Once-weekly semaglutide in adults with overweight or obesity (STEP 1). N Engl J Med. 2021. PMID 33567185. doi:10.1056/NEJMoa2032183
 65. Jastreboff AM, et al. Tirzepatide once weekly for the treatment of obesity (SURMOUNT-1). N Engl J Med. 2022. PMID 35658024. doi:10.1056/NEJMoa2206038
@@ -363,3 +369,119 @@ These items were not confirmed from a source retrieved in this session. Do not b
 75. Messer M, et al. Using an app to count calories: motives, perceptions, and connections to thinness- and muscularity-oriented disordered eating. Eat Behav. 2021. PMID 34543856. doi:10.1016/j.eatbeh.2021.101568
 76. Morgan JF, Reid F, Lacey JH. The SCOFF questionnaire: assessment of a new screening tool for eating disorders. BMJ. 1999;319(7223):1467-8. PMID 10582927. doi:10.1136/bmj.319.7223.1467
 77. Mountjoy M, et al. 2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs). Br J Sports Med. 2023. PMID 37752011. doi:10.1136/bjsports-2023-106994
+78. Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med. 2020;54(24):1451-1462. PMID 33239350. doi:10.1136/bjsports-2020-102955
+79. Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. Kidney Int. 2024;105(4S):S117-S314. PMID 38490803. doi:10.1016/j.kint.2023.10.018 (located; content not read)
+
+---
+
+## Fact-check log
+
+Independent fact-check, December 2026. Method: every PMID in the reference list was retrieved with PubMed get_article_metadata, and the title, first author, year, journal and DOI were compared with the citation. Abstracts were read for each numeric claim. Full text (PMC) was read for the GLP-1 advisory [62] (PMC12264624), the GLP-1 Delphi consensus [63] (PMC12768930) and the WHO 2020 activity guideline [78] (PMC7719906). Web searches were used for the AHA/ACC/TOS guideline [14], NICE NG246 [54], EFSA protein PRI [26], EFSA total diet replacement opinion [69] and Regulation (EU) 2017/1798 [70]. The web-search budget ran out before KDIGO 2024 could be checked by web; it was located on PubMed only.
+
+**References checked: 77 original + 2 added.** All 77 original references exist, and PMID, DOI, first author, year and title match. No fabricated references were found. Minor issues:
+- [11] Foster 2018 is a review focused on *children*; it was cited for adult under-reporting. Kept, with the population now stated.
+- [20] ISSN protein stand gives 2.3–3.1 g/kg of *body weight*, not of FFM. [18] and [19] give it per kg FFM. The text now says so.
+- [62] The Obes Pillars version has two published corrections (2026); their content was not read. Noted in the reference.
+- [14] and [73] have no PubMed abstract; [14] values were confirmed through guideline summaries found by web search.
+
+**Values corrected**
+- Summary 4 and R8: Garthe [16] *assigned* 0.7 vs 1.4%/week; the fast group actually lost about 1.0%/week. The slow group *gained* lean mass (+2.1%); the fast group kept it unchanged. n=24 elite athletes.
+- Summary 4 and R7: removed "or 30%" deficit. The AHA/ACC/TOS options found were 500–750 kcal/day deficit or fixed intakes of 1,200–1,500 / 1,500–1,800 kcal/day [14]. Moved "30%" to Unverified.
+- Summary 1 and R4: Sanghvi [9] validated estimates of *change* in intake (RMSD 215 kcal/day) in CALERIE; the >28-day / <300 kcal/day figure [8] came from simulated subjects. Wording fixed.
+- R6 and Sex: the women vs men values (6,800 vs 6,100 kcal/kg) come from a 13-week study (Kiel, n=75), not from the "early" weeks.
+- R9 and red flags: the Delphi text says unexpected or excessive loss >1.5–2 kg/week "may indicate" disease or disordered eating. It is not a stated "excessive" cut-off at 1.5 kg.
+- R11: the advisory cites 1.2–2.0 g/kg *adjusted* weight, 1.5 g/kg FFM, or 80–120 g/day for obesity. The earlier "~1.5 g/kg FFM" was correct, but it was given as if it were the only option.
+- R15: reframed. 0.4–0.5 g/kg/day is a level at which muscle atrophy happens, not a planning floor. Nouri should not plan below the EFSA PRI of 0.83 g/kg/day.
+- R17: the "2–3 sessions/week" figure had no source. It is now sourced to WHO 2020 (≥2 days/week, strong recommendation) [78] and the Delphi (2–3×/week from obesity guidelines) [63]. The meta-analysis population (18–65 years, BMI ≥25) is now stated.
+- R33: removed "≥0.8 g/kg in maintenance" (not found in the readable Delphi text). Corrected "actual weight" to the Delphi's exact wording.
+- R34: removed fat 25–60 g/day (not verifiable). Changed ">2 L" to the Delphi text: 2–4 L/day or ~35 mL/kg.
+- R37: 600 kcal / 75 g protein is EFSA's *proposed* minimum composition (verified). It is not confirmed as the regulation's Annex wording. The EU "very low calorie diet" label below 800 kcal/day was verified.
+- Rule 7: the micronutrient list was corrected to the nutrients the sources actually name. Zinc, vitamin E, vitamin K and vitamin C were not found in the sources.
+- Rule 17: "any CKD stage → 0.8 g/kg" is now marked as an app choice. Dialysis was added as a separate refer-out case. KDIGO 2024 was added as the current guideline [79] (values unverified).
+- Conditions (diabetes): removed fibre ≥35 g/day (not verifiable). Look AHEAD numbers were made exact (50.3% vs 35.7%).
+- Medicines: "appetite falls 16–39%" was changed to "observed energy intake falls 16–39%", which is the advisory's wording.
+- Conflict 2: added the kcal equivalent of 200 kJ (about 48 kcal/day). This shows the diet-break effect on REE is small.
+- Age: added a caveat. Pontzer's finding is FFM-adjusted, while Mifflin-St Jeor still subtracts 5 kcal per year.
+
+**Grades downgraded**
+- R3 B→C (narrative review).
+- R12 B/C→C (6 small studies plus expert positions).
+- R13 A→A (protein adds FFM) / B (1.6 g/kg breakpoint from meta-regression).
+- R21 A→B (Cochrane, but low-certainty evidence).
+- R24 A/B→B (small effect, moderate certainty).
+- R25 B→C, with the numeric targets moved to Unverified.
+- R27 C/B→C (n=10).
+- R38 A/B→B (observational meta-analysis).
+- Summary items 4, 5 and 6 were split so that "A" applies only to guideline-backed parts.
+
+**Moved to Unverified**
+- "30%" deficit.
+- Delphi table values: fibre ≥25/30/35 g, fat 25–60 g, protein ≥0.8 g/kg in maintenance.
+- Zinc and vitamins E, K and C as named at-risk nutrients.
+- EFSA fibre AI.
+- KDIGO 2024 protein values.
+- Annex I values of Regulation (EU) 2017/1798.
+
+**Added evidence**
+- [78] WHO 2020 physical activity guideline (muscle strengthening ≥2 days/week, strong recommendation, moderate certainty).
+- [79] KDIGO 2024 CKD guideline (located only).
+
+**Checked and confirmed (no change needed)**
+- Mifflin-St Jeor coefficients and sample [1].
+- Frankenfield conclusion [2].
+- O'Neill: Ten-Haaf 80.2% within ±10%; Mifflin biased in athletes [3].
+- Shetty 1.2–4.5 × BMR [4].
+- Pontzer life stages [5].
+- Hall half-time ~1 year [6].
+- Heymsfield 4,858 / 6,041 kcal/kg [7].
+- Lichtman 47% / 51% [10].
+- Nunes: 27 of 33 studies [12].
+- Fothergill −499 kcal/day [13].
+- Purcell 71.2% vs 70.5% regain and one cholecystectomy [15].
+- Helms 0.5–1%/week, 2.3–3.1 g/kg LBM, 0.4–0.5 g/kg/meal [17, 18].
+- Morton 49 RCTs, 1.62 g/kg, −0.01 kg/year [21].
+- Wycherley +0.43 kg FFM [22].
+- Phillips 1.2–1.6 [23].
+- PROT-AGE 1.0–1.2 / ≥1.2 / 1.2–1.5, eGFR <30 [24].
+- Devries [25].
+- Binmahfoz SMD 0.40 / −0.36 [27].
+- Lowrie +0.83 kg FFM [28].
+- Villareal lean loss 3%/2% vs 5% [29].
+- Iraki 10–20% surplus, 0.25–0.5%/week, 1.6–2.2 g/kg, 0.40–0.55 g/kg/meal [30].
+- Slater [31].
+- DIETFITS −5.3 vs −6.0 kg [32].
+- Hall 89 vs 53 g/day [33].
+- Hall 689 kcal/day and hypoglycaemia withdrawal [34].
+- Ebbeling 209 kcal/day [36].
+- Hall UPF 508 kcal/day, ±0.9 kg [37].
+- Lane OR 1.55, low [38].
+- Jovanovski −0.81 kg [41].
+- MATADOR 14.1 vs 9.1 kg [42].
+- Peos [43].
+- Cochrane IF MD −0.33 [44].
+- Zhang SMD −0.21 [45].
+- van Baak SMD −0.17 [49].
+- Madigan [50].
+- Nedeltcheva [52].
+- Ashwell >300,000 [53].
+- NICE BMI 23/27.5 and WHtR thresholds [54].
+- WHO Asian consultation 22–25 [55].
+- Lancet Commission BMI as screen [56].
+- Carrier 14.3% / 21.1% MAPE [60].
+- Advisory: 16–39% intake reduction, <1,200/<1,800 kcal, 38% lean in STEP 1, 10–15% vs 20–25%, Table 2 GI rates (44/16, 24/6, 24/11), >2 g/kg caution, ≥3×/week RT plus ≥150 min aerobic, small meals every 3–4 h, dehydration and kidney injury [62].
+- Delphi ≥50% discontinuation [63].
+- STEP 1 −14.9% [64].
+- SURMOUNT-1 −20.9% [65].
+- SURMOUNT-1 DXA ~25% lean [66].
+- Batsis median 28.3% [67].
+- STEP 1 extension two-thirds regain [68].
+- Festi 10 g fat [71].
+- Goldstein IOM ranges, OR 1.53 / 1.70 [72].
+- House [74].
+- Messer 71% [75].
+- IOC REDs [77].
+
+**Remaining concerns**
+- The GLP-1 nutrition advice rests on expert opinion, and the Delphi's numbered statements could not be read.
+- Calorie floors are app choices built on a 2013 US guideline. No European guideline giving numeric kcal floors was retrieved.
+- Romanian-specific guidance is still missing.

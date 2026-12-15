@@ -13,13 +13,13 @@ How to read this file:
 ## Summary (what matters most for Nouri)
 
 1. **Nouri should be a "condition-aware coach", not a prescriber.** For many conditions, the key numbers must be set by the user's clinician, and Nouri only displays and tracks them. This applies to the CKD protein, potassium and phosphorus limits, insulin and carb ratios in type 1 diabetes, fluid limits in heart failure, and any diet tied to a drug dose. Where guidelines give population defaults with good evidence, Nouri can apply them by default: sodium <2 g/day in hypertension and CKD, and ≥5% / 7–10% / ≥10% weight loss in MASLD [R4][R8][R10][R11].
-2. **Sodium is the most reusable condition rule.** ESC 2024 (hypertension) and KDIGO 2024 (CKD) both set **<2 g sodium/day (about 5 g salt)** [R4][R5][R10]. ADA uses <2,300 mg/day [R2]. Heart failure is the exception. SODIUM-HF (n=806) found that a <1,500 mg/day target did not reduce clinical events [R12]. ESC and the HFA now advise only **≤5 g salt/day** in HF, with fluid limits of 1.5–2 L/day for selected patients only [R13].
+2. **Sodium is the most reusable condition rule.** ESC 2024 (hypertension) and KDIGO 2024 (CKD) both set **<2 g sodium/day (about 5 g salt)** [R4][R5][R10]. ADA uses <2,300 mg/day [R2]. Heart failure is the exception. SODIUM-HF (n=806) found that a <1,500 mg/day target did not reduce clinical events [R12]. ESC and the HFA now advise only **≤5 g salt/day** in HF, with fluid limits of 1.5–2 L/day for selected patients only [R13]. (Note: SODIUM-HF's low-sodium arm actually reached a median of about 1,658 mg/day, not <1,500, so the trial tested "moderately lower" rather than "very low" sodium [R12].)
 3. **Weight loss is the main lever in metabolic conditions, and dose-response targets exist.** In prediabetes, the DPP lifestyle arm (goal ≥7% weight loss and 150 min/week activity) cut diabetes incidence by 58% [R3]. In type 2 diabetes, DiRECT gave 46% remission at 1 year and 36% at 2 years, and remission tracked weight lost (86% remission with ≥15 kg) [R14][R15]. In MASLD, guidelines target ≥5% weight loss for liver fat, 7–10% for inflammation and ≥10% for fibrosis [R10].
 4. **There is no single "diabetes diet" or "PCOS diet".** ADA consensus says there is "no ideal mix" of macronutrients [R2]. The 2023 PCOS guideline found "no evidence to support any 1 type of diet composition over another" [R27]. Nouri should personalise eating patterns (Mediterranean, DASH, lower-carb, plant-based) to preference, not push one diet.
 5. **Some diet–drug combinations are dangerous and need hard-coded safety rules.** Examples: SGLT2 inhibitors with ketogenic or very low-carb diets (euglycaemic ketoacidosis) [R44]. Insulin or sulfonylureas with alcohol or exercise (delayed hypoglycaemia) [R2][R18]. Potassium-enriched salt in moderate-to-advanced CKD [R5]. Levothyroxine taken with coffee, soy, calcium or iron [R31][R32].
-6. **Diet helps many gut symptoms, but only after red flags are excluded.** Low-FODMAP has the strongest evidence for IBS [R21][R22][R23]. Soluble fibre (psyllium) above 10 g/day helps constipation [R37]. Most people with lactose malabsorption tolerate 12–15 g lactose, about one cup of milk [R38]. Each of these needs a "check red flags first" gate.
+6. **Diet helps many gut symptoms, but only after red flags are excluded.** Low-FODMAP has the strongest evidence for IBS [R21][R22][R23b]. Soluble fibre (psyllium) above 10 g/day helps constipation [R37]. Most people with lactose malabsorption tolerate 12–15 g lactose, about one cup of milk [R38]. Each of these needs a "check red flags first" gate.
 7. **Red flags must override any nutrition advice.** Examples: unintentional weight loss, dysphagia, GI bleeding, persistent vomiting, iron-deficiency anaemia without a clear cause in men or post-menopausal women, chest pain, and signs of hypo- or hyperglycaemia. These are triggers for "see a doctor", and some are urgent [R20][R30][R40][R41].
-8. **Tracking can harm a minority.** Diet-app use is linked with disordered-eating symptoms in young women [R47], and the PCOS guideline asks clinicians to screen for disordered eating "regardless of weight" [R27]. Nouri needs a screening gate (for example SCOFF [R48]) and softer modes. It must never offer calorie targets when an eating disorder is suspected.
+8. **Tracking can harm a minority.** In a cross-sectional survey of 386 Australian women aged 17–35, diet-app users had more disordered-eating symptoms [R47]. This design cannot show cause. A small 8-week longitudinal study (n=68 college women using MyFitnessPal) found tracking was linked to weight/shape concern as a trait, but did not increase concerns over time [R47]. The evidence is mixed, so Nouri should act on caution, not certainty. The PCOS guideline says eating disorders "should be considered in PCOS, regardless of weight" [R27]. Nouri needs a screening gate (for example SCOFF; pooled sensitivity 0.86, specificity 0.83 [R48b]) and softer modes. It must never offer calorie targets when an eating disorder is suspected.
 9. **Several supplements people expect to help do not.** Magnesium does not prevent nocturnal leg cramps in older adults (Cochrane) [R39]. Vitamin C does not lower urate meaningfully in gout [R7]. WCRF advises survivors against supplements unless a professional recommends them [R45]. Selenium lowers thyroid antibodies in Hashimoto's, but its effect on TSH is small [R33].
 
 ---
@@ -32,14 +32,14 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 
 | # | Recommendation | Value | Applies to | Grade + reason | Sources |
 |---|---|---|---|---|---|
-| A1 | Intensive lifestyle programme for prediabetes: weight loss plus activity | ≥7% body weight loss; ≥150 min/week activity (DPP goals). This cut incidence by 58% vs placebo (metformin: 31%) over 2.8 years | Adults with prediabetes (DPP: mean BMI 34, age 51) | **A**: large RCT, replicated in Finnish DPS and Da Qing; cited in ADA consensus | [R3][R2] |
+| A1 | Intensive lifestyle programme for prediabetes: weight loss plus activity | ≥7% body weight loss; ≥150 min/week activity (DPP goals). This cut incidence by 58% vs placebo (metformin: 31%) over 2.8 years | Adults with prediabetes (DPP: n=3,234, mean BMI 34, age 51, 68% women, US) | **A**: large RCT; long-term follow-ups of Da Qing (43% reduction at 20 years), Finnish DPS (43% at 7 years) and DPPOS (27% at 15 years) as summarised in the ADA consensus | [R3][R2] |
 | A2 | No single ideal macronutrient split; individualise the eating pattern | Average intake in people with diabetes is about 45% carbohydrate, 36–40% fat and 16–18% protein. This is descriptive, not a target | Adults with T1D, T2D or prediabetes | **A**: ADA consensus based on a systematic review | [R2][R1] |
-| A3 | Low or very low-carbohydrate eating is a valid option in T2D when glucose targets are not met or the goal is fewer drugs | Low-carb = 26–45% of energy from carbohydrate; very low-carb = 20–50 g non-fibre carbohydrate per day | Adults with T2D. **Not** with SGLT2 inhibitors unless the clinician agrees (see F4) | **A/B**: meta-analyses show lower A1C; long-term data weaker | [R2] |
+| A3 | Low or very low-carbohydrate eating is a valid option in T2D when glucose targets are not met or the goal is fewer drugs | Low-carb = 26–45% of energy from carbohydrate; very low-carb = <26% of energy, often a goal of 20–50 g non-fibre carbohydrate per day | Adults with T2D. **Not** with SGLT2 inhibitors unless the clinician agrees (see F4) | **B**: a meta-analysis cited by ADA found the A1C benefit of very low-carb at 3 and 6 months but **not** at 12 and 24 months | [R2] |
 | A4 | Fibre at least at population level, from whole foods first | ≥14 g fibre per 1,000 kcal (US DGA level used by ADA) | Diabetes and prediabetes | **B**: cohort data on mortality; modest A1C effect in RCTs | [R2] |
 | A5 | Sodium | <2,300 mg/day (ADA). ESC/KDIGO <2 g/day applies if hypertension or CKD | Diabetes | **B**: BP benefit; ADA warns against going much lower | [R2][R4][R5] |
 | A6 | Alcohol in moderation, with education on delayed hypoglycaemia | ≤1 drink/day for women, ≤2 for men (ADA consensus). Glucose check after drinking if on insulin or secretagogue | Adults with diabetes who drink | **C**: expert consensus, mechanistic | [R2] |
-| A7 | Weight loss for T2D remission where suitable | Total diet replacement 825–853 kcal/day for 12–20 weeks, then food reintroduction and maintenance support. Remission 46% at 12 months, 36% at 24 months | T2D <6 years, BMI 27–45, not on insulin, **clinician-supervised (drugs withdrawn)** | **A/B**: cluster RCT; UK-only population | [R14][R15] |
-| A8 | Greater weight loss gives greater benefit; no threshold | ≥5% or ≥7% gives benefit; ≥15% gives better outcomes | T2D with overweight | **A** | [R2] |
+| A7 | Weight loss for T2D remission where suitable | Total diet replacement 825–853 kcal/day for 12–20 weeks, then food reintroduction and maintenance support. Remission 46% at 12 months, 36% at 24 months | Age 20–65, T2D <6 years, BMI 27–45, not on insulin, **clinician-supervised (drugs withdrawn)** | **B**: one cluster RCT (n=298 ITT); UK-only population; remission tracked weight loss (86% with ≥15 kg at 12 months) | [R14][R15] |
+| A8 | Greater weight loss gives greater benefit; no threshold | T2D: 5% is the minimum for clinical benefit; ≥15% gives better outcomes "when feasible and safe". Prediabetes: 7–10% | T2D or prediabetes with overweight | **A/B**: ADA consensus based on trial data | [R2] |
 | A9 | Hypoglycaemia treatment, "15–15 rule" | Level 1: <70 mg/dL (3.9 mmol/L). Level 2: <54 mg/dL (3.0 mmol/L). Level 3: needs assistance. Treat with 15–20 g glucose and recheck after 15 min. Repeat if still low, then eat a meal or snack | Anyone on insulin or a sulfonylurea | **A**: ADA Standards; based on physiology and consensus | [R16][R17] |
 | A10 | Carbohydrate counting for insulin dosing (T1D) | Meta-analysis of 9 paediatric studies: A1C −0.55% (95% CI −0.81 to −0.28), high heterogeneity | T1D on flexible insulin. **Ratios set by the clinician** | **B**: heterogeneous; adult data from other sources not retrieved | [R19] |
 | A11 | Exercise in T1D: plan carbohydrate and insulin adjustment around exercise, use CGM where available | Specific glucose start ranges and g/h: see Unverified. EASD/ISPAD 2020 position statement gives CGM-based guidance | T1D | **C**: consensus | [R18][R17b] |
@@ -50,28 +50,29 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 |---|---|---|---|---|---|
 | B1 | Reduce sodium | <2 g sodium/day (about 5 g salt) | Adults with elevated BP or hypertension | **A**: ESC 2024; DASH-Sodium RCT | [R4][R4b][R6] |
 | B2 | DASH-type diet combined with low sodium | DASH + low sodium lowered systolic BP by 11.5 mmHg in people with hypertension and 7.1 mmHg without, vs a high-sodium control diet | Adults with or without hypertension | **A**: landmark RCT | [R6] |
-| B3 | Increase potassium, mainly from fruit and vegetables, or use potassium-enriched salt (75% NaCl / 25% KCl) | Food first. SSaSS: stroke rate ratio 0.86, MACE 0.87, death 0.88, with no excess serious hyperkalaemia | Hypertension **without moderate-to-advanced CKD**. SSaSS population: age ≥60 with high BP or prior stroke, rural China | **A/B**: one very large RCT; ESC 2024 supports; CKD exclusion is critical | [R4b][R5b][R9] |
-| B4 | Limit alcohol | ESC prevention: ≤100 g alcohol/week. ESC 2024 HTN summary: ≤1 drink/day women, ≤2 men (refined limits) | Adults | **B** | [R4b][R42] |
-| B5 | Aerobic plus resistance or isometric exercise | 150 min/week aerobic is associated with about −7 mmHg systolic (meta-analysis cited in ESC 2024 review) | Hypertension | **A** | [R4b] |
+| B3 | Increase potassium, mainly from fruit and vegetables, or use potassium-enriched salt (75% NaCl / 25% KCl) | Food first. SSaSS (n=20,995, 4.74 years): stroke rate ratio 0.86, MACE 0.87, death 0.88; serious hyperkalaemia events not higher (rate ratio 1.04, 0.80–1.37) | Hypertension **without moderate-to-advanced CKD**. SSaSS population: mean age 65, 73% prior stroke, high BP, rural China (high baseline salt) | **B**: one very large open-label cluster RCT in one country. ESC 2024 recommends more dietary potassium [R4b]; the ESC class for salt substitutes was not verified. CKD exclusion is critical | [R4b][R5b][R9] |
+| B4 | Limit alcohol | ESC 2021 prevention: ≤100 g alcohol/week [R42]. ESC 2024 HTN: "refined", stricter alcohol limits; the exact number was not verified (the review read says only "stricter limits") [R4b] | Adults | **B** | [R4b][R42] |
+| B5 | Aerobic plus resistance or isometric exercise | 150 min/week aerobic: about −7.2 mmHg systolic and −5.6 mmHg diastolic (meta-analysis of RCTs cited in the ESC 2024 review) | Hypertension | **A** | [R4b] |
 | B6 | Avoid sugar-sweetened drinks | Qualitative | Hypertension | **B** | [R4b] |
 | B7 | CV prevention diet (relevant to dyslipidaemia) | Saturated fat <10% of energy; salt <5 g/day; fish 1–2×/week; red meat ≤350–500 g/week; limit processed meat | Adults, CV prevention | **A/B**: ESC 2021 prevention (values from ESC web summaries; full text not opened) | [R42] |
 | B8 | Dyslipidaemia: lifestyle per ESC/EAS 2019 and 2025 focused update | Specific food targets not opened in this session (see Unverified) | Adults with dyslipidaemia | **A** for diet pattern (guideline) | [R43][R43b] |
-| B9 | Heart failure: avoid high salt, do not push very low sodium | Salt ≤5 g/day. Fluid 1.5–2 L/day only in selected or advanced patients. SODIUM-HF: <1,500 mg/day target gave HR 0.89 (0.63–1.26) for the primary outcome, not significant | Chronic HF, NYHA II–III | **A** for "no benefit from strict sodium restriction" (RCT plus consensus) | [R12][R13][R13b] |
+| B9 | Heart failure: avoid high salt, do not push very low sodium | Salt ≤5 g/day. Fluid 1.5–2 L/day only in selected or advanced patients. SODIUM-HF (n=806, open-label, 12 months): <1,500 mg/day target (achieved median about 1,658 mg/day) gave HR 0.89 (0.63–1.26) for the primary outcome, not significant; all-cause death HR 1.38 (0.73–2.60), not significant | Chronic HF, NYHA II–III, on guideline therapy | **B** for "no proven benefit from strict sodium restriction": one moderate-sized open-label RCT plus ESC/HFA consensus; the trial cannot exclude modest benefit or harm | [R12][R13][R13b] |
 
 ### C. Kidney, liver, gout
 
 | # | Recommendation | Value | Applies to | Grade + reason | Sources |
 |---|---|---|---|---|---|
-| C1 | Protein in CKD | 0.8 g/kg/day in CKD G3–G5 (KDIGO 2C). Avoid >1.3 g/kg/day if at risk of progression (practice point). Very low-protein 0.3–0.4 g/kg plus ketoanalogues only under specialist care | Adults with CKD G3–G5, not on dialysis | **B/C**: KDIGO grade 2C | [R5][R5b] |
+| C1 | Protein in CKD | 0.8 g/kg/day in CKD G3–G5 (KDIGO 2C). Avoid >1.3 g/kg/day if at risk of progression (practice point). Very low-protein diets with ketoanalogues only under specialist care (exact g/kg: see Unverified) | Adults with CKD G3–G5, not on dialysis | **B/C**: KDIGO grade 2C (numbers from web summaries; not re-verified in the fact-check) | [R5][R5b] |
 | C2 | Sodium in CKD | <2 g/day (<90 mmol/day; <5 g salt) | CKD | **B**: KDIGO 2C | [R5b] |
 | C3 | Potassium in CKD: no blanket restriction. Review diet only if hyperkalaemia. Favour plant foods; limit non-plant and additive potassium | Clinician-set if K+ is high | CKD | **C**: evidence for food restriction is lacking; paradigm is shifting | [R5b][R35] |
 | C4 | Protein in diabetic kidney disease: do not go below 0.8 g/kg/day | 0.8 g/kg/day | Diabetes with non-dialysis CKD | **B** | [R2] |
-| C5 | MASLD weight loss | ≥5% to reduce liver fat; 7–10% for inflammation; ≥10% for fibrosis (sustained). Cohort: ≥10% loss gave 90% NASH resolution and 45% fibrosis regression | Adults with MASLD and overweight | **A**: EASL-EASD-EASO 2024, LoE 2, strong | [R10][R11] |
+| C5 | MASLD weight loss | ≥5% to reduce liver fat; 7–10% for inflammation; ≥10% for fibrosis (sustained). Single-centre prospective cohort (Cuba, n=293 with biopsy-proven NASH): all who lost ≥10% had lower NAS, 90% had NASH resolution and 45% fibrosis regression; but only a minority reached ≥10% | Adults with MASLD and overweight | **A** for the targets: EASL-EASD-EASO 2024, LoE 2, strong recommendation, strong consensus. Cohort numbers alone would be **C** | [R10][R11] |
 | C6 | MASLD diet quality | Mediterranean-like pattern, limit ultra-processed food, avoid sugar-sweetened drinks | Adults with MASLD | **A/B**: LoE 2, strong | [R10] |
-| C7 | MASLD and alcohol | Discourage alcohol. Stop completely in advanced fibrosis or cirrhosis | MASLD / SLD | **B/C**: LoE 3, strong | [R10] |
+| C7 | MASLD and alcohol | Discourage alcohol. Stop "completely and permanently" in advanced fibrosis or cirrhosis | MASLD / SLD | **B/C**: LoE 3, strong recommendation | [R10] |
+| C7b | MASH cirrhosis with sarcopenia or decompensation: adapt diet to disease severity; high-protein diet plus a late-evening snack | Clinician/dietitian-set | Adults with MASH cirrhosis, sarcopenia or sarcopenic obesity | **B**: EASL-EASD-EASO LoE 2, strong recommendation | [R10] |
 | C8 | MASLD and coffee | Associated with less liver damage in observational studies. Nouri may mention it but not prescribe | MASLD | **C**: LoE 4 | [R10] |
 | C9 | Gout lifestyle (all conditional) | Limit alcohol (low certainty), purines (low), high-fructose corn syrup (very low). Weight loss if overweight (very low). **Against** vitamin C supplements | Adults with gout | **C**: ACR 2020, low or very low certainty. Diet is an adjunct to urate-lowering therapy | [R7] |
-| C10 | Gout urate target is clinician territory | Serum urate <6 mg/dL (360 µmol/L); <5 mg/dL if severe | Adults with gout on ULT | **A**: EULAR and ACR | [R7][R8] |
+| C10 | Gout urate target is clinician territory | Serum urate <6 mg/dL (360 µmol/L) (ACR strong; EULAR). <5 mg/dL (300 µmol/L) in severe gout is EULAR only | Adults with gout on ULT | **A**: ACR 2020 strong recommendation; EULAR 2016 | [R7][R8] |
 
 ### D. Gut
 
@@ -79,37 +80,39 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 |---|---|---|---|---|---|
 | D1 | GERD: weight loss if overweight | — | Adults with GERD and BMI ≥25 | **A/B**: ACG strong, moderate evidence | [R24] |
 | D2 | GERD: no meals within 2–3 h of bedtime; raise head of bed for night symptoms; avoid tobacco; avoid personal trigger foods | 2–3 h | Adults with GERD | **C**: ACG conditional, low evidence | [R24] |
-| D3 | IBS first-line: general diet advice plus soluble fibre (ispaghula/psyllium) started low | 3–4 g/day, increased slowly. Avoid wheat bran | Adults with IBS | **A/B**: BSG strong, moderate (from abstract/summary) | [R22][R22b] |
-| D4 | IBS: low-FODMAP diet, time-limited, ideally dietitian-led, then reintroduce | NMA (13 RCTs): RR of no improvement 0.67 vs habitual diet. 2025 NMA (28 RCTs): RR 0.51. A starch- and sucrose-reduced diet ranked higher on 2 trials | Adults with IBS, coeliac disease excluded | **A**: ACG recommends; consistent NMAs; most trials in secondary care | [R21][R22][R23][R23b] |
+| D3 | IBS first-line: general diet advice plus soluble fibre (ispaghula/psyllium) started low | 3–4 g/day, increased slowly. Avoid wheat bran (numbers from web-quoted BSG text; not re-verified in the fact-check, the BSG abstract has no numbers) | Adults with IBS | **B**: BSG strong, moderate (as quoted) | [R22b] |
+| D4 | IBS: low-FODMAP diet, time-limited, ideally dietitian-led, then reintroduce | 2022 NMA (13 RCTs, 944 patients): RR of global symptoms not improving 0.67 (0.48–0.91) vs habitual diet. 2025 NMA (28 RCTs; low-FODMAP in 24): RR 0.51 (0.37–0.70). A starch- and sucrose-reduced diet ranked higher (RR 0.41) on only 2 trials. Direct comparisons rated moderate confidence; most network comparisons low or very low | Adults with IBS, coeliac disease excluded | **A/B**: ACG recommends; consistent NMAs, but moderate-to-low confidence and blinding is hard in diet trials | [R21][R22][R23b] |
 | D5 | IBS: gluten-free diet not recommended | — | IBS without coeliac disease | **C**: BSG weak | [R22b] |
-| D6 | Coeliac disease: lifelong strict gluten-free diet; test **before** removing gluten | EU "gluten-free" = ≤20 mg/kg gluten; "very low gluten" = ≤100 mg/kg | Diagnosed coeliac disease | **A**: ESsCD 2019/2025; EU law | [R25][R25b][R26] |
+| D6 | Coeliac disease: lifelong strict gluten-free diet; test **before** removing gluten | EU "gluten-free" = ≤20 mg/kg gluten; "very low gluten" = ≤100 mg/kg. ESsCD 2025: a no-biopsy diagnosis is now conditionally possible in selected adults with IgA anti-TG2 ≥10× upper limit, but testing must still be done while eating gluten | Diagnosed coeliac disease | **A**: ESsCD 2019/2025; EU law (regulation thresholds not re-opened in the fact-check) | [R25][R25b][R26] |
 | D7 | IBD: no single diet is recommended for remission. Treat iron deficiency; screen for malnutrition | — | IBD | **B/C**: ESPEN 2023 (abstract only) | [R28] |
-| D8 | Lactose intolerance: most people tolerate a moderate dose; no need for total avoidance | 12–15 g lactose (about 1 cup of milk) | Adults with lactose malabsorption | **B**: systematic review, moderate quality | [R38] |
+| D8 | Lactose intolerance: most people tolerate a moderate dose; no need for total avoidance | 12–15 g lactose (about 1 cup of milk) | Adults with lactose malabsorption (most trials studied malabsorption, not symptomatic intolerance) | **B**: systematic review of RCTs, moderate-quality evidence; no pooling possible | [R38] |
 | D9 | Chronic constipation: fibre supplement, preferably psyllium | >10 g/day for ≥4 weeks. Responders 66% vs 41% (RR 1.48). Flatulence increases | Adults with chronic constipation | **A/B**: meta-analysis of 16 RCTs, heterogeneous | [R37] |
 
 ### E. Blood, thyroid, bone, hormones, cancer, migraine, allergy
 
 | # | Recommendation | Value | Applies to | Grade + reason | Sources |
 |---|---|---|---|---|---|
-| E1 | Iron-deficiency anaemia: diet alone is not treatment. The cause must be investigated (GI cause in about one third of men and post-menopausal women) | Oral iron 50–100 mg elemental once daily, fasting (BSG). Alternate-day dosing raises fractional absorption (21.8% vs 16.3%) | Adults with confirmed IDA, **after medical review** | **A** (BSG guideline); **B** for alternate-day dosing (small RCTs in iron-depleted women) | [R30][R36] |
-| E2 | B12 deficiency: oral treatment is an option | 1,000–2,000 µg/day oral gave serum B12 similar to IM (low-quality evidence) | Adults with confirmed deficiency; route decided by clinician (not for severe neurological cases; see Unverified) | **B/C**: Cochrane, 3 small RCTs | [R34] |
-| E3 | Levothyroxine: separate from food, coffee, soy, calcium and iron | Take on an empty stomach, or at bedtime, consistently. Morning and bedtime are equally effective | Adults on levothyroxine | **B**: systematic review of 63 studies; small RCTs | [R31][R32][R46] |
-| E4 | Selenium in Hashimoto's: not routine | TPOAb SMD −0.96; TSH SMD −0.21 (not on hormone therapy). No proven clinical benefit | Hashimoto's | **B/C**: meta-analysis, high heterogeneity for antibodies; surrogate outcomes only | [R33] |
-| E5 | Osteoporosis / post-menopausal bone health | Protein 1.0–1.2 g/kg/day with 20–25 g per main meal; vitamin D 800 IU/day (25OHD >50 nmol/L); calcium 1,000 mg/day; exercise 3–5×/week | Post-menopausal women | **B/C**: ESCEO consensus; calcium RCTs show only a +0.6–1.8% BMD gain | [R29][R29b][R29c] |
-| E6 | PCOS: healthy lifestyle for all; no specific diet type is superior; if weight loss is the goal, use a tailored energy deficit; watch for weight stigma and disordered eating | Energy deficit 30% or 500–750 kcal/day appears in summaries (see Unverified) | Women with PCOS | **A** for lifestyle; **B/C** for diet type (low-quality evidence) | [R27][R27b] |
+| E1 | Iron-deficiency anaemia: diet alone is not treatment. The cause must be investigated (about a third of men and post-menopausal women with IDA have an underlying abnormality, most often GI). Initial work-up includes coeliac screening | BSG: start with **one tablet per day** of ferrous sulphate, fumarate or gluconate; if not tolerated, one tablet every other day (medium evidence, strong). Take fasting or between meals: food can cut absorption by up to 75%; tea's effect fades within about 60 min. Alternate-day dosing raised fractional absorption (21.8% vs 16.3%) | Adults with confirmed IDA, **after medical review**. Stoffel data: non-anaemic iron-depleted women aged 18–40 (n=40) | **A** (BSG guideline); **B/C** for alternate-day dosing (small absorption studies, not anaemic patients) | [R30][R36] |
+| E2 | B12 deficiency: oral treatment is an option | Two trials of 1,000 µg/day oral: serum B12 similar to IM. One trial of 2,000 µg/day: serum B12 higher than IM (+680 pg/mL). Low-quality evidence; 3 RCTs, n=153; no trial measured symptoms | Adults with confirmed deficiency; route decided by clinician (not for severe neurological cases; see Unverified) | **B/C**: Cochrane, 3 small RCTs | [R34] |
+| E3 | Levothyroxine: separate from food, coffee, soy, calcium and iron | Take on an empty stomach, or at bedtime, consistently. The review concluded morning and bedtime are equally effective; one small crossover RCT (n=60) found bedtime slightly better for TSH; a paediatric study (n=84) found them equal. Evidence for coffee, soy, fibre, calcium and iron interactions is "limited", but all reduced absorption | Adults on levothyroxine | **B/C**: systematic review of 63 mostly small studies; small RCTs | [R31][R32][R46] |
+| E4 | Selenium in Hashimoto's: not routine | TPOAb SMD −0.96 (I² 90%); TSH SMD −0.21 (7 cohorts, n=869, not on hormone therapy). Adverse events similar to placebo. Authors rate overall certainty moderate and call it "effective and safe" for these markers. No proven benefit on symptoms or disease course | Hashimoto's | **B/C**: meta-analysis of RCTs; surrogate outcomes only | [R33] |
+| E5 | Osteoporosis / post-menopausal bone health | Protein 1.0–1.2 g/kg/day with 20–25 g per main meal; vitamin D 800 IU/day (25OHD >50 nmol/L); calcium 1,000 mg/day; exercise 3–5×/week | Post-menopausal women (ESCEO: women aged >50) | **B/C**: ESCEO consensus; calcium RCTs in adults >50 show only a +0.6–1.8% BMD gain, not progressive, "unlikely" to cut fractures meaningfully | [R29][R29b][R29c] |
+| E6 | PCOS: healthy lifestyle for all; no specific diet type is superior; if weight loss is the goal, use a tailored energy deficit; watch for weight stigma and disordered eating | Guideline wording: "a tailored energy deficit could be prescribed", with no number. (A "30% or 500–750 kcal/day" figure is in secondary summaries only; see Unverified) | Women with PCOS | **B** for lifestyle (guideline, mostly low-quality evidence); **C** for diet type: "no evidence to support any 1 type of diet composition" (very low certainty) | [R27] |
 | E7 | Cancer survivors: follow WCRF cancer-prevention recommendations "if you can", with professional input; no supplements unless advised | — | Adults after cancer diagnosis (not during active treatment without oncology input) | **C**: WCRF; CUP Global evidence "limited" | [R45][R45b][R45c] |
 | E8 | Migraine: identify personal triggers (alcohol and caffeine are most commonly reported); no diet is proven | — | Adults with migraine | **C**: systematic review of mostly low-quality studies | [R49] |
-| E9 | Migraine: CoQ10 may reduce frequency and duration, but not severity | Meta-analysis of 6 RCTs (n=371) | Adults with migraine; discuss with doctor | **B/C** | [R50] |
+| E9 | Migraine: CoQ10 may reduce frequency and duration, but not severity | Meta-analysis of 6 RCTs (n=371): frequency MD −1.52 attacks (−2.40 to −0.65); duration MD −0.19; severity not reduced | Adults with migraine; discuss with doctor | **B/C**: small trials | [R50] |
 | E10 | Food allergy (IgE-mediated): strict avoidance of confirmed allergens, dietitian support, written plan and adrenaline auto-injector prescribed by a doctor | EU labels must show 14 allergen groups (Reg. 1169/2011 Annex II) | Diagnosed food allergy | **A**: EAACI 2023/2025 | [R51][R52][R53] |
 
 ### F. Symptoms and cross-cutting safety
 
 | # | Recommendation | Value | Applies to | Grade + reason | Sources |
 |---|---|---|---|---|---|
-| F1 | Night-time leg cramps: do not recommend magnesium | No effect: −0.18 cramps/week (−0.84 to 0.49) | Older adults with idiopathic cramps | **A**: Cochrane, moderate–high certainty | [R39] |
-| F2 | Bloating in IBS: low-FODMAP is the only diet superior to habitual diet for bloating | RR 0.55 | IBS | **A/B** | [R23b] |
-| F3 | Screen for disordered eating before offering calorie or weight targets | SCOFF ≥2 "yes" answers = positive screen (100% sensitivity in the original study; 84.6% in primary care) | All users, especially young women, PCOS, T1D | **B/C** | [R48][R47][R27] |
-| F4 | SGLT2 inhibitor plus ketogenic/very low-carb diet = euglycaemic DKA risk | Block very low-carb plans unless the clinician confirms | People on gliflozins | **C**: case reports, mechanism; regulatory warnings not retrieved | [R44] |
+| F1 | Night-time leg cramps: do not recommend magnesium | No effect: −0.18 cramps/week (−0.84 to 0.49; moderate certainty); ≥25% reduction RR 1.04 (high certainty). Pregnancy cramps: evidence conflicting | Older adults (mean age 62–69) with idiopathic cramps; **not** pregnancy | **A**: Cochrane, moderate–high certainty | [R39] |
+| F2 | Bloating in IBS: low-FODMAP is the only diet superior to habitual diet for bloating | RR 0.55 (0.37–0.80), 23 trials. "Only" applies among diets tested in more than one trial | IBS | **B**: NMA, mostly low-confidence comparisons | [R23b] |
+| F3 | Screen for disordered eating before offering calorie or weight targets | SCOFF ≥2 "yes" answers = positive screen. Meta-analysis of 25 studies: pooled sensitivity 0.86 (0.78–0.91), specificity 0.83 (0.77–0.88). Works best in young women for anorexia/bulimia; lower sensitivity in men, binge-eating disorder and community samples. (Original-study and primary-care sensitivity figures: see Unverified) | All users, especially young women, PCOS, T1D | **B/C**: screening accuracy only; no trial shows app screening improves outcomes | [R48][R48b][R47][R27] |
+| F4 | SGLT2 inhibitor plus ketogenic/very low-carb diet = euglycaemic DKA risk | Block very low-carb plans unless the clinician confirms | People on gliflozins | **C**: case reports/series and mechanism (euDKA after as little as 1 week of keto on an SGLT2 inhibitor in one case); regulatory warnings not retrieved | [R44][R44b] |
+| F5 | GLP-1 receptor agonist users: protect protein intake and muscle (resistance training), manage GI side effects, prevent nutrient deficits, screen for disordered eating at baseline | Qualitative; weight loss with GLP-1s 5–18% in trials | Adults with obesity on GLP-1 RAs (US expert advisory) | **C**: expert advisory, not a graded guideline | [R55] |
+| F6 | Metformin users: periodic B12 check via the doctor | Metformin linked to B12 deficiency RR 2.09 (1.49–2.93), dose- and duration-dependent; authors suggest annual B12 testing | Adults with diabetes on metformin | **B/C**: meta-analysis of 31 mostly observational studies; no link to anaemia or neuropathy shown | [R54] |
 
 ---
 
@@ -119,7 +122,8 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 - **Medications.**
   - Insulin or sulfonylureas: hypoglycaemia rules, plus alcohol and exercise warnings [R2][R16].
   - SGLT2 inhibitors: no ketogenic diet without the clinician [R44].
-  - Metformin: B12 watch (meta-analysis not opened; see Unverified).
+  - Metformin: B12 watch (deficiency risk about doubled, RR 2.09; suggest periodic testing via the doctor) [R54].
+  - GLP-1 receptor agonists: protein, muscle, GI side effects and disordered-eating screen [R55].
   - Levothyroxine: timing apart from coffee, soy, calcium and iron [R31][R32].
   - RAS inhibitors, potassium-sparing diuretics or CKD: no potassium salt substitutes [R5b].
   - PPIs: may contribute to iron deficiency [R30].
@@ -147,11 +151,13 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 3. **Potassium in CKD.** Old practice was restriction. Newer views say evidence for dietary restriction is lacking. KDIGO 2024 favours plant-based diets, with critics noting this is a practice point without high-quality data [R5b][R35]. **Nouri:** no blanket potassium limits; show clinician-set limits only.
 4. **Protein in CKD.** KDIGO suggests 0.8 g/kg (weak, 2C) [R5b]. ADA says going below 0.8 g/kg in diabetic kidney disease gives no benefit and risks malnutrition [R2]. Muscle-gain and sport goals (1.6+ g/kg; see area 02/03) conflict. CKD must override.
 5. **Best IBS diet.** Low-FODMAP has the most evidence [R21][R22]. The 2025 NMA ranked a starch- and sucrose-reduced diet first for global symptoms, but on only 2 trials [R23b]. BSG puts low-FODMAP second-line, after traditional advice and soluble fibre [R22b]. ACG simply "recommends a limited trial" [R21]. This is a UK vs US difference in sequencing.
-6. **Selenium in Hashimoto's.** It lowers antibodies, with a small TSH effect only in untreated patients and no proven symptom benefit [R33]. Many patient sites promote it. **Nouri:** neutral and informational; mention selenium toxicity risk at high doses (UL not retrieved here; see area on supplements).
+6. **Selenium in Hashimoto's.** The 2024 meta-analysis rates certainty moderate and calls selenium "effective and safe" for lowering TPOAb and (in untreated patients) TSH. But these are surrogate markers, antibody results are very heterogeneous, and no symptom or disease-course benefit is shown [R33]. Many patient sites promote it. **Nouri:** neutral and informational; mention selenium toxicity risk at high doses (UL not retrieved here; see area on supplements).
 7. **Alcohol.** ADA's 2019 consensus allows ≤1/≤2 drinks and cites lower T2D incidence with moderate drinking [R2]. EASL-EASD-EASO 2024 says emerging evidence "does not support a protective effect" in people with cardiometabolic risk [R10]. ESC prevention caps at 100 g/week [R42]. **Nouri:** never recommend starting alcohol for health.
-8. **Levothyroxine timing.** The classic advice is fasting morning dosing. A systematic review found bedtime equally effective [R31]. Small trials agree [R46]. **Nouri:** consistency matters more than clock time; let the user pick, with the doctor's agreement.
+8. **Levothyroxine timing.** The classic advice is fasting morning dosing. A systematic review found bedtime equally effective [R31]. One small adult crossover trial found bedtime slightly better for TSH; a paediatric trial found no difference [R46]. **Nouri:** consistency matters more than clock time; let the user pick, with the doctor's agreement.
 9. **Very low-carb diets in T2D.** ADA accepts them as viable [R2]. The risks are SGLT2 inhibitors (euglycaemic DKA) [R44] and hypoglycaemia on insulin or sulfonylureas unless doses are adjusted. Long-term adherence data are weaker.
 10. **Calcium supplements.** BMD gains are small (0.7–1.8%) and do not grow over time [R29c]. ESCEO still advises 1,000 mg/day total intake [R29b]. **Nouri:** food first; supplements only on medical advice.
+11. **Does food tracking cause disordered eating?** Cross-sectional data link diet-app use with more symptoms in young women [R47]. A small longitudinal study found no rise in concerns over 8 weeks of tracking [R47]. Direction of effect is unknown. **Nouri:** screen and offer non-numeric modes, but do not claim tracking is proven harmful or proven safe.
+12. **Sodium in heart failure, the other side.** SODIUM-HF was open-label, moderate-sized and the low-sodium arm missed its target. It shows no clear benefit; it does not prove that strict restriction is harmful or safe [R12]. US guidance wording was not retrieved [R13b].
 
 ---
 
@@ -229,7 +235,7 @@ Rule format: IF condition THEN action [source]. Thresholds are defaults unless t
 14. IF CKD G3–G5 and not on dialysis, THEN protein display target = 0.8 g/kg/day, with a warning if >1.3 g/kg/day. Do not combine with high-protein sport goals [R5b].
 15. IF dialysis, THEN disable default protein, potassium and phosphate rules and require clinician-set values [R5c].
 16. IF MASLD AND BMI ≥25, THEN show weight-loss milestones at 5%, 7–10% and 10%. Promote a Mediterranean-like pattern, fewer ultra-processed foods and no sugary drinks [R10].
-17. IF MASLD with advanced fibrosis or cirrhosis, THEN alcohol target = 0. Do not apply calorie deficits without the hepatologist (risk of sarcopenia in cirrhosis; detail not retrieved) [R10].
+17. IF MASLD with advanced fibrosis or cirrhosis, THEN alcohol target = 0. Do not apply calorie deficits without the hepatologist. In cirrhosis with sarcopenia, EASL-EASD-EASO recommends a high-protein diet and a late-evening snack, adapted to disease severity [R10].
 18. IF gout, THEN suggest limiting alcohol, high-purine foods and HFCS/sugary drinks; weight loss if overweight. Do not suggest vitamin C supplements [R7].
 
 **Gut**
@@ -242,12 +248,12 @@ Rule format: IF condition THEN action [source]. Thresholds are defaults unless t
 
 **Other**
 25. IF on levothyroxine, THEN schedule a reminder: dose on an empty stomach (or at bedtime, consistently), with coffee, soy, calcium and iron kept separate. Gap length: see Unverified; a common clinical practice is 30–60 min before breakfast and 4 h from calcium/iron [R31][R32].
-26. IF IDA diagnosed AND oral iron prescribed, THEN offer a reminder for once-daily or alternate-day dosing (per the prescriber), away from tea, coffee and calcium, and log GI side effects [R30][R36].
+26. IF IDA diagnosed AND oral iron prescribed, THEN offer a reminder for once-daily or alternate-day dosing (per the prescriber), taken fasting or between meals, away from tea, coffee and calcium, and log GI side effects [R30][R36].
 27. IF post-menopausal woman OR osteoporosis, THEN protein target 1.0–1.2 g/kg/day with 20–25 g per main meal; calcium ≥1,000 mg/day from food first; vitamin D 800 IU/day per doctor [R29b].
 28. IF PCOS, THEN do not prescribe a "PCOS diet". Use the user's preferred healthy pattern. If weight loss is chosen, apply a modest energy deficit. Run the disordered-eating screen first [R27].
 29. IF cancer history AND in active treatment, THEN disable weight-loss goals and supplements, and show "Follow your oncology team". IF survivor and finished treatment, THEN apply WCRF prevention recommendations with a professional-check prompt [R45].
 30. IF food allergy, THEN apply a hard allergen filter, including "may contain" warnings where data exist. Never suggest "trace" amounts [R51][R52].
-31. IF the user logs night leg cramps, THEN do not suggest magnesium for cramps. Suggest stretching and a medication review with a doctor (statins/diuretics: not verified here) [R39].
+31. IF the user logs night leg cramps, THEN do not suggest magnesium for cramps. Suggest a medication review with a doctor (which drugs cause cramps, and whether stretching helps, were not verified here) [R39].
 32. IF SCOFF ≥2 OR an eating-disorder history, THEN hide calorie numbers, disable weight-loss targets, show supportive resources and suggest professional help [R48][R27].
 
 ---
@@ -315,7 +321,7 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 - Riddell 2017 T1D exercise consensus: pre-exercise glucose start ranges (e.g. 7–10 mmol/L "OK to start", <5 mmol/L "eat first", >15 mmol/L check ketones) and in-exercise carbohydrate g/h. Secondary news reports gave 0.5 g/kg/h or up to 60 g/h, plus 20% basal insulin reduction overnight; these varied between reports [R18 only abstract retrieved].
 - ADA Standards 2026 Section 5 and Section 6 exact wording (full text not available). Hypoglycaemia values used are from ADA professional materials found by web search [R16][R17].
 - ADA hyperglycaemic crisis / DKA thresholds and sick-day rules.
-- Metformin-associated B12 deficiency prevalence and screening interval (meta-analyses found but not opened).
+- Metformin B12: a formal guideline screening interval (the "annual" suggestion in [R54] is the meta-analysis authors' view, not a guideline).
 - B12: whether oral treatment is suitable in severe neurological deficiency (Cochrane did not assess this).
 - KDIGO 2024 practice-point wording on potassium and phosphate; numbers are from the NephJC summary and KDIGO patient takeaways [R5b].
 - ESC/EAS 2019 and 2025 lipid guideline diet specifics (e.g. plant sterols 2 g/day, fibre, trans fat): not opened.
@@ -324,7 +330,7 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 - ESsCD 2025 Part 2 (management) details; oats tolerance.
 - Low-FODMAP elimination length (2–6 weeks commonly quoted).
 - Levothyroxine gap times (30–60 min before food; 4 h from calcium/iron).
-- PCOS energy deficit "30% or 500–750 kcal/day" (seen in secondary summaries; the 2023 summary text retrieved says "tailored energy deficit" without numbers) [R27b].
+- PCOS energy deficit "30% or 500–750 kcal/day" (seen in secondary summaries only; the fact-check searched the 2023 guideline summary full text and found only "a tailored energy deficit", no numbers) [R27].
 - HF "weight gain >2 kg in 3 days" alert threshold.
 - "Unintentional weight loss >5% in 6–12 months" definition.
 - Iodine supplementation guidance in Hashimoto's (excess iodine risk) and soy–thyroid effects beyond absorption.
@@ -335,6 +341,13 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 - Licences for Open Food Facts, CIQUAL, USDA and Monash.
 - Evidence for diet in fatigue, poor sleep and low appetite in otherwise healthy adults: no specific guideline was retrieved for this area. Nouri should treat these as "check basics (meals, protein, iron, caffeine/alcohol timing) and see a doctor if persistent". Low appetite with weight loss is a red flag [R40].
 - Chest pain and other urgent signs are listed from general clinical consensus, not a retrieved guideline.
+- SCOFF: "100% sensitivity" in the original study and "84.6%" in the primary-care study. Both papers exist (PMID 10582927; PMID 12364305) but no abstract or full text was available to the fact-check. Use the meta-analysis figures instead [R48b].
+- KDIGO 2024 numbers (protein 0.8 g/kg/day, grade 2C; >1.3 g/kg ceiling; sodium <2 g/day, grade 2C): taken by the original author from web summaries [R5b]. The KDIGO abstract and the 2025 Annals synopsis [R5e] retrieved by the fact-check do not state them. Plausible, but re-check against the full guideline before coding.
+- Very low-protein diet "0.3–0.4 g/kg plus ketoanalogues" (KDOQI 2020): not in the retrieved abstract.
+- ADA hypoglycaemia levels (<70 / <54 mg/dL) and the 15–15 rule: from ADA web materials found by the original author; the ADA Standards 2026 Section 6 abstract is not available on PubMed, so the fact-check could not re-open them.
+- BSG IBS soluble-fibre dose (3–4 g/day) and low-FODMAP sequencing: from web-quoted BSG text; the BSG abstract has no numbers.
+- ESC 2024 HTN: whether potassium-enriched salt substitutes carry a formal class of recommendation, and the exact alcohol limit. The review read [R4b] only says "increase dietary potassium" and "stricter" alcohol limits.
+- EU Regulation 828/2014 thresholds and NICE NG12 "updated 2025" status: URLs not re-opened in the fact-check (web search quota exhausted). Values match the fact-checker's understanding but were not re-retrieved.
 
 ---
 
@@ -344,12 +357,13 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 2. [R2] Evert AB, et al. Nutrition Therapy for Adults With Diabetes or Prediabetes: A Consensus Report. Diabetes Care 2019;42:731–754. PMID 31000505. DOI 10.2337/dci19-0014 (full text read).
 3. [R3] Knowler WC, et al. Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin. N Engl J Med 2002. PMID 11832527. DOI 10.1056/NEJMoa012512.
 4. [R4] McEvoy JW, et al. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension. Eur Heart J 2024. PMID 39210715. DOI 10.1093/eurheartj/ehae178.
-5. [R4b] Key updates to the 2024 ESC hypertension guidelines and future perspectives. Medicina 2025;61:193. PMID 40005310. DOI 10.3390/medicina61020193 (full text read). Plus ESC Essential Messages 2024 HTN: https://escardio.org/static-file/Escardio/Guidelines/Products/Essential%20Messages/2024%20EM/Essential%20Messages_2024%20HTN.pdf (2024; via web search).
-6. [R4c] Mancia G, et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens 2023. PMID 37345492. DOI 10.1097/HJH.0000000000003480.
+5. [R4b] Burlacu A, et al. Key updates to the 2024 ESC hypertension guidelines and future perspectives. Medicina 2025;61:193. PMID 40005310. DOI 10.3390/medicina61020193 (full text read). Plus ESC Essential Messages 2024 HTN: https://escardio.org/static-file/Escardio/Guidelines/Products/Essential%20Messages/2024%20EM/Essential%20Messages_2024%20HTN.pdf (2024; via web search).
+6. [R4c] (Listed for context; not cited in the text. ESH 2023 is the other current European hypertension guideline.) Mancia G, et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens 2023. PMID 37345492. DOI 10.1097/HJH.0000000000003480.
 7. [R5] KDIGO CKD Work Group. KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease. Kidney Int 2024;105(4S):S117–S314. PMID 38490803. DOI 10.1016/j.kint.2023.10.018.
 8. [R5b] KDIGO 2024 CKD guideline summaries: NephJC "The KDIGO 2024 CKD Guidelines: part 2" https://www.nephjc.com/news/kdigo-ckd-part2 (2024); KDIGO Key Takeaways for People Living with CKD https://kdigo.org/wp-content/uploads/2025/01/Key-Takeaways_KDIGO-2024-CKD-Guideline_People-Living-with-CKD.pdf (2025); AAFP editorial https://www.aafp.org/pubs/afp/issues/2025/0300/editorial-chronic-kidney-disease.html (2025). Via web search.
 9. [R5c] Ikizler TA, et al. KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update. Am J Kidney Dis 2020. PMID 32829751. DOI 10.1053/j.ajkd.2020.05.006.
-10. [R5d] Fiaccadori E, et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021. PMID 33640205. DOI 10.1016/j.clnu.2021.01.028.
+9b. [R5e] Madero M, et al. Evaluation and Management of Chronic Kidney Disease: Synopsis of the KDIGO 2024 Clinical Practice Guideline. Ann Intern Med 2025;178:705–713. PMID 40063957. DOI 10.7326/ANNALS-24-01926.
+10. [R5d] (Listed for context; not cited in the text.) Fiaccadori E, et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021. PMID 33640205. DOI 10.1016/j.clnu.2021.01.028.
 11. [R6] Sacks FM, et al. Effects on blood pressure of reduced dietary sodium and the DASH diet. N Engl J Med 2001. PMID 11136953. DOI 10.1056/NEJM200101043440101.
 12. [R7] FitzGerald JD, et al. 2020 American College of Rheumatology Guideline for the Management of Gout. Arthritis Care Res 2020. PMID 32391934. DOI 10.1002/acr.24180 (full text read).
 13. [R8] Richette P, et al. 2016 updated EULAR evidence-based recommendations for the management of gout. Ann Rheum Dis 2017. PMID 27457514. DOI 10.1136/annrheumdis-2016-209707.
@@ -370,14 +384,14 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 28. [R21] Lacy BE, et al. ACG Clinical Guideline: Management of Irritable Bowel Syndrome. Am J Gastroenterol 2021. PMID 33315591. DOI 10.14309/ajg.0000000000001036.
 29. [R22] Black CJ, et al. Efficacy of a low FODMAP diet in IBS: systematic review and network meta-analysis. Gut 2022. PMID 34376515. DOI 10.1136/gutjnl-2021-325214.
 30. [R22b] Vasant DH, et al. British Society of Gastroenterology guidelines on the management of IBS. Gut 2021. PMID 33903147. DOI 10.1136/gutjnl-2021-324598 (abstract plus quoted recommendations via web search).
-31. [R23] (Same as R22, network analysis.)
+31. [R23] (Duplicate of R22; citations to R23 were merged into R22 by the fact-check.)
 32. [R23b] Cuffe MS, et al. Efficacy of dietary interventions in IBS: systematic review and network meta-analysis. Lancet Gastroenterol Hepatol 2025. PMID 40258374. DOI 10.1016/S2468-1253(25)00054-8.
 33. [R24] Katz PO, et al. ACG Clinical Guideline for the Diagnosis and Management of GERD. Am J Gastroenterol 2022. PMID 34807007. DOI 10.14309/ajg.0000000000001538 (full text read).
 34. [R25] Al-Toma A, et al. ESsCD guideline for coeliac disease and other gluten-related disorders. United European Gastroenterol J 2019. PMID 31210940. DOI 10.1177/2050640619844125.
 35. [R25b] Al-Toma A, et al. ESsCD 2025 Updated Guidelines on Coeliac Disease in Adults. Part 1: Diagnostic Approach. United European Gastroenterol J 2025. PMID 40999951. DOI 10.1002/ueg2.70119.
 36. [R26] European Commission. Commission Implementing Regulation (EU) No 828/2014 on gluten-free / very low gluten information. https://eur-lex.europa.eu/eli/reg_impl/2014/828/oj (2014).
 37. [R27] Teede HJ, et al. Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of PCOS. J Clin Endocrinol Metab 2023. PMID 37580314. DOI 10.1210/clinem/dgad463 (full text read).
-38. [R27b] Gautam R, et al. The role of lifestyle interventions in PCOS management: a systematic review. Nutrients 2025. PMID 39861440. DOI 10.3390/nu17020310.
+38. [R27b] (Broad review; abstract makes no numeric claims; no longer relied on in the tables.) Gautam R, et al. The role of lifestyle interventions in PCOS management: a systematic review. Nutrients 2025. PMID 39861440. DOI 10.3390/nu17020310.
 39. [R28] Bischoff SC, et al. ESPEN guideline on Clinical Nutrition in inflammatory bowel disease. Clin Nutr 2023. PMID 36739756. DOI 10.1016/j.clnu.2022.12.004.
 40. [R29] Kanis JA, et al. European guidance for the diagnosis and management of osteoporosis in postmenopausal women. Osteoporos Int 2019. PMID 30324412. DOI 10.1007/s00198-018-4704-5.
 41. [R29b] Rizzoli R, et al. Role of dietary protein and vitamin D in maintaining musculoskeletal health in postmenopausal women: ESCEO consensus. Maturitas 2014. PMID 25082206. DOI 10.1016/j.maturitas.2014.07.005.
@@ -385,7 +399,7 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 43. [R30] Snook J, et al. British Society of Gastroenterology guidelines for the management of iron deficiency anaemia in adults. Gut 2021. PMID 34497146. DOI 10.1136/gutjnl-2021-325210 (full text read).
 44. [R31] Wiesner A, et al. Levothyroxine interactions with food and dietary supplements: a systematic review. Pharmaceuticals 2021. PMID 33801406. DOI 10.3390/ph14030206.
 45. [R32] Skelin M, et al. Factors affecting gastrointestinal absorption of levothyroxine: a review. Clin Ther 2017. PMID 28153426. DOI 10.1016/j.clinthera.2017.01.005.
-46. [R32b] Jonklaas J, et al. Guidelines for the treatment of hypothyroidism (American Thyroid Association). Thyroid 2014. PMID 25266247. DOI 10.1089/thy.2014.0028.
+46. [R32b] (Listed for context; not cited in the text.) Jonklaas J, et al. Guidelines for the treatment of hypothyroidism (American Thyroid Association). Thyroid 2014. PMID 25266247. DOI 10.1089/thy.2014.0028.
 47. [R33] Huwiler VV, et al. Selenium supplementation in patients with Hashimoto thyroiditis: systematic review and meta-analysis of RCTs. Thyroid 2024. PMID 38243784. DOI 10.1089/thy.2023.0556.
 48. [R34] Wang H, et al. Oral vitamin B12 versus intramuscular vitamin B12 for vitamin B12 deficiency. Cochrane Database Syst Rev 2018. PMID 29543316. DOI 10.1002/14651858.CD004655.pub3.
 49. [R35] Palmer BF, et al. Hyperkalemia treatment standard. Nephrol Dial Transplant 2024. PMID 38425037. DOI 10.1093/ndt/gfae056.
@@ -399,16 +413,70 @@ These items are commonly stated but were **not confirmed** in a source retrieved
 57. [R43] Mach F, et al. 2019 ESC/EAS Guidelines for the management of dyslipidaemias. Eur Heart J 2020. PMID 31504418. DOI 10.1093/eurheartj/ehz455.
 58. [R43b] Mach F, et al. 2025 Focused Update of the 2019 ESC/EAS Guidelines for the management of dyslipidaemias. Eur Heart J 2025. PMID 40878289. DOI 10.1093/eurheartj/ehaf190.
 59. [R44] Earle M, et al. Euglycemic DKA in concurrent very low-carbohydrate diet and SGLT2 inhibitor use: a case report. Clin Pract Cases Emerg Med 2020. PMID 32426668. DOI 10.5811/cpcem.2020.2.45904.
+59b. [R44b] Mistry S, Eschler DC. Euglycemic diabetic ketoacidosis caused by SGLT2 inhibitors and a ketogenic diet: a case series and review of literature. AACE Clin Case Rep 2021;7:17–19. PMID 33851013. DOI 10.1016/j.aace.2020.11.009.
 60. [R45] World Cancer Research Fund. Cancer survivors / "After a cancer diagnosis, follow our Recommendations, if you can". https://www.wcrf.org/research-policy/evidence-for-our-recommendations/after-a-cancer-diagnosis-follow-recommendations/ (accessed 2026, via web search).
 61. [R45b] Clinton SK, et al. The WCRF/AICR Third Expert Report on Diet, Nutrition, Physical Activity, and Cancer: impact and future directions. J Nutr 2020. PMID 31758189. DOI 10.1093/jn/nxz268.
 62. [R45c] Chan DSM, et al. Post-diagnosis dietary factors, supplement use and colorectal cancer prognosis: CUP Global systematic review and meta-analysis. Int J Cancer 2024. PMID 38692645. DOI 10.1002/ijc.34906.
 63. [R46] Srivastava S, et al. Crossover study of timing of levothyroxine (morning vs evening). J Assoc Physicians India 2018. PMID 31321928. Also Navid H, et al. Pediatr Endocrinol Diabetes Metab 2021. PMID 34008397. DOI 10.5114/pedm.2021.105635.
-64. [R47] Anderberg I, et al. Tracking every bite and step: diet and fitness app use, disordered eating, body image concern and compulsive exercise. Psychol Sport Exerc 2025. PMID 40409576. DOI 10.1016/j.psychsport.2025.102890. Also Berry et al. Int J Eat Disord 2024. PMID 38469879. DOI 10.1002/eat.24192.
-65. [R48] Morgan JF, et al. The SCOFF questionnaire: assessment of a new screening tool for eating disorders. BMJ 1999. PMID 10582927 (via web search; PubMed page https://pubmed.ncbi.nlm.nih.gov/10582927/). Primary care validation: BMJ 2002 (PMC128378).
+64. [R47] Anderberg I, et al. Tracking every bite and step: diet and fitness app use, disordered eating, body image concern and compulsive exercise. Psychol Sport Exerc 2025. PMID 40409576. DOI 10.1016/j.psychsport.2025.102890. Also Berry et al. Exploring longitudinal relationships between fitness tracking and disordered eating outcomes in college-aged women. Int J Eat Disord 2024. PMID 38469879. DOI 10.1002/eat.24192. (Anderberg is cross-sectional, n=386 Australian women 17–35; Berry is longitudinal, n=68.)
+65. [R48] Morgan JF, et al. The SCOFF questionnaire: assessment of a new screening tool for eating disorders. BMJ 1999. PMID 10582927 (via web search; PubMed page https://pubmed.ncbi.nlm.nih.gov/10582927/). DOI 10.1136/bmj.319.7223.1467. Primary care validation: Luck AJ, et al. BMJ 2002;325:755–6. PMID 12364305. DOI 10.1136/bmj.325.7367.755 (no abstract available; figures not verified).
+65b. [R48b] Kutz AM, et al. Eating disorder screening: a systematic review and meta-analysis of diagnostic test characteristics of the SCOFF. J Gen Intern Med 2020;35:885–893. PMID 31705473. DOI 10.1007/s11606-019-05478-6.
 66. [R49] Hindiyeh NA, et al. The role of diet and nutrition in migraine triggers and treatment: a systematic literature review. Headache 2020. PMID 32449944. DOI 10.1111/head.13836.
 67. [R50] Sazali S, et al. Coenzyme Q10 supplementation for prophylaxis in adult patients with migraine: a meta-analysis. BMJ Open 2021. PMID 33402403. DOI 10.1136/bmjopen-2020-039358.
 68. [R51] Santos AF, et al. EAACI guidelines on the management of IgE-mediated food allergy. Allergy 2025. PMID 39473345. DOI 10.1111/all.16345. And Santos AF, et al. EAACI guidelines on the diagnosis of IgE-mediated food allergy. Allergy 2023. PMID 37815205. DOI 10.1111/all.15902.
 69. [R52] European Parliament and Council. Regulation (EU) No 1169/2011, Annex II (substances or products causing allergies or intolerances). https://www.legislation.gov.uk/eur/2011/1169/annex/II and FSAI list https://www.fsai.ie/enforcement-and-legislation/legislation/food-legislation/food-information-fic-(labelling)/list-of-14-allergens (2011/2014).
 70. [R53] (Allergy cluster) See R51, R52.
+71. [R54] Yang W, et al. Associations between metformin use and vitamin B12 levels, anemia, and neuropathy in patients with diabetes: a meta-analysis. J Diabetes 2019;11:729–743. PMID 30615306. DOI 10.1111/1753-0407.12900.
+72. [R55] Mozaffarian D, et al. Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from ACLM, ASN, OMA and The Obesity Society. Obesity (Silver Spring) 2025;33:1475–1503. PMID 40445127. DOI 10.1002/oby.24336.
 
-Reference count: about 60 distinct retrieved sources (PubMed-indexed articles and official guideline or regulatory URLs).
+Reference count: about 65 distinct sources (PubMed-indexed articles and official guideline or regulatory URLs).
+
+---
+
+## Fact-check log
+
+Independent fact-check, 2026-12-15. Tools: PubMed (metadata, abstracts, PMC full text). Web search was not available to the fact-checker (session quota exhausted), so web-only sources (ADA web PDFs, KDIGO/NephJC summaries, ESC web pages, EUR-Lex, NICE, WCRF, FSAI) could not be re-opened. These are flagged in the text or under "Unverified".
+
+**1. Reference existence (all PubMed-indexed references).** All 71 PMIDs were retrieved. Every PMID, DOI, first author, journal, year and title matched the citation. No fabricated or mismatched PubMed reference was found. Minor fixes:
+- R4b: first author (Burlacu A) added.
+- R23 was a duplicate of R22; merged.
+- R4c, R5d, R32b are listed but never cited in the text; labelled as context only.
+- R27b (Gautam 2025) makes no numeric claim in its abstract; it no longer supports any value.
+- R48 primary-care paper (Luck 2002) now has its PMID 12364305 and DOI.
+
+**2. Claims checked against abstracts or full text.**
+- Verified as written: DPP 58%/31% (R3); DASH-Sodium −11.5/−7.1 mmHg (R6); SSaSS rate ratios (R9); DiRECT 46%/36% and 86% at ≥15 kg (R14, R15); SODIUM-HF HR 0.89 (R12); HFA ≤5 g salt and 1.5–2 L fluid in selected patients (R13); EASL-EASD-EASO 5% / 7–10% / ≥10%, diet quality, coffee LoE 4, alcohol "does not support a protective effect" (R10, full text); ADA consensus macronutrient averages, low-carb 26–45%, fibre 14 g/1,000 kcal, sodium <2,300 mg, alcohol ≤1/≤2, DKD protein 0.8 g/kg, delayed hypoglycaemia (R2, full text); ACG GERD lifestyle grades and endoscopy for alarm features (R24, full text); PCOS "no evidence to support any 1 type of diet" and "tailored energy deficit" (R27, full text); low-FODMAP NMAs (R22, R23b); psyllium >10 g/day, 66% vs 41% (R37); lactose 12–15 g (R38); magnesium −0.18 cramps/week (R39); weight loss 2.2% cancer, men ≥50 / women ≥70 (R40); selenium SMDs (R33); calcium BMD 0.6–1.8% (R29c); ESCEO protein/vitamin D/calcium (R29b); CoQ10 n=371 (R50); carb counting −0.55% (R19); Stoffel 21.8% vs 16.3% (R36); ESC 2024 HTN <2 g sodium and −7.2 mmHg exercise effect (R4b, full text); BSG IDA "about a third", PPIs, coeliac screening (R30, full text); hyperkalaemia diet "being reassessed" (R35); EAACI management elements (R51); EULAR urate targets (R8); ACR <6 mg/dL (R7).
+
+**3. Corrections made.**
+- E1 iron dose: "50–100 mg elemental once daily (BSG)" is not in the BSG guideline. BSG says one tablet per day of ferrous sulphate, fumarate or gluconate, or every other day if not tolerated. Corrected. Added that food can cut absorption by up to 75% (BSG). Alternate-day grade lowered to B/C: data are from non-anaemic iron-depleted women.
+- B4 alcohol: "ESC 2024 HTN ≤1 drink/day women, ≤2 men" was attributed to R4b, which gives no numbers. Removed; moved to Unverified.
+- B3: "ESC 2024 supports" potassium-enriched salt was not supported by R4b (it only says increase dietary potassium). Reworded; grade lowered from A/B to B.
+- B9 / summary: SODIUM-HF grade lowered from A to B (one open-label RCT, n=806, wide CI). Added that the low-sodium arm reached about 1,658 mg/day, not <1,500, and that death HR was 1.38 (not significant).
+- A3: very low-carb definition corrected to "<26% of energy" (20–50 g/day is a typical goal). Grade lowered from A/B to B: the A1C benefit disappeared by 12 and 24 months.
+- A7: DiRECT age range 20–65 added; grade lowered from A/B to B (single UK cluster RCT).
+- A8: wording aligned with ADA (5% minimum in T2D; 7–10% in prediabetes; ≥15% "when feasible and safe").
+- A1: "replicated in DPS and Da Qing" had no citation. Now sourced to the ADA consensus with its long-term numbers.
+- C5: Vilar-Gomez is a single-centre cohort in Cuba; numbers relabelled and the population stated.
+- C10: "<5 mg/dL if severe" is EULAR only, not ACR; clarified.
+- D4/F2: added confidence ratings and the "among diets tested in more than one trial" limit; F2 lowered to B; D4 to A/B.
+- E2: B12 oral dosing corrected (2,000 µg/day gave higher, not similar, levels).
+- E3: levothyroxine timing nuanced (one adult RCT favoured bedtime). Grade B/C.
+- E4: selenium now states the authors' "moderate certainty" and "effective and safe" conclusion for markers, to avoid a one-sided negative framing.
+- E6: PCOS grades reduced (guideline evidence mostly low quality); R27b removed as support.
+- F3: SCOFF "100%" and "84.6%" sensitivities could not be verified; replaced with a meta-analysis (Kutz 2020, R48b: sensitivity 0.86, specificity 0.83, weaker in men, binge-eating and community samples).
+- Summary 8: one-sided claim on tracking harm corrected. Anderberg (R47) is cross-sectional; Berry (R47) found no increase over time. Added conflict 11.
+- PCOS wording "asks clinicians to screen" corrected to the guideline's "should be considered".
+- Rule 31: "stretching" and "statins/diuretics" were unsourced; removed.
+- C1, D3, D6: numbers that came only from web summaries are now labelled as not re-verified.
+
+**4. Additions (new evidence, all retrieved).**
+- C7b and rule 17: EASL-EASD-EASO full text gives the cirrhosis/sarcopenia advice (high-protein diet, late-evening snack), which the original marked "not retrieved".
+- F4: case series R44b added (euDKA after 1 week of keto on an SGLT2 inhibitor).
+- F5: GLP-1 RA nutrition advisory (R55). Gap in the original: GLP-1 drugs are now common and change nutrition needs.
+- F6 / modifiers: metformin and B12 meta-analysis (R54), replacing an Unverified item.
+- D6: ESsCD 2025 no-biopsy diagnosis option (from the R25b abstract).
+- R5e: KDIGO 2024 synopsis (Ann Intern Med 2025) added as a PubMed-indexed anchor for KDIGO.
+
+**5. Currency check.** ADA 2026, KDIGO 2024, ESC 2024 HTN, ESC 2023 HF update, ESC/EAS 2025 lipid update, EASL-EASD-EASO 2024, ESsCD 2025, EAACI 2025, PCOS 2023 and ESPEN IBD 2023 are the newest versions found. The ACR 2020 gout, EULAR 2016 gout, ACG 2021 IBS, BSG 2021 IBS/IDA and ATA 2014 hypothyroidism guidelines are older. The fact-checker could not search the web to confirm that no newer versions exist.
+
+**6. Not checked.** Web-only sources (R5b, R16, R26, R41, R42 web page, R45, R52 URLs) could not be re-opened. Their values are kept but flagged.
