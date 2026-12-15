@@ -1,6 +1,6 @@
 # 0003. Safety and regulation boundary
 
-- **Status:** In progress. Parts 1–3 accepted (2026-12-15); parts 4–7 still to discuss one by one.
+- **Status:** In progress. Parts 1–4 accepted (2026-12-15); parts 5–7 still to discuss one by one.
 - **Depends on:** 0002, research/areas/09-behaviour-safety-regulation.md (to check these parts against when it lands)
 
 ## What we are deciding
@@ -30,8 +30,14 @@ How Nouri behaves around health risk. Daniel wants the highest quality of advice
 - Nouri's meal plans and recipe suggestions respect these rules automatically (e.g. no grapefruit in a plan for someone on simvastatin, no high-tyramine foods on an MAO inhibitor).
 - Supplements are checked against medicines in the same way.
 
+## Part 4. Eating-disorder protection: **Accepted (2026-12-15)**, all four elements
+Numbers below come from the research drafts (areas 03 and 09, still being fact-checked). They go into the knowledge files with their sources.
+1. **Screening at sign-up**, before any calorie, macro or weight-loss feature: SCOFF (5 yes/no questions; 2 or more "yes" is positive; pooled sensitivity about 84–86% and specificity about 80–83% in adults; weaker in men and in binge-eating disorder), or ESP (4 questions). A positive screen **does not block the app**. It turns off weight-loss goals and calorie targets, offers hide-numbers mode, and gently suggests a GP or eating-disorder service. A negative screen in a man, or with binge eating, is not treated as full reassurance. Repeat the screen every 3 months while numbers are on. *(To check: the reuse terms of SCOFF/ESP wording.)*
+2. **Calorie floors**: Nouri never plans below about 1,200 kcal/day (women) or 1,500 kcal/day (men) without medical supervision, whatever the goal. Very-low-calorie diets (<800 kcal/day) only under a doctor. **No deficit at all** for under-18s, pregnancy or breastfeeding, BMI < 18.5, a current or past eating disorder, or signs of low energy availability in athletes.
+3. **Hide-numbers mode**: meals and days are described in words ("balanced", "a bit low in protein") with no calories. Users can turn it on permanently. It is automatic for under-18s, a positive screen or an eating-disorder history. *Open sub-question:* the research suggests numbers be **off by default** for everyone (grade C); decide in 0002 or 0011.
+4. **Rapid-loss and behaviour alerts**: Nouri watches the weight trend and logs. If weight falls faster than about 1% of body weight per week over a sustained period, or it sees very low intake, fasting streaks beyond the user's stated religious or planned pattern, or compensatory exercise, it pauses deficit advice, hides numbers and checks in kindly, with support resources and a GP suggestion.
+
 ## Still to discuss (one by one, each kept only if it earns its place)
-4. Eating-disorder protection: screening, calorie floors, an option to hide numbers, rapid weight-loss alerts.
 5. Vulnerable groups: under-18s, pregnancy, older adults.
 6. Privacy: GDPR Art. 9 health data, consent, encryption, deletion (ties to 0009).
 7. Rule conflict order (proposed in 0004): safety > clinician-set targets > conditions and medicines > life stage > goals > preferences.
