@@ -1,14 +1,10 @@
 name: engine
-description: A starting point for Dart libraries or applications.
-version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+description: Nouri's pure Dart engine. It owns every number (0005); no Flutter imports.
+publish_to: none
+resolution: workspace
 
 environment:
-  sdk: ^3.14.3
-
-# Add regular dependencies here.
-dependencies:
-  # path: ^1.9.0
+  sdk: ^3.14.0
 
 dev_dependencies:
   lints: ^6.0.0
