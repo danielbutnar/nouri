@@ -232,3 +232,11 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
   2. New research, running: adapting behaviour strategy to conditions (ADHD, depression and anxiety, addictions including fast food and alcohol, others). It is based on needs, not hard-coded diagnosis categories. Output: research/behaviour/conditions/ and a Proposed record 0015.
 - Daniel's clarification (2026-12-16): Nouri never diagnoses. If someone already has a diagnosis (for example ADHD or depression) and chooses to tell Nouri, Nouri uses the structural approach the evidence supports for that condition, so the person can keep to their goals. "There is a difference between diagnosing somebody and adapting for their specific needs." The adaptation follows the condition the person reports, is evidence-based for each condition, is opt-in, and can be changed.
 - Daniel (2026-12-16): the 0003 consensus still holds. Nouri may name possible causes (what fits, what is missing) and suggest a doctor visit or tests, but it never labels the person. For conditions the person has not reported, Nouri may suggest talking to a doctor. A condition approach is switched on only by the person.
+- Daniel (2026-12-16, watching the mockup):
+  - **Water detail.** Tapping water on Today opens a water screen with more functions, built from research/areas/08-hydration.md:
+    - a personal target from body, activity, heat and conditions, including higher targets such as kidney stones and limits such as heart or kidney fluid restriction (0003 and 0007 rules);
+    - drink types that count;
+    - a quick-add of a glass or bottle;
+    - today and the week.
+    It goes into the build after the current pass, and the behaviour audit covers it.
+  - **Calendar connection (future, nice to have).** Connect to the person's own calendar (Google or Apple). Planning and reminders then fit busy days, for example an easy dinner on a late-meeting day. It is not in the first version and is recorded in 0002 under later.
