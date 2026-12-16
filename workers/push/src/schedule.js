@@ -198,6 +198,8 @@ function isSkipped(m, skips) {
  */
 export function dueNow(settings, { now, since, history, skipsByDate }) {
   const { date, minute } = now;
+  // A reminder late in its send window (cron lag) never lands in quiet hours.
+  if (isQuiet(minute, settings.quiet)) return null;
   const skips = skipsByDate.get(date) ?? new Set();
   const sentToday = new Set(history.filter((h) => h.date === date).map((h) => h.key));
   if (sentToday.size >= Math.min(settings.budget, MAX_BUDGET)) return null;

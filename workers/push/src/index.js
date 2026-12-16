@@ -110,8 +110,14 @@ export function createWorker(deps = {}) {
         const settings = body.settings !== undefined ? parseSettings(body.settings) : existing?.settings;
         if (!settings) throw new InputError('settings are needed with the first subscription');
         const since = localTime(nowMs, settings.timeZone).date;
+        const previous = await store.ownerOf(sub.endpoint);
         await store.putPerson({ pid, settings, since, nowMs });
         await store.addSubscription(pid, sub, nowMs);
+        // The same browser now signed in as this person: the device moves to
+        // them, and someone left with no device has nothing kept (as unsubscribe).
+        if (previous && previous !== pid && (await store.countSubscriptions(previous)) === 0) {
+          await store.deletePerson(previous);
+        }
         return { ok: true };
       }
       case '/push/settings': {
@@ -130,10 +136,11 @@ export function createWorker(deps = {}) {
         const today = localTime(nowMs, person.settings.timeZone).date;
         if (Math.abs(daysBetween(today, skip.date)) > 1) throw new InputError('skip.date must be within a day of today');
         await store.addSkip(pid, skip.date, skip.slot);
-        if (skip.slot !== 'all' && (!person.settings.lastLog || person.settings.lastLog < skip.date)) {
-          // A meal slot answered or a counted day means a log on that date,
-          // which ends a silence (the win-back ladder counts from it).
-          await store.putPerson({ pid, settings: { ...person.settings, lastLog: skip.date }, since: person.since, nowMs });
+        if (skip.slot !== 'all') {
+          // A meal slot logged or a counted day means a log on that date,
+          // which ends a silence (the win-back ladder counts from it). One
+          // statement, so a settings update arriving meanwhile is not undone.
+          await store.noteLog(pid, skip.date, nowMs);
         } else {
           await store.touch(pid, nowMs);
         }

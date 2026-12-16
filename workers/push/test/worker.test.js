@@ -342,3 +342,94 @@ test('a tick sends at most MAX_SENDS_PER_TICK; the rest go on later ticks', asyn
   assert.equal((await tick(DINNER + 120_000)).sent, 1);
   assert.equal(push.received.length, 5);
 });
+
+test('review: a skip racing a settings update keeps the new settings (no lost update)', async () => {
+  // Interleave: the skip reads the person, then the settings update lands,
+  // then the skip writes. Before the fix the skip wrote back the old settings.
+  setup(new MemoryStore());
+  await subscribe('uid-a');
+  const inner = store;
+  let gate;
+  const paused = new Promise((r) => (gate = r));
+  let first = true;
+  store = Object.create(inner);
+  store.getPerson = async (pid) => {
+    const p = await inner.getPerson(pid);
+    if (first) {
+      first = false;
+      await paused;
+    }
+    return p;
+  };
+  const skipping = call('/push/skip', { date: '2026-12-16', slot: 'capture' });
+  await new Promise((r) => setImmediate(r));
+  const changed = { ...defaultSettings('Europe/Bucharest'), budget: 0 };
+  assert.equal((await call('/push/settings', { settings: changed })).status, 200);
+  gate();
+  assert.equal((await skipping).status, 200);
+  const person = await inner.getPerson(await pseudonym('uid-a', SALT));
+  assert.equal(person.settings.budget, 0, 'the person turned reminders off; the skip must not undo it');
+  assert.equal(person.settings.lastLog, '2026-12-16');
+});
+
+test('review: a settings refresh with an older lastLog does not start the win-back ladder', async () => {
+  setup(new D1Store(sqliteD1()));
+  const sub = await subscribe('uid-a', undefined, { ...defaultSettings('Europe/Bucharest'), lastLog: '2026-12-16' });
+  // Three days later a second, unsynced device opens with an old lastLog,
+  // but the person logged on 18 Dec (skip from the first device).
+  clock.now = Date.parse('2026-12-18T10:00:00Z');
+  assert.equal((await call('/push/skip', { date: '2026-12-18', slot: 'capture' })).status, 200);
+  clock.now = Date.parse('2026-12-19T10:00:00Z');
+  const stale = { ...defaultSettings('Europe/Bucharest'), lastLog: '2026-12-15' };
+  assert.equal((await call('/push/settings', { settings: stale })).status, 200);
+  const summary = await tick(Date.parse('2026-12-19T17:30:00Z'));
+  assert.equal(summary.sent, 1);
+  assert.equal(push.received.at(-1).url, sub.json.endpoint);
+  assert.equal(push.received.at(-1).payload.kind, 'capture', 'not a win-back: the person logged yesterday');
+});
+
+test('review: a browser re-subscribed by another account leaves nothing of the first person', async () => {
+  setup(new D1Store(sqliteD1()));
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/shared-device';
+  await subscribe('uid-a', endpoint);
+  assert.equal((await call('/push/skip', { date: '2026-12-16', slot: 'all' }, { auth: token('uid-a') })).status, 200);
+  await subscribe('uid-b', endpoint);
+  const a = await store.dump(await pseudonym('uid-a', SALT));
+  assert.deepEqual(a, { person: null, subs: [], skips: [], sent: [] });
+  const b = await store.dump(await pseudonym('uid-b', SALT));
+  assert.equal(b.subs.length, 1);
+  // A person who still has another device keeps it.
+  await subscribe('uid-c', 'https://fcm.googleapis.com/fcm/send/c1');
+  await subscribe('uid-c', 'https://fcm.googleapis.com/fcm/send/c2');
+  await subscribe('uid-b', 'https://fcm.googleapis.com/fcm/send/c2');
+  assert.equal((await store.dump(await pseudonym('uid-c', SALT))).subs.length, 1);
+});
+
+test('review: overlapping ticks send a reminder once (the claim in the sent log)', async () => {
+  setup(new D1Store(sqliteD1()));
+  await subscribe();
+  const [a, b] = await Promise.all([tick(DINNER), tick(DINNER + 1000)]);
+  assert.equal(a.sent + b.sent, 1);
+  assert.equal(push.received.length, 1);
+});
+
+test('review: a 404 from the push service removes the device like a 410', async () => {
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
+  const keep = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/two');
+  push.status = (url) => (url === keep.json.endpoint ? 201 : 404);
+  const summary = await tick(DINNER);
+  assert.equal(summary.gone, 1);
+  assert.equal(summary.sent, 1);
+  const dump = await store.dump(await pseudonym('uid-a', SALT));
+  assert.deepEqual(dump.subs.map((s) => s.endpoint), [keep.json.endpoint]);
+});
+
+test('review: settings and unsubscribe refuse unknown top-level fields', async () => {
+  const sub = await subscribe();
+  const s = defaultSettings('Europe/Bucharest');
+  assert.equal((await call('/push/settings', { settings: s, mood: 'low' })).status, 400);
+  assert.equal((await call('/push/unsubscribe', { endpoint: sub.json.endpoint, note: 'x' })).status, 400);
+  assert.equal((await call('/push/unsubscribe', { everything: true, endpoint: sub.json.endpoint })).status, 400);
+  const person = await store.getPerson(await pseudonym('uid-a', SALT));
+  assert.ok(person && !JSON.stringify(person).includes('low'));
+});

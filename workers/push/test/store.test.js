@@ -46,6 +46,36 @@ for (const [name, make] of [
       assert.equal(await s.countSubscriptions('p1'), MAX_SUBSCRIPTIONS - 2);
     });
 
+    test('review: lastLog only moves forward (settings refresh or noteLog), other settings untouched', async () => {
+      const s = make();
+      await s.putPerson({ pid: 'p1', settings: { ...settings, lastLog: '2026-12-15' }, since: '2026-12-01', nowMs: 1 });
+      // A device that has not synced yet sends an older lastLog, or none.
+      await s.putPerson({ pid: 'p1', settings: { ...settings, budget: 2, lastLog: '2026-12-10' }, since: 'x', nowMs: 2 });
+      assert.equal((await s.getPerson('p1')).settings.lastLog, '2026-12-15');
+      assert.equal((await s.getPerson('p1')).settings.budget, 2);
+      await s.putPerson({ pid: 'p1', settings: { ...settings, budget: 3, lastLog: null }, since: 'x', nowMs: 3 });
+      assert.equal((await s.getPerson('p1')).settings.lastLog, '2026-12-15');
+      await s.putPerson({ pid: 'p1', settings: { ...settings, budget: 3, lastLog: '2026-12-16' }, since: 'x', nowMs: 4 });
+      assert.equal((await s.getPerson('p1')).settings.lastLog, '2026-12-16');
+      await s.noteLog('p1', '2026-12-14', 5);
+      assert.equal((await s.getPerson('p1')).settings.lastLog, '2026-12-16');
+      await s.noteLog('p1', '2026-12-17', 6);
+      const p = await s.getPerson('p1');
+      assert.equal(p.settings.lastLog, '2026-12-17');
+      assert.equal(p.settings.budget, 3);
+      assert.equal(p.seenAt, 6);
+      assert.deepEqual(Object.keys(p.settings).sort(), Object.keys(settings).sort());
+      await s.noteLog('nobody', '2026-12-17', 7);
+      assert.equal(await s.getPerson('nobody'), null);
+    });
+
+    test('ownerOf names the person a device belongs to', async () => {
+      const s = make();
+      assert.equal(await s.ownerOf(sub(1).endpoint), null);
+      await s.addSubscription('p1', sub(1), 1);
+      assert.equal(await s.ownerOf(sub(1).endpoint), 'p1');
+    });
+
     test('listPeople returns only people with a device', async () => {
       const s = make();
       await s.putPerson({ pid: 'p1', settings, since: '2026-12-01', nowMs: 1 });

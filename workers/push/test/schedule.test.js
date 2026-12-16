@@ -252,3 +252,10 @@ test('copy: generic lock-screen text, never naming a meal, a count or a banned w
   assert.equal(bodyFor({ kind: 'winback', step: 'landmark', date: '2026-12-20' }), 'Monday is a fresh start. Want to begin with one small log?');
   assert.equal(bodyFor({ kind: 'winback', step: 'landmark', date: '2026-12-31' }), 'The 1st is a fresh start. Want to begin with one small log?');
 });
+
+test('review: a reminder late in its send window is not sent once quiet hours begin', () => {
+  // 21:45 prompt, quiet from 22:00: cron lag must not push it into the night.
+  const s = settings({ slots: { dinner: { minute: 21 * 60 + 45 } } });
+  assert.equal(due(s, { minute: 21 * 60 + 50 })?.key, 'capture:dinner');
+  assert.equal(due(s, { minute: 22 * 60 + 5 }), null);
+});

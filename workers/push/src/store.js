@@ -14,6 +14,15 @@ export const MAX_SUBSCRIPTIONS = 5;
 
 const D1_MAX_PARAMS = 90;
 
+/** The later of two YYYY-MM-DD dates (either may be null). */
+const laterDate = (a, b) => (a && (!b || a > b) ? a : (b ?? null));
+
+// lastLog only moves forward: a settings refresh from a device that has not
+// synced yet, or one racing a skip, must not move it back (which would start
+// the silence rules and the win-back ladder for someone who is logging).
+const LAST_LOG = "json_extract(people.settings, '$.lastLog')";
+const NEW_LAST_LOG = "json_extract(excluded.settings, '$.lastLog')";
+
 export class MemoryStore {
   constructor() {
     this.people = new Map();
@@ -29,12 +38,25 @@ export class MemoryStore {
 
   async putPerson({ pid, settings, since, nowMs }) {
     const old = this.people.get(pid);
-    this.people.set(pid, { pid, settings: structuredClone(settings), since: old?.since ?? since, seenAt: nowMs });
+    const next = structuredClone(settings);
+    next.lastLog = laterDate(old?.settings.lastLog, next.lastLog);
+    this.people.set(pid, { pid, settings: next, since: old?.since ?? since, seenAt: nowMs });
   }
 
   async touch(pid, nowMs) {
     const p = this.people.get(pid);
     if (p) p.seenAt = nowMs;
+  }
+
+  async noteLog(pid, date, nowMs) {
+    const p = this.people.get(pid);
+    if (!p) return;
+    p.settings.lastLog = laterDate(p.settings.lastLog, date);
+    p.seenAt = nowMs;
+  }
+
+  async ownerOf(endpoint) {
+    return this.subs.get(endpoint)?.pid ?? null;
   }
 
   async addSubscription(pid, sub, nowMs) {
@@ -139,7 +161,10 @@ export class D1Store {
     await this.db
       .prepare(
         'INSERT INTO people (pid, settings, since, seen_at) VALUES (?, ?, ?, ?) ' +
-          'ON CONFLICT (pid) DO UPDATE SET settings = excluded.settings, seen_at = excluded.seen_at',
+          'ON CONFLICT (pid) DO UPDATE SET settings = CASE ' +
+          `WHEN ${LAST_LOG} IS NOT NULL AND (${NEW_LAST_LOG} IS NULL OR ${NEW_LAST_LOG} < ${LAST_LOG}) ` +
+          `THEN json_set(excluded.settings, '$.lastLog', ${LAST_LOG}) ELSE excluded.settings END, ` +
+          'seen_at = excluded.seen_at',
       )
       .bind(pid, JSON.stringify(settings), since, nowMs)
       .run();
@@ -147,6 +172,23 @@ export class D1Store {
 
   async touch(pid, nowMs) {
     await this.db.prepare('UPDATE people SET seen_at = ? WHERE pid = ?').bind(nowMs, pid).run();
+  }
+
+  /** Moves lastLog forward to [date] in one statement (no read-modify-write race with a settings update). */
+  async noteLog(pid, date, nowMs) {
+    await this.db
+      .prepare(
+        "UPDATE people SET seen_at = ?2, settings = CASE WHEN json_extract(settings, '$.lastLog') IS NULL " +
+          "OR json_extract(settings, '$.lastLog') < ?3 THEN json_set(settings, '$.lastLog', ?3) ELSE settings END " +
+          'WHERE pid = ?1',
+      )
+      .bind(pid, nowMs, date)
+      .run();
+  }
+
+  async ownerOf(endpoint) {
+    const row = await this.db.prepare('SELECT pid FROM subscriptions WHERE endpoint = ?').bind(endpoint).first();
+    return row?.pid ?? null;
   }
 
   async addSubscription(pid, sub, nowMs) {
