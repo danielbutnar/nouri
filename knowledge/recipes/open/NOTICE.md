@@ -45,3 +45,64 @@ domain dedication; LICENSE.md in the repository, read 2026-12-16). No attributio
 | Tabbouleh (`tabouleh`) | https://based.cooking/tabouleh/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
 | Turkish red lentil soup (`turkish-red-lentil-soup`) | https://based.cooking/turkish-red-lentil-soup/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
 | Ukrainian beetroot borscht (`ukrainian-borscht`) | https://based.cooking/ukrainian-borscht/ | based.cooking, recipe by stanislav (public domain, Unlicense) |
+| Baked beef and pork meatballs (`basic-meatballs`) | https://based.cooking/basic-meatballs/ | based.cooking, recipe by john-hubberts (public domain, Unlicense) |
+| Spaghetti carbonara (`carbonara`) | https://based.cooking/carbonara/ | based.cooking, recipe by Peter Piontek, Ladislao Blanchi (public domain, Unlicense) |
+| Easy chicken and rice casserole (`easy-chicken-and-rice-casserole`) | https://based.cooking/easy-chicken-and-rice-casserole/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| Ginger and cumin chicken (`exotic-ginger-cumin-chicken`) | https://based.cooking/exotic-ginger-cumin-chicken/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| Ham and lentil soup (`ham-and-lentil-soup`) | https://based.cooking/ham-and-lentil-soup/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| All-beef hamburger patties (`hamburger-patties-all-beef`) | https://based.cooking/hamburger-patties-all-beef/ | based.cooking, recipe by James Hendrie (public domain, Unlicense) |
+| Sausage stroganoff (korv stroganoff) (`korv-stroganoff`) | https://based.cooking/korv-stroganoff/ | based.cooking, author not named (public domain, Unlicense) |
+| Marinated pork steaks (`marinated-pork-steaks`) | https://based.cooking/marinated-pork-steaks/ | based.cooking, recipe by ricky-linden (public domain, Unlicense) |
+| Mushroom stroganoff with pasta (`mushroom-stroganoff`) | https://based.cooking/mushroom-stragonov/ | based.cooking, recipe by aayla-semyonova (public domain, Unlicense) |
+| Navy-style pasta with minced beef (`pasta-navy-style`) | https://based.cooking/pasta-navy-style/ | based.cooking, recipe by yaroslav-smirnov (public domain, Unlicense) |
+| Potato salad with yogurt, radish and dill (`perfect-potato-salad`) | https://based.cooking/perfect-potato-salad/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| Garlic and olive oil tomato sauce for pasta (`spaghetti-sauce`) | https://based.cooking/spaghetti-sauce/ | based.cooking, recipe by Jimmy B (public domain, Unlicense) |
+| Stoemp: potato and carrot mash with bacon (`stoemp`) | https://based.cooking/stoemp/ | based.cooking, recipe by alpo (public domain, Unlicense) |
+| Stracciatella soup (`stracciatella-soup`) | https://based.cooking/stracciatella-soup/ | based.cooking, recipe by pestanzul (public domain, Unlicense) |
+| Swedish pancakes (`swedish-pancakes`) | https://based.cooking/swedish-pancakes/ | based.cooking, recipe by Matt Bogenhagen (public domain, Unlicense) |
+| Taco meat (`taco-meat`) | https://based.cooking/taco-meat/ | based.cooking, recipe by elias-howell (public domain, Unlicense) |
+| Tiroler Gröstl: fried potatoes with pork, bacon and egg (`tiroler-groestl`) | https://based.cooking/tiroler-groestl/ | based.cooking, recipe by peter-wilbrink (public domain, Unlicense) |
+| Turmeric flatbread (`turmeric-flatbread`) | https://based.cooking/turmeric-flatbread/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| Banana and egg pancakes (`two-ingredient-pancakes`) | https://based.cooking/two-ingredient-pancakes/ | based.cooking, recipe by scj (public domain, Unlicense) |
+| Winter risotto with mushrooms, spinach and roasted tomatoes (`winter-risotto`) | https://based.cooking/winter-risotto/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
+| Zurich-style beef and mushroom sauté (`zurich-style-meat-saute`) | https://based.cooking/zurich-sytle-meat-saute/ | based.cooking, recipe by elias-pahls (public domain, Unlicense) |
+
+## HowToCook
+
+Source: https://github.com/Anduin2017/HowToCook (a Chinese home-cooking guide with amounts per serving), read at commit
+d9766cb (2026-12-14). Licence: the Unlicense (public domain dedication; LICENSE in the repository, read 2026-12-16). No
+attribution is required; we give it anyway. Only dishes whose ingredients are sold everywhere in Romania were taken;
+every Romanian swap (soy sauce for Chinese light and dark soy, wine vinegar for black vinegar, no oyster sauce, no
+cooking wine, no sesame oil, ...) is recorded in the recipe's `source.changes`.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Aloo gobi: spiced potatoes and cauliflower (`aloo-gobi`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E5%8D%B0%E5%BA%A6%E5%9C%9F%E8%B1%86%E8%8A%B1%E8%8F%9C.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Aubergine and potato stew with pork (`aubergine-and-potato-stew`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%8C%84%E5%AD%90%E7%82%96%E5%9C%9F%E8%B1%86.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Tiger-skin blistered peppers (`blistered-green-peppers`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%99%8E%E7%9A%AE%E9%9D%92%E6%A4%92/%E8%99%8E%E7%9A%AE%E9%9D%92%E6%A4%92.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Braised green beans (`braised-green-beans`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E7%B4%A0%E7%82%92%E8%B1%86%E8%A7%92.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Courgette and egg stir-fry (`courgette-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E8%91%AB%E8%8A%A6%E7%82%92%E9%B8%A1%E8%9B%8B/%E8%A5%BF%E8%91%AB%E8%8A%A6%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Cream of mushroom soup (`cream-of-mushroom-soup`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E5%A5%B6%E6%B2%B9%E8%98%91%E8%8F%87%E6%B1%A4.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Cucumber, egg and ham stir-fry (`cucumber-egg-and-ham-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%B8%A1%E8%9B%8B%E7%81%AB%E8%85%BF%E7%82%92%E9%BB%84%E7%93%9C.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Cumin beef (`cumin-beef`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E5%AD%9C%E7%84%B6%E7%89%9B%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Broccoli with garlic sauce (`garlic-broccoli`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%92%9C%E8%93%89%E8%A5%BF%E5%85%B0%E8%8A%B1.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Garlic stir-fried cauliflower (`garlic-cauliflower`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E6%B8%85%E7%82%92%E8%8A%B1%E8%8F%9C.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Celery stir-fried with garlic (`garlic-celery-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%92%9C%E8%93%89%E7%82%92%E8%8A%B9%E8%8F%9C/%E8%92%9C%E8%93%89%E7%82%92%E8%8A%B9%E8%8F%9C.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Green beans stewed with potatoes and tomatoes (`green-bean-potato-and-tomato-stew`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%99%95%E5%8C%97%E7%86%AC%E8%B1%86%E8%A7%92.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Hot and sour shredded potatoes (`hot-and-sour-shredded-potato`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%85%B8%E8%BE%A3%E5%9C%9F%E8%B1%86%E4%B8%9D.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Roast chicken legs with garlic, lemon and parsley (`italian-roast-chicken`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E6%84%8F%E5%BC%8F%E7%83%A4%E9%B8%A1.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Oats in milk with a fried egg (`milk-oats-with-fried-egg`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%89%9B%E5%A5%B6%E7%87%95%E9%BA%A6.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Pork and onion stir-fry (`pork-and-onion-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E6%B4%8B%E8%91%B1%E7%82%92%E7%8C%AA%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Lean pork with sliced potatoes (`pork-and-potato-slices`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Hunan-style pork with green peppers (`pork-with-green-peppers`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E8%BE%A3%E6%A4%92%E7%82%92%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Stir-fried pork with peppers and potatoes (`pork-with-peppers-and-potatoes`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Roast aubergine with garlic and cumin (`roast-aubergine-with-garlic`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E7%83%A4%E8%8C%84%E5%AD%90/%E7%83%A4%E8%8C%84%E5%AD%90.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Chicken thighs braised with leek and spring onion (`scallion-braised-chicken-thighs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E8%91%B1%E7%83%A7%E9%B8%A1%E8%85%BF.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Cold shredded chicken salad (`shredded-chicken-salad`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Soft buttery scrambled eggs (`soft-scrambled-eggs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%BE%8E%E5%BC%8F%E7%82%92%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Spinach and egg stir-fry (`spinach-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Steamed egg custard (`steamed-egg-custard`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%B8%A1%E8%9B%8B%E7%BE%B9/%E9%B8%A1%E8%9B%8B%E7%BE%B9.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Teriyaki chicken thighs with rice (`teriyaki-chicken-rice`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/staple/%E7%85%A7%E7%83%A7%E9%B8%A1%E8%85%BF%E9%A5%AD.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Chinese tomato and egg stir-fry (`tomato-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E7%BA%A2%E6%9F%BF%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Tomato, beef and egg-drop soup (`tomato-beef-and-egg-soup`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E7%95%AA%E8%8C%84%E7%89%9B%E8%82%89%E8%9B%8B%E8%8A%B1%E6%B1%A4.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+| Fried eggs in a sweet-sour glaze (`vinegar-glazed-eggs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E6%B2%B9%E9%86%8B%E7%88%86%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |

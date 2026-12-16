@@ -1,0 +1,51 @@
+# From based.cooking (exotic-ginger-cumin-chicken), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: exotic-ginger-cumin-chicken
+name: {ro: "Pui cu ghimbir, chimion și roșii", en: "Ginger and cumin chicken"}
+subtitle: {ro: "Bucăți de piept de pui în sos de roșii condimentat, terminat cu iaurt", en: "Chicken breast pieces in a spiced tomato sauce, finished with yogurt"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/exotic-ginger-cumin-chicken/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Boneless skinless chicken read as chicken breast; the 19 oz can of stewed tomatoes as 540 g of canned tomatoes."
+    - "Low-fat yogurt replaced by ordinary plain yogurt, which is easier to find."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-09-11. No ratings."}
+servings: 8
+minutes: 35
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 907, measure: {value: 907, unit: g}, name: {ro: "piept de pui", en: "chicken breast"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 6, measure: {value: 2, unit: tsp}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 80, measure: {value: 0.5, unit: cup}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 9, measure: {value: 1, unit: tbsp}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 1.1, measure: {value: 0.5, unit: tsp}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 120, measure: {value: 0.5, unit: cup}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 540, measure: {value: 540, unit: g}, name: {ro: "roșii din conservă", en: "canned tomatoes"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 33, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 4.1, measure: {value: 1, unit: tsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 185.4, measure: {value: 0.75, unit: cup}, name: {ro: "iaurt", en: "plain yogurt"}, optional: false}
+steps:
+  - ro: "Încinge 2 lingurițe de ulei într-o cratiță mare la foc mediu. Rumenește jumătate din pui 3 minute, scoate-l, apoi rumenește restul."
+    en: "Heat 2 teaspoons of the oil in a large saucepan over medium heat. Brown half the chicken for 3 minutes, take it out, then brown the rest."
+    timer_min: 6
+  - ro: "Pune restul de ulei, usturoiul, ceapa și ghimbirul tocate. Redu focul și gătește 5 minute, amestecând continuu, până se înmoaie. Adaugă ardeiul iute, chimionul și turmericul și mai călește un minut."
+    en: "Add the rest of the oil and the chopped garlic, onion and ginger. Lower the heat and cook for 5 minutes, stirring constantly, until soft. Stir in the cayenne, cumin and turmeric and cook for a minute more."
+    timer_min: 6
+  - ro: "Adaugă supa, roșiile, pasta de tomate și zahărul și pune puiul înapoi. Adu la fierbere, apoi fierbe încet 5 minute."
+    en: "Stir in the stock, tomatoes, tomato paste and sugar and return the chicken. Bring to the boil, then simmer for 5 minutes."
+    timer_min: 5
+  - ro: "Amestecă iaurtul în sos și mai fierbe încet 2 minute. Servește cu orez."
+    en: "Stir in the yogurt and simmer for 2 minutes. Serve with rice."
+    timer_min: 2
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

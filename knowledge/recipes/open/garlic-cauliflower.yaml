@@ -1,0 +1,45 @@
+# From HowToCook (vegetable_dish/清炒花菜.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: garlic-cauliflower
+name: {ro: "Conopidă călită cu usturoi", en: "Garlic stir-fried cauliflower"}
+subtitle: {ro: "Buchețele de conopidă opărite și călite cu felii de usturoi; garnitură", en: "Blanched cauliflower florets stir-fried with sliced garlic; a side dish"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E6%B8%85%E7%82%92%E8%8A%B1%E8%8F%9C.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Garlic given as 3 cloves (2-3 in the source)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 15
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20016, taxon: cauliflower, shop: cauliflower, g: 300, measure: {value: 300, unit: g}, name: {ro: "conopidă", en: "cauliflower"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 3, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 50, measure: {value: 50, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Desparte conopida în buchețele mici (cotorul gros taie-l felii). Curăță usturoiul și taie-l felii."
+    en: "Break the cauliflower into small florets (slice the thick stalk). Peel and slice the garlic."
+    timer_min: 0
+  - ro: "Fierbe conopida într-un litru de apă clocotită 2-3 minute, până se albește și se înmoaie puțin; scurge-o."
+    en: "Boil the cauliflower in a litre of boiling water for 2 to 3 minutes, until paler and slightly soft; drain."
+    timer_min: 3
+  - ro: "Încinge uleiul la foc mare și călește usturoiul câteva secunde, până miroase."
+    en: "Heat the oil over high heat and fry the garlic for a few seconds, until fragrant."
+    timer_min: 0
+  - ro: "Adaugă conopida și călește cam 2 minute la foc mediu-mare, apoi pune sarea."
+    en: "Add the cauliflower and stir-fry for about 2 minutes over medium-high heat, then add the salt."
+    timer_min: 2
+  - ro: "Toarnă 50 ml de apă pe marginea tigăii, acoperă un minut, apoi amestecă și servește."
+    en: "Pour 50 ml of water round the edge of the pan, cover for a minute, then toss and serve."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

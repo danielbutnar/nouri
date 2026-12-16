@@ -1,0 +1,53 @@
+# From HowToCook (vegetable_dish/素炒豆角.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: braised-green-beans
+name: {ro: "Fasole verde călită și înăbușită", en: "Braised green beans"}
+subtitle: {ro: "Fasole verde călită cu ardei iute și soia, apoi înăbușită până se înmoaie", en: "Green beans stir-fried with chilli and soy, then braised until tender"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E7%B4%A0%E7%82%92%E8%B1%86%E8%A7%92.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Oyster sauce left out: it is not sold in every Romanian shop; the same amount of soy sauce is used instead."
+    - "Oil given as 12 ml (10-15 ml in the source)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 20
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20061, taxon: green-beans, shop: green-beans, g: 250, measure: {value: 250, unit: g}, name: {ro: "fasole verde", en: "green beans"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 10, measure: {value: 2, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 5, measure: {value: 5, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 15.4, measure: {value: 14, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 11, measure: {value: 12, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 150, measure: {value: 150, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Taie ceapa verde rondele și toacă usturoiul. Amestecă sosul de soia cu sarea într-o cană."
+    en: "Slice the spring onion and chop the garlic. Mix the soy sauce with the salt in a cup."
+    timer_min: 0
+  - ro: "Taie ardeiul iute rondele. Curăță fasolea de ațe și tai-o oblic bucăți de 4-10 cm."
+    en: "Slice the chilli into rings. String the beans and cut them on the slant into 4 to 10 cm pieces."
+    timer_min: 0
+  - ro: "Încinge uleiul până fumegă ușor, pune ceapa verde și ardeiul iute și călește până miros frumos."
+    en: "Heat the oil until it just smokes, add the spring onion and chilli and fry until fragrant."
+    timer_min: 1
+  - ro: "Adaugă fasolea și amestecă 30 de secunde, apoi toarnă sosul și călește la foc mare 2 minute."
+    en: "Add the beans and stir for 30 seconds, then pour in the sauce and stir-fry over high heat for 2 minutes."
+    timer_min: 3
+  - ro: "Toarnă 150 ml de apă, dă focul mediu-mic, acoperă și lasă 8-10 minute."
+    en: "Pour in 150 ml of water, turn the heat to medium-low, cover and braise for 8 to 10 minutes."
+    timer_min: 10
+  - ro: "Adaugă usturoiul și servește."
+    en: "Stir in the garlic and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

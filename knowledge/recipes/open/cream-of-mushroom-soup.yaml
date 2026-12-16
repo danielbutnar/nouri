@@ -1,0 +1,52 @@
+# From HowToCook (soup/奶油蘑菇汤.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: cream-of-mushroom-soup
+name: {ro: "Supă cremă de ciuperci", en: "Cream of mushroom soup"}
+subtitle: {ro: "Ciuperci și ceapă în unt, fierte cu lapte și puțină smântână", en: "Mushrooms and onion in butter, simmered with milk and a little cream"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E5%A5%B6%E6%B2%B9%E8%98%91%E8%8F%87%E6%B1%A4.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "The source's batch (for 1-2 people) written as 2 servings, a starter or a light supper."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 30
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 200, measure: {value: 200, unit: g}, name: {ro: "ciuperci", en: "mushrooms"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 50, measure: {value: 50, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 15, measure: {value: 15, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 10, measure: {value: 10, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 206, measure: {value: 200, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 30, measure: {value: 30, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 100, measure: {value: 100, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 2, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Taie ciupercile felii și toacă ceapa mărunt."
+    en: "Slice the mushrooms and finely chop the onion."
+    timer_min: 0
+  - ro: "Topește untul la foc mic și călește ceapa până devine sticloasă."
+    en: "Melt the butter over low heat and soften the onion until translucent."
+    timer_min: 4
+  - ro: "Adaugă ciupercile și călește-le până lasă apă și se înmoaie, apoi presară făina și amestecă."
+    en: "Add the mushrooms and cook until they release their water and soften, then sprinkle in the flour and stir."
+    timer_min: 5
+  - ro: "Toarnă laptele și apa, amestecă și adu la fierbere la foc mic, amestecând ca să nu se prindă."
+    en: "Pour in the milk and water, stir and bring to the boil over low heat, stirring so it does not catch."
+    timer_min: 3
+  - ro: "Fierbe încet cam 10 minute, până se îngroașă."
+    en: "Simmer for about 10 minutes, until thick."
+    timer_min: 10
+  - ro: "Adaugă smântâna și mai încălzește un minut; pune sare și piper. Dacă vrei, pasează supa cu blenderul."
+    en: "Add the cream and heat for a minute more; season with salt and pepper. Blend the soup smooth if you like."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

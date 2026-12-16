@@ -1,0 +1,41 @@
+# From based.cooking (hamburger-patties-all-beef), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: hamburger-patties-all-beef
+name: {ro: "Burgeri de vită la tigaie", en: "All-beef hamburger patties"}
+subtitle: {ro: "Chiftele mari de vită, doar cu sare și piper", en: "Beef patties with just salt and pepper"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/hamburger-patties-all-beef/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by James Hendrie (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The optional onion and garlic, given without amounts, left out; salt and pepper given as amounts."
+    - "\"Cook until done\" written as cooked right through (71 °C inside), the safe temperature for minced meat (safety rule 0003)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-19. No ratings."}
+servings: 4
+minutes: 20
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:6254, taxon: beef-mince, shop: beef-mince, g: 454, measure: {value: 454, unit: g}, name: {ro: "carne tocată de vită (cu circa 20% grăsime)", en: "minced beef (about 20% fat)"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Formează 4 burgeri din carnea tocată. Cu carne grasă nu ai nevoie de ulei."
+    en: "Shape the beef into 4 patties. With fatty beef you will not need oil."
+    timer_min: 0
+  - ro: "Pune-i într-o tigaie la foc mediu sau mediu-mare, încinsă sau nu."
+    en: "Put them in a pan over medium or medium-high heat, preheated or not."
+    timer_min: 0
+  - ro: "Sărează, piperează și adaugă alte condimente dacă vrei."
+    en: "Season with salt, pepper and any other seasoning you like."
+    timer_min: 0
+  - ro: "Gătește-i, întorcându-i din când în când ca să nu se ardă, până sunt pătrunși complet (71 °C în mijloc), cam 10-12 minute."
+    en: "Cook, turning now and then so they do not burn, until cooked right through (71 °C in the middle), about 10 to 12 minutes."
+    timer_min: 12
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

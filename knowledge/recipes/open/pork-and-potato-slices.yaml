@@ -1,0 +1,50 @@
+# From HowToCook (meat_dish/瘦肉土豆片/瘦肉土豆片.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pork-and-potato-slices
+name: {ro: "Porc slab cu felii de cartof", en: "Lean pork with sliced potatoes"}
+subtitle: {ro: "Felii subțiri de porc marinat și cartof opărit, călite iute", en: "Thin slices of marinated pork and blanched potato, quickly stir-fried"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Written for 2 servings (the source gives one)."
+    - "Green garlic shoots replaced by spring onion, which is sold all year."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 25
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:28480, taxon: pork-loin, shop: pork-loin, g: 400, measure: {value: 400, unit: g}, name: {ro: "mușchiuleț de porc", en: "pork loin"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 400, measure: {value: 400, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 40, measure: {value: 40, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:4090, taxon: potato, shop: wheat-flour, g: 10, measure: {value: 10, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 26.4, measure: {value: 24, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 23, measure: {value: 25, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+steps:
+  - ro: "Curăță cartofii, taie-i în jumătăți și apoi felii de 2 mm. Taie ceapa verde bucăți de 1 cm."
+    en: "Peel the potatoes, halve them and slice them 2 mm thick. Cut the spring onion into 1 cm lengths."
+    timer_min: 0
+  - ro: "Taie carnea felii de 2 mm și amestec-o cu amidonul și jumătate din sosul de soia; las-o 10 minute."
+    en: "Slice the pork 2 mm thick and mix it with the starch and half the soy sauce; leave it for 10 minutes."
+    timer_min: 10
+  - ro: "Între timp opărește feliile de cartof în apă clocotită cam 5 minute și scurge-le."
+    en: "Meanwhile blanch the potato slices in boiling water for about 5 minutes and drain."
+    timer_min: 5
+  - ro: "Încinge uleiul 10 secunde, pune carnea și călește până își schimbă culoarea, apoi adaugă ceapa verde pentru 20 de secunde."
+    en: "Heat the oil for 10 seconds, add the pork and stir-fry until it changes colour, then add the spring onion for 20 seconds."
+    timer_min: 3
+  - ro: "Adaugă cartofii, sarea și restul de soia și călește cam 3 minute, până carnea e pătrunsă."
+    en: "Add the potatoes, salt and the rest of the soy sauce and stir-fry for about 3 minutes, until the pork is cooked through."
+    timer_min: 3
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

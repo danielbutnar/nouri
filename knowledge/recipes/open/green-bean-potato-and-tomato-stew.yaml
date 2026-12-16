@@ -1,0 +1,53 @@
+# From HowToCook (vegetable_dish/陕北熬豆角.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: green-bean-potato-and-tomato-stew
+name: {ro: "Fasole verde înăbușită cu cartofi și roșii", en: "Green beans stewed with potatoes and tomatoes"}
+subtitle: {ro: "Mâncare de post din nordul provinciei Shaanxi: fasole verde, cartofi și roșii fierte împreună", en: "A Shaanxi home stew of green beans, potatoes and tomatoes, free of animal products"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%99%95%E5%8C%97%E7%86%AC%E8%B1%86%E8%A7%92.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Five-spice powder and oyster sauce left out: neither is sold in every Romanian shop."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Oil given as 12 ml (10-15 ml); the optional hot peppers kept as optional chilli peppers; water given as \"enough to cover\", as in the source."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 45
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20061, taxon: green-beans, shop: green-beans, g: 600, measure: {value: 600, unit: g}, name: {ro: "fasole verde", en: "green beans"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 340, measure: {value: 2, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 240, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 60, measure: {value: 4, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: true}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 12, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 13.2, measure: {value: 12, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 5, measure: {value: 5, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 2, measure: {value: 2, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 11, measure: {value: 12, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 5, measure: {value: 5, unit: g}, name: {ro: "coriandru verde", en: "fresh coriander"}, optional: true}
+steps:
+  - ro: "Taie ceapa verde rondele, toacă usturoiul și taie ghimbirul fâșii."
+    en: "Slice the spring onion, chop the garlic and cut the ginger into thin strips."
+    timer_min: 0
+  - ro: "Curăță fasolea de ațe și rupe-o bucăți de 2-10 cm. Curăță cartofii și roșiile de coajă și taie-le cubulețe de 1 cm. Taie ardeii iuți fâșii subțiri, dacă îi folosești."
+    en: "String the beans and break them into 2 to 10 cm pieces. Peel the potatoes and tomatoes and cut them into 1 cm cubes. Cut the chillies into thin strips, if using."
+    timer_min: 0
+  - ro: "Încinge uleiul până fumegă ușor și călește ceapa, ghimbirul și usturoiul până miros frumos. Adaugă fasolea și călește până devine verde aprins."
+    en: "Heat the oil until it just smokes and fry the onion, ginger and garlic until fragrant. Add the beans and stir-fry until bright green."
+    timer_min: 3
+  - ro: "Adaugă cartofii, amestecă 30 de secunde, apoi toarnă apă fierbinte cât să acopere legumele, pune capacul și fierbe până se înmoaie cartofii."
+    en: "Add the potatoes and stir for 30 seconds, then pour in hot water just to cover, put the lid on and simmer until the potatoes are soft."
+    timer_min: 15
+  - ro: "Adaugă roșiile, sarea, sosul de soia și ardeii iuți și fierbe, amestecând ca să nu se prindă, până roșiile se fac sos. Presară coriandru, dacă vrei, și servește."
+    en: "Add the tomatoes, salt, soy sauce and chillies and simmer, stirring so it does not catch, until the tomatoes turn into a sauce. Add coriander if you like and serve."
+    timer_min: 10
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

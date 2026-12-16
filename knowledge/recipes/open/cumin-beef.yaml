@@ -1,0 +1,50 @@
+# From HowToCook (meat_dish/孜然牛肉.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: cumin-beef
+name: {ro: "Vită cu chimion și ardei iute", en: "Cumin beef"}
+subtitle: {ro: "Felii de vită marinate, călite cu boabe de chimion, ardei iute și ardei verde", en: "Marinated beef slices stir-fried with cumin seeds, chilli and green pepper"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E5%AD%9C%E7%84%B6%E7%89%9B%E8%82%89.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Beef tenderloin or shoulder given as lean beef topside; the green peppers as bell peppers."
+    - "Written for 2 servings."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 50
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:6160, taxon: beef-steak, shop: beef-stew-meat, g: 500, measure: {value: 500, unit: g}, name: {ro: "pulpă de vită", en: "lean beef (topside)"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 400, measure: {value: 4, unit: piece}, name: {ro: "ardei verde", en: "green peppers"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 40, measure: {value: 40, unit: g}, name: {ro: "chimion boabe", en: "cumin seeds"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 30, measure: {value: 6, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 44, measure: {value: 40, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:4090, taxon: potato, shop: wheat-flour, g: 20, measure: {value: 20, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 27.6, measure: {value: 30, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 40, measure: {value: 2, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+steps:
+  - ro: "Toacă ardeiul iute și pisează-l cu chimionul (poți sări peste pisat dacă te grăbești). Taie ardeii fâșii și ceapa verde bucăți."
+    en: "Chop the chillies and crush them with the cumin (skip the crushing if you are short of time). Cut the peppers into strips and the spring onion into lengths."
+    timer_min: 0
+  - ro: "Spală carnea, usuc-o cu prosop de hârtie și taie-o felii de-a curmezișul fibrei. Amestec-o cu sosul de soia, amidonul și jumătate din ulei și las-o 30 de minute."
+    en: "Rinse the beef, pat it dry and slice it across the grain. Mix it with the soy sauce, starch and half the oil and leave it for 30 minutes."
+    timer_min: 30
+  - ro: "Încinge restul de ulei, pune ceapa verde până miroase, apoi carnea și călește."
+    en: "Heat the rest of the oil, add the spring onion until fragrant, then the beef and stir-fry."
+    timer_min: 3
+  - ro: "Când carnea își schimbă culoarea, adaugă chimionul cu ardei iute și călește până e gătită."
+    en: "When the beef changes colour, add the cumin and chilli and stir-fry until cooked."
+    timer_min: 2
+  - ro: "Adaugă ardeii, iar când s-au înmuiat puțin pune sarea. Călește un minut la foc mare, stinge focul, mai amestecă 30 de secunde și servește."
+    en: "Add the peppers, and when they have softened a little add the salt. Stir-fry for a minute over high heat, turn off the heat, toss for 30 seconds more and serve."
+    timer_min: 2
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

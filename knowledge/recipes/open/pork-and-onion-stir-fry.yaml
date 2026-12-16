@@ -1,0 +1,51 @@
+# From HowToCook (meat_dish/洋葱炒猪肉.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pork-and-onion-stir-fry
+name: {ro: "Porc călit cu ceapă", en: "Pork and onion stir-fry"}
+subtitle: {ro: "Fâșii de ceafă de porc cu multă ceapă, în sos dulce-sărat de soia", en: "Strips of pork shoulder with plenty of onion in a sweet and salty soy sauce"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E6%B4%8B%E8%91%B1%E7%82%92%E7%8C%AA%E8%82%89.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Sesame oil left out: it is not sold in every Romanian shop."
+    - "Chinese cooking wine left out: it is not sold in ordinary Romanian shops, and leaving it out keeps the dish free of alcohol."
+    - "The large onion of the source given as 200 g; the batch written as 2 servings."
+    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 20
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:28001, taxon: pork-neck, shop: pork-neck, g: 250, measure: {value: 250, unit: g}, name: {ro: "ceafă de porc", en: "pork shoulder"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1.2, measure: {value: 1.25, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 33, measure: {value: 30, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 15, measure: {value: 15, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11008, taxon: ketchup, shop: ketchup, g: 17.2, measure: {value: 15, unit: ml}, name: {ro: "ketchup", en: "ketchup"}, optional: false}
+steps:
+  - ro: "Taie ceapa felii și carnea fâșii, strivește usturoiul și amestecă sosul de soia, zahărul, ketchupul și piperul într-o cană."
+    en: "Slice the onion, cut the pork into strips, crush the garlic and mix the soy sauce, sugar, ketchup and pepper in a cup."
+    timer_min: 0
+  - ro: "Încinge uleiul 10 secunde și pune carnea."
+    en: "Heat the oil for 10 seconds and add the pork."
+    timer_min: 0
+  - ro: "Călește până își schimbă culoarea, adaugă usturoiul până miroase frumos, apoi scoate carnea."
+    en: "Stir-fry until it changes colour, add the garlic until fragrant, then take the pork out."
+    timer_min: 3
+  - ro: "În aceeași tigaie călește ceapa 3-4 minute, apoi adaugă sosul și amestecă."
+    en: "In the same pan stir-fry the onion for 3 to 4 minutes, then add the sauce and stir."
+    timer_min: 4
+  - ro: "Pune carnea înapoi și călește până e pătrunsă, apoi încă 1-2 minute, și servește."
+    en: "Return the pork and stir-fry until cooked through, then 1 to 2 minutes more, and serve."
+    timer_min: 4
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

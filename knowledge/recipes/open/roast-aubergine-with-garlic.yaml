@@ -1,0 +1,48 @@
+# From HowToCook (vegetable_dish/烤茄子/烤茄子.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: roast-aubergine-with-garlic
+name: {ro: "Vânătă coaptă cu usturoi și chimion", en: "Roast aubergine with garlic and cumin"}
+subtitle: {ro: "Vânătă întreagă coaptă, despicată și umplută cu usturoi, ardei iute, chimion și soia", en: "A whole aubergine roasted, split and filled with garlic, chilli, cumin and soy"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E7%83%A4%E8%8C%84%E5%AD%90/%E7%83%A4%E8%8C%84%E5%AD%90.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Ranges set to one amount: oil 25 ml, soy sauce 5 ml, garlic 4 cloves, cumin 2 g, salt 1 g."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 30
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [oven]
+ingredients:
+  - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 200, measure: {value: 1, unit: piece}, name: {ro: "vinete", en: "aubergine"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 23, measure: {value: 25, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 5.5, measure: {value: 5, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 20, measure: {value: 1, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 2, measure: {value: 2, unit: g}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 1, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Amestecă într-un bol sosul de soia, chimionul, sarea, usturoiul pisat și ardeiul iute tocat."
+    en: "In a bowl, mix the soy sauce, cumin, salt, crushed garlic and chopped chilli."
+    timer_min: 0
+  - ro: "Spală vânăta, usuc-o, înțeap-o de 4-8 ori cu furculița pe o parte și unge-o peste tot cu ulei."
+    en: "Wash and dry the aubergine, prick it 4 to 8 times with a fork on one side and rub it all over with oil."
+    timer_min: 0
+  - ro: "Încinge cuptorul la 200 °C cu ventilator și coace vânăta 12-15 minute, până se încrețește și se lasă apăsată."
+    en: "Heat the oven to 200 °C with the fan on and roast the aubergine for 12 to 15 minutes, until wrinkled and soft when pressed."
+    timer_min: 15
+  - ro: "Scoate-o, despic-o pe lung la mijloc (lasă 1-1,5 cm la capete), taie miezul în lung cu un cuțit mic, desfă puțin și toarnă sosul înăuntru."
+    en: "Take it out, slit it lengthways down the middle (leaving 1 to 1.5 cm at each end), score the flesh with a small knife, open it a little and spoon in the sauce."
+    timer_min: 0
+  - ro: "Mai coace 4-7 minute la 200 °C și servește."
+    en: "Roast for 4 to 7 minutes more at 200 °C and serve."
+    timer_min: 7
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

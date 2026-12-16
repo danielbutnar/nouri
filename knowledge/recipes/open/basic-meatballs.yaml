@@ -1,0 +1,58 @@
+# From based.cooking (basic-meatballs), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: basic-meatballs
+name: {ro: "Chiftele la cuptor cu parmezan și ierburi", en: "Baked beef and pork meatballs"}
+subtitle: {ro: "Chiftele din carne de vită și de porc, rumenite în tigaie și terminate la cuptor", en: "Beef and pork meatballs, browned in a pan and finished in the oven"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/basic-meatballs/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by john-hubberts (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Frying oil (1-2 tbsp in the steps) counted as 1.5 tablespoons of sunflower oil; salt and pepper given as amounts."
+    - "Basil read as dried basil, as in the other dried herbs of the list."
+    - "Core temperature raised from the source's 60 °C to 71 °C, the safe temperature for minced meat (safety rule 0003)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-25. No ratings."}
+servings: 4
+minutes: 45
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, oven]
+ingredients:
+  - {food: ciqual:6254, taxon: beef-mince, shop: beef-mince, g: 454, measure: {value: 454, unit: g}, name: {ro: "carne tocată de vită", en: "minced beef"}, optional: false}
+  - {food: ciqual:28001, taxon: pork-mince, shop: pork-mince, g: 454, measure: {value: 454, unit: g}, name: {ro: "carne tocată de porc", en: "minced pork"}, optional: false}
+  - {food: ciqual:7500, taxon: breadcrumbs, shop: breadcrumbs, g: 54, measure: {value: 0.5, unit: cup}, name: {ro: "pesmet", en: "breadcrumbs"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 82.4, measure: {value: 80, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 40, measure: {value: 0.25, unit: cup}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 50, measure: {value: 1, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 42, measure: {value: 0.5, unit: cup}, name: {ro: "parmezan", en: "Parmesan"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 19.8, measure: {value: 0.33, unit: cup}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 13.5, measure: {value: 2, unit: tbsp}, name: {ro: "fulgi de ardei iute", en: "chilli flakes"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 6, measure: {value: 2, unit: tbsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
+  - {food: ciqual:11036, taxon: rosemary, shop: dried-herbs, g: 4.5, measure: {value: 1, unit: tbsp}, name: {ro: "rozmarin", en: "rosemary"}, optional: false}
+  - {food: ciqual:11032, taxon: basil, shop: dried-herbs, g: 2.2, measure: {value: 1, unit: tbsp}, name: {ro: "busuioc uscat", en: "dried basil"}, optional: false}
+  - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 9.8, measure: {value: 1, unit: tbsp}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 20.7, measure: {value: 1.5, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 200 °C."
+    en: "Heat the oven to 200 °C."
+    timer_min: 0
+  - ro: "Pune toate ingredientele, în afară de ulei, într-un bol și amestecă-le bine cu mâna."
+    en: "Put all the ingredients except the oil in a bowl and mix them well by hand."
+    timer_min: 0
+  - ro: "Formează 16-20 de chiftele, presând carnea bine în palme și apoi rulând-o. Așază-le pe o tavă, ideal pe un grătar."
+    en: "Shape 16 to 20 meatballs, pressing the meat firmly in your hands and then rolling it. Set them on a baking tray, ideally on a rack."
+    timer_min: 0
+  - ro: "Încinge uleiul într-o tigaie mare la foc mediu-mare și rumenește chiftelele pe rând: 2-3 minute pe o parte, întoarce-le o dată, încă 2-3 minute, apoi pune-le înapoi pe tavă. Nu-i nimic dacă își pierd puțin forma."
+    en: "Heat the oil in a large pan over medium-high heat and brown the meatballs in batches: 2 to 3 minutes on one side, turn once, 2 to 3 minutes more, then put them back on the tray. It is fine if they lose a little of their shape."
+    timer_min: 6
+  - ro: "Dă tava la cuptor până când chiftelele au 71 °C în mijloc (cam 20 de minute pentru chiftele mari) și sunt pătrunse complet. Servește-le cu paste sau cu sos de roșii."
+    en: "Bake until the meatballs reach 71 °C in the middle (about 20 minutes for large ones) and are cooked right through. Serve with pasta or tomato sauce."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

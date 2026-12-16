@@ -1,0 +1,49 @@
+# From HowToCook (vegetable_dish/西葫芦炒鸡蛋/西葫芦炒鸡蛋.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: courgette-and-egg-stir-fry
+name: {ro: "Dovlecei călăi cu ou și roșie", en: "Courgette and egg stir-fry"}
+subtitle: {ro: "Dovlecel înăbușit cu roșie și bucăți de ou, de mâncat cu orez", en: "Courgette softened with tomato and pieces of egg, eaten with rice"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E8%91%AB%E8%8A%A6%E7%82%92%E9%B8%A1%E8%9B%8B/%E8%A5%BF%E8%91%AB%E8%8A%A6%E7%82%92%E9%B8%A1%E8%9B%8B.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Oil given as 15 ml (the middle of 10-20 ml)."
+    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 15
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 500, measure: {value: 500, unit: g}, name: {ro: "dovlecel", en: "courgette"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 100, measure: {value: 100, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: true}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Spală roșia și taie-o bucăți mici."
+    en: "Wash the tomato and cut it into small pieces."
+    timer_min: 0
+  - ro: "Spală dovlecelul și taie-l romburi de circa 4 cm."
+    en: "Wash the courgette and cut it into diamonds of about 4 cm."
+    timer_min: 0
+  - ro: "Bate cele trei ouă într-un bol."
+    en: "Beat the three eggs in a bowl."
+    timer_min: 0
+  - ro: "Încinge jumătate din ulei, toarnă ouăle și amestecă până se întăresc complet; rupe-le în bucăți cu spatula și scoate-le într-un bol."
+    en: "Heat half the oil, pour in the eggs and stir until completely set; break them into pieces with the spatula and take them out into a bowl."
+    timer_min: 2
+  - ro: "Pune restul de ulei și călește roșia până se înmoaie. Adaugă dovlecelul, amestecă, pune sarea, dă focul mic și lasă 4-5 minute."
+    en: "Add the rest of the oil and soften the tomato. Add the courgette, stir, add the salt, turn the heat down and leave for 4 to 5 minutes."
+    timer_min: 5
+  - ro: "Pune ouăle înapoi, amestecă 15 secunde la foc mediu și servește."
+    en: "Return the eggs, stir for 15 seconds over medium heat and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

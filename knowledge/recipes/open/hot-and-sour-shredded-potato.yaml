@@ -1,0 +1,55 @@
+# From HowToCook (vegetable_dish/酸辣土豆丝.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: hot-and-sour-shredded-potato
+name: {ro: "Cartofi tăiați fâșii, acri și iuți", en: "Hot and sour shredded potatoes"}
+subtitle: {ro: "Fâșii subțiri de cartof călite iute cu ardei, usturoi și oțet, care rămân crocante", en: "Thin potato strips stir-fried with peppers, garlic and vinegar, still crunchy"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%85%B8%E8%BE%A3%E5%9C%9F%E8%B1%86%E4%B8%9D.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Written for 2 servings (the source gives one)."
+    - "Chinese black vinegar replaced by wine vinegar, which is sold everywhere in Romania."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Green and red peppers given as bell peppers; the dried chillies as dried chilli flakes."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 20
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan, grater]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 480, measure: {value: 480, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 40, measure: {value: 8, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ardei (unul verde, unul roșu)", en: "bell peppers (one green, one red)"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 3, measure: {value: 3, unit: g}, name: {ro: "ardei iute uscat", en: "dried chillies"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 30, measure: {value: 2, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 11, measure: {value: 10, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 20.2, measure: {value: 20, unit: ml}, name: {ro: "oțet", en: "vinegar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 23, measure: {value: 25, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+steps:
+  - ro: "Curăță cartofii și taie-i fâșii cât mai subțiri și lungi (sau dă-i pe răzătoarea pentru fâșii)."
+    en: "Peel the potatoes and cut them into strips as thin and long as you can (or use a julienne grater)."
+    timer_min: 0
+  - ro: "Spală fâșiile în apă rece până iese tot amidonul, apoi opărește-le 10 secunde și scurge-le bine."
+    en: "Rinse the strips in cold water until all the starch is gone, then blanch them for 10 seconds and drain well."
+    timer_min: 1
+  - ro: "Taie ceapa verde mărunt, toacă usturoiul și împarte-l în două, rupe ardeiul iute uscat și taie ardeii fâșii."
+    en: "Chop the spring onion, chop the garlic and split it into two halves, break up the dried chillies and cut the peppers into strips."
+    timer_min: 0
+  - ro: "Încinge uleiul la foc mic și călește partea albă a cepei verzi, jumătate din usturoi și ardeiul iute uscat până miros frumos."
+    en: "Heat the oil over low heat and fry the white part of the spring onion, half the garlic and the dried chillies until fragrant."
+    timer_min: 1
+  - ro: "Adaugă ardeii, amestecă de câteva ori, apoi cartofii, și călește până își schimbă culoarea."
+    en: "Add the peppers, stir a few times, then the potatoes, and stir-fry until they change colour."
+    timer_min: 3
+  - ro: "Adaugă sosul de soia, oțetul, restul de usturoi și sarea și amestecă repede. Presară restul de ceapă verde și servește."
+    en: "Add the soy sauce, vinegar, the rest of the garlic and the salt and toss quickly. Scatter over the rest of the spring onion and serve."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

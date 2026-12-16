@@ -58,6 +58,7 @@ LLM cannot judge taste (q2 summary 2); the source's taste evidence is what `qual
 | Source | Licence (read at source) | Taste evidence (`quality.signal`) | Where it goes | Importer |
 |---|---|---|---|---|
 | based.cooking (github.com/LukeSmithxyz/based.cooking) | Unlicense (LICENSE.md, read 2026-12-16) | `editor-curated`: accepted after review by the maintainer ("good traditional and substantial food") | `open/` (repo, public build) | `tool/recipes/based_cooking_import.dart` |
+| HowToCook (github.com/Anduin2017/HowToCook), Chinese home cooking with grams per serving | Unlicense (LICENSE, read 2026-12-16) | `editor-curated`: merged after pull-request review by the maintainers | `open/` (repo, public build) | none: drafted by hand from the Markdown (amounts are formulas per serving), checked against the same filter |
 | open-recipe-corpus, Polish Wikibooks records (github.com/Rippy1911/open-recipe-corpus) | CC BY-SA 4.0 (LICENSE-DATA.md) | `community-wiki`: Wikibooks page edited by its community, corpus validation | private store only | `tool/recipes/open_recipe_corpus_import.dart` |
 | Romanian Wikibooks, *Carte de bucate* (ro.wikibooks.org) | CC BY-SA 4.0 | `community-wiki`: page history (edits, editors, first edit) read through the API | private store only | `tool/recipes/ro_wikibooks_import.dart` |
 | UniTools, English Wikibooks | CC BY-SA 4.0 | community / editorial | private store only | not built yet |
@@ -105,6 +106,28 @@ sauerkraut stand-in leaves the brine's salt uncounted, so those recipes show sal
 Wikibooks answered HTTP 429 (too many requests) from this network again, so no Romanian page was added in this
 batch. Polish "bulion" means stock, but the map's "bulion" is the Romanian tomato paste: a Polish draft that says
 "bulion" alone must be corrected by hand (done in `pl-zupa-marchwiowa-z-curry`).
+
+## Batch b (2026-12-16): weeknight dinners
+
+50 more permissive recipes in `open/`: **21 from based.cooking** and **29 from HowToCook**, mostly dinners ready in 40
+minutes or less (stir-fries, egg dishes, pasta, soups), plus a few breakfasts, a Lenten tomato sauce and a flatbread.
+HowToCook was read at commit d9766cb; only dishes whose ingredients are sold everywhere in Romania were taken, and
+every swap is recorded in `source.changes` (ordinary soy sauce for Chinese light and dark soy, wine vinegar for black
+vinegar, leek for Chinese long onion; oyster sauce, Chinese cooking wine, sesame oil, five-spice and fermented beans
+left out). HowToCook amounts are per serving; they were multiplied out and the source's own servings kept.
+
+The filter was applied by hand for HowToCook (no importer: its amounts are formulas in Chinese prose) and for
+based.cooking recipes whose list the importer cannot parse ("Spaghetti: 320 g", typos such as "White whine"): complete
+amounts (only seasonings, herbs and water to taste; a frying fat the steps use but the list omits is counted at a stated
+amount and recorded, as in the launch batch), at least 3 real steps, every ingredient through `ingredient_map.yaml`,
+sold everywhere in Romania, and no near-duplicate of a kept recipe. Recipes with a listed fat but no amount for it
+(Spanish tortilla, menemen, rösti, ...) were left out. Safety changes (0003): minced meat cooked to 71 °C, fried eggs
+cooked until set; carbonara, soft scrambled eggs and the wine sauté are marked not safe in pregnancy.
+
+New map entries: broccoli, cauliflower, canned mushrooms, pork loin, pork chop, lean beef topside, cooked ham, cooked
+chicken. New shopping classes: `broccoli`, `cauliflower`, `pork-loin`, `ham` (with monitor mappings and test
+examples). Every recipe here is "checked, not yet cooked"; the translations are an LLM's, not yet read by a native
+speaker.
 
 ## How to add a recipe
 

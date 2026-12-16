@@ -1,0 +1,42 @@
+# From HowToCook (vegetable_dish/蒜蓉炒芹菜/蒜蓉炒芹菜.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: garlic-celery-stir-fry
+name: {ro: "Țelină apio călită cu usturoi", en: "Celery stir-fried with garlic"}
+subtitle: {ro: "Bețe de țelină călite 30 de secunde, să rămână verzi și crocante; garnitură", en: "Celery sticks stir-fried for 30 seconds so they stay green and crunchy; a side dish"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%92%9C%E8%93%89%E7%82%92%E8%8A%B9%E8%8F%9C/%E8%92%9C%E8%93%89%E7%82%92%E8%8A%B9%E8%8F%9C.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Chinese celery replaced by ordinary celery stalks (țelină apio)."
+    - "Lard replaced by sunflower oil, which keeps the dish fit for oil-allowed fast days."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 10
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 300, measure: {value: 300, unit: g}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 2, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Rupe majoritatea frunzelor de țelină. Dacă tulpinile sunt groase, despică-le pe lung, apoi taie-le bucăți de cel mult 5 cm. Scutură-le bine de apă."
+    en: "Pull off most of the celery leaves. Split thick stalks lengthways, then cut into pieces no longer than 5 cm. Shake them as dry as you can."
+    timer_min: 0
+  - ro: "Toacă usturoiul."
+    en: "Chop the garlic."
+    timer_min: 0
+  - ro: "Încinge uleiul, presară sarea, apoi usturoiul și călește-l la foc mic 10 secunde."
+    en: "Heat the oil, sprinkle in the salt, then the garlic, and fry it over low heat for 10 seconds."
+    timer_min: 0
+  - ro: "Dă focul mare, pune țelina și călește repede 30 de secunde; scoate-o imediat, cât e verde și crocantă."
+    en: "Turn the heat to high, add the celery and stir-fry quickly for 30 seconds; take it out at once, while it is green and crisp."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

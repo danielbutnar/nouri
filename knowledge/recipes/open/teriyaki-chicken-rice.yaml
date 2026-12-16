@@ -1,0 +1,58 @@
+# From HowToCook (staple/照烧鸡腿饭.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: teriyaki-chicken-rice
+name: {ro: "Pulpe de pui teriyaki cu orez și legume", en: "Teriyaki chicken thighs with rice"}
+subtitle: {ro: "Pulpe dezosate, rumenite și glasate cu soia și miere, peste orez, cu broccoli și morcov", en: "Boned thighs browned and glazed with soy and honey, over rice with broccoli and carrot"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/staple/%E7%85%A7%E7%83%A7%E9%B8%A1%E8%85%BF%E9%A5%AD.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Chinese cooking wine left out: it is not sold in ordinary Romanian shops, and leaving it out keeps the dish free of alcohol."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "The source's 500 g of legs (about 3) counted as 375 g of boned meat; cooked rice given as 350 g (300-400 g); oil as 20 ml (15-25 ml)."
+    - "The batch (for 1-2 people) written as 2 servings."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 40
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 375, measure: {value: 375, unit: g}, name: {ro: "pulpe de pui dezosate (din circa 500 g de pulpe)", en: "boned chicken legs (from about 500 g of legs)"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 46.2, measure: {value: 42, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:31008, taxon: honey, shop: honey, g: 21.3, measure: {value: 15, unit: ml}, name: {ro: "miere", en: "honey"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 10, measure: {value: 10, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2.5, measure: {value: 2.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:20057, taxon: broccoli, shop: broccoli, g: 50, measure: {value: 50, unit: g}, name: {ro: "broccoli", en: "broccoli"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 50, measure: {value: 50, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 10, measure: {value: 10, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 30, measure: {value: 30, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:9104, taxon: rice, shop: rice, g: 350, measure: {value: 350, unit: g}, name: {ro: "orez fiert", en: "cooked rice"}, optional: false}
+steps:
+  - ro: "Dezosează pulpele: cu pielea în jos, crestează carnea de-a lungul osului, desprinde-o cu degetele și scoate osul."
+    en: "Bone the legs: skin side down, cut along the bone, push the meat away with your fingers and pull the bone out."
+    timer_min: 0
+  - ro: "Freacă pulpele cu piperul, sarea și ghimbirul tăiat felii și lasă-le 5 minute. Într-un bol amestecă sosul de soia, mierea și apa."
+    en: "Rub the legs with the pepper, salt and sliced ginger and leave for 5 minutes. In a bowl, mix the soy sauce, honey and water."
+    timer_min: 5
+  - ro: "Opărește broccoli și morcovul tăiate bucăți 1-2 minute, până se fierb, și scoate-le."
+    en: "Blanch the broccoli and carrot, cut into pieces, for 1 to 2 minutes until cooked, and lift them out."
+    timer_min: 2
+  - ro: "Încinge 15 ml de ulei și prăjește usturoiul strivit până miroase. Pune pulpele și rumenește-le pe ambele părți la foc mediu-mic; adaugă restul de ulei dacă tigaia e prea uscată."
+    en: "Heat 15 ml of the oil and fry the crushed garlic until fragrant. Add the legs and brown them on both sides over medium-low heat; add the rest of the oil if the pan is too dry."
+    timer_min: 8
+  - ro: "Toarnă sosul, acoperă și lasă la foc mic 5-10 minute, până puiul e pătruns și sosul s-a îngroșat și face bule."
+    en: "Pour in the sauce, cover and cook over low heat for 5 to 10 minutes, until the chicken is cooked through and the sauce is thick and bubbling."
+    timer_min: 10
+  - ro: "Taie puiul felii, așază-l pe orez cu legumele și toarnă sosul din tigaie deasupra."
+    en: "Slice the chicken, lay it on the rice with the vegetables and spoon the sauce from the pan over it."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

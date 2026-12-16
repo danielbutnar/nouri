@@ -1,0 +1,47 @@
+# From based.cooking (carbonara), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: carbonara
+name: {ro: "Spaghete carbonara", en: "Spaghetti carbonara"}
+subtitle: {ro: "Spaghete cu gălbenușuri, brânză și bacon afumat", en: "Spaghetti with egg yolks, cheese and smoked pancetta"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/carbonara/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Peter Piontek, Ladislao Blanchi (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Smoked bacon used for the guanciale or smoked pancetta; the cheese (35 g in the steps) counted as Parmesan."
+    - "Marked not safe in pregnancy: the yolks are only warmed by the pasta, not cooked (safety rule 0003)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-11. No ratings."}
+servings: 4
+minutes: 30
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 320, measure: {value: 320, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 90, measure: {value: 5, unit: piece}, name: {ro: "gălbenuș", en: "egg yolk"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 150, measure: {value: 150, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
+  - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 35, measure: {value: 35, unit: g}, name: {ro: "parmezan", en: "Parmesan"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Sparge ouăle și pune doar gălbenușurile într-un bol. Adaugă cam 35 g de brânză rasă și, dacă vrei, puțin piper."
+    en: "Crack the eggs and put only the yolks in a bowl. Add about 35 g of grated cheese and, if you like, a little pepper."
+    timer_min: 0
+  - ro: "Fierbe pastele în apă sărată mai puțin decât de obicei, cu un minut mai puțin decât scrie pe pachet."
+    en: "Boil the pasta in water salted less than usual, one minute less than the packet says."
+    timer_min: 10
+  - ro: "Prăjește baconul tăiat cubulețe la foc mic spre mediu până se rumenește pe margini, dar rămâne moale în interior."
+    en: "Fry the diced bacon over low to medium heat until crisp at the edges but still chewy inside."
+    timer_min: 8
+  - ro: "Bate gălbenușurile cu brânza cu o furculiță până devin complet lichide."
+    en: "Beat the yolks and cheese with a fork until completely liquid."
+    timer_min: 0
+  - ro: "Scurge pastele și pune-le în bolul cu ou. Amestecă continuu ca oul să îmbrace pastele, apoi adaugă baconul și cât vrei din grăsimea din tigaie. Servește imediat, cu brânză și piper deasupra."
+    en: "Drain the pasta and tip it into the bowl with the egg. Keep stirring so the egg coats the pasta, then add the bacon and as much of the fat from the pan as you like. Serve at once with more cheese and pepper on top."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

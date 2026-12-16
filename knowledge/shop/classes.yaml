@@ -229,6 +229,20 @@ classes:
     typical_packs: [{label: "punnet", size: {value: 500, unit: g}}, {label: "punnet", size: {value: 250, unit: g}}]
     grams_per_piece: 20
     monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['ciuperc.*(champignon|albe|brune)', '\bchampignon'], exclude: ['conserv', 'marinat', 'congelat', 'sos'], size_from_name: true}
+  - id: broccoli
+    name: {ro: "Broccoli", en: "Broccoli"}
+    aisle: produce
+    perishable: true
+    typical_packs: [{label: "loose", size: {value: 1, unit: piece}}, {label: "frozen bag", size: {value: 450, unit: g}}]
+    grams_per_piece: 300
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE', 'LEGUME > CONGELATE'], include: ['\bbroccoli\b'], exclude: ['supa', 'crema', 'piure', 'mix', 'amestec', 'conopida'], loose: kg, size_from_name: true}
+  - id: cauliflower
+    name: {ro: "Conopidă", en: "Cauliflower"}
+    aisle: produce
+    perishable: true
+    typical_packs: [{label: "loose", size: {value: 1, unit: piece}}, {label: "frozen bag", size: {value: 450, unit: g}}]
+    grams_per_piece: 600
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE', 'LEGUME > CONGELATE'], include: ['\bconopida\b'], exclude: ['supa', 'crema', 'piure', 'mix', 'amestec', 'broccoli'], loose: kg, size_from_name: true}
   - id: green-beans
     name: {ro: "Fasole verde", en: "Green beans"}
     aisle: frozen
@@ -651,6 +665,18 @@ classes:
     perishable: true
     typical_packs: [{label: "tray", size: {value: 1, unit: kg}}]
     monitor: {categories: ['CARNE > CARNE PROAPSPATA > PORC'], include: ['ceafa (de )?porc'], exclude: ['afumat'], loose: kg, size_from_name: true}
+  - id: pork-loin
+    name: {ro: "Cotlet sau mușchiuleț de porc", en: "Pork loin or chops"}
+    aisle: meat
+    perishable: true
+    typical_packs: [{label: "tray", size: {value: 500, unit: g}}, {label: "loose", size: {value: 1, unit: kg}}]
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > PORC'], include: ['cotlet (de )?porc', 'muschi(ulet)? (de )?porc'], exclude: ['afumat', 'pane', 'marinat', 'tocat'], loose: kg, size_from_name: true}
+  - id: ham
+    name: {ro: "Șuncă fiartă", en: "Cooked ham"}
+    aisle: meat
+    perishable: true
+    typical_packs: [{label: "sliced pack", size: {value: 200, unit: g}}, {label: "piece", size: {value: 500, unit: g}}]
+    monitor: {categories: ['MEZELURI > ALTELE'], include: ['\bsunca\b'], exclude: ['curcan', '\bpui\b', 'crud', 'uscat', 'afumat', 'vegetal'], size_from_name: true}
   - id: bacon
     name: {ro: "Bacon afumat", en: "Smoked bacon"}
     aisle: meat

@@ -1,0 +1,46 @@
+# From based.cooking (spaghetti-sauce), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: spaghetti-sauce
+name: {ro: "Sos de roșii cu usturoi și ulei de măsline, pentru paste", en: "Garlic and olive oil tomato sauce for pasta"}
+subtitle: {ro: "Sos de post, fiert încet trei sferturi de oră; o oală mare pentru zece porții", en: "A fast-day sauce simmered for three quarters of an hour; one big pot for ten servings"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/spaghetti-sauce/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Jimmy B (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The optional basil and chilli flakes, given without amounts, left out."
+    - "The four 28 oz cans of tomatoes written as 3.2 kg, the 6 oz can of tomato paste as 170 g; serve over pasta (not counted here)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2025-01-02. No ratings."}
+servings: 10
+minutes: 60
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 3175, measure: {value: 4, unit: can}, name: {ro: "roșii din conservă", en: "canned tomatoes"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 170, measure: {value: 170, unit: g}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 60, measure: {value: 12, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 165.6, measure: {value: 0.75, unit: cup}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Curăță usturoiul și toacă-l mărunt."
+    en: "Peel and finely chop the garlic."
+    timer_min: 0
+  - ro: "Încinge jumătate de cană de ulei de măsline într-o oală mare la foc mic spre mediu și călește usturoiul până se aurește și miroase frumos."
+    en: "Heat half a cup of the olive oil in a large pot over low to medium heat and cook the garlic until golden and fragrant."
+    timer_min: 3
+  - ro: "Adaugă pasta de tomate și cele 4 conserve de roșii și adu la fierbere ușoară."
+    en: "Add the tomato paste and the 4 cans of tomatoes and bring to a simmer."
+    timer_min: 5
+  - ro: "Fierbe fără capac 45 de minute, amestecând din când în când."
+    en: "Cook uncovered for 45 minutes, stirring now and then."
+    timer_min: 45
+  - ro: "Adaugă un vârf de cuțit de sare și restul de sfert de cană de ulei de măsline."
+    en: "Add a pinch of salt and the remaining quarter cup of olive oil."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

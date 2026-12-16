@@ -1,0 +1,49 @@
+# From HowToCook (vegetable_dish/虎皮青椒/虎皮青椒.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: blistered-green-peppers
+name: {ro: "Ardei verzi «cu pielea de tigru»", en: "Tiger-skin blistered peppers"}
+subtitle: {ro: "Ardei verzi rumeniți până fac încrețituri, în sos dulce-acrișor de soia; garnitură", en: "Green peppers fried until wrinkled, in a sweet-sour soy sauce; a side dish"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%99%8E%E7%9A%AE%E9%9D%92%E6%A4%92/%E8%99%8E%E7%9A%AE%E9%9D%92%E6%A4%92.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Chinese black vinegar replaced by wine vinegar, which is sold everywhere in Romania."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "The batch written as 2 side servings; garlic given as 3 cloves (2-3)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 15
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 5, unit: piece}, name: {ro: "ardei verzi lungi", en: "long green peppers"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 15, measure: {value: 15, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 16.5, measure: {value: 15, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 15.2, measure: {value: 15, unit: ml}, name: {ro: "oțet", en: "vinegar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Scoate cotoarele ardeilor și spală-i. Taie fiecare ardei pe lung în 3-4 fâșii."
+    en: "Remove the pepper stalks and wash the peppers. Cut each lengthways into 3 or 4 strips."
+    timer_min: 0
+  - ro: "Toacă usturoiul mărunt și pune-l într-o cană cu uleiul. Într-un bol amestecă zahărul, sosul de soia, oțetul și sarea."
+    en: "Finely chop the garlic and put it in a cup with the oil. In a bowl, mix the sugar, soy sauce, vinegar and salt."
+    timer_min: 0
+  - ro: "Toarnă uleiul cu usturoi în tigaie, încinge-l la foc mediu și întinde ardeii într-un singur strat."
+    en: "Pour the garlic oil into the pan, heat it over medium heat and lay the peppers in a single layer."
+    timer_min: 0
+  - ro: "Apasă ardeii cu spatula și întoarce-i la timp; după cam 2 minute, când coaja face încrețituri, toarnă sosul."
+    en: "Press the peppers with the spatula and turn them when needed; after about 2 minutes, when the skins wrinkle, pour in the sauce."
+    timer_min: 2
+  - ro: "Mărește focul, mai amestecă 30 de secunde și servește."
+    en: "Turn up the heat, toss for 30 seconds more and serve."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
