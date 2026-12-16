@@ -43,7 +43,7 @@ void main() {
       const auth = LocalOnlyAuthRepository();
       expect(auth.available, isFalse);
       expect(auth.status, isA<LocalOnly>());
-      expect(await auth.signInWithGoogle(), SignInResult.unavailable);
+      expect(await auth.signInWithGoogle('token'), SignInResult.unavailable);
       expect(await auth.signInWithEmail(email: 'a@b.c', password: 'x'), SignInResult.unavailable);
       await auth.signOut();
       expect(auth.status, isA<LocalOnly>());

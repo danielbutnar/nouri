@@ -1,0 +1,649 @@
+// Sync in the app (phase 5 spec, "Sync" and "Consent"): when the person is
+// signed in and has switched sync on, the A2 engine pulls and pushes their
+// records in the background. It runs on app start, a few seconds after each
+// save (debounced), when the app comes back to the front, and on a slow
+// timer; never on the UI's path, and never while sync is off.
+//
+// Each run first asks Firebase Auth whether the account still exists (a
+// deleted account's id token keeps working for up to an hour, and a sync in
+// that hour would write the person's data back under a deleted account),
+// then reads the account's consent (so every device's switches agree; review
+// of A2), then syncs. Withdrawing consent deletes the server copy; deleting
+// the account deletes everything on the server first, then the sign-in.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nouri_sync/nouri_sync.dart';
+
+import '../../features/account/account_state.dart';
+import '../../features/account/firebase_auth_repository.dart';
+import '../../design/design.dart';
+import '../storage/records.dart';
+import 'record_versions.dart';
+import 'sync_config.dart';
+import 'sync_storage.dart';
+
+/// What sync is doing on this device.
+enum SyncPhase {
+  /// Not signed in, or sync is switched off.
+  off,
+
+  /// In sync (as of [SyncState.lastSynced]).
+  idle,
+  syncing,
+
+  /// No connection; it tries again by itself.
+  offline,
+
+  /// Something went wrong; [SyncState.problem] says what. It tries again.
+  error,
+}
+
+/// Something the person should hear about once.
+enum AccountNotice {
+  /// The account was deleted from another device; the synced copy was removed from this phone.
+  accountGone,
+
+  /// The sign-in on this phone ended (signed out elsewhere, password changed); the data stays here.
+  sessionEnded,
+
+  /// Sync was switched off on another device; this phone keeps its copy.
+  syncOffElsewhere,
+
+  /// This phone deleted the account.
+  accountDeleted,
+}
+
+@immutable
+class SyncState {
+  const SyncState({
+    this.configured = false,
+    this.consent = SyncConsent.off,
+    this.deviceOn = false,
+    this.consentKnown = false,
+    this.phase = SyncPhase.off,
+    this.lastSynced,
+    this.problem,
+    this.notice,
+  });
+
+  /// The build has a backend (`NOURI_FIREBASE` set).
+  final bool configured;
+
+  /// The account's sync choices, as last read from the server.
+  final SyncConsent consent;
+
+  /// The person said yes to syncing on this phone.
+  final bool deviceOn;
+
+  /// [consent] was read from the server at least once for the signed-in account.
+  final bool consentKnown;
+  final SyncPhase phase;
+  final DateTime? lastSynced;
+  final String? problem;
+  final AccountNotice? notice;
+
+  /// This phone syncs.
+  bool get active => deviceOn && consent.everyday;
+
+  SyncState copyWith({
+    SyncConsent? consent,
+    bool? deviceOn,
+    bool? consentKnown,
+    SyncPhase? phase,
+    DateTime? lastSynced,
+    String? problem,
+    bool clearProblem = false,
+    AccountNotice? notice,
+    bool clearNotice = false,
+  }) => SyncState(
+    configured: configured,
+    consent: consent ?? this.consent,
+    deviceOn: deviceOn ?? this.deviceOn,
+    consentKnown: consentKnown ?? this.consentKnown,
+    phase: phase ?? this.phase,
+    lastSynced: lastSynced ?? this.lastSynced,
+    problem: clearProblem ? null : (problem ?? this.problem),
+    notice: clearNotice ? null : (notice ?? this.notice),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is SyncState &&
+      other.configured == configured &&
+      other.consent == consent &&
+      other.deviceOn == deviceOn &&
+      other.consentKnown == consentKnown &&
+      other.phase == phase &&
+      other.lastSynced == lastSynced &&
+      other.problem == problem &&
+      other.notice == notice;
+
+  @override
+  int get hashCode => Object.hash(configured, consent, deviceOn, consentKnown, phase, lastSynced, problem, notice);
+
+  @override
+  String toString() =>
+      'SyncState(${phase.name}, consent: $consent, deviceOn: $deviceOn, last: $lastSynced, problem: $problem, '
+      'notice: $notice)';
+}
+
+/// Shown wherever the person is when another device deleted the account.
+const accountGoneToast = 'Your account was deleted on another device, so its synced data is removed from this phone.';
+
+/// Shown when the sign-in on this phone ended by itself.
+const sessionEndedToast = 'You are signed out on this phone. Your data is still here; sign in again in Me.';
+
+/// How an account action that needs the server ended.
+enum SyncActionResult { done, offline, failed }
+
+/// Opens the server side of an account: `users/{uid}` and its records.
+typedef SyncAccountOpener = SyncAccount Function(String uid, String device);
+
+/// The server side of the signed-in account. Tests override it with [MemorySyncAccount]s.
+final syncAccountOpenerProvider = Provider<SyncAccountOpener>((ref) {
+  final config = ref.watch(firebaseConfigProvider);
+  final auth = ref.watch(authRepositoryProvider);
+  return (uid, device) {
+    if (auth is! FirebaseAuthRepository) throw StateError('Sync needs Firebase sign-in.');
+    // The id token is read from the repository's current client at each request (re-authentication swaps it).
+    final client = FirestoreClient(config, idToken: () => auth.client.idToken());
+    return FirestoreSyncAccount(client, uid: uid, device: device);
+  };
+});
+
+/// When sync runs. Tests replace the timers.
+class SyncTiming {
+  const SyncTiming({
+    this.debounce = const Duration(seconds: 3),
+    this.maxDelay = const Duration(seconds: 30),
+    this.interval = const Duration(minutes: 15),
+    this.retryDelay = const Duration(seconds: 10),
+    this.timerFactory,
+  });
+
+  final Duration debounce;
+  final Duration maxDelay;
+  final Duration interval;
+  final Duration retryDelay;
+  final TimerFactory? timerFactory;
+}
+
+final syncTimingProvider = Provider<SyncTiming>((ref) => const SyncTiming());
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
+
+class SyncController extends Notifier<SyncState> {
+  SyncStorage? _storage;
+  AuthRepository? _auth;
+  SyncEngine? _engine;
+  SyncScheduler? _scheduler;
+  SyncAccount? _account;
+  String? _uid;
+  AppLifecycleListener? _lifecycle;
+  Future<void>? _opening;
+
+  /// A deliberate sign-out or deletion is under way: the session ending is not news.
+  bool _leaving = false;
+
+  @override
+  SyncState build() {
+    final config = ref.watch(firebaseConfigProvider);
+    if (!config.enabled) return const SyncState();
+    final storage = ref.watch(syncStorageProvider);
+    final auth = ref.watch(authRepositoryProvider);
+    _storage = storage;
+    _auth = auth;
+    ref.watch(syncAccountOpenerProvider);
+    ref.watch(syncTimingProvider);
+    final subscription = auth.changes.listen(_onAuthChange);
+    _lifecycle = AppLifecycleListener(onResume: poke, onShow: poke);
+    ref.onDispose(() {
+      subscription.cancel();
+      _lifecycle?.dispose();
+      _close();
+    });
+    final saved = storage.readAccountJson('sync') ?? const {};
+    final initial = SyncState(
+      configured: true,
+      consent: SyncConsent(everyday: saved['everyday'] == true, health: saved['health'] == true),
+      deviceOn: saved['deviceOn'] == true,
+      lastSynced: DateTime.tryParse('${saved['lastSynced']}'),
+    );
+    final status = auth.status;
+    if (status is SignedIn) {
+      // After build returns: the engine reads [state].
+      final opened = Completer<void>();
+      _opening = opened.future;
+      scheduleMicrotask(() => opened.complete(_open(status.uid).catchError(_report)));
+    }
+    return initial;
+  }
+
+  // ---- lifecycle ----
+
+  Future<void> _open(String uid) async {
+    if (_uid == uid) return;
+    _close();
+    _uid = uid;
+    final storage = _storage!;
+    // Bases belong to one account: signing in as someone else starts from none.
+    if (storage.readAccount('metaUid') != uid) {
+      await clearStore(storage.meta);
+      await storage.writeAccount('metaUid', uid);
+      if (storage.readAccount('syncUid') != uid) {
+        await storage.writeAccount('sync', null);
+        state = SyncState(configured: true, notice: state.notice);
+      }
+    }
+    await storage.writeAccount('syncUid', uid);
+    final device = await storage.deviceName();
+    if (_uid != uid) return; // Signed out or switched while opening.
+    final account = _account = ref.read(syncAccountOpenerProvider)(uid, device);
+    _engine = SyncEngine(
+      remote: account.records,
+      store: storage.syncStore,
+      policy: SyncPolicy.nouri(versions: appRecordVersions),
+      consent: state.active ? state.consent : SyncConsent.off,
+    );
+    final timing = ref.read(syncTimingProvider);
+    _scheduler = SyncScheduler(
+      run: _tick,
+      debounce: timing.debounce,
+      maxDelay: timing.maxDelay,
+      interval: timing.interval,
+      retryDelay: timing.retryDelay,
+      timerFactory: timing.timerFactory,
+      onReport: _onReport,
+    )..start();
+  }
+
+  void _close() {
+    _scheduler?.stop();
+    _scheduler = null;
+    _engine = null;
+    _account = null;
+    _uid = null;
+  }
+
+  void _onAuthChange(AccountStatus status) {
+    if (status is SignedIn) {
+      if (status.uid != _uid) _opening = _open(status.uid).catchError(_report);
+    } else if (_uid != null && !_leaving) {
+      // The session ended by itself (a refresh failed): find out why.
+      unawaited(_scheduler?.syncNow());
+    }
+  }
+
+  /// Resolves once sync is set up for the account that just signed in.
+  Future<void> ready() {
+    final status = _auth?.status;
+    if (status is SignedIn && status.uid != _uid) _opening = _open(status.uid).catchError(_report);
+    return _opening ?? Future<void>.value();
+  }
+
+  /// A record was saved on this device ([SyncingUserDataRepository]).
+  void onLocalWrite(String key) {
+    final engine = _engine;
+    if (engine == null || !state.active) return;
+    unawaited(engine.markDirty(key).catchError((Object e) => debugPrint('Nouri: sync could not mark $key ($e)')));
+    _scheduler?.poke();
+  }
+
+  /// App opened, focused or resumed.
+  void poke() => _scheduler?.poke();
+
+  // ---- one run ----
+
+  Future<SyncReport> _tick() async {
+    final engine = _engine;
+    final account = _account;
+    final auth = _auth;
+    if (engine == null || account == null || auth == null) return const SyncReport(SyncOutcome.signedOut);
+    final uid = _uid;
+    if (state.active) _set(state.copyWith(phase: SyncPhase.syncing));
+    final checked = await _check(auth);
+    if (checked != null) return checked;
+    if (_uid != uid) return const SyncReport(SyncOutcome.signedOut);
+
+    final SyncConsent consent;
+    try {
+      consent = await account.readConsent();
+    } on Object catch (e) {
+      final offline = e is FirestoreException && e.kind == FirestoreErrorKind.network;
+      _set(
+        state.copyWith(
+          phase: !state.active ? SyncPhase.off : (offline ? SyncPhase.offline : SyncPhase.error),
+          problem: offline ? null : '$e',
+        ),
+      );
+      return SyncReport(offline ? SyncOutcome.offline : SyncOutcome.failed, error: e);
+    }
+    final wasActive = state.active;
+    var next = state.copyWith(consent: consent, consentKnown: true);
+    if (!consent.everyday) {
+      engine.consent = SyncConsent.off;
+      if (wasActive) {
+        // Switched off on another device: the server copy is gone; this phone keeps its own.
+        next = next.copyWith(deviceOn: false, notice: AccountNotice.syncOffElsewhere);
+      }
+      _set(next.copyWith(phase: SyncPhase.off, clearProblem: true));
+      await _save();
+      // Keeps the schedule (an ok outcome), so a deletion of the account elsewhere is still noticed.
+      return const SyncReport(SyncOutcome.ok);
+    }
+    if (!next.deviceOn) {
+      engine.consent = SyncConsent.off;
+      _set(next.copyWith(phase: SyncPhase.off));
+      await _save();
+      return const SyncReport(SyncOutcome.ok);
+    }
+    engine.consent = consent;
+    _set(next.copyWith(phase: SyncPhase.syncing));
+    final report = await engine.sync();
+    if (_uid != uid) return report;
+    if (report.outcome == SyncOutcome.signedOut || report.outcome == SyncOutcome.accountGone) {
+      // A request failed for want of a session: ask the server why.
+      return await _check(auth) ?? report;
+    }
+    _afterEngine(report);
+    return report;
+  }
+
+  /// Asks Firebase Auth about the account. Null when it is fine; otherwise handles what it found and returns the
+  /// run's report.
+  Future<SyncReport?> _check(AuthRepository auth) async {
+    switch (await auth.check()) {
+      case AccountCheck.ok:
+        return null;
+      case AccountCheck.gone:
+        await _accountGone();
+        return const SyncReport(SyncOutcome.accountGone);
+      case AccountCheck.signedOut:
+        await _sessionEnded();
+        return const SyncReport(SyncOutcome.signedOut);
+      case AccountCheck.offline:
+        _set(state.copyWith(phase: state.active ? SyncPhase.offline : SyncPhase.off));
+        return const SyncReport(SyncOutcome.offline);
+      case AccountCheck.failed:
+        _set(state.copyWith(phase: state.active ? SyncPhase.error : SyncPhase.off, problem: 'sign-in check failed'));
+        return const SyncReport(SyncOutcome.failed);
+    }
+  }
+
+  void _afterEngine(SyncReport report) {
+    if (report.changedLocally.isNotEmpty) {
+      // Every persisted slice reloads from the device store, so its next save starts from the merged record.
+      ref.invalidate(userRecordsProvider);
+    }
+    switch (report.outcome) {
+      case SyncOutcome.ok || SyncOutcome.conflictsLeft:
+        _set(
+          state.copyWith(
+            phase: report.outcome == SyncOutcome.ok ? SyncPhase.idle : SyncPhase.error,
+            lastSynced: report.outcome == SyncOutcome.ok ? DateTime.now() : null,
+            problem: report.outcome == SyncOutcome.ok ? null : 'changes from two devices still conflict',
+            clearProblem: report.outcome == SyncOutcome.ok,
+          ),
+        );
+      case SyncOutcome.offline:
+        _set(state.copyWith(phase: SyncPhase.offline));
+      case SyncOutcome.disabled:
+        _set(state.copyWith(phase: SyncPhase.off));
+      case SyncOutcome.signedOut || SyncOutcome.accountGone:
+        // Handled by [_tick]'s check; from an action, the next run finds it.
+        break;
+      case SyncOutcome.failed:
+        _set(state.copyWith(phase: SyncPhase.error, problem: '${report.error}'));
+    }
+    unawaited(_save());
+  }
+
+  /// A run that threw (the scheduler reports it as failed) must not leave the status at "Syncing…".
+  void _onReport(SyncReport report) {
+    if (report.outcome == SyncOutcome.failed && state.phase == SyncPhase.syncing) {
+      _set(state.copyWith(phase: SyncPhase.error, problem: '${report.error}'));
+    }
+  }
+
+  void _set(SyncState next) {
+    if (next != state) state = next;
+  }
+
+  Future<void> _save() async {
+    final storage = _storage;
+    if (storage == null) return;
+    await storage.writeAccount(
+      'sync',
+      jsonEncode({
+        'deviceOn': state.deviceOn,
+        'everyday': state.consent.everyday,
+        'health': state.consent.health,
+        'lastSynced': ?state.lastSynced?.toIso8601String(),
+      }),
+    );
+  }
+
+  // ---- account gone, session ended ----
+
+  Future<void> _accountGone() async {
+    final engine = _engine;
+    _leaving = true;
+    try {
+      _scheduler?.stop();
+      if (engine != null) {
+        final report = await engine.forgetSyncedData();
+        if (report.changedLocally.isNotEmpty) ref.invalidate(userRecordsProvider);
+      }
+      await _auth?.signOut();
+      await _forgetAccount();
+      _close();
+      state = const SyncState(configured: true, notice: AccountNotice.accountGone);
+      // Said wherever the person is: removing the synced profile sends them back to setup.
+      ref.read(toastProvider.notifier).show(accountGoneToast);
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  Future<void> _sessionEnded() async {
+    _leaving = true;
+    try {
+      await _auth?.signOut();
+      _close();
+      // The bases stay (metaUid): signing in again as the same person carries on with a proper 3-way merge.
+      state = state.copyWith(phase: SyncPhase.off, notice: AccountNotice.sessionEnded);
+      ref.read(toastProvider.notifier).show(sessionEndedToast);
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  Future<void> _forgetAccount() async {
+    final storage = _storage!;
+    await clearStore(storage.meta);
+    for (final name in ['sync', 'syncUid', 'metaUid']) {
+      await storage.writeAccount(name, null);
+    }
+  }
+
+  // ---- what the person does ----
+
+  /// The account's consent, read from the server (to pre-set the switches on a new device). Null when offline.
+  Future<SyncConsent?> fetchConsent() async {
+    final account = _account;
+    if (account == null) return null;
+    try {
+      final consent = await account.readConsent();
+      _set(state.copyWith(consent: consent, consentKnown: true));
+      return consent;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Switches sync on for this phone with [consent] (stored for the account), then syncs.
+  Future<SyncActionResult> turnOn(SyncConsent consent) async {
+    final account = _account;
+    final engine = _engine;
+    if (account == null || engine == null || !consent.everyday) return SyncActionResult.failed;
+    final wanted = SyncConsent(everyday: true, health: consent.health);
+    try {
+      if (!state.consentKnown || state.consent != wanted) await account.writeConsent(wanted);
+    } on Object catch (e) {
+      return _actionFailure(e);
+    }
+    // Switching health off here (the account had it on) also removes health data from the server.
+    final healthWithdrawn = state.consentKnown && state.consent.health && !wanted.health;
+    _set(state.copyWith(consent: wanted, consentKnown: true, deviceOn: true, clearNotice: true));
+    engine.consent = wanted;
+    await _save();
+    if (healthWithdrawn) _afterEngine(await engine.withdrawHealthConsent());
+    _scheduler?.start();
+    await _scheduler?.syncNow();
+    return SyncActionResult.done;
+  }
+
+  /// "Health answers" on or off (everyday stays on). Off removes health data from the server copy.
+  Future<SyncActionResult> setHealth(bool on) async {
+    final account = _account;
+    final engine = _engine;
+    if (account == null || engine == null || !state.active) return SyncActionResult.failed;
+    final wanted = SyncConsent(everyday: true, health: on);
+    try {
+      // The account first, so other devices stop pushing health data before it is removed.
+      await account.writeConsent(wanted);
+    } on Object catch (e) {
+      return _actionFailure(e);
+    }
+    _set(state.copyWith(consent: wanted));
+    await _save();
+    if (on) {
+      engine.consent = wanted;
+      await _scheduler?.syncNow();
+      return SyncActionResult.done;
+    }
+    final report = await engine.withdrawHealthConsent();
+    _afterEngine(report);
+    return report.outcome == SyncOutcome.ok ? SyncActionResult.done : _outcomeFailure(report.outcome);
+  }
+
+  /// Switches sync off for the account: the server copy is deleted, every device keeps its own.
+  Future<SyncActionResult> turnOff() async {
+    final account = _account;
+    final engine = _engine;
+    if (account == null || engine == null) return SyncActionResult.failed;
+    try {
+      await account.writeConsent(SyncConsent.off);
+    } on Object catch (e) {
+      return _actionFailure(e);
+    }
+    _set(state.copyWith(consent: SyncConsent.off, deviceOn: false, phase: SyncPhase.off, clearProblem: true));
+    await _save();
+    final report = await engine.withdrawConsent();
+    return report.outcome == SyncOutcome.ok ? SyncActionResult.done : _outcomeFailure(report.outcome);
+  }
+
+  /// "Sync now", and before an export (so the file covers every device).
+  Future<SyncReport?> syncNow() async => _scheduler?.syncNow();
+
+  /// "Delete all my data" while syncing (0003 part 6): tombstones on the server, so every device wipes its copy on
+  /// its next sync, and everything on this phone is deleted.
+  Future<SyncActionResult> deleteEverywhere() async {
+    final engine = _engine;
+    if (engine == null) return SyncActionResult.failed;
+    final report = await engine.deleteEverywhere();
+    if (report.outcome != SyncOutcome.ok) return _outcomeFailure(report.outcome);
+    // Device-only records too: "delete all" means all.
+    await _storage!.records.deleteAll();
+    ref.invalidate(userRecordsProvider);
+    return SyncActionResult.done;
+  }
+
+  /// "Delete all my data" while signed in without sync: this phone only. The bases go too.
+  Future<void> forgetBases() async {
+    final storage = _storage;
+    if (storage == null) return;
+    await clearStore(storage.meta);
+  }
+
+  /// Signs out. With [removeData], everything Nouri keeps on this phone is deleted too (what was synced stays in
+  /// the account); otherwise this phone keeps it all, no longer synced.
+  Future<void> signOut({required bool removeData}) async {
+    _leaving = true;
+    try {
+      if (state.active) {
+        // Last changes out first, when there is a connection.
+        await _scheduler?.syncNow().timeout(const Duration(seconds: 10), onTimeout: () => null);
+      }
+      _close();
+      await _auth?.signOut();
+      final storage = _storage!;
+      if (removeData) {
+        await storage.records.deleteAll();
+        await _forgetAccount();
+        ref.invalidate(userRecordsProvider);
+      }
+      state = SyncState(
+        configured: true,
+        consent: removeData ? SyncConsent.off : state.consent,
+        deviceOn: !removeData && state.deviceOn,
+        lastSynced: removeData ? null : state.lastSynced,
+      );
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  /// Deletes the account everywhere (0003 part 6; phase 5 spec, "Account deletion"), after the person confirmed it
+  /// is them ([AuthRepository.reauthenticate]): every server document of theirs, then the sign-in account. Other
+  /// devices learn of it on their next sync and remove the synced copy. This phone keeps its data unless
+  /// [removeLocal].
+  Future<SignInResult> deleteAccount({required bool removeLocal}) async {
+    final account = _account;
+    final auth = _auth;
+    if (account == null || auth == null) return SignInResult.failed;
+    _leaving = true;
+    try {
+      _scheduler?.stop();
+      try {
+        await account.deleteEverything();
+      } on Object catch (e) {
+        _scheduler?.start();
+        return _actionFailure(e) == SyncActionResult.offline ? SignInResult.offline : SignInResult.failed;
+      }
+      final result = await auth.deleteAccount();
+      if (result != SignInResult.done) {
+        // The server data is gone but the sign-in is not: sync is off for the account now (no account document).
+        _set(state.copyWith(consent: SyncConsent.off, deviceOn: false, phase: SyncPhase.off));
+        await _save();
+        _scheduler?.start();
+        return result;
+      }
+      _close();
+      await _forgetAccount();
+      if (removeLocal) await _storage!.records.deleteAll();
+      ref.invalidate(userRecordsProvider);
+      state = const SyncState(configured: true, notice: AccountNotice.accountDeleted);
+      return SignInResult.done;
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  void _report(Object e) => debugPrint('Nouri: sync could not start ($e)');
+
+  void dismissNotice() => _set(state.copyWith(clearNotice: true));
+
+  SyncActionResult _actionFailure(Object e) {
+    final offline =
+        (e is FirestoreException && e.kind == FirestoreErrorKind.network) ||
+        (e is AuthException && e.kind == AuthErrorKind.network);
+    return offline ? SyncActionResult.offline : SyncActionResult.failed;
+  }
+
+  SyncActionResult _outcomeFailure(SyncOutcome outcome) =>
+      outcome == SyncOutcome.offline ? SyncActionResult.offline : SyncActionResult.failed;
+}

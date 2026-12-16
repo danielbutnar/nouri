@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nouri_sync/nouri_sync.dart' show SyncOutcome;
+
 import '../../../data/storage/records.dart';
+import '../../../data/sync/sync_controller.dart';
 import '../../../design/design.dart';
 import '../../reminders/reminders_state.dart';
 import '../export/data_export.dart';
@@ -12,7 +16,7 @@ import '../export/data_export.dart';
 /// Opens [child] as a Nouri bottom sheet over the current screen, like the
 /// router's [SheetPage], for sheets that have no route of their own here
 /// (Me opens the plan length sheet over Me, and the delete confirmation).
-Future<void> showNouriSheet(BuildContext context, Widget child) => showModalBottomSheet<void>(
+Future<T?> showNouriSheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
@@ -26,22 +30,41 @@ Future<void> showNouriSheet(BuildContext context, Widget child) => showModalBott
   builder: (_) => child,
 );
 
+/// A sheet with text fields: scrolls when it is taller than the screen and
+/// stays above the on-screen keyboard.
+class SheetScroll extends StatelessWidget {
+  const SheetScroll({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SingleChildScrollView(child: child),
+  );
+}
+
 /// "Delete all my data on this phone?": keep or delete. Delete removes
 /// every record Nouri stored on this device (GDPR-style control, 0014) and
-/// starts again from the first-run state. Nothing is stored anywhere else
-/// yet, so there is nothing more to delete.
+/// starts again from the first-run state. While sync is on, it also deletes
+/// the copy in the account and, on their next sync, on the person's other
+/// devices (0003 part 6; phase 5 spec, "Deletes"); that needs a connection,
+/// and without one nothing is deleted.
 class DeleteSheet extends ConsumerWidget {
   const DeleteSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navigator = Navigator.of(context);
+    final syncing = ref.watch(syncControllerProvider).active;
     return NouriSheet(
       title: 'Delete all my data?',
       showClose: false,
       children: [
         Text(
-          "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
+          syncing
+              ? "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone, from your account and from your other devices when they next sync. Nouri then starts setup again. This can't be undone."
+              : "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         Row(
@@ -61,9 +84,21 @@ class DeleteSheet extends ConsumerWidget {
                 variant: NouriButtonVariant.destructive,
                 expand: true,
                 onPressed: () async {
+                  final toast = ref.read(toastProvider.notifier);
                   navigator.pop();
+                  if (syncing) {
+                    final result = await ref.read(syncControllerProvider.notifier).deleteEverywhere();
+                    toast.show(
+                      result == SyncActionResult.done
+                          ? 'Deleted here and in your account. Your other devices delete it when they next sync.'
+                          : result == SyncActionResult.offline
+                          ? "No connection, so nothing was deleted. Try again when you're online."
+                          : "Couldn't delete it everywhere, so nothing was deleted. Try again.",
+                    );
+                    return;
+                  }
                   await deleteAllUserData(ref);
-                  ref.read(toastProvider.notifier).show('Deleted. Nothing of yours is left on this phone.');
+                  toast.show('Deleted. Nothing of yours is left on this phone.');
                 },
               ),
             ),
@@ -75,41 +110,90 @@ class DeleteSheet extends ConsumerWidget {
 }
 
 /// Removes every record from the device, then rebuilds every slice from
-/// the now empty store (first-run state).
+/// the now empty store (first-run state). Signed in without sync, the sync
+/// bases go too, so nothing deleted here comes back from them.
 Future<void> deleteAllUserData(WidgetRef ref) async {
   await ref.read(userRecordsProvider).deleteAll();
+  await ref.read(syncControllerProvider.notifier).forgetBases();
   ref.invalidate(userRecordsProvider);
 }
 
-/// "Export my data" (0003 part 6: export is the person's backup while
-/// nothing is synced). "Download the file" saves every `nouri.*` record as
-/// readable JSON (export/data_export.dart) to the phone's downloads; "Copy
-/// all as text" puts the same text on the clipboard. Nothing is sent
-/// anywhere, and no success is claimed that did not happen.
-class ExportSheet extends ConsumerWidget {
+/// "Export my data" (0003 part 6: export is the person's backup). "Download
+/// the file" saves every `nouri.*` record as readable JSON
+/// (export/data_export.dart) to the phone's downloads; "Copy all as text"
+/// puts the same text on the clipboard. While sync is on, it first gets the
+/// latest from the account, so the file covers every device (phase 5 spec,
+/// "Export"). Nothing else is sent anywhere, and no success is claimed that
+/// did not happen.
+class ExportSheet extends ConsumerStatefulWidget {
   const ExportSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ExportSheet> createState() => _ExportSheetState();
+}
+
+class _ExportSheetState extends ConsumerState<ExportSheet> {
+  /// Getting the latest from the account first.
+  bool _pulling = false;
+
+  /// The pull before the export did not finish (offline or an error).
+  bool _pullFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(syncControllerProvider).active) {
+      _pulling = true;
+      // After this frame: the pull changes sync's state, which may not change while the tree builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_pull()));
+    }
+  }
+
+  Future<void> _pull() async {
+    final report = await ref.read(syncControllerProvider.notifier).syncNow();
+    if (!mounted) return;
+    setState(() {
+      _pulling = false;
+      _pullFailed = report == null || report.outcome != SyncOutcome.ok;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final records = ref.watch(userRecordsProvider);
+    final syncing = ref.watch(syncControllerProvider).active;
     final now = ref.read(clockProvider)();
     final text = exportText(records.repository, now);
     final name = exportFileName(now);
     final count = records.repository.keys.length;
     final kb = (utf8.encode(text).length / 1024).ceil();
+    final ready = !_pulling && count > 0;
     return NouriSheet(
       title: 'Export my data',
-      subtitle: count == 0 ? 'Nothing is stored yet.' : '$count records on this phone, about $kb KB.',
+      subtitle: _pulling
+          ? 'Getting the latest from your account…'
+          : count == 0
+          ? 'Nothing is stored yet.'
+          : '$count records on this phone, about $kb KB.',
       children: [
         Text(
-          'Nouri saves everything it keeps on this phone as one file ($name) that you can open and read. '
-          'Keep it somewhere safe: it is your backup. Nouri sends nothing anywhere.',
+          syncing
+              ? 'Nouri saves everything it keeps on this phone, with the latest from your other devices, as one '
+                    'file ($name) that you can open and read. Keep it somewhere safe: it is your backup.'
+              : 'Nouri saves everything it keeps on this phone as one file ($name) that you can open and read. '
+                    'Keep it somewhere safe: it is your backup. Nouri sends nothing anywhere.',
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
+        if (_pullFailed)
+          const NouriNote(
+            text:
+                "Couldn't reach your account, so the file has what this phone has. Changes made on your other "
+                'devices since the last sync may be missing.',
+          ),
         NouriButton(
           label: 'Download the file',
           expand: true,
-          onPressed: count == 0
+          onPressed: !ready
               ? null
               : () async {
                   final navigator = Navigator.of(context);
@@ -127,7 +211,7 @@ class ExportSheet extends ConsumerWidget {
           label: 'Copy all as text',
           variant: NouriButtonVariant.secondary,
           expand: true,
-          onPressed: count == 0
+          onPressed: !ready
               ? null
               : () async {
                   final navigator = Navigator.of(context);

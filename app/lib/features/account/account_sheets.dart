@@ -1,0 +1,689 @@
+// The sheets of Me › Account in a build with a backend (phase 5): sign in
+// (Google; email and password with create account and forgot password),
+// confirm the email, the sync consent step with its two switches, switching
+// sync or health answers off, signing out and deleting the account.
+//
+// The consent copy says plainly where data goes and what it costs to stop
+// (0003 part 6; phase 5 spec, "Consent"): health data in the EU (Warsaw),
+// sign-in data processed in the US by Google, no backups on the free plan
+// (the export file is the backup), and switching off deletes the copy in the
+// account.
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nouri_sync/nouri_sync.dart';
+
+import '../../data/sync/sync_controller.dart';
+import '../../design/design.dart';
+import '../chat_me/widgets/settings_rows.dart';
+import '../chat_me/widgets/sheets.dart';
+import '../onboarding/widgets/setup_page.dart';
+import 'account_state.dart';
+import 'google_sign_in.dart';
+
+/// What "Everyday data" covers (packages/sync policy.dart, everyday keys).
+const everydaySummary = 'Meals, plan, shopping list, settings, water, habits and reminders';
+
+/// What "Health answers" covers (policy.dart: health records and the profile's health fields).
+const healthSummary = 'Body, conditions, medicines, eating answers, food preferences and allergies, day notes, chat';
+
+/// One line for a failed account action.
+String resultMessage(SignInResult result) => switch (result) {
+  SignInResult.wrongCredentials => "That email and password don't match an account.",
+  SignInResult.emailExists => 'There is already an account with this email. Sign in instead.',
+  SignInResult.weakPassword => 'Use a longer password: at least 6 characters.',
+  SignInResult.invalidEmail => 'Check the email address.',
+  SignInResult.offline => "No connection. Try again when you're online.",
+  SignInResult.tooManyAttempts => 'Too many tries. Wait a few minutes, then try again.',
+  SignInResult.requiresRecentLogin => 'For safety, sign in again first, then try once more.',
+  SignInResult.accountGone => 'This account no longer exists.',
+  SignInResult.wrongAccount => 'That is a different account. Use the one you are signed in with.',
+  SignInResult.unavailable => 'Sign-in is not available in this version of Nouri.',
+  _ => 'Something went wrong. Try again.',
+};
+
+String _actionMessage(SyncActionResult result) => result == SyncActionResult.offline
+    ? "No connection. Nothing changed; try again when you're online."
+    : "Couldn't change it. Nothing changed; try again.";
+
+/// Error text under a form.
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(text, style: NouriText.caption.copyWith(color: NouriColors.paprikaText)),
+  );
+}
+
+class _Paragraph extends StatelessWidget {
+  const _Paragraph(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, style: NouriText.body.copyWith(color: NouriColors.textSecondary));
+}
+
+/// Signs in with Google: the build's account chooser, then Firebase. True when signed in.
+Future<bool> signInWithGoogle(BuildContext context, WidgetRef ref) async {
+  final google = ref.read(googleSignInProvider);
+  final toast = ref.read(toastProvider.notifier);
+  if (google == null) {
+    toast.show('Google sign-in is not set up in this version of Nouri.');
+    return false;
+  }
+  final String? token;
+  try {
+    token = await google.idToken(context);
+  } on GoogleSignInUnavailable catch (e) {
+    toast.show(e.message);
+    return false;
+  }
+  if (token == null) return false;
+  final result = await ref.read(authRepositoryProvider).signInWithGoogle(token);
+  if (result != SignInResult.signedIn) {
+    toast.show(resultMessage(result));
+    return false;
+  }
+  return true;
+}
+
+/// After sign-in, or from "Sync is off": the consent step, with the switches as the account has them.
+Future<void> offerSync(BuildContext context, WidgetRef ref) async {
+  final controller = ref.read(syncControllerProvider.notifier);
+  await controller.ready();
+  if (ref.read(syncControllerProvider).active) return;
+  final consent = await controller.fetchConsent();
+  if (!context.mounted) return;
+  await showNouriSheet(context, SyncConsentSheet(everyday: true, health: consent?.health ?? false));
+}
+
+/// Sign in with email and password, create an account, or reset the password. Pops `true` once signed in.
+class EmailSignInSheet extends ConsumerStatefulWidget {
+  const EmailSignInSheet({super.key});
+
+  @override
+  ConsumerState<EmailSignInSheet> createState() => _EmailSignInSheetState();
+}
+
+enum _EmailMode { signIn, create, reset }
+
+class _EmailSignInSheetState extends ConsumerState<EmailSignInSheet> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  _EmailMode _mode = _EmailMode.signIn;
+  bool _busy = false;
+  String? _error;
+  String? _sentTo;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final email = _email.text.trim();
+    final password = _password.text;
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _error = 'Check the email address.');
+      return;
+    }
+    if (_mode != _EmailMode.reset && password.isEmpty) {
+      setState(() => _error = 'Type your password.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final auth = ref.read(authRepositoryProvider);
+    final result = switch (_mode) {
+      _EmailMode.signIn => await auth.signInWithEmail(email: email, password: password),
+      _EmailMode.create => await auth.createAccount(email: email, password: password),
+      _EmailMode.reset => await auth.sendPasswordReset(email),
+    };
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case SignInResult.signedIn:
+        Navigator.of(context).pop(true);
+      case SignInResult.done:
+        setState(() => _sentTo = email);
+      default:
+        setState(() => _error = resultMessage(result));
+    }
+  }
+
+  void _switch(_EmailMode mode) => setState(() {
+    _mode = mode;
+    _error = null;
+    _sentTo = null;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, action) = switch (_mode) {
+      _EmailMode.signIn => ('Sign in with email', 'Sign in'),
+      _EmailMode.create => ('Create an account', 'Create the account'),
+      _EmailMode.reset => ('Reset your password', 'Send the link'),
+    };
+    return SheetScroll(
+      child: AutofillGroup(
+        child: NouriSheet(
+          title: title,
+          subtitle: _mode == _EmailMode.create
+              ? 'We send a link to confirm the email. Sync stays off until you switch it on.'
+              : null,
+          children: [
+            if (_mode != _EmailMode.reset)
+              NouriSegmented(
+                segments: const [(_EmailMode.signIn, 'Sign in'), (_EmailMode.create, 'New account')],
+                selected: _mode,
+                onChanged: _switch,
+              ),
+            SetupField(
+              label: 'Email',
+              controller: _email,
+              hint: 'name@example.com',
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+            ),
+            if (_mode != _EmailMode.reset)
+              SetupField(
+                label: 'Password',
+                controller: _password,
+                obscureText: true,
+                hint: _mode == _EmailMode.create ? 'At least 6 characters' : null,
+                autofillHints: [_mode == _EmailMode.create ? AutofillHints.newPassword : AutofillHints.password],
+                onSubmitted: (_) => _submit(),
+              ),
+            if (_error case final text?) _ErrorText(text),
+            if (_sentTo case final email?)
+              NouriNote(
+                text:
+                    'If there is an account for $email, we sent it a link to choose a new password. Check your '
+                    'inbox and spam folder.',
+              ),
+            NouriButton(label: _busy ? 'One moment…' : action, expand: true, onPressed: _busy ? null : _submit),
+            if (_mode == _EmailMode.signIn)
+              NouriButton(
+                label: 'Forgot your password?',
+                variant: NouriButtonVariant.secondary,
+                expand: true,
+                onPressed: () => _switch(_EmailMode.reset),
+              ),
+            if (_mode == _EmailMode.reset)
+              NouriButton(
+                label: 'Back to sign in',
+                variant: NouriButtonVariant.secondary,
+                expand: true,
+                onPressed: () => _switch(_EmailMode.signIn),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Confirm your email": send the link again, or check that it was opened.
+class VerifyEmailSheet extends ConsumerStatefulWidget {
+  const VerifyEmailSheet({super.key, required this.email});
+
+  final String email;
+
+  @override
+  ConsumerState<VerifyEmailSheet> createState() => _VerifyEmailSheetState();
+}
+
+class _VerifyEmailSheetState extends ConsumerState<VerifyEmailSheet> {
+  String? _message;
+  bool _busy = false;
+
+  Future<void> _run(Future<String> Function() action) async {
+    setState(() => _busy = true);
+    final message = await action();
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _message = message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.read(authRepositoryProvider);
+    final navigator = Navigator.of(context);
+    return NouriSheet(
+      title: 'Confirm your email',
+      children: [
+        _Paragraph(
+          'We sent a link to ${widget.email}. Opening it confirms the address is yours, so you can reset the '
+          'password if you forget it. Nouri works the same until then.',
+        ),
+        if (_message case final text?) NouriNote(text: text),
+        NouriButton(
+          label: "I've opened the link",
+          expand: true,
+          onPressed: _busy
+              ? null
+              : () => _run(() async {
+                  final check = await auth.check();
+                  final status = auth.status;
+                  if (check == AccountCheck.ok && status is SignedIn && status.emailVerified == true) {
+                    navigator.pop();
+                    ref.read(toastProvider.notifier).show('Email confirmed. Thank you.');
+                    return '';
+                  }
+                  return check == AccountCheck.offline
+                      ? "No connection. Try again when you're online."
+                      : 'Not confirmed yet. The link can take a minute to arrive; check the spam folder too.';
+                }),
+        ),
+        NouriButton(
+          label: 'Send the link again',
+          variant: NouriButtonVariant.secondary,
+          expand: true,
+          onPressed: _busy
+              ? null
+              : () => _run(() async {
+                  final result = await auth.sendVerificationEmail();
+                  return result == SignInResult.done ? 'Sent again to ${widget.email}.' : resultMessage(result);
+                }),
+        ),
+      ],
+    );
+  }
+}
+
+/// A switch row inside a sheet.
+class _SheetSwitches extends StatelessWidget {
+  const _SheetSwitches({required this.rows});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => NouriCard(
+    padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+    child: Column(
+      children: [
+        for (final (i, row) in rows.indexed) ...[if (i > 0) const CardDivider(), row],
+      ],
+    ),
+  );
+}
+
+/// The sync consent step (0003 part 6; phase 5 spec, "Consent"): separate from sign-in, off until switched on, two
+/// switches, and the plain facts. [addingHealth]: only the health switch is being added to sync that is already on.
+class SyncConsentSheet extends ConsumerStatefulWidget {
+  const SyncConsentSheet({super.key, this.everyday = true, this.health = false, this.addingHealth = false});
+
+  final bool everyday;
+  final bool health;
+  final bool addingHealth;
+
+  @override
+  ConsumerState<SyncConsentSheet> createState() => _SyncConsentSheetState();
+}
+
+class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
+  late bool _everyday = widget.everyday;
+  late bool _health = widget.health;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _turnOn() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final controller = ref.read(syncControllerProvider.notifier);
+    final result = widget.addingHealth
+        ? await controller.setHealth(true)
+        : await controller.turnOn(SyncConsent(everyday: true, health: _health));
+    if (!mounted) return;
+    if (result != SyncActionResult.done) {
+      setState(() {
+        _busy = false;
+        _error = _actionMessage(result);
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+    ref
+        .read(toastProvider.notifier)
+        .show(widget.addingHealth ? 'Health answers sync too now.' : 'Sync is on. Your other devices get it next.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return SheetScroll(
+      child: NouriSheet(
+        title: widget.addingHealth ? 'Sync health answers too?' : 'Sync between your devices?',
+        subtitle: widget.addingHealth
+            ? 'Only if you want them on your other devices.'
+            : 'Off until you switch it on. You choose what goes to your account.',
+        children: [
+          if (!widget.addingHealth)
+            _SheetSwitches(
+              rows: [
+                SettingsSwitchRow(
+                  title: 'Everyday data',
+                  subtitle: everydaySummary,
+                  value: _everyday,
+                  onTap: () => setState(() {
+                    _everyday = !_everyday;
+                    if (!_everyday) _health = false;
+                  }),
+                ),
+                SettingsSwitchRow(
+                  title: 'Health answers',
+                  subtitle: _everyday ? healthSummary : 'Needs everyday data on',
+                  value: _health,
+                  onTap: () => setState(() => _health = _everyday && !_health),
+                ),
+              ],
+            ),
+          if (widget.addingHealth)
+            const _Paragraph('$healthSummary. They are health data, so they sync only if you say yes here.'),
+          const _Paragraph(
+            'Where it is kept: your data, health answers included, is stored in the EU, in Warsaw. Your sign-in '
+            '(your email, or your Google account) is processed in the US by Google.',
+          ),
+          const _Paragraph(
+            'No backups: Nouri uses the free plan, which keeps no backups. Your export file (Me › Export my data) '
+            'is your backup.',
+          ),
+          const _Paragraph(
+            'You can switch sync off any time here. That deletes the copy in your account; each device keeps its '
+            'own. Safety notes never leave this phone.',
+          ),
+          if (_error case final text?) _ErrorText(text),
+          NouriButton(
+            label: _busy ? 'One moment…' : (widget.addingHealth ? 'Sync health answers' : 'Turn on sync'),
+            expand: true,
+            onPressed: _busy || !(_everyday || widget.addingHealth) ? null : _turnOn,
+          ),
+          NouriButton(label: 'Not now', variant: NouriButtonVariant.secondary, expand: true, onPressed: navigator.pop),
+        ],
+      ),
+    );
+  }
+}
+
+/// Switching sync off: the copy in the account is deleted; every device keeps its own.
+class SyncOffSheet extends ConsumerStatefulWidget {
+  const SyncOffSheet({super.key});
+
+  @override
+  ConsumerState<SyncOffSheet> createState() => _SyncOffSheetState();
+}
+
+class _SyncOffSheetState extends ConsumerState<SyncOffSheet> {
+  bool _busy = false;
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return NouriSheet(
+      title: 'Switch sync off?',
+      showClose: false,
+      children: [
+        const _Paragraph(
+          'The copy in your account is deleted. This phone and your other devices keep their own data, but changes '
+          'no longer travel between them. You stay signed in.',
+        ),
+        if (_error case final text?) _ErrorText(text),
+        Row(
+          spacing: NouriSpace.x12,
+          children: [
+            Expanded(
+              child: NouriButton(
+                label: 'Keep sync on',
+                variant: NouriButtonVariant.secondary,
+                expand: true,
+                onPressed: navigator.pop,
+              ),
+            ),
+            Expanded(
+              child: NouriButton(
+                label: _busy ? 'One moment…' : 'Switch off',
+                variant: NouriButtonVariant.destructive,
+                expand: true,
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        final result = await ref.read(syncControllerProvider.notifier).turnOff();
+                        if (!mounted) return;
+                        if (result != SyncActionResult.done) {
+                          setState(() {
+                            _busy = false;
+                            _error = _actionMessage(result);
+                          });
+                          return;
+                        }
+                        navigator.pop();
+                        ref.read(toastProvider.notifier).show('Sync is off. The copy in your account is deleted.');
+                      },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Health answers off: removed from the account, kept on every device.
+Future<void> switchHealthOff(BuildContext context, WidgetRef ref) async {
+  final toast = ref.read(toastProvider.notifier);
+  final result = await ref.read(syncControllerProvider.notifier).setHealth(false);
+  toast.show(
+    result == SyncActionResult.done
+        ? 'Health answers no longer sync. They are deleted from your account and kept on your devices.'
+        : _actionMessage(result),
+  );
+}
+
+/// "Sign out?": keep this phone's data, or remove it.
+class SignOutSheet extends ConsumerStatefulWidget {
+  const SignOutSheet({super.key});
+
+  @override
+  ConsumerState<SignOutSheet> createState() => _SignOutSheetState();
+}
+
+class _SignOutSheetState extends ConsumerState<SignOutSheet> {
+  bool _busy = false;
+
+  Future<void> _signOut({required bool removeData}) async {
+    setState(() => _busy = true);
+    final navigator = Navigator.of(context);
+    final toast = ref.read(toastProvider.notifier);
+    await ref.read(syncControllerProvider.notifier).signOut(removeData: removeData);
+    navigator.pop();
+    toast.show(
+      removeData ? 'Signed out. Nothing of yours is left on this phone.' : 'Signed out. Your data stays here.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final syncing = ref.watch(syncControllerProvider).active;
+    return NouriSheet(
+      title: 'Sign out?',
+      children: [
+        _Paragraph(
+          syncing
+              ? 'Your account and your other devices are not changed. Nouri sends this phone\'s last changes first '
+                    'if it can.'
+              : 'Your account and your other devices are not changed.',
+        ),
+        _Paragraph(
+          syncing
+              ? 'Removing deletes everything Nouri keeps on this phone. What was synced stays in your account; what '
+                    'was not (health answers while that switch is off, safety notes) is lost unless you export it '
+                    'first.'
+              : 'Removing deletes everything Nouri keeps on this phone. Sync is off, so it is lost unless you export '
+                    'it first.',
+        ),
+        NouriButton(
+          label: 'Sign out, keep my data here',
+          expand: true,
+          onPressed: _busy ? null : () => _signOut(removeData: false),
+        ),
+        NouriButton(
+          label: 'Sign out and remove my data',
+          variant: NouriButtonVariant.destructive,
+          expand: true,
+          onPressed: _busy ? null : () => _signOut(removeData: true),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Delete your account?": everywhere, after confirming it is the person (recent login).
+class DeleteAccountSheet extends ConsumerStatefulWidget {
+  const DeleteAccountSheet({super.key, required this.status});
+
+  final SignedIn status;
+
+  @override
+  ConsumerState<DeleteAccountSheet> createState() => _DeleteAccountSheetState();
+}
+
+class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
+  final _password = TextEditingController();
+  bool _removeLocal = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  bool get _google => widget.status.method == SignInMethod.google;
+
+  Future<void> _delete() async {
+    final auth = ref.read(authRepositoryProvider);
+    final navigator = Navigator.of(context);
+    final toast = ref.read(toastProvider.notifier);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    // Recent login: deleting needs a sign-in in the last few minutes, so the person confirms it is them now.
+    SignInResult result;
+    if (_google) {
+      final google = ref.read(googleSignInProvider);
+      String? token;
+      try {
+        token = await google?.idToken(context);
+      } on GoogleSignInUnavailable catch (e) {
+        setState(() {
+          _busy = false;
+          _error = e.message;
+        });
+        return;
+      }
+      if (token == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      result = await auth.reauthenticate(googleIdToken: token);
+    } else {
+      if (_password.text.isEmpty) {
+        setState(() {
+          _busy = false;
+          _error = 'Type your password to confirm it is you.';
+        });
+        return;
+      }
+      result = await auth.reauthenticate(password: _password.text);
+    }
+    if (result == SignInResult.done) {
+      result = await ref.read(syncControllerProvider.notifier).deleteAccount(removeLocal: _removeLocal);
+    }
+    if (!mounted) return;
+    if (result != SignInResult.done) {
+      setState(() {
+        _busy = false;
+        _error = result == SignInResult.wrongCredentials ? "That password isn't right." : resultMessage(result);
+      });
+      return;
+    }
+    navigator.pop();
+    toast.show('Your account is deleted.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return SheetScroll(
+      child: NouriSheet(
+        title: 'Delete your account?',
+        showClose: false,
+        children: [
+          _Paragraph(
+            'This deletes the account ${widget.status.email} and everything synced to it. The copy in your account '
+            'is deleted now; your other devices remove their synced copy the next time they go online with Nouri open. '
+            "This can't be undone.",
+          ),
+          const _Paragraph(
+            'Google removes your sign-in data from its own backups within 180 days. Nouri keeps no backups.',
+          ),
+          NouriCheckChip(
+            label: 'Also delete my data on this phone',
+            checked: _removeLocal,
+            onTap: () => setState(() => _removeLocal = !_removeLocal),
+          ),
+          if (_google)
+            const NouriNote(text: 'To confirm it is you, choose your Google account again.')
+          else
+            SetupField(
+              label: 'Your password, to confirm it is you',
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+            ),
+          if (_error case final text?) _ErrorText(text),
+          Row(
+            spacing: NouriSpace.x12,
+            children: [
+              Expanded(
+                child: NouriButton(
+                  label: 'Keep it',
+                  variant: NouriButtonVariant.secondary,
+                  expand: true,
+                  onPressed: _busy ? null : navigator.pop,
+                ),
+              ),
+              Expanded(
+                child: NouriButton(
+                  label: _busy ? 'Deleting…' : 'Delete',
+                  variant: NouriButtonVariant.destructive,
+                  expand: true,
+                  onPressed: _busy ? null : () => unawaited(_delete()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

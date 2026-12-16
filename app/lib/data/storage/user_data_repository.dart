@@ -16,6 +16,10 @@ abstract interface class UserDataRepository {
   /// Stores [document] (JSON text) under [key].
   Future<void> write(String key, String document);
 
+  /// Removes the document under [key] (sync: a record deleted on another
+  /// device, or one that only ever came from the account).
+  Future<void> delete(String key);
+
   /// Removes everything Nouri stored on this device.
   Future<void> deleteAll();
 }
@@ -37,6 +41,9 @@ class MemoryUserDataRepository implements UserDataRepository {
   Future<void> write(String key, String document) async => documents[key] = document;
 
   @override
+  Future<void> delete(String key) async => documents.remove(key);
+
+  @override
   Future<void> deleteAll() async => documents.clear();
 }
 
@@ -53,7 +60,9 @@ class MemoryUserDataRepository implements UserDataRepository {
 /// localStorage (about 5 MB), a drift implementation of this interface
 /// replaces it without touching the screens.
 class LocalUserDataRepository implements UserDataRepository {
-  LocalUserDataRepository._(this._preferences);
+  /// Over an open device store (main.dart opens it once and shares it with
+  /// the sync metadata, which lives under its own prefixes).
+  LocalUserDataRepository(this._preferences);
 
   /// Every key Nouri writes starts with this, so "delete all" never touches
   /// anything else stored for the same web origin.
@@ -62,9 +71,11 @@ class LocalUserDataRepository implements UserDataRepository {
   final SharedPreferencesWithCache _preferences;
 
   /// Opens the device store and loads every Nouri document into memory.
-  static Future<LocalUserDataRepository> open() async => LocalUserDataRepository._(
-    await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions()),
-  );
+  static Future<LocalUserDataRepository> open() async => LocalUserDataRepository(await openDevicePreferences());
+
+  /// The device store holding every Nouri key.
+  static Future<SharedPreferencesWithCache> openDevicePreferences() =>
+      SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
 
   @override
   String? read(String key) {
@@ -80,6 +91,9 @@ class LocalUserDataRepository implements UserDataRepository {
 
   @override
   Future<void> write(String key, String document) => _preferences.setString(prefix + key, document);
+
+  @override
+  Future<void> delete(String key) => _preferences.remove(prefix + key);
 
   @override
   Future<void> deleteAll() async {

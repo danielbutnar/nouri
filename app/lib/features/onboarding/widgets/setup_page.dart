@@ -340,10 +340,16 @@ class SetupField extends StatelessWidget {
     this.onSubmitted,
     this.error,
     this.width,
+    this.obscureText = false,
+    this.autofillHints,
   });
 
   final String label;
   final TextEditingController controller;
+
+  /// Hides what is typed (passwords).
+  final bool obscureText;
+  final Iterable<String>? autofillHints;
   final String? hint;
   final TextInputType? keyboardType;
 
@@ -371,6 +377,10 @@ class SetupField extends StatelessWidget {
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
+            obscureText: obscureText,
+            autocorrect: !obscureText,
+            enableSuggestions: !obscureText,
+            autofillHints: autofillHints,
             style: NouriText.body,
             cursorColor: NouriColors.ink,
             onSubmitted: onSubmitted,

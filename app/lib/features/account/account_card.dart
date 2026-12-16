@@ -1,14 +1,18 @@
 // Me › Account: sign in with Google or with email and password (0009,
-// 0014). Without a backend, each button opens a sheet that says so plainly,
-// lets the person carry on with Nouri on this phone, and can note that they
-// would like sign-in when it arrives.
+// 0014). In the default build (no backend) each button opens a sheet that
+// says so plainly, lets the person carry on with Nouri on this phone, and can
+// note that they would like sign-in when it arrives. In a build with a
+// backend (`NOURI_FIREBASE`), the same rows sign in for real; sync then asks
+// for consent separately (phase 5 spec, "Consent") and shows its status here.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
+import '../../data/sync/sync_controller.dart';
 import '../../design/design.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
+import 'account_sheets.dart';
 import 'account_state.dart';
 
 String methodName(SignInMethod method) => switch (method) {
@@ -16,29 +20,71 @@ String methodName(SignInMethod method) => switch (method) {
   SignInMethod.email => 'email and password',
 };
 
+/// "14:05", or "Wed 16 Dec, 14:05" on another day.
+String syncTime(DateTime time, DateTime now) {
+  final clock = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  final sameDay = time.year == now.year && time.month == now.month && time.day == now.day;
+  return sameDay ? clock : '${formatShortDate(time)}, $clock';
+}
+
+/// The status line under "Sync".
+String syncStatusLine(SyncState sync, DateTime now) => switch (sync.phase) {
+  SyncPhase.syncing => 'Syncing…',
+  SyncPhase.offline => "Offline. It syncs when you're back online",
+  SyncPhase.error => "Couldn't sync. It tries again by itself",
+  _ when sync.lastSynced != null => 'Synced at ${syncTime(sync.lastSynced!, now)}',
+  _ => 'Not synced yet',
+};
+
+/// What the person should hear once, as plain text.
+String noticeText(AccountNotice notice) => switch (notice) {
+  AccountNotice.accountGone =>
+    'Your account was deleted on another device. The synced copy is removed from this phone; anything that was '
+        'never synced is still here.',
+  AccountNotice.sessionEnded =>
+    'Your sign-in on this phone ended: you signed out somewhere else or the password changed. Your data is still '
+        'here. Sign in again to keep syncing.',
+  AccountNotice.syncOffElsewhere =>
+    'Sync was switched off on another device, so the copy in your account was deleted. This phone keeps its own.',
+  AccountNotice.accountDeleted =>
+    'Your account is deleted, with everything that was synced to it. Google removes sign-in data from its backups '
+        'within 180 days.',
+};
+
 class AccountCard extends ConsumerWidget {
   const AccountCard({super.key});
 
   Future<void> _signIn(BuildContext context, WidgetRef ref, SignInMethod method) async {
     final auth = ref.read(authRepositoryProvider);
-    // A real backend takes over here (and asks for a password only then).
-    if (auth.available) return;
-    await showNouriSheet(context, SignInLaterSheet(method: method));
+    if (!auth.available) {
+      await showNouriSheet(context, SignInLaterSheet(method: method));
+      return;
+    }
+    final signedIn = method == SignInMethod.google
+        ? await signInWithGoogle(context, ref)
+        : await showNouriSheet<bool>(context, const EmailSignInSheet()) ?? false;
+    if (signedIn && context.mounted) await offerSync(context, ref);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(authRepositoryProvider).status;
+    final status = ref.watch(accountStatusProvider);
     final interest = ref.watch(accountInterestProvider);
+    final sync = ref.watch(syncControllerProvider);
     final (title, subtitle) = switch (status) {
-      LocalOnly() => (
+      LocalOnly() when !sync.configured => (
         'On this phone only',
         interest.any
             ? 'Not signed in. You asked to hear when sign-in is ready; it will show here.'
             : 'Not signed in. Nouri has no server yet, so your data stays on this phone.',
       ),
+      LocalOnly() => (
+        'On this phone only',
+        'Not signed in. Sign in to sync your data between your devices. Nouri works fully without it.',
+      ),
       SignedIn(:final email, :final method) => (email, 'Signed in with ${methodName(method)}'),
     };
+    final now = DateTime.now();
     return SettingsCard(
       rows: [
         Padding(
@@ -60,6 +106,26 @@ class AccountCard extends ConsumerWidget {
             ],
           ),
         ),
+        if (sync.notice case final notice?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NouriSpace.x8,
+              children: [
+                NouriNote(text: noticeText(notice)),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: NouriButton(
+                    label: 'Got it',
+                    variant: NouriButtonVariant.secondary,
+                    size: NouriButtonSize.small,
+                    onPressed: ref.read(syncControllerProvider.notifier).dismissNotice,
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (status is LocalOnly) ...[
           SettingsTapRow(
             title: 'Sign in with Google',
@@ -70,6 +136,57 @@ class AccountCard extends ConsumerWidget {
             title: 'Sign in with email and password',
             trailing: const RowChevron(),
             onTap: () => _signIn(context, ref, SignInMethod.email),
+          ),
+        ],
+        if (status case SignedIn(method: SignInMethod.email, emailVerified: false, :final email))
+          SettingsTapRow(
+            title: 'Confirm your email',
+            subtitle: 'We sent a link to $email',
+            titleColor: NouriColors.paprikaText,
+            trailing: const RowChevron(color: NouriColors.paprikaText),
+            onTap: () => showNouriSheet(context, VerifyEmailSheet(email: email)),
+          ),
+        if (status is SignedIn) ...[
+          if (!sync.active)
+            SettingsTapRow(
+              title: 'Sync is off',
+              subtitle: 'Turn it on to have the same data on your devices',
+              trailing: Text('Turn on', style: NouriText.label.inButton.copyWith(color: NouriColors.paprika)),
+              onTap: () => offerSync(context, ref),
+            )
+          else ...[
+            SettingsTapRow(
+              title: 'Sync',
+              subtitle: syncStatusLine(sync, now),
+              trailing: Text('Sync now', style: NouriText.label.inButton.copyWith(color: NouriColors.paprika)),
+              onTap: () => ref.read(syncControllerProvider.notifier).syncNow(),
+            ),
+            SettingsSwitchRow(
+              title: 'Everyday data',
+              subtitle: everydaySummary,
+              value: true,
+              onTap: () => showNouriSheet(context, const SyncOffSheet()),
+            ),
+            SettingsSwitchRow(
+              title: 'Health answers',
+              subtitle: healthSummary,
+              value: sync.consent.health,
+              onTap: () => sync.consent.health
+                  ? switchHealthOff(context, ref)
+                  : showNouriSheet(context, const SyncConsentSheet(health: true, addingHealth: true)),
+            ),
+          ],
+          SettingsTapRow(
+            title: 'Sign out',
+            trailing: const RowChevron(),
+            onTap: () => showNouriSheet(context, const SignOutSheet()),
+          ),
+          SettingsTapRow(
+            title: 'Delete my account',
+            subtitle: 'Everywhere, with everything synced to it',
+            titleColor: NouriColors.paprikaText,
+            trailing: const RowChevron(color: NouriColors.paprikaText),
+            onTap: () => showNouriSheet(context, DeleteAccountSheet(status: status)),
           ),
         ],
       ],
