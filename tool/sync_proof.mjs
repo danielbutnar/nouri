@@ -1,0 +1,410 @@
+// Phase 5 browser proof of accounts and sync (docs/phases/phase-5-sync.md,
+// done criterion 3): the web build with NOURI_FIREBASE=emulator, served
+// under /nouri/, against the Firebase Local Emulator Suite (project
+// demo-nouri), with TWO browser contexts as two devices of one person, each
+// with its own browser storage, on a 390 x 844 screen.
+//
+//   A: first-run setup, creates an account (email and password), turns sync
+//      on in the separate consent step, logs a meal.
+//   B: first-run setup, signs in to the same account, turns sync on: A's
+//      meal arrives.
+//   Both edit: A adds water, B changes the form of address; each arrives on
+//   the other.
+//   A deletes the account (password again: recent login). B learns of it on
+//   its next sync, says so, and removes the synced copy.
+//
+// The server side is checked over the emulator's REST API with its owner
+// token (rules bypassed): what A pushed has no health fields, and nothing of
+// the person is left after the deletion. Screenshots go to
+// docs/design/build-screens/phase5/. Fails on any console error, page error
+// or unmet check.
+//
+// Usage (from the repo root):
+//   (cd app && flutter build web --release --no-web-resources-cdn --base-href /nouri/ \
+//      --dart-define=NOURI_FIREBASE=emulator -o build/web-emulator)
+//   tool/firebase/emulators.sh exec "node tool/sync_proof.mjs"     (or with emulators already running)
+import { createRequire } from 'node:module';
+import { mkdir, readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+
+import { baseUrl, root, serve } from './web_serve.mjs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const outDir = path.join(root, 'docs/design/build-screens/phase5');
+const buildDir = path.join(root, 'app/build/web-emulator');
+const base = '/nouri/';
+const viewport = { width: 390, height: 844 };
+const auth = 'http://127.0.0.1:9099';
+const firestore = 'http://127.0.0.1:8080';
+const project = 'demo-nouri';
+const email = 'daniel.sync@example.org';
+const password = 'proof-secret-1';
+
+const failures = [];
+const check = (ok, what) => {
+  if (!ok) failures.push(what);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+};
+
+async function emulatorReset() {
+  const a = await fetch(`${auth}/emulator/v1/projects/${project}/accounts`, { method: 'DELETE' });
+  const f = await fetch(`${firestore}/emulator/v1/projects/${project}/databases/(default)/documents`, { method: 'DELETE' });
+  if (!a.ok || !f.ok) throw new Error('Could not reset the emulators: are they running (tool/firebase/emulators.sh)?');
+}
+
+// The server's documents under users/{uid}, read with the emulator's owner token (rules bypassed).
+async function serverRecords(uid) {
+  const r = await fetch(`${firestore}/v1/projects/${project}/databases/(default)/documents/users/${uid}/records?pageSize=300`, {
+    headers: { authorization: 'Bearer owner' },
+  });
+  const body = await r.json();
+  return Object.fromEntries((body.documents ?? []).map((d) => [d.name.split('/').pop(), d.fields]));
+}
+async function serverUser(uid) {
+  const r = await fetch(`${firestore}/v1/projects/${project}/databases/(default)/documents/users/${uid}`, {
+    headers: { authorization: 'Bearer owner' },
+  });
+  return r.status === 404 ? null : (await r.json()).fields;
+}
+async function accounts() {
+  const r = await fetch(`${auth}/emulator/v1/projects/${project}/accounts`, { headers: { authorization: 'Bearer owner' } });
+  const body = await r.json();
+  return body.userInfo ?? body.users ?? [];
+}
+async function uidOf(mail) {
+  const r = await fetch(`${auth}/identitytoolkit.googleapis.com/v1/projects/${project}/accounts:lookup`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer owner', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: [mail] }),
+  });
+  const body = await r.json();
+  return body.users?.[0]?.localId ?? null;
+}
+
+const labels = (page) => page.evaluate(() =>
+  [...document.querySelectorAll('flt-semantics, header')].map((e) =>
+    (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ')));
+
+function device(page, name) {
+  let shot = 0;
+  const d = {
+    page,
+    name,
+    async ready() {
+      await page.waitForSelector('flutter-view', { timeout: 30000 });
+      await page.waitForTimeout(2500);
+      await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+      await page.waitForTimeout(800);
+    },
+    async scroll(dy) {
+      await page.mouse.move(viewport.width / 2, viewport.height / 2);
+      await page.mouse.wheel(0, dy);
+      await page.waitForTimeout(700);
+    },
+    async tap(label, { exact = false, wait = 1200, last = false } = {}) {
+      for (let scrolls = 0; ; scrolls++) {
+        const hit = await page.evaluate(({ label, exact, last }) => {
+          const text = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ');
+          const all = [...document.querySelectorAll('flt-semantics[role="button"], flt-semantics[role="switch"], flt-semantics[role="checkbox"]')]
+            .filter((e) => (exact ? text(e) === label : label.endsWith('…') ? text(e).includes(label.slice(0, -1)) : text(e).startsWith(label)));
+          const found = last ? all[all.length - 1] : all[0];
+          if (!found) return null;
+          const r = found.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + Math.min(r.height / 2, 20);
+          return { x, y, visible: y > 0 && y < innerHeight - 10, below: y >= innerHeight / 2 };
+        }, { label, exact, last });
+        if (hit && (hit.visible || scrolls >= 8)) {
+          await page.mouse.click(hit.x, hit.y);
+          await page.waitForTimeout(wait);
+          return;
+        }
+        if (!hit && scrolls >= 8) throw new Error(`${name}: no button "${label}"`);
+        await d.scroll(hit?.below === false ? -250 : 250);
+      }
+    },
+    // Taps [count] buttons named exactly [label], top to bottom, each not yet selected.
+    async tapAll(label, count) {
+      for (let tapped = 0, scrolls = 0; tapped < count; ) {
+        const hit = await page.evaluate(({ label, bottom }) => {
+          const text = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim();
+          const on = (e) => ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current'].some((a) => e.getAttribute(a) === 'true');
+          const found = [...document.querySelectorAll('flt-semantics[role="button"]')]
+            .filter((e) => text(e) === label && !on(e))
+            .find((e) => e.getBoundingClientRect().bottom < bottom);
+          if (!found) return null;
+          const r = found.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 20) };
+        }, { label, bottom: viewport.height - 100 });
+        if (hit) {
+          await page.mouse.click(hit.x, hit.y);
+          await page.waitForTimeout(500);
+          tapped++;
+        } else {
+          if (++scrolls > 12) throw new Error(`${name}: only ${tapped} of ${count} "${label}"`);
+          await d.scroll(200);
+        }
+      }
+    },
+    async type(index, text) {
+      const boxes = [];
+      for (const e of await page.$$('input, textarea')) {
+        const box = await e.boundingBox();
+        if (box?.width) boxes.push(box);
+      }
+      const box = boxes.sort((a, b) => a.y - b.y || a.x - b.x)[index];
+      if (!box) throw new Error(`${name}: no text field ${index}`);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(400);
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.type(text);
+      await page.waitForTimeout(600);
+    },
+    async sees(text) {
+      return (await labels(page)).join('\n').includes(text);
+    },
+    async expect(text, what) {
+      check(await d.sees(text), `${name}: ${what ?? `shows "${text}"`}`);
+    },
+    // Waits up to [ms] for [text] to show.
+    async waitFor(text, ms = 15000) {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (await d.sees(text)) return true;
+        await page.waitForTimeout(500);
+      }
+      return false;
+    },
+    async shot(label) {
+      shot++;
+      const file = `${name.toLowerCase()}-${String(shot).padStart(2, '0')}-${label}.png`;
+      await page.screenshot({ path: path.join(outDir, file) });
+      console.log(`     ${file}`);
+    },
+    async storageKeys() {
+      return page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('nouri')).sort());
+    },
+  };
+  return d;
+}
+
+// First-run setup, short: name, birth date, keep height and weight and conditions, male, 180/80, Romania, skip
+// the rest, the eating questions answered no.
+async function setup(d) {
+  await d.tap('English', { exact: true });
+  await d.tap('Continue', { exact: true });
+  await d.type(0, 'Daniel');
+  await d.tap('Continue', { exact: true });
+  await d.type(0, '1');
+  await d.type(1, '5');
+  await d.type(2, '1990');
+  await d.tap('Continue', { exact: true });
+  await d.tap('Height and weight');
+  await d.tap('Conditions, medicines and limits');
+  await d.tap('Continue', { exact: true });
+  await d.tap('Male', { exact: true });
+  await d.tap('Continue', { exact: true });
+  await d.type(0, '180');
+  await d.type(1, '80');
+  await d.tap('Continue', { exact: true });
+  await d.tap('Romania', { exact: true });
+  await d.tap('Continue', { exact: true });
+  await d.tap('Skip', { exact: true });
+  await d.tap('Continue', { exact: true });
+  await d.tap('Skip', { exact: true });
+  await d.tap('I take no medicines');
+  await d.tap('No limits');
+  await d.tapAll('No', 7);
+  await d.tap('Continue', { exact: true });
+  await d.tap('Everyday health');
+  await d.tap('Continue', { exact: true });
+  await d.tap('Yes, show numbers');
+  await d.tap('Continue', { exact: true });
+  await d.tap('Skip', { exact: true });
+  await d.tap('Continue', { exact: true });
+  await d.tap('Start using Nouri');
+  check(await d.sees('Today'), `${d.name}: setup finished, Today shows`);
+}
+
+async function openAccount(d) {
+  await d.tap('Me', { exact: true });
+  for (let i = 0; i < 12 && !(await d.sees('Account')); i++) await d.scroll(300);
+  await d.scroll(300);
+}
+
+const server = await serve({ dir: buildDir, base });
+const browser = await chromium.launch();
+try {
+  await mkdir(outDir, { recursive: true });
+  for (const f of await readdir(outDir)) if (/^[ab]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
+  await emulatorReset();
+
+  const open = async (name) => {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    // The emulators answer some requests with an error on purpose (a document that does not exist yet is a 404; a
+    // deleted account's lookup is USER_NOT_FOUND, a 400). The browser logs each as "Failed to load resource", without
+    // the URL, so those lines are matched against the responses instead: any error answer from the app's own server
+    // fails the proof, and the emulators' are listed.
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource')) failures.push(`${name} console: ${msg.text()}`);
+    });
+    page.on('pageerror', (err) => failures.push(`${name} page error: ${err}`));
+    page.on('requestfailed', (r) => failures.push(`${name} request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
+    page.on('response', async (r) => {
+      if (r.status() < 400) return;
+      const url = r.url();
+      if (url.startsWith(auth) || url.startsWith(firestore)) {
+        let detail = '';
+        try { detail = JSON.stringify((await r.json()).error?.message ?? (await r.json())[0]?.error?.status ?? ''); } catch {}
+        console.log(`     (${name}: emulator answered ${r.status()} ${detail} to ${r.request().method()} ${url.replace(/\?.*/, '').split('/').slice(-3).join('/')})`);
+      } else {
+        failures.push(`${name} HTTP ${r.status()}: ${url}`);
+      }
+    });
+    await page.goto(`${baseUrl(server)}${base}#/today`, { waitUntil: 'networkidle' });
+    const d = device(page, name);
+    await d.ready();
+    return d;
+  };
+
+  // ---- A: setup, account, consent, a meal ----
+  const a = await open('A');
+  await setup(a);
+  await openAccount(a);
+  await a.expect('Sign in to sync your data between your devices', 'the account card offers sign-in, no "no server yet"');
+  await a.shot('account-signed-out');
+  await a.tap('Sign in with email and password');
+  await a.tap('New account', { exact: true });
+  await a.type(0, email);
+  await a.type(1, password);
+  await a.shot('create-account');
+  await a.tap('Create the account', { exact: true, wait: 3000 });
+  await a.expect('Sync between your devices?', 'the consent step follows sign-up, as its own sheet');
+  await a.expect('stored in the EU, in Warsaw');
+  await a.expect('processed in the US by Google');
+  await a.expect('keeps no backups');
+  await a.shot('consent');
+  const uid = await uidOf(email);
+  check(Boolean(uid), 'emulator: the account exists');
+  check((await serverUser(uid)) === null, 'server: nothing stored before consent');
+  await a.tap('Turn on sync', { exact: true, wait: 4000 });
+  check(await a.waitFor('Synced at'), 'A: status says "Synced at …"');
+  await a.expect('Confirm your email', 'A: the verify-email nudge shows');
+  await a.shot('synced');
+  const user = await serverUser(uid);
+  check(user?.syncConsentAt?.timestampValue && user?.healthSyncConsent?.booleanValue === false,
+    'server: consent stored for the account (everyday on, health off), server time');
+  let records = await serverRecords(uid);
+  check('profile' in records && 'settings' in records, `server: A's everyday records arrived (${Object.keys(records).join(', ')})`);
+  const profile = JSON.parse(records.profile?.data?.stringValue ?? '{}');
+  check(!('heightCm' in profile) && !('weightKg' in profile) && !('eatingScreen' in profile) && profile['@healthOmitted'] === true,
+    'server: no health fields in the profile without the health switch');
+  check(!('safety' in records) && !('foodPreferences' in records), 'server: no device-only or health records');
+  const aKeys = await a.storageKeys();
+  console.log(`     A's storage: ${aKeys.join(', ')}`);
+  const session = await a.page.evaluate(() => localStorage.getItem('nouri-account.session') ?? '');
+  check(session.includes('refresh') && !session.includes(password) && !session.includes('idToken'),
+    'A: the stored session holds the refresh token only, never the password or an id token');
+  check(aKeys.includes('nouri-account.session') && aKeys.every((k) => !k.startsWith('nouri.') || !k.includes('session')),
+    'A: the session is kept under nouri-account., outside the exported nouri. records');
+
+  // A logs a meal (photo flow with the example photo).
+  await a.tap('Today', { exact: true });
+  await a.tap('Add a meal');
+  await a.tap('Take a photo');
+  await a.tap('Take photo', { wait: 2500 });
+  await a.tap("That's right");
+  await a.tap('Confirm');
+  await a.tap('Back to Today');
+  await a.expect('Just added Ciorbă de burtă', 'A: the meal is logged');
+  await a.page.waitForTimeout(6000); // debounce (3 s) and the push
+  records = await serverRecords(uid);
+  check((records.today?.data?.stringValue ?? '').includes('Ciorb'), 'server: the meal reached the account after the quiet period');
+  await a.shot('meal-logged');
+
+  // ---- B: setup, sign in, consent; the meal arrives ----
+  const b = await open('B');
+  await setup(b);
+  check(!(await b.sees('Just added Ciorbă de burtă')), 'B: before sign-in, no meal');
+  await openAccount(b);
+  await b.tap('Sign in with email and password');
+  await b.type(0, email);
+  await b.type(1, password);
+  await b.tap('Sign in', { exact: true, last: true, wait: 3000 });
+  await b.expect('Sync between your devices?', 'B: the consent step asks on this device too');
+  await b.shot('consent');
+  await b.tap('Turn on sync', { exact: true, wait: 4000 });
+  check(await b.waitFor('Synced at'), 'B: synced');
+  await b.shot('synced');
+  await b.tap('Today', { exact: true });
+  check(await b.waitFor('Ciorbă de burtă'), "B: A's meal arrived");
+  const bSynced = await b.storageKeys();
+  check(bSynced.includes('nouri.today') && bSynced.some((k) => k.startsWith('nouri-sync.')),
+    `B: holds the synced records and their bases (${bSynced.join(', ')})`);
+  await b.shot('meal-arrived');
+
+  // ---- both edit ----
+  await a.scroll(400);
+  await a.tap('One more glass', { exact: true, wait: 1000 });
+  await b.tap('Me', { exact: true });
+  await b.tap('dumneavoastră', { exact: true });
+  await b.expect('„Ce ați mâncat astăzi?”', 'B: the form of address changed');
+  await a.page.waitForTimeout(6000);
+  await b.page.waitForTimeout(1000);
+  // B: coming back to the app (focus) syncs; then "Sync now" for good measure.
+  await b.page.bringToFront();
+  await b.page.waitForTimeout(6000);
+  // An observation, not a check: whether headless Chromium's bringToFront fired the focus that makes Nouri sync.
+  const byFocus = await b.page.evaluate(() => (localStorage.getItem('nouri.water') ?? '').includes('250'));
+  console.log(`     (B: the water ${byFocus ? 'had already arrived after focus alone' : 'had not arrived after focus alone'})`);
+  await openAccount(b);
+  await b.tap('Sync now…', { wait: 3000 });
+  await b.tap('Today', { exact: true });
+  await b.scroll(400);
+  check(await b.waitFor('WATER 1 of'), "B: A's glass of water arrived");
+  await b.shot('water-arrived');
+  await a.page.bringToFront();
+  await a.page.waitForTimeout(1000);
+  await openAccount(a);
+  await a.tap('Sync now…', { wait: 3000 });
+  await a.scroll(-3000);
+  check(await a.waitFor('„Ce ați mâncat astăzi?”'), "A: B's form of address arrived");
+  await a.shot('address-arrived');
+
+  // ---- A deletes the account ----
+  await a.tap('Delete my account');
+  await a.expect('Google removes your sign-in data from its own backups within 180 days', 'A: the 180-day text');
+  await a.type(0, password);
+  await a.shot('delete-account');
+  await a.tap('Delete', { exact: true, wait: 4000 });
+  check(await a.waitFor('Your account is deleted'), 'A: says the account is deleted');
+  await a.shot('account-deleted');
+  check((await uidOf(email)) === null, 'emulator: the sign-in account is gone');
+  check(Object.keys(await serverRecords(uid)).length === 0, 'server: no records left');
+  check((await serverUser(uid)) === null, 'server: no account document left');
+  check((await a.storageKeys()).every((k) => !k.startsWith('nouri-account.session')), 'A: the session is forgotten');
+
+  // ---- B learns ----
+  await b.page.bringToFront();
+  await openAccount(b);
+  await b.tap('Sync now…', { wait: 300 });
+  check(await b.waitFor('Your account was deleted on another device', 6000), 'B: says the account was deleted elsewhere');
+  await b.shot('learned-account-gone');
+  const bKeys = await b.storageKeys();
+  check(!bKeys.includes('nouri.today') && !bKeys.includes('nouri.profile') && !bKeys.includes('nouri.settings'),
+    `B: the synced copy is removed (left: ${bKeys.join(', ') || 'nothing'})`);
+  check(bKeys.every((k) => !k.startsWith('nouri-sync.') && !k.startsWith('nouri-account.session')),
+    'B: no sync bases or session left');
+  check(await b.waitFor('1 of 15', 8000), 'B: setup starts again (its profile was synced, so it was removed)');
+  await b.shot('setup-again');
+} finally {
+  await browser.close();
+  server.close();
+}
+if (failures.length) {
+  console.error(`\n${failures.length} failed:\n${failures.join('\n')}`);
+  process.exit(1);
+}
+console.log('\nSync proof passed.');

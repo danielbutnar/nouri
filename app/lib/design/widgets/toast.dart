@@ -55,9 +55,11 @@ class ToastController extends Notifier<ToastMessage?> {
     return null;
   }
 
-  void show(String text, {double bottom = ToastOffset.tab}) {
+  /// [duration] is [NouriDurations.toast] unless the message needs longer
+  /// to read (the account was deleted on another device).
+  void show(String text, {double bottom = ToastOffset.tab, Duration duration = NouriDurations.toast}) {
     _timer?.cancel();
-    _timer = Timer(NouriDurations.toast, dismiss);
+    _timer = Timer(duration, dismiss);
     _fresh = true;
     _freshTimer?.cancel();
     _freshTimer = Timer(NouriDurations.medium, () => _fresh = false);

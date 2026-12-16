@@ -133,6 +133,9 @@ class SyncState {
 /// Shown wherever the person is when another device deleted the account.
 const accountGoneToast = 'Your account was deleted on another device, so its synced data is removed from this phone.';
 
+/// Long enough to read a two-line message about the account.
+const noticeToastDuration = Duration(seconds: 8);
+
 /// Shown when the sign-in on this phone ended by itself.
 const sessionEndedToast = 'You are signed out on this phone. Your data is still here; sign in again in Me.';
 
@@ -442,7 +445,7 @@ class SyncController extends Notifier<SyncState> {
       _close();
       state = const SyncState(configured: true, notice: AccountNotice.accountGone);
       // Said wherever the person is: removing the synced profile sends them back to setup.
-      ref.read(toastProvider.notifier).show(accountGoneToast);
+      ref.read(toastProvider.notifier).show(accountGoneToast, bottom: ToastOffset.page, duration: noticeToastDuration);
     } finally {
       _leaving = false;
     }
@@ -455,7 +458,7 @@ class SyncController extends Notifier<SyncState> {
       _close();
       // The bases stay (metaUid): signing in again as the same person carries on with a proper 3-way merge.
       state = state.copyWith(phase: SyncPhase.off, notice: AccountNotice.sessionEnded);
-      ref.read(toastProvider.notifier).show(sessionEndedToast);
+      ref.read(toastProvider.notifier).show(sessionEndedToast, duration: noticeToastDuration);
     } finally {
       _leaving = false;
     }
