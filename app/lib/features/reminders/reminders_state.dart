@@ -3,11 +3,12 @@
 // stores what it needs and feeds it what the app knows: today's log, the
 // number chosen in Me, the safety gate and the emergency hold.
 //
-// Delivery: in-app only. An iPhone web app cannot schedule its own
+// Delivery: a due reminder always shows as a gentle banner on Today when
+// the app is open at or after its time. Native builds (Android, desktop)
+// also schedule it as a local notification (platform/notifications). The
+// iPhone web app stays in-app only: it cannot schedule its own
 // notifications, and web push needs a server that decides before it sends
-// (0012 "Delivery"), which Nouri does not have yet (0005, 0009). So a due
-// reminder shows as a gentle banner on Today when the app is open at or
-// after its time. Real notifications come with the backend.
+// (0012 "Delivery"), which Nouri does not have yet (0005, 0009).
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +104,10 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
 
   /// The device delivered [reminder] as a notification at its time while
   /// the app was closed (platform/notifications): it counts as shown then,
-  /// and prompts whose 2 hours passed are settled.
+  /// and prompts whose 2 hours passed are settled. The caller passes only
+  /// one that was still due when it fired and with notifications allowed
+  /// (platform/notifications/reminder_delivery.dart); recording it again
+  /// changes nothing.
   void delivered(Reminder reminder) {
     final schedule = _schedule;
     final shown = ReminderSchedule(

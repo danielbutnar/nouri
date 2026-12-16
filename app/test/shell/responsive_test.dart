@@ -1,6 +1,7 @@
 // The frame around the screens on wider windows (shell/responsive_frame.dart):
 // phone, tablet and desktop navigation, standalone setup and emergency
 // screens, and the screens seeing the column as their window.
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,5 +96,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NouriTabBar), findsOneWidget);
     expect(find.text('Your plan'), findsOneWidget);
+  });
+
+  testWidgets('screen readers find the side navigation beside the page', (tester) async {
+    // The routes' modal barriers block the semantics of everything painted
+    // before them; without a boundary round the column that hid the rail
+    // and the sidebar from screen readers.
+    final semantics = tester.ensureSemantics();
+    for (final size in [tablet, desktop]) {
+      await openAt(tester, Routes.today, size);
+      expect(find.bySemanticsLabel('Navigation'), findsOneWidget, reason: '$size');
+      expect(find.bySemanticsLabel('Add a meal'), findsWidgets, reason: '$size');
+      final nav = find.byType(size == desktop ? NouriSidebar : NouriRail);
+      for (final label in ['Today', 'Plan', 'Shop', 'Me']) {
+        expect(
+          find.descendant(of: nav, matching: find.bySemanticsLabel(label)),
+          findsOneWidget,
+          reason: '$label at $size',
+        );
+      }
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('Tab leaves the page for the navigation and comes back', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    var reachedNavigation = false;
+    var backOnPage = false;
+    for (var i = 0; i < 60 && !backOnPage; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      final inNavigation = focused?.findAncestorWidgetOfExactType<NouriSidebar>() != null;
+      if (inNavigation) reachedNavigation = true;
+      if (reachedNavigation && !inNavigation) backOnPage = true;
+    }
+    expect(reachedNavigation, isTrue);
+    expect(backOnPage, isTrue);
+  });
+
+  testWidgets('the rail and the sidebar fit a short window (a phone on its side)', (tester) async {
+    await openAt(tester, Routes.today, const Size(844, 390));
+    expect(find.byType(NouriRail), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await openAt(tester, Routes.today, const Size(1100, 330));
+    expect(find.byType(NouriSidebar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('food pages opened from setup have no navigation until setup is done', (tester) async {
+    await openAt(tester, Routes.food, desktop, store: MemoryUserDataRepository());
+    expect(find.byType(NouriSidebar), findsNothing);
+  });
+
+  testWidgets('the emergency screen has no navigation around it', (tester) async {
+    for (final size in [tablet, desktop]) {
+      await openAt(tester, Routes.emergency, size);
+      expect(find.byType(NouriSidebar), findsNothing);
+      expect(find.byType(NouriRail), findsNothing);
+    }
   });
 }

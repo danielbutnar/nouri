@@ -20,11 +20,17 @@ import '../support/seed.dart';
 
 /// Records what the app asks of the device.
 class FakeNotifications implements ReminderNotifications {
-  FakeNotifications({this.schedulesAhead = true, this.allow = true});
+  FakeNotifications({this.schedulesAhead = true, this.allow = true, this.launchedByTap = false, this.failOn});
 
   @override
   final bool schedulesAhead;
   final bool allow;
+
+  /// The app was opened by a tap on a notification.
+  final bool launchedByTap;
+
+  /// A reminder the device refuses to schedule (its time just passed).
+  final Reminder? failOn;
 
   final scheduled = <Reminder, String>{};
   final cancelled = <Reminder>[];
@@ -39,6 +45,7 @@ class FakeNotifications implements ReminderNotifications {
   Future<void> initialize({required VoidCallback onTap}) async {
     initializations++;
     this.onTap = onTap;
+    if (launchedByTap) onTap();
   }
 
   @override
@@ -48,12 +55,21 @@ class FakeNotifications implements ReminderNotifications {
   }
 
   @override
-  Future<void> schedule(Reminder reminder, String message) async => scheduled[reminder] = message;
+  Future<void> schedule(Reminder reminder, String message) async {
+    if (reminder == failOn) throw ArgumentError('Must be a date in the future');
+    scheduled[reminder] = message;
+  }
 
   @override
   Future<void> cancel(Reminder reminder) async {
     cancelled.add(reminder);
     scheduled.remove(reminder);
+  }
+
+  @override
+  Future<void> cancelAllExcept(Iterable<Reminder> keep) async {
+    final ids = {for (final r in keep) notificationId(r)};
+    scheduled.removeWhere((r, _) => !ids.contains(notificationId(r)));
   }
 }
 
@@ -158,6 +174,119 @@ void main() {
     expect(container.read(reminderDeliveryProvider).scheduled.first, dinner17);
   });
 
+  test('"Delete all my data" withdraws every notification the device holds', () async {
+    final container = open();
+    await settle(container);
+    expect(device.scheduled, isNotEmpty);
+    await container.read(userRecordsProvider).deleteAll();
+    container.invalidate(userRecordsProvider);
+    container.read(reminderDeliveryProvider);
+    await settle(container);
+    expect(device.scheduled, isEmpty);
+    expect(container.read(reminderDeliveryProvider).scheduled, isEmpty);
+  });
+
+  test('without scheduling ahead (Linux timers) the emergency hold still withdraws everything', () async {
+    final container = open(notifications: FakeNotifications(schedulesAhead: false));
+    await settle(container);
+    expect(device.scheduled, isNotEmpty);
+    container.read(safetyProvider.notifier).hold(chestPainStop);
+    await settle(container);
+    expect(device.scheduled, isEmpty);
+  });
+
+  test('a notification that arrived with notifications refused is not counted as shown', () async {
+    final first = open(notifications: FakeNotifications(allow: false));
+    await settle(first);
+    final saved = store;
+    first.dispose();
+    now = DateTime(2026, 12, 17, 8);
+    final container = open(notifications: FakeNotifications(allow: false), with_: saved);
+    await settle(container);
+    expect(container.read(reminderRecordProvider).state.shown, isEmpty);
+  });
+
+  test('a check-in for a day counted before it fired is not counted as ignored, and is withdrawn', () async {
+    final first = open();
+    await settle(first);
+    final saved = store;
+    first.dispose();
+
+    // Lunch is logged (the day is counted) but the app closes before the
+    // delivery catches up: the device still holds the dinner check-in.
+    final quiet = ProviderContainer(
+      overrides: [
+        clockProvider.overrideWithValue(() => now),
+        ...testOverrides(store: saved).skip(1),
+      ],
+    );
+    final breakfast = quiet.read(todayProvider).breakfast!;
+    quiet
+        .read(todayProvider.notifier)
+        .logLunch(
+          LoggedMeal(dishId: breakfast.dishId, name: breakfast.name, portion: breakfast.portion, time: '13:00'),
+        );
+    quiet.read(reminderRecordProvider);
+    await Future<void>.delayed(Duration.zero);
+    quiet.dispose();
+
+    now = DateTime(2026, 12, 16, 20);
+    final container = open(with_: saved);
+    await settle(container);
+    expect(container.read(reminderRecordProvider).state.shown, isEmpty);
+    expect(device.cancelled, contains(dinner16));
+  });
+
+  test('a tap on a delivered notification answers it (0012: ignored means no log and no tap)', () async {
+    final first = open();
+    await settle(first);
+    final saved = store;
+    first.dispose();
+    now = DateTime(2026, 12, 16, 19, 45);
+    final container = open(notifications: FakeNotifications(launchedByTap: true), with_: saved);
+    await settle(container);
+    final prompt = container.read(reminderRecordProvider).state.shown.single;
+    expect(prompt.reminder, dinner16);
+    expect(prompt.outcome, PromptOutcome.answered);
+    expect(container.read(notificationTapsProvider), 1);
+  });
+
+  test('a delivered notification still in its 2 hours is withdrawn by the emergency hold', () async {
+    final first = open();
+    await settle(first);
+    final saved = store;
+    first.dispose();
+    now = DateTime(2026, 12, 16, 19, 45);
+    final container = open(with_: saved);
+    await settle(container);
+    expect(container.read(reminderDeliveryProvider).scheduled.first, dinner16);
+    expect(device.cancelled, isNot(contains(dinner16)));
+    container.read(safetyProvider.notifier).hold(chestPainStop);
+    await settle(container);
+    expect(device.cancelled, contains(dinner16));
+    expect(container.read(reminderDeliveryProvider).scheduled, isEmpty);
+  });
+
+  test('after its 2 hours a delivered notification is taken out of the list', () async {
+    final first = open();
+    await settle(first);
+    final saved = store;
+    first.dispose();
+    now = DateTime(2026, 12, 16, 21, 31);
+    final container = open(with_: saved);
+    await settle(container);
+    expect(device.cancelled, contains(dinner16));
+    expect(container.read(reminderDeliveryProvider).scheduled.first, dinner17);
+    expect(container.read(reminderRecordProvider).state.shown.single.outcome, PromptOutcome.ignored);
+  });
+
+  test('one reminder the device refuses does not stop the others', () async {
+    final container = open(notifications: FakeNotifications(failOn: dinner16));
+    await settle(container);
+    expect(device.scheduled.keys, contains(dinner17));
+    expect(container.read(reminderDeliveryProvider).scheduled, isNot(contains(dinner16)));
+  });
+
   test('a refused permission is remembered; reminders still show in the app', () async {
     final container = open(notifications: FakeNotifications(allow: false));
     await settle(container);
@@ -221,6 +350,16 @@ void main() {
       unawaited(timed.schedule(Reminder.capture(DateTime.utc(2026, 12, 15), 1170, CaptureSlot.dinner), 'past'));
       expect(timed.waiting, 1);
       unawaited(timed.cancel(dinner17));
+    });
+
+    test('a timer that fires late (the computer slept) shows nothing after the 2 hours', () async {
+      var clock = dinner16.at.subtract(const Duration(milliseconds: 1));
+      final timed = TimedNotifications(clock: () => clock);
+      await timed.schedule(dinner16, 'x');
+      clock = dinner16.at.add(const Duration(hours: 3));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(timed.waiting, 0);
+      expect(timed.shownCount, 0);
     });
   });
 

@@ -67,8 +67,14 @@ abstract interface class ReminderNotifications {
   /// Makes [reminder] arrive at its time, saying [message].
   Future<void> schedule(Reminder reminder, String message);
 
-  /// Withdraws [reminder] if it has not arrived yet.
+  /// Withdraws [reminder]: before its time it never arrives; after, it is
+  /// taken out of the notification list where the platform allows it.
   Future<void> cancel(Reminder reminder);
+
+  /// Withdraws every pending notification of Nouri's except [keep]: the
+  /// device's own list is the truth, so nothing is left behind when the
+  /// stored record was lost or emptied ("Delete all my data").
+  Future<void> cancelAllExcept(Iterable<Reminder> keep);
 }
 
 /// The web and tests: reminders stay in-app (the banner on Today).
@@ -92,6 +98,9 @@ class InAppOnlyNotifications implements ReminderNotifications {
 
   @override
   Future<void> cancel(Reminder reminder) async {}
+
+  @override
+  Future<void> cancelAllExcept(Iterable<Reminder> keep) async {}
 }
 
 const _androidChannelId = 'reminders';
@@ -118,6 +127,10 @@ const _initializationSettings = InitializationSettings(
     // A fixed GUID for Nouri's toast activator (any GUID works, it only has
     // to stay the same between versions).
     guid: '6f1c2a54-3b0e-4d5a-9a57-2c8e4f7d9b13',
+    // Without an MSIX package, Windows removes a shown toast by id only
+    // when it has a group (the plugin's README), and Nouri withdraws shown
+    // ones after their 2 hours or when they stop being due.
+    groupName: 'reminders',
   ),
 );
 
@@ -146,6 +159,7 @@ class ScheduledNotifications implements ReminderNotifications {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+  bool _launchReported = false;
 
   @override
   bool get delivers => true;
@@ -156,6 +170,9 @@ class ScheduledNotifications implements ReminderNotifications {
   @override
   Future<void> initialize({required VoidCallback onTap}) async {
     await _plugin.initialize(settings: _initializationSettings, onDidReceiveNotificationResponse: (_) => onTap());
+    // The launch tap is reported once, even if initialize runs again.
+    if (_launchReported) return;
+    _launchReported = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) onTap();
   }
@@ -193,6 +210,14 @@ class ScheduledNotifications implements ReminderNotifications {
 
   @override
   Future<void> cancel(Reminder reminder) => _plugin.cancel(id: notificationId(reminder));
+
+  @override
+  Future<void> cancelAllExcept(Iterable<Reminder> keep) async {
+    final ids = {for (final r in keep) notificationId(r)};
+    for (final pending in await _plugin.pendingNotificationRequests()) {
+      if (!ids.contains(pending.id)) await _plugin.cancel(id: pending.id);
+    }
+  }
 }
 
 /// Linux: the plugin shows notifications but cannot schedule them, so each
@@ -205,6 +230,7 @@ class TimedNotifications implements ReminderNotifications {
   final FlutterLocalNotificationsPlugin _plugin;
   final DateTime Function() _clock;
   final _timers = <int, Timer>{};
+  final _shown = <int>{};
 
   @override
   bool get delivers => true;
@@ -226,8 +252,13 @@ class TimedNotifications implements ReminderNotifications {
     _timers.remove(id)?.cancel();
     final wait = reminder.at.difference(_clock());
     if (wait.isNegative) return;
+    // A timer counts running time, so after the computer slept it can fire
+    // late; past the time to live it shows nothing (no dinner prompt at
+    // breakfast).
     _timers[id] = Timer(wait, () {
       _timers.remove(id);
+      if (_clock().difference(reminder.at) >= notificationTimeToLive) return;
+      _shown.add(id);
       unawaited(
         _plugin
             .show(id: id, title: notificationTitle, body: message, notificationDetails: _details())
@@ -237,11 +268,27 @@ class TimedNotifications implements ReminderNotifications {
   }
 
   @override
-  Future<void> cancel(Reminder reminder) async => _timers.remove(notificationId(reminder))?.cancel();
+  Future<void> cancel(Reminder reminder) async {
+    final id = notificationId(reminder);
+    _timers.remove(id)?.cancel();
+    if (_shown.remove(id)) await _plugin.cancel(id: id);
+  }
+
+  @override
+  Future<void> cancelAllExcept(Iterable<Reminder> keep) async {
+    final ids = {for (final r in keep) notificationId(r)};
+    for (final id in [..._timers.keys]) {
+      if (!ids.contains(id)) _timers.remove(id)!.cancel();
+    }
+  }
 
   /// Reminders waiting on a timer (tests).
   @visibleForTesting
   int get waiting => _timers.length;
+
+  /// Notifications the timers showed (tests).
+  @visibleForTesting
+  int get shownCount => _shown.length;
 }
 
 /// The delivery for the platform this app runs on.

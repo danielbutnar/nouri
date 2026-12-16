@@ -66,6 +66,8 @@ class _NouriAppState extends ConsumerState<NouriApp> {
         router: _router,
         tabs: romanian ? shellTabsRomanian : shellTabs,
         addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
+        navigationLabel: romanian ? 'Navigare' : 'Navigation',
+        setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
         child: Stack(children: [?child, const ToastLayer()]),
       ),
     );

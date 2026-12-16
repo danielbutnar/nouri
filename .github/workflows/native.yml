@@ -46,6 +46,18 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # Gradle downloads the NDK on first use; a truncated download fails the
+      # build ("Error reading Zip content"), so it is installed first, with
+      # retries.
+      - name: Install the NDK Flutter uses
+        run: |
+          ndk=$(grep -o 'ndkVersion: String = "[^"]*"' "$FLUTTER_ROOT"/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt | cut -d'"' -f2)
+          echo "NDK $ndk"
+          for attempt in 1 2 3; do
+            yes | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "ndk;$ndk" > /dev/null && break
+            echo "NDK install attempt $attempt failed"; rm -rf "$ANDROID_HOME/ndk/$ndk"; sleep 10
+          done
+          test -d "$ANDROID_HOME/ndk/$ndk"
       - name: Build APK
         run: flutter build apk --release
         working-directory: app

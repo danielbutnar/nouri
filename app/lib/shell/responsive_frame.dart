@@ -86,12 +86,22 @@ class ResponsiveFrame extends StatefulWidget {
     required this.child,
     required this.tabs,
     required this.addLabel,
+    required this.navigationLabel,
+    required this.setupComplete,
   });
 
   final GoRouter router;
   final Widget child;
   final List<NouriTabItem> tabs;
   final String addLabel;
+
+  /// What a screen reader calls the rail or sidebar.
+  final String navigationLabel;
+
+  /// Whether first-run setup is finished. Until it is, there is no
+  /// navigation, also on the food pages setup opens (0003 part 2: setup
+  /// first, nowhere else to go).
+  final bool setupComplete;
 
   @override
   State<ResponsiveFrame> createState() => _ResponsiveFrameState();
@@ -145,6 +155,16 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     }
   }
 
+  /// MaterialApp wraps the router in a focus scope ("Navigator Scope")
+  /// that keeps Tab in a closed loop, so the keyboard could never leave the
+  /// page for the navigation beside it. Past the page's last control, Tab
+  /// goes on to the enclosing scope instead, which holds the navigation too.
+  void _letTabLeaveThePage() {
+    final navigatorContext = widget.router.routerDelegate.navigatorKey.currentContext;
+    if (navigatorContext == null) return;
+    FocusScope.of(navigatorContext).traversalEdgeBehavior = TraversalEdgeBehavior.parentScope;
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -162,8 +182,9 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     // Before the first page is known, no navigation: showing it and then
     // taking it away for setup would leave its focus nodes behind for a
     // moment, and a window focus change in that moment would find them.
-    final navigation = _firstFrameDone && configuration.isNotEmpty && !_standalone(path);
+    final navigation = _firstFrameDone && widget.setupComplete && configuration.isNotEmpty && !_standalone(path);
     final current = _tabOf(path);
+    _letTabLeaveThePage();
     final navWidth = !navigation
         ? 0.0
         : size == NouriLayoutSize.desktop
@@ -186,8 +207,22 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
             Material(
               type: MaterialType.transparency,
               child: size == NouriLayoutSize.desktop
-                  ? NouriSidebar(tabs: tabs, currentIndex: current, onSelect: select, onAdd: add, addLabel: addLabel)
-                  : NouriRail(tabs: tabs, currentIndex: current, onSelect: select, onAdd: add, addLabel: addLabel),
+                  ? NouriSidebar(
+                      tabs: tabs,
+                      currentIndex: current,
+                      onSelect: select,
+                      onAdd: add,
+                      addLabel: addLabel,
+                      label: widget.navigationLabel,
+                    )
+                  : NouriRail(
+                      tabs: tabs,
+                      currentIndex: current,
+                      onSelect: select,
+                      onAdd: add,
+                      addLabel: addLabel,
+                      label: widget.navigationLabel,
+                    ),
             ),
           Expanded(
             child: Center(
@@ -204,7 +239,11 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
                   child: NouriLayout(
                     size: size,
                     sideNavigation: navigation,
-                    child: ClipRect(child: widget.child),
+                    // A semantics boundary of its own: the routes' modal
+                    // barriers block the semantics of everything painted
+                    // before them up to the nearest boundary, which without
+                    // this would include the navigation beside the column.
+                    child: Semantics(container: true, child: ClipRect(child: widget.child)),
                   ),
                 ),
               ),
@@ -226,6 +265,7 @@ class NouriRail extends StatelessWidget {
     required this.onSelect,
     required this.onAdd,
     required this.addLabel,
+    this.label = 'Navigation',
   });
 
   final List<NouriTabItem> tabs;
@@ -233,6 +273,9 @@ class NouriRail extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onAdd;
   final String addLabel;
+
+  /// What a screen reader calls it.
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -245,18 +288,22 @@ class NouriRail extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        label: 'Navigation',
-        child: Column(
-          children: [
-            SizedBox(height: NouriInsets.top(context)),
-            _AddCircle(onTap: onAdd, label: addLabel),
-            const SizedBox(height: NouriSpace.x24),
-            for (var i = 0; i < tabs.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: NouriSpace.x8),
-                child: _RailTab(item: tabs[i], selected: i == currentIndex, onTap: () => onSelect(i)),
-              ),
-          ],
+        label: label,
+        // Scrolls in a short window (a phone on its side is a tablet by
+        // width), so nothing overflows.
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(height: NouriInsets.top(context)),
+              _AddCircle(onTap: onAdd, label: addLabel),
+              const SizedBox(height: NouriSpace.x24),
+              for (var i = 0; i < tabs.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: NouriSpace.x8),
+                  child: _RailTab(item: tabs[i], selected: i == currentIndex, onTap: () => onSelect(i)),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -330,6 +377,7 @@ class NouriSidebar extends StatelessWidget {
     required this.onSelect,
     required this.onAdd,
     required this.addLabel,
+    this.label = 'Navigation',
   });
 
   final List<NouriTabItem> tabs;
@@ -337,6 +385,9 @@ class NouriSidebar extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onAdd;
   final String addLabel;
+
+  /// What a screen reader calls it.
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -350,27 +401,30 @@ class NouriSidebar extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        label: 'Navigation',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: NouriInsets.top(context)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12),
-              child: Semantics(
-                header: true,
-                child: Text('Nouri', style: NouriText.display.copyWith(color: NouriColors.ink)),
-              ),
-            ),
-            const SizedBox(height: NouriSpace.x24),
-            _AddPill(onTap: onAdd, label: addLabel),
-            const SizedBox(height: NouriSpace.x24),
-            for (var i = 0; i < tabs.length; i++)
+        label: label,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: NouriInsets.top(context)),
               Padding(
-                padding: const EdgeInsets.only(bottom: NouriSpace.x4),
-                child: _SidebarTab(item: tabs[i], selected: i == currentIndex, onTap: () => onSelect(i)),
+                padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12),
+                child: Semantics(
+                  header: true,
+                  child: Text('Nouri', style: NouriText.display.copyWith(color: NouriColors.ink)),
+                ),
               ),
-          ],
+              const SizedBox(height: NouriSpace.x24),
+              _AddPill(onTap: onAdd, label: addLabel),
+              const SizedBox(height: NouriSpace.x24),
+              for (var i = 0; i < tabs.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: NouriSpace.x4),
+                  child: _SidebarTab(item: tabs[i], selected: i == currentIndex, onTap: () => onSelect(i)),
+                ),
+              const SizedBox(height: NouriSpace.x16),
+            ],
+          ),
         ),
       ),
     );
