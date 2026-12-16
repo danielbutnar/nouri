@@ -193,3 +193,32 @@ Summary: Yes, Gemma can be used for an on-device or self-hosted fallback in a pr
 **What this means for the "now" recommendation:** it stands, with its condition now met. Use Firebase AI Logic + Gemini Developer API free tier on Spark, for Daniel's own use only, with a current free-tier model (Gemini 3.5 Flash-Lite or 3.8 Flash; avoid 2.5 models, which are being auto-routed since 2026-12-01). Set the AI Logic per-user limit well below the 100 RPM default and keep App Check on. Before any release to other EEA users, switch to a Paid Service (Blaze + Gemini paid tier, or the README's "later" option of a small server in front of a paid EU model with a hard cap). One gap remains: **free-tier RPM/RPD for Flash/Flash-Lite are no longer published publicly** and can only be seen in AI Studio after sign-in; Daniel should check them in his project before relying on them. Gemma 4 (Apache 2.0) is a clean on-device or self-hosted fallback with no data leaving the device.
 
 Suggested edits elsewhere (not made in this pass): in `research/engine-hosting/README.md`, change the EEA quotes (rows E, §5, lines ~34, 106, 112, 124, 165-166, 205) from [S] to [V] with the terms URL and "Effective March 23, 2026"; replace the third-party Flash-Lite price with the primary figure; add the medical-advice, age and consumer-use clauses; note that free-tier rate limits are only visible in AI Studio. In `p-ai-hosting.md`, G1-G4 are now CONFIRMED by this file.
+
+---
+
+## Verification (independent re-check, 2026-12-16)
+
+Re-checked by a second subagent on 2026-12-16. Every URL cited above was fetched again with `curl -sL` through the proxy (no retries needed; all 200 except where noted). Each quoted passage was compared against the fetched text after stripping HTML/Markdown markup and normalising whitespace. No personal data was sent.
+
+**Re-opened:**
+- https://ai.google.dev/gemini-api/terms -> 301 -> https://aistudio.google.com/docs/terms (Markdown and browser HTML versions). Date "Effective March 23, 2026" in both; no other date.
+- https://ai.google.dev/gemini-api/docs/pricing -> https://aistudio.google.com/docs/pricing
+- https://ai.google.dev/gemini-api/docs/rate-limits -> https://aistudio.google.com/docs/rate-limits; `aistudio.google.com/rate-limit` -> Google sign-in (not attempted further).
+- https://firebase.google.com/docs/ai-logic/pricing, /data-governance, /quotas ("Last updated 2026-12-14 UTC" on all three).
+- https://gemma.ai/resources/terms/, /resources/prohibited-use/, /resources/prohibited_use_policy (404, as stated), /models/gemma-4/model-card/, /resources/apache-2/.
+
+**Matched (verbatim, apart from whitespace/markup):**
+- All terms quotes in 1a-1h, including both EEA sentences (1b, 1c), the Paid Services data-use and logging paragraphs, the "Paid Service only when ... active billing account" sentence, the age, consumer-use, medical-use and disclaimer text, and the Robotics-only healthcare mention.
+- Pricing (2a, 2b): Free/Paid plan bullets; "Used to improve our products: Yes / No" rows; free-tier availability and paid prices for Gemini 4 Hydrogen, 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite, 3.1 Flash-Lite; "not available on the Free tier" notes for 4 Carbon, 4 Neon, 4 Argon; no free tier for 3.1 Pro Preview, image models, Genie 4, Omni 1.2 Flash; Gemma 4 free-only. No EEA mention on the page.
+- Rate limits (3): all four quotes; Gemini Transcribe 1 Free row 30 RPM / 100,000 TPM / 300 RPD; the Flash/Flash-Lite text models appear only in the Batch enqueued-tokens tables. Confirmed: no public free-tier RPM/RPD for them.
+- Firebase (4a-4c): all quotes, the App Check banner and the 2.5-model auto-routing banner. No Firebase AI Logic page mentions the EEA, Switzerland or UK.
+- Gemma (5): "Last modified" dates, dateModified metadata (terms 2026-09-10, Gemma 4 card 2026-11-20, Apache page 2026-09-04), "License: Apache 2.0" on the model card, "Gemma 4 license" -> `/resources/apache-2/` in the Legal menu, the Distribution/Notice/Section 3.2 text and both Prohibited Use Policy quotes.
+
+**Corrected / added:**
+- No quote, date, price or status label was wrong. Nothing had to be changed.
+- Added to 2a: the invite-only **Contributor tier** on the pricing page, under which Google may use prompts and responses to improve products even on a paid project.
+- Added caveats to the verdict: (1) the "do not submit ... personal information" warning and human-review paragraph sit in the Unpaid data-use subsection; the EEA clause most naturally replaces it but does not say so explicitly, and Nouri prompts may contain health data; (2) Daniel is himself an EEA user, so the "own use is not making API Clients available" reading remains an interpretation; (3) avoid the Contributor tier.
+- Minor omissions, left as is: Gemini Decision 1/2 and Embedding also have free tiers; Gemini 3.6 Flash paid prices equal 3.8 Flash's; the Firebase quotas sentence "there isn't a way to set the rate limit for a specific user ..." carries a footnote asterisk on the page.
+- Additional suggested edit elsewhere: `research/engine-hosting/README.md` line 34 puts a paraphrase in quote marks ("API Clients made available to users in the EEA ... may use only Paid Services"); replace it with the verbatim sentence from 1c. Line 165-166 quotes are verbatim.
+
+**Verifier's verdict on the EEA clause:** Agrees with the original. The terms say verbatim that for anyone "in the European Economic Area, Switzerland, or the United Kingdom" the Paid Services data terms (no use to improve products; DPA processing; limited abuse-monitoring logs) "apply to all Services, including ... unpaid quota in the Gemini API". Firebase AI Logic on Spark is that unpaid quota. The condition for the "now" recommendation is therefore met, for the developer's own use only; the separate clause "You may use only Paid Services when making API Clients available to users in the EEA, Switzerland, or the United Kingdom" means any release to other EEA users needs a paid tier.
