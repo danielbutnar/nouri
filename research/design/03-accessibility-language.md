@@ -61,7 +61,7 @@ Standards and laws are graded C. That does not make them optional: it means they
 6. **Tone:**
    - I found no study of "tu" versus "dumneavoastră" in Romanian health apps.
    - Practice is mixed. Romanian health brands use "tu" in marketing and "dumneavoastră" in medical warnings and legal text, sometimes on the same screen (search summary).
-   - Recommendation: **ask once at onboarding** and keep that register everywhere, including fixed safety text and the language model's system prompt.
+   - Recommendation: **ask once, on the language screen** (needs Daniel's approval, because 0002 fixed the Tier 0 list) and keep that register everywhere, including fixed safety text and the language model's system prompt.
    - Write both languages in plain language: short sentences, everyday words, about a 6th-grade reading level. The AMA's 6th-grade target is widely cited, and health materials routinely miss it (systematic reviews, 2023–2024; C for the target).
 
 ---
@@ -244,7 +244,7 @@ Nouri's 65+ rules (0003: hydration, protein, interactions) mean these users are 
    - Greyscale and CVD-simulation checks.
    - Grade C for prevalence (observational survey) and for the method.
 8. **Themes.** Light by default, following the system setting. Dark and high-contrast variants meet the same tests. Animations (the 5-of-7 ring) respect the reduce-motion setting. Grade B (polarity), C.
-9. **Register.** One onboarding question picks "tu" or "dumneavoastră", changeable in settings. ARB `select` handles both. The register goes into the model prompt. Both registers of the safety texts are reviewed. Grade C (no outcome evidence).
+9. **Register.** One neutral choice on the language screen picks "tu" or "dumneavoastră", changeable in settings (Tier 0 change: needs Daniel's approval; fallback "tu" plus a settings switch). ARB `select` handles both. The register goes into the model prompt. Both registers of the safety texts are reviewed. Grade C (no outcome evidence).
 10. **Plain language.**
     - Target about a 6th-grade level in EN, measured with Flesch-Kincaid in CI.
     - RO follows the same rules, with a sentence-length cap (about 20 words) and a jargon list.
@@ -410,3 +410,42 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 
 **Internal**
 - [02-logging-numbers-feedback.md](02-logging-numbers-feedback.md) rules L7, L9; [01-screens-flows.md](01-screens-flows.md); decisions 0002, 0003, 0005, 0010, 0012.
+
+---
+
+## Verification
+
+Adversarial check by a second agent, 2026-12-16. Same network limits as the author: w3.org, eur-lex (empty page) and lawplayer.com were unreachable, so WCAG and EAA wording is still not checked against the primary text.
+
+**Checked and correct**
+- All 13 PubMed records ([O1], [D1]–[D5], [C1], [C2], [C4], [P1]–[P4]) re-opened through PubMed: titles, authors, journals, PMIDs and DOIs match, and every quoted phrase is in the abstract (D1 "Dark characters on light background lead to better legibility and are strongly recommended independent of observer's age"; D2 "linearly increased with decreasing character size"; O1 "Simplify and Increase the size and distance between interactive controls were transversal and of the greatest significance"; P1 "none of the studies reported a mean FKGL of grade 6 or lower"; C1 8.3% boys, 1.8% girls; C2 51/151 = 33.8% on desaturated D-15).
+- Flutter docs [F1], [F3], [F4], [F6] and part of [F2] re-opened: the "first-class framework support" sentence, the release checklist (4.5:1 quote, 48 × 48, greyscale, no context change while typing, undo), the four `meetsGuideline` matchers, web semantics off by default with the `aria-label="Enable accessibility"` quote, `ensureSemantics()`, `SemanticsRole`, 500% pinch-zoom and 16 px iOS inputs needing Flutter 3.50, `TextSpan.locale` and the 3.38 note. All footers say "reflects Flutter 3.50"; update dates match (07-31, 09-29, 10-23, 11-23).
+- Okabe-Ito contrast ratios recomputed locally: all 14 values match.
+- Font check re-run on 3 of the 11 packages: Romanian coverage, ROM/MOL language systems (absent in Source Sans 3) and OFL-1.1 match.
+- EN 301 549 V4.1.1 (adopted 24 Aug, published 2 Sep 2026, not yet in the Official Journal) matches current search summaries.
+- No contradiction with 0002 (16+, numbers forced off under 18, RO + EN), 0003 (112 hard stop, nothing else shown, no time-out; 65+ rules) or 0012 (5-of-7 ring, one-tap Not today, ≤1 prompt a day). 0010 is correctly cited for the iPhone web path.
+
+**Fixed**
+1. Law 232/2022 dates: "promulgated 25 July" → law and promulgation decree of 19 July 2022, published in MO 743 on 25 July 2022 (A2.5, Summary).
+2. Okabe-Ito: "four of seven fail 3:1" and "mostly fail 3:1" → three of seven fail 3:1; six of seven fail 4.5:1 (A5.3, Summary).
+3. Grade scale: rewritten to match research/behaviour/README.md (the original added "within-subject experiments" to B, which that scale does not contain). Polarity kept at B only as "strong, consistent", flagged B−.
+4. CVD prevalence regraded B → C (observational survey) in Summary, A5.1, Rec 7 and P13.
+5. Rec 5: "Grade B for size" → B for polarity only; sizes are C (no phone-size study; A4.5 is desktop).
+6. 3.3.7 / U5 overgeneralised: WCAG covers the same process only, and the 3-monthly SCOFF repeat (0003 part 4) must not be removed by this rule. Exception added.
+7. Register question: it presumed "tu" ("Cum preferi să-ți vorbim?") and used « » instead of Romanian „ ” quotes. Reworded neutrally. Flagged that it changes the Tier 0 list fixed in 0002 and needs Daniel's approval; fallback given.
+8. Rec 6 example: "sarmale" → "sărmăluțe" is not diacritic folding. Replaced with real examples.
+9. P3 orientation: was S, but 1.3.4 is AA (the stated bar). Now M.
+10. O7: the 8 dp spacing was attributed to Flutter docs and [O1], which do not give it. Re-attributed as a design choice. O3: [F4] does not mention reduce motion. Corrected.
+11. A4.4 (D3): added that under daylight-like light all conditions were equally good, so the polarity effect is mainly a dark-surroundings effect.
+12. A4.5 (D4): added that it is a desktop, lab, education review.
+13. A7.4 google_fonts: run-time fetch and asset priority now confirmed from pub.dev [T4]. A4.6: INS source added. A2.7: expected OJ citation date (22 Jan 2027, per Deque update) added.
+14. A7.2: added that fontsource files are web woff2 subsets, and Flutter native ships TTF or OTF, so the check must be repeated on the files actually bundled.
+
+**Still unverified**
+- Every WCAG 2.2 success-criterion wording and number, the Dec 2024 edition and the ISO approval (w3.org blocked). From the verifier's own knowledge, the six new A/AA criteria, the 4.1.1 removal and the 2.5.8 exceptions look right. They still need a primary check.
+- EAA Art. 2(2), 3 and 4(5) text. A search summary paraphrases the e-commerce definition the same way as A2.3, and places it at Art. 3 point (30). The microenterprise thresholds were not confirmed.
+- Law 232/2022 text, the enforcement split and the fine range.
+- The [F2] desktop and mobility screen-reader lists, the Flutter flag APIs (A3.5), the GitHub issue status (A3.9) and the canvas inference (A3.10).
+- Wong 2011 / Okabe-Ito source [C3], the Atkinson Hyperlegible design claim, the tu/dumneavoastră practice examples [L1] and the linguistics article [L2], the CLDR `ro` formats (A7.5) and the Material 8 dp spacing.
+
+**Verdict: sound-after-fixes.** The evidence it cites exists and mostly says what is claimed. The errors were a wrong law date, a miscount in the contrast table, grades inflated relative to the project scale, and two recommendations that clashed with accepted decisions (3.3.7 versus the SCOFF repeat; a Tier 0 addition). The legal and WCAG wording still needs a primary-text check before 0011 is accepted.

@@ -1,4 +1,136 @@
-# Open recipe sources for Nouri: summary for Daniel
+# Recipes for Nouri: summary for Daniel
+
+## Quality and scale (Daniel's 10-15k goal)
+
+Date: 2026-12-16. This section answers Daniel's new requirement (2026-12-16): **10,000-15,000 recipes, every one checked for nutrients, safety tags and taste**, because recipes Claude writes and nobody cooks may taste bad, and v1's 5,931 generated recipes felt like near-copies. It pulls together four verified notes (each ends with an independent adversarial check, verdict "sound after fixes"):
+
+- [q1-tested-sources.md](q1-tested-sources.md): can we get recipes that are already tested or rated?
+- [q2-taste-quality-science.md](q2-taste-quality-science.md): can taste be checked without cooking, and what pipeline?
+- [q3-how-many.md](q3-how-many.md): how many recipes are actually needed?
+- [q4-cultural-fit.md](q4-cultural-fit.md): why Romanian food and not translated recipes?
+
+The licence findings in the earlier summary (further down this file, and files A and B) still stand and are not redone here. **Grades:** A = peer-reviewed or official source read; B = seen only as a search excerpt, or a weaker design; C = company claim, practitioner rule, or our own estimate. Items marked **[unverified]** were not confirmed. This is research, not legal advice. **Nothing was signed up for or bought, nobody was contacted, and no personal data was sent anywhere.** Decision 0008 was not edited; the decisions Daniel must take are in §Q7.
+
+### Q1. The short answer
+
+1. **Daniel's worry is justified.** No study has cooked a large set of AI-written recipes and had people taste them blind. The one real tasting study (Stanford burgers, 101 blind tasters) used a model trained on real recipes, a human chef wrote the cooking steps, and its "healthy" burger scored much worse: 3.8 vs 5.3 out of 7, "bland" and "dry" (Tac et al., *npj Sci Food* 2026, [doi:10.1038/s41538-026-00953-x](https://doi.org/10.1038/s41538-026-00953-x), PMID 42362594; A). [q2 §1]
+2. **An AI cannot taste.** Asked to rate 15 brownie recipes, ChatGPT gave all of them 8.5-9.5 out of 10, including one where citric acid replaced all the sugar (9.5) (Torrico, *Foods* 2025, [doi:10.3390/foods14030464](https://doi.org/10.3390/foods14030464), PMID 39942062; A). AI reviewers are good at finding **mistakes** (missing steps, wrong amounts, unsafe temperatures). They cannot tell whether a correct recipe is **delicious**, and they favour text from their own model family (Panickssery et al., NeurIPS 2024, arXiv 2404.13076; B). [q2 §3.4]
+3. **Tested or rated recipes cannot be bought or downloaded at this scale for Romania.** Every rated set of 10,000+ recipes is scraped from US sites, in cups, with no licence that covers app use. Test-kitchen recipes you may store exist only under paid, unpriced English contracts. The live recipe APIs forbid storing recipes. No Romanian rated or tested source with a usable licence exists. [q1 §1]
+4. **10,000-15,000 *different, good* dishes is not realistic.** Real Romanian and European home cooking has a few hundred to low thousands of distinct dishes. A big number is reachable only as **base dishes plus controlled variants** (fast-day, milk-free, gluten-free, cheaper or quicker versions). [q1 §5.4, q2 §4, grade C]
+5. **But a big pool *is* needed by the people Daniel had in mind.** A person with a strict fast + a medicine + an allergy + picky taste keeps only ~3-4% of a general pool, so they need ~2,600-3,000 recipes to have 60 liked main dishes left, and ~6,500-7,600 for 150 (our model, grade C). An unrestricted eater already has ~58 liked mains from 150 recipes. Building the pool **on purpose** for the hard cases (more *de post*, more naturally allergen-free dishes) roughly halves the size needed. [q3 §3]
+6. **So the recommendation:** build a **quality-first pool of base dishes, each anchored to a real dish and cooked by Daniel's household before it is marked "tested"**, and grow it with **variants derived only from tested bases**, measured by **coverage per person-type**, not by the total. Treat 10,000-15,000 as a **ceiling** reached only if real use shows people running out, not as the build target.
+
+### Q2. The recommended route
+
+**Principle:** taste comes from **cooking dishes people already make and love, then checking for defects**. It does not come from AI creativity followed by AI approval. [q2 §4]
+
+1. **Source of dishes: real food cooked and liked in Romania today**, not translated recipe sets. Origin does not matter (pasta, musaca, pilaf, shaorma-style wraps all count); what matters is that the ingredients are in Romanian shops and the dish fits fast days and budgets. In a 501-recipe open world set, 29% needed an ingredient a typical Romanian supermarket does not stock, only 7% fit a normal Orthodox fast day, while a person who keeps every fast has **170-184 fast days a year** (2026-2028) (own counts and calculation, grade C, reproduced by the verifier; fasting rules B). [q4 §2.3-2.4]
+2. **Suggested mix of base dishes** (judgement, grade C): ~45% Romanian and regional (incl. Moldovan, Balkan, Hungarian, Turkish-influenced dishes eaten here), ~35% international dishes already mainstream in Romania, ~20% other world dishes **only** with ingredients sold everywhere in Romania. **At least 40% of recipes fast-compatible**, with at least 5% strict (no oil) and a fish-day subset, checked per meal type (breakfast is hardest). [q4 §4]
+3. **Each base dish is written by Claude in our own words and grams**, from the *idea* of several independent sources (what most versions contain, typical proportions, key steps), never copying wording or bulk-extracting any site (README §4 rules below). Grounding in real recipes cuts hallucination (Hwang et al. 2023, arXiv 2306.13986; B). RO is written first; EN is a translation. [q2 Stage 1, q4 §4.5]
+4. **Variants come only from tested bases**, using known swap types (pork → chicken thigh in a *tocăniță* with the cooking time adjusted by rule; a *de post* version where tradition has one). A variant is shown as "tested" only if its base was cooked **and** the swap is from a tested swap type. [q2 §4]
+5. **No outside content in the repo** that is scraped, research-only or non-commercial (unchanged from §5 below). Note: **the GitHub repo is public** (0002, 0010), so any recipe file committed is already published; the "private first" relief does not apply to anything committed.
+
+### Q3. The quality pipeline (every recipe passes all automatic stages)
+
+| Stage | What happens | What it catches | What it cannot do |
+|---|---|---|---|
+| 0. Dish list | Base dishes from Wikidata (CC0) Romanian/regional/European dish items, plus Daniel's household list; weighted later by the Romanian 2019 national diet survey (RO-DIET, n = 1,730, PMID 43111590; summary tables not yet opened **[unverified]**) | Invented "dishes" nobody eats; v1 near-copies at the source | Judge any written version |
+| 1. Grounded writing | Own text, grams + household measures (*lingură*, *cană* 250 ml), °C plus a visual doneness cue (many gas ovens have unmarked dials), every seasoning with an amount, "core" ingredients marked | Most hallucination; makes recipes typical by construction | Guarantee the merged version works |
+| 2. Automatic checks (code, every change) | Schema; every ingredient in the food data and buyable everywhere in Romania by default; nutrients and safety tags computed (0008 #3); **ratio bands**: salt ~0.5-1.0% of finished weight in soups (warn outside 0.3-1.2%), bread salt 1.8-2.2% and hydration ~60-75% of flour, acid present in *ciorbe*, a fat floor for vegetable dishes; **safety hard-fails**: core temperatures (poultry 74 °C, minced meat 71 °C, whole cuts 63 °C + rest, USDA FSIS; A official, page not fetched), kidney beans boiled ≥10 min; plausibility of times, oven temperatures, yields | Gross seasoning errors, impossible methods, safety errors, tag mismatches | Detect bland or boring food inside the bands. Bands outside safety are warnings (grade C conventions), not fails |
+| 3. Near-copy control | Ingredient-difference score between recipes of the same dish type (as in the burger study); close ones count as **variants**; ≤10 variants per base unless they differ in something a user filters on (fasting, allergen, budget, equipment) | v1's problem, measurably | Judge whether a different recipe is good |
+| 4. AI defect jury | Several judges, recipe shown without its author; a fixed **defect checklist** (seasoning, acid/fat/salt balance, texture risk, step order, doneness cues, translation, "is this really that dish?"); output is a list of defects, **never a tastiness score**. A seeded set of ~50 deliberately broken recipes measures each judge's catch rate; a judge catching <80% is dropped (threshold grade C) | Writing and logic errors; many "a cook would know this is wrong" problems | Taste. Agrees with dietitians only ~68% of the time on dietetics questions (Szymanski et al., IUI 2025, arXiv 2410.20266; B) |
+| 5. Cook-test (the only stage that measures taste) | Daniel's household cooks **every base dish** before it is marked cook-tested, plus a random sample of variants and untested recipes to measure their failure rate. One-minute form: "Would you make this again? yes / with changes / no"; unclear? too salty / bland / sour / dry / mushy / too long? A base passes on "yes" or "with changes", with the changes folded in and cooked once more | Real taste, texture, timing and clarity problems | Speak for other palates (one household); cover thousands of recipes |
+| 6. In-app feedback | After a planned meal, the same "make again?" question, stored **on the device only**. A "no" demotes the recipe for that person; repeated complaints send the **base dish** back through Stages 1-5, because variants inherit its faults | Problems that slipped through | Act fast: one household gives ~350-700 ratings a year |
+
+**Visible quality level on every recipe:** *cook-tested*, *variant of a tested dish*, or *checked, not yet cooked*. The planner prefers higher levels. "Checked, not yet cooked" recipes are not mass-produced. [q2 §4]
+
+**Why "would you make it again" and not stars:** online star ratings pile up at 4-5 and barely separate good from great (Hu, Pavlou, Zhang, CACM 2009; B); America's Test Kitchen approves a recipe only when ≥80% of home testers say they would make it again (ATK pages, excerpt; C). [q2 §2-3]
+
+**What to expect without any cooking** (our estimate, grade C, no study measures this): Stages 0-4 alone probably leave **~1-5% outright failures and ~10-25% "edible but meh"** recipes. The "meh" share is what no automatic stage removes; cooking the base dishes is what moves it. "Healthier" versions (less salt or fat, more beans) are the riskiest for taste: cut salt by at most ~20% per step and always compensate with umami, acid or herbs, because people notice cuts under 20% (Drake et al. 2011, [doi:10.3168/jds.2010-3509](https://doi.org/10.3168/jds.2010-3509); A), and cook-test these first. [q2 §3.1, §4]
+
+**How much sampling proves:** if *n* randomly chosen recipes are cooked and none fails, the failure rate is at most about 3/*n* with 95% confidence (rule of three, Hanley & Lippman-Hand, JAMA 1983, [doi:10.1001/jama.1983.03330370053031](https://doi.org/10.1001/jama.1983.03330370053031); A). 30 clean tests → ≤ ~10%; 100 → ≤ ~3%. [q2 Stage 5]
+
+### Q4. Realistic numbers and ramp
+
+**Target per person-type, not total.** A build-time **coverage check** counts recipes that pass every filter per cell (meal type × diet/fast type × each EU-14 allergen × pregnancy × low potassium × tyramine × time band × budget band) and prints the thinnest cells for ten test personas. Thresholds: **≥30 liked mains = usable, ≥60 = good, ≥150 = generous**, plus ≥15 breakfasts and ≥15 snacks. A release fails if a supported persona drops below 30 mains. Basis: households cook only ~14-46 main meals over six months (Meat & Livestock Australia survey, n = 928; B, excerpt); the same dish daily wears out fast, and even weekly repeats bore people over 10 weeks unless they can choose among a few options (Epstein 2011, PMID 21593492; Zandstra 2000, PMID 10986104; A). No study links recipe-library size to diet adherence (none found). [q3 §1-4]
+
+| Stage | Size | Content | Gate to move on |
+|---|---|---|---|
+| 0. Private launch | **150-300** base dishes | Romanian staples and *de post*, all meal types | All pass Stages 0-4; Daniel's "make again" ≥ ~80% on what he cooked (threshold grade C) |
+| 1. First real target | **~1,000** (300-400 base dishes + variants) | Every persona "usable" (30 mains); quick and budget mains; thin cells first (*de post* oil and no-oil, quick weekday, milk-/gluten-free staples, low-potassium) | Coverage green at 30; pass rate stable; near-copy check clean |
+| 2. | **~3,000** | Thin cells to "good" (60); everyday European dishes with Romanian ingredients | Data on where people run out |
+| 3. Ceiling | **10,000-15,000** | Only cells where real use shows exhaustion; seasonal breadth | Only with evidence of need and a taste gate that holds |
+
+**Arithmetic check on the ceiling** (grade C): 300-500 bases × ≤10 variants = **3,000-5,000**. Reaching 10,000-15,000 needs ~20-50 variants per base or many more base dishes; either way it is mostly variants. That is acceptable **only** because a filtered person sees one version of a dish: the planner must show **at most one version of a dish per 4-week window** to a given person. [q2 §4, q3 §5.4]
+
+**Cook-testing capacity is the real limit** (our arithmetic, grade C): one household eats ~7-14 planned main meals a week. If about half are new base dishes, that is ~3-7 new dishes a week, **~150-350 cook-tested bases a year**. So Stage 0 takes most of a year of Daniel's cooking, and Stage 1 (300-400 tested bases) one to two years, unless more cooks help (§Q7 D3). Report the collection honestly as "**N dishes, M variants**" and how many are cook-tested.
+
+### Q5. Costs
+
+| Item | Cost | Paid? | Grade / source |
+|---|---|---|---|
+| Wikidata dish list, FoodOn, public-domain books, our own writing | Free | No | README §2 |
+| Claude writing the recipes in coding sessions | Within Daniel's existing Claude plan **[unverified for volume]**. If done through the API instead (our arithmetic: 15,000 recipes × ~5k input + ~3k output tokens at Opus 5.5 list prices $4/$20 per million) about **$1,200**, half with batch | **Flag for Daniel** if API | C; prices from the bundled claude-api price table cached 2026-11-03, not the live page |
+| AI defect jury (3 judges) | All 15,000 recipes: ~$1,440 on Opus 5.5, ~$720 on Sonnet 5.5 ($2/$10), half with batch; Haiku 5.5 ~$36 but same family as the writer. **~500 base dishes: tens of dollars** | **Yes, needs approval** (API account) | q2 Stage 4; same price table. **Other vendors' prices not checked** |
+| A non-Claude judge (e.g. another model vendor) | Not priced | **Yes, needs approval + sign-up** | q2 §3.4 (unpriced) |
+| Paid Romanian cook or culinary student to cook-test | Not priced (Romanian rates not searched) | **Yes, needs approval** | q2 Stage 5 |
+| Licensed test-kitchen recipes (Edamam publisher licensing incl. an America's Test Kitchen subset; People Inc/Allrecipes; Good Food; Baldwin Health eCooks) | **No published prices**; English, mostly US units | **Yes, contract** | q1 §3 P3-P8 (B) |
+| Per-recipe licence from a recipe developer (incl. Romanian bloggers) | Benchmark **$35-250 per recipe per year** (one blogger's own rates); 10,000 recipes ≈ $0.35M-2.5M/yr; 30 signature dishes ≈ $1,050-7,500/yr | **Yes, contract** | q1 P14 (C) |
+| Live APIs (Spoonacular $0/$29/$79/$149 a month; Edamam Recipe Search $9/$99/$399; Cookbutler €799/month) | As listed | Yes | q1 §3 (B/C). **Not recommended**: their terms forbid storing recipes |
+
+### Q6. What is lost or risked
+
+- **"Tasty" is certified only for Daniel's household palate.** One household is a defect check, not a liking measurement; consumer taste tests normally use ~40-100 people per product (q2 §3.3; B/C).
+- **Variants are not separately cooked** (except the random sample). A bad swap rule fails many recipes at once; that is why the sample and the in-app loop send faults back to the base.
+- **Untested recipes stay in the "meh" range** at ~10-25% (estimate, C) until cooked. Healthier versions carry the highest taste risk.
+- **The total grows slowly** (a few hundred tested dishes a year), so 10,000+ is years away and mostly variants. Promising 10-15k *distinct tested* recipes would bring back v1's near-copies.
+- **We give up** English test-kitchen and rated collections (paid or not licensed), and the "taste signal" in US rating data (a modest one: ingredient combinations predicted the better-rated of two recipes ~79% of the time, Teng et al. WebSci 2012, [doi:10.1145/2380718.2380757](https://doi.org/10.1145/2380718.2380757); B; and biased towards fat, sugar and salt).
+- **AI judges are biased towards passing** fluent and same-family text; the seeded broken-recipe audit limits but does not remove this.
+- **Public repo:** every recipe file is published from its first commit; anything licence-restricted must never be committed (0002 open question on keeping the repo public).
+- **Assumptions to replace with real counts:** all filter pass rates in q3 (±50%), the 40%/5% fasting quota, the 45/35/20 mix, the 29% "hard to find" share, and how many Romanians keep the fasts (no poll found).
+
+### Q7. Decisions for Daniel (options and recommendation)
+
+**D1. What does "10,000-15,000" mean?**
+- (a) Build 10-15k recipes as the target now. (b) **Target coverage per person-type** (every supported persona has ≥60 liked mains, ≥15 breakfasts, ≥15 snacks), report "N dishes, M variants", with 10-15k as a ceiling reached only if real use shows the need. (c) Stay at ~150.
+- **Recommendation: (b).** Launch with 150-300 base dishes, first real target ~1,000, then ~3,000. Reason: hard-case people are served by a designed pool at a few thousand; 10-15k distinct good dishes does not exist to be written.
+
+**D2. Who decides that a recipe tastes good?**
+- (a) AI review only (as 0008 says now). (b) AI defect checks + **Daniel's household cooks every base dish** before it is marked "cook-tested", plus a random sample of the rest. (c) As (b) plus paid cooks.
+- **Recommendation: (b).** AI cannot taste (Torrico 2025). This needs Daniel's time: roughly 3-7 new dishes a week.
+
+**D3. Paid help for cook-testing?**
+- (a) No. (b) A paid Romanian cook or culinary student later, to speed up Stage 1 (price unknown; we would research rates first, with your approval).
+- **Recommendation: (a) for now**; reconsider at Stage 1 if the pace is too slow.
+
+**D4. Should untested recipes appear at all?**
+- (a) Only cook-tested and variants of tested dishes. (b) Also "checked, not yet cooked" recipes, labelled, used by the planner only when nothing better fits. (c) No labels.
+- **Recommendation: (b)**, labelled, and kept small. It keeps hard-case people from running out while tested coverage grows.
+
+**D5. A non-Claude AI judge (paid API)?**
+- (a) Claude-only jury (different Claude models) + seeded audit + cook-tests. (b) Add one judge from another vendor for base dishes only (tens of dollars; needs an account; vendor prices not checked). (c) Another vendor for every recipe.
+- **Recommendation: (a) now, (b) later if you approve.** Cook-testing is the real check; a second vendor reduces self-preference bias but costs money and a sign-up.
+
+**D6. Use statistics from scraped rating data (Food.com) for a "taste warning"?**
+- (a) No. (b) Yes: analyse offline, outside the repo, keep only aggregate statistics. This is a **legal grey area**: the EU data-mining exception (Directive 2019/790 Art. 4) needs "lawfully accessible" data and can be overridden by licence terms; the Kaggle copy grants no licence ("Data files © Original Authors", excerpt). [q1 §4.2]
+- **Recommendation: (a).** The gain is modest and US-biased; ratio checks from many sources give most of it cleanly.
+
+**D7. Pay for tested recipes?**
+- (a) No. (b) Ask Edamam for a quote on a small English test-kitchen set as a reference (asking needs your approval; no price published). (c) License 20-50 signature Romanian dishes from one or two Romanian recipe developers (benchmark $35-250 per recipe per year; contract and conversation needed).
+- **Recommendation: (a).** English US-unit recipes do not fit Romania; (c) is the only route to professionally tested Romanian recipes if you ever want it.
+
+**D8. Cuisine mix and fasting quota.**
+- Proposed: 45% Romanian and regional / 35% mainstream international / 20% wider world; ≥40% fast-compatible, ≥5% strict (no oil), a fish-day subset; ingredients "sold everywhere in Romania" by default (a setting can allow big-city or specialty items).
+- **Recommendation: accept as starting values**, revisit when real counts and the RO-DIET 2019 survey tables are available.
+
+**D9. The share-alike lane (still open from §5 below).**
+- **Recommendation: unchanged, optional and not part of the plan.** Note that with a public repo, any CC BY-SA recipe is published from its first commit.
+
+**Follow-ups (no approval needed):** add the network hosts listed in q1 §5.6 and README §5.6 so excerpt-only items can be checked; open the EFSA consumption database for the RO-DIET 2019 tables; check the 2027 fast calendar against the Patriarchate's printed calendar.
+
+---
+
+## Open recipe sources (earlier summary: licences)
 
 Date: 2026-12-16. This summarises two research notes and an independent check of both:
 - [a-datasets-apis.md](a-datasets-apis.md): datasets, APIs, Hugging Face/GitHub, EU database law.
