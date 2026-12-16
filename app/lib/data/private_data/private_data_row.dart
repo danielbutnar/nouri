@@ -62,16 +62,19 @@ class _PrivateDataSheetState extends ConsumerState<PrivateDataSheet> {
     setState(() => _busy = true);
     try {
       final file = await pick();
+      if (!mounted) return;
       if (file == null) {
         setState(() => _message = null);
         return;
       }
       final pack = await ref.read(privateDataProvider.notifier).loadFile(file.text);
+      if (!mounted) return;
       setState(() {
         _error = false;
         _message = 'Loaded ${file.name}: ${describePack(pack)}. It stays on this phone.';
       });
     } on FormatException catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = true;
         _message = e.message;

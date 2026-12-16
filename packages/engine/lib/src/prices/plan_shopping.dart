@@ -5,6 +5,8 @@
 /// choice itself stays the lowest-till-total rule of `shopping.dart`.
 library;
 
+import 'dart:math' as math;
+
 import '../models/amount.dart';
 import '../models/shopping.dart';
 import '../planner/model.dart';
@@ -82,7 +84,9 @@ class PlanShopping {
 /// its price at that chain; a product sold at several chains under the same
 /// name and size becomes one pack with a price per chain. Otherwise the
 /// class's typical packs are offered with no price, so the list shows the
-/// line unpriced and never invents a figure (0013 Q8). [atHomeGrams] is what
+/// line unpriced and never invents a figure (0013 Q8).
+/// Loose food priced per kilogram or litre is offered by the piece (or in
+/// 100 g steps), at its share of the per-kg price (0013 Q10). [atHomeGrams] is what
 /// is at home per class. All amounts are grams: millilitres convert with the
 /// class's grams per millilitre, pieces with its piece weight.
 PlanShopping shoppingLinesFor(
@@ -131,18 +135,40 @@ double? _grams(PackSize size, ShopClass shopClass) => switch (size.unit) {
   SizeUnit.piece => shopClass.gramsPerPiece == null ? null : size.value * shopClass.gramsPerPiece!,
 };
 
+/// The buying step for loose food priced per kilogram or litre when its
+/// class has no piece weight.
+const _looseStepGrams = 100.0;
+
+String _fmt(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+
 List<Pack> _pricedPacks(PricePack prices, ShopClass shopClass) {
   final byKey = <String, (String label, double grams, Map<Store, Price> prices)>{};
   for (final MapEntry(key: store, value: products) in prices.productsFor(shopClass.id).entries) {
     for (final p in products) {
-      final grams = _grams(p.size, shopClass);
-      if (grams == null || grams <= 0) continue;
-      final key = '${foldName(p.product)}|$grams';
-      final entry = byKey.putIfAbsent(key, () => (p.product, grams, <Store, Price>{}));
+      final sized = _grams(p.size, shopClass);
+      if (sized == null || sized <= 0) continue;
+      var grams = sized;
+      var bani = p.bani;
+      var label = p.product;
+      // Loose produce priced per kilogram (or litre) is bought by the piece
+      // or in small steps, not by the whole kilogram (0013 Q10: "priced per
+      // kg"): one step is a piece (the class's piece weight) or 100 g, at
+      // its share of the per-kg price, rounded to the nearest ban.
+      if (p.size.loose && p.size.unit != SizeUnit.piece) {
+        final step = shopClass.gramsPerPiece ?? _looseStepGrams;
+        if (step < sized) {
+          bani = math.max(1, (p.bani * step / sized).round());
+          grams = step;
+        }
+        label =
+            '${p.product} (loose, ${shopClass.gramsPerPiece == null ? 'per ${_fmt(step)} g' : 'per piece ≈ ${_fmt(step)} g'})';
+      }
+      final key = '${foldName(label)}|$grams';
+      final entry = byKey.putIfAbsent(key, () => (label, grams, <Store, Price>{}));
       final old = entry.$3[store];
       // Two products with the same name and size at one chain: the cheaper
       // shelf price stands (the rule picks the lowest till total anyway).
-      if (old == null || p.bani < old.bani) entry.$3[store] = Price(p.bani, seenOn: p.seenOn);
+      if (old == null || bani < old.bani) entry.$3[store] = Price(bani, seenOn: p.seenOn);
     }
   }
   final packs = [

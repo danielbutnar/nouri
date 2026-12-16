@@ -265,10 +265,54 @@ void main() {
       expect(onion.isPriced, isFalse);
       expect(kaufland.totalBani, 2098 + 1318);
       expect(kaufland.pricesFrom, DateTime.utc(2026, 12, 14));
-      // At Lidl the loose onion is priced per kg: 330 g needs one 1 kg "pack".
+      // At Lidl the loose onion is priced per kg and bought by the piece
+      // (0013 Q10): 330 g is 3 onions of 110 g at 2.99 lei/kg, 33 bani each,
+      // never a whole kilogram.
       final lidl = summarizeList(result.lines, Store.lidl);
-      expect(lidl.toBuy.firstWhere((e) => e.line.id == 'onion').priceBani, 299);
+      final onionLidl = lidl.toBuy.firstWhere((e) => e.line.id == 'onion');
+      expect(onionLidl.choice!.pack.size, const Amount.grams(110));
+      expect(onionLidl.choice!.pack.label, contains('loose'));
+      expect(onionLidl.choice!.count, 3);
+      expect(onionLidl.priceBani, 99);
       expect(lidl.toBuy.firstWhere((e) => e.line.id == 'milk').isPriced, isFalse);
+    });
+
+    test('loose food without a piece weight is bought in 100 g steps at its share of the per-kg price', () {
+      final loose = catalog.classes.firstWhere(
+        (c) => c.gramsPerPiece == null && c.monitor?.loose == 'kg',
+        orElse: () => throw StateError('no loose class without a piece weight'),
+      );
+      final pack = PricePack.fromJson(
+        _pack(
+          stores: {
+            'lidl': {
+              loose.id: [
+                {
+                  'product': 'Vrac',
+                  'sizeValue': 1,
+                  'sizeUnit': 'kg',
+                  'loose': true,
+                  'bani': 1999,
+                  'seenOn': '2026-12-14',
+                },
+              ],
+            },
+          },
+        ),
+      );
+      final result = shoppingLinesFor({loose.id: 250}, catalog: catalog, prices: pack);
+      final entry = summarizeList(result.lines, Store.lidl).toBuy.single;
+      expect(entry.choice!.pack.size, const Amount.grams(100));
+      expect(entry.choice!.count, 3); // 300 g, the smallest step that covers 250 g
+      expect(entry.priceBani, 3 * 200); // 19.99 lei/kg: 199.9 bani per 100 g, rounded to 200
+    });
+
+    test('a packed product (not loose) is still bought in whole packs', () {
+      final pack = PricePack.fromJson(_pack());
+      final result = shoppingLinesFor({'wheat-flour': 300}, catalog: catalog, prices: pack);
+      final entry = summarizeList(result.lines, Store.kaufland).toBuy.single;
+      expect(entry.choice!.pack.size, const Amount.grams(1000));
+      expect(entry.priceBani, 489);
     });
 
     test('a class the pack lacks falls back to typical packs without a price', () {

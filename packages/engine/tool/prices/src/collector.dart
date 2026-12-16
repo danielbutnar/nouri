@@ -227,6 +227,26 @@ DateTime? newestPackDate(String pricesDir) {
   return newest;
 }
 
+/// The record of the last real run that wrote a pack (anywhere, also with
+/// `--out`) or met a technical block: `log/last-run.json` in the prices
+/// folder. The weekly guard counts it like a pack, so neither `--out` nor a
+/// retry after a block makes a second run within the week.
+String lastRunPath(String pricesDir) => '$pricesDir/log/last-run.json';
+
+/// The date in [lastRunPath], or null when there is none. An unreadable
+/// record counts as today (fail closed).
+DateTime? lastRunDate(String pricesDir, {required DateTime today}) {
+  final file = File(lastRunPath(pricesDir));
+  if (!file.existsSync()) return null;
+  try {
+    final date = (jsonDecode(file.readAsStringSync()) as Map)['date'] as String;
+    final parsed = DateTime.parse(date);
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  } on Object {
+    return today;
+  }
+}
+
 /// Maps a monitor network to one of Nouri's chains by its name or id;
 /// null for a chain Nouri does not list (Cora, Supeco, ...).
 Store? storeForNetwork(String? id, String? name) {
@@ -361,14 +381,17 @@ class Collector {
     }
     // 4. Weekly guard.
     final notes = <String>[];
-    final last = newestPackDate(options.pricesDir);
+    final packDate = newestPackDate(options.pricesDir);
+    final runDate = lastRunDate(options.pricesDir, today: options.today);
+    final last = packDate == null || (runDate != null && runDate.isAfter(packDate)) ? runDate : packDate;
     if (last != null) {
       final age = options.today.difference(last).inDays;
       if (age < weeklyGuardDays) {
         if (!(options.force && options.fixtures)) {
           throw CollectStop(
             CollectExit.weeklyGuard,
-            'The last pack is from ${last.toIso8601String().substring(0, 10)} ($age days ago); '
+            'The last run (a pack or a technical block) is from ${last.toIso8601String().substring(0, 10)} '
+            '($age days ago); '
             'the collector runs at most once every $weeklyGuardDays days',
           );
         }
@@ -591,6 +614,7 @@ class Collector {
     File(out)
       ..parent.createSync(recursive: true)
       ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(pack)}\n');
+    _recordRun('pack', out);
     return CollectResult(outPath: out, requests: requested.length, priceCount: priceCount, notes: notes);
   }
 
@@ -644,13 +668,22 @@ class Collector {
     }
     _last = _now();
     if (response.status == 429 || response.status == 403 || response.status == 401) {
+      _recordRun('blocked (HTTP ${response.status})', uri.toString());
       throw CollectStop(
         CollectExit.blocked,
         'HTTP ${response.status} for $uri: a technical block. The collector stops and does not retry; '
-        'if it repeats, set the stop switch (knowledge/shop/prices_stop.yaml).',
+        'the weekly guard now counts this run. If it repeats, set the stop switch (knowledge/shop/prices_stop.yaml).',
       );
     }
     return response;
+  }
+
+  /// Records a real run for the weekly guard; dry runs never count.
+  void _recordRun(String outcome, String detail) {
+    if (options.fixtures) return;
+    File(lastRunPath(options.pricesDir))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode({'date': options.todayIso, 'outcome': outcome, 'detail': detail}));
   }
 
   int _readLedger() {

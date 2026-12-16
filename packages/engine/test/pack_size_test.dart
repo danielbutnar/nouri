@@ -33,6 +33,11 @@ void main() {
       ('Usturoi 3 buc.', 3, SizeUnit.piece),
       ('Cartofi albi 2 kg, plasă', 2000, SizeUnit.g),
       ('Piept de pui dezosat 0,5 kg', 500, SizeUnit.g),
+      // A count after the size, or a count of sachets before it.
+      ('Apă plată 2 l x 6', 12000, SizeUnit.ml),
+      ('Pâine feliată 500g x 2', 1000, SizeUnit.g),
+      ('Ceai de mentă 20 plicuri x 1.5 g', 30, SizeUnit.g),
+      ('Bere 0,5 l x 6 doze', 3000, SizeUnit.ml),
     ];
     for (final (name, value, unit) in cases) {
       test(name, () {
@@ -85,6 +90,14 @@ void main() {
     ]) {
       test('$name / $unit', () => expect(parsePackSize(name, unit: unit), isNull));
     }
+    test('sizes that disagree or a weight range give null, not the last number', () {
+      expect(parsePackSize('Ulei de floarea-soarelui 1L + 0.5L gratis'), isNull);
+      expect(parsePackSize('Pui întreg 1,2-1,4 kg'), isNull);
+      expect(parsePackSize('Ceafă de porc 800 - 1000 g'), isNull);
+      // The same size written twice is not a disagreement.
+      expect(parsePackSize('Cașcaval 1 kg (4 x 250 g)'), const PackSize(1000, SizeUnit.g));
+    });
+
     test('fat or alcohol percentages are not sizes', () {
       expect(parsePackSize('Lapte 1.5% 1L')!.value, 1000);
       expect(parsePackSize('Smântână 12% grăsime'), isNull);

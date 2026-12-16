@@ -66,6 +66,21 @@ class _Bundle extends CachingAssetBundle {
   }
 }
 
+/// A device store that refuses documents over [maxDocument] characters, as a
+/// full browser store does. Like shared_preferences, its in-memory copy is
+/// updated before the device write fails.
+class _FullStore extends MemoryUserDataRepository {
+  _FullStore({required this.maxDocument});
+
+  final int maxDocument;
+
+  @override
+  Future<void> write(String key, String document) async {
+    documents[key] = document;
+    if (document.length > maxDocument) throw StateError('QuotaExceededError');
+  }
+}
+
 ProviderContainer _container({MemoryUserDataRepository? store, AssetBundle? bundle}) {
   final container = ProviderContainer(
     overrides: [
@@ -153,6 +168,20 @@ void main() {
       final c = _container(store: store);
       await expectLater(c.read(privateDataProvider.notifier).loadFile('{}'), throwsFormatException);
       expect(store.documents, isEmpty);
+    });
+
+    test('a full device store: a sentence, and the screen never shows a pack that is not kept', () async {
+      final store = _FullStore(maxDocument: 400);
+      final c = _container(store: store);
+      await c.read(privateDataProvider.notifier).loadFile(jsonEncode(_recipes()));
+      expect(c.read(privateDataProvider).recipePack, isNotNull);
+      await expectLater(
+        c.read(privateDataProvider.notifier).loadFile(jsonEncode(_prices())),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('could not be kept'))),
+      );
+      expect(c.read(privateDataProvider).pricePack, isNull);
+      expect(c.read(privateDataProvider).recipePack, isNotNull, reason: 'what was kept before stays');
+      expect(_container(store: store).read(privateDataProvider).pricePack, isNull);
     });
 
     test('"Delete all my data" removes the packs with everything else', () async {

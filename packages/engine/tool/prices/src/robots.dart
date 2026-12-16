@@ -51,7 +51,10 @@ RobotsRules parseRobots(String text, String agent) {
     if (a != null) groups.add((agents: a, rules: rules, delay: delay));
   }
 
-  for (final raw in text.split(RegExp(r'\r?\n'))) {
+  // A byte order mark (common on Windows servers) must not hide the first
+  // group: that would read a disallow as allow-all.
+  final body = text.startsWith('\uFEFF') ? text.substring(1) : text;
+  for (final raw in body.split(RegExp(r'\r\n|\r|\n'))) {
     final line = raw.split('#').first.trim();
     final colon = line.indexOf(':');
     if (colon <= 0) continue;
@@ -64,7 +67,8 @@ RobotsRules parseRobots(String text, String agent) {
         rules = [];
         delay = null;
       }
-      agents!.add(value.toLowerCase());
+      // The product token only: "NouriPriceCollector/1.0" names us too.
+      agents!.add(value.split(RegExp(r'[/\s]')).first.toLowerCase());
       lastWasAgent = true;
       continue;
     }

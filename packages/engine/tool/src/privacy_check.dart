@@ -58,7 +58,7 @@ List<PrivacyProblem> checkFile(String path, List<int> bytes, {required bool webB
     flag('a database file (collected data is never committed)');
   }
   if (_kaggleNames.hasMatch(path)) flag('a Food.com dump file name');
-  if (!_dataExtensions.contains(ext) || bytes.length > 64 * 1024 * 1024) return problems;
+  if (bytes.length > 64 * 1024 * 1024) return problems;
 
   final String text;
   try {
@@ -66,8 +66,12 @@ List<PrivacyProblem> checkFile(String path, List<int> bytes, {required bool webB
   } on FormatException {
     return problems;
   }
-  if (_priceFormat.hasMatch(text)) flag('a price pack (nouri-prices): collected prices stay private');
+  // A price pack is flagged under any name or extension ("prices.json.bak",
+  // a pack pasted into a .txt or .md): its format id is the marker. Dart
+  // source is exempt: tests build made-up packs in code.
+  if (ext != '.dart' && _priceFormat.hasMatch(text)) flag('a price pack (nouri-prices): collected prices stay private');
   if (_datedPack.hasMatch(path) && text.contains('robotsAllowed')) flag('a dated price pack');
+  if (!_dataExtensions.contains(ext)) return problems;
   if (_recipeFormat.hasMatch(text)) {
     if (_privateTrue.hasMatch(text)) flag('a private recipe pack (nouri-recipes, private: true)');
     problems.addAll(_recipeJsonLicences(path, text));

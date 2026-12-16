@@ -89,7 +89,7 @@ The collection stops if the Competition Council or a retailer objects, or if the
 4. If the objection asks for it, delete `~/.nouri/private/prices/` on the machine, and remove the pack from each phone (Me › Private data › Remove).
 5. Only a written answer from the objector that allows collection again may set `stopped` back to `false`.
 
-An HTTP 403 or 429 already stops the current run without a retry. If it happens again the next week, set the switch.
+An HTTP 401, 403 or 429 already stops the current run without a retry, and the weekly guard counts it as that week's run. If it happens again the next week, set the switch.
 
 ## The conditions and how the code enforces them
 
@@ -98,15 +98,15 @@ Paths are under `packages/engine/` unless they say otherwise.
 ### From 0006, "Prices: Daniel's override"
 
 **Weekly.**
-- Enforced by: the weekly guard in `tool/prices/src/collector.dart` (`weeklyGuardDays = 6`; `newestPackDate`). `--force` is accepted only with `--fixtures`, and dry-run packs do not count.
-- Test: `test/price_collector_test.dart`, group "weekly guard".
+- Enforced by: the weekly guard in `tool/prices/src/collector.dart` (`weeklyGuardDays = 6`; `newestPackDate`, `lastRunDate`). It counts the newest dated pack in the prices folder and the record `log/last-run.json`, written by every real run that writes a pack (also one sent elsewhere with `--out`) or meets a technical block (401, 403, 429). So neither `--out` nor a retry after a block makes a second run within the week. A network or TLS error is not a block, so the run can be repeated with `--ca-file`. An unreadable record counts as today. `--force` is accepted only with `--fixtures`, and dry runs never count.
+- Test: `test/price_collector_test.dart`, groups "weekly guard" and "weekly guard counts every real run".
 
 **Rate-limited.**
 - Enforced by: at least 5 s between requests (`minIntervalSeconds`), which can only be raised. A longer robots.txt `Crawl-delay` is used instead. The daily cap is 60 requests (`maxDailyRequests`), which can only be lowered. It is counted in `~/.nouri/private/prices/log/`, and an unreadable count is treated as a full day.
 - Test: "rate limit…", "the interval can only be raised…", "the daily cap stops the run…".
 
 **Honours robots.txt.**
-- Enforced by: robots.txt is fetched first and read by RFC 9309 rules (`tool/prices/src/robots.dart`). Every needed path is checked before any API call, and every request URL is checked again before it is sent.
+- Enforced by: robots.txt is fetched first and read by RFC 9309 rules (`tool/prices/src/robots.dart`; a byte order mark or CR line ends are read correctly, and a group for `NouriPriceCollector/1.0` applies to us). Every needed path is checked before any API call, and every request URL is checked again before it is sent.
   - A 5xx answer, or an unreadable robots.txt, means disallow.
   - A 4xx answer (no robots.txt) means allow, as the RFC says.
   - The pack records `robotsCheckedOn`, `robotsAllowed: true` and the group and status used. The engine refuses a pack without `robotsAllowed: true`.
@@ -127,7 +127,7 @@ Paths are under `packages/engine/` unless they say otherwise.
 **The data goes in the private store, never in the public repo.**
 - Enforced by:
   - The output goes to `~/.nouri/private/prices/`. `refuseRepoPath` refuses the repository and any git working tree, also through symbolic links.
-  - `tool/check_private.dart` and `tool/src/privacy_check.dart` scan the git tree (tracked and untracked, not ignored) and `app/build/web`. They flag price packs, private recipe packs, share-alike or private-use recipes, Food.com markers, monitor answers or databases, and any file in `app/assets/private/` except its README.
+  - `tool/check_private.dart` and `tool/src/privacy_check.dart` scan the git tree (tracked and untracked, not ignored) and `app/build/web`. They flag price packs (under any name or extension; Dart source is exempt because tests build made-up packs in code), private recipe packs, share-alike or private-use recipes, Food.com markers, monitor answers or databases, and any file in `app/assets/private/` except its README.
   - `.gitignore` ignores `app/assets/private/*`.
 - Test: "output stays private"; `test/privacy_check_test.dart` (runs on the real tree in every `dart test`). CI runs `dart run tool/check_private.dart --web ../../app/build/web` after the web build (`.github/workflows/ci.yml`, `pages.yml`, before upload).
 
@@ -165,7 +165,8 @@ Paths are under `packages/engine/` unless they say otherwise.
 
 **Pack sizes come from the product name and unit; one rule picks the lowest till total.**
 - Enforced by:
-  - `lib/src/prices/pack_size.dart`: the size in the name wins, then a size in the unit, then a per-kg or per-litre unit means loose. A bare "BUC" counts only for classes sold by the piece. Otherwise the size is unknown, and the product is skipped, never guessed.
+  - `lib/src/prices/pack_size.dart`: the size in the name wins (multipacks such as "4x125g", "2 l x 6" or "20 plicuri x 1.5 g" count as the whole pack), then a size in the unit, then a per-kg or per-litre unit means loose. A bare "BUC" counts only for classes sold by the piece. Two sizes that disagree ("1 l + 0.5 l gratis") or a weight range ("1,2-1,4 kg") give no size. Otherwise the size is unknown, and the product is skipped, never guessed.
+  - Loose food priced per kg or per litre is bought by the piece (the class's `grams_per_piece`) or in 100 g steps, each at its share of the per-kg price rounded to the nearest ban, never as a whole kilogram (Q10: "priced per kg").
   - Pack choice stays `choosePacks` in `lib/src/shopping.dart`.
 - Test: `test/pack_size_test.dart`; `test/price_pack_test.dart`.
 

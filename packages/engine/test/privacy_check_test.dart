@@ -37,6 +37,9 @@ void main() {
       expect(_why('notes/prices.json', '{"format": "nouri-prices/1", "stores": {}}'), isNotEmpty);
       expect(_why('assets/assets/data/x.json', '{"format":"nouri-prices/1"}', web: true), isNotEmpty);
       expect(_why('backup/2026-12-14.json', '{"robotsAllowed": true}'), isNotEmpty);
+      expect(_why('backup/prices.json.bak', '{"format": "nouri-prices/1"}'), isNotEmpty);
+      expect(_why('notes/week.md', '```\n{"format": "nouri-prices/1"}\n```'), isNotEmpty);
+      expect(_why('assets/assets/private.bin', '{"format":"nouri-prices/1"}', web: true), isNotEmpty);
     });
 
     test('a private recipe pack', () {

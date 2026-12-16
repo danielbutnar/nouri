@@ -243,6 +243,30 @@ Crawl-delay: 3
       expect(parseRobots('', 'x').allows('/'), isTrue);
       expect(parseRobots('User-agent: *\nDisallow: /p\nAllow: /p\n', 'x').allows('/p'), isTrue);
     });
+
+    test('a byte order mark or CR line ends never turn a disallow into allow-all', () {
+      const path = '/pmonsvc/Retail/GetStoresForProductsByUat';
+      expect(parseRobots('\uFEFFUser-agent: *\nDisallow: /\n', userAgentToken).allows(path), isFalse);
+      expect(parseRobots('User-agent: *\rDisallow: /pmonsvc/\r', userAgentToken).allows(path), isFalse);
+      expect(parseRobots('User-agent: *\r\nDisallow: /pmonsvc/\r\n', userAgentToken).allows(path), isFalse);
+    });
+
+    test('a group naming our token with a version still applies to us', () {
+      final r = parseRobots(
+        'User-agent: *\nAllow: /\n\nUser-agent: NouriPriceCollector/1.0\nDisallow: /\n',
+        userAgentToken,
+      );
+      expect(r.group, userAgentToken);
+      expect(r.allows('/pmonsvc/Retail/GetRetailNetworks'), isFalse);
+    });
+
+    test('a robots.txt with a byte order mark that disallows the API stops the run', () async {
+      final transport = _Transport(
+        overrides: {'robots.txt': (status: 200, body: '\uFEFFUser-agent: *\nDisallow: /pmonsvc/\n')},
+      );
+      expect((await stopOf(options(), transport: transport)).exitCode, CollectExit.robots);
+      expect(transport.seen.length, 1);
+    });
   });
 
   group('technical blocks', () {
@@ -315,6 +339,43 @@ Crawl-delay: 3
       expect(() => PricePack.fromJson(json), throwsFormatException, reason: 'the app never loads a dry run');
       // A dry run does not count as a real pack for the guard.
       expect(newestPackDate('${tmp.path}/prices'), DateTime.utc(2026, 12, 15));
+    });
+  });
+
+  group('weekly guard counts every real run', () {
+    test('a pack written elsewhere with --out still counts: no second run that week', () async {
+      final (_, first) = await run(options(out: '${tmp.path}/elsewhere/prices.json'));
+      expect(first.outPath, '${tmp.path}/elsewhere/prices.json');
+      expect(newestPackDate('${tmp.path}/prices'), isNull, reason: 'no dated pack in the prices folder');
+      final stop = await stopOf(options(today: DateTime.utc(2026, 12, 19)));
+      expect(stop.exitCode, CollectExit.weeklyGuard);
+      final (_, later) = await run(options(today: DateTime.utc(2026, 12, 22)));
+      expect(File(later.outPath).existsSync(), isTrue);
+    });
+
+    test('a technical block counts as the week\'s run: no retry the next day', () async {
+      final blocked = _Transport(overrides: {'GetRetailNetworks': (status: 429, body: '')});
+      expect((await stopOf(options(), transport: blocked)).exitCode, CollectExit.blocked);
+      final transport = _Transport();
+      final stop = await stopOf(options(today: DateTime.utc(2026, 12, 17)), transport: transport);
+      expect(stop.exitCode, CollectExit.weeklyGuard);
+      expect(transport.seen, isEmpty);
+    });
+
+    test('a network error is not a block: the run can be repeated (for example with --ca-file)', () async {
+      final failing = _Transport(fail: {'robots.txt'});
+      expect((await stopOf(options(), transport: failing)).exitCode, CollectExit.blocked);
+      final (_, result) = await run(options());
+      expect(File(result.outPath).existsSync(), isTrue);
+    });
+
+    test('dry runs never count, and an unreadable record counts as today (fail closed)', () async {
+      await run(options(fixtures: true));
+      expect(lastRunDate('${tmp.path}/prices', today: _today), isNull);
+      File(lastRunPath('${tmp.path}/prices'))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync('not json');
+      expect((await stopOf(options())).exitCode, CollectExit.weeklyGuard);
     });
   });
 

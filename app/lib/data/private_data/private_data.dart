@@ -18,6 +18,10 @@
 //    never has one; tool/check_private.dart fails CI if one gets in).
 // A loaded file wins over a bundled one of the same kind. With no pack, no
 // price is shown anywhere (0013 Q8: never invented).
+//
+// `privateData` must stay on the device: when a synced store replaces the
+// local one (0009), this key is never uploaded (collected prices stay in the
+// private store, 0006).
 import 'dart:convert';
 
 import 'package:engine/engine.dart';
@@ -201,7 +205,24 @@ class PrivateDataController extends Notifier<PrivateData> {
     final next = pack.isPrices
         ? StoredPrivatePacks(prices: pack, recipes: stored.recipes)
         : StoredPrivatePacks(prices: stored.prices, recipes: pack);
-    await ref.read(userRecordsProvider).save(privateDataRecord, next);
+    final records = ref.read(userRecordsProvider);
+    try {
+      await records.save(privateDataRecord, next);
+    } on Object catch (e) {
+      // The device store can be full (the browser keeps about 5 MB for the
+      // whole app). Put back what was there, so the screen never shows a
+      // pack that would be gone after a restart, and say so plainly.
+      debugPrint('Nouri: could not keep the private pack ($e).');
+      try {
+        await records.save(privateDataRecord, stored);
+      } on Object catch (e) {
+        debugPrint('Nouri: could not restore the private data record ($e).');
+      }
+      ref.invalidateSelf();
+      throw const FormatException(
+        'This file could not be kept on this phone (its storage may be full). Nothing was changed.',
+      );
+    }
     ref.invalidateSelf();
     return pack;
   }
