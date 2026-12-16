@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:engine/engine.dart';
 
 import '../../common/format.dart';
-import '../../data/demo_shopping.dart';
 
 /// Words after the amount where the unit alone does not say what it is
 /// ("4 onions", "400 g dry").
@@ -70,7 +69,32 @@ String packText(ShoppingEntry entry) {
 /// "4 items", "1 item".
 String itemCount(int count) => count == 1 ? '1 item' : '$count items';
 
+/// Display names of the Monitorul Prețurilor chains.
+const storeNames = {
+  Store.auchan: 'Auchan',
+  Store.carrefour: 'Carrefour',
+  Store.kaufland: 'Kaufland',
+  Store.lidl: 'Lidl',
+  Store.megaImage: 'Mega Image',
+  Store.penny: 'Penny',
+  Store.profi: 'Profi',
+  Store.selgros: 'Selgros',
+};
+
 String storeName(Store store) => storeNames[store]!;
+
+/// "Lidl, Kaufland and Auchan".
+String storeList(List<Store> stores) {
+  final names = [for (final s in stores) storeName(s)];
+  return names.length < 2 ? names.join() : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+}
+
+/// "1 store", "3 stores".
+String storeCount(int count) => count == 1 ? '1 store' : '$count stores';
+
+/// What the list says about a chain's prices in Nouri.
+String storePriceStatus(Store store, Set<Store> withPrices) =>
+    withPrices.contains(store) ? 'Has prices in Nouri' : 'No prices in Nouri yet';
 
 /// "14 Dec".
 String dayAndMonth(DateTime date) => formatShortDate(date).split(' ').skip(1).join(' ');
@@ -82,15 +106,38 @@ String _weekdayAndDay(DateTime date) => formatShortDate(date).split(' ').take(2)
 String shopRange(DateTime planStart) =>
     'Days 1 to $fixedDays · ${_weekdayAndDay(planStart)} to ${_weekdayAndDay(addDays(planStart, fixedDays - 1))}';
 
-/// The dated note under the store switch.
-String priceNote(ShoppingSummary summary) => switch (summary.pricesFrom) {
-  final date? =>
-    'Prices from ${dayAndMonth(date)} at ${storeName(summary.store)}. Amounts rounded up to the packs on the shelf.',
-  null => 'Nothing to buy: home covers the whole list.',
-};
+/// The dated note under the store switch. A chain without prices says so;
+/// Nouri never borrows another chain's price (0013 Q8: prices come from the
+/// Monitorul Prețurilor, which is not flowing yet).
+String priceNote(ShoppingSummary summary) {
+  final store = storeName(summary.store);
+  if (summary.itemCount == 0) return 'Nothing to buy: home covers the whole list.';
+  if (summary.hasNoPrices) {
+    return 'No prices from $store in Nouri yet, so there is no total. '
+        'The packs are shown; prices will come from the Monitorul Prețurilor.';
+  }
+  final dated = 'Prices from ${dayAndMonth(summary.pricesFrom!)} at $store.';
+  if (!summary.isFullyPriced) {
+    final missing = summary.unpricedCount;
+    return '$dated ${missing == 1 ? '1 item has' : '$missing items have'} no price there yet, '
+        'so the total leaves ${missing == 1 ? 'it' : 'them'} out.';
+  }
+  return '$dated Amounts rounded up to the packs on the shelf.';
+}
 
-/// The toast after switching shops: "Prices from Kaufland, 14 Dec".
-String storeToast(ShoppingSummary summary) => switch (summary.pricesFrom) {
-  final date? => 'Prices from ${storeName(summary.store)}, ${dayAndMonth(date)}',
-  null => 'Prices from ${storeName(summary.store)}',
+/// The toast after switching shops: "Prices from Kaufland, 14 Dec", or
+/// that the chain has none yet.
+String storeToast(ShoppingSummary summary) {
+  final store = storeName(summary.store);
+  if (summary.hasNoPrices) return 'No prices from $store yet';
+  return switch (summary.pricesFrom) {
+    final date? => 'Prices from $store, ${dayAndMonth(date)}',
+    null => 'Prices from $store',
+  };
+}
+
+/// A line's price, or that the shop has none for it.
+String linePrice(ShoppingEntry entry) => switch (entry.priceBani) {
+  final bani? => formatLei(bani),
+  null => 'No price',
 };

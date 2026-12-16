@@ -1,7 +1,17 @@
 import 'amount.dart';
 
-/// A shop whose shelf prices Nouri knows.
-enum Store { lidl, kaufland, auchan }
+/// The food chains in the Competition Council's Monitorul Prețurilor, the
+/// one price source Daniel chose (research/prices/README.md, "Daniel's
+/// direction"). The list is the chains named at the Monitor's launch
+/// (Carrefour, Kaufland, Penny, Selgros, Mega Image, Lidl, Cora, Auchan,
+/// Profi; press excerpts, section 1 of that note) without Cora, which has
+/// since closed or become Carrefour. Metro is not in the Monitor. The
+/// current list on the Monitor's own site is still marked "to check"
+/// there; a chain is added here when it is confirmed.
+///
+/// A chain being listed does not mean Nouri has its prices: a pack without
+/// a price for a chain says so (see [summarizeList]).
+enum Store { auchan, carrefour, kaufland, lidl, megaImage, penny, profi, selgros }
 
 /// A shelf price for one pack, in bani (1 leu = 100 bani), so sums are exact.
 class Price {

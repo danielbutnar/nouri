@@ -1,6 +1,6 @@
 // State of Today and of the logging flow (Add sheet, photo, guess, portion).
-// Other features log through these notifiers too (chat adds a coffee and
-// water), so the providers are public.
+// Other features log through these notifiers too (chat adds a coffee), so
+// the providers are public. Water has its own log (water_state.dart).
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,12 +62,11 @@ class LoggedMeal {
 }
 
 /// One day on Today. A new day (by the device's local date) starts empty:
-/// nothing logged, no water, prompts on.
+/// nothing logged, prompts on.
 class TodayState {
   const TodayState({
     required this.date,
     this.paused = false,
-    this.water = 0,
     this.expanded,
     this.breakfast,
     this.lunch,
@@ -81,9 +80,6 @@ class TodayState {
   /// emergency screen (0003).
   final bool paused;
 
-  /// Glasses of water, 0 to [LogDemo.waterGoal].
-  final int water;
-
   /// The meal card that is open, one at a time. Not stored.
   final TodayMeal? expanded;
   final LoggedMeal? breakfast;
@@ -92,32 +88,28 @@ class TodayState {
   /// Snacks and small items, in the order they were added.
   final List<LoggedItem> extras;
 
-  TodayState copyWith({
-    bool? paused,
-    int? water,
-    TodayMeal? Function()? expanded,
-    LoggedMeal? lunch,
-    List<LoggedItem>? extras,
-  }) => TodayState(
-    date: date,
-    paused: paused ?? this.paused,
-    water: water ?? this.water,
-    expanded: expanded == null ? this.expanded : expanded(),
-    breakfast: breakfast,
-    lunch: lunch ?? this.lunch,
-    extras: extras ?? this.extras,
-  );
+  TodayState copyWith({bool? paused, TodayMeal? Function()? expanded, LoggedMeal? lunch, List<LoggedItem>? extras}) =>
+      TodayState(
+        date: date,
+        paused: paused ?? this.paused,
+        expanded: expanded == null ? this.expanded : expanded(),
+        breakfast: breakfast,
+        lunch: lunch ?? this.lunch,
+        extras: extras ?? this.extras,
+      );
 }
 
-/// Today's log, version 1: `{"date": "2026-12-16", "paused": false,
-/// "water": 3, "breakfast": {...}?, "lunch": {...}?, "extras": [...]}`.
+/// Today's log, version 2: `{"date": "2026-12-16", "paused": false,
+/// "breakfast": {...}?, "lunch": {...}?, "extras": [...]}`. Version 1 also
+/// held `water` (glasses); water moved to its own log (water_state.dart),
+/// which reads that count once, so the step from 1 drops it.
 RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
   key: 'today',
-  version: 1,
+  version: 2,
+  migrate: (data, from) => {...data}..remove('water'),
   encode: (day) => {
     'date': isoDate(day.date),
     'paused': day.paused,
-    'water': day.water,
     if (day.breakfast case final meal?) 'breakfast': meal.toJson(),
     if (day.lunch case final meal?) 'lunch': meal.toJson(),
     'extras': [for (final item in day.extras) item.toJson()],
@@ -125,7 +117,6 @@ RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
   decode: (data) => TodayState(
     date: parseIsoDate(data['date'] as String),
     paused: data['paused'] as bool,
-    water: (data['water'] as int).clamp(0, LogDemo.waterGoal),
     breakfast: switch (data['breakfast']) {
       final Json meal => LoggedMeal.fromJson(meal, bowls),
       _ => null,
@@ -156,8 +147,6 @@ class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayS
   void pause() => state = state.copyWith(paused: true);
 
   void unpause() => state = state.copyWith(paused: false);
-
-  void addWater(int glasses) => state = state.copyWith(water: (state.water + glasses).clamp(0, LogDemo.waterGoal));
 
   void toggle(TodayMeal card) => state = state.copyWith(expanded: () => state.expanded == card ? null : card);
 

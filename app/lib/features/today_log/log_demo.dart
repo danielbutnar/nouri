@@ -111,11 +111,9 @@ abstract final class LogDemo {
   static const steps = '6 240';
   static const activityNote = '42 min walk. From Garmin, synced 12:55.';
 
-  /// Daily water goal in glasses.
-  static const waterGoal = 8;
-
-  /// Glasses already drunk on the mockup's demo day (goldens and tests seed
-  /// it; a real day starts at 0).
+  /// Glasses (250 ml) already drunk on the mockup's demo day (goldens and
+  /// tests seed it; a real day starts at 0). The range is the engine's
+  /// (water_state.dart), not a fixed goal.
   static const waterStart = 5;
 }
 

@@ -9,6 +9,8 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
+import '../today_log/water_copy.dart';
+import '../today_log/water_state.dart';
 import 'chat_state.dart';
 import 'household_state.dart';
 import 'widgets/chat_parts.dart';
@@ -97,7 +99,9 @@ class _Conversation extends ConsumerWidget {
     final repository = ref.watch(repositoryProvider);
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
-    final water = ref.watch(todayProvider.select((s) => s.water));
+    final waterMl = ref.watch(todayWaterProvider);
+    final waterSize = ref.watch(waterLogProvider.select((log) => log.size));
+    final fluid = ref.watch(fluidTargetProvider);
     final pot = formatDecimal(potPortions(members));
     final ownShare = formatDecimal(members.firstWhere((m) => m.role == MemberRole.owner).portions);
     final eater = members.where((m) => m.role == MemberRole.eaterCard).firstOrNull;
@@ -167,7 +171,7 @@ class _Conversation extends ConsumerWidget {
         ],
         if (chat.sentWater) ...[
           const ChatBubble(ChatDemo.water, from: Sender.you),
-          ChatBubble('Added. Water on Today now shows $water of ${LogDemo.waterGoal} glasses.', from: Sender.nouri),
+          ChatBubble(chatWaterReply(fluid, waterMl, waterSize), from: Sender.nouri),
         ],
       ],
     );

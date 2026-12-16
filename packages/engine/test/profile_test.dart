@@ -82,12 +82,13 @@ void main() {
       ('an eating-disorder history', screen(history: EatingDisorderHistory.yes)),
       ('"rather not say"', screen(history: EatingDisorderHistory.ratherNotSay)),
     ]) {
-      test('$label locks numbers off, blocks weight loss and suggests a GP', () {
+      test('$label locks numbers off, blocks weight loss and caps reminders', () {
         final gates = SafetyGates.of(adult(eating: eating), today);
         expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
         expect(gates.numbersShown(true), isFalse);
         expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
-        expect(gates.suggestGp, isTrue);
+        // A GP note for a positive screen or a history, not for declining to say (0003 4.1).
+        expect(gates.suggestGp, eating.history != EatingDisorderHistory.ratherNotSay);
         expect(gates.maxReminders, 1);
       });
     }
@@ -97,6 +98,8 @@ void main() {
       expect(gates.numbersLocks, {NumbersLock.notScreened});
       expect(gates.deficitBlocks, {DeficitBlock.notScreened});
       expect(gates.suggestGp, isFalse);
+      // Declining asks for no reason and is not the eating-disorder gate (0003 4.1, 0012).
+      expect(gates.maxReminders, 3);
     });
 
     test('the restriction (ARFID) question is a gate for the check-in, nothing else', () {

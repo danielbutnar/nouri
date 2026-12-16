@@ -21,6 +21,9 @@ class TotalsBar extends StatelessWidget {
     fontVariations: const [FontVariation.weight(600), FontVariation.opticalSize(22)],
   );
 
+  /// "No prices" where a sum would be: the store has no data in Nouri yet.
+  static final _noPrice = NouriText.bodyStrong.copyWith(color: NouriColors.textMuted);
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -34,9 +37,21 @@ class TotalsBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: NouriSpace.x16,
         children: [
-          _Figure(label: 'Left to buy · ${summary.leftCount}', value: formatLei(summary.leftBani), style: _amount),
+          _Figure(
+            label: 'Left to buy · ${summary.leftCount}',
+            value: summary.hasNoPrices ? 'No prices' : formatLei(summary.leftBani),
+            style: summary.hasNoPrices ? _noPrice : _amount,
+          ),
           const SizedBox(width: 1, height: 40, child: ColoredBox(color: NouriColors.lineRule)),
-          _Figure(label: 'Total at the till', value: formatLei(summary.totalBani), style: _total, alignEnd: true),
+          _Figure(
+            // A total that leaves lines out says how many it covers.
+            label: summary.isFullyPriced
+                ? 'Total at the till'
+                : 'Total for ${summary.pricedCount} of ${summary.itemCount}',
+            value: summary.hasNoPrices ? 'Not yet' : formatLei(summary.totalBani),
+            style: summary.hasNoPrices ? _noPrice : _total,
+            alignEnd: true,
+          ),
         ],
       ),
     );

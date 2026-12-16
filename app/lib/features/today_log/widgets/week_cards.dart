@@ -124,51 +124,87 @@ class _BigNumber extends StatelessWidget {
   }
 }
 
-/// Glasses of water today, with a drop per glass and one-tap buttons.
+/// Drinks today, with a drop per drink up to the top of the range and
+/// one-tap buttons. The whole card opens the water page.
 class WaterCard extends StatelessWidget {
-  const WaterCard({super.key, required this.glasses, required this.goal, required this.onLess, required this.onMore});
+  const WaterCard({
+    super.key,
+    required this.count,
+    required this.unit,
+    required this.drops,
+    required this.filled,
+    required this.noun,
+    required this.onLess,
+    required this.onMore,
+    required this.onOpen,
+  });
 
-  final int glasses;
-  final int goal;
+  /// The big number: drinks today ("5").
+  final String count;
+
+  /// After the number: "of 7–8 glasses".
+  final String unit;
+
+  /// Drops to draw (0: none).
+  final int drops;
+
+  /// Drops filled.
+  final int filled;
+
+  /// "glass", for the buttons' labels.
+  final String noun;
   final VoidCallback onLess;
   final VoidCallback onMore;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    return _StatCard(
-      eyebrow: 'Water',
-      children: [
-        _BigNumber('$glasses', 'of $goal glasses'),
-        ExcludeSemantics(
-          // Drops shrink to fit, like the mockup's SVGs in a narrow card.
-          child: Row(
-            spacing: NouriSpace.x4,
+    return NouriCard(
+      padding: const EdgeInsets.all(NouriSpace.x16),
+      onTap: onOpen,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x8,
+        children: [
+          const Row(
             children: [
-              for (var i = 0; i < goal; i++)
-                Flexible(
-                  child: NouriIcon(
-                    NouriIcons.waterDrop,
-                    size: 14,
-                    strokeWidth: 1.2,
-                    color: i < glasses ? NouriColors.water : NouriColors.outlineDraft,
-                    fill: i < glasses ? NouriColors.water : null,
-                  ),
-                ),
+              Expanded(child: Eyebrow('Water')),
+              NouriIcon(NouriIcons.chevronRight, size: 14, strokeWidth: 1.8, color: NouriColors.textMuted),
             ],
           ),
-        ),
-        Row(
-          spacing: NouriSpace.x8,
-          children: [
-            Expanded(
-              child: _WaterButton(icon: NouriIcons.minus, label: 'One glass less', onTap: onLess, dark: false),
+          _BigNumber(count, unit),
+          if (drops > 0)
+            ExcludeSemantics(
+              // Drops shrink to fit, like the mockup's SVGs in a narrow card.
+              child: Row(
+                spacing: NouriSpace.x4,
+                children: [
+                  for (var i = 0; i < drops; i++)
+                    Flexible(
+                      child: NouriIcon(
+                        NouriIcons.waterDrop,
+                        size: 14,
+                        strokeWidth: 1.2,
+                        color: i < filled ? NouriColors.water : NouriColors.outlineDraft,
+                        fill: i < filled ? NouriColors.water : null,
+                      ),
+                    ),
+                ],
+              ),
             ),
-            Expanded(
-              child: _WaterButton(icon: NouriIcons.plus, label: 'One more glass', onTap: onMore, dark: true),
-            ),
-          ],
-        ),
-      ],
+          Row(
+            spacing: NouriSpace.x8,
+            children: [
+              Expanded(
+                child: _WaterButton(icon: NouriIcons.minus, label: 'One $noun less', onTap: onLess, dark: false),
+              ),
+              Expanded(
+                child: _WaterButton(icon: NouriIcons.plus, label: 'One more $noun', onTap: onMore, dark: true),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

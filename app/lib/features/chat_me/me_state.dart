@@ -19,6 +19,10 @@ enum Address { informal, formal }
 /// Reminders a day the person can choose (0012: 0 to 3).
 const maxReminders = 3;
 
+/// The stores a new person starts with: mockup A's three. A starting point
+/// with a change control (0013 rule 5), changed in Me › Stores.
+const defaultStores = [Store.lidl, Store.kaufland, Store.auchan];
+
 @immutable
 class Settings {
   const Settings({
@@ -27,6 +31,7 @@ class Settings {
     this.address = Address.informal,
     this.reminders = 1,
     this.store = Store.lidl,
+    this.stores = defaultStores,
     required this.usualBowl,
     this.garmin = true,
   });
@@ -40,8 +45,14 @@ class Settings {
   /// "Reminders, decided from the evidence").
   final int reminders;
 
-  /// Store whose prices the shopping list shows.
+  /// Store whose prices the shopping list shows: the default, kept until
+  /// the person changes it, on Shop or in Me (0013 Q8). Always one of
+  /// [stores].
   final Store store;
+
+  /// The person's stores, in their order: the chains Shop offers. Never
+  /// empty.
+  final List<Store> stores;
 
   /// Id of the bowl Nouri learned from photos (`small`, `usual`, `large`).
   final String usualBowl;
@@ -55,6 +66,7 @@ class Settings {
     Address? address,
     int? reminders,
     Store? store,
+    List<Store>? stores,
     String? usualBowl,
     bool? garmin,
   }) => Settings(
@@ -63,25 +75,32 @@ class Settings {
     address: address ?? this.address,
     reminders: reminders ?? this.reminders,
     store: store ?? this.store,
+    stores: stores ?? this.stores,
     usualBowl: usualBowl ?? this.usualBowl,
     garmin: garmin ?? this.garmin,
   );
 }
 
-/// Settings, version 2: every field of [Settings], enums by name.
+/// Settings, version 3: every field of [Settings], enums by name.
 /// Version 1 also held `avoid`, the six dislikes of the first build; they
 /// moved to the food preferences record (food_prefs_state.dart), which
-/// carries them over, so the step from 1 drops nothing else.
+/// carries them over, so the step from 1 drops nothing else. Version 3
+/// added `stores`; versions 1 and 2 had the three fixed stores, which a
+/// record from them keeps.
 final settingsRecord = RecordType<Settings>(
   key: 'settings',
-  version: 2,
-  migrate: (data, from) => data,
+  version: 3,
+  migrate: (data, from) => {
+    ...data,
+    'stores': [for (final store in defaultStores) store.name],
+  },
   encode: (s) => {
     'numbers': s.numbers,
     'language': s.language.name,
     'address': s.address.name,
     'reminders': s.reminders,
     'store': s.store.name,
+    'stores': [for (final store in s.stores) store.name],
     'usualBowl': s.usualBowl,
     'garmin': s.garmin,
   },
@@ -91,10 +110,20 @@ final settingsRecord = RecordType<Settings>(
     address: Address.values.byName(data['address'] as String),
     reminders: (data['reminders'] as int).clamp(0, maxReminders),
     store: Store.values.byName(data['store'] as String),
+    stores: _readStores(data['stores'] as List<Object?>, Store.values.byName(data['store'] as String)),
     usualBowl: data['usualBowl'] as String,
     garmin: data['garmin'] as bool,
   ),
 );
+
+/// Stored store names, unknown ones dropped and repeats removed; [store]
+/// is added if missing, so the list is never empty and holds the default.
+List<Store> _readStores(List<Object?> names, Store store) {
+  final byName = Store.values.asNameMap();
+  final stores = <Store>[for (final name in names) ?byName[name]];
+  final unique = <Store>{...stores, store};
+  return List.unmodifiable(unique);
+}
 
 final settingsProvider = NotifierProvider<SettingsController, Settings>(SettingsController.new);
 
@@ -127,7 +156,36 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
 
   void moreReminders() => state = state.copyWith(reminders: (state.reminders + 1).clamp(0, maxReminders));
 
-  void setStore(Store store) => state = state.copyWith(store: store);
+  /// Makes [store] the default; a store not in the list yet joins it.
+  void setStore(Store store) => state = state.copyWith(
+    store: store,
+    stores: state.stores.contains(store) ? null : List.unmodifiable([...state.stores, store]),
+  );
+
+  /// Adds [store] at the end of the list.
+  void addStore(Store store) {
+    if (state.stores.contains(store)) return;
+    state = state.copyWith(stores: List.unmodifiable([...state.stores, store]));
+  }
+
+  /// Removes [store]. The last store stays (Shop needs one); removing the
+  /// default makes the first remaining store the default.
+  void removeStore(Store store) {
+    if (state.stores.length < 2 || !state.stores.contains(store)) return;
+    final rest = List<Store>.unmodifiable(state.stores.where((s) => s != store));
+    state = state.copyWith(stores: rest, store: state.store == store ? rest.first : null);
+  }
+
+  /// Moves [store] [by] places (negative: up), within the list.
+  void moveStore(Store store, int by) {
+    final from = state.stores.indexOf(store);
+    if (from < 0) return;
+    final to = (from + by).clamp(0, state.stores.length - 1);
+    if (to == from) return;
+    final order = [...state.stores]..removeAt(from);
+    order.insert(to, store);
+    state = state.copyWith(stores: List.unmodifiable(order));
+  }
 
   void setUsualBowl(String id) => state = state.copyWith(usualBowl: id);
 

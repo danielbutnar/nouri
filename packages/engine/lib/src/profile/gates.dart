@@ -82,6 +82,7 @@ class SafetyGates {
     required this.numbersLocks,
     required this.deficitBlocks,
     required this.checkInOnFallingIntake,
+    required this.suggestGp,
   });
 
   factory SafetyGates.of(Profile profile, DateTime today) {
@@ -119,6 +120,7 @@ class SafetyGates {
         if (screen == null) DeficitBlock.notScreened,
       },
       checkInOnFallingIntake: screen?.restrictsForOtherReasons ?? false,
+      suggestGp: screen != null && (screen.positive || screen.history == EatingDisorderHistory.yes),
     );
   }
 
@@ -141,13 +143,17 @@ class SafetyGates {
   /// A weight-loss goal (a calorie deficit) may be offered.
   bool get weightLossAllowed => deficitBlocks.isEmpty;
 
-  /// The eating answers switched protections on: say kindly that a GP can
-  /// help (0003 part 4.1). Only 112 ships as a number (0003 part 2.2).
-  bool get suggestGp => numbersLocks.contains(NumbersLock.eatingAnswers);
+  /// A positive screen or a reported eating-disorder history: say kindly
+  /// that a GP can help (0003 part 4.1). "Rather not say" keeps every
+  /// protection but gets no GP note: it is a choice not to answer, and 0003
+  /// asks for no reason when a person declines. Only 112 ships as a number
+  /// (0003 part 2.2).
+  final bool suggestGp;
 
   /// Non-safety reminders a day the person may choose (0012 "Reminders":
   /// at most 1 under 18 or with the eating-disorder gate, else 0–3).
-  int get maxReminders => numbersLocks.contains(NumbersLock.age) || suggestGp ? 1 : 3;
+  int get maxReminders =>
+      numbersLocks.contains(NumbersLock.age) || numbersLocks.contains(NumbersLock.eatingAnswers) ? 1 : 3;
 
   /// [goals] without the ones these gates switch off.
   Set<Goal> allowedGoals(Set<Goal> goals) => {

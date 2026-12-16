@@ -162,7 +162,10 @@ class _BirthDateStepState extends ConsumerState<BirthDateStep> {
       return;
     }
     if (ageOn(date, today) < minimumAge) {
-      // Nothing is stored for someone under 16 (0002 #4).
+      // Nothing is kept about someone under 16 (0002 #4): the name typed on
+      // the step before goes too. When editing, the stored answers are left
+      // as they were.
+      if (!widget.editing) ref.read(profileProvider.notifier).save(Profile.empty);
       context.go(Routes.setupTooYoung(editing: widget.editing));
       return;
     }
@@ -242,7 +245,9 @@ class TooYoungScreen extends StatelessWidget {
                 children: [
                   Semantics(header: true, child: Text('Nouri is for people 16 and over', style: NouriText.display)),
                   Text(
-                    'Thank you for trying it. Nouri has not kept your date of birth or anything else about you.',
+                    editing
+                        ? 'Nouri has not saved that date. Your answers are as they were.'
+                        : 'Thank you for trying it. Nouri has not kept your date of birth or anything else about you.',
                     style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                   ),
                   Text(

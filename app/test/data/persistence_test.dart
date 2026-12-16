@@ -20,6 +20,7 @@ import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/water_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -42,6 +43,12 @@ ProviderContainer _open(UserDataRepository store, _Clock clock) {
   return container;
 }
 
+/// Adds [glasses] of 250 ml to today's water.
+void _addGlasses(ProviderContainer app, int glasses) => app.read(waterLogProvider.notifier).addMl(glasses * 250);
+
+/// Today's water in glasses of 250 ml.
+int _glasses(ProviderContainer app) => app.read(todayWaterProvider) ~/ 250;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -61,7 +68,7 @@ void main() {
       expect(app.read(userRecordsProvider).isFirstRun, isTrue);
       final today = app.read(todayProvider);
       expect(today.date, DateTime.utc(2026, 12, 16));
-      expect(today.water, 0);
+      expect(_glasses(app), 0);
       expect(today.paused, isFalse);
       expect(today.breakfast, isNull);
       expect(today.lunch, isNull);
@@ -75,25 +82,33 @@ void main() {
       expect(app.read(emergencyHoldProvider), isFalse);
       expect(store.documents, isEmpty);
 
-      app.read(todayProvider.notifier).addWater(1);
-      expect(store.keys, ['today']);
+      _addGlasses(app, 1);
+      expect(store.keys, ['water']);
       expect(app.read(userRecordsProvider).isFirstRun, isFalse);
     });
 
     test('records are versioned JSON envelopes', () {
-      reload().read(todayProvider.notifier).addWater(2);
+      final app = reload();
+      app.read(todayProvider.notifier).pause();
       final envelope = storedJson(store, 'today')!;
-      expect(envelope['version'], 1);
+      expect(envelope['version'], 2);
       expect(envelope['savedAt'], startsWith('2026-12-16T09:00'));
-      expect(envelope['data'], {'date': '2026-12-16', 'paused': false, 'water': 2, 'extras': <Object?>[]});
+      expect(envelope['data'], {'date': '2026-12-16', 'paused': true, 'extras': <Object?>[]});
+      _addGlasses(app, 2);
+      final water = storedJson(store, 'water')!;
+      expect(water['version'], 1);
+      expect(water['data'], {
+        'size': 'glass',
+        'days': {'2026-12-16': 500},
+      });
     });
   });
 
   group('each slice survives a reload', () {
     test('today: water, lunch, snacks and "Not today"', () {
       final before = reload();
+      _addGlasses(before, 3);
       final today = before.read(todayProvider.notifier)
-        ..addWater(3)
         ..addItems(LogDemo.usuals.take(2))
         ..pause();
       today.logLunch(
@@ -105,8 +120,9 @@ void main() {
         ),
       );
 
-      final after = reload().read(todayProvider);
-      expect(after.water, 3);
+      final reloaded = reload();
+      final after = reloaded.read(todayProvider);
+      expect(_glasses(reloaded), 3);
       expect(after.paused, isTrue);
       expect(after.lunch!.name, 'Ciorbă de burtă');
       expect(after.lunch!.portion.id, 'large');
@@ -116,10 +132,11 @@ void main() {
 
     test("today: the demo day's breakfast is read back", () {
       final seeded = demoStore();
-      final day = _open(seeded, clock).read(todayProvider);
+      final app = _open(seeded, clock);
+      final day = app.read(todayProvider);
       expect(day.breakfast!.dishId, 'ovaz');
       expect(day.breakfast!.time, '08:10');
-      expect(day.water, 5);
+      expect(_glasses(app), 5);
     });
 
     test('chat: answers and sent messages', () {
@@ -135,7 +152,7 @@ void main() {
       expect(chat.sentCoffee, isTrue);
       expect(chat.sentWater, isTrue);
       // What the chat logged is on Today too.
-      expect(app.read(todayProvider).water, ChatDemo.waterGlasses);
+      expect(_glasses(app), ChatDemo.waterGlasses);
       expect(app.read(todayProvider).lunch, isNotNull);
     });
 
@@ -189,6 +206,7 @@ void main() {
       expect(settings.address, Address.formal);
       expect(settings.reminders, 3);
       expect(settings.store, Store.kaufland);
+      expect(settings.stores, defaultStores);
       expect(settings.usualBowl, 'small');
       expect(settings.garmin, isFalse);
     });
@@ -245,9 +263,8 @@ void main() {
   group('day rollover by the local date', () {
     test('a reload on the next day starts an empty day; settings and the shop stay', () {
       final before = reload();
-      before.read(todayProvider.notifier)
-        ..addWater(4)
-        ..pause();
+      _addGlasses(before, 4);
+      before.read(todayProvider.notifier).pause();
       before.read(chatProvider.notifier).sendCoffee();
       before.read(settingsProvider.notifier).toggleNumbers();
       before.read(shopChoicesProvider.notifier).toggleBasket('rosii');
@@ -256,7 +273,8 @@ void main() {
       final after = reload();
       final today = after.read(todayProvider);
       expect(today.date, DateTime.utc(2026, 12, 17));
-      expect(today.water, 0);
+      expect(_glasses(after), 0);
+      expect(after.read(waterWeekProvider).map((d) => d.ml).toList(), [0, 0, 0, 0, 0, 1000, 0]);
       expect(today.paused, isFalse, reason: '"Not today" ends with the day');
       expect(today.extras, isEmpty);
       expect(after.read(chatProvider).sentCoffee, isFalse);
@@ -265,20 +283,19 @@ void main() {
     });
 
     test('just before midnight it is still the same day', () {
-      reload().read(todayProvider.notifier).addWater(2);
+      _addGlasses(reload(), 2);
       clock.now = DateTime(2026, 12, 16, 23, 59, 59);
-      expect(reload().read(todayProvider).water, 2);
+      expect(_glasses(reload()), 2);
     });
 
     test('an open app turns to the new day when the date changes', () {
       final app = reload();
-      app.read(todayProvider.notifier)
-        ..addWater(6)
-        ..pause();
+      _addGlasses(app, 6);
+      app.read(todayProvider.notifier).pause();
       clock.now = DateTime(2026, 12, 17, 8);
       app.read(currentDateProvider.notifier).check();
       expect(app.read(todayProvider).date, DateTime.utc(2026, 12, 17));
-      expect(app.read(todayProvider).water, 0);
+      expect(_glasses(app), 0);
       expect(app.read(todayProvider).paused, isFalse);
       expect(app.read(planStartProvider), DateTime.utc(2026, 12, 17));
     });
@@ -308,6 +325,92 @@ void main() {
       final next = reload().read(planProvider);
       expect(next.first.date, first[1].date);
       expect(next.first.meals.map((m) => m.dishId), first[1].meals.map((m) => m.dishId));
+    });
+  });
+
+  group('stores and water', () {
+    test('stores: the list, its order and the default survive a reload', () {
+      reload().read(settingsProvider.notifier)
+        ..addStore(Store.carrefour)
+        ..moveStore(Store.carrefour, -3)
+        ..removeStore(Store.auchan)
+        ..setStore(Store.carrefour);
+      final settings = reload().read(settingsProvider);
+      expect(settings.stores, [Store.carrefour, Store.lidl, Store.kaufland]);
+      expect(settings.store, Store.carrefour);
+      expect(storedJson(store, 'settings')!['version'], 3);
+    });
+
+    test('removing the default makes the first store the default; the last store stays', () {
+      final app = reload();
+      final settings = app.read(settingsProvider.notifier)
+        ..setStore(Store.kaufland)
+        ..removeStore(Store.kaufland);
+      expect(app.read(settingsProvider).store, Store.lidl);
+      settings
+        ..removeStore(Store.lidl)
+        ..removeStore(Store.auchan);
+      expect(app.read(settingsProvider).stores, [Store.auchan]);
+      expect(app.read(settingsProvider).store, Store.auchan);
+    });
+
+    test('picking a store not on the list adds it', () {
+      final app = reload();
+      app.read(settingsProvider.notifier).setStore(Store.profi);
+      expect(app.read(settingsProvider).stores, [...defaultStores, Store.profi]);
+    });
+
+    test('settings version 2 (three fixed stores) keeps its store and gets the three', () {
+      store.documents['settings'] = jsonEncode({
+        'version': 2,
+        'data': {
+          'numbers': true,
+          'language': 'english',
+          'address': 'informal',
+          'reminders': 1,
+          'store': 'auchan',
+          'usualBowl': 'usual',
+          'garmin': true,
+        },
+      });
+      final settings = reload().read(settingsProvider);
+      expect(settings.store, Store.auchan);
+      expect(settings.stores, defaultStores);
+    });
+
+    test("today version 1 hands its glasses to the water log, once", () {
+      store.documents['today'] = jsonEncode({
+        'version': 1,
+        'data': {'date': '2026-12-16', 'paused': false, 'water': 3, 'extras': <Object?>[]},
+      });
+      final app = reload();
+      expect(_glasses(app), 3);
+      expect(app.read(todayProvider).paused, isFalse);
+      _addGlasses(app, 1);
+      expect(_glasses(reload()), 4);
+    });
+
+    test("an older day's glasses are not today's", () {
+      store.documents['today'] = jsonEncode({
+        'version': 1,
+        'data': {'date': '2026-12-15', 'paused': false, 'water': 3, 'extras': <Object?>[]},
+      });
+      expect(_glasses(reload()), 0);
+    });
+
+    test('the water log keeps two weeks and the drink size', () {
+      final app = reload();
+      _addGlasses(app, 2);
+      app.read(waterLogProvider.notifier).setSize(DrinkSize.bottle);
+      clock.now = DateTime(2026, 12, 29, 9);
+      final later = reload();
+      expect(later.read(waterLogProvider).days.keys, [DateTime.utc(2026, 12, 16)]);
+      later.read(waterLogProvider.notifier).addOne();
+      clock.now = DateTime(2026, 12, 30, 9);
+      final after = reload();
+      after.read(waterLogProvider.notifier).addOne();
+      expect(after.read(waterLogProvider).days, {DateTime.utc(2026, 12, 29): 500, DateTime.utc(2026, 12, 30): 500});
+      expect(after.read(waterLogProvider).size, DrinkSize.bottle);
     });
   });
 
@@ -358,7 +461,8 @@ void main() {
       store.documents['today'] = 'garbage';
       final app = reload();
       expect(app.read(settingsProvider).numbers, isTrue);
-      expect(app.read(todayProvider).water, 0);
+      expect(app.read(todayProvider).breakfast, isNull);
+      expect(_glasses(app), 0);
     });
   });
 
@@ -368,14 +472,15 @@ void main() {
     test('writes, reopens and reads back; delete all removes only Nouri keys', () async {
       final first = await LocalUserDataRepository.open();
       final app = _open(first, clock);
-      app.read(todayProvider.notifier).addWater(3);
+      _addGlasses(app, 3);
+      app.read(todayProvider.notifier).pause();
       app.read(settingsProvider.notifier).setStore(Store.auchan);
       await pumpEventQueue();
 
       final reopened = await LocalUserDataRepository.open();
-      expect(reopened.keys, {'today', 'settings'});
+      expect(reopened.keys, {'water', 'today', 'settings'});
       final again = _open(reopened, clock);
-      expect(again.read(todayProvider).water, 3);
+      expect(_glasses(again), 3);
       expect(again.read(settingsProvider).store, Store.auchan);
 
       await again.read(userRecordsProvider).deleteAll();

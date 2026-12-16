@@ -1,7 +1,6 @@
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../common/format.dart';
 import '../../../design/design.dart';
 import '../shop_copy.dart';
 import 'grocery_thumb.dart';
@@ -119,8 +118,10 @@ class ShopLine extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                formatLei(entry.priceBani),
-                                style: nameStyle.copyWith(fontFeatures: tabularFigures),
+                                linePrice(entry),
+                                style: entry.isPriced
+                                    ? nameStyle.copyWith(fontFeatures: tabularFigures)
+                                    : NouriText.caption.copyWith(color: NouriColors.textMuted),
                                 maxLines: 1,
                               ),
                             ],

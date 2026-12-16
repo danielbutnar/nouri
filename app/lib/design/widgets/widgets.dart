@@ -1,6 +1,7 @@
 /// Nouri's shared widgets, built from the tokens of mockup A.
 library;
 
+export 'back_page.dart';
 export 'buttons.dart';
 export 'cards.dart';
 export 'chips.dart';

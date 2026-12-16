@@ -1,6 +1,7 @@
 // Shopping lines from mockup A's prototype (DCLogic `SHOP`): what the plan's
 // first three days need, what is at home, and the packs on the shelf with
-// prices for Lidl, Kaufland and Auchan read on 14 Dec 2026.
+// prices for Lidl, Kaufland and Auchan read on 14 Dec 2026. The other
+// Monitorul Prețurilor chains have no prices here, and the list says so.
 //
 // Prices are per pack, in bani, from the prototype's price table. The
 // prototype priced multi-pack lines as a whole (2 x 400 g yogurt = 13,99),
@@ -18,9 +19,6 @@ Pack _pack(String label, Amount size, int lidl, int kaufland, int auchan) => Pac
     Store.auchan: Price(auchan, seenOn: _seen),
   },
 );
-
-/// Display names of the stores.
-const storeNames = {Store.lidl: 'Lidl', Store.kaufland: 'Kaufland', Store.auchan: 'Auchan'};
 
 /// The aisles in shop order.
 const aisles = ['Fruit and vegetables', 'Bakery', 'Dairy and eggs', 'Pantry', 'Meat and fish'];

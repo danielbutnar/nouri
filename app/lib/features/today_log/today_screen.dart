@@ -11,6 +11,8 @@ import '../onboarding/profile_state.dart';
 import '../plan_recipe/recipe_format.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
+import 'water_copy.dart';
+import 'water_state.dart';
 import 'widgets/dinner_hero.dart';
 import 'widgets/meal_cards.dart';
 import 'widgets/tell_nouri_bar.dart';
@@ -84,24 +86,17 @@ class TodayScreen extends ConsumerWidget {
                 if (state.extras.isNotEmpty) ExtrasCard(items: state.extras),
               ],
             ),
-            _Section(
+            const _Section(
               title: 'This week',
               children: [
-                const GoodDaysCard(week: LogDemo.week),
+                GoodDaysCard(week: LogDemo.week),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: NouriSpace.x12,
                     children: [
+                      Expanded(child: _Water()),
                       Expanded(
-                        child: WaterCard(
-                          glasses: state.water,
-                          goal: LogDemo.waterGoal,
-                          onLess: () => today.addWater(-1),
-                          onMore: () => today.addWater(1),
-                        ),
-                      ),
-                      const Expanded(
                         child: ActivityCard(steps: LogDemo.steps, note: LogDemo.activityNote),
                       ),
                     ],
@@ -186,6 +181,29 @@ class _OpenDinner extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Water in the week grid: today's drinks against the engine's range.
+class _Water extends ConsumerWidget {
+  const _Water();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ml = ref.watch(todayWaterProvider);
+    final size = ref.watch(waterLogProvider.select((log) => log.size));
+    final target = ref.watch(fluidTargetProvider);
+    final water = ref.read(waterLogProvider.notifier);
+    return WaterCard(
+      count: drinkCount(ml, size),
+      unit: cardUnit(target, ml, size),
+      drops: cardDrops(target, size),
+      filled: drinksOf(ml, size).floor(),
+      noun: drinkNoun(size, 1),
+      onLess: water.removeOne,
+      onMore: water.addOne,
+      onOpen: () => context.push(Routes.water),
+    );
+  }
 }
 
 class _Breakfast extends ConsumerWidget {

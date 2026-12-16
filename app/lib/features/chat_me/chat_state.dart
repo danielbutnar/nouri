@@ -10,6 +10,7 @@ import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
+import '../today_log/water_state.dart';
 
 /// Answers to "bread with the soup?".
 enum BreadAnswer {
@@ -121,7 +122,7 @@ class ChatController extends Notifier<ChatState> with PersistedNotifier<ChatStat
   }
 
   void sendWater() {
-    ref.read(todayProvider.notifier).addWater(ChatDemo.waterGlasses);
+    ref.read(waterLogProvider.notifier).addMl(ChatDemo.waterGlasses * DrinkSize.glass.ml);
     state = state.copyWith(sentWater: true);
   }
 }

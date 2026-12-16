@@ -272,6 +272,70 @@ void main() {
     });
   });
 
+  group('chains without prices', () {
+    final lines = [_tomatoes, _onions, _yogurt, _rice, _milk];
+
+    test('the Monitor chains are listed, Cora and Metro are not', () {
+      expect(Store.values.map((s) => s.name), [
+        'auchan',
+        'carrefour',
+        'kaufland',
+        'lidl',
+        'megaImage',
+        'penny',
+        'profi',
+        'selgros',
+      ]);
+    });
+
+    test('storesWithPrices names only chains with at least one price', () {
+      expect(storesWithPrices(lines), {Store.lidl, Store.kaufland, Store.auchan});
+      expect(storesWithPrices(const []), isEmpty);
+    });
+
+    test('a chain with no prices keeps the packs and invents no price', () {
+      final s = summarizeList(lines, Store.carrefour);
+      expect(s.toBuy.map((e) => e.line.id), ['rosii', 'ceapa', 'iaurt', 'orez']);
+      expect(s.toBuy.every((e) => e.priceBani == null && !e.isPriced), isTrue);
+      expect(s.covered.map((e) => e.line.id), ['lapte']);
+      expect(s.unpricedCount, 4);
+      expect(s.hasNoPrices, isTrue);
+      expect(s.isFullyPriced, isFalse);
+      expect(s.totalBani, 0);
+      expect(s.leftBani, 0);
+      expect(s.pricesFrom, isNull);
+    });
+
+    test('unpriced packs cover the need with the least left over', () {
+      final s = summarizeList(lines, Store.penny);
+      // 600 g of yogurt: 2 x 400 g tubs; 2 onions missing: 1 pair, not a net.
+      expect(s.toBuy.firstWhere((e) => e.line.id == 'iaurt').choice!.count, 2);
+      expect(s.toBuy.firstWhere((e) => e.line.id == 'ceapa').choice!.pack.label, '2 loose onions');
+      expect(coverWithoutPrices(_milk), isNull);
+      expect(coverWithoutPrices(_milk, useHome: false)!.count, 1);
+    });
+
+    test('a partly priced list totals the priced lines and counts the rest', () {
+      final odd = _line('x', const Amount.grams(100), [_pack('100 g', const Amount.grams(100), kaufland: 250)]);
+      final s = summarizeList([_tomatoes, odd], Store.lidl, inBasket: {'x'});
+      expect(s.pricedCount, 1);
+      expect(s.unpricedCount, 1);
+      expect(s.isFullyPriced, isFalse);
+      expect(s.hasNoPrices, isFalse);
+      expect(s.totalBani, 899);
+      expect(s.leftBani, 899);
+      expect(s.inBasketCount, 1);
+      expect(s.pricesFrom, _seen);
+    });
+
+    test('a fully priced list says so', () {
+      final s = summarizeList(lines, Store.lidl);
+      expect(s.isFullyPriced, isTrue);
+      expect(s.unpricedCount, 0);
+      expect(s.toBuy.every((e) => e.isPriced), isTrue);
+    });
+  });
+
   group('linesForPlan', () {
     Recipe recipe(String dishId, List<String> ingredientIds) => Recipe(
       dishId: dishId,

@@ -70,6 +70,13 @@ class AnswersScreen extends ConsumerWidget {
                     ),
               ],
             ),
+            // The kind GP note of 0003 part 4.1 stays reachable after setup,
+            // also when the questions were taken again from here.
+            if (gates.suggestGp)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+                child: NouriNote(text: gpNote, leading: gpNoteIcon),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, NouriSpace.x32),
               child: Text(

@@ -4,6 +4,8 @@
 // say them, never as Nouri's conclusion (0003: Nouri never diagnoses).
 import 'package:engine/engine.dart';
 
+import '../../design/design.dart';
+
 const sexLabels = {Sex.female: 'Female', Sex.male: 'Male', Sex.other: 'Something else, or rather not say'};
 
 const pregnancyLabels = {
@@ -156,3 +158,11 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';
   return 'without your height and weight, which Nouri needs to keep it safe';
 }
+
+/// The kind GP note for a positive screen or a reported eating-disorder
+/// history (0003 part 4.1): no number but 112 ships (part 2.2), no result.
+const gpNote =
+    'If food or eating has been on your mind, your GP can help, and talking to them is confidential. '
+    'Nouri is here alongside that, not instead of it.';
+
+const gpNoteIcon = NouriIcon(NouriIcons.heart, size: 18, strokeWidth: 1.8, color: NouriColors.textNote);

@@ -15,6 +15,7 @@ import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/water_state.dart';
 
 /// Mockup A's day: Wednesday 16 December 2026, 09:00 local time.
 final demoNow = DateTime(2026, 12, 16, 9);
@@ -24,7 +25,6 @@ TodayState demoDay(DateTime now) {
   final bowls = DemoRepository().bowls;
   return TodayState(
     date: calendarDate(now),
-    water: LogDemo.waterStart,
     breakfast: LoggedMeal(
       dishId: LogDemo.breakfastDishId,
       name: DemoRepository().dish(LogDemo.breakfastDishId).name,
@@ -33,6 +33,10 @@ TodayState demoDay(DateTime now) {
     ),
   );
 }
+
+/// The demo day's water: [LogDemo.waterStart] glasses of 250 ml.
+WaterLog demoWater(DateTime now) =>
+    WaterLog(days: {calendarDate(now): LogDemo.waterStart * DrinkSize.glass.ml});
 
 /// A store holding a finished setup ([demoProfile]) and what [write]
 /// saves, as the app would have written it. (Memory writes finish
@@ -97,6 +101,7 @@ class SourcedDemoRepository extends DemoRepository {
 /// A store with the mockup's demo day and settings.
 MemoryUserDataRepository demoStore() => storeWith((records) {
   unawaited(records.save(todayRecord(DemoRepository().bowls), demoDay(demoNow)));
+  unawaited(records.save(waterRecord, demoWater(demoNow)));
   unawaited(records.save(settingsRecord, demoSettings()));
   unawaited(records.save(foodPreferencesRecord, demoFoodPreferences()));
 });

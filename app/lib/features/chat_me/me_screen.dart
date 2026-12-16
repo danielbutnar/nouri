@@ -13,6 +13,7 @@ import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
 import '../onboarding/setup_flow.dart';
+import '../shop/shop_copy.dart';
 import 'household_state.dart';
 import 'me_state.dart';
 import 'widgets/member_avatar.dart';
@@ -190,7 +191,6 @@ class _TalkCard extends ConsumerWidget {
   }
 }
 
-const _storeNames = {Store.lidl: 'Lidl', Store.kaufland: 'Kaufland', Store.auchan: 'Auchan'};
 const _bowlNames = {'small': 'Small', 'usual': 'Usual', 'large': 'Large'};
 
 class _DefaultsCard extends ConsumerWidget {
@@ -211,14 +211,11 @@ class _DefaultsCard extends ConsumerWidget {
           trailing: Text('Change', style: NouriText.label.inButton.copyWith(color: NouriColors.paprika)),
           onTap: () => showNouriSheet(context, const PlanLengthSheet()),
         ),
-        SettingsBlockRow(
-          title: 'Store for prices',
-          note: const SettingsNote('Used by the shopping list'),
-          child: NouriSegmented(
-            segments: [for (final store in Store.values) (store, _storeNames[store]!)],
-            selected: settings.store,
-            onChanged: controller.setStore,
-          ),
+        SettingsTapRow(
+          title: 'Stores',
+          subtitle: '${storeName(settings.store)} is the default · ${storeCount(settings.stores.length)}',
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.stores),
         ),
         SettingsBlockRow(
           title: 'Your usual bowl',

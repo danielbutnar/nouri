@@ -15,6 +15,7 @@ export 'src/food/allergens.dart';
 export 'src/food/preferences.dart';
 export 'src/food/taxonomy.dart';
 export 'src/household.dart';
+export 'src/hydration.dart';
 export 'src/plan.dart';
 export 'src/portions.dart';
 export 'src/scaling.dart';

@@ -303,12 +303,7 @@ class DoneStep extends ConsumerWidget {
         ),
         if (gates.suggestGp) ...[
           const SizedBox(height: NouriSpace.x16),
-          const NouriNote(
-            text:
-                'If food or eating has been on your mind, your GP can help, and talking to them is confidential. '
-                'Nouri is here alongside that, not instead of it.',
-            leading: NouriIcon(NouriIcons.heart, size: 18, strokeWidth: 1.8, color: NouriColors.textNote),
-          ),
+          const NouriNote(text: gpNote, leading: gpNoteIcon),
         ],
       ],
     );

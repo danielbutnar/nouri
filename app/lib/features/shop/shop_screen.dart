@@ -1,13 +1,17 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_shopping.dart';
 import '../../design/design.dart';
+import '../../router.dart';
 import '../chat_me/me_state.dart';
+import '../chat_me/widgets/sheets.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
 import 'shop_state.dart';
+import 'stores_screen.dart';
 import 'widgets/covered_section.dart';
 import 'widgets/shop_line.dart';
 import 'widgets/totals_bar.dart';
@@ -46,7 +50,12 @@ class ShopScreen extends ConsumerWidget {
             ScreenHeader(eyebrow: shopRange(ref.watch(planStartProvider)), title: 'Shopping'),
             _Section(
               top: NouriSpace.x16,
-              child: _StoreSwitch(summary: summary, onPick: pickStore),
+              child: _StoreSwitch(
+                summary: summary,
+                stores: ref.watch(settingsProvider.select((s) => s.stores)),
+                onPick: pickStore,
+                onEditStores: () => context.push(Routes.stores),
+              ),
             ),
             _Section(
               top: NouriSpace.x16,
@@ -89,27 +98,123 @@ class _Section extends StatelessWidget {
       Padding(padding: EdgeInsets.fromLTRB(NouriSpace.gutter, top, NouriSpace.gutter, 0), child: child);
 }
 
-/// Lidl, Kaufland or Auchan, and the dated price note below.
+/// Most stores a segmented control holds on a 390 px phone; more open a
+/// picker sheet instead.
+const _maxSegments = 3;
+
+/// The person's stores and the dated price note below. One store: its name
+/// only. Two or three: mockup A's segmented control. More: one button that
+/// opens the picker sheet. "Add a store" leads to the store list.
 class _StoreSwitch extends StatelessWidget {
-  const _StoreSwitch({required this.summary, required this.onPick});
+  const _StoreSwitch({required this.summary, required this.stores, required this.onPick, required this.onEditStores});
 
   final ShoppingSummary summary;
+  final List<Store> stores;
   final ValueChanged<Store> onPick;
+  final VoidCallback onEditStores;
 
   @override
   Widget build(BuildContext context) {
+    final Widget picker;
+    if (stores.length == 1) {
+      picker = Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: NouriSpace.x8,
+        children: [
+          const Eyebrow('Prices at'),
+          Text(storeName(summary.store), style: NouriText.title),
+        ],
+      );
+    } else if (stores.length <= _maxSegments) {
+      picker = NouriSegmented<Store>(
+        style: SegmentedStyle.large,
+        segments: [for (final store in stores) (store, storeName(store))],
+        selected: summary.store,
+        onChanged: onPick,
+      );
+    } else {
+      picker = _PickerButton(
+        store: summary.store,
+        count: stores.length,
+        onTap: () => showNouriSheet(context, StorePickerSheet(onPick: onPick, onEditStores: onEditStores)),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x8,
       children: [
-        NouriSegmented<Store>(
-          style: SegmentedStyle.large,
-          segments: [for (final store in Store.values) (store, storeName(store))],
-          selected: summary.store,
-          onChanged: onPick,
+        picker,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: NouriSpace.x12,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: NouriSpace.x12),
+                child: Text(priceNote(summary), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              ),
+            ),
+            NouriTap(
+              onTap: onEditStores,
+              borderRadius: BorderRadius.circular(NouriSize.touch / 2),
+              child: SizedBox(
+                height: NouriSize.touch,
+                child: Center(
+                  widthFactor: 1,
+                  child: Text('Add a store', style: NouriText.label.copyWith(color: NouriColors.paprikaText)),
+                ),
+              ),
+            ),
+          ],
         ),
-        Text(priceNote(summary), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
       ],
+    );
+  }
+}
+
+/// The store in use, as one wide button: "Prices at Kaufland · 5 stores".
+class _PickerButton extends StatelessWidget {
+  const _PickerButton({required this.store, required this.count, required this.onTap});
+
+  final Store store;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: NouriSize.touch + NouriSpace.x8,
+      child: NouriTap(
+        onTap: onTap,
+        color: NouriColors.fillMuted,
+        borderRadius: BorderRadius.circular(NouriRadius.thumb),
+        semanticLabel: 'Prices at ${storeName(store)}. Change store, $count stores',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+          child: Row(
+            spacing: NouriSpace.x8,
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Prices at ',
+                        style: NouriText.label.copyWith(color: NouriColors.textSecondary),
+                      ),
+                      TextSpan(text: storeName(store), style: NouriText.bodyStrong),
+                    ],
+                  ),
+                  maxLines: 1,
+                ),
+              ),
+              Text('$count stores', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              const NouriIcon(NouriIcons.chevronDown, size: 16, strokeWidth: 1.8),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

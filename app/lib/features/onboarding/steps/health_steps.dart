@@ -331,6 +331,12 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
     continueFrom(context, ref, SetupStep.eatingQuestions, editing: widget.editing);
   }
 
+  /// Not now (0003 part 4.1, "decline the screen"): nothing is stored, no
+  /// reason is asked, numbers and weight-loss goals stay off until the
+  /// questions are answered from Me › Your answers. An earlier answer is
+  /// kept: declining never relaxes a protection.
+  void _decline() => continueFrom(context, ref, SetupStep.eatingQuestions, editing: widget.editing);
+
   @override
   Widget build(BuildContext context) {
     return SetupPage(
@@ -372,6 +378,13 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
         const SizedBox(height: NouriSpace.x8),
         Text(
           '"Rather not say" is respected: Nouri then keeps the same protections as for "yes".',
+          style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+        ),
+        const SizedBox(height: NouriSpace.x16),
+        OptionRowCard(label: 'Not now: keep numbers and weight goals off', selected: false, onTap: _decline),
+        const SizedBox(height: NouriSpace.x8),
+        Text(
+          'Nothing else is blocked, and you can answer them later in Me, under "Your answers".',
           style: NouriText.caption.copyWith(color: NouriColors.textMuted),
         ),
       ],

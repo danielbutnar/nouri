@@ -274,9 +274,12 @@ void main() {
     testWidgets('under 16: Nouri says it is for 16 and over and keeps nothing', (tester) async {
       final store = MemoryUserDataRepository();
       final c = await open(tester, store: store);
-      await startSetup(tester, name: '');
+      await startSetup(tester, name: 'Ioana');
+      expect(c.read(profileProvider).name, 'Ioana');
       await enterBirthDate(tester, '17', '12', '2010');
       expect(find.byType(TooYoungScreen), findsOneWidget);
+      // The name typed a step before is not kept either.
+      expect(c.read(profileProvider).name, '');
       expect(find.text('Nouri is for people 16 and over'), findsOneWidget);
       expect(c.read(profileProvider).birthDate, isNull);
       expect(storedJson(store, 'profile')?['data'], isNot(containsPair('birthDate', anything)));
@@ -366,10 +369,50 @@ void main() {
       expect(find.text('Numbers'), findsNothing);
     });
 
-    testWidgets('"rather not say" gets the same protections as yes', (tester) async {
+    testWidgets('"rather not say" gets the same protections as yes, without a GP note', (tester) async {
       final c = await toGoals(tester, history: "I'd rather not say");
       expect(find.text('Lose body fat'), findsNothing);
       expect(c.read(gatesProvider).numbersAllowed, isFalse);
+      await tapText(tester, 'Everyday health');
+      await next(tester);
+      await next(tester); // numbers: kept off
+      await tapText(tester, 'Skip'); // activity
+      expect(find.text('2 a day, lunch and dinner'), findsNothing);
+      await next(tester);
+      expect(find.text('Start using Nouri'), findsOneWidget);
+      expect(find.textContaining('your GP can help'), findsNothing);
+    });
+
+    testWidgets('the eating questions can be declined: numbers and weight loss stay off, nothing else', (tester) async {
+      final c = await open(tester);
+      await startSetup(tester);
+      await enterBirthDate(tester, '1', '5', '1990');
+      await tapText(tester, 'Height and weight');
+      await next(tester);
+      await tapText(tester, 'Male');
+      await next(tester);
+      await type(tester, 'Height', '180');
+      await type(tester, 'Weight', '80');
+      await next(tester);
+      await tapText(tester, 'Skip'); // place
+      await tapText(tester, 'Skip'); // how you eat
+      await next(tester); // avoid
+      expect(find.text('A few questions about eating'), findsOneWidget);
+      await tapText(tester, 'Not now: keep numbers and weight goals off');
+      expect(find.text('What do you want from Nouri?'), findsOneWidget);
+      expect(c.read(profileProvider).eatingScreen, isNull);
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('until the eating questions are answered'), findsOneWidget);
+      await tapText(tester, 'Skip');
+      expect(find.text('Numbers stay off until the eating questions are answered.'), findsOneWidget);
+      await next(tester);
+      await tapText(tester, 'Skip'); // activity
+      // Declining is not the eating-disorder gate: reminders are the person's choice (0012).
+      expect(find.text('3 a day, every meal'), findsOneWidget);
+      await next(tester);
+      expect(find.textContaining('your GP can help'), findsNothing);
+      await tapText(tester, 'Start using Nouri');
+      expect(find.byType(TodayScreen), findsOneWidget);
     });
 
     testWidgets('16 and 17: numbers off for age, no weight loss', (tester) async {
@@ -444,6 +487,9 @@ void main() {
       expect(c.read(profileProvider).eatingScreen!.positive, isTrue);
       expect(c.read(profileProvider).eatingScreen!.takenOn, DateTime.utc(2026, 12, 16));
       expect(c.read(gatesProvider).numbersAllowed, isFalse);
+      // The kind GP note stays reachable after setup.
+      expect(find.byType(AnswersScreen), findsOneWidget);
+      expect(find.textContaining('your GP can help'), findsOneWidget);
     });
 
     testWidgets('under 16 when editing the date: nothing is changed', (tester) async {
@@ -451,6 +497,7 @@ void main() {
       await tapText(tester, 'Date of birth');
       await enterBirthDate(tester, '1', '1', '2015', done: 'Save');
       expect(find.byType(TooYoungScreen), findsOneWidget);
+      expect(find.text('Nouri has not saved that date. Your answers are as they were.'), findsOneWidget);
       await tapText(tester, 'Change the date');
       expect(find.text('When were you born?'), findsOneWidget);
       expect(c.read(profileProvider).birthDate, DateTime.utc(1990, 5, 1));

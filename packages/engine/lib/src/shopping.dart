@@ -74,6 +74,38 @@ PackChoice? choosePacks(ShoppingLine line, Store store, {bool useHome = true}) {
   return best ?? (throw StateError('No pack of ${line.id} has a price at ${store.name}'));
 }
 
+/// Whether any pack of [line] has a price in [store].
+bool hasPriceIn(ShoppingLine line, Store store) => line.packs.any((pack) => pack.prices.containsKey(store));
+
+/// The chains with at least one price among [lines]: the others have no
+/// data in Nouri yet, and the screens say so rather than guess.
+Set<Store> storesWithPrices(Iterable<ShoppingLine> lines) => {
+  for (final line in lines)
+    for (final pack in line.packs) ...pack.prices.keys,
+};
+
+/// Whole packs that cover what [line] is missing when [store] has no price
+/// for it: the pack size that leaves the least over, then the fewest packs.
+/// No price is attached or invented; the list shows the line as unpriced.
+/// Null when home already covers it.
+PackChoice? coverWithoutPrices(ShoppingLine line, {bool useHome = true}) {
+  final missing = useHome ? missingAmount(line.need, line.atHome) : line.need;
+  if (missing.value <= _epsilon) return null;
+  PackChoice? best;
+  for (final pack in line.packs) {
+    _checkUnit(pack.size, missing.unit, 'pack ${pack.label}');
+    if (pack.size.value <= 0) throw ArgumentError.value(pack.size, 'pack ${pack.label}', 'Must hold more than 0');
+    final count = math.max(1, (missing.value / pack.size.value - _epsilon).ceil());
+    final choice = PackChoice(pack: pack, count: count);
+    if (best == null ||
+        choice.amount.value < best.amount.value - _epsilon ||
+        ((choice.amount.value - best.amount.value).abs() <= _epsilon && count < best.count)) {
+      best = choice;
+    }
+  }
+  return best ?? (throw StateError('${line.id} has no packs'));
+}
+
 /// The till price of [choice] in [store], in bani.
 ///
 /// Throws a [StateError] when the pack has no price in [store].
@@ -95,8 +127,12 @@ class ShoppingEntry {
   /// The packs to buy, or null when home covers the line.
   final PackChoice? choice;
 
-  /// Till price of [choice] in bani; 0 when covered at home.
-  final int priceBani;
+  /// Till price of [choice] in bani; 0 when covered at home; null when the
+  /// shop has no price for this line in Nouri (never guessed).
+  final int? priceBani;
+
+  /// The shop has a price for this line (or nothing needs buying).
+  bool get isPriced => priceBani != null;
 
   /// The user said what was at home ran out, so the full need is listed.
   final bool ranOut;
@@ -115,6 +151,18 @@ class ShoppingSummary {
     required this.pricesFrom,
   });
 
+  /// Lines to buy that the shop has no price for in Nouri.
+  int get unpricedCount => toBuy.where((e) => !e.isPriced).length;
+
+  /// Lines to buy that have a price.
+  int get pricedCount => itemCount - unpricedCount;
+
+  /// Every line to buy has a price, so the total is the whole list's.
+  bool get isFullyPriced => unpricedCount == 0;
+
+  /// Not a single line to buy has a price: there is no total to show.
+  bool get hasNoPrices => itemCount > 0 && pricedCount == 0;
+
   final Store store;
 
   /// Lines to buy, in list order.
@@ -126,10 +174,11 @@ class ShoppingSummary {
   /// Ids of the lines to buy that are in the basket.
   final Set<String> inBasket;
 
-  /// Total at the till for every line to buy.
+  /// Total at the till for every priced line to buy (all of them when
+  /// [isFullyPriced]).
   final int totalBani;
 
-  /// What the lines not yet in the basket cost.
+  /// What the priced lines not yet in the basket cost.
   final int leftBani;
 
   /// The oldest shelf date among the prices used, or null when there is
@@ -173,7 +222,9 @@ List<ShoppingLine> linesForPlan(
 
 /// Prices [lines] for [store]. [ranOut] holds the ids whose home amount
 /// is gone; [inBasket] the ids ticked off in the shop (ids of covered lines
-/// are ignored).
+/// are ignored). A line [store] has no price for keeps its packs (the
+/// least left over) and gets no price; the totals cover the priced lines
+/// only, and the summary says how many are left out.
 ShoppingSummary summarizeList(
   List<ShoppingLine> lines,
   Store store, {
@@ -185,9 +236,14 @@ ShoppingSummary summarizeList(
   DateTime? pricesFrom;
   for (final line in lines) {
     final out = ranOut.contains(line.id);
-    final choice = choosePacks(line, store, useHome: !out);
+    final priced = hasPriceIn(line, store);
+    final choice = priced ? choosePacks(line, store, useHome: !out) : coverWithoutPrices(line, useHome: !out);
     if (choice == null) {
       covered.add(ShoppingEntry(line: line, choice: null, priceBani: 0, ranOut: out));
+      continue;
+    }
+    if (!priced) {
+      toBuy.add(ShoppingEntry(line: line, choice: choice, priceBani: null, ranOut: out));
       continue;
     }
     toBuy.add(ShoppingEntry(line: line, choice: choice, priceBani: linePriceBani(choice, store), ranOut: out));
@@ -203,8 +259,11 @@ ShoppingSummary summarizeList(
     toBuy: toBuy,
     covered: covered,
     inBasket: ticked,
-    totalBani: totalBani(toBuy.map((e) => e.priceBani)),
-    leftBani: totalBani(toBuy.where((e) => !ticked.contains(e.line.id)).map((e) => e.priceBani)),
+    totalBani: totalBani([for (final e in toBuy) ?e.priceBani]),
+    leftBani: totalBani([
+      for (final e in toBuy)
+        if (!ticked.contains(e.line.id)) ?e.priceBani,
+    ]),
     pricesFrom: pricesFrom,
   );
 }

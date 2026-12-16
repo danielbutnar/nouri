@@ -28,12 +28,14 @@ import 'features/plan_recipe/plan_screen.dart';
 import 'features/plan_recipe/recipe_screen.dart';
 import 'features/plan_recipe/swap_sheet.dart';
 import 'features/shop/shop_screen.dart';
+import 'features/shop/stores_screen.dart';
 import 'features/today_log/add_sheet.dart';
 import 'features/today_log/camera_screen.dart';
 import 'features/today_log/guess_screen.dart';
 import 'features/today_log/learned_screen.dart';
 import 'features/today_log/portion_screen.dart';
 import 'features/today_log/today_screen.dart';
+import 'features/today_log/water_screen.dart';
 import 'shell/app_shell.dart';
 
 abstract final class Routes {
@@ -66,6 +68,10 @@ abstract final class Routes {
   static const emergency = '/emergency';
   static const safe = '/safe';
   static const household = '/household';
+
+  // Me › Stores (also from Shop) and Today › Water.
+  static const stores = '/stores';
+  static const water = '/water';
 
   // Food preferences (Me).
   static const food = '/food';
@@ -170,6 +176,8 @@ GoRouter createRouter({String initialLocation = Routes.today, Listenable? refres
     ),
     _page(Routes.safe, (_) => const SafeScreen()),
     _page(Routes.household, (_) => const HouseholdScreen()),
+    _page(Routes.stores, (_) => const StoresScreen()),
+    _page(Routes.water, (_) => const WaterScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),
     _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),
     _page('/food/group/:groupId', (state) => FoodGroupScreen(groupId: state.pathParameters['groupId']!)),
