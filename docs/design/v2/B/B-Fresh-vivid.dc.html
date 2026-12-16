@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nouri · Fresh and vivid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B7A41}a:hover{color:#075C30}
+.nv *{box-sizing:border-box}.nv button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nv-scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}.nv-scr::-webkit-scrollbar,.nv-car::-webkit-scrollbar{display:none}
+.nv-car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;padding:0 20px 24px;margin-bottom:-16px;scrollbar-width:none}.nv-car>*{flex:none;scroll-snap-align:start}
+.nv-h1{font-family:Sora,sans-serif;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-0.02em;margin:0}
+.nv-h2{font-family:Sora,sans-serif;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;margin:0}
+.nv-num{font-family:Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.nv-cap{font-size:13px;line-height:18px;font-weight:600;color:#56655F}
+.nv-eye{font-size:13px;line-height:16px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#56655F}
+.nv-card{background:#FFFFFF;border-radius:24px;box-shadow:0 1px 2px rgba(12,26,21,0.05),0 12px 28px -14px rgba(12,26,21,0.18)}
+.nv-btn{height:56px;width:100%;border-radius:18px;border:0;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px}
+.nv-ib{width:44px;height:44px;flex:none;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;padding:0}
+.nv-chip{min-height:44px;border-radius:999px;border:0;padding:0 16px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.nv-sw{width:52px;height:32px;border-radius:999px;border:0;padding:2px;flex:none;display:flex;transition:background .2s}.nv-sw>span{width:28px;height:28px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 4px rgba(0,0,0,0.2);transition:transform .2s}
+.nv-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:16px;background:#E6ECE9}.nv-seg>button{height:44px;border:0;border-radius:12px;font-size:14px;font-weight:800;padding:0 8px}
+.nv-in:focus{outline:2px solid #1DB863;outline-offset:1px}
+</style>
+</helmet>
+<div class="nv" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F5F3; color: #0C1A15; font-family: Manrope, system-ui, sans-serif; font-size: 16px; line-height: 22px">
+<div aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none"><img data-nv-img="branza" src="img/r/branza.svg" alt=""><img data-nv-img="ceapa" src="img/r/ceapa.svg" alt=""><img data-nv-img="ciorba-burta" src="img/r/ciorba-burta.svg" alt=""><img data-nv-img="fasole-tocanita" src="img/r/fasole-tocanita.svg" alt=""><img data-nv-img="iaurt" src="img/r/iaurt.svg" alt=""><img data-nv-img="lapte" src="img/r/lapte.svg" alt=""><img data-nv-img="mere" src="img/r/mere.svg" alt=""><img data-nv-img="omleta-legume" src="img/r/omleta-legume.svg" alt=""><img data-nv-img="orez" src="img/r/orez.svg" alt=""><img data-nv-img="oua" src="img/r/oua.svg" alt=""><img data-nv-img="ovaz-iaurt-fructe" src="img/r/ovaz-iaurt-fructe.svg" alt=""><img data-nv-img="paine" src="img/r/paine.svg" alt=""><img data-nv-img="papanasi" src="img/r/papanasi.svg" alt=""><img data-nv-img="pastrav-legume" src="img/r/pastrav-legume.svg" alt=""><img data-nv-img="pui-orez" src="img/r/pui-orez.svg" alt=""><img data-nv-img="rosii" src="img/r/rosii.svg" alt=""><img data-nv-img="salata-vinete" src="img/r/salata-vinete.svg" alt=""><img data-nv-img="sarmale-mamaliga" src="img/r/sarmale-mamaliga.svg" alt=""><img data-nv-img="supa-crema" src="img/r/supa-crema.svg" alt=""><img data-nv-img="ulei" src="img/r/ulei.svg" alt=""><img data-nv-img="zacusca-paine" src="img/r/zacusca-paine.svg" alt=""></div>
+
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 47px 0 112px">
+<div style="padding: 8px 20px 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div><div class="nv-cap">{{ todayDate }}</div><h1 class="nv-h1">{{ tToday }}</h1></div>
+<button class="nv-ib" onClick="{{ goMe }}" aria-label="Me and settings" style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(12,26,21,0.08), 0 4px 12px rgba(12,26,21,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></button>
+</div>
+
+<div style="margin: 16px 20px 0; padding: 20px; border-radius: 28px; background: #0F201A; color: #FFFFFF; display: flex; gap: 20px; align-items: center; box-shadow: 0 20px 36px -18px rgba(6,22,15,0.6)">
+<div style="position: relative; width: 104px; height: 104px; flex: none">
+<svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"></circle><circle cx="52" cy="52" r="44" fill="none" stroke="#3DDC84" stroke-width="10" stroke-linecap="round" stroke-dasharray="190 276.5" transform="rotate(-90 52 52)"></circle></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><div class="nv-num" style="font-size: 40px; line-height: 40px; font-weight: 700">5</div><div style="font-size: 13px; line-height: 16px; font-weight: 700; color: #A8BDB4">of 7</div></div>
+</div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">Last 7 days</div>
+<div class="nv-h2" style="margin-top: 4px">5 good days</div>
+<div style="font-size: 14px; line-height: 20px; color: #C8D7D0; margin-top: 4px">A steady week. Today is still open.</div>
+<div style="display: flex; justify-content: space-between; margin-top: 12px">
+<sc-for list="{{ weekDots }}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 18px"><div style="width: 10px; height: 10px; border-radius: 999px; background: {{ d.bg }}; box-shadow: inset 0 0 0 2px {{ d.ring }}"></div><div style="font-size: 12px; line-height: 14px; font-weight: 700; color: {{ d.fg }}">{{ d.l }}</div></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="margin: 16px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="nv-card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between"><div class="nv-cap" style="display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F7FD1" stroke-width="2.2" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"></path></svg>Water</div>
+<button class="nv-ib" onClick="{{ addWater }}" aria-label="Add a glass of water" style="background: #E3F0FB; margin: -8px -8px -8px 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#155E9C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<div style="display: flex; align-items: baseline; gap: 4px"><span class="nv-num" style="font-size: 32px; line-height: 36px; font-weight: 700">{{ water }}</span><span class="nv-cap">of 8 glasses</span></div>
+<div style="height: 6px; border-radius: 999px; background: #E6ECE9; overflow: hidden"><div style="height: 100%; width: {{ waterPct }}; background: #2E90E6; border-radius: 999px"></div></div>
+</div>
+<div class="nv-card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div class="nv-cap" style="display: flex; align-items: center; gap: 8px; height: 28px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2641C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg>Activity</div>
+<sc-if value="{{ garmin }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: baseline; gap: 4px"><span class="nv-num" style="font-size: 32px; line-height: 36px; font-weight: 700">6 840</span><span class="nv-cap">steps</span></div>
+<div class="nv-cap" style="font-weight: 600">42 active min · Garmin</div>
+</sc-if>
+<sc-if value="{{ noGarmin }}" hint-placeholder-val="{{ false }}">
+<div class="nv-cap" style="font-weight: 600; line-height: 20px">Garmin is off. Turn it on in Me.</div>
+</sc-if>
+</div>
+</div>
+
+<button onClick="{{ goChat }}" style="margin: 16px 20px 0; width: calc(100% - 40px); height: 56px; border: 0; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 8px; box-shadow: 0 1px 2px rgba(12,26,21,0.06), 0 10px 24px -12px rgba(12,26,21,0.22); text-align: left">
+<span style="width: 40px; height: 40px; border-radius: 999px; background: #0F201A; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="#3DDC84" aria-hidden="true"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z"></path></svg></span>
+<span style="flex: 1; font-size: 16px; font-weight: 600; color: #56655F">Tell Nouri what you ate…</span>
+<span style="width: 40px; height: 40px; border-radius: 999px; background: #EEF2F0; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+</button>
+
+<div style="margin: 32px 20px 16px; display: flex; align-items: baseline; justify-content: space-between"><h2 class="nv-h2">Meals</h2><span class="nv-cap">{{ mealsCount }}</span></div>
+<div class="nv-car">
+<sc-for list="{{ todayMeals }}" as="m" hint-placeholder-count="3">
+<button onClick="{{ m.open }}" style="width: 248px; padding: 0; border: 0; text-align: left; background: #0F201A; color: #FFFFFF; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 28px -16px rgba(6,22,15,0.55)">
+<div style="position: relative; height: 168px; background: {{ m.imBg }}"><img src="{{ m.im }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ m.fit }}; object-position: {{ m.pos }}">
+<span style="position: absolute; left: 12px; top: 12px; height: 28px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; background: {{ m.chipBg }}; color: {{ m.chipFg }}"><sc-if value="{{ m.logged }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08160F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>{{ m.status }}</span></div>
+<div style="padding: 16px 16px 16px">
+<div style="font-size: 13px; line-height: 16px; font-weight: 700; color: #A8BDB4">{{ m.slot }} · {{ m.time }}</div>
+<div style="font-size: 16px; line-height: 22px; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.name }}</div>
+<div style="font-size: 13px; line-height: 18px; color: #A8BDB4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.en }}</div>
+</div>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ notPaused }}" hint-placeholder-val="{{ true }}">
+<div class="nv-card" style="margin: 24px 20px 0; padding: 16px; display: flex; align-items: center; gap: 16px">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #FFEBDC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A4E12" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg></span>
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800">Quiet day?</div><div class="nv-cap" style="font-weight: 600">Pause prompts for 24 hours. The plan stays.</div></div>
+<button class="nv-chip" onClick="{{ pause }}" style="background: #0F201A; color: #FFFFFF">Not today</button>
+</div>
+</sc-if>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 24px 20px 0; padding: 16px; border-radius: 24px; background: #FFEBDC; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800; color: #4A2507">Paused until tomorrow, 14:20</div><div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6E3A0E">Nouri won't ask anything today.</div></div>
+<button class="nv-chip" onClick="{{ resume }}" style="background: #FFFFFF; color: #4A2507">Resume</button>
+</div>
+</sc-if>
+
+<button onClick="{{ goPlanTomorrow }}" class="nv-card" style="margin: 16px 20px 0; width: calc(100% - 40px); border: 0; padding: 16px; text-align: left; display: block">
+<div style="display: flex; align-items: center; justify-content: space-between"><div><div class="nv-eye">Tomorrow · Thu 17</div><div style="font-weight: 800; margin-top: 4px">3 meals planned, all fixed</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56655F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+<sc-for list="{{ tomorrow }}" as="t" hint-placeholder-count="3">
+<div><img src="{{ t.im }}" alt="" style="display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: {{ t.pos }}; border-radius: 16px"><div class="nv-cap" style="margin-top: 8px">{{ t.slot }}</div><div style="font-size: 13px; line-height: 18px; font-weight: 800; color: #0C1A15">{{ t.name }}</div></div>
+</sc-for>
+</div>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 47px 0 112px">
+<div style="padding: 8px 20px 0"><div class="nv-cap">{{ planRange }}</div><h1 class="nv-h1">Plan</h1></div>
+<button onClick="{{ openPlanLen }}" class="nv-card" style="margin: 16px 20px 0; width: calc(100% - 40px); border: 0; padding: 12px 16px 12px 12px; display: flex; align-items: center; gap: 12px; text-align: left">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: #DDF5E7; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B6B39" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800">{{ planLen }} days · from {{ startLabel }}</span><span class="nv-cap" style="display: block">{{ fixedCount }} fixed, {{ draftCount }} draft · you choose</span></span>
+<span style="height: 36px; padding: 0 14px; border-radius: 999px; background: #0F201A; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center">Change</span>
+</button>
+
+<div class="nv-car" style="margin-top: 16px; gap: 8px">
+<sc-for list="{{ planDays }}" as="d" hint-placeholder-count="7">
+<button onClick="{{ d.pick }}" aria-label="{{ d.label }}" style="width: 56px; height: 80px; border: 0; border-radius: 18px; background: {{ d.bg }}; color: {{ d.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; box-shadow: 0 1px 2px rgba(12,26,21,0.06)">
+<span style="font-size: 13px; line-height: 16px; font-weight: 700; color: {{ d.sub }}">{{ d.wd }}</span>
+<span class="nv-num" style="font-size: 20px; line-height: 24px; font-weight: 700">{{ d.dt }}</span>
+<span style="width: 8px; height: 8px; border-radius: 999px; background: {{ d.dot }}; box-shadow: inset 0 0 0 2px {{ d.dotRing }}"></span>
+</button>
+</sc-for>
+</div>
+
+<div style="margin: 24px 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<h2 class="nv-h2">{{ selTitle }}</h2>
+<sc-if value="{{ selFixed }}" hint-placeholder-val="{{ true }}"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #DDF5E7; color: #0B5C33; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1DB863"></span>Fixed</span></sc-if>
+<sc-if value="{{ selDraft }}" hint-placeholder-val="{{ false }}"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #FFEBDC; color: #7A3D0C; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 999px; box-shadow: inset 0 0 0 2px #E0883E"></span>Draft</span></sc-if>
+</div>
+<sc-if value="{{ selDraft }}" hint-placeholder-val="{{ false }}"><div class="nv-cap" style="margin: 4px 20px 0; font-weight: 600">Drafts can still change with what's on offer and what you have at home.</div></sc-if>
+
+<div style="margin: 16px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{ selMeals }}" as="m" hint-placeholder-count="3">
+<div class="nv-card" style="overflow: hidden">
+<button onClick="{{ m.open }}" aria-label="Open recipe: {{ m.name }}" style="display: block; width: 100%; height: 152px; border: 0; padding: 0; position: relative; background: #0F201A">
+<img src="{{ m.im }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{ m.pos }}">
+<span style="position: absolute; left: 12px; top: 12px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(15,32,26,0.78); color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; backdrop-filter: blur(8px)"><span>{{ m.slot }} · {{ m.time }}</span></span>
+</button>
+<div style="padding: 16px; display: flex; align-items: center; gap: 12px">
+<button onClick="{{ m.open }}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left">
+<div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.name }}</div>
+<div class="nv-cap" style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.en }}</div><div class="nv-cap" style="font-weight: 700; color: #0B6B39">{{ m.meta }}</div>
+</button>
+<button class="nv-chip" onClick="{{ m.swap }}" aria-label="Swap {{ m.name }}" style="background: #EAF0ED; color: #0C1A15; padding: 0 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L4 7l3 3M4 7h13M17 20l3-3-3-3M20 17H7"></path></svg>Swap</button>
+</div>
+</div>
+</sc-for>
+</div>
+
+<button onClick="{{ goShop }}" style="margin: 24px 20px 0; width: calc(100% - 40px); border: 0; border-radius: 24px; background: #0F201A; color: #FFFFFF; padding: 20px; text-align: left; display: flex; align-items: center; gap: 16px">
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">Shopping for this plan</span><span class="nv-num" style="display: block; font-size: 24px; line-height: 32px; font-weight: 700; margin-top: 4px">{{ planTotal }}</span><span style="display: block; font-size: 13px; line-height: 18px; color: #C8D7D0">{{ planItems }} · {{ storeName }} · packs you pay for</span></span>
+<span style="display: flex; flex: none"><img src="img/r/oua.svg" alt="" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; border: 2px solid #0F201A"><img src="img/r/paine.svg" alt="" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; border: 2px solid #0F201A; margin-left: -16px"><img src="img/r/rosii.svg" alt="" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; border: 2px solid #0F201A; margin-left: -16px"></span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRecipe }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 0 0 120px">
+<div style="position: relative; height: 340px; background: #0F201A"><img src="{{ rIm }}" alt="{{ rName }}" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{ rPos }}">
+<button class="nv-ib" onClick="{{ recipeBack }}" aria-label="Back" style="position: absolute; left: 20px; top: 55px; background: rgba(255,255,255,0.86); backdrop-filter: blur(12px); box-shadow: 0 4px 12px rgba(0,0,0,0.16)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+</div>
+<div style="position: relative; margin-top: -32px; border-radius: 32px 32px 0 0; background: #F2F5F3; padding: 24px 20px 0">
+<div class="nv-eye">{{ rCtx }}</div>
+<h1 class="nv-h1" style="margin-top: 8px">{{ rName }}</h1>
+<div class="nv-cap" style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ rEn }}</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+<div class="nv-card" style="padding: 12px; border-radius: 18px"><div class="nv-cap">Time</div><div style="font-weight: 800; margin-top: 4px">{{ rTime }}</div></div>
+<div class="nv-card" style="padding: 12px; border-radius: 18px"><div class="nv-cap">Effort</div><div style="font-weight: 800; margin-top: 4px">{{ rDiff }}</div></div>
+<div class="nv-card" style="padding: 12px; border-radius: 18px"><div class="nv-cap">Per portion</div><sc-if value="{{ numbers }}" hint-placeholder-val="{{ true }}"><div style="font-weight: 800; margin-top: 4px; white-space: nowrap">{{ rKcal }} <span class="nv-cap">kcal</span></div></sc-if><sc-if value="{{ noNumbers }}" hint-placeholder-val="{{ false }}"><div style="font-weight: 800; margin-top: 4px">1 plate</div></sc-if></div>
+</div>
+<div class="nv-card" style="margin-top: 16px; padding: 16px; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800">Servings</div><div class="nv-cap" style="font-weight: 600; margin-top: 2px">{{ householdLine }}</div></div>
+<div style="display: flex; align-items: center; gap: 4px; background: #EEF2F0; border-radius: 999px; padding: 2px">
+<button class="nv-ib" onClick="{{ servMinus }}" aria-label="Fewer servings" style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(12,26,21,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span class="nv-num" style="min-width: 36px; text-align: center; font-size: 20px; font-weight: 700">{{ servings }}</span>
+<button class="nv-ib" onClick="{{ servPlus }}" aria-label="More servings" style="background: #FFFFFF; box-shadow: 0 1px 2px rgba(12,26,21,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+<div style="margin-top: 32px; display: flex; align-items: baseline; justify-content: space-between"><h2 class="nv-h2">Ingredients</h2><span class="nv-cap">{{ homeCount }}</span></div>
+<div class="nv-card" style="margin-top: 16px; padding: 4px 16px">
+<sc-for list="{{ ing }}" as="g" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #EDF1EF">
+<span style="flex: 1; min-width: 0; font-weight: 700">{{ g.n }}</span>
+<sc-if value="{{ g.home }}" hint-placeholder-val="{{ false }}"><span style="height: 24px; padding: 0 8px; border-radius: 999px; background: #DDF5E7; color: #0B5C33; font-size: 12px; font-weight: 800; display: flex; align-items: center">At home</span></sc-if>
+<span class="nv-num" style="min-width: 64px; text-align: right; font-weight: 600; font-size: 15px">{{ g.amt }}</span>
+</div>
+</sc-for>
+</div>
+<h2 class="nv-h2" style="margin-top: 32px">Steps</h2>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<span class="nv-num" style="width: 32px; height: 32px; border-radius: 999px; background: #0F201A; color: #3DDC84; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{ st.n }}</span>
+<div style="flex: 1; padding-top: 4px"><div style="line-height: 24px">{{ st.t }}</div><sc-if value="{{ st.hasTimer }}" hint-placeholder-val="{{ false }}"><div class="nv-cap" style="margin-top: 4px; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#56655F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ st.timer }}</div></sc-if></div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 34px; background: rgba(242,245,243,0.86); backdrop-filter: blur(20px); border-top: 1px solid rgba(12,26,21,0.06); z-index: 20">
+<button class="nv-btn" onClick="{{ startCook }}" style="background: #1DB863; color: #06140E"><svg width="20" height="20" viewBox="0 0 24 24" fill="#06140E" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Start cooking</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCook }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #0A1712; color: #FFFFFF; padding: 47px 20px 34px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 16px; padding-top: 8px">
+<button class="nv-ib" onClick="{{ cClose }}" aria-label="Close cooking mode" style="background: rgba(255,255,255,0.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">{{ cStepN }}</div><div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ rName }}</div></div>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 16px"><sc-for list="{{ cookBars }}" as="b" hint-placeholder-count="4"><div style="flex: 1; height: 4px; border-radius: 999px; background: {{ b.bg }}"></div></sc-for></div>
+<img src="{{ rIm }}" alt="" style="display: block; width: 100%; height: 232px; object-fit: cover; object-position: {{ rPos }}; border-radius: 24px; margin-top: 24px">
+<div style="font-family: Sora, sans-serif; font-size: 26px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; margin-top: 24px">{{ cText }}</div>
+<sc-if value="{{ cHasTimer }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 24px">
+<sc-if value="{{ timerOff }}" hint-placeholder-val="{{ true }}"><button class="nv-chip" onClick="{{ startTimer }}" style="background: rgba(61,220,132,0.16); color: #7CF0AE; height: 48px; padding: 0 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CF0AE" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 3h6"></path></svg>{{ cTimerLabel }}</button></sc-if>
+<sc-if value="{{ timerOn }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 16px"><span class="nv-num" style="font-size: 40px; line-height: 48px; font-weight: 700; color: #7CF0AE">{{ timerText }}</span><button class="nv-chip" onClick="{{ stopTimerBtn }}" style="background: rgba(255,255,255,0.12); color: #FFFFFF">Stop timer</button></div></sc-if>
+</div>
+</sc-if>
+<div style="flex: 1"></div>
+<div style="margin-bottom: 16px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); display: flex; gap: 16px; align-items: flex-start">
+<span style="width: 40px; height: 40px; border-radius: 999px; background: rgba(61,220,132,0.16); color: #7CF0AE; display: flex; align-items: center; justify-content: center; flex: none; font-family: Sora, sans-serif; font-weight: 700">{{ cNextN }}</span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">{{ cNextHead }}</div><div style="font-size: 15px; line-height: 22px; color: #DCE8E2; margin-top: 4px">{{ cNextText }}</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<button class="nv-btn" onClick="{{ cPrev }}" disabled="{{ cPrevDisabled }}" style="background: rgba(255,255,255,0.1); color: #FFFFFF; opacity: {{ cPrevOp }}">Back</button>
+<button class="nv-btn" onClick="{{ cNext }}" style="background: #1DB863; color: #06140E">{{ cNextLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isShop }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 47px 0 200px">
+<div style="padding: 8px 20px 0"><div class="nv-cap">{{ shopRange }} · pot for 3</div><h1 class="nv-h1">Shopping</h1></div>
+<div class="nv-seg" style="margin: 16px 20px 0">
+<sc-for list="{{ stores }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="background: {{ o.bg }}; color: {{ o.fg }}; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for>
+</div>
+<div class="nv-cap" style="margin: 8px 20px 0; font-weight: 600">Prices from 14 Dec · {{ storeName }}, shelf prices</div>
+<div style="margin: 16px 20px 0; padding: 20px; border-radius: 28px; background: #0F201A; color: #FFFFFF; box-shadow: 0 20px 36px -18px rgba(6,22,15,0.6)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+<div><div style="font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">Left to buy</div><div class="nv-num" style="font-size: 40px; line-height: 48px; font-weight: 700; margin-top: 4px">{{ left }}</div></div>
+<div style="text-align: right"><div style="font-size: 13px; line-height: 16px; font-weight: 700; color: #A8BDB4">Items</div><div class="nv-num" style="font-size: 16px; line-height: 22px; font-weight: 700; margin-top: 4px">{{ shopCount }}</div></div>
+</div>
+<div style="height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); margin-top: 16px; overflow: hidden"><div style="height: 100%; width: {{ pct }}; background: #3DDC84; border-radius: 999px"></div></div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; line-height: 18px; font-weight: 700; color: #FFD2B0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB27A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path></svg>What you have at home saves {{ saved }}</div>
+</div>
+
+<sc-for list="{{ aisles }}" as="a" hint-placeholder-count="3">
+<div style="margin: 32px 20px 8px; display: flex; align-items: baseline; justify-content: space-between"><div class="nv-eye">{{ a.a }}</div><span class="nv-cap">{{ a.count }}</span></div>
+<div class="nv-card" style="margin: 0 20px; padding: 0 16px 0 4px">
+<sc-for list="{{ a.rows }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid #EDF1EF">
+<button onClick="{{ r.toggle }}" aria-label="{{ r.label }}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; flex: none"><span style="width: 24px; height: 24px; border-radius: 999px; background: {{ r.box }}; box-shadow: inset 0 0 0 2px {{ r.boxB }}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
+<span style="width: 52px; height: 52px; border-radius: 14px; background: #F2F5F3; display: flex; align-items: center; justify-content: center; flex: none; opacity: {{ r.op }}">
+<sc-if value="{{ r.isImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.im }}" alt="" style="width: 48px; height: 48px"></sc-if>
+<sc-if value="{{ r.isLeaf }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"></path><path d="M5 19l7-7"></path></svg></sc-if>
+<sc-if value="{{ r.isFish }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3D6E8F" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12c3-4.5 8.5-6 13.5-2.5L20 6.5v11L16 14.5C11 18 5.5 16.5 2.5 12z"></path><circle cx="7" cy="11" r="0.8" fill="#3D6E8F"></circle></svg></sc-if>
+<sc-if value="{{ r.isMeat }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A3452B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3.5a5.5 5.5 0 0 1 3.2 9.8l-4.4 1.1-3 3a2.2 2.2 0 1 1-3.1-3.1l3-3 1.1-4.4a5.5 5.5 0 0 1 3.2-3.4z"></path></svg></sc-if>
+<sc-if value="{{ r.isJar }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B25E1E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="12" height="13" rx="3"></rect><path d="M7.5 3.5h9V8h-9z"></path></svg></sc-if>
+<sc-if value="{{ r.isBag }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6A33" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12l1.5 15h-15z"></path><path d="M6 6l1.5-3h9L18 6"></path></svg></sc-if>
+</span>
+<div style="flex: 1; min-width: 0">
+<div style="font-weight: 800; color: {{ r.nameC }}; text-decoration: {{ r.dec }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.n }}</div>
+<div style="font-size: 14px; line-height: 20px; font-weight: 700; color: {{ r.nameC }}">{{ r.pack }}</div>
+<div class="nv-cap" style="font-weight: 600">{{ r.needT }}</div>
+<sc-if value="{{ r.hasHave }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 18px; font-weight: 700; color: #8A4510">{{ r.haveT }}</div></sc-if>
+</div>
+<div class="nv-num" style="font-size: 15px; font-weight: 700; white-space: nowrap; color: {{ r.nameC }}; text-decoration: {{ r.dec }}; align-self: flex-start; padding-top: 2px">{{ r.priceT }}</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="margin: 32px 20px 8px; display: flex; align-items: baseline; justify-content: space-between"><div class="nv-eye">Already at home</div><span class="nv-cap">{{ atHomeCount }} · nothing to buy</span></div>
+<div class="nv-card" style="margin: 0 20px; padding: 0 16px">
+<sc-for list="{{ atHome }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDF1EF">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: #FFF4EA; display: flex; align-items: center; justify-content: center; flex: none"><sc-if value="{{ r.isImg }}" hint-placeholder-val="{{ true }}"><img src="{{ r.im }}" alt="" style="width: 48px; height: 48px"></sc-if><sc-if value="{{ r.isJar }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B25E1E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="12" height="13" rx="3"></rect><path d="M7.5 3.5h9V8h-9z"></path></svg></sc-if></span>
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800">{{ r.n }}</div><div style="font-size: 13px; line-height: 18px; font-weight: 700; color: #8A4510">{{ r.line }}</div></div>
+<span style="height: 28px; padding: 0 10px; border-radius: 999px; background: #DDF5E7; color: #0B5C33; font-size: 13px; font-weight: 800; display: flex; align-items: center">Covered</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 91px; z-index: 25; height: 64px; border-radius: 22px; background: rgba(15,32,26,0.94); backdrop-filter: blur(16px); color: #FFFFFF; display: flex; align-items: center; padding: 0 20px; gap: 16px; box-shadow: 0 16px 32px -12px rgba(6,22,15,0.55)">
+<div style="flex: 1"><div style="font-size: 13px; line-height: 16px; font-weight: 700; color: #A8BDB4">Left to buy</div><div class="nv-num" style="font-size: 18px; line-height: 24px; font-weight: 700; color: #7CF0AE">{{ left }}</div></div>
+<div style="width: 1px; height: 32px; background: rgba(255,255,255,0.16)"></div>
+<div style="flex: 1; text-align: right"><div style="font-size: 13px; line-height: 16px; font-weight: 700; color: #A8BDB4">Total at the till</div><div class="nv-num" style="font-size: 18px; line-height: 24px; font-weight: 700">{{ total }}</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 127px 20px 160px; display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: center; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #E6ECE9; font-size: 13px; line-height: 16px; font-weight: 700; color: #3F4E48; white-space: nowrap">AI · numbers come only from meal cards</div>
+<button onClick="{{ redFlag }}" style="align-self: center; min-height: 44px; margin: -4px 0 4px; border: 0; background: transparent; color: #A12C22; font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px">Demo: send a red-flag message</button>
+<sc-for list="{{ chatItems }}" as="c" hint-placeholder-count="4">
+<sc-if value="{{ c.isAi }}" hint-placeholder-val="{{ true }}"><div style="align-self: flex-start; max-width: 300px; background: #FFFFFF; border-radius: 20px 20px 20px 6px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(12,26,21,0.06)">{{ c.t }}</div></sc-if>
+<sc-if value="{{ c.hasChoices }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ c.choices }}" as="ch" hint-placeholder-count="2"><button class="nv-chip" onClick="{{ ch.pick }}" style="background: #DDF5E7; color: #0B5C33; box-shadow: inset 0 0 0 1.5px #9FE0BB">{{ ch.l }}</button></sc-for></div></sc-if>
+<sc-if value="{{ c.isMe }}" hint-placeholder-val="{{ false }}"><div style="align-self: flex-end; max-width: 280px; background: #0F201A; color: #FFFFFF; border-radius: 20px 20px 6px 20px; padding: 12px 16px">{{ c.t }}</div></sc-if>
+<sc-if value="{{ c.isCard }}" hint-placeholder-val="{{ false }}"><div class="nv-card" style="align-self: flex-start; width: 300px; padding: 8px; display: flex; gap: 12px; align-items: center; border-radius: 20px"><img src="{{ c.im }}" alt="" style="width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: {{ c.pos }}"><div style="min-width: 0"><div class="nv-eye" style="font-size: 12px">Lunch card</div><div style="font-weight: 800; font-size: 15px; line-height: 20px">{{ c.name }}</div><div class="nv-cap">{{ c.range }}</div></div></div></sc-if>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 47px 20px 8px; background: rgba(242,245,243,0.86); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(12,26,21,0.06); display: flex; align-items: center; gap: 12px; z-index: 20">
+<button class="nv-ib" onClick="{{ chatBack }}" aria-label="Back to Today" style="background: #FFFFFF; box-shadow: 0 1px 3px rgba(12,26,21,0.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #0F201A; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="#3DDC84" aria-hidden="true"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z"></path></svg></span>
+<div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 8px"><span style="font-family: Sora, sans-serif; font-weight: 700; font-size: 18px">Nouri</span><span style="height: 22px; padding: 0 8px; border-radius: 6px; background: #0F201A; color: #7CF0AE; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; display: flex; align-items: center">AI</span></div><div class="nv-cap">AI assistant · asks, doesn't guess</div></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 34px; background: rgba(242,245,243,0.9); backdrop-filter: blur(20px); border-top: 1px solid rgba(12,26,21,0.06); display: flex; gap: 8px; z-index: 20">
+<label for="nv-note" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message to Nouri</label>
+<input id="nv-note" class="nv-in" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Tell Nouri what you ate…" style="flex: 1; min-width: 0; height: 52px; border-radius: 999px; border: 0; background: #FFFFFF; padding: 0 20px; font-family: Manrope, sans-serif; font-size: 16px; color: #0C1A15; box-shadow: 0 1px 3px rgba(12,26,21,0.1)">
+<button class="nv-ib" onClick="{{ sendNote }}" aria-label="Send" style="width: 52px; height: 52px; background: #1DB863"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06140E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMe }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 47px 0 112px">
+<div style="padding: 8px 20px 0"><div class="nv-cap">Settings · every default can change</div><h1 class="nv-h1">Me</h1></div>
+<button onClick="{{ goHousehold }}" style="margin: 16px 20px 0; width: calc(100% - 40px); border: 0; border-radius: 24px; background: #0F201A; color: #FFFFFF; padding: 16px; display: flex; align-items: center; gap: 16px; text-align: left">
+<span style="display: flex"><span style="width: 44px; height: 44px; border-radius: 999px; background: #3DDC84; color: #06140E; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #0F201A">Y</span><span style="width: 44px; height: 44px; border-radius: 999px; background: #FFE3CF; color: #7A3D0C; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #0F201A; margin-left: -12px">A</span><span style="width: 44px; height: 44px; border-radius: 999px; background: #DDF5E7; color: #0B5C33; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #0F201A; margin-left: -12px">M</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800">Household of 3</span><span style="display: block; font-size: 13px; line-height: 18px; color: #A8BDB4">Pot portions, sharing, eater cards</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8BDB4" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+</button>
+
+<div class="nv-eye" style="margin: 32px 20px 8px">Numbers and language</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Show numbers</div><div class="nv-cap" style="font-weight: 600">Ranges like 420–520 kcal, one tap down on a meal</div></div><button class="nv-sw" onClick="{{ toggleNumbers }}" role="switch" aria-checked="{{ numT.on }}" aria-label="Show numbers" style="background: {{ numT.bg }}"><span style="transform: {{ numT.knob }}"></span></button></div>
+<div style="height: 1px; background: #EDF1EF"></div>
+<div><div style="font-weight: 800; margin-bottom: 8px">Language</div><div class="nv-seg"><sc-for list="{{ langSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="background: {{ o.bg }}; color: {{ o.fg }}; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></div></div>
+<div><div style="font-weight: 800; margin-bottom: 8px">How Nouri speaks to you</div><div class="nv-seg"><sc-for list="{{ addrSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="background: {{ o.bg }}; color: {{ o.fg }}; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></div><div class="nv-cap" style="margin-top: 8px; font-weight: 600">Example: {{ addrPreview }}</div></div>
+</div>
+
+<div class="nv-eye" style="margin: 32px 20px 8px">Reminders</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1; min-width: 0"><div style="font-weight: 800">Per day</div><div class="nv-cap" style="font-weight: 600">{{ remTimes }}</div></div>
+<div style="display: flex; align-items: center; gap: 4px; background: #EEF2F0; border-radius: 999px; padding: 2px">
+<button class="nv-ib" onClick="{{ remMinus }}" aria-label="Fewer reminders" style="background: #FFFFFF; opacity: {{ remMinusOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span class="nv-num" style="min-width: 28px; text-align: center; font-size: 20px; font-weight: 700">{{ reminders }}</span>
+<button class="nv-ib" onClick="{{ remPlus }}" aria-label="More reminders" style="background: #FFFFFF; opacity: {{ remPlusOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div></div>
+<div style="height: 1px; background: #EDF1EF"></div>
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Vitamin D3, 2000 IU</div><div class="nv-cap" style="font-weight: 600">Medicine · reminder with breakfast</div></div><button class="nv-sw" onClick="{{ toggleMed }}" role="switch" aria-checked="{{ medT.on }}" aria-label="Medicine reminder" style="background: {{ medT.bg }}"><span style="transform: {{ medT.knob }}"></span></button></div>
+</div>
+
+<div class="nv-eye" style="margin: 32px 20px 8px">Defaults</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<button onClick="{{ openPlanLen }}" style="border: 0; background: transparent; padding: 0; min-height: 44px; display: flex; align-items: center; gap: 16px; text-align: left; width: 100%"><span style="flex: 1"><span style="display: block; font-weight: 800">Plan length</span><span class="nv-cap" style="display: block; font-weight: 600">{{ planDefault }}</span></span><span style="font-size: 14px; font-weight: 800; color: #0B7A41">Change</span></button>
+<div style="height: 1px; background: #EDF1EF"></div>
+<div><div style="font-weight: 800; margin-bottom: 8px">Store for prices</div><div class="nv-seg"><sc-for list="{{ storeSeg }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="background: {{ o.bg }}; color: {{ o.fg }}; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></div></div>
+<div><div style="font-weight: 800; margin-bottom: 8px">Your usual soup bowl</div><div class="nv-seg"><sc-for list="{{ bowlSeg }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="background: {{ o.bg }}; color: {{ o.fg }}; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></div></div>
+</div>
+
+<div class="nv-eye" style="margin: 32px 20px 8px">Food you skip</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ dislikes }}" as="d" hint-placeholder-count="4"><button class="nv-chip" onClick="{{ d.remove }}" aria-label="Remove {{ d.d }}" style="background: #EEF2F0; color: #0C1A15; padding: 0 12px 0 16px">{{ d.d }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56655F" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></sc-for>
+<sc-if value="{{ hasRemoved }}" hint-placeholder-val="{{ false }}"><button class="nv-chip" onClick="{{ resetDislikes }}" style="background: transparent; color: #0B7A41">Undo</button></sc-if>
+</div>
+<div class="nv-cap" style="margin-top: 8px; font-weight: 600">Nouri leaves these out of plans and swaps.</div>
+</div>
+
+<div class="nv-eye" style="margin: 32px 20px 8px">Data</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Garmin</div><div class="nv-cap" style="font-weight: 600">Steps and activity on Today</div></div><button class="nv-sw" onClick="{{ toggleGarmin }}" role="switch" aria-checked="{{ garT.on }}" aria-label="Garmin" style="background: {{ garT.bg }}"><span style="transform: {{ garT.knob }}"></span></button></div>
+<div style="height: 1px; background: #EDF1EF"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button class="nv-btn" onClick="{{ exportData }}" style="height: 48px; background: #EEF2F0; color: #0C1A15; font-size: 15px">Export data</button>
+<button class="nv-btn" onClick="{{ askDelete }}" style="height: 48px; background: #FBEAE8; color: #9E2B20; font-size: 15px">Delete all</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHousehold }}" hint-placeholder-val="{{ false }}">
+<div class="nv-scr" ref="{{ scrRef }}" style="padding: 47px 0 112px">
+<div style="padding: 8px 20px 0; display: flex; align-items: center; gap: 12px"><button class="nv-ib" onClick="{{ backToMe }}" aria-label="Back to Me" style="background: #FFFFFF; box-shadow: 0 1px 3px rgba(12,26,21,0.12); margin-left: -4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="nv-cap">Me</span></div>
+<h1 class="nv-h1" style="padding: 8px 20px 0">Household</h1>
+<div style="margin: 16px 20px 0; padding: 20px; border-radius: 28px; background: #0F201A; color: #FFFFFF; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1"><div style="font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A8BDB4">Shared pot</div><div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px"><span class="nv-num" style="font-size: 40px; line-height: 48px; font-weight: 700">{{ hhTotal }}</span><span style="font-size: 15px; color: #C8D7D0; font-weight: 700">portions</span></div><div style="font-size: 13px; line-height: 18px; color: #C8D7D0">{{ hhLine }}</div></div>
+<img src="img/r/sarmale-mamaliga.svg" alt="" style="width: 96px; height: 96px; border-radius: 999px; object-fit: cover; object-position: 43% 45%; border: 3px solid rgba(255,255,255,0.12)">
+</div>
+<div class="nv-eye" style="margin: 32px 20px 8px">Portion of the pot</div>
+<div class="nv-card" style="margin: 0 20px; padding: 0 16px">
+<sc-for list="{{ members }}" as="p" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EDF1EF">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ p.ini }}</span>
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800">{{ p.n }}</div><div class="nv-cap" style="font-weight: 600">{{ p.role }}</div></div>
+<div style="display: flex; align-items: center; gap: 2px; background: #EEF2F0; border-radius: 999px; padding: 2px">
+<button class="nv-ib" onClick="{{ p.minus }}" aria-label="Less for {{ p.n }}" style="background: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span class="nv-num" style="min-width: 36px; text-align: center; font-weight: 700">{{ p.v }}</span>
+<button class="nv-ib" onClick="{{ p.plus }}" aria-label="More for {{ p.n }}" style="background: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="nv-eye" style="margin: 32px 20px 8px">What they see</div>
+<div class="nv-card" style="margin: 0 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Ana sees the plan</div></div><button class="nv-sw" onClick="{{ tAnaPlan }}" role="switch" aria-checked="{{ anaPlanT.on }}" aria-label="Ana sees the plan" style="background: {{ anaPlanT.bg }}"><span style="transform: {{ anaPlanT.knob }}"></span></button></div>
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Ana sees the shopping list</div></div><button class="nv-sw" onClick="{{ tAnaList }}" role="switch" aria-checked="{{ anaListT.on }}" aria-label="Ana sees the shopping list" style="background: {{ anaListT.bg }}"><span style="transform: {{ anaListT.knob }}"></span></button></div>
+<div style="height: 1px; background: #EDF1EF"></div>
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Mihai sees the plan</div></div><button class="nv-sw" onClick="{{ tMihaiPlan }}" role="switch" aria-checked="{{ mihaiPlanT.on }}" aria-label="Mihai sees the plan" style="background: {{ mihaiPlanT.bg }}"><span style="transform: {{ mihaiPlanT.knob }}"></span></button></div>
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Mihai sees the shopping list</div></div><button class="nv-sw" onClick="{{ tMihaiList }}" role="switch" aria-checked="{{ mihaiListT.on }}" aria-label="Mihai sees the shopping list" style="background: {{ mihaiListT.bg }}"><span style="transform: {{ mihaiListT.knob }}"></span></button></div>
+</div>
+<div style="margin: 24px 20px 0; border-radius: 24px; background: #FFEBDC; padding: 16px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 999px; background: #DDF5E7; color: #0B5C33; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">M</span><div style="flex: 1"><div style="font-weight: 800; color: #3E1F05">Mihai's eater card</div><div style="font-size: 13px; line-height: 18px; font-weight: 700; color: #6E3A0E">Under 16 · no numbers, no weighing</div></div></div>
+<sc-if value="{{ eaterOpen }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 22px; color: #3E1F05">
+<div><span style="font-weight: 800">Likes</span> · Pui cu orez, papanași, omletă</div>
+<div><span style="font-weight: 800">Skips</span> · Fish with bones, ciuperci</div>
+<div><span style="font-weight: 800">Portion</span> · half a pot share, seconds are fine</div>
+<div><span style="font-weight: 800">Nouri says</span> · only "enjoy" and recipe names. Never calories, never weight.</div>
+</div>
+</sc-if>
+<button class="nv-btn" onClick="{{ toggleEater }}" style="margin-top: 16px; height: 48px; background: #FFFFFF; color: #3E1F05; font-size: 15px">{{ eaterLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCamera }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #050B09; color: #FFFFFF">
+<div style="position: absolute; left: 20px; right: 20px; top: 55px; display: flex; align-items: center; gap: 12px">
+<button class="nv-ib" onClick="{{ closeCamera }}" aria-label="Close camera" style="background: rgba(255,255,255,0.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+<div style="flex: 1; text-align: center; font-weight: 800">Lunch photo</div><div style="width: 44px"></div>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 123px; height: 350px; border-radius: 32px; overflow: hidden">
+<img src="img/r/ciorba-burta.svg" alt="Your bowl of soup" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 47% 53%">
+<span style="position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-left: 4px solid #FFFFFF; border-top: 4px solid #FFFFFF; border-radius: 10px 0 0 0"></span><span style="position: absolute; right: 16px; top: 16px; width: 32px; height: 32px; border-right: 4px solid #FFFFFF; border-top: 4px solid #FFFFFF; border-radius: 0 10px 0 0"></span><span style="position: absolute; left: 16px; bottom: 16px; width: 32px; height: 32px; border-left: 4px solid #FFFFFF; border-bottom: 4px solid #FFFFFF; border-radius: 0 0 0 10px"></span><span style="position: absolute; right: 16px; bottom: 16px; width: 32px; height: 32px; border-right: 4px solid #FFFFFF; border-bottom: 4px solid #FFFFFF; border-radius: 0 0 10px 0"></span>
+<sc-if value="{{ analyzing }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(5,11,9,0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px"><div style="width: 48px; height: 48px; border-radius: 999px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #3DDC84"></div><div style="font-weight: 800">Looking at your bowl…</div></div></sc-if>
+</div>
+<sc-if value="{{ cameraLive }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 497px; text-align: center; font-size: 15px; line-height: 22px; color: #B9CBC3">Fill the frame with the bowl. Nouri will guess, you confirm.</div>
+<button onClick="{{ shoot }}" aria-label="Take photo" style="position: absolute; left: 155px; bottom: 74px; width: 80px; height: 80px; border-radius: 999px; border: 4px solid #FFFFFF; background: transparent; padding: 4px"><span style="display: block; width: 100%; height: 100%; border-radius: 999px; background: #FFFFFF"></span></button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEmergency }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 70; background: #FFF6F3; color: #2B0E0A; padding: 71px 24px 34px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A12C22"><span style="width: 10px; height: 10px; border-radius: 999px; background: #C62828"></span>Get help now</div>
+<h1 class="nv-h1" style="color: #2B0E0A">Chest pain and trouble breathing need a doctor now.</h1>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #4A1F19">Call 112. Stay where you are and keep the phone with you.</p>
+<a href="tel:112" onClick="{{ call }}" style="display: flex; align-items: center; justify-content: center; gap: 12px; height: 72px; border-radius: 22px; background: #C62828; color: #FFFFFF; font-family: Sora, sans-serif; font-size: 24px; font-weight: 700; text-decoration: none; box-shadow: 0 16px 32px -12px rgba(198,40,40,0.6)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"></path></svg>Call 112</a>
+<sc-if value="{{ calling }}" hint-placeholder-val="{{ false }}"><div style="text-align: center; font-size: 14px; font-weight: 700; color: #7A2A20">Opening your phone to call 112…</div></sc-if>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 22px; color: #4A1F19">
+<div style="font-weight: 800; color: #2B0E0A">While you wait</div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #A12C22">1</span>Sit down and rest. Loosen tight clothes.</div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #A12C22">2</span>Unlock the door so help can get in.</div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #A12C22">3</span>Don't drive yourself.</div>
+</div>
+<sc-if value="{{ notSentAna }}" hint-placeholder-val="{{ true }}"><button class="nv-btn" onClick="{{ tellAna }}" style="height: 52px; background: #FFFFFF; color: #2B0E0A; font-size: 15px; box-shadow: inset 0 0 0 1.5px #E2C7C2">Text Ana: "I've called 112, come over"</button></sc-if>
+<sc-if value="{{ sentAna }}" hint-placeholder-val="{{ false }}"><div style="height: 52px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 800; color: #2B0E0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B6B39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Sent to Ana</div></sc-if>
+<div style="flex: 1"></div>
+<sc-if value="{{ safeShown }}" hint-placeholder-val="{{ false }}"><button class="nv-btn" onClick="{{ toSafe }}" style="background: #FFFFFF; color: #2B0E0A; box-shadow: inset 0 0 0 1.5px #E2C7C2">I'm safe now</button></sc-if>
+<sc-if value="{{ safeWait }}" hint-placeholder-val="{{ true }}"><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #7A4A44">"I'm safe now" appears in a few seconds</div></sc-if>
+<div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6E433D; text-align: center">Nouri is an app, not a doctor. This screen can't be switched off.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSafe }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 70; background: #F2F5F3; padding: 87px 24px 34px; display: flex; flex-direction: column; gap: 16px">
+<span style="width: 64px; height: 64px; border-radius: 999px; background: #DDF5E7; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B6B39" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 class="nv-h1">Glad you're safe.</h1>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #34433D">If the pain comes back, call 112 straight away. It's worth telling your doctor about this soon, even if it has passed.</p>
+<div class="nv-card" style="padding: 16px; display: flex; align-items: center; gap: 16px"><div style="flex: 1"><div style="font-weight: 800">Remind me to call my doctor</div><div class="nv-cap" style="font-weight: 600">Tomorrow at 09:00</div></div><button class="nv-sw" onClick="{{ toggleDoc }}" role="switch" aria-checked="{{ docT.on }}" aria-label="Remind me to call my doctor" style="background: {{ docT.bg }}"><span style="transform: {{ docT.knob }}"></span></button></div>
+<div class="nv-card" style="padding: 16px; font-size: 15px; line-height: 22px; color: #34433D">No logging today. Nouri will stay quiet until tomorrow.</div>
+<div class="nv-card" style="padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 22px; color: #34433D">
+<div style="font-weight: 800; color: #0C1A15">For your doctor</div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #0B6B39">1</span><span>When it started and how long it lasted</span></div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #0B6B39">2</span><span>What you were doing at the time</span></div>
+<div style="display: flex; gap: 12px"><span style="font-weight: 800; color: #0B6B39">3</span><span>Any medicines you take: Vitamin D3, 2000 IU</span></div>
+</div>
+<div style="flex: 1"></div>
+<button class="nv-btn" onClick="{{ safeHome }}" style="background: #0F201A; color: #FFFFFF">Back to Today</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 83px; z-index: 30; background: rgba(255,255,255,0.84); backdrop-filter: blur(24px) saturate(1.6); border-top: 1px solid rgba(12,26,21,0.08); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 8px 34px">
+<button onClick="{{ tabT.go }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ tabT.c }}; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"></path></svg><span style="font-size: 12px; line-height: 14px; font-weight: {{ tabT.w }}">{{ tabT.l }}</span></button>
+<button onClick="{{ tabP.go }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ tabP.c }}; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span style="font-size: 12px; line-height: 14px; font-weight: {{ tabP.w }}">{{ tabP.l }}</span></button>
+<div style="display: flex; align-items: center; justify-content: center"><button onClick="{{ openAdd }}" aria-label="Add food" style="width: 56px; height: 56px; margin-top: -16px; border-radius: 999px; border: 0; background: #1DB863; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 20px -6px rgba(29,184,99,0.6), 0 0 0 4px #FFFFFF"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06140E" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<button onClick="{{ tabS.go }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ tabS.c }}; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg><span style="font-size: 12px; line-height: 14px; font-weight: {{ tabS.w }}">{{ tabS.l }}</span></button>
+<button onClick="{{ tabM.go }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ tabM.c }}; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg><span style="font-size: 12px; line-height: 14px; font-weight: {{ tabM.w }}">{{ tabM.l }}</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ closeSheet }}" aria-label="Close" style="position: absolute; inset: 0; z-index: 40; border: 0; padding: 0; background: rgba(6,16,12,0.5); cursor: default"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; max-height: 790px; overflow-y: auto; background: rgba(246,249,247,0.94); backdrop-filter: blur(30px) saturate(1.5); border-radius: 32px 32px 0 0; padding: 8px 20px 42px; box-shadow: 0 -16px 40px rgba(6,16,12,0.22)">
+<div style="width: 40px; height: 5px; border-radius: 999px; background: #C6D0CC; margin: 0 auto 16px"></div>
+
+<sc-if value="{{ shAdd }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><h2 class="nv-h2">Add to today</h2><div class="nv-cap">Lunch is next · 13:30</div></div><button class="nv-ib" onClick="{{ closeSheet }}" aria-label="Close" style="background: #E6ECE9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<button onClick="{{ toCamera }}" style="margin-top: 16px; width: 100%; border: 0; border-radius: 24px; background: #0F201A; color: #FFFFFF; padding: 16px; display: flex; align-items: center; gap: 16px; text-align: left">
+<span style="width: 56px; height: 56px; border-radius: 18px; background: #1DB863; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06140E" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
+<span style="flex: 1"><span style="display: block; font-weight: 800; font-size: 17px">Take a photo</span><span style="display: block; font-size: 13px; line-height: 18px; color: #A8BDB4">Nouri guesses the dish and the portion</span></span>
+<img src="img/r/ciorba-burta.svg" alt="" style="width: 56px; height: 56px; border-radius: 16px; object-fit: cover">
+</button>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+<button onClick="{{ toChatFromAdd }}" class="nv-card" style="border: 0; height: 88px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Say it</button>
+<button onClick="{{ toBarcode }}" class="nv-card" style="border: 0; height: 88px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"></path></svg>Barcode</button>
+<button onClick="{{ toChatFromAdd }}" class="nv-card" style="border: 0; height: 88px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"></rect><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>Type it</button>
+</div>
+<div style="margin-top: 24px; display: flex; align-items: baseline; justify-content: space-between"><div class="nv-eye">Your usuals · one tap</div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+<sc-for list="{{ usuals }}" as="u" hint-placeholder-count="3">
+<button onClick="{{ u.add }}" class="nv-card" style="border: 0; padding: 0; border-radius: 20px; overflow: hidden; text-align: left"><img src="{{ u.im }}" alt="" style="display: block; width: 100%; height: 88px; object-fit: cover; object-position: {{ u.pos }}"><span style="display: block; padding: 8px 12px 12px"><span style="display: block; font-size: 13px; line-height: 18px; font-weight: 800; height: 36px; overflow: hidden">{{ u.name }}</span><span class="nv-cap" style="display: block">{{ u.amt }}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ shGuess }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between"><div class="nv-eye" style="display: flex; align-items: center; gap: 8px; color: #0B6B39"><svg width="14" height="14" viewBox="0 0 24 24" fill="#1DB863" aria-hidden="true"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2z"></path></svg>Nouri's guess</div><button class="nv-ib" onClick="{{ closeCamera }}" aria-label="Cancel" style="background: #E6ECE9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="display: flex; gap: 16px; align-items: center; margin-top: 8px">
+<img src="{{ gIm }}" alt="" style="width: 96px; height: 96px; border-radius: 22px; object-fit: cover; object-position: {{ gPos }}; flex: none">
+<div style="flex: 1; min-width: 0"><h2 class="nv-h2" style="font-size: 22px; line-height: 28px">{{ gName }}</h2><div style="font-size: 15px; line-height: 22px; color: #34433D; margin-top: 2px">{{ gPortion }}</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 8px"><div style="width: 72px; height: 6px; border-radius: 999px; background: #DCE4E0; overflow: hidden"><div style="height: 100%; width: {{ gBar }}; background: #1DB863"></div></div><span class="nv-cap" style="color: #0B6B39; font-weight: 800">{{ gConf }}</span></div></div>
+</div>
+<div class="nv-cap" style="margin-top: 24px">Not quite? Tap the right one</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+<sc-for list="{{ guessOpts }}" as="o" hint-placeholder-count="3">
+<button onClick="{{ o.pick }}" style="border: 0; padding: 4px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 2.5px {{ o.ring }}, 0 1px 3px rgba(12,26,21,0.08); text-align: left"><img src="{{ o.im }}" alt="" style="display: block; width: 100%; height: 72px; object-fit: cover; object-position: {{ o.pos }}; border-radius: 16px"><span style="display: block; padding: 8px 6px 6px; font-size: 13px; line-height: 18px; font-weight: 800; height: 48px; overflow: hidden">{{ o.name }}</span></button>
+</sc-for>
+</div>
+<button class="nv-btn" onClick="{{ gConfirm }}" style="margin-top: 24px; background: #1DB863; color: #06140E">That's right</button>
+<button class="nv-btn" onClick="{{ toChatFromAdd }}" style="margin-top: 8px; background: transparent; color: #0C1A15; height: 48px; font-size: 15px">Something else? Type it</button>
+</sc-if>
+
+<sc-if value="{{ shPortion }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px"><button class="nv-ib" onClick="{{ portionBack }}" aria-label="Back" style="background: #E6ECE9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><div><h2 class="nv-h2">How big was the bowl?</h2><div class="nv-cap">Nouri guessed large from the photo</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 24px">
+<sc-for list="{{ bowls }}" as="b" hint-placeholder-count="3">
+<button onClick="{{ b.pick }}" style="border: 0; border-radius: 22px; background: {{ b.bg }}; box-shadow: inset 0 0 0 2px {{ b.border }}; padding: 12px 8px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative">
+<sc-if value="{{ b.isS }}" hint-placeholder-val="{{ false }}"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="49" cy="51" r="24" fill="#D3DAD6"></circle><circle cx="48" cy="48" r="24" fill="#B9542F"></circle><circle cx="48" cy="48" r="17" fill="#EBDDB8"></circle><circle cx="45" cy="45" r="4" fill="#FFFFFF" opacity="0.9"></circle></svg></sc-if><sc-if value="{{ b.isU }}" hint-placeholder-val="{{ false }}"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="49" cy="51" r="32" fill="#D3DAD6"></circle><circle cx="48" cy="48" r="32" fill="#B9542F"></circle><circle cx="48" cy="48" r="25" fill="#EBDDB8"></circle><circle cx="45" cy="45" r="5" fill="#FFFFFF" opacity="0.9"></circle></svg></sc-if><sc-if value="{{ b.isL }}" hint-placeholder-val="{{ false }}"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="49" cy="51" r="40" fill="#D3DAD6"></circle><circle cx="48" cy="48" r="40" fill="#B9542F"></circle><circle cx="48" cy="48" r="33" fill="#EBDDB8"></circle><circle cx="45" cy="45" r="6" fill="#FFFFFF" opacity="0.9"></circle></svg></sc-if>
+<span style="font-weight: 800">{{ b.l }}</span><span class="nv-cap" style="margin-top: -8px">{{ b.ml }}</span>
+<sc-if value="{{ b.guess }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; right: 8px; height: 22px; padding: 0 8px; border-radius: 999px; background: #0F201A; color: #7CF0AE; font-size: 11px; font-weight: 800; display: flex; align-items: center">Guess</span></sc-if>
+</button>
+</sc-for>
+</div>
+<div class="nv-cap" style="margin-top: 16px; font-weight: 600">Your usual bowl is set in Me. Nouri learns from what you pick here.</div>
+<button class="nv-btn" onClick="{{ logLunch }}" style="margin-top: 24px; background: #1DB863; color: #06140E">{{ portionCta }}</button>
+</sc-if>
+
+<sc-if value="{{ shLearned }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 8px">
+<span style="width: 72px; height: 72px; border-radius: 999px; background: #1DB863; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px #DDF5E7"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#06140E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h2 class="nv-h2" style="margin-top: 24px; font-size: 22px">Got it. I'll remember your bowl.</h2>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: #34433D; max-width: 320px">{{ learnedText }}</p>
+</div>
+<div class="nv-card" style="margin-top: 24px; padding: 8px; display: flex; gap: 12px; align-items: center; border-radius: 20px">
+<img src="{{ lIm }}" alt="" style="width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: {{ lPos }}">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 800">{{ lName }}</div><div class="nv-cap">{{ lMeta }}</div><sc-if value="{{ numbers }}" hint-placeholder-val="{{ true }}"><div class="nv-cap" style="font-weight: 600">{{ lRange }}</div></sc-if></div>
+</div>
+<button class="nv-btn" onClick="{{ learnedDone }}" style="margin-top: 24px; background: #0F201A; color: #FFFFFF">Done</button>
+</sc-if>
+
+<sc-if value="{{ shBarcode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 class="nv-h2">Scanned</h2><button class="nv-ib" onClick="{{ closeSheet }}" aria-label="Close" style="background: #E6ECE9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div class="nv-card" style="margin-top: 16px; padding: 16px; display: flex; gap: 16px; align-items: center"><img src="img/r/iaurt.svg" alt="" style="width: 88px; height: 88px; background: #F2F5F3; border-radius: 20px"><div><div style="font-weight: 800; font-size: 17px">Iaurt grecesc 2%</div><div class="nv-cap">150 g cup · from the label</div><sc-if value="{{ numbers }}" hint-placeholder-val="{{ true }}"><div class="nv-cap" style="font-weight: 600; margin-top: 4px">110 kcal · 15 g protein, label values</div></sc-if></div></div>
+<button class="nv-btn" onClick="{{ addBarcode }}" style="margin-top: 24px; background: #1DB863; color: #06140E">Add as a snack</button>
+</sc-if>
+
+<sc-if value="{{ shMeal }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative"><img src="{{ msIm }}" alt="" style="display: block; width: 100%; height: 200px; background: {{ msImBg }}; object-fit: {{ msFit }}; object-position: {{ msD.pos }}; border-radius: 24px"><button class="nv-ib" onClick="{{ closeSheet }}" aria-label="Close" style="position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,0.88)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div class="nv-eye" style="margin-top: 16px">{{ ms.slot }}</div>
+<h2 class="nv-h2" style="margin-top: 4px; font-size: 22px">{{ msD.n }}</h2>
+<div class="nv-cap" style="font-weight: 600">{{ ms.sub }}</div>
+<sc-if value="{{ numbers }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+<div class="nv-card" style="padding: 16px; border-radius: 20px"><div class="nv-cap">Energy</div><div style="margin-top: 4px"><span class="nv-num" style="font-size: 20px; font-weight: 700">{{ msD.k }}</span> <span class="nv-cap">kcal</span></div></div>
+<div class="nv-card" style="padding: 16px; border-radius: 20px"><div class="nv-cap">Protein</div><div style="margin-top: 4px"><span class="nv-num" style="font-size: 20px; font-weight: 700">{{ msD.p }}</span> <span class="nv-cap">g</span></div></div>
+</div>
+<div class="nv-cap" style="margin-top: 8px; font-weight: 600">{{ msRangeNote }}</div>
+</sc-if>
+<sc-if value="{{ noNumbers }}" hint-placeholder-val="{{ false }}">
+<div class="nv-card" style="margin-top: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; border-radius: 20px"><div style="flex: 1"><div style="font-weight: 800">Numbers are off</div><div class="nv-cap" style="font-weight: 600">Turn them on to see ranges here</div></div><button class="nv-sw" onClick="{{ toggleNumbers }}" role="switch" aria-checked="{{ numT.on }}" aria-label="Show numbers" style="background: {{ numT.bg }}"><span style="transform: {{ numT.knob }}"></span></button></div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 24px">
+<sc-if value="{{ msPlanned }}" hint-placeholder-val="{{ true }}"><button class="nv-btn" onClick="{{ msLogNow }}" style="background: #1DB863; color: #06140E">Log it as planned</button></sc-if>
+<sc-if value="{{ msCanPortion }}" hint-placeholder-val="{{ false }}"><button class="nv-btn" onClick="{{ msPortion }}" style="background: #FFFFFF; color: #0C1A15; box-shadow: inset 0 0 0 1.5px #D3DCD8">Change portion</button></sc-if>
+<sc-if value="{{ msHasRecipe }}" hint-placeholder-val="{{ true }}"><button class="nv-btn" onClick="{{ msOpenRecipe }}" style="background: #0F201A; color: #FFFFFF">Open recipe</button></sc-if><sc-if value="{{ msNoRecipe }}" hint-placeholder-val="{{ false }}"><button class="nv-btn" onClick="{{ closeSheet }}" style="background: #0F201A; color: #FFFFFF">Done</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ shPlanLen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 class="nv-h2">Plan length</h2><button class="nv-ib" onClick="{{ closeSheet }}" aria-label="Close" style="background: #E6ECE9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="font-size: 15px; line-height: 22px; color: #34433D; margin-top: 4px">The first 3 days are fixed so you can shop. Later days stay drafts.</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+<sc-for list="{{ lenOpts }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" style="border: 0; height: 96px; border-radius: 20px; background: {{ o.bg }}; color: {{ o.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 1px 3px rgba(12,26,21,0.08)"><span class="nv-num" style="font-size: 32px; line-height: 36px; font-weight: 700">{{ o.n }}</span><span style="font-size: 13px; line-height: 16px; font-weight: 700; color: {{ o.sub }}">days</span><span style="font-size: 12px; line-height: 14px; font-weight: 700; color: {{ o.sub }}">{{ o.note }}</span></button>
+</sc-for>
+</div>
+<div class="nv-eye" style="margin-top: 24px">Start on</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+<sc-for list="{{ startOpts }}" as="o" hint-placeholder-count="3">
+<button onClick="{{ o.pick }}" style="border: 0; height: 64px; border-radius: 18px; background: {{ o.bg }}; box-shadow: inset 0 0 0 2px {{ o.border }}; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-weight: 800; font-size: 15px">{{ o.l }}</span><span class="nv-cap">{{ o.d }}</span></button>
+</sc-for>
+</div>
+<div style="margin-top: 16px; padding: 12px 16px; border-radius: 16px; background: #E6ECE9; font-size: 14px; line-height: 20px; font-weight: 700; color: #2A3933">{{ dPreview }}</div>
+<button class="nv-btn" onClick="{{ applyPlan }}" style="margin-top: 16px; background: #1DB863; color: #06140E">{{ applyLabel }}</button>
+</sc-if>
+
+<sc-if value="{{ shSwap }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 class="nv-h2">{{ swapInfo.title }}</h2><button class="nv-ib" onClick="{{ closeSheet }}" aria-label="Close" style="background: #E6ECE9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1A15" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div class="nv-cap" style="font-weight: 600">Instead of {{ swapInfo.cur }}. The shopping list updates to match.</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px">
+<sc-for list="{{ swapInfo.opts }}" as="o" hint-placeholder-count="3">
+<button onClick="{{ o.pick }}" class="nv-card" style="border: 0; padding: 8px; border-radius: 22px; display: flex; align-items: center; gap: 16px; text-align: left"><img src="{{ o.im }}" alt="" style="width: 88px; height: 88px; border-radius: 16px; object-fit: cover; object-position: {{ o.pos }}; flex: none"><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800">{{ o.name }}</span><span class="nv-cap" style="display: block">{{ o.en }}</span><span class="nv-cap" style="display: block; font-weight: 600">{{ o.meta }}</span></span><span style="height: 36px; padding: 0 14px; border-radius: 999px; background: #DDF5E7; color: #0B6B39; font-weight: 800; font-size: 14px; display: flex; align-items: center; flex: none; margin-right: 8px">Use</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ shDelete }}" hint-placeholder-val="{{ false }}">
+<h2 class="nv-h2">Delete everything?</h2>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: #34433D">This removes your meals, plan, pantry and household from Nouri. It can't be undone. In this demo nothing is deleted.</p>
+<button class="nv-btn" onClick="{{ doDelete }}" style="margin-top: 24px; background: #C62828; color: #FFFFFF">Delete everything</button>
+<button class="nv-btn" onClick="{{ closeSheet }}" style="margin-top: 8px; background: #FFFFFF; color: #0C1A15; box-shadow: inset 0 0 0 1.5px #D3DCD8">Keep my data</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 20px; right: 20px; top: {{ toastTop }}; bottom: {{ toastBottom }}; z-index: 80; display: flex; justify-content: center; pointer-events: none"><div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; background: #0F201A; color: #FFFFFF; font-size: 14px; font-weight: 700; box-shadow: 0 12px 24px -8px rgba(6,16,12,0.5)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{ toast }}</div></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","default":"today","options":["today","add","meal","guess","portion","learned","plan","planlen","swap","recipe","cook","shop","chat","emergency","safe","me","household"]},"preview":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+const DISH = {
+  ovaz: { n: 'Ovăz cu iaurt și fructe', en: 'Oats with yogurt and berries', img: 'ovaz-iaurt-fructe', pos: '46% 53%', t: 10, d: 'Easy', k: '380–460', p: '16–20' },
+  omleta: { n: 'Omletă cu legume', en: 'Vegetable omelette, side salad', img: 'omleta-legume', pos: '47% 51%', t: 15, d: 'Easy', k: '340–420', p: '22–26' },
+  zacusca: { n: 'Zacuscă pe pâine', en: 'Zacuscă on toast', img: 'zacusca-paine', pos: '50% 57%', t: 5, d: 'Easy', k: '300–380', p: '8–11' },
+  papanasi: { n: 'Papanași', en: 'Cheese doughnuts, a Sunday treat', img: 'papanasi', pos: '49% 55%', t: 40, d: 'Medium', k: '480–600', p: '14–18' },
+  ciorba: { n: 'Ciorbă de burtă', en: 'Tripe soup with smântână', img: 'ciorba-burta', pos: '47% 53%', t: 180, d: 'Slow', k: '420–520', p: '24–30' },
+  fasole: { n: 'Tocăniță de fasole', en: 'Bean stew with smoked sausage', img: 'fasole-tocanita', pos: '47% 51%', t: 50, d: 'Easy', k: '480–580', p: '22–27' },
+  supa: { n: 'Supă cremă de legume', en: 'Vegetable cream soup', img: 'supa-crema', pos: '46% 53%', t: 35, d: 'Easy', k: '260–330', p: '6–9' },
+  sarmale: { n: 'Sarmale cu mămăligă', en: 'Cabbage rolls with polenta', img: 'sarmale-mamaliga', pos: '43% 45%', t: 150, d: 'Medium', k: '620–760', p: '28–34' },
+  pastrav: { n: 'Păstrăv la grătar cu legume', en: 'Grilled trout, vegetables', img: 'pastrav-legume', pos: '52% 48%', t: 30, d: 'Easy', k: '430–520', p: '34–40' },
+  pui: { n: 'Pui cu orez', en: 'Roast chicken with rice', img: 'pui-orez', pos: '45% 55%', t: 45, d: 'Easy', k: '560–660', p: '36–42' },
+  iaurt: { n: 'Iaurt grecesc 2%', en: 'Greek yogurt, 150 g', img: 'iaurt', pos: '50% 50%', t: 0, d: 'No cooking', k: '110–130', p: '14–16', fit: 'contain', bg: '#F4EDE2' },
+  vinete: { n: 'Salată de vinete', en: 'Aubergine spread, toast', img: 'salata-vinete', pos: '48% 47%', t: 40, d: 'Easy', k: '240–310', p: '5–7' },
+};
+const REC = {
+  ovaz: { ing: [['Fulgi de ovăz', 50, 'g'], ['Iaurt grecesc', 150, 'g', 1], ['Căpșuni', 60, 'g'], ['Afine', 40, 'g'], ['Banană', 0.5, 'pcs'], ['Migdale feliate', 10, 'g', 1], ['Miere', 10, 'g', 1]],
+    steps: [['Pour 120 ml hot milk over the oats and leave them for 5 minutes.', 5], ['Stir in half the yogurt so the oats turn creamy.', 0], ['Top with the rest of the yogurt, the berries and the banana.', 0], ['Finish with almonds and a thin line of honey.', 0]] },
+  omleta: { ing: [['Ouă', 2, 'pcs'], ['Ardei gras', 40, 'g'], ['Roșii', 50, 'g'], ['Spanac', 20, 'g'], ['Telemea', 30, 'g', 1], ['Ulei', 5, 'ml', 1], ['Arpagic', 0, '', 1]],
+    steps: [['Dice the pepper and tomato. Crumble the telemea.', 0], ['Soften the pepper in the oil, then add the spinach until it wilts.', 3], ['Beat the eggs with a pinch of salt and pour them over the vegetables.', 0], ['Cook on low heat, add tomato and cheese, then fold in half.', 4]] },
+  zacusca: { ing: [['Pâine', 2, 'slices', 1], ['Zacuscă', 60, 'g'], ['Usturoi', 0.5, 'clove', 1], ['Ardei iute', 0, '']],
+    steps: [['Toast the bread until it is golden at the edges.', 3], ['Rub each slice lightly with the cut garlic.', 0], ['Spread the zacuscă thickly, right to the crust.', 0], ['Serve with a little hot pepper on the side.', 0]] },
+  papanasi: { ing: [['Brânză de vaci', 125, 'g'], ['Ou', 0.5, 'pcs'], ['Făină', 40, 'g', 1], ['Smântână', 50, 'g'], ['Dulceață de vișine', 40, 'g', 1], ['Ulei pentru prăjit', 30, 'ml', 1]],
+    steps: [['Mix the cheese, egg, flour and a pinch of salt into a soft dough.', 0], ['Shape one ring and one small ball per portion.', 0], ['Fry in hot oil until deep golden, turning once.', 6], ['Top with smântână and sour-cherry jam.', 0]] },
+  ciorba: { ing: [['Burtă de vită', 150, 'g'], ['Oase de vită', 100, 'g'], ['Morcov', 50, 'g'], ['Țelină', 30, 'g'], ['Smântână', 50, 'g'], ['Gălbenuș', 0.5, 'pcs'], ['Usturoi', 1, 'clove', 1], ['Oțet', 5, 'ml', 1]],
+    steps: [['Simmer the bones and the tripe in 2 l of water, skimming now and then.', 120], ['Add the grated carrot and celery and cook a little longer.', 20], ['Whisk the smântână with the yolks and warm it with a ladle of soup.', 0], ['Stir it back in off the heat. Season with garlic, vinegar and salt.', 0]] },
+  fasole: { ing: [['Fasole albă uscată', 80, 'g'], ['Ceapă', 60, 'g', 1], ['Morcov', 40, 'g'], ['Ardei gras', 40, 'g'], ['Pastă de roșii', 20, 'g', 1], ['Cârnați afumați', 50, 'g'], ['Ulei', 10, 'ml', 1], ['Cimbru și dafin', 0, '', 1]],
+    steps: [['Soak the beans overnight, then boil them until soft.', 40], ['Chop the onion, carrot and pepper and soften them in the oil.', 8], ['Add the tomato paste, sliced sausage and thyme. Cook for 2 minutes.', 0], ['Add the beans with a little of their water and simmer.', 15], ['Rest for 5 minutes and finish with parsley.', 0]] },
+  supa: { ing: [['Dovleac', 150, 'g'], ['Morcov', 80, 'g'], ['Cartof', 80, 'g'], ['Ceapă', 40, 'g', 1], ['Smântână', 20, 'g'], ['Semințe de dovleac', 10, 'g', 1], ['Crutoane', 15, 'g']],
+    steps: [['Soften the onion in a little oil.', 5], ['Add the vegetables and 700 ml water, then simmer until soft.', 20], ['Blend until smooth and season.', 0], ['Serve with a swirl of smântână, croutons and seeds.', 0]] },
+  sarmale: { ing: [['Foi de varză murată', 4, 'leaves'], ['Carne tocată porc și vită', 120, 'g'], ['Orez', 20, 'g', 1], ['Ceapă', 40, 'g', 1], ['Pastă de roșii', 15, 'g', 1], ['Mălai', 70, 'g'], ['Smântână', 40, 'g']],
+    steps: [['Mix the meat, rice, grated onion, salt and pepper.', 0], ['Roll a spoonful into each cabbage leaf and tuck in the sides.', 0], ['Layer in a pot with the tomato, cover with water and simmer.', 120], ['Cook the mămăligă, stirring, and serve with smântână.', 15]] },
+  pastrav: { ing: [['Păstrăv întreg', 1, 'fish'], ['Dovlecel', 120, 'g'], ['Roșii cherry', 80, 'g'], ['Lămâie', 0.5, 'pcs'], ['Mărar', 0, '', 1], ['Ulei', 10, 'ml', 1], ['Usturoi', 1, 'clove', 1]],
+    steps: [['Heat the grill pan until it is very hot.', 5], ['Slice the zucchini and brush everything with oil.', 0], ['Grill the trout on both sides until the skin is crisp.', 10], ['Grill the vegetables and serve with lemon and dill.', 0]] },
+  pui: { ing: [['Pulpe de pui', 2, 'pcs'], ['Orez', 70, 'g', 1], ['Morcov', 40, 'g'], ['Ceapă', 40, 'g', 1], ['Ulei', 10, 'ml', 1], ['Lămâie', 0.25, 'pcs'], ['Cimbru', 0, '', 1]],
+    steps: [['Season the chicken and roast it at 200 °C.', 40], ['Soften the onion and carrot in the oil.', 5], ['Add the rice and twice its volume of water. Cover and simmer.', 18], ['Serve the chicken on the rice with lemon.', 0]] },
+  vinete: { ing: [['Vinete', 1, 'pcs'], ['Ceapă roșie', 20, 'g'], ['Ulei de floarea-soarelui', 15, 'ml', 1], ['Roșii', 60, 'g'], ['Pâine', 2, 'slices', 1]],
+    steps: [['Roast the aubergine over a flame until it collapses.', 15], ['Peel it and let it drain in a sieve.', 10], ['Chop finely and whisk in the oil, a spoon at a time, with salt.', 0], ['Serve with onion, tomato and toast.', 0]] },
+};
+const PATTERN = [['ovaz', 'ciorba', 'pastrav'], ['omleta', 'fasole', 'pui'], ['zacusca', 'fasole', 'vinete'], ['ovaz', 'supa', 'pui'], ['omleta', 'sarmale', 'supa'], ['papanasi', 'sarmale', 'pastrav'], ['ovaz', 'ciorba', 'vinete']];
+const SLOTS = [['Breakfast', '08:00'], ['Lunch', '13:30'], ['Dinner', '19:00']];
+const ALTS = [['ovaz', 'omleta', 'zacusca', 'papanasi'], ['ciorba', 'fasole', 'supa', 'sarmale'], ['pastrav', 'pui', 'vinete', 'supa']];
+const SHOP = [
+  { id: 'rosii', a: 'Produce', n: 'Roșii', img: 'rosii', need: 1000, u: 'g', have: 0, pk: 500, pkn: '500 g tray', p: 4.99, f: 'Omletă, salată de vinete' },
+  { id: 'ceapa', a: 'Produce', n: 'Ceapă galbenă', img: 'ceapa', need: 900, u: 'g', have: 500, pk: 1000, pkn: '1 kg net bag', p: 3.49 },
+  { id: 'morcovi', a: 'Produce', n: 'Morcovi', ic: 'leaf', need: 900, u: 'g', have: 0, pk: 1000, pkn: '1 kg bag', p: 2.99, f: 'Ciorbă, supă, pui' },
+  { id: 'vinete', a: 'Produce', n: 'Vinete', ic: 'leaf', need: 3, u: 'pcs', have: 0, pk: 1, pkn: 'aubergine', p: 2.99, f: 'Salată de vinete' },
+  { id: 'mere', a: 'Produce', n: 'Mere', img: 'mere', need: 6, u: 'pcs', have: 0, pk: 6, pkn: '1 kg bag, about 6', p: 5.99, f: 'Snacks for 3' },
+  { id: 'paine', a: 'Bakery', n: 'Pâine feliată', img: 'paine', need: 2, u: 'loaves', have: 0, pk: 1, pkn: '500 g loaf', p: 4.99, f: 'Zacuscă, vinete, ciorbă' },
+  { id: 'oua', a: 'Dairy & eggs', n: 'Ouă', img: 'oua', need: 6, u: 'eggs', have: 0, pk: 10, pkn: 'pack of 10', p: 12.49, f: 'Omletă, papanași' },
+  { id: 'iaurt', a: 'Dairy & eggs', n: 'Iaurt grecesc 2%', img: 'iaurt', need: 900, u: 'g', have: 150, pk: 400, pkn: '400 g tub', p: 8.99 },
+  { id: 'branza', a: 'Dairy & eggs', n: 'Telemea de vacă', img: 'branza', need: 300, u: 'g', have: 0, pk: 400, pkn: '400 g pack', p: 16.99, f: 'Omletă' },
+  { id: 'lapte', a: 'Dairy & eggs', n: 'Lapte 1,5%', img: 'lapte', need: 600, u: 'ml', have: 0, pk: 1000, pkn: '1 l carton', p: 6.49, f: 'Ovăz' },
+  { id: 'smantana', a: 'Dairy & eggs', n: 'Smântână 20%', ic: 'jar', need: 400, u: 'g', have: 0, pk: 200, pkn: '200 g cup', p: 4.49, f: 'Ciorbă, sarmale, supă' },
+  { id: 'pastrav', a: 'Meat & fish', n: 'Păstrăv proaspăt', ic: 'fish', need: 3, u: 'fish', have: 0, pk: 2, pkn: 'tray of 2, ~700 g', p: 27.9 },
+  { id: 'pui', a: 'Meat & fish', n: 'Pulpe de pui', ic: 'meat', need: 1200, u: 'g', have: 0, pk: 1300, pkn: 'tray, ~1,3 kg', p: 19.49 },
+  { id: 'burta', a: 'Meat & fish', n: 'Burtă de vită', ic: 'meat', need: 450, u: 'g', have: 0, pk: 500, pkn: '500 g pack', p: 24.99, f: 'Ciorbă de burtă' },
+  { id: 'tocata', a: 'Meat & fish', n: 'Carne tocată porc și vită', ic: 'meat', need: 360, u: 'g', have: 0, pk: 500, pkn: '500 g pack', p: 17.49, f: 'Sarmale' },
+  { id: 'fasole', a: 'Pantry', n: 'Fasole albă uscată', ic: 'bag', need: 240, u: 'g', have: 0, pk: 500, pkn: '500 g bag', p: 6.49, f: 'Tocăniță de fasole' },
+  { id: 'malai', a: 'Pantry', n: 'Mălai extra', ic: 'bag', need: 210, u: 'g', have: 0, pk: 1000, pkn: '1 kg bag', p: 4.29, f: 'Mămăligă' },
+  { id: 'zacusca', a: 'Pantry', n: 'Zacuscă de vinete', ic: 'jar', need: 200, u: 'g', have: 0, pk: 300, pkn: 'jar, 314 ml', p: 11.49 },
+  { id: 'ovaz', a: 'Pantry', n: 'Fulgi de ovăz', ic: 'bag', need: 300, u: 'g', have: 100, pk: 500, pkn: '500 g bag', p: 5.49 },
+  { id: 'orez', a: 'Pantry', n: 'Orez bob rotund', img: 'orez', need: 450, u: 'g', have: 1000, pk: 1000, pkn: '1 kg bag', p: 7.99 },
+  { id: 'ulei', a: 'Pantry', n: 'Ulei de floarea-soarelui', img: 'ulei', need: 150, u: 'ml', have: 1000, pk: 1000, pkn: '1 l bottle', p: 9.49 },
+  { id: 'pasta', a: 'Pantry', n: 'Pastă de roșii', ic: 'jar', need: 70, u: 'g', have: 140, pk: 140, pkn: '140 g jar', p: 3.99 },
+];
+const AISLES = ['Produce', 'Bakery', 'Dairy & eggs', 'Meat & fish', 'Pantry'];
+const STORES = [['lidl', 'Lidl'], ['kaufland', 'Kaufland'], ['auchan', 'Auchan']];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const BOWLS = [['small', 'Small', '300 ml', 24], ['usual', 'Usual', '450 ml', 32], ['large', 'Large', '600 ml', 40]];
+const START_OPTS = [[0, 'Today', 'Wed 16'], [1, 'Tomorrow', 'Thu 17'], [5, 'Monday', 'Mon 21']];
+const LENS = [3, 5, 7, 14];
+
+function dayInfo(off) { const d = new Date(2026, 11, 16 + off); return { wd: WD[d.getDay()], wdl: WDL[d.getDay()], dt: d.getDate(), mon: MON[d.getMonth()] }; }
+function lei(v) { return v.toFixed(2).replace('.', ',') + ' lei'; }
+function tlabel(t) { if (t < 60) return t + ' min'; const h = Math.floor(t / 60), m = t % 60; return h + ' h' + (m ? ' ' + m + ' min' : ''); }
+function qty(v, u) {
+  if (u === 'g' || u === 'ml') { if (v >= 1000) return (Math.round(v / 100) / 10).toString().replace('.', ',') + (u === 'g' ? ' kg' : ' l'); return Math.round(v) + ' ' + u; }
+  return Math.round(v) + ' ' + u;
+}
+function amount(per, unit, s) {
+  if (!unit) return 'to taste';
+  const v = per * s;
+  if (unit === 'g' || unit === 'ml') { let r = v >= 100 ? Math.round(v / 10) * 10 : Math.max(5, Math.round(v / 5) * 5); if (r >= 1000) return (r / 1000).toString().replace('.', ',') + (unit === 'g' ? ' kg' : ' l'); return r + ' ' + unit; }
+  const h = Math.round(v * 2) / 2; const w = Math.floor(h); const frac = h - w > 0 ? '½' : '';
+  const num = (w ? String(w) : '') + frac || '½';
+  const plural = h > 1;
+  const word = unit === 'pcs' ? '' : unit === 'clove' ? (plural ? ' cloves' : ' clove') : unit === 'slices' ? (plural ? ' slices' : ' slice') : unit === 'leaves' ? (plural ? ' leaves' : ' leaf') : ' ' + unit;
+  return num + word;
+}
+function priceFor(item, i, store) {
+  if (store === 'lidl') return item.p;
+  const f = store === 'kaufland' ? 1.03 + ((i * 37) % 5) * 0.012 : 1 + (((i * 53) % 9) - 3) * 0.013;
+  return Math.max(0.49, Math.round(item.p * f * 10) / 10 - 0.01);
+}
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const st = { screen: 'today', back: 'today', sheet: null, camera: false, analyzing: false, guessDish: 'ciorba', userPicked: false, portion: 'large', portionCtx: 'photo',
+      logged: { b: true }, lunchPhoto: false, extras: [], water: 5, paused: false,
+      numbers: true, lang: 'en', address: 'tu', reminders: 2, store: 'lidl', usualBowl: 'usual', garmin: true, medRemind: true, removed: {},
+      planLen: 7, planStart: 0, dLen: 7, dStart: 0, selDay: 0, swaps: {}, swapKey: null, mealKey: null,
+      recipe: 'fasole', recipeCtx: null, servings: 3, step: 0, timerLeft: 0, timerOn: false, cooked: {},
+      ticked: {}, bread: null, dinner: null, draft: '', notes: [],
+      calling: false, safeShown: false, docRemind: false,
+      members: { you: 1.5, ana: 1, mihai: 0.5 }, share: { anaPlan: true, anaList: true, mihaiPlan: true, mihaiList: false }, eaterOpen: false,
+      toast: null };
+    const s = p.start || 'today';
+    const map = {
+      add: { sheet: 'add' }, meal: { sheet: 'meal', mealKey: '0-1' },
+      guess: { screen: 'camera', camera: true, sheet: 'guess' }, portion: { screen: 'camera', camera: true, sheet: 'portion' }, learned: { screen: 'camera', camera: true, sheet: 'learned' }, camera: { screen: 'camera' },
+      plan: { screen: 'plan' }, planlen: { screen: 'plan', sheet: 'planlen' }, swap: { screen: 'plan', selDay: 1, sheet: 'swap', swapKey: '1-1' },
+      recipe: { screen: 'recipe', back: 'plan' }, cook: { screen: 'cook', step: 1 },
+      shop: { screen: 'shop', ticked: p.preview ? { rosii: true, paine: true, oua: true } : {} },
+      chat: { screen: 'chat', bread: p.preview ? '1 slice' : null }, emergency: { screen: 'emergency' }, safe: { screen: 'safe' },
+      me: { screen: 'me' }, household: { screen: 'household', eaterOpen: !!p.preview },
+    };
+    this.state = Object.assign(st, { screen: 'today' }, map[s] || {});
+    if (s === 'today' || !map[s]) this.state.screen = 'today';
+  }
+  componentDidMount() {
+    if (this.state.screen === 'emergency') this.startSafeTimer();
+    const probe = () => { try { const m = {}; let n = 0; document.querySelectorAll('img[data-nv-img]').forEach((el) => { const k = el.getAttribute('data-nv-img'); const v = el.getAttribute('src') || ''; if (v) { m[k] = v; n++; } }); const cur = this.state.imgMap || {}; if (n && JSON.stringify(m) !== JSON.stringify(cur)) this.setState({ imgMap: m }); } catch (e) {} };
+    probe(); this.t4 = setTimeout(probe, 60); this.t5 = setTimeout(probe, 600); this.t6 = setTimeout(probe, 2000);
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); clearTimeout(this.t4); clearTimeout(this.t5); clearTimeout(this.t6); clearInterval(this.iv); }
+  startSafeTimer() { clearTimeout(this.t1); this.t1 = setTimeout(() => this.setState({ safeShown: true }), 4000); }
+  toast(msg) { clearTimeout(this.t2); this.setState({ toast: msg }); this.t2 = setTimeout(() => this.setState({ toast: null }), 2600); }
+  stopTimer() { clearInterval(this.iv); this.iv = null; }
+
+  planDays(s) {
+    const out = [];
+    for (let i = 0; i < s.planLen; i++) {
+      const off = s.planStart + i; const di = dayInfo(off);
+      const meals = PATTERN[off % 7].map((id, slot) => s.swaps[off + '-' + slot] || id);
+      out.push({ i, off, ...di, fixed: i < 3, meals });
+    }
+    return out;
+  }
+  mealAt(off, slot) { const s = this.state; return s.swaps[off + '-' + slot] || PATTERN[off % 7][slot]; }
+
+  renderVals() {
+    const s = this.state; const set = (o) => () => this.setState(o);
+    const IMAP = s.imgMap || {}; const ipath = (n) => IMAP[n] || ('img/r/' + n + '.svg');
+    const ro = s.lang === 'ro';
+    const go = (screen, extra) => () => { this.stopTimer(); this.setState(Object.assign({ screen, sheet: null, timerOn: false }, extra || {})); };
+    const toggle = (k) => () => this.setState({ [k]: !s[k] });
+    const tog = (on) => ({ bg: on ? '#1DB863' : '#CBD5D1', knob: on ? 'translateX(20px)' : 'translateX(0)', on: on ? 'true' : 'false' });
+    const D = (id) => DISH[id];
+    const img = (id) => ipath(DISH[id].img);
+    const openRecipe = (id, ctx) => () => this.setState({ screen: 'recipe', back: s.screen === 'recipe' ? s.back : s.screen, recipe: id, recipeCtx: ctx || null, servings: Math.round((s.members.you + s.members.ana + s.members.mihai) * 2) / 2, sheet: null });
+
+    // ---------- Today
+    const lunchId = s.lunchPhoto ? s.guessDish : this.mealAt(0, 1);
+    const todayMeals = [0, 1, 2].map((slot) => {
+      const id = slot === 1 ? lunchId : this.mealAt(0, slot); const dd = D(id); const key = ['b', 'l', 'd'][slot];
+      const isLogged = !!s.logged[key];
+      const status = isLogged ? (slot === 0 ? 'Logged 08:10' : slot === 1 && s.lunchPhoto ? 'Logged 13:12 · photo' : 'Logged') : 'Planned ' + SLOTS[slot][1];
+      return { name: dd.n, en: dd.en, im: img(id), pos: dd.pos, slot: SLOTS[slot][0], time: SLOTS[slot][1], status, logged: isLogged, planned: !isLogged,
+        chipBg: isLogged ? '#3DDC84' : 'rgba(255,255,255,.86)', chipFg: '#08160F', fit: 'cover', imBg: '#0F201A',
+        open: () => this.setState({ sheet: 'meal', mealKey: '0-' + slot }) };
+    });
+    s.extras.forEach((e, i) => { const dd = D(e.id); todayMeals.push({ name: dd.n, en: e.note, im: img(e.id), pos: dd.pos, fit: dd.fit || 'cover', imBg: dd.bg || '#0F201A', slot: e.slot || 'Snack', time: e.time, status: 'Logged ' + e.time, logged: true, planned: false, chipBg: '#3DDC84', chipFg: '#08160F', open: () => this.setState({ sheet: 'meal', mealKey: 'x-' + i }) }); });
+    const loggedCount = todayMeals.filter((m) => m.logged).length;
+    const tomorrow = [0, 1, 2].map((slot) => { const id = this.mealAt(1, slot); return { name: D(id).n, im: img(id), pos: D(id).pos, slot: SLOTS[slot][0] }; });
+    const weekDots = [['T', 1], ['F', 1], ['S', 1], ['S', 0], ['M', 1], ['T', 1], ['W', 2]].map(([l, v]) => ({ l, bg: v === 1 ? '#3DDC84' : 'transparent', ring: v === 1 ? '#3DDC84' : v === 2 ? '#FFB27A' : 'rgba(255,255,255,.28)', fg: v === 2 ? '#FFB27A' : '#A8BDB4' }));
+
+    // meal sheet
+    let ms = null;
+    if (s.mealKey) {
+      if (s.mealKey[0] === 'x') { const e = s.extras[+s.mealKey.slice(2)]; if (e) { const dd = D(e.id); ms = { id: e.id, slot: 'Snack · ' + e.time, logged: true, sub: e.note, key: null }; } }
+      else { const [o, sl] = s.mealKey.split('-').map(Number); const id = o === 0 && sl === 1 ? lunchId : this.mealAt(o, sl); const key = o === 0 ? ['b', 'l', 'd'][sl] : null; const lg = key ? !!s.logged[key] : false;
+        ms = { id, slot: SLOTS[sl][0] + ' · ' + SLOTS[sl][1], logged: lg, key, sub: lg ? (sl === 1 && s.lunchPhoto ? 'Logged from a photo · ' + s.portion + ' bowl' : 'Logged at 08:10 · usual portion') : 'Planned · not logged yet', canPortion: lg && sl === 1 && s.lunchPhoto }; }
+    }
+    const PF = { small: 0.6, usual: 0.8, large: 1 }[s.portion] || 1;
+    const scR = (r, f) => f === 1 ? r : r.split('–').map((x) => Math.round(+x * f / (+x > 99 ? 10 : 1)) * (+x > 99 ? 10 : 1)).join('–');
+    const msD0 = ms ? D(ms.id) : D('ciorba');
+    const msD = (ms && ms.canPortion) ? Object.assign({}, msD0, { k: scR(msD0.k, PF), p: scR(msD0.p, PF) }) : msD0;
+
+    // ---------- Add flow
+    const gd = D(s.guessDish);
+    const guessOpts = ['ciorba', 'supa', 'fasole'].map((id) => ({ name: D(id).n, im: img(id), pos: D(id).pos, ring: s.guessDish === id ? '#1DB863' : 'transparent', sel: s.guessDish === id, pick: () => this.setState({ guessDish: id, userPicked: id !== 'ciorba' }) }));
+    const bowls = BOWLS.map(([id, l, ml, r]) => ({ l, ml, isS: id === 'small', isU: id === 'usual', isL: id === 'large', guess: id === 'large', sel: s.portion === id, border: s.portion === id ? '#1DB863' : '#E1E7E4', bg: s.portion === id ? '#E6F8EE' : '#FFFFFF', pick: () => this.setState({ portion: id }) }));
+    const bowlMl = { small: '300 ml', usual: '450 ml', large: '600 ml' }[s.portion];
+    const learnedText = s.portion === 'large' ? 'Next time a soup looks like this, I’ll start from your large bowl (600 ml).' : 'You corrected me to a ' + s.portion + ' bowl (' + bowlMl + '). I’ll start from that next time.';
+    const usuals = [['zacusca', '2 slices', 'Snack'], ['ovaz', '1 bowl', 'Snack'], ['supa', '1 bowl', 'Snack']].map(([id, amt, slot]) => ({ name: D(id).n, amt, im: img(id), pos: D(id).pos,
+      add: () => { const now = '15:40'; this.setState({ sheet: null, extras: s.extras.concat([{ id, time: now, note: amt + ' · one-tap usual', slot }]) }); this.toast(D(id).n + ' added to today'); } }));
+
+    // ---------- Plan
+    const days = this.planDays(s);
+    const sel = days[Math.min(s.selDay, days.length - 1)];
+    const planDays = days.map((d) => ({ wd: d.wd, dt: d.dt, bg: d.i === sel.i ? '#0F201A' : '#FFFFFF', fg: d.i === sel.i ? '#FFFFFF' : '#0C1A15', sub: d.i === sel.i ? '#A8BDB4' : '#5B6A64', dot: d.fixed ? '#1DB863' : 'transparent', dotRing: d.fixed ? '#1DB863' : '#E0883E', label: d.wdl + ' ' + d.dt + ' ' + d.mon + (d.fixed ? ', fixed' : ', draft'), pick: () => this.setState({ selDay: d.i }) }));
+    const selMeals = sel.meals.map((id, slot) => ({ name: D(id).n, en: D(id).en, im: img(id), pos: D(id).pos, slot: SLOTS[slot][0], time: SLOTS[slot][1], meta: tlabel(D(id).t) + ' · ' + D(id).d, draft: !sel.fixed,
+      open: openRecipe(id, SLOTS[slot][0] + ' · ' + sel.wd + ' ' + sel.dt), swap: () => this.setState({ sheet: 'swap', swapKey: sel.off + '-' + slot }) }));
+    const first = days[0], last = days[days.length - 1];
+    const planRange = first.wd + ' ' + first.dt + ' – ' + last.wd + ' ' + last.dt + ' ' + last.mon;
+    const startLabel = START_OPTS.find((o) => o[0] === s.planStart);
+    const draftCount = Math.max(0, s.planLen - 3);
+    // plan length sheet (draft values)
+    const dFirst = dayInfo(s.dStart), dLast = dayInfo(s.dStart + s.dLen - 1);
+    const lenOpts = LENS.map((n) => ({ n, bg: s.dLen === n ? '#0F201A' : '#FFFFFF', fg: s.dLen === n ? '#FFFFFF' : '#0C1A15', sub: s.dLen === n ? '#A8BDB4' : '#5B6A64', note: n === 7 ? 'default' : n === 14 ? 'two weeks' : n === 3 ? 'short' : 'weekdays', pick: () => this.setState({ dLen: n }) }));
+    const startOpts = START_OPTS.map(([o, l, d]) => ({ l, d, bg: s.dStart === o ? '#E6F8EE' : '#FFFFFF', border: s.dStart === o ? '#1DB863' : '#E1E7E4', pick: () => this.setState({ dStart: o }) }));
+    const dPreview = dFirst.wd + ' ' + dFirst.dt + ' – ' + dLast.wd + ' ' + dLast.dt + ' ' + dLast.mon + ' · ' + Math.min(3, s.dLen) + ' fixed, ' + Math.max(0, s.dLen - 3) + ' draft';
+    // swap sheet
+    let swapInfo = { title: '', opts: [], cur: '' };
+    if (s.swapKey) {
+      const [o, sl] = s.swapKey.split('-').map(Number); const cur = this.mealAt(o, sl); const di = dayInfo(o);
+      swapInfo = { title: 'Swap ' + SLOTS[sl][0].toLowerCase() + ' · ' + di.wd + ' ' + di.dt, cur: D(cur).n, curIm: img(cur), curPos: D(cur).pos,
+        opts: ALTS[sl].filter((id) => id !== cur).slice(0, 3).map((id) => ({ name: D(id).n, en: D(id).en, im: img(id), pos: D(id).pos, meta: tlabel(D(id).t) + ' · ' + D(id).d,
+          pick: () => { this.setState({ sheet: null, swaps: Object.assign({}, s.swaps, { [s.swapKey]: id }) }); this.toast('Swapped in ' + D(id).n); } })) };
+    }
+
+    // ---------- Recipe
+    const R = REC[s.recipe]; const RD = D(s.recipe);
+    const hh = s.members; const hhTotal = hh.you + hh.ana + hh.mihai;
+    const ing = R.ing.map(([n, per, u, home]) => ({ n, amt: amount(per, u, s.servings), home: !!home }));
+    const homeCount = R.ing.filter((x) => x[3]).length;
+    const steps = R.steps.map(([t, m], i) => ({ n: i + 1, t, timer: m ? tlabel(m) : '', hasTimer: !!m }));
+    const householdLine = s.servings === hhTotal ? 'Pot for ' + hhTotal + ': you ' + hh.you + ', Ana ' + hh.ana + ', Mihai ' + hh.mihai + ' portion' : 'Scaled to ' + s.servings + ' portions · household pot is ' + hhTotal;
+    // cook
+    const cs = R.steps[Math.min(s.step, R.steps.length - 1)];
+    const cookBars = R.steps.map((x, i) => ({ bg: i <= s.step ? '#3DDC84' : 'rgba(255,255,255,.18)' }));
+    const tl = s.timerLeft; const timerText = Math.floor(tl / 60) + ':' + String(tl % 60).padStart(2, '0');
+    const isLastStep = s.step >= R.steps.length - 1;
+
+    // ---------- Shop
+    const k = s.planLen / 7;
+    let total = 0, left = 0, saved = 0, nBuy = 0, nTicked = 0;
+    const rows = SHOP.map((it, i) => {
+      const need = it.u === 'g' || it.u === 'ml' ? it.need * k : Math.ceil(it.need * k);
+      const buyQ = Math.max(0, need - it.have); const n = Math.ceil(buyQ / it.pk - 1e-9);
+      const unit = priceFor(it, i, s.store); const price = n * unit; const tk = !!s.ticked[it.id];
+      if (n > 0) { total += price; nBuy++; if (tk) nTicked++; else left += price; }
+      else saved += unit;
+      return { ...it, nPk: n, price, priceT: lei(price), unitT: lei(unit), pack: n + ' × ' + it.pkn, needT: 'Need ' + qty(need, it.u) + (it.f ? ' · ' + it.f : ''),
+        haveT: it.have ? 'You have ' + qty(it.have, it.u) + ' at home' : '', hasHave: !!it.have, tk, untk: !tk, isImg: !!it.img, im: it.img ? ipath(it.img) : '',
+        isLeaf: it.ic === 'leaf', isFish: it.ic === 'fish', isMeat: it.ic === 'meat', isJar: it.ic === 'jar', isBag: it.ic === 'bag',
+        op: tk ? '0.5' : '1', nameC: tk ? '#56655F' : '#0C1A15', dec: tk ? 'line-through' : 'none', box: tk ? '#1DB863' : '#FFFFFF', boxB: tk ? '#1DB863' : '#B8C4BF',
+        toggle: () => this.setState({ ticked: Object.assign({}, s.ticked, { [it.id]: !tk }) }), label: (tk ? 'Untick ' : 'Tick ') + it.n };
+    });
+    const aisles = AISLES.map((a) => { const r = rows.filter((x) => x.a === a && x.nPk > 0); return { a, rows: r, count: r.length + (r.length === 1 ? ' item' : ' items') }; }).filter((x) => x.rows.length);
+    const atHome = rows.filter((x) => x.nPk === 0).map((x) => ({ ...x, line: 'Need ' + qty(x.u === 'g' || x.u === 'ml' ? x.need * k : Math.ceil(x.need * k), x.u) + ' · you have ' + qty(x.have, x.u) }));
+    const stores = STORES.map(([id, l]) => ({ l, bg: s.store === id ? '#FFFFFF' : 'transparent', fg: s.store === id ? '#0C1A15' : '#4B5A54', sh: s.store === id ? '0 1px 3px rgba(12,26,21,.14)' : 'none', pick: () => { this.setState({ store: id }); if (s.store !== id) this.toast('Prices switched to ' + l); } }));
+    const storeName = STORES.find((x) => x[0] === s.store)[1];
+    const pct = nBuy ? Math.round((nTicked / nBuy) * 100) : 0;
+
+    // ---------- Chat
+    const lunchName = D(lunchId).n;
+    const chat = [];
+    chat.push({ ai: true, t: s.lunchPhoto ? 'I logged ' + lunchName + ' from your photo.' : 'Lunch on your plan today is ' + lunchName + '.' });
+    chat.push({ ai: true, t: 'Bread with the soup?', choices: s.bread ? null : [['1 slice'], ['2 slices'], ['No bread']].map(([l]) => ({ l, pick: () => this.setState({ bread: l }) })) });
+    if (s.bread) {
+      chat.push({ me: true, t: s.bread });
+      chat.push({ ai: true, t: s.bread === 'No bread' ? 'Okay, just the soup.' : 'Added ' + s.bread + ' of bread to lunch.' });
+      chat.push({ card: true, name: lunchName + (s.bread === 'No bread' ? '' : ' + ' + s.bread + ' of bread'), im: img(lunchId), pos: D(lunchId).pos, range: s.numbers ? (s.bread === 'No bread' ? D(lunchId).k : s.bread === '1 slice' ? '500–610' : '580–700') + ' kcal · from the recipe card' : 'Numbers are off in Me' });
+      chat.push({ ai: true, t: 'Dinner is ' + D(this.mealAt(0, 2)).n + ' at 19:00. Still the plan?', choices: s.dinner ? null : [['Yes, keep it'], ['Swap it']].map(([l]) => ({ l, pick: () => this.setState({ dinner: l }) })) });
+      if (s.dinner) {
+        chat.push({ me: true, t: s.dinner });
+        if (s.dinner === 'Swap it') chat.push({ ai: true, t: 'Here are three options for tonight.', choices: [{ l: 'Show the options', pick: () => this.setState({ screen: 'plan', selDay: 0, sheet: 'swap', swapKey: s.planStart === 0 ? '0-2' : s.planStart + '-2' }) }] });
+        else chat.push({ ai: true, t: 'Good. It stays on the plan.' });
+      }
+    }
+    s.notes.forEach((n) => { chat.push({ me: true, t: n }); chat.push({ ai: true, t: 'Noted for today. I don’t guess amounts: if you want, take a photo and I’ll use the card.' }); });
+    const chatItems = chat.map((c) => ({ isAi: !!c.ai, isMe: !!c.me, isCard: !!c.card, hasChoices: !!(c.choices && c.choices.length), choices: c.choices || [], t: c.t, name: c.name, im: c.im, pos: c.pos, range: c.range }));
+    const sendNote = () => { const v = (s.draft || '').trim(); if (!v) return; this.setState({ notes: s.notes.concat([v]), draft: '' }); };
+
+    // ---------- Me
+    const segs = (opts, cur, key) => opts.map(([id, l]) => ({ l, bg: cur === id ? '#FFFFFF' : 'transparent', fg: cur === id ? '#0C1A15' : '#4B5A54', sh: cur === id ? '0 1px 3px rgba(12,26,21,.14)' : 'none', pick: () => { this.setState({ [key]: id }); if (key === 'lang' && id !== cur) this.toast(id === 'ro' ? 'Limba: română · tab names switch in this preview' : 'Language: English'); } }));
+    const remTimes = ['No reminders', '13:00', '08:30 and 13:00', '08:30, 13:00 and 19:30'][s.reminders];
+    const dislikeAll = ['Ciuperci', 'Ficat', 'Măsline', 'Țelină crudă'];
+    const dislikes = dislikeAll.filter((d) => !s.removed[d]).map((d) => ({ d, remove: () => { this.setState({ removed: Object.assign({}, s.removed, { [d]: true }) }); this.toast(d + ' removed from dislikes'); } }));
+    const members = [['you', 'You', 'Adult · plans and shops', 'Y', '#0F201A', '#3DDC84'], ['ana', 'Ana', 'Adult · sees plan and list', 'A', '#FFE3CF', '#7A3D0C'], ['mihai', 'Mihai', '14 · eater card', 'M', '#DDF5E7', '#0B5C33']].map(([id, n, role, ini, bg, fg]) => ({ n, role, ini, bg, fg, v: hh[id], minus: () => this.setState({ members: Object.assign({}, hh, { [id]: Math.max(0.5, hh[id] - 0.5) }) }), plus: () => this.setState({ members: Object.assign({}, hh, { [id]: Math.min(3, hh[id] + 0.5) }) }) }));
+
+    const tabs = [['today', ro ? 'Azi' : 'Today'], ['plan', 'Plan'], ['shop', ro ? 'Listă' : 'Shop'], ['me', ro ? 'Eu' : 'Me']].map(([id, l]) => {
+      const on = s.screen === id || (id === 'me' && s.screen === 'household'); return { l, c: on ? '#0B7A41' : '#5B6A64', w: on ? '800' : '600', go: go(id) };
+    });
+    const showTabs = ['today', 'plan', 'shop', 'me', 'household'].includes(s.screen);
+
+    return {
+      // screens
+      isToday: s.screen === 'today', isPlan: s.screen === 'plan', isRecipe: s.screen === 'recipe', isCook: s.screen === 'cook', isShop: s.screen === 'shop', isChat: s.screen === 'chat',
+      isMe: s.screen === 'me', isHousehold: s.screen === 'household', isCamera: s.screen === 'camera', isEmergency: s.screen === 'emergency', isSafe: s.screen === 'safe', showTabs,
+      tabT: tabs[0], tabP: tabs[1], tabS: tabs[2], tabM: tabs[3], tToday: ro ? 'Azi' : 'Today', todayDate: ro ? 'Miercuri, 16 decembrie' : 'Wednesday, 16 December',
+      // today
+      todayMeals, mealsCount: loggedCount + ' of ' + todayMeals.length + ' logged', tomorrow, weekDots, water: s.water, waterPct: Math.min(100, (s.water / 8) * 100) + '%',
+      addWater: () => { if (s.water < 12) this.setState({ water: s.water + 1 }); }, garmin: s.garmin, noGarmin: !s.garmin,
+      paused: s.paused, notPaused: !s.paused, pause: () => { this.setState({ paused: true }); this.toast('Paused until tomorrow, 14:20'); }, resume: () => this.setState({ paused: false }),
+      goChat: go('chat'), goMe: go('me'), goPlanTomorrow: go('plan', { selDay: s.planStart === 0 ? 1 : 0 }), goShop: go('shop'), goPlan: go('plan'),
+      // meal sheet
+      ms: ms || {}, msD, msIm: img(ms ? ms.id : 'ciorba'), msLogged: !!(ms && ms.logged), msPlanned: !!(ms && !ms.logged && ms.key), msCanPortion: !!(ms && ms.canPortion),
+      msRangeNote: (ms && ms.id === 'iaurt') ? 'Ranges from the label on the cup.' : (ms && ms.canPortion) ? 'Ranges from the recipe card, scaled to your ' + s.portion + ' bowl.' : 'Ranges from the recipe card and your usual portion.', msHasRecipe: !!REC[ms ? ms.id : 'ciorba'], msNoRecipe: !REC[ms ? ms.id : 'ciorba'], msFit: (ms && D(ms.id).fit) || 'cover', msImBg: (ms && D(ms.id).bg) || 'transparent', msOpenRecipe: openRecipe(ms ? ms.id : 'ciorba', ms ? ms.slot : ''),
+      msLogNow: () => { if (ms && ms.key) { this.setState({ logged: Object.assign({}, s.logged, { [ms.key]: true }), sheet: null }); this.toast(D(ms.id).n + ' logged as planned'); } },
+      msPortion: () => this.setState({ sheet: 'portion', portionCtx: 'edit' }),
+      numbers: s.numbers, noNumbers: !s.numbers, toggleNumbers: toggle('numbers'), numT: tog(s.numbers),
+      // sheets
+      sheetOpen: !!s.sheet, closeSheet: () => this.setState({ sheet: null }),
+      shAdd: s.sheet === 'add', shGuess: s.sheet === 'guess', shPortion: s.sheet === 'portion', shLearned: s.sheet === 'learned', shBarcode: s.sheet === 'barcode', shMeal: s.sheet === 'meal',
+      shPlanLen: s.sheet === 'planlen', shSwap: s.sheet === 'swap', shDelete: s.sheet === 'delete',
+      openAdd: () => this.setState({ sheet: 'add' }),
+      // add flow
+      toCamera: () => this.setState({ screen: 'camera', back: s.screen, sheet: null, camera: false, analyzing: false, guessDish: 'ciorba', userPicked: false, portion: 'large', portionCtx: 'photo' }),
+      toBarcode: () => this.setState({ sheet: 'barcode' }), toChatFromAdd: go('chat'), usuals,
+      addBarcode: () => { this.setState({ sheet: null, extras: s.extras.concat([{ id: 'iaurt', time: '15:40', note: '150 g · scanned barcode', slot: 'Snack' }]) }); this.toast('Iaurt grecesc 2% added'); },
+      cameraLive: !s.camera, cameraCaptured: s.camera, analyzing: s.analyzing, notAnalyzing: !s.analyzing,
+      shoot: () => { this.setState({ analyzing: true }); clearTimeout(this.t3); this.t3 = setTimeout(() => this.setState({ analyzing: false, camera: true, sheet: 'guess' }), 1400); },
+      closeCamera: () => { clearTimeout(this.t3); this.setState({ screen: s.back && s.back !== 'camera' ? s.back : 'today', sheet: null, camera: false, analyzing: false }); },
+      gName: gd.n, gIm: img(s.guessDish), gPos: gd.pos, gPortion: s.userPicked ? '1 bowl · you picked this' : '1 large bowl · with smântână', gConf: s.userPicked ? 'Your pick' : 'Fairly sure · 82%', gBar: s.userPicked ? '100%' : '82%', guessOpts,
+      gConfirm: () => this.setState({ sheet: 'portion', portionCtx: 'photo' }), bowls, portionBack: () => this.setState({ sheet: s.portionCtx === 'edit' ? 'meal' : 'guess' }),
+      portionCta: s.portionCtx === 'edit' ? 'Save portion' : 'Log lunch · ' + s.portion + ' bowl',
+      logLunch: () => this.setState({ sheet: 'learned', lunchPhoto: true, logged: Object.assign({}, s.logged, { l: true }) }),
+      learnedText, lName: gd.n, lMeta: 'Lunch · ' + s.portion + ' bowl, ' + bowlMl + ' · 13:12', lRange: scR(gd.k, PF) + ' kcal · ' + scR(gd.p, PF) + ' g protein', lIm: img(s.guessDish), lPos: gd.pos,
+      learnedDone: () => { this.setState({ screen: 'today', sheet: null, camera: false }); this.toast('Lunch added to today'); },
+      // plan
+      planDays, selMeals, planRange, planLen: s.planLen, startLabel: startLabel ? (startLabel[0] === 5 ? startLabel[1] : startLabel[1].toLowerCase()) : '', draftCount, fixedCount: Math.min(3, s.planLen),
+      selTitle: sel.wdl + ' ' + sel.dt + ' ' + sel.mon, selFixed: sel.fixed, selDraft: !sel.fixed,
+      openPlanLen: () => this.setState({ sheet: 'planlen', dLen: s.planLen, dStart: s.planStart }), lenOpts, startOpts, dPreview, applyLabel: 'Use ' + s.dLen + ' days',
+      applyPlan: () => { this.setState({ planLen: s.dLen, planStart: s.dStart, selDay: 0, sheet: null, swaps: s.swaps }); this.toast('Plan updated: ' + s.dLen + ' days'); },
+      swapInfo, planTotal: lei(total), planItems: nBuy + ' items',
+      // recipe
+      rName: RD.n, rEn: RD.en, rIm: img(s.recipe), rPos: RD.pos, rTime: tlabel(RD.t), rDiff: RD.d, rKcal: RD.k, rCtx: s.recipeCtx || 'Recipe', ing, homeCount: homeCount + ' of ' + R.ing.length + ' at home', steps,
+      servings: s.servings, servMinus: () => this.setState({ servings: Math.max(1, s.servings - 0.5) }), servPlus: () => this.setState({ servings: Math.min(12, s.servings + 0.5) }), householdLine,
+      recipeBack: () => this.setState({ screen: s.back || 'plan' }), startCook: () => this.setState({ screen: 'cook', step: 0, timerOn: false, timerLeft: 0 }),
+      // cook
+      cStepN: 'Step ' + (s.step + 1) + ' of ' + R.steps.length, cText: cs[0], cHasTimer: !!cs[1], cTimerLabel: 'Start ' + tlabel(cs[1]) + ' timer', cookBars, timerOn: s.timerOn, timerOff: !s.timerOn, timerText,
+      startTimer: () => { this.stopTimer(); this.setState({ timerOn: true, timerLeft: cs[1] * 60 }); this.iv = setInterval(() => { const l = this.state.timerLeft - 1; if (l <= 0) { this.stopTimer(); this.setState({ timerOn: false, timerLeft: 0 }); this.toast('Timer done'); } else this.setState({ timerLeft: l }); }, 1000); },
+      stopTimerBtn: () => { this.stopTimer(); this.setState({ timerOn: false }); },
+      cPrev: () => { this.stopTimer(); this.setState({ step: Math.max(0, s.step - 1), timerOn: false }); }, cPrevDisabled: s.step === 0, cPrevOp: s.step === 0 ? '0.4' : '1',
+      cNext: () => { this.stopTimer(); if (isLastStep) { this.setState({ screen: 'recipe', timerOn: false }); this.toast('Nice. Marked as cooked'); } else this.setState({ step: s.step + 1, timerOn: false }); },
+      cNextLabel: isLastStep ? 'Done' : 'Next step', cClose: () => { this.stopTimer(); this.setState({ screen: 'recipe', timerOn: false }); },
+      // shop
+      aisles, atHome, stores, storeName, total: lei(total), left: lei(left), saved: lei(saved), shopCount: (nBuy - nTicked) + ' of ' + nBuy + ' left', pct: pct + '%', shopRange: planRange,
+      // chat
+      chatItems, draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }), onKey: (e) => { if (e.key === 'Enter') sendNote(); }, sendNote,
+      redFlag: () => { this.setState({ screen: 'emergency', sheet: null, calling: false, safeShown: false, sentAna: false }); this.startSafeTimer(); }, chatBack: go('today'),
+      // emergency
+      calling: s.calling, call: () => this.setState({ calling: true }), sentAna: !!s.sentAna, notSentAna: !s.sentAna, tellAna: () => this.setState({ sentAna: true }), safeShown: s.safeShown, safeWait: !s.safeShown, toSafe: go('safe'), docRemind: s.docRemind, docT: tog(s.docRemind),
+      toggleDoc: () => { this.setState({ docRemind: !s.docRemind }); }, safeHome: go('today', { paused: true }),
+      // me
+      langSeg: segs([['en', 'English'], ['ro', 'Română']], s.lang, 'lang'), addrSeg: segs([['tu', 'tu'], ['dvs', 'dumneavoastră']], s.address, 'address'),
+      addrPreview: s.address === 'tu' ? '“Vrei pâine la ciorbă?”' : '“Doriți pâine la ciorbă?”',
+      storeSeg: segs(STORES, s.store, 'store'), bowlSeg: segs([['small', 'Small'], ['usual', 'Usual'], ['large', 'Large']], s.usualBowl, 'usualBowl'),
+      reminders: s.reminders, remTimes, remMinus: () => this.setState({ reminders: Math.max(0, s.reminders - 1) }), remPlus: () => this.setState({ reminders: Math.min(3, s.reminders + 1) }),
+      remMinusOp: s.reminders === 0 ? '0.4' : '1', remPlusOp: s.reminders === 3 ? '0.4' : '1',
+      garT: tog(s.garmin), toggleGarmin: toggle('garmin'), medT: tog(s.medRemind), toggleMed: toggle('medRemind'), dislikes, hasRemoved: Object.keys(s.removed).length > 0, resetDislikes: set({ removed: {} }),
+      planDefault: s.planLen + ' days, from ' + (startLabel ? (startLabel[0] === 5 ? startLabel[1] : startLabel[1].toLowerCase()) : 'today'),
+      exportData: () => this.toast('Export ready: nouri-export.json'), askDelete: () => this.setState({ sheet: 'delete' }), doDelete: () => { this.setState({ sheet: null }); this.toast('Demo only: nothing was deleted'); },
+      goHousehold: go('household'), hhTotal: String(hhTotal), members, hhLine: 'You ' + hh.you + ' · Ana ' + hh.ana + ' · Mihai ' + hh.mihai,
+      anaPlanT: tog(s.share.anaPlan), anaListT: tog(s.share.anaList), mihaiPlanT: tog(s.share.mihaiPlan), mihaiListT: tog(s.share.mihaiList),
+      tAnaPlan: () => this.setState({ share: Object.assign({}, s.share, { anaPlan: !s.share.anaPlan }) }), tAnaList: () => this.setState({ share: Object.assign({}, s.share, { anaList: !s.share.anaList }) }),
+      tMihaiPlan: () => this.setState({ share: Object.assign({}, s.share, { mihaiPlan: !s.share.mihaiPlan }) }), tMihaiList: () => this.setState({ share: Object.assign({}, s.share, { mihaiList: !s.share.mihaiList }) }),
+      eaterOpen: s.eaterOpen, eaterClosed: !s.eaterOpen, toggleEater: toggle('eaterOpen'), eaterLabel: s.eaterOpen ? 'Hide eater card' : 'Show eater card',
+      backToMe: go('me'),
+      scrRef: (el) => { const y = this.props.scrollY; if (el && y && !this._scrolled) { this._scrolled = true; setTimeout(() => { el.scrollTop = y; }, 60); } },
+      // toast
+      toast: s.toast, hasToast: !!s.toast, toastTop: (s.sheet || s.screen === 'cook') ? '55px' : 'auto', toastBottom: (s.sheet || s.screen === 'cook') ? 'auto' : (s.screen === 'shop' ? '171px' : (['recipe', 'chat', 'cook'].includes(s.screen) ? '112px' : '99px')),
+      atHomeCount: atHome.length + (atHome.length === 1 ? ' item' : ' items'),
+      cNextN: isLastStep ? String(s.servings) : String(s.step + 2), cNextHead: isLastStep ? 'Then serve' : 'Up next', cNextText: isLastStep ? householdLine : R.steps[s.step + 1][0],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

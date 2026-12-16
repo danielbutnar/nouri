@@ -1,0 +1,187 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T10:30:00Z"
+ },
+ "title": "Nouri v2 A: Warm editorial",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "A-Warm-editorial.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Interactive prototype: tap through",
+   "is_interactive": true,
+   "radius": 40
+  },
+  "A-today.dc.html": {
+   "x": 550,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today",
+   "radius": 40
+  },
+  "A-add.dc.html": {
+   "x": 1020,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add sheet",
+   "radius": 40
+  },
+  "A-guess.dc.html": {
+   "x": 1490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Nouri's guess",
+   "radius": 40
+  },
+  "A-portion.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Portion",
+   "radius": 40
+  },
+  "A-learned.dc.html": {
+   "x": 2430,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Learned",
+   "radius": 40
+  },
+  "A-plan.dc.html": {
+   "x": 2900,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Plan",
+   "radius": 40
+  },
+  "A-planSheet.dc.html": {
+   "x": 3370,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Plan length",
+   "radius": 40
+  },
+  "A-swap.dc.html": {
+   "x": 3840,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Swap a meal",
+   "radius": 40
+  },
+  "A-recipe.dc.html": {
+   "x": 4310,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Recipe",
+   "radius": 40
+  },
+  "A-cook.dc.html": {
+   "x": 4780,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cooking mode",
+   "radius": 40
+  },
+  "A-shop.dc.html": {
+   "x": 5250,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Shopping list",
+   "radius": 40
+  },
+  "A-chat.dc.html": {
+   "x": 5720,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Chat",
+   "radius": 40
+  },
+  "A-emergency.dc.html": {
+   "x": 6190,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Emergency",
+   "radius": 40
+  },
+  "A-safe.dc.html": {
+   "x": 6660,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "After: safe",
+   "radius": 40
+  },
+  "A-me.dc.html": {
+   "x": 7130,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Me",
+   "radius": 40
+  },
+  "A-household.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Household",
+   "radius": 40
+  }
+ },
+ "order": [
+  "A-Warm-editorial.dc.html",
+  "A-today.dc.html",
+  "A-add.dc.html",
+  "A-guess.dc.html",
+  "A-portion.dc.html",
+  "A-learned.dc.html",
+  "A-plan.dc.html",
+  "A-planSheet.dc.html",
+  "A-swap.dc.html",
+  "A-recipe.dc.html",
+  "A-cook.dc.html",
+  "A-shop.dc.html",
+  "A-chat.dc.html",
+  "A-emergency.dc.html",
+  "A-safe.dc.html",
+  "A-me.dc.html",
+  "A-household.dc.html"
+ ],
+ "notes": {
+  "how": {
+   "x": 0,
+   "y": -260,
+   "w": 390,
+   "text": "Tap through the first board like the app. Tabs: Today, Plan, Shop, Me; the red + is Add. Tell Nouri opens Chat; the red-flag demo link is at the bottom of Chat.",
+   "size": "m"
+  },
+  "title": {
+   "x": 550,
+   "y": -300,
+   "text": "Nouri v2 \u00b7 A \u00b7 Warm editorial",
+   "kind": "title1",
+   "maxW": 7400
+  }
+ },
+ "designSystems": []
+}

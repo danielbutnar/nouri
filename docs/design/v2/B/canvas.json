@@ -1,0 +1,196 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T12:00:00Z"
+ },
+ "title": "Nouri v2 · B · Fresh and vivid",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "B-Fresh-vivid.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · Fresh and vivid: tap through (interactive)",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "B-01-today.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "01 · Today",
+   "radius": 44
+  },
+  "B-02-today-scrolled.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "02 · Today, scrolled: meals, quiet day, tomorrow",
+   "radius": 44
+  },
+  "B-03-add.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03 · Add sheet",
+   "radius": 44
+  },
+  "B-04-guess.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04 · Nouri's guess",
+   "radius": 44
+  },
+  "B-05-portion.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05 · Portion choice",
+   "radius": 44
+  },
+  "B-06-meal.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "06 · Meal detail, numbers one tap down",
+   "radius": 44
+  },
+  "B-07-plan.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "07 · Plan",
+   "radius": 44
+  },
+  "B-08-planlen.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "08 · Plan length sheet",
+   "radius": 44
+  },
+  "B-09-swap.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "09 · Swap sheet",
+   "radius": 44
+  },
+  "B-10-recipe.dc.html": {
+   "x": 4700,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "10 · Recipe detail",
+   "radius": 44
+  },
+  "B-11-cook.dc.html": {
+   "x": 5170,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "11 · Start cooking",
+   "radius": 44
+  },
+  "B-12-shop.dc.html": {
+   "x": 5640,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "12 · Shopping list",
+   "radius": 44
+  },
+  "B-13-shop-scrolled.dc.html": {
+   "x": 6110,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "13 · Shopping: aisles and at-home items",
+   "radius": 44
+  },
+  "B-14-chat.dc.html": {
+   "x": 6580,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "14 · Chat (AI)",
+   "radius": 44
+  },
+  "B-15-emergency.dc.html": {
+   "x": 7050,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "15 · Emergency",
+   "radius": 44
+  },
+  "B-16-me.dc.html": {
+   "x": 7520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "16 · Me",
+   "radius": 44
+  },
+  "B-17-household.dc.html": {
+   "x": 7990,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "17 · Household",
+   "radius": 44
+  }
+ },
+ "order": [
+  "B-Fresh-vivid.dc.html",
+  "B-01-today.dc.html",
+  "B-02-today-scrolled.dc.html",
+  "B-03-add.dc.html",
+  "B-04-guess.dc.html",
+  "B-05-portion.dc.html",
+  "B-06-meal.dc.html",
+  "B-07-plan.dc.html",
+  "B-08-planlen.dc.html",
+  "B-09-swap.dc.html",
+  "B-10-recipe.dc.html",
+  "B-11-cook.dc.html",
+  "B-12-shop.dc.html",
+  "B-13-shop-scrolled.dc.html",
+  "B-14-chat.dc.html",
+  "B-15-emergency.dc.html",
+  "B-16-me.dc.html",
+  "B-17-household.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 470,
+   "y": -300,
+   "text": "Nouri · direction B · Fresh and vivid · every key screen",
+   "kind": "title1",
+   "maxW": 7910
+  },
+  "how": {
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "size": "m",
+   "text": "Play the first board and tap through like the app:\n- Today: tap a meal card for numbers (ranges), + for water, Not today, Tell Nouri bar opens Chat.\n- Green + in the tab bar: Add > Take a photo > shutter > Nouri's guess > That's right > bowl size > Log lunch > learned note > Done.\n- Plan: Change (3/5/7/14 days, start day), day chips, Swap on each meal, tap a meal for the recipe.\n- Recipe: servings stepper rescales grams; Start cooking.\n- Shop: store switch, tick items, sticky totals.\n- Chat: tap answers; 'Demo: send a red-flag message' opens Emergency.\n- Me: toggles, language, reminders, defaults, Household."
+  }
+ },
+ "designSystems": []
+}
