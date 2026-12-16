@@ -84,6 +84,12 @@ service cloud.firestore {
       return v is list && v.size() <= max;
     }
 
+    // Household ids are `{creator uid}_{16..64 random [A-Za-z0-9]}`. The uid guard keeps the uid
+    // from acting as regex syntax (Firebase Auth uids are alphanumeric).
+    function isHouseholdIdOf(hid, uid) {
+      return uid.matches('^[A-Za-z0-9]{1,128}$') && hid.matches('^' + uid + '_[A-Za-z0-9]{16,64}$');
+    }
+
     function isInviteCode(code) {
       return code is string && code.matches('^[A-Z2-7]{26}$');
     }
@@ -135,7 +141,13 @@ service cloud.firestore {
 
       // Create together with the creator's owner member doc in one batch (checked with existsAfter),
       // so a household never exists without an owner.
+      // The id must be `{creator uid}_{random}` (review of B1): Firestore does not delete
+      // subcollections with their parent, so if a household doc is deleted while members, eater cards
+      // or list items remain, anyone who knows the id (from an old invite, or a removed member) could
+      // otherwise re-create it as owner and read what was left. Tying the id to the creator means
+      // nobody else can ever create a household at that id.
       allow create: if signedIn()
+        && isHouseholdIdOf(hid, request.auth.uid)
         && hasShape(['name', 'createdBy', 'createdAt', 'hidePrices'], [])
         && incoming().createdBy == request.auth.uid
         && incoming().createdAt == request.time
@@ -207,7 +219,10 @@ service cloud.firestore {
             && isInviteCode(d.invite)
             && exists(invitePath(d.invite))
             && get(invitePath(d.invite)).data.householdId == hid
-            && get(invitePath(d.invite)).data.expiresAt > request.time;
+            && get(invitePath(d.invite)).data.expiresAt > request.time
+            // The person who made the invite must still be a member (review of B1): a member who
+            // left or was removed cannot use, or hand out, an invite they made earlier to get back in.
+            && exists(memberPath(hid, get(invitePath(d.invite)).data.createdBy));
         }
       }
 
@@ -287,12 +302,15 @@ service cloud.firestore {
 
     // ---------- invites ----------
     // The code is the secret (128-bit random): a signed-in user may get one code they hold, never
-    // list (no guessing by enumeration). An expired invite reads as absent to non-members, so it
-    // cannot be reused (phase spec; 0014 "Invite -> 7-day expiry").
+    // list another household's invites (no guessing by enumeration). An expired invite reads as
+    // absent to non-members, so it cannot be reused (phase spec; 0014 "Invite -> 7-day expiry").
     match /invites/{code} {
       allow get: if signedIn()
         && (resource.data.expiresAt > request.time || isMember(resource.data.householdId));
-      allow list: if false;
+      // Members may list their own household's invites, and only with a query on householdId
+      // (review of B1): removing a member must revoke the open invites they could reuse, and the
+      // owner cannot revoke what they cannot find. Everyone else still cannot list.
+      allow list: if signedIn() && isMember(resource.data.householdId);
 
       // Created by a member of that household, for at most 7 days. A 10-minute allowance covers the
       // creating device's clock running ahead of the server's (expiresAt is computed on the device).

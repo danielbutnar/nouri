@@ -59,8 +59,16 @@ describe('reading invites', () => {
     await assertFails(getDocs(query(collection(as(env, 'carol'), 'invites'), limit(1))));
     await assertFails(getDocs(query(collection(as(env, 'carol'), 'invites'), where('householdId', '==', 'h1'))));
   });
-  test('members cannot list invites either', async () => {
-    await assertFails(getDocs(query(collection(as(env, 'alice'), 'invites'), where('householdId', '==', 'h1'))));
+  test('members list their own household\'s invites, only with a householdId query (review of B1)', async () => {
+    // Needed so removing a member can revoke the open invites they could reuse.
+    const listed = await assertSucceeds(getDocs(query(collection(as(env, 'bob'), 'invites'), where('householdId', '==', 'h1'))));
+    if (listed.size !== 2) throw new Error(`expected h1's 2 invites, got ${listed.size}`);
+    await assertFails(getDocs(collection(as(env, 'alice'), 'invites')));
+    await assertFails(getDocs(query(collection(as(env, 'alice'), 'invites'), limit(5))));
+  });
+  test('a member of another household cannot list this household\'s invites', async () => {
+    await assertFails(getDocs(query(collection(as(env, 'dave'), 'invites'), where('householdId', '==', 'h1'))));
+    await assertFails(getDocs(query(collection(anon(env), 'invites'), where('householdId', '==', 'h1'))));
   });
   test('an expired invite reads as refused for a non-member', async () => {
     await assertFails(getDoc(doc(as(env, 'carol'), `invites/${CODE_EXPIRED}`)));
@@ -161,6 +169,12 @@ describe('joining', () => {
     // A member of h1 cannot use h1's invite to get into h2 either.
     await assertFails(setDoc(doc(as(env, 'bob'), 'households/h2/members/bob'), joinDoc(CODE_H1)));
   });
+  test('an invite made by someone in two households opens only the one it names', async () => {
+    // alice is also a member of h2 (one person may belong to several households).
+    await put(env, 'households/h2/members/alice', { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
+    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h2/members/carol'), joinDoc(CODE_H1)));
+    await assertSucceeds(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+  });
   test('the same invite still opens its own household', async () => {
     await assertSucceeds(setDoc(doc(as(env, 'carol'), 'households/h2/members/carol'), joinDoc(CODE_H2)));
   });
@@ -192,6 +206,27 @@ describe('joining', () => {
   test('a revoked invite no longer lets anyone join', async () => {
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), `invites/${CODE_H1}`)));
     await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+  });
+  test('a member who was removed cannot rejoin with an invite they made earlier (review of B1)', async () => {
+    const BOBS = 'BBBBBBBBBBBBBBBBBBBBBBBBB2';
+    await assertSucceeds(setDoc(doc(as(env, 'bob'), `invites/${BOBS}`), invite('bob', { expiresAt: inDays(2) })));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/bob')));
+    await assertFails(setDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), joinDoc(BOBS, { name: 'Bob', initials: 'B' })));
+    // ...nor hand it to someone else.
+    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(BOBS)));
+  });
+  test('an invite stops working when its maker leaves', async () => {
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/alice')));
+    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+  });
+  test('the owner finds and revokes a removed member\'s invites', async () => {
+    const BOBS = 'BBBBBBBBBBBBBBBBBBBBBBBBB2';
+    await assertSucceeds(setDoc(doc(as(env, 'bob'), `invites/${BOBS}`), invite('bob', { expiresAt: inDays(2) })));
+    const alice = as(env, 'alice');
+    const open = await assertSucceeds(getDocs(query(collection(alice, 'invites'), where('householdId', '==', 'h1'))));
+    for (const d of open.docs) await assertSucceeds(deleteDoc(d.ref));
+    const after = await assertSucceeds(getDocs(query(collection(alice, 'invites'), where('householdId', '==', 'h1'))));
+    if (after.size !== 0) throw new Error('invites left after revoking');
   });
   test('serverTimestamp fields satisfy the join', async () => {
     await assertSucceeds(

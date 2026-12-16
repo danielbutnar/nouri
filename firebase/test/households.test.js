@@ -14,7 +14,10 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { FORBIDDEN, anon, as, assertFails, assertSucceeds, makeEnv, member, put, seed } from './helpers.js';
+import { FORBIDDEN, anon, as, assertFails, assertSucceeds, eaterCard, makeEnv, member, put, seed } from './helpers.js';
+
+// Household ids are `{creator uid}_{random}` (review of B1).
+const H3 = 'carol_k3J9xQ2mVb7Lp4Rt';
 
 let env;
 before(async () => {
@@ -45,40 +48,67 @@ function createHousehold(db, hid, uid, { home = household(uid), owner = member('
 
 describe('create a household', () => {
   test('signed-in user creates household + own owner doc in one batch', async () => {
-    await assertSucceeds(createHousehold(as(env, 'carol'), 'h3', 'carol'));
+    await assertSucceeds(createHousehold(as(env, 'carol'), H3, 'carol'));
   });
   test('household alone (no owner doc) is refused', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { owner: null }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null }));
   });
   test('owner doc alone (no household) is refused', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: null }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: null }));
   });
   test('createdBy must be the creator', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: household('alice') }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: household('alice') }));
   });
   test('createdAt must be server time', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: household('carol', { createdAt: Timestamp.now() }) }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: household('carol', { createdAt: Timestamp.now() }) }));
   });
   test('signed-out cannot create', async () => {
-    await assertFails(createHousehold(anon(env), 'h3', 'carol'));
+    await assertFails(createHousehold(anon(env), H3, 'carol'));
   });
   test('cannot take over an existing household by "creating" it again', async () => {
     await assertFails(createHousehold(as(env, 'carol'), 'h1', 'carol'));
+    await assertSucceeds(createHousehold(as(env, 'carol'), H3, 'carol'));
+    // Not even its own creator: a create over an existing doc is refused.
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null }));
+  });
+  test('the household id must start with the creator\'s uid (review of B1)', async () => {
+    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol'));
+    await assertFails(createHousehold(as(env, 'carol'), 'alice_k3J9xQ2mVb7Lp4Rt', 'carol'));
+    await assertFails(createHousehold(as(env, 'carol'), 'carol_short', 'carol'));
+    await assertFails(createHousehold(as(env, 'carol'), 'carolx_k3J9xQ2mVb7Lp4Rt', 'carol'));
+    await assertFails(createHousehold(as(env, 'carol'), 'carol_k3J9xQ2mVb7Lp4Rt_x', 'carol'));
+  });
+  test('a uid that is not plain alphanumeric cannot act as a regex in the id check', async () => {
+    await assertFails(createHousehold(as(env, '.*'), 'alice_k3J9xQ2mVb7Lp4Rt', '.*'));
+  });
+  test('nobody can re-create a deleted household to read what was left in it (review of B1)', async () => {
+    // alice's household, deleted by its owner while bob, an eater card and a list item remain
+    // (Firestore keeps subcollections when the parent doc is deleted).
+    const AH = 'alice_Zq8Wn3Kd5Tj2Hs6F';
+    await assertSucceeds(createHousehold(as(env, 'alice'), AH, 'alice'));
+    await put(env, `households/${AH}/members/bob`, { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
+    await put(env, `households/${AH}/eaters/kid1`, { ...eaterCard('alice'), consentAt: Timestamp.now() });
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), `households/${AH}`)));
+    for (const uid of ['carol', 'dave', 'bob']) await assertFails(createHousehold(as(env, uid), AH, uid));
+    for (const uid of ['carol', 'dave']) {
+      await assertFails(getDocs(collection(as(env, uid), `households/${AH}/eaters`)));
+      await assertFails(getDocs(collection(as(env, uid), `households/${AH}/members`)));
+    }
   });
   test('cannot write an owner doc into an existing household', async () => {
     await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), member('owner')));
   });
   test('founding doc must be role owner', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { owner: member('adult') }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: member('adult') }));
   });
   for (const [field, value] of Object.entries(FORBIDDEN)) {
     test(`household doc refuses forbidden field ${field}`, async () => {
-      await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: household('carol', { [field]: value }) }));
+      await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: household('carol', { [field]: value }) }));
     });
   }
   test('household doc refuses bad name and hidePrices types', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: household('carol', { name: '' }) }));
-    await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol', { home: household('carol', { hidePrices: 'no' }) }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: household('carol', { name: '' }) }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: household('carol', { hidePrices: 'no' }) }));
   });
 });
 
