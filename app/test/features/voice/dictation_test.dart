@@ -125,4 +125,10 @@ void main() {
     final chat = ChatState(date: DateTime.utc(2026, 12, 16), typed: const ['Un măr']);
     expect(chatRecord.decode(chatRecord.encode(chat)).typed, ['Un măr']);
   });
+
+  test('the hint promises no language until the Romanian phrase test passes (l5)', () {
+    expect(dictationHintText, 'Tap the microphone on your keyboard and say what you ate.');
+    expect(dictationHintText.toLowerCase(), isNot(contains('roman')));
+    expect(dictationHintText.toLowerCase(), isNot(contains('română')));
+  });
 }
