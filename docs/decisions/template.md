@@ -9,6 +9,10 @@ One or two sentences.
 ## What matters (criteria)
 The things that decide it, most important first.
 
+## Premises (what this rests on)
+| Premise | Source | Status: verified / secondary / unresearched |
+|---|---|---|
+
 ## Options
 ### A. ...
 For / against.
