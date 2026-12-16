@@ -1,6 +1,6 @@
 # 0011. Design
 
-- **Status:** Proposed
+- **Status:** Proposed — research running (research/design/, 2026-12-16)
 - **Depends on:** 0002, 0005
 
 ## What we are deciding
