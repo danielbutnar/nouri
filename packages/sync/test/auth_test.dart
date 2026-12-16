@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -302,8 +303,64 @@ void main() {
       );
       final pending = auth.refresh();
       auth.signOut();
-      await pending;
+      // The refreshed token belongs to a session that is no longer signed in here: it is not handed out.
+      await expectLater(pending, throwsStateError);
       expect(auth.session, isNull);
+    });
+
+    test('after sign-out and a new sign-in, a refresh never hands out the previous person\'s token', () async {
+      final releaseOld = Completer<void>();
+      final refreshed = <String>[];
+      final auth = AuthClient(
+        _config,
+        session: _session(idToken: ''),
+        httpClient: MockClient((r) async {
+          if (r.url.path.endsWith('accounts:signInWithPassword')) {
+            return _json(_signInBody(uid: 'u2', id: 'id-u2', refresh: 'r-u2'));
+          }
+          final rt = r.bodyFields['refresh_token']!;
+          refreshed.add(rt);
+          if (rt == 'r-1') {
+            await releaseOld.future;
+            return _json({'id_token': 'id-u1-new', 'refresh_token': 'r-1', 'expires_in': '3600'});
+          }
+          return _json({'id_token': 'id-u2-new', 'refresh_token': 'r-u2', 'expires_in': '3600'});
+        }),
+      );
+      final oldCaller = expectLater(auth.idToken(), throwsStateError); // u1's refresh, held in flight
+      await Future<void>.delayed(Duration.zero);
+      auth.signOut();
+      await auth.signInWithPassword(email: 'bo@example.org', password: 'secret12');
+      final newToken = auth.idToken(forceRefresh: true); // must not join u1's refresh
+      releaseOld.complete();
+      expect(await newToken, 'id-u2-new');
+      await oldCaller;
+      expect(refreshed, ['r-1', 'r-u2']);
+      expect(auth.session!.uid, 'u2');
+      expect(auth.session!.idToken, 'id-u2-new');
+    });
+
+    test('accountGone from lookup or delete clears the session, as a failed refresh does', () async {
+      for (final call in <Future<Object?> Function(AuthClient)>[(a) => a.lookup(), (a) => a.deleteAccount()]) {
+        final auth = AuthClient(
+          _config,
+          session: _session(),
+          httpClient: MockClient((_) async => _error('USER_NOT_FOUND')),
+        );
+        await expectLater(
+          call(auth),
+          throwsA(isA<AuthException>().having((e) => e.kind, 'kind', AuthErrorKind.accountGone)),
+        );
+        expect(auth.session, isNull);
+      }
+      // Other failures keep the session.
+      final auth = AuthClient(
+        _config,
+        session: _session(),
+        httpClient: MockClient((_) async => _error('CREDENTIAL_TOO_OLD_LOGIN_AGAIN')),
+      );
+      await expectLater(auth.deleteAccount(), throwsA(isA<AuthException>()));
+      expect(auth.session, isNotNull);
     });
 
     test('signed out: idToken and refresh fail with StateError', () async {

@@ -234,10 +234,12 @@ class FirestoreClient {
   String get _root => config.documentsRoot;
 
   /// Validates a relative path: no leading or trailing slash, no empty segment; documents have an even number of
-  /// segments, collections an odd number.
+  /// segments, collections an odd number. Segments Firestore reserves (`.`, `..`, `__name__`-style ids) are refused
+  /// too: `.` and `..` would be resolved away in the request URL and address a different document.
   static String checkPath(String path, {required bool document}) {
     final segments = path.split('/');
-    final ok = path.isNotEmpty && segments.every((s) => s.isNotEmpty) && segments.length.isEven == document;
+    bool valid(String s) => s.isNotEmpty && s != '.' && s != '..' && !RegExp(r'^__.*__$').hasMatch(s);
+    final ok = path.isNotEmpty && segments.every(valid) && segments.length.isEven == document;
     if (!ok) throw ArgumentError.value(path, 'path', document ? 'not a document path' : 'not a collection path');
     return path;
   }

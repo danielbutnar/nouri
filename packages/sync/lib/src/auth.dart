@@ -166,7 +166,10 @@ class AuthClient {
   final StreamController<AuthSession?> _changes = StreamController<AuthSession?>.broadcast(sync: true);
 
   AuthSession? _session;
+
+  /// The refresh in flight and the session it belongs to: only callers of that same session may share it.
   Future<AuthSession>? _refreshing;
+  AuthSession? _refreshingFor;
 
   AuthClient(
     this.config, {
@@ -236,10 +239,9 @@ class AuthClient {
   }
 
   /// Sends the "verify your email" message to the signed-in person.
-  Future<void> sendEmailVerification() async {
-    final token = await idToken();
+  Future<void> sendEmailVerification() => _asSignedIn((token) async {
     await _post(config.identityToolkit('sendOobCode'), {'requestType': 'VERIFY_EMAIL', 'idToken': token});
-  }
+  });
 
   /// Sends a password reset email. An unknown address is reported as success by a real project with email
   /// enumeration protection; the emulator reports it as [AuthErrorKind.wrongCredentials].
@@ -248,8 +250,7 @@ class AuthClient {
   }
 
   /// Looks up the signed-in person (e.g. whether their email is verified yet).
-  Future<AuthUser> lookup() async {
-    final token = await idToken();
+  Future<AuthUser> lookup() => _asSignedIn((token) async {
     final body = await _post(config.identityToolkit('lookup'), {'idToken': token});
     final users = body['users'];
     if (users is! List || users.isEmpty || users.first is! Map) {
@@ -267,14 +268,29 @@ class AuthClient {
       disabled: u['disabled'] == true,
       providers: providers,
     );
-  }
+  });
 
   /// Deletes the auth account. Callers delete the person's Firestore data first (phase 5 spec, "Account
   /// deletion"); a real project may answer [AuthErrorKind.requiresRecentLogin].
-  Future<void> deleteAccount() async {
-    final token = await idToken();
+  Future<void> deleteAccount() => _asSignedIn((token) async {
     await _post(config.identityToolkit('delete'), {'idToken': token});
     _setSession(null);
+  });
+
+  /// Runs [call] with the current id token. When the server says the account is gone (deleted or disabled, e.g.
+  /// from another device), the session it was called for is cleared, as a failed refresh does.
+  Future<T> _asSignedIn<T>(Future<T> Function(String idToken) call) async {
+    final s = _session;
+    final token = await idToken();
+    try {
+      return await call(token);
+    } on AuthException catch (e) {
+      if (e.kind == AuthErrorKind.accountGone) {
+        // Compared by uid: the refresh inside idToken() may have replaced the session object.
+        if (_session != null && _session!.uid == s?.uid) _setSession(null);
+      }
+      rethrow;
+    }
   }
 
   /// A valid id token for the current session, refreshed first when it expires within [refreshMargin]. Throws
@@ -288,11 +304,24 @@ class AuthClient {
     return (await refresh()).idToken;
   }
 
-  /// Swaps the refresh token for a new id token. Concurrent calls share one request.
+  /// Swaps the refresh token for a new id token. Concurrent calls for the same session share one request; a
+  /// caller after a sign-out and a new sign-in never receives the previous person's token. When the session was
+  /// signed out or replaced while the request was in flight, this fails with [StateError] instead of handing out
+  /// a token for a session that is no longer signed in here.
   Future<AuthSession> refresh() {
     final s = _session;
     if (s == null) return Future.error(StateError('Not signed in.'));
-    return _refreshing ??= _refresh(s).whenComplete(() => _refreshing = null);
+    final pending = _refreshing;
+    if (pending != null && identical(_refreshingFor, s)) return pending;
+    late final Future<AuthSession> next;
+    next = _refresh(s).whenComplete(() {
+      if (identical(_refreshing, next)) {
+        _refreshing = null;
+        _refreshingFor = null;
+      }
+    });
+    _refreshingFor = s;
+    return _refreshing = next;
   }
 
   Future<AuthSession> _refresh(AuthSession s) async {
@@ -314,8 +343,9 @@ class AuthClient {
       refreshToken: body['refresh_token'] as String? ?? s.refreshToken,
       expiresAt: _expiry(body['expires_in']),
     );
-    // A sign-out or a different sign-in while the refresh was in flight wins.
-    if (identical(_session, s)) _setSession(next);
+    // A sign-out or a different sign-in while the refresh was in flight wins, and its token is not handed out.
+    if (!identical(_session, s)) throw StateError('Signed out while the token was being refreshed.');
+    _setSession(next);
     return next;
   }
 

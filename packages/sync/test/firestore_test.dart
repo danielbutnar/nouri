@@ -66,6 +66,20 @@ void main() {
         expect(() => fs.get(bad), throwsArgumentError, reason: bad);
       }
     });
+
+    test('refuses dot segments and reserved ids, which would address another document', () {
+      // Uri.parse resolves `..` away: users/u1/records/.. would otherwise be sent as a request for users/u1/.
+      final fs = _client((_) async => fail('no request expected'));
+      for (final bad in ['users/u1/records/..', 'users/u1/records/.', 'users/../x/y', 'users/u1/records/__name__']) {
+        expect(() => fs.get(bad), throwsArgumentError, reason: bad);
+        expect(() => fs.commit([FirestoreWrite.delete(bad)]), throwsArgumentError, reason: bad);
+      }
+      expect(() => fs.listDocuments('users/u1/..'), throwsArgumentError);
+      expect(() => fs.runQuery(parent: 'users/..', collection: 'records'), throwsArgumentError);
+      // Dots inside an id are fine.
+      expect(FirestoreClient.checkPath('users/u1/records/a.b', document: true), 'users/u1/records/a.b');
+      expect(FirestoreClient.checkPath('users/u1/records/__x', document: true), 'users/u1/records/__x');
+    });
   });
 
   group('commit', () {

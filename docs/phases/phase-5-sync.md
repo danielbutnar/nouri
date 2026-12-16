@@ -90,6 +90,15 @@ Own module `workers/push/` (phase 4 owns the model Worker; this is a separate Wo
 - The Auth emulator reveals unknown emails on password reset (`EMAIL_NOT_FOUND` → `wrongCredentials`); a live project with email enumeration protection answers success. The app must word both the same ("if an account exists, we sent an email").
 - Google in the emulator: `AuthClient.fakeGoogleIdToken(email:, sub:)` makes an unsigned token the emulator accepts (same `sub` → same account).
 
+### Review of A1 REST clients (independent reviewer, 2026-12-16)
+Checked by reading every file in `packages/sync` and rerunning everything: format and `dart analyze --fatal-infos` clean; `dart test` 54 passed, 25 emulator tests skipped with a message; `tool/firebase/emulators.sh test` 25/25 against fresh emulators; app `flutter test` 395/395 (the lockfile change breaks nothing; the app does not import `nouri_sync`, so the default build is unchanged). Fixed, each with a test that fails on the old code:
+- **A token for the wrong person after switching accounts.** Concurrent refreshes were shared regardless of session, so after sign-out and a new sign-in a refresh could join the previous person's in-flight refresh and get their id token. Now only callers of the same session share a refresh, and a refresh whose session was signed out or replaced meanwhile fails with `StateError` instead of handing out its token (before, a caller still received it and could send one more request as the signed-out person).
+- **`accountGone` outside refresh.** `lookup`, `deleteAccount` and `sendEmailVerification` answering `USER_NOT_FOUND`/`USER_DISABLED` now clear the session too, as the spec's "another device learns of it" needs.
+- **Dot segments in paths.** `Uri.parse` resolves `.`/`..`, so `get('users/u1/records/..')` was sent as a request for `users/u1/`. `checkPath` now refuses `.`, `..` and Firestore's reserved `__…__` ids.
+- **Web unverified → verified.** New `test/web_emulator_test.dart` (`@TestOn('browser')`, tag `emulator`) runs the clients compiled to JS in Chromium against the emulators: CORS, form-encoded refresh, exact `updateTime` precondition and conflict, integer round-trip, query, rules refusal. Passed 1/1 (`CHROME_EXECUTABLE=<chrome --no-sandbox wrapper> dart test -p chrome -t emulator test/web_emulator_test.dart` inside `emulators.sh exec`); CI does not run it.
+
+Still unverified: live URLs and a real Google id token (no project); `requiresRecentLogin`, `tooManyAttempts` and live 401s (mock-only); integers above 2^53 lose precision on the web (records keep data as JSON text, so not hit today); `NOURI_EMULATOR_HOST` must be a bare host, not `host:port`. `firebase/firebase.json` points at lane B's `firestore.rules`, which was not yet committed at review time: `emulators.sh` needs it in the tree.
+
 ## Shared files touched
 (filled in at the end)
 
