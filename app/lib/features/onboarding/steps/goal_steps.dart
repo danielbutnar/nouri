@@ -211,7 +211,8 @@ class RemindersStep extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final max = ref.watch(gatesProvider).maxReminders;
+    final gates = ref.watch(gatesProvider);
+    final max = gates.maxReminders;
     final chosen = ref.watch(remindersProvider);
     final controller = ref.read(settingsProvider.notifier);
     return SetupPage(
@@ -228,6 +229,13 @@ class RemindersStep extends ConsumerWidget {
           selected: chosen,
           onChanged: (n) => controller.setReminders(n),
         ),
+        if (max < maxReminders) ...[
+          const SizedBox(height: NouriSpace.x12),
+          Text(
+            reminderCapNote(gates.numbersLocks),
+            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+          ),
+        ],
         if (chosen > startRemindersPerDay) ...[
           const SizedBox(height: NouriSpace.x12),
           Text(
@@ -273,8 +281,8 @@ class DoneStep extends ConsumerWidget {
       // with its why (0015 decision 2 and criterion 3; design choice, grade C).
       if (profile.conditions.contains(Condition.bingeEating))
         'What you told Nouri about your health is kept on this phone. Binge eating switches on the eating '
-            'protections: numbers stay off, no weight-loss goal, and a note that your GP can help. Nothing else '
-            'changes because of it yet.'
+            'protections: numbers stay off, no weight-loss goal, reminders held to one a day, and a note that '
+            'your GP can help. Nothing else changes because of it yet.'
       else if (profile.conditions.isNotEmpty || profile.otherCondition.isNotEmpty)
         'What you told Nouri about your health is kept on this phone. Nothing changes because of it yet.',
       if (profile.medicines.isNotEmpty)

@@ -313,7 +313,7 @@ class _CountCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
             child: Text(
-              'Nouri keeps it to one a day for you, or none if you prefer.',
+              reminderCapNote(ref.watch(gatesProvider).numbersLocks),
               style: NouriText.caption.copyWith(color: NouriColors.textMuted),
             ),
           ),

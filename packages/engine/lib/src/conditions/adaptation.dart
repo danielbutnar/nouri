@@ -36,6 +36,56 @@ class AdaptationLine {
   final String textRo;
 }
 
+/// Why alcohol must be zero for this person, whatever goal they pick:
+/// pregnancy, breastfeeding, under 18 or liver disease (0003 part 5;
+/// research/behaviour/conditions/addiction.md "Already covered": area 01
+/// rule 12 "advise zero in pregnancy, under legal age, liver disease", and
+/// area 05 "MASLD and cirrhosis → zero"; 0003 part 7: a level-1 hard rule
+/// outranks any approach).
+enum ZeroAlcohol { pregnancy, breastfeeding, age, liverDisease }
+
+/// The first [ZeroAlcohol] reason that holds, or null.
+ZeroAlcohol? zeroAlcoholFor(Profile profile, SafetyGates gates) {
+  if (profile.asksPregnancy && profile.pregnancy == Pregnancy.pregnant) return ZeroAlcohol.pregnancy;
+  if (profile.asksPregnancy && profile.pregnancy == Pregnancy.breastfeeding) return ZeroAlcohol.breastfeeding;
+  if (gates.ageGroup == AgeGroup.minor || gates.ageGroup == AgeGroup.under16) return ZeroAlcohol.age;
+  if (profile.conditions.contains(Condition.liverDisease)) return ZeroAlcohol.liverDisease;
+  return null;
+}
+
+/// How a 0003 rule settles one change, whatever the person's switch or
+/// answers.
+enum SafetySettles {
+  /// The rule needs this change: it applies and has no switch.
+  keptOn,
+
+  /// The rule makes this change impossible or untrue: it never applies.
+  keptOff,
+}
+
+/// The changes a 0003 rule settles for [profile], by change id, so the
+/// resolver and every screen say what is really in force (0015 decision 2
+/// and criterion 3; 0003 part 7: an approach never outranks a level-1
+/// rule). Design choice, grade C.
+///
+/// - Zero alcohol ([zeroAlcoholFor]): alcohol stays out of everything, and
+///   the drink-less goal and the drinking-evening plan never apply.
+/// - No deficit allowed (any 0003 deficit block): "you can keep a deficit"
+///   is untrue, so the quit-window pause is not offered; the block already
+///   holds more.
+/// - Numbers kept off (any numbers lock; 0003 part 5 "never weight" under
+///   18): weight is not shown at all, so "weight shows only as a trend" is
+///   untrue.
+Map<String, SafetySettles> settledBySafety(Profile profile, SafetyGates gates) => {
+  if (zeroAlcoholFor(profile, gates) != null) ...{
+    'alcohol.not-at-all': SafetySettles.keptOn,
+    'alcohol.drink-less-goal': SafetySettles.keptOff,
+    'alcohol.food-before-drinks': SafetySettles.keptOff,
+  },
+  if (!gates.weightLossAllowed) 'smoking.protect-the-quit': SafetySettles.keptOff,
+  if (!gates.numbersAllowed) 'smoking.weight-trend': SafetySettles.keptOff,
+};
+
 /// A deficit paused by an approach default. The person can switch the
 /// change off. This is not a 0003 block: those are in SafetyGates and
 /// cannot be switched off here.
@@ -84,6 +134,7 @@ class Adaptation {
   }) {
     final ed = _edGate(gates);
     if (!profile.consent.conditionsAndMedicines) return Adaptation.none(gates);
+    final settled = settledBySafety(profile, gates);
     final active = <ActiveApproach>[];
     for (final approach in wave1Approaches) {
       final condition = approach.condition;
@@ -95,9 +146,11 @@ class Adaptation {
           choice: choice,
           changes: [
             for (final change in approach.changes)
-              if (change.isOnFor(choice) &&
-                  change.appliesTo(choice.answers, today) &&
-                  !(ed && _removedByEdGate(change.effectFor(choice.answers))))
+              if (settled[change.id] == SafetySettles.keptOn ||
+                  (settled[change.id] == null &&
+                      change.isOnFor(choice) &&
+                      change.appliesTo(choice.answers, today) &&
+                      !(ed && _removedByEdGate(change.effectFor(choice.answers)))))
                 change,
           ],
         ),

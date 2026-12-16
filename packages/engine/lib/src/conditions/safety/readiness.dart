@@ -139,6 +139,21 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     blockers: _app,
     missing: [_notBuilt, _notVerified, 'Medicine names are an interim list until the 0007 medicine list exists.'],
   ),
+  // Not written yet: it keys on medicines (0003 part 2.3), so it waits for
+  // the medicine classes to name insulin and the sulfonylureas.
+  SafetyRuleIds.alcoholGlucoseLoweringMedicine: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.alcoholGlucoseLoweringMedicine,
+    implementedInEngine: false,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: _app,
+    missing: [
+      'Area 05 rule 7 is not in the engine: on insulin or a sulfonylurea, alcohol gets a reminder about delayed '
+          'low blood sugar and a bedtime glucose check.',
+      _notBuilt,
+      _notVerified,
+    ],
+  ),
 };
 
 /// The safety rules each wave-1 approach depends on (0015 decision 6;
@@ -152,8 +167,14 @@ const approachSafetyRules = <Condition, List<String>>{
   // line (0015 decision 6; 0003 part 2.2).
   Condition.depression: [SafetyRuleIds.mentalHealth, SafetyRuleIds.helplinesPhoned],
   // Alcohol waits for the alcohol rules; "skip food to drink" opens the
-  // check-in (0003 part 4.4 b).
-  Condition.alcohol: [SafetyRuleIds.alcohol, SafetyRuleIds.checkIn, SafetyRuleIds.helplinesPhoned],
+  // check-in (0003 part 4.4 b); alcohol on insulin or a sulfonylurea needs
+  // area 05 rule 7 (README §3.5 safety links).
+  Condition.alcohol: [
+    SafetyRuleIds.alcohol,
+    SafetyRuleIds.checkIn,
+    SafetyRuleIds.helplinesPhoned,
+    SafetyRuleIds.alcoholGlucoseLoweringMedicine,
+  ],
   // Binge eating works inside the eating-disorder gate (README §3.6) and
   // needs the screen chosen first (0015 decision 9).
   Condition.bingeEating: [

@@ -74,8 +74,8 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
         const NouriNote(
           text:
               'What Nouri does with this today: it keeps it on this phone. Binge eating also switches on Nouri\'s '
-              'eating protections straight away: numbers stay off, no weight-loss goal, and a note that your GP '
-              'can help. No other condition changes your plan yet, because Nouri\'s approach for each one is still '
+              'eating protections straight away: numbers stay off, no weight-loss goal, reminders held to one a '
+              'day, and a note that your GP can help. No other condition changes your plan yet, because Nouri\'s approach for each one is still '
               'being built and checked. When one is ready, Nouri will show you exactly what would change and ask '
               'before switching it on.',
         ),

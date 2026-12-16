@@ -108,6 +108,7 @@ class _ApproachCard extends ConsumerWidget {
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
     final offerUpTo = ref.watch(adaptationProvider.select((a) => a.reminderOfferUpTo));
+    final settled = ref.watch(safetySettledProvider);
     final approach = approachOf(condition);
     final name = (en: approach.name, ro: approach.nameRo);
     final heading = headingName(name.of(language));
@@ -151,7 +152,14 @@ class _ApproachCard extends ConsumerWidget {
         _ChangeRow(
           condition: condition,
           change: change,
-          status: changeStatus(change, choice, today: today, eatingDisorderGate: edGate, reminderOfferUpTo: offerUpTo),
+          status: changeStatus(
+            change,
+            choice,
+            today: today,
+            eatingDisorderGate: edGate,
+            reminderOfferUpTo: offerUpTo,
+            settled: settled,
+          ),
         ),
       SettingsTapRow(
         title: ConditionsCopy.changeAnswers.of(language),
@@ -182,7 +190,7 @@ class _ChangeRow extends ConsumerWidget {
     final summary = language == Language.romanian ? change.summaryRo : change.summary;
     final because = ConditionsCopy.because(approach.name, approach.nameRo).of(language);
     final subtitle = '$because · ${statusWords(status, fixed: !change.switchable).of(language)}';
-    if (!change.switchable || status == ChangeStatus.edGate) {
+    if (!change.switchable || ruledBySafety(status)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
         child: Column(
@@ -221,10 +229,17 @@ Words statusWords(ChangeStatus status, {required bool fixed, bool preview = fals
     ChangeStatus.off => ConditionsCopy.off,
     ChangeStatus.offByDefault => ConditionsCopy.offByDefault,
     ChangeStatus.edGate => ConditionsCopy.edGate,
+    ChangeStatus.safetyOn => ConditionsCopy.safetyOn,
+    ChangeStatus.safetyOff => ConditionsCopy.safetyOff,
   };
-  if (!fixed || status == ChangeStatus.edGate) return words;
+  if (!fixed || ruledBySafety(status)) return words;
   return (en: '${words.en}. ${ConditionsCopy.fixed.en}', ro: '${words.ro}. ${ConditionsCopy.fixed.ro}');
 }
+
+/// The eating-disorder gate or another 0003 rule decides this change: no
+/// switch, and its own words.
+bool ruledBySafety(ChangeStatus status) =>
+    status == ChangeStatus.edGate || status == ChangeStatus.safetyOn || status == ChangeStatus.safetyOff;
 
 /// A condition the person reported but has not chosen an approach for.
 class _AvailableCard extends ConsumerWidget {

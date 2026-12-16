@@ -48,6 +48,12 @@ abstract final class SafetyRuleIds {
   /// (conditions README §3.8; area 11 K4).
   static const quitSmokingAntipsychoticNote = 'quit-smoking-antipsychotic-note';
 
+  /// Alcohol on insulin or a sulfonylurea: remind about delayed
+  /// hypoglycaemia and a bedtime glucose check (research/areas/
+  /// 05-clinical-conditions-symptoms.md rule 7 and A6, grade C; conditions
+  /// README §3.5; addiction.md §3 cross-links).
+  static const alcoholGlucoseLoweringMedicine = 'alcohol-glucose-lowering-medicine';
+
   static const all = [
     mentalHealth,
     alcohol,
@@ -56,6 +62,7 @@ abstract final class SafetyRuleIds {
     edGateReportedBed,
     helplinesPhoned,
     quitSmokingAntipsychoticNote,
+    alcoholGlucoseLoweringMedicine,
   ];
 }
 

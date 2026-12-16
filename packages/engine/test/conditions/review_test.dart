@@ -98,8 +98,19 @@ Map<String, bool> flags(Dimensions d) => {
   'alcoholAbsent': d.foodRange.alcoholAbsent,
 };
 
+/// [a]'s dimensions with a 0003 deficit block counted as the deficit pause
+/// it replaces (settledBySafety; as in adaptation_test.dart).
+Dimensions withGateBlocks(Adaptation a) => a.gates.weightLossAllowed
+    ? a.dimensions
+    : Dimensions.combine([
+        a.dimensions,
+        const Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
+      ], eatingDisorderGate: a.eatingDisorderGate);
+
 /// [more] keeps everything [fewer] has, on every dimension.
-void expectSuperset(Dimensions more, Dimensions fewer, String reason) {
+/// [deficitBlocked]: a 0003 deficit block holds in [more], so the
+/// quit-window pause it replaces is not needed.
+void expectSuperset(Dimensions more, Dimensions fewer, String reason, {bool deficitBlocked = false}) {
   final m = flags(more);
   for (final e in flags(fewer).entries) {
     if (e.value) expect(m[e.key], isTrue, reason: '$reason: ${e.key}');
@@ -112,7 +123,7 @@ void expectSuperset(Dimensions more, Dimensions fewer, String reason) {
   expect(more.reward.ringEnoughDays ?? 7, lessThanOrEqualTo(fewer.reward.ringEnoughDays ?? 7), reason: reason);
   expect(more.tone.keys, containsAll(fewer.tone.keys), reason: '$reason: banned words');
   expect(more.bodySignals.doseAnchors, containsAll(fewer.bodySignals.doseAnchors), reason: '$reason: anchors');
-  if (fewer.bodySignals.quitWindowEnds case final end?) {
+  if (fewer.bodySignals.quitWindowEnds case final end? when !deficitBlocked) {
     expect(more.bodySignals.quitWindowEnds, isNotNull, reason: '$reason: quit window');
     expect(more.bodySignals.quitWindowEnds!.isBefore(end), isFalse, reason: '$reason: quit window');
   }
@@ -239,18 +250,30 @@ void main() {
           // A reported binge-eating disorder always brings the gate.
           if (conditions.contains(Condition.bingeEating)) expect(a.eatingDisorderGate, isTrue, reason: reason);
 
-          // Every active change is on for the person and applies today; a
-          // fixed change that applies is never missing.
+          // Every active change is on for the person and applies today, or
+          // a 0003 rule holds it on; one a 0003 rule keeps off never
+          // applies; a fixed change that applies is never missing.
+          final settled = settledBySafety(p, gates);
           for (final active in a.active) {
             final ids = {for (final c in active.changes) c.id};
             for (final c in active.approach.changes) {
               final applies = c.appliesTo(active.choice.answers, today);
-              if (ids.contains(c.id)) {
+              if (settled[c.id] == SafetySettles.keptOn) {
+                expect(ids, contains(c.id), reason: '$reason ${c.id}');
+              } else if (settled[c.id] == SafetySettles.keptOff) {
+                expect(ids, isNot(contains(c.id)), reason: '$reason ${c.id}');
+              } else if (ids.contains(c.id)) {
                 expect(c.isOnFor(active.choice) && applies, isTrue, reason: '$reason ${c.id}');
               } else if (!c.switchable && applies) {
                 fail('fixed change ${c.id} missing: $reason');
               }
             }
+          }
+
+          // Zero alcohol (0003 part 5): alcohol stays out of everything.
+          if (conditions.contains(Condition.alcohol) && zeroAlcoholFor(p, gates) != null) {
+            expect(a.dimensions.foodRange.alcoholAbsent, isTrue, reason: reason);
+            expect(a.dimensions.planning.foodBeforeDrinks, isFalse, reason: reason);
           }
 
           // One line per applied change, each naming what the person told Nouri.
@@ -270,9 +293,13 @@ void main() {
             final more = results[mask | (1 << i)]!;
             final fewer = results[mask]!;
             final reason = '${subset(mask)} + ${five[i]} $s';
-            expectSuperset(more.dimensions, fewer.dimensions, reason);
-            expect(more.dimensions.isAtLeastAsProtectiveAs(fewer.dimensions), isTrue, reason: reason);
-            if (fewer.deficitPaused != null) expect(more.deficitPaused, isNotNull, reason: reason);
+            // A 0003 deficit block counts as the pause it replaces.
+            final moreHeld = withGateBlocks(more);
+            expectSuperset(moreHeld, fewer.dimensions, reason, deficitBlocked: !more.gates.weightLossAllowed);
+            expect(moreHeld.isAtLeastAsProtectiveAs(fewer.dimensions), isTrue, reason: reason);
+            if (fewer.deficitPaused != null) {
+              expect(more.deficitPaused != null || !more.gates.weightLossAllowed, isTrue, reason: reason);
+            }
             if (!fewer.deficitByDefault) expect(more.deficitByDefault, isFalse, reason: reason);
             if (more.numbersShown(true)) expect(fewer.numbersShown(true), isTrue, reason: reason);
           }

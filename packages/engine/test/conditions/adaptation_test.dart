@@ -103,13 +103,26 @@ Adaptation resolve(Set<Condition> conditions, Variant v, {Set<Condition>? enable
   );
 }
 
+/// [a]'s dimensions with a 0003 deficit block counted as the deficit pause
+/// it replaces: a blocked deficit holds more than a paused one, so the
+/// quit-window pause is not offered under a block (settledBySafety).
+Dimensions withGateBlocks(Adaptation a) => a.gates.weightLossAllowed
+    ? a.dimensions
+    : Dimensions.combine([
+        a.dimensions,
+        const Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
+      ], eatingDisorderGate: a.eatingDisorderGate);
+
 /// Every protective output of [more] is at least as protective as [fewer].
 void expectAtLeastAsProtective(Adaptation more, Adaptation fewer, String reason) {
-  final m = more.dimensions;
+  final m = withGateBlocks(more);
   final f = fewer.dimensions;
   expect(m.goal.pace.index, greaterThanOrEqualTo(f.goal.pace.index), reason: '$reason: goal pace');
   expect(m.feedback.form.index, greaterThanOrEqualTo(f.feedback.form.index), reason: '$reason: feedback form');
-  if (fewer.deficitPaused != null) expect(more.deficitPaused, isNotNull, reason: '$reason: deficit paused');
+  // A 0003 deficit block replaces the approach pause: it holds more.
+  if (fewer.deficitPaused != null) {
+    expect(more.deficitPaused != null || !more.gates.weightLossAllowed, isTrue, reason: '$reason: deficit paused');
+  }
   if (!fewer.deficitByDefault) expect(more.deficitByDefault, isFalse, reason: '$reason: deficit by default');
   if (more.numbersShown(true)) expect(fewer.numbersShown(true), isTrue, reason: '$reason: numbers shown');
   if (f.foodRange.alcoholAbsent) expect(m.foodRange.alcoholAbsent, isTrue, reason: '$reason: alcohol absent');
@@ -433,6 +446,109 @@ void main() {
       expect(a.reminderOfferUpTo, 1);
       expect(a.numbersShown(true), isFalse);
       expect(a.deficitByDefault, isFalse);
+    });
+  });
+
+  group('0003 rules settle changes first (0003 parts 5 and 7)', () {
+    Adaptation resolveFor(Profile profile, ApproachState state) => Adaptation.resolve(
+      profile: profile,
+      gates: SafetyGates.of(profile, today),
+      state: state,
+      enabled: five.toSet(),
+      today: today,
+    );
+
+    final alcohol = person(conditions: {Condition.alcohol});
+    final zeroAlcohol = <String, Profile>{
+      'pregnant': alcohol.copyWith(pregnancy: Pregnancy.pregnant),
+      'breastfeeding': alcohol.copyWith(pregnancy: Pregnancy.breastfeeding),
+      'aged 17': alcohol.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+      'liver disease': alcohol.copyWith(conditions: {Condition.alcohol, Condition.liverDisease}),
+    };
+
+    test('zero alcohol: "drink less" never applies, alcohol stays out, whatever the goal or switches', () {
+      for (final MapEntry(key: who, value: profile) in zeroAlcohol.entries) {
+        expect(zeroAlcoholFor(profile, SafetyGates.of(profile, today)), isNotNull, reason: who);
+        for (final goal in [AlcoholGoal.drinkLess, AlcoholGoal.notAtAll, null]) {
+          for (final off in [
+            const <String>{},
+            const {'alcohol.not-at-all'},
+          ]) {
+            final a = resolveFor(
+              profile,
+              ApproachState({
+                Condition.alcohol: ApproachChoice(
+                  startedOn: daysAgo(30),
+                  offChanges: off,
+                  answers: InsideAnswers(alcoholGoal: goal),
+                ),
+              }),
+            );
+            final ids = [for (final l in a.lines) l.changeId];
+            final reason = '$who, $goal, off $off';
+            expect(a.dimensions.foodRange.alcoholAbsent, isTrue, reason: reason);
+            expect(a.dimensions.planning.foodBeforeDrinks, isFalse, reason: reason);
+            expect(ids, contains('alcohol.not-at-all'), reason: reason);
+            expect(ids, isNot(contains('alcohol.drink-less-goal')), reason: reason);
+            expect(ids, isNot(contains('alcohol.food-before-drinks')), reason: reason);
+          }
+        }
+      }
+    });
+
+    test('an adult without those reasons keeps "drink less"', () {
+      expect(zeroAlcoholFor(alcohol, SafetyGates.of(alcohol, today)), isNull);
+      final a = resolveFor(
+        alcohol,
+        ApproachState({
+          Condition.alcohol: ApproachChoice(
+            startedOn: daysAgo(30),
+            answers: const InsideAnswers(alcoholGoal: AlcoholGoal.drinkLess),
+          ),
+        }),
+      );
+      expect(a.dimensions.foodRange.alcoholAbsent, isFalse);
+      expect([
+        for (final l in a.lines) l.changeId,
+      ], containsAll(['alcohol.drink-less-goal', 'alcohol.food-before-drinks']));
+    });
+
+    test('quitting smoking under a 0003 deficit block or numbers lock claims no deficit and no weight trend', () {
+      final smoking = ApproachState({
+        Condition.quittingSmoking: ApproachChoice(
+          startedOn: daysAgo(30),
+          answers: InsideAnswers(quitDate: daysAgo(10)),
+        ),
+      });
+      final base = person(conditions: {Condition.quittingSmoking});
+      final blocked = <String, Profile>{
+        'binge eating': base.copyWith(conditions: {Condition.quittingSmoking, Condition.bingeEating}),
+        'positive screen': person(conditions: {Condition.quittingSmoking}, edGate: true),
+        'aged 17': base.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+        'pregnant': base.copyWith(pregnancy: Pregnancy.pregnant),
+        'BMI under 18.5': base.copyWith(weightKg: 55),
+      };
+      for (final MapEntry(key: who, value: profile) in blocked.entries) {
+        final gates = SafetyGates.of(profile, today);
+        final a = resolveFor(profile, smoking);
+        final ids = [for (final l in a.lines) l.changeId];
+        expect(gates.weightLossAllowed, isFalse, reason: who);
+        expect(ids, isNot(contains('smoking.protect-the-quit')), reason: who);
+        expect(settledBySafety(profile, gates)['smoking.protect-the-quit'], SafetySettles.keptOff, reason: who);
+        expect(a.deficitByDefault, isFalse, reason: who);
+        expect(ids.contains('smoking.weight-trend'), gates.numbersAllowed, reason: who);
+      }
+      final a = resolveFor(base, smoking);
+      expect([for (final l in a.lines) l.changeId], containsAll(['smoking.protect-the-quit', 'smoking.weight-trend']));
+      expect(settledBySafety(base, SafetyGates.of(base, today)), isEmpty);
+    });
+
+    test('ADHD dose anchors apply only once a time is set', () {
+      final change = adhdApproach.change('adhd.dose-anchors')!;
+      expect(change.appliesTo(const InsideAnswers(takesStimulant: true), today), isFalse);
+      expect(change.appliesTo(const InsideAnswers(takesStimulant: true, doseMinute: 8 * 60), today), isTrue);
+      expect(change.appliesTo(const InsideAnswers(takesStimulant: true, wearOffMinute: 16 * 60), today), isTrue);
+      expect(change.appliesTo(const InsideAnswers(takesStimulant: false, doseMinute: 8 * 60), today), isFalse);
     });
   });
 }

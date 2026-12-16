@@ -191,6 +191,7 @@ class Profile {
     this.limits = const [],
     this.noLimits = false,
     this.eatingScreen,
+    this.eatingProtectionsKept = false,
     this.goals = const {},
     this.whys = const {},
     this.activity,
@@ -233,6 +234,15 @@ class Profile {
   final List<ClinicianLimit> limits;
   final bool noLimits;
   final EatingScreen? eatingScreen;
+
+  /// A binge-eating disorder was reported, then the "conditions and
+  /// medicines" consent was withdrawn: the condition is gone, and the
+  /// eating protections it switched on stay (0003 part 7: protections are
+  /// tightened, never loosened; a reported BED is an eating-disorder answer,
+  /// gates.dart). Like the eating-questions answers, this safety answer is
+  /// always kept. It names no condition. Lifting it is open for Daniel, as
+  /// for a retake (0003 part 4).
+  final bool eatingProtectionsKept;
   final Set<Goal> goals;
   final Set<Why> whys;
   final Activity? activity;
@@ -270,6 +280,7 @@ class Profile {
     List<ClinicianLimit>? limits,
     bool? noLimits,
     EatingScreen? eatingScreen,
+    bool? eatingProtectionsKept,
     Set<Goal>? goals,
     Set<Why>? whys,
     Activity? activity,
@@ -295,6 +306,7 @@ class Profile {
     limits: limits ?? this.limits,
     noLimits: noLimits ?? this.noLimits,
     eatingScreen: eatingScreen ?? this.eatingScreen,
+    eatingProtectionsKept: eatingProtectionsKept ?? this.eatingProtectionsKept,
     goals: goals ?? this.goals,
     whys: whys ?? this.whys,
     activity: activity ?? this.activity,
@@ -305,8 +317,11 @@ class Profile {
   /// This profile without the body answers (consent withdrawn).
   Profile withoutBody() => _rebuild(heightCm: null, weightKg: null);
 
-  /// This profile without conditions, medicines and limits (consent withdrawn).
+  /// This profile without conditions, medicines and limits (consent
+  /// withdrawn). A reported binge-eating disorder leaves its eating
+  /// protections on ([eatingProtectionsKept]).
   Profile withoutConditionsAndMedicines() => _rebuild(
+    eatingProtectionsKept: eatingProtectionsKept || conditions.contains(Condition.bingeEating),
     conditions: const {},
     otherCondition: '',
     medicines: const [],
@@ -329,6 +344,7 @@ class Profile {
     bool? noMedicines,
     List<ClinicianLimit>? limits,
     bool? noLimits,
+    bool? eatingProtectionsKept,
   }) => Profile(
     name: name,
     birthDate: birthDate,
@@ -349,6 +365,7 @@ class Profile {
     limits: limits ?? this.limits,
     noLimits: noLimits ?? this.noLimits,
     eatingScreen: eatingScreen,
+    eatingProtectionsKept: eatingProtectionsKept ?? this.eatingProtectionsKept,
     goals: goals,
     whys: whys,
     activity: activity,
@@ -387,6 +404,7 @@ class Profile {
         'history': s.history.name,
         'restrictsForOtherReasons': s.restrictsForOtherReasons,
       },
+    if (eatingProtectionsKept) 'eatingProtectionsKept': true,
     'goals': [for (final g in goals) g.name],
     'whys': [for (final w in whys) w.name],
     'activity': ?activity?.name,
@@ -438,6 +456,7 @@ class Profile {
               history: one(EatingDisorderHistory.values, screen['history']) ?? EatingDisorderHistory.ratherNotSay,
               restrictsForOtherReasons: screen['restrictsForOtherReasons'] as bool? ?? false,
             ),
+      eatingProtectionsKept: json['eatingProtectionsKept'] as bool? ?? false,
       goals: many(Goal.values, json['goals']),
       whys: many(Why.values, json['whys']),
       activity: one(Activity.values, json['activity']),

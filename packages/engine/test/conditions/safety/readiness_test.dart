@@ -26,6 +26,11 @@ void main() {
     }
     expect(approachSafetyRules[Condition.depression], contains(SafetyRuleIds.mentalHealth));
     expect(approachSafetyRules[Condition.alcohol], contains(SafetyRuleIds.alcohol));
+    // README §3.5: alcohol on insulin or a sulfonylurea -> area 05 rule 7.
+    expect(approachSafetyRules[Condition.alcohol], contains(SafetyRuleIds.alcoholGlucoseLoweringMedicine));
+    expect(alcoholApproach.safetyRules, contains(ApproachRuleIds.alcoholGlucoseLoweringMedicine));
+    expect(safetyReadiness[SafetyRuleIds.alcoholGlucoseLoweringMedicine]!.implementedInEngine, isFalse);
+    expect(missingFor(Condition.alcohol).any((line) => line.contains('rule 7')), isTrue);
     expect(approachSafetyRules[Condition.bingeEating], contains(SafetyRuleIds.edGateReportedBed));
     expect(approachSafetyRules[Condition.bingeEating], contains(SafetyRuleIds.bingeEatingScreen));
   });

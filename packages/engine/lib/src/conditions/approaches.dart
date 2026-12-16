@@ -43,6 +43,10 @@ abstract final class ApproachRuleIds {
   /// Quitting smoking on clozapine or olanzapine: "tell your prescriber"
   /// (area 11 K4).
   static const quitSmokingAntipsychoticNote = 'quit-smoking-antipsychotic-note';
+
+  /// Alcohol on insulin or a sulfonylurea: delayed hypoglycaemia (area 05
+  /// rule 7; README §3.5).
+  static const alcoholGlucoseLoweringMedicine = 'alcohol-glucose-lowering-medicine';
 }
 
 /// Every safety rule id an approach may name.
@@ -54,6 +58,7 @@ const safetyRuleIds = <String>[
   ApproachRuleIds.edGateReportedBed,
   ApproachRuleIds.helplinesPhoned,
   ApproachRuleIds.quitSmokingAntipsychoticNote,
+  ApproachRuleIds.alcoholGlucoseLoweringMedicine,
 ];
 
 /// When a change applies, from the inside answers and today's date.
@@ -171,7 +176,11 @@ class ConditionApproach {
 // offer of 1, because no approach may be used to raise engagement (0003
 // part 2.3; behaviour/05 S8). Design choice, grade C.
 bool _wantsThree(InsideAnswers a, DateTime today) => a.wantsUpToThree == true;
-bool _onStimulant(InsideAnswers a, DateTime today) => a.takesStimulant == true;
+// On medicine and at least one time set: with no time there is no anchor,
+// so nothing is in force yet (0015 decision 2 and criterion 3; design
+// choice, grade C).
+bool _onStimulantWithTimes(InsideAnswers a, DateTime today) =>
+    a.takesStimulant == true && _doseAnchors(a).bodySignals.doseAnchors.isNotEmpty;
 bool _lowPeriod(InsideAnswers a, DateTime today) => a.lowPeriodActive(today);
 bool _appetiteLess(InsideAnswers a, DateTime today) => a.appetite == Appetite.less;
 bool _drinkLess(InsideAnswers a, DateTime today) => a.alcoholGoal == AlcoholGoal.drinkLess;
@@ -276,7 +285,7 @@ const adhdApproach = ConditionApproach(
       summaryRo: 'În zilele cu medicament: micul dejun înainte de doza obișnuită și o masă când trece efectul. Tu alegi ambele ore.',
       effect: Dimensions(),
       fromAnswers: _doseAnchors,
-      appliesWhen: _onStimulant,
+      appliesWhen: _onStimulantWithTimes,
       evidence: [
         Evidence(file: _adhd, ref: '[H10]', grade: Grade.a, note: 'stimulants cut appetite in children'),
         Evidence(file: _adhd, ref: '[H12]', grade: Grade.b, note: 'stimulants cut appetite in adults'),
@@ -537,8 +546,14 @@ const alcoholApproach = ConditionApproach(
     ),
   ],
   // Alcohol red flags first; "skip food to drink" goes to the 4.4
-  // check-in; an alcohol line only once phoned (README §5).
-  safetyRules: [ApproachRuleIds.alcoholRedFlags, ApproachRuleIds.checkIn44, ApproachRuleIds.helplinesPhoned],
+  // check-in; an alcohol line only once phoned (README §5); alcohol on
+  // insulin or a sulfonylurea needs area 05 rule 7 (README §3.5).
+  safetyRules: [
+    ApproachRuleIds.alcoholRedFlags,
+    ApproachRuleIds.checkIn44,
+    ApproachRuleIds.helplinesPhoned,
+    ApproachRuleIds.alcoholGlucoseLoweringMedicine,
+  ],
   changes: [
     ApproachChange(
       id: 'alcohol.drink-less-goal',

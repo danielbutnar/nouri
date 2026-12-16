@@ -35,6 +35,7 @@ void main() {
       'ed-gate-reported-bed',
       'helplines-phoned',
       'quit-smoking-antipsychotic-note',
+      'alcohol-glucose-lowering-medicine',
     ]);
   });
 

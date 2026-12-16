@@ -33,7 +33,7 @@ import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import 'adapts_entry.dart';
-import 'adapts_screen.dart' show statusWords;
+import 'adapts_screen.dart' show ruledBySafety, statusWords;
 import 'approaches_state.dart';
 import 'conditions_copy.dart';
 
@@ -94,6 +94,8 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
     final offerUpTo = draftReminderOfferUpTo(ref, widget.condition, _draft);
+    final settled = ref.watch(safetySettledProvider);
+    final zeroAlcohol = ref.watch(zeroAlcoholProvider);
     final approach = _approach;
     final name = language == Language.romanian ? approach.nameRo : approach.name;
     final emergency = shippableHelplines(today).firstWhere((l) => l.purpose == HelplinePurpose.emergency);
@@ -122,6 +124,7 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
                 _QuestionRow(
                   question: question,
                   answers: _draft.answers,
+                  zeroAlcohol: zeroAlcohol,
                   language: language,
                   today: today,
                   saidNoLowPeriod: _saidNoLowPeriod,
@@ -150,6 +153,7 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
                   today: today,
                   eatingDisorderGate: edGate,
                   reminderOfferUpTo: offerUpTo,
+                  settled: settled,
                 ),
                 language: language,
                 onChanged: (on) => _toggle(change, on: on),
@@ -203,7 +207,7 @@ class _PreviewChangeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = language == Language.romanian ? change.summaryRo : change.summary;
     final words = statusWords(status, fixed: !change.switchable, preview: true);
-    if (!change.switchable || status == ChangeStatus.edGate) {
+    if (!change.switchable || ruledBySafety(status)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
         child: Column(
@@ -227,6 +231,7 @@ class _QuestionRow extends StatelessWidget {
   const _QuestionRow({
     required this.question,
     required this.answers,
+    required this.zeroAlcohol,
     required this.language,
     required this.today,
     required this.saidNoLowPeriod,
@@ -238,6 +243,9 @@ class _QuestionRow extends StatelessWidget {
   final bool saidNoLowPeriod;
   final VoidCallback onSaidNoLowPeriod;
   final InsideAnswers answers;
+
+  /// Alcohol must be zero (0003 part 5): "Drink less" is not offered.
+  final ZeroAlcohol? zeroAlcohol;
   final Language language;
   final DateTime today;
   final ValueChanged<InsideAnswers> onChanged;
@@ -307,11 +315,14 @@ class _QuestionRow extends StatelessWidget {
         ),
       ],
       'alcohol.goal' => [
-        NouriSegmented<AlcoholGoal?>(
-          segments: [for (final g in AlcoholGoal.values) (g, _w(ConditionsCopy.alcoholGoal[g]!))],
-          selected: answers.alcoholGoal,
-          onChanged: (v) => onChanged(answers.copyWith(alcoholGoal: v)),
-        ),
+        if (zeroAlcohol case final reason?)
+          Text(_w(ConditionsCopy.zeroAlcohol(reason)), style: NouriText.body.copyWith(color: NouriColors.textSecondary))
+        else
+          NouriSegmented<AlcoholGoal?>(
+            segments: [for (final g in AlcoholGoal.values) (g, _w(ConditionsCopy.alcoholGoal[g]!))],
+            selected: answers.alcoholGoal,
+            onChanged: (v) => onChanged(answers.copyWith(alcoholGoal: v)),
+          ),
       ],
       'smoking.quit-date' => [
         _DateRow(

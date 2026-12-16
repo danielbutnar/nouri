@@ -32,6 +32,12 @@ Profile reporting(Set<Condition> conditions, {bool consented = true}) => demoPro
   conditions: consented ? conditions : const {},
 );
 
+/// A stored profile with consent off that still holds [conditions]: only
+/// the consent check stands between it and the approaches (ProfileController
+/// would strip them, so this is stored directly).
+Profile reportedWithoutConsent(Set<Condition> conditions) =>
+    demoProfile().copyWith(consent: const Consent(conditionsAndMedicines: false), conditions: conditions);
+
 /// A store with [profile], [approaches] and [settings] saved.
 MemoryUserDataRepository storeFor(Profile profile, {ApproachState? approaches, Settings? settings}) {
   final store = MemoryUserDataRepository();

@@ -305,7 +305,19 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
         if (before.body && !_consent.body) 'height and weight',
         if (before.conditionsAndMedicines && !_consent.conditionsAndMedicines) 'conditions, medicines and limits',
       ];
-      if (removed.isNotEmpty) ref.read(toastProvider.notifier).show('Removed from this phone: ${joinAnd(removed)}.');
+      // A reported binge eating leaves its eating protections on
+      // (Profile.eatingProtectionsKept; 0003 part 7), and the toast says so:
+      // every change visible with its why (0015 decision 2 and criterion 3;
+      // design choice, grade C).
+      final kept = !profile.eatingProtectionsKept && ref.read(profileProvider).eatingProtectionsKept;
+      if (removed.isNotEmpty) {
+        ref
+            .read(toastProvider.notifier)
+            .show(
+              'Removed from this phone: ${joinAnd(removed)}.'
+              '${kept ? ' The eating protections stay on.' : ''}',
+            );
+      }
     }
     continueFrom(context, ref, SetupStep.consent, editing: widget.editing);
   }

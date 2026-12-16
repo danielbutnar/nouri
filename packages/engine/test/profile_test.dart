@@ -165,7 +165,8 @@ void main() {
       for (final profile in [
         bed(),
         bed(eating: retaken),
-        bed(consent: false),
+        // The app's withdrawal path (ProfileController.save).
+        bed().copyWith(consent: const Consent()).withoutConditionsAndMedicines(),
         bed().copyWith(goals: {Goal.loseWeight}),
         bed().copyWith(conditions: {Condition.bingeEating, Condition.adhd, Condition.depression}),
       ]) {
@@ -174,6 +175,25 @@ void main() {
         expect(gates.weightLossAllowed, isFalse);
         expect(gates.suggestGp, isTrue);
       }
+    });
+
+    test('withdrawing the conditions consent deletes the report but keeps its protections', () {
+      final withdrawn = bed(eating: screen()).copyWith(consent: const Consent()).withoutConditionsAndMedicines();
+      expect(withdrawn.conditions, isEmpty);
+      expect(withdrawn.eatingProtectionsKept, isTrue);
+      final gates = SafetyGates.of(withdrawn, today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+      // Stored and read back, and kept through consent given again.
+      final again = Profile.fromJson(withdrawn.toJson()).copyWith(consent: const Consent(conditionsAndMedicines: true));
+      expect(again.eatingProtectionsKept, isTrue);
+      expect(SafetyGates.of(again, today).weightLossAllowed, isFalse);
+      // Nothing is kept without a reported binge-eating disorder.
+      final other = adult().copyWith(conditions: {Condition.adhd}).withoutConditionsAndMedicines();
+      expect(other.eatingProtectionsKept, isFalse);
+      expect(other.toJson().containsKey('eatingProtectionsKept'), isFalse);
     });
 
     test('only stops once it is no longer reported', () {

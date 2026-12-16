@@ -190,7 +190,12 @@ class _TalkCard extends ConsumerWidget {
                   spacing: NouriSpace.x2,
                   children: [
                     Text('Reminders', style: NouriText.bodyStrong),
-                    Text(_reminderLabels[reminders], style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                    Text(
+                      gates.maxReminders < maxReminders
+                          ? '${_reminderLabels[reminders]} · one a day at most ${reminderCapReason(gates.numbersLocks)}'
+                          : _reminderLabels[reminders],
+                      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                    ),
                   ],
                 ),
               ),

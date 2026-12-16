@@ -78,6 +78,33 @@ abstract final class ConditionsCopy {
     ro: 'Rămâne oprit: ce i-ai spus lui Nouri despre mâncare are prioritate',
   );
 
+  // A 0003 rule settles the change (settledBySafety; 0003 part 7: a
+  // level-1 rule outranks any approach; 0015 decision 2 and criterion 3;
+  // design choice, grade C).
+  static const safetyOn = (
+    en: 'In use now: a safety rule asks for it',
+    ro: 'Folosit acum: o regulă de siguranță o cere',
+  );
+  static const safetyOff = (
+    en: 'Kept off: a safety rule comes first',
+    ro: 'Rămâne oprit: o regulă de siguranță are prioritate',
+  );
+
+  /// The alcohol goal when alcohol must be zero ([ZeroAlcohol]; 0003 part
+  /// 5; addiction.md "Already covered", area 01 rule 12).
+  static Words zeroAlcohol(ZeroAlcohol reason) {
+    final (en, ro) = switch (reason) {
+      ZeroAlcohol.pregnancy => ('in pregnancy', 'în sarcină'),
+      ZeroAlcohol.breastfeeding => ('while breastfeeding', 'cât alăptezi'),
+      ZeroAlcohol.age => ('under 18', 'sub 18 ani'),
+      ZeroAlcohol.liverDisease => ('with liver disease', 'cu o boală de ficat'),
+    };
+    return (
+      en: 'Not at all. "Drink less" is not offered $en: no amount of alcohol is advised then.',
+      ro: 'Deloc. „Mai puțin” nu se oferă $ro: atunci nu se recomandă deloc alcool.',
+    );
+  }
+
   static const changeAnswers = (en: 'Change your answers', ro: 'Schimbă răspunsurile');
   static const stillUseful = (en: 'Is this still useful?', ro: 'Încă te ajută?');
   static const keep = (en: 'Keep it', ro: 'Îl păstrez');

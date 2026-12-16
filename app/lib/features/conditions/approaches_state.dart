@@ -167,6 +167,17 @@ int draftReminderOfferUpTo(WidgetRef ref, Condition condition, ApproachChoice dr
   today: ref.watch(currentDateProvider),
 ).reminderOfferUpTo;
 
+/// The changes a 0003 rule settles for this person ([settledBySafety]):
+/// the screens show them as the rule holds them, with no switch.
+final safetySettledProvider = Provider<Map<String, SafetySettles>>(
+  (ref) => settledBySafety(ref.watch(profileProvider), ref.watch(gatesProvider)),
+);
+
+/// Why alcohol must be zero for this person ([zeroAlcoholFor]), or null.
+final zeroAlcoholProvider = Provider<ZeroAlcohol?>(
+  (ref) => zeroAlcoholFor(ref.watch(profileProvider), ref.watch(gatesProvider)),
+);
+
 /// Where one change stands for the person, for the preview and the "How
 /// Nouri adapts to you" screen (README §7.2 and §7.4).
 enum ChangeStatus {
@@ -190,6 +201,14 @@ enum ChangeStatus {
   /// Taken away by the eating-disorder gate, whatever the switch says
   /// (0003 part 4; README §3.6 and §4 D10).
   edGate,
+
+  /// Held on by a 0003 rule, whatever the switch or answers say (zero
+  /// alcohol; [SafetySettles.keptOn]).
+  safetyOn,
+
+  /// Kept off by a 0003 rule, whatever the switch or answers say: the rule
+  /// makes it impossible or untrue ([SafetySettles.keptOff]).
+  safetyOff,
 }
 
 /// [change]'s status under [choice] on [today]. Matches what
@@ -198,16 +217,26 @@ enum ChangeStatus {
 /// [reminderOfferUpTo] (the merged [Adaptation.reminderOfferUpTo]), a
 /// change offering more reminders than that is held back, not "in use"
 /// (0015 decision 2 and criterion 3: say what is really in force; design
-/// choice, grade C).
+/// choice, grade C). [settled] ([safetySettledProvider]) comes after the
+/// eating-disorder gate and before the person's switch, as in the
+/// resolver.
 ChangeStatus changeStatus(
   ApproachChange change,
   ApproachChoice choice, {
   required DateTime today,
   required bool eatingDisorderGate,
   int? reminderOfferUpTo,
+  Map<String, SafetySettles> settled = const {},
 }) {
   final effect = change.effectFor(choice.answers);
   if (eatingDisorderGate && effect.foodRange.triggerFoodDistance) return ChangeStatus.edGate;
+  switch (settled[change.id]) {
+    case SafetySettles.keptOn:
+      return ChangeStatus.safetyOn;
+    case SafetySettles.keptOff:
+      return ChangeStatus.safetyOff;
+    case null:
+  }
   if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
   if (!change.appliesTo(choice.answers, today)) return ChangeStatus.onWhenFits;
   if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;

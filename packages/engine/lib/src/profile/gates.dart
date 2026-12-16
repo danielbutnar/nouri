@@ -101,9 +101,11 @@ class SafetyGates {
     // forces numbers off, blocks deficits and gets the GP note (0003 parts
     // 4.1–4.3; research/behaviour/conditions/README.md §3.6; 0015
     // decision 3). It holds whatever the screen says, for as long as it is
-    // reported. A clinician-set target may later lift the deficit block
-    // (0003 part 7, level 1b); that path is not built.
-    final reportedBingeEating = profile.conditions.contains(Condition.bingeEating);
+    // reported, and after the conditions consent is withdrawn
+    // (Profile.eatingProtectionsKept): a privacy switch never lifts it. A
+    // clinician-set target may later lift the deficit block (0003 part 7,
+    // level 1b); that path is not built.
+    final reportedBingeEating = profile.conditions.contains(Condition.bingeEating) || profile.eatingProtectionsKept;
     final eatingAnswers =
         reportedBingeEating || (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
     final young = group == AgeGroup.minor || group == AgeGroup.under16;

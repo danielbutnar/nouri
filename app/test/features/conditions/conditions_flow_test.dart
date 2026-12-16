@@ -58,6 +58,8 @@ void main() {
       ]);
       expect(containerFor(reporting(both), const {}).read(availableConditionsProvider), isEmpty);
       expect(containerFor(reporting(both, consented: false), allWave1).read(availableConditionsProvider), isEmpty);
+      // The consent check alone: the report is still there.
+      expect(containerFor(reportedWithoutConsent(both), allWave1).read(availableConditionsProvider), isEmpty);
       expect(containerFor(reporting(const {}), allWave1).read(availableConditionsProvider), isEmpty);
       expect(containerFor(reporting(both), {Condition.alcohol}).read(availableConditionsProvider), isEmpty);
       // A reported condition with no wave-1 approach never shows.
@@ -81,6 +83,7 @@ void main() {
     ) async {
       for (final (profile, enabled) in [
         (reporting({Condition.adhd}, consented: false), allWave1),
+        (reportedWithoutConsent({Condition.adhd}), allWave1),
         (reporting(const {}), allWave1),
         (reporting({Condition.adhd}), {Condition.depression}),
         (reporting({Condition.anxiety}), allWave1),
@@ -249,6 +252,85 @@ void main() {
         reason: 'one switch per switchable change',
       );
       expect(anyText('Always part of this approach'), findsNWidgets(fixed.length));
+    });
+
+    testWidgets('alcohol in pregnancy: "Drink less" is not offered and alcohol stays out (verify round 3)', (
+      tester,
+    ) async {
+      final pregnant = reporting({Condition.alcohol}).copyWith(sex: Sex.female, pregnancy: Pregnancy.pregnant);
+      final state = ApproachState({
+        Condition.alcohol: ApproachChoice(
+          startedOn: today,
+          answers: const InsideAnswers(alcoholGoal: AlcoholGoal.drinkLess),
+        ),
+      });
+      final app = await openApp(
+        tester,
+        Routes.adaptsPreview(Condition.alcohol),
+        store: storeFor(pregnant, approaches: state),
+        enabled: allWave1,
+      );
+      expect(anyText('"Drink less" is not offered in pregnancy'), findsOneWidget);
+      expect(find.text('Drink less', skipOffstage: false), findsNothing);
+      expect(anyText('Kept off: a safety rule comes first'), findsNWidgets(2));
+      expect(anyText('In use now: a safety rule asks for it'), findsOneWidget);
+      final adaptation = app.read(adaptationProvider);
+      expect(adaptation.dimensions.foodRange.alcoholAbsent, isTrue);
+      expect(adaptation.dimensions.planning.foodBeforeDrinks, isFalse);
+
+      // Control: an adult who is not pregnant still chooses.
+      await openApp(
+        tester,
+        Routes.adaptsPreview(Condition.alcohol),
+        store: storeFor(reporting({Condition.alcohol})),
+        enabled: allWave1,
+      );
+      expect(find.text('Drink less', skipOffstage: false), findsOneWidget);
+      expect(anyText('a safety rule'), findsNothing);
+    });
+
+    testWidgets('quitting smoking with reported binge eating claims no deficit and no weight trend (verify round 3)', (
+      tester,
+    ) async {
+      final state = ApproachState({
+        Condition.quittingSmoking: ApproachChoice(
+          startedOn: today,
+          answers: InsideAnswers(quitDate: addDays(today, -10)),
+        ),
+      });
+      await openApp(
+        tester,
+        Routes.adapts,
+        store: storeFor(reporting({Condition.quittingSmoking, Condition.bingeEating}), approaches: state),
+        enabled: allWave1,
+      );
+      for (final id in ['smoking.protect-the-quit', 'smoking.weight-trend']) {
+        final summary = quittingSmokingApproach.change(id)!.summary;
+        expect(find.text(summary, skipOffstage: false), findsOneWidget, reason: id);
+        expect(
+          find.ancestor(of: find.text(summary, skipOffstage: false), matching: find.byType(SettingsSwitchRow)),
+          findsNothing,
+          reason: '$id: no switch that would do nothing',
+        );
+      }
+      expect(anyText('Kept off: a safety rule comes first'), findsNWidgets(2));
+    });
+
+    testWidgets('ADHD: medicine without times is not "in use" (verify round 3)', (tester) async {
+      await openApp(
+        tester,
+        Routes.adaptsPreview(Condition.adhd),
+        store: storeFor(reporting({Condition.adhd})),
+        enabled: allWave1,
+      );
+      await tapOn(tester, find.text('Yes').first);
+      final row = find.ancestor(
+        of: find.text(adhdApproach.change('adhd.dose-anchors')!.summary, skipOffstage: false),
+        matching: find.byType(SettingsSwitchRow),
+      );
+      expect(find.descendant(of: row, matching: anyText('Not used with your answers above')), findsOneWidget);
+      await tapOn(tester, find.bySemanticsLabel('Starts working: Later'));
+      expect(find.descendant(of: row, matching: anyText('In use now')), findsOneWidget);
     });
 
     testWidgets('the eating-disorder gate keeps trigger-food distance off, with no switch', (tester) async {

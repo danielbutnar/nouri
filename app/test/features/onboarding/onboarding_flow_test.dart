@@ -444,6 +444,15 @@ void main() {
       expect(c.read(gatesProvider).weightLossAllowed, isFalse);
       expect(find.textContaining('No condition changes your plan yet'), findsNothing);
       expect(find.textContaining("Binge eating also switches on Nouri's eating protections"), findsOneWidget);
+      expect(find.textContaining('reminders held to one a day'), findsOneWidget);
+
+      // Verify round 3: the setup reminders step says why only 0 or 1.
+      await open(tester, store: store, location: Routes.setup(SetupStep.reminders, editing: true));
+      expect(find.textContaining('2 a day'), findsNothing);
+      expect(
+        find.text('Nouri keeps it to one a day because of what you told Nouri about eating, or none if you prefer.'),
+        findsOneWidget,
+      );
 
       await open(tester, store: store, location: Routes.setup(SetupStep.goals, editing: true));
       expect(find.text('Lose body fat'), findsNothing);
@@ -475,6 +484,7 @@ void main() {
       await done(const {Condition.bingeEating});
       expect(find.textContaining('Nothing changes because of it yet'), findsNothing);
       expect(find.textContaining('Binge eating switches on the eating protections'), findsOneWidget);
+      expect(find.textContaining('reminders held to one a day'), findsOneWidget);
       expect(find.textContaining('your GP can help'), findsWidgets);
 
       // Control: another condition still changes nothing yet.
@@ -537,6 +547,35 @@ void main() {
       expect(find.text('Removed from this phone: height and weight.'), findsOneWidget);
       expect(c.read(profileProvider).heightCm, isNull);
       expect(find.text('Height and weight'), findsNothing);
+    });
+
+    testWidgets('withdrawing the conditions consent keeps the binge-eating protections and says so', (tester) async {
+      // Verify round 3: the real withdrawal path (ProfileController.save).
+      final c = await openAnswers(
+        tester,
+        profile: demoProfile().copyWith(
+          consent: const Consent(body: true, conditionsAndMedicines: true),
+          heightCm: 170,
+          weightKg: 70,
+          conditions: const {Condition.bingeEating},
+        ),
+      );
+      expect(c.read(gatesProvider).maxReminders, 1);
+      await tapText(tester, 'What Nouri may keep');
+      await tapText(tester, 'Conditions, medicines and limits');
+      await tapText(tester, 'Save');
+      expect(
+        find.text('Removed from this phone: conditions, medicines and limits. The eating protections stay on.'),
+        findsOneWidget,
+      );
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingProtectionsKept, isTrue);
+      final gates = c.read(gatesProvider);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
     });
 
     testWidgets('taking the eating questions again never lifts a protection', (tester) async {

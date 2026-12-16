@@ -152,6 +152,18 @@ String numbersLockReason(Set<NumbersLock> locks) {
   return 'Numbers stay off until the eating questions are answered.';
 }
 
+/// Why reminders are held to one a day (SafetyGates.maxReminders; 0012
+/// "Reminders": at most 1 under 18 or with the eating-disorder gate). A
+/// reported binge-eating disorder sets that gate too, so the reason names
+/// "what you told Nouri", as [numbersLockReason] does (0015 decision 2 and
+/// criterion 3: every change visible with its why; design choice, grade C).
+String reminderCapReason(Set<NumbersLock> locks) =>
+    locks.contains(NumbersLock.eatingAnswers) ? 'because of what you told Nouri about eating' : 'under 18';
+
+/// The sentence shown wherever the reminder count is held to one a day.
+String reminderCapNote(Set<NumbersLock> locks) =>
+    'Nouri keeps it to one a day ${reminderCapReason(locks)}, or none if you prefer.';
+
 /// Why a weight-loss goal is not offered.
 String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.eatingAnswers)) return 'because of what you told Nouri about eating';
