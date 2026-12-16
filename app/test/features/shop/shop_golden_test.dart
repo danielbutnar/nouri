@@ -5,36 +5,27 @@
 @Tags(['golden'])
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
+import 'shop_tester.dart';
 
 Future<void> _golden(WidgetTester tester, String name) =>
     expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
 
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
 /// Opens the list with the board's two lines ticked, scrolled back to the top.
 Future<void> _board(WidgetTester tester) async {
   await pumpRoute(tester, Routes.shop);
-  await _tap(tester, find.bySemanticsLabel('In the basket: Roșii'));
-  await _tap(tester, find.bySemanticsLabel('In the basket: Pâine de casă'));
-  await tester.drag(find.text('Shopping'), const Offset(0, 2000));
-  await tester.pumpAndSettle();
+  await tapOn(tester, tickBox('Roșii'));
+  await tapOn(tester, tickBox('Pâine de casă'));
+  await scrollToTop(tester);
   await precacheImages(tester);
 }
 
 Future<void> _scrollTo(WidgetTester tester, String text, double dy) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pumpAndSettle();
+  await reveal(tester, find.text(text));
   await tester.drag(find.text(text), Offset(0, dy));
   await tester.pumpAndSettle();
   await precacheImages(tester);
@@ -54,7 +45,7 @@ void main() {
 
   testWidgets('shop, meat and covered at home', (tester) async {
     await _board(tester);
-    await tester.drag(find.text('Shopping'), const Offset(0, -4000));
+    await tester.fling(find.text('Shopping'), const Offset(0, -3000), 5000);
     await tester.pumpAndSettle();
     await precacheImages(tester);
     await _golden(tester, 'shop_end');
@@ -62,8 +53,8 @@ void main() {
 
   testWidgets('shop at Kaufland, milk ran out', (tester) async {
     await _board(tester);
-    await _tap(tester, find.text('Kaufland'));
-    await _tap(tester, find.bySemanticsLabel('Ran out: Lapte 1,5%'));
+    await tapOn(tester, find.text('Kaufland'));
+    await tapOn(tester, find.bySemanticsLabel('Ran out: Lapte 1,5%'));
     await tester.pump(const Duration(seconds: 3));
     await _scrollTo(tester, 'Pantry', -150);
     await _golden(tester, 'shop_ran_out');

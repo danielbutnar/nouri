@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_shopping.dart';
 import '../../design/design.dart';
+import '../chat_me/me_state.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
 import 'shop_state.dart';
@@ -28,7 +29,7 @@ class ShopScreen extends ConsumerWidget {
     void toast(String text) => ref.read(toastProvider.notifier).show(text, bottom: ToastOffset.shop);
 
     void pickStore(Store store) {
-      controller.pickStore(store);
+      ref.read(settingsProvider.notifier).setStore(store);
       toast(storeToast(ref.read(shoppingSummaryProvider)));
     }
 

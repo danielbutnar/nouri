@@ -38,7 +38,8 @@ class _RowText extends StatelessWidget {
     spacing: NouriSpace.x2,
     children: [
       Text(title, style: NouriText.bodyStrong.inButton.copyWith(color: titleColor)),
-      if (subtitle case final text?) Text(text, style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
+      if (subtitle case final text?)
+        Text(text, style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
     ],
   );
 }

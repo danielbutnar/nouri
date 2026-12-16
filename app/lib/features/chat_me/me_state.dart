@@ -5,6 +5,9 @@ import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/demo_repository.dart';
+import '../today_log/log_demo.dart';
+
 /// App language. Dish names stay Romanian in both.
 enum Language { romanian, english }
 
@@ -25,7 +28,7 @@ class Settings {
     this.address = Address.informal,
     this.reminders = 1,
     this.store = Store.lidl,
-    this.usualBowl = 'usual',
+    required this.usualBowl,
     this.avoid = const {'ficat', 'ciuperci'},
     this.garmin = true,
   });
@@ -86,7 +89,12 @@ final settingsProvider = NotifierProvider<SettingsController, Settings>(Settings
 
 class SettingsController extends Notifier<Settings> {
   @override
-  Settings build() => const Settings();
+  Settings build() {
+    // Until the person picks one, the usual bowl is the one learned from
+    // their photos.
+    final learned = closestPortion(ref.watch(repositoryProvider).bowls, LogDemo.photoVolumeMl);
+    return Settings(usualBowl: learned.id);
+  }
 
   void toggleNumbers() => state = state.copyWith(numbers: !state.numbers);
 
@@ -102,9 +110,8 @@ class SettingsController extends Notifier<Settings> {
 
   void setUsualBowl(String id) => state = state.copyWith(usualBowl: id);
 
-  void toggleAvoid(String id) => state = state.copyWith(
-    avoid: state.avoid.contains(id) ? ({...state.avoid}..remove(id)) : {...state.avoid, id},
-  );
+  void toggleAvoid(String id) =>
+      state = state.copyWith(avoid: state.avoid.contains(id) ? ({...state.avoid}..remove(id)) : {...state.avoid, id});
 
   void toggleGarmin() => state = state.copyWith(garmin: !state.garmin);
 }

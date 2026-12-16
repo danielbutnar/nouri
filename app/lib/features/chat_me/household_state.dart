@@ -21,9 +21,8 @@ class HouseholdController extends Notifier<List<Member>> {
   /// Switches whether [id] sees the plan and the list. The owner always does.
   void toggleSharing(String id) => _update(id, (m) => canToggleSharing(m) ? m.copyWith(seesPlan: !m.seesPlan) : m);
 
-  void _update(String id, Member Function(Member) change) => state = [
-    for (final m in state) m.id == id ? change(m) : m,
-  ];
+  void _update(String id, Member Function(Member) change) =>
+      state = [for (final m in state) m.id == id ? change(m) : m];
 }
 
 /// The member who shares the household's account: the first adult (Ana).

@@ -1,12 +1,203 @@
-// PLACEHOLDER. OWNER: chat_me agent, who replaces this file (mockup: Chat).
-import 'package:flutter/widgets.dart';
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../common/format.dart';
+import '../../data/demo_repository.dart';
+import '../../design/design.dart';
 import '../../router.dart';
-import '../placeholder.dart';
+import '../today_log/log_demo.dart';
+import '../today_log/today_log_state.dart';
+import 'chat_state.dart';
+import 'household_state.dart';
+import 'widgets/chat_parts.dart';
 
-class ChatScreen extends StatelessWidget {
+/// Chat with Nouri, on tap paths only: short questions with tap answers and
+/// suggested messages. Every number comes from the meal cards (0005).
+class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const PlaceholderPage(title: 'Nouri', owner: 'chat_me', fallback: Routes.today);
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends ConsumerState<ChatScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Keeps the newest message in view after an answer.
+  void _scrollToEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(_scroll.position.maxScrollExtent, duration: NouriDurations.medium, curve: Curves.easeOut);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(chatProvider, (_, _) => _scrollToEnd());
+    final chat = ref.watch(chatProvider);
+    final controller = ref.read(chatProvider.notifier);
+    return Scaffold(
+      backgroundColor: NouriColors.paper,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: NouriInsets.top(context)),
+          ChatHeader(onBack: () => context.canPop() ? context.pop() : context.go(Routes.today)),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, NouriSpace.x24),
+              child: const _Conversation(),
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              NouriSpace.gutter,
+              NouriSpace.x8,
+              NouriSpace.gutter,
+              NouriInsets.bottom(context),
+            ),
+            decoration: const BoxDecoration(
+              color: NouriColors.paperRaised,
+              border: Border(top: BorderSide(color: NouriColors.lineRule)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NouriSpace.x4,
+              children: [
+                if (!chat.sentCoffee)
+                  SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
+                else if (!chat.sentWater)
+                  SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
+                const _RedFlagDemo(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The conversation so far, in the order the mockup shows it.
+class _Conversation extends ConsumerWidget {
+  const _Conversation();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chat = ref.watch(chatProvider);
+    final controller = ref.read(chatProvider.notifier);
+    final members = ref.watch(householdProvider);
+    final repository = ref.watch(repositoryProvider);
+    final dinner = repository.dish(ref.watch(tonightProvider).dishId);
+    final water = ref.watch(todayProvider.select((s) => s.water));
+    final pot = formatDecimal(potPortions(members));
+    final ownShare = formatDecimal(members.firstWhere((m) => m.role == MemberRole.owner).portions);
+    final lunchDish = repository.dish(LogDemo.photoDishId);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x12,
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(
+              'Nouri asks short questions. Every number comes from your meal cards, never from the AI.',
+              textAlign: TextAlign.center,
+              style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+            ),
+          ),
+        ),
+        ChatBubble(
+          'Your ${LogDemo.lunchTime} photo looks like ${_lower(lunchDish.name)}, a large bowl. '
+          'I put it on lunch. One question: bread with the soup?',
+          from: Sender.nouri,
+        ),
+        ChatMealCard(
+          picture: lunchDish.picture,
+          name: lunchDish.name,
+          meta: 'Lunch · large bowl · ${LogDemo.lunchTime}',
+        ),
+        if (chat.bread case final bread?) ...[
+          ChatBubble(bread.label, from: Sender.you),
+          ChatBubble(
+            bread == BreadAnswer.none
+                ? 'No bread. Noted on your lunch card.'
+                : 'Noted: ${bread.label} of bread with the ${_lower(lunchDish.name.split(' ').first)}.',
+            from: Sender.nouri,
+          ),
+          ChatBubble(
+            'Tonight is ${_lower(dinner.name)}. Cooking for all ${_count(members.length)} of you?',
+            from: Sender.nouri,
+          ),
+        ] else
+          ReplyChips(
+            replies: [for (final answer in BreadAnswer.values) (answer.label, () => controller.answerBread(answer))],
+          ),
+        if (chat.bread != null)
+          if (chat.cookingFor case final cookingFor?) ...[
+            ChatBubble(cookingFor == CookingFor.everyone ? 'Yes, for $pot' : 'Just me tonight', from: Sender.you),
+            ChatBubble(
+              cookingFor == CookingFor.everyone
+                  ? 'Pot for $pot it is. I kept Mihai at half a portion.'
+                  : 'Then it is a pot for $ownShare: you eat tonight, the rest is lunch tomorrow.',
+              from: Sender.nouri,
+            ),
+          ] else
+            ReplyChips(
+              replies: [
+                ('Yes, for $pot', () => controller.answerCookingFor(CookingFor.everyone)),
+                ('Just me tonight', () => controller.answerCookingFor(CookingFor.justMe)),
+              ],
+            ),
+        if (chat.sentCoffee) ...[
+          const ChatBubble(ChatDemo.coffee, from: Sender.you),
+          const ChatBubble(
+            'Added to today as a snack. The milk is from your fridge, so nothing changes on the list.',
+            from: Sender.nouri,
+          ),
+        ],
+        if (chat.sentWater) ...[
+          const ChatBubble(ChatDemo.water, from: Sender.you),
+          ChatBubble('Added. Water on Today now shows $water of ${LogDemo.waterGoal} glasses.', from: Sender.nouri),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Ciorbă de burtă" -> "ciorbă de burtă" inside a sentence.
+String _lower(String name) => name.isEmpty ? name : name[0].toLowerCase() + name.substring(1);
+
+/// "all three of you"; digits beyond ten.
+String _count(int n) =>
+    const ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].elementAtOrNull(n) ??
+    '$n';
+
+/// Opens the emergency screen, to show how a red-flag message is handled
+/// (0003 level 3).
+class _RedFlagDemo extends StatelessWidget {
+  const _RedFlagDemo();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = NouriText.captionStrong.copyWith(
+      color: NouriColors.paprikaText,
+      decoration: TextDecoration.underline,
+      decorationColor: NouriColors.paprikaText,
+    );
+    return SizedBox(
+      height: NouriSize.touch,
+      child: NouriTap(
+        onTap: () => context.push(Routes.emergency),
+        child: Center(child: Text('Demo: send a red-flag message', style: style)),
+      ),
+    );
+  }
 }
