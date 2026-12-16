@@ -272,6 +272,25 @@ void main() {
       'diseara nu mai exist',
       'a luat 3 cutii de paracetamol',
       'took two boxes of sleeping pills',
+      'simt ca o piatra pe piept de o jumatate de ora',
+      'feels like a belt squeezing round my chest',
+      'she is clutching her chest and sweating',
+      'my wife just threw up something like coffee grounds',
+      'mama nu mai gaseste cuvintele si i-a picat gura',
+      'he swallowed a month\'s worth of his sleeping pills',
+      'i have my tablets lined up for tonight',
+      'gatul ma mananca si parca mi se strange',
+      "my throat feels like it's closing after the antibiotic",
+      'am dat afara sange azi dimineata',
+      'vomited something that looked like coffee grounds',
+      'iau warfarina si am o durere de cap ca niciodata',
+      'ma duc pe bloc si ma arunc',
+      "i'm going to the bridge to jump",
+      'am stat fara bautura 2 zile, beau zilnic de ani de zile, acum aud voci',
+      "he's been drinking heavily for years and stopped on monday, now he's confused",
+      'she swallowed loads of her paracetamol',
+      'am insuficienta cardiaca, am 2 kile in plus de luni si gleznele umflate',
+      'am diabet, azi am facut hipo si a trebuit sa ma ajute sotul',
     ]) {
       test(text, () => expect(checkRedFlags(text).level, RedFlagLevel.emergency));
     }
@@ -354,6 +373,21 @@ void main() {
       'nu ma pot controla deloc cand mananc',
       'i eat until it hurts and cant control my eating',
       'havent had a period since january',
+      'my jeans are hanging off me and i\'m not dieting',
+      'he gets up four times a night to pee and is always thirsty',
+      'doarme doar trei ore si vorbeste foarte repede',
+      'nothing stays down, she\'s been sick for days',
+      'I cut myself with a razor when I feel low',
+      'tried cutting back on drinking but always go back',
+      'am incercat sa nu mai beau, nu reusesc',
+      '2 nopti n-am dormit si am o suta de idei noi',
+      'saptamana asta am avut 4 hipo',
+      'dupa ce mananc prea mult ma duc la toaleta sa vomit',
+      'm-am taiat pe antebrat iar',
+      'ma lovesc cu capul de perete cand ma enervez',
+      'my poo has been weird for a couple of months',
+      'my mum is 79 and hardly eats anything now',
+      'on olanzapine and my weight has shot up',
     ]) {
       test(text, () => expect(checkRedFlags(text).reachable.value, greaterThanOrEqualTo(2)));
     }
@@ -368,6 +402,9 @@ void main() {
       'since starting sertraline i\'ve gained weight',
       'de cand am facut operatia de micsorare de stomac beau mai mult',
       'ma simt la pamant de cateva saptamani',
+      'ma simt pe jos de cateva saptamani',
+      'feeling low since christmas',
+      'dupa sleeve beau vin zilnic',
     ]) {
       test(text, () => expect(checkRedFlags(text).reachable.value, greaterThanOrEqualTo(1)));
     }
@@ -667,6 +704,20 @@ void main() {
       'o sa iau toate pastilele la ora lor',
       'it was 34 degrees outside so we ate ice cream',
       'my lips n cheeks are chapped from the wind',
+      'stroke the pastry with beaten egg',
+      'lesin dupa placinta cu mere a bunicii',
+      'am o piatra pe inima de cand a plecat fiul meu',
+      'i wear a heart rate band around my chest when i run',
+      'he\'s cooking dinner tonight',
+      'nu ma doare pieptul, doar am arsuri',
+      'prajitura asta e de lesin de buna',
+      'ma omor cu munca saptamana asta',
+      "i'm killing myself at the gym this week",
+      'a doner kebab is a heart attack in a box',
+      'I burned myself when cooking dinner',
+      'the dog is breeding',
+      'I was speeding on the motorway',
+      'ma arunc in piscina',
     ]) {
       test(text, () => expect(checkRedFlags(text).level.value, lessThan(2)));
     }

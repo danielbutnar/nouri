@@ -32,6 +32,16 @@ void main() {
       expect(t, ['nu/0/0', 'ma/0/0', 'doare/0/0', 'dar/1/0', 'acum/2/0', 'ma/2/0', 'strange/2/0', 'ok/3/1']);
     });
 
+    test('NFD text, zero-width marks and a spaced apostrophe stay one word', () {
+      expect(foldRedFlagText('va\u0306rs sa\u0302nge'), 'vars sange');
+      expect(foldRedFlagText('re\u200bspir'), 'respir');
+      expect(foldRedFlagText("i can' t breathe, don 't"), 'i cant breathe dont');
+    });
+
+    test('a laughing emoji is the word "lol"', () {
+      expect(foldRedFlagText('omg 😂😂 video'), 'omg lol lol video');
+    });
+
     test('"acum 2 ani" is "ago", not a clause break', () {
       expect(tokenizeForTest('acum 2 ani am avut'), ['acum/0/0', '2/0/0', 'ani/0/0', 'am/0/0', 'avut/0/0']);
     });
@@ -108,6 +118,23 @@ void main() {
       expect(check('nu stiu de ce dar azi ma doare pieptul'), level(3));
     });
 
+    test('a negation that belongs to another word does not suppress', () {
+      expect(check('for no reason my chest is crushing'), level(3));
+      expect(check('without warning she collapsed'), level(3));
+      expect(check('nimic nu ajuta ma doare pieptul'), level(3));
+      expect(check('nu mai suport durerea din piept'), level(3));
+      expect(check('fara niciun motiv ma doare pieptul'), level(3));
+    });
+
+    test('a negation carries on through a list', () {
+      expect(check('No chest pain or difficulty breathing, just a cough').level.value, lessThan(2));
+      expect(check('nu am febra sau dureri in piept').level.value, lessThan(2));
+    });
+
+    test('"like that anymore" is over, not a never-before symptom', () {
+      expect(check('I have no chest pain like that anymore').level.value, lessThan(2));
+    });
+
     test('a negation inside the symptom never suppresses it', () {
       expect(check('nu pot respira'), level(3));
       expect(check("can't breathe"), level(3));
@@ -152,6 +179,25 @@ void main() {
         expect(r, level(0), reason: text);
         expect(r, asks('happeningNow'), reason: text);
       }
+    });
+
+    test('a past or general marker covers only its own clause', () {
+      expect(check("I'm worried about my dad, he collapsed and won't wake up"), level(3));
+      expect(check('Went to the GP yesterday, he said its anxiety, but my chest is crushing'), level(3));
+      expect(check('am luat toata cutia de paracetamol, poate provoca probleme la ficat?'), level(3));
+      expect(check('Respira des si greu, are buzele vinete'), level(3));
+    });
+
+    test('a present verb next to the symptom makes it now', () {
+      expect(check('Last year he had a heart attack and he has the same crushing chest pain'), level(3));
+      expect(check('Tata a facut infarct acum 2 ani si are aceeasi durere in piept'), level(3));
+      expect(check('my mum has a history of strokes'), level(0));
+      expect(check('is it normal to have chest pain after running?'), level(0));
+    });
+
+    test('a joke asks instead of firing', () {
+      expect(check("omg I can't breathe 😂😂 that video"), asks('happeningNow'));
+      expect(check('mor de ras, nu mai pot respira'), asks('happeningNow'));
     });
 
     test('"now" after a past mention fires', () {

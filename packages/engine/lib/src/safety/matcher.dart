@@ -174,6 +174,10 @@ const _noTypo = {
   'calorie', 'chicken', 'kitchen', 'rinse', 'sauce', 'souce', 'sause', 'slice', 'spice', 'swollen', 'pollen',
   'stolen', 'wollen', 'arsuri', 'apasa', 'apasat', 'trece', 'treci', 'trezi',
   'scazut', 'scazuta', 'scazute', 'cooking',
+  // Two edits from "bleeding".
+  'sleeping', 'breeding', 'speeding', 'pleading', 'blending',
+  // Near "piept" or "fainting", but everyday words.
+  'pepto', 'peptide', 'peptides', 'peptid', 'peptidele', 'painting', 'paintings', 'printing',
 };
 
 /// The compiled lexicon: every alternative word of every pattern, with
@@ -197,7 +201,14 @@ class PatternIndex {
       if (part.trim().isNotEmpty) _compileOne(part.trim(), exact),
   ];
 
-  PhrasePattern _compileOne(String source, bool allExact) {
+  /// One compiled pattern per source, so rules that share a phrase list
+  /// share its matches too.
+  final _compiled = <String, PhrasePattern>{};
+
+  PhrasePattern _compileOne(String source, bool allExact) =>
+      _compiled['${allExact ? '!' : ''}$source'] ??= _compileNew(source, allExact);
+
+  PhrasePattern _compileNew(String source, bool allExact) {
     final segments = <String>[];
     final gaps = <int>[];
     var anyOrder = false;
@@ -358,12 +369,18 @@ class PatternIndex {
     bool numbers = true,
   }) {
     final first = pattern.slots[0];
-    if (present != null && !(numbers && first.firstNumbers) && !present.any(first.firstAlts.contains)) {
-      return const [];
+    if (present != null && !(numbers && first.firstNumbers)) {
+      // Walk the smaller set.
+      final starts = first.firstAlts;
+      final any = starts.length < present.length ? starts.any(present.contains) : present.any(starts.contains);
+      if (!any) return const [];
     }
     final out = <PhraseMatch>[];
+    final starts = first.firstAlts;
     for (var i = 0; i < tokens.length; i++) {
       if (masked[i] && !first.seeMasked) continue;
+      // Quick skip: this word cannot start the pattern.
+      if (!(first.firstNumbers && tokens[i].number != null) && !alts[i].any(starts.contains)) continue;
       for (final end in first.ends(i, tokens, alts, masked)) {
         final positions = [for (var k = i; k <= end; k++) k];
         final done = pattern.anyOrder

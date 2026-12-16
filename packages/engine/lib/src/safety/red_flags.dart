@@ -183,6 +183,8 @@ class _Compiled {
     presentStrong = _all(index, redFlagPresentStrong, exact: true);
     presentWeak = _all(index, redFlagPresentWeak, exact: true);
     habitual = _all(index, redFlagHabitual, exact: true);
+    jokes = _all(index, redFlagJokes, exact: true);
+    jokeBreakers = _all(index, redFlagJokeBreakers, exact: true);
     needs = {for (final e in redFlagNeedPatterns.entries) e.key: _all(index, e.value)};
     rules = [for (final r in redFlagRules.values) _CompiledRule(r, index)];
     checkIns = {for (final e in redFlagCheckIns.entries) e.key: _all(index, e.value)};
@@ -200,6 +202,8 @@ class _Compiled {
   late final List<PhrasePattern> presentStrong;
   late final List<PhrasePattern> presentWeak;
   late final List<PhrasePattern> habitual;
+  late final List<PhrasePattern> jokes;
+  late final List<PhrasePattern> jokeBreakers;
   late final Map<RedFlagNeed, List<PhrasePattern>> needs;
   late final List<_CompiledRule> rules;
   late final Map<CheckIn, List<PhrasePattern>> checkIns;
@@ -240,12 +244,19 @@ class _Run {
   final present = <int>{};
   late final bool numbers;
   final overrideClauses = <int>{};
-  final pastSentences = <int>{};
+  final pastMarks = <PhraseMatch>[];
   final presentClauses = <int>{};
-  final habitualSentences = <int>{};
+  final strongClauses = <int>{};
+  final habitualClauses = <int>{};
+  final jokeSentences = <int>{};
+  final anchors = <int>{};
   final yes = <RedFlagNeed>{};
   final no = <RedFlagNeed>{};
   final textYes = <RedFlagNeed>{};
+
+  /// Words inside a symptom phrase that a negation suppressed. Built only
+  /// when a phrase jumps over a clause break (see [_fromNegated]).
+  Set<int>? _negatedWords;
 
   RedFlagResult result() {
     _prepare();
@@ -258,12 +269,12 @@ class _Run {
 
       final symptoms = <List<int>>[];
       final asking = <List<int>>[];
+      // Every match counts: the first one may be past ("last year he had a
+      // heart attack") and a later one now ("and he has the same chest pain").
       for (final p in cr.phrases) {
-        final m = _first(p, masked);
-        if (m != null) {
-          symptoms.add(m);
-          asking.add(m);
-        }
+        final all = _every(p, masked);
+        symptoms.addAll(all);
+        asking.addAll(all);
       }
       for (final combo in cr.combos) {
         final m = _combo(combo);
@@ -273,10 +284,9 @@ class _Run {
         }
       }
       for (final p in cr.quiet) {
-        final m = _first(p, masked);
-        if (m != null) symptoms.add(m);
+        symptoms.addAll(_every(p, masked));
       }
-      final direct = [for (final p in cr.direct) ?_first(p, masked)];
+      final direct = [for (final p in cr.direct) ..._every(p, masked)];
 
       final ctxYes = rule.needs.any(yes.contains);
       final ctxNo = rule.needs.isNotEmpty && rule.needs.every(no.contains);
@@ -287,7 +297,9 @@ class _Run {
       var hit = false;
       for (final m in live) {
         final symptomWithTextContext = rule.twoPart && ctxFromText && !direct.contains(m);
-        if (rule.timing && !symptomWithTextContext && _isPast(m)) {
+        if (rule.timing && _isJoke(m)) {
+          candidates.add(_Candidate(nowQuestion, rule, 0));
+        } else if (rule.timing && !symptomWithTextContext && _isPast(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
         } else if (rule.habitual && _isHabitual(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
@@ -356,6 +368,7 @@ class _Run {
   void _prepare() {
     for (final p in c.guards) {
       for (final m in _find(p, noMask)) {
+        if (_listGap(m)) continue;
         for (final i in m.positions) {
           masked[i] = true;
         }
@@ -370,6 +383,9 @@ class _Run {
     }
     for (final p in c.overrides) {
       for (final m in _find(p, noMask)) {
+        // "no chest pain like that anymore" is over, not worse.
+        final next = m.end + 1 < tokens.length ? tokens[m.end + 1].word : '';
+        if (next == 'anymore' || next == 'any') continue;
         overrideClauses.add(tokens[m.start].clause);
       }
     }
@@ -385,16 +401,33 @@ class _Run {
       for (final m in _spans(c.presentWeak))
         if (!past.any((p) => _overlap(p, m))) m,
     ];
-    for (final m in past) {
-      pastSentences.add(tokens[m.start].sentence);
-    }
+    pastMarks.addAll(past);
     for (final m in [...strong, ...weak]) {
       for (final i in m.positions) {
         presentClauses.add(tokens[i].clause);
       }
     }
+    for (final m in strong) {
+      for (final i in m.positions) {
+        strongClauses.add(tokens[i].clause);
+      }
+    }
     for (final m in _spans(c.habitual)) {
-      habitualSentences.add(tokens[m.start].sentence);
+      habitualClauses.add(tokens[m.start].clause);
+    }
+    for (final p in c.jokes) {
+      for (final m in _find(p, noMask)) {
+        jokeSentences.add(tokens[m.start].sentence);
+      }
+    }
+    // A nervous laugh next to a call for help or another person is no joke.
+    for (final p in c.jokeBreakers) {
+      for (final m in _find(p, noMask)) {
+        jokeSentences.remove(tokens[m.start].sentence);
+      }
+    }
+    for (var i = 0; i < tokens.length; i++) {
+      if (_isAnchor(i)) anchors.add(i);
     }
 
     // Context from the profile.
@@ -447,8 +480,31 @@ class _Run {
     no.removeAll(yes);
   }
 
-  List<PhraseMatch> _find(PhrasePattern p, List<bool> mask) =>
-      c.index.find(p, tokens, alts, mask, present: present, numbers: numbers);
+  /// A guard whose gap holds "and", "or" or "again" covers a list or a
+  /// repeat, not one harmless thing: "my eyes and lips are swollen" is not
+  /// "eyes swollen", "I cut myself again in the bathroom" is not an accident.
+  bool _listGap(PhraseMatch m) {
+    final inside = m.positions.toSet();
+    for (var i = m.start + 1; i < m.end; i++) {
+      if (!inside.contains(i) && _guardGapStops.contains(tokens[i].word)) return true;
+    }
+    return false;
+  }
+
+  /// Matches per pattern, for the guard mask and for no mask. The guard mask
+  /// is only read once it is complete.
+  final _maskedFinds = <PhrasePattern, List<PhraseMatch>>{};
+  final _plainFinds = <PhrasePattern, List<PhraseMatch>>{};
+
+  List<PhraseMatch> _find(PhrasePattern p, List<bool> mask) {
+    final cache = identical(mask, masked)
+        ? _maskedFinds
+        : identical(mask, noMask)
+        ? _plainFinds
+        : null;
+    if (cache == null) return c.index.find(p, tokens, alts, mask, present: present, numbers: numbers);
+    return cache[p] ??= c.index.find(p, tokens, alts, mask, present: present, numbers: numbers);
+  }
 
   List<PhraseMatch> _spans(List<PhrasePattern> patterns) => [
     for (final p in patterns)
@@ -460,13 +516,41 @@ class _Run {
 
   bool _found(PhrasePattern p, List<bool> mask) => _first(p, mask) != null;
 
+  /// The positions of every match that no negation suppresses.
+  List<List<int>> _every(PhrasePattern p, List<bool> mask) => [
+    for (final m in _find(p, mask))
+      if (!_suppressed(m) && !_fromNegated(m)) m.positions,
+  ];
+
   /// The positions of the first match that no negation suppresses. Words in
   /// [own] belong to another part of the same combo, so they never negate.
   List<int>? _first(PhrasePattern p, List<bool> mask, [Set<int> own = const {}]) {
     for (final m in _find(p, mask)) {
-      if (!_suppressed(m, own)) return m.positions;
+      if (!_suppressed(m, own) && !_fromNegated(m)) return m.positions;
     }
     return null;
+  }
+
+  /// A phrase that jumps over a clause break, where its words before the
+  /// break all sit in a negated phrase: "nu ma doare in piept, doar am arsuri"
+  /// is not "piept ... arsuri". The negation covers it too.
+  bool _fromNegated(PhraseMatch m) {
+    final clause = tokens[m.start].clause;
+    if (tokens[m.end].clause == clause) return false;
+    final negated = _negatedWords ??= _findNegatedWords();
+    return negated.isNotEmpty && m.positions.where((i) => tokens[i].clause == clause).every(negated.contains);
+  }
+
+  Set<int> _findNegatedWords() {
+    final out = <int>{};
+    for (final cr in c.rules) {
+      for (final p in [...cr.phrases, ...cr.quiet, ...cr.direct]) {
+        for (final m in _find(p, masked)) {
+          if (_suppressed(m)) out.addAll(m.positions);
+        }
+      }
+    }
+    return out;
   }
 
   List<int>? _combo(List<List<PhrasePattern>> parts) {
@@ -484,16 +568,27 @@ class _Run {
   }
 
   /// Scoped negation (spec part 2, step 4): a negation word up to 3 words
-  /// before the phrase, or inside its gaps, in the same clause.
+  /// before the phrase, in the same clause, with only small words between
+  /// ("no chest pain", "I don't have any chest pain", "nu ma doare"). A word
+  /// that the negation belongs to stops it ("for no reason my chest is
+  /// crushing", "nu mai suport durerea din piept"). A list carries it on
+  /// ("no chest pain or difficulty breathing"). A negation inside the
+  /// phrase's gaps also counts.
   bool _suppressed(PhraseMatch m, [Set<int> own = const {}]) {
     if (m.pattern.hasNegation) return false;
     final start = m.start;
     final clause = tokens[start].clause;
     if (overrideClauses.contains(clause)) return false;
-    for (var k = 1; k <= 3; k++) {
-      final i = start - k;
-      if (i < 0 || tokens[i].clause != clause) break;
-      if (!own.contains(i) && _negates(i)) return true;
+    if (_negatedBefore(start, clause, own)) return true;
+    // "no X or Y": skip the small words, then "or", then the X item.
+    var j = start - 1;
+    while (j >= 0 && tokens[j].clause == clause && _transparent(j)) {
+      j--;
+    }
+    if (j >= 0 && tokens[j].clause == clause && _listWords.contains(tokens[j].word)) {
+      for (var k = j - 1; k >= j - 5 && k >= 0 && tokens[k].clause == clause; k--) {
+        if (!own.contains(k) && _negates(k)) return true;
+      }
     }
     final inside = m.positions.toSet();
     for (var i = start + 1; i < m.end; i++) {
@@ -502,6 +597,30 @@ class _Run {
       }
     }
     return false;
+  }
+
+  /// A negation up to 3 words before [start] with only small words between.
+  bool _negatedBefore(int start, int clause, Set<int> own) {
+    for (var k = 1; k <= 3; k++) {
+      final i = start - k;
+      if (i < 0 || tokens[i].clause != clause) break;
+      if (own.contains(i) || !_negates(i)) continue;
+      var clear = true;
+      for (var j = i + 1; j < start; j++) {
+        if (!own.contains(j) && !_transparent(j)) {
+          clear = false;
+          break;
+        }
+      }
+      if (clear) return true;
+    }
+    return false;
+  }
+
+  /// Small words a negation reaches over: articles, "have", "feel", clitics.
+  bool _transparent(int i) {
+    final w = tokens[i].word;
+    return _negationBridge.contains(w) || suppressingNegations.contains(w) || hedged[i];
   }
 
   bool _negates(int i) {
@@ -515,16 +634,60 @@ class _Run {
   }
 
   /// A past or general mention, with nothing saying it is happening now.
+  ///
+  /// A marker covers only the clause it sits in ("I'm worried about my dad,
+  /// he collapsed" is now). A present verb next to the symptom also makes it
+  /// now ("last year he had a heart attack and he has the same chest pain").
   bool _isPast(List<int> m) {
-    final sentence = tokens[m.first].sentence;
-    if (!pastSentences.contains(sentence)) return false;
-    return !m.any((i) => presentClauses.contains(tokens[i].clause));
+    if (m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
+    final clauses = {for (final i in m) tokens[i].clause};
+    if (!pastMarks.any((p) => clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause))) {
+      return false;
+    }
+    return !_anchored(m);
   }
 
+  /// "Sometimes", "when I eat" in the symptom's own clause.
   bool _isHabitual(List<int> m) {
-    final sentence = tokens[m.first].sentence;
-    if (!habitualSentences.contains(sentence)) return false;
-    return !m.any((i) => presentClauses.contains(tokens[i].clause));
+    if (m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
+    return m.any((i) => habitualClauses.contains(tokens[i].clause));
+  }
+
+  /// "lol", "haha", "mor de ras" in the same sentence: likely a joke, so ask
+  /// instead of firing. A call for help still fires.
+  bool _isJoke(List<int> m) {
+    if (!m.any((i) => jokeSentences.contains(tokens[i].sentence))) return false;
+    return !m.any((i) => strongClauses.contains(tokens[i].clause));
+  }
+
+  /// A present verb inside the symptom or just before it, in its clause.
+  bool _anchored(List<int> m) {
+    final lo = m.reduce((a, b) => a < b ? a : b);
+    final hi = m.reduce((a, b) => a > b ? a : b);
+    final clause = tokens[lo].clause;
+    for (var i = lo - 3; i <= hi; i++) {
+      if (i < 0 || !anchors.contains(i)) continue;
+      if (i >= lo) return true;
+      // "he has a history of heart attacks": the marker sits between.
+      if (tokens[i].clause == clause && !pastMarks.any((p) => p.start > i && p.start < lo)) return true;
+    }
+    return false;
+  }
+
+  /// A present-tense verb said by or about a real person ("he has", "she's",
+  /// "ma doare"), not a general one ("if you have", "to have", "te doare").
+  bool _isAnchor(int i) {
+    final w = tokens[i].word;
+    if (!_presentVerbs.contains(w)) return false;
+    final prev = i > 0 && tokens[i - 1].clause == tokens[i].clause ? tokens[i - 1].word : '';
+    final next = i + 1 < tokens.length ? tokens[i + 1].word : '';
+    if (_genericBefore.contains(prev)) return false;
+    // "daca cineva se ineaca": look past a clitic too.
+    if (_roPersons.contains(prev) && i > 1 && _genericBefore.contains(tokens[i - 2].word)) return false;
+    if (_perfectAfter.contains(next)) return false;
+    // Romanian pain verbs need a person: "ma doare", "il strange".
+    if (_roPainVerbs.contains(w) && !_roPersons.contains(prev)) return false;
+    return true;
   }
 
   String _words(List<int> positions) {
@@ -541,6 +704,13 @@ class _Run {
       if (n == null || n != n.roundToDouble() || n < 1 || n > 120) continue;
       for (var k = i + 1; k <= i + 2 && k < tokens.length; k++) {
         if (const {'ani', 'years', 'year', 'yo', 'yrs', 'y'}.contains(tokens[k].word)) return n.toInt();
+      }
+      // "my dad is 82", "bunica are 79": a person, a verb, then the number.
+      if (n >= 50 && i >= 2 && _ageVerbs.contains(tokens[i - 1].word) && _people.contains(tokens[i - 2].word)) {
+        final next = i + 1 < tokens.length ? tokens[i + 1].word : '';
+        if (!_notGlucoseUnits.contains(next) && !const {'mmol', 'mg', 'mgdl', '%', 'bpm'}.contains(next)) {
+          return n.toInt();
+        }
       }
     }
     return null;
@@ -579,6 +749,62 @@ class _Run {
     return out;
   }
 }
+
+/// Words a negation reaches over (see [_Run._suppressed]).
+const _negationBridge = {
+  'a', 'an', 'any', 'the', 'some', 'really', 'real', 'actual', 'actually', 'much', 'more', 'ever', 'even', //
+  'usually', 'normally', 'typically', 'generally', 'currently', 'yet', 'still', 'had', 'have', 'has', 'having',
+  'got', 'get', 'gets', 'getting', 'gotten', 'feel', 'feels', 'felt', 'feeling', 'experience', 'experienced',
+  'experiencing', 'notice', 'noticed', 'been', 'be', 'being', 'was', 'were', 'is', 'are', 'am', 'do', 'did',
+  'does', 'sign', 'signs', 'symptoms', 'symptom', 'of', 'history', 'longer', 'at', 'all', 'too', 'so', 'such',
+  'ma', 'mi', 'imi', 'il', 'l', 'o', 'ii', 'i', 'te', 'ti', 'iti', 'ne', 'va', 'se', 'si', 'isi', 'le', 'mai', //
+  'ai', 'au', 'avem', 'aveti', 'avut', 'aveam', 'avea', 'simt', 'simti', 'simte', 'simtit', 'simteam',
+  'prea', 'chiar', 'vreo', 'vreun', 'sunt', 'e', 'este', 'era', 'eram', 'fost', 'un', 'absolut', 'semne', 'semn',
+  'de', 'niciodata', 'want', 'wanna', 'to', 'going', 'gonna', 'plan', 'planning', 'intend', 'try', 'trying', 'vreau',
+  'vrea', 'sa', 'vorba', 'pomeneala',
+};
+
+/// Words in a guard's gap that stop the guard (see [_Run._listGap]).
+const _guardGapStops = {'and', 'si', 'or', 'sau', 'again', 'iar', 'plus', 'also'};
+
+/// Words that carry a negation on to the next item of a list.
+const _listWords = {'or', 'nor', 'sau', 'ori', 'nici'};
+
+/// Present-tense verbs that make a symptom happen now (see [_Run._isAnchor]).
+const _presentVerbs = {
+  'is', 'are', 'im', 'hes', 'shes', 'its', 'theyre', 'has', 'have', 'keeps', 'keep', 'feels', 'feel', //
+  'isnt', 'arent', 'cant', 'cannot', 'wont', 'still', 'getting',
+  ..._roPainVerbs,
+  'sunt', 'transpir', 'transpira', 'tremur', 'tremura', 'respir', 'respira', 'vars', 'varsa', 'vomit', 'vomita', //
+  'pot', 'poate', 'curge', 'sangerez', 'sangereaza', 'simt', 'sufoc',
+};
+
+/// Romanian verbs that need a person before them to count as now.
+const _roPainVerbs = {
+  'doare', 'dor', 'strange', 'stringe', 'apasa', 'arde', 'junghie', 'injunghie', 'intepa', 'sufoca', 'ineaca', //
+  'simte',
+};
+
+const _roPersons = {'ma', 'il', 'o', 'imi', 'ii', 'mi', 'i', 'ne', 'le', 'l', 'm', 'se', 'si', 'isi', 'mai'};
+
+/// Words before a verb that make it general ("if you have", "to have").
+const _genericBefore = {
+  'to', 'you', 'u', 'if', 'can', 'could', 'would', 'should', 'might', 'may', 'does', 'do', 'did', 'ever', //
+  'when', 'whenever', 'someone', 'somebody', 'people', 'one', 'cineva', 'daca', 'cand', 'omul', 'persoana', 'cine',
+  'te', 'iti', 'ti', 'ai', 'what', 'how', 'why', 'ce', 'cum', 'care', 'which',
+};
+
+/// Words after "have" or "has" that make a past tense ("I have had").
+const _perfectAfter = {'had', 'been', 'never', 'ever', 'always', 'gotten', 'avut', 'fost'};
+
+/// People whose age a message may give ("my dad is 82").
+const _people = {
+  'dad', 'father', 'mum', 'mom', 'mother', 'mam', 'grandma', 'grandad', 'granddad', 'grandpa', 'granny', 'nan', //
+  'nana', 'husband', 'wife', 'he', 'she', 'tata', 'tatal', 'mama', 'bunica', 'bunicul', 'sotul', 'sotia', 'socrul',
+  'soacra', 'mamaie', 'tataie', 'el', 'ea',
+};
+
+const _ageVerbs = {'is', 'turned', 'aged', 'are', 'e', 'implinit'};
 
 /// Words that can follow a Romanian "n-" negation.
 const _afterN = {

@@ -4,7 +4,7 @@ library;
 
 /// One word of the folded text, with the clause and sentence it sits in.
 class RedFlagToken {
-  const RedFlagToken(this.word, this.index, this.clause, this.sentence);
+  RedFlagToken(this.word, this.index, this.clause, this.sentence) : number = double.tryParse(word);
 
   final String word;
   final int index;
@@ -12,7 +12,7 @@ class RedFlagToken {
   final int sentence;
 
   /// The number this word holds ("38.7", "2,8", "40"), or null.
-  double? get number => double.tryParse(word);
+  final double? number;
 }
 
 /// Folds one character: lower case, Romanian diacritics in both forms and
@@ -29,7 +29,11 @@ String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.wo
 /// Splits text into folded words and marks clause and sentence breaks.
 ///
 /// - Apostrophes inside a word are dropped, so a contraction stays one word
-///   ("can't" becomes "cant", "I'm" becomes "im").
+///   ("can't" becomes "cant", "I'm" becomes "im"). A space next to the
+///   apostrophe is dropped too ("can' t", "can 't").
+/// - Combining marks (text in NFD form, "a" + U+0306) and zero-width
+///   characters are dropped, so they never split a word.
+/// - A laughing emoji becomes the word "lol".
 /// - A hyphen splits words ("n-am" becomes "n am", "nu-mi" becomes "nu mi").
 /// - Digits and letters split ("3kg" becomes "3 kg"); "2,8" and "2.8" stay one
 ///   number.
@@ -38,9 +42,18 @@ String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.wo
 ///   not "ago", as in "acum 2 ani").
 /// - A sentence (and a clause) ends at . ? ! … and a new line.
 List<RedFlagToken> tokenizeRedFlagText(String text) {
+  text = _joinSplitContractions(text);
   final words = <String>[];
   final breaks = <int>[]; // 0 none, 1 clause, 2 sentence: the break before word i
-  final chars = text.runes.map(String.fromCharCode).map(foldRedFlagChar).toList();
+  final chars = <String>[];
+  for (final rune in text.runes) {
+    if (_isInvisible(rune)) continue;
+    if (_laughing.contains(rune)) {
+      chars.addAll([' ', 'l', 'o', 'l', ' ']);
+      continue;
+    }
+    chars.add(foldRedFlagChar(String.fromCharCode(rune)));
+  }
   final buffer = StringBuffer();
   var pending = 0;
 
@@ -112,6 +125,26 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
   }
   return out;
 }
+
+/// Combining marks (U+0300 to U+036F), zero-width characters and the soft
+/// hyphen. They never break a word.
+bool _isInvisible(int rune) =>
+    (rune >= 0x0300 && rune <= 0x036F) ||
+    (rune >= 0x200B && rune <= 0x200D) ||
+    rune == 0x2060 ||
+    rune == 0xFEFF ||
+    rune == 0x00AD;
+
+/// Laughing emoji: 😂 🤣 😆 😹 😅.
+const _laughing = {0x1F602, 0x1F923, 0x1F606, 0x1F639, 0x1F605};
+
+/// "can' t", "can 't", "don ' t": a contraction split by a space.
+final _splitContraction = RegExp(
+  r"([A-Za-z])(?:\s+['’‘`´ʼ]\s*|['’‘`´ʼ]\s+)(t|s|m|d|re|ll|ve)(?![A-Za-z])",
+  caseSensitive: false,
+);
+
+String _joinSplitContractions(String text) => text.replaceAllMapped(_splitContraction, (m) => "${m[1]}'${m[2]}");
 
 /// "acum 2 ani", "acum o ora", "acum cateva minute": "acum" means "ago" here.
 bool _isAgo(List<String> words, int i) {
