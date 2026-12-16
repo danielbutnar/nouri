@@ -211,3 +211,33 @@ Secondary and unverified sources:
 - [U4] Consumer surveys on planning horizon: https://www.statista.com/statistics/1112740/meal-planning-consumer-attitudes-united-states/ ; https://foodindustryexecutive.com/2018/08/most-people-dont-plan-ahead-for-dinner-new-survey-shows/ ; https://www.inpublishing.co.uk/articles/good-food-releases-survey-results-26705
 
 First-author names marked "et al." without full author lists, and missing volume or page numbers, were not checked beyond the PubMed record.
+
+---
+
+## Verification (2026-12-16, adversarial second pass)
+
+**Method.** I re-opened every PubMed-indexed source ([1]–[14], [17]–[26] and the Foodsmart paper) with the PubMed tool on 2026-12-16 and checked the PMID, DOI, title, journal, design, sample size and every quoted number against the abstract. I read the full texts of [1] (PMC5288891), [5] (PMC5561571) and [17] (PMC11508961) again. Non-PubMed sources were checked by web search only; `www.ebi.ac.uk`, `edepot.wur.nl` and `managementjournal.usamv.ro` could not be reached from this session. No personal data was sent anywhere.
+
+**What holds (verified).**
+- All 26 numbered citations exist, and the PMIDs and DOIs resolve to the papers named. The quoted numbers match the source: [1] ORs 1.13, 1.25, 0.92, 0.79, 0.81; horizon 79.05/19.77/1.18%; frequency 46.39/34.72/14.81%; sources 56.32/41.15/2.53%; 17.3% stopped and 25.3% never planned; weekdays-and-weekend 68.15%, weekdays only 22.83%; "thinking about what to cook is a constraint" 39% vs 28% (9.45 + 29.52 vs 4.33 + 23.62); vegetables 314.86 vs 307.68 g/day adjusted. [7]: −8.0 vs −12.0/−11.7/−11.4 kg and −3.3 vs −6.9/−7.5/−6.6 kg. [8]: DQI-I +4.55 vs −1.68. [4], [5], [6], [10], [11], [18]–[24]: numbers and quotes match the abstracts. The [5] quote "Infrequent home cooking, such as a weekly Sunday lunch, is unlikely to be of benefit to population health" is in the full text (Discussion). The [13] quote is the abstract's last sentence. The [14] quote is the abstract's last sentence. The [17] quotes ("78%", "In the UK, where the shopping list feature was piloted …") are in the full text.
+- The central reading is right: the evidence is mostly cross-sectional, there are two relevant RCTs, and nothing tests horizon, rigid vs flexible plans or batch cooking. The caveat at the top is honest.
+
+**Errors fixed in place.**
+1. **Misquote, [1].** "fatigue and time pressure" → the source says "fatigue and time scarcity". Both "complex and time consuming" and this sentence are the authors citing earlier studies, not their data; now marked.
+2. **[9] described wrongly.** Planning was measured at weeks 0, 10, 20, 30 and 40, not week to week. Now says so, and adds that within-person *exercise* planning predicted higher BMI.
+3. **P9 contradicted its own basis.** The default "about 5 home-cooked days" sat in the 3–5/week group of [5], whose link with overweight was not significant (OR 0.81, 99% CI 0.64–1.02); the benefit was in the >5/week group, and in [4] the top group was 6–7 dinners. Changed to about 6 of 7 days, leftovers counting, so that cooking sessions stay at 3–4 (consistent with low burden).
+4. **Horizon finding over-read.** [1] defined planning for participants as "for the next few days", which favours the "a few days" answer. Caveat added to Summary 4 and to table 1.5. The P2 rule still stands (supported also by [13] and [23]), grade C.
+5. **"Likely pathway" overstated.** [1] adjusted all models for cooking frequency and still found the association, and only hypothesises that cooking mediates it. Reworded to "plausible pathway (hypothesised, not tested)".
+6. **P11 graded B for a rule no study tested.** The meta-analysis [2] is about implementation intentions in general; using it for meal-plan wording is extrapolation. Regraded C (underlying evidence B), which follows the file's own rule that grades refer to the *rule*.
+7. **[17] details.** Inactive users were defined as no confirmation *or rating* activity; 78% counts actions, not plans; water tracking tied with meal suggestions at 15%; people with eating disorders were excluded from the pilots (relevant to 0003: its adherence figure does not apply to that group).
+8. **Missing bibliographic details** (volumes and pages for [3], [4], [9], [11], [15], [21], [22], [25]; DOI for [15]) added from PubMed records and search results.
+9. **Foodsmart paper.** The authors' company links were "not checked"; the PubMed record shows four of five authors at Zipongo Inc. (Foodsmart). Updated.
+
+**Fit with decisions (fixed in place).**
+- **0003.** P15 only covered "gate positive"; 0003 forces numbers off also for under-18s and an eating-disorder history, and offers hide-numbers mode. P15 now covers all of these and the calorie floors. Recommendation 3 now names the 0003 hard filters (medicine–food rules, pregnancy food safety, calorie floors) and 0002 fasting days; recommendation 4 carries the pregnancy rule that leftovers are reheated until steaming. Food-safety fridge times for P7 remain open (already in Unverified).
+- **0005.** The file did not say who builds the plan. Added recommendation 0: plan generation, servings, quantities, pantry deduction and cost are done by the deterministic engine; the model only explains or passes on requests, and its proposals are re-checked.
+- **0012.** The mid-week refresh now counts within the one-prompt-a-day limit; the plan restart is part of the existing welcome-back ladder, not a second message, and obeys the win-back off switch. Section 4 wrongly called horizon and dinners-only tests "timing and wording"; 0012 allows micro-randomisation of timing and wording only, so those structural tests now need Daniel's decision or must be run as user choices.
+
+**Still unverified.** [15] full text (abstract seen only in search summaries; DOI now known); [16] (journal host unreachable; a PubMed-indexed alternative, Danciu et al. 2024, PMID 39456375, is noted); [U2] and [U4] (secondary); [13] and [19] (abstracts only); safe fridge times (needed before P7 is built). A minor point not changed in the text: in [1] the odds ratios come from models in which *being a planner* is the outcome, so "planners were more likely to have a higher score" is the authors' own wording but strictly an association in the other direction; it does not change any rule.
+
+**Verdict: sound after fixes.** The citations are real and the numbers are accurate; the errors were one misquote, one misdescribed design, one rule whose default did not match its evidence, one over-graded rule, an over-read horizon finding, and gaps in how the rules fit 0003, 0005 and 0012. The design rules are honestly graded C where they are design choices, and none rests on an unverified source alone (P6 also cites [1] and [23]).
