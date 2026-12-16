@@ -6,6 +6,14 @@ Every big choice in Nouri gets one short file here: what we are deciding, the op
 
 **How to add one:** copy [`template.md`](template.md), take the next number, add a row below, and commit it before building on it.
 
+## Ground rule: behaviour science is the source (Daniel, 2026-12-16)
+
+Behaviour science is the source of everything in Nouri: what it asks, what it shows, how it plans, how it reminds, how it brings people back, and how it moves people toward their goals. Daniel: "the behavioral science needs to be like the source of everything, including how the app reaches its goals."
+- Every decision record and every screen must say which behaviour-science evidence it rests on (research/behaviour/, 0012), or say plainly that no evidence exists and what was assumed.
+- Where behaviour evidence and convenience disagree, the evidence wins. Safety (0003) still outranks both.
+- Open product choices are settled from the evidence, not by Daniel's taste. Daniel decides only where the evidence is silent and the choice is his to make (money, legal, irreversible steps).
+- Reviews of the app check each screen against this rule.
+
 ## Order of work
 Decisions are taken top to bottom, because each one depends on the ones above it.
 
