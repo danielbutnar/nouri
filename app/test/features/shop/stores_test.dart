@@ -157,7 +157,8 @@ void main() {
     expect(find.descendant(of: tomatoes, matching: find.text('1 kg, loose')), findsOneWidget);
     expect(find.textContaining(' lei'), findsNothing);
     expect(_totals(tester), ['LEFT TO BUY · 12', 'No prices', 'TOTAL FOR 0 OF 12', 'Not yet']);
-    await reveal(tester, find.text('Covered at home'));
+    // No price, so no "up to" sum on what is left to check at home.
+    await reveal(tester, find.text('Check at home (3)'));
     expect(find.textContaining(' lei'), findsNothing);
   });
 

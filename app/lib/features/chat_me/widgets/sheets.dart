@@ -187,15 +187,14 @@ class _BreakSheetState extends ConsumerState<BreakSheet> {
           label: 'Start the break',
           expand: true,
           onPressed: () {
+            final toast = ref.read(toastProvider.notifier);
             ref.read(reminderRecordProvider.notifier).takeBreak(days: _days, forHealth: _forHealth);
             Navigator.of(context).pop();
-            ref
-                .read(toastProvider.notifier)
-                .show(
-                  _days >= 365
-                      ? 'Break started. Resume it in Me › Reminder times and pauses.'
-                      : 'Break started. Nouri is quiet until then.',
-                );
+            toast.show(
+              _days >= 365
+                  ? 'Break started. Resume it in Me › Reminder times and pauses.'
+                  : 'Break started. Nouri is quiet until then.',
+            );
           },
         ),
       ],

@@ -5,6 +5,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/router.dart';
@@ -47,10 +48,24 @@ void main() {
     await _golden(tester, 'shop_end');
   });
 
+  testWidgets('shop, check at home open', (tester) async {
+    await _board(tester);
+    await tapOn(tester, find.textContaining('Check at home ('));
+    await precacheImages(tester);
+    await _golden(tester, 'shop_check_at_home');
+  });
+
   testWidgets('shop at Kaufland, milk ran out', (tester) async {
     await _board(tester);
     await tapOn(tester, find.text('Kaufland'));
-    await tapOn(tester, find.bySemanticsLabel('Ran out: Lapte 1,5%'));
+    await tapOn(tester, find.textContaining('Check at home ('));
+    await tapOn(
+      tester,
+      find.descendant(
+        of: find.ancestor(of: find.text('Lapte 1,5%'), matching: find.byType(Row)).first,
+        matching: find.text('Need it'),
+      ),
+    );
     await tester.pump(const Duration(seconds: 3));
     await _jump(tester, 1000);
     await _golden(tester, 'shop_ran_out');

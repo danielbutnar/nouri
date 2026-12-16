@@ -334,8 +334,9 @@ class _LapseSheetState extends ConsumerState<LapseSheet> {
   String? _situation;
 
   void _close(String message) {
+    final toast = ref.read(toastProvider.notifier);
     Navigator.of(context).pop();
-    ref.read(toastProvider.notifier).show(message, bottom: ToastOffset.today);
+    toast.show(message, bottom: ToastOffset.today);
   }
 
   @override
@@ -368,9 +369,10 @@ class _LapseSheetState extends ConsumerState<LapseSheet> {
           variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: () {
+            final router = GoRouter.of(context);
             final situation = _situation;
             Navigator.of(context).pop();
-            context.push(Routes.habit(cue: _situationCues[situation]));
+            router.push(Routes.habit(cue: _situationCues[situation])).ignore();
           },
         ),
         NouriButton(

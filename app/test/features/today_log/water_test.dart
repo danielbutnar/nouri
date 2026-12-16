@@ -39,6 +39,11 @@ Future<void> _open(WidgetTester tester, {UserDataRepository? store, String locat
     ),
   );
   await tester.pumpAndSettle();
+  // Today builds lazily; the water card sits under the week.
+  if (location == Routes.today) {
+    await tester.scrollUntilVisible(find.byType(WaterCard), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+  }
 }
 
 /// The demo store with [profile] in place of the demo profile.

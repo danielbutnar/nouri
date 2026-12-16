@@ -177,14 +177,16 @@ void main() {
       ('Lapte 1,5%', '6,49 lei', 13, '159,16 lei'),
       ('Fasole albă', '7,99 lei', 14, '167,15 lei'),
     ]) {
+      await reveal(tester, find.textContaining('Check at home ('));
       await tapOn(tester, find.descendant(of: _checkRow(name), matching: find.text('Need it')));
       expect(_toast('$name added to the list'), findsOneWidget);
+      await reveal(tester, _inLine(name, price));
       expect(_inLine(name, price), findsOneWidget);
       expect(_inLine(name, 'Not at home, so the full amount is listed'), findsOneWidget);
       _expectTotals(left: count, leftLei: total, total: total);
       await _dismissToast(tester);
     }
-    expect(find.text('Check at home (1) · up to +9,49 lei'), findsOneWidget);
+    await reveal(tester, find.text('Check at home (1) · up to +9,49 lei'));
 
     await tapOn(tester, find.descendant(of: _checkRow('Ulei de floarea-soarelui'), matching: find.text('Have it')));
     expect(_toast('Ulei de floarea-soarelui covered at home'), findsOneWidget);

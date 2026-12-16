@@ -117,10 +117,7 @@ void main() {
     testWidgets('"It was something else" and "Not a meal" log nothing and skip the bread', (tester) async {
       var container = await _open(tester, Routes.chat);
       await _tap(tester, find.text('It was something else'));
-      expect(
-        find.text('Fine, it stays off your card. Add what it was from Today whenever you like.'),
-        findsOneWidget,
-      );
+      expect(find.text('Fine, it stays off your card. Add what it was from Today whenever you like.'), findsOneWidget);
       expect(container.read(todayProvider).lunch, isNull);
       expect(find.text('1 slice'), findsNothing);
       expect(find.text('Tonight is tocăniță de fasole. Cooking for all three of you?'), findsOneWidget);
@@ -154,7 +151,10 @@ void main() {
       await tester.pumpAndSettle();
       // Already on Today: no confirm question, straight to the bread.
       expect(find.text('Yes'), findsNothing);
-      expect(find.text('Your 13:20 photo is on lunch: ciorbă de burtă. One question: bread with the soup?'), findsOneWidget);
+      expect(
+        find.text('Your 13:20 photo is on lunch: ciorbă de burtă. One question: bread with the soup?'),
+        findsOneWidget,
+      );
       await _tap(tester, find.text('1 slice'));
       expect(container.read(todayProvider).lunch!.portion.id, 'small');
     });
@@ -320,7 +320,11 @@ void main() {
       expect(_switchOn(tester, _row('Numbers')), isFalse);
       expect(container.read(settingsProvider).numbers, isFalse);
 
-      await tester.scrollUntilVisible(find.text('Garmin: not connected'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        find.text('Garmin: not connected'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Connecting comes later and will ask first. Nothing is read now.'), findsOneWidget);
       expect(container.read(settingsProvider).garmin, isFalse);
     });

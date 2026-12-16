@@ -107,11 +107,16 @@ class CheckAtHomeSection extends StatefulWidget {
   State<CheckAtHomeSection> createState() => _CheckAtHomeSectionState();
 }
 
-class _CheckAtHomeSectionState extends State<CheckAtHomeSection> {
+class _CheckAtHomeSectionState extends State<CheckAtHomeSection> with AutomaticKeepAliveClientMixin {
   bool _open = false;
+
+  // Stays open while the person scrolls to the line they just added.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final upTo = widget.upToBani;
     return NouriCard(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),

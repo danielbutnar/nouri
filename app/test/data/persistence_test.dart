@@ -494,9 +494,5 @@ void main() {
 }
 
 /// A stop like the chest-pain one, raised by [message].
-RedFlagStop _stop(String message) => RedFlagStop(
-  id: chestPainStop.id,
-  message: message,
-  headline: chestPainStop.headline,
-  steps: chestPainStop.steps,
-);
+RedFlagStop _stop(String message) =>
+    RedFlagStop(id: chestPainStop.id, message: message, headline: chestPainStop.headline, steps: chestPainStop.steps);

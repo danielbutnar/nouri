@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/design/design.dart';
@@ -34,12 +35,14 @@ Future<void> _scrollBy(WidgetTester tester, double dy) async {
 void main() {
   testWidgets('chat board: bread answered', (tester) async {
     await pumpRoute(tester, Routes.chat);
+    await _tap(tester, find.text('Yes'));
     await _tap(tester, find.text('1 slice'));
     await _golden(tester, 'chat_answered');
   });
 
   testWidgets('chat, the whole conversation', (tester) async {
     await pumpRoute(tester, Routes.chat);
+    await _tap(tester, find.text('Yes'));
     await _tap(tester, find.text('No bread'));
     await _tap(tester, find.text('Just me tonight'));
     await _tap(tester, find.text('Send: “Coffee with milk at 16:00”'));
@@ -54,9 +57,20 @@ void main() {
     await _golden(tester, 'emergency_safe_shown');
   });
 
-  testWidgets('safe, Ana told', (tester) async {
+  testWidgets('safe, the note for Ana', (tester) async {
     await pumpRoute(tester, Routes.safe);
     await _tap(tester, find.text('Tell Ana'));
+    await _golden(tester, 'safe_tell_sheet');
+  });
+
+  testWidgets('safe, Ana told', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpRoute(tester, Routes.safe);
+    await _tap(tester, find.text('Tell Ana'));
+    await _tap(tester, find.text('Copy the note'));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await _golden(tester, 'safe_told');
   });
 

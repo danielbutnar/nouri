@@ -16,19 +16,26 @@ const TYPES = {
   '.frag': 'application/octet-stream', '.bin': 'application/octet-stream',
 };
 
-// Starts the server; resolves to it once it listens.
-export async function serve() {
-  await stat(path.join(webRoot, 'index.html')).catch(() => {
-    throw new Error('No web build in app/build/web; run `flutter build web --release --no-web-resources-cdn`');
+// Starts the server; resolves to it once it listens. [dir] is the web build
+// to serve (app/build/web by default). [base] is the path it is served
+// under, as GitHub Pages serves it under /nouri/: build with the same
+// `--base-href`. Requests outside [base] get 404, so an asset the build
+// fetches from the site root, not from under [base], shows as a failed
+// request.
+export async function serve({ dir = webRoot, base = '/' } = {}) {
+  await stat(path.join(dir, 'index.html')).catch(() => {
+    throw new Error(`No web build in ${dir}; run \`flutter build web --release --no-web-resources-cdn\``);
   });
   const server = createServer(async (req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(webRoot, url);
-    if (!file.startsWith(webRoot)) { res.writeHead(403).end(); return; }
+    const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (!(pathname + '/').startsWith(base)) { res.writeHead(404).end(); return; }
+    const url = pathname.slice(base.length - 1) || '/';
+    let file = path.join(dir, url);
+    if (!file.startsWith(dir)) { res.writeHead(403).end(); return; }
     try {
       if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
     } catch {
-      file = path.join(webRoot, 'index.html');
+      file = path.join(dir, 'index.html');
     }
     try {
       const body = await readFile(file);

@@ -308,3 +308,74 @@ These are not bugs in a screen; they are the behaviour machinery that 0012 and t
 3. **Medicine reminders (M7):** are they wanted? If yes, 0012 needs them as a user-scheduled moment inside the budget, with generic lock-screen text.
 4. **Activity card under the eating-disorder gate (T7):** hide steps entirely, or show them without any food context? No study found; the audit leans to hiding (gaps P4 item 8; 0003 4.4 compensatory exercise).
 5. **Order of work:** the audit's view is X2 (onboarding and gate) + M1 (numbers) + T1 + T4 + S2 first, because they are safety or truthfulness issues for the family using the app daily; X1 and X3 next, because they are the core of "how the app helps people reach goals and recover from lapses".
+
+---
+
+## Resolution
+
+Applied on 16 December 2026, against the working tree that already held persistence, food preferences, onboarding, stores, water, account, reminders and the voice hint. Those newer screens were checked against the same evidence; the findings they already closed are marked *resolved earlier*. The counting rules (counted day, rest days, observations, welcome-back timing, weekly review timing, recall, the avoidance-word check) live in the engine: `packages/engine/lib/src/behaviour.dart`, tested in `packages/engine/test/behaviour_test.dart`. App flows are tested in `app/test/features/today_log/behaviour_flow_test.dart` and the existing flow tests. New screens have goldens at 390 x 844 (`app/test/goldens/habit.png`, `recall.png`).
+
+No 0003 rule was loosened. The emergency hard stop, the 112 screen, the pause and the "I'm safe now" delay are unchanged.
+
+### Must
+
+| Finding | Status | What changed |
+|---|---|---|
+| T1 ring | Done | `WeekCard` reads "N of 7 days counted" (also the semantics label). The caption "A day counts when 2 meals are logged, any way: a photo, a usual, one tap." is left out under the eating-disorder/under-18 gate. The engine computes marks with `weekMarks` (counted = 2 or more eating occasions, including dinner). The ring shows no target (open question 1). |
+| T4 feedback after a log | Done | `logObservation` in the engine; `LogFeedback` adds one line to the toast after every log path (usuals, voice, typing, barcode, photo, chat, Done cooking). It says "Welcome back. One log is all it takes." on the first log after 3 or more quiet days, "Second meal today, so today counts." (not under the gate), or "That makes N days with pulses/fish this week." (from 2 days). When no rule fires, nothing extra is added. Never kcal and never a deficit. |
+| T7 / M4 Garmin and Activity | Done | The Activity card is gone from Today. Garmin defaults to off and its dead switch is replaced by a plain row: "Garmin: not connected. Connecting comes later and will ask first. Nothing is read now." |
+| T8, M1, M2, R1, X2 numbers and onboarding | Resolved earlier | Onboarding (SCOFF, eating-disorder history, ARFID, numbers question) and `numbersShownProvider` gate every kcal and range. Rechecked: meal cards, the recipe and Learned read it. |
+| M3 dislikes | Resolved earlier | The food preferences picker separates dislike from avoid, and `dishAllowedProvider` filters plans and swaps. |
+| M5 usual bowl | Done | The photo flow starts from `settings.usualBowl` once the bowl is learned (see P1/P2). |
+| S2 "Tell Ana" | Done | "Tell Ana" opens a sheet showing the note in full, with "Open my messages" (an `sms:` link the person sends themselves) or "Copy the note". After that: "Your note to Ana is ready for you to send. Nouri sends nothing itself." Nouri has no channel to anyone. |
+| A4, X3 lapse | Done | "More than planned?" on every expanded meal card and as a reply chip in chat opens `LapseSheet`. It says "Thanks for logging it. Slips are part of every change; what matters is the next meal.", offers optional situation chips (not stored) and three next steps: "Log my next meal as usual", "Add this moment to my plan" (opens the plan with the situation as the cue) and "Nothing now". It never shows kcal, red or "make up for it". |
+| X1 goal and first step | Done | The goal and "why" come from onboarding and show as a note on the new plan screen (`habits/habit_screen.dart`). "When I…, I will…" has idea chips and checks for "not / no / avoid / nu / fără / evit"; the check is advisory and does not block saving. On Today the habit card offers "Yes · Partly · Not today" with "Habits usually take about two months, sometimes more. Missing a day doesn't reset anything." |
+| "Done cooking" copy | Done | The cook screen said dinner goes on the card but did nothing. It now logs dinner at the person's usual bowl, with feedback (R2, partly). |
+
+### Should
+
+| Finding | Status | What changed |
+|---|---|---|
+| T2 rest day | Done | "Logged as a rest day. No prompts until tomorrow." The day is stored in `notToday` and shown on the ring as a rest day: tinted, with a dot, never grey-as-failure. Undo is kept. |
+| T3 day rating | Done | The rest-day notice asks "How did today go? Only if you like. Good · OK · Hard". "Hard" adds "Thanks for telling Nouri. Hard days happen; there is nothing to do today." and optional reason chips. There is no food advice. Ratings are kept for 60 days (`day_notes_state.dart`). |
+| T5 empty lunch | Done, in part | "Photo · Add · Skip", with the line "Add it if you like. A photo is enough." Skip clears the card without a word. **Not done: "Same as usual".** There is no per-slot lunch usual to repeat yet (usuals are a flat list in the Add sheet, one tap away under "Add"). It needs a stored usual per slot. |
+| T6 water | Resolved earlier | The water screen has an engine-owned range, no cap, and no target where a fluid limit or a heart, kidney or liver condition applies. |
+| A1 correct voice/typed result | Done | Each understood item is a chip with × ("Take out …"), with a "Change" link (or "Not this? Type it" for a scan) before "Add to today". |
+| A3 yesterday | Done, in part | "Add yesterday, roughly" sits on Today and in the Add sheet. `RecallScreen` asks, for breakfast, lunch and dinner: "The usual · Something else · Skipped it · Don't remember". Remembered meals count for yesterday, stored apart from logs. **Not done: the opt-in morning card.** It needs a reminder moment in 0012's budget, and 0012 has no recall moment yet. |
+| P1 four screens per photo | Done | Once the bowl is learned, the second and later photos are one tap: the guess ("Nouri's guess · … (your bowl)") with "That's right" logs at the usual bowl. "A different size this time?" opens the size step. |
+| P2 "saved as your usual bowl" | Done | Confirming the first photo really stores the bowl (`learnBowl`): "Saved: your bowl holds about N ml (…). You can change it in Me." A bowl chosen in Me is not overwritten. |
+| SH1 check at home | Done | "Check at home (N) · up to +X lei" is folded at the top of Shop. Each line has "Need it / Have it". Confirmed lines move to "Covered at home", which keeps "Ran out". The engine prices the "up to" with `ranOutPriceBani`. |
+| C1 chat confirms first | Done | "… a large bowl. Put it on lunch?" with "Yes · It was something else · Not a meal". Only "Yes" logs; bread is asked only after "Yes", or when lunch is already on Today. |
+| C2 crisis route | Done | "Demo: send a red-flag message" shows only in debug builds or with `--dart-define=NOURI_DEMO=true` (tests and `tool/web_walk.mjs`). A fixed "Need help now? Call 112" line sits under the chat header and dials 112. |
+| S1 emergency text | Done structurally | The emergency screen takes its headline and steps from a `RedFlagStop`. The event stores which rule fired. Only the chest-pain stop exists. **No other rule texts were written:** 0003 part 2.1 needs sourced, reviewed wording for each, so adding them is a safety decision, not a copy edit. |
+| S3 kept on this phone | Resolved earlier | Safety events are stored by persistence. |
+| M6 reminders | Resolved earlier | The reminders screen has times, quiet hours, pauses and the welcome-back switch. In-app delivery happens through the banner. |
+| M7 medicine reminder text | Resolved earlier | No screen promises a medicine reminder any more (checked with grep). Whether to add medicine reminders is still open question 3. |
+| M8 export | Done | "Export my data" opens a sheet showing what is kept. "Copy all as text" puts every stored record on the clipboard as JSON. Nothing is sent anywhere; there is still no file export. |
+| M9 break | Done | "Take a break" is in Me: "1 week · 1 month · Until I come back". "Tracking isn't good for me right now" also turns win-back off and shows "your GP can help. If you feel unsafe, call 112." No reason is asked. |
+| M10 Romanian | **Declined here** | Translating the daily path is a copy job that 0011 says needs a native speaker's review. A machine-made Romanian path would break the premise "Romanian copy reads naturally". The toast is now honest: "Română: the tab bar switches now. The rest of the app is still in English." |
+| H1 portions of other adults | Done (copy) | The steppers read "Half a serving more/fewer in the pot (Name)". The caption says "Only the pot changes: what each adult logs stays their own." Ana's confirm card waits for multi-user accounts (0014). |
+| X4 weekly review | Done | On Sunday from 17:00 to before 21:30, 6 or more days after setup, a card shows "N of 7 days counted[, R rest days]", "What made [best day] easier?" and "Next week: Lighter · Same · Stretch". Lighter takes one reminder off; Stretch opens the plan. "Not now" closes it for the day. It is quiet during a break or after an emergency. |
+| X5 welcome back | Done | After 3 or more quiet days, Today shows "Welcome back." with "Just dinners" (one reminder a day) or "As before". The empty days are never listed. It is quiet during a break. The first log also gets the welcome observation (T4). |
+| PL1 plan shape | **Declined here** | The change is dinner only, 3 cooking evenings with leftovers, and a free night. It rewrites the planner, the shopping totals, every plan and shop test and golden, and the web walk, and it needs a design pass for the "What to plan" card. That is a pass of its own, not a fix inside this one. 0013 Q2/Q3 still apply as written. |
+
+### Could
+
+| Finding | Status |
+|---|---|
+| PL3 papanași reason | Done: "A Sunday favourite". |
+| H2 child's card | Done: "Servings to cook", "Usually eats about half an adult serving."; no "less" wording for Mihai. |
+| R2 portion check on Done cooking | Partly: dinner is logged at the person's own learned bowl and can be changed on the card. There is no separate check step. |
+| C3 chat invites more than food | Partly: a "More than planned?" chip. |
+| A2 slot and time | Not done. Usuals and voice still log as extras at the current time. "Earlier: breakfast / lunch / yesterday" needs a slot picker design. Yesterday is covered by A3. |
+| PL2 mid-week firm-up | Not done; lighter/same/stretch is in the weekly review (X4). |
+| PL4 apply drops swaps | Not done. |
+| X6 holiday and fast plans | Not done (no landmark calendar). |
+| T7 *could* (Activity under the gate) | Moot: the Activity card is gone for everyone. |
+
+### Open after this pass
+
+1. Ring target (open question 1) is still unset; the ring shows no target.
+2. Reminder copy says "It is skipped when you have logged two meals by then." This is factual scheduling text, but under the gate it is a completeness reference. Should it be reworded there?
+3. Garmin: when connecting is built, should steps stay off under the eating-disorder gate (open question 4)?
+4. S1: who writes and reviews the texts for the other 0003 part 2.1 red-flag rules?

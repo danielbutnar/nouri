@@ -31,6 +31,8 @@ final screens = <String, String>{
   'safe': Routes.safe,
   'me': Routes.me,
   'household': Routes.household,
+  'habit': Routes.habit(),
+  'recall': Routes.recall,
 };
 
 void main() {
