@@ -1,10 +1,10 @@
 import 'package:engine/engine.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
+import '../../data/demo_mode.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
@@ -23,6 +23,12 @@ import 'widgets/chat_parts.dart';
 
 /// Chat with Nouri, on tap paths only: short questions with tap answers and
 /// suggested messages. Every number comes from the meal cards (0005).
+///
+/// The family build has no typing box and none of mockup A's demo
+/// conversation: typed words are not checked for red flags yet (0003 part 2,
+/// 0005 release gate; TASK.md), so the chat keeps fixed, safe content, the
+/// "Call 112" line and says plainly that typing comes later. The demo build
+/// (`NOURI_DEMO`) keeps the typed chat and the red-flag demo link.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
 
@@ -60,6 +66,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ref.listen(chatProvider, (_, _) => _scrollToEnd());
     final chat = ref.watch(chatProvider);
     final controller = ref.read(chatProvider.notifier);
+    final typing = ref.watch(chatTypingProvider);
     return Scaffold(
       backgroundColor: NouriColors.paper,
       body: Column(
@@ -72,51 +79,119 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: SingleChildScrollView(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, NouriSpace.x24),
-              child: const _Conversation(),
+              child: typing ? const _Conversation() : const _FixedConversation(),
             ),
           ),
-          Container(
-            padding: EdgeInsets.fromLTRB(
-              NouriSpace.gutter,
-              NouriSpace.x8,
-              NouriSpace.gutter,
-              NouriInsets.bottom(context),
-            ),
-            decoration: const BoxDecoration(
-              color: NouriColors.paperRaised,
-              border: Border(top: BorderSide(color: NouriColors.lineRule)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: NouriSpace.x4,
-              children: [
-                const DictationHint(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: NouriSpace.x8,
-                  children: [
-                    Expanded(
-                      child: DictationField(
-                        controller: _message,
-                        hint: 'Tell Nouri what you ate…',
-                        onSubmitted: (_) => _send(),
+          if (!typing)
+            const _TypingLater()
+          else
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                NouriSpace.gutter,
+                NouriSpace.x8,
+                NouriSpace.gutter,
+                NouriInsets.bottom(context),
+              ),
+              decoration: const BoxDecoration(
+                color: NouriColors.paperRaised,
+                border: Border(top: BorderSide(color: NouriColors.lineRule)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: NouriSpace.x4,
+                children: [
+                  const DictationHint(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: NouriSpace.x8,
+                    children: [
+                      Expanded(
+                        child: DictationField(
+                          controller: _message,
+                          hint: 'Tell Nouri what you ate…',
+                          onSubmitted: (_) => _send(),
+                        ),
                       ),
-                    ),
-                    _SendButton(controller: _message, onSend: _send),
-                  ],
-                ),
-                if (!chat.sentCoffee)
-                  SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
-                else if (!chat.sentWater)
-                  SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
-                if (showRedFlagDemo) const _RedFlagDemo(),
-              ],
+                      _SendButton(controller: _message, onSend: _send),
+                    ],
+                  ),
+                  if (!chat.sentCoffee)
+                    SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
+                  else if (!chat.sentWater)
+                    SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
+                  const _RedFlagDemo(),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
+}
+
+/// The family chat: fixed, safe content only. Nouri says what it can do
+/// now and that typing comes later; the lapse flow stays one tap away.
+class _FixedConversation extends StatelessWidget {
+  const _FixedConversation();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: NouriSpace.x12,
+    children: [
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 300),
+          child: Text(
+            'Nouri asks short questions. Every number comes from your meal cards, never from the AI.',
+            textAlign: TextAlign.center,
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          ),
+        ),
+      ),
+      const ChatBubble(ChatCopy.typingLater, from: Sender.nouri),
+      const ChatBubble(ChatCopy.meanwhile, from: Sender.nouri),
+      // The lapse flow, started by the person (audit X3; gaps S2).
+      ReplyChips(replies: [('More than planned?', () => showNouriSheet(context, const LapseSheet()))]),
+    ],
+  );
+}
+
+/// In the family build, where the typing box would be: a plain line that typing
+/// comes later, and the way to log food now.
+class _TypingLater extends StatelessWidget {
+  const _TypingLater();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.fromLTRB(
+      NouriSpace.gutter,
+      NouriSpace.x12,
+      NouriSpace.gutter,
+      NouriInsets.bottom(context) + NouriSpace.x12,
+    ),
+    decoration: const BoxDecoration(
+      color: NouriColors.paperRaised,
+      border: Border(top: BorderSide(color: NouriColors.lineRule)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x8,
+      children: [
+        Text(
+          ChatCopy.typingFooter,
+          textAlign: TextAlign.center,
+          style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+        ),
+        NouriButton(
+          label: 'Add a meal on Today',
+          variant: NouriButtonVariant.secondary,
+          expand: true,
+          onPressed: () => context.go(Routes.add(Routes.today)),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The conversation so far, in the order the mockup shows it.
@@ -279,12 +354,6 @@ const _lunchLabels = {
   LunchAnswer.notAMeal: 'Not a meal',
 };
 
-/// Whether the red-flag demo link shows: in tests and debug runs, and in a
-/// web build made with `--dart-define=NOURI_DEMO=true` (the local web
-/// walk). Never in the build the family uses: level 3 is fixed rules,
-/// never a button (0003 part 2; audit C2).
-const showRedFlagDemo = kDebugMode || bool.fromEnvironment('NOURI_DEMO');
-
 /// "Ciorbă de burtă" -> "ciorbă de burtă" inside a sentence.
 String _lower(String name) => name.isEmpty ? name : name[0].toLowerCase() + name.substring(1);
 
@@ -329,12 +398,16 @@ class _HelpLine extends ConsumerWidget {
 }
 
 /// Opens the emergency screen, to show how a red-flag message is handled
-/// (0003 level 3).
-class _RedFlagDemo extends StatelessWidget {
+/// (0003 level 3). Only in the demo build, with the typed chat
+/// (`--dart-define=NOURI_DEMO=true`, the local web walk). Never in the
+/// build the family uses: level 3 is fixed rules, never a button (0003
+/// part 2; audit C2).
+class _RedFlagDemo extends ConsumerWidget {
   const _RedFlagDemo();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(demoContentProvider)) return const SizedBox.shrink();
     final style = NouriText.captionStrong.copyWith(
       color: NouriColors.paprikaText,
       decoration: TextDecoration.underline,

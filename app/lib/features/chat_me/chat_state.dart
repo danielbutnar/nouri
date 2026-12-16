@@ -86,6 +86,17 @@ class ChatState {
   );
 }
 
+/// The family chat's fixed words (no typing box yet).
+abstract final class ChatCopy {
+  static const typingLater =
+      "Typing to Nouri arrives later. Nouri can't yet check written messages for signs that you need help "
+      'straight away, so there is no box to type in for now.';
+  static const meanwhile =
+      'To log food, use Add on Today: a usual meal is one tap. If you feel unwell or unsafe, call 112 with '
+      'the line at the top. It is always there.';
+  static const typingFooter = 'Typing to Nouri arrives later.';
+}
+
 /// The demo messages the composer offers, one after the other.
 abstract final class ChatDemo {
   static const coffee = 'Coffee with milk at 16:00';

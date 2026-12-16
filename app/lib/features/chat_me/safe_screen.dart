@@ -156,11 +156,7 @@ class _TellSheet extends ConsumerWidget {
           : 'You send it yourself. Nouri shares nothing.',
       children: [
         NouriNote(text: '„$note”'),
-        NouriButton(
-          label: 'Open my messages',
-          expand: true,
-          onPressed: () => open(smsLink(note)),
-        ),
+        NouriButton(label: 'Open my messages', expand: true, onPressed: () => open(smsLink(note))),
         NouriButton(
           label: 'Open my email',
           variant: NouriButtonVariant.secondary,

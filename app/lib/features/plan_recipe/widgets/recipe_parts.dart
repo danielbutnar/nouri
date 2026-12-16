@@ -121,7 +121,9 @@ class HouseholdPotButton extends ConsumerWidget {
     final shares = [
       for (final m in members) '${m.role == MemberRole.owner ? 'you' : m.name} ${formatDecimal(m.portions)}',
     ];
-    final label = cooksForOthers(members) ? 'Household pot: ${shares.join(' · ')}' : 'Cooking for you: ${potText(members)}';
+    final label = cooksForOthers(members)
+        ? 'Household pot: ${shares.join(' · ')}'
+        : 'Cooking for you: ${potText(members)}';
     return NouriTap(
       onTap: () => context.push(Routes.household),
       color: NouriColors.oliveTint,
@@ -133,10 +135,7 @@ class HouseholdPotButton extends ConsumerWidget {
           children: [
             const NouriIcon(NouriIcons.people, size: 22, strokeWidth: 1.7, color: NouriColors.oliveDeep),
             Expanded(
-              child: Text(
-                label,
-                style: NouriText.label.copyWith(color: NouriColors.oliveDeep),
-              ),
+              child: Text(label, style: NouriText.label.copyWith(color: NouriColors.oliveDeep)),
             ),
             const NouriIcon(NouriIcons.chevronRight, size: 16, color: NouriColors.oliveDeep),
           ],

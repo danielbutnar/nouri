@@ -38,7 +38,11 @@ class TellNouriBar extends StatelessWidget {
                 height: 40,
                 decoration: const BoxDecoration(color: NouriColors.paprika, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: NouriIcon(typing ? NouriIcons.mic : NouriIcons.chevronRight, size: 18, color: NouriColors.surface),
+                child: NouriIcon(
+                  typing ? NouriIcons.mic : NouriIcons.chevronRight,
+                  size: 18,
+                  color: NouriColors.surface,
+                ),
               ),
             ],
           ),

@@ -96,12 +96,14 @@ void main() {
 
     test('from day 15 the number chosen applies in full', () {
       final date = addDays(day0, startWeeksDays);
-      final s = schedule(settings: three, state: ReminderState(occasions: {addDays(date, -1): 1}));
-      expect([for (final r in s.plannedFor(date)) r.slot], [
-        CaptureSlot.breakfast,
-        CaptureSlot.lunch,
-        CaptureSlot.dinner,
-      ]);
+      final s = schedule(
+        settings: three,
+        state: ReminderState(occasions: {addDays(date, -1): 1}),
+      );
+      expect(
+        [for (final r in s.plannedFor(date)) r.slot],
+        [CaptureSlot.breakfast, CaptureSlot.lunch, CaptureSlot.dinner],
+      );
       expect(s.startWeeksCap(date), isFalse);
     });
 

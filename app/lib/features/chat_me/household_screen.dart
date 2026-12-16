@@ -63,15 +63,15 @@ class HouseholdScreen extends ConsumerWidget {
               const _JustYou()
             else ...[
               const _PotCard(),
-            const GroupLabel('Members'),
-            const _MembersCard(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
-              child: Text(
-                'Switched on: they see the plan and the shopping list, never your notes or numbers.',
-                style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+              const GroupLabel('Members'),
+              const _MembersCard(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
+                child: Text(
+                  'Switched on: they see the plan and the shopping list, never your notes or numbers.',
+                  style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                ),
               ),
-            ),
               for (final eater in eaters) ...[const SizedBox(height: NouriSpace.x24), _EaterCard(member: eater)],
             ],
             const SizedBox(height: 48),
