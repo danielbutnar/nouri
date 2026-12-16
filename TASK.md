@@ -241,3 +241,6 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
     - today and the week.
     It goes into the build after the current pass, and the behaviour audit covers it.
   - **Calendar connection (future, nice to have).** Connect to the person's own calendar (Google or Apple). Planning and reminders then fit busy days, for example an easy dinner on a late-meeting day. It is not in the first version and is recorded in 0002 under later.
+- Daniel (2026-12-16):
+  - **Voice:** a check of Romanian voice quality is running (research/logging/l5). If Romanian quality is low, voice ships in English only (Daniel's rule).
+  - **Future:** connect Nouri to a fitness app, possibly one we build. Not now; recorded in 0002 under later.

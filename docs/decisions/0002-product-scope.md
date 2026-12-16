@@ -85,3 +85,6 @@ All 17 questions from research §8 are answered. Next: the open questions in res
 Daniel suggested a nice-to-have for the future: connect to the person's own calendar (Google or Apple), so that planning and reminders fit busy days (for example, an easy dinner on a late-meeting day, or no reminder during a meeting). It is not in the first version. When it is taken up, it needs:
 - its own behaviour evidence check, under the ground rule in docs/decisions/README.md;
 - a privacy note, because calendar data is personal data.
+
+## Later: fitness app connection (Daniel, 2026-12-16)
+Daniel would also like Nouri to connect to a fitness app in the future, possibly one built alongside Nouri. Garmin stays the activity source for now (see "Answers after the decision audit"). Not in the first version.
