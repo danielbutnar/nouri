@@ -23,3 +23,6 @@ Where nutrient data for foods comes from, how packaged products work, and where 
 - Write the build script that turns CIQUAL 2025 and USDA FDC downloads into Nouri's food file, with checks (units, missing values, source per nutrient).
 - Watch for EFSA's harmonised EU food composition database; switch if it opens.
 - The v1 ingredient table (81 foods) is not reused.
+
+## Open follow-up (Daniel, 2026-12-16)
+Logging a dish by name ("ciorbă de burtă") needs a solution for **portion size** (small or big bowl) and **dish variant** (several kinds; home or restaurant; with smântână or bread). Research running: research/logging/.

@@ -1,6 +1,7 @@
 # 0008. Recipes
 
 - **Status:** Accepted (2026-12-16); **under review**. The basis "no licensed recipe dataset exists" was never researched (Daniel spotted it). Searched on 2026-12-16 (research/recipes/README.md). The core decision holds, the basis is corrected below, and one question for Daniel is open (the share-alike lane). **New requirement (Daniel, 2026-12-16):** the goal is 10,000–15,000 recipes, each checked for taste as well as nutrition, because untested written recipes may taste bad. Points 1–2 are reopened. Research running: research/recipes/q1–q4.
+- **Daniel's criteria (2026-12-16):** a recipe qualifies if (1) its ingredients can be found in Romania and (2) it tastes genuinely good. The cuisine does not matter in itself. Sources: a mix of database and in-house recipes is fine, but every one must be extremely high quality. Aim for a big number, because people with few liked meals or with restrictions need enough choices left after filtering.
 - **Depends on:** 0002 (Romania first; Orthodox fasting; cost core), 0004 (files, checked automatically), 0006 (food data)
 
 ## What we are deciding
