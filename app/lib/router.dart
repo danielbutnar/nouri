@@ -229,6 +229,8 @@ bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
 /// - While an emergency holds (0003), every address leads to the emergency
 ///   screen: a reload or a typed address cannot skip it. The hold is stored
 ///   on the device (safety_state.dart).
+///   Without a hold the emergency address leads to Today: only a red flag
+///   ([openEmergency]) starts one.
 /// - Until setup is finished, every address leads to setup (the food pages
 ///   it opens stay reachable), so the app never runs on someone else's
 ///   defaults. Once it is finished, setup opens only to change an answer.
@@ -240,5 +242,8 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
     return inSetup || location.startsWith('/food') ? null : setupStart;
   }
   if (inSetup && !_editing(state)) return Routes.today;
+  // No hold, no emergency: a typed address, a bookmark or the browser's
+  // history after "I'm safe now" must not make one up.
+  if (location == Routes.emergency) return Routes.today;
   return null;
 }

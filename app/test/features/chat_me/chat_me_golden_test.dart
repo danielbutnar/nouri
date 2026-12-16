@@ -13,6 +13,7 @@ import 'package:nouri/design/design.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
+import '../../support/seed.dart';
 
 Future<void> _golden(WidgetTester tester, String name) =>
     expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
@@ -51,7 +52,7 @@ void main() {
   });
 
   testWidgets('emergency, safe button shown', (tester) async {
-    await pumpRoute(tester, Routes.emergency);
+    await pumpRoute(tester, Routes.emergency, store: emergencyStore());
     await tester.pump(NouriDurations.safeButtonDelay);
     await tester.pumpAndSettle();
     await _golden(tester, 'emergency_safe_shown');

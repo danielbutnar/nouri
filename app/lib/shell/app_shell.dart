@@ -7,8 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../features/chat_me/me_state.dart';
 import '../router.dart';
+import 'responsive_frame.dart';
 
-const _tabs = [
+const shellTabs = [
   NouriTabItem(icon: NouriIcons.today, label: 'Today'),
   NouriTabItem(icon: NouriIcons.plan, label: 'Plan'),
   NouriTabItem(icon: NouriIcons.shop, label: 'Shop'),
@@ -17,7 +18,7 @@ const _tabs = [
 
 /// The tab labels in Romanian (Me, "Language"); the rest of the app follows
 /// with the full translation.
-const _tabsRomanian = [
+const shellTabsRomanian = [
   NouriTabItem(icon: NouriIcons.today, label: 'Azi'),
   NouriTabItem(icon: NouriIcons.plan, label: 'Plan'),
   NouriTabItem(icon: NouriIcons.shop, label: 'Listă'),
@@ -32,6 +33,9 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(settingsProvider.select((s) => s.language));
+    // On a tablet or desktop the frame shows the tabs at the side
+    // (responsive_frame.dart), so the bottom bar is left out.
+    if (NouriLayout.sideNavigationOf(context)) return Scaffold(body: shell);
     return Scaffold(
       body: Stack(
         children: [
@@ -42,7 +46,7 @@ class AppShell extends ConsumerWidget {
             right: 0,
             bottom: 0,
             child: NouriTabBar(
-              tabs: language == Language.romanian ? _tabsRomanian : _tabs,
+              tabs: language == Language.romanian ? shellTabsRomanian : shellTabs,
               currentIndex: shell.currentIndex,
               onSelect: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
               onAdd: () => context.go(Routes.add(Routes.tabs[shell.currentIndex])),

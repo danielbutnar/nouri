@@ -12,6 +12,7 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
@@ -105,6 +106,23 @@ MemoryUserDataRepository demoStore() => storeWith((records) {
   unawaited(records.save(settingsRecord, demoSettings()));
   unawaited(records.save(foodPreferencesRecord, demoFoodPreferences()));
 });
+
+/// The demo day while an emergency holds: what a red flag (the demo link)
+/// stores before the emergency screen opens. The router opens that screen
+/// only while a hold stands.
+MemoryUserDataRepository emergencyStore() {
+  final store = demoStore();
+  unawaited(
+    UserRecords(store, clock: () => demoNow).save(
+      safetyRecord,
+      SafetyState(
+        hold: true,
+        events: [SafetyEvent(at: demoNow, message: chestPainStop.message, rule: chestPainStop.id)],
+      ),
+    ),
+  );
+  return store;
+}
 
 /// Overrides every test app uses: the fixed clock and [store] (default: the
 /// demo day).
