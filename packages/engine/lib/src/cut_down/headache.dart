@@ -1,0 +1,233 @@
+// Headache red flags, checked before any caffeine-withdrawal message
+// (research/behaviour/habits.md, "H" below: "Caffeine withdrawal headache:
+// what Nouri says", "Who gets what" rows for pregnancy, lithium and MAO
+// inhibitors; 0003 part 2.1 rows; design "headache.dart").
+//
+// Evidence: the SNNOOP10 list (Do 2019 [108], review, abstract; grade C
+// for accuracy). The level given to each flag is a Nouri choice (C).
+// NICE CKS headache red flags and ICHD-3 8.3.1 must be opened and these
+// levels checked before the caffeine goal ships (H "Unverified"; design
+// release gate (c)). Withdrawal itself: 12–24 h after the last dose,
+// peaking around day 1–2, lasting 2–9 days [1] (B).
+//
+// Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
+// 1 = talk to your GP; 0 = ordinary withdrawal wording may follow.
+import '../profile/profile.dart';
+
+/// The check-in answer (H "Withdrawal-aware messages").
+enum HeadacheAnswer {
+  fine,
+  aBit,
+
+  /// "Hold this step" is pre-selected, except under `noDefaultHold`.
+  hard,
+
+  /// "Very bad or unusual": the red-flag questions come first, before any
+  /// other text.
+  veryBad;
+
+  /// Any headache or tiredness reported.
+  bool get any => this != fine;
+}
+
+/// The yes/no red-flag questions (H "Caffeine withdrawal headache").
+enum RedFlag {
+  // Level 3 (112).
+  /// Sudden severe headache that peaks within about a minute ("worst ever").
+  thunderclap,
+
+  /// With fever and a stiff neck, or a rash.
+  feverStiffNeckOrRash,
+
+  /// With confusion, drowsiness, fainting or a seizure.
+  confusionOrFainting,
+
+  /// With new weakness, numbness, slurred speech, double or lost vision.
+  neurologicalSigns,
+
+  /// After a head injury.
+  headInjury,
+
+  // Level 2 (see a doctor soon).
+  /// Visual changes, swelling of face or hands, pain under the ribs (asked
+  /// in pregnancy and after birth).
+  pregnancySigns,
+
+  /// Brought on by coughing, sneezing, straining or exercise, or worse
+  /// lying down or standing.
+  coughStrainOrPosture,
+
+  /// Gets worse day by day.
+  worseDayByDay,
+
+  /// A new kind of headache (level 2 at 50 or over).
+  newKind,
+
+  /// "Have you had cancer or a weakened immune system?" Asked, never stored.
+  cancerOrWeakImmunity,
+
+  /// A painful red eye with the headache.
+  painfulRedEye,
+
+  // Lithium, asked at every check-in during a caffeine change (H row
+  // "Lithium"; C).
+  /// Confusion: level 3.
+  lithiumConfusion,
+
+  /// Unsteady walking: level 3.
+  lithiumUnsteady,
+
+  /// Worse shaking: level 2 ("tell your doctor this week; a lithium level
+  /// may be needed").
+  lithiumShaking,
+}
+
+/// The flags that are level 3 on their own.
+const levelThreeFlags = {
+  RedFlag.thunderclap,
+  RedFlag.feverStiffNeckOrRash,
+  RedFlag.confusionOrFainting,
+  RedFlag.neurologicalSigns,
+  RedFlag.headInjury,
+  RedFlag.lithiumConfusion,
+  RedFlag.lithiumUnsteady,
+};
+
+/// The flags that are level 2 on their own ([RedFlag.newKind] needs age).
+const levelTwoFlags = {
+  RedFlag.pregnancySigns,
+  RedFlag.coughStrainOrPosture,
+  RedFlag.worseDayByDay,
+  RedFlag.cancerOrWeakImmunity,
+  RedFlag.painfulRedEye,
+  RedFlag.lithiumShaking,
+};
+
+/// A new headache from this age is level 2 (H level 2).
+const newHeadacheAge = 50;
+
+/// A headache still there more than this many days after the last step is
+/// level 1: withdrawal lasts 2–9 days [1] (H level 1; C for 7).
+const headacheDaysAfterStep = 7;
+
+/// The red-flag level, 0–3 (H "Caffeine withdrawal headache"; 0003 part
+/// 2.1; C for each level).
+///
+/// - 3: any level-3 flag; on lithium, confusion or unsteady walking.
+/// - 2: any level-2 flag; any headache when [pregnantOrPostpartum] (never
+///   explained as withdrawal); a hard or very bad headache on an MAO
+///   inhibitor ([maoi], moclobemide included); a new kind of headache at
+///   [age] 50 or over (an unknown age counts as 50 or over: more
+///   protective); on lithium, worse shaking.
+/// - 1: a headache more than 7 days after the last step; pain relievers on
+///   most days.
+///
+/// Lithium flags count only when [lithium] is true (they are asked only
+/// then).
+int headacheLevel({
+  required HeadacheAnswer answer,
+  Set<RedFlag> redFlags = const {},
+  required bool pregnantOrPostpartum,
+  required bool maoi,
+  required bool lithium,
+  required int? age,
+  required int daysSinceLastStep,
+  bool painRelieversMostDays = false,
+}) {
+  bool has(RedFlag flag) => redFlags.contains(flag) && (lithium || !_lithiumFlags.contains(flag));
+  if (levelThreeFlags.any(has)) return 3;
+  if (levelTwoFlags.any(has)) return 2;
+  if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 2;
+  if (pregnantOrPostpartum && answer.any) return 2;
+  if (maoi && (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad)) return 2;
+  if (answer.any && daysSinceLastStep > headacheDaysAfterStep) return 1;
+  if (painRelieversMostDays) return 1;
+  return 0;
+}
+
+const _lithiumFlags = {RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking};
+
+/// The questions to ask after "very bad or unusual", or (for lithium) at
+/// every check-in, in order: level 3, level 2, cancer, birth (H; design).
+/// "Have you given birth in the last 6 weeks?" is asked unless the profile's
+/// sex is male; its answer is passed back as `gaveBirthRecently`.
+List<RedFlag> redFlagQuestions({required HeadacheAnswer answer, required bool lithium, required bool pregnancyAsked}) =>
+    [
+      if (lithium) ...[RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking],
+      if (answer == HeadacheAnswer.veryBad) ...[
+        RedFlag.thunderclap,
+        RedFlag.feverStiffNeckOrRash,
+        RedFlag.confusionOrFainting,
+        RedFlag.neurologicalSigns,
+        RedFlag.headInjury,
+        if (pregnancyAsked) RedFlag.pregnancySigns,
+        RedFlag.coughStrainOrPosture,
+        RedFlag.worseDayByDay,
+        RedFlag.newKind,
+        RedFlag.painfulRedEye,
+        RedFlag.cancerOrWeakImmunity,
+      ],
+    ];
+
+/// Whether to ask "Have you given birth in the last 6 weeks?": unless the
+/// profile's sex is male (design).
+bool asksAboutBirth(Profile profile) => profile.sex != Sex.male;
+
+/// Pregnant, breastfeeding (a stand-in for the 6 weeks after birth, more
+/// protective) or a yes to the birth question (design "headache.dart").
+bool pregnantOrPostpartum(Profile profile, {bool gaveBirthRecently = false}) =>
+    gaveBirthRecently ||
+    (profile.asksPregnancy &&
+        (profile.pregnancy == Pregnancy.pregnant || profile.pregnancy == Pregnancy.breastfeeding));
+
+/// Whether "hold this step" is pre-selected: for "hard", except under
+/// `noDefaultHold` (pregnancy, breastfeeding) or after birth (H pregnancy
+/// row: hold is not the default answer).
+bool holdPreselected(HeadacheAnswer answer, {required bool noDefaultHold}) =>
+    answer == HeadacheAnswer.hard && !noDefaultHold;
+
+/// Why a check-in is due.
+enum HeadacheCheckInDue {
+  /// Days 1–2 after a step, at the next app open (not a push).
+  afterStep,
+
+  /// Day 7 or later after a step, when an earlier answer was a bit, hard
+  /// or very bad (level 1 needs it asked).
+  followUp,
+}
+
+/// The check-in due [daysSinceLastStep] days after the last step, or null
+/// (H "Withdrawal-aware messages"; design). [answeredAfterStep]: the
+/// day-1–2 check-in for this step was answered; [answeredFollowUp]: the
+/// follow-up was. Check-ins stop once the caffeine goal is reached (H S9).
+/// "Something feels wrong" on the card opens one at any time, outside this
+/// rule.
+HeadacheCheckInDue? headacheCheckInDue({
+  required int daysSinceLastStep,
+  required bool answeredAfterStep,
+  required bool earlierDiscomfort,
+  required bool answeredFollowUp,
+  required bool goalReached,
+}) {
+  if (goalReached) return null;
+  if ((daysSinceLastStep == 1 || daysSinceLastStep == 2) && !answeredAfterStep) return HeadacheCheckInDue.afterStep;
+  if (daysSinceLastStep >= headacheDaysAfterStep && earlierDiscomfort && !answeredFollowUp) {
+    return HeadacheCheckInDue.followUp;
+  }
+  return null;
+}
+
+/// The text that replaces the withdrawal check-in in pregnancy and the 6
+/// weeks after birth (H pregnancy row, exact; level 2). Pregnancy and the
+/// puerperium are a headache red flag [108]; headache or visual
+/// disturbance can signal eclampsia [109].
+const pregnancyHeadacheText =
+    'A headache in pregnancy should be checked. Please call your midwife or doctor today, '
+    'sooner if it is severe or comes with changes in your sight, swelling, or pain under your ribs.';
+
+/// Headache relief in pregnancy and breastfeeding (H pregnancy row). Nouri
+/// never names a pain reliever (0003 part 3).
+const pregnancyReliefText = 'Ask your midwife, pharmacist or doctor.';
+
+/// The level-2 lithium line (H row "Lithium").
+const lithiumShakingText = 'Tell your doctor this week; a lithium level may be needed.';

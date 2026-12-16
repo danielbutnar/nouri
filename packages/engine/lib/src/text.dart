@@ -1,0 +1,57 @@
+// Text matching shared by the rules that read the person's own words or
+// check Nouri's copy: the if-then plan check (behaviour.dart), the cutting-
+// down word lists (cut_down/wording.dart) and medicine names
+// (cut_down/medicines.dart). Pure and deterministic.
+//
+// Matching is always on whole words and phrases of folded text, never on
+// substrings: "sin" must not match "since", and "earn" must not match
+// "learn" (docs/phases/phase-8-habits-design.md, engineering review E14).
+// Folding lowercases and drops Romanian diacritics, so "Mănânc fără pâine"
+// and "mananc fara paine" read the same (both spellings of ș and ț, with
+// comma and with cedilla, are folded).
+
+const _from = 'ăâîșşțţ’‘';
+const _to = "aaisstt''";
+
+/// [text] lowercased, with Romanian diacritics dropped and curly
+/// apostrophes made straight.
+String foldText(String text) {
+  final out = StringBuffer();
+  for (final rune in text.toLowerCase().runes) {
+    final char = String.fromCharCode(rune);
+    final i = _from.indexOf(char);
+    out.write(i < 0 ? char : _to[i]);
+  }
+  return out.toString();
+}
+
+/// The words of [text], folded ([foldText]), in order. Anything that is not
+/// a letter or an apostrophe splits words, so "don't" stays one word and
+/// "m-am" is two.
+List<String> wordsIn(String text) => [
+  for (final word in foldText(text).split(RegExp(r"[^a-z']+")))
+    if (word.isNotEmpty) word,
+];
+
+/// The [phrases] that occur in [text] as whole words, in the order the
+/// phrases are given. A phrase is folded and split like [text], so it may
+/// be written with diacritics.
+List<String> phrasesIn(String text, Iterable<String> phrases) {
+  final words = wordsIn(text);
+  return [
+    for (final phrase in phrases)
+      if (_contains(words, wordsIn(phrase))) phrase,
+  ];
+}
+
+bool _contains(List<String> words, List<String> phrase) {
+  if (phrase.isEmpty) return false;
+  for (var i = 0; i + phrase.length <= words.length; i++) {
+    var all = true;
+    for (var j = 0; j < phrase.length && all; j++) {
+      all = words[i + j] == phrase[j];
+    }
+    if (all) return true;
+  }
+  return false;
+}

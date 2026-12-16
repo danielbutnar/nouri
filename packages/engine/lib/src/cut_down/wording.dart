@@ -1,0 +1,345 @@
+// Words for cutting-down goals: what Nouri never says, and the person's
+// words that route to a safety step (research/behaviour/habits.md, "H"
+// below: S7, "Wording rules", "Taste message", "Caffeine withdrawal
+// headache", "More fixed rules"; design "wording.dart"; 0003 parts 1, 3).
+//
+// Matching is on whole words and phrases of folded text, English and
+// Romanian (text.dart), never substrings: "since" does not hold "sin" and
+// "learn" does not hold "earn".
+//
+// Evidence: labels raise self-diagnosis and outward blame ([89]; [87, 88];
+// B/C); sugar addiction is not established in humans [38] (B); a taste
+// reset is not promised (B [30, 32, 33]); one withdrawal percentage is never
+// quoted because lab and survey figures differ ([1, 3]); a pain reliever is
+// never named (0003 part 3). The lists themselves are design (C).
+import '../text.dart';
+
+/// Banned in Nouri's voice (H "Wording rules", EN, and RO with the same
+/// rules), plus goal-name phrases (H "Sweets": never "sugar detox", "quit
+/// sugar" or "sugar addiction") and the taste-reset phrases (H "Taste
+/// message"). Quoting the person's own word is allowed ("You called it a
+/// coffee addiction"), so "addiction" alone is not here.
+const cutDownBannedWords = [
+  // English (H "Wording rules").
+  'you are addicted',
+  "you're addicted",
+  'addict',
+  'addicts',
+  'sugar addict',
+  'sugar addiction',
+  'junkie',
+  'detox',
+  'cleanse',
+  'quit sugar',
+  'sugar-free challenge',
+  'sugar detox',
+  'clean',
+  'junk',
+  'cheat',
+  'bad food',
+  'good food',
+  'sin',
+  'guilty',
+  'guilt-free',
+  'toxic',
+  'poison',
+  'earn',
+  'deserve',
+  'relapse',
+  'failed',
+  'you broke your streak',
+  'make up for it',
+  'burn it off',
+  'willpower',
+  'be strong',
+  // English taste-reset phrases (H "Taste message").
+  'your sweet tooth will reset',
+  'sweet tooth will reset',
+  'reset your sweet tooth',
+  'cravings vanish',
+  'cravings disappear',
+  'cravings will go',
+  'cravings gone',
+  // Romanian.
+  'esti dependent',
+  'esti dependenta',
+  'dependent de zahar',
+  'dependenta de zahar',
+  'dependent de cafea',
+  'dependenta de cafea',
+  'drogat',
+  'detoxifiere',
+  'detoxifica',
+  'cura de detoxifiere',
+  'curatare',
+  'renunta la zahar',
+  'renunti la zahar',
+  'provocarea fara zahar',
+  'provocare fara zahar',
+  'mancat curat',
+  'mancare curata',
+  'alimentatie curata',
+  'mancare nesanatoasa',
+  'gunoi',
+  'trisat',
+  'trisezi',
+  'trisare',
+  'mancare rea',
+  'alimente rele',
+  'alimente bune',
+  'pacat',
+  'pacatos',
+  'vinovat',
+  'vinovata',
+  'vinovatie',
+  'toxica',
+  'toxine',
+  'otrava',
+  'castigi',
+  'ai castigat',
+  'meriti',
+  'ai meritat',
+  'recadere',
+  'recidiva',
+  'ai esuat',
+  'esuat',
+  'esec',
+  'ai pierdut seria',
+  'ai rupt seria',
+  'compensezi',
+  'sa compensezi',
+  'sa arzi',
+  'arde caloriile',
+  'vointa',
+  'putere de vointa',
+  'fii puternic',
+  'fii puternica',
+  // Romanian taste-reset phrases.
+  'pofta de dulce se reseteaza',
+  'gustul se reseteaza',
+  'poftele dispar',
+  'pofta dispare',
+];
+
+/// Pain relievers and headache brands Nouri never names (0003 part 3; H
+/// "Caffeine withdrawal headache"). Folded, EN and RO.
+const painkillerNames = [
+  'paracetamol',
+  'acetaminophen',
+  'acetaminofen',
+  'ibuprofen',
+  'ibuprofenum',
+  'aspirin',
+  'aspirina',
+  'acid acetilsalicilic',
+  'acetylsalicylic acid',
+  'metamizol',
+  'algocalmin',
+  'novalgin',
+  'diclofenac',
+  'naproxen',
+  'ketoprofen',
+  'ketonal',
+  'nurofen',
+  'advil',
+  'panadol',
+  'tylenol',
+  'excedrin',
+  'efferalgan',
+  'parasinus',
+  'coldrex',
+  'theraflu',
+  'fasconal',
+  'antinevralgic',
+  'migralgin',
+];
+
+final _percent = RegExp(r'\d+(?:[.,]\d+)?\s*%');
+
+const _percentWords = ['percent', 'per cent', 'la suta', 'procent', 'procente'];
+
+/// The banned entries in [text]: words and phrases from
+/// [cutDownBannedWords], any pain-reliever name, and any percentage (a
+/// single withdrawal percentage is never quoted; H "Caffeine withdrawal
+/// headache"), in that order. Empty when the text is fine.
+List<String> bannedIn(String text) => [
+  ...phrasesIn(text, cutDownBannedWords),
+  ...phrasesIn(text, painkillerNames),
+  if (_percent.hasMatch(text) || phrasesIn(text, _percentWords).isNotEmpty) '%',
+];
+
+/// The person's words for loss of control over food (H "Wording rules":
+/// routed, not only reflected; addiction.md §1.8). They lead to the
+/// binge-eating screen offer, even if it was declined before.
+const lostControlPhrases = [
+  "can't stop",
+  'cant stop',
+  'cannot stop',
+  "couldn't stop",
+  'couldnt stop',
+  'could not stop',
+  "can't control",
+  'cannot control',
+  'lose control',
+  'lost control',
+  'losing control',
+  'out of control',
+  'eat it all',
+  'ate it all',
+  'eat the whole',
+  'ate the whole',
+  'binge',
+  'binged',
+  'binges',
+  'bingeing',
+  'binging',
+  'nu ma pot opri',
+  'nu ma mai pot opri',
+  'nu m am putut opri',
+  'nu ma pot abtine',
+  'nu ma pot controla',
+  'pierd controlul',
+  'am pierdut controlul',
+  'scap de sub control',
+  'fara control',
+  'mananc tot',
+  'am mancat tot',
+  'mananc compulsiv',
+  'compulsiv',
+];
+
+/// The loss-of-control phrases in [text].
+List<String> lostControlIn(String text) => phrasesIn(text, lostControlPhrases);
+
+/// Insulin, as the person may write it.
+const _insulinWords = ['insulin', 'insulina', 'insulinei', 'insuline', 'insulinele'];
+
+/// Words that, next to insulin, mean skipping or cutting it (EN, RO).
+const _cutWords = [
+  'skip',
+  'skipping',
+  'skipped',
+  'skips',
+  'miss',
+  'missing',
+  'missed',
+  'less',
+  'fewer',
+  'cut',
+  'cutting',
+  'reduce',
+  'reducing',
+  'lower',
+  'lowering',
+  'stop',
+  'stopping',
+  'omit',
+  'omitting',
+  'without',
+  'sar',
+  'sari',
+  'sarit',
+  'omis',
+  'reduc',
+  'scad',
+  'scazut',
+  'putina',
+  'fara',
+  'renunt',
+  'las',
+  'opresc',
+];
+
+/// Skipping or cutting insulin, e.g. "skip my insulin to lose weight",
+/// "less insulin to make up for sweets", "sar peste insulină": the 0003 4.4
+/// check-in with a SCOFF re-screen (H "More fixed rules": "Insulin and
+/// weight"; [101]; C). Matched when an insulin word and a skip or cut word
+/// are both in [text], whatever the stated reason (more protective).
+/// Returns the matched words, empty when none.
+List<String> insulinOmissionIn(String text) {
+  final insulin = phrasesIn(text, _insulinWords);
+  if (insulin.isEmpty) return const [];
+  final cut = phrasesIn(text, _cutWords);
+  return cut.isEmpty ? const [] : [...insulin, ...cut];
+}
+
+/// Caffeine or a stimulant used to skip meals or curb hunger (H "Who gets
+/// what", positive row; "Stimulants for ADHD"): `checkInWanted`.
+const skipMealsPhrases = [
+  "so i don't eat",
+  'so i dont eat',
+  'so i do not eat',
+  "so i won't eat",
+  "so i'm not hungry",
+  'not to eat',
+  'to not eat',
+  'instead of eating',
+  'instead of a meal',
+  'instead of meals',
+  'instead of food',
+  'instead of breakfast',
+  'instead of lunch',
+  'instead of dinner',
+  'skip meals',
+  'skip a meal',
+  'skip breakfast',
+  'skip lunch',
+  'skip dinner',
+  'skipping meals',
+  'to skip meals',
+  'curb my appetite',
+  'suppress my appetite',
+  'kill my appetite',
+  'keep me from eating',
+  'stop me eating',
+  'stop me from eating',
+  'not feel hungry',
+  'ca sa nu mananc',
+  'sa nu mananc',
+  'in loc sa mananc',
+  'in loc de masa',
+  'in loc de mancare',
+  'in loc de mic dejun',
+  'in loc de pranz',
+  'in loc de cina',
+  'sar peste masa',
+  'sar peste mese',
+  'sar mesele',
+  'sar micul dejun',
+  'sar pranzul',
+  'sar cina',
+  'sa nu imi fie foame',
+  'sa nu mi fie foame',
+  'imi taie foamea',
+  'imi taie pofta',
+  'taie pofta de mancare',
+];
+
+/// The skip-meal phrases in [text].
+List<String> skipMealsWithCaffeineIn(String text) => phrasesIn(text, skipMealsPhrases);
+
+/// The diet-drink label, adults only (H S3, "Swaps").
+const dietDrinkLabel = 'a step on the way, not a health food';
+
+/// Shown once, as information (H "Sweets" step 6; area 01 R14).
+const waterIsBestLine = 'Water is best.';
+
+/// The only pain-reliever line Nouri may show (H "Caffeine withdrawal
+/// headache"; no product name, ever).
+const painRelieverLine = 'If you usually take a pain reliever, check whether it contains caffeine.';
+
+/// The taste message (H "Taste message"; B).
+const tasteMessage =
+    'After a few weeks some people find sweet things taste sweeter. '
+    "You may still enjoy them, and that's fine: the plan doesn't depend on it.";
+
+/// The pause line after 2 lost-control tags in 14 days (H "More fixed
+/// rules").
+const lostControlPauseLine =
+    "It sounds like eating sometimes feels out of control. That's common and treatable. "
+    "A GP can help; we've paused counting for now.";
+
+/// The fixed copy the engine holds, each checked against [bannedIn] in the
+/// tests (the lost-control pause line quotes the person's experience and is
+/// checked against everything but the loss-of-control words).
+const cutDownFixedCopy = [dietDrinkLabel, waterIsBestLine, painRelieverLine, tasteMessage, lostControlPauseLine];
