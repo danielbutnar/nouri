@@ -139,6 +139,15 @@ const _examples = <(String, String, String, String)>[
   (_sos, 'Muștar 300 g', 'BUC', 'mustard'),
   ('BAUTURI ALCOOLICE > BERE', 'Bere blondă 0.5 L doză', 'BUC', 'beer'),
   ('BAUTURI ALCOOLICE > VIN', 'Vin alb sec 0,75 l', 'BUC', 'cooking-wine'),
+  ('CONSERVE > MURATURI', 'Varză murată 900 g', 'BUC', 'sauerkraut'),
+  (_l, 'Varză roșie', 'KG', 'red-cabbage'),
+  (_ab, 'Hribi uscați 30 g', 'BUC', 'wild-mushrooms'),
+  (_cond, 'Ienibahar boabe 15 g', 'BUC', 'allspice'),
+  (_cond, 'Cuișoare 10 g', 'BUC', 'cloves'),
+  ('PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'Păstrăv curcubeu', 'KG', 'trout'),
+  ('PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'Crap întreg', 'KG', 'carp'),
+  ('LACTATE > LAPTE', 'Chefir 1,5% 330 g', 'BUC', 'kefir'),
+  ('ALIMENTE DE BAZA > ULEI > ALTELE', 'Untură de porc 250 g', 'BUC', 'lard'),
 ];
 
 /// Names that must not land in any class.

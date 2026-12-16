@@ -93,6 +93,19 @@ and bean soups, tocăniță de legume, sarmale-style gołąbki, papricaș, gula�
 Romanian Wikibooks gave few usable pages: most recipe pages in *Bucătărie românească* are prose flagged
 "de retușat" without ingredient lists or numbered steps, so they fail the filter as they should.
 
+## Batch a (2026-12-16): Central-European soups, stews, cabbage, legumes, dumplings, fish
+
+60 more **share-alike** recipes from the Polish Wikibooks records of open-recipe-corpus, private store only (74
+there in all): 15 for strict or oil fast days (lentils, beans, vegetable stews, imam bayildi, Silesian potato
+dumplings, salads) and 4 for fish days (cod, hake, trout, baked fish), plus kapuśniak, avgolemono, tarator, river
+fish (trout, carp), cabbage and potato dishes. New map entries: sauerkraut, red cabbage, dried wild mushrooms,
+allspice, cloves, herbes de Provence, sage, trout, carp, kefir, lard (stand-ins listed in the map's comment: the
+sauerkraut stand-in leaves the brine's salt uncounted, so those recipes show salt as a floor). New shopping classes:
+`sauerkraut`, `red-cabbage`, `wild-mushrooms`, `allspice`, `cloves`, `trout`, `carp`, `kefir`, `lard`. Romanian
+Wikibooks answered HTTP 429 (too many requests) from this network again, so no Romanian page was added in this
+batch. Polish "bulion" means stock, but the map's "bulion" is the Romanian tomato paste: a Polish draft that says
+"bulion" alone must be corrected by hand (done in `pl-zupa-marchwiowa-z-curry`).
+
 ## How to add a recipe
 
 1. Run the importer for its source (drafts go to `~/.nouri/private/recipes/candidates/...`).

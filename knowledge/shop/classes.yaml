@@ -754,3 +754,61 @@ classes:
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 750, unit: ml}}]
     monitor: {categories: ['BAUTURI ALCOOLICE > VIN'], include: ['\bvin\b.*\balb\b.*\bsec\b'], exclude: [], g_per_ml: 0.99, size_from_name: true}
+  # --- batch a (2026-12-16): sauerkraut, red cabbage, dried mushrooms, whole spices, river fish, kefir, lard
+  - id: sauerkraut
+    name: {ro: "Varză murată", en: "Sauerkraut"}
+    aisle: canned
+    perishable: false
+    typical_packs: [{label: "jar", size: {value: 900, unit: g}}, {label: "bag", size: {value: 500, unit: g}}]
+    monitor: {categories: ['CONSERVE > MURATURI'], include: ['varza (murata|acra)', 'varza.*\bmurat'], exclude: ['rosie', 'salata', 'calit'], size_from_name: true}
+  - id: red-cabbage
+    name: {ro: "Varză roșie", en: "Red cabbage"}
+    aisle: produce
+    perishable: false
+    typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
+    grams_per_piece: 1000
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['varza rosie'], exclude: ['murat', 'acra', 'salata', 'calit'], loose: kg, size_from_name: true}
+  - id: wild-mushrooms
+    name: {ro: "Ciuperci de pădure (uscate)", en: "Wild mushrooms (dried)"}
+    aisle: dry-goods
+    perishable: false
+    typical_packs: [{label: "bag", size: {value: 30, unit: g}}, {label: "bag", size: {value: 50, unit: g}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE'], include: ['(ciuperci|hribi|bureti).*\buscat', '\buscat.*(ciuperci|hribi|bureti)'], exclude: ['praf', 'supa', 'sos'], size_from_name: true}
+  - id: allspice
+    name: {ro: "Ienibahar", en: "Allspice"}
+    aisle: spices
+    perishable: false
+    typical_packs: [{label: "sachet", size: {value: 15, unit: g}}]
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bienibahar\b'], exclude: [], size_from_name: true}
+  - id: cloves
+    name: {ro: "Cuișoare", en: "Cloves"}
+    aisle: spices
+    perishable: false
+    typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bcuisoare\b'], exclude: [], size_from_name: true}
+  - id: trout
+    name: {ro: "Păstrăv", en: "Trout"}
+    aisle: fish
+    perishable: true
+    typical_packs: [{label: "whole fish", size: {value: 1, unit: piece}}, {label: "loose", size: {value: 1, unit: kg}}]
+    grams_per_piece: 170
+    monitor: {categories: ['PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'PESTE/FRUCTE DE MARE > CONGELATE > PESTE'], include: ['\bpastrav'], exclude: ['afumat', 'conserv', 'pate', 'icre'], loose: kg, size_from_name: true}
+  - id: carp
+    name: {ro: "Crap", en: "Carp"}
+    aisle: fish
+    perishable: true
+    typical_packs: [{label: "whole fish", size: {value: 1, unit: piece}}, {label: "loose", size: {value: 1, unit: kg}}]
+    grams_per_piece: 600
+    monitor: {categories: ['PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'PESTE/FRUCTE DE MARE > CONGELATE > PESTE'], include: ['\bcrap\b'], exclude: ['afumat', 'conserv', 'icre', 'salata'], loose: kg, size_from_name: true}
+  - id: kefir
+    name: {ro: "Chefir", en: "Kefir"}
+    aisle: dairy-eggs
+    perishable: true
+    typical_packs: [{label: "bottle", size: {value: 330, unit: g}}, {label: "bottle", size: {value: 1, unit: kg}}]
+    monitor: {categories: ['LACTATE > LAPTE', 'LACTATE > IAURTURI'], include: ['\b(chefir|kefir)\b'], exclude: ['fructe', 'capsun', 'vanili', 'apa'], size_from_name: true}
+  - id: lard
+    name: {ro: "Untură", en: "Lard"}
+    aisle: oils-sauces
+    perishable: false
+    typical_packs: [{label: "pack", size: {value: 250, unit: g}}, {label: "jar", size: {value: 500, unit: g}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ULEI > ALTELE'], include: ['\buntura\b'], exclude: ['vegetal', 'rata', 'gasca'], size_from_name: true}

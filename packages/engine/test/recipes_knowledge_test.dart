@@ -124,6 +124,7 @@ void main() {
         'vanilla-sugar',
         'baking-powder',
         'salt',
+        'allspice', // no food-list id; a whole spice sold on its own
       };
       for (final id in shop.ids) {
         expect(known.contains(id) || ownIds.contains(id), isTrue, reason: '$id is neither a food-list id nor listed');
