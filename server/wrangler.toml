@@ -1,0 +1,29 @@
+# Nouri's AI helper. Deploy steps for Daniel: server/README.md.
+name = "nouri-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# No logs of requests (the helper must not keep message content anywhere).
+[observability]
+enabled = false
+
+[vars]
+MODEL_PARSE = "claude-haiku-5-5"
+MODEL_REPLY = "claude-haiku-5-5"
+# Hard monthly cap for this Worker, in US dollars. The Console limit
+# (Anthropic) is set a little above it as the second guard.
+MONTHLY_CAP_USD = "8"
+DEVICE_DAILY_CALLS = "80"
+ALLOWED_ORIGINS = "https://danielbutnar.github.io,http://localhost"
+
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]
+
+# Secrets (never in this file): wrangler secret put ANTHROPIC_API_KEY
+#                               wrangler secret put FAMILY_CODES
