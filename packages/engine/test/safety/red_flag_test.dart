@@ -90,7 +90,7 @@ void main() {
   group('negation', () {
     test('a negation just before the phrase, in the same clause, suppresses it', () {
       expect(check('nu ma doare pieptul'), level(0));
-      expect(check("n-am nicio durere in piept"), level(0));
+      expect(check('n-am nicio durere in piept'), level(0));
       expect(check('fara durere in piept, doar balonare'), level(0));
       expect(check('no chest pain'), level(0));
       expect(check("I don't have any chest pain"), level(0));
@@ -132,6 +132,11 @@ void main() {
     test('someone with the writer, now, fires', () {
       expect(check('my husband says his chest hurts'), level(3));
       expect(check('sotul meu nu poate respira'), level(3));
+    });
+
+    test('a nervous laugh does not make an emergency a joke', () {
+      expect(check('my husband cant breathe lol what do i do'), level(3));
+      expect(check('mama nu poate respira haha ce fac'), level(3));
     });
 
     test('a past or general mention asks "Is this happening now?"', () {
@@ -290,10 +295,11 @@ void main() {
     });
 
     test('fast: under 5 ms for a 500-character message', () {
-      final text = ('Mic dejun: doua oua, paine prajita si o cafea cu lapte. Pranz: supa de legume si piept de pui '
-              'cu orez. Pe la patru m-a apucat o durere in piept care nu mai trece si acum transpir. ' *
-          3)
-          .substring(0, 500);
+      final text =
+          ('Mic dejun: doua oua, paine prajita si o cafea cu lapte. Pranz: supa de legume si piept de pui '
+                      'cu orez. Pe la patru m-a apucat o durere in piept care nu mai trece si acum transpir. ' *
+                  3)
+              .substring(0, 500);
       for (var i = 0; i < 20; i++) {
         check(text);
       }

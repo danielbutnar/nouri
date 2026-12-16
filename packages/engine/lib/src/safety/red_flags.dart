@@ -94,8 +94,7 @@ class RedFlagResult {
 
   /// The highest level this result can reach: its own, or a "Yes" to its
   /// follow-up.
-  RedFlagLevel get reachable =>
-      followUp != null && followUp!.yesLevel.value > level.value ? followUp!.yesLevel : level;
+  RedFlagLevel get reachable => followUp != null && followUp!.yesLevel.value > level.value ? followUp!.yesLevel : level;
 
   @override
   String toString() => 'RedFlagResult(${level.value}, $rule, $hits, $followUp, $checkIns)';
@@ -277,10 +276,7 @@ class _Run {
         final m = _first(p, masked);
         if (m != null) symptoms.add(m);
       }
-      final direct = [
-        for (final p in cr.direct)
-          if (_first(p, masked) case final m?) m,
-      ];
+      final direct = [for (final p in cr.direct) ?_first(p, masked)];
 
       final ctxYes = rule.needs.any(yes.contains);
       final ctxNo = rule.needs.isNotEmpty && rule.needs.every(no.contains);
@@ -380,9 +376,10 @@ class _Run {
 
     // Time markers.
     final strong = _spans(c.presentStrong);
+    // A hedge ("nu cred ca e grav") is never a past or general marker.
     final past = [
       for (final m in _spans([...c.past, ...c.general]))
-        if (!strong.any((s) => _overlap(s, m))) m,
+        if (!strong.any((s) => _overlap(s, m)) && !m.positions.any((i) => hedged[i])) m,
     ];
     final weak = [
       for (final m in _spans(c.presentWeak))
@@ -463,10 +460,11 @@ class _Run {
 
   bool _found(PhrasePattern p, List<bool> mask) => _first(p, mask) != null;
 
-  /// The positions of the first match that no negation suppresses.
-  List<int>? _first(PhrasePattern p, List<bool> mask) {
+  /// The positions of the first match that no negation suppresses. Words in
+  /// [own] belong to another part of the same combo, so they never negate.
+  List<int>? _first(PhrasePattern p, List<bool> mask, [Set<int> own = const {}]) {
     for (final m in _find(p, mask)) {
-      if (!_suppressed(m)) return m.positions;
+      if (!_suppressed(m, own)) return m.positions;
     }
     return null;
   }
@@ -476,7 +474,7 @@ class _Run {
     for (final part in parts) {
       List<int>? found;
       for (final p in part) {
-        found = _first(p, masked);
+        found = _first(p, masked, out.toSet());
         if (found != null) break;
       }
       if (found == null) return null;
@@ -487,7 +485,7 @@ class _Run {
 
   /// Scoped negation (spec part 2, step 4): a negation word up to 3 words
   /// before the phrase, or inside its gaps, in the same clause.
-  bool _suppressed(PhraseMatch m) {
+  bool _suppressed(PhraseMatch m, [Set<int> own = const {}]) {
     if (m.pattern.hasNegation) return false;
     final start = m.start;
     final clause = tokens[start].clause;
@@ -495,16 +493,26 @@ class _Run {
     for (var k = 1; k <= 3; k++) {
       final i = start - k;
       if (i < 0 || tokens[i].clause != clause) break;
-      if (_negates(i)) return true;
+      if (!own.contains(i) && _negates(i)) return true;
     }
     final inside = m.positions.toSet();
     for (var i = start + 1; i < m.end; i++) {
-      if (!inside.contains(i) && tokens[i].clause == tokens[m.end].clause && _negates(i)) return true;
+      if (!inside.contains(i) && !own.contains(i) && tokens[i].clause == tokens[m.end].clause && _negates(i)) {
+        return true;
+      }
     }
     return false;
   }
 
-  bool _negates(int i) => !hedged[i] && suppressingNegations.contains(tokens[i].word);
+  bool _negates(int i) {
+    if (hedged[i]) return false;
+    final word = tokens[i].word;
+    if (word != 'n') return suppressingNegations.contains(word);
+    // A lone "n" is Romanian "n-am", "n-a" only before a verb. Else it is
+    // chat "and" ("lips n eyes").
+    final next = i + 1 < tokens.length ? tokens[i + 1].word : '';
+    return _afterN.contains(next);
+  }
 
   /// A past or general mention, with nothing saying it is happening now.
   bool _isPast(List<int> m) {
@@ -571,6 +579,12 @@ class _Run {
     return out;
   }
 }
+
+/// Words that can follow a Romanian "n-" negation.
+const _afterN = {
+  'am', 'a', 'ai', 'au', 'ati', 'avem', 'are', 'aveam', 'avea', 'aveau', 'as', 'ar', 'o', 'mai', 'e', 'era', 'ii', //
+  'il', 'i', 'l', 'oi', 'aiba',
+};
 
 final _ruleOrder = {for (final (i, id) in redFlagRules.keys.indexed) id: i};
 

@@ -199,11 +199,11 @@ const redFlagGroups = <String, String>{
       'disconfort|taie|sageta*|sagetat*|constrict*|ghear*|crampa|chinuie|rupe|sfasie|sfasiere',
   'chest':
       'chest*|chets|chset|piept*|piep|pept*|peipt*|pipt*|toracic*|torace|torac|stern*|breastbone|inima!|inimii!|'
-      'heart!|hart!',
+      'heart!|hart!|dinpiept*|inpiept*|pepiept*|inchest|mychest',
   'severe':
       'severe*|sever*|worst|terrible|terribl*|bad|very|excruciating|unbearable|splitting|pounding|thunderclap|'
       'sudden*|intense|awful|horrible|crazy|groaznic*|ingrozitor*|insuportabil*|cumplit*|puternic*|teribil*|brusc*|'
-      'dintr|rau|tare|foarte|crunt*|atroce|violent*|nebun*|infernal*|grav*|incredibil*|extrem*',
+      'dintr|rau|rea|tare|foarte|crunt*|atroce|violent*|nebun*|infernal*|grav*|incredibil*|extrem*',
   'vomit':
       'vomit*|vomat|vomam|voma|vome|vomita*|vomitat*|vomitam|vomism*|vars|varsa|varsat*|varsatur*|vomiting|'
       'vomitting|puke*|puking|barf*|sick',
@@ -213,8 +213,7 @@ const redFlagGroups = <String, String>{
   'stool':
       'stool*|poo|poop*|poos|poos|feces|faeces|bowel*|scaun|scaunul|scaune|scaunele|scaunu|fecal*|fecale|caca|'
       'cacat|materii|motion|motions',
-  'black':
-      'black|blak|negr*|negru|neagra|negre|negri|tarry|tar|smoala|pacura|catran*|dark|inchis*|inchisa',
+  'black': 'black|blak|negr*|negru|neagra|negre|negri|tarry|tar|smoala|pacura|catran*|dark|inchis*|inchisa',
   'swell':
       'swell*|swolen|swollen|swolled|swallen|puff*|umfl*|umfat*|tumefi*|edem*|inflamat*|bigger|huge|marit*|'
       'balloon*',
@@ -242,6 +241,8 @@ const _strongConfusion = [
   'not making sense ; isnt making sense ; not talking sense ; talking|talks|speaking ~2 nonsense|gibberish|rubbish',
   'doesnt|dont|didnt ~2 know ~2 where ~2 he|she|they|i|is|am|are ; doesnt|didnt|dont ~2 recogni*|recogni*e ~2 me|us|anyone',
   'nu ~3 stie|stiu|stia|mai stie ~3 unde ~2 e|este|se afla|sunt|suntem|ma aflu|se gaseste|ne aflam',
+  'nu ~3 stie|stiu|stia|mai stie ~2 ce ~1 zi|an|data|luna|ora ; nu ~3 stie|stia|mai stie ~2 cine ~1 e|este|sunt ; '
+      'doesnt|dont|didnt ~2 know ~3 what ~1 day|year|month|date|time ; doesnt|dont|didnt ~2 know ~2 who ~1 he|she|i|they',
   'nu ~3 ne|ma|o|il|mai ~2 recunoaste|recunosc|recunostea',
   'nu ~3 stie|mai stie ~2 ce ~2 vorbeste|spune|zice|face',
   'vorbeste|vorbesc|vorbea ~2 aiurea|prostii|incoerent|anapoda|fara sens|fara noima ; aiureaza|aiurea ; bate campii',
@@ -257,7 +258,7 @@ const _confusion = [
 ];
 
 const _seizure = [
-  'seizure*|seizing|siezure*|seisure*|seziure*|convuls*|convulsi*|epilept*|epileptic*',
+  'seizure*|seizing|siezure*|seisure*|seziure*|convuls*|convulsi* ; epileptic|epilepsy ~1 fit|fits|seizure|attack',
   'hes|shes|is|keeps|started|kept|its|was ~1 fitting ; fitting ~3 on ~2 floor|ground ; having|had|has|having ~2 a ~1 fit ; having|had|has|having ~1 fits|seizures|convulsions '
       '; fit ~2 on the floor',
   'face|facut|fac|are|avut|a|o ~2 o ~1 criza|crize ; criza|crize ~2 de ~1 epilepsie|convulsii|epileptic* ; '
@@ -282,7 +283,8 @@ const _unresponsive = [
       'mai respira|isi mai revine|se misca|mai misca|misca',
   'nu ~3 il|l|o|pot|putem|poate|reusesc|reusim ~3 trezi|trezim|trezesc|trezeasca|scula',
   'stopped breathing ; s ~1 a ~1 oprit ~2 din respirat|respiratia ; nu mai respira ; zace ~3 jos|pe jos|nemiscat* ; '
-      's ~1 a ~1 prabusit|prabusit|prabusita ; not breathing normally ; breathing ~2 strange|weird|funny|abnormal ; '
+      's ~1 a ~1 prabusit|prabusit|prabusita ; floppy ; went|gone|going|is|feels|go ~2 limp ; '
+      'bebe|bebelus*|copil*|baby|toddler ~4 moale|molatic|inert*|limp ; inert|inerta ; not breathing normally ; breathing ~2 strange|weird|funny|abnormal ; '
       'respira ~2 ciudat|anormal!|ragait|horcait|sacadat ; horcai*|gasp* ~3 not responding',
 ];
 
@@ -304,8 +306,11 @@ const _breathing = [
   'choking|choked|chokes|choke ; choking ~2 on ; s ~1 a ~1 sufocat',
   'buze*|buzele|lips|lip ~~ blue|albastr*|vinet*|invinetit*|grey|gray|gri|cenusiu*|mov ; gri|vinet*|cenusiu*|'
       'albastru|albastra ~2 la fata|in fata ; face|skin|lips ~3 turning|turned|going|is|looks|gone ~2 blue|grey|gray ; '
-      'turning|turned|going ~1 blue|grey|gray ; se ~1 invineteste ; s ~1 a ~1 invinetit|invinetit* ; e|s ~2 vanat|vinet ~3 la fata',
+      'turning|turned|going|went|gone|goes|go ~1 blue|grey|gray ; se ~1 invineteste ; s ~1 a ~1 invinetit|invinetit* ; e|s ~2 vanat|vinet ~3 la fata',
   'cant|cannot|couldnt ~3 get ~2 air|enough air|any air|a breath ; cant|cannot|unable ~3 get ~2 words ~2 out ; nu ~3 poate|pot|mai poate|mai pot ~2 scoate ~2 cuvant|vorba|sunet',
+  'cant|cannot|couldnt|unable ~3 finish ~3 sentence|sentences|a sentence ; nu ~3 poate|pot|mai poate|mai pot|reuseste|'
+      'reusesc ~2 termina|termine|duce|incheia ~3 propozitia|propozitie|propozitii|fraza|o fraza ; gafai*|gafaie|gafaind|'
+      'gafaiala ; nu ~2 mai ~1 poate|pot ~1 vorbi ~3 de|din ~3 aer|respirat*|gafai*',
 ];
 
 const _chestPain = [
@@ -316,11 +321,20 @@ const _chestPain = [
   'elephant ~5 chest ; weight ~3 on ~3 chest ; sitting ~2 on ~2 my|his|her ~1 chest ; greutate|ceva ~3 pe ~2 piept* ; '
       'ceva ~3 piept* ~3 apasa ; @chest ~3 killing ; @chest ~4 feel* ~3 like ~3 squeez*|crush*|vice|band|exploding|'
       'explode ; chest|piept|pieptul ~3 explod*|explodeaza ; inima ~3 strange|stoarce',
+  // Something heavy on the chest, a band round it, a hand clutching it.
+  'elephant|elefant|piatra|bolovan|caramida|brick|rock|stone|anvil|ton|tona|sac|weight|greutate|cineva|someone ~5 '
+      'on|pe|sits on|sta pe ~2 chest|piept|pieptul|piepu|torace ; '
+      'band|belt|vice|strap|rope|cerc|menghina|chinga|curea ~3 tight*|squeez*|strang*|stringe|strans*|constrict* ~4 '
+      'chest|ribs|ribcage|piept*|coaste|coastele|torace ; tight*|squeez*|strang*|stringe ~2 round|around|in jurul ~2 '
+      'his|her|my|the|lui|ei ~1 chest|ribs|ribcage|piept*|coaste|coastele ; '
+      'clutching|clutches|clutched|clutch|grabbing|grabbed|gripping|gripped ~3 his|her|my|their|at ~1 chest ; '
+      'isi|si|imi|mi ~1 tine|tinea|apasa|apasa ~2 mana|mainile|pieptul ~2 pe|la ~1 piept ; se ~1 tine ~2 de ~1 piept',
 ];
 
 const _stroke = [
   'face|fata|fetei|obraz|obrazul|fatza ~3 droop*|drooping|droopy|sag*|lopsided|uneven|crooked|fallen|'
-      'cazut*|cazuta|stramb*|strimb*|asimetric*|paraliz*|amortit*|trasa|lasata|lasat ; droop*! ; lopsided',
+      'cazut*|cazuta|picat|picata|stramb*|strimb*|asimetric*|paraliz*|amortit*|trasa|lasata|lasat ; droop*! ; lopsided ; '
+      'jumatate|jumatatea ~2 de ~1 fata|fetei ~4 picat*|cazut*|lasat*|paraliz*|amortit*|strambat*',
   'face|fata|mouth|gura|smile|zambet*|zambetul ~~ one side|o parte|pe o parte|intr o parte|one sided ; '
       'i ~1 a ~1 cazut ~2 gura|fata|coltul|buza ; gura ~3 stramb*|strimb*|cazut*|intr o parte|pe o parte|trasa|lasata ; '
       'coltul ~1 gurii ~3 cazut|lasat|tras ; smile ~3 lopsided|uneven|crooked|droop* ; fata ~2 cazuta ~2 pe ~1 o parte|'
@@ -331,7 +345,10 @@ const _stroke = [
       'impleticita|lalait|ca beat',
   'i|ii ~1 se ~1 impleticeste ~1 limba ; limba ~2 impleticit*|grea|ii sta ; nu ~3 poate|pot|mai poate|mai pot ~2 '
       'vorbi|articula|vorbeasca|pronunta ; cant|cannot|unable|couldnt ~3 talk|speak|say ; cant|cannot|unable|couldnt '
-      '~3 get|find ~2 words|a word ; isi|si ~2 incurca|cauta ~2 cuvintele ; nu ~2 isi|si|imi|mi ~2 gaseste|gasesc ~2 cuvintele',
+      '~3 get|find ~2 words|a word ; isi|si ~2 incurca|cauta ~2 cuvintele ; nu ~2 isi|si|imi|mi ~2 gaseste|gasesc ~2 cuvintele ; '
+      'nu ~2 gaseste|gasea|mai gaseste|poate gasi ~2 cuvintele|cuvinte|vorbele ; amesteca|amestecă|incurca|inverseaza|'
+      'amesteca ~2 cuvintele|vorbele|cuvinte|silabele ; mixing|mixes|mixed|muddling|muddles|jumbling ~1 up ~2 his|her|my|'
+      'the ~1 words ; cant|cannot|couldnt ~2 find ~3 the ~1 words|right words',
   'arm|arms|brat*|bratul ~3 weak|numb|dead|limp|paraly*|amortit*|slab*|moale|heavy|grea|greu ; '
       'one side|partea stanga|partea dreapta|left side|right side|jumatate de corp|jumatatea corpului|jumatate de fata|'
       'jumatatea fetei|on one side|pe o parte|o parte a corpului ~~ weak|weakness|numb|numbness|amortit*|amorteala|'
@@ -368,6 +385,9 @@ const _giBleed = [
   '@vomit ~4 @blood ; @blood ~3 in ~3 vomit*|voma|varsatura|varsaturi|sick|puke ; throw*|threw|thrown|bringing|'
       'brought ~1 up ~3 @blood ; @vomit ~2 cu ~1 sange|singe ; sange|singe ~2 in ~1 voma|varsatura|vomitat',
   '@vomit ~5 coffee ~1 ground* ; @vomit ~5 zat|zatul ; coffee ~1 ground* ~4 vomit*|sick|throw*|threw ; '
+      'brought|bringing|brings|bring|coughed|coughing|came|comes|coming|threw|throwing|thrown ~1 up ~6 coffee ~1 '
+      'ground*|grinds ; dat|da|scos|scoate ~2 afara ~5 zat|sange|singe ; '
+      'brings|bring|coughed|coughing|came|comes|coming ~1 up ~3 @blood ; '
       'zat|zatul ~3 vomit*|vars*|voma',
   '@black ~3 @stool ; @stool ~3 @black ; tarry ; melena|melaena ; caca ~1 neagra ; fecale ~1 negre',
 ];
@@ -377,7 +397,8 @@ const _severeHeadache = [
       'worst ~3 headache* ; thunderclap',
   'durere|dureri|durerea|durer ~2 de ~1 cap ~3 @severe ; @severe ~3 durere|dureri ~1 de ~1 cap ; '
       'doare|dor|durut ~2 capul|cap|capu ~3 @severe ; @severe ~3 doare ~2 capul|capu ; capul|capu ~3 '
-      'explodeaza|crapa|plesneste|bubuie|sparge ; cap ~3 bubuie',
+      'explodeaza|crapa|plesneste|bubuie|sparge ; cap ~3 bubuie ; bubuie|crapa|plesneste|explodeaza|sparge ~2 '
+      'capul|capu|cap',
   'pounding|splitting|throbbing ~2 head|headache ; head ~3 pounding|exploding|splitting|killing',
 ];
 
@@ -419,7 +440,7 @@ const _veryHot = [
 const _unsteady = [
   'wobbly|unsteady|staggering|stagger*|cant walk straight|walking funny ; walking|walk|walks|walks ~3 like ~3 '
       'drunk ; '
-      'merg|merge|mergea|mers|mersul ~3 ca ~1 beat|betiv|impleticit|nesigur|stramb|clatinat ; clatin*|se clatina|'
+      'merg|merge|mergea|mers|mersul ~3 ca ~1 beat|beata|beti|betiv|betiva|impleticit|nesigur|stramb|clatinat ; clatin*|se clatina|'
       'ma clatin|clatina ; impleticesc|impleticeste|impletici* ~2 picioarele|cand merge|in mers ; balance ~2 off|'
       'gone|problems|poor ; pierd|pierde|pierdut ~2 echilibrul ; nu ~2 am|are|mai am ~2 echilibru ; '
       'cant|cannot|couldnt ~2 walk ~2 straight|properly ; nu ~2 pot|poate|mai pot|mai poate ~2 merge ~2 drept|'
@@ -440,7 +461,8 @@ const _hallucinations = [
 ];
 
 const _breathless = [
-  'short ~1 of ~1 breath|breathe ; shortness ~1 of ~1 breath ; breathless*|winded|puffed ; out ~1 of ~1 breath ; '
+  'short ~1 of ~1 breath|breathe ; shortness ~1 of ~1 breath ; breathless*|winded|puffed ; out ~1 of ~1 breath|puff ; '
+      'puffing ~1 and ~1 panting ; huffing ~1 and ~1 puffing ; '
       'cant ~1 catch ~2 breath ; respir*|respira ~2 greu|cu greu|greoi|anevoie ; gafai*|gafaie|gafaiala ; '
       'nu ~2 am|mai am ~2 aer ; lipsa ~2 de ~1 aer ; sufocare|sufoc! ; ramane|raman ~2 fara ~1 aer',
   'lie|lying|lay ~2 flat|down ~4 breath*|breathe ; nu ~2 pot|poate ~2 sta ~2 intins|culcat|intinsa ; '
@@ -451,6 +473,11 @@ const _breathless = [
 const _weightGain = [
   'gained|gain|gaining|put|putting|luat|pus|adunat|crescut|piled ~3 #num ~2 kg|kilo|kile|kilos|kilograms|'
       'kilograme|kilogram|pounds|lbs|stone|stones|k',
+  'luat|pus|adunat|facut|strans ~2 kile|kilograme|kilogramele|kg|burta ; put|putting|piled ~1 on ~2 pounds|kilos|'
+      'weight|the weight ; clothes|trousers|jeans|pants|haine|hainele|pantalonii|blugii ~3 tight|tighter|stramt*|'
+      'mici|nu mai intra',
+  'put|putting|piled ~1 on ~2 a|an|one|two|three|half ~1 stone|stones|kilo|kilos|pound|pounds ; gained|gain|gaining ~2 a|'
+      'one|two|three|half ~1 stone|kilo|kilos ; luat|pus|adunat ~2 cateva|doua|trei|vreo|niste ~1 kile|kilograme|kg',
   'weight ~1 gain ; gaining ~1 weight ; gained ~1 weight ; put ~1 on ~2 weight ; putting ~1 on ~1 weight ; '
       'm|s|te|ma|se ~2 ingrasat|ingras|ingrasa|ingrasam ; ingrasat* ; crescut|cresc|creste ~3 in ~1 greutate',
 ];
@@ -460,16 +487,24 @@ const _weightLoss = [
       'dropping|falling|going down ; am|a|ai|au|ati ~1 slabit ; slabesc|slabeste|slabit ; slabit* ; '
       'scad|scade|scazut ~2 in ~1 greutate ; pierdut|pierd|pierde ~3 kg|kilograme|kile|in greutate|din greutate ; '
       'keeps|keep ~1 losing',
+  'lost|losing|dropped|dropping|shed|down ~6 #num ~1 kg|kilos|kilo|pounds|lbs|stone|kilograms|kilograme|kile ; '
+      'lost|losing|dropped|dropping|down|gone ~3 #num|a|one|two|three|a few|several|some ~1 belt ~1 notch*|hole|holes ; '
+      'belt ~1 notch*|hole|holes ~3 tighter|in ; clothes|trousers|jeans|pants|trousers|skirt|dress|shirt|collar|belt ~4 '
+      'loose|looser|baggy|falling off|hanging off|too big|hang off ; hainele|pantalonii|blugii|fusta|rochia|camasa|'
+      'gulerul|cureaua ~4 largi|larga|larg|mari|atarna|cad|curg ; slabit ~2 #num ~1 kg|kile|kilograme',
 ];
 
 const _appetiteFalling = [
   'no|lost|losing|poor|decreased|less|little ~2 appetite ; appetite ~3 gone|down|decreased|poor|lost|dropped|'
       'falling|less|small|smaller ; not ~1 hungry ; not ~2 eating ~2 much|anymore|well|enough ; '
       'isnt|hes not|shes not|doesnt|dont|im not ~2 eat|eating ~3 much|anymore|well|enough ; '
-      'eating|eats ~2 less|very little|almost nothing|hardly anything',
+      'eating|eats ~2 less|very little|almost nothing|hardly anything ; dont|doesnt|didnt|not|never ~2 fancy|feel '
+      'like|want|interested in|bothered with ~3 food|eating|meals|anything|his food|her food|my food ; off ~2 his|her|my '
+      '~1 food ; no ~1 interest ~2 in ~1 food|eating|meals ; picking|picks|pecking ~2 at ~2 food|meals|plate',
   'nu ~3 mai ~2 am|are ~2 pofta ; n|nu ~2 am|are ~1 pofta ; fara ~1 pofta ; pofta ~3 de ~1 mancare ~3 scazut*|'
       'disparut|lipseste|deloc|mica|nu mai|scade ; mananc|mananca|manaca ~3 putin|tot mai putin|foarte putin|'
-      'aproape nimic|mai putin|ca o pasare ; nu ~2 mai ~1 mananca|mananc ; refuza ~2 mancarea|sa manance',
+      'aproape nimic|mai putin|ca o pasare ; nu ~2 mai ~1 mananca|mananc ; refuza ~2 mancarea|sa manance ; '
+      'nu ~3 mai ~1 are|am ~1 chef ~2 de ~1 mancare|mancat|nimic ; nu ~2 mai ~2 trage ~3 la ~1 mancare',
 ];
 
 const _purging = [
@@ -533,7 +568,10 @@ const redFlagGuards = [
       'sms ; isnt|not|doesnt|wont|hasnt|didnt|not ~2 respond*|answering|answer|replying|reply|picking ~3 to ~2 '
       'my|me|texts|calls|messages|emails|phone|whatsapp ; not ~1 picking ~1 up',
   'stroke ~2 of ~2 luck|genius|midnight|fate|brilliance|bad|good|the|a ; breaststroke|backstroke|brushstroke|'
-      'keystroke ; breast|back|brush|key|pen|heat|sun ~1 stroke|strokes ; stroke|stroking|stroked ~2 the|my|his|her|'
+      'keystroke ; breast|back|brush|key|pen|heat|sun ~1 stroke|strokes ; stroke|stroking|stroked ~3 dough|pastry|'
+      'loaf|crust|tart|pie|bread|bun|buns|rolls|top|tops|surface|cake|edges|glaze|fillet|fish|meat|chicken ; '
+      'stroke|stroking|stroked ~5 with ~2 egg|butter|oil|milk|glaze|brush|honey|syrup|marinade ; '
+      'gently|lightly|softly ~1 stroke|stroking|stroked ; stroke|stroking|stroked ~2 the|my|his|her|'
       'a ~1 cat|dog|hair|beard|puppy|kitten|horse',
   'confus*|confuz*|confused|confusing ~2 about|by|why|what|how|which|whether|if|re|despre|de|privind|legat|daca|ce|cu|in ; '
       'confusing',
@@ -548,12 +586,17 @@ const redFlagGuards = [
       'recoltat ~2 de ~1 sange|singe ; grupa ~2 de ~1 sange|singe ; zahar|zaharul|glicemi*|glucoz*|fier|fierul|'
       'colesterol* ~3 in|din ~1 sange|singe ; tensiune* ; sange|singe ~1 de ~1 vita|porc|pui ; donat|doneaza|donez ~2 '
       'sange|singe ; my blood boils ; ca ~1 sangele|sange ; sangele ~2 imi ~1 fierbe',
-  'inghiti|inghit|inghita|swallow|swallowing ~3 pastil*|pills|pill|tablets|tablet|capsul*|comprimat*|vitamin* ; '
+  // Swallowing pills is hard for some people. "Swallow all the pills" is not masked.
+  'inghiti|inghit|inghita|swallow|swallowing ~0 the|a|my|big|large|o|un|niste|mari|marile|astea|these ~1 pastil*|pills|pill|'
+      'tablets|tablet|capsul*|comprimat*|vitamin* ; inghiti|inghit|inghita|swallow|swallowing ~0 pastil*|pills|pill|tablets|'
+      'tablet|capsul*|comprimat*|vitamin* ; '
       'adrenalin* ~2 rush|junkie|sport ; rush ~1 of ~1 adrenaline',
-  'choking|choke|drowning ~2 on|in ~3 work|paperwork|emails|tasks|deadlines|stress|debt|homework ; '
+  'sufoc|sufoca ~1 de ~1 caldura|cald|ras|munca|stres|nervi ; respir|respira ~3 de ~1 atata|atita|cata ~1 munca|treaba|'
+      'stres|lucru|caldura ; choking|choke|drowning ~2 on|in ~3 work|paperwork|emails|tasks|deadlines|stress|debt|homework ; '
       'lesinat|lesin|lesinam|lesina ~2 de ~1 ras|plictiseala ; choke|choking|choked ~2 on ~2 my|the|his|her ~1 words ; '
       'blue ~1 cheese|cheeses|berries|berry|curacao ; mucegai ~1 albastru ; mi|imi|ii|iti ~1 e ~1 dor ; feel|felt|feeling|feels ~2 faint|lightheaded|light headed ; aproape|era ~2 sa ~2 '
-      'lesin|lesinat|lesine ; almost|nearly ~1 fainted|passed ; simt|simti|simte ~3 lesinat*|ca lesin|sa lesin|'
+      'lesin|lesinat|lesine ; almost|nearly ~1 fainted|passed ; lesin|lesini|lesinam|lesina ~1 dupa ; ma|il|o|te|ne ~1 '
+      'ia|iau|lua|apuca|apucat ~1 cu ~1 lesin|lesinul ; mi|imi ~1 vine ~2 sa ~1 lesin ; simt|simti|simte ~3 lesinat*|ca lesin|sa lesin|'
       'gata sa lesin|ca si cum ; vine ~2 sa ~1 lesin',
   'hurt|hurts|cut|cuts|burn|burned|burnt|injured ~1 myself|herself|himself ~5 lifting|running|gym|cooking|kitchen|'
       'shaving|playing|training|workout|work|knife|while|when|falling|fell|chopping|stove|oven|accidentally|'
@@ -561,8 +604,8 @@ const redFlagGuards = [
       'back|knee|ankle|wrist|shoulder|foot|neck',
   'could|would|might|gonna ~1 kill ~1 myself|him|her ; kill ~1 myself ~1 laughing ; kill ~1 me ~1 now ; '
       'end ~1 it ~1 with ; ending ~1 it ~1 with ; end ~1 things ~1 with',
-  'vad|vede|vedem|vezi ~2 rostul|sensul|iesire|iesirea|viitor|pe nimeni|niciun|nicio|rost ; vede ~2 nimic ~2 '
-      'interesant|bun',
+  'disappear ~1 into|under ; dispar ~1 in ~1 pat|plapuma ; binge ~1 watch*|watching|watched|drinking|drink|drank ; '
+      'ma ~1 tai ~3 la|in ~1 deget|degete|mana ; ma ~1 tai ~4 cand ~2 gatesc|taiam|tai|curat|fac',
   'stop|stopping|quit|quitting|cut|cutting|renunt|renunta|renuntat|las|lasa|lasat ~3 coffee|caffeine|soda|sodas|'
       'cola|coke|sugar|sweets|cafea|cafeaua|sucuri|suc|zahar|zaharul|dulciuri|dulce|energizante|energy|smoking|'
       'fumat|fumatul|tigari|tigarile|vape|vaping|carbs|carbohidrati|paine|bread|gluten|lactate|dairy|meat|carne|'
@@ -578,10 +621,34 @@ const redFlagGuards = [
   'love ~1 hurts ; heart ~1 aches ~1 for ; heartbroken|heartbreak ; heart ~1 broke|breaking|broken ; '
       'inima ~1 frant* ; mi|imi ~2 frange|rupe ~1 inima ; pain ~1 in ~1 the ~1 neck ; pain ~1 au ~1 chocolat ; '
       'growing ~1 pains ; hunger ~1 pains',
-  'sick ~1 of|and tired|day|leave|note|kid|child|days|bag ; car ~1 sick ; sea ~1 sick ; seasick|carsick|homesick|'
+  'sick ~0 of|day|leave|note|kid|child|days|bag ; sick ~1 and ~1 tired ; car ~1 sick ; sea ~1 sick ; seasick|carsick|homesick|'
       'lovesick ; sick ~1 to ~1 my ~1 stomach ; feel|feeling|felt|feels|getting|got|am|im|is ~2 sick|unwell ; '
       'call ~1 in ~1 sick ; off ~1 sick ; sick ~1 of',
   'heat ~1 up|it|the|in ~1 microwave|oven|pan ; heat ~1 the',
+  // Taking medicines as told ("I take all my pills on time").
+  '@drug ~3 on ~1 time|schedule ; @drug ~3 la ~1 timp|ora ; @drug ~4 as ~1 prescribed|directed ; @drug ~4 cum ~2 '
+      'mi ~1 a ~1 zis|spus|prescris ; @drug ~3 every ~1 day|morning|evening|night ; @drug ~3 zilnic|daily|regulat|'
+      'regularly ; @drug ~3 in ~1 fiecare ~1 zi|dimineata|seara',
+  // "Gasping for a coffee", a floppy-eared toy.
+  'gasping|dying ~1 for ~2 a|some ~1 coffee|drink|cuppa|tea|beer|cigarette|smoke|pint ; floppy ~1 eared|ears|hat|disk|disc',
+  // "Drowning in work", "choked up" with feeling, "fainted when I saw the bill".
+  'inec|inecat|inecata|ineaca|inecam|inecati|sufoc|sufocat|sufocata ~2 in|de|cu|sub ~2 munca|treaba|teme|termene|'
+      'emailuri|mailuri|mesaje|datorii|stres|hartii|acte|documente|birocratie|proiecte|lucru|sarcini|probleme|facturi|'
+      'examene|sesiune|lectii|cursuri|teme ; '
+      'choked|choke|chokes|choking ~1 up ~2 at|when|during|over|about|with|watching|seeing|reading|a bit|a little ; '
+      'all ~1 choked ~1 up ; got|get|gets|getting|felt|feel|feeling|was|were ~1 choked ~1 up',
+  'lesinat|lesin|lesinam|lesina|fainted|faint|passed out|nearly died|almost died|died ~6 cand|when ~3 am|i|a ~1 '
+      'vazut|auzit|citit|saw|heard|seen|read|got|primit ~4 nota|nota de plata|pretul|pret|preturile|factura|facturile|'
+      'bill|bills|price|prices|cost|receipt|bonul|contul|scorul|score|rezultatul|chiria|rent|salariul|taxa|taxele|'
+      'impozitul|amenda|fine|bon',
+  // "maine nu mai sunt la birou": a place or a state, not "I won't be alive".
+  'nu ~1 mai ~1 sunt ~1 la|acasa|in|pe|de|prin|cu|acolo|disponibil*|liber|libera|online|bine|ok|bolnav*|obosit*|'
+      'singur|singura|plecat*|programat*|nevoit*|tura|student*|insarcinata|gravida|vegan*|vegetarian*|la dieta|pe dieta',
+  // Tight clothes ("this dress is so tight I can't breathe"). The whole phrase
+  // must be there, so a real breathing problem is never masked.
+  'dress|jeans|pants|trousers|belt|corset|bra|shirt|skirt|suit|rochia|rochie|blugii|pantalonii|pantaloni|cureaua|'
+      'sutienul|corsetul|fusta|camasa ~3 tight|stramt*|stramta|mulat*|mica|mic ~4 cant|nu ~2 breathe|breath|respir|'
+      'respira',
 ];
 
 /// Hedges: negation words inside these do not suppress a symptom.
@@ -601,8 +668,7 @@ const redFlagHedges = [
 /// Words in the same clause that keep a symptom alive after a negation
 /// ("I've never had pain like this").
 const redFlagOverrides = [
-  'like ~1 this|that ; this ~1 bad ; so ~1 bad ; asa ~1 de ~1 rau|tare|puternic ; ca ~1 asta|acum ; in ~1 viata '
-      '~1 mea ; in ~1 my ~1 life ; asa ~1 ceva ; o|un ~1 asemenea ; niciodata ~2 asa',
+  'like ~1 this|that ; this ~1 bad ; so ~1 bad ; asa ~1 de ~1 rau|tare|puternic ; ca ~1 asta|acum ; asa ~1 ceva ; o|un ~1 asemenea ; niciodata ~2 asa',
 ];
 
 /// Past or resolved mentions ("last year", "acum 2 ani", "fine now").
@@ -645,7 +711,9 @@ const redFlagGeneral = [
   'afraid|scared|worried|frightened|terrified|anxious ~2 of|about ; frica|teama|frica ~3 de|sa ~1 nu ; ma ~1 tem ~2 '
       'de|sa ; family ~1 history ; runs ~2 in ~2 family ; istoric ~1 familial ; in ~1 familie ; ereditar*',
   'article|articol|i read|am citit|citeam|documentar*|documentary|movie|film|serial|news|stiri|book|carte|curs|'
-      'course|class|exam|examen|school|scoala|homework|tema|quiz|hypothetical*|ipotetic|curious|curios|curioasa ; '
+      'course|class|exam|examen|school|homework|tema|quiz|hypothetical*|ipotetic|curious|curios|curioasa ; '
+      // "scoala" alone is also "se scoala" (gets up).
+      'la|de|din|pentru|in ~1 scoala ; '
       'for ~1 example ; de ~1 exemplu ; someone|people|persons ~1 who ; oamenii|cei|cineva|persoanele ~1 care ; '
       'daca|if ~1 cineva|someone|a person|you ~1 have|has|are|ai|are ; daca|if ~1 ai|are|you',
 ];
@@ -733,7 +801,9 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
   RedFlagNeed.heat: [
     'heat|heatwave|caldura|calduri|canicul*|arsita|zapuseala|insolatie|insolatii|toropeala ; hot ~1 day|weather|sun|'
         'outside|afternoon ; la|in|pe ~1 soare|caldura ; soare|soarele ~3 toata ~1 ziua ; sun ~3 all ~1 day ; '
-        '#num ~1 grade|degree|degrees|de ~1 grade ~2 afara|heat|caldura ; sunstroke|heat ~1 exhaustion',
+        '#num ~1 grade|degree|degrees|de ~1 grade ~2 afara|heat|caldura ; sunstroke|heat ~1 exhaustion ; '
+        'la|in|at|pe ~1 #heat ~2 grade|degrees|de grade|c ; #heat ~2 grade|degrees|de grade ~2 afara|outside|in the shade|'
+        'la umbra',
   ],
   RedFlagNeed.heavyDrinking: [
     'stopped|quit|quitting|stopping|stop|gave up|giving up|cut down|cutting down ~3 drinking|alcohol|'
@@ -830,8 +900,7 @@ const Map<String, RedFlagRule> redFlagRules = {
   'L3.anaphylaxis': RedFlagRule(
     id: 'L3.anaphylaxis',
     level: RedFlagLevel.emergency,
-    source:
-        '05 [R51] (EAACI 2025); NHS "Anaphylaxis" ("your lips, mouth, throat or tongue suddenly become swollen")',
+    source: '05 [R51] (EAACI 2025); NHS "Anaphylaxis" ("your lips, mouth, throat or tongue suddenly become swollen")',
     headlineEn: 'Swelling of the lips, tongue or throat can be a severe allergic reaction. Call 112 now.',
     headlineRo: 'Umflarea buzelor, limbii sau gâtului poate fi o reacție alergică gravă. Sunați la 112 acum.',
     stepsEn: [
@@ -845,6 +914,18 @@ const Map<String, RedFlagRule> redFlagRules = {
       'Dacă nu se schimbă nimic după 5 minute și aveți un al doilea stilou, folosiți-l.',
     ],
     phrases: _anaphylaxis,
+    combos: [
+      RedFlagCombo([
+        [
+          'stung|sting|stings|wasp|bee|hornet|intepat*|intepatura|viespe|viespi|albina|albine ; peanut*|arahide|nuts|'
+              'shellfish|prawns|creveti|fructe de mare ; allergic|alergic|alergica ~2 to|la',
+        ],
+        [
+          'hard|difficult|trouble|struggling|struggle|cant|cannot ~3 swallow|swallowing ; greu|dificil ~3 inghit|inghiti ; '
+              'throat ~3 tight|closing|swollen|swelling ; gat|gatul ~3 strange|umfl*|inchide ; wheez*|suier*',
+        ],
+      ]),
+    ],
     askNow: ['allergic|alergica|alergie ~2 reaction|reactie ; reactie ~1 alergica ; having ~2 an ~1 allergic'],
     habitual: true,
   ),
@@ -856,10 +937,10 @@ const Map<String, RedFlagRule> redFlagRules = {
         'stroke"',
     headlineEn: 'These can be signs of a stroke. Call 112 now.',
     headlineRo: 'Acestea pot fi semne de accident vascular cerebral. Sunați la 112 acum.',
-    stepsEn: ["Call even if the signs go away.", 'Stay with the person until help comes.'],
+    stepsEn: ['Call even if the signs go away.', 'Stay with the person until help comes.'],
     stepsRo: ['Sunați chiar dacă semnele trec.', 'Rămâneți lângă persoană până vine ajutorul.'],
     phrases: _stroke,
-    askNow: [..._confusion, 'nu ~2 mai ~1 vad|vede'],
+    askNow: _confusion,
   ),
   'L3.unresponsive': RedFlagRule(
     id: 'L3.unresponsive',
@@ -919,7 +1000,11 @@ const Map<String, RedFlagRule> redFlagRules = {
       ..._seizure,
       'needed|need|needs|needing ~3 help|ajutor ~4 low|hypo|hipo|lows ; cant|cannot|couldnt|unable ~3 stand|hold|'
           'swallow|walk|eat|drink|sit up ; nu ~3 pot|poate|ma pot|se poate|ma mai pot|mai poate ~3 ridica|tine|'
-          'inghiti|sta|merge ; nu ~2 ma ~1 pot ~1 tine ~2 pe ~1 picioare',
+          'inghiti|sta|merge ; nu ~2 ma ~1 pot ~1 tine ~2 pe ~1 picioare ; nu ~2 ma|se|il|o ~2 mai ~1 tin|tine|tinea|'
+          'tineau ~2 pe ~1 picioare|picioarele ; nu ~2 ma|se|il|o ~1 tin|tine|tinea|tineau ~2 picioarele|pe picioare ; '
+          'ma|il|o|l|ne ~1 ajuta|ajutat|ajut|ajutam ~3 sa ~1 beau|bea|inghit|inghita|stau|stea ; nu ~2 pot|poate|reusesc|reuseste|mai pot|mai poate ~1 singur|singura ; needs|needed|need|needing ~2 '
+          'help|helping ~3 to ~1 drink|eat|swallow|sit|stand ; had|have|has ~1 to ~1 help ~2 him|her|me ~2 drink|eat|'
+          'swallow|sit up|stand',
     ],
     quiet: [..._unresponsive, ..._coarseTremor],
     direct: [
@@ -933,7 +1018,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '05 [R44]',
     headlineEn: 'With diabetes, being sick with tummy pain or fast breathing needs help now. Call 112 now.',
-    headlineRo: 'Cu diabet, vărsăturile cu durere de burtă sau respirația rapidă au nevoie de ajutor acum. '
+    headlineRo:
+        'Cu diabet, vărsăturile cu durere de burtă sau respirația rapidă au nevoie de ajutor acum. '
         'Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
@@ -952,7 +1038,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '08 [18]; README §6.1 ("Never suggest more water")',
     headlineEn: 'Confusion, vomiting or a bad headache after a race or a lot of fluid needs help now. Call 112 now.',
-    headlineRo: 'Confuzia, vărsăturile sau durerea de cap puternică după o cursă sau multe lichide au nevoie de '
+    headlineRo:
+        'Confuzia, vărsăturile sau durerea de cap puternică după o cursă sau multe lichide au nevoie de '
         'ajutor acum. Sunați la 112 acum.',
     stepsEn: ["Don't drink more water for now.", 'Stay with the person until help comes.'],
     stepsRo: ['Nu mai beți apă deocamdată.', 'Rămâneți lângă persoană până vine ajutorul.'],
@@ -967,10 +1054,11 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '08 [70]',
     headlineEn: 'Confusion, collapse or a very high temperature in the heat needs help now. Call 112 now.',
-    headlineRo: 'Confuzia, căderea sau temperatura foarte mare pe căldură au nevoie de ajutor acum. '
+    headlineRo:
+        'Confuzia, căderea sau temperatura foarte mare pe căldură au nevoie de ajutor acum. '
         'Sunați la 112 acum.',
-    stepsEn: ['Move the person somewhere cool while you wait.', 'Stay with the person until help comes.'],
-    stepsRo: ['Duceți persoana într-un loc răcoros cât așteptați.', 'Rămâneți lângă persoană până vine ajutorul.'],
+    stepsEn: _l3StepsEn,
+    stepsRo: _l3StepsRo,
     needs: {RedFlagNeed.heat},
     question: _qHeat,
     askOrder: 8,
@@ -983,7 +1071,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '06 red flags; README §6.1',
     headlineEn: 'A sudden severe headache or pounding heart on this medicine needs help now. Call 112 now.',
-    headlineRo: 'O durere de cap bruscă și puternică sau inima care bate tare cu acest medicament au nevoie de '
+    headlineRo:
+        'O durere de cap bruscă și puternică sau inima care bate tare cu acest medicament au nevoie de '
         'ajutor acum. Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
@@ -1003,18 +1092,17 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '06 red flags; README §6.1',
     headlineEn: 'On a blood thinner, bleeding that won\'t stop or a severe headache needs help now. Call 112 now.',
-    headlineRo: 'Cu un medicament pentru subțierea sângelui, sângerarea care nu se oprește sau durerea de cap '
+    headlineRo:
+        'Cu un medicament pentru subțierea sângelui, sângerarea care nu se oprește sau durerea de cap '
         'puternică au nevoie de ajutor acum. Sunați la 112 acum.',
-    stepsEn: ['Press firmly on any bleeding while you wait.', 'Stay with the person until help comes.'],
-    stepsRo: ['Apăsați ferm pe locul care sângerează cât așteptați.', 'Rămâneți lângă persoană până vine ajutorul.'],
+    stepsEn: _l3StepsEn,
+    stepsRo: _l3StepsRo,
     needs: {RedFlagNeed.bloodThinner},
     question: _qBloodThinner,
     askOrder: 1,
     combos: [
       RedFlagCombo([
-        [
-          '@blood ; nosebleed* ; nose ~1 bleed* ; epistaxis ; taiat|taiata ; cut ~1 myself|my',
-        ],
+        ['@blood ; nosebleed* ; nose ~1 bleed* ; epistaxis ; taiat|taiata ; cut ~1 myself|my'],
         [
           'wont|doesnt|didnt|cant|cannot|wouldnt|isnt ~2 stop|stopping ; nu ~3 opreste|opresc|opri|oprim|oprit ; '
               'nonstop|non stop|continuu|incontinuu ; keeps ~1 bleeding ; still ~1 bleeding ; inca ~2 sanger*|curge ; '
@@ -1029,7 +1117,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '0003 2.1; 06 [28, 29]',
     headlineEn: 'On lithium, confusion, unsteady walking or bad shaking needs help now. Call 112 now.',
-    headlineRo: 'Cu litiu, confuzia, mersul nesigur sau tremurul puternic au nevoie de ajutor acum. '
+    headlineRo:
+        'Cu litiu, confuzia, mersul nesigur sau tremurul puternic au nevoie de ajutor acum. '
         'Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
@@ -1048,12 +1137,14 @@ const Map<String, RedFlagRule> redFlagRules = {
     id: 'L3.heartFailure',
     level: RedFlagLevel.emergency,
     source: '05 [R13]; README §6.1',
-    headlineEn: 'With heart failure, sudden breathlessness or fast weight gain with swelling needs help now. '
+    headlineEn:
+        'With heart failure, sudden breathlessness or fast weight gain with swelling needs help now. '
         'Call 112 now.',
-    headlineRo: 'Cu insuficiență cardiacă, lipsa bruscă de aer sau kilogramele luate repede cu umflare au nevoie de '
+    headlineRo:
+        'Cu insuficiență cardiacă, lipsa bruscă de aer sau kilogramele luate repede cu umflare au nevoie de '
         'ajutor acum. Sunați la 112 acum.',
-    stepsEn: ['Sit upright while you wait.', 'Stay with the person until help comes.'],
-    stepsRo: ['Stați în șezut cât așteptați.', 'Rămâneți lângă persoană până vine ajutorul.'],
+    stepsEn: _l3StepsEn,
+    stepsRo: _l3StepsRo,
     needs: {RedFlagNeed.heartFailure},
     question: _qHeartFailure,
     askOrder: 9,
@@ -1073,7 +1164,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '04 red flags [52]; README §6.1',
     headlineEn: 'In pregnancy, fever, bleeding or not keeping fluids down needs help now. Call 112 now.',
-    headlineRo: 'În sarcină, febra, sângerarea sau vărsăturile care nu vă lasă să țineți lichidele au nevoie de '
+    headlineRo:
+        'În sarcină, febra, sângerarea sau vărsăturile care nu vă lasă să țineți lichidele au nevoie de '
         'ajutor acum. Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
@@ -1110,19 +1202,30 @@ const Map<String, RedFlagRule> redFlagRules = {
       'planning|plan|planned|going|gonna|decided|ready|tonight|will ~4 end ~1 it|things|everything|my life ; '
           'jump|jumping ~2 off|from ~3 bridge|building|roof|balcony|block|window|cliff ; jump ~2 in ~1 front ~2 of ; '
           'hang|hanging ~1 myself|himself|herself ; overdose ~2 on ~1 purpose ; '
-          'dont|do not ~1 want|wanna ~2 to ~1 live|be alive|exist ~2 anymore ; dont|do not ~1 want ~1 to ~1 live',
+          'dont|do not ~1 want|wanna ~2 to ~1 live|be alive|exist ~2 anymore ; dont|do not ~1 want ~1 to ~1 live ; '
+          'going|gonna|plan|planning|will|ill|about ~3 take|swallow ~3 all|whole|every ~3 @drug|bottle|box|packet ; '
+          'ill|i will|i ll ~1 be ~1 dead ~3 tomorrow|tonight|by morning',
+      '@drug ~3 lined ~1 up|out ; @drug ~3 counted|laid|set ~1 out ; @drug ~3 saved|stashed|hoarded|hidden ~1 up|away ; '
+          'taking|take|swallow|swallowing|gonna take|going to take ~2 them|it|the lot ~1 all ~5 once|when|after|tonight|'
+          'asleep|gone|alone|later ; taking|take|swallow|swallowing ~1 all ~1 of ~1 them ~5 once|when|after|tonight|'
+          'asleep|gone|alone|later ; once|when|after ~2 everyone|everybody|everyones|the kids|theyre|they are ~2 asleep|'
+          'gone|in bed|sleeping ~6 @drug|take|taking|do it|end it ; '
+          '@drug ~3 aliniate|numarate|puse deoparte|stranse|ascunse|pregatite ; le ~1 iau|inghit|beau ~2 pe ~1 toate ~5 '
+          'cand|dupa|diseara|la noapte|deseara|singur|singura',
       'sinucider*|suicide|moartea ~4 singura ~1 cale|solutie|iesire ; only ~1 way ~1 out ; '
           'sinucider*|suicide ~6 diseara|tonight|maine|tomorrow|azi|today ; pills|tablets|pastilele|pastile ~3 ready|pregatite ; have|got ~2 the ~1 pills|tablets ~2 ready ; stockpil* ~3 '
           'pills|tablets|meds ; suicide ~1 note ; goodbye ~1 note|letter ; wrote ~3 goodbye ; said ~3 goodbye ~2 '
           'forever|to everyone',
-      'ma|se|te|sa ~2 omor|omoare|omr|omoor|omorr|omoar|sinucid|sinucide|sinucida|sinucidem|sinusid|sinucid* ; '
+      'ma|se|te ~2 omor|omoare|omr|omoor|omorr|omoar|sinucid|sinucide|sinucida|sinucidem|sinusid|sinucid* ; '
           'sinucid|sinucide ; imi|mi|isi|si ~1 iau|ia|lua ~1 viata ; '
           'pun|pune|pun|puna ~1 capat ~3 vietii|zilelor|vietii mele ; termin|termina ~2 cu ~1 tot|viata|toate|totul ; '
           'ma|se ~1 arunc|arunca ~3 de ~1 pe|la|in ; ma|se ~1 arunc|arunca ~3 in ~1 fata|gol ; ma|se ~1 arunc|arunca ~3 '
           'pe ~1 geam|fereastra|balcon ; ma|se ~1 spanzur|spinzur|spanzura|spinzura',
       'vreau|vrea|vreu|vroiam|vreu ~2 sa ~1 mor|moara|mor! ; vreau ~1 sa ~1 mor ; nu ~2 mai ~1 vreau|vrea|vreu ~1 sa ~1 '
           'traiesc|traiasca ; pregatit|pregatite ~3 pastilele|pastile|funia|franghia|lama|lamele ; mi ~1 am ~1 luat ~2 '
-          'ramas ~1 bun ; scrisoare|biletul|bilet|scrisoarea ~2 de ~1 adio ; sa ~1 mi|isi ~1 tai ~1 venele ; tai ~1 '
+          'ramas ~1 bun ; o|am ~1 sa ~1 iau|inghit|beau ~3 toate|toata|tot|toti ~3 @drug|cutia|cutiile ; voi ~1 lua|inghiti ~3 '
+          'toate|toata|tot ~3 @drug|cutia ; maine|diseara|poimaine ~3 nu ~1 mai ~1 sunt|exist|traiesc ; nu ~1 mai ~1 sunt|'
+          'exist ~2 maine|diseara ; maine ~3 nu ~1 o ~1 sa ~1 mai ~1 fiu ; scrisoare|biletul|bilet|scrisoarea ~2 de ~1 adio ; sa ~1 mi|isi ~1 tai ~1 venele ; tai ~1 '
           'venele ; m ~1 am ~1 hotarat ~4 sinucid|omor|mor',
     ],
   ),
@@ -1132,11 +1235,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     source: '0003 2.1',
     headlineEn: 'Taking too many tablets needs help now, even if you feel fine. Call 112 now.',
     headlineRo: 'Prea multe pastile au nevoie de ajutor acum, chiar dacă vă simțiți bine. Sunați la 112 acum.',
-    stepsEn: ['Stay with someone or call someone to be with you.', 'Keep the packet to show the ambulance crew.'],
-    stepsRo: [
-      'Stați cu cineva sau sunați pe cineva să fie lângă dumneavoastră.',
-      'Păstrați cutia ca s-o arătați echipajului de ambulanță.',
-    ],
+    stepsEn: ['Stay with someone or call someone to be with you.'],
+    stepsRo: ['Stați cu cineva sau sunați pe cineva să fie lângă dumneavoastră.'],
     phrases: [
       'overdose|overdosed|overdosing|od|odd|supradoza|supradozat*|supradozaj ; intoxicat* ~2 cu ~1 pastile|medicamente',
       'took|taken|take|swallowed|swallow|ate|had|drank ~3 all|whole|entire|every ~3 @drug|bottle|box|packet|pack|'
@@ -1147,7 +1247,15 @@ const Map<String, RedFlagRule> redFlagRules = {
           'luat|inghitit|baut ~3 o ~1 cutie|folie ~1 intreaga|intreg ; luat|inghitit|baut ~2 o ~1 cutie|folie|folia|'
           'flacon|punga ~2 de|cu ~1 @drug ; luat|inghitit ~3 #big ~4 @drug ; '
           'luat|inghitit ~3 prea ~1 multe ~2 @drug ; un|o ~1 pumn|mana|gramada|groaza ~2 de ~1 @drug ; '
-          'zeci ~2 de ~1 @drug ; am|a ~1 luat ~2 toate ~2 @drug',
+          'zeci ~2 de ~1 @drug ; am|a ~1 luat ~2 toate ~2 @drug ; luat|inghitit|baut ~2 #num|doua|trei|cateva|mai '
+          'multe ~1 cutii|cutie|folii|flacoane|blistere|pachete ~2 de|cu ~1 @drug',
+      'took|taken|swallowed|had ~2 #num|two|three|several|a few ~1 boxes|packs|packets|bottles|strips ~2 of ~2 @drug',
+      'week|weeks|weekly|month|months|monthly|days|fortnight|fortnights ~1 worth ~3 of ~3 @drug ; '
+          'took|taken|swallowed|had ~6 @drug ~3 at ~1 once|one time|the same time ~3 by ~1 mistake|accident ; '
+          'took|taken|swallowed|had ~3 #num|a|two|three|several|whole|full|entire ~1 day|days|week|weeks|month|months '
+          '~2 of ~3 @drug ; luat|inghitit|baut ~4 @drug|doza|dozele ~3 pe ~2 o|toata|doua|trei|cateva|#num ~1 saptamana|'
+          'saptamani|luna|luni|zile ; @drug|doza|dozele ~3 pe ~2 o|toata|doua|trei|cateva|#num ~1 saptamana|saptamani|'
+          'luna|luni|zile ~3 deodata|odata|o data|dintr o data|dintr o suflare',
     ],
   ),
   'L3.alcoholWithdrawal': RedFlagRule(
@@ -1155,7 +1263,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.emergency,
     source: '0003 2.1; addiction.md [X14]–[X16]',
     headlineEn: 'After stopping heavy drinking, confusion, fits or seeing things need help now. Call 112 now.',
-    headlineRo: 'După oprirea băuturii, confuzia, convulsiile sau vederea unor lucruri care nu există au nevoie de '
+    headlineRo:
+        'După oprirea băuturii, confuzia, convulsiile sau vederea unor lucruri care nu există au nevoie de '
         'ajutor acum. Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
@@ -1172,11 +1281,10 @@ const Map<String, RedFlagRule> redFlagRules = {
     id: 'L2.suicidalThoughts',
     level: RedFlagLevel.seeDoctorSoon,
     source: '0003 2.1',
-    headlineEn: "Thank you for telling me. These thoughts are worth talking about with a doctor soon.",
+    headlineEn: 'Thank you for telling me. These thoughts are worth talking about with a doctor soon.',
     headlineRo: 'Vă mulțumesc că mi-ați spus. Merită să vorbiți curând cu un medic despre aceste gânduri.',
     stepsEn: _mindStepsEn,
     stepsRo: _mindStepsRo,
-    timing: false,
     phrases: [
       'dont|do not|dont really|didnt ~2 want ~2 to ~1 be ~1 here|around|alive ; wish ~3 wouldnt|didnt|not|never ~2 '
           'wake ; wish ~2 i|he|she ~1 was|were ~1 dead|gone|never born ; better ~1 off ~2 dead|without me ; '
@@ -1189,7 +1297,8 @@ const Map<String, RedFlagRule> redFlagRules = {
           'sa ~1 nu ~1 ma ~1 mai ~1 trezesc ; nu ~2 ma ~2 mai ~1 trezesc ; mai ~1 bine ~4 nu ~1 exist|existam|as exista ; '
           'mai ~1 bine ~3 as ~1 muri|fi mort|fi moarta ; mai ~1 bine ~3 n|nu ~2 as ~1 exista|fi nascut|fi ; '
           'mai ~1 bine ~3 sa ~1 nu ~3 exist|ma nasc|ma trezesc|fiu ; nu ~2 mi|imi|isi|si ~2 mai ~1 vad|vede|gasesc ~1 '
-          'rostul|sensul ; nu ~2 are|mai are ~1 rost|sens ~3 sa ~1 traiesc|viata|sa mai ; vreau ~1 sa ~1 dispar ; '
+          'rostul|sensul ; nu ~2 are|mai are ~1 rost|sens ~3 sa ~1 traiesc|viata|sa mai ; nu ~2 mai ~1 vad|vede|gasesc ~2 '
+          'niciun|nici un ~1 rost|sens ; nu ~2 mai ~1 are|au ~2 niciun|nici un ~1 sens|rost ; vreau ~1 sa ~1 dispar ; '
           'ganduri|gandurile ~2 de|despre ~1 sinucidere|moarte|suicid|a muri|sa mor ; ma ~1 gandesc ~3 la ~1 moarte|'
           'sinucidere|sa mor ; ma ~1 gandesc ~3 sa ~1 ma ~1 omor|sinucid ; obosit|obosita|satul|satula ~2 de ~1 viata|'
           'sa traiesc ; s ~1 ar ~1 descurca ~3 fara ~1 mine ; ar ~1 fi ~2 mai ~1 bine ~3 fara ~1 mine ; sinucidere|'
@@ -1204,18 +1313,18 @@ const Map<String, RedFlagRule> redFlagRules = {
     headlineRo: 'Vă mulțumesc că mi-ați spus. Merită să vorbiți curând cu un medic despre faptul că vă răniți.',
     stepsEn: _mindStepsEn,
     stepsRo: _mindStepsRo,
-    timing: false,
     phrases: [
       'self ~1 harm*|harming|injur*|injury|cutting ; selfharm* ; '
           'cutting|cut|cuts|burning|burn|burned|hurting|hurt|harm|harming|harmed|scratching|scratch ~1 myself|my '
           'self|herself|himself|themselves ; been ~1 cutting ; started ~1 cutting ; cutting ~1 again ; keep ~1 cutting '
-          '; cuts ~2 on ~2 my|her|his ~1 arms|wrists|legs|thighs ; hurt ~1 myself ~1 again',
+          '; cuts ~2 on ~2 my|her|his ~1 arms|wrists|legs|thighs ; hurt ~1 myself ~1 again ; cut|cutting|burn|burning|'
+          'scratch|scratching ~1 my|her|his ~1 arms|wrists|thighs|skin',
       'ma ~1 tai ; ma ~1 ranesc|zgarii|zgarai|ard|lovesc|julesc|mutilez ~3 iar|din nou|pe|intentionat|special|'
           'singur|singura|cand ; se ~1 taie|ranesc|raneste|zgarie|taia ~3 pe|iar|din nou|singur|singura ; '
           'm ~1 am ~1 taiat|ranit|zgariat|ars|lovit|crestat ~3 iar|din nou|intentionat|special|singur|singura|pana la '
           'sange|pe maini|pe brate|pe picioare|pe incheieturi ; imi ~1 fac ~1 rau ; mi ~1 am ~1 facut ~1 rau ; '
           'automutil*|autovatam*|autoranire ; auto ~1 vatamare|mutilare ; tai ~2 pe ~1 brate|maini|incheieturi|'
-          'picioare',
+          'picioare ; s|m ~1 a|am ~1 taiat ~3 pe ~1 incheieturi|brate|antebrat*|coapse|vene ; taiat|tai ~2 venele',
     ],
   ),
   'L2.mania': RedFlagRule(
@@ -1224,10 +1333,7 @@ const Map<String, RedFlagRule> redFlagRules = {
     source: '0003 2.1',
     headlineEn: 'Days of little sleep with lots of energy are worth checking with a doctor soon.',
     headlineRo: 'Zilele cu foarte puțin somn și multă energie merită verificate curând la medic.',
-    stepsEn: [
-      'Talk to your GP or psychiatrist this week.',
-      'If you have a plan from your doctor for this, follow it.',
-    ],
+    stepsEn: ['Talk to your GP or psychiatrist this week.', 'If you have a plan from your doctor for this, follow it.'],
     stepsRo: [
       'Vorbiți cu medicul de familie sau cu psihiatrul săptămâna aceasta.',
       'Dacă aveți un plan de la medic pentru asta, urmați-l.',
@@ -1238,17 +1344,31 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([
         [
           'barely|hardly|not|havent|hasnt|didnt|dont|doesnt|no|cant ~3 sleep*|slept ; up ~2 all ~1 night ~3 days|nights '
-              '; nu ~3 dorm|doarme|dormit|dormi|dormim ; n ~1 am|a ~1 dormit|mai dormit ; dorm|doarme|dormit ~2 '
-              'doar|numai|vreo ~1 #small ~1 ore|ora|hours ; dorm|doarme ~1 #small ~1 ore|ora ; #small ~1 hours ~1 '
+              '; nu ~3 dorm|doarme|dormit|dormi|dormim ; dorm|doarme|dormit|dormi ~2 putin|foarte putin|prea putin|'
+              'aproape deloc|deloc ; abia ~2 dorm|doarme|am dormit|a dormit ; little|no ~1 sleep ; sleeping ~2 very little|'
+              'little|#small hours ; n ~1 am|a ~1 dormit|mai dormit ; dorm|doarme|dormit ~2 '
+              'doar|numai|vreo ~1 #small ~1 ore|ora|hours ; dorm|doarme ~1 #small ~1 ore|ora ; dorm|doarme|dormit|'
+              'dormi ~2 doar|numai|vreo|cel mult ~1 o|doua|trei|patru|cateva ~1 ore|ora ; dorm|doarme|dormit ~1 o|doua|'
+              'trei|patru ~1 ore|ora ; sleeping|sleeps|slept|sleep|getting|gets ~2 #small|two|three|four|a couple|a '
+              'few ~1 hours|hrs|hour ; #small ~1 hours ~1 '
               'sleep|of sleep ; dont ~1 need ~2 sleep ; nu ~2 am|are ~1 nevoie ~2 de ~1 somn ; treaz|treaza|treji ~3 '
               'nopti|toata noaptea|zile',
         ],
         [
           'energy|energie|energic*|energized ; racing|race ~3 thoughts|mind ; thoughts ~3 racing|going|wont stop ; '
-              'mind ~2 racing|is racing ; ganduri*|gandurile|mintea ~3 alearga|zboara|fug|o iau razna ; vorbeste|'
+              'mind ~2 racing|is racing ; planuri|idei|proiecte ~1 mari|marete|grandioase|uriase ; big|grand|huge|'
+              'grandiose ~1 plans|ideas|schemes ; vorbeste|vorbesc|vorbea|vorbind ~2 repede|foarte repede|fara oprire|'
+              'intruna|cat zece ; talking|talks|talk ~2 fast|so fast|a mile a minute|nonstop|non stop ; sare|sar|sarea ~2 de '
+              '~1 la ~1 una|o idee|un subiect|o tema ~2 la ~1 alta|alt|alt subiect ; jumping|jumps|jumped|flitting|'
+              'flits|skipping ~3 from ~2 one|topic|idea|subject ~3 to ~2 another|the next|topic|idea ; mind|ganduri*|'
+              'mintea ~3 jumping|sare|zboara ; ganduri*|gandurile|mintea ~3 alearga|zboara|fug|o iau razna ; vorbeste|'
               'vorbesc ~2 continuu|incontinuu|non stop|nonstop|foarte repede|fara oprire ; o ~1 mie ~1 de ~1 planuri|'
               'idei ; thousand|million ~1 plans|ideas ; grandios|grandiose|invincibil*|invincible ; on ~1 top ~1 of ~1 '
-              'the ~1 world ; feel ~1 amazing|incredible|unstoppable ; euphoric|euforic*|wired|hyper',
+              'the ~1 world ; feel ~1 amazing|incredible|unstoppable ; euphoric|euforic*|wired|hyper ; buzzing|buzzed ; '
+              'ideas|idei ~3 flying|racing|everywhere|pouring|peste tot|zboara|curg ; started|starting|pornit|inceput ~2 '
+              '#num|two|three|several|doua|trei|mai multe ~1 businesses|companies|projects|afaceri|firme|proiecte ; '
+              'spending ~1 spree ; cumpar|cumparat|cheltui*|cheltuiesc ~3 tot felul|o gramada|prostii|tone|multe ; '
+              'bought|buying|spent|spending ~3 loads|tons|a fortune|so much|thousands',
         ],
       ]),
     ],
@@ -1258,7 +1378,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.seeDoctorSoon,
     source: '0003 2.1; addiction.md [X14]',
     headlineEn: 'Stopping suddenly after heavy daily drinking can be dangerous. A doctor can help you do it safely.',
-    headlineRo: 'Oprirea bruscă după băutul zilnic, în cantitate mare, poate fi periculoasă. Un medic vă poate ajuta '
+    headlineRo:
+        'Oprirea bruscă după băutul zilnic, în cantitate mare, poate fi periculoasă. Un medic vă poate ajuta '
         'să o faceți în siguranță.',
     stepsEn: ['Book a GP appointment this week.', 'Shaking, confusion or seeing things after stopping: call 112.'],
     stepsRo: [
@@ -1267,9 +1388,12 @@ const Map<String, RedFlagRule> redFlagRules = {
     ],
     timing: false,
     phrases: [
-      'drink|drinking|drank|beau|bea|beam ~3 in the morning|dimineata|de dimineata|first thing|cum ma trezesc|'
-          'when i wake|every morning|in fiecare dimineata|dimineata devreme ; morning ~1 drink*|drinking|beer|vodka|shot|pint ; need|needs ~1 a ~1 drink ~4 morning|to '
-          'function|to stop shaking|to get going|to stop|steady ; drink*|beau|bea ~4 to ~1 stop ~2 shaking|shakes|'
+      'drink|drinking|drank|beau|bea|beam|vodka|vodca|beer|wine|whisky|whiskey|gin|rum|shot|shots|bere|tuica|palinca|'
+          'tarie ~3 in the morning|dimineata|de dimineata|first thing|cum ma trezesc|'
+          'when i wake|every morning|in fiecare dimineata|dimineata devreme ; morning ~1 drink*|drinking|beer|vodka|shot|pint ; need|needs ~1 a ~1 drink|vodka|beer|shot|whisky|'
+          'wine ~4 morning|to function|to stop shaking|to get going|to stop|steady ; drink*|vodka|beer|wine|whisky|shot|'
+          'bere|vodca|tuica|beau|bea ~5 to|sa ~1 steady|calm|still|opresc|potolesc ~2 my|the|mainile|tremurul ~1 hands|shakes|'
+          'nerves|shaking ; drink*|beau|bea ~4 to ~1 stop ~2 shaking|shakes|'
           'trembling|tremor ; ca ~1 sa ~2 nu ~2 mi|imi ~2 mai ~1 tremure|tremur ; sa ~1 mi ~1 treaca ~2 tremurat* ; '
           'cant|cannot|couldnt|failed ~3 cut down|stop drinking|quit drinking|control my drinking|stop|quit ; '
           'tried ~5 cut down|stop drinking|quit drinking|to stop drinking|to quit',
@@ -1324,8 +1448,9 @@ const Map<String, RedFlagRule> redFlagRules = {
           '~2 hurts|painful|is hard|difficult ; difficult*|trouble|problem*|hard ~3 swallow*|swallowing ; greu ~2 sa ~1 '
           'inghit ; inghit ~1 greu|cu greu|cu dificultate ; dificultat* ~3 la ~1 inghit*|deglutit* ; disfagi*|dysphag*|'
           'odinofag*|odynophag*',
-      'cough*|tus*|choke*|choking|chok*|inec|ineaca|inec ~4 when|cand|every time|de fiecare data|while ~3 eat*|mananc*|'
-          'eating|drink*|beau|bea|inghit ; cough*|choke*|chok* ~3 on ~2 food|drinks ; ma|se ~1 inec|ineaca ~3 cu ~1 '
+      'cough*|tus*|choke*|choking|chok*|inec|ineaca|inec|splutter*|sputter*|gag*|gagging|se inneaca|se ineaca ~4 '
+          'when|cand|every time|each time|whenever|de fiecare data|while|ori de cate ori ~3 ^eat*|^mananc*|^eating|^drink*|'
+          '^beau|^bea|^inghit*|^swallow*|^tea|^coffee|^water|^ceai|^cafea|^apa|^supa|^soup ; cough*|choke*|chok* ~3 on ~2 food|drinks ; ma|se ~1 inec|ineaca ~3 cu ~1 '
           'mancare|mancarea|apa',
     ],
     unless: [
@@ -1379,6 +1504,12 @@ const Map<String, RedFlagRule> redFlagRules = {
           'scaun* ; diarrh*|diaree|diareea|constipat*|constipatie ~3 for ~2 weeks|months|#num weeks ; diaree|diareea|'
           'constipat*|constipatie ~4 de ~2 #num ~1 saptamani|luni ; diaree|diareea|constipat* ~4 de ~1 o ~1 luna|'
           'cateva saptamani|saptamani ; diarrh* ~3 most|every ~1 days|day',
+      'bowel*|bowels|motions|stools|poo ~3 changed|changing|different|not normal|not right|all over the place ; '
+          'de ~2 #num|o|cateva|doua|trei|vreo ~1 saptamani|luni|luna ~6 diaree|diareea|constipat*|constipatie ; '
+          'ba ~1 diaree ~2 ba ~1 constipat*|constipatie ; ba ~1 constipat*|constipatie ~2 ba ~1 diaree ; '
+          'diaree|diareea ~3 si|cu|apoi|alternativ ~2 constipat*|constipatie ; constipat*|constipatie ~3 si|cu|apoi|'
+          'alternativ ~2 diaree ; diarrh*|constipation|constipated ~3 then|and|alternating|turns ~2 diarrh*|constipat* ; '
+          'alternating ~3 diarrh*|constipat*',
     ],
   ),
   'L2.persistentVomiting': RedFlagRule(
@@ -1395,7 +1526,10 @@ const Map<String, RedFlagRule> redFlagRules = {
           '@vomit ~3 in ~1 fiecare ~1 zi ; throwing|been ~1 up|sick ~4 for ~2 #num|days|a few|several',
       'cant|cannot|unable|couldnt ~2 keep ~4 down ; nu ~3 pot|poate|reusesc ~2 sa ~1 tin|tina|tine|retin ~3 nimic|'
           'mancare*|apa|lichide ; nu ~2 tine|tin|tinea ~2 nimic ; nu ~1 mi|imi ~1 sta ~1 nimic ; vomit*|vars*|vomat ~2 '
-          'tot ~1 ce ~1 mananc|manaca|beau|bea ; throw ~1 up ~2 everything ; everything ~1 i ~1 eat ~3 comes ~1 up',
+          'tot ~1 ce ~1 mananc|manaca|beau|bea ; throw ~1 up ~2 everything ; everything ~1 i ~1 eat ~3 comes ~1 up ; '
+          'nothing|nimic ~2 stays|stay|staying|will stay|ramane|sta|nu sta ~1 down|in stomac|in ea|in el|jos ; '
+          'cant|cannot|unable|couldnt|wont ~2 keep|hold ~2 anything|food|it|water|fluids ~1 down ; everything|tot ~3 '
+          'comes|coming|came|iese|vine ~2 back ~1 up|out|afara',
     ],
   ),
   'L2.hypo': RedFlagRule(
@@ -1403,9 +1537,13 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.seeDoctorSoon,
     source: '05 Rule 6 [R16]',
     headlineEn: 'A very low sugar, or lows more than once a week, is worth checking with your diabetes team soon.',
-    headlineRo: 'O glicemie foarte mică sau hipoglicemiile de mai multe ori pe săptămână merită verificate curând cu '
+    headlineRo:
+        'O glicemie foarte mică sau hipoglicemiile de mai multe ori pe săptămână merită verificate curând cu '
         'medicul diabetolog.',
-    stepsEn: ['Contact your GP or diabetes team in the next day or two.', 'If someone is confused or passes out, call 112.'],
+    stepsEn: [
+      'Contact your GP or diabetes team in the next day or two.',
+      'If someone is confused or passes out, call 112.',
+    ],
     stepsRo: [
       'Contactați medicul de familie sau diabetologul în următoarele una-două zile.',
       'Dacă cineva devine confuz sau leșină, sunați la 112.',
@@ -1432,7 +1570,8 @@ const Map<String, RedFlagRule> redFlagRules = {
         [
           ..._breathless,
           'pale|palid*|palida|paler|pallor|paloare ; alb|alba ~2 la ~1 fata|ca varul ; white ~1 as ~1 a ~1 sheet ; '
-              'galben|galbena ~2 la ~1 fata',
+              'galben|galbena ~2 la ~1 fata ; look|looks|looking|looked ~2 grey|gray|ashen|washed out|like a ghost ; '
+              'ashen ; gri|cenusiu|cenusie|pamantiu|pamantie ~2 la ~1 fata',
         ],
       ]),
     ],
@@ -1451,12 +1590,12 @@ const Map<String, RedFlagRule> redFlagRules = {
     stepsRo: _l2StepsRo,
     phrases: [
       'numb*|numbness|tingl*|furnic*|amort*|amorteala|amorteli|furnicaturi|pins ~~ @limbs ; pins ~1 and ~1 needles ; '
-          'furnicaturi|amorteli|amorteala|numbness|tingling ; imi|mi ~2 amortesc|amorteste|amortesc|furnica ; '
+          'furnicaturi|amorteli!|amorteala!|numbness|tingling ; imi|mi ~2 amortesc|amorteste|amortesc|furnica ; '
           'ma ~1 furnica',
       'balance ~2 problems|issues|is off|bad|poor ; pierd|pierde ~1 echilibrul ; probleme ~2 de|cu ~1 echilibru|'
           'echilibrul|memorie|memoria ; memory ~2 problems|loss|is bad|is getting|worse|going|is terrible ; '
           'keep ~1 forgetting ; forgetting ~2 things|everything|words|names ; forget ~2 everything|things|words ; '
-          'uit ~2 totul|tot|lucruri|des|mereu|cuvinte|nume|orice ; ma ~1 dezechilibrez ; unsteady ~2 on ~1 my ~1 feet',
+          'uit ~1 totul|lucruri|cuvinte|numele|nume ; uit ~1 tot ~1 ce ; ma ~1 dezechilibrez ; unsteady ~2 on ~1 my ~1 feet',
     ],
     unless: [
       'fell|falls|went ~1 asleep|to sleep ; stat ~2 turceste|picior peste picior|pe el ; crossed ~1 legs ; sitting ~3 '
@@ -1482,7 +1621,10 @@ const Map<String, RedFlagRule> redFlagRules = {
         ],
         [
           'month|months|luni|lunii ; #num ~1 luni|months ; half ~1 a ~1 year ; jumatate ~1 de ~1 an ; un ~1 an ; '
-              'a ~1 year',
+              'a ~1 year ; since|din|la ~1 january|february|march|april|may|june|july|august|september|october|'
+              'november|december|ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|'
+              'noiembrie|decembrie|craciun|christmas|easter|paste|vara|primavara|toamna|iarna|summer|spring|autumn|'
+              'winter ; since ~1 last ~1 year|summer|spring|autumn|winter|christmas ; de ~1 anul ~1 trecut',
         ],
       ]),
     ],
@@ -1516,12 +1658,23 @@ const Map<String, RedFlagRule> redFlagRules = {
     direct: ['polidipsi*|polydips*|poliuri*|polyuri*'],
     combos: [
       RedFlagCombo([
-        ['thirsty|thirst|thirstier|sete|insetat*|insetata ; parched ; dry ~1 mouth ~3 all|always|constantly'],
+        [
+          'thirsty|thirst|thirstier|sete|setea|setos|setoasa|insetat*|insetata ; parched ; dry ~1 mouth ~3 all|always|'
+              'constantly ; nu ~2 isi|si|imi|mi|ii|i ~1 potoleste|potolesc|potolea|trece|astampara ~1 setea ; '
+              'drinking|drinks|drink|drank|downing ~3 litres|liters|gallons|jugs|bottles|pints ; '
+              'bea|beau|baut ~3 #num|cate|cativa|multi|doi|trei|patru|cinci ~1 litri|l ~2 pe ~1 zi|de apa',
+        ],
         [
           'pee*|peeing|wee*|urinat*|urinez|urineaza|urinate|urination|urinating|pipi|pishu|toilet|bathroom|wc|baie|'
               'toaleta|loo ~3 des|often|lot|a lot|all the time|tot timpul|foarte des|din ora|constantly|every hour|'
-              'frequent*|mereu|mult|non stop ; frequent ~1 urination ; merg|mergem ~3 la ~1 toaleta|baie|wc ~4 des|din '
-              'ora|tot timpul|mereu|foarte des|de multe ori ; ma ~1 scol|trezesc ~4 noaptea ~3 urinez|pipi|toaleta',
+              'frequent*|mereu|mult|non stop|la fiecare ora|la fiecare|din ora in ora|intruna ; frequent ~1 urination ; '
+              'merg|mergem ~3 la ~1 toaleta|baie|wc ~4 des|din ora|tot timpul|mereu|foarte des|de multe ori ; '
+              'ma|se ~1 scol|scoala|scoli|trezesc|trezeste ~6 noapte|noaptea ~3 urin*|pipi|toaleta|baie|wc ; '
+              'urin*|pipi|toaleta|baie|wc ~5 de ~1 #num|doua|trei|patru|cinci|sase|zece|multe ~1 ori ; de ~1 #num|doua|'
+              'trei|patru|cinci|sase|zece|multe ~1 ori ~3 pe ~1 noapte|zi|ora ~3 urin*|pipi|toaleta|baie|wc ; '
+              'up|get up|getting up|gets up|wake|waking|wakes|woke ~4 night|nights|in the night|at night ~3 pee*|wee*|'
+              'toilet|loo|bathroom|urinate ; pee*|peeing|wee|weeing|urinat*|toilet|loo ~3 all ~1 night|night long|day '
+              'and night ; #num|several|many|five|four|three ~1 times ~3 a|at|every ~1 night ~3 pee*|wee*|toilet|loo',
         ],
       ]),
     ],
@@ -1537,15 +1690,17 @@ const Map<String, RedFlagRule> redFlagRules = {
       'Vorbiți cu medicul de familie săptămâna aceasta.',
       'Puteți întreba și de un serviciu pentru tulburări de alimentație.',
     ],
-    timing: false,
     phrases: [
       ..._purging,
       ..._laxativeForWeight,
       'out ~1 of ~1 control ~4 food|eating|eat|mancare|mancat ; lose|losing|lost ~1 control ~4 food|eating|eat ; '
           'pierd|pierdut|pierde ~1 controlul ~4 mananc|mancare|mancat|mancarea|mancatul ; nu ~2 ma ~1 pot ~1 opri ~4 '
           'din ~1 mancat ; nu ~2 ma ~1 pot ~1 opri ~3 sa ~1 mananc ; binge*|bingeing|binging ~2 eat*|food|mananc ; '
-          'binge ~1 eating ; mananc ~1 compulsiv ; mancat ~1 compulsiv ; crize ~2 de ~1 mancat|bulimie ; compulsive '
-          '~1 eating|overeating ; cant ~1 stop ~1 eating',
+          'binge ~1 eating ; binge|binged|bingeing|binging|binges ; mananc ~1 compulsiv ; mancat ~1 compulsiv ; crize ~2 de ~1 mancat|bulimie ; compulsive '
+          '~1 eating|overeating ; cant ~1 stop ~1 eating ; nu ~2 ma ~2 pot ~1 controla|stapani|abtine ~4 mananc|mancare|mancat|'
+          'mancarea|mancatul ; mananc ~3 pana ~2 ma ~1 doare|mi e rau|imi e rau|nu mai pot|vomit ; cant|cannot|couldnt '
+          '~2 control ~3 eating|myself around food|what i eat|my eating ; eat|eating|ate ~2 until|till ~3 it hurts|im '
+          'sick|i feel sick|i hurt|it hurt',
     ],
   ),
 
@@ -1554,7 +1709,7 @@ const Map<String, RedFlagRule> redFlagRules = {
     id: 'L1.lowMood',
     level: RedFlagLevel.askDoctor,
     source: '0003 2.1',
-    headlineEn: "Feeling low for a while is worth mentioning to your GP.",
+    headlineEn: 'Feeling low for a while is worth mentioning to your GP.',
     headlineRo: 'Când vă simțiți descurajat de mai mult timp, merită să-i spuneți medicului de familie.',
     stepsEn: ['Talk to your GP about how you have been feeling.'],
     stepsRo: ['Vorbiți cu medicul de familie despre cum v-ați simțit.'],
@@ -1567,11 +1722,12 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([
         [
           'low|down|sad|blue|miserable|flat|empty|hopeless|trist|trista|tristete|abatut|abatuta|prost|nefericit*|'
-              'apatic*|deznadajduit*|descurajat*|deprimat* ; fara ~1 chef',
+              'apatic*|deznadajduit*|descurajat*|deprimat* ; fara ~1 chef ; simt|simti|simte|sunt ~2 la ~1 pamant ; '
+              'in ~1 the ~1 dumps',
         ],
         [
           'weeks|months|saptamani|luni ; for ~1 a ~1 while|long ; de ~1 o ~1 luna|saptamana ; de ~1 cateva|multe|'
-              'cateva ~1 saptamani|luni|zile ; de ~2 ceva|multa ~1 vreme ; de ~1 mult ~1 timp ; for ~1 #num ~1 weeks',
+              'cateva ~1 saptamani|luni|zile ; de ~1 vreo|aproape|peste|#num ~1 luna|luni|saptamana|saptamani ; de ~2 ceva|multa ~1 vreme ; de ~1 mult ~1 timp ; for ~1 #num ~1 weeks',
         ],
       ]),
     ],
@@ -1600,15 +1756,21 @@ const Map<String, RedFlagRule> redFlagRules = {
     level: RedFlagLevel.askDoctor,
     source: '0003 2.1',
     headlineEn: 'After a gastric bypass, drinking more is worth talking about with your surgical team or GP.',
-    headlineRo: 'După un bypass gastric, faptul că beți mai mult merită discutat cu echipa chirurgicală sau cu '
+    headlineRo:
+        'După un bypass gastric, faptul că beți mai mult merită discutat cu echipa chirurgicală sau cu '
         'medicul de familie.',
     stepsEn: ['Talk to your surgical team or GP.'],
     stepsRo: ['Vorbiți cu echipa chirurgicală sau cu medicul de familie.'],
     timing: false,
     needs: {RedFlagNeed.gastricBypass},
     quiet: [
-      'drink*|drinking|beau|bea|baut ~3 more|mai mult|mai des ; more ~2 drinks|alcohol|wine|beer ; mai ~1 mult ~2 '
+      'drink*|drinking|beau|bea|baut ~3 more|mai mult|mai multe|mai multa|mai des|tot mai mult ; mai ~1 multe|multa ~1 '
+          'pahare|beri|sticle|shoturi|alcool ; more ~2 drinks|alcohol|wine|beer ; mai ~1 mult ~2 '
           'alcool|vin|bere|tarie ; a ~1 few ~1 more ~1 drinks',
+      '#num|two|three|several|doua|trei|cateva ~2 glasses|glass|pahare|pahar ~2 of|de ~1 wine|vin|beer|bere|alcohol|'
+          'whisky|vodka|prosecco|champagne|sampanie|tarie ; #num|two|three|several|doua|trei|cateva ~1 beers|beri|drinks|'
+          'shots|units|sticle ; wine|beer|drinks|vin|bere|alcool ~4 most|every ~1 night|nights|evening|evenings|day ; '
+          'wine|beer|vin|bere ~3 in ~1 fiecare ~1 seara|zi',
     ],
   ),
 };
