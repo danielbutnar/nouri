@@ -16,6 +16,7 @@ import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/export/data_export.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/emergency_screen.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
@@ -232,6 +233,7 @@ void main() {
       await _open(
         tester,
         Routes.emergency,
+        store: emergencyStore(),
         overrides: [
           dialerProvider.overrideWithValue((number) async {
             calls.add(number);
@@ -244,7 +246,7 @@ void main() {
     });
 
     testWidgets('"I\'m safe now" appears after a delay and opens the follow-up', (tester) async {
-      await _open(tester, Routes.emergency);
+      await _open(tester, Routes.emergency, store: emergencyStore());
       expect(find.text('A button to say you are safe appears in a few seconds'), findsOneWidget);
       expect(find.text("I'm safe now"), findsNothing);
       await tester.pump(NouriDurations.safeButtonDelay);
@@ -256,7 +258,7 @@ void main() {
     });
 
     testWidgets('shows what to do while waiting and pauses everything else', (tester) async {
-      final container = await _open(tester, Routes.emergency);
+      final container = await _open(tester, Routes.emergency, store: emergencyStore());
       expect(find.text('WHILE YOU WAIT'), findsOneWidget);
       expect(find.text("Sit down and stay still. Don't drive yourself."), findsOneWidget);
       expect(find.text('Unlock the door so help can get in.'), findsOneWidget);
@@ -279,6 +281,60 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(tester), Routes.emergency);
       expect(find.text('Call 112'), findsOneWidget);
+    });
+
+    testWidgets('a typed address or a bookmark cannot make up an emergency', (tester) async {
+      final container = await _open(tester, Routes.emergency);
+      expect(_location(tester), Routes.today);
+      expect(find.byType(EmergencyScreen), findsNothing);
+      expect(container.read(emergencyHoldProvider), isFalse);
+      expect(container.read(safetyProvider).events, isEmpty);
+      expect(container.read(todayProvider).paused, isFalse);
+    });
+
+    testWidgets('after "I\'m safe now" the browser\'s history cannot open it again', (tester) async {
+      final container = await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Demo: send a red-flag message'));
+      expect(container.read(safetyProvider).events, hasLength(1));
+      await tester.pump(NouriDurations.safeButtonDelay);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text("I'm safe now"));
+      expect(_location(tester), Routes.safe);
+
+      // Browser back from the safe screen sets the emergency address again.
+      _router(tester).go(Routes.emergency);
+      await tester.pumpAndSettle();
+      expect(_location(tester), Routes.today);
+      expect(container.read(emergencyHoldProvider), isFalse);
+      expect(container.read(safetyProvider).events, hasLength(1));
+    });
+
+    testWidgets('opened without a hold (a page the browser restores from its history), it leaves for Today', (
+      tester,
+    ) async {
+      // The browser's back and forward restore pushed pages without asking
+      // the app's redirect, so the screen itself checks for a hold.
+      final container = ProviderContainer(overrides: testOverrides());
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: Routes.emergency,
+        routes: [
+          GoRoute(path: Routes.today, builder: (_, _) => const Text('Today')),
+          GoRoute(path: Routes.emergency, builder: (_, _) => const EmergencyScreen()),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: WidgetsApp.router(routerConfig: router, color: NouriColors.paper),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(router.routerDelegate.currentConfiguration.uri.path, Routes.today);
+      expect(find.text('Call 112'), findsNothing);
+      expect(container.read(todayProvider).paused, isFalse);
+      expect(container.read(safetyProvider).events, isEmpty);
     });
   });
 
@@ -479,11 +535,26 @@ void main() {
       expect(json['recordCount'], records.length);
     });
 
+    testWidgets('a refused copy says so and keeps the sheet open', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'copy_fail');
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await _open(tester, Routes.me);
+      await _tap(tester, find.text('Export my data'));
+      await _tap(tester, find.text('Copy all as text'));
+      expect(_toast("This phone didn't allow the copy. Download the file instead."), findsOneWidget);
+      expect(tester.widget<NouriToast>(find.byType(NouriToast)).failed, isTrue, reason: 'no success tick');
+      expect(find.text('Download the file'), findsOneWidget);
+    });
+
     testWidgets('a phone that cannot save the file says so and keeps the sheet open', (tester) async {
       await _open(tester, Routes.me, overrides: [fileSaverProvider.overrideWithValue((name, text) async => false)]);
       await _tap(tester, find.text('Export my data'));
       await _tap(tester, find.text('Download the file'));
       expect(_toast("This phone couldn't save the file. Copy it as text instead."), findsOneWidget);
+      expect(tester.widget<NouriToast>(find.byType(NouriToast)).failed, isTrue, reason: 'no success tick');
       expect(find.text('Copy all as text'), findsOneWidget, reason: 'the sheet stays open with the copy');
       expect(find.textContaining('Download started'), findsNothing);
     });
@@ -583,7 +654,7 @@ void main() {
 
   testWidgets('every control on these screens is at least 44 px and labelled', (tester) async {
     for (final route in [Routes.chat, Routes.emergency, Routes.safe, Routes.me, Routes.household]) {
-      await _open(tester, route);
+      await _open(tester, route, store: route == Routes.emergency ? emergencyStore() : null);
       await tester.pump(NouriDurations.safeButtonDelay);
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));

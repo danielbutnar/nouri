@@ -416,7 +416,7 @@ class _RedFlagDemo extends ConsumerWidget {
     return SizedBox(
       height: NouriSize.touch,
       child: NouriTap(
-        onTap: () => context.push(Routes.emergency),
+        onTap: () => openEmergency(context, ref, EmergencyScreen.demoStop),
         child: Center(child: Text('Demo: send a red-flag message', style: style)),
       ),
     );

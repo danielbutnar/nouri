@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/clipboard.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import 'household_state.dart';
@@ -145,7 +145,7 @@ class _TellSheet extends ConsumerWidget {
       if (opened) {
         done();
       } else {
-        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page);
+        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page, failed: true);
       }
     }
 
@@ -168,7 +168,14 @@ class _TellSheet extends ConsumerWidget {
           variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: note));
+            if (!await copyText(note)) {
+              toast.show(
+                "Your phone didn't allow the copy. Write the note yourself.",
+                bottom: ToastOffset.page,
+                failed: true,
+              );
+              return;
+            }
             done();
             toast.show('Copied. Paste it in a message to ${name ?? 'them'}.', bottom: ToastOffset.page);
           },

@@ -60,6 +60,7 @@ void main() {
     await tester.tap(find.text('Not today'));
     await tester.pump();
     expect(find.byType(NouriToast), findsOneWidget);
+    expect(tester.widget<NouriToast>(find.byType(NouriToast)).failed, isFalse, reason: 'a done thing has its tick');
 
     await tester.pump(NouriDurations.toast);
     await tester.pump();
