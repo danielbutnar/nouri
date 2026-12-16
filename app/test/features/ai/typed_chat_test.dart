@@ -21,6 +21,7 @@ class FakeAiClient implements AiClient {
   String replyText;
   bool fail;
   final sent = <String>[];
+  final facts = <List<AiFact>>[];
 
   @override
   Future<Map<String, Object?>> parse(String text, {required String localTime}) async {
@@ -37,6 +38,7 @@ class FakeAiClient implements AiClient {
     required List<AiFact> facts,
   }) async {
     sent.add('reply:$text');
+    this.facts.add(facts);
     if (fail) throw const AiUnavailable('offline');
     return replyText;
   }
@@ -131,6 +133,21 @@ void main() {
     });
   });
 
+  // Review finding: "Yes" stored the last long message, not the one that
+  // raised the question, and could throw before the 112 screen opened.
+  test('"Yes" to a level-3 question records the message that raised it, not a later one', () async {
+    final c = _container(FakeAiClient(), helperOn: false);
+    const asked = 'mor de ras, nu mai pot respira';
+    await c.read(typedChatProvider.notifier).send(asked);
+    final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.followUp);
+    expect(index, greaterThan(0), reason: 'the rules ask "is it happening now?" here');
+    expect(c.read(typedChatProvider).turns[index].level, 3);
+    await c.read(typedChatProvider.notifier).send('am mancat o ciorba de legume');
+    c.read(typedChatProvider.notifier).answerFollowUp(index, true);
+    expect(c.read(emergencyHoldProvider), isTrue);
+    expect(c.read(safetyProvider).events.last.message, asked);
+  });
+
   group('consent and age', () {
     test('without consent nothing is sent; the phone reader proposes', () async {
       final client = FakeAiClient();
@@ -210,6 +227,63 @@ void main() {
       final c = _container(client);
       await c.read(typedChatProvider.notifier).send('am mancat doua oua');
       expect(c.read(typedChatProvider).turns.last.kind, TurnKind.proposal);
+    });
+
+    // Review finding: the engine's own "Logged: 2 × ..." line failed the
+    // filter (the count was not one of its numbers), so the chat said "I
+    // can't help with that here" after every meal with a count.
+    test('Add on a meal with a count confirms it in the template, helper off', () async {
+      final c = _container(FakeAiClient(), helperOn: false);
+      await c.read(typedChatProvider.notifier).send('am mancat doua oua si o felie de paine');
+      final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
+      final proposal = c.read(typedChatProvider).turns[index];
+      expect(proposal.items.first.count, 2);
+      await c.read(typedChatProvider.notifier).confirm(index);
+      final last = c.read(typedChatProvider).turns.last;
+      expect(last.text, startsWith('Am notat: 2 × '));
+      expect(last.text, isNot(contains('Nu te pot ajuta')));
+    });
+
+    test('the template keeps the count when the helper\'s reply fails the filter', () async {
+      final client = FakeAiClient(
+        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
+        replyText: 'Ai mâncat o duzină de ouă, adică 12.',
+      );
+      final c = _container(client);
+      await c.read(typedChatProvider.notifier).send('doua oua');
+      final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
+      await c.read(typedChatProvider.notifier).confirm(index);
+      final last = c.read(typedChatProvider).turns.last;
+      expect(last.fromHelper, isFalse);
+      expect(last.text, startsWith('Am notat: 2 × '));
+    });
+
+    test('a helper reply may repeat the logged count', () async {
+      final client = FakeAiClient(
+        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
+        replyText: 'Am notat cele două ouă.',
+      );
+      final c = _container(client);
+      await c.read(typedChatProvider.notifier).send('doua oua');
+      final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
+      await c.read(typedChatProvider.notifier).confirm(index);
+      expect(c.read(typedChatProvider).turns.last.fromHelper, isTrue);
+      expect(client.facts.single.single.text, contains('2 ×'));
+    });
+
+    // Review finding: a proposal from the model's reading carried no AI mark.
+    test('a proposal the helper read is marked as read by AI; the phone reader\'s is not', () async {
+      final client = FakeAiClient(parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]));
+      final on = _container(client);
+      await on.read(typedChatProvider.notifier).send('doua oua');
+      expect(on.read(typedChatProvider).turns.last.kind, TurnKind.proposal);
+      expect(on.read(typedChatProvider).turns.last.fromHelper, isTrue);
+      final off = _container(FakeAiClient(), helperOn: false);
+      await off.read(typedChatProvider.notifier).send('doua oua');
+      expect(off.read(typedChatProvider).turns.last.fromHelper, isFalse);
+      final down = _container(FakeAiClient(fail: true));
+      await down.read(typedChatProvider.notifier).send('doua oua');
+      expect(down.read(typedChatProvider).turns.last.fromHelper, isFalse);
     });
 
     test('the chat is kept for the day and survives a reload', () async {

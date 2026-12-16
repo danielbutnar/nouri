@@ -40,6 +40,7 @@ const MEAL = 'am mancat doua oua si o felie de paine';
 const LEVEL2 = 'vomit de 3 zile si nu pot tine nimic in stomac';
 const EMERGENCY = 'ma doare tare in piept si nu pot respira';
 
+const innerHeightOf = () => phone.height;
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Labels of every node in the accessibility tree.
@@ -332,6 +333,20 @@ const demoSteps = [
         await w.scroll(300);
         seen = await w.seen();
       }
+      // Scrolls the consent switch into view for the screenshot.
+      for (let i = 0; i < 6; i++) {
+        const y = await w.page.evaluate(() => {
+          const e = [...document.querySelectorAll('flt-semantics')].find((e) =>
+            (e.getAttribute('aria-label') || e.textContent || '').startsWith('Send my messages to the AI helper'));
+          return e ? e.getBoundingClientRect().bottom : null;
+        });
+        if (y !== null && y < innerHeightOf(w) - 40) break;
+        await w.scroll(250);
+      }
+      seen = await w.seen();
+      if (dump) console.log(await w.page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
+        .filter((e) => (e.getAttribute('aria-label') || e.textContent || '').startsWith('Send my messages'))
+        .map((e) => [...e.attributes].map((a) => `${a.name}=${a.value}`).join(' ')).join('\n')));
       for (const t of ['Sent: only the words of each message', 'Anthropic', 'outside the EU', 'off until you turn it on']) {
         if (!seen.includes(t)) f.push(`ai-helper: missing explanation "${t}"`);
       }

@@ -36,6 +36,7 @@ export function testEnv(budget = newBudget(), over: Partial<Env> = {}): Env {
     MODEL_REPLY: 'claude-haiku-5-5',
     MONTHLY_CAP_USD: '8',
     DEVICE_DAILY_CALLS: '80',
+    DAILY_DEVICES: '6',
     ALLOWED_ORIGINS: 'https://danielbutnar.github.io,http://localhost',
     BUDGET: { idFromName: () => 'id', get: () => budget } as unknown as DurableObjectNamespace<Budget>,
     ...over,

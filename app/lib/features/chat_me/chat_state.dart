@@ -101,6 +101,13 @@ abstract final class ChatCopy {
       'To log food, use Add on Today. If you feel unwell or unsafe, call 112 with '
       'the line at the top. It is always there.';
   static const typingFooter = 'Typing to Nouri arrives later.';
+
+  /// The line at the top of the typed chat, with the AI helper on or off.
+  static const helperOnHeader =
+      'The AI helper reads your messages here. It is an AI and can be wrong: check what it proposes before you '
+      'add it. Calories and portion sizes come from Nouri\'s own rules, never from the AI.';
+  static const helperOffHeader =
+      'Nouri asks short questions. Every number comes from your meal cards, never from the AI.';
   static const typingNow =
       'Tell me what you ate or drank, in Romanian or English. I\'ll show what I understood before anything is '
       'added. If you feel unwell or unsafe, say so, or call 112 with the line at the top.';

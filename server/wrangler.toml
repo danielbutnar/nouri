@@ -15,6 +15,9 @@ MODEL_REPLY = "claude-haiku-5-5"
 # (Anthropic) is set a little above it as the second guard.
 MONTHLY_CAP_USD = "8"
 DEVICE_DAILY_CALLS = "80"
+# Different devices that may call in one day (a leaked code cannot dodge the
+# per-device count by sending a new id each time).
+DAILY_DEVICES = "6"
 ALLOWED_ORIGINS = "https://danielbutnar.github.io,http://localhost"
 
 [[durable_objects.bindings]]

@@ -67,10 +67,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Widget build(BuildContext context) {
     ref.listen(chatProvider, (_, _) => _scrollToEnd());
     ref.listen(typedChatProvider, (_, _) => _scrollToEnd());
-    // A level-3 red flag holds the emergency screen (0003 part 2): open it.
-    ref.listen(emergencyHoldProvider, (was, holds) {
-      if (holds && was != true) context.push(Routes.emergency);
-    });
     final chat = ref.watch(chatProvider);
     final controller = ref.read(chatProvider.notifier);
     final typing = ref.watch(chatTypingProvider);
@@ -180,16 +176,7 @@ class _FamilyConversation extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: NouriSpace.x12,
     children: [
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 300),
-          child: Text(
-            'Nouri asks short questions. Every number comes from your meal cards, never from the AI.',
-            textAlign: TextAlign.center,
-            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-          ),
-        ),
-      ),
+      const TypedChatIntro(),
       const ChatBubble(ChatCopy.typingNow, from: Sender.nouri),
       const TypedChatTurns(),
       // The lapse flow, started by the person (audit X3; gaps S2).

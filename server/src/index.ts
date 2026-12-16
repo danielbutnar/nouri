@@ -16,7 +16,7 @@ import {
   PARSE_MAX_TOKENS,
   REPLY_MAX_TOKENS,
   parseRequest,
-  promptChars,
+  promptTokenBound,
   replyRequest,
   validateParsed,
 } from './tasks';
@@ -32,6 +32,8 @@ export interface Env {
   /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. */
   MONTHLY_CAP_USD: string;
   DEVICE_DAILY_CALLS: string;
+  /** How many different device ids may call in one day (bounds a leaked code that rotates ids). */
+  DAILY_DEVICES?: string;
   /** Comma-separated origins allowed to call (exact, or "http://localhost" for any local port). */
   ALLOWED_ORIGINS: string;
   BUDGET: DurableObjectNamespace<Budget>;
@@ -58,7 +60,8 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
     if (!/^[A-Za-z0-9-]{8,64}$/.test(device)) return reply(400, { error: 'device' });
 
     const cap = Number(env.MONTHLY_CAP_USD);
-    const deviceCalls = Number(env.DEVICE_DAILY_CALLS);
+    const deviceCalls = limit(env.DEVICE_DAILY_CALLS, 80);
+    const dailyDevices = limit(env.DAILY_DEVICES, 6);
     const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
 
     if (request.method === 'GET' && url.pathname === '/v1/status') {
@@ -93,21 +96,28 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
       return reply(404, { error: 'not_found' });
     }
 
-    // Twice the characters, plus a margin, over-estimates the prompt's tokens.
-    const worst = worstCaseUsd(req.model, promptChars(req) * 2 + 200, maxOut);
-    const r = await budget.reserve(device, worst, cap, deviceCalls, clock());
+    // An upper bound on the prompt's tokens (tasks.ts), and the full output allowance.
+    const worst = worstCaseUsd(req.model, promptTokenBound(req), maxOut);
+    const r = await budget.reserve(device, worst, cap, deviceCalls, dailyDevices, clock());
     if (!r.ok) return reply(429, { error: r.reason });
 
     let message: Anthropic.Message;
     try {
       message = await callModel(env, req);
     } catch (e) {
-      // Nothing was billed for a request that failed (or we can't know);
-      // settle at the worst case only for a timeout, where it may have run.
-      const timedOut = e instanceof Anthropic.APIConnectionTimeoutError;
-      await budget.settle(r.id!, timedOut ? worst : 0, clock());
+      // An error answer from the API (4xx/5xx) is not billed. When the
+      // connection failed or timed out we cannot know whether the call ran,
+      // so it is charged at the worst case: unknowns only make the guard
+      // stricter. Anything else (a bug before sending) is charged in full too.
+      const answered = e instanceof Anthropic.APIError && typeof e.status === 'number';
+      await budget.settle(r.id!, answered ? 0 : worst, clock());
       if (e instanceof Anthropic.RateLimitError) return reply(503, { error: 'upstream_busy' });
-      if (e instanceof Anthropic.APIError && e.status === 400) return reply(503, { error: 'upstream_limit' });
+      // Anthropic answers 400 both for an empty credit balance or spend
+      // limit and for a bad request (wrong model id, rejected schema); only
+      // the first is a limit.
+      if (e instanceof Anthropic.APIError && e.status === 400) {
+        return isSpendLimit(e) ? reply(503, { error: 'upstream_limit' }) : reply(502, { error: 'upstream_request' });
+      }
       return reply(502, { error: 'upstream' });
     }
     const usage = { input: message.usage.input_tokens, output: message.usage.output_tokens };
@@ -130,6 +140,17 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
     }
     return reply(200, { reply: out.trim().slice(0, 600), model: req.model, usage });
   };
+}
+
+/** A setting that must be a positive number; [fallback] when it is missing or wrong. */
+function limit(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/** An Anthropic 400 that says the account is out of credit or at its spend limit. */
+export function isSpendLimit(e: InstanceType<typeof Anthropic.APIError>): boolean {
+  return /credit balance|spend(ing)? limit|usage limit/i.test(e.message);
 }
 
 function isFact(f: unknown): f is Fact {

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/design.dart';
+import 'features/chat_me/safety_state.dart';
 import 'features/onboarding/profile_state.dart';
 import 'router.dart';
 
@@ -44,6 +45,13 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
+    // A level-3 red flag holds the emergency screen (0003 part 2). Open it
+    // wherever the person is: the hold can be set by a reply that arrives
+    // after they left the chat. Pushed, so the page under it stays.
+    ref.listen(emergencyHoldProvider, (was, holds) {
+      if (!holds || was == true) return;
+      if (_router.state.matchedLocation != Routes.emergency) _router.push(Routes.emergency);
+    });
     return MaterialApp.router(
       title: 'Nouri',
       debugShowCheckedModeBanner: false,

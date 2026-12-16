@@ -22,9 +22,9 @@ export function costUsd(model: string, input: number, output: number): number {
 }
 
 /**
- * The most a call can cost: every input character counted as a token (a
- * safe over-estimate) plus the fixed prompt, and the full output allowance.
+ * The most a call can cost: an upper bound on its input tokens
+ * (tasks.ts, promptTokenBound) and the full output allowance.
  */
-export function worstCaseUsd(model: string, promptChars: number, maxOutputTokens: number): number {
-  return costUsd(model, promptChars, maxOutputTokens);
+export function worstCaseUsd(model: string, inputTokenBound: number, maxOutputTokens: number): number {
+  return costUsd(model, inputTokenBound, maxOutputTokens);
 }

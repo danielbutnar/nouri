@@ -46,7 +46,10 @@ class ProposedItem {
   /// The size in words, from the engine's hint ("small", "large", "").
   final String size;
 
-  String get label => [if (count > 1) '$count ×', name, if (size.isNotEmpty) '($size)'].join(' ');
+  String get label => [if (count > 1) '$count ×', nameAndSize].join(' ');
+
+  /// The name and size without the count ("Pâine albă (small)").
+  String get nameAndSize => [name, if (size.isNotEmpty) '($size)'].join(' ');
 
   Json toJson() => {'name': name, 'picture': picture, 'foodId': ?foodId, 'count': count, 'size': size};
 
@@ -77,7 +80,8 @@ class ChatTurn {
   final TurnKind kind;
   final String text;
 
-  /// Worded by the AI helper (and passed the filter). Shown with the AI badge.
+  /// Worded by the AI helper (and passed the filter), or for a proposal,
+  /// read by the helper. Shown with the AI mark (Anthropic's disclosure rule).
   final bool fromHelper;
 
   /// For a notice: the red-flag level (1 or 2), or 0 for a check-in.
@@ -225,6 +229,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     try {
       // 2. Reading: the helper if on, else the phone's reader.
       MealReading? reading;
+      var readByHelper = false;
       final helper = ref.read(aiActiveProvider);
       if (helper) {
         try {
@@ -238,6 +243,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
             raised = raiseOnly(raised, checkRedFlags(reading.symptoms.join('. '), context: _context()));
           }
           if (_handleFlags(raised, text, lang)) return;
+          readByHelper = true;
         } on AiUnavailable {
           reading = null;
         } on FormatException {
@@ -253,7 +259,15 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
         await _reply(text, lang, [factCantHelp()], fallback: TypedChatCopy.noFood(lang));
         return;
       }
-      _add(ChatTurn(kind: TurnKind.proposal, text: TypedChatCopy.proposal(lang), items: items, lang: lang));
+      _add(
+        ChatTurn(
+          kind: TurnKind.proposal,
+          text: TypedChatCopy.proposal(lang),
+          items: items,
+          fromHelper: readByHelper,
+          lang: lang,
+        ),
+      );
     } finally {
       state = state.copyWith(busy: false);
     }
@@ -326,7 +340,10 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     final rule = redFlagRules[turn.rule];
     if (rule == null) return;
     if (turn.level >= RedFlagLevel.emergency.value) {
-      _emergency(rule.id, state.turns.lastWhere((t) => t.kind == TurnKind.you && t.text.length > 3).text);
+      // The record keeps the message that raised the question (shown to a
+      // doctor), not a later one, and never fails to open the screen.
+      final asked = state.turns.sublist(0, index).lastWhere((t) => t.kind == TurnKind.you, orElse: () => turn).text;
+      _emergency(rule.id, asked);
       return;
     }
     _add(
@@ -375,7 +392,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     state = state.copyWith(busy: true);
     try {
       await _reply(asked, turn.lang, [
-        factLogged([for (final i in turn.items) i.label]),
+        factLogged([for (final i in turn.items) i.nameAndSize], counts: [for (final i in turn.items) i.count]),
       ]);
     } finally {
       state = state.copyWith(busy: false);
@@ -395,7 +412,12 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
               text,
               lang: lang,
               hideNumbers: hideNumbers,
-              facts: [for (final f in facts) (code: f.code, text: lang == 'ro' ? f.textRo : f.textEn)],
+              // In hide-numbers mode the model gets the words-only form, so
+              // it never sees the numbers (facts.dart, Fact.toJson).
+              facts: [
+                for (final f in facts)
+                  if ((hideNumbers ? f.words(lang) : f.text(lang)) case final text?) (code: f.code, text: text),
+              ],
             );
         final allowed = [for (final f in facts) ...f.numbers];
         final check = filterReply(reply, allowed: allowed, hideNumbers: hideNumbers, lang: lang);

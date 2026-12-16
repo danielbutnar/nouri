@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 import { makeHandler } from '../src/index';
 import { costUsd } from '../src/pricing';
-import { PARSE_SCHEMA, PARSE_SYSTEM, validateParsed } from '../src/tasks';
+import { PARSE_SCHEMA, PARSE_SYSTEM, PROMPT_OVERHEAD_TOKENS, promptBytes, promptTokenBound, replyRequest, validateParsed } from '../src/tasks';
 import { message, newBudget, post, recordingModel, testEnv } from './helpers';
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
@@ -17,37 +17,48 @@ const parsedJson = JSON.stringify({
 describe('budget guard', () => {
   it('refuses a reservation that would pass the monthly cap, and settles the real cost', () => {
     const b = newBudget();
-    const r1 = b.reserve('dev-1', 5, 8, 100, NOW);
+    const r1 = b.reserve('dev-1', 5, 8, 100, 100, NOW);
     expect(r1.ok).toBe(true);
     // 5 reserved + 4 would be 9 > 8.
-    expect(b.reserve('dev-2', 4, 8, 100, NOW)).toEqual({ ok: false, reason: 'monthly_cap' });
+    expect(b.reserve('dev-2', 4, 8, 100, 100, NOW)).toEqual({ ok: false, reason: 'monthly_cap' });
     b.settle(r1.id!, 0.5, NOW);
     expect(b.status(8, NOW).spentUsd).toBeCloseTo(0.5);
     expect(b.status(8, NOW).reservedUsd).toBe(0);
-    expect(b.reserve('dev-2', 4, 8, 100, NOW).ok).toBe(true);
+    expect(b.reserve('dev-2', 4, 8, 100, 100, NOW).ok).toBe(true);
   });
 
   it('caps calls per device per day, and a new day starts again', () => {
     const b = newBudget();
-    for (let i = 0; i < 3; i++) expect(b.reserve('dev-1', 0.001, 8, 3, NOW).ok).toBe(true);
-    expect(b.reserve('dev-1', 0.001, 8, 3, NOW)).toEqual({ ok: false, reason: 'device_daily_cap' });
-    expect(b.reserve('dev-2', 0.001, 8, 3, NOW).ok).toBe(true);
-    expect(b.reserve('dev-1', 0.001, 8, 3, NOW + 24 * 3600 * 1000).ok).toBe(true);
+    for (let i = 0; i < 3; i++) expect(b.reserve('dev-1', 0.001, 8, 3, 100, NOW).ok).toBe(true);
+    expect(b.reserve('dev-1', 0.001, 8, 3, 100, NOW)).toEqual({ ok: false, reason: 'device_daily_cap' });
+    expect(b.reserve('dev-2', 0.001, 8, 3, 100, NOW).ok).toBe(true);
+    expect(b.reserve('dev-1', 0.001, 8, 3, 100, NOW + 24 * 3600 * 1000).ok).toBe(true);
+  });
+
+  // Review finding: the device id is whatever the caller sends, so a leaked
+  // family code could send a new id each call and pass the per-device cap.
+  it('caps how many different devices may call in one day', () => {
+    const b = newBudget();
+    for (let i = 0; i < 3; i++) expect(b.reserve(`dev-${i}`, 0.001, 8, 80, 3, NOW).ok).toBe(true);
+    expect(b.reserve('dev-new', 0.001, 8, 80, 3, NOW)).toEqual({ ok: false, reason: 'daily_devices_cap' });
+    // Devices that already called today go on.
+    expect(b.reserve('dev-1', 0.001, 8, 80, 3, NOW).ok).toBe(true);
+    expect(b.reserve('dev-new', 0.001, 8, 80, 3, NOW + 24 * 3600 * 1000).ok).toBe(true);
   });
 
   it('charges a reservation that never settled in full (a crash can only make it stricter)', () => {
     const b = newBudget();
-    b.reserve('dev-1', 2, 8, 100, NOW);
-    b.reserve('dev-1', 0.01, 8, 100, NOW + 11 * 60 * 1000);
+    b.reserve('dev-1', 2, 8, 100, 100, NOW);
+    b.reserve('dev-1', 0.01, 8, 100, 100, NOW + 11 * 60 * 1000);
     expect(b.status(8, NOW + 11 * 60 * 1000).spentUsd).toBeCloseTo(2);
   });
 
   it('resets on a new month', () => {
     const b = newBudget();
-    const r = b.reserve('dev-1', 7.9, 8, 100, NOW);
+    const r = b.reserve('dev-1', 7.9, 8, 100, 100, NOW);
     b.settle(r.id!, 7.9, NOW);
-    expect(b.reserve('dev-1', 0.2, 8, 100, NOW).ok).toBe(false);
-    expect(b.reserve('dev-1', 0.2, 8, 100, Date.UTC(2027, 0, 1, 0, 1)).ok).toBe(true);
+    expect(b.reserve('dev-1', 0.2, 8, 100, 100, NOW).ok).toBe(false);
+    expect(b.reserve('dev-1', 0.2, 8, 100, 100, Date.UTC(2027, 0, 1, 0, 1)).ok).toBe(true);
   });
 });
 
@@ -117,6 +128,73 @@ describe('worker', () => {
     const res = await makeHandler(failing.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
     expect(res.status).toBe(502);
     expect(budget.status(8, NOW)).toMatchObject({ spentUsd: 0, reservedUsd: 0 });
+  });
+
+  it('refuses a new device id once the day\'s devices are used, so rotating ids does not help', async () => {
+    const model = recordingModel(message(parsedJson));
+    const handler = makeHandler(model.call, () => NOW);
+    const env = testEnv(newBudget(), { DAILY_DEVICES: '2' });
+    for (const d of ['device-0001', 'device-0002']) {
+      expect((await handler(post('/v1/parse', { text: 'x' }, { 'X-Nouri-Device': d }), env)).status).toBe(200);
+    }
+    const res = await handler(post('/v1/parse', { text: 'x' }, { 'X-Nouri-Device': 'device-0003' }), env);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'daily_devices_cap' });
+    expect(model.calls).toHaveLength(2);
+  });
+
+  // Review finding: a 400 was always reported as a spend limit, and a lost
+  // connection was settled at $0 although the call may have run.
+  it('tells a spend limit from a bad request, and charges a lost connection at the worst case', async () => {
+    const credit = new Anthropic.BadRequestError(
+      400,
+      { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } },
+      'Your credit balance is too low to access the Anthropic API.',
+      new Headers(),
+    );
+    const res1 = await makeHandler(recordingModel(credit).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv());
+    expect(res1.status).toBe(503);
+    expect(await res1.json()).toEqual({ error: 'upstream_limit' });
+
+    const badModel = new Anthropic.BadRequestError(
+      400,
+      { type: 'error', error: { type: 'invalid_request_error', message: 'model: claude-nope not found' } },
+      'model: claude-nope not found',
+      new Headers(),
+    );
+    const budget = newBudget();
+    const res2 = await makeHandler(recordingModel(badModel).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
+    expect(res2.status).toBe(502);
+    expect(await res2.json()).toEqual({ error: 'upstream_request' });
+    expect(budget.status(8, NOW).spentUsd).toBe(0);
+
+    const lost = newBudget();
+    const conn = new Anthropic.APIConnectionError({ message: 'socket hang up' });
+    const res3 = await makeHandler(recordingModel(conn).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(lost));
+    expect(res3.status).toBe(502);
+    expect(lost.status(8, NOW).spentUsd).toBeGreaterThan(0);
+    expect(lost.status(8, NOW).reservedUsd).toBe(0);
+  });
+
+  // Review finding: chars x 2 under-counted text of 3-byte characters.
+  it('reserves at least one token per UTF-8 byte of the prompt, plus the overhead', async () => {
+    const wide = 'ă'.repeat(399); // 2 bytes each
+    const cjk = '食'.repeat(399); // 3 bytes each
+    const facts = Array.from({ length: 20 }, (_, i) => ({ code: `f${i}`, text: i % 2 ? wide : cjk }));
+    const req = replyRequest('claude-haiku-5-5', '食'.repeat(1500), 'ro', false, facts);
+    expect(promptTokenBound(req)).toBeGreaterThanOrEqual(promptBytes(req) + PROMPT_OVERHEAD_TOKENS);
+    expect(promptBytes(req)).toBeGreaterThan(3 * 1500 + 10 * 3 * 399);
+
+    // The reservation the Worker makes is at least that bound.
+    const budget = newBudget();
+    let reserved = 0;
+    const model = recordingModel(message('ok'));
+    const peek = async (env: Parameters<typeof model.call>[0], r: Parameters<typeof model.call>[1]) => {
+      reserved = budget.status(8, NOW).reservedUsd;
+      return model.call(env, r);
+    };
+    await makeHandler(peek, () => NOW)(post('/v1/reply', { text: '食'.repeat(1500), lang: 'ro', facts }), testEnv(budget));
+    expect(reserved).toBeGreaterThanOrEqual(costUsd('claude-haiku-5-5', promptBytes(req), 0));
   });
 
   it('words a reply from facts, passing language and the numbers setting', async () => {

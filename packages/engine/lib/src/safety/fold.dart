@@ -36,7 +36,7 @@ String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.wo
 /// - A laughing emoji becomes the word "lol".
 /// - A hyphen splits words ("n-am" becomes "n am", "nu-mi" becomes "nu mi").
 /// - Digits and letters split ("3kg" becomes "3 kg"); "2,8" and "2.8" stay one
-///   number.
+///   number. A "+" before a number is the word "plus" ("+3 kg").
 /// - A clause ends at , ; : and at "but", "dar", "însă", "though",
 ///   "although", "however", "totuși", "and now" and "acum" (when "acum" is
 ///   not "ago", as in "acum 2 ani").
@@ -85,6 +85,11 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
       buffer.write(c);
     } else if ((c == '.' || c == ',') && isDigit(prev) && isDigit(next) && buffer.isNotEmpty) {
       buffer.write('.');
+    } else if (c == '+' && isDigit(next)) {
+      // "+3 kg" is "plus 3 kg".
+      flush();
+      buffer.write('plus');
+      flush();
     } else if (_apostrophes.contains(c) && isLetter(prev) && isLetter(next)) {
       // Keep a contraction as one word.
     } else if (c == '.' || c == '?' || c == '!' || c == '…' || c == '\n' || c == '\r') {

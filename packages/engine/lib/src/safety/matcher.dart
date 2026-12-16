@@ -16,7 +16,9 @@ import 'fold.dart';
 /// - `word!` matches exactly, with no typo tolerance.
 /// - `@name` puts in a word group from the lexicon.
 /// - `#num`, `#big` (10 or more), `#small` (1 to 9), `#fever` (38 to 45),
-///   `#heat` (30 to 55, hot weather) and `#year` (1950 to 2030) match numbers.
+///   `#heat` (30 to 55, hot weather), `#year` (1950 to 2030), `#ket` (blood
+///   ketones of 1.5 to 15 mmol/L) and `#gest` (4 to 42, weeks of pregnancy)
+///   match numbers.
 /// - `~` lets up to 3 other words sit before the next slot; `~5` up to 5.
 /// - `~~` (two slots only) lets the second slot sit up to 4 words before or
 ///   after the first.
@@ -83,7 +85,7 @@ class Slot {
 
   final Set<int> alts;
 
-  /// '#num', '#big', '#small', '#fever', '#heat', '#year'.
+  /// '#num', '#big', '#small', '#fever', '#heat', '#year', '#ket', '#gest'.
   final Set<String> numbers;
 
   bool matches(RedFlagToken token, Set<int> tokenAlts) {
@@ -116,6 +118,8 @@ bool _numberIs(String kind, double n, String word) => switch (kind) {
   '#fever' => n >= 38 && n <= 45,
   '#heat' => n >= 30 && n <= 55,
   '#year' => word.length == 4 && n >= 1950 && n <= 2030,
+  '#ket' => n >= 1.5 && n <= 15,
+  '#gest' => n >= 4 && n <= 42 && n == n.roundToDouble(),
   _ => false,
 };
 
@@ -139,7 +143,7 @@ class PhraseMatch {
   int get end => positions.reduce((a, b) => a > b ? a : b);
 }
 
-const _numberKinds = {'#num', '#big', '#small', '#fever', '#heat', '#year'};
+const _numberKinds = {'#num', '#big', '#small', '#fever', '#heat', '#year', '#ket', '#gest'};
 
 /// Words that never count as a typo of another word, because they are
 /// common words in their own right ("doar" is "only", not "doare").
@@ -178,6 +182,8 @@ const _noTypo = {
   'sleeping', 'breeding', 'speeding', 'pleading', 'blending',
   // Near "piept" or "fainting", but everyday words.
   'pepto', 'peptide', 'peptides', 'peptid', 'peptidele', 'painting', 'paintings', 'printing',
+  // Near "binge", "spirt" or a vomit word, but everyday words.
+  'banging', 'minge', 'mingea', 'spart', 'sparta', 'sparte', 'bringing',
 };
 
 /// The compiled lexicon: every alternative word of every pattern, with

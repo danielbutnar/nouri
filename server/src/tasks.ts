@@ -169,8 +169,36 @@ export function replyRequest(
 }
 
 export function promptChars(req: Anthropic.MessageCreateParamsNonStreaming): number {
-  const system = typeof req.system === 'string' ? req.system.length : 0;
-  const messages = req.messages.reduce((n, m) => n + (typeof m.content === 'string' ? m.content.length : 0), 0);
-  const schema = req.output_config?.format ? JSON.stringify(req.output_config.format).length : 0;
-  return system + messages + schema;
+  return promptParts(req).reduce((n, s) => n + s.length, 0);
+}
+
+/** The prompt's size in UTF-8 bytes. */
+export function promptBytes(req: Anthropic.MessageCreateParamsNonStreaming): number {
+  const encoder = new TextEncoder();
+  return promptParts(req).reduce((n, s) => n + encoder.encode(s).length, 0);
+}
+
+/**
+ * Tokens the API added around the prompt we send (message framing, and the
+ * hidden instructions that structured outputs add). Generous on purpose.
+ */
+export const PROMPT_OVERHEAD_TOKENS = 2000;
+
+/**
+ * An upper bound on the prompt's input tokens. A token is at least one
+ * UTF-8 byte, so the byte count bounds the text even when it is all
+ * Romanian or other non-ASCII letters (up to 3 bytes for one character);
+ * twice the characters is kept as a floor for plain ASCII; and a fixed
+ * overhead covers what the API adds.
+ */
+export function promptTokenBound(req: Anthropic.MessageCreateParamsNonStreaming): number {
+  return Math.max(promptBytes(req), promptChars(req) * 2) + PROMPT_OVERHEAD_TOKENS;
+}
+
+function promptParts(req: Anthropic.MessageCreateParamsNonStreaming): string[] {
+  return [
+    typeof req.system === 'string' ? req.system : '',
+    ...req.messages.map((m) => (typeof m.content === 'string' ? m.content : '')),
+    req.output_config?.format ? JSON.stringify(req.output_config.format) : '',
+  ];
 }

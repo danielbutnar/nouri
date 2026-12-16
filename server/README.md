@@ -7,11 +7,11 @@ The only place the Anthropic API key lives (0005). The web app sends a message h
 - `GET /v1/status` → `{available, models}`.
 - Every request needs `Authorization: Bearer <family code>` and `X-Nouri-Device: <device id>`, from an allowed origin.
 
-Errors the app handles: `401` wrong code, `429 monthly_cap` / `device_daily_cap`, `413` too long, `422` refused, `502/503` upstream. On any error the app falls back to taps and fixed templates.
+Errors the app handles: `401` wrong code, `429 monthly_cap` / `device_daily_cap` / `daily_devices_cap`, `413` too long, `422` refused, `503 upstream_limit` (Anthropic credit or spend limit) / `upstream_busy`, `502 upstream_request` (Anthropic refused the request itself, e.g. a wrong model id) / `upstream`. On any error the app falls back to taps and fixed templates.
 
 ## Spending: three guards
-1. **This Worker's cap** (`MONTHLY_CAP_USD`, default $8): each call reserves its worst case first, so the cap cannot be passed even by calls at the same time. A crash charges the reservation in full.
-2. **Per device per day** (`DEVICE_DAILY_CALLS`, default 80), so a lost phone or leaked code cannot drain the month.
+1. **This Worker's cap** (`MONTHLY_CAP_USD`, default $8): each call reserves its worst case first (one input token per UTF-8 byte of the prompt plus a margin for what the API adds, and the full output allowance), so the cap cannot be passed even by calls at the same time. A crash, a timeout or a lost connection charges the reservation in full.
+2. **Per device per day** (`DEVICE_DAILY_CALLS`, default 80) and **devices per day** (`DAILY_DEVICES`, default 6). The device id is sent by the phone, so these slow a lost phone or a leaked code (at most 6 × 80 calls a day) but do not stop it: a leaked code can still use up the month over some days. If a code may have leaked, replace it (`wrangler secret put FAMILY_CODES`) and enter the new one on each phone.
 3. **Anthropic's own limit** set in the Claude Console (a hard stop: requests fail when it is reached).
 
 At Haiku prices a parse costs about $0.0003 (about 1,000 input and 150 output tokens). $8 a month is roughly 25,000 messages.

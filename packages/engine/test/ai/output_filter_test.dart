@@ -148,11 +148,50 @@ void main() {
       expectOk('One thousand two hundred kcal.', allowed: [const EngineNumber(1200, Units.kcal)]);
     });
 
-    test('number words without a unit, and articles, are not numbers', () {
-      expectOk('Ai mâncat două ouă și o felie de pâine.', lang: 'ro');
-      expectOk('You had two eggs and a slice of bread.');
+    test('articles and "one" without a unit are not numbers', () {
       expectOk('Un pahar de apă ar prinde bine.', lang: 'ro');
       expectOk('One more thing: the taps below can help.');
+      expectOk('Ai mâncat o felie de pâine.', lang: 'ro');
+      expectOk('O rețetă nouă te așteaptă.', lang: 'ro');
+      expectOk('A doua zi e mai ușor.', lang: 'ro');
+      expectOk('You can opt out at any time.');
+      expectOk('Hundreds of recipes use beans.');
+      expectOk('Mie îmi place ciorba.', lang: 'ro');
+      expectOk('Please double-check the list.');
+      expectOk('Îi trebuie o lingură.', lang: 'ro');
+    });
+
+    test('a count in words must match an engine count like a digit would', () {
+      expectFails('Ai mâncat două ouă și o felie de pâine.', FilterCheck.number, lang: 'ro');
+      expectFails('You had two eggs and a slice of bread.', FilterCheck.number);
+      expectOk('Ai mâncat două ouă și o felie de pâine.', allowed: [const EngineNumber(2, Units.count)], lang: 'ro');
+      expectOk('You had two eggs and a slice of bread.', allowed: [const EngineNumber(2, Units.count)]);
+      expectFails('You had three eggs.', FilterCheck.number, allowed: [const EngineNumber(2, Units.count)]);
+    });
+
+    // Review finding: multiplier, fraction and plural-fraction words, larger
+    // number words and Roman numerals passed with no engine numbers at all.
+    test('dozens, fractions, multipliers and Roman numerals are numbers too', () {
+      const invented = [
+        ('You had a dozen eggs.', 'en'),
+        ('You had half a dozen eggs.', 'en'),
+        ('Ai mâncat trei sferturi din farfurie.', 'ro'),
+        ('You had three quarters of the plate.', 'en'),
+        ('Ai mâncat două jumătăți de pâine.', 'ro'),
+        ('Ai mâncat unsprezece.', 'ro'),
+        ('Ai avut o porție dublă.', 'ro'),
+        ('That is twice your usual.', 'en'),
+        ('You are at IV glasses.', 'en'),
+      ];
+      for (final (reply, lang) in invented) {
+        for (final hide in [false, true]) {
+          final r = check(reply, hide: hide, lang: lang);
+          expect(r.ok, isFalse, reason: '$reply (hide: $hide) -> $r');
+        }
+      }
+      expectOk('Ai mâncat trei sferturi din farfurie.', allowed: [const EngineNumber(0.75, Units.count)], lang: 'ro');
+      expectOk('You are at IV glasses.', allowed: [const EngineNumber(4, Units.glass)]);
+      expectOk('You had a dozen eggs.', allowed: [const EngineNumber(12, Units.count)]);
     });
 
     test('a bare count matches an engine number of the same value', () {
@@ -188,6 +227,7 @@ void main() {
         allowed: [const EngineNumber(3, Units.glass)],
       );
       expectFails('Ai scris 70 kg.', FilterCheck.hiddenNumber, hide: true, lang: 'ro');
+      expectFails('You are at Ⅳ glasses.', FilterCheck.hiddenNumber, hide: true);
     });
 
     test('no number words with nutrient, calorie or weight units', () {
@@ -204,7 +244,8 @@ void main() {
     test('words without numbers pass', () {
       expectOk('Your water for today is noted. Nice and steady.', hide: true);
       expectOk('Am notat ciorba de azi.', hide: true, lang: 'ro');
-      expectOk('Ai mâncat două ouă.', hide: true, lang: 'ro');
+      expectOk('Ai mâncat ouă.', hide: true, lang: 'ro');
+      expectOk('Ai mâncat două ouă.', hide: true, allowed: [const EngineNumber(2, Units.count)], lang: 'ro');
     });
   });
 

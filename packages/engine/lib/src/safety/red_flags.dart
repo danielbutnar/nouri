@@ -182,6 +182,8 @@ class _Compiled {
     general = _all(index, redFlagGeneral, exact: true);
     presentStrong = _all(index, redFlagPresentStrong, exact: true);
     presentWeak = _all(index, redFlagPresentWeak, exact: true);
+    presentAnywhere = _all(index, redFlagPresentAnywhere, exact: true);
+    gestation = _all(index, redFlagGestation);
     habitual = _all(index, redFlagHabitual, exact: true);
     jokes = _all(index, redFlagJokes, exact: true);
     jokeBreakers = _all(index, redFlagJokeBreakers, exact: true);
@@ -201,6 +203,8 @@ class _Compiled {
   late final List<PhrasePattern> general;
   late final List<PhrasePattern> presentStrong;
   late final List<PhrasePattern> presentWeak;
+  late final List<PhrasePattern> presentAnywhere;
+  late final List<PhrasePattern> gestation;
   late final List<PhrasePattern> habitual;
   late final List<PhrasePattern> jokes;
   late final List<PhrasePattern> jokeBreakers;
@@ -249,6 +253,10 @@ class _Run {
   final strongClauses = <int>{};
   final habitualClauses = <int>{};
   final jokeSentences = <int>{};
+
+  /// The message says it is happening now ("I have it right now"), so no
+  /// past or general marker anywhere in it makes a symptom past.
+  var nowAnywhere = false;
   final anchors = <int>{};
   final yes = <RedFlagNeed>{};
   final no = <RedFlagNeed>{};
@@ -402,6 +410,7 @@ class _Run {
         if (!past.any((p) => _overlap(p, m))) m,
     ];
     pastMarks.addAll(past);
+    nowAnywhere = _spans(c.presentAnywhere).isNotEmpty;
     for (final m in [...strong, ...weak]) {
       for (final i in m.positions) {
         presentClauses.add(tokens[i].clause);
@@ -465,6 +474,21 @@ class _Run {
         textYes.add(e.key);
       } else if (negated) {
         no.add(e.key);
+      }
+    }
+    // "18 sapt, ...", "24 weeks and ...": weeks of pregnancy said at the start
+    // of a clause, unless the weeks are a duration ("3 weeks ago", "6 weeks of").
+    for (final p in c.gestation) {
+      for (final m in _find(p, noMask)) {
+        final before = m.start > 0 && tokens[m.start - 1].clause == tokens[m.start].clause
+            ? tokens[m.start - 1].word
+            : '';
+        final after = m.end + 1 < tokens.length && tokens[m.end + 1].clause == tokens[m.end].clause
+            ? tokens[m.end + 1].word
+            : '';
+        if (!_gestationBefore.contains(before) || _durationAfter.contains(after)) continue;
+        yes.add(RedFlagNeed.pregnant);
+        textYes.add(RedFlagNeed.pregnant);
       }
     }
     final textAge = _textAge();
@@ -553,12 +577,19 @@ class _Run {
     return out;
   }
 
+  /// Every part of a combo, each on its own words: "jaw pain" and "sweating"
+  /// are two parts, "left arm hurts" is never both.
   List<int>? _combo(List<List<PhrasePattern>> parts) {
     final out = <int>[];
     for (final part in parts) {
       List<int>? found;
+      final own = out.toSet();
       for (final p in part) {
-        found = _first(p, masked, out.toSet());
+        for (final m in _find(p, masked)) {
+          if (m.positions.any(own.contains) || _suppressed(m, own) || _fromNegated(m)) continue;
+          found = m.positions;
+          break;
+        }
         if (found != null) break;
       }
       if (found == null) return null;
@@ -639,7 +670,7 @@ class _Run {
   /// he collapsed" is now). A present verb next to the symptom also makes it
   /// now ("last year he had a heart attack and he has the same chest pain").
   bool _isPast(List<int> m) {
-    if (m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
+    if (nowAnywhere || m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
     final clauses = {for (final i in m) tokens[i].clause};
     if (!pastMarks.any((p) => clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause))) {
       return false;
@@ -704,6 +735,13 @@ class _Run {
       if (n == null || n != n.roundToDouble() || n < 1 || n > 120) continue;
       for (var k = i + 1; k <= i + 2 && k < tokens.length; k++) {
         if (const {'ani', 'years', 'year', 'yo', 'yrs', 'y'}.contains(tokens[k].word)) return n.toInt();
+      }
+      // "dad (78)", "bunica 84": a person, then the number.
+      if (n >= 60 && n <= 110 && i >= 1 && _people.contains(tokens[i - 1].word)) {
+        final next = i + 1 < tokens.length ? tokens[i + 1].word : '';
+        if (!_notGlucoseUnits.contains(next) && !const {'mmol', 'mg', 'mgdl', '%', 'bpm'}.contains(next)) {
+          return n.toInt();
+        }
       }
       // "my dad is 82", "bunica are 79": a person, a verb, then the number.
       if (n >= 50 && i >= 2 && _ageVerbs.contains(tokens[i - 1].word) && _people.contains(tokens[i - 2].word)) {
@@ -802,6 +840,16 @@ const _people = {
   'dad', 'father', 'mum', 'mom', 'mother', 'mam', 'grandma', 'grandad', 'granddad', 'grandpa', 'granny', 'nan', //
   'nana', 'husband', 'wife', 'he', 'she', 'tata', 'tatal', 'mama', 'bunica', 'bunicul', 'sotul', 'sotia', 'socrul',
   'soacra', 'mamaie', 'tataie', 'el', 'ea',
+};
+
+/// Words that may sit before "#num weeks" when it is a pregnancy: none (a
+/// clause start), "at", "la", "currently".
+const _gestationBefore = {'', 'at', 'la', 'currently', 'now', 'acum'};
+
+/// Words after "#num weeks" that make it a duration.
+const _durationAfter = {
+  'ago', 'later', 'old', 'off', 'since', 'running', 'already', 'urma', 'inainte', 'before', 'of', 'de', 'fara', //
+  'without', 'with', 'cu', 'in', 'at', 'la', 'from', 'din', 'to', 'pana', 'until', 'till',
 };
 
 const _ageVerbs = {'is', 'turned', 'aged', 'are', 'e', 'implinit'};

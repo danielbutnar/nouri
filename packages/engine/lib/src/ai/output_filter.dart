@@ -200,8 +200,10 @@ FilterResult filterReply(
   final folded = _fold(reply);
 
   // (a) and (b): numbers.
-  // Any digit in any script, a vulgar fraction or a superscript counts.
-  if (hideNumbers && (RegExp(r'\d').hasMatch(folded) || RegExp(r'[\p{Nd}\p{No}]', unicode: true).hasMatch(reply))) {
+  // Any digit in any script, a vulgar fraction, a superscript or a Roman
+  // numeral sign (Ⅳ) counts.
+  if (hideNumbers &&
+      (RegExp(r'\d').hasMatch(folded) || RegExp(r'[\p{Nd}\p{No}\p{Nl}]', unicode: true).hasMatch(reply))) {
     failures.add(const FilterFailure(FilterCheck.hiddenNumber, 'digits in hide-numbers mode'));
   }
   for (final mention in findNumbers(reply, lang: lang)) {
@@ -297,8 +299,12 @@ bool _close(double a, double b) {
 }
 
 /// Every number in [text]: digits, fractions, times, dates and number words
-/// next to a unit. Number words without a unit ("two eggs", "one thing")
-/// are not numbers the engine owns and are left out.
+/// next to a unit. Number words without a unit are counts ("two eggs",
+/// "a dozen", "trei sferturi"): they must match an engine number like a
+/// digit would. Only "one" and articles are left out ("one more thing", "o
+/// felie"), and words that are also ordinary words ("nouă" is also "new",
+/// "a doua" is "the second", English "opt", Romanian "mie" = "to me").
+/// Multipliers ("twice", "porție dublă") are a new amount and never match.
 List<NumberMention> findNumbers(String text, {String lang = 'en'}) {
   final f = _fold(text);
   final used = List<bool>.filled(f.length, false);
@@ -413,7 +419,7 @@ List<NumberMention> findNumbers(String text, {String lang = 'en'}) {
     found.add((p.$1, p.$2, NumberMention(p.$3, p.$4, units[i] ?? Units.count, shortDate: shortDate)));
   }
 
-  for (final mention in _numberWords(f)) {
+  for (final mention in _numberWords(f, lang)) {
     found.add((0, 0, mention));
   }
   return [for (final m in found) m.$3];
@@ -507,7 +513,35 @@ const _scaleWords = {
   'suta': 100, 'sute': 100, 'hundred': 100, 'hundreds': 100, //
   'mie': 1000, 'mii': 1000, 'thousand': 1000, 'thousands': 1000,
 };
-const _fractionWords = {'jumatate': 0.5, 'half': 0.5, 'sfert': 0.25, 'quarter': 0.25};
+const _fractionWords = {
+  'jumatate': 0.5, 'jumatati': 0.5, 'half': 0.5, 'halves': 0.5, //
+  'sfert': 0.25, 'sferturi': 0.25, 'quarter': 0.25, 'quarters': 0.25,
+};
+
+// "Twice", "porție dublă": an amount the engine did not give.
+const _multiplierWords = {
+  'twice', 'thrice', 'double', 'doubled', 'triple', 'tripled', 'treble', //
+  'dublu', 'dubla', 'dublul', 'dublat', 'dublata', 'triplu', 'tripla', 'triplul', 'triplat', 'triplata',
+};
+
+// Roman numerals of two letters or more ("IV glasses"); read only before a
+// unit, so "îi" (folded "ii") stays a word.
+const _romanDigits = {'i': 1, 'v': 5, 'x': 10, 'l': 50};
+final _roman = RegExp(r'^(?=[ivxl]{2,}$)(xl|l?x{0,3})(ix|iv|v?i{0,3})$');
+
+double? _romanValue(String w) {
+  if (!_roman.hasMatch(w)) return null;
+  var total = 0;
+  for (var i = 0; i < w.length; i++) {
+    final v = _romanDigits[w[i]]!;
+    final next = i + 1 < w.length ? _romanDigits[w[i + 1]]! : 0;
+    total += v < next ? -v : v;
+  }
+  return total.toDouble();
+}
+
+// Number words that are also ordinary words, left out when no unit follows.
+const _ambiguousCounts = {'noua'};
 
 // Vague amounts ("a couple of kilos", "câteva kilograme"). They are never an
 // engine number, so they never match.
@@ -520,7 +554,7 @@ const _rangeWords = {'si', 'and', 'to', 'la', 'pana'};
 /// calories", "jumătate de kilogram", "un kilogram". An article ("un", "o",
 /// "a") alone counts as one only before a nutrient or weight unit, so "un
 /// pahar de apă" is not a number.
-List<NumberMention> _numberWords(String f) {
+List<NumberMention> _numberWords(String f, String lang) {
   // Digits are words too, so "a 520 kcal lunch" does not read "a kcal".
   final words = RegExp(r'[a-zµμ]+|%|\d+(?:[.,]\d+)*').allMatches(f).map((m) => m[0]!).toList();
   final out = <NumberMention>[];
@@ -577,7 +611,10 @@ List<NumberMention> _numberWords(String f) {
         lastSmall = null;
         lastScale = true;
       } else if (_fractionWords.containsKey(w)) {
-        current += _fractionWords[w]!;
+        // "trei sferturi", "two halves": the count times the part; "one
+        // and a half": the part added.
+        final times = j > i && _smallWords.containsKey(words[j - 1]) && current > 0;
+        current = times ? current * _fractionWords[w]! : current + _fractionWords[w]!;
         any = true;
         j++;
         break;
@@ -614,9 +651,35 @@ List<NumberMention> _numberWords(String f) {
     return _unitOf(words[k], k + 1 < words.length ? words[k + 1] : null);
   }
 
+  // Number words that read as ordinary words here: "nouă" (also "new"),
+  // "mie" ("to me"), "a doua" ("the second"), English "opt", and a scale
+  // word alone.
+  bool ordinaryWord(List<String> said, int at) {
+    if (said.length != 1) return false;
+    final w = said.single;
+    // A scale word alone ("la sută" is a unit; "hundreds of", "mie") says no amount.
+    if (_ambiguousCounts.contains(w) || _scaleWords.containsKey(w)) return true;
+    if (w == 'opt' && lang != 'ro') return true;
+    return w == 'doua' && at > 0 && words[at - 1] == 'a';
+  }
+
   var i = 0;
   while (i < words.length) {
     final w = words[i];
+    if (_multiplierWords.contains(w)) {
+      // "double-check" is not an amount.
+      if (!(w == 'double' && i + 1 < words.length && words[i + 1] == 'check')) {
+        out.add(NumberMention(w, const [double.nan], _changeUnit, fromWords: true));
+      }
+      i++;
+      continue;
+    }
+    if (_romanValue(w) case final roman?) {
+      final unit = unitAt(i + 1);
+      if (unit != null) out.add(NumberMention(w, [roman], unit, fromWords: true));
+      i++;
+      continue;
+    }
     if (!isNumberWord(w) && !_articles.contains(w)) {
       i++;
       continue;
@@ -636,12 +699,16 @@ List<NumberMention> _numberWords(String f) {
         if (second != null) unit = unitAt(second.$2);
       }
     }
+    final said = words.sublist(i, end);
     final keep =
         unit != null &&
         unit != Units.count &&
         (!weak || _hiddenUnits.contains(unit) || unit == Units.l || unit == Units.ml);
     if (keep) {
-      out.add(NumberMention(words.sublist(i, end).join(' '), [value], unit, fromWords: true));
+      out.add(NumberMention(said.join(' '), [value], unit, fromWords: true));
+    } else if (!weak && !value.isNaN && !(said.length == 1 && value == 1) && !ordinaryWord(said, i)) {
+      // A count in words: "two eggs", "a dozen", "trei sferturi".
+      out.add(NumberMention(said.join(' '), [value], Units.count, fromWords: true));
     }
     i = end > i ? end : i + 1;
   }

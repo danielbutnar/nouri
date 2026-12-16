@@ -5,16 +5,21 @@
 // reservation. So the cap holds even when calls run at the same time
 // (a Durable Object handles one request at a time).
 //
-// It also counts calls per device per day, so one lost phone or leaked code
-// cannot drain the month.
+// It also counts calls per device per day, and how many devices call each
+// day. The device id is whatever the caller sends, so the per-device count
+// slows one lost phone, but someone holding a leaked family code could send a
+// new id with each call: the daily device limit bounds that too, to
+// DAILY_DEVICES x DEVICE_DAILY_CALLS calls a day. Only the monthly cap is a
+// hard stop on money; a leaked code can still use up the month over some
+// days, so a leaked code is rotated (README, "If a code leaks").
 //
 // Nothing about the messages is stored here: only sums and counts.
 import { DurableObject } from 'cloudflare:workers';
 
 export interface Reservation {
   ok: boolean;
-  /** Why it was refused: the month's cap or the device's daily calls. */
-  reason?: 'monthly_cap' | 'device_daily_cap';
+  /** Why it was refused: the month's cap, the device's daily calls, or too many devices today. */
+  reason?: 'monthly_cap' | 'device_daily_cap' | 'daily_devices_cap';
   id?: number;
 }
 
@@ -40,8 +45,18 @@ export class Budget extends DurableObject<object> {
     );
   }
 
-  /** Reserves [usd] for one call by [device], or refuses. [now] is ms since epoch (passed in, for tests). */
-  reserve(device: string, usd: number, capUsd: number, deviceDailyCalls: number, now: number): Reservation {
+  /**
+   * Reserves [usd] for one call by [device], or refuses. At most [dailyDevices]
+   * different devices may call in one day. [now] is ms since epoch (passed in, for tests).
+   */
+  reserve(
+    device: string,
+    usd: number,
+    capUsd: number,
+    deviceDailyCalls: number,
+    dailyDevices: number,
+    now: number,
+  ): Reservation {
     const month = monthOf(now);
     const day = dayOf(now);
     this.dropStale(now);
@@ -51,6 +66,10 @@ export class Budget extends DurableObject<object> {
     const calls = this.sql.exec(`SELECT n FROM calls WHERE day = ? AND device = ?`, day, device).toArray();
     const n = calls.length ? Number(calls[0].n) : 0;
     if (n >= deviceDailyCalls) return { ok: false, reason: 'device_daily_cap' };
+    if (!calls.length) {
+      const devices = Number(this.sql.exec(`SELECT COUNT(*) AS c FROM calls WHERE day = ?`, day).one().c);
+      if (devices >= dailyDevices) return { ok: false, reason: 'daily_devices_cap' };
+    }
     this.sql.exec(
       `INSERT INTO calls (day, device, n) VALUES (?, ?, 1) ON CONFLICT(day, device) DO UPDATE SET n = n + 1`,
       day,

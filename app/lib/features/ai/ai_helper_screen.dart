@@ -18,14 +18,15 @@ abstract final class AiHelperCopy {
   static const what =
       'The AI helper reads what you type or say in the chat, so Nouri can understand messy messages like '
       '"ciorbă la prânz, două felii de pâine". It proposes what it understood; nothing is saved until you '
-      'confirm. Every number still comes from Nouri\'s own rules, never from the AI.';
+      'confirm. Calories and portion sizes still come from Nouri\'s own rules, never from the AI.';
   static const sent =
       'Sent: only the words of each message, the time of day, and for replies the facts Nouri gives it. '
       'Not your name, profile, medicines or history.';
   static const where =
       'Where: through Nouri\'s own small server to Anthropic, the company that makes the Claude models. '
       'Anthropic processes it outside the EU (there is no EU-only option), under EU standard contractual '
-      'clauses. It does not train its models on it and deletes it within 30 days.';
+      'clauses. It does not train its models on it and deletes it within 30 days. Messages its safety '
+      'checks flag can be kept for up to 2 years.';
   static const health =
       'What you type can be health information (how you feel, what you eat). That is why this has its own '
       'switch, off until you turn it on, and you can turn it off at any time. Nouri checks every message for '

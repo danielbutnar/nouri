@@ -6,10 +6,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../chat_me/chat_state.dart';
 import '../chat_me/emergency_screen.dart';
 import '../chat_me/safety_state.dart';
 import '../chat_me/widgets/chat_parts.dart';
+import 'ai_settings.dart';
 import 'typed_chat_state.dart';
+
+/// The line at the start of the typed chat. With the helper on it says an
+/// AI reads the messages and can be wrong (Anthropic's terms: disclose at
+/// the start of each chat; research/engine-hosting/05-anthropic-terms.md).
+class TypedChatIntro extends ConsumerWidget {
+  const TypedChatIntro({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 300),
+      child: Text(
+        ref.watch(aiActiveProvider) ? ChatCopy.helperOnHeader : ChatCopy.helperOffHeader,
+        textAlign: TextAlign.center,
+        style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+      ),
+    ),
+  );
+}
 
 class TypedChatTurns extends ConsumerWidget {
   const TypedChatTurns({super.key});
@@ -27,6 +48,19 @@ class TypedChatTurns extends ConsumerWidget {
             TurnKind.you => ChatBubble(turn.text, from: Sender.you),
             TurnKind.nouri =>
               turn.fromHelper ? _HelperBubble(turn.text, lang: turn.lang) : ChatBubble(turn.text, from: Sender.nouri),
+            TurnKind.proposal when turn.fromHelper => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NouriSpace.x4,
+              children: [
+                _ProposalCard(
+                  turn: turn,
+                  onRemove: (item) => controller.removeItem(index, item),
+                  onAdd: () => controller.confirm(index),
+                  onDismiss: () => controller.dismiss(index),
+                ),
+                _AiMark(read: true, lang: turn.lang),
+              ],
+            ),
             TurnKind.proposal => _ProposalCard(
               turn: turn,
               onRemove: (item) => controller.removeItem(index, item),
@@ -76,14 +110,33 @@ class _HelperBubble extends StatelessWidget {
     spacing: NouriSpace.x4,
     children: [
       ChatBubble(text, from: Sender.nouri),
-      Padding(
-        padding: const EdgeInsets.only(left: NouriSpace.x8),
-        child: Text(
-          lang == 'ro' ? 'Scris de AI · poate greși' : 'Written by AI · it can be wrong',
-          style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-        ),
-      ),
+      _AiMark(read: false, lang: lang),
     ],
+  );
+}
+
+/// The AI mark under helper words, or under a proposal the helper read
+/// (its names and counts come from the model; check before "Add").
+class _AiMark extends StatelessWidget {
+  const _AiMark({required this.read, required this.lang});
+
+  final bool read;
+  final String lang;
+
+  static String text({required bool read, required String lang}) => switch ((read, lang == 'ro')) {
+    (false, true) => 'Scris de AI · poate greși',
+    (false, false) => 'Written by AI · it can be wrong',
+    (true, true) => 'Citit de AI · verifică înainte să adaugi',
+    (true, false) => 'Read by AI · check it before you add',
+  };
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: NouriSpace.x8),
+    child: Text(
+      text(read: read, lang: lang),
+      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+    ),
   );
 }
 

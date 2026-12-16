@@ -48,17 +48,32 @@ List<EngineNumber> numbersOf(Iterable<Fact> facts) => [for (final fact in facts)
 /// How many food names [factLogged] lists before "and more".
 const loggedNamesShown = 8;
 
-/// "Logged: eggs, bread." Pass names without numbers; [namesRo] defaults
-/// to [names].
-Fact factLogged(List<String> names, {List<String>? namesRo}) {
-  String list(List<String> items, String more) {
-    final shown = items.take(loggedNamesShown).join(', ');
+/// "Logged: 2 × eggs, bread." Pass names without numbers; [namesRo]
+/// defaults to [names]. [counts] (same order, 0 or 1 = none said) puts
+/// "N ×" before a name and carries each count as an engine number, so a
+/// reply may repeat it. The words-only form leaves the counts out.
+Fact factLogged(List<String> names, {List<String>? namesRo, List<int> counts = const []}) {
+  String list(List<String> items, String more, {required bool withCounts}) {
+    final shown = [
+      for (final (i, item) in items.take(loggedNamesShown).indexed)
+        withCounts && i < counts.length && counts[i] > 1 ? '${counts[i]} × $item' : item,
+    ].join(', ');
     return items.length > loggedNamesShown ? '$shown $more' : shown;
   }
 
-  final en = list(names, 'and more');
-  final ro = list(namesRo ?? names, 'și altele');
-  return Fact(code: 'logged', textEn: 'Logged: $en.', textRo: 'Am notat: $ro.');
+  final ro = namesRo ?? names;
+  final numbers = [
+    for (final (i, count) in counts.take(loggedNamesShown).indexed)
+      if (count > 1 && i < names.length) EngineNumber(count.toDouble(), Units.count),
+  ];
+  return Fact(
+    code: 'logged',
+    textEn: 'Logged: ${list(names, 'and more', withCounts: true)}.',
+    textRo: 'Am notat: ${list(ro, 'și altele', withCounts: true)}.',
+    wordsEn: numbers.isEmpty ? null : 'Logged: ${list(names, 'and more', withCounts: false)}.',
+    wordsRo: numbers.isEmpty ? null : 'Am notat: ${list(ro, 'și altele', withCounts: false)}.',
+    numbers: numbers,
+  );
 }
 
 /// Glasses of water today and the usual range for this person.

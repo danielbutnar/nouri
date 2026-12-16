@@ -62,6 +62,32 @@ void main() {
     }
   });
 
+  // Review finding: "2 × Ouă de găină" carried no number, so the engine's
+  // own line failed the filter and the chat said "I can't help with that".
+  test('a logged count is carried as a number, so the template passes in both modes', () {
+    final fact = factLogged(['Ouă de găină', 'Pâine albă'], counts: [2, 0]);
+    expect(fact.numbers, [const EngineNumber(2, Units.count)]);
+    for (final lang in ['en', 'ro']) {
+      expect(filterReply(fact.text(lang), allowed: fact.numbers, hideNumbers: false, lang: lang).ok, isTrue);
+    }
+    expect(fallbackFor([fact], hideNumbers: false, lang: 'ro'), 'Am notat: 2 × Ouă de găină, Pâine albă.');
+    expect(fallbackFor([fact], hideNumbers: false), 'Logged: 2 × Ouă de găină, Pâine albă.');
+    expect(fallbackFor([fact], hideNumbers: true, lang: 'ro'), 'Am notat: Ouă de găină, Pâine albă.');
+    expect(
+      fallbackFor(
+        [
+          factLogged(['Pâine albă']),
+        ],
+        hideNumbers: false,
+        lang: 'ro',
+      ),
+      'Am notat: Pâine albă.',
+    );
+    // A model reply may repeat the count, in digits or words, and no other.
+    expect(checkReply('Am notat cele două ouă.', [fact], hideNumbers: false, lang: 'ro').usedTemplate, isFalse);
+    expect(checkReply('Am notat trei ouă.', [fact], hideNumbers: false, lang: 'ro').usedTemplate, isTrue);
+  });
+
   test('a long list is cut with "and more"', () {
     final fact = factLogged([for (var i = 0; i < 12; i++) 'food']);
     expect(fact.textEn, endsWith('food and more.'));
