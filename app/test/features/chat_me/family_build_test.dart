@@ -244,6 +244,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(tester.widget<NouriToast>(find.byType(NouriToast)).failed, isTrue, reason: 'no success tick');
       expect(find.textContaining('Copied'), findsNothing);
       expect(app.read(toldHouseholdProvider), isFalse);
     });

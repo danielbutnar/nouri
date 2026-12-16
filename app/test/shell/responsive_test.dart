@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
+import 'package:nouri/features/chat_me/emergency_screen.dart';
 import 'package:nouri/router.dart';
 import 'package:nouri/shell/responsive_frame.dart';
 
@@ -151,7 +152,10 @@ void main() {
 
   testWidgets('the emergency screen has no navigation around it', (tester) async {
     for (final size in [tablet, desktop]) {
-      await openAt(tester, Routes.emergency, size);
+      // Since pass 2 the emergency address opens only while a hold is recorded
+      // (without one it leads to Today), so the test starts from a held day.
+      await openAt(tester, Routes.emergency, size, store: emergencyStore());
+      expect(find.byType(EmergencyScreen), findsOneWidget);
       expect(find.byType(NouriSidebar), findsNothing);
       expect(find.byType(NouriRail), findsNothing);
     }
