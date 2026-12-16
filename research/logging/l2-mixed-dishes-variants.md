@@ -245,3 +245,51 @@ PubMed records were retrieved via the PubMed tool on 2026-12-16; DOIs are given 
 31. O'Hara C, et al. Language models in nutrition and dietetics: a scoping review. Am J Clin Nutr. 2026;123(2):101127. PMID 41317995. [DOI 10.1016/j.ajcnut.2025.101127](https://doi.org/10.1016/j.ajcnut.2025.101127)
 
 Also cited: research/behaviour/02-low-burden-capture.md references [B02-8] Foster 2019 (Intake24 DLW), [B02-10] Whitton 2024, [B02-11] Moshfegh 2008 (AMPM −11%), [B02-54] the 2026 WhatsApp LLM pipeline audit (ICC 0.71/0.53).
+
+---
+
+## Verification (adversarial check, 2026-12-16)
+
+**Method.** I re-opened all 23 PubMed-indexed references ([5]–[9], [11], [14]–[29], [31]) via the PubMed tool and checked authors, journal, year, PMID and DOI against this file. I re-read the full text of Intake24 [5] (PMC5331549), including Table 2. I opened the EFSA data-standardisation page [10]. arxiv.org and ciqual.anses.fr do not resolve in this environment, so [30] and [4] are still unverified, and so are the EuroFIR/FAO PDFs [1]–[3] and the FNDDS/ABS pages [12], [13]. I checked every [B02-n] pointer against research/behaviour/02-low-burden-capture.md and the fit with decisions 0002, 0003, 0005, 0006, 0008 and 0012, and with the sibling files l1-portion-size.md and l4-restaurant-data.md. No personal data was sent anywhere.
+
+**Confirmed as written.** All 23 PubMed citations exist, with the right metadata. Their key numbers match the abstracts or full text:
+- [6] >1,100 probes and >2 million pathways.
+- [8] 2,319 to 751 codes; differences <6%; d < 0.1; 80–97% in the same tertile.
+- [9] 85% / 11.5% / 3.5%.
+- [7] 546 foods; 86.5%; 24% vs 13% (these come from 6/25 and 5/38 people).
+- [14] 1,327 kcal; SD 271; +19%.
+- [15] +18%; 245%.
+- [16] 3.07 / 5.3 / 2.6 / 5.1%; vitamins 32–45.5%; zinc 19.8%; fat E/M 127% at daily level; the ±5% and 27% quote.
+- [17] 63% lower MAE.
+- [18] MAPE 35.8% for energy; underestimation grows with portion size.
+- [19] poor weight agreement for medium and large meals.
+- [20] lipid bias > +20%; quote correct.
+- [22] the persona result.
+- [23] 45%.
+- [25] ICC 0.46–0.88; −55 kcal.
+- [26] the 334/542 figures and the quote.
+- [27] the quotes.
+- [29] the quote.
+- [31] 40 studies; "hypothetical".
+- Intake24 [5]: associated-food quote; 500 kcal check; sandwich wizard (6 questions, "I didn't have any" for questions 2–6); 22 to 13 min; energy ratio 0.84 to 0.89; fat ratio lowest in every round (0.78, 0.52, 0.81, 0.81); 5th–95th centile; up to 7 images; recipe editor added later.
+- B02 pointers: S2 every-4th-use re-confirm; S5 confirm card, cache and ICC 0.71/0.53; S6 ranges; S10 rough day; [B02-11] −11%.
+- Fit with the decisions: the LLM only parses and the engine computes (0005); variants are built from CIQUAL ingredients (0006); no energy questions when numbers are hidden, which matches the 0002 #3 onboarding choice and 0003 part 4; micro-randomised threshold test (0012 answer 9); no guilt (0012).
+
+**Fixed in place.**
+1. Source for "burden drives drop-out" pointed to S2 and S5. It now points to B02 P1 (with S2).
+2. Summary 1: "Every serious system" overgeneralised. It is now limited to the systems reviewed.
+3. DietAI24 [17] (Summary 4): the text said grounding *caused* the 63% gain. The comparison was against commercial and computer-vision baselines, not an ungrounded version of the same LLM, so the wording now says that.
+4. F8: "sodium weakest in both" was not supported for myfood24-Germany [24], whose abstract does not name the nutrients. Corrected.
+5. F11 [21]: dietitian CVs were given as "up to 33%/40%". They are mean CVs (33.3 ± 37.6%; 40.2 ± 30.3%) from only 8 meals. Corrected, with n added.
+6. F11 [28]: the heading "Context helps more than the image" was wrong. The same study found that removing the image made results worse. Changed to "Context adds to the image".
+7. F12 [23]: added that these were small open models working from name + photo, MAE 108 kcal.
+8. R1: Foodbook24's 751 codes covered *all foods*, not "a few hundred dish families". Corrected.
+9. R1: added that variants, portion tables and add-ons need an amendment to 0008, as l1 P2 already says.
+10. R2: added the menu-gramaj route (ANPC Order 201/2022, from l4, itself marked as an unopened excerpt) for restaurant portions. This ties in Daniel's 0006 follow-up.
+11. R3 rule 2: "the best recall method" for AMPM had no support. Now reads "interviewer-led AMPM vs DLW".
+12. R3 rule 4: the budget of "1 per dish, 2 per meal" conflicted with l1 P5 ("at most one question per meal") and had no evidence behind it. Aligned to 1 per meal.
+13. F3: EFSA facet definition is now confirmed from the primary page, and U3 is updated.
+
+**Still open (correctly flagged by the author).** U1–U11 stand. EuroFIR mixed method, CIQUAL confidence codes, FNDDS NFS rules, the Intake24 median default picture, NutriBench and every F10 ciorbă number are still unverified. All thresholds (50/75 kcal, 400 mg Na, 300 mg K, 15 g carbohydrate) are app choices (grade C) and need the planned experiment and clinician review. The F10 numbers are internally plausible: bread 35 g × ~260 kcal/100 g ≈ 90 kcal; smântână 20% 30 g ≈ 60 kcal; ~3–4 g salt per 350 g bowl at 0.8–1.2 g/100 g. They remain illustrative.
+
+**Verdict: sound-after-fixes.** The core recommendation (dish family → computed variants → default → a few add-ons → household portion, with an engine-owned value-of-information question rule, a zero-question confirm card and ranges) follows from the evidence: generic defaults lose little ([8], B), targeted associated-food prompts and a flat interface reduce burden ([5]), and ungrounded LLM numbers are unreliable ([18]–[23]). It is consistent with 0003, 0005, 0006 and 0012. No citation was fabricated. The errors were overstatements and one internal inconsistency with l1, all now corrected.

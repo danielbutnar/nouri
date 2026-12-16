@@ -177,3 +177,12 @@ These were checked only through search snippets or not at all, often because the
 ## 4. Lesson for how we decide (0000)
 
 Three records (0001, 0009, 0010) were accepted with no research file. 0009 even said "to check before building", and the check never happened. Suggested rule for 0000: every decision gets a premises table, as 0013 already has. Nothing is Accepted while a premise that matters is marked "unresearched".
+
+---
+
+## 5. Daniel's answers (2026-12-16)
+- **A. Daily device: iPhone.** The Flutter-web spike on the iPhone (3–5 days, installed from the Home Screen) is therefore a **gate before building screens**. If it fails, 0001 is reopened.
+- **C. Repo: stays public.** Restricted data (licensed or share-alike text, leaflet text, Daniel's own test messages and health data) lives in a separate private store and is fetched at build time. It never goes into the public repo.
+- **B. Reminders: add a free Cloudflare Worker** (free tier, no card) to send web push to the iPhone. Daniel also allows more than one reminder a day if the research supports it. The research lets users choose 0–3 prompts a day, so the default can go above 1 where evidence and the user's choice support it, with the no-nagging rules of 0012 still applying.
+- **F. A clinician's value overrides the protective defaults** (calorie floors, numbers off, no deficit) and is labelled "set by your clinician". Red flags, food-safety rules and "never change medicines" stay absolute.
+- Still open: D (Firestore location), E (Strava/Garmin use), K (what "private" means, now relevant because of household mode 0014), L (day 2 or 3 for the first welcome-back message; 3/7 vs 5/7).

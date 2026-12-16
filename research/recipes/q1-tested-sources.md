@@ -114,16 +114,18 @@ Builds on [a-datasets-apis.md](a-datasets-apis.md) and [b-public-domain-romanian
 - Epicurious Kaggle (D3) licence; whether all its recipes are Bon Appétit/Gourmet test-kitchen recipes.
 - Allrecipes research datasets not public (inferred from papers and the figshare record); figshare file licence.
 - UCI 911 source website (not named in the excerpts).
-- Ahn et al. supplementary data: recipe count and licence.
+- Ahn et al. supplementary data: licence (recipe count now confirmed, 56,498).
 - Spoonacular: field names `aggregateLikes` / `spoonacularScore`; pricing and terms pages may be years old (search-index dates); "prior written permission" wording.
 - Edamam: all prices (third-party only); recipe-licensing terms and price; whether a private, non-distributed app fits a standard contract; 40,000 vs 180,000 licensable recipe counts conflict.
 - ckbk sublicensing via Edamam: PRLog press release only.
 - People Inc, Good Food, ATK, Baldwin: no licensing terms or prices found; recipe counts not checked.
 - BigOven and Cookbutler fees; Cookbutler €799 from a search excerpt.
-- Creator benchmark $35-250 per recipe per year (one vendor blog).
-- Teng et al. 0.792 accuracy (abstract mirror, not arXiv itself).
+- Creator benchmark $35-250 per recipe per year: traced to one food blogger (Logsdon) via search excerpts; the originally cited bootstrapped.ventures page was not found.
+- Teng et al.: 0.792 and 84% confirmed in abstract excerpts; exact pairwise task set-up not seen.
+- Trattner & Elsweiler WWW 2017 dataset counts (60,983 recipes etc.).
+- Spoonacular free quota (50 vs 150 points/day).
 - Harvey et al. SIGIR 2017 fat-preference finding.
-- Wording of Directive 2019/790 Art. 4 and of Romanian Law 69/2022's TDM article (not opened).
+- Romanian Law 69/2022's TDM article (not opened). Directive Art. 4 and 7(1) wording now confirmed at grade B (search excerpts of the legislation.gov.uk copy), not from EUR-Lex itself.
 - TasteAtlas terms of use.
 
 ## 7. Sources
@@ -134,8 +136,8 @@ Peer-reviewed / primary:
 - Rokicki M, Herder E, Trattner C. How Editorial, Temporal and Social Biases Affect Online Food Popularity and Appreciation. ICWSM 2017:192-200. https://ojs.aaai.org/index.php/ICWSM/article/view/14905
 - Trattner C, Moesslang D, Elsweiler D. On the predictability of the popularity of online recipes. EPJ Data Sci 2018;7:20. DOI 10.1140/epjds/s13688-018-0149-5
 - Trattner C, Elsweiler D. Investigating the Healthiness of Internet-Sourced Recipes. WWW 2017:489-498. DOI 10.1145/3038912.3052573
-- Trattner C, Elsweiler D, Howard S. Estimating the Healthiness of Internet Recipes: A Cross-sectional Study. Front Public Health 2017;5:16. DOI 10.3389/fpubh.2017.00016
-- Ahn Y-Y, Ahnert SE, Bagrow JP, Barabási A-L. Flavor network and the principles of food pairing. Sci Rep 2011;1:196. DOI 10.1038/srep00196
+- Trattner C, Elsweiler D, Howard S. Estimating the Healthiness of Internet Recipes: A Cross-sectional Study. Front Public Health 2017;5:16. DOI 10.3389/fpubh.2017.00016. PMID 28243587
+- Ahn Y-Y, Ahnert SE, Bagrow JP, Barabási A-L. Flavor network and the principles of food pairing. Sci Rep 2011;1:196. DOI 10.1038/srep00196. PMID 22355711
 - Ali, Matuszewski, Czupyt. Recipe Reviews and User Feedback. UCI ML Repository 2023. DOI 10.24432/C5FG95
 
 Terms, product and price pages (search excerpts unless stated):
@@ -152,6 +154,39 @@ Terms, product and price pages (search excerpts unless stated):
 - https://www.baldwinpublishing.com/healthy-recipes/recipe-licensing/ ; https://healthecooks.com/about-us
 - https://api.bigoven.com/documentation/termsofuse ; https://api2.bigoven.com/web/documentation/feestructure
 - https://cookbutler.com/en/ ; https://recipyapp.com/licensing ; https://bootstrapped.ventures/sell-your-recipe/
+- https://cookbutler.com/?p=589 (pricing); https://www.amazingfoodmadeeasy.com/info/makin-bacon/more/how-to-license-your-content-and-recipes ; https://cartmango.com/sell-recipes/
+- https://www.legislation.gov.uk/eudr/2019/790/article/4 ; https://www.legislation.gov.uk/eudr/2019/790/article/7 ; https://communia-association.org/2019/12/09/implementing-new-eu-protections-contractual-technological-overrides-copyright-exceptions ; https://cms.law/en/deu/legal-updates/germany-s-first-judgment-issued-on-the-admissibility-of-ai-training-under-copyright-law ; https://heise.de/-11111575
 - https://docs.whisk.com/ ; https://news.samsung.com/global/samsung-announces-global-launch-of-samsung-food-an-ai-powered-personalized-food-and-recipe-service
 - https://www.wipo.int/wipolex/en/legislation/details/22077 (Romania Law 69/2022); https://ceelegalmatters.com/romania/19753-important-amendments-regarding-copyright-and-related-rights
 - Rating-skew analyses (grade C): https://dsc-courses.github.io/dsc80-2024-sp/proj04/recipes-and-ratings ; https://cs.nyu.edu/~ss20458/blog/recipe-and-review-data-analysis/
+
+---
+
+## Verification (2026-12-16, adversarial check by a second agent)
+
+**Access.** Blocked this session: arxiv.org, ar5iv, ojs.aaai.org, pmc.ncbi.nlm.nih.gov, legislation.gov.uk, kaggle.com, spoonacular.com, developer.edamam.com, api.bigoven.com, cookbutler.com, recipyapp.com, healthecooks.com, ddmcontentlicensing.com, figshare, nature.com, tasteatlas.com, axios.com, financialcontent.com. EUR-Lex answered with an empty page. Checks therefore used the PubMed API (grade A for those two papers) and search excerpts (grade B). No page was opened that the original author could not open, so no licence quote could be upgraded to "fetched".
+
+| Item | Result |
+|---|---|
+| Trattner, Elsweiler, Howard 2017 (5,237 recipes; 6 met all WHO criteria; less healthy than TV-chef and ready meals) | **Correct** (PubMed abstract, PMID 28243587). Added comparator detail and the mixed protein/sodium result. |
+| Ahn et al. 2011 finding and data | **Correct**; count fixed from "~56k [unverified]" to 56,498 with sources; PMID 22355711 added. |
+| Teng et al. 0.792 / 84% / 46,337 recipes | **Correct** (search excerpts of abstract). Pairwise set-up still unverified; added note that 0.5 is chance. |
+| Rokicki et al. 2017 (400,000+ recipes; biases; "at least to a certain extent random"; pp. 192-200) | **Correct** (search excerpt of abstract). |
+| Trattner, Moesslang, Elsweiler 2018 (Allrecipes vs Kochbar.de) | **Correct**. |
+| UCI 911 (18,182 rows, CC BY 4.0, top-100 list, DOI) | **Correct**. Source site still unnamed. |
+| BigOven storage quote | **Correct** word for word (search excerpt of api.bigoven.com terms). Note: that is the v1 terms page; api2 terms may differ. |
+| Edamam Recipe Search quotes ("does not allow API subscribers to build a copy…", "do not hold the copyrights") | **Correct** in substance (search excerpts of Edamam's own pages); full API terms not read. |
+| Edamam licensing (40,000+ publisher recipes; ATK subset) | **Correct**; ATK partnership dates to a 2018 press release; size of ATK subset unknown. |
+| Cookbutler | **Fixed**: added 45,000+ recipes, overage fee, and that caching is not included in Premium. |
+| Spoonacular terms quotes | **Still unverified** (no excerpt with the "kept indefinitely" sentence found; page blocked). Paid prices confirmed by third party only; free quota conflicting (50 vs 150), now flagged. |
+| P14 creator benchmark $35-250 | **Fixed**: the cited bootstrapped.ventures page/quote could not be found; figure re-sourced to Jason Logsdon's blog and CartMango; the word "exclusive" belonged to a different $25/recipe deal. Arithmetic ($0.35M-2.5M for 10,000) is correct. |
+| Directive 2019/790 Art. 4 wording | **Fixed**: replaced "as I recall it" with the quoted text of Art. 4(1)-(3) (grade B). |
+| Legal analysis §4.2 | **Gap fixed**: added that Art. 7(1) does not protect Art. 4 from contract override (so RecipeNLG's licence and any site terms prevail), and the Hamburg LAION rulings on plain-language reservations. This strengthens, not reverses, the note's "grey area, Daniel decides" conclusion. |
+| Food.com counts | Discrepancy flagged (231,637 vs "270K"); Kaggle "© Original Authors" label still unverified (no excerpt found by this check either). |
+| Trattner & Elsweiler WWW 2017 counts | **Unverified** (no excerpt with 60,983 / 1,032,226 found); now marked. |
+| Recommendations | Follow from the evidence: no source is tested + Romanian + gram-based + storable; APIs forbid storage; rating data is biased and modest. One practical fix: the 5% cooking sample implies 500-750 cooked meals at 10-15k recipes, so sample per dish template. Recommendation 4 (re-think 10-15k as dishes vs variants) is judgement (grade C) and is labelled so. No sign-ups or contacts were made; paid options are correctly left for Daniel's approval. |
+
+**Not checked:** Good Food "triple-tested" quote, ATK $10,000/recipe claim, People Inc licensing page, Baldwin/Health eCooks quotes, Recipy terms, Samsung Food, TasteAtlas, Epicurious Kaggle licence, Law 69/2022 text.
+
+**Verdict: sound-after-fixes.** The core conclusions (no free, storable, tested Romanian source at 10k scale; live APIs forbid storage; rating data is a weak, biased lint; build an in-house taste gate with real cooking) are supported. Errors fixed were a mis-attributed price benchmark, an unquoted directive article, a missing contract-override point in the TDM analysis, and several unconfirmed counts.
+
