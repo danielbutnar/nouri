@@ -12,11 +12,11 @@ For decision [0011](../../docs/decisions/0011-design.md). Written 2026-12-16.
 
 ## Summary
 
-1. **The content needs about 75 distinct screens or sheets** in 13 groups (Part A). Only about 10 are used daily. The daily core is Today, the capture sheet, the "here's what I understood" confirmation, plan ticks, Not today and the chat. Most others are weekly, triggered by events, or seen once.
+1. **The content needs about 100 distinct surfaces** in 13 groups (Part A): about 71 full screens (10 of them Tier 0 onboarding steps), 18 sheets, about 10 cards and 2 notification surfaces, plus about 7 provisional rows for pantry and household (A14, scopes accepted in 0013 and 0014). About 17 surfaces are used daily; the daily core is Today, the capture sheet, the "here's what I understood" confirmation, plan ticks, Not today and the chat. Most others are weekly, triggered by events, or seen once.
 2. **The daily job is tiny.** A counted day needs 2 captures in any mode. A bad day needs 1 tap. A weekly review takes about 60 seconds (beh §3). Navigation should make these the shortest paths, and push everything else one level down.
 3. **Chat versus forms: chat wins on preference in one-off health questionnaires, but not on speed, and not on diet outcomes.**
    - In head-to-head studies of one-off health questionnaires (2020–2024; B/C), people preferred chatbots or rated them more usable. Chats were the same speed or slower, except one optimised flow-based chatbot that was faster.
-   - Chatbot interventions improved fruit and vegetable intake in a 2023 meta-analysis of mostly low-quality trials (SMD 0.59).
+   - Chatbot interventions improved fruit and vegetable intake in a 2023 meta-analysis of mostly low-quality trials, including non-randomised and pre-post designs (SMD 0.59).
    - Reviews of natural-language chatbot RCTs (2025) and of adolescent chatbot studies (2026) found inconsistent or null diet effects.
    - No trial compares chat-first with card-first navigation for *repeated daily food logging*.
 4. **Safety and the engine rule out a chat-only app.**
@@ -56,7 +56,7 @@ Both can hold if the medical Tier 0 fields come first and the first log follows 
 | 17 | Eating-disorder history + SCOFF | Exact published wording. Comes before any numbers or weight feature. Binge-eating screen when the goal is weight | 0003 p4; beh §4 fix 1 | R (repeat every 3 months if numbers are on) | S |
 | 18 | Numbers on or off | One clear question. Shown **locked off, with the reason** for under-18s, a positive screen or ED history | 0002 #3; 0003 p4 | R | S |
 | 19 | Activity level | Rough activity level, and whether the person trains | R §3.2 | R | S |
-| 20 | Routine and contact | Usual meal times, 0–3 messages a day (default 1), quiet hours | beh §3 contact policy | R | S |
+| 20 | Routine and contact | Usual meal times, 0–1 prompt a day (default 1, tapering), quiet hours. Safety messages sit outside the budget | 0012 (engagement defaults: at most 1 prompt a day; overrides beh §3's 0–3) | R | S |
 | 21 | Safety-gate result | Fixed vetted text, no LLM. What changes (e.g. "no calorie targets"), with support links when the screen is positive | beh §2 stage 0; 0003 p4 | R | S |
 | 22 | First log | The capture sheet (A3 #31), then the first personal observation | beh 01 S11 | R | S |
 
@@ -151,11 +151,11 @@ Both can hold if the medical Tier 0 fields come first and the first log follows 
 
 | # | Screen | Purpose | Source | Freq | Type |
 |---|---|---|---|---|---|
-| 75 | Meal plan (week) | Plans that respect every rule automatically (allergies, medicines, pregnancy, fasting day). Cost per day in RON (estimated) | 0003 p3, p5; 0008 | W | S |
-| 76 | Recipe browser | ~150 recipes. Filters: meal type, fast-day type, time, cost, equipment | 0008 | W | S |
+| 75 | Meal plan | Default one week; the period is user-chosen (e.g. 3 days, 2 weeks, only some meals). Plans respect every rule automatically (allergies, medicines, pregnancy, fasting day). Cost per day in RON (estimated) | 0003 p3, p5; 0008; 0013 scope 1–2 | W | S |
+| 76 | Recipe browser | ~150 recipes at launch per 0008 point 2, but 0008 is under review with a target of 10,000–15,000 taste-checked recipes, so the browser must be built for search and filtering at that scale. Filters: meal type, fast-day type, time, cost, equipment, liked/disliked ingredients. Safety-rule exclusions are applied silently by the engine, not offered as filters | 0008 (under review, 2026-12-16) | W | S |
 | 77 | Recipe detail | Grams plus household measures, steps, nutrients (or words), allergens, fast-day tag, cost per serving labelled "estimated", sources | 0008; 0006 | W | S |
 | 78 | Cook mode | Step-by-step with timers, screen kept on | 0008 | W | S |
-| 79 | Shopping list | Built from the plan, estimated RON prices dated, "prices are estimates" | 0002 #15; 0006 | W | S |
+| 79 | Shopping list | Built from the plan **minus what is already at home** (0013 scope 3); estimated RON prices, dated, "prices are estimates". Split by store and weekly supermarket prices only if research/prices supports it (0013 premise, unresearched; 0002 #15 says estimates, no scraping) | 0002 #15; 0006; 0013 | W | S |
 
 ### A10. Medicines and supplements
 
@@ -192,7 +192,7 @@ Both can hold if the medical Tier 0 fields come first and the first log follows 
 |---|---|---|---|---|---|
 | 94 | Settings home | Entry to everything below | — | R | S |
 | 95 | Numbers | On/off. Locked with the reason when forced | 0002 #3 | R | S |
-| 96 | Messages | 0–3 a day, quiet hours, per-slot switches. Opt-in streaks with grace days (unavailable when SCOFF is positive or numbers are hidden) | beh §3; 0012 | R | S |
+| 96 | Messages | 0 or 1 prompt a day (0012 cap), quiet hours, which slot the one prompt uses. Opt-in streaks with grace days and backfilling (unavailable when SCOFF is positive or numbers are hidden) | 0012; beh §4 fix 7 | R | S |
 | 97 | Consents | Per-category health data, AI provider, self-experiments (opt-in micro-randomised tests), buddy later | 0003 p6; 0012 #9 | R | S |
 | 98 | Export | All data in a readable format, plus a clinician summary for a dietitian or doctor visit | 0003 p6; 0012 #2 | R | S |
 | 99 | Delete everything | One tap plus one confirmation: device and server | 0003 p6 | R | S |
@@ -217,7 +217,7 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 | F6 | Red flag (any entry point: chat, symptom diary, check-in) | Engine red-flag rules run first → level 3: hard stop (#49) replaces the whole UI; level 2 or 1: its screen; level 0: inline card. The model never decides the level | 0 taps to reach; 1 tap to call 112 |
 | F7 | Plan and ladder | Week 2: baseline tiles → barrier check → ladder → pick a step → if-then builder → habit card on Today → daily tick → every 14 days automaticity check → step-down offer | Daily tick: 1 tap |
 | F8 | Weekly review | Notification at the chosen time → 3–4 cards → set next week's goal | About 60 s |
-| F9 | Return after a gap | Day 2: neutral nudge. Day 7: fresh start (#30). Day 14: "What changed?" (#60). Day 30: monthly invite, then stop. "Taking a break" stops all of these | 1 tap to resume |
+| F9 | Return after a gap | Day 3: shame-free welcome-back nudge (0012). Day 7: fresh start (#30). Day 14: "What changed?" (#60). Day 30: monthly invite, then stop. "Taking a break" stops all of these | 1 tap to resume |
 | F10 | Add a medicine | Me → Medicines → search brand → confirm INN → timing questions → interaction cards appear where relevant (plans, recipes, logs) | ≤5 taps + typing |
 | F11 | Orthodox fast | 2–3 days before: pre-fast plate guide (and the INR prompt for VKA users) → calendar shows day types → plans and recipes filtered → after the feast: carry-forward | — |
 | F12 | Maintenance | At goal or after 12 weeks: setup (behaviour band default) → monthly reviews → drift check-in if needed | — |
