@@ -108,6 +108,10 @@ const fewerDaysWeekdays = {DateTime.monday, DateTime.wednesday, DateTime.friday,
 /// (0012), so its prompt is at 19:30.
 const defaultMealMinutes = {CaptureSlot.breakfast: 8 * 60, CaptureSlot.lunch: 13 * 60, CaptureSlot.dinner: 19 * 60};
 
+/// The latest meal time: its prompt, [promptDelayMinutes] later, is still
+/// on the same day (23:29, prompt at 23:59).
+const latestMealMinute = 24 * 60 - 1 - promptDelayMinutes;
+
 const defaultQuietStart = 22 * 60;
 const defaultQuietEnd = 7 * 60;
 
@@ -188,9 +192,11 @@ class ReminderSettings {
     fewerDays: fewerDays ?? this.fewerDays,
   );
 
-  /// [slot]'s meal moved to [minute] (kept inside the day).
+  /// [slot]'s meal moved to [minute], kept so that its prompt still falls on
+  /// the same day (a 23:45 dinner would put its prompt after midnight, where
+  /// it could never be due).
   ReminderSettings withMealMinute(CaptureSlot slot, int minute) =>
-      copyWith(mealMinutes: {...mealMinutes, slot: minute.clamp(0, 24 * 60 - 1)});
+      copyWith(mealMinutes: {...mealMinutes, slot: minute.clamp(0, latestMealMinute)});
 
   Map<String, Object?> toJson() => {
     'slots': [
@@ -210,7 +216,8 @@ class ReminderSettings {
       slots: {for (final name in json['slots'] as List<Object?>) ?byName[name]},
       mealMinutes: {
         ...defaultMealMinutes,
-        for (final e in (json['mealMinutes'] as Map<String, Object?>).entries) ?byName[e.key]: e.value as int,
+        for (final e in (json['mealMinutes'] as Map<String, Object?>).entries)
+          ?byName[e.key]: (e.value as int).clamp(0, latestMealMinute),
       },
       quietStart: json['quietStart'] as int,
       quietEnd: json['quietEnd'] as int,
@@ -490,7 +497,9 @@ class ReminderState {
 
 /// An offer Nouri makes in the app, never by itself (0012 section 3).
 enum ReminderOfferKind {
-  /// "Not today" 4 or more times in 14 days: make it easier or pause.
+  /// "Not today" 4 or more times in 14 days: make it easier, or pause for a
+  /// week. With nothing easier left, its settings are the current ones and
+  /// only the pause is offered.
   easier,
 
   /// Back to the reminders a step-down took away.
@@ -664,9 +673,11 @@ class ReminderSchedule {
     if (start == null || context.safetyPause) return null;
     if (state.offerAnsweredOn case final declined? when _daysBetween(declined, today) < offerQuietDays) return null;
     final yesterday = addDays(today, -1);
+    // 0012: "a gentle offer to make the plan easier or pause it". At the
+    // lowest level there is nothing easier, so only the pause is offered
+    // ([ReminderOffer.settings] then equals [settings]).
     if (notTodayUses(today) >= notTodayOfferUses && settings.perDay > 0) {
-      final easier = steppedDown(settings);
-      if (easier != null) return ReminderOffer(ReminderOfferKind.easier, easier);
+      return ReminderOffer(ReminderOfferKind.easier, steppedDown(settings) ?? settings);
     }
     if (state.beforeStepDown case final before?
         when _daysBetween(start, today) >= 7 * stepUpWeeks &&

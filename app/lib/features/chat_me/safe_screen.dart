@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import 'household_state.dart';
 import 'safety_state.dart';
+import 'widgets/sheets.dart';
 
 /// After "I'm safe now": a calm follow-up. No reminders today, an offer to
 /// tell the household's other adult, and a record kept for the doctor.
@@ -83,7 +85,7 @@ class _FollowUpCard extends ConsumerWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '${adult.name} got a short note. Nothing more is shared.',
+                          'Your note to ${adult.name} is ready for you to send. Nouri sends nothing itself.',
                           style: const TextStyle(color: NouriColors.oliveDeep),
                         ),
                       ),
@@ -96,7 +98,7 @@ class _FollowUpCard extends ConsumerWidget {
                           label: 'Tell ${adult.name}',
                           variant: NouriButtonVariant.dark,
                           size: NouriButtonSize.small,
-                          onPressed: ref.read(safetyProvider.notifier).tellHousehold,
+                          onPressed: () => showNouriSheet(context, _TellSheet(name: adult.name)),
                         ),
                       ],
                     ),
@@ -110,6 +112,54 @@ class _FollowUpCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The note, shown in full, for the person to send themselves: in their
+/// message app, or copied (audit S2). Nouri has no channel to anyone and
+/// never claims to have sent anything.
+class _TellSheet extends ConsumerWidget {
+  const _TellSheet({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final note = householdNote();
+    final safety = ref.read(safetyProvider.notifier);
+    final toast = ref.read(toastProvider.notifier);
+    final dial = ref.read(dialerProvider);
+    final navigator = Navigator.of(context);
+    void done() {
+      safety.tellHousehold();
+      navigator.pop();
+    }
+
+    return NouriSheet(
+      title: 'A note for $name',
+      subtitle: 'You send it yourself. Nouri shares nothing.',
+      children: [
+        NouriNote(text: '„$note”'),
+        NouriButton(
+          label: 'Open my messages',
+          expand: true,
+          onPressed: () async {
+            await dial(Uri.parse('sms:?&body=${Uri.encodeComponent(note)}'));
+            done();
+          },
+        ),
+        NouriButton(
+          label: 'Copy the note',
+          variant: NouriButtonVariant.secondary,
+          expand: true,
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: note));
+            done();
+            toast.show('Copied. Paste it in a message to $name.', bottom: ToastOffset.page);
+          },
+        ),
+      ],
     );
   }
 }

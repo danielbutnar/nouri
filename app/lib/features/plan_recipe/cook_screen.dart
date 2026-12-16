@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../today_log/today_log_state.dart';
 import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/cook_parts.dart';
@@ -111,10 +112,11 @@ class CookScreen extends ConsumerWidget {
                           label: 'Done cooking',
                           variant: NouriButtonVariant.olive,
                           expand: true,
+                          // The cook's tap logs dinner as a side effect, the
+                          // lowest-effort rung (research/behaviour/02 S2), at
+                          // the person's own bowl, and says so (audit R2).
                           onPressed: () {
-                            ref
-                                .read(toastProvider.notifier)
-                                .show('Enjoy. Dinner goes on today’s card.', bottom: ToastOffset.page);
+                            ref.read(todayProvider.notifier).logDinnerFromCooking(dishId);
                             close();
                           },
                         )

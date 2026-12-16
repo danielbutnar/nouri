@@ -16,26 +16,37 @@ import '../plan_recipe/plan_state.dart';
 
 @immutable
 class ShopChoices {
-  const ShopChoices({this.inBasket = const {}, this.ranOut = const {}});
+  const ShopChoices({this.inBasket = const {}, this.ranOut = const {}, this.haveIt = const {}});
 
   /// Ids of the lines ticked off in the shop.
   final Set<String> inBasket;
 
   /// Ids of the lines whose home amount ran out.
   final Set<String> ranOut;
+
+  /// Ids of the lines the person confirmed are at home. Lines Nouri only
+  /// assumes are at home show under "Check at home" until then (0013 Q6: a
+  /// false "have it" breaks the meal at cooking time).
+  final Set<String> haveIt;
+
+  ShopChoices copyWith({Set<String>? inBasket, Set<String>? ranOut, Set<String>? haveIt}) =>
+      ShopChoices(inBasket: inBasket ?? this.inBasket, ranOut: ranOut ?? this.ranOut, haveIt: haveIt ?? this.haveIt);
 }
 
-/// Shopping ticks, version 1: `{"inBasket": ["rosii"], "ranOut": []}`.
+/// Shopping ticks, version 1: `{"inBasket": ["rosii"], "ranOut": [],
+/// "haveIt": []}` ("haveIt" was added later and is optional).
 final shopRecord = RecordType<ShopChoices>(
   key: 'shop',
   version: 1,
   encode: (choices) => {
     'inBasket': [...choices.inBasket],
     'ranOut': [...choices.ranOut],
+    if (choices.haveIt.isNotEmpty) 'haveIt': [...choices.haveIt],
   },
   decode: (data) => ShopChoices(
     inBasket: {for (final id in data['inBasket'] as List<Object?>) id as String},
     ranOut: {for (final id in data['ranOut'] as List<Object?>) id as String},
+    haveIt: {for (final id in data['haveIt'] as List<Object?>? ?? const []) id as String},
   ),
 );
 
@@ -48,12 +59,20 @@ class ShopController extends Notifier<ShopChoices> with PersistedNotifier<ShopCh
   @override
   ShopChoices build() => loadStored() ?? const ShopChoices();
 
-  void toggleBasket(String lineId) =>
-      state = ShopChoices(inBasket: _toggled(state.inBasket, lineId), ranOut: state.ranOut);
+  void toggleBasket(String lineId) => state = state.copyWith(inBasket: _toggled(state.inBasket, lineId));
 
-  /// "Ran out" and "I have it" on a line with something at home.
+  /// "Ran out" and "I have it" on a line with something at home. Either
+  /// way the person has checked it.
   void toggleRanOut(String lineId) =>
-      state = ShopChoices(inBasket: state.inBasket, ranOut: _toggled(state.ranOut, lineId));
+      state = state.copyWith(ranOut: _toggled(state.ranOut, lineId), haveIt: {...state.haveIt, lineId});
+
+  /// "Have it" under "Check at home".
+  void confirmHave(String lineId) =>
+      state = state.copyWith(haveIt: {...state.haveIt, lineId}, ranOut: {...state.ranOut}..remove(lineId));
+
+  /// "Need it" under "Check at home": onto the list.
+  void needIt(String lineId) =>
+      state = state.copyWith(haveIt: {...state.haveIt, lineId}, ranOut: {...state.ranOut, lineId});
 
   static Set<String> _toggled(Set<String> ids, String id) => ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
 }

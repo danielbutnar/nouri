@@ -164,6 +164,17 @@ void main() {
     });
   });
 
+  group('ranOutPriceBani', () {
+    test('prices the whole need, ignoring what is at home', () {
+      // 1200 g of rice without the 500 g at home: two 1 kg bags.
+      expect(ranOutPriceBani(_rice, Store.lidl), 2 * 699);
+    });
+
+    test('null where the store has no price', () {
+      expect(ranOutPriceBani(_rice, Store.carrefour), isNull);
+    });
+  });
+
   group('linePriceBani', () {
     test('is the pack price times the count, exact in bani', () {
       final choice = choosePacks(_yogurt, Store.lidl)!;

@@ -1,4 +1,5 @@
 import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +13,11 @@ import '../today_log/today_log_state.dart';
 import '../today_log/water_copy.dart';
 import '../today_log/water_state.dart';
 import '../voice/dictation.dart';
+import '../today_log/widgets/day_parts.dart';
 import 'chat_state.dart';
+import 'emergency_screen.dart';
+import 'safety_state.dart';
+import 'widgets/sheets.dart';
 import 'household_state.dart';
 import 'widgets/chat_parts.dart';
 
@@ -62,6 +67,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         children: [
           SizedBox(height: NouriInsets.top(context)),
           ChatHeader(onBack: () => context.canPop() ? context.pop() : context.go(Routes.today)),
+          const _HelpLine(),
           Expanded(
             child: SingleChildScrollView(
               controller: _scroll,
@@ -103,7 +109,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
                 else if (!chat.sentWater)
                   SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
-                const _RedFlagDemo(),
+                if (showRedFlagDemo) const _RedFlagDemo(),
               ],
             ),
           ),
@@ -132,6 +138,11 @@ class _Conversation extends ConsumerWidget {
     final ownShare = formatDecimal(members.firstWhere((m) => m.role == MemberRole.owner).portions);
     final eater = members.where((m) => m.role == MemberRole.eaterCard).firstOrNull;
     final lunchDish = repository.dish(LogDemo.photoDishId);
+    final onLunch = ref.watch(todayProvider.select((d) => d.lunch != null));
+    // Bread only once the lunch is on Today; the dinner question after it,
+    // or straight after "something else" / "not a meal".
+    final askBread = chat.lunch == LunchAnswer.yes || (onLunch && chat.lunch == null);
+    final cookingAsked = askBread ? chat.bread != null : chat.lunch != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x12,
@@ -146,9 +157,13 @@ class _Conversation extends ConsumerWidget {
             ),
           ),
         ),
+        // Propose, then confirm (0011 point 6): nothing goes on Today
+        // before "Yes". A lunch already on Today was confirmed there.
         ChatBubble(
-          'Your ${LogDemo.lunchTime} photo looks like ${_lower(lunchDish.name)}, a large bowl. '
-          'I put it on lunch. One question: bread with the soup?',
+          onLunch && chat.lunch == null
+              ? 'Your ${LogDemo.lunchTime} photo is on lunch: ${_lower(lunchDish.name)}. '
+                    'One question: bread with the soup?'
+              : 'Your ${LogDemo.lunchTime} photo looks like ${_lower(lunchDish.name)}, a large bowl. Put it on lunch?',
           from: Sender.nouri,
         ),
         ChatMealCard(
@@ -156,23 +171,38 @@ class _Conversation extends ConsumerWidget {
           name: lunchDish.name,
           meta: 'Lunch · large bowl · ${LogDemo.lunchTime}',
         ),
-        if (chat.bread case final bread?) ...[
-          ChatBubble(bread.label, from: Sender.you),
-          ChatBubble(
-            bread == BreadAnswer.none
-                ? 'No bread. Noted on your lunch card.'
-                : 'Noted: ${bread.label} of bread with the ${_lower(lunchDish.name.split(' ').first)}.',
-            from: Sender.nouri,
+        if (chat.lunch case final lunch?) ...[
+          ChatBubble(_lunchLabels[lunch]!, from: Sender.you),
+          ChatBubble(switch (lunch) {
+            LunchAnswer.yes => 'On lunch. One question: bread with the soup?',
+            LunchAnswer.somethingElse => 'Fine, it stays off your card. Add what it was from Today whenever you like.',
+            LunchAnswer.notAMeal => 'Got it. It stays off your card.',
+          }, from: Sender.nouri),
+        ] else if (!onLunch)
+          ReplyChips(
+            replies: [
+              for (final answer in LunchAnswer.values) (_lunchLabels[answer]!, () => controller.answerLunch(answer)),
+            ],
           ),
+        if (askBread)
+          if (chat.bread case final bread?) ...[
+            ChatBubble(bread.label, from: Sender.you),
+            ChatBubble(
+              bread == BreadAnswer.none
+                  ? 'No bread. Noted on your lunch card.'
+                  : 'Noted: ${bread.label} of bread with the ${_lower(lunchDish.name.split(' ').first)}.',
+              from: Sender.nouri,
+            ),
+          ] else
+            ReplyChips(
+              replies: [for (final answer in BreadAnswer.values) (answer.label, () => controller.answerBread(answer))],
+            ),
+        if (cookingAsked)
           ChatBubble(
             'Tonight is ${dinner == null ? 'still open' : _lower(dinner.name)}. Cooking for all ${_count(members.length)} of you?',
             from: Sender.nouri,
           ),
-        ] else
-          ReplyChips(
-            replies: [for (final answer in BreadAnswer.values) (answer.label, () => controller.answerBread(answer))],
-          ),
-        if (chat.bread != null)
+        if (cookingAsked)
           if (chat.cookingFor case final cookingFor?) ...[
             ChatBubble(cookingFor == CookingFor.everyone ? 'Yes, for $pot' : 'Just me tonight', from: Sender.you),
             ChatBubble(
@@ -203,6 +233,8 @@ class _Conversation extends ConsumerWidget {
           ChatBubble(text, from: Sender.you),
           const ChatBubble(ChatDemo.typedReply, from: Sender.nouri),
         ],
+        // The lapse flow, started by the person (audit X3; gaps S2).
+        ReplyChips(replies: [('More than planned?', () => showNouriSheet(context, const LapseSheet()))]),
       ],
     );
   }
@@ -241,6 +273,18 @@ class _SendButton extends StatelessWidget {
   );
 }
 
+const _lunchLabels = {
+  LunchAnswer.yes: 'Yes',
+  LunchAnswer.somethingElse: 'It was something else',
+  LunchAnswer.notAMeal: 'Not a meal',
+};
+
+/// Whether the red-flag demo link shows: in tests and debug runs, and in a
+/// web build made with `--dart-define=NOURI_DEMO=true` (the local web
+/// walk). Never in the build the family uses: level 3 is fixed rules,
+/// never a button (0003 part 2; audit C2).
+const showRedFlagDemo = kDebugMode || bool.fromEnvironment('NOURI_DEMO');
+
 /// "Ciorbă de burtă" -> "ciorbă de burtă" inside a sentence.
 String _lower(String name) => name.isEmpty ? name : name[0].toLowerCase() + name.substring(1);
 
@@ -255,6 +299,34 @@ String _share(double portions) => switch (portions) {
 String _count(int n) =>
     const ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].elementAtOrNull(n) ??
     '$n';
+
+/// A fixed, quiet line under the header (audit C2; 0003 part 2.2: only
+/// 112 until the helplines are checked). Always there, one tap to call.
+class _HelpLine extends ConsumerWidget {
+  const _HelpLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
+    ),
+    child: SizedBox(
+      height: NouriSize.touch,
+      child: NouriTap(
+        onTap: () => ref.read(dialerProvider)(EmergencyScreen.emergencyCall),
+        semanticLabel: 'Need help now? Call 112',
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: NouriSpace.x8,
+          children: [
+            const NouriIcon(NouriIcons.phone, size: 16, strokeWidth: 1.8, color: NouriColors.textSecondary),
+            Text('Need help now? Call 112', style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 /// Opens the emergency screen, to show how a red-flag message is handled
 /// (0003 level 3).

@@ -41,7 +41,7 @@ class PortionScreen extends ConsumerWidget {
                       semanticLabel: 'Back',
                       onPressed: () => context.canPop() ? context.pop() : context.go(Routes.guess),
                     ),
-                    const Eyebrow('Step 2 of 2'),
+                    Eyebrow(log.knownBowl ? 'Size this time' : 'Step 2 of 2'),
                   ],
                 ),
               ),
@@ -53,7 +53,9 @@ class PortionScreen extends ConsumerWidget {
                   Semantics(header: true, child: Text('How big was the bowl?', style: NouriText.display)),
                   const SizedBox(height: NouriSpace.x8),
                   Text(
-                    'From the photo it looks ${log.photoPortion.id}. Tap to correct it.',
+                    log.knownBowl
+                        ? 'Your bowl is ${log.photoPortion.id}. Pick the size for this meal.'
+                        : 'From the photo it looks ${log.photoPortion.id}. Tap to correct it.',
                     style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                   ),
                   const SizedBox(height: NouriSpace.x24),
@@ -87,7 +89,15 @@ class PortionScreen extends ConsumerWidget {
               child: NouriButton(
                 label: 'Confirm: ${bowlName(log.portion).toLowerCase()}',
                 expand: true,
-                onPressed: () => context.push(Routes.learned),
+                // The Learned screen is for the first bowl only (audit P1).
+                onPressed: () {
+                  if (!log.knownBowl) {
+                    context.push(Routes.learned);
+                    return;
+                  }
+                  ref.read(photoLogProvider.notifier).confirm();
+                  context.go(Routes.today);
+                },
               ),
             ),
           ],

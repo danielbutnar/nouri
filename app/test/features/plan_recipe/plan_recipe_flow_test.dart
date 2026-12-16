@@ -353,7 +353,13 @@ void main() {
 
       await _tap(tester, find.text('Done cooking'));
       expect(_location(tester), Routes.recipe('fasole'));
-      expect(_toast('Enjoy. Dinner goes on today’s card.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(NouriToast),
+          matching: find.textContaining("Enjoy. Dinner is on today's card at your usual bowl"),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Close returns to the recipe, and starts over next time', (tester) async {

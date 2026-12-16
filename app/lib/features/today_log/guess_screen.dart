@@ -63,15 +63,33 @@ class GuessScreen extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Eyebrow("Nouri's guess · step 1 of 2"),
+                        Eyebrow(log.oneTap ? "Nouri's guess" : "Nouri's guess · step 1 of 2"),
                         Confidence(sure: log.isNourisGuess),
                       ],
                     ),
                     Semantics(header: true, child: Text(log.name, style: NouriText.display)),
                     Text(
-                      '1 ${bowlName(log.photoPortion).toLowerCase()}${sides.isEmpty ? '' : ', with ${sides.join(' and ')}'}',
+                      '1 ${bowlName(log.photoPortion).toLowerCase()}${log.knownBowl ? ' (your bowl)' : ''}'
+                      '${sides.isEmpty ? '' : ', with ${sides.join(' and ')}'}',
                       style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                     ),
+                    if (log.oneTap)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          height: NouriSize.touch,
+                          child: NouriTap(
+                            onTap: () => context.push(Routes.portion),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                'A different size this time?',
+                                style: NouriText.label.copyWith(color: NouriColors.paprikaText),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     const _GroupLabel('Or was it'),
                     Wrap(
                       spacing: NouriSpace.x8,
@@ -119,7 +137,16 @@ class GuessScreen extends ConsumerWidget {
                   child: NouriButton(
                     label: "That's right",
                     expand: true,
-                    onPressed: () => context.push(Routes.portion),
+                    // A known bowl and Nouri's own guess: one confirm, then
+                    // Today with the line back (audit P1).
+                    onPressed: () {
+                      if (!log.oneTap) {
+                        context.push(Routes.portion);
+                        return;
+                      }
+                      controller.confirm();
+                      context.go(Routes.today);
+                    },
                   ),
                 ),
               ],

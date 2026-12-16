@@ -2,6 +2,7 @@
 // what each one changes on screen and in the shared state.
 import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -90,14 +91,20 @@ void main() {
       );
       expect(find.text('Ciorbă de burtă'), findsOneWidget);
       expect(find.text('Lunch · large bowl · 13:20'), findsOneWidget);
-      for (final answer in ['1 slice', '2 slices', 'No bread']) {
+      // The photo is a proposal: nothing is logged until the person says yes.
+      expect(find.text('Your 13:20 photo looks like ciorbă de burtă, a large bowl. Put it on lunch?'), findsOneWidget);
+      for (final answer in ['Yes', 'It was something else', 'Not a meal']) {
         expect(find.text(answer), findsOneWidget);
       }
+      expect(find.text('1 slice'), findsNothing);
     });
 
-    testWidgets('a bread answer logs the photo lunch and asks about tonight', (tester) async {
+    testWidgets('"Yes" logs the photo lunch; a bread answer then asks about tonight', (tester) async {
       final container = await _open(tester, Routes.chat);
       expect(container.read(todayProvider).lunch, isNull);
+      await _tap(tester, find.text('Yes'));
+      expect(find.text('On lunch. One question: bread with the soup?'), findsOneWidget);
+      expect(container.read(todayProvider).lunch, isNotNull);
       await _tap(tester, find.text('1 slice'));
       expect(find.text('Noted: 1 slice of bread with the ciorbă.'), findsOneWidget);
       expect(find.text('Tonight is tocăniță de fasole. Cooking for all three of you?'), findsOneWidget);
@@ -107,13 +114,33 @@ void main() {
       expect(lunch.portion.id, 'large');
     });
 
+    testWidgets('"It was something else" and "Not a meal" log nothing and skip the bread', (tester) async {
+      var container = await _open(tester, Routes.chat);
+      await _tap(tester, find.text('It was something else'));
+      expect(
+        find.text('Fine, it stays off your card. Add what it was from Today whenever you like.'),
+        findsOneWidget,
+      );
+      expect(container.read(todayProvider).lunch, isNull);
+      expect(find.text('1 slice'), findsNothing);
+      expect(find.text('Tonight is tocăniță de fasole. Cooking for all three of you?'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      container = await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Not a meal'));
+      expect(find.text('Got it. It stays off your card.'), findsOneWidget);
+      expect(container.read(todayProvider).lunch, isNull);
+    });
+
     testWidgets('"2 slices" and "No bread" get their own replies', (tester) async {
       await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Yes'));
       await _tap(tester, find.text('2 slices'));
       expect(find.text('Noted: 2 slices of bread with the ciorbă.'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Yes'));
       await _tap(tester, find.text('No bread'));
       expect(find.text('No bread. Noted on your lunch card.'), findsOneWidget);
     });
@@ -124,12 +151,17 @@ void main() {
       container
           .read(todayProvider.notifier)
           .logLunch(LoggedMeal(dishId: 'ciorba', name: 'Ciorbă de burtă', portion: small, time: '13:20'));
+      await tester.pumpAndSettle();
+      // Already on Today: no confirm question, straight to the bread.
+      expect(find.text('Yes'), findsNothing);
+      expect(find.text('Your 13:20 photo is on lunch: ciorbă de burtă. One question: bread with the soup?'), findsOneWidget);
       await _tap(tester, find.text('1 slice'));
       expect(container.read(todayProvider).lunch!.portion.id, 'small');
     });
 
     testWidgets('"Yes, for 3" and "Just me tonight" answer with the pot from the household', (tester) async {
       await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Yes'));
       await _tap(tester, find.text('1 slice'));
       await _tap(tester, find.text('Yes, for 3'));
       expect(find.text('Pot for 3 it is. I kept Mihai at half a portion.'), findsOneWidget);
@@ -137,6 +169,7 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       await _open(tester, Routes.chat);
+      await _tap(tester, find.text('Yes'));
       await _tap(tester, find.text('1 slice'));
       await _tap(tester, find.text('Just me tonight'));
       expect(find.text('Then it is a pot for 1,5: you eat tonight, the rest is lunch tomorrow.'), findsOneWidget);
@@ -146,6 +179,7 @@ void main() {
       final container = await _open(tester, Routes.chat);
       container.read(householdProvider.notifier).more('mihai');
       await tester.pumpAndSettle();
+      await _tap(tester, find.text('Yes'));
       await _tap(tester, find.text('1 slice'));
       await _tap(tester, find.text('Yes, for 3,5'));
       expect(find.text('Pot for 3,5 it is. I kept Mihai at one portion.'), findsOneWidget);
@@ -246,12 +280,27 @@ void main() {
   });
 
   group('Safe', () {
-    testWidgets('Tell Ana sends a short note', (tester) async {
-      final container = await _open(tester, Routes.safe);
+    testWidgets('Tell Ana shows the note; the person sends it from their own messages', (tester) async {
+      final opened = <Uri>[];
+      final container = await _open(
+        tester,
+        Routes.safe,
+        overrides: [
+          dialerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return true;
+          }),
+        ],
+      );
       expect(find.text('No reminders until tomorrow. Nothing to log today.'), findsOneWidget);
       expect(find.text('Let Ana know?'), findsOneWidget);
       await _tap(tester, find.text('Tell Ana'));
-      expect(find.text('Ana got a short note. Nothing more is shared.'), findsOneWidget);
+      expect(find.text('A note for Ana'), findsOneWidget);
+      expect(find.text('You send it yourself. Nouri shares nothing.'), findsOneWidget);
+      expect(container.read(toldHouseholdProvider), isFalse);
+      await _tap(tester, find.text('Open my messages'));
+      expect(opened.single.scheme, 'sms');
+      expect(find.text('Your note to Ana is ready for you to send. Nouri sends nothing itself.'), findsOneWidget);
       expect(find.text('Tell Ana'), findsNothing);
       expect(container.read(toldHouseholdProvider), isTrue);
     });
@@ -264,18 +313,16 @@ void main() {
   });
 
   group('Me', () {
-    testWidgets('Numbers and Garmin switch on and off', (tester) async {
+    testWidgets('Numbers switches on and off; Garmin is shown as not connected', (tester) async {
       final container = await _open(tester, Routes.me);
       expect(_switchOn(tester, _row('Numbers')), isTrue);
       await _tap(tester, _row('Numbers'));
       expect(_switchOn(tester, _row('Numbers')), isFalse);
       expect(container.read(settingsProvider).numbers, isFalse);
 
-      await _tap(tester, _row('Garmin'));
-      expect(_switchOn(tester, _row('Garmin')), isFalse);
+      await tester.scrollUntilVisible(find.text('Garmin: not connected'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Connecting comes later and will ask first. Nothing is read now.'), findsOneWidget);
       expect(container.read(settingsProvider).garmin, isFalse);
-      await _tap(tester, _row('Garmin'));
-      expect(container.read(settingsProvider).garmin, isTrue);
     });
 
     testWidgets('Română switches the tab labels, English switches them back', (tester) async {
@@ -286,7 +333,7 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Today'), findsNothing);
-      expect(_toast('Română: the tab bar switches now. Full translation in the app.'), findsOneWidget);
+      expect(_toast('Română: the tab bar switches now. The rest of the app is still in English.'), findsOneWidget);
 
       await _tap(tester, find.text('English'));
       expect(find.text('Today'), findsOneWidget);
@@ -381,10 +428,20 @@ void main() {
       expect(find.text('Medicines'), findsOneWidget);
     });
 
-    testWidgets('Export my data confirms the export', (tester) async {
+    testWidgets('Export my data copies everything as text', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await _open(tester, Routes.me);
+      await _tap(tester, find.text('Numbers'));
       await _tap(tester, find.text('Export my data'));
-      expect(_toast('Export ready: nouri-date.json, 84 KB'), findsOneWidget);
+      await _tap(tester, find.text('Copy all as text'));
+      expect(_toast('Copied. Paste it into a note or an email to keep it.'), findsOneWidget);
+      expect(copied.single, contains('"nouri": "export"'));
+      expect(copied.single, contains('"settings"'));
     });
 
     testWidgets('Delete all my data asks first; Keep keeps it, Delete empties this phone', (tester) async {
@@ -429,18 +486,18 @@ void main() {
     testWidgets('steppers change each share and the pot', (tester) async {
       final container = await _open(tester, Routes.household);
       expect(find.text('Tocăniță de fasole for 3'), findsOneWidget);
-      await _tap(tester, find.bySemanticsLabel('More for You'));
+      await _tap(tester, find.bySemanticsLabel('Half a serving more in the pot (You)'));
       expect(find.text('2'), findsOneWidget);
       expect(find.text('Tocăniță de fasole for 3,5'), findsOneWidget);
-      expect(find.text("Tonight's recipe and the shopping list scale to 3,5 portions."), findsOneWidget);
+      expect(find.textContaining("Tonight's recipe and the shopping list scale to 3,5 portions."), findsOneWidget);
 
-      await _tap(tester, find.bySemanticsLabel('Less for Ana'));
+      await _tap(tester, find.bySemanticsLabel('Half a serving fewer in the pot (Ana)'));
       expect(container.read(householdProvider).firstWhere((m) => m.id == 'ana').portions, 0.5);
-      await _tap(tester, find.bySemanticsLabel('Less for Ana'));
+      await _tap(tester, find.bySemanticsLabel('Half a serving fewer in the pot (Ana)'));
       expect(container.read(householdProvider).firstWhere((m) => m.id == 'ana').portions, 0.5);
 
       for (var i = 0; i < 6; i++) {
-        await _tap(tester, find.bySemanticsLabel('More for Mihai'));
+        await _tap(tester, find.bySemanticsLabel('Half a serving more in the pot (Mihai)'));
       }
       expect(container.read(householdProvider).firstWhere((m) => m.id == 'mihai').portions, 3);
       expect(find.text('Tocăniță de fasole for 5,5'), findsOneWidget);

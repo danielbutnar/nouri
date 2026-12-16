@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../../design/design.dart';
 import '../today_log/log_demo.dart';
+import '../today_log/log_feedback.dart';
 import '../today_log/today_log_state.dart';
 import '../today_log/water_state.dart';
 
@@ -23,6 +25,10 @@ enum BreadAnswer {
   final String label;
 }
 
+/// Answers to "Put it on lunch?" (propose, then confirm: 0011 point 6;
+/// research/behaviour/02 S5).
+enum LunchAnswer { yes, somethingElse, notAMeal }
+
 /// Answers to "cooking for all of you?".
 enum CookingFor { everyone, justMe }
 
@@ -32,6 +38,7 @@ enum CookingFor { everyone, justMe }
 class ChatState {
   const ChatState({
     required this.date,
+    this.lunch,
     this.bread,
     this.cookingFor,
     this.sentCoffee = false,
@@ -41,6 +48,8 @@ class ChatState {
 
   final DateTime date;
 
+  /// Whether the photo goes on lunch. Asked first; nothing is logged before.
+  final LunchAnswer? lunch;
   final BreadAnswer? bread;
   final CookingFor? cookingFor;
   final bool sentCoffee;
@@ -52,6 +61,7 @@ class ChatState {
   final List<String> typed;
 
   ChatState copyWith({
+    LunchAnswer? lunch,
     BreadAnswer? bread,
     CookingFor? cookingFor,
     bool? sentCoffee,
@@ -59,6 +69,7 @@ class ChatState {
     List<String>? typed,
   }) => ChatState(
     date: date,
+    lunch: lunch ?? this.lunch,
     bread: bread ?? this.bread,
     cookingFor: cookingFor ?? this.cookingFor,
     sentCoffee: sentCoffee ?? this.sentCoffee,
@@ -82,15 +93,22 @@ abstract final class ChatDemo {
       'suggestion below. If you feel unwell or unsafe, call 112.';
 }
 
-/// Today's chat, version 2: `{"date": "2026-12-16", "bread": "oneSlice"?,
-/// "cookingFor": "everyone"?, "sentCoffee": false, "sentWater": false,
-/// "typed": ["..."]}`. Version 1 had no typed messages.
+/// Today's chat, version 3: `{"date": "2026-12-16", "lunch": "yes"?,
+/// "bread": "oneSlice"?, "cookingFor": "everyone"?, "sentCoffee": false,
+/// "sentWater": false, "typed": ["..."]}`. Version 1 had no typed
+/// messages; versions 1 and 2 logged the lunch with the bread answer, so a
+/// bread answer there means the lunch was put on.
 final chatRecord = RecordType<ChatState>(
   key: 'chat',
-  version: 2,
-  migrate: (data, from) => {...data, 'typed': <Object?>[]},
+  version: 3,
+  migrate: (data, from) => {
+    ...data,
+    if (from < 2) 'typed': <Object?>[],
+    if (data['bread'] != null) 'lunch': LunchAnswer.yes.name,
+  },
   encode: (chat) => {
     'date': isoDate(chat.date),
+    if (chat.lunch case final lunch?) 'lunch': lunch.name,
     if (chat.bread case final bread?) 'bread': bread.name,
     if (chat.cookingFor case final cookingFor?) 'cookingFor': cookingFor.name,
     'sentCoffee': chat.sentCoffee,
@@ -99,6 +117,10 @@ final chatRecord = RecordType<ChatState>(
   },
   decode: (data) => ChatState(
     date: parseIsoDate(data['date'] as String),
+    lunch: switch (data['lunch']) {
+      final String name => LunchAnswer.values.byName(name),
+      _ => null,
+    },
     bread: switch (data['bread']) {
       final String name => BreadAnswer.values.byName(name),
       _ => null,
@@ -126,28 +148,41 @@ class ChatController extends Notifier<ChatState> with PersistedNotifier<ChatStat
     return stored != null && stored.date == date ? stored : ChatState(date: date);
   }
 
-  /// Answers the bread question. The photo's lunch goes on Today if it is
-  /// not there yet.
-  void answerBread(BreadAnswer answer) {
-    final today = ref.read(todayProvider.notifier);
-    if (ref.read(todayProvider).lunch == null) {
+  /// Answers "Put it on lunch?". Only "Yes" logs the photo's lunch (if it
+  /// is not on Today yet), with Nouri's line back.
+  void answerLunch(LunchAnswer answer) {
+    if (answer == LunchAnswer.yes && ref.read(todayProvider).lunch == null) {
       final bowls = ref.read(repositoryProvider).bowls;
-      today.logLunch(
-        LoggedMeal(
-          dishId: LogDemo.photoDishId,
-          name: LogDemo.guesses.first,
-          portion: closestPortion(bowls, LogDemo.photoVolumeMl),
-          time: LogDemo.lunchTime,
-        ),
+      final meal = LoggedMeal(
+        dishId: LogDemo.photoDishId,
+        name: LogDemo.guesses.first,
+        portion: closestPortion(bowls, LogDemo.photoVolumeMl),
+        time: LogDemo.lunchTime,
+      );
+      final feedback = ref.read(logFeedbackProvider);
+      feedback.log(
+        log: () => ref.read(todayProvider.notifier).logLunch(meal),
+        added: 'Lunch added: ${meal.name}',
+        groups: feedback.dishGroups(LogDemo.photoDishId),
+        bottom: ToastOffset.page,
       );
     }
-    state = state.copyWith(bread: answer);
+    state = state.copyWith(lunch: answer);
   }
+
+  /// Answers the bread question (asked only once the lunch is on Today).
+  void answerBread(BreadAnswer answer) => state = state.copyWith(bread: answer);
 
   void answerCookingFor(CookingFor answer) => state = state.copyWith(cookingFor: answer);
 
   void sendCoffee() {
-    ref.read(todayProvider.notifier).addItems(const [ChatDemo.coffeeItem]);
+    ref
+        .read(logFeedbackProvider)
+        .log(
+          log: () => ref.read(todayProvider.notifier).addItems(const [ChatDemo.coffeeItem]),
+          added: 'Added: ${ChatDemo.coffeeItem.name}',
+          bottom: ToastOffset.page,
+        );
     state = state.copyWith(sentCoffee: true);
   }
 

@@ -16,6 +16,7 @@ import 'features/chat_me/me_screen.dart';
 import 'features/chat_me/safe_screen.dart';
 import 'features/chat_me/safety_state.dart';
 import 'features/food_prefs/food_screens.dart';
+import 'features/habits/habit_screen.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
 import 'features/onboarding/answers_screen.dart';
 import 'features/onboarding/profile_state.dart';
@@ -35,6 +36,7 @@ import 'features/today_log/camera_screen.dart';
 import 'features/today_log/guess_screen.dart';
 import 'features/today_log/learned_screen.dart';
 import 'features/today_log/portion_screen.dart';
+import 'features/today_log/recall_screen.dart';
 import 'features/today_log/today_screen.dart';
 import 'features/today_log/water_screen.dart';
 import 'shell/app_shell.dart';
@@ -76,6 +78,12 @@ abstract final class Routes {
 
   // Me › Reminders.
   static const reminders = '/reminders';
+
+  /// The current habit's plan builder; [cue] starts it ("feel tired").
+  static String habit({String? cue}) => cue == null ? '/habit' : '/habit?cue=${Uri.encodeQueryComponent(cue)}';
+
+  /// "Yesterday, roughly": a short recall of yesterday's meals.
+  static const recall = '/recall';
 
   // Food preferences (Me).
   static const food = '/food';
@@ -183,6 +191,8 @@ GoRouter createRouter({String initialLocation = Routes.today, Listenable? refres
     _page(Routes.stores, (_) => const StoresScreen()),
     _page(Routes.water, (_) => const WaterScreen()),
     _page(Routes.reminders, (_) => const RemindersScreen()),
+    _page('/habit', (state) => HabitScreen(cue: state.uri.queryParameters['cue'])),
+    _page(Routes.recall, (_) => const RecallScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),
     _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),
     _page('/food/group/:groupId', (state) => FoodGroupScreen(groupId: state.pathParameters['groupId']!)),

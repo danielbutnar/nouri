@@ -120,6 +120,37 @@ class _InlineTag extends StatelessWidget {
   }
 }
 
+/// A meal's details with "More than planned?" under them (audit X3): the
+/// person starts the lapse flow, never Nouri.
+class MealDetails extends StatelessWidget {
+  const MealDetails({super.key, required this.child, required this.onMoreThanPlanned});
+
+  final Widget child;
+  final VoidCallback onMoreThanPlanned;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: NouriSpace.x4,
+    children: [
+      child,
+      Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+          height: NouriSize.touch,
+          child: NouriTap(
+            onTap: onMoreThanPlanned,
+            child: Center(
+              widthFactor: 1,
+              child: Text('More than planned?', style: NouriText.label.copyWith(color: NouriColors.paprikaText)),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// Energy and protein as two range pills, with a note under them. Without
 /// pills when numbers are off (0002 #3) or when the dish's numbers have no
 /// source yet (example dishes): then the note says so plainly.
@@ -161,42 +192,86 @@ class RangeDetails extends StatelessWidget {
   }
 }
 
-/// A meal slot with nothing logged yet: dashed card with an Add button.
+/// A meal slot with nothing logged yet: a dashed card with three equal
+/// ways on (research/behaviour/02 S2, the capture ladder): a photo, Add
+/// (usuals, voice, barcode, typing) or Skip, which clears the card without
+/// comment. Neutral words: nothing reads as a pending task (0013 Q2).
 class EmptyMealCard extends StatelessWidget {
-  const EmptyMealCard({super.key, required this.eyebrow, required this.onAdd});
+  const EmptyMealCard({
+    super.key,
+    required this.eyebrow,
+    required this.onPhoto,
+    required this.onAdd,
+    required this.onSkip,
+  });
 
   final String eyebrow;
+  final VoidCallback onPhoto;
   final VoidCallback onAdd;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
     return NouriDashedCard(
       padding: const EdgeInsets.all(NouriSpace.x12),
-      child: Row(
-        spacing: NouriSpace.x16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x12,
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: NouriColors.fillMuted,
-              borderRadius: BorderRadius.circular(NouriRadius.thumb),
-            ),
-            alignment: Alignment.center,
-            child: const NouriIcon(NouriIcons.camera, size: 26, strokeWidth: 1.6, color: NouriColors.textMuted),
+          Row(
+            spacing: NouriSpace.x16,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: NouriColors.fillMuted,
+                  borderRadius: BorderRadius.circular(NouriRadius.thumb),
+                ),
+                alignment: Alignment.center,
+                child: const NouriIcon(NouriIcons.camera, size: 24, strokeWidth: 1.6, color: NouriColors.textMuted),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: NouriSpace.x2,
+                  children: [
+                    Eyebrow(eyebrow),
+                    Text(
+                      'Add it if you like. A photo is enough.',
+                      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: NouriSpace.x2,
-              children: [
-                Eyebrow(eyebrow),
-                Text('Not logged yet', style: NouriText.bodyStrong),
-                Text('A photo is enough', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
-              ],
-            ),
+          Row(
+            spacing: NouriSpace.x8,
+            children: [
+              Expanded(
+                child: NouriButton(label: 'Photo', onPressed: onPhoto, size: NouriButtonSize.small, expand: true),
+              ),
+              Expanded(
+                child: NouriButton(
+                  label: 'Add',
+                  variant: NouriButtonVariant.secondary,
+                  onPressed: onAdd,
+                  size: NouriButtonSize.small,
+                  expand: true,
+                ),
+              ),
+              Expanded(
+                child: NouriButton(
+                  label: 'Skip',
+                  variant: NouriButtonVariant.secondary,
+                  onPressed: onSkip,
+                  size: NouriButtonSize.small,
+                  expand: true,
+                ),
+              ),
+            ],
           ),
-          NouriButton(label: 'Add', onPressed: onAdd, size: NouriButtonSize.small, horizontalPadding: 20),
         ],
       ),
     );

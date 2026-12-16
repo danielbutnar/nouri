@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/format.dart';
 import '../../../design/design.dart';
 import '../shop_copy.dart';
 import 'grocery_thumb.dart';
@@ -78,6 +79,107 @@ class _CoveredRow extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Check at home (3) · up to +12 lei": what Nouri only assumes is at home,
+/// collapsed at the top, each with "Need it" and "Have it" (0013 Q6).
+class CheckAtHomeSection extends StatefulWidget {
+  const CheckAtHomeSection({
+    super.key,
+    required this.entries,
+    required this.upToBani,
+    required this.onNeed,
+    required this.onHave,
+  });
+
+  final List<ShoppingEntry> entries;
+
+  /// What they would add if none were at home; null without prices.
+  final int? upToBani;
+  final ValueChanged<ShoppingEntry> onNeed;
+  final ValueChanged<ShoppingEntry> onHave;
+
+  @override
+  State<CheckAtHomeSection> createState() => _CheckAtHomeSectionState();
+}
+
+class _CheckAtHomeSectionState extends State<CheckAtHomeSection> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final upTo = widget.upToBani;
+    return NouriCard(
+      padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            expanded: _open,
+            child: NouriTap(
+              onTap: () => setState(() => _open = !_open),
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Check at home (${widget.entries.length})${upTo == null || upTo == 0 ? '' : ' · up to +${formatLei(upTo)}'}',
+                        style: NouriText.bodyStrong.inButton,
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _open ? 0.5 : 0,
+                      duration: NouriDurations.short,
+                      child: const NouriIcon(NouriIcons.chevronDown, color: NouriColors.textMuted, strokeWidth: 1.75),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_open)
+            for (final entry in widget.entries) ...[
+              const CardDivider(),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+                child: Row(
+                  spacing: NouriSpace.x8,
+                  children: [
+                    GroceryThumb(line: entry.line, size: 40, background: NouriColors.fillMuted),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(entry.line.name, style: NouriText.bodyStrong),
+                          Text(
+                            coveredNote(entry.line),
+                            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    NouriButton(
+                      label: 'Need it',
+                      variant: NouriButtonVariant.secondary,
+                      size: NouriButtonSize.small,
+                      horizontalPadding: 12,
+                      onPressed: () => widget.onNeed(entry),
+                    ),
+                    NouriButton(
+                      label: 'Have it',
+                      size: NouriButtonSize.small,
+                      horizontalPadding: 12,
+                      onPressed: () => widget.onHave(entry),
+                    ),
+                  ],
+                ),
+              ),
+            ],
         ],
       ),
     );

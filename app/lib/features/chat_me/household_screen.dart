@@ -136,7 +136,7 @@ class _PotCard extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Eyebrow('Who eats'),
-                        SizedBox(width: 136, child: Center(child: Eyebrow('Portions'))),
+                        SizedBox(width: 136, child: Center(child: Eyebrow('Servings to cook'))),
                       ],
                     ),
                   ),
@@ -152,8 +152,11 @@ class _PotCard extends ConsumerWidget {
                             value: formatDecimal(member.portions),
                             valueWidth: 48,
                             iconSize: 14,
-                            decrementLabel: 'Less for ${member.name}',
-                            incrementLabel: 'More for ${member.name}',
+                            // Pot wording only: the cook sets the pot, each
+                            // adult's own log keeps their own portion (0014
+                            // decision 5); never "less" tied to a person.
+                            decrementLabel: 'Half a serving fewer in the pot (${member.name})',
+                            incrementLabel: 'Half a serving more in the pot (${member.name})',
                             onDecrement: () => controller.less(member.id),
                             onIncrement: () => controller.more(member.id),
                           ),
@@ -164,7 +167,8 @@ class _PotCard extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: NouriSpace.x8),
                     child: Text(
-                      "Tonight's recipe and the shopping list scale to $pot portions.",
+                      "Tonight's recipe and the shopping list scale to $pot portions. Only the pot changes: "
+                      'what each adult logs stays their own.',
                       style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
                     ),
                   ),
@@ -324,7 +328,7 @@ class _EaterCardState extends State<_EaterCard> {
                       ],
                     ),
                     Text(
-                      'Skips fish with bones and raw onion. Half an adult portion. '
+                      'Skips fish with bones and raw onion. Usually eats about half an adult serving. '
                       'Under-16s never see numbers or weights, only meals.',
                       style: NouriText.caption.copyWith(height: 1.5, color: NouriColors.textSecondary),
                     ),

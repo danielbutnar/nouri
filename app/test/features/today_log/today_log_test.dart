@@ -16,10 +16,22 @@ import '../../support/pump.dart';
 import '../../support/seed.dart';
 
 /// Scrolls [finder] into view only when it is off screen, then taps it.
+/// Targets under the floating Tell Nouri bar or a toast (the bottom 260 px) are
+/// scrolled up first too.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+  }
   final target = finder.first;
-  if (!(Offset.zero & phone).contains(tester.getCenter(target))) {
-    await tester.ensureVisible(target);
+  final center = tester.getCenter(target);
+  if (!(Offset.zero & Size(phone.width, phone.height - 260)).contains(center)) {
+    // Brought near the top, clear of the bar and of a toast above it.
+    final element = target.evaluate().single;
+    if (Scrollable.maybeOf(element) != null) {
+      await tester.runAsync(() => Scrollable.ensureVisible(element, alignment: 0.2));
+    } else {
+      await tester.ensureVisible(target);
+    }
     await tester.pumpAndSettle();
   }
   await tester.tap(target);
@@ -33,18 +45,24 @@ Future<void> tapLabel(WidgetTester tester, String label) => tapOn(tester, find.b
 /// The number on the water card.
 String water(WidgetTester tester) => tester.widget<WaterCard>(find.byType(WaterCard)).count;
 
+/// Scrolls Today until the water card is built and on screen.
+Future<void> showWater(WidgetTester tester) async {
+  await tester.scrollUntilVisible(find.byType(WaterCard), 200, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Today', () {
     testWidgets('Not today pauses prompts with a toast, and Undo brings the button back', (tester) async {
       await pumpRoute(tester, '/today');
       await tapText(tester, 'Not today');
-      expect(find.text('No prompts today. Nouri is back tomorrow morning.'), findsOneWidget);
-      expect(find.text('Prompts paused until tomorrow. Nouri stays quiet, nothing is lost.'), findsOneWidget);
+      expect(find.text('Logged as a rest day. No prompts until tomorrow.'), findsOneWidget);
+      expect(find.text('A rest day. It counts as a complete day; no prompts until tomorrow.'), findsOneWidget);
       expect(find.text('Not today'), findsNothing);
 
       await tapText(tester, 'Undo');
       expect(find.text('Not today'), findsOneWidget);
-      expect(find.textContaining('Prompts paused'), findsNothing);
+      expect(find.textContaining('A rest day'), findsNothing);
     });
 
     testWidgets("the hero shows tonight's dinner from the plan and opens its recipe", (tester) async {
@@ -83,6 +101,7 @@ void main() {
 
     testWidgets('water goes up and down by a glass against the range, never below 0', (tester) async {
       await pumpRoute(tester, '/today');
+      await showWater(tester);
       expect(water(tester), '5');
       // The demo profile is a man of 36 in the EU: 1,75 to 2 l of drinks.
       expect(find.text('of 7–8 glasses'), findsOneWidget);
@@ -103,6 +122,7 @@ void main() {
 
     testWidgets('the water card opens the water page, and back returns to Today', (tester) async {
       await pumpRoute(tester, '/today');
+      await showWater(tester);
       await tapOn(tester, find.text('WATER'));
       expect(find.byType(WaterScreen), findsOneWidget);
       await tapLabel(tester, 'Back');
@@ -128,7 +148,8 @@ void main() {
       await pumpRoute(tester, '/today/add');
       await tapText(tester, 'Un măr');
       expect(find.byType(AddSheet), findsNothing);
-      expect(find.text('Added: Un măr'), findsOneWidget);
+      // The one personal line back (audit T4): breakfast and this make today count.
+      expect(find.text('Added: Un măr. Second meal today, so today counts.'), findsOneWidget);
       expect(find.text('Snack · 13:40'), findsOneWidget);
     });
 
@@ -144,7 +165,7 @@ void main() {
       expect(find.text('Iaurt'), findsOneWidget);
       expect(find.text('Un măr'), findsOneWidget);
       expect(find.text('Snack · 13:40'), findsNWidgets(2));
-      expect(find.text('Added: Un măr'), findsOneWidget);
+      expect(find.text('Added: Un măr. Second meal today, so today counts.'), findsOneWidget);
     });
 
     testWidgets('Barcode shows the label match and adds it', (tester) async {
@@ -176,7 +197,7 @@ void main() {
       await pumpRoute(tester, '/plan/add');
       await tapText(tester, 'Zacuscă pe pâine');
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(find.text('Added: Zacuscă pe pâine'), findsOneWidget);
+      expect(find.text('Added: Zacuscă pe pâine. Second meal today, so today counts.'), findsOneWidget);
     });
 
     testWidgets('Close dismisses the sheet', (tester) async {
@@ -218,6 +239,8 @@ void main() {
 
       expect(find.byType(LearnedScreen), findsOneWidget);
       expect(find.textContaining('a small bowl is about 250 ml'), findsOneWidget);
+      // The first bowl is saved as the person's own, and the card says so plainly.
+      expect(find.text('Saved: your bowl holds about 250 ml (small bowl). You can change it in Me.'), findsOneWidget);
       expect(find.text('Small bowl · bread, extra smântână'), findsOneWidget);
 
       // Not right? goes back to the sizes, keeping the choice.
@@ -228,10 +251,10 @@ void main() {
       await tapText(tester, 'Back to Today');
 
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(find.text('Lunch added: Ciorbă rădăuțeană'), findsOneWidget);
+      expect(find.text('Lunch added: Ciorbă rădăuțeană. Second meal today, so today counts.'), findsOneWidget);
       expect(find.text('Just added'), findsOneWidget);
       expect(find.text('Usual bowl · from your photo · 13:20'), findsOneWidget);
-      expect(find.text('Not logged yet'), findsNothing);
+      expect(find.text('Add it if you like. A photo is enough.'), findsNothing);
 
       // The new lunch opens its ranges, scaled to the bowl by the engine.
       await tapText(tester, 'Ciorbă rădăuțeană');

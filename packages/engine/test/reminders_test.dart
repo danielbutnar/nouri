@@ -95,6 +95,17 @@ void main() {
       expect(schedule(settings: late).plannedFor(day0), isEmpty);
     });
 
+    test('a meal time stays early enough for its prompt to fall on the same day', () {
+      final late = const ReminderSettings().withMealMinute(CaptureSlot.dinner, 23 * 60 + 45);
+      expect(late.mealMinute(CaptureSlot.dinner), latestMealMinute);
+      expect(late.promptMinute(CaptureSlot.dinner), 24 * 60 - 1);
+      final stored = ReminderSettings.fromJson({
+        ...const ReminderSettings().toJson(),
+        'mealMinutes': {'dinner': 23 * 60 + 50},
+      });
+      expect(stored.promptMinute(CaptureSlot.dinner), lessThan(24 * 60));
+    });
+
     test('the person can move them, also within the day', () {
       final settings = const ReminderSettings().copyWith(quietStart: 13 * 60, quietEnd: 15 * 60);
       expect(settings.isQuiet(14 * 60), isTrue);
@@ -243,6 +254,25 @@ void main() {
         },
       );
       expect(schedule(state: old).offer(day0), isNull);
+    });
+
+    test('at the lowest level the easier offer keeps the settings (pause only)', () {
+      final state = ReminderState(
+        notToday: {
+          for (final k in [1, 4, 8, 12]) addDays(day0, -k),
+        },
+      );
+      const lowest = ReminderSettings(fewerDays: true);
+      final offer = schedule(state: state, settings: lowest).offer(day0)!;
+      expect(offer.kind, ReminderOfferKind.easier);
+      expect(offer.settings, lowest);
+      expect(
+        schedule(
+          state: state,
+          settings: const ReminderSettings(slots: {}),
+        ).offer(day0),
+        isNull,
+      );
     });
   });
 

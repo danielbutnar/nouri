@@ -14,7 +14,7 @@ const swapReasons = {
   'ovaz': 'Uses the yogurt you have',
   'omleta': 'Eggs already on the list',
   'zacusca': 'Jar at home, no cooking',
-  'papanasi': 'A treat, Sunday is fine',
+  'papanasi': 'A Sunday favourite',
   'pastrav': 'Fish counter, 30 min',
   'pui': 'Rice at home',
   'supa': 'Cheapest this week',

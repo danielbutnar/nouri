@@ -31,6 +31,9 @@ String formatDecimal(double value) {
 }
 
 /// "Wednesday 16 December".
+/// "Thursday".
+String weekdayName(DateTime date) => _weekdays[date.weekday - 1];
+
 String formatLongDate(DateTime date) => '${_weekdays[date.weekday - 1]} ${date.day} ${_months[date.month - 1]}';
 
 /// "Wed 16 Dec".

@@ -77,9 +77,12 @@ void main() {
     expect(_inLine('Orez bob lung', 'Recipes need 1,2 kg'), findsOneWidget);
     expect(_inLine('Orez bob lung', 'You have 500 g at home, subtracted'), findsOneWidget);
 
-    await reveal(tester, find.text('Covered at home'));
-    expect(find.text('Subtracted from the list'), findsOneWidget);
-    await reveal(tester, find.text('Ulei de floarea-soarelui'));
+    // What Nouri only assumes is at home waits, folded, for a check.
+    final check = find.text('Check at home (3) · up to +23,97 lei');
+    await reveal(tester, check);
+    expect(find.text('Need it'), findsNothing);
+    await tapOn(tester, check);
+    expect(find.text('Need it'), findsNWidgets(3));
     expect(find.text('You have 1 l; recipes need 300 ml'), findsOneWidget);
     expect(find.text('You have 1 kg; recipes need 400 g dry'), findsOneWidget);
     expect(find.text('You have 1 l; recipes need 150 ml'), findsOneWidget);
@@ -166,25 +169,31 @@ void main() {
     expect(_inLine('Orez bob lung', '1 kg bag'), findsOneWidget);
   });
 
-  testWidgets('"Ran out" in Covered at home puts the line on the list, "I have it" covers it again', (tester) async {
+  testWidgets('"Check at home": "Need it" puts a line on the list, "Have it" confirms it as covered', (tester) async {
     await pumpRoute(tester, Routes.shop);
+    await tapOn(tester, find.text('Check at home (3) · up to +23,97 lei'));
 
     for (final (name, price, count, total) in [
       ('Lapte 1,5%', '6,49 lei', 13, '159,16 lei'),
       ('Fasole albă', '7,99 lei', 14, '167,15 lei'),
-      ('Ulei de floarea-soarelui', '9,49 lei', 15, '176,64 lei'),
     ]) {
-      await tapOn(tester, find.bySemanticsLabel('Ran out: $name'));
+      await tapOn(tester, find.descendant(of: _checkRow(name), matching: find.text('Need it')));
       expect(_toast('$name added to the list'), findsOneWidget);
       expect(_inLine(name, price), findsOneWidget);
       expect(_inLine(name, 'Not at home, so the full amount is listed'), findsOneWidget);
       _expectTotals(left: count, leftLei: total, total: total);
       await _dismissToast(tester);
     }
-    // Nothing is covered any more, so the section goes.
-    expect(find.text('Covered at home'), findsNothing);
-    await reveal(tester, find.text('0 of 15 in the basket'));
-    expect(find.text('0 covered at home'), findsOneWidget);
+    expect(find.text('Check at home (1) · up to +9,49 lei'), findsOneWidget);
+
+    await tapOn(tester, find.descendant(of: _checkRow('Ulei de floarea-soarelui'), matching: find.text('Have it')));
+    expect(_toast('Ulei de floarea-soarelui covered at home'), findsOneWidget);
+    // Nothing is left to check, so the section goes; the confirmed line
+    // stays under "Covered at home" with its "Ran out".
+    expect(find.textContaining('Check at home'), findsNothing);
+    await reveal(tester, find.text('Covered at home'));
+    expect(find.bySemanticsLabel('Ran out: Ulei de floarea-soarelui'), findsOneWidget);
+    _expectTotals(left: 14, leftLei: '167,15 lei', total: '167,15 lei');
 
     await tapOn(tester, find.bySemanticsLabel('I have it: Lapte 1,5%'));
     expect(_toast('Lapte 1,5% covered at home'), findsOneWidget);
@@ -192,9 +201,6 @@ void main() {
       find.byType(ShopLine).evaluate().where((e) => (e.widget as ShopLine).entry.line.name == 'Lapte 1,5%'),
       isEmpty,
     );
-    await reveal(tester, find.text('Covered at home'));
-    expect(find.text('You have 1 l; recipes need 300 ml'), findsOneWidget);
-    _expectTotals(left: 14, leftLei: '170,15 lei', total: '170,15 lei');
   });
 
   testWidgets('meets the 44 px tap target and label guidelines', (tester) async {
@@ -210,3 +216,6 @@ void main() {
     handle.dispose();
   });
 }
+
+/// The row for [name] inside "Check at home".
+Finder _checkRow(String name) => find.ancestor(of: find.text(name), matching: find.byType(Row)).first;

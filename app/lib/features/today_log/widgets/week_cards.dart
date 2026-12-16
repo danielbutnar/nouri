@@ -1,20 +1,33 @@
 import 'dart:math' as math;
 
+import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
 
-/// "This week": a ring of seven days and how many were good.
-class GoodDaysCard extends StatelessWidget {
-  const GoodDaysCard({super.key, required this.week});
+/// "This week": a ring of seven days and how many counted (0012: a day
+/// counts at 2 eating occasions, any way they were logged). Rest days
+/// ("Not today") show as their own mark; days that did not count are a
+/// neutral fill, never a failure colour (research/behaviour/01 S4, S8).
+class WeekCard extends StatelessWidget {
+  const WeekCard({super.key, required this.week, required this.gated});
 
-  /// One entry per day: true good, false not, null still open.
-  final List<bool?> week;
+  /// One mark per day, oldest first; the last is today.
+  final List<DayMark> week;
+
+  /// The eating-disorder or under-18 gate: no completeness wording (0012 §1).
+  final bool gated;
 
   @override
   Widget build(BuildContext context) {
-    final good = week.where((day) => day == true).length;
+    final counted = week.where((day) => day == DayMark.counted).length;
+    final rest = week.where((day) => day == DayMark.rest).length;
+    final caption = [
+      if (!gated) 'A day counts when 2 meals are logged, any way: a photo, a usual, one tap.',
+      if (rest > 0) rest == 1 ? 'One rest day: a complete day too.' : '$rest rest days: complete days too.',
+      if (week.last == DayMark.open) 'Today is still open.',
+    ].join(' ');
     return NouriCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
       child: Row(
@@ -22,19 +35,17 @@ class GoodDaysCard extends StatelessWidget {
         children: [
           Semantics(
             image: true,
-            label: '$good of ${week.length} good days',
-            child: CustomPaint(size: const Size.square(88), painter: _WeekRingPainter(week, '$good/${week.length}')),
+            label: '$counted of ${week.length} days counted${rest > 0 ? ', $rest rest' : ''}',
+            child: CustomPaint(size: const Size.square(88), painter: _WeekRingPainter(week, '$counted/${week.length}')),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: NouriSpace.x4,
               children: [
-                Text('$good good days', style: NouriText.title),
-                Text(
-                  'A good day is three meals you felt fine about. Today is still open.',
-                  style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.textMuted),
-                ),
+                Text('$counted of ${week.length} days counted', style: NouriText.title),
+                if (caption.isNotEmpty)
+                  Text(caption, style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.textMuted)),
               ],
             ),
           ),
@@ -46,10 +57,11 @@ class GoodDaysCard extends StatelessWidget {
 
 /// Seven 8 px arcs on a 36 px radius with 4 px gaps (mockup: dasharray
 /// 28.3 197.9, offset 32.3 per day, from 12 o'clock), and the count inside.
+/// A rest day is a light olive arc with a small dot on it.
 class _WeekRingPainter extends CustomPainter {
   _WeekRingPainter(this.week, this.label);
 
-  final List<bool?> week;
+  final List<DayMark> week;
   final String label;
 
   static const _radius = 36.0;
@@ -58,17 +70,28 @@ class _WeekRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: _radius);
+    final center = size.center(Offset.zero);
+    final rect = Rect.fromCircle(center: center, radius: _radius);
     for (var i = 0; i < week.length; i++) {
+      final start = -math.pi / 2 + i * _pitch / _radius;
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 8
         ..color = switch (week[i]) {
-          true => NouriColors.olive,
-          false => NouriColors.imageWell,
-          null => NouriColors.outline,
+          DayMark.counted => NouriColors.olive,
+          DayMark.rest => NouriColors.oliveTint,
+          DayMark.quiet => NouriColors.imageWell,
+          DayMark.open => NouriColors.outline,
         };
-      canvas.drawArc(rect, -math.pi / 2 + i * _pitch / _radius, _arc / _radius, false, paint);
+      canvas.drawArc(rect, start, _arc / _radius, false, paint);
+      if (week[i] == DayMark.rest) {
+        final middle = start + _arc / _radius / 2;
+        canvas.drawCircle(
+          center + Offset(math.cos(middle), math.sin(middle)) * _radius,
+          2,
+          Paint()..color = NouriColors.oliveDeep,
+        );
+      }
     }
     final text = TextPainter(
       text: TextSpan(text: label, style: NouriText.title.copyWith(fontSize: 24, height: 1)),
@@ -81,26 +104,6 @@ class _WeekRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WeekRingPainter old) => old.label != label || !listEquals(old.week, week);
-}
-
-/// A small card in the two-column grid under "This week".
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.eyebrow, required this.children});
-
-  final String eyebrow;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return NouriCard(
-      padding: const EdgeInsets.all(NouriSpace.x16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: NouriSpace.x8,
-        children: [Eyebrow(eyebrow), ...children],
-      ),
-    );
-  }
 }
 
 /// A big serif number with a small unit after it, on one baseline.
@@ -242,25 +245,6 @@ class _WaterButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Steps and activity from Garmin.
-class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key, required this.steps, required this.note});
-
-  final String steps;
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
-    return _StatCard(
-      eyebrow: 'Activity',
-      children: [
-        _BigNumber(steps, 'steps'),
-        Text(note, style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.textMuted)),
-      ],
     );
   }
 }

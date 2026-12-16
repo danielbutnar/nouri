@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../voice/dictation.dart';
+import 'log_feedback.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
 import 'widgets/add_parts.dart';
@@ -30,16 +31,38 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   void dispose() {
     _typed.dispose();
     _said.dispose();
+    _field.dispose();
     super.dispose();
   }
 
+  /// Items the person took out of a result with ×, by mode (audit A1:
+  /// "here's what I understood", editable before anything is saved).
+  final _removed = <AddMode, Set<int>>{};
+
+  /// The text field to send "Change" to.
+  final _field = FocusNode();
+
   void _toggle(AddMode mode) => setState(() => _mode = _mode == mode ? null : mode);
 
-  /// Adds [items] to today, closes the sheet on Today and names the last item.
+  /// Adds [items] to today, closes the sheet on Today and names the last
+  /// item, with Nouri's one line back (log_feedback.dart).
   void _add(List<LoggedItem> items) {
-    ref.read(todayProvider.notifier).addItems(items);
+    if (items.isEmpty) return;
+    ref
+        .read(logFeedbackProvider)
+        .log(log: () => ref.read(todayProvider.notifier).addItems(items), added: 'Added: ${items.last.name}');
     context.go(Routes.today);
-    ref.read(toastProvider.notifier).show('Added: ${items.last.name}', bottom: ToastOffset.today);
+  }
+
+  List<LoggedItem> _kept(AddMode mode) => [
+    for (final (i, item) in LogDemo.results[mode]!.items.indexed)
+      if (!(_removed[mode]?.contains(i) ?? false)) item,
+  ];
+
+  /// Whether [text] is part of the demo's [phrase].
+  static bool _demoWords(String text, String phrase) {
+    final words = text.trim().toLowerCase();
+    return words.isNotEmpty && phrase.toLowerCase().contains(words);
   }
 
   void _takePhoto() {
@@ -67,24 +90,47 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               ),
           ],
         ),
-        if (mode == null)
-          UsualsGrid(usuals: LogDemo.usuals, onAdd: (item) => _add([item]))
-        else
-          ModeResult(
-            result: LogDemo.results[mode]!,
-            input: switch (mode) {
-              AddMode.type => TypedInput(controller: _typed),
-              AddMode.say => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: NouriSpace.x12,
-                children: [
-                  const DictationHint(),
-                  TypedInput(controller: _said, label: 'Say what you ate'),
-                ],
-              ),
-              AddMode.scan => null,
-            },
-            onAdd: () => _add(LogDemo.results[mode]!.items),
+        if (mode == null) ...[
+          UsualsGrid(usuals: LogDemo.usuals, onAdd: (item) => _add([item])),
+          // Yesterday's meals, remembered roughly (audit A3).
+          NouriButton(
+            label: 'Add yesterday, roughly',
+            variant: NouriButtonVariant.secondary,
+            size: NouriButtonSize.medium,
+            expand: true,
+            onPressed: () => context.pushReplacement(Routes.recall),
+          ),
+        ] else
+          ListenableBuilder(
+            listenable: Listenable.merge([_typed, _said]),
+            builder: (context, _) => ModeResult(
+              result: LogDemo.results[mode]!,
+              // Only the demo's own words, or a start of them, have a match:
+              // nothing parses text yet.
+              matched: switch (mode) {
+                AddMode.type => _demoWords(_typed.text, LogDemo.typedExample),
+                AddMode.say => _demoWords(_said.text, LogDemo.results[AddMode.say]!.label),
+                AddMode.scan => true,
+              },
+              input: switch (mode) {
+                AddMode.type => TypedInput(controller: _typed, focusNode: _field),
+                AddMode.say => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: NouriSpace.x12,
+                  children: [
+                    const DictationHint(),
+                    TypedInput(controller: _said, label: 'Say what you ate', focusNode: _field),
+                  ],
+                ),
+                AddMode.scan => null,
+              },
+              items: _kept(mode),
+              onRemove: (item) =>
+                  setState(() => (_removed[mode] ??= {}).add(LogDemo.results[mode]!.items.indexOf(item))),
+              changeLabel: mode == AddMode.scan ? 'Not this? Type it' : 'Change',
+              onChange: () => mode == AddMode.scan ? setState(() => _mode = AddMode.type) : _field.requestFocus(),
+              onAdd: () => _add(_kept(mode)),
+            ),
           ),
       ],
     );

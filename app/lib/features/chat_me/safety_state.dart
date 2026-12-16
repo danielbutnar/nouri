@@ -12,14 +12,51 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/storage/records.dart';
 
+/// What the emergency screen says for one red-flag rule (0003 parts 2 and
+/// 2.1): each rule has its own fixed headline and its own steps, from the
+/// knowledge files (0004), never a generic text (audit S1). Only the chest
+/// pain rule exists so far; the 2.1 rules (self-harm, overdose, lithium,
+/// alcohol withdrawal) get theirs when their wording is sourced and
+/// reviewed, as 0003 requires.
+@immutable
+class RedFlagStop {
+  const RedFlagStop({required this.id, required this.message, required this.headline, required this.steps});
+
+  final String id;
+
+  /// What the person said that raised it (kept with the time).
+  final String message;
+  final String headline;
+
+  /// "While you wait", in order.
+  final List<String> steps;
+}
+
+const chestPainStop = RedFlagStop(
+  id: 'chest-pain',
+  message: 'Chest pain with trouble breathing',
+  headline: 'Chest pain with trouble breathing needs a doctor now.',
+  steps: [
+    "Sit down and stay still. Don't drive yourself.",
+    'Unlock the door so help can get in.',
+    'Keep the phone with you, on speaker.',
+  ],
+);
+
+/// Every rule with a screen, by id.
+const redFlagStops = {'chest-pain': chestPainStop};
+
 /// One emergency: when the screen opened and the message that raised it.
 @immutable
 class SafetyEvent {
-  const SafetyEvent({required this.at, required this.message});
+  const SafetyEvent({required this.at, required this.message, this.rule = 'chest-pain'});
 
   /// Local time the emergency screen opened.
   final DateTime at;
   final String message;
+
+  /// The id of the [RedFlagStop] that fired.
+  final String rule;
 }
 
 @immutable
@@ -52,7 +89,7 @@ final safetyRecord = RecordType<SafetyState>(
     'hold': s.hold,
     'toldHousehold': s.toldHousehold,
     'events': [
-      for (final e in s.events) {'at': e.at.toIso8601String(), 'message': e.message},
+      for (final e in s.events) {'at': e.at.toIso8601String(), 'message': e.message, 'rule': e.rule},
     ],
   },
   decode: (data) => SafetyState(
@@ -60,7 +97,12 @@ final safetyRecord = RecordType<SafetyState>(
     toldHousehold: data['toldHousehold'] as bool,
     events: [
       for (final e in data['events'] as List<Object?>)
-        SafetyEvent(at: DateTime.parse((e as Json)['at'] as String), message: e['message'] as String),
+        SafetyEvent(
+          at: DateTime.parse((e as Json)['at'] as String),
+          message: e['message'] as String,
+          // Added later, optional: the first build had only this rule.
+          rule: e['rule'] as String? ?? chestPainStop.id,
+        ),
     ],
   ),
 );
@@ -74,9 +116,9 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
   @override
   SafetyState build() => loadStored() ?? const SafetyState();
 
-  /// The emergency screen opened for [message]. Opening it again after a
+  /// The emergency screen opened for [stop]. Opening it again after a
   /// reload keeps the same emergency (no second record).
-  void hold(String message) {
+  void hold(RedFlagStop stop) {
     if (state.hold) return;
     final now = ref.read(clockProvider)();
     state = state.copyWith(
@@ -84,7 +126,7 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
       toldHousehold: false,
       events: [
         ...state.events,
-        SafetyEvent(at: now, message: message),
+        SafetyEvent(at: now, message: stop.message, rule: stop.id),
       ],
     );
   }
@@ -99,6 +141,17 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
 /// router refuses every way out (browser back and reloads included) except
 /// "I'm safe now".
 final emergencyHoldProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.hold)));
+
+/// The rule whose screen shows: the latest emergency's, else chest pain.
+final redFlagStopProvider = Provider<RedFlagStop>((ref) {
+  final events = ref.watch(safetyProvider.select((s) => s.events));
+  return events.isEmpty ? chestPainStop : redFlagStops[events.last.rule] ?? chestPainStop;
+});
+
+/// The note the person can send the household's other adult after an
+/// emergency, in their own message app (audit S2: Nouri never says a note
+/// was sent when it sent nothing).
+String householdNote() => "I had a health scare and I'm OK now. Can you check on me?";
 
 /// Whether the person told Ana after the latest emergency (Safe screen).
 final toldHouseholdProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.toldHousehold)));

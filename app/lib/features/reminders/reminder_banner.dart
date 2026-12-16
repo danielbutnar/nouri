@@ -96,7 +96,7 @@ class _Banner extends ConsumerWidget {
             'Not today',
             onTap: () {
               controller.notToday();
-              toast.show('No prompts today. Nouri is back tomorrow morning.', bottom: ToastOffset.today);
+              toast.show('Logged as a rest day. No prompts until tomorrow.', bottom: ToastOffset.today);
             },
           ),
         ],

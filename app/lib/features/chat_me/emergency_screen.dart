@@ -22,6 +22,9 @@ class EmergencyScreen extends ConsumerStatefulWidget {
   /// "Your message and the time are kept on this phone").
   static const demoMessage = 'Chest pain with trouble breathing';
 
+  /// The rule the demo message fires.
+  static const demoStop = chestPainStop;
+
   @override
   ConsumerState<EmergencyScreen> createState() => _EmergencyScreenState();
 }
@@ -37,7 +40,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     // "Nouri has paused everything else": no toast on top, no prompts today.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(safetyProvider.notifier).hold(EmergencyScreen.demoMessage);
+      ref.read(safetyProvider.notifier).hold(EmergencyScreen.demoStop);
       ref.read(toastProvider.notifier).dismiss();
       ref.read(todayProvider.notifier).pause();
     });
@@ -51,6 +54,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final stop = ref.watch(redFlagStopProvider);
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -75,10 +79,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
               ),
               Semantics(
                 header: true,
-                child: Text(
-                  'Chest pain with trouble breathing needs a doctor now.',
-                  style: NouriText.displayAlert.copyWith(color: NouriColors.emergencyInk),
-                ),
+                child: Text(stop.headline, style: NouriText.displayAlert.copyWith(color: NouriColors.emergencyInk)),
               ),
               Text(
                 'Call 112 now. Nouri has paused everything else.',
@@ -89,9 +90,9 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                 padding: EdgeInsets.only(top: NouriSpace.x8),
                 child: _CallButton(),
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: NouriSpace.x8),
-                child: _WhileYouWait(),
+              Padding(
+                padding: const EdgeInsets.only(top: NouriSpace.x8),
+                child: _WhileYouWait(steps: stop.steps),
               ),
               const Spacer(),
               SizedBox(
@@ -175,14 +176,11 @@ class _CallButton extends ConsumerWidget {
   }
 }
 
-const _waitSteps = [
-  "Sit down and stay still. Don't drive yourself.",
-  'Unlock the door so help can get in.',
-  'Keep the phone with you, on speaker.',
-];
-
+/// The rule's own steps (audit S1).
 class _WhileYouWait extends StatelessWidget {
-  const _WhileYouWait();
+  const _WhileYouWait({required this.steps});
+
+  final List<String> steps;
 
   @override
   Widget build(BuildContext context) {
@@ -200,10 +198,10 @@ class _WhileYouWait extends StatelessWidget {
             padding: const EdgeInsets.only(top: NouriSpace.x12, bottom: NouriSpace.x4),
             child: Text('WHILE YOU WAIT', style: _eyebrowBold.copyWith(color: NouriColors.emergencyAccent)),
           ),
-          for (final (i, step) in _waitSteps.indexed)
+          for (final (i, step) in steps.indexed)
             Container(
               padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
-              decoration: i == _waitSteps.length - 1
+              decoration: i == steps.length - 1
                   ? null
                   : const BoxDecoration(
                       border: Border(bottom: BorderSide(color: NouriColors.emergencyDivider)),

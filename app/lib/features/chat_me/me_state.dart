@@ -33,7 +33,8 @@ class Settings {
     this.store = Store.lidl,
     this.stores = defaultStores,
     required this.usualBowl,
-    this.garmin = true,
+    this.bowlLearned = false,
+    this.garmin = false,
   });
 
   /// kcal and protein ranges on cards, one tap down.
@@ -57,7 +58,14 @@ class Settings {
   /// Id of the bowl Nouri learned from photos (`small`, `usual`, `large`).
   final String usualBowl;
 
-  /// Garmin steps and activity on Today.
+  /// Whether [usualBowl] was confirmed: by the first photo's bowl, or in
+  /// Me. Until then it is only Nouri's reading of a photo, and the photo
+  /// flow asks the size; after it, the flow starts from this bowl and skips
+  /// the size step when Nouri is fairly sure (audit P1, M5).
+  final bool bowlLearned;
+
+  /// Kept from earlier versions; no Garmin connection exists yet, so
+  /// nothing reads it and Me says so (audit M4). Off.
   final bool garmin;
 
   Settings copyWith({
@@ -68,6 +76,7 @@ class Settings {
     Store? store,
     List<Store>? stores,
     String? usualBowl,
+    bool? bowlLearned,
     bool? garmin,
   }) => Settings(
     numbers: numbers ?? this.numbers,
@@ -77,6 +86,7 @@ class Settings {
     store: store ?? this.store,
     stores: stores ?? this.stores,
     usualBowl: usualBowl ?? this.usualBowl,
+    bowlLearned: bowlLearned ?? this.bowlLearned,
     garmin: garmin ?? this.garmin,
   );
 }
@@ -102,6 +112,7 @@ final settingsRecord = RecordType<Settings>(
     'store': s.store.name,
     'stores': [for (final store in s.stores) store.name],
     'usualBowl': s.usualBowl,
+    'bowlLearned': s.bowlLearned,
     'garmin': s.garmin,
   },
   decode: (data) => Settings(
@@ -112,6 +123,8 @@ final settingsRecord = RecordType<Settings>(
     store: Store.values.byName(data['store'] as String),
     stores: _readStores(data['stores'] as List<Object?>, Store.values.byName(data['store'] as String)),
     usualBowl: data['usualBowl'] as String,
+    // Added later, optional: a record without it has not learned a bowl.
+    bowlLearned: data['bowlLearned'] as bool? ?? false,
     garmin: data['garmin'] as bool,
   ),
 );
@@ -187,7 +200,13 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
     state = state.copyWith(stores: List.unmodifiable(order));
   }
 
-  void setUsualBowl(String id) => state = state.copyWith(usualBowl: id);
+  /// The person sets their bowl in Me: from now on it is known.
+  void setUsualBowl(String id) => state = state.copyWith(usualBowl: id, bowlLearned: true);
 
-  void toggleGarmin() => state = state.copyWith(garmin: !state.garmin);
+  /// The first photo's confirmed bowl becomes the person's bowl. Later
+  /// photos with another size change only that meal.
+  void learnBowl(String id) {
+    if (state.bowlLearned) return;
+    state = state.copyWith(usualBowl: id, bowlLearned: true);
+  }
 }

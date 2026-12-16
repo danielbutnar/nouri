@@ -37,6 +37,19 @@ class ShopScreen extends ConsumerWidget {
       toast(storeToast(ref.read(shoppingSummaryProvider)));
     }
 
+    final haveIt = ref.watch(shopChoicesProvider.select((c) => c.haveIt));
+    final store = ref.watch(settingsProvider.select((s) => s.store));
+    final toCheck = [
+      for (final e in summary.covered)
+        if (!haveIt.contains(e.line.id)) e,
+    ];
+    final checked = [
+      for (final e in summary.covered)
+        if (haveIt.contains(e.line.id)) e,
+    ];
+    final prices = [for (final e in toCheck) ranOutPriceBani(e.line, store)];
+    final upTo = prices.any((p) => p != null) ? totalBani([for (final p in prices) ?p]) : null;
+
     void toggleHome(ShoppingEntry entry) {
       controller.toggleRanOut(entry.line.id);
       toast(entry.ranOut ? '${entry.line.name} covered at home' : '${entry.line.name} added to the list');
@@ -61,6 +74,22 @@ class ShopScreen extends ConsumerWidget {
               top: NouriSpace.x16,
               child: _BasketProgress(summary: summary),
             ),
+            if (toCheck.isNotEmpty)
+              _Section(
+                top: NouriSpace.x16,
+                child: CheckAtHomeSection(
+                  entries: toCheck,
+                  upToBani: upTo,
+                  onNeed: (entry) {
+                    controller.needIt(entry.line.id);
+                    toast('${entry.line.name} added to the list');
+                  },
+                  onHave: (entry) {
+                    controller.confirmHave(entry.line.id);
+                    toast('${entry.line.name} covered at home');
+                  },
+                ),
+              ),
             for (final MapEntry(key: aisle, value: entries) in byAisle.entries)
               _Section(
                 top: NouriSpace.x24,
@@ -72,10 +101,10 @@ class ShopScreen extends ConsumerWidget {
                   onToggleHome: toggleHome,
                 ),
               ),
-            if (summary.covered.isNotEmpty)
+            if (checked.isNotEmpty)
               _Section(
                 top: NouriSpace.x24,
-                child: CoveredSection(entries: summary.covered, onRanOut: toggleHome),
+                child: CoveredSection(entries: checked, onRanOut: toggleHome),
               ),
             const SizedBox(height: 112),
           ],

@@ -116,15 +116,25 @@ class _OfferCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(reminderRecordProvider.notifier);
     final toast = ref.read(toastProvider.notifier);
+    final schedule = ref.watch(reminderScheduleProvider);
+    // Under the safety gate nothing mentions completeness or counted days
+    // (0012 section 1).
+    final gated = schedule.context.gated;
+    // An easier offer with nothing easier left offers only the pause.
+    final canAccept = offer.kind != ReminderOfferKind.easier || offer.settings != schedule.settings;
     final (text, yes, no) = switch (offer.kind) {
       ReminderOfferKind.stepDown => (
-        "You've been logging on your own most days for three weeks. Fewer reminders?",
+        gated
+            ? 'Fewer reminders? You can change it back any time.'
+            : "You've been logging on your own most days for three weeks. Fewer reminders?",
         'Fewer reminders',
         'Keep them',
       ),
       ReminderOfferKind.stepUp => ('Reminders back as they were before?', 'Yes, back', 'No, thanks'),
       ReminderOfferKind.easier => (
-        'Quite a few rest days lately. Want Nouri to ask less for a while?',
+        canAccept
+            ? 'Quite a few rest days lately. Want Nouri to ask less for a while, or pause for a week?'
+            : 'Quite a few rest days lately. Want Nouri to pause reminders for a week?',
         'Ask less',
         'Keep as is',
       ),
@@ -134,14 +144,24 @@ class _OfferCard extends ConsumerWidget {
       child: _PromptCard(
         text: text,
         actions: [
-          (
-            yes,
-            true,
-            () {
-              controller.accept(offer);
-              toast.show('Done. You can change it here any time.', bottom: ToastOffset.page);
-            },
-          ),
+          if (canAccept)
+            (
+              yes,
+              true,
+              () {
+                controller.accept(offer);
+                toast.show('Done. You can change it here any time.', bottom: ToastOffset.page);
+              },
+            ),
+          if (offer.kind == ReminderOfferKind.easier)
+            (
+              'Pause a week',
+              !canAccept,
+              () {
+                controller.pauseFromOffer(7);
+                toast.show('Reminders paused for a week.', bottom: ToastOffset.page);
+              },
+            ),
           (no, false, controller.decline),
         ],
       ),

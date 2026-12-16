@@ -141,12 +141,14 @@ void main() {
 
     test('chat: answers and sent messages', () {
       reload().read(chatProvider.notifier)
+        ..answerLunch(LunchAnswer.yes)
         ..answerBread(BreadAnswer.twoSlices)
         ..answerCookingFor(CookingFor.justMe)
         ..sendCoffee()
         ..sendWater();
       final app = reload();
       final chat = app.read(chatProvider);
+      expect(chat.lunch, LunchAnswer.yes);
       expect(chat.bread, BreadAnswer.twoSlices);
       expect(chat.cookingFor, CookingFor.justMe);
       expect(chat.sentCoffee, isTrue);
@@ -198,8 +200,7 @@ void main() {
         ..moreReminders()
         ..moreReminders()
         ..setStore(Store.kaufland)
-        ..setUsualBowl('small')
-        ..toggleGarmin();
+        ..setUsualBowl('small');
       final settings = reload().read(settingsProvider);
       expect(settings.numbers, isFalse);
       expect(settings.language, Language.romanian);
@@ -208,7 +209,8 @@ void main() {
       expect(settings.store, Store.kaufland);
       expect(settings.stores, defaultStores);
       expect(settings.usualBowl, 'small');
-      expect(settings.garmin, isFalse);
+      expect(settings.bowlLearned, isTrue, reason: 'a bowl chosen in Me is not overwritten by the next photo');
+      expect(settings.garmin, isFalse, reason: 'nothing connects Garmin yet');
     });
 
     test('household: shares and who sees the plan, on top of the seed members', () {
@@ -227,11 +229,11 @@ void main() {
 
   group('safety state (0003)', () {
     test('an emergency hold survives a reload until "I\'m safe now"', () {
-      reload().read(safetyProvider.notifier).hold('Chest pain with trouble breathing');
+      reload().read(safetyProvider.notifier).hold(chestPainStop);
       final again = reload();
       expect(again.read(emergencyHoldProvider), isTrue);
       // Opening the emergency screen again after the reload is the same emergency.
-      again.read(safetyProvider.notifier).hold('Chest pain with trouble breathing');
+      again.read(safetyProvider.notifier).hold(chestPainStop);
       expect(again.read(safetyProvider).events, hasLength(1));
       expect(again.read(safetyProvider).events.single.at, demoNow);
 
@@ -242,19 +244,19 @@ void main() {
     test('telling the household is kept, and a new emergency asks again', () {
       final app = reload();
       app.read(safetyProvider.notifier)
-        ..hold('first')
+        ..hold(_stop('first'))
         ..release()
         ..tellHousehold();
       expect(reload().read(toldHouseholdProvider), isTrue);
 
       final next = reload();
-      next.read(safetyProvider.notifier).hold('second');
+      next.read(safetyProvider.notifier).hold(_stop('second'));
       expect(next.read(toldHouseholdProvider), isFalse);
       expect([for (final e in reload().read(safetyProvider).events) e.message], ['first', 'second']);
     });
 
     test('the emergency hold does not end with the day', () {
-      reload().read(safetyProvider.notifier).hold('red flag');
+      reload().read(safetyProvider.notifier).hold(chestPainStop);
       clock.now = DateTime(2026, 12, 17, 7);
       expect(reload().read(emergencyHoldProvider), isTrue);
     });
@@ -490,3 +492,11 @@ void main() {
     });
   });
 }
+
+/// A stop like the chest-pain one, raised by [message].
+RedFlagStop _stop(String message) => RedFlagStop(
+  id: chestPainStop.id,
+  message: message,
+  headline: chestPainStop.headline,
+  steps: chestPainStop.steps,
+);

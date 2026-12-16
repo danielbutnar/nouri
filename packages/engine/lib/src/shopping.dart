@@ -118,6 +118,15 @@ int linePriceBani(PackChoice choice, Store store) {
 /// lines not yet in the basket, the amount left to buy.
 int totalBani(Iterable<int> linePrices) => linePrices.fold(0, (sum, bani) => sum + bani);
 
+/// What [line] would add to the bill at [store] if what is at home turned
+/// out not to be there: the whole need bought. Null when [store] has no
+/// price for it. For the "Check at home · up to +12 lei" line (0013 Q6).
+int? ranOutPriceBani(ShoppingLine line, Store store) {
+  if (!hasPriceIn(line, store)) return null;
+  final choice = choosePacks(line, store, useHome: false);
+  return choice == null ? 0 : linePriceBani(choice, store);
+}
+
 /// One line of a priced shopping list.
 class ShoppingEntry {
   const ShoppingEntry({required this.line, required this.choice, required this.priceBani, required this.ranOut});

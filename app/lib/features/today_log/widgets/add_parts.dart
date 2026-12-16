@@ -162,15 +162,39 @@ class _UsualTile extends StatelessWidget {
   }
 }
 
-/// What Nouri heard, scanned or matched, with "Add to today".
+/// What Nouri heard, scanned or matched, with "Add to today". Each item it
+/// understood is a chip with × , and "Change" goes back to the words, so a
+/// parse is confirmed before anything is saved (research/behaviour/02 S5;
+/// 0011 point 6: propose, confirm).
 class ModeResult extends StatelessWidget {
-  const ModeResult({super.key, required this.result, required this.onAdd, this.input});
+  const ModeResult({
+    super.key,
+    required this.result,
+    required this.onAdd,
+    required this.items,
+    required this.onRemove,
+    required this.changeLabel,
+    required this.onChange,
+    this.input,
+    this.matched = true,
+  });
 
   final LogSuggestion result;
   final VoidCallback onAdd;
 
-  /// The text field for "Type it".
+  /// The items still in the result (the person can take some out).
+  final List<LoggedItem> items;
+  final ValueChanged<LoggedItem> onRemove;
+  final String changeLabel;
+  final VoidCallback onChange;
+
+  /// The text field for "Type it" and "Say it".
   final Widget? input;
+
+  /// False once the person's own words replace the demo's: nothing reads
+  /// them yet, so no match and no "Add to today" is shown rather than a
+  /// match for words they did not say.
+  final bool matched;
 
   @override
   Widget build(BuildContext context) {
@@ -181,44 +205,105 @@ class ModeResult extends StatelessWidget {
         spacing: NouriSpace.x12,
         children: [
           ?input,
-          Row(
-            spacing: NouriSpace.x12,
-            children: [
-              SizedBox.square(
-                dimension: 56,
-                child: Illustration.id(
-                  result.picture,
-                  background: NouriColors.fillThumb,
-                  borderRadius: BorderRadius.circular(NouriRadius.small),
+          if (!matched)
+            const NouriNote(
+              text:
+                  "Nouri can't read your own words yet, so nothing is matched or added. Use a photo, a barcode or "
+                  'one of your usual meals for now.',
+            )
+          else ...[
+            Row(
+              spacing: NouriSpace.x12,
+              children: [
+                SizedBox.square(
+                  dimension: 56,
+                  child: Illustration.id(
+                    result.picture,
+                    background: NouriColors.fillThumb,
+                    borderRadius: BorderRadius.circular(NouriRadius.small),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: NouriSpace.x2,
-                  children: [
-                    Eyebrow(result.title),
-                    Text(result.label, style: NouriText.bodyStrong),
-                    Text(result.note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: NouriSpace.x2,
+                    children: [
+                      Eyebrow(result.title),
+                      Text(result.label, style: NouriText.bodyStrong),
+                      Text(result.note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                    ],
+                  ),
                 ),
+              ],
+            ),
+            if (result.items.length > 1)
+              Wrap(
+                spacing: NouriSpace.x8,
+                runSpacing: NouriSpace.x8,
+                children: [for (final item in items) _ItemChip(name: item.name, onRemove: () => onRemove(item))],
               ),
-            ],
-          ),
-          NouriButton(label: 'Add to today', onPressed: onAdd, size: NouriButtonSize.medium),
+            Row(
+              spacing: NouriSpace.x8,
+              children: [
+                Expanded(
+                  child: NouriButton(
+                    label: 'Add to today',
+                    onPressed: items.isEmpty ? null : onAdd,
+                    size: NouriButtonSize.medium,
+                    expand: true,
+                  ),
+                ),
+                NouriButton(
+                  label: changeLabel,
+                  variant: NouriButtonVariant.secondary,
+                  onPressed: onChange,
+                  size: NouriButtonSize.medium,
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
+/// One understood item with a × to take it out.
+class _ItemChip extends StatelessWidget {
+  const _ItemChip({required this.name, required this.onRemove});
+
+  final String name;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: NouriSize.touch,
+    padding: const EdgeInsets.only(left: NouriSpace.x12),
+    decoration: BoxDecoration(color: NouriColors.oliveTint, borderRadius: BorderRadius.circular(NouriSize.touch / 2)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(name, style: NouriText.label.copyWith(color: NouriColors.oliveDeep)),
+        NouriIconButton(
+          icon: NouriIcons.close,
+          semanticLabel: 'Take out $name',
+          iconSize: 14,
+          color: NouriColors.oliveDeep,
+          onPressed: onRemove,
+        ),
+      ],
+    ),
+  );
+}
+
 /// "What did you eat?" with a 44 px text field. It takes keyboard
 /// dictation like typing ("Say it" uses it with the keyboard's microphone).
 class TypedInput extends StatelessWidget {
-  const TypedInput({super.key, required this.controller, this.label = 'What did you eat?'});
+  const TypedInput({super.key, required this.controller, this.label = 'What did you eat?', this.focusNode});
 
   final TextEditingController controller;
   final String label;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +321,7 @@ class TypedInput extends StatelessWidget {
           height: NouriSize.touch + 2,
           child: TextField(
             controller: controller,
+            focusNode: focusNode,
             style: NouriText.body,
             cursorColor: NouriColors.ink,
             keyboardType: DictationInput.keyboardType,

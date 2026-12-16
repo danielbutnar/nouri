@@ -7,9 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../../design/design.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../plan_recipe/plan_state.dart';
+import '../chat_me/me_state.dart';
 import 'log_demo.dart';
+import 'log_feedback.dart';
 
 /// Tonight's dinner: today's day of the plan, swaps included. When the plan
 /// starts later, the rotation still says what today's dinner is. Null when
@@ -33,7 +36,7 @@ final tonightProvider = Provider<Meal?>((ref) {
 });
 
 /// Which meal card on Today shows its ranges.
-enum TodayMeal { breakfast, lunch }
+enum TodayMeal { breakfast, lunch, dinner }
 
 /// A meal on Today's card: the dish card it is scored on, the name the user
 /// confirmed, its bowl and when it was eaten.
@@ -70,7 +73,9 @@ class TodayState {
     this.expanded,
     this.breakfast,
     this.lunch,
+    this.dinner,
     this.extras = const [],
+    this.lunchSkipped = false,
   });
 
   /// The local date this log belongs to.
@@ -85,22 +90,39 @@ class TodayState {
   final LoggedMeal? breakfast;
   final LoggedMeal? lunch;
 
+  /// Dinner, logged by "Done cooking" (the cook's own portion) or later.
+  final LoggedMeal? dinner;
+
   /// Snacks and small items, in the order they were added.
   final List<LoggedItem> extras;
 
-  TodayState copyWith({bool? paused, TodayMeal? Function()? expanded, LoggedMeal? lunch, List<LoggedItem>? extras}) =>
-      TodayState(
-        date: date,
-        paused: paused ?? this.paused,
-        expanded: expanded == null ? this.expanded : expanded(),
-        breakfast: breakfast,
-        lunch: lunch ?? this.lunch,
-        extras: extras ?? this.extras,
-      );
+  /// "Skip" on the empty lunch card: the card goes for today, without
+  /// comment (research/behaviour/02 S2). Not an eating occasion.
+  final bool lunchSkipped;
+
+  TodayState copyWith({
+    bool? paused,
+    TodayMeal? Function()? expanded,
+    LoggedMeal? lunch,
+    LoggedMeal? dinner,
+    List<LoggedItem>? extras,
+    bool? lunchSkipped,
+  }) => TodayState(
+    date: date,
+    paused: paused ?? this.paused,
+    expanded: expanded == null ? this.expanded : expanded(),
+    breakfast: breakfast,
+    lunch: lunch ?? this.lunch,
+    dinner: dinner ?? this.dinner,
+    extras: extras ?? this.extras,
+    lunchSkipped: lunchSkipped ?? this.lunchSkipped,
+  );
 }
 
 /// Today's log, version 2: `{"date": "2026-12-16", "paused": false,
-/// "breakfast": {...}?, "lunch": {...}?, "extras": [...]}`. Version 1 also
+/// "breakfast": {...}?, "lunch": {...}?, "dinner": {...}?, "extras": [...]}`
+/// ("dinner" and "lunchSkipped" were added later and are optional, so the
+/// format stays 2). Version 1 also
 /// held `water` (glasses); water moved to its own log (water_state.dart),
 /// which reads that count once, so the step from 1 drops it.
 RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
@@ -112,7 +134,9 @@ RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
     'paused': day.paused,
     if (day.breakfast case final meal?) 'breakfast': meal.toJson(),
     if (day.lunch case final meal?) 'lunch': meal.toJson(),
+    if (day.dinner case final meal?) 'dinner': meal.toJson(),
     'extras': [for (final item in day.extras) item.toJson()],
+    if (day.lunchSkipped) 'lunchSkipped': true,
   },
   decode: (data) => TodayState(
     date: parseIsoDate(data['date'] as String),
@@ -125,7 +149,12 @@ RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
       final Json meal => LoggedMeal.fromJson(meal, bowls),
       _ => null,
     },
+    dinner: switch (data['dinner']) {
+      final Json meal => LoggedMeal.fromJson(meal, bowls),
+      _ => null,
+    },
     extras: [for (final item in data['extras'] as List<Object?>) LoggedItem.fromJson(item as Json)],
+    lunchSkipped: data['lunchSkipped'] as bool? ?? false,
   ),
 );
 
@@ -153,12 +182,40 @@ class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayS
   void addItems(Iterable<LoggedItem> items) => state = state.copyWith(extras: [...state.extras, ...items]);
 
   void logLunch(LoggedMeal meal) => state = state.copyWith(lunch: meal, expanded: () => null);
+
+  void skipLunch() => state = state.copyWith(lunchSkipped: true);
+
+  void logDinner(LoggedMeal meal) => state = state.copyWith(dinner: meal, expanded: () => null);
+
+  /// "Done cooking": [dishId] goes on today's dinner at the person's own
+  /// bowl and the current time, with Nouri's line back.
+  void logDinnerFromCooking(String dishId) {
+    final repository = ref.read(repositoryProvider);
+    final bowlId = ref.read(settingsProvider).usualBowl;
+    final bowl = repository.bowls.firstWhere((b) => b.id == bowlId, orElse: () => repository.bowls[1]);
+    final now = ref.read(clockProvider)();
+    final time = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final meal = LoggedMeal(dishId: dishId, name: repository.dish(dishId).name, portion: bowl, time: time);
+    final feedback = ref.read(logFeedbackProvider);
+    feedback.log(
+      log: () => logDinner(meal),
+      added: "Enjoy. Dinner is on today's card at your usual bowl",
+      groups: feedback.dishGroups(dishId),
+      bottom: ToastOffset.page,
+    );
+  }
 }
 
 /// The photo being logged: which guess the user picked, the sides on the
 /// tray and the bowl.
 class PhotoLog {
-  const PhotoLog({required this.guess, required this.sides, required this.portion, required this.photoPortion});
+  const PhotoLog({
+    required this.guess,
+    required this.sides,
+    required this.portion,
+    required this.photoPortion,
+    this.knownBowl = false,
+  });
 
   /// Index into [LogDemo.guesses]; 0 is Nouri's own guess.
   final int guess;
@@ -169,8 +226,16 @@ class PhotoLog {
   /// The bowl the user confirms.
   final Portion portion;
 
-  /// The bowl Nouri read from the photo.
+  /// The bowl Nouri read from the photo: the person's own bowl once it is
+  /// known.
   final Portion photoPortion;
+
+  /// The person's bowl is known (Me, or an earlier photo): the flow starts
+  /// from it and can skip the size step.
+  final bool knownBowl;
+
+  /// Nouri's own guess on a known bowl: one confirm is enough (audit P1).
+  bool get oneTap => knownBowl && isNourisGuess;
 
   String get name => LogDemo.guesses[guess];
 
@@ -187,6 +252,7 @@ class PhotoLog {
     sides: sides ?? this.sides,
     portion: portion ?? this.portion,
     photoPortion: photoPortion,
+    knownBowl: knownBowl,
   );
 }
 
@@ -195,16 +261,36 @@ final photoLogProvider = NotifierProvider<PhotoLogController, PhotoLog>(PhotoLog
 class PhotoLogController extends Notifier<PhotoLog> {
   @override
   PhotoLog build() {
-    final fromPhoto = closestPortion(ref.watch(repositoryProvider).bowls, LogDemo.photoVolumeMl);
+    final bowls = ref.watch(repositoryProvider).bowls;
+    final fromPhoto = closestPortion(bowls, LogDemo.photoVolumeMl);
+    // Read, not watched: learning the bowl at the end must not reset the
+    // photo being confirmed.
+    final settings = ref.read(settingsProvider);
+    final known = settings.bowlLearned ? bowls.where((b) => b.id == settings.usualBowl).firstOrNull : null;
+    final start = known ?? fromPhoto;
     return PhotoLog(
       guess: 0,
       sides: {
         for (final side in LogDemo.sides)
           if (side.spotted) side.id,
       },
-      portion: fromPhoto,
-      photoPortion: fromPhoto,
+      portion: start,
+      photoPortion: start,
+      knownBowl: known != null,
     );
+  }
+
+  /// Puts the confirmed photo on lunch, with Nouri's line back, and learns
+  /// the bowl the first time (audit P2: the setting is really written).
+  void confirm() {
+    final meal = toMeal();
+    final feedback = ref.read(logFeedbackProvider);
+    feedback.log(
+      log: () => ref.read(todayProvider.notifier).logLunch(meal),
+      added: 'Lunch added: ${meal.name}',
+      groups: feedback.dishGroups(LogDemo.photoDishId),
+    );
+    ref.read(settingsProvider.notifier).learnBowl(state.portion.id);
   }
 
   /// A new photo: start again from Nouri's reading of it.

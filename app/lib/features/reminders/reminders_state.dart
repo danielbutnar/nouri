@@ -47,7 +47,7 @@ final reminderRecord = RecordType<ReminderRecord>(
 /// Eating occasions in a day's log: meals and snacks, items added at the
 /// same time counting once.
 int eatingOccasions(TodayState day) =>
-    {?day.breakfast?.time, ?day.lunch?.time, for (final item in day.extras) item.time}.length;
+    {?day.breakfast?.time, ?day.lunch?.time, ?day.dinner?.time, for (final item in day.extras) item.time}.length;
 
 final reminderRecordProvider = NotifierProvider<RemindersController, ReminderRecord>(RemindersController.new);
 
@@ -83,11 +83,8 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
   /// The schedule over the stored state (not the view with today's pause
   /// folded in), so a pause set by the emergency screen is never stored as
   /// a "Not today".
-  ReminderSchedule get _schedule => ReminderSchedule(
-    settings: _settings,
-    state: state.state,
-    context: ref.read(reminderContextProvider),
-  );
+  ReminderSchedule get _schedule =>
+      ReminderSchedule(settings: _settings, state: state.state, context: ref.read(reminderContextProvider));
 
   void _setState(ReminderState next) {
     if (!identical(next, state.state)) state = state.copyWith(state: next);
@@ -111,6 +108,15 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
   void notToday() {
     ref.read(todayProvider.notifier).pause();
     _setState(_schedule.notToday(ref.read(currentDateProvider), _now()));
+  }
+
+  /// Yesterday (or another past [date]) remembered with [count] eating
+  /// occasions: the day keeps whichever is more, what was logged on it or
+  /// what was remembered.
+  void recalled(DateTime date, int count) {
+    final had = state.state.occasions[date] ?? 0;
+    if (count <= had) return;
+    _setState(state.state.copyWith(occasions: {...state.state.occasions, date: count}));
   }
 
   void undoNotToday() {
@@ -184,7 +190,22 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
     _setState(answered.pausedFor(ref.read(currentDateProvider), days));
   }
 
+  /// "Pause a week" on an offer: the pause, and the offer counts as
+  /// answered so it is not made again for a while.
+  void pauseFromOffer(int days) {
+    pauseAll(days);
+    decline();
+  }
+
   void unpause() => _setState(_schedule.unpaused());
+
+  /// "Take a break" in Me: everything pauses for [days]; [forHealth]
+  /// ("tracking isn't good for me right now") also stops welcome-back
+  /// messages (0012 §3).
+  void takeBreak({required int days, required bool forHealth}) {
+    pauseAll(days);
+    if (forHealth && state.settings.winBack) toggleWinBack();
+  }
 
   void resume(CaptureSlot slot) => _setState(_schedule.resumed(slot));
 

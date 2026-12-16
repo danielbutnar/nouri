@@ -46,7 +46,7 @@ class AccountCard extends ConsumerWidget {
           child: Row(
             spacing: NouriSpace.x12,
             children: [
-              const NouriIcon(NouriIcons.phone, size: 20, strokeWidth: 1.8, color: NouriColors.oliveText),
+              const NouriIcon(NouriIcons.me, size: 20, strokeWidth: 1.8, color: NouriColors.oliveText),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

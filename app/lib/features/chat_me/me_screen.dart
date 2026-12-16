@@ -149,7 +149,7 @@ class _TalkCard extends ConsumerWidget {
                   .read(toastProvider.notifier)
                   .show(
                     language == Language.romanian
-                        ? 'Română: the tab bar switches now. Full translation in the app.'
+                        ? 'Română: the tab bar switches now. The rest of the app is still in English.'
                         : 'English',
                   );
             },
@@ -191,6 +191,12 @@ class _TalkCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+        SettingsTapRow(
+          title: 'Take a break',
+          subtitle: 'No reminders or check-ins for a while',
+          trailing: const RowChevron(),
+          onTap: () => showNouriSheet(context, const BreakSheet()),
         ),
         SettingsTapRow(
           title: 'Reminder times and pauses',
@@ -235,7 +241,7 @@ class _DefaultsCard extends ConsumerWidget {
         ),
         SettingsBlockRow(
           title: 'Your usual bowl',
-          note: const SettingsNote('Learned from photos'),
+          note: SettingsNote(settings.bowlLearned ? 'Learned from photos' : 'Your first photo sets it'),
           child: NouriSegmented(
             segments: [for (final bowl in bowls) (bowl.id, _bowlNames[bowl.id] ?? bowl.id)],
             selected: settings.usualBowl,
@@ -312,20 +318,30 @@ class _DataCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final garmin = ref.watch(settingsProvider.select((s) => s.garmin));
-    final toast = ref.read(toastProvider.notifier);
     return SettingsCard(
       rows: [
-        SettingsSwitchRow(
-          title: 'Garmin',
-          subtitle: 'Steps and activity on Today',
-          value: garmin,
-          onTap: ref.read(settingsProvider.notifier).toggleGarmin,
+        // No Garmin connection exists yet: a plain statement, not a switch
+        // that changes nothing (audit M4). Connecting will ask consent for
+        // exactly what is read (0003 part 6).
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: NouriSpace.x2,
+            children: [
+              Text('Garmin: not connected', style: NouriText.bodyStrong),
+              Text(
+                'Connecting comes later and will ask first. Nothing is read now.',
+                style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+              ),
+            ],
+          ),
         ),
         SettingsTapRow(
           title: 'Export my data',
+          subtitle: 'Copied as text, to keep a copy yourself',
           trailing: const NouriIcon(NouriIcons.download, size: 18, strokeWidth: 1.8, color: NouriColors.textMuted),
-          onTap: () => toast.show('Export ready: nouri-date.json, 84 KB'),
+          onTap: () => showNouriSheet(context, const ExportSheet()),
         ),
         SettingsTapRow(
           title: 'Delete all my data on this phone',

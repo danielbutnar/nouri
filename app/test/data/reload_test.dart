@@ -3,6 +3,7 @@
 // is still there. Also the first Today after setup and a midnight turnover
 // while the app is open. (First-run setup itself: onboarding tests.)
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
@@ -44,7 +45,7 @@ void main() {
     await _load(tester, store, Routes.today);
     expect(find.text('WEDNESDAY 16 DECEMBER'), findsOneWidget);
     expect(find.text('Ovăz cu iaurt și fructe'), findsNothing, reason: 'the demo breakfast is not user data');
-    expect(find.text('Not logged yet'), findsOneWidget);
+    expect(find.text('Add it if you like. A photo is enough.'), findsWidgets);
     expect(water(tester), '0');
     expect(store.keys, ['profile'], reason: 'only the setup answers are stored');
   });
@@ -74,12 +75,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await _load(tester, store, Routes.today);
-    expect(find.textContaining('Prompts paused until tomorrow'), findsOneWidget);
+    expect(find.text('A rest day. It counts as a complete day; no prompts until tomorrow.'), findsOneWidget);
     expect(find.text('Not today'), findsNothing);
 
     await _load(tester, store, Routes.today, clock: () => DateTime(2026, 12, 17, 7));
     expect(find.text('THURSDAY 17 DECEMBER'), findsOneWidget);
-    expect(find.textContaining('Prompts paused'), findsNothing);
+    expect(find.textContaining('A rest day.'), findsNothing);
     expect(find.text('Not today'), findsOneWidget);
   });
 
@@ -100,13 +101,17 @@ void main() {
     await tapText(tester, "I'm safe now");
     expect(find.byType(SafeScreen), findsOneWidget);
     await tapText(tester, 'Tell Ana');
-    expect(find.text('Ana got a short note. Nothing more is shared.'), findsOneWidget);
+    // The clipboard answers at once, as a phone does.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tapText(tester, 'Copy the note');
+    expect(find.text('Your note to Ana is ready for you to send. Nouri sends nothing itself.'), findsOneWidget);
 
     await _load(tester, store, Routes.today);
     expect(find.byType(TodayScreen), findsOneWidget);
     expect(find.textContaining('Prompts paused until tomorrow'), findsOneWidget);
     await _load(tester, store, Routes.safe);
-    expect(find.text('Ana got a short note. Nothing more is shared.'), findsOneWidget);
+    expect(find.text('Your note to Ana is ready for you to send. Nouri sends nothing itself.'), findsOneWidget);
   });
 
   testWidgets('plan length, shop ticks and the language survive a reload', (tester) async {

@@ -21,10 +21,8 @@ class LearnedScreen extends ConsumerWidget {
     final sides = log.sideNames;
 
     void finish() {
-      final meal = ref.read(photoLogProvider.notifier).toMeal();
-      ref.read(todayProvider.notifier).logLunch(meal);
+      ref.read(photoLogProvider.notifier).confirm();
       context.go(Routes.today);
-      ref.read(toastProvider.notifier).show('Lunch added: ${meal.name}', bottom: ToastOffset.today);
     }
 
     return Scaffold(
@@ -74,7 +72,8 @@ class LearnedScreen extends ConsumerWidget {
                         const NouriIcon(NouriIcons.bowl, size: 22, strokeWidth: 1.8, color: NouriColors.olive),
                         Expanded(
                           child: Text(
-                            'Saved as your usual bowl. You can change it in Me.',
+                            'Saved: your bowl holds about ${log.portion.volumeMl.round()} ml ($bowl). '
+                            'You can change it in Me.',
                             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
                           ),
                         ),
