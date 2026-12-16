@@ -83,6 +83,8 @@ Plan summary at the top of the page:
 
 Each model table ends with the row **"Used to improve our products" | Free Tier: "Yes" | Paid Tier: "No"** (both cells link to the terms page). Example, Gemini 3.8 Flash, Standard: "Used to improve our products / Yes / No". The pricing page does not mention the EEA exception; it is only in the terms (item 1b).
 
+Also on the pricing page (added in verification): a **"Contributor" tier**: "The Gemini API Contributor Tier is invite-only and gives you 50% off Standard token rates. In exchange, Google may use your prompts and responses on participating models to improve our products." So a paid project that accepts a Contributor invite loses the "not used to improve our products" property. Do not accept such an invite for Nouri.
+
 ### 2b. Which current text models have a free tier (Standard tier, "Input price: Free of charge")
 
 Free tier available:
@@ -182,6 +184,11 @@ Summary: Yes, Gemma can be used for an on-device or self-hosted fallback in a pr
 1. **Medical use:** "You may not use the Services in clinical practice, to provide medical advice, or in any manner that is overseen by or requires clearance or approval from a medical device regulatory agency." Nouri's kidney, diabetes and medicine warnings must be framed as information, not medical advice, and model output must not decide anything that would need medical-device clearance. This applies to Paid Services too, so it constrains any Gemini route, not only the free tier. It fits 0003 (safety): keep safety rules in deterministic Dart code, with the LLM only phrasing and coaching.
 2. **Age:** users must be 18+, and the app must not be "likely to be accessed by individuals under the age of 18". For a private adult app this is met; if published, add an 18+ gate.
 3. **Consumer use:** the API "is for developers building with Google AI models for professional or business purposes, not for consumer use." This most naturally means the developer's own use of AI Studio/API (Daniel building an app), which it is. Low risk, but noted.
+
+**Caveats added in verification (not errors, but the verdict above should be read with them):**
+- The Unpaid-Services paragraph on human review and the sentence "**Do not submit sensitive, confidential, or personal information to the Unpaid Services.**" sit inside the Unpaid "How Google Uses Your Data" subsection. The EEA sentence says the Paid "How Google uses Your Data" terms "apply to all Services", which most naturally replaces that subsection for EEA developers, but the page does not say explicitly that the human-review paragraph and the "do not submit" warning stop applying. Nouri's prompts can contain health data (kidney, diabetes, medicines), which is special-category data under GDPR. Keep prompts minimal and free of identifiers either way.
+- Daniel is himself a user located in the EEA. Whether a developer running his own build counts as "making API Clients available to users in the European Economic Area" is not settled by the text; the reading that it does not is ours (as the README already says), not a legal opinion.
+- Avoid the invite-only Contributor tier (item 2a), which reintroduces product-improvement use.
 
 **What this means for the "now" recommendation:** it stands, with its condition now met. Use Firebase AI Logic + Gemini Developer API free tier on Spark, for Daniel's own use only, with a current free-tier model (Gemini 3.5 Flash-Lite or 3.8 Flash; avoid 2.5 models, which are being auto-routed since 2026-12-01). Set the AI Logic per-user limit well below the 100 RPM default and keep App Check on. Before any release to other EEA users, switch to a Paid Service (Blaze + Gemini paid tier, or the README's "later" option of a small server in front of a paid EU model with a hard cap). One gap remains: **free-tier RPM/RPD for Flash/Flash-Lite are no longer published publicly** and can only be seen in AI Studio after sign-in; Daniel should check them in his project before relying on them. Gemma 4 (Apache 2.0) is a clean on-device or self-hosted fallback with no data leaving the device.
 
