@@ -59,3 +59,9 @@ String nextReminderNote(Reminder reminder, {required bool gated}) {
       ? 'A short check-in. Nouri may skip it on days you have already logged.'
       : 'A short check-in. It is skipped when you have logged two meals by then.';
 }
+
+/// The kind line on Reminders in the first two weeks, when the person chose
+/// more than one a day (0012 taper: 1 a day in weeks 1–2).
+String startWeeksNote(int chosen, DateTime from) =>
+    'For your first two weeks Nouri sends just one a day, at dinner, so reminders stay light while you '
+    'settle in. Your $chosen a day start on ${formatShortDate(from)}.';

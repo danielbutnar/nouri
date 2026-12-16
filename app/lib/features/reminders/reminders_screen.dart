@@ -286,6 +286,8 @@ class _CountCard extends ConsumerWidget {
     final max = ref.watch(gatesProvider).maxReminders;
     final chosen = ref.watch(remindersProvider);
     final settings = ref.watch(reminderSettingsProvider);
+    final schedule = ref.watch(reminderScheduleProvider);
+    final today = ref.watch(currentDateProvider);
     final label = settings.fewerDays && chosen == 1 ? '1 a day, 4 days a week' : reminderLabels[chosen];
     return SettingsCard(
       rows: [
@@ -298,6 +300,15 @@ class _CountCard extends ConsumerWidget {
             onChanged: ref.read(reminderRecordProvider.notifier).setPerDay,
           ),
         ),
+        // 0012 taper: 1 a day in weeks 1–2, whatever was chosen.
+        if (schedule.startWeeksCap(today))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+            child: Text(
+              startWeeksNote(chosen, schedule.startWeeksEnd!),
+              style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+            ),
+          ),
         if (max < maxRemindersPerDay)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
@@ -320,6 +331,8 @@ class _TimesCard extends ConsumerWidget {
     final schedule = ref.watch(reminderScheduleProvider);
     final settings = schedule.settings;
     final controller = ref.read(reminderRecordProvider.notifier);
+    final today = ref.watch(currentDateProvider);
+    final todays = schedule.slotsOn(today);
     return SettingsCard(
       rows: [
         for (final slot in schedule.activeSlots)
@@ -327,6 +340,8 @@ class _TimesCard extends ConsumerWidget {
             title: '${slotName(slot)} at ${clockText(settings.mealMinute(slot))}',
             subtitle: settings.isQuiet(settings.promptMinute(slot) % (24 * 60))
                 ? 'Its reminder falls in quiet hours, so it is not sent'
+                : !todays.contains(slot)
+                ? 'Starts ${formatShortDate(schedule.startWeeksEnd!)}, after your first two weeks'
                 : 'Reminder at ${clockText(settings.promptMinute(slot))}, only if needed',
             what: '${slotName(slot).toLowerCase()} time',
             onEarlier: () => controller.moveMeal(slot, -15),

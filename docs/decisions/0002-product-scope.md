@@ -88,3 +88,9 @@ Daniel suggested a nice-to-have for the future: connect to the person's own cale
 
 ## Later: fitness app connection (Daniel, 2026-12-16)
 Daniel would also like Nouri to connect to a fitness app in the future, possibly one built alongside Nouri. Garmin stays the activity source for now (see "Answers after the decision audit"). Not in the first version.
+
+## Platforms: iPhone, Android and desktop (Daniel, 2026-12-16)
+Daniel: Nouri should be available "not only on iPhone but also on Android and on desktop. That means Windows, Mac, Linux … we should also handle that at one point."
+- **Now:** the web app at danielbutnar.github.io/nouri already opens in any browser. On Android (Chrome) and on desktop (Chrome or Edge on Windows, macOS, Linux) it can be installed like an app. Design A is phone-shaped, so on a wide screen it needs at least a centred phone-width layout until a desktop layout is designed.
+- **Later phase ("Platforms"):** native builds from the same Flutter code, all free and unpublished: an Android APK installed directly (this also unlocks Health Connect, #17), Windows and Linux builds, and a macOS build (built on GitHub's macOS runners, which are free for a public repo; unsigned, so first launch needs "Open anyway"). A native iPhone app still waits on the Apple Developer decision.
+- Each platform gets its own checks (layout at its screen sizes, storage, notifications) and the same behaviour and safety rules. A desktop layout gets its own design pass in design A's style.

@@ -70,5 +70,6 @@ String exportFileName(DateTime now) => 'nouri-export-${isoDate(DateTime.utc(now.
 /// app, iPhone included). Returns false where this build cannot save a file
 /// (the sheet then offers the copy instead). Tests replace it.
 final fileSaverProvider = Provider<Future<bool> Function(String name, String text)>(
-  (ref) => (name, text) => saver.saveTextFile(name, text, type: 'application/json'),
+  (ref) =>
+      (name, text) => saver.saveTextFile(name, text, type: 'application/json'),
 );

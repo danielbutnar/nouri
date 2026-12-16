@@ -108,7 +108,20 @@ GoRoute _addSheet() => GoRoute(
 GoRoute _page(String path, Widget Function(GoRouterState state) build) =>
     GoRoute(path: path, parentNavigatorKey: _rootKey, builder: (context, state) => build(state));
 
-GoRouter createRouter({String initialLocation = Routes.today, Listenable? refreshListenable}) => GoRouter(
+/// Every pushed page (Reminders, chat, a recipe, Household, ...) shows its
+/// own address in the browser, so a reload or a bookmark opens that page
+/// again rather than the tab under it. The page's Back then falls back to
+/// its tab (`context.canPop() ? context.pop() : context.go(<tab>)`).
+/// Reloading inside the photo steps opens that step from the start of the
+/// photo: nothing is logged until the person confirms again. The emergency
+/// screen stays unskippable: while it holds, every address redirects to it
+/// (see [_redirect]) and leaving it is refused ([GoRoute.onExit]).
+GoRouter createRouter({String initialLocation = Routes.today, Listenable? refreshListenable}) {
+  GoRouter.optionURLReflectsImperativeAPIs = true;
+  return _createRouter(initialLocation: initialLocation, refreshListenable: refreshListenable);
+}
+
+GoRouter _createRouter({required String initialLocation, Listenable? refreshListenable}) => GoRouter(
   navigatorKey: _rootKey,
   initialLocation: initialLocation,
   refreshListenable: refreshListenable,

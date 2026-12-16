@@ -228,6 +228,14 @@ class RemindersStep extends ConsumerWidget {
           selected: chosen,
           onChanged: (n) => controller.setReminders(n),
         ),
+        if (chosen > startRemindersPerDay) ...[
+          const SizedBox(height: NouriSpace.x12),
+          Text(
+            'In your first two weeks Nouri sends just one a day, so reminders stay light while you settle in. '
+            'Your choice starts after that.',
+            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+          ),
+        ],
         const SizedBox(height: NouriSpace.x16),
         const NouriNote(
           text:
