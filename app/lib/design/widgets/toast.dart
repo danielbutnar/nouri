@@ -22,12 +22,17 @@ abstract final class ToastOffset {
   static const page = 112.0;
 }
 
-/// A short confirmation ("Lunch added: Ciorbă de burtă").
+/// A short confirmation ("Lunch added: Ciorbă de burtă"), or a short note
+/// that something did not happen ([failed]: no tick).
 @immutable
 class ToastMessage {
-  const ToastMessage(this.text, {this.bottom = ToastOffset.tab});
+  const ToastMessage(this.text, {this.bottom = ToastOffset.tab, this.failed = false});
 
   final String text;
+
+  /// Something did not happen ("This phone didn't allow the copy"): the
+  /// toast shows no tick, so it never looks like a success.
+  final bool failed;
 
   /// Distance from the bottom of the screen; see [ToastOffset].
   final double bottom;
@@ -57,13 +62,18 @@ class ToastController extends Notifier<ToastMessage?> {
 
   /// [duration] is [NouriDurations.toast] unless the message needs longer
   /// to read (the account was deleted on another device).
-  void show(String text, {double bottom = ToastOffset.tab, Duration duration = NouriDurations.toast}) {
+  void show(
+    String text, {
+    double bottom = ToastOffset.tab,
+    bool failed = false,
+    Duration duration = NouriDurations.toast,
+  }) {
     _timer?.cancel();
     _timer = Timer(duration, dismiss);
     _fresh = true;
     _freshTimer?.cancel();
     _freshTimer = Timer(NouriDurations.medium, () => _fresh = false);
-    state = ToastMessage(text, bottom: bottom);
+    state = ToastMessage(text, bottom: bottom, failed: failed);
   }
 
   void dismiss() {
@@ -92,16 +102,23 @@ class ToastLayer extends ConsumerWidget {
       right: NouriSpace.gutter,
       bottom: message.bottom,
       // Above the Navigator there is no Material, so give the text its own.
-      child: Material(type: MaterialType.transparency, child: NouriToast(message.text)),
+      child: Material(
+        type: MaterialType.transparency,
+        child: NouriToast(message.text, failed: message.failed),
+      ),
     );
   }
 }
 
-/// The toast itself: ink, 14 px corners, olive tick.
+/// The toast itself: ink, 14 px corners, olive tick (an info mark when
+/// [failed]).
 class NouriToast extends StatelessWidget {
-  const NouriToast(this.text, {super.key});
+  const NouriToast(this.text, {super.key, this.failed = false});
 
   final String text;
+
+  /// See [ToastMessage.failed].
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +135,9 @@ class NouriToast extends StatelessWidget {
         child: Row(
           spacing: NouriSpace.x12,
           children: [
-            const NouriIcon(NouriIcons.check, size: 18, strokeWidth: 2.4, color: NouriColors.oliveOnInk),
+            failed
+                ? const NouriIcon(NouriIcons.info, size: 18, strokeWidth: 2, color: NouriColors.surface)
+                : const NouriIcon(NouriIcons.check, size: 18, strokeWidth: 2.4, color: NouriColors.oliveOnInk),
             Expanded(
               child: Text(text, style: NouriText.labelPlain.copyWith(color: NouriColors.surface)),
             ),

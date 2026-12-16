@@ -64,6 +64,10 @@ const Map<String, KeyRule> nouriKeyRules = {
     'Emergency state: health data, and bound to the device where it happened (phase 5 spec, "Device-only keys").',
   ),
   'dictationHint': KeyRule.deviceOnly('A per-device UI hint (phase 5 spec, "Device-only keys").'),
+  'notifications': KeyRule.deviceOnly(
+    'Reminders scheduled with this device\'s own notification system and its OS permission answer (phase 7, '
+    'reminder_delivery.dart): bound to the device; each device schedules from the synced reminders settings.',
+  ),
   'account': KeyRule.deviceOnly('Sign-in interest recorded before accounts existed; about this device only.'),
   'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").'),
   'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),

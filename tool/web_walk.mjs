@@ -26,7 +26,8 @@
 //
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
-// with its way back. Export my data is checked as a real browser download
+// with its way back. The browser's history after "I'm safe now" cannot
+// bring the emergency screen back or record a second emergency. Export my data is checked as a real browser download
 // of a JSON file.
 //
 // Usage (from the repo root, after a web build in app/):
@@ -157,12 +158,14 @@ const walk = [
   ['swap', (w) => w.tap('Swap', { exact: true }), ['Pui cu orez'], { back: true }],
   ['plan-swapped', (w) => w.tap('Pui cu orez'), ['DINNER · 19:00 Pui cu orez']],
   ['recipe', (w) => w.tap('DINNER · 19:00 Pui cu orez'), ['EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez', 'Start cooking'], { back: true }],
-  ['recipe-5-servings', async (w) => {
+  // The pot is 3 servings for the demo household, 1 for a person on their own.
+  ['recipe-more-servings', async (w) => {
+    await w.expect(demo ? 'Household pot: you 1,5 · Ana 1 · Mihai 0,5' : 'Cooking for you: 1 portion');
     await w.tap('More servings');
     await w.tap('More servings');
     await w.scroll(300);
-  }, ['5 servings'], { back: true }],
-  ['cook', (w) => w.tap('Start cooking'), ['PUI CU OREZ · 5 SERVINGS', 'Next step'], { back: true }],
+  }, [demo ? '5 servings' : '3 servings'], { back: true }],
+  ['cook', (w) => w.tap('Start cooking'), [`PUI CU OREZ · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {
     await w.tap('Close cooking mode');
@@ -178,6 +181,7 @@ const walk = [
   ['shop-store-picker', (w) => w.tap('Prices at Lidl. Change store'), ['Price the list at', 'Carrefour', 'Add or remove stores'], { back: true }],
   ['shop-kaufland', (w) => w.tap('Kaufland'), ['Example prices from 14 Dec at Kaufland']],
   ['shop-ticked', async (w) => {
+    await w.scroll(250);
     await w.tap('In the basket: Roșii');
     await w.tap('In the basket: Ceapă galbenă', { wait: 2500 });
   }, ['2 of']],
@@ -214,6 +218,8 @@ const walk = [
   ['export-downloaded', (w) => w.download('Download the file', 'nouri-export-2026-12-16.json'), [
     'Download started: nouri-export-2026-12-16.json',
   ]],
+  // The toast goes before the next sheet opens.
+  ['me-after-export', (w) => w.page.waitForTimeout(4500), ['Sign in with Google']],
   ['sign-in-sheet', (w) => w.tap('Sign in with Google'), ['Sign-in comes with sync', 'Keep using Nouri on this phone'], { back: true }],
   ['me-romana', async (w) => {
     await w.tap('Keep using Nouri on this phone');
@@ -255,6 +261,21 @@ const walk = [
   ['safe-tell-sheet', (w) => w.tap('Tell Ana'), ['A note for Ana', 'Open my messages', 'Open my email', 'Copy the note'], { demo: true, back: true }],
   ['safe-told', (w) => w.tap('Copy the note'), ['Your note to Ana is ready for you to send. Nouri sends nothing itself.'], { demo: true }],
   ['today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
+  // Browser back past the safe screen to the emergency address: no hold, so
+  // no emergency screen and no second record; Today again.
+  ['today-after-history-back', async (w) => {
+    await w.back();
+    await w.back();
+    await w.page.waitForTimeout(1200);
+    if ((await labels(w.page)).join('\n').includes('THIS NEEDS HELP NOW')) throw new Error('the emergency screen came back from the history');
+    const events = await w.page.evaluate(() => {
+      // Flutter's web storage keeps each record as a JSON string.
+      let record = JSON.parse(localStorage.getItem('nouri.safety'));
+      if (typeof record === 'string') record = JSON.parse(record);
+      return record.data.events.length;
+    });
+    if (events !== 1) throw new Error(`${events} emergencies recorded, not 1`);
+  }, ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
   ['today-from-chat', (w) => w.tap('Back', { exact: true }), ['LUNCH Just added Ciorbă de burtă'], { demo: false }],
 
   // Everything kept across a reload.
@@ -489,7 +510,7 @@ function walker(page) {
       for (const key of ['nouri.profile', 'nouri.today', 'nouri.water']) {
         if (!keys.includes(key)) throw new Error(`the export has no ${key}`);
       }
-      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('flutter.nouri.')).length);
+      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('nouri.')).length);
       if (stored !== keys.length) throw new Error(`the export has ${keys.length} records, the device ${stored}`);
       if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
@@ -548,6 +569,8 @@ try {
   }
   const { defaultBrowserType: _, ...profile } = device;
   const context = await browser.newContext(profile);
+  // The copy buttons write to the clipboard, as a phone allows after a tap.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await context.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
   const page = await context.newPage();
   currentPage = page;

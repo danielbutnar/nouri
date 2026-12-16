@@ -19,6 +19,7 @@ import '../../features/today_log/day_notes_state.dart';
 import '../../features/today_log/today_log_state.dart';
 import '../../features/today_log/water_state.dart';
 import '../../features/voice/dictation.dart';
+import '../../platform/notifications/reminder_delivery.dart';
 import '../storage/records.dart';
 
 /// Every record type the app stores.
@@ -38,6 +39,7 @@ final List<RecordType<Object?>> appRecordTypes = [
   todayRecord(const []),
   waterRecord,
   dictationHintRecord,
+  deliveryRecord,
 ];
 
 /// `{key: version}` for [appRecordTypes].

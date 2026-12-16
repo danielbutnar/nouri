@@ -12,6 +12,8 @@ import 'data/sync/sync_config.dart';
 import 'data/sync/sync_controller.dart';
 import 'data/sync/sync_storage.dart';
 import 'data/sync/syncing_repository.dart';
+import 'platform/notifications/reminder_delivery.dart';
+import 'platform/notifications/reminder_notifications.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +21,13 @@ Future<void> main() async {
   if (!config.enabled) {
     // The default build: local-only, exactly as before phase 5.
     runApp(
-      ProviderScope(overrides: [userDataProvider.overrideWithValue(await _openStorage())], child: const NouriApp()),
+      ProviderScope(
+        overrides: [
+          userDataProvider.overrideWithValue(await _openStorage()),
+          reminderNotificationsProvider.overrideWithValue(platformNotifications()),
+        ],
+        child: const NouriApp(),
+      ),
     );
     return;
   }
@@ -29,6 +37,7 @@ Future<void> main() async {
     overrides: [
       firebaseConfigProvider.overrideWithValue(config),
       syncStorageProvider.overrideWithValue(storage),
+      reminderNotificationsProvider.overrideWithValue(platformNotifications()),
       userDataProvider.overrideWith(
         (ref) => SyncingUserDataRepository(
           records,
