@@ -1,5 +1,7 @@
 // Taps every control on Chat, Emergency, Safe, Me and Household and checks
 // what each one changes on screen and in the shared state.
+import 'dart:convert';
+
 import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,7 @@ import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
+import 'package:nouri/features/chat_me/export/data_export.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
@@ -444,8 +447,49 @@ void main() {
       await _tap(tester, find.text('Export my data'));
       await _tap(tester, find.text('Copy all as text'));
       expect(_toast('Copied. Paste it into a note or an email to keep it.'), findsOneWidget);
-      expect(copied.single, contains('"nouri": "export"'));
-      expect(copied.single, contains('"settings"'));
+      expect(copied.single, contains('"format": "nouri-export"'));
+      expect(copied.single, contains('"nouri.settings"'));
+    });
+
+    testWidgets('Export my data downloads one readable JSON file of every nouri.* record', (tester) async {
+      final saved = <(String, String)>[];
+      await _open(
+        tester,
+        Routes.me,
+        overrides: [
+          fileSaverProvider.overrideWithValue((name, text) async {
+            saved.add((name, text));
+            return true;
+          }),
+        ],
+      );
+      await _tap(tester, find.text('Numbers'));
+      await _tap(tester, find.text('Export my data'));
+      expect(find.textContaining('nouri-export-2026-12-16.json'), findsOneWidget);
+      await _tap(tester, find.text('Download the file'));
+      expect(_toast('Download started: nouri-export-2026-12-16.json'), findsOneWidget);
+      final (name, text) = saved.single;
+      expect(name, 'nouri-export-2026-12-16.json');
+      final json = jsonDecode(text) as Map<String, Object?>;
+      expect(json['format'], 'nouri-export');
+      expect(json['formatVersion'], 1);
+      final records = json['records']! as Map<String, Object?>;
+      expect(records.keys, everyElement(startsWith('nouri.')));
+      expect(records.keys, containsAll(['nouri.profile', 'nouri.settings', 'nouri.today']));
+      expect(json['recordCount'], records.length);
+    });
+
+    testWidgets('a phone that cannot save the file says so and keeps the sheet open', (tester) async {
+      await _open(
+        tester,
+        Routes.me,
+        overrides: [fileSaverProvider.overrideWithValue((name, text) async => false)],
+      );
+      await _tap(tester, find.text('Export my data'));
+      await _tap(tester, find.text('Download the file'));
+      expect(_toast("This phone couldn't save the file. Copy it as text instead."), findsOneWidget);
+      expect(find.text('Copy all as text'), findsOneWidget, reason: 'the sheet stays open with the copy');
+      expect(find.textContaining('Download started'), findsNothing);
     });
 
     testWidgets('Delete all my data asks first; Keep keeps it, Delete empties this phone', (tester) async {

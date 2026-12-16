@@ -109,7 +109,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Pizza cu ciuperci');
     await tester.pump();
     expect(find.text('Add to today'), findsNothing);
-    expect(find.text('HEARD YOU SAY'), findsNothing);
+    expect(find.text('EXAMPLE · HEARD YOU SAY'), findsNothing);
     expect(find.textContaining("Nouri can't read your own words yet"), findsOneWidget);
     await _tap(tester, find.text('Type it'));
     expect(find.text('Add to today'), findsOneWidget);

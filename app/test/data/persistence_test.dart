@@ -8,6 +8,7 @@ import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/data/current_date.dart';
+import 'package:nouri/data/demo_mode.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -34,10 +35,15 @@ class _Clock {
   DateTime now;
 }
 
-/// Opens the app's state on [store] at [clock], as a reload would.
-ProviderContainer _open(UserDataRepository store, _Clock clock) {
+/// Opens the app's state on [store] at [clock], as a reload would; the
+/// family build unless [demo].
+ProviderContainer _open(UserDataRepository store, _Clock clock, {bool demo = false}) {
   final container = ProviderContainer(
-    overrides: [clockProvider.overrideWithValue(() => clock.now), userDataProvider.overrideWithValue(store)],
+    overrides: [
+      clockProvider.overrideWithValue(() => clock.now),
+      userDataProvider.overrideWithValue(store),
+      demoContentProvider.overrideWithValue(demo),
+    ],
   );
   addTearDown(container.dispose);
   return container;
@@ -60,7 +66,7 @@ void main() {
     clock = _Clock(demoNow);
   });
 
-  ProviderContainer reload() => _open(store, clock);
+  ProviderContainer reload({bool demo = false}) => _open(store, clock, demo: demo);
 
   group('first run', () {
     test('starts from the documented defaults and stores nothing until a change', () {
@@ -78,7 +84,10 @@ void main() {
       expect(app.read(shopChoicesProvider).inBasket, isEmpty);
       expect(app.read(settingsProvider).reminders, 1);
       expect(app.read(foodPreferencesProvider), FoodPreferences.none);
-      expect(app.read(householdProvider), DemoRepository().members);
+      // A new person's household is just them, eating one portion (0014).
+      final household = app.read(householdProvider);
+      expect(household.single.role, MemberRole.owner);
+      expect(potPortions(household), 1);
       expect(app.read(emergencyHoldProvider), isFalse);
       expect(store.documents, isEmpty);
 
@@ -213,12 +222,12 @@ void main() {
       expect(settings.garmin, isFalse, reason: 'nothing connects Garmin yet');
     });
 
-    test('household: shares and who sees the plan, on top of the seed members', () {
-      reload().read(householdProvider.notifier)
+    test('household (demo build): shares and who sees the plan, on top of the seed members', () {
+      reload(demo: true).read(householdProvider.notifier)
         ..more('ana')
         ..less('mihai')
         ..toggleSharing('ana');
-      final members = {for (final m in reload().read(householdProvider)) m.id: m};
+      final members = {for (final m in reload(demo: true).read(householdProvider)) m.id: m};
       expect(members['ana']!.portions, 1.5);
       expect(members['ana']!.seesPlan, isFalse);
       expect(members['mihai']!.portions, 0.5, reason: 'already at the smallest share');

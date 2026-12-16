@@ -156,11 +156,11 @@ void main() {
     testWidgets('Say it shows what Nouri heard and adds both items', (tester) async {
       await pumpRoute(tester, '/today/add');
       await tapText(tester, 'Say it');
-      expect(find.text('HEARD YOU SAY'), findsOneWidget);
+      expect(find.text('EXAMPLE · HEARD YOU SAY'), findsOneWidget);
       // In the field the keyboard's microphone types into, and on the match.
       expect(find.text('Un iaurt și un măr'), findsNWidgets(2));
       expect(find.text('SAY WHAT YOU ATE'), findsOneWidget);
-      expect(find.text('YOUR USUALS · ONE TAP'), findsNothing);
+      expect(find.text('QUICK ADD · EXAMPLE MEALS'), findsNothing);
       await tapText(tester, 'Add to today');
       expect(find.text('Iaurt'), findsOneWidget);
       expect(find.text('Un măr'), findsOneWidget);
@@ -186,7 +186,7 @@ void main() {
 
       await tapText(tester, 'Type it');
       expect(find.text('WHAT DID YOU EAT?'), findsNothing);
-      expect(find.text('YOUR USUALS · ONE TAP'), findsOneWidget);
+      expect(find.text('QUICK ADD · EXAMPLE MEALS'), findsOneWidget);
 
       await tapText(tester, 'Type it');
       await tapText(tester, 'Add to today');

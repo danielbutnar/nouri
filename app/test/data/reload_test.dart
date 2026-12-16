@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
+import 'package:nouri/data/demo_mode.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
@@ -19,8 +20,15 @@ import '../features/today_log/today_log_test.dart' show tapLabel, tapText, water
 import '../support/pump.dart';
 import '../support/seed.dart';
 
-/// Opens (or reopens) the app on [store] at [location], as a page load does.
-Future<void> _load(WidgetTester tester, UserDataRepository store, String location, {DateTime Function()? clock}) async {
+/// Opens (or reopens) the app on [store] at [location], as a page load does:
+/// the family build, or with [demo] the demo build (NOURI_DEMO).
+Future<void> _load(
+  WidgetTester tester,
+  UserDataRepository store,
+  String location, {
+  DateTime Function()? clock,
+  bool demo = false,
+}) async {
   tester.view
     ..physicalSize = phone
     ..devicePixelRatio = 1;
@@ -28,7 +36,11 @@ Future<void> _load(WidgetTester tester, UserDataRepository store, String locatio
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
-      overrides: [clockProvider.overrideWithValue(clock ?? () => demoNow), userDataProvider.overrideWithValue(store)],
+      overrides: [
+        clockProvider.overrideWithValue(clock ?? () => demoNow),
+        userDataProvider.overrideWithValue(store),
+        demoContentProvider.overrideWithValue(demo),
+      ],
       child: NouriApp(initialLocation: location),
     ),
   );
@@ -84,14 +96,14 @@ void main() {
     expect(find.text('Not today'), findsOneWidget);
   });
 
-  testWidgets('a reload cannot skip the emergency screen; "I\'m safe now" ends it', (tester) async {
-    await _load(tester, store, Routes.chat);
+  testWidgets('demo build: a reload cannot skip the emergency screen; "I\'m safe now" ends it', (tester) async {
+    await _load(tester, store, Routes.chat, demo: true);
     await tapText(tester, 'Demo: send a red-flag message');
     expect(find.byType(EmergencyScreen), findsOneWidget);
 
     // Reloading on any address opens the emergency screen again.
     for (final location in [Routes.today, Routes.me, Routes.chat]) {
-      await _load(tester, store, location);
+      await _load(tester, store, location, demo: true);
       expect(find.byType(EmergencyScreen), findsOneWidget, reason: 'reload at $location');
       expect(find.byType(TodayScreen), findsNothing);
     }
@@ -107,10 +119,10 @@ void main() {
     await tapText(tester, 'Copy the note');
     expect(find.text('Your note to Ana is ready for you to send. Nouri sends nothing itself.'), findsOneWidget);
 
-    await _load(tester, store, Routes.today);
+    await _load(tester, store, Routes.today, demo: true);
     expect(find.byType(TodayScreen), findsOneWidget);
     expect(find.textContaining('Prompts paused until tomorrow'), findsOneWidget);
-    await _load(tester, store, Routes.safe);
+    await _load(tester, store, Routes.safe, demo: true);
     expect(find.text('Your note to Ana is ready for you to send. Nouri sends nothing itself.'), findsOneWidget);
   });
 
