@@ -86,6 +86,9 @@ abstract final class NouriText {
   /// Quiet button labels ("Not today"): 14, weight 500.
   static final labelQuiet = _sans(14, FontWeight.w500);
 
+  /// Plain 14 px text (toasts).
+  static final labelPlain = _sans(14, FontWeight.w400);
+
   /// Captions and meta lines: 13 / 1.45.
   static final caption = _sans(13, FontWeight.w400);
 
