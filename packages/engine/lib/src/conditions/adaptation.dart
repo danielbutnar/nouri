@@ -95,7 +95,10 @@ class Adaptation {
           choice: choice,
           changes: [
             for (final change in approach.changes)
-              if (change.isOnFor(choice) && change.appliesTo(choice.answers, today)) change,
+              if (change.isOnFor(choice) &&
+                  change.appliesTo(choice.answers, today) &&
+                  !(ed && _removedByEdGate(change.effectFor(choice.answers))))
+                change,
           ],
         ),
       );
@@ -145,6 +148,12 @@ class Adaptation {
       eatingDisorderGate: ed,
     );
   }
+
+  /// A change the eating-disorder gate takes away: trigger-food distance
+  /// (README §3.6 and §4 D10; gaps S2, C). Dropping it from [active] keeps
+  /// the "How Nouri adapts to you" lines and any screen that reads the
+  /// change list honest: Dimensions.combine already removes its value.
+  static bool _removedByEdGate(Dimensions effect) => effect.foodRange.triggerFoodDistance;
 
   static bool _edGate(SafetyGates gates) =>
       gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||

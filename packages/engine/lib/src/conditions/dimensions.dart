@@ -124,6 +124,7 @@ class PlanningDimension {
     this.noEnergyMeal = false,
     this.noCookOptions = false,
     this.predictableWeek = false,
+    this.foodBeforeDrinks = false,
   });
 
   static const neutral = PlanningDimension();
@@ -147,6 +148,11 @@ class PlanningDimension {
   /// The same structure each week.
   final bool predictableWeek;
 
+  /// One plan for the person's usual drinking evening: food before drinks
+  /// and a late-night meal chosen in advance. addiction [X12] (B/C, lab);
+  /// README §3.5 Planning load (C).
+  final bool foodBeforeDrinks;
+
   /// Shortest horizon and fewest choices win; every anchor is kept
   /// (README §4 D2, grade C).
   static PlanningDimension combine(Iterable<PlanningDimension> values) => PlanningDimension(
@@ -157,6 +163,7 @@ class PlanningDimension {
     noEnergyMeal: values.any((v) => v.noEnergyMeal),
     noCookOptions: values.any((v) => v.noCookOptions),
     predictableWeek: values.any((v) => v.predictableWeek),
+    foodBeforeDrinks: values.any((v) => v.foodBeforeDrinks),
   );
 
   @override
@@ -168,7 +175,8 @@ class PlanningDimension {
       other.standingShoppingList == standingShoppingList &&
       other.noEnergyMeal == noEnergyMeal &&
       other.noCookOptions == noCookOptions &&
-      other.predictableWeek == predictableWeek;
+      other.predictableWeek == predictableWeek &&
+      other.foodBeforeDrinks == foodBeforeDrinks;
 
   @override
   int get hashCode => Object.hash(
@@ -179,6 +187,7 @@ class PlanningDimension {
     noEnergyMeal,
     noCookOptions,
     predictableWeek,
+    foodBeforeDrinks,
   );
 }
 

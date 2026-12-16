@@ -88,7 +88,14 @@ class InsideAnswers {
   /// The quit date, a calendar date.
   final DateTime? quitDate;
 
-  DateTime? get _lowPeriodFrom => lowPeriodSince == null ? null : (lowPeriodConfirmedOn ?? lowPeriodSince);
+  /// The day the low-period count runs from: the start, or the last "still"
+  /// if that is later. A "still" dated before the start never shortens it.
+  DateTime? get _lowPeriodFrom {
+    final since = lowPeriodSince;
+    if (since == null) return null;
+    final confirmed = lowPeriodConfirmedOn;
+    return confirmed != null && confirmed.isAfter(since) ? confirmed : since;
+  }
 
   /// A low period is on: started, and confirmed within [lowPeriodEndDays].
   bool lowPeriodActive(DateTime today) {

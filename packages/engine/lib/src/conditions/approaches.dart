@@ -94,9 +94,12 @@ class ApproachChange {
   /// On when the approach starts. Off-by-default changes are opt-in.
   final bool defaultOn;
 
-  /// The person may switch it off. A change that only repeats a 0003
-  /// protection is not switchable, so the screen never offers a switch that
-  /// would do nothing.
+  /// The person may switch it off. Not switchable: a change that repeats a
+  /// 0003 protection (a switch would do nothing), one whose own state is the
+  /// person's switch (the low period), and the binge-eating core that works
+  /// inside the eating-disorder gate (regular eating, never skipping a meal
+  /// to make up; gaps S1, 0003 part 4.4). Every other change has a switch
+  /// (0015 decision 2).
   final bool switchable;
 
   /// Null: always applies while the approach is active.
@@ -164,7 +167,10 @@ class ConditionApproach {
 
 // Predicates, as top-level functions so the registry stays const.
 
-bool _wantsThree(InsideAnswers a, DateTime today) => a.wantsUpToThree != false;
+// Up to 3 only on an explicit yes: an unanswered question keeps the 0012
+// offer of 1, because no approach may be used to raise engagement (0003
+// part 2.3; behaviour/05 S8). Design choice, grade C.
+bool _wantsThree(InsideAnswers a, DateTime today) => a.wantsUpToThree == true;
 bool _onStimulant(InsideAnswers a, DateTime today) => a.takesStimulant == true;
 bool _lowPeriod(InsideAnswers a, DateTime today) => a.lowPeriodActive(today);
 bool _appetiteLess(InsideAnswers a, DateTime today) => a.appetite == Appetite.less;
@@ -411,8 +417,12 @@ const depressionApproach = ConditionApproach(
     ApproachChange(
       id: 'depression.best-time',
       dimension: DimensionKind.reminderStyle,
-      summary: 'At most one reminder, at your best time of day. Never "you haven\'t logged".',
-      summaryRo: 'Cel mult un memento, la ora ta cea mai bună din zi. Niciodată „nu ai notat nimic”.',
+      // The count is D4's job: 1 by default, and never more than 1 in a low
+      // period (depression.low-period-reminders). This change only sets the
+      // timing, so the copy does not promise a count another approach may
+      // raise outside a low period (README §4 D4).
+      summary: 'Reminders come at your best time of day. Never "you haven\'t logged".',
+      summaryRo: 'Mementourile vin la ora ta cea mai bună din zi. Niciodată „nu ai notat nimic”.',
       effect: Dimensions(reminderStyle: ReminderStyleDimension(bestTimeOfDay: true, neverNagAboutLogging: true)),
       evidence: [Evidence.designChoice(file: _mood, ref: 'Reminders: timing row')],
     ),
@@ -548,7 +558,7 @@ const alcoholApproach = ConditionApproach(
       summary: 'One plan for your usual drinking evening: food before drinks, and a late-night meal chosen in advance.',
       summaryRo:
           'Un plan pentru seara în care bei de obicei: mâncare înainte de băutură și o masă târzie aleasă dinainte.',
-      effect: Dimensions(planning: PlanningDimension(noEnergyMeal: true)),
+      effect: Dimensions(planning: PlanningDimension(foodBeforeDrinks: true)),
       appliesWhen: _drinkLess,
       evidence: [
         Evidence(file: _add, ref: '[X12]', grade: Grade.b, note: 'intake rises after alcohol; lab meta-analysis, B/C'),
