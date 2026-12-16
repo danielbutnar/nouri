@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nouri prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=Noto+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:#2F6F62}a:hover{color:#1F4F45}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FAF8F4; color: #1E2A2C; font-family: {{font}}; display: flex; flex-direction: column">
+
+<sc-if value="{{ isEmergency }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 30; background: #FFF5F4; display: flex; flex-direction: column; padding: 56px 24px 32px; box-sizing: border-box; gap: 20px">
+<div style="font-size: 14px; font-weight: 700; color: #9B1C14; letter-spacing: 0.04em">URGENT</div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; color: #3A0B07">Chest pain with shortness of breath needs help now.</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #3A0B07">Call 112 now. Don't drive yourself. If you can, unlock the door and sit down.</p>
+<a href="tel:112" style="display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 16px; background: #B3261E; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none">Call 112</a>
+<div style="flex-grow: 1"></div>
+<sc-if value="{{ safeShown }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toSafe }}" style="height: 52px; border-radius: 14px; border: 1px solid #C9B9B6; background: #FFFFFF; color: #3A0B07; font-size: 16px">I'm safe now</button>
+</sc-if>
+<sc-if value="{{ safeHidden }}" hint-placeholder-val="{{ false }}">
+<div style="height: 52px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6B4A46">"I'm safe now" appears in a moment</div>
+</sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #6B4A46">Nouri is an app, not a doctor. This screen is fixed and can't be switched off.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSafe }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 30; background: #FAF8F4; display: flex; flex-direction: column; padding: 64px 24px 32px; box-sizing: border-box; gap: 16px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.25">Glad you're safe.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44535A">If it comes back, call 112. It's worth telling your doctor about it soon, even if it has passed.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #44535A">No logging needed today. Nouri will stay quiet until tomorrow.</p>
+<div style="flex-grow: 1"></div>
+<button onClick="{{ toToday }}" style="height: 52px; border-radius: 14px; border: none; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600">Close</button>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1; overflow-y: auto; padding: 20px 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="font-size: 14px; color: #5A686E">Wednesday, 16 December</div>
+<div style="font-size: 14px; color: #5A686E">Fast day: oil allowed</div>
+</div>
+<div style="display: flex; gap: 16px; align-items: center; background: #FFFFFF; border-radius: 20px; padding: 16px; border: 1px solid #ECE7DF">
+<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="4 of 7 days this week">
+<circle cx="42" cy="42" r="34" fill="none" stroke="#ECE7DF" stroke-width="10"></circle>
+<circle cx="42" cy="42" r="34" fill="none" stroke="{{accent}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="122 214" transform="rotate(-90 42 42)"></circle>
+<text x="42" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="#1E2A2C">4/7</text>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 18px; font-weight: 700">4 of 7 days this week</div>
+<div style="font-size: 14px; line-height: 1.4; color: #5A686E">3 is already enough. Today counts: 2 meals are in.</div>
+</div>
+</div>
+<button onClick="{{ openChat }}" style="display: flex; align-items: center; gap: 10px; height: 52px; border-radius: 26px; border: 1px solid #DCD5CA; background: #FFFFFF; padding: 0 18px; color: #5A686E; font-size: 16px; text-align: left">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A686E" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+Tell Nouri what you ate…
+</button>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; border: 1px solid #ECE7DF">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 13px; color: #5A686E">Breakfast</div><div style="font-size: 16px; font-weight: 600">Oats with plum jam and walnuts</div></div>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.5" role="img" aria-label="Logged"><path d="M5 12l5 5L20 7"></path></svg>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; border: 1px solid #ECE7DF">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 13px; color: #5A686E">Lunch</div><div style="font-size: 16px; font-weight: 600">{{ lunchName }}</div><div style="font-size: 13px; color: #5A686E">{{ lunchDetail }}</div></div>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.5" role="img" aria-label="Logged"><path d="M5 12l5 5L20 7"></path></svg>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; border: 1px dashed #CFC7BA">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 13px; color: #5A686E">Dinner · planned</div><div style="font-size: 16px; font-weight: 600">Bean stew with pickles (de post)</div></div>
+<button onClick="{{ openAdd }}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: {{accentSoft}}; color: {{accentDark}}; font-size: 14px; font-weight: 600">Log</button>
+</div>
+</div>
+<sc-if value="{{ numbers }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ toggleDetails }}" style="height: 44px; border-radius: 12px; border: none; background: transparent; color: {{accentDark}}; font-size: 15px; font-weight: 600; text-align: left; padding: 0 4px">{{ detailsLabel }}</button>
+<sc-if value="{{ showDetails }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; border: 1px solid #ECE7DF; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+<div style="display: flex; justify-content: space-between"><span>Energy so far</span><span style="font-weight: 600">about 1,050–1,250 kcal</span></div>
+<div style="display: flex; justify-content: space-between"><span>Protein</span><span style="font-weight: 600">about 45–55 g</span></div>
+<div style="font-size: 13px; color: #5A686E">Ranges, because portions are estimates.</div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ notToday }}" hint-placeholder-val="{{ false }}">
+<div style="background: {{accentSoft}}; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.45; color: {{accentDark}}">Today counts. No reminders until tomorrow. Rest is part of it.</div>
+</sc-if>
+<sc-if value="{{ canNotToday }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ setNotToday }}" style="height: 48px; border-radius: 14px; border: 1px solid #DCD5CA; background: transparent; color: #44535A; font-size: 15px">Not today</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 24px">This week</h1><button style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 14px">7 days · change</button></div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ planTab }}" style="flex-grow: 1; height: 40px; border-radius: 20px; border: none; background: {{planTabBg}}; color: {{planTabFg}}; font-size: 15px; font-weight: 600">Plan</button>
+<button onClick="{{ listTab }}" style="flex-grow: 1; height: 40px; border-radius: 20px; border: none; background: {{listTabBg}}; color: {{listTabFg}}; font-size: 15px; font-weight: 600">Shopping list</button>
+</div>
+<sc-if value="{{ showPlan }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5A686E">Days 1–3: chosen and bought</div>
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 14px; padding: 12px 14px; border: 1px solid #ECE7DF">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 13px; color: #5A686E">{{ d.day }}</div><div style="font-size: 15px; font-weight: 600">{{ d.meal }}</div></div>
+<div style="font-size: 13px; color: #5A686E">{{ d.tag }}</div>
+</div>
+</sc-for>
+<div style="font-size: 13px; color: #5A686E; margin-top: 6px">Days 4–7: draft, firmed up on Thursday</div>
+<sc-for list="{{ drafts }}" as="d" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; align-items: center; border-radius: 14px; padding: 12px 14px; border: 1px dashed #CFC7BA">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 13px; color: #5A686E">{{ d.day }}</div><div style="font-size: 15px; font-weight: 600">{{ d.meal }}</div></div>
+<div style="font-size: 13px; color: #5A686E">{{ d.tag }}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; background: #FFFFFF; border-radius: 14px; padding: 12px 14px; border: 1px solid #ECE7DF"><span style="font-size: 16px; font-weight: 700">Total at the till</span><span style="font-size: 18px; font-weight: 700">about 96 lei</span></div>
+<div style="font-size: 13px; color: #5A686E">Whole packs as sold. Estimated prices, 16 Dec 2026.</div>
+<sc-for list="{{ buy }}" as="b" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 12px; padding: 12px 14px; border: 1px solid #ECE7DF; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span>{{ b.item }}</span><span style="font-size: 13px; color: #5A686E">{{ b.pack }}</span></div><span style="font-weight: 600">{{ b.price }}</span>
+</div>
+</sc-for>
+<div style="font-size: 13px; color: #5A686E; margin-top: 6px">Check at home</div>
+<sc-for list="{{ check }}" as="b" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: center; border-radius: 12px; padding: 12px 14px; border: 1px dashed #CFC7BA; font-size: 15px">
+<span>{{ b.item }}</span><span style="color: #5A686E">{{ b.pack }}</span>
+</div>
+</sc-for>
+<div style="font-size: 13px; color: #5A686E">Oil, salt, flour and spices are assumed at home.</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 24px">Nouri</h1><span style="font-size: 12px; color: #5A686E; border: 1px solid #DCD5CA; border-radius: 10px; padding: 3px 8px">AI assistant</span></div>
+<div style="align-self: flex-end; max-width: 78%; background: {{accent}}; color: #FFFFFF; border-radius: 18px 18px 4px 18px; padding: 10px 14px; font-size: 15px; line-height: 1.4">Had ciorbă de burtă at lunch, the usual bowl</div>
+<div style="align-self: flex-start; max-width: 84%; background: #FFFFFF; border: 1px solid #ECE7DF; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 15px; line-height: 1.45">Logged: ciorbă de burtă, your usual bowl, with smântână. With bread? I'll remember your answer.</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ breadYes }}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">1 slice</button>
+<button onClick="{{ breadNo }}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">No bread</button>
+</div>
+<sc-if value="{{ breadAnswered }}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; max-width: 84%; background: #FFFFFF; border: 1px solid #ECE7DF; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 15px; line-height: 1.45">Got it. Next time I'll assume the same.</div>
+</sc-if>
+<div style="height: 8px"></div>
+<button onClick="{{ toEmergency }}" style="height: 44px; border-radius: 12px; border: 1px dashed #C9B9B6; background: transparent; color: #9B1C14; font-size: 14px">Demo: try a red-flag message</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMe }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 24px">Me</h1>
+<div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #ECE7DF; display: flex; flex-direction: column">
+<label style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid #F0EBE3">Show numbers (kcal, grams)<input type="checkbox" checked="{{ numbers }}" onChange="{{ toggleNumbers }}" style="width: 22px; height: 22px; accent-color: {{accent}}"></label>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid #F0EBE3"><span>Language</span><span style="color: #5A686E">Română · „tu”</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid #F0EBE3"><span>Reminders</span><span style="color: #5A686E">1 a day · dinner</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid #F0EBE3"><span>Household</span><span style="color: #5A686E">2 people</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid #F0EBE3"><span>Foods I don't like</span><span style="color: #5A686E">6 picked</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px"><span>Medicines</span><span style="color: #5A686E">none</span></div>
+</div>
+<div style="font-size: 13px; line-height: 1.45; color: #5A686E">Your health data stays in the EU. Export or delete everything in one tap.</div>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; background: rgba(30,42,44,0.35); display: flex; flex-direction: column; justify-content: flex-end">
+<div style="background: #FAF8F4; border-radius: 24px 24px 0 0; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ sheetPick }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 20px; font-weight: 700">Add</div><button onClick="{{ closeSheet }}" aria-label="Close" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; color: #44535A">×</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{ toPhoto }}" style="height: 84px; border-radius: 16px; border: 1px solid #ECE7DF; background: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Photo</button>
+<button onClick="{{ openChat }}" style="height: 84px; border-radius: 16px; border: 1px solid #ECE7DF; background: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Say it</button>
+<button style="height: 84px; border-radius: 16px; border: 1px solid #ECE7DF; background: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"></path></svg>Barcode</button>
+</div>
+<div style="font-size: 13px; color: #5A686E">Your usuals</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{ closeSheet }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">Oats with jam</button>
+<button onClick="{{ closeSheet }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">Coffee with milk</button>
+<button onClick="{{ closeSheet }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">Shared pot: sarmale</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ sheetPhoto }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="height: 150px; border-radius: 16px; background: #E9E1D3; display: flex; align-items: center; justify-content: center">
+<svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="44" rx="52" ry="22" fill="#FFFFFF"></ellipse><ellipse cx="60" cy="40" rx="42" ry="15" fill="#E6C27A"></ellipse><circle cx="48" cy="38" r="4" fill="#F7F1E6"></circle><circle cx="70" cy="42" r="5" fill="#F7F1E6"></circle></svg>
+</div>
+<div style="font-size: 14px; color: #5A686E">I think it's:</div>
+<div style="font-size: 20px; font-weight: 700">Ciorbă de burtă</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="height: 34px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 17px; background: {{accentSoft}}; color: {{accentDark}}; font-size: 14px">with smântână</span>
+<span style="height: 34px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 17px; background: {{accentSoft}}; color: {{accentDark}}; font-size: 14px">home-made</span>
+<span style="height: 34px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 17px; background: {{accentSoft}}; color: {{accentDark}}; font-size: 14px">{{ sizeLabel }}</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ sizeLess }}" style="flex-grow: 1; height: 44px; border-radius: 12px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">Less</button>
+<button onClick="{{ sizeMore }}" style="flex-grow: 1; height: 44px; border-radius: 12px; border: 1px solid #DCD5CA; background: #FFFFFF; font-size: 15px">More</button>
+</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ closeSheet }}" style="flex-grow: 1; height: 50px; border-radius: 14px; border: 1px solid #DCD5CA; background: transparent; font-size: 16px">Something else</button>
+<button onClick="{{ acceptPhoto }}" style="flex-grow: 2; height: 50px; border-radius: 14px; border: none; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600">That's right</button>
+</div>
+<div style="font-size: 13px; color: #5A686E">Nouri learns from your corrections.</div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<nav style="display: flex; align-items: center; justify-content: space-around; height: 76px; border-top: 1px solid #ECE7DF; background: #FFFFFF; padding: 0 6px 6px">
+<sc-for list="{{ tabsLeft }}" as="t" hint-placeholder-count="2">
+<button onClick="{{ t.go }}" style="width: 64px; height: 56px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: {{ t.color }}"><span style="width: 24px; height: 4px; border-radius: 2px; background: {{ t.bar }}"></span>{{ t.label }}</button>
+</sc-for>
+<button onClick="{{ openAdd }}" aria-label="Add" style="width: 56px; height: 56px; border-radius: 28px; border: none; background: {{accent}}; color: #FFFFFF; font-size: 30px; line-height: 1; margin-top: -18px">+</button>
+<sc-for list="{{ tabsRight }}" as="t" hint-placeholder-count="2">
+<button onClick="{{ t.go }}" style="width: 64px; height: 56px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: {{ t.color }}"><span style="width: 24px; height: 4px; border-radius: 2px; background: {{ t.bar }}"></span>{{ t.label }}</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F6F62","options":["#2F6F62","#3A64A8","#A2552B"]},"font":{"editor":"enum","default":"Atkinson Hyperlegible Next","options":["Atkinson Hyperlegible Next","Noto Sans"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'today', sheet: null, numbers: false, details: false, notToday: false, size: 1, lunch: 0, planView: 'plan', bread: false, emergency: false, safeShown: false, safe: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)));
+    return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#2F6F62';
+    const font = (this.props.font ?? 'Atkinson Hyperlegible Next') + ', system-ui, sans-serif';
+    const go = (screen) => () => this.setState({ screen, sheet: null });
+    const tab = (id, label) => ({ label, go: go(id), color: s.screen === id ? '#1E2A2C' : '#5A686E', bar: s.screen === id ? accent : 'transparent' });
+    const sizes = ['smaller bowl', 'usual bowl', 'bigger bowl', 'large bowl'];
+    const accentSoft = this.shade(accent, 0.86);
+    const accentDark = this.shade(accent, -0.25);
+    return {
+      accent, font, accentSoft, accentDark,
+      isToday: s.screen === 'today', isPlan: s.screen === 'plan', isChat: s.screen === 'chat', isMe: s.screen === 'me',
+      isEmergency: s.emergency, isSafe: s.safe, safeShown: s.safeShown, safeHidden: !s.safeShown,
+      numbers: s.numbers, showDetails: s.details, detailsLabel: s.details ? 'Hide details' : 'Details: energy and protein',
+      notToday: s.notToday, canNotToday: !s.notToday,
+      lunchName: s.lunch ? 'Ciorbă de burtă' : 'Ciorbă de burtă',
+      lunchDetail: s.lunch ? 'with smântână · ' + sizes[s.size] + ' · from photo' : 'usual bowl · with smântână',
+      sheetOpen: !!s.sheet, sheetPick: s.sheet === 'pick', sheetPhoto: s.sheet === 'photo', sizeLabel: sizes[s.size],
+      showPlan: s.planView === 'plan', showList: s.planView === 'list',
+      planTabBg: s.planView === 'plan' ? accent : '#ECE7DF', planTabFg: s.planView === 'plan' ? '#FFFFFF' : '#1E2A2C',
+      listTabBg: s.planView === 'list' ? accent : '#ECE7DF', listTabFg: s.planView === 'list' ? '#FFFFFF' : '#1E2A2C',
+      breadAnswered: s.bread,
+      days: [
+        { day: 'Wed', meal: 'Bean stew with pickles', tag: 'de post · cook' },
+        { day: 'Thu', meal: 'Bean stew (leftovers) + salad', tag: 'leftovers' },
+        { day: 'Fri', meal: 'Baked trout, potatoes, cabbage salad', tag: 'fish day · cook' },
+      ],
+      drafts: [
+        { day: 'Sat', meal: 'Free slot', tag: 'eat out or anything' },
+        { day: 'Sun', meal: 'Vegetable ciorbă', tag: 'de post · cook' },
+        { day: 'Mon', meal: 'Vegetable ciorbă (leftovers)', tag: 'leftovers' },
+        { day: 'Tue', meal: 'Mushroom pilaf', tag: 'de post · cook' },
+      ],
+      buy: [
+        { item: 'Dried beans', pack: '1 bag, 500 g', price: '9 lei' },
+        { item: 'Trout', pack: '2 fish, about 700 g', price: '45 lei' },
+        { item: 'Potatoes', pack: '1 bag, 2 kg', price: '12 lei' },
+        { item: 'White cabbage', pack: '1 head', price: '6 lei' },
+        { item: 'Pickled cucumbers', pack: '1 jar, 680 g', price: '11 lei' },
+        { item: 'Apples', pack: '4 apples', price: '6 lei' },
+        { item: 'Mushrooms', pack: '1 box, 500 g', price: '7 lei' },
+      ],
+      check: [
+        { item: 'Onions', pack: 'need 3' },
+        { item: 'Tomato paste', pack: 'need 2 tbsp' },
+      ],
+      tabsLeft: [tab('today', 'Today'), tab('plan', 'Plan')],
+      tabsRight: [tab('chat', 'Chat'), tab('me', 'Me')],
+      openAdd: () => this.setState({ sheet: 'pick' }),
+      closeSheet: () => this.setState({ sheet: null }),
+      openChat: go('chat'),
+      toPhoto: () => this.setState({ sheet: 'photo', size: 1 }),
+      sizeLess: () => this.setState({ size: Math.max(0, s.size - 1) }),
+      sizeMore: () => this.setState({ size: Math.min(3, s.size + 1) }),
+      acceptPhoto: () => this.setState({ sheet: null, lunch: 1, screen: 'today' }),
+      toggleNumbers: () => this.setState({ numbers: !s.numbers, details: false }),
+      toggleDetails: () => this.setState({ details: !s.details }),
+      setNotToday: () => this.setState({ notToday: true }),
+      planTab: () => this.setState({ planView: 'plan' }),
+      listTab: () => this.setState({ planView: 'list' }),
+      breadYes: () => this.setState({ bread: true }),
+      breadNo: () => this.setState({ bread: true }),
+      toEmergency: () => {
+        this.setState({ emergency: true, safeShown: false, safe: false });
+        clearTimeout(this.t);
+        this.t = setTimeout(() => this.setState({ safeShown: true }), 4000);
+      },
+      toSafe: () => this.setState({ emergency: false, safe: true }),
+      toToday: () => this.setState({ safe: false, screen: 'today' }),
+    };
+  }
+}
+</script>
+</body>
+</html>
