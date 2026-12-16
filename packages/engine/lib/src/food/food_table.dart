@@ -127,6 +127,8 @@ class FoodTable {
       for (final e in ((json['sources'] as Map?) ?? const {}).entries)
         e.key as String: ((e.value as Map)['citation'] ?? '') as String,
     };
+    // CIQUAL's licence requires its citation wherever its values are shown.
+    if ((sources['ciqual'] ?? '').trim().isEmpty) throw const FormatException('The table has no CIQUAL citation');
     final foods = <int, Food>{};
     for (final raw in json['foods'] as List) {
       final f = raw as Map;
@@ -135,16 +137,27 @@ class FoodTable {
       if (values.length != nutrients.length) {
         throw FormatException('Food $code has ${values.length} values for ${nutrients.length} nutrients');
       }
-      final confidence = (f['q'] as String?) ?? '';
+      final confidence = (f['q'] as String?) ?? '-' * nutrients.length;
+      // One code per nutrient: a short or shifted string would put a confidence on the wrong nutrient.
+      if (!RegExp('^[ABCD-]{${nutrients.length}}\$').hasMatch(confidence)) {
+        throw FormatException('Food $code: confidence codes "$confidence" do not match ${nutrients.length} nutrients');
+      }
       final foreign = ((f['s'] as Map?) ?? const {}).cast<String, String>();
       final guarded = {for (final g in (f['gd'] as List?) ?? const []) g as String};
       for (final id in [...foreign.keys, ...guarded]) {
         if (!ids.contains(id)) throw FormatException('Food $code names unknown nutrient $id');
       }
+      // Every foreign value must name a source the table can cite (0006: the source of each nutrient is shown).
+      for (final s in foreign.values) {
+        final m = RegExp(r'^([a-z]+):\d+$').firstMatch(s);
+        if (m == null || m[1] == 'ciqual' || m[1] == userSource || !sources.containsKey(m[1])) {
+          throw FormatException('Food $code: source "$s" is not a cited source');
+        }
+      }
       final cells = <String, FoodCell>{};
       for (var i = 0; i < nutrients.length; i++) {
         final id = nutrients[i].id;
-        final q = i < confidence.length ? confidence[i] : '-';
+        final q = confidence[i];
         final (kind, number) = _parseValue(values[i], code, id);
         if (kind == NutrientValueKind.missing && foreign.containsKey(id)) {
           throw FormatException('Food $code has a source but no value for $id');
@@ -230,13 +243,14 @@ class FoodTable {
 (NutrientValueKind, double?) _parseValue(Object? raw, int code, String id) {
   if (raw == null) return (NutrientValueKind.missing, null);
   if (raw is num) {
+    if (!raw.isFinite) throw FormatException('Food $code: $id is not a finite number');
     if (raw < 0) throw FormatException('Food $code: negative $id');
     return (NutrientValueKind.value, raw.toDouble());
   }
   if (raw == 'tr') return (NutrientValueKind.trace, null);
   if (raw is String && raw.startsWith('<')) {
     final limit = double.tryParse(raw.substring(1));
-    if (limit == null || limit < 0) throw FormatException('Food $code: bad limit for $id: $raw');
+    if (limit == null || !limit.isFinite || limit < 0) throw FormatException('Food $code: bad limit for $id: $raw');
     return (NutrientValueKind.lessThan, limit);
   }
   throw FormatException('Food $code: bad value for $id: $raw');

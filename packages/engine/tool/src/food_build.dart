@@ -443,6 +443,33 @@ class FoodKnowledge {
   final Map<int, String> commonFoods;
 }
 
+/// Nouri unit -> the FoodData Central unit name with the same scale.
+const _usdaUnitFor = {'g': 'G', 'mg': 'MG', 'µg': 'UG', 'kcal': 'KCAL'};
+
+/// 0006 licence gate for Fineli: the record must be read on the Fineli/THL site
+/// itself (not a third-party snippet), dated, signed and quoted, and say an
+/// attribution-only licence (CC BY 4.0 or equally open). A `usable: true` flag
+/// alone does not open the gate.
+void _checkFineliGate(YamlMap m) {
+  final read = m['licence_read'];
+  if (read is! YamlMap) throw FoodBuildError('sources.yaml: fineli is usable but has no licence_read record');
+  for (final key in ['on', 'where', 'by', 'quote']) {
+    final v = read[key];
+    if (v is! String || v.trim().isEmpty) throw FoodBuildError('sources.yaml: fineli licence_read.$key is missing');
+  }
+  if (DateTime.tryParse(read['on'] as String) == null) {
+    throw FoodBuildError('sources.yaml: fineli licence_read.on is not a date');
+  }
+  final where = (read['where'] as String).toLowerCase();
+  if (!RegExp(r'(^|[^a-z0-9.-])(www\.)?(fineli\.fi|thl\.fi)(?![a-z0-9.-])').hasMatch(where)) {
+    throw FoodBuildError('sources.yaml: fineli licence must be read on fineli.fi or thl.fi, not "${read['where']}"');
+  }
+  final licence = m['licence'].toString().toUpperCase().replaceAll(RegExp(r'[\s-]+'), ' ').trim();
+  if (licence != 'CC BY 4.0') {
+    throw FoodBuildError('sources.yaml: fineli licence "${m['licence']}" is not CC BY 4.0; a person must review it');
+  }
+}
+
 T _req<T>(Map<dynamic, dynamic> m, String key, String where) {
   final v = m[key];
   if (v is! T) throw FoodBuildError('$where: "$key" missing or not ${T.toString()}');
@@ -477,6 +504,11 @@ FoodKnowledge parseKnowledge({
         usdaReason: m['usda_reason'] as String?,
       ),
     );
+    final last = nutrients.last;
+    // USDA values are copied without conversion, so the USDA unit must be the nutrient's own unit.
+    if (last.usdaUnit != null && _usdaUnitFor[last.unit] != last.usdaUnit) {
+      throw FoodBuildError('nutrients.yaml: $id is in ${last.unit} but its USDA unit is ${last.usdaUnit}');
+    }
   }
   final ids = nutrients.map((n) => n.id).toSet();
   if (ids.length != nutrients.length) throw FoodBuildError('nutrients.yaml: duplicate nutrient id');
@@ -492,6 +524,7 @@ FoodKnowledge parseKnowledge({
     if (usable && (m['licence'] == null || m['url'] == null)) {
       throw FoodBuildError('sources.yaml: ${e.key} is usable but has no licence record');
     }
+    if (usable && e.key == 'fineli') _checkFineliGate(m);
     sources[e.key as String] = SourceRecord(
       id: e.key as String,
       usable: usable,
@@ -523,6 +556,18 @@ FoodKnowledge parseKnowledge({
       checkNutrient(n, 'guard $id');
     }
     if (rule.sources.contains('ciqual')) throw FoodBuildError('guard $id: CIQUAL is the base, it cannot be guarded');
+    // A misspelt source would silently switch the guard off for the real one.
+    for (final s in rule.sources) {
+      if (!sources.containsKey(s)) throw FoodBuildError('guard $id: source "$s" has no record in sources.yaml');
+    }
+    if (rule.nutrients.isEmpty || rule.sources.isEmpty || rule.groups.isEmpty) {
+      throw FoodBuildError('guard $id: nutrients, sources and ciqual_groups must not be empty');
+    }
+    for (final g in rule.groups) {
+      if (!RegExp(r'^(\d{2}|\d{4})$').hasMatch(g)) {
+        throw FoodBuildError('guard $id: CIQUAL group "$g" must be a 2-digit group or 4-digit sub-group code');
+      }
+    }
     guards.add(rule);
   }
   final fg = _req<YamlMap>(fYaml, 'usda_fortified_grain', 'fill.yaml');
@@ -640,6 +685,11 @@ BuildResult buildFoods({required CiqualData ciqual, required UsdaData? usda, req
     final f = ciqual.foods[code];
     if (f == null) throw FoodBuildError('common-foods.yaml: CIQUAL food $code not found');
     if (f.nameEn != name) throw FoodBuildError('common-foods.yaml: $code is "${f.nameEn}", not "$name"');
+  }
+  for (final g in k.guards) {
+    for (final code in g.groups) {
+      if (!ciqual.groups.containsKey(code)) throw FoodBuildError('guard ${g.id}: CIQUAL group $code not found');
+    }
   }
   for (final code in k.noPair.keys) {
     if (!ciqual.foods.containsKey(code)) throw FoodBuildError('usda_no_pair: CIQUAL food $code not found');

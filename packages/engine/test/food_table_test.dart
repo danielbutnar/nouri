@@ -74,6 +74,14 @@ void main() {
         () => FoodTable.fromJson(broken((j) => ((j['foods'] as List)[0] as Map)['v'] = ['x', 0, 0, 0, 0])),
         throwsFormatException,
       );
+      // Not finite numbers and limits are not values.
+      for (final bad in [double.nan, double.infinity, '<NaN', '<Infinity', '<']) {
+        expect(
+          () => FoodTable.fromJson(broken((j) => ((j['foods'] as List)[0] as Map)['v'] = [bad, 0, 0, 0, 0])),
+          throwsFormatException,
+          reason: '$bad',
+        );
+      }
       // A guarded cell may never carry a value.
       expect(
         () => FoodTable.fromJson(broken((j) => ((j['foods'] as List)[2] as Map)['gd'] = ['energy_kcal'])),
@@ -82,6 +90,35 @@ void main() {
       // A foreign source without a value is a build error.
       expect(
         () => FoodTable.fromJson(broken((j) => ((j['foods'] as List)[2] as Map)['s'] = {'iodine_ug': 'usda:1'})),
+        throwsFormatException,
+      );
+    });
+
+    test('rejects confidence codes that do not line up with the nutrients', () {
+      Map<String, dynamic> withQ(String q) => _fixture()..let((j) => ((j['foods'] as List)[0] as Map)['q'] = q);
+      // One short: every code after the gap would sit on the wrong nutrient.
+      for (final bad in ['DAB-', 'DAB-AA', 'DAB-E', 'dab-a', '']) {
+        expect(() => FoodTable.fromJson(withQ(bad)), throwsFormatException, reason: bad);
+      }
+      // No q at all means no confidence anywhere.
+      final none = FoodTable.fromJson(_fixture()..let((j) => ((j['foods'] as List)[0] as Map).remove('q')));
+      expect(none.food(20009)!.cells.values.every((c) => c.confidence == null), isTrue);
+    });
+
+    test('every foreign value names a source with a citation, and CIQUAL is always cited', () {
+      Map<String, dynamic> withSource(String s) =>
+          _fixture()..let((j) => ((j['foods'] as List)[1] as Map)['s'] = {'vit_k1_ug': s});
+      for (final bad in ['fineli:1', 'usda', 'usda:', 'ciqual:1', 'user:1', 'USDA:170457', 'usda:17x']) {
+        expect(() => FoodTable.fromJson(withSource(bad)), throwsFormatException, reason: bad);
+      }
+      expect(FoodTable.fromJson(withSource('usda:1')).food(20385)!.cells['vit_k1_ug']!.source, 'usda:1');
+      // Without CIQUAL's citation the table may not be shown (Etalab 2.0 requires credit).
+      expect(
+        () => FoodTable.fromJson(_fixture()..let((j) => (j['sources'] as Map).remove('ciqual'))),
+        throwsFormatException,
+      );
+      expect(
+        () => FoodTable.fromJson(_fixture()..let((j) => ((j['sources'] as Map)['ciqual'] as Map)['citation'] = ' ')),
         throwsFormatException,
       );
     });

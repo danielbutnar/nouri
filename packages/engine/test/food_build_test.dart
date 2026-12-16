@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:test/test.dart';
 
 import '../tool/src/food_build.dart';
@@ -18,6 +20,15 @@ const _alim = '''\uFEFF<?xml version="1.0" encoding="utf-8" ?>
 const _groups = '''<TABLE>
    <ALIM_GRP><alim_grp_code> 02 </alim_grp_code><alim_grp_nom_fr> fruits </alim_grp_nom_fr><alim_grp_nom_eng> fruits </alim_grp_nom_eng>
       <alim_ssgrp_code> 0201 </alim_ssgrp_code><alim_ssgrp_nom_fr> légumes </alim_ssgrp_nom_fr><alim_ssgrp_nom_eng> vegetables </alim_ssgrp_nom_eng>
+      <alim_ssssgrp_code> 000000 </alim_ssssgrp_code><alim_ssssgrp_nom_fr> - </alim_ssssgrp_nom_fr><alim_ssssgrp_nom_eng> - </alim_ssssgrp_nom_eng></ALIM_GRP>
+   <ALIM_GRP><alim_grp_code> 03 </alim_grp_code><alim_grp_nom_fr> g03 </alim_grp_nom_fr><alim_grp_nom_eng> g03 </alim_grp_nom_eng>
+      <alim_ssgrp_code> 0301 </alim_ssgrp_code><alim_ssgrp_nom_fr> pasta </alim_ssgrp_nom_fr><alim_ssgrp_nom_eng> pasta </alim_ssgrp_nom_eng>
+      <alim_ssssgrp_code> 000000 </alim_ssssgrp_code><alim_ssssgrp_nom_fr> - </alim_ssssgrp_nom_fr><alim_ssssgrp_nom_eng> - </alim_ssssgrp_nom_eng></ALIM_GRP>
+   <ALIM_GRP><alim_grp_code> 03 </alim_grp_code><alim_grp_nom_fr> g03 </alim_grp_nom_fr><alim_grp_nom_eng> g03 </alim_grp_nom_eng>
+      <alim_ssgrp_code> 0302 </alim_ssgrp_code><alim_ssgrp_nom_fr> breads </alim_ssgrp_nom_fr><alim_ssgrp_nom_eng> breads </alim_ssgrp_nom_eng>
+      <alim_ssssgrp_code> 000000 </alim_ssssgrp_code><alim_ssssgrp_nom_fr> - </alim_ssssgrp_nom_fr><alim_ssssgrp_nom_eng> - </alim_ssssgrp_nom_eng></ALIM_GRP>
+   <ALIM_GRP><alim_grp_code> 05 </alim_grp_code><alim_grp_nom_fr> g05 </alim_grp_nom_fr><alim_grp_nom_eng> g05 </alim_grp_nom_eng>
+      <alim_ssgrp_code> 0501 </alim_ssgrp_code><alim_ssgrp_nom_fr> milk </alim_ssgrp_nom_fr><alim_ssgrp_nom_eng> milk </alim_ssgrp_nom_eng>
       <alim_ssssgrp_code> 000000 </alim_ssssgrp_code><alim_ssssgrp_nom_fr> - </alim_ssssgrp_nom_fr><alim_ssssgrp_nom_eng> - </alim_ssssgrp_nom_eng></ALIM_GRP>
 </TABLE>''';
 
@@ -359,6 +370,91 @@ void main() {
       expect(r.report, contains('| 1 Tomato, raw | 100 Tomatoes, raw | vit_d_ug, vit_k1_ug |'));
       // The same inputs always give the same bytes.
       expect(_build().jsonText, r.jsonText);
+    });
+  });
+
+  group('knowledge rules that would otherwise fail silently', () {
+    FoodKnowledge knowledgeWith({String? fill, String? nutrients}) => parseKnowledge(
+      nutrientsYaml: nutrients ?? _nutrientsYaml,
+      fillYaml: fill ?? _fillYaml(),
+      sourcesYaml: _sourcesYaml,
+      commonFoodsYaml: _commonYaml,
+    );
+
+    test('a guard naming an unknown source fails (a typo would switch the guard off)', () {
+      final typo = _fillYaml().replaceFirst(
+        '{id: vit_d_milk, nutrients: [vit_d_ug], sources: [fineli, usda]',
+        '{id: vit_d_milk, nutrients: [vit_d_ug], sources: [fineli, usdaa]',
+      );
+      expect(() => knowledgeWith(fill: typo), throwsA(isA<FoodBuildError>()));
+    });
+
+    test('a guard with a group code that can never match fails', () {
+      final sixDigits = _fillYaml().replaceFirst("ciqual_groups: ['0501']", "ciqual_groups: ['050101']");
+      expect(() => knowledgeWith(fill: sixDigits), throwsA(isA<FoodBuildError>()));
+      final empty = _fillYaml().replaceFirst("ciqual_groups: ['0501']", 'ciqual_groups: []');
+      expect(() => knowledgeWith(fill: empty), throwsA(isA<FoodBuildError>()));
+      // Well-formed but absent from CIQUAL: caught when building against the data.
+      final unknown = _fillYaml().replaceFirst("ciqual_groups: ['0501']", "ciqual_groups: ['0599']");
+      expect(
+        () => buildFoods(
+          ciqual: _ciqual(),
+          usda: _usda(),
+          knowledge: knowledgeWith(fill: unknown),
+        ),
+        throwsA(isA<FoodBuildError>().having((e) => e.message, 'message', contains('0599'))),
+      );
+    });
+
+    test('a USDA unit on another scale than the nutrient fails (values are copied without conversion)', () {
+      final mg = _nutrientsYaml.replaceFirst('usda: {id: 1114, unit: UG}', 'usda: {id: 1114, unit: MG}');
+      expect(() => knowledgeWith(nutrients: mg), throwsA(isA<FoodBuildError>()));
+      final iu = _nutrientsYaml.replaceFirst('usda: {id: 1114, unit: UG}', 'usda: {id: 1114, unit: IU}');
+      expect(() => knowledgeWith(nutrients: iu), throwsA(isA<FoodBuildError>()));
+    });
+
+    test('the Fineli gate opens only on a dated, signed licence record read on fineli.fi or thl.fi (0006)', () {
+      String fineli(String record) => _sourcesYaml.replaceFirst(
+        'fineli: {name: Fineli, licence: null, url: https://fineli.fi/, usable: false}',
+        'fineli: {name: Fineli, url: https://fineli.fi/, usable: true, $record}',
+      );
+      FoodKnowledge parse(String record) => parseKnowledge(
+        nutrientsYaml: _nutrientsYaml,
+        fillYaml: _fillYaml(),
+        sourcesYaml: fineli(record),
+        commonFoodsYaml: _commonYaml,
+      );
+      const read = "on: '2027-01-05', where: https://fineli.fi/fineli/en/ohje/19, by: Daniel, quote: 'CC BY 4.0'";
+      final ok = parse('licence: CC BY 4.0, licence_read: {$read}');
+      expect(ok.sources['fineli']!.usable, isTrue);
+      final refused = {
+        'flag and licence only': 'licence: CC BY 4.0',
+        'third-party page': 'licence: CC BY 4.0, licence_read: {${read.replaceFirst('fineli.fi', 'helsinki.fi')}}',
+        'look-alike host':
+            'licence: CC BY 4.0, licence_read: {${read.replaceFirst('fineli.fi', 'fineli.fi.example.com')}}',
+        'no reader': 'licence: CC BY 4.0, licence_read: {${read.replaceFirst('by: Daniel', "by: ''")}}',
+        'no date': 'licence: CC BY 4.0, licence_read: {${read.replaceFirst("on: '2027-01-05'", 'on: soon')}}',
+        'no quote': 'licence: CC BY 4.0, licence_read: {${read.replaceFirst(", quote: 'CC BY 4.0'", '')}}',
+        'share-alike': 'licence: CC BY-SA 4.0, licence_read: {$read}',
+        'non-commercial': 'licence: CC BY-NC 4.0, licence_read: {$read}',
+      };
+      for (final MapEntry(key: why, value: record) in refused.entries) {
+        expect(() => parse(record), throwsA(isA<FoodBuildError>()), reason: why);
+      }
+    });
+
+    test('the real knowledge files pass these rules', () {
+      final k = parseKnowledge(
+        nutrientsYaml: File('../../knowledge/food/nutrients.yaml').readAsStringSync(),
+        fillYaml: File('../../knowledge/food/fill.yaml').readAsStringSync(),
+        sourcesYaml: File('../../knowledge/food/sources.yaml').readAsStringSync(),
+        commonFoodsYaml: File('../../knowledge/food/common-foods.yaml').readAsStringSync(),
+      );
+      expect(k.sources['fineli']!.usable, isFalse, reason: 'Fineli licence gate is closed');
+      expect(k.guards.expand((g) => g.sources), isNot(contains('ciqual')));
+      // 0006: USDA never fills folate in grain products.
+      final folate = k.guards.where((g) => g.nutrients.contains('folate_ug') && g.sources.contains('usda'));
+      expect(folate.expand((g) => g.groups), contains('03'));
     });
   });
 }
