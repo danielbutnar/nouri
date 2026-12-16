@@ -9,6 +9,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../account/account_card.dart';
 import '../conditions/adapts_entry.dart';
+import '../conditions/approaches_state.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
@@ -115,12 +116,19 @@ class _TalkCard extends ConsumerWidget {
     final controller = ref.read(settingsProvider.notifier);
     final gates = ref.watch(gatesProvider);
     final reminders = ref.watch(remindersProvider);
+    // An approach the person chose can ask for words only (0015; README §4
+    // D5). The switch keeps the person's own choice, and says why numbers
+    // are hidden now. Never in the family build: no approach is active there.
+    final wordsOnly =
+        settings.numbers && !ref.watch(numbersShownProvider) && ref.watch(adaptationProvider).active.isNotEmpty;
     return SettingsCard(
       rows: [
         if (gates.numbersAllowed)
           SettingsSwitchRow(
             title: 'Numbers',
-            subtitle: 'kcal and protein as ranges, one tap down',
+            subtitle: wordsOnly
+                ? 'Words only for now, as set in How Nouri adapts to you'
+                : 'kcal and protein as ranges, one tap down',
             value: settings.numbers,
             onTap: controller.toggleNumbers,
           )

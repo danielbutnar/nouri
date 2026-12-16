@@ -66,10 +66,13 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
   DateTime get _today => ref.read(currentDateProvider);
 
   /// Start (or save) the approach for [condition] with the person's own
-  /// switches and answers. Only for a condition the person may see.
-  void start(Condition condition, ApproachChoice choice) {
-    if (!ref.read(availableConditionsProvider).contains(condition)) return;
+  /// switches and answers. Only for a condition the person may see; false
+  /// when nothing was stored (the consent or the report has gone since the
+  /// preview opened).
+  bool start(Condition condition, ApproachChoice choice) {
+    if (!ref.read(availableConditionsProvider).contains(condition)) return false;
     state = state.withChoice(condition, choice);
+    return true;
   }
 
   /// Switches one change on or off. A fixed change has no switch.

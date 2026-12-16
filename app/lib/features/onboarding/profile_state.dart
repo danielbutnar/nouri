@@ -49,14 +49,26 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
     // 6; research/behaviour/conditions/README.md §8). Removed here, so they
     // go even when no screen has read them; approachesProvider watches the
     // consent and starts empty.
+    // A choice for a condition the person no longer reports goes too, so
+    // reporting it again later never switches the old approach back on
+    // without a new Start (0015 decision 2; README §7.1–7.2).
+    final records = ref.read(userRecordsProvider);
+    void logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
     if (withdrawn) {
-      unawaited(
-        ref
-            .read(userRecordsProvider)
-            .remove(approachesRecord)
-            .catchError((Object error) => debugPrint('Nouri: could not remove "approaches" ($error).')),
-      );
+      unawaited(records.remove(approachesRecord).catchError(logged));
+      return;
     }
+    final stored = records.load(approachesRecord);
+    if (stored == null || stored.choices.keys.every(next.conditions.contains)) return;
+    final kept = ApproachState({
+      for (final e in stored.choices.entries)
+        if (next.conditions.contains(e.key)) e.key: e.value,
+    });
+    unawaited(
+      (kept.choices.isEmpty ? records.remove(approachesRecord) : records.save(approachesRecord, kept)).catchError(
+        logged,
+      ),
+    );
   }
 
   /// Setup is finished: the app opens on Today from now on.

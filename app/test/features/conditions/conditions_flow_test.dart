@@ -285,6 +285,43 @@ void main() {
       expect(app.read(approachesProvider).choices[Condition.quittingSmoking]!.answers.quitDate, addDays(today, 1));
     });
 
+    testWidgets('ADHD: a no to medicine keeps no dose times', (tester) async {
+      final store = storeFor(reporting({Condition.adhd}));
+      final app = await openApp(tester, Routes.adaptsPreview(Condition.adhd), store: store, enabled: allWave1);
+      await tapOn(tester, find.text('Yes').first);
+      await tapOn(tester, find.bySemanticsLabel('Starts working: Later'));
+      await tapOn(tester, find.bySemanticsLabel('Wears off: Later'));
+      await tapOn(tester, find.text('No').first);
+      expect(anyText('Starts working'), findsNothing);
+      await tapOn(tester, find.text('Start'));
+      final answers = app.read(approachesProvider).choices[Condition.adhd]!.answers;
+      expect(answers.takesStimulant, isFalse);
+      expect(answers.doseMinute, isNull);
+      expect(answers.wearOffMinute, isNull);
+      expect(storedApproaches(store).toString(), isNot(contains('Minute')));
+    });
+
+    testWidgets('Me says why numbers are hidden while a low period asks for words', (tester) async {
+      final store = storeFor(
+        reporting({Condition.depression}),
+        approaches: ApproachState({
+          Condition.depression: ApproachChoice(
+            startedOn: today,
+            answers: InsideAnswers(lowPeriodSince: today),
+          ),
+        }),
+      );
+      final app = await openApp(tester, Routes.me, store: store, enabled: allWave1);
+      expect(app.read(numbersShownProvider), isFalse);
+      expect(anyText('Words only for now, as set in How Nouri adapts to you'), findsOneWidget);
+      expect(anyText('kcal and protein as ranges, one tap down'), findsNothing);
+
+      // Without the flag the same store changes nothing on Me.
+      await openApp(tester, Routes.me, store: store);
+      expect(anyText('Words only for now'), findsNothing);
+      expect(anyText('kcal and protein as ranges, one tap down'), findsOneWidget);
+    });
+
     testWidgets('depression: the answers it asks, and a low period hides numbers', (tester) async {
       final app = await openApp(
         tester,
@@ -461,6 +498,61 @@ void main() {
       expect(app.read(approachesProvider).choices.keys, [Condition.adhd]);
       final saved = ApproachState.fromJson(storedApproaches(store)!['data']! as Map<String, Object?>);
       expect(saved.choices.keys, [Condition.adhd]);
+    });
+
+    testWidgets('unreported in setup: its choices go even when never read, and do not come back', (tester) async {
+      final both = ApproachState({
+        Condition.adhd: ApproachChoice(startedOn: today),
+        Condition.depression: ApproachChoice(startedOn: today),
+      });
+      final store = storeFor(reporting({Condition.adhd, Condition.depression}), approaches: both);
+      final container = ProviderContainer(
+        overrides: [
+          ...testOverrides(store: store, demo: false),
+          enabledConditionsProvider.overrideWithValue(allWave1),
+        ],
+      );
+      addTearDown(container.dispose);
+      final profile = container.read(profileProvider);
+      // The person unticks depression in Your answers; nothing read the
+      // approaches this session.
+      container.read(profileProvider.notifier).save(profile.copyWith(conditions: {Condition.adhd}));
+      await tester.pump();
+      final saved = ApproachState.fromJson(storedApproaches(store)!['data']! as Map<String, Object?>);
+      expect(saved.choices.keys, [Condition.adhd]);
+      // Reported again later: depression is offered, not switched back on.
+      container
+          .read(profileProvider.notifier)
+          .save(container.read(profileProvider).copyWith(conditions: {Condition.adhd, Condition.depression}));
+      expect(container.read(adaptationProvider).activeConditions, {Condition.adhd});
+
+      // The last one unticked: the record goes.
+      container.read(profileProvider.notifier).save(container.read(profileProvider).copyWith(conditions: const {}));
+      await tester.pump();
+      expect(store.documents.containsKey(approachesRecord.key), isFalse);
+    });
+
+    testWidgets('a profile save that keeps every condition leaves the record alone', (tester) async {
+      final store = storeFor(reporting({Condition.adhd}), approaches: stored);
+      final before = store.documents[approachesRecord.key];
+      final container = ProviderContainer(overrides: testOverrides(store: store, demo: false));
+      addTearDown(container.dispose);
+      container.read(profileProvider.notifier).save(container.read(profileProvider).copyWith(name: 'Ana'));
+      await tester.pump();
+      expect(store.documents[approachesRecord.key], before);
+    });
+
+    testWidgets('Start after the consent went stores nothing and claims nothing', (tester) async {
+      final store = storeFor(reporting({Condition.adhd}));
+      final app = await openApp(tester, Routes.adaptsPreview(Condition.adhd), store: store, enabled: allWave1);
+      app
+          .read(profileProvider.notifier)
+          .save(app.read(profileProvider).copyWith(consent: const Consent(), conditions: const {}));
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.text('Start'));
+      expect(storedApproaches(store), isNull);
+      expect(anyText('Nouri now adapts'), findsNothing);
+      expect(location(tester), Routes.me);
     });
 
     testWidgets('Delete all my data removes it', (tester) async {

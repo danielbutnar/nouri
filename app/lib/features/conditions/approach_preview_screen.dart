@@ -71,7 +71,11 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
   void _leave() => context.canPop() ? context.pop() : context.go(Routes.adapts);
 
   void _start(Language language) {
-    ref.read(approachesProvider.notifier).start(widget.condition, _draft);
+    if (!ref.read(approachesProvider.notifier).start(widget.condition, _draft)) {
+      // Nothing was stored, so no toast claims it was.
+      context.go(Routes.me);
+      return;
+    }
     final approach = _approach;
     ref
         .read(toastProvider.notifier)
@@ -241,7 +245,12 @@ class _QuestionRow extends StatelessWidget {
         NouriSegmented<bool?>(
           segments: _yesNo,
           selected: answers.takesStimulant,
-          onChanged: (v) => onChanged(answers.copyWith(takesStimulant: v)),
+          // Times are kept only with a yes: store the least (README §8).
+          onChanged: (v) => onChanged(
+            v == true
+                ? answers.copyWith(takesStimulant: v)
+                : answers.copyWith(takesStimulant: v, doseMinute: null, wearOffMinute: null),
+          ),
         ),
         if (answers.takesStimulant == true) ...[
           _TimeRow(
