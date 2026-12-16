@@ -101,6 +101,19 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
     _setState(next);
   }
 
+  /// The device delivered [reminder] as a notification at its time while
+  /// the app was closed (platform/notifications): it counts as shown then,
+  /// and prompts whose 2 hours passed are settled.
+  void delivered(Reminder reminder) {
+    final schedule = _schedule;
+    final shown = ReminderSchedule(
+      settings: schedule.settings,
+      state: schedule.showed(reminder, reminder.at),
+      context: schedule.context,
+    );
+    _setState(shown.settled(_now()));
+  }
+
   /// A tap on a reminder (any of its buttons).
   void answer() => _setState(_schedule.answered(_now()));
 

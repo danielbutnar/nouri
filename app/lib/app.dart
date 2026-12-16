@@ -3,8 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/design.dart';
+import 'features/chat_me/me_state.dart';
 import 'features/onboarding/profile_state.dart';
+import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
+import 'shell/app_shell.dart';
+import 'shell/responsive_frame.dart';
 
 /// The app. State lives in Riverpod providers (see data/demo_repository.dart
 /// for why); navigation in go_router (router.dart).
@@ -29,6 +33,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   void initState() {
     super.initState();
     _router.routerDelegate.addListener(_onNavigated);
+    // Reminder notifications on Android and desktop (platform/notifications);
+    // nothing on the web, where reminders stay in-app.
+    ref.read(reminderDeliveryProvider);
   }
 
   void _onNavigated() => ref.read(toastProvider.notifier).onNavigated();
@@ -44,6 +51,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
+    // A tap on a reminder notification opens Today, where its banner is.
+    ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
+    final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
     return MaterialApp.router(
       title: 'Nouri',
       debugShowCheckedModeBanner: false,
@@ -51,7 +61,13 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       // The mockup hides scrollbars on every scroll area (`scrollbar-width: none`).
       scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
       routerConfig: _router,
-      builder: (context, child) => Stack(children: [?child, const ToastLayer()]),
+      // Phone, tablet or desktop frame around every screen (responsive_frame.dart).
+      builder: (context, child) => ResponsiveFrame(
+        router: _router,
+        tabs: romanian ? shellTabsRomanian : shellTabs,
+        addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
+        child: Stack(children: [?child, const ToastLayer()]),
+      ),
     );
   }
 }
