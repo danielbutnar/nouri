@@ -6,10 +6,10 @@ Branch `claude/phase-7-platforms`. Direction: 0002 "Platforms" (Daniel, 2026-12-
 | # | Criterion | Status |
 |---|---|---|
 | 1 | Web: phone layout unchanged; tablet and desktop get a proper layout in design A's style | Done. Goldens at 390x844, 768x1024 and 1440x900; browser check at 9 sizes |
-| 2 | Native builds: Android APK, Windows, Linux, macOS (unsigned), built by a separate workflow and uploaded as artifacts | Done. All four build and start on GitHub's runners (run 49907566899) |
+| 2 | Native builds: Android APK, Windows, Linux, macOS (unsigned), built by a separate workflow and uploaded as artifacts | Done. All four build and start on GitHub's runners, including this round's `NouriBootReceiver`, status-bar icon, plugin-version guard and Windows runtime DLLs (run 49919404784 at 183509f; CI run 49919404947 green) |
 | 3 | Attach builds to a GitHub Release with the workflow's own token | Written, not yet run. It only runs on `main` and on `v*` tags (see blind spots) |
 | 4 | Storage and notifications per platform, behind the existing interfaces; Health Connect as a stub | Done. Storage round-trip checked on Linux; notification logic covered by tests; Health Connect interface only |
-| 5 | Format, analyze, engine and app tests, and the web walk all pass | Done on the merged tree: 445 app tests, 294 engine tests, walk of 76 steps with no console errors, CI green |
+| 5 | Format, analyze, engine and app tests, and the web walk all pass | Done: 452 app tests, 294 engine tests, walk of 76 steps with no console errors at phone, tablet (810x1080) and desktop (1280x720) sizes |
 
 ## What was built
 ### 1. Wide-screen frame (`app/lib/shell/responsive_frame.dart`)
@@ -45,6 +45,10 @@ The engine still decides every reminder (`plannedFor`: budget, taper, quiet hour
   - It is not counted if permission was refused, or if the day was counted or the hold started before it fired.
   - A tap on a notification answers the prompt and opens Today.
 - **Permission:** asked once, at the first sync that has something to schedule (right after the person chooses reminders in setup). The answer is stored.
+  - After that, every sync (app start and resume) reads whether notifications are allowed now, without asking (`isAllowed`: `areNotificationsEnabled` on Android, `checkPermissions` on iOS and macOS; Windows and Linux report true). So turning them on or off later in the system settings is noticed.
+  - When they are off, the Reminders page says so as a fact and an offer (reminders still show on Today) and has an "Open notification settings" button (`_DeliveryNote` in `reminders_screen.dart`, `deliveryNote(allowed:)` in `reminder_copy.dart`).
+  - A reminder that came due while notifications were off is cancelled and dropped from the delivery list, so it is never counted as shown, at that sync or a later one (`reminder_delivery.dart` step 1; found by the last review, with a test).
+- **Android status-bar icon:** `res/drawable/ic_stat_nouri.xml`, the Today bowl as a white silhouette, kept from resource shrinking by `res/raw/keep.xml`.
 - **Stored record:** `notifications`, version 1 (scheduled reminders, askedPermission, allowed).
 
 ### 3. Storage per platform
@@ -69,13 +73,17 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
 
 | Job | Output | Launch check |
 |---|---|---|
-| android | `nouri-android.apk` (31 MB). Release build signed with the debug key; no keystore in the repo. | `aapt` confirms `app.nouri.nouri`, label "Nouri", POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED and the scheduled-notification receiver |
+| android | `nouri-android.apk` (31 MB). Release build signed with the debug key; no keystore in the repo. | `aapt` confirms `app.nouri.nouri`, label "Nouri", POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the scheduled-notification receiver and `NouriBootReceiver` (and that the plugin's own boot receiver is absent). A first step fails if `flutter_local_notifications` in `pubspec.lock` is not 23.2.0 |
 | linux | `nouri-linux-x64.tar.gz` (17 MB) | Runs under Xvfb for 20 s; screenshot uploaded |
-| windows | `nouri-windows-x64.zip` (19 MB), unsigned | `nouri.exe` still running after 20 s |
-| macos | `nouri-macos.zip` (25 MB), unsigned `Nouri.app` | Binary still running after 20 s |
+| windows | `nouri-windows-x64.zip` (19 MB), unsigned. Carries `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll` (copied from the runner), so it runs on a PC without the VC++ redistributable | `nouri.exe` still running after 20 s |
+| macos | `nouri-macos.zip` (25 MB), `Nouri.app` ad-hoc signed (Flutter's default "-" identity), not notarised. Sandboxed; it needs no network entitlement because the app makes no network calls | Binary still running after 20 s |
 
 - The Android job installs the NDK first, with retries. The first run failed on a truncated NDK download on the runner.
-- **Release job:** on `main` it replaces a `native-latest` pre-release; on `v*` tags it creates a release. It uses only `github.token` with `contents: write`. The aim is that Daniel can download the APK on his phone from the Releases page without signing in.
+- **Release job:** on `main` it replaces a `native-latest` pre-release; on `v*` tags it creates a pre-release (a re-run uploads with `--clobber` instead of failing). It uses only `github.token` with `contents: write`. The aim is that Daniel can download the APK on his phone from the Releases page without signing in.
+  - Runs on `main` and on tags are never cancelled part-way (`cancel-in-progress` is false there), because a cancel between deleting and recreating `native-latest` would leave no release. Other branches still cancel older runs.
+  - The release notes say how to open each build: on macOS 15 and later right-click › Open no longer bypasses Gatekeeper, so they point to Privacy & Security › Open Anyway.
+- **Runtime needs:** Linux needs GTK 3 and, for reminders, a running notification service (any common desktop has both). It is built on `ubuntu-latest`, so it needs a glibc at least that new (open question 9). Windows needs nothing extra. macOS needs 12.0 or later.
+- **iOS project:** not built. `ios/Runner/AppDelegate.swift` sets the `UNUserNotificationCenter` delegate, as the plugin's iOS setup asks, so a future iPhone build hears taps and shows reminders while open.
 - Platform folders were generated with `flutter create --platforms=linux,windows,macos`.
 - Window title is "Nouri" and the default window is 1280x860. The Android label is "Nouri".
 
@@ -83,17 +91,22 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
 - Engine `dart test`: 294 pass.
-- App `flutter test` on the merged tree: 445 pass.
+- App `flutter test` on the merged tree: 445 pass; 452 after the last review round (6 for the permission re-check, 1 for the off-while-due fix).
   - New tests: `test/platform/reminder_delivery_test.dart` (delivery, ids, permission, delete-all, hold, TTL, Linux timers, failures), `test/shell/responsive_test.dart` (breakpoints, navigation, column width, setup and emergency without navigation, resize keeps state, keyboard, semantics, short windows) and `test/shell/responsive_golden_test.dart` (15 goldens: Today, Plan, Me, Recipe and Add at three sizes).
 - Before the merge, 20 older goldens failed. They fail identically on the untouched base commit b12bc9b, and the integration branch's newer goldens fixed them. None were caused by this phase.
 - `node tool/web_walk.mjs --base /nouri/ --no-demo`: 76 steps, no console errors.
+- **Completeness review (last round):** web build with `--base-href /nouri/`, served under `/nouri/`:
+  - `web_walk.mjs --no-demo` at 390x844, at "Desktop Chrome" (1280x720) and at "iPad (gen 7)" (810x1080): 76 steps each, no console errors.
+  - A Playwright load of `#/today`, `#/plan`, `#/me` and `#/me/reminders` at 390x844, 600x900, 768x1024, 1023x768, 1024x768, 1440x900, 2560x1440, 320x568 and 844x390 with no stored profile: every one lands on setup with no console error, no failed request and no horizontal scroll.
+  - Format 0 changed, `flutter analyze --fatal-infos` clean, engine `dart analyze` clean, 452 app tests and 294 engine tests pass.
+  - The Android, Windows, macOS and iOS changes of that round were not compiled here (no SDKs); `native.yml` was checked only as valid YAML.
 - Browser check by the frame reviewer, at 390x844, 600x900, 768x1024, 1023x768, 1024x768, 1440x900, 2560x1440, 1024x600 and 844x390:
   - no console errors and no horizontal scroll
   - every nav item and Add work
   - Tab reaches the navigation
   - resizing keeps the page
   - Romanian labels
-- CI on the merged branch: success. Native builds: all four succeed (run 49907566899).
+- CI on the merged branch: success. Native builds: all four succeed (run 49907566899, then run 49919404784 after the second round). The Android job confirms `NouriBootReceiver` in the APK manifest and plugin 23.2.0; the Windows zip carries `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll`, and `nouri.exe` was still running after 20 s.
 - **Independent review:** one review agent per slice, frame and delivery. It found 13 real defects; all are fixed and each has a test.
   - Frame: navigation invisible to screen readers, unreachable by keyboard, overflowing short windows, shown on setup's food pages, label only in English.
   - Delivery: delete-all left notifications scheduled for up to 31 days, Linux timers were never cancelled, overlapping syncs after a rebuild, a refused permission or a stale prompt counted as ignored, taps were not counted as answers, no TTL off Android, one failed schedule stopped the rest.
@@ -105,12 +118,13 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
 - `app/pubspec.yaml` and `pubspec.lock`: adds `flutter_local_notifications ^23.2.0` and `timezone ^0.11.2`.
 - `app/lib/features/reminders/`:
   - `reminders_state.dart`: new `delivered()` and an updated header comment
-  - `reminder_copy.dart`: new `deliveryNote`
-  - `reminders_screen.dart`: the note uses `deliveryNote`
+  - `reminder_copy.dart`: new `deliveryNote`, with an `allowed` line for notifications that are off
+  - `reminders_screen.dart`: the note uses `deliveryNote`, plus the "Open notification settings" button when they are off
 - **New storage key:** `nouri.notifications`. It is included in export and in delete-all like every `nouri.` key.
 - `app/test/support/pump.dart`: `pumpRoute` takes an optional `size`.
 - `app/analysis_options.yaml`: also excludes `windows/**`, `macos/**` and `linux/**` (written by `flutter analyze`). `app/.metadata` lists the new platforms.
-- Android: `build.gradle.kts` (compileSdk at least 37, desugaring, comment on debug-key signing) and `AndroidManifest.xml` (two permissions, the plugin's receivers, label "Nouri").
+- Android: `build.gradle.kts` (compileSdk at least 37, desugaring, comment on debug-key signing), `AndroidManifest.xml` (two permissions, the plugin's scheduled-notification receiver, `NouriBootReceiver` in place of the plugin's boot receiver, label "Nouri") `app/src/main/java/com/dexterous/flutterlocalnotifications/NouriBootReceiver.java`, `res/drawable/ic_stat_nouri.xml` and `res/raw/keep.xml`.
+- iOS: `ios/Runner/AppDelegate.swift` (notification delegate; not compiled).
 - `.github/workflows/native.yml` is new. `ci.yml` and `pages.yml` are untouched.
 - Commits before the merge of `claude/focused-hawking-xurfby` carry a `Co-Authored-By` line that CLAUDE.md now forbids. That rule arrived with the merge. Rewriting the pushed history needs a force-push, which was refused, so please squash this branch when merging. Later commits leave the line out.
 
@@ -119,18 +133,32 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
   - Never seen running: the permission dialog, a notification arriving, Doze delaying an inexact alarm, a tap opening Today, reboot rescheduling, and time-zone or daylight-saving moves.
   - CI proves only that each build compiles and that its process is still alive after 20 seconds.
 - **The Linux notification popup itself:** the container has no notification daemon. Scheduling and storage were checked, but a popup was not.
+- **This round's native changes compile but are unseen on devices:** Native builds run 49919404784 compiled `NouriBootReceiver.java`, the vector icon with `keep.xml`, and the Windows runtime DLL step. Still unproven: the receiver's behaviour after a real reboot, the icon in a real status bar, the zip on a clean PC, the `cancel-in-progress` expression on `main`, and the release job's `--clobber` fallback. The iOS `AppDelegate.swift` line has no build at all.
+- **The Windows zip on a clean PC:** the runner already has the VC++ runtime, so the smoke test cannot show whether the copied DLLs are enough. Never tried on a PC without the redistributable.
+- **macOS notifications from an ad-hoc signed app:** whether macOS shows the permission prompt and delivers notifications for an app that is not signed with a developer ID was not checked (no Mac).
+- **The Android status-bar icon:** the Android CI job builds and inspects the APK but never launches it, so a missing icon (which makes `initialize` fail) would not be caught there.
 - **The release job:** it has never run. It runs only on `main` and on tags, and creating releases with `github.token` is unproven until the first merge to `main`.
 - **Windows unpackaged toasts:** these need the app's AUMID registration, which the plugin does at runtime. Whether a toast missed while the PC was asleep shows on wake is unknown.
-- **Android reboot replays missed alarms.** The plugin's boot receiver reschedules past-due one-shot alarms, which then fire at once, so a dinner prompt could appear at breakfast after an overnight power-off. Also, `timeoutAfter` counts from when the notification is posted, not from its scheduled time. Fixing either needs native code (see open questions).
+- **Android reboot and update replay: handled by `NouriBootReceiver`, never run on a device.**
+  - The problem: the plugin's `ScheduledNotificationBootReceiver` re-arms every cached one-shot alarm after a reboot or an app update, and Android fires past-due ones at once, so a dinner prompt could appear at breakfast after an overnight power-off.
+  - The fix: `app/android/app/src/main/java/com/dexterous/flutterlocalnotifications/NouriBootReceiver.java` replaces the plugin's boot receiver in `AndroidManifest.xml` (same four actions, not exported). It drops from the plugin's cache every one-shot reminder more than 2 hours past due (0012's time-to-live), cancels any alarm still held for it, then calls the plugin's `rescheduleNotifications`. One past due by less than 2 hours is still delivered, straight away. An entry whose time cannot be read is kept, and if the cache cannot be read at all the plugin reschedules as before.
+  - **It depends on plugin internals** (23.2.0): it sits in the plugin's Java package to call the package-private `removeNotificationFromCache` and `rescheduleNotifications`, and it reads the private `scheduled_notifications` cache (`scheduledDateTime` in `timeZoneName`, parsed as the plugin's `zonedScheduleNotification` does) with org.json, because Gson is not on the app's compile classpath. The Native builds workflow fails if the plugin version in `pubspec.lock` changes, so an upgrade forces a re-check.
+  - Checked here: the class compiles with `javac` against stub Android classes, and a harness over a sample cache drops 13 h, 3 h (legacy epoch field) and 2 h 01 min late entries and keeps 90 min late, future, repeating, unparseable-time and unknown-zone entries. Not checked: the Gradle build (no Android SDK here; GitHub's Native builds job compiles it) and behaviour on a phone.
+  - A dropped reminder still counts as "shown at its time" when the app next syncs (step 1 in `reminder_delivery.dart`), as it already did for a reminder the phone was off for. That only makes the "ignored in a row" pause come sooner, never later.
+- **Android alarm that fires late while the phone runs (Doze, inexact batching): not handled.** The alarm's PendingIntent names the plugin's `ScheduledNotificationReceiver` class directly, and that receiver posts unconditionally. Skipping a late one needs a patched plugin (or a fork), not a manifest change. Inexact alarms are normally deferred by minutes, not hours, so this is a rare case. Also, `timeoutAfter` counts from when the notification is posted, not from its scheduled time, so a late post can stay up to 2 hours after it arrives unless the app syncs first.
 - **Screen readers:** the accessibility tree was checked, but no real screen reader was used.
 
 ## Open questions and proposals (nothing here is Daniel's to decide unless marked)
-1. **Android boot replay** (above): a small custom boot receiver, or a patch, that drops one-shot reminders more than 2 hours past due. This is engineering, not Daniel's call.
+1. **Android late delivery** (above): the reboot replay is handled by `NouriBootReceiver`. A reminder delayed more than 2 hours by Doze while the phone runs would still show; fixing it needs a patched `ScheduledNotificationReceiver`. When the plugin is upgraded, re-check `NouriBootReceiver` against the new source before changing the version guard in `native.yml`. This is engineering, not Daniel's call.
 2. **Keyboard focus ring:** the focus indicator in `NouriTap` is a slightly darker fill, probably under WCAG 2.4.11's 3:1. It needs a visible focus ring app-wide (design-system owner).
 3. **Cook screen in a short window (1024x600):** the "Next step" button covers the timer chip (cook screen owner).
-4. **Notification permission:** re-check it on resume (`areNotificationsEnabled`/`checkPermissions`) so turning it on later in system settings is noticed. Show a line on Reminders when it is off.
-5. **Android icon:** a monochrome notification icon. The colour launcher icon shows as a white blob in the status bar.
+4. **Notification permission re-check: done** (section 2). Not seen on a device.
+5. **Android icon: done** (`ic_stat_nouri`). Not seen on a device.
 6. **Notification actions:** "Same as usual / Photo / Later / Not today" from 0012 section 5. They need the plugin's action receiver and an engine path for each action.
 7. **Desktop design:** a fuller desktop pass, such as two panes (plan list next to recipe) or Today with the week beside it, would need its own design A study. This phase gives a sound frame, not new screen compositions.
 8. **Sheets on desktop:** the dimmed barrier covers only the column, so the navigation stays usable while a sheet is open; using it closes the sheet. This was left on purpose.
-9. **Daniel, only when he wants it:** a native iPhone app still waits on the Apple Developer decision (directions.md "Waiting on Daniel" #5). Nothing else in this phase needs him.
+9. **Linux glibc:** the bundle is built on `ubuntu-latest`, so older distributions (for example Ubuntu 22.04) may refuse to start it. Building on the oldest supported runner image (`ubuntu-22.04`) would widen that; not changed here because it could not be tried (Native builds owner).
+10. **"Call 112" on a desktop build (0003 owner):** the emergency button ignores `launchUrl`'s result. A desktop usually has no phone app for `tel:`, so the tap can do nothing with no message. The number stays visible on the button, but a line such as "Call 112 from any phone" when the link fails would be safer. This is the emergency screen's code, outside phase 7, so it is recorded, not changed.
+11. **Romanian notification text:** the notification title and body, the channel name and the delivery notes are English only, like the rest of the reminder copy (localisation owner).
+12. **An iOS compile check:** `flutter build ios --no-codesign` on the macOS runner is free and would catch iOS project errors before the Apple Developer decision. Not added, because the brief lists only Android, Windows, Linux and macOS (Native builds owner).
+13. **Daniel, only when he wants it:** a native iPhone app still waits on the Apple Developer decision (directions.md "Waiting on Daniel" #5). Nothing else in this phase needs him.

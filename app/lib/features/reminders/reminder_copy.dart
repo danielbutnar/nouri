@@ -68,10 +68,19 @@ String startWeeksNote(int chosen, DateTime from) =>
     'settle in. Your $chosen a day start on ${formatShortDate(from)}.';
 
 /// How reminders reach the person on this device (Reminders page).
-String deliveryNote(ReminderNotifications notifications) {
+/// [allowed] is whether notifications are allowed for Nouri now
+/// (DeliveryRecord.allowed): when they are off, it says so plainly, as a
+/// fact and an offer, never as something the person did wrong (0012
+/// section 5).
+String deliveryNote(ReminderNotifications notifications, {bool? allowed}) {
   if (!notifications.delivers) {
     return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
         'time. Notifications on your phone need a Nouri server, which comes with sync.';
+  }
+  if (allowed == false) {
+    return 'Notifications are off for Nouri in your system settings, so reminders show only inside the app, '
+        'on Today when you open it. If you would like them as notifications too, you can turn them on there any '
+        'time.';
   }
   if (!notifications.schedulesAhead) {
     return 'Reminders show inside Nouri, and as a notification at their time while Nouri is open.';

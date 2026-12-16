@@ -21,7 +21,11 @@
 //      schedules what is new.
 // The first time there is something to schedule, it asks for the
 // notification permission: that is right after the person chose a number
-// of reminders in setup or in Me, so the request comes in context.
+// of reminders in setup or in Me, so the request comes in context. It is
+// asked once. After that, every sync (so every app start and resume) reads
+// whether notifications are allowed now, without asking, because the
+// person can turn them on or off in the system settings at any time; the
+// Reminders page says so when they are off.
 import 'dart:async';
 
 import 'package:engine/engine.dart';
@@ -72,7 +76,9 @@ class DeliveryRecord {
   final List<Reminder> scheduled;
   final bool askedPermission;
 
-  /// The answer to the permission request; null before it was asked.
+  /// Whether notifications are allowed: the answer to the permission
+  /// request, then what the system reported at the latest sync (start,
+  /// resume or a schedule change). Null before it was asked.
   final bool? allowed;
 
   DeliveryRecord copyWith({List<Reminder>? scheduled, bool? askedPermission, bool? allowed}) => DeliveryRecord(
@@ -211,6 +217,24 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     var now = clock();
     final reminders = ref.read(reminderRecordProvider.notifier);
 
+    // 0. Whether notifications are allowed now: read, never asked again
+    // (the prompt is asked once, in step 2). One that fails or cannot tell
+    // keeps the stored answer.
+    final allowedBefore = state.allowed;
+    if (state.askedPermission) {
+      bool? allowedNow;
+      try {
+        allowedNow = await notifications.isAllowed();
+      } on Object catch (error) {
+        debugPrint('Nouri: could not read the notification permission ($error).');
+      }
+      if (!ref.mounted) return;
+      if (allowedNow != null && allowedNow != state.allowed) state = state.copyWith(allowed: allowedNow);
+    }
+    // Arrived only if allowed both before and now: one turned off in
+    // between may not have been shown, and is not counted as ignored.
+    final arrived = allowedBefore != false && state.allowed != false;
+
     // 1. What arrived while the app was away counts as shown at its time,
     // if it was still due then and notifications were allowed. Due is
     // judged on the schedule before any of them is recorded, so a slot
@@ -221,8 +245,10 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     for (final reminder in state.scheduled) {
       if (reminder.at.isAfter(now)) continue;
       final stillDue = due(reminder);
-      if (notifications.schedulesAhead && state.allowed != false && stillDue) reminders.delivered(reminder);
-      if (stillDue && now.difference(reminder.at) < notificationTimeToLive) {
+      if (notifications.schedulesAhead && arrived && stillDue) reminders.delivered(reminder);
+      // One that did not arrive is dropped here, so a later sync (once they
+      // are on again) cannot count it either.
+      if (stillDue && arrived && now.difference(reminder.at) < notificationTimeToLive) {
         inList.add(reminder);
       } else {
         if (!ref.mounted) return;

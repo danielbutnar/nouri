@@ -64,6 +64,15 @@ abstract interface class ReminderNotifications {
   /// platform needs it (Android 13+, macOS, iOS). True when allowed.
   Future<bool> requestPermission();
 
+  /// Whether notifications are allowed for Nouri right now, read without
+  /// asking (the person can turn them on or off in the system settings at
+  /// any time). Null when the platform cannot tell.
+  Future<bool?> isAllowed();
+
+  /// Opens the system's notification settings for Nouri. False where the
+  /// platform has no such page (or it could not be opened).
+  Future<bool> openSettings();
+
   /// Makes [reminder] arrive at its time, saying [message].
   Future<void> schedule(Reminder reminder, String message);
 
@@ -94,6 +103,12 @@ class InAppOnlyNotifications implements ReminderNotifications {
   Future<bool> requestPermission() async => false;
 
   @override
+  Future<bool?> isAllowed() async => null;
+
+  @override
+  Future<bool> openSettings() async => false;
+
+  @override
   Future<void> schedule(Reminder reminder, String message) async {}
 
   @override
@@ -107,9 +122,15 @@ const _androidChannelId = 'reminders';
 const _androidChannelName = 'Reminders';
 const _androidChannelDescription = 'The check-ins you chose in Nouri. Change how many in Me › Reminders.';
 
+/// The status-bar icon: a white bowl on transparent, the Today tab's shape
+/// (android/app/src/main/res/drawable/ic_stat_nouri.xml, kept from resource
+/// shrinking by res/raw/keep.xml). The colour launcher icon would show as a
+/// white blob there.
+const _androidIcon = 'ic_stat_nouri';
+
 /// The plugin's settings for every platform this app is built for.
 const _initializationSettings = InitializationSettings(
-  android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+  android: AndroidInitializationSettings(_androidIcon),
   iOS: DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
@@ -139,6 +160,7 @@ NotificationDetails _details() => NotificationDetails(
     _androidChannelId,
     _androidChannelName,
     channelDescription: _androidChannelDescription,
+    icon: _androidIcon,
     // Default importance: it makes a sound but never pops over what the
     // person is doing (no false urgency, 0012 section 5).
     importance: Importance.defaultImportance,
@@ -195,6 +217,44 @@ class ScheduledNotifications implements ReminderNotifications {
   }
 
   @override
+  Future<bool?> isAllowed() async {
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        return android?.areNotificationsEnabled();
+      case TargetPlatform.iOS:
+        final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+        return (await ios?.checkPermissions())?.isEnabled;
+      case TargetPlatform.macOS:
+        final macos = _plugin.resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>();
+        return (await macos?.checkPermissions())?.isEnabled;
+      default:
+        // Windows asks nothing; a toast turned off there is not reported.
+        return true;
+    }
+  }
+
+  @override
+  Future<bool> openSettings() async {
+    final opened = switch (defaultTargetPlatform) {
+      TargetPlatform.android =>
+        _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.openAppNotificationSettings(),
+      TargetPlatform.iOS =>
+        _plugin
+            .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+            ?.openAppNotificationSettings(),
+      TargetPlatform.macOS =>
+        _plugin
+            .resolvePlatformSpecificImplementation<MacOSFlutterLocalNotificationsPlugin>()
+            ?.openAppNotificationSettings(),
+      _ => null,
+    };
+    return await opened ?? false;
+  }
+
+  @override
   Future<void> schedule(Reminder reminder, String message) => _plugin.zonedSchedule(
     id: notificationId(reminder),
     // The local clock time becomes one instant here, so a time-zone or
@@ -245,6 +305,12 @@ class TimedNotifications implements ReminderNotifications {
 
   @override
   Future<bool> requestPermission() async => true;
+
+  @override
+  Future<bool?> isAllowed() async => true;
+
+  @override
+  Future<bool> openSettings() async => false;
 
   @override
   Future<void> schedule(Reminder reminder, String message) async {
