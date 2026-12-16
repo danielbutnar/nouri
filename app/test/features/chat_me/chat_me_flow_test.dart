@@ -480,7 +480,11 @@ void main() {
     });
 
     testWidgets('a phone that cannot save the file says so and keeps the sheet open', (tester) async {
-      await _open(tester, Routes.me, overrides: [fileSaverProvider.overrideWithValue((name, text) async => false)]);
+      await _open(
+        tester,
+        Routes.me,
+        overrides: [fileSaverProvider.overrideWithValue((name, text) async => false)],
+      );
       await _tap(tester, find.text('Export my data'));
       await _tap(tester, find.text('Download the file'));
       expect(_toast("This phone couldn't save the file. Copy it as text instead."), findsOneWidget);
