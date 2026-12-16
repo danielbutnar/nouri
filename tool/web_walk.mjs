@@ -89,13 +89,13 @@ const walk = [
   ['04-guess', (w) => w.tap('Take photo', { wait: 2500 }), ['Ciorbă de burtă', "That's right"]],
   ['05-portion', (w) => w.tap("That's right"), ['How big was the bowl?']],
   ['06-learned', (w) => w.tap('Confirm'), ["I'll remember your bowl"]],
-  ['07-today-lunch', (w) => w.tap('Back to Today'), ['LUNCH Just added Ciorbă de burtă', 'WATER 0 of 8 glasses']],
+  ['07-today-lunch', (w) => w.tap('Back to Today'), ['LUNCH Just added Ciorbă de burtă', 'WATER 0 of 7–8 glasses']],
   ['07a-today-water', async (w) => {
     await w.scroll(400);
     await w.tap('One more glass', { exact: true });
     await w.tap('One more glass', { exact: true });
-  }, ['WATER 2 of 8 glasses']],
-  ['07b-today-after-reload', (w) => w.reload(), ['LUNCH Just added Ciorbă de burtă', 'WATER 2 of 8 glasses']],
+  }, ['WATER 2 of 7–8 glasses']],
+  ['07b-today-after-reload', (w) => w.reload(), ['LUNCH Just added Ciorbă de burtă', 'WATER 2 of 7–8 glasses']],
   ['08-plan', (w) => w.tap('Plan', { exact: true }), ['Your plan', '7 days · Change']],
   ['09-plan-length', (w) => w.tap('7 days · Change'), ['14 days', 'Apply to plan']],
   ['10-plan-length-14', (w) => w.tap('14 days', { exact: true }), ['Apply to plan']],
@@ -136,7 +136,7 @@ const walk = [
   ['28-safe', (w) => w.tap("I'm safe now"), ['Tell Ana', 'Back to Today']],
   ['29-today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă']],
   ['30-today-after-reload', (w) => w.reload(), [
-    'Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă', 'WATER 2 of 8 glasses', 'Tonight, an example dish: Pui cu orez',
+    'Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă', 'WATER 2 of 7–8 glasses', 'Tonight, an example dish: Pui cu orez',
   ]],
   ['31-shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['3 of 12 in the basket', 'Prices from 14 Dec at Kaufland']],
   ['32-me-delete', async (w) => {

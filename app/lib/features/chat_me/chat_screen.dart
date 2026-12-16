@@ -11,6 +11,7 @@ import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
 import '../today_log/water_copy.dart';
 import '../today_log/water_state.dart';
+import '../voice/dictation.dart';
 import 'chat_state.dart';
 import 'household_state.dart';
 import 'widgets/chat_parts.dart';
@@ -26,11 +27,21 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _scroll = ScrollController();
+  final _message = TextEditingController();
 
   @override
   void dispose() {
     _scroll.dispose();
+    _message.dispose();
     super.dispose();
+  }
+
+  /// Sends what was typed or dictated, then clears the field.
+  void _send() {
+    if (_message.text.trim().isEmpty) return;
+    ref.read(chatProvider.notifier).sendTyped(_message.text);
+    ref.read(dictationHintSeenProvider.notifier).seen();
+    _message.clear();
   }
 
   /// Keeps the newest message in view after an answer.
@@ -73,6 +84,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: NouriSpace.x4,
               children: [
+                const DictationHint(),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: NouriSpace.x8,
+                  children: [
+                    Expanded(
+                      child: DictationField(
+                        controller: _message,
+                        hint: 'Tell Nouri what you ate…',
+                        onSubmitted: (_) => _send(),
+                      ),
+                    ),
+                    _SendButton(controller: _message, onSend: _send),
+                  ],
+                ),
                 if (!chat.sentCoffee)
                   SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
                 else if (!chat.sentWater)
@@ -173,9 +199,46 @@ class _Conversation extends ConsumerWidget {
           const ChatBubble(ChatDemo.water, from: Sender.you),
           ChatBubble(chatWaterReply(fluid, waterMl, waterSize), from: Sender.nouri),
         ],
+        for (final text in chat.typed) ...[
+          ChatBubble(text, from: Sender.you),
+          const ChatBubble(ChatDemo.typedReply, from: Sender.nouri),
+        ],
       ],
     );
   }
+}
+
+/// The round paprika send button; dimmed while the field is empty.
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.controller, required this.onSend});
+
+  final TextEditingController controller;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: controller,
+    builder: (context, value, _) {
+      final empty = value.text.trim().isEmpty;
+      return Semantics(
+        button: true,
+        enabled: !empty,
+        label: 'Send',
+        excludeSemantics: true,
+        child: SizedBox.square(
+          dimension: NouriSize.touch,
+          child: NouriTap(
+            onTap: empty ? null : onSend,
+            color: empty ? NouriColors.outline : NouriColors.paprika,
+            borderRadius: BorderRadius.circular(NouriSize.touch / 2),
+            child: const Center(
+              child: NouriIcon(NouriIcons.arrowUp, size: 20, strokeWidth: 2, color: NouriColors.surface),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// "Ciorbă de burtă" -> "ciorbă de burtă" inside a sentence.

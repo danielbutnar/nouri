@@ -67,7 +67,12 @@ class StoresScreen extends ConsumerWidget {
                 onRemove: settings.stores.length > 1
                     ? () {
                         controller.removeStore(store);
-                        toast('${storeName(store)} removed');
+                        final next = ref.read(settingsProvider).store;
+                        toast(
+                          store == settings.store
+                              ? '${storeName(store)} removed; ${storeName(next)} is now the default'
+                              : '${storeName(store)} removed',
+                        );
                       }
                     : null,
               ),
@@ -158,10 +163,14 @@ class _StoreRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: NouriSpace.x2,
                   children: [
-                    Row(
+                    // A Wrap, so on a narrow phone the tag moves under the
+                    // name instead of breaking the name mid-word.
+                    Wrap(
                       spacing: NouriSpace.x8,
+                      runSpacing: NouriSpace.x2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(child: Text(name, style: NouriText.bodyStrong)),
+                        Text(name, style: NouriText.bodyStrong),
                         if (isDefault) const NouriTag('Default', style: TagStyle.small),
                       ],
                     ),

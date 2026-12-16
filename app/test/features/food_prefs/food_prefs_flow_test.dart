@@ -332,7 +332,7 @@ void main() {
       // A changed setting is saved without them; the preferences keep them.
       c.read(settingsProvider.notifier).toggleNumbers();
       final settings = jsonDecode(store.documents['settings']!) as Map<String, Object?>;
-      expect(settings['version'], 2);
+      expect(settings['version'], 3);
       expect((settings['data'] as Map<String, Object?>).containsKey('avoid'), isFalse);
       final again = ProviderContainer(overrides: testOverrides(store: store));
       addTearDown(again.dispose);

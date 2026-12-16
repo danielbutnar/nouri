@@ -27,6 +27,7 @@ import 'features/plan_recipe/plan_length_sheet.dart';
 import 'features/plan_recipe/plan_screen.dart';
 import 'features/plan_recipe/recipe_screen.dart';
 import 'features/plan_recipe/swap_sheet.dart';
+import 'features/reminders/reminders_screen.dart';
 import 'features/shop/shop_screen.dart';
 import 'features/shop/stores_screen.dart';
 import 'features/today_log/add_sheet.dart';
@@ -72,6 +73,9 @@ abstract final class Routes {
   // Me › Stores (also from Shop) and Today › Water.
   static const stores = '/stores';
   static const water = '/water';
+
+  // Me › Reminders.
+  static const reminders = '/reminders';
 
   // Food preferences (Me).
   static const food = '/food';
@@ -178,6 +182,7 @@ GoRouter createRouter({String initialLocation = Routes.today, Listenable? refres
     _page(Routes.household, (_) => const HouseholdScreen()),
     _page(Routes.stores, (_) => const StoresScreen()),
     _page(Routes.water, (_) => const WaterScreen()),
+    _page(Routes.reminders, (_) => const RemindersScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),
     _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),
     _page('/food/group/:groupId', (state) => FoodGroupScreen(groupId: state.pathParameters['groupId']!)),

@@ -30,7 +30,14 @@ enum CookingFor { everyone, justMe }
 /// like Today's log, so a new day starts a new chat.
 @immutable
 class ChatState {
-  const ChatState({required this.date, this.bread, this.cookingFor, this.sentCoffee = false, this.sentWater = false});
+  const ChatState({
+    required this.date,
+    this.bread,
+    this.cookingFor,
+    this.sentCoffee = false,
+    this.sentWater = false,
+    this.typed = const [],
+  });
 
   final DateTime date;
 
@@ -39,12 +46,24 @@ class ChatState {
   final bool sentCoffee;
   final bool sentWater;
 
-  ChatState copyWith({BreadAnswer? bread, CookingFor? cookingFor, bool? sentCoffee, bool? sentWater}) => ChatState(
+  /// Messages the person typed or dictated, in order. Nouri cannot read
+  /// them yet (no language model until 0005 picks one), so each gets the
+  /// same plain answer and nothing is logged from them.
+  final List<String> typed;
+
+  ChatState copyWith({
+    BreadAnswer? bread,
+    CookingFor? cookingFor,
+    bool? sentCoffee,
+    bool? sentWater,
+    List<String>? typed,
+  }) => ChatState(
     date: date,
     bread: bread ?? this.bread,
     cookingFor: cookingFor ?? this.cookingFor,
     sentCoffee: sentCoffee ?? this.sentCoffee,
     sentWater: sentWater ?? this.sentWater,
+    typed: typed ?? this.typed,
   );
 }
 
@@ -54,19 +73,29 @@ abstract final class ChatDemo {
   static const water = 'Two glasses of water';
   static const coffeeItem = LoggedItem(name: 'Cafea cu lapte', picture: 'lapte', time: '16:00');
   static const waterGlasses = 2;
+
+  /// Nouri's answer to a typed message while there is no language model.
+  /// Free text cannot be checked for red flags yet either (0003, 0005), so
+  /// it names 112.
+  static const typedReply =
+      "I can't read typed messages yet, so nothing was added. To log food, use Add on Today or tap a "
+      'suggestion below. If you feel unwell or unsafe, call 112.';
 }
 
-/// Today's chat, version 1: `{"date": "2026-12-16", "bread": "oneSlice"?,
-/// "cookingFor": "everyone"?, "sentCoffee": false, "sentWater": false}`.
+/// Today's chat, version 2: `{"date": "2026-12-16", "bread": "oneSlice"?,
+/// "cookingFor": "everyone"?, "sentCoffee": false, "sentWater": false,
+/// "typed": ["..."]}`. Version 1 had no typed messages.
 final chatRecord = RecordType<ChatState>(
   key: 'chat',
-  version: 1,
+  version: 2,
+  migrate: (data, from) => {...data, 'typed': <Object?>[]},
   encode: (chat) => {
     'date': isoDate(chat.date),
     if (chat.bread case final bread?) 'bread': bread.name,
     if (chat.cookingFor case final cookingFor?) 'cookingFor': cookingFor.name,
     'sentCoffee': chat.sentCoffee,
     'sentWater': chat.sentWater,
+    'typed': chat.typed,
   },
   decode: (data) => ChatState(
     date: parseIsoDate(data['date'] as String),
@@ -80,6 +109,7 @@ final chatRecord = RecordType<ChatState>(
     },
     sentCoffee: data['sentCoffee'] as bool,
     sentWater: data['sentWater'] as bool,
+    typed: [for (final text in data['typed'] as List<Object?>) text as String],
   ),
 );
 
@@ -119,6 +149,13 @@ class ChatController extends Notifier<ChatState> with PersistedNotifier<ChatStat
   void sendCoffee() {
     ref.read(todayProvider.notifier).addItems(const [ChatDemo.coffeeItem]);
     state = state.copyWith(sentCoffee: true);
+  }
+
+  /// Sends words the person typed or dictated. Blank text sends nothing.
+  void sendTyped(String text) {
+    final message = text.trim();
+    if (message.isEmpty) return;
+    state = state.copyWith(typed: [...state.typed, message]);
   }
 
   void sendWater() {

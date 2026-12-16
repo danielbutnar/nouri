@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../account/account_card.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
@@ -13,6 +15,8 @@ import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
 import '../onboarding/setup_flow.dart';
+import '../reminders/reminder_copy.dart';
+import '../reminders/reminders_state.dart';
 import '../shop/shop_copy.dart';
 import 'household_state.dart';
 import 'me_state.dart';
@@ -42,6 +46,8 @@ class MeScreen extends StatelessWidget {
             const _DefaultsCard(),
             const GroupLabel('Food and health'),
             const _FoodCard(),
+            const GroupLabel('Account'),
+            const AccountCard(),
             const GroupLabel('Data'),
             const _DataCard(),
             Padding(
@@ -185,6 +191,16 @@ class _TalkCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+        SettingsTapRow(
+          title: 'Reminder times and pauses',
+          subtitle: nextReminderLine(
+            schedule: ref.watch(reminderScheduleProvider),
+            now: ref.read(clockProvider)(),
+            perDay: reminders,
+          ),
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.reminders),
         ),
       ],
     );

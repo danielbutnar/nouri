@@ -9,6 +9,8 @@ import 'package:nouri/features/today_log/guess_screen.dart';
 import 'package:nouri/features/today_log/learned_screen.dart';
 import 'package:nouri/features/today_log/portion_screen.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
+import 'package:nouri/features/today_log/water_screen.dart';
+import 'package:nouri/features/today_log/widgets/week_cards.dart';
 
 import '../../support/pump.dart';
 import '../../support/seed.dart';
@@ -29,13 +31,7 @@ Future<void> tapText(WidgetTester tester, String text) => tapOn(tester, find.tex
 Future<void> tapLabel(WidgetTester tester, String label) => tapOn(tester, find.bySemanticsLabel(label));
 
 /// The number on the water card.
-String water(WidgetTester tester) {
-  final number = find.descendant(
-    of: find.ancestor(of: find.text('of 8 glasses'), matching: find.byType(Row)).first,
-    matching: find.byType(Text),
-  );
-  return (tester.widget<Text>(number.first)).data!;
-}
+String water(WidgetTester tester) => tester.widget<WaterCard>(find.byType(WaterCard)).count;
 
 void main() {
   group('Today', () {
@@ -85,21 +81,33 @@ void main() {
       expect(find.text('380–450 kcal'), findsNothing);
     });
 
-    testWidgets('water goes up and down by a glass and stays within 0 and 8', (tester) async {
+    testWidgets('water goes up and down by a glass against the range, never below 0', (tester) async {
       await pumpRoute(tester, '/today');
       expect(water(tester), '5');
+      // The demo profile is a man of 36 in the EU: 1,75 to 2 l of drinks.
+      expect(find.text('of 7–8 glasses'), findsOneWidget);
       await tapLabel(tester, 'One more glass');
       expect(water(tester), '6');
       for (var i = 0; i < 4; i++) {
         await tapLabel(tester, 'One more glass');
       }
-      expect(water(tester), '8');
+      // Past the range is fine: no cap at the goal, no fanfare.
+      expect(water(tester), '10');
       await tapLabel(tester, 'One glass less');
-      expect(water(tester), '7');
-      for (var i = 0; i < 9; i++) {
+      expect(water(tester), '9');
+      for (var i = 0; i < 12; i++) {
         await tapLabel(tester, 'One glass less');
       }
       expect(water(tester), '0');
+    });
+
+    testWidgets('the water card opens the water page, and back returns to Today', (tester) async {
+      await pumpRoute(tester, '/today');
+      await tapOn(tester, find.text('WATER'));
+      expect(find.byType(WaterScreen), findsOneWidget);
+      await tapLabel(tester, 'Back');
+      expect(find.byType(WaterScreen), findsNothing);
+      expect(find.byType(TodayScreen), findsOneWidget);
     });
 
     testWidgets('Add on the empty lunch opens the Add sheet', (tester) async {
@@ -128,7 +136,9 @@ void main() {
       await pumpRoute(tester, '/today/add');
       await tapText(tester, 'Say it');
       expect(find.text('HEARD YOU SAY'), findsOneWidget);
-      expect(find.text('Un iaurt și un măr'), findsOneWidget);
+      // In the field the keyboard's microphone types into, and on the match.
+      expect(find.text('Un iaurt și un măr'), findsNWidgets(2));
+      expect(find.text('SAY WHAT YOU ATE'), findsOneWidget);
       expect(find.text('YOUR USUALS · ONE TAP'), findsNothing);
       await tapText(tester, 'Add to today');
       expect(find.text('Iaurt'), findsOneWidget);

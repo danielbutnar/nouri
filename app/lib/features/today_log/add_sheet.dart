@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../../router.dart';
+import '../voice/dictation.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
 import 'widgets/add_parts.dart';
@@ -21,9 +22,14 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   AddMode? _mode;
   final _typed = TextEditingController(text: LogDemo.typedExample);
 
+  /// "Say it": the keyboard's microphone types into this field. It starts
+  /// with what the demo heard, so the field and the match agree.
+  final _said = TextEditingController(text: LogDemo.results[AddMode.say]!.label);
+
   @override
   void dispose() {
     _typed.dispose();
+    _said.dispose();
     super.dispose();
   }
 
@@ -66,7 +72,18 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         else
           ModeResult(
             result: LogDemo.results[mode]!,
-            input: mode == AddMode.type ? TypedInput(controller: _typed) : null,
+            input: switch (mode) {
+              AddMode.type => TypedInput(controller: _typed),
+              AddMode.say => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: NouriSpace.x12,
+                children: [
+                  const DictationHint(),
+                  TypedInput(controller: _said, label: 'Say what you ate'),
+                ],
+              ),
+              AddMode.scan => null,
+            },
             onAdd: () => _add(LogDemo.results[mode]!.items),
           ),
       ],

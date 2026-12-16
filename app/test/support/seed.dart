@@ -35,8 +35,7 @@ TodayState demoDay(DateTime now) {
 }
 
 /// The demo day's water: [LogDemo.waterStart] glasses of 250 ml.
-WaterLog demoWater(DateTime now) =>
-    WaterLog(days: {calendarDate(now): LogDemo.waterStart * DrinkSize.glass.ml});
+WaterLog demoWater(DateTime now) => WaterLog(days: {calendarDate(now): LogDemo.waterStart * DrinkSize.glass.ml});
 
 /// A store holding a finished setup ([demoProfile]) and what [write]
 /// saves, as the app would have written it. (Memory writes finish

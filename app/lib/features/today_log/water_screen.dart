@@ -140,30 +140,37 @@ class _TodayCard extends ConsumerWidget {
                 ],
               ),
             ),
-            Row(
-              spacing: NouriSpace.x12,
-              children: [
-                Expanded(
-                  child: NouriButton(
-                    label: 'One $noun less',
-                    variant: NouriButtonVariant.secondary,
-                    size: NouriButtonSize.medium,
-                    expand: true,
-                    horizontalPadding: NouriSpace.x8,
-                    onPressed: ml > 0 ? water.removeOne : null,
-                  ),
-                ),
-                Expanded(
-                  child: NouriButton(
-                    label: 'One more $noun',
-                    variant: NouriButtonVariant.dark,
-                    size: NouriButtonSize.medium,
-                    expand: true,
-                    horizontalPadding: NouriSpace.x8,
-                    onPressed: ml < maxLoggedDayMl ? water.addOne : null,
-                  ),
-                ),
-              ],
+            // Side by side on a 390 px phone; stacked when the labels would
+            // not fit ("One more bottle" at 320 px).
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final less = NouriButton(
+                  label: 'One $noun less',
+                  variant: NouriButtonVariant.secondary,
+                  size: NouriButtonSize.medium,
+                  expand: true,
+                  horizontalPadding: NouriSpace.x8,
+                  onPressed: ml > 0 ? water.removeOne : null,
+                );
+                final more = NouriButton(
+                  label: 'One more $noun',
+                  variant: NouriButtonVariant.dark,
+                  size: NouriButtonSize.medium,
+                  expand: true,
+                  horizontalPadding: NouriSpace.x8,
+                  onPressed: ml < maxLoggedDayMl ? water.addOne : null,
+                );
+                if (constraints.maxWidth < 290) {
+                  return Column(spacing: NouriSpace.x8, children: [more, less]);
+                }
+                return Row(
+                  spacing: NouriSpace.x12,
+                  children: [
+                    Expanded(child: less),
+                    Expanded(child: more),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -222,6 +229,10 @@ class _WeekCard extends ConsumerWidget {
             SizedBox(
               height: _barArea,
               child: Stack(
+                // Expand, so the bars stand on the bottom of the area (a
+                // loose Row would sit at the top and every tallest bar
+                // would look full).
+                fit: StackFit.expand,
                 children: [
                   if (band case (final low, final high))
                     Positioned(
@@ -263,17 +274,24 @@ class _WeekCard extends ConsumerWidget {
                     Expanded(
                       child: Column(
                         children: [
-                          Text(
-                            i == week.length - 1 ? 'Today' : formatShortDate(day.date).split(' ').first,
-                            style: NouriText.weekday.copyWith(
-                              color: i == week.length - 1 ? NouriColors.ink : NouriColors.textMuted,
+                          // Scaled down rather than cut ("Toda") on a 320 px phone.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              i == week.length - 1 ? 'Today' : formatShortDate(day.date).split(' ').first,
+                              style: NouriText.weekday.copyWith(
+                                color: i == week.length - 1 ? NouriColors.ink : NouriColors.textMuted,
+                              ),
+                              maxLines: 1,
                             ),
-                            maxLines: 1,
                           ),
-                          Text(
-                            day.ml == 0 ? '' : litresValue(day.ml),
-                            style: caption.copyWith(fontFeatures: tabularFigures),
-                            maxLines: 1,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              day.ml == 0 ? '' : litresValue(day.ml),
+                              style: caption.copyWith(fontFeatures: tabularFigures),
+                              maxLines: 1,
+                            ),
                           ),
                         ],
                       ),

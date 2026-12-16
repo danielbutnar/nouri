@@ -1,0 +1,423 @@
+// Me › Reminders: how many a day, when, the quiet hours, welcome-back
+// messages, pauses and offers, and an honest line on how reminders reach
+// the person today (in-app only until Nouri has a server; 0012 "Delivery").
+// Every rule comes from 0012 "Reminders, decided from the evidence"; the
+// engine applies them (packages/engine/lib/src/reminders.dart).
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../common/format.dart';
+import '../../data/current_date.dart';
+import '../../data/storage/records.dart';
+import '../../design/design.dart';
+import '../../router.dart';
+import '../chat_me/widgets/settings_rows.dart';
+import '../chat_me/widgets/sheets.dart';
+import '../onboarding/profile_state.dart';
+import '../onboarding/setup_copy.dart';
+import 'reminder_copy.dart';
+import 'reminders_state.dart';
+
+class RemindersScreen extends ConsumerWidget {
+  const RemindersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(reminderScheduleProvider);
+    final settings = schedule.settings;
+    final today = ref.watch(currentDateProvider);
+    final paused = [
+      for (final slot in schedule.activeSlots)
+        if (schedule.state.slot(slot).pausedOn(today) || schedule.state.slot(slot).offerChange) slot,
+    ];
+    return NouriBackPage(
+      eyebrow: 'Me',
+      title: 'Reminders',
+      onBack: () => context.canPop() ? context.pop() : context.go(Routes.me),
+      children: [
+        const SizedBox(height: NouriSpace.x16),
+        const _NextCard(),
+        if (schedule.offer(today) case final offer?) _OfferCard(offer: offer),
+        for (final slot in paused) _SlotCard(slot: slot),
+        const GroupLabel('How many a day'),
+        const _CountCard(),
+        if (settings.perDay > 0) ...[
+          const GroupLabel('When'),
+          const _TimesCard(),
+          const GroupLabel('After a quiet spell'),
+          const _QuietSpellCard(),
+        ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
+          child: Text(
+            'Why it works this way: one reminder a day raises logging in the hour after it (Bell 2023), and '
+            'schedules that ease off work better than fixed ones (Head 2013). A reminder to someone already '
+            'logging can backfire, so Nouri skips it then. Every number here is a starting choice, to be tuned '
+            'on your own use (0012).',
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Next reminder": when, what for, and how it arrives.
+class _NextCard extends ConsumerWidget {
+  const _NextCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(reminderScheduleProvider);
+    final now = ref.read(clockProvider)();
+    final next = schedule.next(now);
+    final line = nextReminderLine(schedule: schedule, now: now, perDay: schedule.settings.perDay);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
+      child: NouriCard(
+        padding: const EdgeInsets.all(NouriSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: NouriSpace.x8,
+          children: [
+            const Eyebrow('Next reminder'),
+            Text(
+              next != null && line.startsWith('Next: ') ? _capitalised(reminderWhen(next, calendarDate(now))) : line,
+              style: NouriText.title,
+            ),
+            if (next != null && line.startsWith('Next: '))
+              Text(
+                nextReminderNote(next, gated: schedule.context.gated),
+                style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+              ),
+            const NouriNote(
+              text:
+                  'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
+                  'time. Notifications on your phone need a Nouri server, which comes with sync.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _capitalised(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// A step-down, step-up or easier offer: Nouri asks, never decides.
+class _OfferCard extends ConsumerWidget {
+  const _OfferCard({required this.offer});
+
+  final ReminderOffer offer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(reminderRecordProvider.notifier);
+    final toast = ref.read(toastProvider.notifier);
+    final (text, yes, no) = switch (offer.kind) {
+      ReminderOfferKind.stepDown => (
+        "You've been logging on your own most days for three weeks. Fewer reminders?",
+        'Fewer reminders',
+        'Keep them',
+      ),
+      ReminderOfferKind.stepUp => ('Reminders back as they were before?', 'Yes, back', 'No, thanks'),
+      ReminderOfferKind.easier => (
+        'Quite a few rest days lately. Want Nouri to ask less for a while?',
+        'Ask less',
+        'Keep as is',
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+      child: _PromptCard(
+        text: text,
+        actions: [
+          (
+            yes,
+            true,
+            () {
+              controller.accept(offer);
+              toast.show('Done. You can change it here any time.', bottom: ToastOffset.page);
+            },
+          ),
+          (no, false, controller.decline),
+        ],
+      ),
+    );
+  }
+}
+
+/// A slot that paused after being ignored, or the offer to change it after
+/// the second pause.
+class _SlotCard extends ConsumerWidget {
+  const _SlotCard({required this.slot});
+
+  final CaptureSlot slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final record = ref.watch(reminderScheduleProvider.select((s) => s.state.slot(slot)));
+    final controller = ref.read(reminderRecordProvider.notifier);
+    final name = slotName(slot);
+    final until = record.pausedUntil == null ? '' : ' until ${formatShortDate(record.pausedUntil!)}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+      child: _PromptCard(
+        text: record.offerChange
+            ? '$name reminders have gone unanswered for a while, so they rest$until. Move the time, switch them '
+                  'off, or keep them?'
+            : '$name reminders rest$until, after a few went unanswered.',
+        actions: record.offerChange
+            ? [
+                ('Keep them', true, () => controller.keep(slot)),
+                ('Switch off', false, () => controller.switchOff(slot)),
+                (
+                  'Move the time',
+                  false,
+                  () {
+                    controller.keep(slot);
+                    showNouriSheet(context, _MoveTimeSheet(slot: slot)).ignore();
+                  },
+                ),
+              ]
+            : [('Resume now', false, () => controller.resume(slot))],
+      ),
+    );
+  }
+}
+
+/// "Move the time" for one reminder: its meal time, 15 minutes at a step.
+class _MoveTimeSheet extends ConsumerWidget {
+  const _MoveTimeSheet({required this.slot});
+
+  final CaptureSlot slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(reminderSettingsProvider);
+    final controller = ref.read(reminderRecordProvider.notifier);
+    return NouriSheet(
+      title: '${slotName(slot)} reminder',
+      subtitle: 'It comes 30 minutes after your usual ${slotName(slot).toLowerCase()} time',
+      children: [
+        _TimeRow(
+          title: '${slotName(slot)} at ${clockText(settings.mealMinute(slot))}',
+          subtitle: 'Reminder at ${clockText(settings.promptMinute(slot))}',
+          what: '${slotName(slot).toLowerCase()} time',
+          onEarlier: () => controller.moveMeal(slot, -15),
+          onLater: () => controller.moveMeal(slot, 15),
+        ),
+        NouriButton(
+          label: 'Done',
+          expand: true,
+          onPressed: () {
+            controller.resume(slot);
+            Navigator.of(context).pop();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Text over a row of small buttons, on an olive tint.
+class _PromptCard extends StatelessWidget {
+  const _PromptCard({required this.text, required this.actions});
+
+  final String text;
+
+  /// Label, whether it is the main one, and what it does.
+  final List<(String, bool, VoidCallback)> actions;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(NouriSpace.x16),
+    decoration: BoxDecoration(color: NouriColors.oliveTint, borderRadius: BorderRadius.circular(NouriRadius.medium)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: NouriSpace.x12,
+      children: [
+        Text(text, style: NouriText.body.copyWith(color: NouriColors.oliveDeep)),
+        Wrap(
+          spacing: NouriSpace.x8,
+          runSpacing: NouriSpace.x8,
+          children: [
+            for (final (label, main, onTap) in actions)
+              NouriButton(
+                label: label,
+                onPressed: onTap,
+                size: NouriButtonSize.small,
+                variant: main ? NouriButtonVariant.olive : NouriButtonVariant.secondary,
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _CountCard extends ConsumerWidget {
+  const _CountCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final max = ref.watch(gatesProvider).maxReminders;
+    final chosen = ref.watch(remindersProvider);
+    final settings = ref.watch(reminderSettingsProvider);
+    final label = settings.fewerDays && chosen == 1 ? '1 a day, 4 days a week' : reminderLabels[chosen];
+    return SettingsCard(
+      rows: [
+        SettingsBlockRow(
+          title: 'Reminders a day',
+          note: SettingsNote(label),
+          child: NouriSegmented(
+            segments: [for (var n = 0; n <= max; n++) (n, n == 0 ? 'Off' : '$n')],
+            selected: chosen,
+            onChanged: ref.read(reminderRecordProvider.notifier).setPerDay,
+          ),
+        ),
+        if (max < maxRemindersPerDay)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+            child: Text(
+              'Nouri keeps it to one a day for you, or none if you prefer.',
+              style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Meal times (each reminder comes 30 minutes after) and quiet hours.
+class _TimesCard extends ConsumerWidget {
+  const _TimesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(reminderScheduleProvider);
+    final settings = schedule.settings;
+    final controller = ref.read(reminderRecordProvider.notifier);
+    return SettingsCard(
+      rows: [
+        for (final slot in schedule.activeSlots)
+          _TimeRow(
+            title: '${slotName(slot)} at ${clockText(settings.mealMinute(slot))}',
+            subtitle: settings.isQuiet(settings.promptMinute(slot) % (24 * 60))
+                ? 'Its reminder falls in quiet hours, so it is not sent'
+                : 'Reminder at ${clockText(settings.promptMinute(slot))}, only if needed',
+            what: '${slotName(slot).toLowerCase()} time',
+            onEarlier: () => controller.moveMeal(slot, -15),
+            onLater: () => controller.moveMeal(slot, 15),
+          ),
+        _TimeRow(
+          title: 'Quiet from ${clockText(settings.quietStart)}',
+          subtitle: 'Nothing is sent in quiet hours',
+          what: 'quiet hours start',
+          onEarlier: () => controller.moveQuiet(start: true, minutes: -30),
+          onLater: () => controller.moveQuiet(start: true, minutes: 30),
+        ),
+        _TimeRow(
+          title: 'Quiet until ${clockText(settings.quietEnd)}',
+          subtitle: 'Move both to fit your sleep, for example on shifts',
+          what: 'quiet hours end',
+          onEarlier: () => controller.moveQuiet(start: false, minutes: -30),
+          onLater: () => controller.moveQuiet(start: false, minutes: 30),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({
+    required this.title,
+    required this.subtitle,
+    required this.what,
+    required this.onEarlier,
+    required this.onLater,
+  });
+
+  final String title;
+  final String subtitle;
+
+  /// For screen readers: "Earlier dinner time".
+  final String what;
+  final VoidCallback onEarlier;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+    child: Row(
+      spacing: NouriSpace.x12,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: NouriSpace.x2,
+            children: [
+              Text(title, style: NouriText.bodyStrong),
+              Text(subtitle, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+            ],
+          ),
+        ),
+        NouriIconButton(
+          icon: NouriIcons.minus,
+          semanticLabel: 'Earlier $what',
+          style: NouriIconButtonStyle.outlined,
+          onPressed: onEarlier,
+        ),
+        NouriIconButton(
+          icon: NouriIcons.plus,
+          semanticLabel: 'Later $what',
+          style: NouriIconButtonStyle.outlined,
+          onPressed: onLater,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Welcome-back messages and a chosen pause.
+class _QuietSpellCard extends ConsumerWidget {
+  const _QuietSpellCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(reminderSettingsProvider);
+    final pausedUntil = ref.watch(reminderScheduleProvider.select((s) => s.state.pausedUntil));
+    final today = ref.watch(currentDateProvider);
+    final controller = ref.read(reminderRecordProvider.notifier);
+    final paused = pausedUntil != null && today.isBefore(pausedUntil);
+    return SettingsCard(
+      rows: [
+        SettingsSwitchRow(
+          title: 'Welcome-back messages',
+          subtitle: 'After 3 quiet days: day 3, 7, 14 and 30, then nothing',
+          value: settings.winBack,
+          onTap: controller.toggleWinBack,
+        ),
+        if (paused)
+          SettingsTapRow(
+            title: 'Paused until ${formatShortDate(pausedUntil)}',
+            subtitle: 'Tap to resume reminders now',
+            trailing: const RowChevron(),
+            onTap: controller.unpause,
+          )
+        else
+          SettingsTapRow(
+            title: 'Pause all reminders for a week',
+            subtitle: 'For a break, a trip or a hard week. Nothing is lost',
+            trailing: const RowChevron(),
+            onTap: () {
+              controller.pauseAll(7);
+              ref.read(toastProvider.notifier).show('Reminders paused for a week.', bottom: ToastOffset.page);
+            },
+          ),
+      ],
+    );
+  }
+}

@@ -204,6 +204,7 @@ void main() {
     await _dismissToast(tester);
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await reveal(tester, find.text('Pâine de casă'));
     expect(tester.getSize(tickBox('Pâine de casă').first), const Size(44, 56));
     expect(tester.getSize(find.bySemanticsLabel('Ran out: Ceapă galbenă')).height, 44);
     handle.dispose();

@@ -16,7 +16,9 @@ import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
+import 'package:nouri/features/shop/stores_screen.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
@@ -160,10 +162,10 @@ void main() {
       expect(container.read(todayProvider).extras.single.name, 'Cafea cu lapte');
       expect(container.read(todayProvider).extras.single.time, '16:00');
 
-      final water = container.read(todayProvider).water;
+      final water = container.read(todayWaterProvider);
       await _tap(tester, find.text('Send: “Two glasses of water”'));
-      expect(container.read(todayProvider).water, water + 2);
-      expect(find.text('Added. Water on Today now shows ${water + 2} of 8 glasses.'), findsOneWidget);
+      expect(container.read(todayWaterProvider), water + 500);
+      expect(find.text('Added. Water on Today now shows 7 of 7–8 glasses.'), findsOneWidget);
       expect(find.textContaining('Send:'), findsNothing);
     });
 
@@ -329,13 +331,18 @@ void main() {
       expect(_location(tester), Routes.me);
     });
 
-    testWidgets('the store and the usual bowl can be changed', (tester) async {
+    testWidgets('Stores opens the store list, and Back returns to Me', (tester) async {
+      await _open(tester, Routes.me);
+      expect(find.text('Lidl is the default · 3 stores'), findsOneWidget);
+      await _tap(tester, find.text('Stores'));
+      expect(find.byType(StoresScreen), findsOneWidget);
+      await _tap(tester, find.bySemanticsLabel('Back'));
+      expect(_location(tester), Routes.me);
+    });
+
+    testWidgets('the usual bowl can be changed', (tester) async {
       final container = await _open(tester, Routes.me);
       expect(container.read(settingsProvider).usualBowl, 'large');
-      await _tap(tester, find.text('Kaufland'));
-      expect(container.read(settingsProvider).store, Store.kaufland);
-      await _tap(tester, find.text('Auchan'));
-      expect(container.read(settingsProvider).store, Store.auchan);
       await _tap(tester, find.text('Small'));
       expect(container.read(settingsProvider).usualBowl, 'small');
       await _tap(tester, find.text('Usual'));
@@ -403,7 +410,7 @@ void main() {
       expect(container.read(profileProvider).isComplete, isFalse);
       // No dislikes are shown as the person's once their data is gone.
       expect(container.read(foodPreferencesProvider), FoodPreferences.none);
-      expect(container.read(todayProvider).water, 0);
+      expect(container.read(todayWaterProvider), 0);
       expect(container.read(todayProvider).breakfast, isNull);
       expect(find.text('Language'), findsOneWidget);
       expect(find.text('1 of 15'), findsOneWidget);

@@ -378,7 +378,7 @@ void main() {
       expect(settings.stores, defaultStores);
     });
 
-    test("today version 1 hands its glasses to the water log, once", () {
+    test('today version 1 hands its glasses to the water log, once', () {
       store.documents['today'] = jsonEncode({
         'version': 1,
         'data': {'date': '2026-12-16', 'paused': false, 'water': 3, 'extras': <Object?>[]},

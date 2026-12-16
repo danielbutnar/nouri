@@ -1,0 +1,824 @@
+// Reminders, as decided in 0012 "Reminders, decided from the evidence"
+// (2026-12-16). Pure and deterministic: the app passes the settings, what
+// it knows about the person (the safety gate, a safety pause) and the stored
+// [ReminderState]; this file says which reminder is due, which comes next,
+// and how the state changes when a reminder is shown, answered or ignored.
+//
+// Every threshold here is a grade C design choice (0012), to be tuned on
+// Nouri's own data:
+// - 1 capture prompt a day by default; the person chooses 0 to 3.
+// - Taper: Nouri never raises the number itself. It sends conditionally
+//   (no capture prompt once the day is counted), pauses slots that are
+//   ignored, and offers a step-down; going up is only ever offered.
+// - The day-completer: dinner time + 30 minutes, only if the day is not
+//   counted (fewer than 2 eating occasions logged). Breakfast and lunch
+//   slots follow the same rule.
+// - Quiet hours 22:00-07:00 by default; a prompt that falls inside them is
+//   dropped, not moved.
+// - 5 ignored in a row at one slot pause it for 7 days; the next 5 ignored
+//   pause it for 14 days and offer "move the time / switch it off / keep
+//   it". Ignored = no log and no tap within 2 hours.
+// - "Not today" pauses every non-safety prompt for the rest of the
+//   calendar day. Used 4 or more times in 14 days, it leads to an offer to
+//   make things easier.
+// - Silence: from day 3 without a log, capture prompts stop and only the
+//   win-back ladder runs (day 3; the evening before the next Monday or 1st
+//   on or after day 7; day 14; day 30), then everything stops.
+// - Step-down: 5 of 7 unprompted counted days for 3 weeks running offers
+//   fewer reminders; step-up is offered only to restore what a step-down
+//   took away, after 2 weeks under 3 counted days.
+// - Safety cap (0003 parts 4 and 5): with the eating-disorder, compulsive
+//   use or under-18 gate, at most 1 capture prompt a day (0 offered), and a
+//   rise in eating-disorder flags after prompts pauses capture prompts. A
+//   level 2 or 3 safety event pauses everything (0003 part 2.1).
+//
+// Safety messages are not reminders: they sit outside this budget and are
+// never produced here.
+import 'dates.dart';
+import 'plan.dart' show addDays;
+
+/// A meal a capture prompt can follow.
+enum CaptureSlot { breakfast, lunch, dinner }
+
+/// The welcome-back ladder after a silence (0012 "Welcome-back day").
+enum WinBackStep {
+  /// Day 3: "Here's a 10-second way to log today".
+  day3,
+
+  /// The evening before the next Monday or 1st, on or after day 7.
+  landmark,
+
+  /// Day 14: a choice to ask less or pause.
+  day14,
+
+  /// Day 30: the last one; after it, nothing.
+  day30,
+}
+
+/// Minutes after a meal time that its capture prompt comes (0012: "usual
+/// dinner time + 30 minutes").
+const promptDelayMinutes = 30;
+
+/// A shown prompt counts as answered if the person logs or taps within this
+/// window; otherwise it is ignored. Also how long a due prompt stays valid
+/// (the push time-to-live of 0012: a dinner prompt never arrives at
+/// breakfast).
+const responseWindow = Duration(hours: 2);
+
+/// Eating occasions that make a day count (0012, Turner-McGrievy 2019).
+const countedOccasions = 2;
+
+/// Most capture prompts a day by choice, and under the safety gate.
+const maxRemindersPerDay = 3;
+const gatedRemindersPerDay = 1;
+
+/// Ignored prompts in a row at one slot before it pauses.
+const ignoredBeforePause = 5;
+
+/// How long a slot pauses the first time, and every time after.
+const firstPauseDays = 7;
+const laterPauseDays = 14;
+
+/// Days without a log after which capture prompts stop and win-back starts.
+const silenceDays = 3;
+
+/// "Not today" this many times within [notTodayWindowDays] offers an easier
+/// plan.
+const notTodayOfferUses = 4;
+const notTodayWindowDays = 14;
+
+/// Step-down: at least [stepDownDays] unprompted counted days in each of
+/// the last [stepDownWeeks] weeks.
+const stepDownDays = 5;
+const stepDownWeeks = 3;
+
+/// Step-up: fewer than [stepUpBelowDays] counted days in each of the last
+/// [stepUpWeeks] weeks.
+const stepUpBelowDays = 3;
+const stepUpWeeks = 2;
+
+/// An offer the person declined is not made again for this long.
+const offerQuietDays = 21;
+
+/// Days a stepped-down single prompt still runs: 4 a week (0012 levels:
+/// "daily → 3–4 a week").
+const fewerDaysWeekdays = {DateTime.monday, DateTime.wednesday, DateTime.friday, DateTime.sunday};
+
+/// Default meal times, minutes after midnight. Dinner's window is 19:00–20:00
+/// (0012), so its prompt is at 19:30.
+const defaultMealMinutes = {CaptureSlot.breakfast: 8 * 60, CaptureSlot.lunch: 13 * 60, CaptureSlot.dinner: 19 * 60};
+
+const defaultQuietStart = 22 * 60;
+const defaultQuietEnd = 7 * 60;
+
+/// Minutes after midnight of a local clock time.
+int minuteOfDay(DateTime now) {
+  final local = now.isUtc ? now.toLocal() : now;
+  return local.hour * 60 + local.minute;
+}
+
+/// "19:30" for 1170.
+String clockText(int minute) {
+  final m = minute % (24 * 60);
+  return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+}
+
+/// What the person chose about reminders.
+class ReminderSettings {
+  const ReminderSettings({
+    this.slots = const {CaptureSlot.dinner},
+    this.mealMinutes = defaultMealMinutes,
+    this.quietStart = defaultQuietStart,
+    this.quietEnd = defaultQuietEnd,
+    this.winBack = true,
+    this.fewerDays = false,
+  });
+
+  /// The capture slots for [count] prompts a day: dinner first, then lunch,
+  /// then breakfast.
+  static Set<CaptureSlot> slotsFor(int count) => switch (count.clamp(0, maxRemindersPerDay)) {
+    0 => const {},
+    1 => const {CaptureSlot.dinner},
+    2 => const {CaptureSlot.lunch, CaptureSlot.dinner},
+    _ => const {CaptureSlot.breakfast, CaptureSlot.lunch, CaptureSlot.dinner},
+  };
+
+  /// Capture slots in use; their number is the daily budget.
+  final Set<CaptureSlot> slots;
+
+  /// The person's usual meal times, minutes after midnight.
+  final Map<CaptureSlot, int> mealMinutes;
+
+  /// Quiet hours, minutes after midnight; they may wrap past midnight.
+  final int quietStart;
+  final int quietEnd;
+
+  /// Welcome-back messages after a silence (their own off switch, 0012).
+  final bool winBack;
+
+  /// A step-down from 1 a day: the prompt runs on [fewerDaysWeekdays] only.
+  final bool fewerDays;
+
+  int get perDay => slots.length;
+
+  int mealMinute(CaptureSlot slot) => mealMinutes[slot] ?? defaultMealMinutes[slot]!;
+
+  /// When [slot]'s prompt comes.
+  int promptMinute(CaptureSlot slot) => mealMinute(slot) + promptDelayMinutes;
+
+  bool isQuiet(int minute) => quietStart == quietEnd
+      ? false
+      : quietStart < quietEnd
+      ? minute >= quietStart && minute < quietEnd
+      : minute >= quietStart || minute < quietEnd;
+
+  ReminderSettings copyWith({
+    Set<CaptureSlot>? slots,
+    Map<CaptureSlot, int>? mealMinutes,
+    int? quietStart,
+    int? quietEnd,
+    bool? winBack,
+    bool? fewerDays,
+  }) => ReminderSettings(
+    slots: slots ?? this.slots,
+    mealMinutes: mealMinutes ?? this.mealMinutes,
+    quietStart: quietStart ?? this.quietStart,
+    quietEnd: quietEnd ?? this.quietEnd,
+    winBack: winBack ?? this.winBack,
+    fewerDays: fewerDays ?? this.fewerDays,
+  );
+
+  /// [slot]'s meal moved to [minute] (kept inside the day).
+  ReminderSettings withMealMinute(CaptureSlot slot, int minute) =>
+      copyWith(mealMinutes: {...mealMinutes, slot: minute.clamp(0, 24 * 60 - 1)});
+
+  Map<String, Object?> toJson() => {
+    'slots': [
+      for (final slot in CaptureSlot.values)
+        if (slots.contains(slot)) slot.name,
+    ],
+    'mealMinutes': {for (final e in mealMinutes.entries) e.key.name: e.value},
+    'quietStart': quietStart,
+    'quietEnd': quietEnd,
+    'winBack': winBack,
+    'fewerDays': fewerDays,
+  };
+
+  factory ReminderSettings.fromJson(Map<String, Object?> json) {
+    final byName = CaptureSlot.values.asNameMap();
+    return ReminderSettings(
+      slots: {for (final name in json['slots'] as List<Object?>) ?byName[name]},
+      mealMinutes: {
+        ...defaultMealMinutes,
+        for (final e in (json['mealMinutes'] as Map<String, Object?>).entries) ?byName[e.key]: e.value as int,
+      },
+      quietStart: json['quietStart'] as int,
+      quietEnd: json['quietEnd'] as int,
+      winBack: json['winBack'] as bool,
+      fewerDays: json['fewerDays'] as bool,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReminderSettings &&
+      _sameSet(slots, other.slots) &&
+      CaptureSlot.values.every((s) => mealMinute(s) == other.mealMinute(s)) &&
+      quietStart == other.quietStart &&
+      quietEnd == other.quietEnd &&
+      winBack == other.winBack &&
+      fewerDays == other.fewerDays;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(slots),
+    Object.hashAll([for (final s in CaptureSlot.values) mealMinute(s)]),
+    quietStart,
+    quietEnd,
+    winBack,
+    fewerDays,
+  );
+}
+
+bool _sameSet<T>(Set<T> a, Set<T> b) => a.length == b.length && a.containsAll(b);
+
+/// What the app knows about the person that changes reminders.
+class ReminderContext {
+  const ReminderContext({
+    required this.startedOn,
+    this.gated = false,
+    this.safetyPause = false,
+    this.eatingFlagsRose = false,
+  });
+
+  /// The day reminders start (setup finished). Null: no reminders yet.
+  final DateTime? startedOn;
+
+  /// The eating-disorder, compulsive-use or under-18 gate (0012 section 1;
+  /// 0003 parts 4 and 5): at most [gatedRemindersPerDay].
+  final bool gated;
+
+  /// A level 2 or 3 safety event (0003 part 2.1): every reminder and
+  /// win-back message pauses.
+  final bool safetyPause;
+
+  /// Eating-disorder flags rose after prompts: capture prompts pause and the
+  /// 0003 check-in opens (0012 section 1).
+  final bool eatingFlagsRose;
+}
+
+/// One reminder: when, and what for. Exactly one of [slot] and [winBack]
+/// is set.
+class Reminder {
+  const Reminder.capture(this.date, this.minute, CaptureSlot this.slot) : winBack = null;
+  const Reminder.winBack(this.date, this.minute, WinBackStep this.winBack) : slot = null;
+
+  /// Calendar date (UTC midnight, as everywhere in the engine).
+  final DateTime date;
+
+  /// Minutes after local midnight.
+  final int minute;
+  final CaptureSlot? slot;
+  final WinBackStep? winBack;
+
+  bool get isCapture => slot != null;
+
+  /// Stable name of what it is for: `dinner`, `winBack.day3`.
+  String get kind => slot?.name ?? 'winBack.${winBack!.name}';
+
+  /// The local clock time it is due.
+  DateTime get at => DateTime(date.year, date.month, date.day, minute ~/ 60, minute % 60);
+
+  bool sameAs(Reminder other) => date == other.date && kind == other.kind;
+
+  Map<String, Object?> toJson() => {'date': isoDate(date), 'minute': minute, 'kind': kind};
+
+  factory Reminder.fromJson(Map<String, Object?> json) {
+    final date = parseIsoDate(json['date'] as String);
+    final minute = json['minute'] as int;
+    final kind = json['kind'] as String;
+    if (kind.startsWith('winBack.')) {
+      return Reminder.winBack(date, minute, WinBackStep.values.byName(kind.substring('winBack.'.length)));
+    }
+    return Reminder.capture(date, minute, CaptureSlot.values.byName(kind));
+  }
+
+  @override
+  bool operator ==(Object other) => other is Reminder && sameAs(other) && minute == other.minute;
+
+  @override
+  int get hashCode => Object.hash(date, kind, minute);
+
+  @override
+  String toString() => 'Reminder($kind, ${isoDate(date)} ${clockText(minute)})';
+}
+
+enum PromptOutcome { pending, answered, ignored }
+
+/// A reminder the person was shown.
+class ShownPrompt {
+  const ShownPrompt({required this.reminder, required this.shownAt, this.outcome = PromptOutcome.pending});
+
+  final Reminder reminder;
+
+  /// Local time it was shown.
+  final DateTime shownAt;
+  final PromptOutcome outcome;
+
+  ShownPrompt withOutcome(PromptOutcome outcome) => ShownPrompt(reminder: reminder, shownAt: shownAt, outcome: outcome);
+
+  Map<String, Object?> toJson() => {
+    'reminder': reminder.toJson(),
+    'shownAt': shownAt.toIso8601String(),
+    'outcome': outcome.name,
+  };
+
+  factory ShownPrompt.fromJson(Map<String, Object?> json) => ShownPrompt(
+    reminder: Reminder.fromJson(json['reminder'] as Map<String, Object?>),
+    shownAt: DateTime.parse(json['shownAt'] as String),
+    outcome: PromptOutcome.values.byName(json['outcome'] as String),
+  );
+}
+
+/// How one capture slot is doing.
+class SlotRecord {
+  const SlotRecord({this.ignoredInRow = 0, this.pauses = 0, this.pausedUntil, this.offerChange = false});
+
+  final int ignoredInRow;
+
+  /// Pauses since the slot was last answered.
+  final int pauses;
+
+  /// First date the slot runs again; null when it is not paused.
+  final DateTime? pausedUntil;
+
+  /// After the second pause: offer "move the time / switch it off / keep it".
+  final bool offerChange;
+
+  bool pausedOn(DateTime date) => pausedUntil != null && date.isBefore(pausedUntil!);
+
+  Map<String, Object?> toJson() => {
+    'ignoredInRow': ignoredInRow,
+    'pauses': pauses,
+    if (pausedUntil case final date?) 'pausedUntil': isoDate(date),
+    'offerChange': offerChange,
+  };
+
+  factory SlotRecord.fromJson(Map<String, Object?> json) => SlotRecord(
+    ignoredInRow: json['ignoredInRow'] as int,
+    pauses: json['pauses'] as int,
+    pausedUntil: switch (json['pausedUntil']) {
+      final String text => parseIsoDate(text),
+      _ => null,
+    },
+    offerChange: json['offerChange'] as bool,
+  );
+}
+
+/// What Nouri remembers to schedule reminders: eating occasions per day,
+/// the prompts it showed and how they went, each slot's pauses, "Not today"
+/// days, and the offers.
+class ReminderState {
+  const ReminderState({
+    this.occasions = const {},
+    this.shown = const [],
+    this.slots = const {},
+    this.notToday = const {},
+    this.pausedUntil,
+    this.offerAnsweredOn,
+    this.beforeStepDown,
+  });
+
+  /// Eating occasions logged per date (only dates with at least one).
+  final Map<DateTime, int> occasions;
+
+  /// Shown prompts, oldest first, for the last [keptDays] days.
+  final List<ShownPrompt> shown;
+  final Map<CaptureSlot, SlotRecord> slots;
+
+  /// Dates the person chose "Not today".
+  final Set<DateTime> notToday;
+
+  /// Every non-safety reminder pauses until this date (a chosen pause).
+  final DateTime? pausedUntil;
+
+  /// When the person last answered (accepted or declined) a step-down,
+  /// step-up or easier offer.
+  final DateTime? offerAnsweredOn;
+
+  /// The settings before an accepted step-down, for a step-up offer.
+  final ReminderSettings? beforeStepDown;
+
+  /// How much history is kept.
+  static const keptDays = 60;
+
+  SlotRecord slot(CaptureSlot slot) => slots[slot] ?? const SlotRecord();
+
+  bool counted(DateTime date) => (occasions[date] ?? 0) >= countedOccasions;
+
+  ReminderState copyWith({
+    Map<DateTime, int>? occasions,
+    List<ShownPrompt>? shown,
+    Map<CaptureSlot, SlotRecord>? slots,
+    Set<DateTime>? notToday,
+    DateTime? Function()? pausedUntil,
+    DateTime? Function()? offerAnsweredOn,
+    ReminderSettings? Function()? beforeStepDown,
+  }) => ReminderState(
+    occasions: occasions ?? this.occasions,
+    shown: shown ?? this.shown,
+    slots: slots ?? this.slots,
+    notToday: notToday ?? this.notToday,
+    pausedUntil: pausedUntil == null ? this.pausedUntil : pausedUntil(),
+    offerAnsweredOn: offerAnsweredOn == null ? this.offerAnsweredOn : offerAnsweredOn(),
+    beforeStepDown: beforeStepDown == null ? this.beforeStepDown : beforeStepDown(),
+  );
+
+  /// Drops history older than [keptDays] before [today].
+  ReminderState pruned(DateTime today) {
+    final from = addDays(today, -keptDays);
+    return copyWith(
+      occasions: {
+        for (final e in occasions.entries)
+          if (!e.key.isBefore(from)) e.key: e.value,
+      },
+      shown: [
+        for (final p in shown)
+          if (!p.reminder.date.isBefore(from)) p,
+      ],
+      notToday: {
+        for (final d in notToday)
+          if (!d.isBefore(from)) d,
+      },
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'occasions': {for (final e in occasions.entries) isoDate(e.key): e.value},
+    'shown': [for (final p in shown) p.toJson()],
+    'slots': {for (final e in slots.entries) e.key.name: e.value.toJson()},
+    'notToday': [for (final d in notToday) isoDate(d)],
+    if (pausedUntil case final date?) 'pausedUntil': isoDate(date),
+    if (offerAnsweredOn case final date?) 'offerAnsweredOn': isoDate(date),
+    if (beforeStepDown case final settings?) 'beforeStepDown': settings.toJson(),
+  };
+
+  factory ReminderState.fromJson(Map<String, Object?> json) => ReminderState(
+    occasions: {
+      for (final e in (json['occasions'] as Map<String, Object?>).entries) parseIsoDate(e.key): e.value as int,
+    },
+    shown: [for (final p in json['shown'] as List<Object?>) ShownPrompt.fromJson(p as Map<String, Object?>)],
+    slots: {
+      for (final e in (json['slots'] as Map<String, Object?>).entries)
+        CaptureSlot.values.byName(e.key): SlotRecord.fromJson(e.value as Map<String, Object?>),
+    },
+    notToday: {for (final d in json['notToday'] as List<Object?>) parseIsoDate(d as String)},
+    pausedUntil: switch (json['pausedUntil']) {
+      final String text => parseIsoDate(text),
+      _ => null,
+    },
+    offerAnsweredOn: switch (json['offerAnsweredOn']) {
+      final String text => parseIsoDate(text),
+      _ => null,
+    },
+    beforeStepDown: switch (json['beforeStepDown']) {
+      final Map<String, Object?> settings => ReminderSettings.fromJson(settings),
+      _ => null,
+    },
+  );
+}
+
+/// An offer Nouri makes in the app, never by itself (0012 section 3).
+enum ReminderOfferKind {
+  /// "Not today" 4 or more times in 14 days: make it easier or pause.
+  easier,
+
+  /// Back to the reminders a step-down took away.
+  stepUp,
+
+  /// Fewer reminders: the person is logging on their own.
+  stepDown,
+}
+
+class ReminderOffer {
+  const ReminderOffer(this.kind, this.settings);
+
+  final ReminderOfferKind kind;
+
+  /// The settings accepting it gives.
+  final ReminderSettings settings;
+}
+
+/// The step-down from [settings]: one slot fewer (breakfast goes first, then
+/// lunch), and from 1 a day to 4 days a week. Null at the lowest level.
+ReminderSettings? steppedDown(ReminderSettings settings) {
+  if (settings.perDay > 1) {
+    final drop = CaptureSlot.values.firstWhere(settings.slots.contains);
+    return settings.copyWith(slots: {...settings.slots}..remove(drop));
+  }
+  if (settings.perDay == 1 && !settings.fewerDays) return settings.copyWith(fewerDays: true);
+  return null;
+}
+
+/// The schedule for one person: pure reads of [settings], [state] and
+/// [context], plus the state changes the app records.
+class ReminderSchedule {
+  const ReminderSchedule({required this.settings, required this.state, required this.context});
+
+  final ReminderSettings settings;
+  final ReminderState state;
+  final ReminderContext context;
+
+  /// The capture slots in force: the person's, capped by the gate. Under the
+  /// gate the evening slot is the one kept (the day-completer).
+  List<CaptureSlot> get activeSlots {
+    final chosen = [
+      for (final slot in CaptureSlot.values)
+        if (settings.slots.contains(slot)) slot,
+    ];
+    return context.gated && chosen.length > gatedRemindersPerDay ? [chosen.last] : chosen;
+  }
+
+  /// The last date on or before [date] with a log, else the start day.
+  DateTime? lastLogOnOrBefore(DateTime date) {
+    DateTime? last;
+    for (final e in state.occasions.entries) {
+      if (e.value > 0 && !e.key.isAfter(date) && (last == null || e.key.isAfter(last))) last = e.key;
+    }
+    final start = context.startedOn;
+    if (start != null && (last == null || start.isAfter(last))) last = start;
+    return last;
+  }
+
+  /// Whole days since the last log (0 on a day with a log). Null before
+  /// reminders start.
+  int? daysSilent(DateTime date) {
+    final last = lastLogOnOrBefore(date);
+    return last == null ? null : _daysBetween(last, date);
+  }
+
+  /// The win-back step due on [date], if any.
+  WinBackStep? winBackStepOn(DateTime date) {
+    final silent = daysSilent(date);
+    if (silent == null) return null;
+    if (silent == 3) return WinBackStep.day3;
+    if (silent == 14) return WinBackStep.day14;
+    if (silent == 30) return WinBackStep.day30;
+    if (silent >= 7 && silent < 14 && _isLandmarkEve(date)) {
+      // Only the first landmark eve on or after day 7.
+      for (var s = 7; s < silent; s++) {
+        if (_isLandmarkEve(addDays(date, s - silent))) return null;
+      }
+      return WinBackStep.landmark;
+    }
+    return null;
+  }
+
+  /// The reminders planned for [date], in time order, given what is logged
+  /// so far. A day that is already counted has no capture prompt left.
+  List<Reminder> plannedFor(DateTime date) {
+    final start = context.startedOn;
+    if (start == null || date.isBefore(start)) return const [];
+    if (context.safetyPause) return const [];
+    if (state.pausedUntil case final until? when date.isBefore(until)) return const [];
+    if (state.notToday.contains(date)) return const [];
+    if (settings.perDay == 0) return const [];
+    final silent = daysSilent(date)!;
+    if (silent >= silenceDays) {
+      final step = winBackStepOn(date);
+      final minute = settings.promptMinute(CaptureSlot.dinner);
+      if (step == null || !settings.winBack || settings.isQuiet(minute % (24 * 60))) return const [];
+      return [Reminder.winBack(date, minute, step)];
+    }
+    if (context.eatingFlagsRose) return const [];
+    if (settings.fewerDays && !fewerDaysWeekdays.contains(date.weekday)) return const [];
+    if (state.counted(date)) return const [];
+    return [
+      for (final slot in activeSlots)
+        if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
+          Reminder.capture(date, settings.promptMinute(slot), slot),
+    ];
+  }
+
+  bool _wasShown(Reminder reminder) => state.shown.any((p) => p.reminder.sameAs(reminder));
+
+  /// The reminder to show at [now]: one already shown and still waiting
+  /// for an answer within [responseWindow], else the latest one due within
+  /// the last [responseWindow] that was not shown yet. Null when nothing is.
+  Reminder? active(DateTime now) {
+    final today = calendarDate(now);
+    final planned = plannedFor(today);
+    for (final prompt in state.shown.reversed) {
+      if (prompt.outcome != PromptOutcome.pending || prompt.reminder.date != today) continue;
+      if (now.difference(prompt.shownAt) >= responseWindow) continue;
+      if (planned.any(prompt.reminder.sameAs)) return prompt.reminder;
+    }
+    final minute = minuteOfDay(now);
+    Reminder? due;
+    for (final reminder in planned) {
+      if (reminder.minute <= minute && minute < reminder.minute + responseWindow.inMinutes && !_wasShown(reminder)) {
+        due = reminder;
+      }
+    }
+    return due;
+  }
+
+  /// The next reminder after [now], assuming nothing more is logged: what
+  /// Me shows as "next reminder". Null when none is planned in the next
+  /// [ReminderState.keptDays] days.
+  Reminder? next(DateTime now) {
+    final today = calendarDate(now);
+    final minute = minuteOfDay(now);
+    for (var k = 0; k <= ReminderState.keptDays; k++) {
+      final date = addDays(today, k);
+      for (final reminder in plannedFor(date)) {
+        if (k == 0 && reminder.minute <= minute) continue;
+        if (_wasShown(reminder)) continue;
+        return reminder;
+      }
+    }
+    return null;
+  }
+
+  /// "Not today" uses within [notTodayWindowDays] up to [today].
+  int notTodayUses(DateTime today) =>
+      state.notToday.where((d) => !d.isAfter(today) && _daysBetween(d, today) < notTodayWindowDays).length;
+
+  /// Counted days in the 7 days ending [end]; with [unprompted], only those
+  /// with no capture prompt shown.
+  int countedDays(DateTime end, {bool unprompted = false}) {
+    var n = 0;
+    for (var k = 0; k < 7; k++) {
+      final date = addDays(end, -k);
+      if (!state.counted(date)) continue;
+      if (unprompted && state.shown.any((p) => p.reminder.isCapture && p.reminder.date == date)) continue;
+      n++;
+    }
+    return n;
+  }
+
+  /// The offer to show on [today], if any. Nothing for [offerQuietDays]
+  /// after one was answered, and nothing during a safety pause.
+  ReminderOffer? offer(DateTime today) {
+    final start = context.startedOn;
+    if (start == null || context.safetyPause) return null;
+    if (state.offerAnsweredOn case final declined? when _daysBetween(declined, today) < offerQuietDays) return null;
+    final yesterday = addDays(today, -1);
+    if (notTodayUses(today) >= notTodayOfferUses && settings.perDay > 0) {
+      final easier = steppedDown(settings);
+      if (easier != null) return ReminderOffer(ReminderOfferKind.easier, easier);
+    }
+    if (state.beforeStepDown case final before?
+        when _daysBetween(start, today) >= 7 * stepUpWeeks &&
+            List.generate(
+              stepUpWeeks,
+              (w) => countedDays(addDays(yesterday, -7 * w)),
+            ).every((n) => n < stepUpBelowDays)) {
+      return ReminderOffer(ReminderOfferKind.stepUp, before);
+    }
+    // No step-down during a low period ("Not today" often).
+    if (notTodayUses(today) >= notTodayOfferUses) return null;
+    if (_daysBetween(start, today) < 7 * stepDownWeeks) return null;
+    final weeksOnTheirOwn = List.generate(
+      stepDownWeeks,
+      (w) => countedDays(addDays(yesterday, -7 * w), unprompted: true),
+    ).every((n) => n >= stepDownDays);
+    final fewer = steppedDown(settings);
+    if (weeksOnTheirOwn && fewer != null) return ReminderOffer(ReminderOfferKind.stepDown, fewer);
+    return null;
+  }
+
+  // State changes. Each returns the new state; the app stores it.
+
+  /// [reminder] was shown at [now].
+  ReminderState showed(Reminder reminder, DateTime now) {
+    if (_wasShown(reminder)) return state;
+    return state
+        .copyWith(
+          shown: [
+            ...state.shown,
+            ShownPrompt(reminder: reminder, shownAt: now),
+          ],
+        )
+        .pruned(calendarDate(now));
+  }
+
+  /// The person tapped a reminder or logged at [now]: every prompt still
+  /// waiting within its window is answered, and its slot starts afresh.
+  ReminderState answered(DateTime now) {
+    final slots = {...state.slots};
+    final shown = <ShownPrompt>[];
+    for (final p in state.shown) {
+      final waiting = p.outcome == PromptOutcome.pending && !now.isBefore(p.shownAt);
+      if (waiting && now.difference(p.shownAt) < responseWindow) {
+        if (p.reminder.slot case final slot?) slots[slot] = const SlotRecord();
+        shown.add(p.withOutcome(PromptOutcome.answered));
+      } else {
+        shown.add(p);
+      }
+    }
+    return state.copyWith(shown: shown, slots: slots);
+  }
+
+  /// [count] eating occasions are logged on [date] (the date's total) at
+  /// [now]. A new log answers waiting prompts.
+  ReminderState logged(DateTime date, int count, DateTime now) {
+    final before = state.occasions[date] ?? 0;
+    final occasions = {...state.occasions};
+    if (count > 0) {
+      occasions[date] = count;
+    } else {
+      occasions.remove(date);
+    }
+    final next = ReminderSchedule(
+      settings: settings,
+      state: state.copyWith(occasions: occasions),
+      context: context,
+    );
+    return (count > before ? next.answered(now) : next.state).pruned(calendarDate(now));
+  }
+
+  /// Marks prompts whose window passed at [now] as ignored, and pauses a
+  /// slot after [ignoredBeforePause] in a row: [firstPauseDays] the first
+  /// time, [laterPauseDays] after that, with the offer to change it.
+  ReminderState settled(DateTime now) {
+    final slots = {...state.slots};
+    var changed = false;
+    final shown = <ShownPrompt>[];
+    for (final p in state.shown) {
+      if (p.outcome != PromptOutcome.pending || now.difference(p.shownAt) < responseWindow) {
+        shown.add(p);
+        continue;
+      }
+      changed = true;
+      shown.add(p.withOutcome(PromptOutcome.ignored));
+      final slot = p.reminder.slot;
+      if (slot == null) continue;
+      final record = slots[slot] ?? const SlotRecord();
+      final ignored = record.ignoredInRow + 1;
+      if (ignored < ignoredBeforePause) {
+        slots[slot] = SlotRecord(
+          ignoredInRow: ignored,
+          pauses: record.pauses,
+          pausedUntil: record.pausedUntil,
+          offerChange: record.offerChange,
+        );
+      } else {
+        final pauses = record.pauses + 1;
+        slots[slot] = SlotRecord(
+          pauses: pauses,
+          pausedUntil: addDays(calendarDate(now), pauses == 1 ? firstPauseDays : laterPauseDays),
+          offerChange: pauses > 1,
+        );
+      }
+    }
+    return changed ? state.copyWith(shown: shown, slots: slots) : state;
+  }
+
+  /// "Not today" on [date]: the rest of the day is quiet. A waiting prompt
+  /// counts as answered (it was a tap).
+  ReminderState notToday(DateTime date, DateTime now) =>
+      answered(now).copyWith(notToday: {...state.notToday, date}).pruned(date);
+
+  /// "Not today" undone.
+  ReminderState undoNotToday(DateTime date) => state.copyWith(notToday: {...state.notToday}..remove(date));
+
+  /// [slot] runs again now, its count cleared.
+  ReminderState resumed(CaptureSlot slot) => state.copyWith(slots: {...state.slots, slot: const SlotRecord()});
+
+  /// The person keeps [slot] as it is after the change offer.
+  ReminderState kept(CaptureSlot slot) {
+    final r = state.slot(slot);
+    return state.copyWith(
+      slots: {
+        ...state.slots,
+        slot: SlotRecord(ignoredInRow: r.ignoredInRow, pauses: r.pauses, pausedUntil: r.pausedUntil),
+      },
+    );
+  }
+
+  /// Every non-safety reminder pauses for [days] from [today].
+  ReminderState pausedFor(DateTime today, int days) => state.copyWith(pausedUntil: () => addDays(today, days));
+
+  /// Ends a chosen pause.
+  ReminderState unpaused() => state.copyWith(pausedUntil: () => null);
+
+  /// An offer was declined on [today].
+  ReminderState declined(DateTime today) => state.copyWith(offerAnsweredOn: () => today);
+
+  /// A step-down (or an easier plan) was accepted on [today]: remember what
+  /// to step back up to.
+  ReminderState steppedDownFrom(ReminderSettings before, DateTime today) =>
+      state.copyWith(beforeStepDown: () => before, offerAnsweredOn: () => today);
+
+  /// A step-up was accepted on [today].
+  ReminderState steppedUp(DateTime today) => state.copyWith(beforeStepDown: () => null, offerAnsweredOn: () => today);
+}
+
+int _daysBetween(DateTime from, DateTime to) =>
+    DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+bool _isLandmarkEve(DateTime date) {
+  final next = addDays(date, 1);
+  return next.weekday == DateTime.monday || next.day == 1;
+}

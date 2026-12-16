@@ -36,7 +36,7 @@ class DeleteSheet extends ConsumerWidget {
       showClose: false,
       children: [
         Text(
-          "Your setup answers, meals, water, chat answers, plans, shopping ticks, settings, food preferences, household choices and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
+          "Your setup answers, meals, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         Row(

@@ -153,8 +153,12 @@ class WaterCard extends StatelessWidget {
 
   /// "glass", for the buttons' labels.
   final String noun;
-  final VoidCallback onLess;
-  final VoidCallback onMore;
+
+  /// Null at 0 (nothing to take off): the button shows as off.
+  final VoidCallback? onLess;
+
+  /// Null at the engine's daily ceiling.
+  final VoidCallback? onMore;
   final VoidCallback onOpen;
 
   @override
@@ -214,20 +218,29 @@ class _WaterButton extends StatelessWidget {
 
   final NouriIconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool dark;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: NouriSize.touch,
-      child: NouriTap(
-        onTap: onTap,
-        semanticLabel: label,
-        color: dark ? NouriColors.ink : Colors.transparent,
-        border: dark ? BorderSide.none : const BorderSide(color: NouriColors.outline),
-        borderRadius: BorderRadius.circular(NouriRadius.small),
-        child: Center(child: NouriIcon(icon, size: 16, color: dark ? NouriColors.surface : NouriColors.ink)),
+      // Off looks off, as NouriButton does it. An off button still takes
+      // the tap, so a tap on it does not fall through and open the page.
+      child: GestureDetector(
+        onTap: onTap == null ? () {} : null,
+        excludeFromSemantics: true,
+        child: Opacity(
+          opacity: onTap == null ? 0.35 : 1,
+          child: NouriTap(
+            onTap: onTap,
+            semanticLabel: label,
+            color: dark ? NouriColors.ink : Colors.transparent,
+            border: dark ? BorderSide.none : const BorderSide(color: NouriColors.outline),
+            borderRadius: BorderRadius.circular(NouriRadius.small),
+            child: Center(child: NouriIcon(icon, size: 16, color: dark ? NouriColors.surface : NouriColors.ink)),
+          ),
+        ),
       ),
     );
   }

@@ -20,6 +20,8 @@ and shadow already has a token in `lib/design/`.
 | `today_log/guess_screen.dart` | `GuessScreen` | `/log/guess` |
 | `today_log/portion_screen.dart` | `PortionScreen` | `/log/portion` |
 | `today_log/learned_screen.dart` | `LearnedScreen` | `/log/learned` |
+| `today_log/water_screen.dart` | `WaterScreen` | `/water` (from Today's water card) |
+| `packages/engine/lib/src/hydration.dart` and `test/hydration_test.dart` | | |
 | `packages/engine/lib/src/portions.dart` and `test/portions_test.dart` | | |
 
 ## plan_recipe
@@ -38,6 +40,7 @@ and shadow already has a token in `lib/design/`.
 | File | Class | Route |
 |---|---|---|
 | `shop/shop_screen.dart` | `ShopScreen` | `/shop` |
+| `shop/stores_screen.dart` | `StoresScreen`, `StorePickerSheet` | `/stores` (Me › Stores, Shop › Add a store) |
 | `packages/engine/lib/src/shopping.dart` and `test/shopping_test.dart` | | |
 
 ## chat_me

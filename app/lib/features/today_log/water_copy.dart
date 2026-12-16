@@ -86,23 +86,23 @@ List<String> basisText(FluidTarget target) => [
   for (final basis in target.basis)
     switch (basis) {
       FluidBasis.efsaMen =>
-        'The EU reference (EFSA) for men is about 2.5 litres of water a day from drinks and food together. '
-            'Food gives 20 to 30% of it, so drinks come to about 1.75 to 2 litres.',
+        'The EU reference (EFSA) for men is about 2,5 litres of water a day from drinks and food together. '
+            'Food gives 20 to 30% of it, so drinks come to about 1,75 to 2 litres.',
       FluidBasis.efsaWomen =>
         'The EU reference (EFSA) for women is about 2 litres of water a day from drinks and food together. '
-            'Food gives 20 to 30% of it, so drinks come to about 1.4 to 1.6 litres.',
+            'Food gives 20 to 30% of it, so drinks come to about 1,4 to 1,6 litres.',
       FluidBasis.efsaEither =>
-        "EFSA's values differ by sex at birth (2 litres a day for women, 2.5 for men, drinks and food "
+        "EFSA's values differ by sex at birth (2 litres a day for women, 2,5 for men, drinks and food "
             'together), and you did not say yours, so the range covers both.',
       FluidBasis.namMen => 'The US reference (National Academies) for men is about 3 litres of drinks a day.',
-      FluidBasis.namWomen => 'The US reference (National Academies) for women is about 2.2 litres of drinks a day.',
+      FluidBasis.namWomen => 'The US reference (National Academies) for women is about 2,2 litres of drinks a day.',
       FluidBasis.namEither =>
-        'The US reference (National Academies) is about 2.2 litres of drinks a day for women and 3 for men; '
+        'The US reference (National Academies) is about 2,2 litres of drinks a day for women and 3 for men; '
             'you did not say your sex at birth, so the range covers both.',
-      FluidBasis.pregnancy => 'Pregnancy adds about 0.3 litres a day (EFSA).',
-      FluidBasis.breastfeeding => 'Breastfeeding adds about 0.6 to 0.7 litres a day (EFSA).',
+      FluidBasis.pregnancy => 'Pregnancy adds about 0,3 litres a day (EFSA).',
+      FluidBasis.breastfeeding => 'Breastfeeding adds about 0,6 to 0,7 litres a day (EFSA).',
       FluidBasis.olderAdult =>
-        'From 65, thirst gets quieter, so European guidance for older adults (ESPEN) offers at least 1.6 litres '
+        'From 65, thirst gets quieter, so European guidance for older adults (ESPEN) offers at least 1,6 litres '
             'of drinks a day for women and 2 for men, unless a doctor has said otherwise. A drink with each meal '
             'and one in between makes it easy.',
       FluidBasis.clinicianLimit => switch (target.clinicianNote) {

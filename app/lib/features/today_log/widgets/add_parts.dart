@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
+import '../../voice/dictation.dart';
 import '../log_demo.dart';
 
 /// The big dark "Take a photo" card with a bowl peeking in from the right.
@@ -211,11 +212,13 @@ class ModeResult extends StatelessWidget {
   }
 }
 
-/// "What did you eat?" with a 44 px text field.
+/// "What did you eat?" with a 44 px text field. It takes keyboard
+/// dictation like typing ("Say it" uses it with the keyboard's microphone).
 class TypedInput extends StatelessWidget {
-  const TypedInput({super.key, required this.controller});
+  const TypedInput({super.key, required this.controller, this.label = 'What did you eat?'});
 
   final TextEditingController controller;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +230,7 @@ class TypedInput extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x4,
       children: [
-        const Eyebrow('What did you eat?'),
+        Eyebrow(label),
         // CSS: a 44 px content box plus its 1 px border.
         SizedBox(
           height: NouriSize.touch + 2,
@@ -235,6 +238,11 @@ class TypedInput extends StatelessWidget {
             controller: controller,
             style: NouriText.body,
             cursorColor: NouriColors.ink,
+            keyboardType: DictationInput.keyboardType,
+            textCapitalization: DictationInput.textCapitalization,
+            autocorrect: DictationInput.autocorrect,
+            enableSuggestions: DictationInput.enableSuggestions,
+            inputFormatters: DictationInput.inputFormatters,
             decoration: InputDecoration(
               filled: true,
               fillColor: NouriColors.paperRaised,

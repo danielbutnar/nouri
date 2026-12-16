@@ -9,6 +9,8 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../onboarding/profile_state.dart';
 import '../plan_recipe/recipe_format.dart';
+import '../reminders/reminder_banner.dart';
+import '../reminders/reminders_state.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
 import 'water_copy.dart';
@@ -27,7 +29,6 @@ class TodayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(repositoryProvider);
     final state = ref.watch(todayProvider);
-    final today = ref.read(todayProvider.notifier);
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final pot = formatDecimal(potPortions(repository.members));
@@ -46,7 +47,7 @@ class TodayScreen extends ConsumerWidget {
                       label: const Text('Not today'),
                       textStyle: NouriText.labelQuiet,
                       onPressed: () {
-                        today.pause();
+                        ref.read(reminderRecordProvider.notifier).notToday();
                         ref
                             .read(toastProvider.notifier)
                             .show('No prompts today. Nouri is back tomorrow morning.', bottom: ToastOffset.today);
@@ -56,8 +57,11 @@ class TodayScreen extends ConsumerWidget {
             if (state.paused)
               Padding(
                 padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-                child: PausedNotice(onUndo: today.unpause),
+                child: PausedNotice(onUndo: ref.read(reminderRecordProvider.notifier).undoNotToday),
               ),
+            // A reminder that is due shows here while there is no server to
+            // send notifications (0012 "Delivery").
+            const ReminderBanner(),
             const SizedBox(height: NouriSpace.x24),
             if (dinner == null)
               const _OpenDinner()
@@ -199,8 +203,8 @@ class _Water extends ConsumerWidget {
       drops: cardDrops(target, size),
       filled: drinksOf(ml, size).floor(),
       noun: drinkNoun(size, 1),
-      onLess: water.removeOne,
-      onMore: water.addOne,
+      onLess: ml > 0 ? water.removeOne : null,
+      onMore: ml < maxLoggedDayMl ? water.addOne : null,
       onOpen: () => context.push(Routes.water),
     );
   }
