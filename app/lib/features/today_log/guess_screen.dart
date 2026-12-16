@@ -9,5 +9,5 @@ class GuessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const PlaceholderPage(title: 'Nouri's guess', owner: 'today_log', fallback: Routes.today);
+      const PlaceholderPage(title: "Nouri's guess", owner: 'today_log', fallback: Routes.today);
 }

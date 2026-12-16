@@ -9,5 +9,5 @@ class SafeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const PlaceholderPage(title: 'Glad you're safe.', owner: 'chat_me', fallback: Routes.today);
+      const PlaceholderPage(title: "Glad you're safe.", owner: 'chat_me', fallback: Routes.today);
 }

@@ -25,7 +25,7 @@ Full synthesis, with evidence and trade-offs: **[research/design/README.md](../.
 - **Romanian register:** ask once on the language screen vs always "tu" vs always "dumneavoastră". Research recommends asking (changes the Tier 0 list in 0002, so needs Daniel).
 - **Dark mode:** follow the system (light fallback) vs always light vs dark by default. Research recommends following the system.
 - **Prototype first:** the iPhone spike (daily core + 112 screen), then a component sampler, then the chat-vs-cards test.
-- **Also open:** onboarding order, level-3 exit wording, prompt budget (0012 "≤1" vs audit answer B "0–3, default 1"), streaks off for under-18s, font (Atkinson Hyperlegible Next vs Noto Sans), where pantry and household live, the "set by your clinician" state (audit answer F).
+- **Also open:** onboarding order, level-3 exit wording, streaks off for under-18s, font (Atkinson Hyperlegible Next vs Noto Sans), where pantry and household live, the "set by your clinician" state (audit answer F).
 - Almost every choice is grade C: no trial compares these options for a nutrition app. The evidence mainly says what to avoid.
 
 ## Premises (what this rests on)
@@ -97,6 +97,6 @@ Taken from the research recommendations without a separate answer from Daniel (t
 - Follow the system dark mode, with a light fallback. A dark version of A still has to be designed.
 - Dynamic colour off.
 - Red reserved for safety. In A the paprika accent is used for actions, so it must never be the only signal for an error or a warning.
-- Prompt budget 0–3 a day, default 1 (audit answer B).
+- Prompt budget: 1 non-safety push a day by default; the user sets 0–3 at onboarding and can change it in one tap; one shared budget, safety messages outside it. Closed 2026-12-16 in 0012 "Reminders, decided from the evidence", which also sets the eating-disorder, compulsive-use and under-18 gate (at most 1 capture prompt).
 
 **Build order:** the iPhone web-app spike comes first (Today, photo logging and the 112 screen in Flutter web on Daniel's iPhone), then the remaining screens.

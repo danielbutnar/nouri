@@ -53,9 +53,9 @@ class NouriTabBar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
+          const Positioned.fill(
             top: overhang,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 color: NouriColors.paperRaised,
                 border: Border(top: BorderSide(color: NouriColors.lineRule)),

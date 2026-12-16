@@ -3,8 +3,6 @@
 // assets/fonts, so weight and optical size are set as font variations: the
 // browser that rendered the mockup sets `opsz` to the font size
 // (font-optical-sizing: auto), and we do the same.
-import 'dart:ui' show FontVariation;
-
 import 'package:flutter/painting.dart';
 
 import 'tokens.dart';

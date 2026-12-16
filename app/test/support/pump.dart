@@ -1,0 +1,32 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:nouri/app.dart';
+
+/// The mockup's phone: 390 x 844 at 1x.
+const phone = Size(390, 844);
+
+/// Opens the app on [location] at phone size, waits for navigation and for
+/// every picture on screen to decode, so goldens are complete.
+Future<void> pumpRoute(WidgetTester tester, String location) async {
+  tester.view
+    ..physicalSize = phone
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(child: NouriApp(initialLocation: location)));
+  await tester.pumpAndSettle();
+  await precacheImages(tester);
+}
+
+/// Decodes all images in the tree (asset decoding needs real async work).
+Future<void> precacheImages(WidgetTester tester) async {
+  final images = find.byType(Image, skipOffstage: false).evaluate().toList();
+  if (images.isEmpty) return;
+  await tester.runAsync(() async {
+    for (final element in images) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
+  await tester.pumpAndSettle();
+}

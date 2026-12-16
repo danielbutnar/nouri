@@ -39,7 +39,7 @@ class NouriCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: NouriColors.surface,
-        border: Border.fromBorderSide(border),
+        border: const Border.fromBorderSide(border),
         borderRadius: radius,
       ),
       child: child,

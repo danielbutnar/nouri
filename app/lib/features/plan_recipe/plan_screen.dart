@@ -19,10 +19,13 @@ class PlanScreen extends StatelessWidget {
         style: NouriPillStyle.surface,
         padding: const EdgeInsets.only(left: 16, right: 12),
         trailingIcon: NouriIcons.chevronDown,
-        label: const Text.rich(
-          TextSpan(text: '7 days', children: [
-            TextSpan(text: '· Change', style: TextStyle(color: NouriColors.paprika)),
-          ]),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: NouriSpace.x6,
+          children: [
+            const Text('7 days'),
+            Text('· Change', style: NouriText.label.copyWith(color: NouriColors.paprika)),
+          ],
         ),
         onPressed: () => context.go(Routes.planLength),
       ),
