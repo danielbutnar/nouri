@@ -166,6 +166,41 @@ void main() {
     }
   });
 
+  test('a run that throws is reported as failed and the schedule goes on (review of A2)', () async {
+    final reports = <SyncReport>[];
+    var calls = 0;
+    s = SyncScheduler(
+      run: () async {
+        calls++;
+        if (calls == 1) throw StateError('bug');
+        return const SyncReport(SyncOutcome.ok);
+      },
+      timerFactory: time.create,
+      now: () => time.now,
+      onReport: reports.add,
+    );
+    s.start();
+    await time.elapse(const Duration(seconds: 3));
+    expect(reports.single.outcome, SyncOutcome.failed);
+    expect(time.pending, 1);
+    await time.elapse(const Duration(minutes: 15));
+    expect(calls, 2);
+  });
+
+  test('after signed out, pokes do nothing and start works again without stop (review of A2)', () async {
+    next = SyncOutcome.signedOut;
+    s.start();
+    await time.elapse(const Duration(seconds: 3));
+    expect(s.isStarted, isFalse);
+    s.poke();
+    await time.elapse(const Duration(minutes: 1));
+    expect(runs, hasLength(1));
+    next = SyncOutcome.ok;
+    s.start();
+    await time.elapse(const Duration(seconds: 3));
+    expect(runs, hasLength(2));
+  });
+
   test('syncNow runs at once and reports; stop cancels everything', () async {
     final reports = <SyncReport>[];
     s = SyncScheduler(

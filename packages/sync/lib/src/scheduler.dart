@@ -106,9 +106,12 @@ class SyncScheduler {
     _pending = null;
     _burstStart = null;
     _running = true;
-    SyncReport? report;
+    SyncReport report;
     try {
       report = await run();
+    } on Object catch (e) {
+      // A run that throws must not end the schedule (review of A2): it is reported as failed and retried later.
+      report = SyncReport(SyncOutcome.failed, error: e);
     } finally {
       _running = false;
     }
@@ -121,9 +124,11 @@ class SyncScheduler {
         _again = false;
         _schedule(_backoff!);
       case SyncOutcome.signedOut || SyncOutcome.accountGone || SyncOutcome.disabled:
-        // Nothing to retry until the person acts; the app restarts the scheduler.
+        // Nothing to retry until the person acts; the app restarts the scheduler with [start] (pokes do nothing
+        // until then).
         _backoff = null;
         _again = false;
+        _started = false;
       default:
         _backoff = null;
         if (_again) {

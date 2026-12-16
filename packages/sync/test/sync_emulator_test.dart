@@ -295,7 +295,7 @@ void main() {
     await a.sync();
     final doc = (await serverDoc('profile'))!;
     final raw = doc.fields['data'] as String;
-    expect(jsonDecode(raw), {'name': 'Ana', 'city': 'Cluj'});
+    expect(jsonDecode(raw), {'name': 'Ana', 'city': 'Cluj', healthOmittedField: true});
     for (final word in ['heightCm', 'weightKg', 'diabetes', 'metformin', 'eatingScreen']) {
       expect(raw, isNot(contains(word)));
     }
@@ -306,7 +306,11 @@ void main() {
     await b.save('profile', {'name': 'Ana', 'weightKg': 70.0});
     await b.sync();
     expect(b.data('profile'), {'name': 'Ana', 'weightKg': 70.0, 'city': 'Cluj'});
-    expect(jsonDecode((await serverDoc('profile'))!.fields['data'] as String), {'name': 'Ana', 'city': 'Cluj'});
+    expect(jsonDecode((await serverDoc('profile'))!.fields['data'] as String), {
+      'name': 'Ana',
+      'city': 'Cluj',
+      healthOmittedField: true,
+    });
   });
 
   test('health consent withdrawn: the server copy loses health data, devices keep theirs', () async {
@@ -321,13 +325,30 @@ void main() {
     expect(await serverData('profile'), {'name': 'Ana', 'weightKg': 61.5});
     final r = await a.engine.withdrawHealthConsent();
     expect(r.outcome, SyncOutcome.ok);
-    expect(await serverData('profile'), {'name': 'Ana'});
+    expect(await serverData('profile'), {'name': 'Ana', healthOmittedField: true});
     expect(await serverDoc('chat'), isNull);
     expect(a.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
     b.engine.consent = _everyday;
     await b.sync();
     expect(b.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
     expect(b.data('chat'), isNotNull);
+  });
+
+  test('review of A2: a device not yet told of a health withdrawal keeps its health answers', () async {
+    if (!await fresh(consent: const SyncConsent(everyday: true, health: true))) return;
+    final [a, b] = devices;
+    await a.save('profile', {'name': 'Ana', 'weightKg': 61.5});
+    await a.save('days', {'d1': 'good'});
+    await a.sync();
+    await b.sync();
+    await a.engine.withdrawHealthConsent();
+    await b.sync(); // still health on here
+    expect(b.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
+    b.engine.consent = _everyday;
+    await b.sync();
+    expect(await serverData('profile'), {'name': 'Ana', healthOmittedField: true});
+    expect(b.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
+    expect(a.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
   });
 
   test('a record in a newer format is not clobbered by a device that does not know it', () async {

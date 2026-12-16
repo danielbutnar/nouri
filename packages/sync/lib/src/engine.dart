@@ -152,7 +152,8 @@ class SyncEngine {
   /// Runs [op] after every earlier operation: one engine never runs two at once.
   Future<SyncReport> _serial(Future<SyncReport> Function(_Run run) op) {
     final result = _queue.then((_) => _guard(op));
-    _queue = result.then((_) {});
+    // An operation that throws must not stop every later one (a failed future would skip their bodies).
+    _queue = result.then((_) {}, onError: (Object _) {});
     return result;
   }
 
@@ -176,6 +177,12 @@ class SyncEngine {
     } on StateError catch (e) {
       // AuthClient: not signed in, or the session changed during the call.
       return run.report(SyncOutcome.signedOut, error: e);
+    } on SyncConflict catch (e) {
+      // A conditional write outside the push loop (withdrawHealthConsent) lost a race: the next sync redoes it.
+      return run.report(SyncOutcome.conflictsLeft, error: e);
+    } on Exception catch (e) {
+      // Anything else a remote may throw (a malformed answer, a timeout): reported, never thrown at the scheduler.
+      return run.report(SyncOutcome.failed, error: e);
     }
   }
 
@@ -270,7 +277,7 @@ class SyncEngine {
               d.key,
               version: d.version,
               savedAt: d.savedAt,
-              data: jsonEncode(policy.redact(d.key, _decodeData(d.data)!, consent)),
+              data: jsonEncode(policy.payload(d.key, _withoutMarker(_decodeData(d.data)!), consent)),
               ifUpdateTime: d.updateTime,
             ),
           );
@@ -295,7 +302,8 @@ class SyncEngine {
     consent = SyncConsent.off;
     for (final key in store.metaKeys.toList()) {
       final meta = store.readMeta(key);
-      if (meta != null && meta.hasBase && store.readRecord(key) != null) {
+      // Only what was synced: a record saved after a tombstone (tombstone base) never reached the server.
+      if (meta != null && meta.hasLiveBase && store.readRecord(key) != null) {
         run.changed.add(key);
         await store.deleteRecord(key);
       }
@@ -330,10 +338,21 @@ class SyncEngine {
     final docs = await remote.changedSince(last?.subtract(pullOverlap));
     run.reads += _readCost(docs.length);
     var newest = last;
+    DateTime? skipped;
     for (final d in docs) {
       await _apply(run, d);
       final t = d.serverUpdatedAt;
       if (t != null && (newest == null || t.isAfter(newest))) newest = t;
+      // A record left out only because the health switch is off here: the cursor stays before it, so it arrives
+      // once the switch is on (review of A2: it was never pulled again). With consistent switches the server holds
+      // no health records while the switch is off, so this costs nothing in the steady state.
+      if (t != null && !d.deleted && !policy.syncs(d.key, consent) && policy.syncs(d.key, _allConsent)) {
+        if (skipped == null || t.isBefore(skipped)) skipped = t;
+      }
+    }
+    if (skipped != null) {
+      final cap = skipped.subtract(const Duration(microseconds: 1));
+      if (newest == null || cap.isBefore(newest)) newest = cap;
     }
     // Records left alone earlier because they were newer than this app: fetch them again once it knows the version.
     for (final key in store.metaKeys.toList()) {
@@ -399,12 +418,17 @@ class SyncEngine {
       return;
     }
 
-    final remoteData = _decodeData(d.data) ?? const <String, Object?>{};
+    final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
+    final remoteData = _withoutMarker(rawRemote);
+    // The remote's health fields count only when this device may hold them and the remote did not leave them out
+    // (a device without health consent pushed it); otherwise this device's own health fields are kept as they are.
+    final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
     final Map<String, Object?> result;
     final int version;
     String savedAt = d.savedAt;
     if (local == null) {
-      result = remoteData;
+      // Without health consent, another device's health fields are not taken onto this one (review of A2).
+      result = policy.keepLocalHealth(key, remoteData, const {}, mergeConsent);
       version = d.version;
     } else if (local.version != d.version) {
       // Different formats cannot be merged field by field: the newer format wins whole.
@@ -413,30 +437,30 @@ class SyncEngine {
         version = local.version;
         savedAt = local.savedAt;
       } else {
-        result = policy.keepLocalHealth(key, remoteData, local.data, consent);
+        result = policy.keepLocalHealth(key, remoteData, local.data, mergeConsent);
         version = d.version;
       }
     } else {
       final baseData = meta.hasLiveBase && meta.baseVersion == d.version ? _decodeData(meta.baseData ?? '') : null;
-      final b = baseData == null ? absent : policy.redact(key, baseData, consent);
-      final l = policy.redact(key, local.data, consent);
-      final r = policy.redact(key, remoteData, consent);
+      final b = baseData == null ? absent : policy.redact(key, _withoutMarker(baseData), mergeConsent);
+      final l = policy.redact(key, local.data, mergeConsent);
+      final r = policy.redact(key, remoteData, mergeConsent);
       final merged = merge3(b, l, r);
       result = policy.keepLocalHealth(
         key,
         merged is Map<String, Object?> ? merged : const <String, Object?>{},
         local.data,
-        consent,
+        mergeConsent,
       );
       version = d.version;
-      if (!jsonEquals(policy.redact(key, result, consent), r)) savedAt = local.savedAt;
+      if (!jsonEquals(policy.redact(key, result, mergeConsent), r)) savedAt = local.savedAt;
     }
 
     if (local == null || local.version != version || !jsonEquals(local.data, result)) {
       run.changed.add(key);
       await store.writeRecord(key, jsonEncode({'version': version, 'savedAt': savedAt, 'data': result}));
     }
-    final pushNeeded = !jsonEquals(policy.redact(key, result, consent), remoteData) || version != d.version;
+    final pushNeeded = !jsonEquals(policy.payload(key, result, consent), rawRemote) || version != d.version;
     await store.writeMeta(
       key,
       SyncMeta(baseData: d.data, baseUpdateTime: d.updateTime, baseVersion: d.version, dirty: pushNeeded),
@@ -455,7 +479,7 @@ class SyncEngine {
       final text = store.readRecord(key);
       final local = text == null ? null : _parseLocal(text);
       if (local == null || local.version > known) continue;
-      final payload = policy.redact(key, local.data, consent);
+      final payload = policy.payload(key, local.data, consent);
       if (meta.hasLiveBase && meta.baseVersion == local.version) {
         final base = _decodeData(meta.baseData ?? '');
         if (base != null && jsonEquals(base, payload)) continue;
@@ -546,6 +570,11 @@ class SyncEngine {
   }
 
   // ---- helpers ----
+
+  static const _allConsent = SyncConsent(everyday: true, health: true);
+
+  static Map<String, Object?> _withoutMarker(Map<String, Object?> data) =>
+      data.containsKey(healthOmittedField) ? ({...data}..remove(healthOmittedField)) : data;
 
   static int _readCost(int docs) => docs == 0 ? 1 : docs;
 

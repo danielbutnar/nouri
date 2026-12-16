@@ -13,6 +13,13 @@ library;
 
 enum SyncClass { deviceOnly, everyday, health }
 
+/// A top-level field of a pushed record's `data` that says "this device pushed without health consent, so the
+/// health fields are left out, not deleted". A device with health consent that merges such a record keeps its own
+/// health fields instead of reading their absence as a deletion (review of A2: without it, a device that had not yet
+/// learned of a health withdrawal deleted the person's health answers on itself). App records never use the `@`
+/// prefix (their fields are Dart names), and the engine never writes the marker into a device record.
+const healthOmittedField = '@healthOmitted';
+
 /// The person's sync choices. Both are off until they switch sync on after sign-in.
 class SyncConsent {
   /// "Everyday data": meals, plan, list, settings, preferences, water, habits.
@@ -62,7 +69,12 @@ const Map<String, KeyRule> nouriKeyRules = {
   'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),
   'shop': KeyRule.everyday('Shopping list choices and ticks (spec: everyday data, "list").'),
   'settings': KeyRule.everyday('App settings (spec: everyday data, "settings").'),
-  'foodPreferences': KeyRule.everyday('Liked and avoided foods (spec: everyday data, "preferences").'),
+  'foodPreferences': KeyRule.health(
+    'Liked and avoided foods with the reason for each avoid (allergy, intolerance, medical advice, religion or ethics) '
+    'and the allergen list: health data and religious belief (GDPR Art. 9; the spec itself calls allergies Art. 9 '
+    'data for eater cards). Stricter than the spec, which lists "preferences" as everyday data (0003: tighten, never '
+    'loosen; review of A2).',
+  ),
   'water': KeyRule.everyday('Water log (spec: everyday data, "water").'),
   'habit': KeyRule.everyday('The current habit (spec: everyday data, "habits").'),
   'reminders': KeyRule.everyday(
@@ -136,6 +148,14 @@ class SyncPolicy {
       for (final e in data.entries)
         if (!fields.contains(e.key)) e.key: e.value,
     };
+  }
+
+  /// What is pushed for [data] under [consent]: [redact]ed, and for a key with health fields pushed without health
+  /// consent, marked with [healthOmittedField] so other devices do not read the missing fields as deleted.
+  Map<String, Object?> payload(String key, Map<String, Object?> data, SyncConsent consent) {
+    final out = redact(key, data, consent);
+    if (consent.health || !hasHealthFields(key)) return out;
+    return {...out, healthOmittedField: true};
   }
 
   /// [merged] with this device's health fields put back from [local] (or removed when [local] has none): without

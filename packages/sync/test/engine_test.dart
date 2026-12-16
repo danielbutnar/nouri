@@ -392,6 +392,16 @@ void main() {
       expect(b.data('plan'), {'days': 7}, reason: 'a removed document is not a tombstone');
     });
 
+    test('account gone: a record saved after a tombstone never reached the server and is kept', () async {
+      final a = Device('a', server);
+      await a.save('plan', {'days': 7});
+      await a.sync();
+      await a.engine.deleteEverywhere();
+      await a.save('plan', {'days': 3}); // saved offline after the delete, not pushed yet
+      await a.engine.forgetSyncedData();
+      expect(a.data('plan'), {'days': 3});
+    });
+
     test('account gone: forgetSyncedData removes synced records only', () async {
       final a = Device('a', server);
       await a.save('plan', {'days': 7});
@@ -420,6 +430,7 @@ void main() {
         'city': 'Cluj',
         'consent': {'body': true, 'conditionsAndMedicines': true},
         'goals': ['energy'],
+        healthOmittedField: true,
       });
       expect(server.docs.keys, ['profile']);
       expect(a.data('profile'), profile);
@@ -499,6 +510,79 @@ void main() {
     });
   });
 
+  group('health consent (review of A2)', () {
+    test('a device without health consent does not take another device health fields onto itself', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server);
+      await a.save('profile', profile);
+      await a.sync();
+      await b.sync();
+      for (final f in nouriKeyRules['profile']!.healthFields) {
+        expect(b.data('profile')!.containsKey(f), isFalse, reason: f);
+      }
+      expect(b.data('profile')!['city'], 'Cluj');
+      expect(b.data('profile')!.containsKey(healthOmittedField), isFalse, reason: 'the marker never reaches a record');
+    });
+
+    test('switches that disagree between devices never delete health answers on either device', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server);
+      await a.save('profile', profile);
+      await a.sync();
+      await b.save('profile', {'name': 'Ana', 'city': 'Cluj', 'heightCm': 170.0});
+      for (var i = 0; i < 3; i++) {
+        await b.sync();
+        await a.sync();
+      }
+      expect(a.data('profile')!['weightKg'], 61.5);
+      expect(a.data('profile')!['conditions'], ['diabetes2']);
+      expect(b.data('profile')!['heightCm'], 170.0);
+      expect(b.data('profile')!.containsKey('weightKg'), isFalse);
+    });
+
+    test('a device that has not yet learned of a health withdrawal keeps its own health answers', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server, consent: everything);
+      await a.save('profile', profile);
+      await a.sync();
+      await b.sync();
+      await a.engine.withdrawHealthConsent();
+      await b.sync(); // B still has health consent on: the stripped server copy must not read as a deletion.
+      expect(b.data('profile'), profile);
+      b.engine.consent = everyday; // B learns of the withdrawal: the server copy is stripped again.
+      await b.sync();
+      expect(serverData(server, 'profile')!.containsKey('weightKg'), isFalse);
+      expect(b.data('profile'), profile);
+      expect(a.data('profile'), profile);
+      expect((await a.sync()).writes + (await b.sync()).writes, 0, reason: 'consistent switches settle');
+    });
+
+    test('health records seen while the health switch was off arrive once it is on', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server);
+      await a.save('days', {'d1': 'good'});
+      await a.save('plan', {'days': 7});
+      await a.sync();
+      await b.sync();
+      expect(b.data('days'), isNull);
+      expect(b.data('plan'), {'days': 7});
+      b.engine.consent = everything;
+      await b.sync();
+      expect(b.data('days'), {'d1': 'good'});
+    });
+
+    test('food preferences (avoid reasons, allergens) are health data', () async {
+      final a = Device('a', server, versions: {...versions, 'foodPreferences': 1});
+      await a.save('foodPreferences', {
+        'foods': {
+          'tuna': {'choice': 'avoid', 'reason': 'allergy'},
+        },
+        'allergens': {'milk': 'intolerance'},
+      });
+      await a.sync();
+      expect(server.docs.containsKey('foodPreferences'), isFalse);
+      a.engine.consent = everything;
+      await a.sync();
+      expect(server.docs.containsKey('foodPreferences'), isTrue);
+    });
+  });
+
   group('record format versions', () {
     test('a newer remote version is left untouched; the local copy is kept and not pushed', () async {
       final a = Device('a', server);
@@ -570,6 +654,44 @@ void main() {
       final r = await a.sync();
       expect(r.writes, 0);
       expect(a.store.readRecord('plan'), 'not json');
+    });
+
+    test('an unexpected error is reported as failed and does not stop later operations', () async {
+      final a = Device('a', server);
+      await a.save('plan', {'days': 7});
+      server.failWith = const FormatException('malformed answer');
+      final r = await a.sync();
+      expect(r.outcome, SyncOutcome.failed);
+      expect(r.error, isA<FormatException>());
+      server.failWith = null;
+      final again = await a.sync();
+      expect(again.outcome, SyncOutcome.ok);
+      expect(again.writes, 1);
+    });
+
+    test('an Error thrown inside an operation reaches its caller but does not wedge the queue', () async {
+      final a = Device('a', server);
+      server.failWith = ArgumentError('bug');
+      await expectLater(a.sync(), throwsArgumentError);
+      server.failWith = null;
+      expect((await a.sync()).outcome, SyncOutcome.ok);
+    });
+
+    test('a conflict while withdrawing health consent is reported, and the next sync finishes the job', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server, consent: everything);
+      await a.save('profile', profile);
+      await a.sync();
+      server.beforeCommit = (_) async {
+        server.beforeCommit = null;
+        server.put('profile', data: jsonEncode({...profile, 'city': 'Iași'}));
+      };
+      // Make the direct strip path run: A has no local copy.
+      await a.store.deleteRecord('profile');
+      final r = await a.engine.withdrawHealthConsent();
+      expect(r.outcome, SyncOutcome.conflictsLeft);
+      expect((await a.sync()).outcome, SyncOutcome.ok);
+      expect(serverData(server, 'profile')!.containsKey('weightKg'), isFalse);
+      expect(b.engine.consent, everything);
     });
 
     test('operations never overlap', () async {
