@@ -37,7 +37,7 @@ Principle applied (0002, private first): restrictions that only bite on publicat
 | P21 | Interaction rules can be hand-built free from SmPCs | p-medicines (many RCPs opened) | Mostly VERIFIED (belongs to 0007 audit) |
 | P22 | AI reviewer now, human clinician before publication | Choice | APP CHOICE; publication item correctly recorded |
 | P23 | Estimated Romanian prices without scraping | README §7.4; "Monitorul Prețurilor terms NOT FOUND" | UNRESEARCHED source of estimates (belongs to 0006/0008 audits) |
-| P24 | Wearables: Apple Health/Health Connect, Garmin, Strava | 0002 batch 3; 02 wearables | Integration terms UNRESEARCHED. **Strava's API terms restrict AI use of its data (I-10)**, which matters because 0005 runs a language model over logs |
+| P24 | Wearables: Apple Health/Health Connect, Garmin, Strava | 0002 batch 3; 02 wearables | Integration terms partly checked. **Strava's API Policy (effective 2026-06-01) bars using Strava Data in the operation of any AI Application, including context-window ingestion (I-10, VERIFIED 2026-12-16)**, which matters because 0005 runs a language model over logs. Garmin still unopened |
 
 ### Investigations
 
@@ -65,7 +65,7 @@ Principle applied (0002, private first): restrictions that only bite on publicat
 
 **I-9. Orthodox calendar data.** Searches (Romanian press for 2025–2026, citing the Patriarchate/Basilica calendar) show dispensations vary each year beyond the Easter date: for example 14 fish-relief days in the 2026 Nativity fast, "four consecutive days" including 1 December, and fixed-feast fish days (25 March, 6 August) that apply on any weekday. No machine-readable official source was found. Implication: the calendar needs **yearly data from the Patriarchate's published calendar**, plus the computus for movable dates. "Old Calendar" users differ by 13 days for fixed feasts (07).
 
-**I-10. Strava terms vs the language model.** Strava's API Agreement (effective 11 Nov 2024) bars use of API materials "for any model training related to artificial intelligence, machine learning or similar applications" (DC Rainmaker, The Verge via search). TechRepublic reports a further change in June 2026 under which developers using Strava data in AI models were told to stop and ask Strava for written guidance. All SECONDARY (Strava developer pages not opened). This is a contract term that applies to a private app too, not only on publication. Sending Strava-derived activities to an LLM (0005) may breach it.
+**I-10. Strava terms vs the language model.** *Corrected 2026-12-16 from the primary pages.* The 2024 wording ("for any model training related to artificial intelligence...", via DC Rainmaker/The Verge) is superseded. Strava's API Agreement and API Policy now in force are both "Effective Date: June 1, 2026" (strava.com/legal/api, /legal/api_policy, opened). Policy s. 5.3: "You may not use the Strava API Materials or Strava Data, directly or indirectly, in connection with the development, training, evaluation, or operation of any AI Application", extended to "Any data derived from ... Strava Data" and to "ingestion into a context window or working memory". The only carve-out is Strava's own MCP (s. 3.5). s. 5.4 also bars combining Strava Data "with other customer data" for analyses. This is a contract term that applies to a private app too, not only on publication. Sending Strava-derived activities to an LLM (0005) **would breach it** (VERIFIED), unless Strava grants a written exception. The TechRepublic June 2026 report is consistent with this but remains SECONDARY.
 
 ### Missed options / outdated
 - NICE NG246 (2025/2026) not in the research; a better EU-adjacent anchor for floors and "low-energy diet" wording than AHA 2013 (I-2).
@@ -87,7 +87,7 @@ Principle applied (0002, private first): restrictions that only bite on publicat
 4. Q6: record the cap as an app choice based on the GLP-1 advisory (obesity, older, comorbid), not a safety limit for healthy adults.
 5. Q7: change risk-group "65+" to "75+ (Endocrine Society) and older adults generally (CEE consensus)"; add 16–18-year-olds (ES); add "Nouri never suggests getting a 25(OH)D test just to check" (ES against routine testing); replace "Romanian guidance" with "Central and Eastern European expert consensus (Pludowski 2022)" until a Romanian adult guideline is found; add Ordin 1240/2019 to the reading list for pregnancy. Rewrite knowledge-file rule 07 Rule 1 so it informs, not doses. State the winter as "about November–February at Romania's latitude (model estimate)".
 6. Q9: record that the Orthodox calendar needs yearly official data (Patriarchate calendar) plus computus, and that the source has not been checked for reuse terms (a "before publishing" item).
-7. Q17: hold Strava-derived data out of any LLM context until Strava's current terms are read; prefer Health Connect/Apple Health and Garmin for activity data.
+7. Q17: keep Strava-derived data out of any LLM context (Strava API Policy s. 5.3, read 2026-12-16; the bar covers derived data too); prefer Health Connect/Apple Health and Garmin for activity data (Garmin terms not yet opened).
 
 ### Sources
 - Cotton/Morgan group, "The use and misuse of the SCOFF screening measure over two decades", Eat Weight Disord 2024, PMC11039549, https://doi.org/10.1007/s40519-024-01656-6 (full text opened via PubMed/PMC, 2026-12-16)
@@ -102,7 +102,7 @@ Principle applied (0002, private first): restrictions that only bite on publicat
 - APADOR-CH https://apador.org/tag/cont-online-cu-buletinul/ ; cdep.ro committee records May 2026 (search only)
 - MDR Art. 2 secondary: https://legislation.gov.uk/eur/2017/745/article/2/2017-04-05 (search only)
 - Wallace et al. 2022, PMID 35977992, https://doi.org/10.1038/s41746-022-00667-w ; Riboli-Sasco et al. 2023, PMID 37266983, https://doi.org/10.2196/43803 (abstracts opened)
-- Strava API: https://dcrainmaker.com/2024/11/stravas-changes-to-kill-off-apps.html ; https://www.techrepublic.com/article/news-strava-api-scraping-crackdown/ (search only)
+- Strava API: https://www.strava.com/legal/api ; https://www.strava.com/legal/api_policy (both opened 2026-12-16, effective 2026-06-01). Superseded/secondary: https://dcrainmaker.com/2024/11/stravas-changes-to-kill-off-apps.html ; https://www.techrepublic.com/article/news-strava-api-scraping-crackdown/ (search only)
 - Orthodox calendar 2026 reports: https://alba24.ro/patru-zile-consecutive-cu-dezlegare-la-peste-in-postul-craciunului-2026-de-ce-se-poate-manca-acest-aliment-si-de-1-decembrie-1170029 ; https://alba24.ro/calendar-ortodox-2026-toate-sarbatorile-din-an-randuieli-bisericesti-zile-de-post-si-cu-dezlegare-la-peste-untdelemn-si-vin-1113672 (search only)
 
 ---
@@ -197,5 +197,24 @@ Principle applied (0002, private first): restrictions that only bite on publicat
 - MDR: switch off or certify possible-cause features (Rule 11, re-check the reform's status).
 - GDPR: DPIA; Daniel becomes controller for any other user; Firebase Auth US processing in the privacy notice.
 - Orthodox calendar source reuse terms.
-- Strava API terms (applies already to the private build if Strava data reaches the LLM).
+- Strava API terms (applies already to the private build if Strava data reaches the LLM; verified 2026-12-16, Policy s. 5.3).
 - Human clinician review of red-flag wording; Romanian helplines called and checked by a person.
+
+## Primary check (2026-12-16)
+
+Scope: I-10 / P24 (Strava, Garmin). Read normally with curl; no crawling.
+
+- **Strava API Agreement** (https://www.strava.com/legal/api, opened 2026-12-16): "API Agreement (2026) / Effective Date: June 1, 2026". It incorporates the API Policy: "The Policy is incorporated by reference into, and forms part of, this Agreement." Contact route for unclear uses (s. 2.2): "If you are unsure if a certain use of the Strava API Materials is permitted ... please contact us at developers@strava.com". The Agreement text itself has no AI clause; it is in the Policy.
+- **Strava API Policy** (https://www.strava.com/legal/api_policy, opened 2026-12-16), "Effective Date: June 1, 2026":
+  - s. 5.3 "No AI/ML Training, Fine-Tuning, Grounding, Evaluation, Embedding, or Retrieval-Augmented Generation": "You may not use the Strava API Materials or Strava Data, directly or indirectly, in connection with the development, training, evaluation, or operation of any AI Application." It extends to "Any data derived from, aggregated from, anonymized from, or generated using Strava Data" and to "ingestion into a context window or working memory". Only exception: "This prohibition does not extend to use of the Strava MCP".
+  - s. 3.5 Strava MCP: "the sole authorized first-party agent-mediated interface"; subscribers "may bring their own AI Application to interact with their own data through the Strava MCP", but it "may not be used to enable ... any commercial or third-party access ... outside the developer's own personal use."
+  - s. 5.4: no processing "for the purposes of analytics, analyses, customer insight generation" and "You may not combine Strava Data with other customer data for these or any other purposes."
+  - s. 5.5: no storage of Strava Data or derived data "in any Persistent Index"; s. 6.2: "You may not retain Strava Data in your cache for longer than seven (7) days."
+  - s. 3.3 tiers: Standard Tier "limited to 10 registered Strava users (generally intended for hobbyists, side projects, and early development)"; "Standard Tier Applications are subject to subscription requirements ... including a requirement that the developer or specified end users maintain an active Strava subscription."
+  - s. 3.6 approval: "Admission to the Strava Developer Program is at Strava's discretion and is not guaranteed. Strava does not commit to a fixed review-time service-level agreement".
+  - s. 4.4: Garmin-sourced data shown via Strava needs "attribution to Garmin".
+  - "AI Application" is not defined in either page as extracted (it is capitalised, so the definition is presumably in the Service Terms, not opened). A per-user LLM coach that reads Strava activities is, on the plain words, "operation of [an] AI Application" with "ingestion into a context window".
+- **Server requirement (Strava):** neither legal page states it. The OAuth/client-secret point rests on developers.strava.com, which is a different host and was refused by the proxy (HTTP 403, not allowed). Stays SECONDARY. The Policy adds a related bar (s. 5.16): no "pass-through proxy" and no re-use of "API Tokens or authentication credentials across multiple servers, services, applications, or end users".
+- **Garmin:** developers.garmin.com (as allowed) returned HTTP 502 "connect_unreachable" twice (30 s apart). The programme pages live on developer.garmin.com (singular), which is not on the allowed list. **Nothing opened; all Garmin claims stay SECONDARY.**
+
+Result for I-10: **CONFIRMED and corrected** (effective date 2026-06-01, not 2024-11-11; prohibition covers operation and context-window use of Strava and derived data, not only training). Garmin and the Strava server/OAuth point **still unopened**.

@@ -38,3 +38,6 @@ Full control and relational. But Oracle needs a card to verify, free servers can
 - Spark plan limits (Firestore daily reads/writes, Auth) are generous for a personal app. Sync is batched so normal use stays far below them.
 - Conflicts between devices: last write wins per record, with timestamps. Logs are append-mostly, which keeps conflicts rare.
 - To check before building: the current Spark plan limits and the Firestore locations offered, from Firebase's official pages.
+
+## Firestore location (2026-12-16)
+Daniel had no preference among the EU options and let Claude choose. **Choice: `europe-central2` (Warsaw).** It is the closest EU region to Romania (lowest delay) and inside the EU. London and Zurich are outside the EU. The location can never be changed after the database is created. Before creating it, check that the free plan (Spark) allows this region. If it doesn't, use `eur3` (Belgium/Netherlands, multi-region).

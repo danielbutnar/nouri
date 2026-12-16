@@ -6,7 +6,7 @@ Status key: **VERIFIED** (primary source opened today or in research with [V]/[O
 
 **Headline finding.** Neither decision has a single research file behind it. `grep` over `research/` finds no investigation of Flutter vs alternatives, Flutter web on iOS, Safari PWA storage or push, GitHub Actions terms, Apple free provisioning, or Health Connect, Garmin and Strava access. The only related material is `research/areas/02-sport-performance.md` line 315 ("Strava / Garmin / Polar APIs | ... Partner APIs, terms vary (not verified here)") and line 335 ("Unverified: ... terms for Strava/Garmin/Polar APIs"). Every premise below was UNRESEARCHED before this audit. That is the same failure mode as 0008.
 
-Hosts blocked in this session, so those claims stay SECONDARY: docs.github.com, webkit.org, www.strava.com, developer.garmin.com, drift.simonbinder.eu. They should be allowed and re-checked before building on them.
+Hosts blocked in this session, so those claims stay SECONDARY: docs.github.com, webkit.org, www.strava.com, developer.garmin.com, drift.simonbinder.eu. They should be allowed and re-checked before building on them. (Update 2026-12-16: Strava's API Agreement and API Policy are now opened and quoted, see "Primary check (2026-12-16)" at the end. Garmin is still unopened.)
 
 ---
 
@@ -119,10 +119,11 @@ Exact fixes:
      - Garmin forum posts say "review and approval of new API access requests has been temporarily paused".
      - Data is pushed to a **server endpoint**, which Nouri (Spark plan, no functions) doesn't have.
      - Realistic status: **blocked for now.**
-   - **Strava** (SECONDARY; strava.com blocked):
-     - OAuth token exchange needs the client secret, so a server is needed; a public web app can't hold the secret.
-     - The API agreement (updated November 2024; a version effective 2026-06-01 reported) bars AI/ML training. Developers cite a policy clause barring use of Strava data "in connection with the operation of any AI Application".
-     - Nouri sends context to a language model (0005), so Strava data must stay out of LLM prompts, or Strava's written position must be obtained. Private-first doesn't remove this: it is a term of use, not a publication licence.
+   - **Strava** (terms VERIFIED 2026-12-16 from strava.com/legal; server point still SECONDARY):
+     - OAuth token exchange needs the client secret, so a server is needed; a public web app can't hold the secret. (SECONDARY: developers.strava.com not allowed.)
+     - The API Agreement and API Policy now in force are both "Effective Date: June 1, 2026" (VERIFIED). The November 2024 version is superseded. Policy s. 5.3 goes beyond training: "You may not use the Strava API Materials or Strava Data, directly or indirectly, in connection with the development, training, evaluation, or operation of any AI Application", including "ingestion into a context window or working memory" and any "data derived from ... Strava Data". The only carve-out is Strava's own MCP (s. 3.5), for a subscriber's personal use of their own data.
+     - Nouri sends context to a language model (0005), so Strava data and anything derived from it must stay out of LLM prompts. This is now a plain prohibition, not a grey area; a written exception from Strava would be needed to do otherwise. Private-first doesn't remove this: it is a term of use, not a publication licence.
+     - Also VERIFIED: Standard Tier apps (10 or 9,999 users) carry "a requirement that the developer or specified end users maintain an active Strava subscription" (s. 3.3); no combining Strava Data with other data for analytics (s. 5.4); 7-day cache limit (s. 6.2); admission "at Strava's discretion and is not guaranteed" (s. 3.6).
 8. **App Check (V8).** VERIFIED as above. Note the 10,000/month free cap is per organisation across all sites.
 9. **EU status of home-screen web apps.** Apple planned to disable them in the EU in iOS 17.4, then reversed on 2024-03-01: Home Screen web apps "will continue to function as expected" (MacRumors/The Register, SECONDARY). iOS 26 makes "Open as Web App" the default when adding to the Home Screen (SECONDARY). No 2026 change found. Romania is in the EU, so this should be re-checked on each iOS major release.
 
@@ -145,7 +146,7 @@ The verification strategy (personas from research, CI that blocks, blind spots n
 
 Exact fixes:
 1. Rewrite "works offline" as: "offline needs a custom service worker (Flutter no longer generates one; Flutter 3.50 docs), a drift/sqlite-wasm database (OPFS, Safari 16.4+), `navigator.storage.persist()`, and Firestore as the backup. Eviction of home-screen app storage is undocumented: test an 8-day idle period on the iPhone."
-2. Replace "Health Connect (Android), Garmin and Strava still work there" with: "On iPhone web: no Apple Health and **no Health Connect** (Android on-device API only). Garmin: business-oriented programme, new approvals reportedly paused, push-to-server delivery; treat as blocked. Strava: needs a server for OAuth, and its API agreement bars AI/ML use, so Strava data must not enter LLM prompts unless Strava confirms otherwise in writing. Re-open strava.com/legal/api and developer.garmin.com once the hosts are allowed."
+2. Replace "Health Connect (Android), Garmin and Strava still work there" with: "On iPhone web: no Apple Health and **no Health Connect** (Android on-device API only). Garmin: business-oriented programme, new approvals reportedly paused, push-to-server delivery; treat as blocked. Strava: needs a server for OAuth, needs a Strava subscription for a hobby-tier app, and its API Policy (effective 2026-06-01, s. 5.3) bars any 'ingestion into a context window' of Strava Data or derived data, so Strava data must not enter LLM prompts unless Strava confirms otherwise in writing. Re-open developer.garmin.com once the host is allowed."
 3. Add: "Daily prompt (0012) on the iPhone web app needs a scheduled web-push sender (VAPID or FCM HTTP v1) on a free server, e.g. a Cloudflare Worker cron; until then, iPhone prompts are in-app only (blind spot)." Cross-reference 0005 part 2.
 4. Decide and record the **web hosting** (Firebase Hosting on Spark is the obvious fit: custom headers, same project). Check its Spark limits from firebase.google.com. Put sign-in in front of all data (already in 0009) and decide whether a public URL counts as "publication" under 0002/0003.
 5. Resolve the **public-repo vs private-first** conflict explicitly, in 0002 or a new record. Either (a) keep the repo public and commit only data whose licence allows public redistribution, keeping the rest in a private data repo or a CI secret fetched at build time; or (b) make the repo private and move the macOS job to manual or weekly. Option (a) keeps free macOS CI.
@@ -171,7 +172,7 @@ Secondary (search results; hosts blocked or not opened):
 - https://webkit.org/?p=16535 (Declarative Web Push); https://developer.apple.com/videos/play/wwdc2025/235 ; https://documentation.onesignal.com/docs/web-push-for-ios
 - https://sqlite.org/wasm/doc/trunk/persistence.md ; https://powersync.com/blog/sqlite-persistence-on-the-web
 - https://bugs.webkit.org/show_bug.cgi?id=279904 (PWA keyboard, iOS 18); https://github.com/flutter/flutter/issues/144170
-- https://www.strava.com/legal/api ; https://communityhub.strava.com/developers-api-7/ai-inference-with-strava-data-is-it-prohibited-under-the-new-api-agreement-13256 ; https://dcrainmaker.com/2024/11/stravas-changes-to-kill-off-apps.html
+- https://www.strava.com/legal/api and https://www.strava.com/legal/api_policy (both opened 2026-12-16; now primary, see Primary check) ; https://communityhub.strava.com/developers-api-7/ai-inference-with-strava-data-is-it-prohibited-under-the-new-api-agreement-13256 ; https://dcrainmaker.com/2024/11/stravas-changes-to-kill-off-apps.html
 - https://developer.garmin.com/gc-developer-program/overview ; https://forums.garmin.com/developer/connect-iq/f/discussion/434542/
 - https://docs.cloud.google.com/recaptcha/docs/billing-information
 - https://www.macrumors.com/2024/03/01/apple-walks-back-decision-to-disable-eu-web-apps/ ; https://www.theregister.com/2024/03/02/apple_reverses_pwa_decision/
@@ -181,6 +182,25 @@ Secondary (search results; hosts blocked or not opened):
 Allow docs.github.com, webkit.org, www.strava.com, developer.garmin.com and drift.simonbinder.eu, then re-open:
 - GitHub's runner and billing docs (private-repo minutes and macOS multiplier, macOS concurrency);
 - WebKit's storage-policy and web-push posts;
-- the Strava API agreement (current effective date, AI clause);
-- the Garmin programme FAQ (personal tier, approval status);
+- ~~the Strava API agreement (current effective date, AI clause)~~ done 2026-12-16; still open: developers.strava.com (OAuth/server, tier subscription details);
+- the Garmin programme FAQ (personal tier, approval status) — developers.garmin.com unreachable on 2026-12-16; allow developer.garmin.com (singular).
 - drift's web storage docs.
+
+## Primary check (2026-12-16)
+
+Scope: Strava and Garmin terms only (terms-integrations pass). Read normally with curl; no crawling.
+
+- **Strava API Agreement** (https://www.strava.com/legal/api, opened 2026-12-16): "API Agreement (2026) / Effective Date: June 1, 2026". It incorporates the API Policy: "The Policy is incorporated by reference into, and forms part of, this Agreement." Contact route for unclear uses (s. 2.2): "If you are unsure if a certain use of the Strava API Materials is permitted ... please contact us at developers@strava.com". The Agreement text itself has no AI clause; it is in the Policy.
+- **Strava API Policy** (https://www.strava.com/legal/api_policy, opened 2026-12-16), "Effective Date: June 1, 2026":
+  - s. 5.3 "No AI/ML Training, Fine-Tuning, Grounding, Evaluation, Embedding, or Retrieval-Augmented Generation": "You may not use the Strava API Materials or Strava Data, directly or indirectly, in connection with the development, training, evaluation, or operation of any AI Application." It extends to "Any data derived from, aggregated from, anonymized from, or generated using Strava Data" and to "ingestion into a context window or working memory". Only exception: "This prohibition does not extend to use of the Strava MCP".
+  - s. 3.5 Strava MCP: "the sole authorized first-party agent-mediated interface"; subscribers "may bring their own AI Application to interact with their own data through the Strava MCP", but it "may not be used to enable ... any commercial or third-party access ... outside the developer's own personal use."
+  - s. 5.4: no processing "for the purposes of analytics, analyses, customer insight generation" and "You may not combine Strava Data with other customer data for these or any other purposes."
+  - s. 5.5: no storage of Strava Data or derived data "in any Persistent Index"; s. 6.2: "You may not retain Strava Data in your cache for longer than seven (7) days."
+  - s. 3.3 tiers: Standard Tier "limited to 10 registered Strava users (generally intended for hobbyists, side projects, and early development)"; "Standard Tier Applications are subject to subscription requirements ... including a requirement that the developer or specified end users maintain an active Strava subscription."
+  - s. 3.6 approval: "Admission to the Strava Developer Program is at Strava's discretion and is not guaranteed. Strava does not commit to a fixed review-time service-level agreement".
+  - s. 4.4: Garmin-sourced data shown via Strava needs "attribution to Garmin".
+  - "AI Application" is not defined in either page as extracted (it is capitalised, so the definition is presumably in the Service Terms, not opened). A per-user LLM coach that reads Strava activities is, on the plain words, "operation of [an] AI Application" with "ingestion into a context window".
+- **Server requirement (Strava):** neither legal page states it. The OAuth/client-secret point rests on developers.strava.com, which is a different host and was refused by the proxy (HTTP 403, not allowed). Stays SECONDARY. The Policy adds a related bar (s. 5.16): no "pass-through proxy" and no re-use of "API Tokens or authentication credentials across multiple servers, services, applications, or end users".
+- **Garmin:** developers.garmin.com (as allowed) returned HTTP 502 "connect_unreachable" twice (30 s apart). The programme pages live on developer.garmin.com (singular), which is not on the allowed list. **Nothing opened; all Garmin claims stay SECONDARY.**
+
+Result for V7 / item 7: Strava AI clause **CONFIRMED and wider than recorded** (operation and context-window use, not only training; effective date corrected to 2026-06-01). New constraint **added**: subscription requirement for Standard Tier. Strava server need and all Garmin points **still unopened**.

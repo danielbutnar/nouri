@@ -141,12 +141,12 @@ Notes: (a) The dataset's own "vegan" tag marks 45 recipes, but at least 9 of the
 ## 4. Recommendations
 
 1. **Define the target as "food cooked and liked in Romania today".** Origin does not matter: Italian pasta, Greek salad, Turkish or Balkan dishes, shaorma-style wraps and Chinese-style stir-fries are all in. What matters is what is in the pot.
-2. **Recommended mix of base dishes** (before variants; Q2 recommends a few hundred to low thousands of base dishes plus controlled variants to reach the 10,000-15,000 count):
+2. **Recommended mix of base dishes** (grade C: a judgement, not derived from data; revisit when the RO-DIET 2019 tables can be opened) (before variants; Q2 recommends a few hundred to low thousands of base dishes plus controlled variants to reach the 10,000-15,000 count):
    - **~45% Romanian and regional:** Romanian and Moldovan staples and their lighter versions (*ciorbe*, *tocănițe*, *mâncăruri de legume*, *sarmale*, *fasole*, *ghiveci*, *mămăligă* dishes, *salate de boeuf/vinete*, *plăcinte*), plus Balkan, Hungarian and Turkish dishes eaten in Romania (musaca, pilaf, gulaș, *ardei umpluți*, *chiftele*, *zacuscă*).
    - **~35% international dishes already mainstream in Romania:** pasta and risotto, pizza at home, Greek and Mediterranean dishes, French and German classics, simple Asian stir-fries with supermarket sauces (soy sauce, not doubanjiang), Mexican-style beans and wraps.
    - **~20% wider world dishes**, but only if every ingredient passes the availability check (rule 3) and the dish passes the same taste pipeline. This keeps variety for adventurous users (neophobia varies, 2.1.6).
 3. **Hard checks on every recipe (extends 0008 #3):** (a) every ingredient is flagged `available_ro: everywhere | big_cities | specialty` and only `everywhere` is allowed by default (user setting to allow more); (b) units are grams/ml with household measures (*lingură*, *linguriță*, *cană* 250 ml) and °C plus a visual cue; (c) no equipment beyond stove, oven, pot, pan and grater unless tagged.
-4. **Fasting coverage is a library quota, not an afterthought.** At least **40% of all recipes** should be fast-compatible (vegan with oil), with a strict (no-oil) subset of at least 5% and a fish-day subset. Every Romanian base dish that has a traditional *de post* form gets it as a variant. Check the quota per meal type (breakfast, lunch, dinner, snack), because breakfasts are the hardest (dairy and eggs). Rationale: about half of a devout user's days are fast days (§2.4), and the planner must still offer varied weekly plans then.
+4. **Fasting coverage is a library quota, not an afterthought.** At least **40% of all recipes** should be fast-compatible (vegan with oil), with a strict (no-oil) subset of at least 5% and a fish-day subset. Every Romanian base dish that has a traditional *de post* form gets it as a variant. Check the quota per meal type (breakfast, lunch, dinner, snack), because breakfasts are the hardest (dairy and eggs). Rationale: about half of a devout user's days are fast days (§2.4), and the planner must still offer varied weekly plans then. The 40% and 5% figures are judgement (C): how many users keep the fasts is unknown (§5).
 5. **Translation is for the EN side.** Write each recipe in RO from Romanian practice, then translate to EN, which is low risk. Do not source RO recipes by translating EN corpora. That is also where the licence problems are (README §2).
 6. **Weight the dish list by real consumption** when the EFSA/RO-DIET 2019 summary tables can be opened (needs efsa.europa.eu access). Until then, use Wikidata's Romanian dish list (CC0, README §2) plus the INS staples in §2.2.
 7. **Use familiarity in the app, carefully:** label dishes with names users know, show "classic" vs "lighter version", and let users mark dishes they already like. All of this works on device; no personal data leaves the phone (0009).
@@ -204,3 +204,41 @@ Notes: (a) The dataset's own "vegan" tag marks 45 recipes, but at least 9 of the
 - Re-checked the UniTools counts and the 8 RO/MD recipes' ingredients directly in the JSON.
 - PubMed abstracts for all A-graded items were read in this session. PMID 43111590 was read in full text (PMC).
 - Not done: no shop visits, no EFSA database download, no INS tables (blocked).
+
+---
+
+## Verification (adversarial check, 2026-12-16)
+
+Done by a second agent. Sources re-opened through PubMed (abstracts for all 11 cited PMIDs; full text of PMC13820193 and PMC3792111), the UniTools JSON re-downloaded from raw.githubusercontent.com and re-counted with an independent script, the fast-day count recomputed from scratch, and decisions 0002/0008, Q2, area 07 and the README cross-checked. romania-insider.com and ec.europa.eu could not be opened (network); Eurostat figures were checked by search excerpt only.
+
+**Checked and correct**
+- Dansinger 2005 (PMID 15632335): n = 160; r = 0.60 (P < .001) for adherence vs r = 0.07 (P = .40) for diet type; completion 50-65%. Correct.
+- Attridge 2014 Cochrane (PMID 25188210): 33 trials, 7,453 people; HbA1c -0.4% at 3 mo and -0.5% at 6 mo (high quality), -0.2% at 12 mo, -0.3% at 24 mo (moderate); control = usual care. Correct. Creamer 2016 (PMID 26202820) citation correct.
+- Nierkens 2013 (PMID 24116000): 17 studies, all US, 5 significant; packages, family values and higher intensity; smoking > diet/PA; searches 1997-2009. Correct.
+- Zeng 2026 (PMID 43134978): BMI MD -0.90 kg/m², low certainty; quote "cultural adaptation has not been established as an independent effect modifier" is verbatim.
+- Steptoe 1995 (PMID 8746966): nine factors, list correct. Pliner 1992 (PMID 1489209): correct after the wording fix below.
+- Vida Health (PMID 36476397, Edwards C et al.): n = 182, -1.23 points, retrospective, authors are company staff. Correct.
+- Eur J Nutr 2026 (PMID 43111590, full text): RO-DIET-NATIONAL-STUDY, 2019, 1,730 adults; two non-consecutive 24 h recalls; FoodEx2; access "granted through EFSA with the permission of the data owners" (verbatim); GDQS 13.2 vs 15.3-15.9 out of 49; refined grains and baked goods the leading UPF group in Italy and Romania; 6.6% vs 9.9-28.0% in the sensitivity analysis. Correct.
+- Fast days: the verifier's own script, using the stated rules, gives **184 / 170 / 180** (2026/2027/2028), Wed/Fri **58 / 64 / 58** and Apostles' fast **21 / 1 / 17** days. Orthodox Easter 12 Apr 2026, 2 May 2027 and 16 Apr 2028 are correct. The rules themselves (e.g. whether cheese-fare Wed/Fri count) remain B/C, as stated.
+- UniTools: 501 recipes, 127 countries, licence "CC BY-SA 4.0" in the file header (matches file A). The 8 RO/MD recipes' ingredients match the text (Moldovan mucenici: milk, butter, egg; all 8 contain meat or dairy). Counting the file locally, without copying it into the repo, raises no licence issue. The verifier's independent keyword classifier gives fast-day 39 (7.8%), fish day 72 (14.4%), strict 5 (1.0%), meat 274 (54.7%). That is within about 1 percentage point of the author's 7.2 / 13.2 / 0.8 / 53.9%. The conclusion holds; the exact figures depend on ingredient rules.
+- Cross-references: 0008 criteria quoted correctly; 0002 #9 (fasting, 14 fish days in the 2026 Nativity fast) and #15 (cost) correct; README lists Wikidata as CC0.
+
+**Fixed in place**
+1. Summary 4 and §2.1.9: "most reliable predictor" overstated Q2, which calls typicality "a proxy with thin direct evidence, not a measured law". Reworded and regraded (C for the general claim).
+2. §2.4: the explanation for 170-184 vs the Greek 180-200 was wrong. Greek literature is not "old-calendar" (the Church of Greece uses the revised calendar), so a "shorter Romanian Apostles' fast" does not explain the gap. The cause is now marked as not established.
+3. §2.4 note (a): the vegan-tag error count was 6. It is at least 9 (4 in the dish itself, including Trinidad roti with chicken; 5 with egg, cheese or yoghurt "to serve"), plus imqaret with "margarine or lard". This strengthens the point.
+4. §2.2.1: added Romania's main-analysis UPF share (40.5%; Italy was lowest at 37.3%). Before, only the sensitivity figure, where Romania is lowest, was given, which was selective.
+5. §2.2.6: secondary sources disagree on Romania's 2021 food share (24.8% vs 25.2%); the 2021 EU average per excerpts is 14.3%. Recorded.
+6. §2.1.3 "mostly small" changed to the authors' own "several small non-effective studies". §2.1.6: Pliner's correlations reworded (the abstract gives no direction).
+7. Summary 2: "about a third" changed to "nearly a third" (29%). Recommendations 2 (the 45/35/20 mix) and 4 (the 40% / 5% fasting quotas) are now labelled grade C judgement.
+
+**Still unverified** (in addition to §5)
+- The Eurostat release itself (ddn-20230201-1), the 2018 figure of 27.8%, the 2024 EU average of 13.2% and the food price level of ~76%. ec.europa.eu was blocked; the 76% comes from a single Bulgarian statistics-office excerpt for an unstated year.
+- The INS press figures and the EvZ/Tazz/iVox polls were not re-opened by the verifier.
+- The 29% "hard to find" share is still a single judge's list; not re-scored.
+- Whether the Romanian Church shortens or cancels the Apostles' fast in very late-Easter years such as 2027 (1 day by the general rule) was not checked against the Patriarchate's calendar.
+
+**Recommendations vs evidence.** They follow from the evidence. The hard filters (availability, fasting) rest on the author's own counts, which the verifier reproduced; the adherence argument is correctly graded as weak. The mix and quota percentages are design judgement and are now labelled as such. No paid option, scraping or personal-data transfer is proposed. The note's "before publishing" paragraph is accurate: UniTools was only counted, and EFSA microdata would need an application.
+
+**Verdict: sound-after-fixes.**
+

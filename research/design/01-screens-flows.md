@@ -12,7 +12,7 @@ For decision [0011](../../docs/decisions/0011-design.md). Written 2026-12-16.
 
 ## Summary
 
-1. **The content needs about 100 distinct surfaces** in 13 groups (Part A): about 71 full screens (10 of them Tier 0 onboarding steps), 18 sheets, about 10 cards and 2 notification surfaces, plus about 7 provisional rows for pantry and household (A14, scopes accepted in 0013 and 0014). About 17 surfaces are used daily; the daily core is Today, the capture sheet, the "here's what I understood" confirmation, plan ticks, Not today and the chat. Most others are weekly, triggered by events, or seen once.
+1. **The content needs about 100 distinct surfaces** in 14 groups (Part A; A14 provisional): about 71 full screens (10 of them Tier 0 onboarding steps), 18 sheets, about 10 cards and 2 notification surfaces, plus about 7 provisional rows for pantry and household (A14, scopes accepted in 0013 and 0014). About 17 surfaces are used daily; the daily core is Today, the capture sheet, the "here's what I understood" confirmation, plan ticks, Not today and the chat. Most others are weekly, triggered by events, or seen once.
 2. **The daily job is tiny.** A counted day needs 2 captures in any mode. A bad day needs 1 tap. A weekly review takes about 60 seconds (beh §3). Navigation should make these the shortest paths, and push everything else one level down.
 3. **Chat versus forms: chat wins on preference in one-off health questionnaires, but not on speed, and not on diet outcomes.**
    - In head-to-head studies of one-off health questionnaires (2020–2024; B/C), people preferred chatbots or rated them more usable. Chats were the same speed or slower, except one optimised flow-based chatbot that was faster.
@@ -42,7 +42,7 @@ The two sources conflict on onboarding length:
 - 0002 #5 sets Tier 0 at about 2 minutes, with about 14 fields.
 - beh 01 S11 says "≤90 s to first log", asking only the goal, the "why", the prompt time and SCOFF.
 
-Both can hold if the medical Tier 0 fields come first and the first log follows straight away. This needs a decision (see E8).
+Both can hold if the medical Tier 0 fields come first and the first log follows straight away. 0002 #5 is accepted, so only the order is open (see E8). Note for the order: the goal step (#7–16) comes before SCOFF (#17), so a weight-loss goal picked there must be re-applied *after* the gate; nothing calorie- or weight-loss-related may be shown before it (0003 p4.1).
 
 | # | Screen | Purpose | Source | Freq | Type |
 |---|---|---|---|---|---|
@@ -109,7 +109,7 @@ Both can hold if the medical Tier 0 fields come first and the first log follows 
 | 50 | Food–medicine interaction | What the interaction does, the practical food rule, and "check with your doctor or pharmacist" where significant | 0003 p3 | E | C / S |
 | 51 | Eating-disorder check-in | Shown after rapid loss, very low intake, compensatory signs, over-precision or compulsive use. Pauses deficits, hides numbers, kind words, GP and support links, re-screen | 0003 p4; beh §4, §5 | E | S |
 | 52 | Binge-eating pathway | Regular-eating mode, CBT self-help links, GP letter | beh §4 fix 1 | E | S |
-| 53 | Low-mood check | 2-item check. Positive twice: GP suggestion, plus 112 for urgent risk | beh P4 | P | S |
+| 53 | Low-mood check | 2-item check. Positive twice: GP suggestion. Any urgent-risk answer goes to the level-3 hard stop (#49) via the engine's fixed rules, not a link on this screen | beh P4; 0003 p2 | P | S |
 
 ### A6. Lapse and relapse
 
@@ -390,3 +390,30 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 **Searches run (PubMed, 2026-12-16):** "chatbot versus questionnaire user experience comparative" (2018–); "conversational agent food logging dietary self-monitoring" (2018–); "virtual conversational agents versus online forms health data collection"; "large language model meal logging app usability" (2023–); "chatbot nutrition randomized controlled trial dietary intake app" (2020–); "(chatbot OR conversational agent) AND (diet OR nutrition) AND systematic review" (2022–, 27 hits, 12 screened); "food logging time burden voice photo barcode comparison app" (0 hits); "dietary assessment app time to record entry usability comparison" (0 hits); "chatbot graphical user interface comparison task efficiency health app randomized" (0 hits). Web: three searches (Kim 2019; LLM food journaling 2024–2025; Material navigation bar).
 
 **Privacy:** no personal data was sent to any service. Only generic search terms were used.
+
+---
+
+## Verification
+
+Adversarial check on 2026-12-16 by a separate agent. Sources re-opened through PubMed (abstracts, and PMC full text where marked), developer.android.com and docs.flutter.dev. No personal data was sent anywhere.
+
+**Checked (sources re-opened):** Soni 2022 (PMID 36310920), Nguyen 2024 (39348188, full text), Te Pas 2020 (33284125), Singh 2023 (37353578), NLP-chatbot RCT review 2025 (40503914), dietary CA mixed review 2025 (41328816, full text), adolescent review 2026 (43128941), cardiometabolic CA engagement review 2025 (40966680, full text), Patel 2022 (36512404), Chikwetu 2023 (37191989), Liu 2020 (32985999), Chew 2024 (38713909, full text), NutriRAG 2026 (41617202), Scheel 2026 (42175020), Harvey 2019 (30801989). Android layout and navigation page (re-fetched 2026-12-16; still no page date) and Flutter large-screens page ("Page last updated on 2026-12-16"). Kim, Lee and Gweon CHI 2019: existence, authors, DOI and 2 × 2 design confirmed via search listings (dblp, Springer DOI page); PDF host blocked. Internal references checked: beh §2 stage 1 (≤90 s, 0–3 messages), beh §4 fixes 1, 3, 7, gaps [G33], 09 R22, 0005, 0008, 0010, 0012, 0013, 0014.
+
+**Correct as written:** all 15 PMIDs and DOIs exist and match title, journal and year. Quotes from Soni, Te Pas, Singh, 40503914 (the "no such evidence" sentence is in its Conclusions), 41328816, 43128941, Patel, Chikwetu, Liu, NutriRAG and Scheel match the abstracts. Android quotes ("three to five navigation destinations", "Provide only one action at a time at this level", "Don't: Use a bottom navigation bar on large screen sizes") and the Flutter quote are verbatim. Grades are honest overall. Singh at B (not A) is right, because it pools non-randomised and pre-post trials, 74% low quality. The level-3 hard stop above navigation, tap parity without the model, engine-only numbers and hide-numbers enforcement all follow 0003 p2 and p4 and 0005. Option A follows from the evidence as a grade-C design inference, and the file says so.
+
+**Fixed:**
+1. *Contradiction with 0012:* #20 and #96 offered 0–3 messages a day (the research default). 0012 caps prompts at **at most 1 a day**, so both are now 0–1.
+2. *Contradiction with 0012:* F9 started win-back on day 2. 0012 sets days 3, 7, 14, 30, so it now starts on day 3.
+3. *Misquote (Nguyen 2024):* "reported more conditions" was quoted as if about the form. The abstract says the reverse of its own numbers. Now quoted from the full text (form 10.1 vs KIT 7.8), with the authors' measurement-bias caveat.
+4. *Misreading (Chew 2024):* "67.1% of meals reported skipped" was really a tally of skipped meals among 41 participants. Corrected and quoted; n set to 230 completers, design to a 1-week pre-post.
+5. *Overstatement (Harvey 2019):* grade B → C (an observational analysis within a programme). "With short sessions" is not in the source and was removed; exact minutes quoted; PMID added.
+6. *Missing caveat (Patel 2022):* the simplified arm logged only red-zone foods, so the arms are not a pure comparison of input modes.
+7. *Wrong journal:* PMIDs 40503914 and 40966680 are in JMIR mHealth uHealth, not JMIR. For 40966680, "redundancy" is now quoted from the full text, with the authors' warning against excessive redundancy.
+8. *Miscount:* the summary said "about 75" surfaces and the count said "55–60 full screens". Tallied by type column it is about 71 full screens, 18 sheets, about 10 cards and 2 notifications; about 17 daily surfaces, not 10.
+9. *Inventory gaps against accepted scopes:* pantry ("what's already at home"), a flexible plan period (0013), household mode with shared dish splits (0014), and a dish-variant and portion picker (Daniel's *ciorbă* bowl-size concern) were missing. Added as provisional section A14 (#102–108). #75 and #79 were updated for 0013. #76 notes that 0008 is under review with a 10,000–15,000 recipe target.
+10. *Safety ordering (0003 p4.1):* goal selection precedes SCOFF in F1. Added the rule that a weight-loss goal is applied only after the gate. #53 now routes urgent risk to the engine's level-3 hard stop instead of a link.
+11. *New constraint:* added C6.6. The Gemini terms read in 0005 require users to be 18+, so chat may be unavailable to 16–17-year-olds, which strengthens full tap parity.
+
+**Still unverified:** Kim 2019 findings (PDF not reachable); Zarouali and Araujo; Foody Talk, SnappyMeal, Plato and "When LLMs Can't Help" (ACM and arXiv blocked); Porter 2003 and NN/g Laubheimer 2019 (three-click rule); Apple HIG, Material 3 navigation bar, WCAG 2.2 SC 2.5.8; Romania's 27.7% basic digital skills (gaps G33, search summaries only); López Torres 2026 (taken via behaviour file 02); the claim that notification quick actions are weaker in the iPhone web app (rests on 0010's "limited notifications"; no Apple source opened). The A14 rows are placeholders until research/planning and research/household report. The tap and time budgets (C4) are design choices with no trial behind them, as the file already says.
+
+**Verdict: sound after fixes.** The evidence base is real and mostly quoted correctly. The main problems were two contradictions with 0012 (message budget, win-back day), one inverted quote, one misread statistic, an inflated grade, a miscount, and missing pantry and household screens from accepted scopes. All are now corrected. The recommendation (Option A, Today-first hybrid) stands; it is grade C by the file's own account.
