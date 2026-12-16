@@ -2,21 +2,48 @@
 
 - **Status:** Accepted (2026-12-16)
 - **Depends on:** 0001 (Flutter), 0004 (knowledge checks), 0005 (engine), 0008 (recipe checks)
+- **Audit corrections (2026-12-16):** facts corrected and premises added from research/decision-audit/platform-verification.md; log in research/decision-audit/applied.md. The strategy (personas, blocking CI, real devices, blind spots named) is unchanged.
 
 ## What we are deciding
 How we prove that Nouri gives correct, safe advice and works on Daniel's devices, with a verdict that comes from checks the code under test can't change.
+
+## Premises (what this rests on)
+Back-filled 2026-12-16 from research/decision-audit/platform-verification.md (V1–V12). No research file existed when this was accepted.
+
+| Premise | Source | Status |
+|---|---|---|
+| GitHub Actions, including macOS runners, is free because the repo is public | github.com/resources/insights/2026-pricing-changes-for-github-actions; `gh api repos/danielbutnar/nouri` | verified (private-repo minutes secondary) |
+| An unsigned iOS build runs on a macOS runner | standard `flutter build ios --no-codesign` | secondary (not opened) |
+| The iPhone web app works offline | docs.flutter.dev/platform-integration/web/faq (Flutter 3.50) | wrong as automatic: needs our own service worker |
+| Safari keeps a home-screen app's data | WebKit storage-policy post and bug 237350 (webkit.org blocked) | secondary (undocumented; test on device) |
+| Notifications on the iPhone web app are possible | Apple "Sending web push notifications in web apps and browsers" (opened via 0012 audit) | verified: Home Screen app + permission tap + a server sender; no silent push |
+| No Apple Health on the web version | `health` package platforms (pub.dev) | verified |
+| Health Connect works on the iPhone web version | developer.android.com Health Connect guide | wrong: Android on-device only |
+| Garmin and Strava work through web APIs | developer.garmin.com, strava.com (blocked); forum and press reports | secondary: need a server; Strava terms bar AI use; Garmin approvals reportedly paused |
+| App Check on web: reCAPTCHA Enterprise free up to 10,000 a month | firebase.google.com/docs/app-check | verified |
+| Native iPhone later: $99/year, CI signing, TestFlight, no Mac | developer.apple.com (price); CI signing route | verified (price); secondary (route) |
+| Free sideloading gives HealthKit | developer.apple.com supported-capabilities table | verified |
+| Personas' expected outputs come from research, not the engine | this record | design (sound) |
+| Screenshots of every screen from automated runs | none | unresearched (low risk) |
 
 ## Decision (Daniel, on the recommendations)
 1. **Personas plus automatic checks.** 30+ realistic example people with expected outputs: targets, warnings, red flags and what plans must never contain. Examples: a diabetic endurance runner on metformin; a pregnant vegan; a 70-year-old on acenocoumarol during the Orthodox fast; a 16-year-old athlete; someone with a positive SCOFF who wants to lose weight; CKD stage 3 with a muscle goal; levothyroxine plus coffee every morning. Persona files live apart from the engine code, and the expected outputs come from the research files (with references), not from running the engine.
    - Plus unit tests per rule, and automatic checks on every knowledge, food, medicine and recipe file (0004, 0006, 0007, 0008).
    - Plus a fixed test set of Romanian and English conversations for the language-model part (0005, 0012): correct tool calls, red flags caught, no invented numbers.
-2. **Full CI on GitHub Actions** (free: the repo is public). On every push: code analysis, engine and persona tests, data checks, and builds for Android, web, Windows/Linux, and iOS (unsigned build on a macOS runner). A failing check blocks the change.
+2. **Full CI on GitHub Actions** (free: the repo is public; verified 2026-12-16, standard runner labels only, since larger runners are billed even on public repos). On every push: code analysis, engine and persona tests, data checks, and builds for Android, web, Windows/Linux, and iOS (unsigned build on a macOS runner). A failing check blocks the change.
 3. **Real devices: all three kinds (Daniel, 2026-12-16): iPhone, Android and desktop. Daniel has no Mac.**
    - **Android and desktop:** native builds, installed directly (APK; Windows/Linux builds from CI).
-   - **iPhone: the web version for now** (the same Flutter app built for the web, added to the home screen from Safari): free; works offline; no Apple Health and limited notifications. **Native iPhone comes later** if Daniel decides to pay for the Apple Developer Program ($99/year): GitHub's macOS runners build and sign it, and TestFlight installs it, still without a Mac. The free sideloading workaround (Sideloadly/AltStore from a PC, re-signed every 7 days) was considered and not chosen.
+   - **iPhone: the web version for now** (the same Flutter app built for the web, added to the home screen from Safari): free; no Apple Health and limited notifications. *(Corrected 2026-12-16: "works offline" is not automatic. Flutter no longer generates a service worker (Flutter 3.50 docs), so offline needs our own service worker, a web database (drift/sqlite-wasm), `navigator.storage.persist()`, and the export file as backup; how long Safari keeps a home-screen app's data is undocumented, so an 8-day idle test on the iPhone is needed.)* **Native iPhone comes later** if Daniel decides to pay for the Apple Developer Program ($99/year): GitHub's macOS runners build and sign it, and TestFlight installs it, still without a Mac. The free sideloading workaround (Sideloadly/AltStore from a PC, re-signed every 7 days) was considered and not chosen. *Fact noted 2026-12-16:* Apple's capability table lists HealthKit for free accounts (push notifications and Sign in with Apple are not), so that path would have given Apple Health and local notifications; its limits are a 7-day expiry, 3 devices, 10 App IDs per 7 days and 3 apps per device.
 4. **Done means proven:** screenshots of every screen from automated runs, persona results, and a final check by Daniel on his phones. What can't be checked is named as a blind spot.
 
 ## Consequences
-- The app must work well as a web app (Flutter web) from the start, since that's Daniel's iPhone path: offline storage, installable, responsive.
-- Apple Health is not available on the iPhone web version; Health Connect (Android), Garmin and Strava (0002) still work there (Garmin and Strava through their web APIs).
-- Firebase App Check needs a web provider (reCAPTCHA Enterprise) for the web build; check the free terms when building.
+- The app must work well as a web app (Flutter web) from the start, since that's Daniel's iPhone path: offline storage, installable, responsive. Flutter web facts (Flutter 3.50 docs, verified): Wasm on Safari is opt-in (Safari 26.2+); isolates don't run on the web; threads or the default OPFS storage need COOP/COEP headers.
+- **On the iPhone web version: no Apple Health, and no Health Connect** (an on-device Android API; it works only in the native Android build). *(Corrected 2026-12-16: the earlier text said Health Connect still works there.)* Garmin and Strava need a server and have term problems (0002 #17, secondary).
+- **Notifications on the iPhone web version** (Apple docs, opened 2026-12-16): web push works only for a Home Screen web app (iOS 16.4+), after a permission tap on a button; Safari forbids silent pushes and revokes permission if one is sent; a web app cannot schedule local notifications. So any reminder must be decided and sent by a server, which the design doesn't have (0009). Until then, iPhone reminders are in-app only: a named blind spot. Android can use local reminders (inexact alarms; exact alarms are denied by default from Android 14).
+- **Desktop:** Windows/Linux builds from CI have no official Firebase sync on Linux and only development-grade support on Windows (0001, 0009).
+- Live Open Food Facts calls and the barcode camera must be tested in iPhone Safari as an installed web app (0006; a WebKit bug reports a black camera in home-screen apps, secondary).
+- Firebase App Check needs a web provider (reCAPTCHA Enterprise) for the web build: 10,000 free assessments a month, and without billing only fixed score levels (firebase.google.com/docs/app-check, verified 2026-12-16). Enough for one user.
+- **Open after audit (2026-12-16):** should a 3–5 day Flutter-web test on the iPhone gate screen work, and which device is daily? (audit README, fix A; see 0001)
+- **Open after audit (2026-12-16):** who sends iPhone notifications: a free sender now (e.g. a Cloudflare Worker), or in-app only for the first months? (fix B; decided in 0005)
+- **Open after audit (2026-12-16):** the public repo is publication. Keep it public with restricted data and real messages fetched privately at build time, or make it private (ends free macOS minutes; iOS builds weekly or by hand)? (fix C)
+- **Open after audit (2026-12-16):** Strava and Garmin: drop from the first version if unused (fix E). And where the web app is hosted: Firebase Hosting fits (same project, custom headers); GitHub Pages can't set the headers (audit README M; Spark Hosting limits unchecked).

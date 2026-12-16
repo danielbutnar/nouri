@@ -81,7 +81,7 @@ Standards and laws are graded C. That does not make them optional: it means they
 
 **Interpretation.** For a native app WCAG is guidance by analogy ("CSS pixel" means a logical pixel). EN 301 549 applies WCAG to non-web software, which is how the EU uses it [E3]. Nouri's platform minimums (48 dp) already exceed 2.5.8 (24 px), so the binding WCAG 2.2 additions in practice are:
 - 2.5.7: a single-tap alternative to every drag, for example a weight slider or reordering.
-- 3.3.7: never ask twice for what the person already gave. Tier 0 data is reused.
+- 3.3.7: within one process (for example onboarding, or a meal log), never ask twice for what the person already gave. Tier 0 data is reused. WCAG 3.3.7 covers the same process only; scheduled safety re-checks such as the SCOFF repeat every 3 months while numbers are on (0003 part 4) are deliberate and stay.
 - 3.3.8: sign-in with no memory or puzzle test. Allow paste and password managers.
 - 3.2.6: help, and the emergency route, sit in the same place on every screen.
 - 2.4.11: a focused field is never hidden under the keyboard or a bottom sheet.
@@ -185,7 +185,7 @@ Nouri's 65+ rules (0003: hydration, protein, interactions) mean these users are 
 | # | Finding | Grade (date) | Source |
 |---|---|---|---|
 | A7.1 | Unicode has separate characters for comma-below **Ș ș Ț ț (U+0218–U+021B, "Additions for Romanian")** and for cedilla Ş ş Ţ ţ (U+015E/F, U+0162/3, Turkish and legacy Romanian). Romanian requires the comma below. Legacy data and old fonts used the cedilla, and some fonts draw cedilla code points with a comma. | C (2002–2010 discussions) | [T1] search summary (Unicode mailing list, Ubuntu and Red Hat font bugs); **the Romanian standard SR 13011 was not found** |
-| A7.2 | **Font check (checked locally, npm @fontsource packages, version 5.3.x, Dec 2026).** All 11 fonts cover Ă ă Â â Î î Ș ș Ț ț across their latin and latin-ext subsets: Atkinson Hyperlegible, Atkinson Hyperlegible Next, Figtree, IBM Plex Sans, Inter, Lexend, Noto Sans, Nunito, Open Sans, Roboto and Source Sans 3. All declare **OFL-1.1**; I opened the Roboto LICENSE file and it reads "licensed under the SIL Open Font License, Version 1.1". The ș and ş glyphs are distinct outlines in 10 of 11. Those 10 also contain a Romanian (ROM/MOL) OpenType language system, which normally holds the `locl` swap of cedilla to comma. Source Sans 3 has no ROM language system, and its ş and ș have identical bounding boxes, so it probably draws both with a comma. A visual check is needed. | C (checked) | [T2] checked locally |
+| A7.2 | **Font check (checked locally, npm @fontsource packages, version 5.3.x, Dec 2026).** All 11 fonts cover Ă ă Â â Î î Ș ș Ț ț across their latin and latin-ext subsets: Atkinson Hyperlegible, Atkinson Hyperlegible Next, Figtree, IBM Plex Sans, Inter, Lexend, Noto Sans, Nunito, Open Sans, Roboto and Source Sans 3. All declare **OFL-1.1**; I opened the Roboto LICENSE file and it reads "licensed under the SIL Open Font License, Version 1.1". The ș and ş glyphs are distinct outlines in 10 of 11. *Verifier re-ran the coverage, ROM/MOL and licence check on Atkinson Hyperlegible Next, Noto Sans and Source Sans 3 (2026-12-16): same results.* Caveat: these are web (woff2) subsets; Flutter on Android and desktop bundles TTF or OTF files, so the check must be repeated on the exact files that ship. Those 10 also contain a Romanian (ROM/MOL) OpenType language system, which normally holds the `locl` swap of cedilla to comma. Source Sans 3 has no ROM language system, and its ş and ș have identical bounding boxes, so it probably draws both with a comma. A visual check is needed. | C (checked) | [T2] checked locally |
 | A7.3 | The OFL lets you bundle, embed and redistribute fonts in software, including commercial software. You may not sell the fonts alone, and a modified version may not use a Reserved Font Name. Include the licence text. | C | [T3] the licence text comes with each package; FAQ **not opened** |
 | A7.4 | **Privacy note:** the `google_fonts` Flutter package offers "HTTP fetching at runtime", and "Matching font files found in assets are prioritized over HTTP fetching" (pub.dev README, v9.0.0, opened by verifier 2026-12-16). A run-time fetch is an outbound request that exposes the device's IP. The switch that disables fetching (`GoogleFonts.config.allowRuntimeFetching`) is named from memory. | C | [T4] opened; API name **unverified** |
 | A7.5 | **Romanian formatting conventions:** decimal comma (2,5 g), dot or space for thousands, dd.mm.yyyy dates, 24-hour clock, „quotation marks". | C | CLDR `ro` locale, through Dart `intl`; **unverified** (from memory) |
@@ -203,7 +203,8 @@ Nouri's 65+ rules (0003: hydration, protein, interactions) mean these users are 
 
 **Interpretation.**
 - **Register is a user choice, not a guess.** Older Romanians and people in institutions expect "dumneavoastră". Younger users and a coaching relationship expect "tu". Picking a default by age risks sounding patronising.
-- The clean option: one onboarding question shown right after the language choice ("Cum preferi să-ți vorbim? Cu «tu» / Cu «dumneavoastră»"). Under-18s get "tu" by default but can still change it.
+- The clean option: one choice on the same screen as the language choice, worded neutrally so it does not presume either form (for example "Formă de adresare: „tu” / „dumneavoastră”", with Romanian „” quotes per A7.5). Under-18s get "tu" by default but can still change it.
+- *Scope note:* 0002 (answer 5) fixed the Tier 0 onboarding list. Adding this choice to the language screen keeps the step count the same, but it is still a change to an accepted list and needs Daniel's approval in 0011. Fallback if not approved: default "tu", with a switch in settings.
 - Every Romanian string then exists in two registers. ICU `select` in ARB files handles this ({register, select, tu{…} formal{…}}).
 - The register is also passed to the model's system prompt, and both versions of every fixed safety text are reviewed.
 - Never mix registers on one screen, as the clinic app in A8.2 does.
@@ -230,10 +231,10 @@ Nouri's 65+ rules (0003: hydration, protein, interactions) mean these users are 
    - Tabular figures for numbers-on mode.
    - Shortlist **Atkinson Hyperlegible Next** (designed for legibility; claim unverified) and **Noto Sans** (widest script coverage). Choose in 0011 after a visual check of ș ț ă â î at 14–24 sp.
    - Bundle the font files as assets, never fetched at run time.
-   - Grade B for size and polarity (A4, A6); C for the rest.
+   - Grade B for polarity (A4, A6). C for the sizes: no study here tested phone body sizes (A4.5 is desktop, 14 pt). C for the rest.
 6. **Romanian text pipeline.**
    - One function maps U+015E/F and U+0162/3 to U+0218/9 and U+021A/B on every Romanian input: imports (CIQUAL translations, ANMDMR list, Open Food Facts), user typing and model output.
-   - Search and matching treat ş and ș as the same letter, and ignore diacritics as a fallback ("sarmale" matches "sărmăluțe").
+   - Search and matching treat ş and ș as the same letter, and ignore diacritics as a fallback ("ciorba" matches "ciorbă", "branza" matches "brânză"). Matching word variants such as "sarmale" / "sărmăluțe" needs stemming or synonyms, not diacritic folding.
    - A CI check fails on any cedilla in `ro` ARB files or knowledge YAML.
    - Grade C.
 7. **Colour.**
@@ -241,7 +242,7 @@ Nouri's 65+ rules (0003: hydration, protein, interactions) mean these users are 
    - Every colour pairs with a word or icon.
    - Lightness is tuned per theme to 4.5:1 (text) and 3:1 (fills and borders).
    - Greyscale and CVD-simulation checks.
-   - Grade B for prevalence; C for the method.
+   - Grade C for prevalence (observational survey) and for the method.
 8. **Themes.** Light by default, following the system setting. Dark and high-contrast variants meet the same tests. Animations (the 5-of-7 ring) respect the reduce-motion setting. Grade B (polarity), C.
 9. **Register.** One onboarding question picks "tu" or "dumneavoastră", changeable in settings. ARB `select` handles both. The register goes into the model prompt. Both registers of the safety texts are reviewed. Grade C (no outcome evidence).
 10. **Plain language.**
@@ -270,7 +271,7 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 |---|---|---|---|---|
 | P1 | Every image, icon-only button, chart and ring has a text label. Charts (weight trend, 5-of-7 ring) also give their content as text ("4 of the last 7 days"). | M | WCAG 1.1.1 [W1]; `labeledTapTargetGuideline` [F3] | C |
 | P2 | Structure is exposed to assistive technology: headings, lists, buttons, toggles and dialogs use real widgets or `SemanticsRole` (web ARIA roles). | M | WCAG 1.3.1, 4.1.2 [W1]; [F6] | C |
-| P3 | Both portrait and landscape work (no lock), at least on tablet, desktop and web. | S | WCAG 1.3.4 [W1] | C |
+| P3 | Both portrait and landscape work (no orientation lock) on every platform, phones included. WCAG 1.3.4 is level AA, which is Nouri's stated bar, so this is M. | M | WCAG 1.3.4 [W1] | C |
 | P4 | Input fields declare their purpose (`autofillHints`: name, email, birth date). | M | WCAG 1.3.5 [W1] | C |
 | P5 | Colour is never the only carrier of meaning. | M | WCAG 1.4.1 [W1]; 02 L9 | C |
 | P6 | Text contrast is at least 4.5:1 (large text 3:1) in light, dark and high-contrast themes. | M | WCAG 1.4.3 [W1]; [F1], [F4] | C |
@@ -280,7 +281,7 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 | P10 | Layouts survive larger line, letter and word spacing (test at 1.5× line height). | S | WCAG 1.4.12 [W1]; A3.10 caveat | C |
 | P11 | Tooltips and popovers can be dismissed, hovered and do not vanish on their own. | M | WCAG 1.4.13 [W1]; Escape dismiss [F6] | C |
 | P12 | The light theme is the default, following the system. Dark mode is optional and meets the same tests. | S | [D1]–[D5] | B |
-| P13 | Palette built from CVD-safe hue families; red-green never the only difference; checked in greyscale and CVD simulation. | M | [C1], [C3], A5.3; [F1] | B/C |
+| P13 | Palette built from CVD-safe hue families; red-green never the only difference; checked in greyscale and CVD simulation. | M | [C1], [C3], A5.3; [F1] | C |
 
 ### C2. Operable
 
@@ -288,11 +289,11 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 |---|---|---|---|---|
 | O1 | Everything works with keyboard, switch access and external keyboard (web and desktop); logical focus order; visible focus. | M | WCAG 2.1.1, 2.4.3, 2.4.7 [W1]; [F2] | C |
 | O2 | No time limits (sessions, onboarding, emergency screen). | M | WCAG 2.2.1 [W1] | C |
-| O3 | No flashing more than 3 times a second. Animations respect reduce motion. | M | WCAG 2.3.1 [W1]; [F4] | C |
+| O3 | No flashing more than 3 times a second. Animations respect reduce motion. | M | WCAG 2.3.1 [W1]; reduce motion is a project rule (WCAG 2.3.3 is AAA); [F4] does not mention it, and the Flutter flag name is unverified (A3.5) | C |
 | O4 | A focused element is never fully hidden by the keyboard, a bottom sheet or the navigation bar. | M | WCAG 2.4.11 [W1] | C |
 | O5 | Multi-finger and path gestures have single-tap alternatives. Activation happens on release (can be cancelled). The visible label is contained in the accessible name. No shake-to-act. | M | WCAG 2.5.1–2.5.4 [W1] | C |
 | O6 | Every drag (slider, reorder, swipe-to-dismiss) has a tap alternative. | M | WCAG 2.5.7 [W1] | C |
-| O7 | Targets at least 48 × 48 dp (Android and web) or 44 × 44 pt (iOS), with at least 8 dp between them. | M | [F3], [F4]; WCAG 2.5.8 [W3]; [O1] | C |
+| O7 | Targets at least 48 × 48 dp (Android and web) or 44 × 44 pt (iOS), with at least 8 dp between them. | M | Sizes: [F3], [F4]; WCAG 2.5.8 [W3]. Spacing: [O1] says "increase the size and distance" but gives no number; the 8 dp figure is a design choice (commonly cited Material guidance, **not opened**) | C |
 | O8 | The "Not today" one-tap and the capture button are the largest targets on Today. | S | 0012; [O1] | C |
 
 ### C3. Understandable
@@ -303,10 +304,10 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 | U2 | Nothing changes context on its own while the user types or focuses a field. | M | WCAG 3.2.1–3.2.2 [W1]; [F1] | C |
 | U3 | Navigation and help (including the emergency route) are in the same place and order on every screen. | M | WCAG 3.2.3, 3.2.6 [W1] | C |
 | U4 | Errors are named in text, with a suggested fix. Fields have visible labels (not placeholder-only). Important actions can be undone. | M | WCAG 3.3.1–3.3.3 [W1]; [F1] | C |
-| U5 | Never ask again for data already given (Tier 0, allergies, medicines). Prefill or offer a choice. | M | WCAG 3.3.7 [W1] | C |
+| U5 | Never ask again, within the same process, for data already given (Tier 0, allergies, medicines). Prefill or offer a choice. Exception: scheduled safety re-checks (SCOFF every 3 months while numbers are on, 0003 part 4) and confirming a changed medicine list are asked on purpose. | M | WCAG 3.3.7 [W1]; 0003 part 4 | C |
 | U6 | Sign-in needs no memory or puzzle test: password managers, paste and autofill allowed; Google sign-in or email link offered. | M | WCAG 3.3.8 [W1]; autofill fix [F7] | C |
 | U7 | Plain language: about a 6th-grade level in EN; RO sentence cap of about 20 words and a jargon list; medical terms explained once. | M for safety texts, S elsewhere | [P1]–[P3] | C |
-| U8 | One register ("tu" or "dumneavoastră") chosen at onboarding and used everywhere, including fixed safety text and model output. | S | A8.1–A8.3 | C |
+| U8 | One register ("tu" or "dumneavoastră") chosen on the language screen and used everywhere, including fixed safety text and model output. Adding it to Tier 0 needs Daniel's approval (0002 answer 5). | S | A8.1–A8.3 | C |
 
 ### C4. Robust and platform
 
@@ -340,9 +341,9 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 - **Flutter API names** (`AccessibilityFeatures`, `MediaQuery.boldTextOf` etc.): api.flutter.dev was blocked. [F4] names the class only.
 - **Flutter web GitHub issues** #110284, #127335, #146291 and #91914: current status not checked (github.com blocked). [F7]
 - **The canvas limits of Flutter web** (find in page, translation, user style sheets): my inference, not sourced. A3.10
-- **The google_fonts run-time download behaviour.** A7.4
+- **The google_fonts switch name** (`allowRuntimeFetching`). The run-time download itself is now confirmed from the pub.dev README. A7.4
 - **The Okabe-Ito / Wong 2011 palette source:** not opened. The hex values are as commonly published; my contrast numbers are computed from those values. [C3]
-- **Romania 65+ share (20.3%):** from a data republisher, not Eurostat directly. [O2]
+- **Romania 65+ share (20.3%):** INS and a Eurostat republisher via search; primary tables not opened. [O2]
 - **The SR 13011 Romanian keyboard and character standard:** not found.
 - **Source Sans 3 cedilla rendering:** inferred from glyph bounds; needs a visual check.
 - **"Atkinson Hyperlegible was designed for low-vision readers"** (Braille Institute claim): not opened.
@@ -402,6 +403,10 @@ Level: **M** = must (blocks release of a screen), **S** = should.
 - [P2] Ahn AB, et al. Readability of patient education material in stroke: a systematic literature review. Top Stroke Rehabil. 2024;31(4):345-60. PMID 37724783. DOI 10.1080/10749357.2023.2259177 (opened)
 - [P3] Hecht CJ, et al. Readability of online patient educational materials in pediatric orthopaedics: a systematic review. J Pediatr Orthop. 2023;43(7):e591-9. PMID 36998166. DOI 10.1097/BPO.0000000000002402 (opened)
 - [P4] Cordoş AA, et al. ALSATION study protocol: Romanian translation of three health literacy surveys. Stud Health Technol Inform. 2024;321:12-6. PMID 39575771. DOI 10.3233/SHTI241052 (opened)
+
+- [T4] google_fonts package README, pub.dev, v9.0.0: https://pub.dev/packages/google_fonts (opened by verifier 2026-12-16)
+- [O2b] INS press release, resident population on 1 Jan 2025: https://insse.ro/cms/sites/default/files/com_presa/com_pdf/poprez_ian2025e.pdf (search summary)
+- [R4] Decree no. 1007/2022 promulgating Law 232/2022: https://legeaz.net/monitorul-oficial-743-2022/decret-presedinte-1007-2022 (search summary)
 
 **Internal**
 - [02-logging-numbers-feedback.md](02-logging-numbers-feedback.md) rules L7, L9; [01-screens-flows.md](01-screens-flows.md); decisions 0002, 0003, 0005, 0010, 0012.
