@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
@@ -17,15 +18,21 @@ import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
+import '../../support/seed.dart';
 
 /// Opens the app on [location] at phone size with [overrides]; returns the
 /// provider container so tests can check shared state.
-Future<ProviderContainer> _open(WidgetTester tester, String location, {List<Override> overrides = const []}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  String location, {
+  List<Override> overrides = const [],
+  UserDataRepository? store,
+}) async {
   tester.view
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: overrides);
+  final container = ProviderContainer(overrides: [...testOverrides(store: store), ...overrides]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -364,17 +371,30 @@ void main() {
       expect(_toast('Export ready: nouri-date.json, 84 KB'), findsOneWidget);
     });
 
-    testWidgets('Delete everything asks first; Keep closes, Delete confirms', (tester) async {
-      await _open(tester, Routes.me);
-      await _tap(tester, find.text('Delete everything'));
-      expect(find.text('Delete everything?'), findsOneWidget);
-      await _tap(tester, find.text('Keep my data'));
-      expect(find.text('Delete everything?'), findsNothing);
+    testWidgets('Delete all my data asks first; Keep keeps it, Delete empties this phone', (tester) async {
+      final store = demoStore();
+      final container = await _open(tester, Routes.me, store: store);
+      await _tap(tester, find.text('Numbers'));
+      expect(store.keys, containsAll(['today', 'settings']));
 
-      await _tap(tester, find.text('Delete everything'));
+      await _tap(tester, find.text('Delete all my data on this phone'));
+      expect(find.text('Delete all my data?'), findsOneWidget);
+      await _tap(tester, find.text('Keep my data'));
+      expect(find.text('Delete all my data?'), findsNothing);
+      expect(store.keys, containsAll(['today', 'settings']));
+      expect(container.read(settingsProvider).numbers, isFalse);
+
+      await _tap(tester, find.text('Delete all my data on this phone'));
       await _tap(tester, find.text('Delete'));
-      expect(find.text('Delete everything?'), findsNothing);
-      expect(_toast('Demo only: nothing was deleted'), findsOneWidget);
+      expect(find.text('Delete all my data?'), findsNothing);
+      expect(_toast('Deleted. Nothing of yours is left on this phone.'), findsOneWidget);
+      expect(store.keys, isEmpty);
+      // Every slice is back to its first-run state.
+      expect(container.read(settingsProvider).numbers, isTrue);
+      expect(container.read(todayProvider).water, 0);
+      expect(container.read(todayProvider).breakfast, isNull);
+      await tester.dragUntilVisible(_row('Numbers'), find.byType(Scrollable).first, const Offset(0, 300));
+      expect(_switchOn(tester, _row('Numbers')), isTrue);
     });
 
     testWidgets('the profile counts who the plan is shared with', (tester) async {

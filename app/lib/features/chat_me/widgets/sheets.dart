@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/storage/records.dart';
 import '../../../design/design.dart';
 
 /// Opens [child] as a Nouri bottom sheet over the current screen, like the
@@ -20,7 +21,10 @@ Future<void> showNouriSheet(BuildContext context, Widget child) => showModalBott
   builder: (_) => child,
 );
 
-/// "Delete everything?": keep or delete. The demo deletes nothing.
+/// "Delete all my data on this phone?": keep or delete. Delete removes
+/// every record Nouri stored on this device (GDPR-style control, 0014) and
+/// starts again from the first-run state. Nothing is stored anywhere else
+/// yet, so there is nothing more to delete.
 class DeleteSheet extends ConsumerWidget {
   const DeleteSheet({super.key});
 
@@ -28,11 +32,11 @@ class DeleteSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final navigator = Navigator.of(context);
     return NouriSheet(
-      title: 'Delete everything?',
+      title: 'Delete all my data?',
       showClose: false,
       children: [
         Text(
-          "Meals, photos, plans and your learned bowls are removed from this phone and the household. This can't be undone.",
+          "Meals, water, plans, shopping ticks, settings, household choices and safety notes are removed from this phone. This can't be undone.",
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         Row(
@@ -51,9 +55,10 @@ class DeleteSheet extends ConsumerWidget {
                 label: 'Delete',
                 variant: NouriButtonVariant.destructive,
                 expand: true,
-                onPressed: () {
+                onPressed: () async {
                   navigator.pop();
-                  ref.read(toastProvider.notifier).show('Demo only: nothing was deleted');
+                  await deleteAllUserData(ref);
+                  ref.read(toastProvider.notifier).show('Deleted. Nothing of yours is left on this phone.');
                 },
               ),
             ),
@@ -62,4 +67,11 @@ class DeleteSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Removes every record from the device, then rebuilds every slice from
+/// the now empty store (first-run state).
+Future<void> deleteAllUserData(WidgetRef ref) async {
+  await ref.read(userRecordsProvider).deleteAll();
+  ref.invalidate(userRecordsProvider);
 }

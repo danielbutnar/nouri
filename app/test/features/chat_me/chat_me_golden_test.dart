@@ -85,7 +85,7 @@ void main() {
 
   testWidgets('me, delete sheet', (tester) async {
     await pumpRoute(tester, Routes.me);
-    await _tap(tester, find.text('Delete everything'));
+    await _tap(tester, find.text('Delete all my data on this phone'));
     await _golden(tester, 'me_delete');
   });
 

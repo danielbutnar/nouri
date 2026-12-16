@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
 import '../../data/current_date.dart';
-import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';

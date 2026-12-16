@@ -75,6 +75,13 @@ GoRoute _page(String path, Widget Function(GoRouterState state) build) =>
 GoRouter createRouter({String initialLocation = Routes.today}) => GoRouter(
   navigatorKey: _rootKey,
   initialLocation: initialLocation,
+  // While an emergency holds (0003), every address leads to the emergency
+  // screen: a reload or a typed address cannot skip it. The hold is stored
+  // on the device (safety_state.dart).
+  redirect: (context, state) =>
+      ProviderScope.containerOf(context).read(emergencyHoldProvider) && state.matchedLocation != Routes.emergency
+      ? Routes.emergency
+      : null,
   routes: [
     GoRoute(path: '/', redirect: (_, _) => Routes.today),
     StatefulShellRoute.indexedStack(

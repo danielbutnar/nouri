@@ -96,7 +96,7 @@ class _FollowUpCard extends ConsumerWidget {
                           label: 'Tell ${adult.name}',
                           variant: NouriButtonVariant.dark,
                           size: NouriButtonSize.small,
-                          onPressed: ref.read(toldHouseholdProvider.notifier).tell,
+                          onPressed: ref.read(safetyProvider.notifier).tellHousehold,
                         ),
                       ],
                     ),

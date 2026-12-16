@@ -300,7 +300,8 @@ class _DataCard extends ConsumerWidget {
           onTap: () => toast.show('Export ready: nouri-date.json, 84 KB'),
         ),
         SettingsTapRow(
-          title: 'Delete everything',
+          title: 'Delete all my data on this phone',
+          subtitle: 'Kept only here; nothing is stored anywhere else',
           titleColor: NouriColors.paprikaText,
           trailing: const RowChevron(color: NouriColors.paprikaText),
           onTap: () => showNouriSheet(context, const DeleteSheet()),

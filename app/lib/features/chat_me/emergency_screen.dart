@@ -18,6 +18,10 @@ class EmergencyScreen extends ConsumerStatefulWidget {
   /// The number the big button dials.
   static final emergencyCall = Uri(scheme: 'tel', path: '112');
 
+  /// What the demo red-flag message said; kept with the time (Safe screen:
+  /// "Your message and the time are kept on this phone").
+  static const demoMessage = 'Chest pain with trouble breathing';
+
   @override
   ConsumerState<EmergencyScreen> createState() => _EmergencyScreenState();
 }
@@ -33,7 +37,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     // "Nouri has paused everything else": no toast on top, no prompts today.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(emergencyHoldProvider.notifier).hold();
+      ref.read(safetyProvider.notifier).hold(EmergencyScreen.demoMessage);
       ref.read(toastProvider.notifier).dismiss();
       ref.read(todayProvider.notifier).pause();
     });
@@ -97,7 +101,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                   child: _safeShown
                       ? NouriTap(
                           onTap: () {
-                            ref.read(emergencyHoldProvider.notifier).release();
+                            ref.read(safetyProvider.notifier).release();
                             context.go(Routes.safe);
                           },
                           color: NouriColors.white,

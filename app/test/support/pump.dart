@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:nouri/app.dart';
 
+import 'seed.dart';
+
 /// The mockup's phone: 390 x 844 at 1x.
 const phone = Size(390, 844);
 
@@ -14,7 +16,7 @@ Future<void> pumpRoute(WidgetTester tester, String location) async {
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ProviderScope(child: NouriApp(initialLocation: location)));
+  await tester.pumpWidget(ProviderScope(overrides: testOverrides(), child: NouriApp(initialLocation: location)));
   await tester.pumpAndSettle();
   await precacheImages(tester);
 }

@@ -41,7 +41,7 @@ class HouseholdController extends Notifier<List<Member>> {
       for (final member in ref.watch(repositoryProvider).members)
         if (choices[member.id] case final c?)
           member.copyWith(
-            portions: c.portions.clamp(minShare, maxShare).toDouble(),
+            portions: stepShare(c.portions, 0),
             seesPlan: member.role == MemberRole.owner || c.seesPlan,
           )
         else
