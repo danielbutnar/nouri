@@ -411,3 +411,49 @@ Search summaries only (**unverified**, 2026-12-16):
 - [S6] Search "Syncfusion community license eligibility…" → syncfusion.com/products/communitylicense; syncfusion.com/nuget/license.
 
 Own measurements: Flutter 3.50.3 stable (framework 493b58a7f9, Dart 3.14.3), `flutter create` + `flutter build web --wasm --no-web-resources-cdn`, sizes by `stat` and `gzip -9`, glyph coverage by fontTools. These are throwaway builds in the session scratchpad, not committed.
+
+---
+
+## Verification (adversarial check, 2026-12-16)
+
+Verifier re-opened the sources directly in this session: docs.flutter.dev pages (7, each "reflects Flutter 3.50", dates match), the Flutter release index, pub.dev pages (10 packages), the Flutter 3.50.3 SDK and `~/.pub-cache` sources (material_ui 1.14.0, cupertino_ui 1.1.8, fl_chart 1.3.2), the existing size-probe build, Apple's web-push JSON, Firebase's pricing page and Functions FAQ (Markdown), MDN browser-compat-data on GitHub raw, and three webkit.org posts (webkit.org was reachable this time). Checked against decisions 0002, 0003, 0009, 0010, 0012 and Daniel's audit answers (research/decision-audit/README.md §5).
+
+**Checked and correct**
+- Release dates (3.41.0 2026-02-11 … 3.50.3 2026-12-10) from releases_linux.json; SDK in scratchpad is 3.50.3, framework 493b58a7f9, Dart 3.14.3.
+- Decoupling page quotes (3.47 opt-in, 3.50 deprecation, 3.44 freeze, `migrate_design_widgets`, `MaterialUiCompatibilityBridge`).
+- material_ui: `StyleVariant` enum and the "under development" quote (theme_data.dart l.207); changelog entries for 1.5.0, 1.8.0, 1.11.0, 1.13.0, 1.14.0 exactly as listed; `ThemeExtension`, `contrastLevel`, `LoadingIndicator`, `Typography.material2025`.
+- `kMinInteractiveDimension = 48.0`, `kMinInteractiveDimensionCupertino = 44.0`.
+- `_platform_web.dart` iOs → `TargetPlatform.iOS`; `getScrollPhysics` → bouncing on iOS.
+- Web engine: reduced-motion quote and both flags set; `HapticFeedback.vibrate` → `vibrate(10/20/30 ms)`; `fontFallbackBaseUrl` default `https://fonts.gstatic.com/s/`; "We chose Roboto to match Android".
+- Wasm page: Safari 26.2+, `wasmAllowList.webkit: false`, fallback to dart2js + CanvasKit, WasmGC/JS String Builtins/exnref. FAQ service-worker quote verbatim. Web-accessibility quote and 3.50 slider/landmark note. Platform-adaptations quotes (Roboto/SF, SF licence).
+- `--enable-wasm-deferred-loading` incompatible with `--web-content-hash` (deployment page).
+- pub.dev versions, licences, ages, likes and downloads for all 10 packages; `flutter_platform_widgets` discontinued quote; dynamic_color platforms (Android, Linux, macOS, Windows); google_fonts quotes; forui "heavily inspired by shadcn/ui"; Syncfusion "commercial package" disclaimer.
+- fl_chart depends on material_ui ^1.11.0 / cupertino_ui ^1.1.6, has the one legacy `flutter/material.dart show Theme` import, MIT licence, no `disableAnimations`.
+- Bundle sizes: re-measured from the existing build (main.dart.js 1.97 MB/0.59 MB gz; .wasm 1.55/0.58; canvaskit 7.32/2.93; chromium 5.46/2.08; skwasm 3.61/1.54); generated service worker is the self-unregistering stub; Roboto fallback covers U+0218–021B, cedilla forms and ă â î (fontTools).
+- Apple web-push quotes (4/4 verbatim); Firebase plan table and "no-cost usage quota" box.
+- Grades: everything C, honestly labelled; the scale matches research/behaviour/README.md. No claim is over-graded.
+- Recommendations follow from the findings and do not contradict 0002 (bilingual, 16+, baseline), 0003 (R5 keeps the 112 hard-stop fixed and non-themeable; nothing weakens red flags) or 0012 (no streak visuals, no variable rewards/confetti, no red on food, no badge counts, lapse screens without countdowns).
+
+**Fixed**
+1. A1.2: a paraphrase was shown as a quote ("planned for weekly releases, so they can ship…"); replaced with the page's real words.
+2. A2.3: `fruitSalad` variant was missing; tonalSpot quote completed.
+3. A3.1: the claim that Flutter's iOS docs point to issue #170310 is not on the iOS-latest or Cupertino pages; now marked as search-only.
+4. A6.1: the quote "Google Fonts' variable Roboto font" exists in neither source nor docs (the code loads a fixed `roboto/v32/…woff2`); removed. Added that `--no-web-resources-cdn` bundles Roboto locally (flutter_tools `_bundleLocalRobotoFallback`), so only glyph-fallback fonts still use gstatic. [G4] path corrected (`primitives/` does not hold it).
+5. R7: added that `fontFallbackBaseUrl` on our host needs mirrored fallback fonts (emoji), or glyphs go missing.
+6. A7.2: "AnimationController respects it" was too broad; repeating animations default to `AnimationBehavior.preserve`.
+7. A11 fl_chart: "one Semantics use in the pie renderer" was wrong; the pie renderer *disables* semantics, so no chart is accessible out of the box (strengthens R11).
+8. A8.3 / Summary 3: `navigator.vibrate` unsupported on iOS Safari now opened in MDN BCD (was unverified).
+9. A9.4: iOS 26 "Open as Web App" default now quoted from webkit.org (was unverified).
+10. A9.9: Home Screen web apps are not "exempt" from the 7-day cap; they keep their own days-of-use counter. Quota and persist heuristics now quoted from webkit.org.
+11. A9.7 / Summary 5(c) / Part D 11: "Functions need Blaze" was marked ambiguous; the Functions FAQ states it. 
+12. **Stale against owner decisions:** Summary 5(c), the "already decided" list and R12 said the iPhone push sender "needs an owner decision" and the budget was "≤1 a day". Daniel answered on 2026-12-16 (audit §5 B): a free Cloudflare Worker sends web push, and users choose 0–3 prompts a day (default 1). R12 rewritten as three install/permission states. R10 now names the iPhone spike gate (audit §5 A).
+
+**Still unverified**
+- Flutter team blog on decoupling, M3E and Liquid Glass plans [S1]; issue #170310 link and status [S2]; community Liquid Glass/M3E packages [S1, S2].
+- The MDN issue disputing iOS vibrate support, and the `<input switch>` haptic trick [S3].
+- Syncfusion Community Licence thresholds (syncfusion.com blocked) [S6]; the "avoid" verdict rests on the pub.dev "commercial package" disclaimer, which was opened.
+- Cloudflare Workers free cron triggers and VAPID sending from a Worker.
+- iOS text-size → Flutter web text scale; real Nouri bundle size and cold start on Daniel's iPhone (needs the device spike).
+- Bundle first-load totals (3.6 MB / 2.2 MB) are sums of measured files plus small loader files; not a network trace.
+
+**Verdict: sound-after-fixes.** The core findings (decoupled `material_ui`, partial M3E, web canvas limits on iPhone, no default service worker, semantics off by default, fl_chart licence) are accurate and well sourced, and Option A follows from them. Errors were two misquotes, one unsupported attribution, three overstatements and a notifications section that predated Daniel's 2026-12-16 answers; none changes the recommendation.

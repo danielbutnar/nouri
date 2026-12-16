@@ -14,13 +14,13 @@ No personal data was sent anywhere. Searches used generic terms only.
 
 ## Summary in 8 lines
 
-1. **No study tests splitting a home-cooked pot among family members in an app.** The nearest evidence says the easy shortcuts are biased: splitting household food by "adult male equivalents" or per head gave energy over-estimates of 1.9–2.6× in Mongolia [1] and overestimated "nearly all dietary indicators" in Bangladesh [2]; parents report *what* a child ate well (79% of items) but *how much* poorly [3]. So: the recipe fixes *what is in the pot*; each eater fixes *their own share*. (Secondary; design C.)
+1. **No study tests splitting a home-cooked pot among family members in an app.** The nearest evidence says the easy shortcuts are biased: splitting household food by "adult male equivalents" or per head per-capita splitting over-estimated energy 1.9–2.6× in Mongolia, while AME and statistical disaggregation performed variably [1]; both AME and per-capita overestimated "nearly all dietary indicators" in Bangladesh [2]. *Caveat (verification 2026-12-16): these compare household acquisition surveys with individual recalls, so much of the bias comes from the data type (waste, guests, purchases ≠ intake), not only from the allocation rule; they show formula splits are unreliable, not by how much a split of a known pot would err*; parents report *what* a child ate well (79% of items) but *how much* poorly [3]. So: the recipe fixes *what is in the pot*; each eater fixes *their own share*. (Secondary; design C.)
 2. **Best low-burden split:** "the pot made N servings; I had 1 / 1½ / 2" with L1's picture steps, sums checked against the pot, leftovers go to the fridge (0013). The cook's split is only a draft; each member with an account confirms their own. (C.)
 3. **Several people's rules at once:** treat each member's *hard* rules (allergy, medicine–food interaction, pregnancy food safety, fast day if they keep it) as filters on the *shared base*, and everything else as per-person **add-ons** served at the table. Severe allergy = whole dish free of it, not an add-on. (C; popular dietitian practice, no trial.)
-4. **Family meals matter, but how they are eaten matters more than what the app counts.** Meta-analyses: frequency ~ better diet quality (r = 0.13) [5]; TV off, parental modelling, positive atmosphere and longer meals each help [6]; regular family meals predicted fewer extreme weight-control behaviours in girls (OR 0.71) [7]; weight talk at meals removes the protection [8], and parents urging children to lose weight is linked to more dieting (effect sizes 0.20–0.47) [9]. (Secondary, observational.)
+4. **Family meals matter, but how they are eaten matters more than what the app counts.** Meta-analyses: frequency ~ better diet quality (r = 0.13) [5]; TV off, parental modelling, positive atmosphere and longer meals each help [6]; regular family meals predicted fewer extreme weight-control behaviours in girls (OR 0.71) [7]; parents' talk about their own weight at meals weakens the protective association [8], and parents urging children to lose weight is linked to more dieting (effect sizes 0.20–0.47) [9]. (Secondary, observational.)
 5. **So nobody in a household ever sees another member's numbers, weight, screening result, logs, or the *reason* behind a food rule.** Shared screens are number-free for everyone. (C, from [7]–[9] and 0003.)
 6. **GDPR:** the household exemption (Art. 2(2)(c)) is read narrowly by the CJEU (Lindqvist, Ryneš) and does **not** cover whoever "provides the means" (Recital 18). Treat Nouri as if GDPR applies: each adult gives their **own** explicit Art. 9 consent; no one consents for another adult. (Secondary; law texts not opened.)
-7. **Accounts:** own account for every member 16+ whose rules Nouri applies; a light **"eater card"** (name, age band, allergies, avoid-list, fasting yes/no) kept by the cook for children under 16 and for people who don't use Nouri. No logs, numbers or health data on eater cards. (C.)
+7. **Accounts:** own account for every member 16+ whose rules Nouri applies; a light **"eater card"** (name, age band, allergies, avoid-list, fasting yes/no) kept by the cook for children under 16 and for people who don't use Nouri. No logs, numbers, weight, conditions or medicines on eater cards. **Correction (verification 2026-12-16): allergies are data concerning health and "fasts" reveals religious belief, so an eater card is still Art. 9 special-category data; see 3.4.** (C.)
 8. **Firestore can enforce this** with private `users/{uid}` trees plus a shared `households/{hid}` tree checked by one `get()`; rules are not filters and allow at most 10 document lookups per single-document request (verified [F1]).
 
 ---
@@ -32,9 +32,9 @@ No personal data was sent anywhere. Searches used generic terms only.
 | Evidence | Finding | Status / grade | Ref |
 |---|---|---|---|
 | Narrative review of shared-plate eating (mostly low- and lower-middle-income countries) | "Few studies" have assessed methods; most used 24-h recalls; aids used: food photographs, portion images, line drawings, bread "carrying capacity". Calls it a research gap. | secondary (abstract); C | [4] |
-| Mongolia, 4 ways to get individual diet from household consumption data | Per-capita household consumption **over-estimated energy 2.63× (single-person) and 1.89× (multi-person)**; "adult male equivalent" and statistical disaggregation performed variably; adding basic individual dietary questions explained 54–72% of variance | secondary (abstract); B for "household → person shortcuts are biased" | [1] |
-| Bangladesh BIHS, 5,503 households, 22,173 individual 24-h recalls | Established household-to-individual methods (AME, per capita) overestimate "nearly all dietary indicators" | secondary (search excerpt only; paper not opened) | [2] |
-| Kenya, Uganda, Guatemala, Bangladesh, AME-split household data vs 24-h recall in young children | Agreement 42% at food level, 80% at food-group level | secondary (abstract) | [2b] |
+| Mongolia, 4 ways to get individual diet from household consumption data | Per-capita household consumption **over-estimated energy 2.63× (single-person) and 1.89× (multi-person)**; "adult male equivalent" and statistical disaggregation performed variably (statistical method least biased for intake densities); prediction models with basic individual dietary measures explained 54–72% of variance in energy. Authors note household and dietary measurements are recorded differently, which makes comparison hard | secondary (abstract re-read 2026-12-16); C for "household → person shortcuts are biased" (single country, observational comparison, not a trial) | [1] |
+| Karageorgou 2018, Bangladesh BIHS, 5,503 households, 22,173 individual 24-h recalls | AME and per-capita estimates overestimated intake for all 33 indicators except starchy vegetables (foods +4% to ~+240%; nutrients +11% to +55%), similar for both methods; Spearman r 0.30–0.70 (AME) vs 0.20–0.50 (per capita) | secondary (abstract, PubMed, read 2026-12-16) | [2] |
+| Knight 2022: Kenya, Uganda, Guatemala, Bangladesh, AME-split household data vs 24-h recall, children 12–23 months, as **inputs to Optifood diet modelling** | Agreement of model parameters 42% (food), 63% (subgroup), 80% (food group); nutrient gaps and recommendations agreed 71–100%. **Authors conclude household data *can* be used for this purpose**: evidence of coarse usefulness, not of individual-portion accuracy | secondary (abstract) | [2b] |
 | FAO on AME | AME assumes food is shared in proportion to energy needs; FAO cautions this is an assumption | secondary (search excerpt) | [2c] |
 | Parents reporting preschoolers' intake (ASA24, observed meals, n = 40) | Exact or close match for **79%** of foods; energy and macros **over-reported**; "accuracy of portion size estimates is low" | secondary (abstract); C | [3] |
 | Systematic review vs doubly labelled water, children | Multiple-pass 24-h recall with **parents as proxy** was the most accurate for ages 4–11; food records under-reported 19–41% | secondary (abstract); B | [3b] |
@@ -42,7 +42,7 @@ No personal data was sent anywhere. Searches used generic terms only.
 
 **Plain reading.**
 - A shared pot has one known composition (the recipe, 0008) and several unknown shares. All the error moves to the share.
-- Assigning shares by a formula (per head, or by energy need like AME) is **systematically wrong**; it assumes people eat what they "should". [1], [2], [2c]
+- Assigning shares by a formula (per head, or by energy need like AME) is **unreliable for individuals**; AME assumes people eat in proportion to need. [1], [2], [2c] (The surveys' bias is partly from acquisition-vs-intake data; [2b] finds AME splits good enough at food-group level for population modelling.)
 - A cook can say reliably *who ate the dish*, not reliably *how much each ate*. [3]
 - No study was found on any consumer app's "split recipe among household" feature. Searches: PubMed "shared plate", "household … individual allocation", "intrahousehold food distribution", web search on family meal apps. **"Nobody has tested it" is therefore a searched negative, not an assumption.**
 
@@ -85,7 +85,7 @@ Burden estimated by design reasoning (C). Accuracy drawn from section 1.1 and L1
 | Pregnancy food safety (no liver, no raw/undercooked meat, fish or eggs, no unpasteurised cheese, no alcohol, caffeine cap) | Hard | Sometimes (pâté on the side; but a dish cooked with wine or with soft-cooked egg is hard) | 0003 part 5 |
 | Orthodox fast day (for those who keep it) | Hard *for that person* | **Yes, ideally**: vegan base, meat/dairy as add-ons for non-fasters | [07] R16; 0002 |
 | Low-salt (hypertension, kidney) | Soft for base, hard for that person | Yes: cook with less salt, salt at the table | [07]; area 05 |
-| Potassium salt substitute | **Hard: never in a shared dish** if any member is at risk of hyperkalaemia (CKD, some medicines, children, pregnancy) | No | WHO 2025 via `verification/v5`, `p-kidney-who` E3 |
+| Potassium salt substitute | **Hard: never in a shared dish** if any member is outside WHO's target group: kidney impairment or other conditions/medicines limiting potassium excretion (hyperkalaemia risk), and also children and pregnant women (excluded by WHO because the recommendation is for general-population adults, not because a hyperkalaemia risk was shown) | No | WHO 2025 via `verification/v5` (secondary), `p-kidney-who` E3 |
 | Numbers-off | Not a food rule; a **display** rule | n/a | 0003 part 4, D02 Z1 |
 | Children (age band) | Portion size, choking hazards for small children, no added-sugar/salt targets, no deficits | Mostly portion size | 0003 part 5; 0002 |
 
@@ -153,6 +153,7 @@ Data model implication (extends 0008, needs an amendment there): a recipe has **
 
 - **Health data is special-category; explicit consent is the basis Nouri uses** (0003 part 6; [09]; secondary, v6). Consent is the data subject's own: **one adult cannot give it for another adult** (Art. 4(11), 7, 9 read together; secondary, uncontroversial). So a cook may not enter a partner's or parent's medicines or conditions "for" them.
 - **What a cook may reasonably keep about someone they cook for:** food facts the person told them for cooking (allergy, dislikes, "fasts on Wednesdays"). Under the household exemption the cook's own note-keeping is the classic exempt case (address books, Recital 18), but once it sits on Daniel's server, the "provider of means" point applies (3.1). Keep it minimal (an "eater card", section 4) and tell the person. **C.**
+- **Correction (verification 2026-12-16): eater cards are special-category data.** An allergy is data concerning health (Art. 4(15), Recital 35), and "keeps Orthodox fasts" reveals religious belief (Art. 9(1)) (secondary: law texts not opened; the categories themselves are uncontroversial). So if GDPR applies (R8), an eater card needs an Art. 9(2) basis too: in practice the adult's own explicit consent, or a parent's for a child. Mitigations: offer a neutral label ("avoids meat on some days") instead of "fasting"; option to keep eater cards **on the device only**, not synced; delete on request. **C.**
 - **Minors.** Romania uses the GDPR default age of digital consent, **16** (Art. 8; Law 190/2018 has no child-specific rule) per White & Case, Linklaters, Bird & Bird; Lex Mundi reads it more strictly (parent must authorise) [L6] (secondary, DA-SS P5). Art. 8 covers consent to "information society services"; applying it to Art. 9 health consent is an inference (v6). 0002 already sets Nouri's minimum age at 16.
 - **Pending Romanian law:** the "Digital Age of Majority" bill (L190/2025) passed the Senate on 6 Oct 2025: under-16s could open online accounts only with verifiable parental consent; a 2026 EU country profile still lists it as Senate-adopted only. **Enactment unverified** [L7].
 - **Children under 16 in a household:** they are not users (0002). A parent may keep an **eater card** for them (allergies, age band, avoid list) for cooking. No logs, no weight, no screening, no numbers (0003 part 5 already hides numbers and forbids deficits under 18). **C.**
@@ -171,7 +172,7 @@ Data model implication (extends 0008, needs an amendment there): a recipe has **
 
 ### 3.6 Eating-disorder safety in shared settings
 
-- **Evidence:** tracking is risky for people already vulnerable ([09] [39]–[41]; ~73% of MyFitnessPal users with a diagnosed ED felt it contributed [40]); weight talk at family meals removes the protective association of family meals [8]; parents urging weight loss ~ more dieting [9]. Secondary/observational.
+- **Evidence:** tracking is risky for people already vulnerable ([09] [39]–[41]; ~73% of MyFitnessPal users with a diagnosed ED felt it contributed [40]); self-directed parental weight talk at family meals weakens the protective association of family-meal quality (cross-sectional) [8]; parents urging weight loss ~ more dieting [9]. Secondary/observational.
 - **Shared-setting risks** (design reasoning, **C**; no study of household nutrition apps found): a parent or partner using the app to watch someone's eating; comparison between members; a cook "correcting" another person's portion; numbers on a shared recipe card reaching a member who has numbers off; the household feature becoming a channel for weight talk.
 - **Rules:**
   - H1. **Household screens are number-free for everyone**, whatever each viewer's setting. A member with numbers on sees numbers only in their own private views. (C; D02 Z1)
@@ -193,7 +194,7 @@ Data model implication (extends 0008, needs an amendment there): a recipe has **
 | How | Each signs in (Firebase Auth) and joins a household by invite | Profiles live in the keeper's account | Own account for anyone 16+ whose health rules Nouri applies; **eater cards** kept by the cook for under-16s and non-users |
 | Consent | Each gives own Art. 9 consent | Keeper enters others' data: no valid consent for other adults | Health data only from people who consent for themselves |
 | Health rules (medicines, pregnancy, conditions) | Applied safely, private | Keeper would see them | Only in own accounts; eater cards hold food rules only |
-| Privacy between members | Enforced by security rules | Keeper sees everything | Enforced; eater cards contain nothing sensitive beyond allergy/avoid |
+| Privacy between members | Enforced by security rules | Keeper sees everything | Enforced; eater cards hold only allergy/avoid/fasting (still special-category, 3.4) |
 | Burden | Every member must install and sign in | Lowest | Medium; only people who want their own guidance sign in |
 | Children | Not allowed under 16 (0002) | Possible but sensitive | Eater card only |
 | Spark limits | Email-link sign-in 5/day is "useless for a household"; use email+password (DA-S) | No issue | As A for members |
@@ -203,7 +204,7 @@ Data model implication (extends 0008, needs an amendment there): a recipe has **
 
 Verified from Firebase docs [F1]:
 - Per-user access is done by comparing `request.auth.uid` with the user id in the path.
-- Rules can read other documents with `get()` / `exists()` (full paths), with a limit of **10 document access calls per single-document request or query, 20 for batched writes / transactions**; exceeding it denies the request.
+- Rules can read other documents with `get()` / `exists()` (full paths), with a limit of **10 document access calls for single-document requests and queries, 20 for multi-document reads, transactions and batched writes (and 10 per operation within them)**; exceeding it denies the request. (Re-opened 2026-12-16, page last updated 2026-12-14.)
 - **Rules are not filters:** a query is rejected if it *could* return a document the user may not read. So the app must query in ways the rules allow (e.g. only within `households/{hid}` the user belongs to).
 
 Suggested layout (C, untested; for 0009 amendment):
@@ -240,7 +241,7 @@ Other implications:
 | R6 | Household screens are number-free for everyone; no cross-member logs, portions, weight, screening, conditions, medicines or reasons | C (B/C harm basis) | [7]–[9]; [09]; D02 |
 | R7 | Rules are shared as labels the member chooses, with a neutral option | C | 3.5 |
 | R8 | Treat household mode as GDPR-applicable: own explicit Art. 9 consent per adult member; nobody consents for another adult | C (legal: secondary) | [L1]–[L5]; 0003 p6 |
-| R9 | Hybrid accounts: own account 16+; eater cards for under-16s and non-users with food facts only | C | 0002; 0003 |
+| R9 | Hybrid accounts: own account 16+; eater cards for under-16s and non-users with food facts only (treated as special-category: consent of the person or parent, neutral labels, device-only option) | C | 0002; 0003; 3.4 |
 | R10 | Firestore: private `users/{uid}`, shared `households/{hid}` with one membership `get()`, per-member inbox; no nutrient values in shared docs | Verified mechanism; layout C | [F1] |
 | R11 | Before any member outside Daniel's own household: a short legal check of the household exemption with the full texts (EUR-Lex, curia) and the status of Romania's digital-majority bill | n/a | 3.3, [L7] |
 
@@ -285,7 +286,8 @@ Other implications:
 - **All law (section 3) is secondary.** GDPR Art. 2(2)(c), Recital 18, Art. 8, Art. 9; Lindqvist, Ryneš and C-25/17 judgments; WP29/EDPB views on cloud storage: none opened in full (hosts blocked or not allowed). Paragraph numbers not checked.
 - **Romania's Digital Age of Majority bill (L190/2025):** enactment and final text not verified [L7].
 - **No study found** of: splitting a home-cooked pot in a consumer app; household meal planners with medical rules; ED harm from shared nutrition apps; "base + add-ons" as an intervention. Searches are listed in 1.1 and 2.2.
-- **Bangladesh AME comparison [2]:** effect sizes not seen; only a search summary.
+- **Bangladesh AME comparison [2]:** identified 2026-12-16 as Karageorgou et al. 2018 (PLoS One); abstract read, full text not opened.
+- **Medical-device angle not covered here.** DA-SS I-7: giving the build to family or friends, even free, is a grey zone for MDR "making available". Household mode makes that question live; it belongs to 0002/0003, not here.
 - **Group recommender surveys [13], [14]:** read as search excerpts only; the "least misery" strategy is standard in that field but the exact text was not opened.
 - All PubMed items were read as abstracts only.
 
@@ -296,7 +298,7 @@ Other implications:
 PubMed items retrieved through the PubMed MCP on 2026-12-16 (abstracts only).
 
 1. Bromage S, et al. Comparison of methods for estimating dietary food and nutrient intakes and intake densities from household consumption and expenditure data in Mongolia. *Nutrients* 2018;10(6):703. PMID 29857536. [doi:10.3390/nu10060703](https://doi.org/10.3390/nu10060703)
-2. Bangladesh BIHS 2011–2012 comparison of AME and per-capita methods vs individual 24-h recall (5,503 households; 22,173 participants). Seen only as a search summary of PLoS One article PMC6110494: https://pmc.ncbi.nlm.nih.gov/articles/PMC6110494 — **secondary, not opened**.
+2. Karageorgou D, Imamura F, Zhang J, Shi P, Mozaffarian D, Micha R. Assessing dietary intakes from household budget surveys: a national analysis in Bangladesh. *PLoS One* 2018;13(8):e0202831. PMID 30148863, PMC6110494. [doi:10.1371/journal.pone.0202831](https://doi.org/10.1371/journal.pone.0202831) — abstract read via PubMed 2026-12-16 (secondary).
 2b. Knight F, et al. Household-level consumption data can be redistributed for individual-level Optifood diet modeling: analysis from four countries. *Ann N Y Acad Sci* 2022;1509:145–160. PMID 34850396. [doi:10.1111/nyas.14709](https://doi.org/10.1111/nyas.14709)
 2c. FAO. Measuring hunger, food security and food consumption: FAQ (AME assumption). https://www.fao.org/measuring-hunger/food-consumption/frequently-asked-questions — search excerpt only.
 3. Wallace A, et al. Accuracy of parental reporting of preschoolers' dietary intake using an online self-administered 24-h recall. *Nutrients* 2018;10(8):987. PMID 30060605. [doi:10.3390/nu10080987](https://doi.org/10.3390/nu10080987)
@@ -320,7 +322,7 @@ Legal (all **secondary**; primary texts not opened):
 - L4. CJEU C-25/17 *Jehovan todistajat*, 10 Jul 2018. Press release 103/2018 summary: https://eno.ombudsman.europa.eu/home/news/archives-2018/maincontent/1032018--10-july-2018---judgment.html ; https://fra.europa.eu/en/caselaw-reference/cjeu-case-c-2517-judgment (not opened).
 - L5. Academic commentary on WP29/EDPB vs CJEU on the household exemption: https://jde.pubsys.hbz-nrw.de/index.php/jipitec/article/download/683/838?inline=1 ; https://script-ed.org/wp-content/uploads/2020/08/de_conca.pdf — search excerpts only.
 - L6. Romania age of digital consent 16: White & Case https://whitecase.com/insight-our-thinking/gdpr-guide-national-implementation-romania ; Linklaters https://www.linklaters.com/insights/data-protected/data-protected---romania ; Bird & Bird https://childreninthedigitalworld.twobirds.com/home/romania ; Lex Mundi https://www.lexmundi.com/guides/global-data-privacy-guide/jurisdictions/europe/romania — search excerpts (consistent with DA-SS P5).
-- L7. Romania Digital Age of Majority bill L190/2025: CMS https://cms.law/en/rou/legal-updates/romania-approves-draft-law-creating-stricter-rules-for-protecting-children-online ; Better Internet for Kids RO country profile 2026 https://better-internet-for-kids.europa.eu/sites/default/files/2026-06/RO%20Country%20Profile%202026_final.pdf ; Romania Insider https://www.romania-insider.com/society/romania-close-adopting-digital-adulthood-law-2025 — search excerpts; enactment unverified.
+- L7. Romania Digital Age of Majority bill L190/2025: CMS https://cms.law/en/rou/legal-updates/romania-approves-draft-law-creating-stricter-rules-for-protecting-children-online ; Better Internet for Kids RO country profile 2026 https://better-internet-for-kids.europa.eu/sites/default/files/2026-06/RO%20Country%20Profile%202026_final.pdf ; Romania Insider https://www.romania-insider.com/society/romania-close-adopting-digital-adulthood-law-2025 ; Digital Policy Alert (Senate passage 6 Oct 2025; Senate no. L190/2025, Chamber no. PL-x 356/2025) https://digitalpolicyalert.org/event/35933-senate-passed-digital-age-of-majority-law-l1902025-including-consumer-protection-authority-governance — search excerpts; a 2026-12-16 web search found no report of promulgation or Monitorul Oficial publication; enactment unverified.
 
 Technical (**verified**, page opened 2026-12-16):
 
