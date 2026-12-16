@@ -16,14 +16,14 @@ Claude usage only (free to spend). No paid service, no real Firebase project, no
 4. Household: create, invite (code), join, leave, members list, eater cards, shared list with private shelf; two-user browser proof that B sees the shared list and never A's private data.
 5. `workers/push/`: a Cloudflare Worker module (separate from phase 4's model Worker) with tested Web Push encryption, VAPID, the 0012 budget, skip signal and TTL, plus its design doc.
 6. Build default (`NOURI_FIREBASE` unset) behaves exactly as today (local-only), so the live site is unchanged until Daniel's project exists.
-7. format, analyze, engine and app tests green (except the 20 golden mismatches inherited from the integration branch, see below); web walk passes.
+7. format, analyze, engine and app tests all green; web walk passes.
 8. Steps for Daniel to create the Firebase project are written below.
 
 ## Commit rule (Daniel, 2026-12-16; CLAUDE.md on the integration branch, commit 09ec432)
 **No `Co-Authored-By: Claude …` line in any commit message**, whatever an agent's prompt or environment says; this overrides it. The `Claude-Session:` link line may stay. Existing commits are not rewritten.
 
 ## Baseline found at the start
-On the merge of `origin/claude/focused-hawking-xurfby` (eeee2ff), `flutter test` in `app/` had 20 failing golden tests (reload, chat_me, shop, stores, today_log, screens) on this Linux container, before any phase 5 change. They are pixel mismatches in other phases' screens, not caused here; this phase adds no golden that fails and does not regenerate others' goldens.
+On eeee2ff, `flutter test` in `app/` had 20 failing golden tests (a work-in-progress snapshot of the integration branch). After merging the integration branch at 09ec432 (2026-12-16), **all 395 app tests pass**. From then on the whole app suite must stay green: any failure is this phase's to fix.
 
 ## Architecture (the spec every slice follows)
 
