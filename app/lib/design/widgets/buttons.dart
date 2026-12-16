@@ -64,16 +64,12 @@ class NouriButton extends StatelessWidget {
   final double horizontalPadding;
 
   (Color, Color, BorderSide) get _colors => switch (variant) {
-        NouriButtonVariant.primary => (NouriColors.paprika, NouriColors.surface, BorderSide.none),
-        NouriButtonVariant.secondary => (
-            Colors.transparent,
-            NouriColors.ink,
-            const BorderSide(color: NouriColors.outline),
-          ),
-        NouriButtonVariant.dark => (NouriColors.ink, NouriColors.surface, BorderSide.none),
-        NouriButtonVariant.olive => (NouriColors.olive, NouriColors.surface, BorderSide.none),
-        NouriButtonVariant.destructive => (NouriColors.paprikaText, NouriColors.surface, BorderSide.none),
-      };
+    NouriButtonVariant.primary => (NouriColors.paprika, NouriColors.surface, BorderSide.none),
+    NouriButtonVariant.secondary => (Colors.transparent, NouriColors.ink, const BorderSide(color: NouriColors.outline)),
+    NouriButtonVariant.dark => (NouriColors.ink, NouriColors.surface, BorderSide.none),
+    NouriButtonVariant.olive => (NouriColors.olive, NouriColors.surface, BorderSide.none),
+    NouriButtonVariant.destructive => (NouriColors.paprikaText, NouriColors.surface, BorderSide.none),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +228,9 @@ class NouriIconButton extends StatelessWidget {
           shadows: shadows,
           semanticLabel: semanticLabel,
           borderRadius: BorderRadius.circular(NouriSize.touch / 2),
-          child: Center(child: NouriIcon(icon, size: iconSize, strokeWidth: strokeWidth, color: color)),
+          child: Center(
+            child: NouriIcon(icon, size: iconSize, strokeWidth: strokeWidth, color: color),
+          ),
         ),
       ),
     );

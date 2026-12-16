@@ -19,8 +19,7 @@ class Amount {
   Amount operator *(double factor) => Amount(value * factor, unit);
 
   @override
-  bool operator ==(Object other) =>
-      other is Amount && other.value == value && other.unit == unit;
+  bool operator ==(Object other) => other is Amount && other.value == value && other.unit == unit;
 
   @override
   int get hashCode => Object.hash(value, unit);
@@ -40,8 +39,7 @@ class NumberRange {
   NumberRange operator *(double factor) => NumberRange(min * factor, max * factor);
 
   @override
-  bool operator ==(Object other) =>
-      other is NumberRange && other.min == min && other.max == max;
+  bool operator ==(Object other) => other is NumberRange && other.min == min && other.max == max;
 
   @override
   int get hashCode => Object.hash(min, max);
@@ -58,10 +56,7 @@ class NutrientRanges {
   final NumberRange proteinGrams;
 
   @override
-  bool operator ==(Object other) =>
-      other is NutrientRanges &&
-      other.kcal == kcal &&
-      other.proteinGrams == proteinGrams;
+  bool operator ==(Object other) => other is NutrientRanges && other.kcal == kcal && other.proteinGrams == proteinGrams;
 
   @override
   int get hashCode => Object.hash(kcal, proteinGrams);

@@ -70,8 +70,11 @@ class CardDivider extends StatelessWidget {
   const CardDivider({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const SizedBox(height: 1, width: double.infinity, child: ColoredBox(color: NouriColors.lineDivider));
+  Widget build(BuildContext context) => const SizedBox(
+    height: 1,
+    width: double.infinity,
+    child: ColoredBox(color: NouriColors.lineDivider),
+  );
 }
 
 /// A quiet explanatory note: muted fill, 16 px corners, 13 px text
@@ -89,16 +92,15 @@ class NouriNote extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12, horizontal: NouriSpace.x16),
-      decoration: BoxDecoration(
-        color: NouriColors.fillMuted,
-        borderRadius: BorderRadius.circular(NouriRadius.medium),
-      ),
+      decoration: BoxDecoration(color: NouriColors.fillMuted, borderRadius: BorderRadius.circular(NouriRadius.medium)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x12,
         children: [
           if (leading case final icon?) Padding(padding: const EdgeInsets.only(top: 1), child: icon),
-          Expanded(child: Text(text, style: NouriText.caption.copyWith(color: NouriColors.textNote))),
+          Expanded(
+            child: Text(text, style: NouriText.caption.copyWith(color: NouriColors.textNote)),
+          ),
         ],
       ),
     );

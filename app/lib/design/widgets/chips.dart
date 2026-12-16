@@ -177,10 +177,7 @@ class NouriTag extends StatelessWidget {
         );
       case TagStyle.small || TagStyle.inline:
         return DecoratedBox(
-          decoration: BoxDecoration(
-            color: NouriColors.oliveTint,
-            borderRadius: BorderRadius.circular(NouriRadius.tag),
-          ),
+          decoration: BoxDecoration(color: NouriColors.oliveTint, borderRadius: BorderRadius.circular(NouriRadius.tag)),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: style == TagStyle.small ? 2 : 0, horizontal: 8),
             child: Text(label, style: NouriText.tag.copyWith(color: NouriColors.oliveDeep)),

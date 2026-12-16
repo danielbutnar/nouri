@@ -42,13 +42,7 @@ class PlaceholderTabScreen extends StatelessWidget {
 /// A full-screen page that is not built yet: a back button, title and note,
 /// under the dish picture when there is one.
 class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage({
-    super.key,
-    required this.title,
-    required this.owner,
-    required this.fallback,
-    this.picture,
-  });
+  const PlaceholderPage({super.key, required this.title, required this.owner, required this.fallback, this.picture});
 
   final String title;
   final String owner;
@@ -107,8 +101,10 @@ class PlaceholderSheet extends StatelessWidget {
   final String owner;
 
   @override
-  Widget build(BuildContext context) =>
-      NouriSheet(title: title, children: [_PlaceholderNote(owner: owner)]);
+  Widget build(BuildContext context) => NouriSheet(
+    title: title,
+    children: [_PlaceholderNote(owner: owner)],
+  );
 }
 
 class _PlaceholderNote extends StatelessWidget {
@@ -118,10 +114,10 @@ class _PlaceholderNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NouriDashedCard(
-        padding: const EdgeInsets.all(NouriSpace.x16),
-        child: Text(
-          'Placeholder. The $owner agent builds this screen.',
-          style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-        ),
-      );
+    padding: const EdgeInsets.all(NouriSpace.x16),
+    child: Text(
+      'Placeholder. The $owner agent builds this screen.',
+      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+    ),
+  );
 }

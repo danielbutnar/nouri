@@ -12,33 +12,37 @@ abstract final class NouriFonts {
   static const sans = 'InstrumentSans';
 }
 
-TextStyle _sans(double size, FontWeight weight, {double height = 1.45, double letterSpacing = 0}) =>
-    TextStyle(
-      fontFamily: NouriFonts.sans,
-      fontSize: size,
-      fontWeight: weight,
-      fontVariations: [FontVariation.weight(weight.value.toDouble())],
-      height: height,
-      letterSpacing: letterSpacing,
-      leadingDistribution: TextLeadingDistribution.even,
-      color: NouriColors.ink,
-    );
+TextStyle _sans(double size, FontWeight weight, {double height = 1.45, double letterSpacing = 0}) => TextStyle(
+  fontFamily: NouriFonts.sans,
+  fontSize: size,
+  fontWeight: weight,
+  fontVariations: [FontVariation.weight(weight.value.toDouble())],
+  height: height,
+  letterSpacing: letterSpacing,
+  leadingDistribution: TextLeadingDistribution.even,
+  color: NouriColors.ink,
+);
 
-TextStyle _serif(double size, FontWeight weight, {required double height, double letterSpacing = 0, bool italic = false}) =>
-    TextStyle(
-      fontFamily: NouriFonts.serif,
-      fontSize: size,
-      fontWeight: weight,
-      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-      fontVariations: [
-        FontVariation.weight(weight.value.toDouble()),
-        FontVariation.opticalSize(size.clamp(6, 72).toDouble()),
-      ],
-      height: height,
-      letterSpacing: letterSpacing,
-      leadingDistribution: TextLeadingDistribution.even,
-      color: NouriColors.ink,
-    );
+TextStyle _serif(
+  double size,
+  FontWeight weight, {
+  required double height,
+  double letterSpacing = 0,
+  bool italic = false,
+}) => TextStyle(
+  fontFamily: NouriFonts.serif,
+  fontSize: size,
+  fontWeight: weight,
+  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+  fontVariations: [
+    FontVariation.weight(weight.value.toDouble()),
+    FontVariation.opticalSize(size.clamp(6, 72).toDouble()),
+  ],
+  height: height,
+  letterSpacing: letterSpacing,
+  leadingDistribution: TextLeadingDistribution.even,
+  color: NouriColors.ink,
+);
 
 /// Text styles. Colour defaults to ink; use `copyWith(color: ...)` for the
 /// mockup's muted and secondary text.

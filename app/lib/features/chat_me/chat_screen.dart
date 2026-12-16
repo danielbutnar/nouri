@@ -8,6 +8,5 @@ class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const PlaceholderPage(title: 'Nouri', owner: 'chat_me', fallback: Routes.today);
+  Widget build(BuildContext context) => const PlaceholderPage(title: 'Nouri', owner: 'chat_me', fallback: Routes.today);
 }

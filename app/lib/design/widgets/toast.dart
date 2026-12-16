@@ -116,7 +116,9 @@ class NouriToast extends StatelessWidget {
           spacing: NouriSpace.x12,
           children: [
             const NouriIcon(NouriIcons.check, size: 18, strokeWidth: 2.4, color: NouriColors.oliveOnInk),
-            Expanded(child: Text(text, style: NouriText.labelPlain.copyWith(color: NouriColors.surface))),
+            Expanded(
+              child: Text(text, style: NouriText.labelPlain.copyWith(color: NouriColors.surface)),
+            ),
           ],
         ),
       ),

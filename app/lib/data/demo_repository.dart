@@ -57,6 +57,14 @@ class DemoRepository {
   final List<Member> members = const [
     Member(id: 'you', name: 'You', initials: 'Tu', role: MemberRole.owner, portions: 1.5),
     Member(id: 'ana', name: 'Ana', initials: 'A', role: MemberRole.adult, portions: 1, seesPlan: true),
-    Member(id: 'mihai', name: 'Mihai', initials: 'M', role: MemberRole.eaterCard, portions: 0.5, age: 12, seesPlan: true),
+    Member(
+      id: 'mihai',
+      name: 'Mihai',
+      initials: 'M',
+      role: MemberRole.eaterCard,
+      portions: 0.5,
+      age: 12,
+      seesPlan: true,
+    ),
   ];
 }

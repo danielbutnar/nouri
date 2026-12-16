@@ -72,9 +72,7 @@ ThemeData buildNouriTheme() {
       modalElevation: 0,
       showDragHandle: false,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(NouriRadius.sheet)),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(NouriRadius.sheet))),
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: NouriColors.paprika,

@@ -14,20 +14,18 @@ class SheetPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) => ModalBottomSheetRoute<T>(
-        settings: this,
-        builder: (_) => child,
-        isScrollControlled: true,
-        useSafeArea: false,
-        showDragHandle: false,
-        backgroundColor: NouriColors.paperRaised,
-        modalBarrierColor: NouriColors.scrim,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(NouriRadius.sheet)),
-        ),
-        constraints: const BoxConstraints(),
-      );
+    settings: this,
+    builder: (_) => child,
+    isScrollControlled: true,
+    useSafeArea: false,
+    showDragHandle: false,
+    backgroundColor: NouriColors.paperRaised,
+    modalBarrierColor: NouriColors.scrim,
+    elevation: 0,
+    clipBehavior: Clip.antiAlias,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(NouriRadius.sheet))),
+    constraints: const BoxConstraints(),
+  );
 }
 
 /// The content scaffold of a bottom sheet: drag handle, title (with an
@@ -96,8 +94,8 @@ class _DragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 36,
-        height: 5,
-        decoration: BoxDecoration(color: NouriColors.outline, borderRadius: BorderRadius.circular(3)),
-      );
+    width: 36,
+    height: 5,
+    decoration: BoxDecoration(color: NouriColors.outline, borderRadius: BorderRadius.circular(3)),
+  );
 }

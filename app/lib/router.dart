@@ -62,80 +62,85 @@ abstract final class Routes {
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 GoRoute _addSheet() => GoRoute(
-      path: 'add',
-      parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => SheetPage(key: state.pageKey, child: const AddSheet()),
-    );
+  path: 'add',
+  parentNavigatorKey: _rootKey,
+  pageBuilder: (context, state) => SheetPage(key: state.pageKey, child: const AddSheet()),
+);
 
-GoRoute _page(String path, Widget Function(GoRouterState state) build) => GoRoute(
-      path: path,
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) => build(state),
-    );
+GoRoute _page(String path, Widget Function(GoRouterState state) build) =>
+    GoRoute(path: path, parentNavigatorKey: _rootKey, builder: (context, state) => build(state));
 
 GoRouter createRouter({String initialLocation = Routes.today}) => GoRouter(
-      navigatorKey: _rootKey,
-      initialLocation: initialLocation,
-      routes: [
-        GoRoute(path: '/', redirect: (_, _) => Routes.today),
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => AppShell(shell: shell),
-          branches: [
-            StatefulShellBranch(routes: [
-              GoRoute(path: Routes.today, builder: (_, _) => const TodayScreen(), routes: [_addSheet()]),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(
-                path: Routes.plan,
-                builder: (_, _) => const PlanScreen(),
-                routes: [
-                  _addSheet(),
-                  GoRoute(
-                    path: 'length',
-                    parentNavigatorKey: _rootKey,
-                    pageBuilder: (_, state) => SheetPage(key: state.pageKey, child: const PlanLengthSheet()),
-                  ),
-                  GoRoute(
-                    path: 'swap/:day/:slot',
-                    parentNavigatorKey: _rootKey,
-                    pageBuilder: (_, state) => SheetPage(
-                      key: state.pageKey,
-                      child: SwapSheet(
-                        day: int.parse(state.pathParameters['day']!),
-                        slot: MealSlot.values.byName(state.pathParameters['slot']!),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: Routes.shop, builder: (_, _) => const ShopScreen(), routes: [_addSheet()]),
-            ]),
-            StatefulShellBranch(routes: [
-              GoRoute(path: Routes.me, builder: (_, _) => const MeScreen(), routes: [_addSheet()]),
-            ]),
+  navigatorKey: _rootKey,
+  initialLocation: initialLocation,
+  routes: [
+    GoRoute(path: '/', redirect: (_, _) => Routes.today),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppShell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: Routes.today, builder: (_, _) => const TodayScreen(), routes: [_addSheet()]),
           ],
         ),
-        _page(Routes.camera, (_) => const CameraScreen()),
-        _page(Routes.guess, (_) => const GuessScreen()),
-        _page(Routes.portion, (_) => const PortionScreen()),
-        _page(Routes.learned, (_) => const LearnedScreen()),
-        GoRoute(
-          path: '/recipe/:dishId',
-          parentNavigatorKey: _rootKey,
-          builder: (_, state) => RecipeScreen(dishId: state.pathParameters['dishId']!),
+        StatefulShellBranch(
           routes: [
             GoRoute(
-              path: 'cook',
-              parentNavigatorKey: _rootKey,
-              builder: (_, state) => CookScreen(dishId: state.pathParameters['dishId']!),
+              path: Routes.plan,
+              builder: (_, _) => const PlanScreen(),
+              routes: [
+                _addSheet(),
+                GoRoute(
+                  path: 'length',
+                  parentNavigatorKey: _rootKey,
+                  pageBuilder: (_, state) => SheetPage(key: state.pageKey, child: const PlanLengthSheet()),
+                ),
+                GoRoute(
+                  path: 'swap/:day/:slot',
+                  parentNavigatorKey: _rootKey,
+                  pageBuilder: (_, state) => SheetPage(
+                    key: state.pageKey,
+                    child: SwapSheet(
+                      day: int.parse(state.pathParameters['day']!),
+                      slot: MealSlot.values.byName(state.pathParameters['slot']!),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-        _page(Routes.chat, (_) => const ChatScreen()),
-        _page(Routes.emergency, (_) => const EmergencyScreen()),
-        _page(Routes.safe, (_) => const SafeScreen()),
-        _page(Routes.household, (_) => const HouseholdScreen()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: Routes.shop, builder: (_, _) => const ShopScreen(), routes: [_addSheet()]),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: Routes.me, builder: (_, _) => const MeScreen(), routes: [_addSheet()]),
+          ],
+        ),
       ],
-    );
+    ),
+    _page(Routes.camera, (_) => const CameraScreen()),
+    _page(Routes.guess, (_) => const GuessScreen()),
+    _page(Routes.portion, (_) => const PortionScreen()),
+    _page(Routes.learned, (_) => const LearnedScreen()),
+    GoRoute(
+      path: '/recipe/:dishId',
+      parentNavigatorKey: _rootKey,
+      builder: (_, state) => RecipeScreen(dishId: state.pathParameters['dishId']!),
+      routes: [
+        GoRoute(
+          path: 'cook',
+          parentNavigatorKey: _rootKey,
+          builder: (_, state) => CookScreen(dishId: state.pathParameters['dishId']!),
+        ),
+      ],
+    ),
+    _page(Routes.chat, (_) => const ChatScreen()),
+    _page(Routes.emergency, (_) => const EmergencyScreen()),
+    _page(Routes.safe, (_) => const SafeScreen()),
+    _page(Routes.household, (_) => const HouseholdScreen()),
+  ],
+);

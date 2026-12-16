@@ -53,9 +53,7 @@ class NouriSegmented<T> extends StatelessWidget {
                     child: Text(
                       label,
                       maxLines: 1,
-                      style: NouriText.label.copyWith(
-                        color: value == selected ? NouriColors.surface : NouriColors.ink,
-                      ),
+                      style: NouriText.label.copyWith(color: value == selected ? NouriColors.surface : NouriColors.ink),
                     ),
                   ),
                 ),

@@ -44,12 +44,7 @@ class RecipeStep {
 
 /// A recipe for a dish, written for [servings] portions.
 class Recipe {
-  const Recipe({
-    required this.dishId,
-    required this.servings,
-    required this.ingredients,
-    required this.steps,
-  });
+  const Recipe({required this.dishId, required this.servings, required this.ingredients, required this.steps});
 
   final String dishId;
   final double servings;

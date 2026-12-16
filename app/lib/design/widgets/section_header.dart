@@ -11,8 +11,7 @@ class Eyebrow extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: NouriText.eyebrow.copyWith(color: color));
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: NouriText.eyebrow.copyWith(color: color));
 }
 
 /// How a tab screen header places its trailing control.
@@ -45,35 +44,38 @@ class ScreenHeader extends StatelessWidget {
     final titleText = Text(title, style: NouriText.display);
     final Widget content = switch ((trailing, trailingPlacement)) {
       (null, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: NouriSpace.x4,
-          children: [Eyebrow(eyebrow), titleText],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x4,
+        children: [Eyebrow(eyebrow), titleText],
+      ),
       (final Widget control, HeaderTrailing.besideAll) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: NouriSpace.x16,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: NouriSpace.x4,
-                children: [Eyebrow(eyebrow), titleText],
-              ),
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: NouriSpace.x16,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NouriSpace.x4,
+              children: [Eyebrow(eyebrow), titleText],
             ),
-            control,
-          ],
-        ),
+          ),
+          control,
+        ],
+      ),
       (final Widget control, HeaderTrailing.besideTitle) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: NouriSpace.x4,
-          children: [
-            Eyebrow(eyebrow),
-            Row(
-              spacing: NouriSpace.x12,
-              children: [Expanded(child: titleText), control],
-            ),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x4,
+        children: [
+          Eyebrow(eyebrow),
+          Row(
+            spacing: NouriSpace.x12,
+            children: [
+              Expanded(child: titleText),
+              control,
+            ],
+          ),
+        ],
+      ),
     };
     return Padding(
       padding: EdgeInsets.only(
@@ -106,7 +108,9 @@ class SectionHeader extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Flexible(child: Semantics(header: true, child: Text(title, style: NouriText.title))),
+        Flexible(
+          child: Semantics(header: true, child: Text(title, style: NouriText.title)),
+        ),
         if (note case final text?) Text(text, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
         ?trailing,
       ],
@@ -122,7 +126,7 @@ class GroupLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, NouriSpace.x8),
-        child: Semantics(header: true, child: Eyebrow(text)),
-      );
+    padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, NouriSpace.x8),
+    child: Semantics(header: true, child: Eyebrow(text)),
+  );
 }

@@ -31,11 +31,7 @@ class NouriSwitch extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(2),
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: NouriColors.white,
-              shape: BoxShape.circle,
-              boxShadow: NouriShadows.knob,
-            ),
+            decoration: BoxDecoration(color: NouriColors.white, shape: BoxShape.circle, boxShadow: NouriShadows.knob),
             child: const SizedBox.square(dimension: 27),
           ),
         ),
@@ -49,7 +45,10 @@ class NouriSwitch extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onChanged(!value),
-        child: SizedBox(height: NouriSize.touch, child: Center(widthFactor: 1, child: track)),
+        child: SizedBox(
+          height: NouriSize.touch,
+          child: Center(widthFactor: 1, child: track),
+        ),
       ),
     );
   }

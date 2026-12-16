@@ -34,6 +34,27 @@ void main() {
     expect(find.text('Your plan'), findsOneWidget);
   });
 
+  testWidgets('the Add button is tappable where it rises above the bar', (tester) async {
+    await pumpRoute(tester, '/today');
+    final button = tester.getRect(find.bySemanticsLabel('Add a meal'));
+    final barTop = tester.getRect(find.byType(NouriTabBar)).top + NouriTabBar.overhang;
+    expect(button.top, lessThan(barTop));
+    await tester.tapAt(Offset(button.center.dx, button.top + 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Add a meal'), findsOneWidget);
+  });
+
+  // Text contrast is checked on the token pairs (design/contrast_test.dart):
+  // Flutter's textContrastGuideline samples thin 12-13 px glyphs and reports
+  // their anti-aliased edges, not the text colour.
+  testWidgets('the shell meets the 44 px tap target and label guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpRoute(tester, '/today');
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
   testWidgets('a toast shows, then disappears after its time', (tester) async {
     await pumpRoute(tester, '/today');
     await tester.tap(find.text('Not today'));

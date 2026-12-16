@@ -20,7 +20,9 @@ abstract final class NouriIcons {
   static const today = NouriIconData('M4 11h16a8 8 0 0 1-16 0zM9 7.5c0-1.2 1-1.8 1-3M14 7.5c0-1.2 1-1.8 1-3');
   static const plan = NouriIconData('M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4');
   static const shop = NouriIconData('M4.5 9h15l-1.6 10.5H6.1zM9 9l3-5 3 5M9.5 13v3M14.5 13v3');
-  static const me = NouriIconData('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5');
+  static const me = NouriIconData(
+    'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5',
+  );
 
   // Chevrons and arrows.
   static const back = NouriIconData('M15 5l-7 7 7 7');
@@ -53,7 +55,9 @@ abstract final class NouriIcons {
   static const home = NouriIconData('M4 11l8-7 8 7v9H4z');
   static const timer = NouriIconData('M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM12 9v4l2.5 2M10 3h4');
   static const clock = NouriIconData('M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2');
-  static const person = NouriIconData('M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0zM3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8');
+  static const person = NouriIconData(
+    'M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0zM3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8',
+  );
   static const people = NouriIconData(
     'M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0zM14.6 9.5a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z'
     'M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8M15 14.6c2.6-.4 4.6.9 5.4 3.9',
@@ -61,7 +65,9 @@ abstract final class NouriIcons {
   static const document = NouriIconData('M6 3h9l3 3v15H6zM9 11h6M9 15h6');
 
   // Safety.
-  static const phone = NouriIconData('M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z');
+  static const phone = NouriIconData(
+    'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  );
   static const warning = NouriIconData('M12 3l9.5 17h-19zM12 10v4M12 17v.5');
   static const heart = NouriIconData('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z');
 }

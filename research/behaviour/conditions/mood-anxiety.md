@@ -6,7 +6,7 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 
 **Method.** First the existing files were read and their content listed below ("Already covered"). Then PubMed was searched only for what was missing. All new sources were opened as PubMed abstracts in this session (December 2026). No full texts were read. Nothing personal was sent to any outside service.
 
-**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs. **B** = RCTs or strong, consistent studies. **C** = observational, lab, qualitative, expert opinion or a Nouri design choice. New sources are numbered [M1]–[M30] (References at the end). Existing ones use the house style: "05 S9" = file 05, solution 9; "gaps [G15]"; "area 11 [M33]" = area file 11, its own reference M33 (a different list from this file's M-numbers; area-11 references are always written with "area 11").
+**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs. **B** = RCTs or strong, consistent studies. **C** = observational, lab, qualitative, expert opinion or a Nouri design choice. New sources are numbered [M1]–[M34] ([M31]–[M34] added by the review) (References at the end). Existing ones use the house style: "05 S9" = file 05, solution 9; "gaps [G15]"; "area 11 [M33]" = area file 11, its own reference M33 (a different list from this file's M-numbers; area-11 references are always written with "area 11").
 
 ---
 
@@ -34,18 +34,19 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 ## New here
 
 1. **Appetite goes both ways in depression.** About 45% of people with major depression lose appetite or weight in an episode; about 16% gain [M1]. Depression and obesity predict each other [M2]. So Nouri must ask, not assume.
-2. **Behavioural weight programmes lowered depressive symptoms on average** (31 studies) [M3]. Mood change was not linked to the amount of weight lost. This is the best evidence that structured self-monitoring does not, on average, worsen mood.
+2. **Behavioural weight programmes lowered depressive symptoms on average** (31 trials in people with obesity, up to 2009) [M3]. Mood change was not linked to the amount of weight lost. This is the best evidence here that structured lifestyle programmes (which include self-monitoring) do not, on average, worsen mood. It does not test self-monitoring on its own.
 3. **Movement is a real treatment for depression** (218 RCTs; walking g −0.62) and helps anxiety [M4, M5]. This upgrades the "10-minute walk" micro-step in gaps S6.
 4. **Self-compassion interventions reduce depression and anxiety**, small to medium effects (56 RCTs; high risk of bias) [M6, M7]. This extends 04 S3 from ED outcomes to mood.
 5. **Self-guided digital help is weaker than guided help** (g 0.34 vs 0.63) [M8], and depression-focused apps did not reduce suicidal ideation [M9]. Nouri cannot be the treatment. It must point to people.
 6. **The 2-item mood check is now verified.** PHQ-2: cut-off ≥3 gives sensitivity 0.72 and specificity 0.85 [M10]. GAD-2 for anxiety: cut-off ≥3, 0.76 and 0.81 [M11]. This closes a gap in gaps S6.
-7. **Asking about suicide does not plant the idea** [M12]. Repeated mood ratings did not worsen mood on average, but about 1 in 5 high-risk people said it did [M13].
+7. **Asking about suicide does not plant the idea** (meta-analysis of 13 prospective studies [M31]; editorial review [M12]). Repeated mood ratings did not worsen mood on average, but about 1 in 5 high-risk people said it did [M13].
 8. **Safety planning works when clinicians do it** (suicidal behaviour RR 0.57) [M14]. Nouri's job is to connect, not to run it.
 9. **Antidepressants differ in weight effect, but only a little** (fractions of a kg at 6 months) [M15, M29]. Mirtazapine raises appetite and weight [M16, M17]. Lithium raises weight vs placebo [M18]. Antipsychotic weight gain comes quickly [M19]. Lifestyle help for it is mixed [M20, M21].
 10. **Stress pushes eating towards less healthy food, but only slightly** (g ≈ 0.11) [M22].
 11. **Bipolar disorder:** more obesity [M23, M24] and more eating disorders [M25]; routine and rhythm help, while too much or too little exercise may tip mood [M26].
 12. **Weight stigma, not weight itself, explains part of the weight–depression link** [M27]. Another reason for no weight-blame copy.
 13. **A proposal for 0003:** fixed mental-health red flags at levels 2 and 3 (section "Safety").
+14. **GLP-1 medicines did not raise suicidal behaviour in RCTs** (25 RCTs) [M32, M34]. Relevant to 0007's GLP-1 rules for users with low mood (added by the review).
 
 ---
 
@@ -63,7 +64,7 @@ Daniel does not want hard-coded diagnoses. The evidence here supports that. Depr
 | **Steady rhythm** | User reports bipolar, or "little sleep but lots of energy" | Regular meal times; no fasting plans on lithium; no push to do more |
 | **Safety** | Any level 2–3 signal below | Nouri steps back (section "Safety") |
 
-Several needs can be on at once. The strongest rule wins (0003 part 7). Needs switch off when the person says so, or after 14 days without the trigger (a Nouri design choice, grade C).
+Several needs can be on at once. The strongest rule wins (0003 part 7). Needs switch off when the person says so, or after 14 days without the trigger (a Nouri design choice, grade C). **Two exceptions:** the Safety need never expires by time; it ends only after the kind check-in ("did you get support?") is answered. The medicine-linked need stays on while the medicine is in the list (0007).
 
 ---
 
@@ -75,7 +76,7 @@ Several needs can be on at once. The strongest rule wins (0003 part 7). Needs sw
 - **For Nouri:** a fall in logged intake during low mood is not progress. A rise is not failure. Ask: "Has your appetite changed lately: less, more, or the same?"
 
 ### F2. Structured weight programmes do not worsen mood on average
-- 31 trials (n = 7,937) of weight-loss programmes: lifestyle modification (diet, activity, self-monitoring, behaviour therapy) reduced depressive symptoms more than control or non-dieting approaches. Depression change was not linked to weight change [M3]. People with psychiatric disorders other than depression were excluded. **A** (meta-analysis; older trials).
+- 31 trials (n = 7,937) of weight-loss programmes: lifestyle modification reduced depressive symptoms more than control or non-dieting approaches. Depression change was not linked to weight change [M3]. Trials searched up to January 2009; adults with obesity; people with psychiatric disorders other than depression were excluded. **A** (meta-analysis of RCTs; older trials; the abstract does not grade certainty).
 - Adds to 04 [53] (self-weighing did not raise depression or anxiety).
 - **Limit:** these were average effects in supervised trials. They say nothing about people with active eating disorders. 0003 part 4 still applies.
 
@@ -90,18 +91,20 @@ Several needs can be on at once. The strongest rule wins (0003 part 7). Needs sw
 - Consistent with 04 S3: multi-session beats single-shot. Nouri's optional 4-session "kinder self-talk" course (04 S3) fits people with the shame-sensitive need.
 
 ### F5. Nouri is not a depression treatment
-- Digital interventions for depression: g = 0.52 overall; guided 0.63 vs self-help 0.34; real-world effectiveness trials only 0.30 [M8]. **A**.
+- Digital interventions for depression: g = 0.52 overall; guided 0.63 vs self-help 0.34; real-world effectiveness trials only 0.30 [M8]. Heterogeneity was very high (I² 84%) and the authors warn of publication bias. **A**.
 - Self-guided digital interventions aimed directly at suicidal thoughts reduced them slightly (g −0.23). Those aimed at depression did not (g −0.12, not significant) [M9]. **A**.
-- First-line care is psychotherapy (including behavioural activation and problem solving) and antidepressants; systematic follow-up improves results [M28]. **A** (review of network meta-analyses).
+- First-line care is psychotherapy (including behavioural activation and problem solving) and antidepressants; collaborative care with systematic follow-up improves results (SMD 0.42) [M28]. **A** for the underlying network meta-analyses; [M28] itself is a narrative clinical review.
 - **For Nouri:** general wellbeing features will not lower suicide risk. Pointing to people is the active ingredient.
 
 ### F6. Short mood and anxiety checks are accurate enough to route
-- PHQ-2 (individual data from 100 studies, n = 44,318): cut-off ≥2 → sensitivity 0.91, specificity 0.67; cut-off ≥3 → 0.72 and 0.85. PHQ-2 ≥2 followed by PHQ-9 ≥10 matched PHQ-9 alone with fewer people answering all 9 items [M10]. **A** (diagnostic accuracy).
-- GAD-2 (6 samples): cut-off ≥3 → sensitivity 0.76, specificity 0.81 for generalised anxiety disorder [M11]. **B**.
-- **For Nouri:** use ≥3 on either to trigger a gentle "talk to your GP" (level 1). Higher specificity means fewer false alarms in a small family app. A positive screen is never a diagnosis (0003 part 1).
+- PHQ-2 (individual data from 100 studies, n = 44,318; figures against semistructured interviews): cut-off ≥2 → sensitivity 0.91, specificity 0.67; cut-off ≥3 → 0.72 and 0.85. PHQ-2 ≥2 followed by PHQ-9 ≥10 matched PHQ-9 alone with fewer people answering all 9 items [M10]. **A** (diagnostic accuracy).
+- GAD-2 (6 samples): cut-off ≥3 → sensitivity 0.76 (95% CI 0.55–0.89), specificity 0.81 (0.60–0.92) for generalised anxiety disorder [M11]. Wide intervals. **B**.
+- Romanian: a Romanian PHQ-9 was validated against the Beck scale in 107 inpatients with type 2 diabetes (α 0.90; rho 0.78) [M33]. No cut-off accuracy against a diagnostic interview, and no Romanian PHQ-2 or GAD-2 validation was found. **C**.
+- **For Nouri:** use ≥3 on either to trigger a gentle "talk to your GP" (level 1). If Nouri ever adds the full PHQ-9, its item 9 (thoughts of being better off dead or of self-harm) must route to level 2 by fixed rule, whatever the total score. Higher specificity means fewer false alarms in a small family app. A positive screen is never a diagnosis (0003 part 1).
 
 ### F7. Asking about suicide is safe; mood tracking mostly is
-- Review of studies in adults, adolescents, general and at-risk groups: none found a significant rise in suicidal ideation from being asked about suicide [M12]. **B**.
+- Meta-analysis of 13 prospective studies: assessing suicidality had no significant iatrogenic effect on negative outcomes [M31]. **B** (pooled studies, mostly non-randomised; abstract opened).
+- Editorial review of studies in adults, adolescents, general and at-risk groups: none found a significant rise in suicidal ideation from being asked about suicide [M12]. **C** (narrative editorial; earlier draft graded it B).
 - 82 people with current suicidal thoughts rated mood 4 times a day for 21 days: no average change in mood; 69% rated it positive; 22% said in hindsight their mood got worse, more often those with more severe symptoms [M13]. **C**.
 - From 01 [3]: depression-app trials with in-app mood monitoring had lower dropout.
 - **For Nouri:** a mood check is acceptable, but keep it rare (monthly, gaps S6), opt-in, and easy to stop. Ask "Did this check-in feel OK?" once.
@@ -113,15 +116,15 @@ Several needs can be on at once. The strongest rule wins (0003 part 7). Needs sw
 ### F9. Psychiatric medicines and weight
 - **Antidepressants (meta-analysis, 116 studies):** amitriptyline, mirtazapine and paroxetine carried the greatest weight-gain risk. Fluoxetine (short term only) and bupropion went with some loss. Effects vary a lot between people and grow over time [M15]. **B** (mixed designs).
 - **Antidepressants (US health records, 183,118 people, 6 months):** vs sertraline, gain was +0.41 kg (escitalopram), +0.37 (paroxetine), +0.34 (duloxetine), +0.17 (venlafaxine), +0.12 (citalopram); fluoxetine similar; bupropion −0.22 kg. Only 28–41% stayed on the drug for 6 months [M29]. **C** (observational, target-trial emulation). The differences are small.
-- **Mirtazapine (17 RCTs, n = 2,131):** more weight gain, increased appetite and sleepiness than placebo; very low certainty, ≤12 weeks [M16]. A 2026 meta-analysis also lists weight gain and sedation as common [M17]. **A** (very low certainty). This partly answers area 11 L2 for mirtazapine. SSRI appetite effects stay unverified.
+- **Mirtazapine (17 RCTs, n = 2,131):** more weight gain, increased appetite and sleepiness than placebo; very low certainty, ≤12 weeks [M16]. A 2026 meta-analysis (16 RCTs plus 14 non-randomised studies; a correction has since been published, PMID 42881020, not opened) also lists weight gain and sedation as common [M17]. **A** for [M16] (very low certainty); **B/C** for [M17]. This partly answers area 11 L2 for mirtazapine. SSRI appetite effects stay unverified.
 - **Lithium (385 studies):** more weight gain than placebo (OR 1.89), less than olanzapine; more hypothyroidism (OR 5.78) [M18]. **A/B**.
 - **Antipsychotics (27 RCTs ≥100 people):** all led to more weight gain than placebo; risk of ≥7% gain doubled (RR 2.04); gain comes quickly [M19]. **A**. Adds to area 11 [M25].
-- **Help for antipsychotic weight gain:** lifestyle programmes in severe mental illness: no significant weight effect in one meta-analysis (12 RCTs) [M20]; benefit on BMI and weight in another (59 studies, psychosis) [M21]. **B** (mixed). GLP-1 drugs helped (liraglutide −4.7 kg) [M30], but that is the prescriber's decision (0003 part 3).
+- **Help for antipsychotic weight gain:** lifestyle programmes in severe mental illness: no significant weight effect in one meta-analysis (12 RCTs) [M20]; benefit on BMI and weight in another (59 RCTs of diet and exercise in schizophrenia-spectrum psychosis; not limited to drug-induced gain) [M21]. **B** (mixed). GLP-1 drugs helped (liraglutide −4.7 kg; 5 RCTs and 1 cohort) [M30], but that is the prescriber's decision (0003 part 3).
 - **For Nouri:** explain neutrally that the medicine can raise appetite. Offer weight-neutral habits (regular meals, filling foods, movement). Start early, because gain comes fast. "Worth raising with your prescriber" is allowed; naming another drug is not.
 
 ### F10. Stress nudges food choice, weakly
-- 54 studies (n = 119,820): stress went with slightly more unhealthy food (g 0.116) and slightly less healthy food (g −0.111) [M22]. Restraint (dieting) strengthened the link. **C** (mostly observational).
-- **For Nouri:** on stressful days, protect one easy healthy anchor (fruit, a ready meal with vegetables). Do not tighten rules: restraint makes stress-eating worse.
+- 54 studies (n = 119,820): stress went with slightly more unhealthy food (g 0.116) and slightly less healthy food (g −0.111) [M22]. Dietary restraint was the only significant moderator of stress and unhealthy eating; the abstract does not give its direction (unverified; full text not available in PMC). **C** (mostly observational).
+- **For Nouri:** on stressful days, protect one easy healthy anchor (fruit, a ready meal with vegetables). Do not tighten rules on stressful days (restraint moderates stress-eating [M22]; direction unverified; consistent with 04's lapse evidence).
 
 ### F11. Bipolar disorder (brief)
 - Obesity more common: OR 1.77 (9 cross-sectional studies) [M23] and OR 1.68 [M24]. **C**.
@@ -132,6 +135,11 @@ Several needs can be on at once. The strongest rule wins (0003 part 7). Needs sw
 ### F12. Weight stigma and mood
 - 41 studies: weight stigma partly explains the link between BMI and depressive symptoms (pooled from 2 studies; rest narrative) [M27]. **C**.
 - Supports 04 S4 language rules and the "never blame" rule in area 11.
+
+### F13. GLP-1 medicines and mood (added by the review)
+- 25 RCTs in type 2 diabetes or obesity: no difference in suicidal behaviour vs control (RR 0.84, 95% CI 0.54–1.32); no difference for ideation, attempts or any single drug, including semaglutide [M32]. **A** (meta-analysis of RCTs; events rare).
+- 82 studies: no association with depression or anxiety; suicidality RR 1.13 (0.53–2.41) in RCTs; lower odds only in non-user observational comparisons, not in active-comparator studies. Certainty moderate to very low [M34]. **A/C**.
+- **For Nouri:** no special mood rule for GLP-1 users. The general mental-health red flags apply to them as to everyone. Never suggest a GLP-1 change (0003 part 3).
 
 ---
 
@@ -192,7 +200,7 @@ Each row says what to do when the need is on. "Default" means the normal 0012 be
 | Show unverified helpline numbers | Wrong numbers found in 9% of apps (design/05) | C |
 | Diagnose ("you have depression") from a screen | 0003 part 1; PHQ-2 misses about 1 in 4 at ≥3 [M10] | A |
 | Use fasting or low-salt plans for lithium users | area 06 A15 | — |
-| Tighten food rules on stressful days | Restraint strengthens stress-eating [M22] | C |
+| Tighten food rules on stressful days | Restraint moderates stress-eating [M22] (direction unverified); adds load on a hard day (04) | C |
 
 ---
 
@@ -222,7 +230,7 @@ Each row says what to do when the need is on. "Default" means the normal 0012 be
 | PHQ-2 ≥3: sensitivity 0.72, specificity 0.85 | Levis 2020 [M10] (abstract) | verified |
 | GAD-2 ≥3: 0.76 / 0.81 | Plummer 2016 [M11] (abstract) | verified (6 samples) |
 | PHQ/GAD wording is free to use | none opened | unresearched |
-| Asking about suicide does not increase ideation | Dazzi 2014 [M12] (abstract) | verified |
+| Asking about suicide does not increase ideation | DeCou 2018 [M31]; Dazzi 2014 [M12] (abstracts) | verified (meta-analysis of 13 prospective studies; Dazzi is an editorial) |
 | Mood tracking does not worsen mood on average; some feel worse | Kivelä 2024 [M13] (abstract) | verified (n = 82, at-risk) |
 | Safety planning reduces suicidal behaviour | Nuij 2021 [M14] (abstract) | verified (clinician-delivered) |
 | Antidepressants differ in weight effect | Serretti 2010 [M15]; Petimar 2024 [M29] (abstracts) | verified; differences small |
@@ -231,7 +239,9 @@ Each row says what to do when the need is on. "Default" means the normal 0012 be
 | Lithium raises weight vs placebo | McKnight 2012 [M18] (abstract) | verified |
 | Antipsychotic weight gain is fast | Barton 2020 [M19] (abstract) | verified |
 | Lifestyle help works for antipsychotic weight gain | Mohanty 2024 [M20]; Fernández-Abascal 2021 [M21] | verified, but results conflict |
-| Stress shifts eating to less healthy food | Hill 2022 [M22] (abstract) | verified (small effect) |
+| Stress shifts eating to less healthy food | Hill 2022 [M22] (abstract) | verified (small effect); direction of the restraint moderator unverified |
+| GLP-1 medicines do not raise suicidal behaviour | Chen 2025 [M32]; Choudhury 2026 [M34] (abstracts) | verified (RCTs; rare events) |
+| A validated Romanian PHQ-2/GAD-2 exists | Lupascu 2019 [M33] (PHQ-9 only, diabetes inpatients) | secondary: PHQ-9 partly validated; PHQ-2 and GAD-2 not found |
 | Bipolar disorder goes with obesity and EDs | Zhao 2016 [M23]; Kambey 2023 [M24]; Thiebaut 2019 [M25] | verified (cross-sectional) |
 | Routine helps and over-exercise may tip mood in bipolar | McCartan 2024 [M26] (Cochrane qualitative) | verified (moderate/low confidence) |
 | Weight stigma mediates BMI–depression | McGarity-Shipley 2026 [M27] | verified (only 2 studies pooled) |
@@ -275,12 +285,45 @@ Each row says what to do when the need is on. "Default" means the normal 0012 be
 - [M28] Simon GE, Moise N, Mohr DC. Management of depression in adults: a review. JAMA 2024. PMID 38856993. doi:10.1001/jama.2024.5756
 - [M29] Petimar J, et al. Medication-induced weight change across common antidepressant treatments: a target trial emulation study. Ann Intern Med 2024. PMID 38950403. doi:10.7326/M23-2742
 - [M30] Bak M, et al. Glucagon-like peptide agonists for weight management in antipsychotic-induced weight gain: systematic review and meta-analysis. Acta Psychiatr Scand 2024. PMID 39048532. doi:10.1111/acps.13734
+- [M31] DeCou CR, Schumann ME. On the iatrogenic risk of assessing suicidality: a meta-analysis. Suicide Life Threat Behav 2018. PMID 28678380. doi:10.1111/sltb.12368 (added by review)
+- [M32] Chen J, et al. Impact of GLP-1 receptor agonists on suicide behavior: a meta-analysis based on randomized controlled trials. J Diabetes 2025. PMID 40887719. doi:10.1111/1753-0407.70151 (added by review)
+- [M33] Lupascu N, et al. Validation and cross-cultural adaptation of the PHQ-9 in the Romanian population of patients with type 2 diabetes mellitus. Diabetes Metab Syndr Obes 2019. PMID 31213869. doi:10.2147/DMSO.S203099 (added by review)
+- [M34] Choudhury I, et al. Effect of GLP-1 receptor agonists on neuropsychiatric outcomes: a systematic review and meta-analysis. Clin Ther 2026. PMID 41862354. doi:10.1016/j.clinthera.2026.02.010 (added by review)
 
 ## Unverified or not found
 
 - Full texts were not opened; all numbers come from abstracts.
 - **MoodMonitor RCT** (does daily mood rating change depressive symptoms in mild depression?): only the protocol was found (PMID 27769201); no results in PubMed.
 - **SSRI-specific appetite course** (early loss, later gain): no source found.
-- **PHQ-2/GAD-2 licensing and validated Romanian versions:** not checked.
+- **PHQ-2/GAD-2 licensing:** not checked. **Romanian versions:** only a PHQ-9 validation in diabetes inpatients found [M33]; PHQ-2 and GAD-2 not found.
+- **Direction of the restraint moderator in [M22]:** abstract silent; no PMC full text.
+- **[M17] correction notice** (PMID 42881020): not opened.
 - **Romanian crisis numbers:** inherited from area 11 section M, all from search summaries.
 - **No trial** tested any needs-based adaptation in a nutrition app for people with depression or anxiety. Every row of the features table is a grade C design choice built on the evidence above.
+
+---
+
+## Review (independent check, 16 December 2026)
+
+**Method.** All 30 cited PMIDs were re-opened as PubMed abstracts (metadata tool). Each claim was checked against its abstract and its grade. PubMed was searched for missed evidence (asking about suicide, GLP-1 and mood, Romanian PHQ validation, digital behavioural activation). No full texts were opened. Nothing personal was sent anywhere. The file was checked against 0003 parts 1–7.
+
+**What held up.** Every PMID exists and matches its title, authors and year. All numbers checked match the abstracts: M1 (45.2% / 15.8%), M2 (OR 1.55 / 1.58), M4 (g −0.62 etc.), M5, M6, M7 (21 RCTs; d 0.64 / 0.49), M8 (0.52 / 0.63 / 0.34 / 0.30), M9 (−0.23; −0.12 n.s.), M10, M11, M13 (69% / 22%), M14 (RR 0.57, NNT 16), M15, M16, M18 (OR 1.89; 5.78), M19 (RR 2.04), M20, M22, M23 (OR 1.77), M24 (OR 1.68), M25, M26, M27, M29 (all kg figures and 28–41% adherence), M30 (−4.70 kg). The "Already covered" table matches gaps S6 and 0003. No safety rule weakens 0003: ED rules still win, triggers are fixed rules, no medicine changes, only 112 ships.
+
+**Fixed in place.**
+1. [M12] Dazzi 2014 is an editorial, not a systematic review. Downgraded B → C. Added a real meta-analysis, DeCou 2018 [M31] (13 prospective studies, no iatrogenic effect), graded B.
+2. [M22] The abstract names restraint as the only moderator but not its direction. "Restraint strengthened the link" was stated as fact. Now marked unverified, and the "Don't" row reworded.
+3. [M3] "Structured self-monitoring does not worsen mood" overreached. The trials tested whole lifestyle programmes, not self-monitoring alone. Reworded; added the 2009 search cut-off.
+4. [M17] It mixes 16 RCTs with 14 non-randomised studies and now carries a correction notice. Split the grade: A for [M16], B/C for [M17].
+5. [M21] It covers diet and exercise trials in schizophrenia-spectrum psychosis, not drug-induced weight gain as such. Said so. [M30] is 5 RCTs plus 1 cohort; added.
+6. [M28] It is a narrative JAMA review. Grade A applies to the network meta-analyses it cites, not to the review itself. Clarified; added collaborative care SMD 0.42.
+7. [M8] Added the very high heterogeneity and the authors' publication-bias warning. [M10] figures are against semistructured interviews. [M11] has wide confidence intervals; added them.
+8. **Safety gap vs 0003:** the 14-day auto-off for needs would have switched off the Safety need silently. Now the Safety need never expires by time, and the medicine-linked need stays on while the medicine is listed.
+9. **Safety gap:** if the full PHQ-9 is ever used, item 9 (self-harm thoughts) must go to level 2 by fixed rule. Added to F6.
+
+**Missed evidence, now added.**
+- GLP-1 medicines and mood (F13): 25 RCTs showed no rise in suicidal behaviour [M32]; a 2026 review found no link with depression or anxiety [M34]. Relevant because 0007 has GLP-1 rules. No special rule is needed.
+- A Romanian PHQ-9 validation exists, but only in diabetes inpatients and against the Beck scale [M33]. No Romanian PHQ-2 or GAD-2 was found. This feeds open question 2.
+
+**Still open (not fixed here).** Anxiety-specific help beyond exercise, self-compassion and the GAD-2 is thin. App-delivered behavioural activation was searched but no clear meta-analysis was found in this pass. It stays grade C. PHQ/GAD licensing, the Romanian crisis numbers and fixed-rule matching of suicide statements stay unresearched.
+
+**Verdict: sound after fixes.** The structure (needs, not labels), the safety proposal and the "do not" list follow from the evidence and respect 0003. The errors were one wrong grade (an editorial treated as a review), one claim stated in a direction the source does not give, two overreaches in scope, and one safety gap in the auto-off rule. None changes the main recommendations. The red-flag proposal still needs Daniel's decision before it enters 0003 part 2.

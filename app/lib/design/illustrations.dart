@@ -50,8 +50,7 @@ enum Picture {
   static final _byId = {for (final p in values) p.id: p};
 
   /// The picture for an id such as `fasole-tocanita`.
-  static Picture byId(String id) =>
-      _byId[id] ?? (throw ArgumentError.value(id, 'id', 'No such picture'));
+  static Picture byId(String id) => _byId[id] ?? (throw ArgumentError.value(id, 'id', 'No such picture'));
 }
 
 /// A library picture filling its box (`object-fit: cover`) around its focal
@@ -79,15 +78,15 @@ class Illustration extends StatelessWidget {
     BorderRadius borderRadius = BorderRadius.zero,
     Color background = NouriColors.imageWell,
   }) : this(
-          Picture.byId(id),
-          key: key,
-          fit: fit,
-          alignment: alignment,
-          zoom: zoom,
-          zoomOrigin: zoomOrigin,
-          borderRadius: borderRadius,
-          background: background,
-        );
+         Picture.byId(id),
+         key: key,
+         fit: fit,
+         alignment: alignment,
+         zoom: zoom,
+         zoomOrigin: zoomOrigin,
+         borderRadius: borderRadius,
+         background: background,
+       );
 
   final Picture picture;
   final BoxFit fit;

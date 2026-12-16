@@ -43,11 +43,7 @@ class NouriTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(int index) => _Tab(
-          item: tabs[index],
-          selected: index == currentIndex,
-          onTap: () => onSelect(index),
-        );
+    Widget tab(int index) => _Tab(item: tabs[index], selected: index == currentIndex, onTap: () => onSelect(index));
     return SizedBox(
       height: overhang + barHeight(context),
       child: Stack(
@@ -71,7 +67,13 @@ class NouriTabBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [tab(0), tab(1), const SizedBox(width: _AddButton.size), tab(2), tab(3)],
+                children: [
+                  tab(0),
+                  tab(1),
+                  const SizedBox(width: _AddButton.size),
+                  tab(2),
+                  tab(3),
+                ],
               ),
             ),
           ),
@@ -79,7 +81,9 @@ class NouriTabBar extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: Center(child: _AddButton(onTap: onAdd, label: addLabel)),
+            child: Center(
+              child: _AddButton(onTap: onAdd, label: addLabel),
+            ),
           ),
         ],
       ),

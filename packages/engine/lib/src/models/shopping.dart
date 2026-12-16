@@ -13,8 +13,7 @@ class Price {
   final DateTime seenOn;
 
   @override
-  bool operator ==(Object other) =>
-      other is Price && other.bani == bani && other.seenOn == seenOn;
+  bool operator ==(Object other) => other is Price && other.bani == bani && other.seenOn == seenOn;
 
   @override
   int get hashCode => Object.hash(bani, seenOn);

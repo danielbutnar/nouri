@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Get packages (workspace)
+        run: flutter pub get
+
+      - name: Format
+        run: dart format --set-exit-if-changed app/lib app/test packages/engine
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+        working-directory: app
+
+      - name: Analyze engine
+        run: dart analyze --fatal-infos
+        working-directory: packages/engine
+
+      - name: Engine tests
+        run: dart test
+        working-directory: packages/engine
+
+      - name: App tests (widgets and goldens)
+        run: flutter test
+        working-directory: app
+
+      - name: Build web
+        run: flutter build web --release --no-web-resources-cdn
+        working-directory: app
+
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: app/test/**/failures/
+          if-no-files-found: ignore

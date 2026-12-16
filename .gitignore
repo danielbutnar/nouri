@@ -46,3 +46,7 @@ example
 .dart_tool/
 build/
 .flutter-plugins-dependencies
+
+# Dart / Flutter workspace
+.dart_tool/
+build/

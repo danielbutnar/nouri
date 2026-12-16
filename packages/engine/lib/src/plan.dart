@@ -15,5 +15,4 @@ List<PlanDay> buildPlan({
   required int length,
   required List<Map<MealSlot, String>> rotation,
   Map<int, Map<MealSlot, String>> swaps = const {},
-}) =>
-    throw UnimplementedError('TODO(plan_recipe): buildPlan');
+}) => throw UnimplementedError('TODO(plan_recipe): buildPlan');

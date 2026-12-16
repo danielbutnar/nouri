@@ -6,7 +6,7 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 - Nouri never diagnoses. It adapts only when the person *says* they have ADHD, or when they switch on a need directly (Daniel, 2026-12-16, TASK.md). The adaptation is opt-in and can be changed.
 - Safety comes first (0003). Nothing here loosens screening, red flags, calorie floors or the numbers-off rules.
 - Grades as in `research/behaviour/README.md`: **A** = meta-analyses of RCTs; **B** = RCTs or strong, consistent studies (here also used for consistent meta-analyses of lab case-control studies); **C** = observational, lab, expert opinion or design inference.
-- Citations: "05 S9" = solution 9 in `05-motivation-coaching-ethics.md`; "gaps [G25]" = reference G25 in `gaps.md`; "11 J1" = row J1 in `research/areas/11-more-medicines-and-support.md`. New references in this file are **[H1]–[H20]**.
+- Citations: "05 S9" = solution 9 in `05-motivation-coaching-ethics.md`; "gaps [G25]" = reference G25 in `gaps.md`; "11 J1" = row J1 in `research/areas/11-more-medicines-and-support.md`. New references in this file are **[H1]–[H20]**, plus **[H21]–[H32]** added in review.
 - Every new source was read **as a PubMed abstract only** (December 2026). No full text was opened. Where an abstract did not hold a number, the number is not given.
 
 ---
@@ -18,7 +18,7 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 | ADHD usability adaptations | 05 S9; 05 P6 [58], [59] | One-tap rough logging, visual cues, external reminders kept longer before stepping down, no punishing streaks, buddy "body-doubling", rotating useful insights instead of random rewards, guard against compulsive checking. 10% of 187 bariatric candidates screened positive for adult ADHD [58]. Adults with ADHD asked for "ADHD-friendly" app usability [59]. All grade C, derived, not trialled. |
 | ADHD and obesity | gaps P5 [G24] | Obesity 28.2% vs 16.4% (OR 1.55; 42 studies). People *medicated* for ADHD were not at higher risk. |
 | ADHD and eating disorders | gaps P5 [G25] | Any ED OR 3.82; binge-eating disorder (BED) OR 4.13; bulimia OR 5.71 (12 studies). |
-| ADHD and bariatric outcomes | gaps P5 [G26], [G27] | Adults on ADHD medicine lost as much weight as matched controls; adolescents with ADHD lost less and binge eating returned by 10 years. |
+| ADHD and bariatric outcomes | gaps P5 [G26], [G27] | Adults on ADHD medicine lost as much weight as matched controls. Adolescents with ADHD lost less at 2 and 5 years (not at 10 years, when drop-out was high: 56% vs 25%), and binge eating returned to pre-surgery levels by 10 years. (G27 wording corrected in review; same paper is also indexed as PMID 43108622.) |
 | Binge-eating screen and BED pathway | gaps S1; README §2 stage 0 | Self-identified ADHD triggers a binge-eating screen. Positive → regular-eating support, CBT-based self-help resources, GP or ED service, no deficit by default. Screen tool still open (BEDS-7 has validity, not accuracy, data). |
 | ADHD extras | gaps S9 | Regular-eating anchors over willpower; on stimulants, do not read low daytime appetite as success; check for evening rebound eating. Grade C. Methylphenidate appetite size "not retrieved" (gaps Unverified). |
 | Stimulant food rules | 11 J1–J4, rules 10–11 | Big breakfast before the dose, evening meal as it wears off; never present appetite loss as a benefit (J1, C). Under 18 on stimulants: no deficit, no weight-loss goal, growth checks at least every 6 months (J2; CHMP wording opened in verification/p-medicines.md). High-dose vitamin C around amphetamine doses (J3, C). Caffeine interaction unsourced (J4). Concerta label advises avoiding alcohol. |
@@ -37,6 +37,7 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 5. **Phones and compulsive use**: problematic smartphone use is common in young people with ADHD (H18f).
 6. **A needs-based map**: each ADHD adaptation is tied to a *need* that anyone can switch on, so ADHD is a shortcut, not a hard-coded category.
 7. Feature-by-feature changes, "must not" list, open questions and a premises table.
+8. **Added in review:** evening shift of intake on stimulants (H21, H22); stimulants cut intake without cutting felt hunger (H23); adults with ADHD tend to do worse in behavioural weight programmes, mainly through missed contact (H24–H27); stimulant misuse for weight as an eating-disorder signal (H28–H32).
 
 ---
 
@@ -44,7 +45,7 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 
 ### 1.1 Reward now beats reward later (delay discounting)
 
-- People with ADHD choose small immediate rewards over larger delayed ones more often than controls. Monetary delay discounting: d = 0.43 (25 case-control comparisons, n = 3,913), with little heterogeneity [H1]. A second meta-analysis (37 comparisons, n = 3,763) found small-to-medium effects; real rewards nearly doubled the odds of the impulsive choice compared with hypothetical ones [H2]. In children and teens: g = 0.47 (26 studies, n = 4,320) [H3]. Women with ADHD chose the immediate reward more often than men with ADHD [H4]. **Grade B** (consistent meta-analyses of lab tasks; lab money choices, not food).
+- People with ADHD choose small immediate rewards over larger delayed ones more often than controls. Monetary delay discounting: d = 0.43 (25 case-control comparisons, n = 3,913), with little heterogeneity [H1]. A second meta-analysis (37 comparisons, n = 3,763) found small-to-medium effects; in the simple-choice task only, real rewards nearly doubled the odds ratio for the ADHD group [H2]. ([H1] found no difference between real and hypothetical rewards, so this moderator is not settled.) In children and teens: g = 0.47 (26 studies, n = 4,320) [H3]. Women with ADHD chose the immediate reward more often than men with ADHD [H4]. **Grade B** (consistent meta-analyses of lab tasks; lab money choices, not food).
 - *What it means for Nouri.* Long-term payoffs ("in 10 years", "by summer") motivate less. Feedback has to land **now**: right after a log, the same day. (Inference, **C**.)
 
 ### 1.2 Time is hard to feel (time blindness)
@@ -56,19 +57,20 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 
 - A systematic review of 75 studies found moderate-strength evidence that ADHD goes with disordered eating, mostly **overeating**. Impulsivity linked consistently to overeating and bulimia [H7]. **Grade C** (observational).
 - In two samples (237 adults; 142 students), ADHD symptoms correlated with both binge/disinhibited **and** restrictive eating. Low mood mediated both. Low awareness of, and reliance on, hunger and fullness signals mediated the link between *inattention* and binge eating [H8]. **Grade C** (cross-sectional).
-- In Swedish twins (n = 1,575 teens), shared genes explained most of the link between ADHD symptoms and bulimic symptoms (girls: inattention–bulimia genetic correlation 0.54) [H20]. **Grade C.**
+- In Swedish twins (n = 1,575 teens), shared genes and each twin's own (unshared) environment together explained most of the link between ADHD symptoms and disordered eating. In girls, the inattention–bulimia genetic correlation was 0.54, and genes accounted for 67% of that link [H20]. **Grade C.**
 - An umbrella review of 22 meta-analyses rated the ADHD–eating-disorder link **low** certainty, ADHD–obesity **high**, ADHD–depression **moderate**, and suicide ideation **high** [H9]. **Grade C** (umbrella of observational meta-analyses).
 - *What it means.* The binge-eating screen for self-identified ADHD (gaps S1) stands. Restriction is also a risk, so the ADHD bundle must never become a "control your eating" tool. Gentle hunger and fullness check-ins tied to anchors fit the mechanism (C). Low mood should be watched (gaps S6).
 
 ### 1.4 Stimulants and appetite (new numbers)
 
-- **Children and teens, RCTs.** Methylphenidate raised the risk of decreased appetite: RR 3.66 (16 trials, n = 2,962); sleep problems RR 1.60. All 185 trials were high risk of bias [H10]. **Grade A** (Cochrane meta-analysis; very low-quality trials).
+- **Children and teens, RCTs.** Methylphenidate raised the risk of decreased appetite: RR 3.66 (16 trials, n = 2,962); sleep problems RR 1.60. All 185 trials were high risk of bias [H10]. **Grade A** (Cochrane meta-analysis; very low-quality trials). The 2023 update (PMID 36971690, abstract opened in review) keeps the conclusion that methylphenidate "may be associated" with decreased appetite, but its abstract gives no appetite RR; the 3.66 figure is from the 2015 version.
 - **Children and teens, cohort studies.** Decreased appetite in 31.1% (84 studies, n = 11,594); difficulty falling asleep 17.9% [H11]. **Grade C** (non-randomised; critical risk of bias).
-- **Adults.** Immediate-release methylphenidate: loss of appetite RR 1.77 (4 trials, 344 people). Harms were "poorly assessed and reported" [H12]. **Grade B** (Cochrane; small, high risk of bias).
+- **Adults.** Immediate-release methylphenidate: loss of appetite RR 1.77 (4 trials, 344 people). Harms were "poorly assessed and reported" [H12]. **Grade B** (downgraded from A: a Cochrane meta-analysis, but only 4 small trials, all at high risk of bias).
+- **Stimulants lower intake without lowering felt hunger.** In a crossover RCT in 14 adults, one dose of methylphenidate cut buffet energy intake by 11% and fat intake by 17%, although hunger before the meal was the same as on placebo [H23]. **Grade B** (one small lab RCT; single dose).
 - **Adults, tolerability.** Drop-out for side effects was higher than placebo for amphetamines (OR 3.26) and methylphenidate (OR 2.39) [H13]. Drop-out for side effects rose with dose: amphetamines above about 50 mg/day and methylphenidate above about 50 mg/day in adults [H14]. Appetite was not broken out in these abstracts. **Grade A** (network meta-analyses).
 - **Binge-eating disorder.** Lisdexamfetamine reduced binge days per week versus placebo by 1.35 and 1.66 in two phase 3 RCTs (n = 383 and 390) [H15]. **Grade B.** This matters for safety, not advice: a person may already be on it for BED. Nouri never suggests any medicine (0003 part 3).
-- **Evening rebound eating** (appetite returning strongly as the dose wears off): **no primary study was found** with the search terms used. It stays a clinical-practice idea (11 J1, gaps S9). **Unresearched.**
-- *What it means.* On stimulant days, daytime intake will often be low, and that is a side effect, not progress. Meal anchors before the dose and at wear-off (11 J1) are the right default. Nouri's low-intake alert (0003 part 4.4) must still fire; only its wording changes.
+- **Intake shifts to the evening.** Two reports from one Spanish clinic compared 3-day food records of children on extended-release methylphenidate with healthy controls (100 vs 100 [H21]; 100 vs 150 [H22]). Children on the medicine ate less at the mid-morning snack, lunch and afternoon snack, ate **more at supper**, ate the same at breakfast, and had lower total energy and many lower nutrient intakes. **Grade C** (cross-sectional, children, no untreated ADHD group). This is the first primary support found for the "evening catch-up" idea in 11 J1 and gaps S9. It shows a shift of intake to the evening. It does not show "rebound overeating" above normal needs, and there are no adult data.
+- *What it means.* On stimulant days, daytime intake will often be low, and that is a side effect, not progress. Meal anchors before the dose and at wear-off (11 J1) are the right default; [H21, H22] suggest breakfast and supper are the meals that survive. Because hunger may not drop even when intake does [H23], a hunger check alone will not catch under-eating on stimulant days; the logged intake matters. Nouri's low-intake alert (0003 part 4.4) must still fire; only the wording of ordinary "lighter day" feedback changes.
 
 ### 1.5 What helps ADHD, and what transfers to eating
 
@@ -76,7 +78,7 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 - **CBT for adults.** Cochrane (14 RCTs, n = 700): CBT beat waiting list on self-rated symptoms (SMD −0.84, moderate quality) and added to medicine (SMD −0.80, very low quality) [H17a]. A later meta-analysis (28 studies) found CBT also lowered depression and anxiety and raised self-esteem [H17b]. **Grade A** (low-quality trials). Adult ADHD CBT is largely organisation, planning and coping skills; Nouri can borrow its *structure* (external systems, small steps), not deliver therapy (05 S3).
 - **Implementation intentions ("If X, then I will Y").** In children (42 studies, n = 12,957): g = 0.31, with **stronger effects in children with ADHD** in some analyses [H18a]. **Grade B** for children. For adults with ADHD: no meta-analysis found. **C.** This supports 03 S1's if-then plans as a good fit for ADHD, not a poor one.
 - **Digital tools.** A 2026 scoping review of 133 studies on digital tools for adults with ADHD found mostly cognitive therapy or psychoeducation apps, cognitive training and diagnostic machine learning; it calls for adherence support and lived-experience design [H18b]. A review of tools for 16–25-year-olds (19 papers, n = 2,651) found co-produced tools were most acceptable; only psychoeducation showed some effect [H18c]. A CBT chatbot pilot RCT (n = 46, 4 weeks) cut adult ADHD symptoms versus a book; "empathic, friendly" was the best-liked feature and "unnatural flow" the worst [H18d]. **Grade C** (reviews of mostly small or feasibility studies; one pilot RCT).
-- **Gamified and "brain training" tools.** Game-based digital therapeutics improved inattention a little in children (SMD 0.28) and less than medicine [H18e]. **Grade A/B** for children; not about eating. Nouri should not add brain-training games.
+- **Gamified and "brain training" tools.** Game-based digital therapeutics improved inattention a little in children (SMD 0.28) and less than medicine [H18e]. **Grade A** (meta-analysis of RCTs) for children's attention only; not about eating. Nouri should not add brain-training games.
 
 ### 1.6 Diet and weight change in people with ADHD
 
@@ -84,7 +86,8 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 - In a Portuguese adolescent obesity clinic (n = 269; 53 with ADHD; 17 months), success rates were the same with and without ADHD (34.9% overall). In teens with ADHD, more physical activity predicted success and other psychopathology predicted failure [H19b]. **Grade C** (retrospective).
 - In a small family-based RCT in children with severe obesity, ADHD did not moderate the treatment effect [H19c]. **Grade C** (secondary analysis, n = 41).
 - Children with ADHD more often have "unhealthy" dietary patterns (OR 1.41; 14 observational studies) [H19d]. **Grade C.** Direction is unknown, and this is about children.
-- *What it means.* There is no evidence that people with ADHD *cannot* change. There is also no tested ADHD-specific diet programme. Nouri's general pathway (03) stays, with lower load and external structure. Every ADHD-specific threshold below is **grade C**.
+- **Adults: the picture is mixed, and leans worse for behavioural programmes** (added in review). A 2025 scoping review of 31 studies in adults with obesity found ADHD over-represented, and the 8 treatment studies noted **poorer outcomes from behavioural programmes and obesity medicines**, but similar weight loss after surgery [H25]. In one obesity clinic (n = 215, retrospective), patients with ADHD lost less: 2.6 vs 4.0 BMI units, and 2.9 vs 7.0 at BMI ≥ 40 [H24]. After bariatric surgery, adults screening positive for ADHD missed more follow-up visits (52.6% vs 24.3%) with no difference in BMI [H26], and ADHD symptoms did not change 12-month weight loss in a 2026 cohort (only 6 screened positive) [H27]. **Grade C** (scoping review of mostly observational studies; small retrospective and cohort studies).
+- *What it means.* People with ADHD can and do change, and teens in one clinic did as well as peers [H19b]. But adults in behavioural programmes tend to do somewhat worse, and the clearest problem is **staying in contact** (missed visits [H26]; drop-out in [G27]). That is exactly what Nouri's low-load, gap-forgiving design targets. There is no tested ADHD-specific diet programme. Nouri's general pathway (03) stays, with lower load and external structure. Every ADHD-specific threshold below is **grade C**.
 
 ### 1.7 Phones, reward loops and compulsive use
 
@@ -95,6 +98,12 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16). Sco
 
 - Choice impulsivity is clear in teens (g = 0.47) [H3]. Delay-aversion differences look smaller around puberty, a developmental transition, and larger outside it [H19e]. Time-perception problems are larger in younger people [H5]. **Grade B/C.**
 - Under-18 rules already apply: numbers off, no deficit, growth checks on stimulants (0003 part 5; 11 J2). Nothing new to add except the same low-load design.
+
+### 1.9 Stimulants as a weight tool: a safety signal, not advice (added in review)
+
+- **Misuse for weight control is a marker of eating-disorder risk.** In US college samples, 4.4% (n = 707) [H29] and nearly 12% (n = 705) [H30] reported using prescription stimulants to lose weight, often from friends. This went with vomiting, laxatives, diet pills or diuretics [H29], and with other unhealthy weight-control behaviour [H30]. Using them for appetite or weight was linked to more severe eating-disorder symptoms, over and above general misuse (n = 668) [H31]. **Grade C** (cross-sectional surveys).
+- **Studies that frame ADHD medicine as a weight treatment exist.** An uncontrolled clinic study treated newly diagnosed ADHD in 65 severely obese adults and reported −12.4% weight at about 15 months vs +2.8% in 13 people who did not take or stay on the medicine [H28]. A 2024 narrative review reports 1–2% weight loss with methylphenidate in adults with overweight and flags safety and long-term concerns [H32]. **Grade C** (uncontrolled; narrative review).
+- *What it means.* This is a safety point, not an option for Nouri. Nouri never suggests, starts or changes a medicine (0003 part 3). A user who says they take a stimulant **not as prescribed** or **to control appetite or weight** is showing an eating-disorder signal of the same kind as laxative or diuretic misuse (area 09 signals list). This file proposes adding it to that list (see §3 Safety links and §5); it does not change 0003 itself.
 
 ---
 
@@ -146,7 +155,7 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 - Feedback right after each log, short and visual (one line plus one icon or bar).
 - Numbers follow 0003 exactly. Self-identified ADHD alone does **not** force numbers off. A positive SCOFF or binge-eating screen, under-18 status or ED history does.
 - With numbers on, prefer ranges and weekly patterns over daily calorie totals (a lapse in one meal should not look like a failed day).
-- On stimulant days, a low-intake day is shown neutrally ("lighter day, common with your medicine; a solid dinner helps"), never praised.
+- On stimulant days, a low-intake day is shown neutrally ("lighter day, common with your medicine; a solid dinner helps"), never praised. This wording never replaces the 0003 part 4.4 low-intake check-in (see Safety links).
 
 ### Streaks and rings
 - Default ring "enough" = **3 of 7** for the ADHD bundle, with 5 of 7 as an optional stretch (gaps P2 resolution; 0012 open item).
@@ -156,7 +165,7 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 ### Lapse handling
 - Expect uneven days. Copy treats a lapse as "the plan didn't fit the day", then offers one tweak to the plan (04).
 - Look for the *setup* of impulsive eating: long gaps without food, skipped lunch on stimulant days, very late nights. The suggested fix is a regular-eating anchor, never "eat less next time" (gaps S1, S2).
-- The craving flow (03 S5) starts with the hunger check (gaps S2). Required here, because inattention goes with missed hunger cues [H8].
+- The craving flow (03 S5) starts with the hunger check (gaps S2). Required here, because inattention goes with missed hunger cues [H8]. On stimulant days, felt hunger can stay normal while intake falls [H23], so the check is paired with "when did you last eat?", not used alone.
 - Repeated "lost control" tags → the binge-eating screen and BED pathway (gaps S1), not a stricter plan.
 
 ### Welcome-back
@@ -173,7 +182,9 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 - The chat does not act as an ADHD coach or therapist (05 S3). It can point to ADHD psychoeducation and CBT as things a clinician offers [H16, H17a].
 
 ### Safety links
-- Self-identified ADHD → binge-eating screen at onboarding (gaps S1), alongside SCOFF (0003 part 4.1).
+- Self-identified ADHD → binge-eating screen at onboarding (gaps S1), alongside SCOFF (0003 part 4.1). 0003 already asks the binge-eating screen of everyone with a weight goal; the ADHD bundle adds it **even without a weight goal**.
+- **Stimulant misuse for weight** (proposed new red flag, [H29]–[H31]): if the person says they take a stimulant not as prescribed, someone else's stimulant, or a stimulant to curb appetite or lose weight, Nouri treats it like laxative or diuretic misuse: deficit advice pauses, numbers hide, the kind check-in and SCOFF re-screen run, and a GP or eating-disorder service is suggested (0003 part 4.4 flow). It never comments on the dose. Needs Daniel's decision before it joins the 0003 red-flag list.
+- The neutral "lighter day" wording (Feedback and numbers, above) is for ordinary days only. When the 0003 very-low-intake or rapid-loss trigger is met, the 0003 check-in runs instead, with no "common with your medicine" framing.
 - Stimulant reported → 11 J1–J4 and rules 10–11; under 18 → no deficit, growth-check reminder (11 J2).
 - Low-intake and rapid-loss alerts (0003 part 4.4) stay **on**. Stimulant appetite loss is a reason to check in, never a reason to mute.
 - Low mood: depression is moderately linked with ADHD [H9]; use gaps S6 and route to care. Suicide ideation is strongly linked [H9]: crisis contacts (area 11) must be one tap away in the chat, as for everyone.
@@ -194,13 +205,14 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 9. **No brain-training games or "focus" supplements** pitched by Nouri. Not Nouri's job, and game-based tools give small effects on attention only [H18e].
 10. **Do not mute safety alerts** because "low intake is normal on stimulants".
 11. **Do not label the person** in copy ("as someone with ADHD, you…"). Talk about the need ("short check-ins", "event reminders").
+12. **Never present ADHD medicine as a weight tool**, even though studies on it exist [H28], [H32]. Stimulant use for appetite or weight is treated as a safety signal (§1.9), not a strategy.
 
 ---
 
 ## 5. Open questions
 
 1. **No ADHD-specific diet or weight trial exists** (searches above). Nouri's ADHD bundle will be the first test. Should Nouri track the bundle's effect (05 equity measures already split by ADHD flag)?
-2. **Evening rebound eating on stimulants:** no primary evidence found. Needs a targeted search (e.g. "methylphenidate food intake evening") or a clinician's view.
+2. **Evening rebound eating on stimulants:** partly answered in review. Children on extended-release methylphenidate eat more at supper and less at midday [H21], [H22]. No adult data, and no evidence of eating *above* needs in the evening. A clinician's view is still useful.
 3. **Stimulant appetite in adults** beyond immediate-release methylphenidate: Cortese 2018 [H13] and its supplement probably hold adverse-event rates by drug; not opened.
 4. **Late chronotype and sleep in ADHD:** the umbrella review [H9] rates sleep links as low to very low certainty. Is "quiet hours follow sleep" enough?
 5. **Prospective memory** (remembering to do a planned thing) in adults with ADHD: no meta-analysis found with the terms used. It would ground the "more external reminders" rule better than the current derivation.
@@ -209,6 +221,8 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 8. **Teens 16–17 with ADHD and stimulants:** Nouri already blocks deficits; should the ADHD bundle default on for them when they report ADHD?
 9. **Caffeine with stimulants** (11 J4) is still unsourced.
 10. **Romanian ADHD services** to point to: not researched.
+11. **Stimulant misuse as a red flag** (§1.9): should Daniel add "stimulants taken not as prescribed or for appetite/weight" to the 0003 / area 09 eating-disorder signals? Recommended yes (C).
+12. **Adults with ADHD do worse in behavioural weight programmes** in some studies [H24], [H25]. Is it adherence (missed contact) or the programme itself? No trial separates these.
 
 ---
 
@@ -228,7 +242,11 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 | Decreased appetite in ~31% on methylphenidate (children, cohorts) | [H11] (abstract) | verified (critical risk of bias) |
 | IR methylphenidate raises appetite loss RR 1.77 (adults) | [H12] (abstract) | verified (4 small trials) |
 | Side-effect drop-out higher with stimulants in adults, dose-related | [H13], [H14] (abstracts) | verified; appetite not separated |
-| Evening rebound eating on stimulants | 11 J1, gaps S9 | unresearched (no primary study found) |
+| Intake shifts to supper on stimulants (children) | [H21], [H22] (abstracts) | verified (cross-sectional, children); adults unresearched; "overeating above needs" unresearched |
+| Methylphenidate cuts intake without cutting felt hunger | [H23] (abstract) | verified (n = 14, single dose) |
+| Adults with ADHD do worse in behavioural weight programmes | [H24], [H25] (abstracts) | verified as association (retrospective, scoping review); cause unresearched |
+| ADHD goes with missed follow-up after bariatric surgery | [H26] (abstract) | verified (n = 60, cross-sectional) |
+| Stimulant misuse for weight marks ED risk | [H29], [H30], [H31] (abstracts) | verified (US student surveys) |
 | Lisdexamfetamine reduces binge days in BED | [H15] (abstract) | verified (relevant to safety only) |
 | CBT, psychoeducation, mindfulness help adult ADHD (clinician-rated) | [H16], [H17a], [H17b] (abstracts) | verified (low quality) |
 | If-then plans work, maybe more, in children with ADHD | [H18a] (abstract) | verified (children); adults unresearched |
@@ -237,6 +255,7 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 | Problematic phone use is common in young people with ADHD | [H18f] (abstract) | verified (mostly self-report) |
 | No ADHD-specific diet/weight RCT exists | PubMed searches (this file) | secondary (absence of evidence from two searches) |
 | Teens with ADHD can do as well in obesity care | [H19b] (abstract), [H19c] (abstract) | verified (retrospective; small RCT subgroup) |
+| Stimulant misuse should join the 0003 red-flag list | design, from [H29]–[H31] | unresearched (proposal; needs Daniel) |
 | ADHD bundle adaptations (3/7 ring, ≤3 event reminders, no day counts, 1–3-day plans) help | none | unresearched (grade C design choices) |
 | Storing need toggles instead of diagnosis is enough for the features | design | unresearched (privacy choice, 0003 part 6) |
 | Adults with ADHD want ADHD-friendly app usability | 05 [59] | secondary (existing file) |
@@ -254,7 +273,7 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 - [H7] Kaisari P, et al. ADHD and disordered eating behaviour: a systematic review and a framework for future research. Clin Psychol Rev 2017;53:109–121. PMID 28334570. doi:10.1016/j.cpr.2017.03.002
 - [H8] Kaisari P, et al. Associations between core symptoms of ADHD and both binge and restrictive eating. Front Psychiatry 2018;9:103. PMID 29651258. doi:10.3389/fpsyt.2018.00103
 - [H9] Kang et al. Comorbid health conditions in people with ADHD: an umbrella review of systematic reviews and meta-analyses. Asian J Psychiatr 2024. PMID 39003821. doi:10.1016/j.ajp.2024.104135
-- [H10] Storebø OJ, et al. Methylphenidate for children and adolescents with ADHD. Cochrane Database Syst Rev 2015;(11):CD009885. PMID 26599576. doi:10.1002/14651858.CD009885.pub2 (updated 2023, PMID 36971690, not opened)
+- [H10] Storebø OJ, et al. Methylphenidate for children and adolescents with ADHD. Cochrane Database Syst Rev 2015;(11):CD009885. PMID 26599576. doi:10.1002/14651858.CD009885.pub2 (updated 2023, PMID 36971690; abstract opened in review, full text not opened)
 - [H11] Storebø OJ, et al. Methylphenidate for ADHD in children and adolescents: assessment of adverse events in non-randomised studies. Cochrane Database Syst Rev 2018;5:CD012069. PMID 29744873. doi:10.1002/14651858.CD012069.pub2
 - [H12] Cândido RCF, et al. Immediate-release methylphenidate for ADHD in adults. Cochrane Database Syst Rev 2021;1:CD013011. PMID 33460048. doi:10.1002/14651858.CD013011.pub2
 - [H13] Cortese S, et al. Comparative efficacy and tolerability of medications for ADHD in children, adolescents, and adults: a systematic review and network meta-analysis. Lancet Psychiatry 2018;5(9):727–738. PMID 30097390. doi:10.1016/S2215-0366(18)30269-4
@@ -276,7 +295,46 @@ All grades below are **C** (design inference from the mechanisms above), unless 
 - [H19d] Del-Ponte B, et al. Dietary patterns and ADHD: a systematic review and meta-analysis. J Affect Disord 2019;252:160–173. PMID 30986731. doi:10.1016/j.jad.2019.04.061
 - [H19e] Pauli-Pott U, Becker K. Time windows matter in ADHD-related developing neuropsychological basic deficits: a comprehensive review and meta-regression analysis. Neurosci Biobehav Rev 2015;55:165–172. PMID 25956255. doi:10.1016/j.neubiorev.2015.04.011
 - [H20] Yilmaz Z, et al. Associations between ADHD symptom dimensions and disordered eating symptoms in adolescence: a population-based twin study. Behav Genet 2023;53(2):143–153. PMID 36484893. doi:10.1007/s10519-022-10128-5
+- [H21] Durá-Travé T, Gallinas-Victoriano F. Caloric and nutrient intake in children with ADHD treated with extended-release methylphenidate: analysis of a cross-sectional nutrition survey. JRSM Open 2014;5(2). PMID 25057372. doi:10.1177/2042533313517690 (added in review)
+- [H22] Durá Travé T, et al. [Dietary patterns in patients with ADHD]. An Pediatr (Barc) 2014;80(4):206–213. PMID 23830679. doi:10.1016/j.anpedi.2013.05.013 (Spanish; English abstract; added in review)
+- [H23] Goldfield GS, et al. Methylphenidate reduces energy intake and dietary fat intake in adults: a mechanism of reduced reinforcing value of food? Am J Clin Nutr 2007;86(2):308–315. PMID 17684199. doi:10.1093/ajcn/86.2.308 (added in review)
+- [H24] Altfas JR. Prevalence of ADHD among adults in obesity treatment. BMC Psychiatry 2002;2:9. PMID 12227832. doi:10.1186/1471-244x-2-9 (added in review)
+- [H25] Makin et al. Autism, ADHD, and their traits in adults with obesity: a scoping review. Nutrients 2025;17(5):787. PMID 40077657. doi:10.3390/nu17050787 (added in review)
+- [H26] Nicolau J, et al. Are subjects with criteria for adult ADHD doing worse after bariatric surgery? A case-control study. Nutr Hosp 2014;31(3):1052–1058. PMID 25726192. doi:10.3305/nh.2015.31.3.8089 (added in review)
+- [H27] Yergeau et al. A longitudinal investigation of eating behavior, ADHD, and weight loss outcomes following bariatric surgery. Surg Obes Relat Dis 2026. PMID 42660782. doi:10.1016/j.soard.2026.07.011 (added in review)
+- [H28] Levy LD, et al. Treatment of refractory obesity in severely obese adults following management of newly diagnosed ADHD. Int J Obes 2009;33(3):326–334. PMID 19223848. doi:10.1038/ijo.2009.5 (added in review)
+- [H29] Jeffers AJ, Benotsch EG. Non-medical use of prescription stimulants for weight loss, disordered eating, and body image. Eat Behav 2014;15(3):414–418. PMID 25064292. doi:10.1016/j.eatbeh.2014.04.019 (added in review)
+- [H30] Jeffers A, et al. Misuse of prescription stimulants for weight loss, psychosocial variables, and eating disordered behaviors. Appetite 2013;65:8–13. PMID 23376413. doi:10.1016/j.appet.2013.01.008 (added in review)
+- [H31] Kilwein TM, et al. Nonmedical prescription stimulant use for suppressing appetite and controlling body weight is uniquely associated with more severe eating disorder symptomatology. Int J Eat Disord 2016;49(8):813–816. PMID 27062163. doi:10.1002/eat.22534 (added in review)
+- [H32] Vedrenne-Gutiérrez F, et al. Methylphenidate can help reduce weight, appetite, and food intake: a narrative review of adults' anthropometric changes and feeding behaviors. Front Nutr 2024;11:1497772. PMID 39677498. doi:10.3389/fnut.2024.1497772 (added in review)
 
-**Searched, not found (December 2026):** an RCT of a diet or weight programme for adults with ADHD; a primary study of evening rebound eating on stimulants; a meta-analysis of prospective memory in adult ADHD; a meta-analysis of chronotype in ADHD; an RCT of an ADHD self-management app with eating outcomes.
+**Searched, not found (December 2026):** an RCT of a diet or weight programme for adults with ADHD (re-searched in review: "attention deficit hyperactivity behavioral weight loss adults outcome", none); adult data on evening eating on stimulants (children only, [H21], [H22]); a meta-analysis of prospective memory in ADHD (re-searched in review, none); a meta-analysis of chronotype or circadian delay in ADHD (re-searched in review, none); a meta-analysis of food addiction in ADHD (searched in review, none); an RCT of an ADHD self-management app with eating outcomes.
 
-**Not opened:** full texts of all the above; Cortese 2018 supplementary adverse-event tables; the 2023 Cochrane update of [H10] (PMID 36971690); the World Federation of ADHD consensus statement (Faraone 2021, PMID 33549739), seen in search results only.
+**Not opened:** full texts of all the above; Cortese 2018 supplementary adverse-event tables; the 2023 Cochrane update of [H10] (PMID 36971690) beyond its abstract; the World Federation of ADHD consensus statement (Faraone 2021, PMID 33549739), seen in search results only.
+
+---
+
+## Review (independent verification, 2026-12-16)
+
+**Method.** All 31 cited PMIDs for [H1]–[H20] were re-opened on PubMed (abstracts; no full texts) and each claim was checked against its abstract and against the grading rules in `research/behaviour/README.md`. The "Already covered" rows were spot-checked against `gaps.md`, `05-motivation-coaching-ethics.md` and `areas/11`. Every rule was checked against 0003. New searches covered the gaps the file itself named. No personal data was sent to any outside service.
+
+**Citations.** All PMIDs exist and match the stated paper, authors, journal and year. No fabricated references. Numbers in the file match the abstracts (d = 0.43; g = 0.47; g = 0.688; RR 3.66; 31.1% of 11,594; RR 1.77 in 344; OR 3.26 and 2.39; 50 mg/day thresholds; −1.35 and −1.66 binge days; SMD −0.76/−0.79/−0.77; SMD −0.84 and −0.80; g = 0.31; SMD 0.28; 42.7%, OR 3.06/4.77/3.07; OR 1.41; 34.9%).
+
+**Corrected in place.**
+1. [H2]: the "real rewards nearly double the odds" moderator holds only for the simple-choice task, and [H1] found no real-vs-hypothetical difference. Now stated.
+2. [H20]: "shared genes explained most of the link" overstated it; the abstract credits additive genes *and* unique environment. Reworded, with the 67% figure.
+3. [G27] row: adolescents lost less at 2 and 5 years, not at 10 (high drop-out). Reworded.
+4. [H12] grade B now marked as a downgrade from A, to match the README rule that meta-analyses of RCTs are A. [H18e] "A/B" made A (children's attention only).
+5. [H10]: noted that the 2023 update abstract gives no appetite RR.
+6. §1.6 said "no evidence that people with ADHD cannot change". That stays true, but it left out adult evidence that behavioural programmes do worse ([H24], [H25]) and that missed contact is the clearest problem ([H26]). Added.
+
+**Important evidence the file missed (now added).**
+- Children on extended-release methylphenidate shift intake to supper and eat less at midday ([H21], [H22]). This partly answers the file's own open question on evening eating (C).
+- Methylphenidate cuts intake without cutting felt hunger ([H23], small RCT). So the hunger check cannot be the only guard against under-eating on stimulant days (B).
+- Stimulant misuse for weight is common in students and marks more severe eating-disorder symptoms ([H29]–[H31], C). ADHD medicine has been studied as a weight treatment ([H28], [H32], C). Both are now safety points, not options.
+
+**Safety (0003).** No rule in the file loosens 0003. Numbers-off rules, under-18 rules, the "never touch medicines" line and the 4.4 alerts are all kept. Three tightenings were made: (a) the neutral "lighter day on your medicine" copy can never replace the 0003 low-intake check-in; (b) the binge-eating screen is clarified as on top of 0003's screen for weight goals, not instead of it; (c) a proposed new red flag for stimulant misuse for weight, routed through the existing 0003 part 4.4 flow. Item (c) is a proposal for Daniel, not a change to 0003.
+
+**Still open.** No adult data on stimulant meal timing. No prospective-memory, chronotype or food-addiction meta-analysis found for ADHD. No ADHD-specific diet or weight RCT exists. All bundle thresholds (3 of 7 ring, up to 3 event reminders, 1–3-day plans) remain grade C design choices.
+
+**Verdict: sound after fixes.** The mechanisms (delay discounting, time perception) and stimulant-appetite numbers are accurately cited and graded. The needs-based model fits Daniel's "no hard-coded categories" goal. The main weaknesses were one optimistic reading of weight-change evidence and a missing stimulant-misuse safety signal; both are fixed.

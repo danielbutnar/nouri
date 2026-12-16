@@ -87,11 +87,7 @@ abstract final class NouriColors {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: [0.28, 0.58, 1],
-    colors: [
-      Color.fromRGBO(37, 29, 23, 0),
-      Color.fromRGBO(37, 29, 23, 0.6),
-      Color.fromRGBO(37, 29, 23, 0.92),
-    ],
+    colors: [Color.fromRGBO(37, 29, 23, 0), Color.fromRGBO(37, 29, 23, 0.6), Color.fromRGBO(37, 29, 23, 0.92)],
   );
 
   /// Card picture shade (Household "Tonight's pot").
@@ -169,11 +165,8 @@ abstract final class NouriRadius {
 /// Shadows. CSS `box-shadow` blur is converted so the Gaussian matches the
 /// browser's (sigma = blur / 2), not Flutter's default radius-to-sigma mapping.
 abstract final class NouriShadows {
-  static BoxShadow css(double y, double blur, Color color) => BoxShadow(
-        offset: Offset(0, y),
-        blurRadius: math.max(0, (blur / 2 - 0.5) / 0.57735),
-        color: color,
-      );
+  static BoxShadow css(double y, double blur, Color color) =>
+      BoxShadow(offset: Offset(0, y), blurRadius: math.max(0, (blur / 2 - 0.5) / 0.57735), color: color);
 
   /// "Tell Nouri" bar: 0 8px 24px rgba(37,29,23,0.22).
   static final tellBar = [css(8, 24, const Color.fromRGBO(37, 29, 23, 0.22))];
@@ -215,8 +208,7 @@ abstract final class NouriDurations {
 /// Safe-area insets with the mockup's iPhone values as the minimum, so the
 /// layout is the same in a desktop browser and on the phone.
 abstract final class NouriInsets {
-  static double top(BuildContext context) =>
-      math.max(MediaQuery.viewPaddingOf(context).top, NouriSize.statusBar);
+  static double top(BuildContext context) => math.max(MediaQuery.viewPaddingOf(context).top, NouriSize.statusBar);
 
   static double bottom(BuildContext context) =>
       math.max(MediaQuery.viewPaddingOf(context).bottom, NouriSize.homeIndicator);

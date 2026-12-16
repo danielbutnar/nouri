@@ -11,8 +11,7 @@ class PackChoice {
 }
 
 /// The amount still missing: [need] minus [atHome], never below zero.
-Amount missingAmount(Amount need, Amount? atHome) =>
-    throw UnimplementedError('TODO(shop): missingAmount');
+Amount missingAmount(Amount need, Amount? atHome) => throw UnimplementedError('TODO(shop): missingAmount');
 
 /// The cheapest whole packs in [store] that cover what [line] is missing,
 /// or null when home already covers it. Set [useHome] to false when the user
@@ -21,10 +20,8 @@ PackChoice? choosePacks(ShoppingLine line, Store store, {bool useHome = true}) =
     throw UnimplementedError('TODO(shop): choosePacks');
 
 /// The till price of [choice] in [store], in bani.
-int linePriceBani(PackChoice choice, Store store) =>
-    throw UnimplementedError('TODO(shop): linePriceBani');
+int linePriceBani(PackChoice choice, Store store) => throw UnimplementedError('TODO(shop): linePriceBani');
 
 /// Sum of the line prices in bani: the total at the till, or, given only the
 /// lines not yet in the basket, the amount left to buy.
-int totalBani(Iterable<int> linePrices) =>
-    throw UnimplementedError('TODO(shop): totalBani');
+int totalBani(Iterable<int> linePrices) => throw UnimplementedError('TODO(shop): totalBani');
