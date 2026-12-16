@@ -71,6 +71,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 
 | Date | Direction | Quote | Recorded in |
 |---|---|---|---|
+| 2026-12-16 | Phase sessions run in **ultracode** mode too (most exhaustive and correct result; token cost no constraint; workflows with adversarial verification). | "you can also start the other phases in ultra code as well." | TASK.md "Parallel phases" |
 | 2026-12-16 | **Claude is never a co-author in this project:** no `Co-Authored-By: Claude …` line in commits or pull requests, overriding any session default. | "for this project, I don't want to have Claude as co-author." | CLAUDE.md |
 | 2026-12-16 | **Also remove the co-author line from all earlier commits** (rewrite history of `main` and every branch, then force-push). Timing: once, after all parallel phases are merged, so the running phase sessions aren't broken. Approved by Daniel. | "Rewrite old commits too" | TASK.md "Parallel phases" (final step) |
 | 2026-12-16 | The `Claude-Session:` link line stays in commits **for now**, so the work can be coordinated on GitHub. In the same final history rewrite, remove it from every commit too. | "it's fine for the moment … I want you to properly coordinate everything on GitHub, but then we will remove it at the end." | TASK.md "Parallel phases" (final step) |

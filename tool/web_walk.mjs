@@ -157,12 +157,14 @@ const walk = [
   ['swap', (w) => w.tap('Swap', { exact: true }), ['Pui cu orez'], { back: true }],
   ['plan-swapped', (w) => w.tap('Pui cu orez'), ['DINNER · 19:00 Pui cu orez']],
   ['recipe', (w) => w.tap('DINNER · 19:00 Pui cu orez'), ['EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez', 'Start cooking'], { back: true }],
-  ['recipe-5-servings', async (w) => {
+  // The pot is 3 servings for the demo household, 1 for a person on their own.
+  ['recipe-more-servings', async (w) => {
+    await w.expect(demo ? 'Household pot: you 1,5 · Ana 1 · Mihai 0,5' : 'Cooking for you: 1 portion');
     await w.tap('More servings');
     await w.tap('More servings');
     await w.scroll(300);
-  }, ['5 servings'], { back: true }],
-  ['cook', (w) => w.tap('Start cooking'), ['PUI CU OREZ · 5 SERVINGS', 'Next step'], { back: true }],
+  }, [demo ? '5 servings' : '3 servings'], { back: true }],
+  ['cook', (w) => w.tap('Start cooking'), [`PUI CU OREZ · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {
     await w.tap('Close cooking mode');
@@ -551,6 +553,8 @@ try {
   }
   const { defaultBrowserType: _, ...profile } = device;
   const context = await browser.newContext(profile);
+  // The copy buttons write to the clipboard, as a phone allows after a tap.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await context.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
   const page = await context.newPage();
   currentPage = page;

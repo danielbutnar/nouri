@@ -479,6 +479,19 @@ void main() {
       expect(json['recordCount'], records.length);
     });
 
+    testWidgets('a refused copy says so and keeps the sheet open', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'copy_fail');
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await _open(tester, Routes.me);
+      await _tap(tester, find.text('Export my data'));
+      await _tap(tester, find.text('Copy all as text'));
+      expect(_toast("This phone didn't allow the copy. Download the file instead."), findsOneWidget);
+      expect(find.text('Download the file'), findsOneWidget);
+    });
+
     testWidgets('a phone that cannot save the file says so and keeps the sheet open', (tester) async {
       await _open(tester, Routes.me, overrides: [fileSaverProvider.overrideWithValue((name, text) async => false)]);
       await _tap(tester, find.text('Export my data'));
