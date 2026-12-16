@@ -1,19 +1,27 @@
 # 0008. Recipes
 
-- **Status:** Accepted (2026-12-16); **under review**: the basis "no licensed recipe dataset exists" was never actually researched (Daniel spotted it). Search running: research/recipes/.
+- **Status:** Accepted (2026-12-16); **under review**. The basis "no licensed recipe dataset exists" was never researched (Daniel spotted it). Searched on 2026-12-16 (research/recipes/README.md). The core decision holds, the basis is corrected below, and one question for Daniel is open (the share-alike lane).
 - **Depends on:** 0002 (Romania first; Orthodox fasting; cost core), 0004 (files, checked automatically), 0006 (food data)
 
 ## What we are deciding
 Where recipes come from, how many there are at launch, and how they connect to the safety rules. In v1, 5,931 generated recipes felt like near-copies.
 
 ## Decision (Daniel, on the recommendations)
-1. **Curated recipes, written in-house.** Real dishes, written properly: ingredients in grams (with household measures), real steps with timers, both languages (RO and EN). Romanian staples and fast-day (*de post*) versions first, then everyday European dishes. The research said no licensed recipe dataset was found (§7.2), but no area actually searched for one; being checked in research/recipes/. User-added recipes and open-licence sources are left for later.
+1. **Curated recipes, written in-house.** Real dishes, written properly: ingredients in grams (with household measures), real steps with timers, both languages (RO and EN). Romanian staples and fast-day (*de post*) versions first, then everyday European dishes. **Corrected basis (research/recipes/, verified):** openly licensed recipe data exists, but it is small, mostly English and share-alike (CC BY-SA 4.0): UniTools has 501 recipes, 8 of them Romanian or Moldovan; English Wikibooks has about 3,900 pages, about 6 of them Romanian. The large datasets (RecipeNLG, Recipe1M, Food.com) are research-only or scraped, and the only Romanian set (`recipes-ro`) was scraped from a blog. No open, gram-based Romanian set exists, so writing our own is still the only route to Romanian staples, *de post* versions, grams and RO+EN. EU and Romanian law very likely leave the dish and method free; the wording, photos and any substantial part of a recipe database are protected. Rules: write in our own words and quantities; the reviewer checks that no text is copied from a known source; nothing research-only, non-commercial (NC) or scraped goes into the repo. Wikidata (CC0) is used as the checklist of real Romanian dishes. User-added recipes are left for later.
 2. **About 150 recipes at launch**, enough for varied weekly plans across breakfasts, lunches, dinners and snacks, including fast-day versions. The collection grows steadily after launch. Quality comes before quantity.
 3. **Every recipe is tagged for the safety rules, and the tags are computed and checked:**
    - computed from ingredients (0006): nutrients per serving, EU 14 allergens, gluten-free status, potassium and vitamin K bands, tyramine flag, cost per serving (estimated Romanian prices);
    - set by hand where they can't be computed: fast-day type (strict / oil allowed / fish allowed), pregnancy-safe (e.g. no raw egg, unpasteurised cheese or liver), meal type, cooking time, equipment;
    - checked automatically on every change (schema, every ingredient exists in the food data, hand-set tags consistent with ingredients: e.g. a recipe tagged "strict fast" with dairy fails the build).
 4. **Review:** Claude writes each recipe; an independent reviewer agent checks it (culinary sense, quantities, steps, translations, tags) before it ships (0002 #13).
+
+## Premises
+| Premise | Source | Status |
+|---|---|---|
+| No open Romanian, gram-based recipe set with a clear licence exists | research/recipes/a, b + independent check | verified (searched; ro.wikibooks size unconfirmed, host blocked) |
+| Open sets are small and share-alike | UniTools LICENSE/README, Wikibooks footer | verified |
+| Dish and method are not protected; wording and databases are | Law 8/1996 Art. 9(a); Directive 96/9/EC Art. 3, 7; CJEU Infopaq | secondary (no court has ruled on recipes) |
+| ~150 recipes are enough for varied weekly plans | design estimate | unresearched (checked when the planner is built) |
 
 ## Consequences
 - Recipes are files in the repo (like `knowledge/`), compiled into the app at build time with the food data.
