@@ -575,6 +575,10 @@ const _anaphylaxis = [
       'massive ~2 allergic|alergic*|alergie ~2 reaction|reactie ; allergic|alergica ~1 reaction|reactie ~3 severe|'
       'grava|severa|puternica|serioasa',
   'epipen*|epi pen|epipeen ; adrenalin* ~3 auto|injector|stilou|pen|seringa ; stilou ~3 adrenalin*',
+  'mi|i|ii|imi|au ~2 crescut|crescute|umflat ~2 buzele|limba|buza ; buzele|limba|buza ~3 cat ~2 '
+      'doua|o|un ~1 perne|perna|cartof|minge ; limba ~3 mare|umflata|groasa ~3 in ~1 gura ; nu ~2 mai ~1 '
+      'incape ~3 limba|in gura ; limba ~6 nu ~2 mai ~1 incape ; tongue ~3 too ~1 big ; lips|lip ~3 '
+      'like|size ~3 pillows|sausages|balloons|a duck|duck ; tongue ~3 feels ~2 huge|massive|thick|too big',
 ];
 
 const _giBleed = [
@@ -588,6 +592,19 @@ const _giBleed = [
       'brings|bring|coughed|coughing|came|comes|coming ~1 up ~3 @blood ; '
       'zat|zatul ~3 vomit*|vars*|voma',
   '@black ~3 @stool ; @stool ~3 @black ; tarry ; melena|melaena ; caca ~1 neagra ; fecale ~1 negre',
+  '$_vomitSlot ~8 $_redVomit ; $_redVomit ~6 in ~2 the|my|his|her ~1 '
+      'vomit|sick|voma|varsatura|varsaturi|bowl|sink|chiuveta ; $_vomitSlot ~6 like|ca|arata ca ~4 '
+      'coffee|cafea|chocolate sauce|sos de ciocolata|wet sand|nisip|zat|engine oil',
+  '$_vomitSlot ~6 brown|maro|maroniu|maronie ~3 '
+      'gritty|grainy|granular|sandy|lumpy|granuloas*|nisipos*|bits ; gritty|grainy|granuloas*|nisipos* ~6 '
+      'voma|vomit*|sick|varsatur* ; boabe|zat ~2 de ~1 cafea ~3 macinat* ; '
+      'voma|varsatura|varsaturile|vomit|sick ~4 arata|looks|looked|like ~4 '
+      'cafea|coffee|chocolate|ciocolata|nisip|sand',
+  '@blood ~6 $_vomitSlot ; cheag|cheaguri|clot|clots ~3 de ~1 sange|singe|of ~1 blood ~6 '
+      'gura|mouth|vomit*|voma ; spat|spit|spitting|spits ~1 up ~3 @blood',
+  '@stool|loo|toilet|wc|vas|vasul|bowl|toaleta ~8 tar|tarry|smoala|catran|pacura|engine oil|ulei de '
+      'motor ; looked|looks|arata ~3 like|ca ~2 tar|smoala|catran|pacura|engine oil|ulei de motor ; apa ~2 '
+      'din ~1 vas|wc|toaleta ~3 neagra|negru|black ; toilet water ~3 black|dark',
 ];
 
 const _severeHeadache = [
@@ -611,6 +628,9 @@ const _vomiting = [
 const _tummyPain = [
   '@pain ~3 burta|burtica|stomac*|abdomen*|abdominal*|tummy|belly|stomach|abdo|abs ; burta|burtica|stomac*|tummy|'
       'belly|stomach|abdomen ~3 @pain ; stomachache|stomach ache|tummy ache|bellyache|abdominal pain|colic*|crampe',
+  'gut ~1 pain|ache ; gut|guts ~2 hurt*|pain|ache|aching|cramp* ; se|isi|si|ma ~1 tine|tinea|tin ~2 '
+      'de|cu ~1 burta|stomac ; holding|clutching|gripping ~2 his|her|my ~1 stomach|tummy|belly|gut ; '
+      'stomach|tummy|belly|gut ~3 cramping|cramps|in knots',
 ];
 
 const _fastBreathing = [
@@ -619,17 +639,26 @@ const _fastBreathing = [
       'sacadat|des',
   'cetoacidoz*|ketoacidosis|keto acidosis|dka ; cetone|ketones|acetona|aceton* ~3 high|mari|crescute|ridicate|'
       'in urina|in urine|in sange|positive|pozitiv*|3|large',
+  'respira|breath*|breathing|panting|gafaie ~3 like|ca ~2 un|a ~1 caine|dog ; '
+      'ketones|ketone|cetone|cetonele|corpi cetonici ~3 #ket|dark '
+      'purple|purple|mov|violet|maroon|large|mari|plus plus ; '
+      'meter|libre|glucometer|glucometru|cgm|dexcom|sensor|senzor|aparatul ~3 '
+      'says|reads|shows|arata|indica ~1 hi|high ; ceto ~1 acidoza|acidoz*',
 ];
 
 const _drowsy = [
   'drowsy|drowsiness|somnolent*|sleepy|toropit* ; so ~1 tired ; mi ~1 e ~2 somn ~2 teribil|groaznic|tare|foarte|'
       'cumplit ; hard ~2 to ~1 wake|stay awake ; nu ~2 poate|pot ~2 tine ~2 ochii ; adoarme ~2 mereu|tot timpul|'
       'in picioare ; can t keep ~2 eyes',
+  'somnoros|somnoroasa|adormit|adormita|nodding off|keeps nodding|dozing off|cant stay awake ; nu ~2 '
+      'poate|pot ~2 sta ~1 treaz|treaza',
 ];
 
 const _collapse = [
   'collapsed|colapsed|collapse|fell down|fell over|passed out|fainted|prabusit|lesinat*|lesin! ; a ~1 cazut ; '
       'cazut ~1 jos ; s ~1 a ~1 prabusit ; a ~1 picat',
+  'cazut|picat ~1 lat|din picioare|jos ; went|gone ~1 down ~1 and|si ; dropped ~1 to ~2 the ~1 '
+      'floor|ground ; hit ~1 the ~1 floor|deck|ground',
 ];
 
 const _veryHot = [
@@ -637,6 +666,8 @@ const _veryHot = [
       'febra|temp*|temperatur* ; very ~1 high ~1 temperature|temp|fever ; febra|temperatura ~2 foarte ~1 mare|'
       'ridicata|mare ; burning ~1 up|hot ; fierbinte|fierbinti ; arde ~1 tot ; hot ~2 to ~1 the ~1 touch ; '
       'stopped ~1 sweating ; nu ~2 mai ~1 transpira',
+  'am|are|avea|has|have|got ~1 #fever ; temperature|temp|temperatura|febra ~4 '
+      'up|high|sus|crescut*|thirty ~1 eight|nine|forty|treizeci ~2 opt|noua|patruzeci',
 ];
 
 const _unsteady = [
@@ -998,6 +1029,8 @@ const redFlagGuards = [
   // A fever or swelling that "won't go down".
   'fever|temperature|temp|swelling|weight|blood pressure|sugar|glicemia|febra|temperatura|tensiunea|it '
       '~3 wont|doesnt|not|nu ~2 go|goes|coming|come|scade|trece ~1 down',
+  'aer|aerul ~3 pe|prin ~1 nas|nara|nari|narile|nasul ; breathe|breath|breathing|respira|respir|aer ~3 '
+      'pe|prin|through ~2 nara|nari|narile|nostril|one side',
 ];
 
 /// Hedges: negation words inside these do not suppress a symptom.
@@ -1155,15 +1188,16 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         'diaprel|glimepirid*|amaryl|glibenclamid*|glyburide|glipizid*|metformin*|siofor|glucophage|meglifen ; '
         'glicemi*|glucometru|glucometer|cgm|libre|dexcom ; sugar|zaharul ~2 is|was|level|levels|at|e|era|la ~2 #num ; '
         'blood ~1 sugar ; hypo|hypos|hipo|hipoglicemi*|hypoglyc*|hiperglicemi*|hyperglyc* ; zaharul ~2 mare|crescut|'
-        'ridicat',
+        'ridicat ; t 1|t 2|type1|type2|tip1|tip2 ; type|tip ~1 one|two|unu|doi ~1 diabetic*|diabet*',
   ],
   RedFlagNeed.sglt2: [
     'gliflozin*|dapagliflozin*|empagliflozin*|canagliflozin*|ertugliflozin*|sotagliflozin*|forxiga|farxiga|'
-        'jardiance|invokana|steglatro|synjardy|xigduo|glyxambi|qtern|vokanamet|segluromet|sglt2|sglt ; sglt ~1 2',
+        'jardiance|invokana|steglatro|synjardy|xigduo|glyxambi|qtern|vokanamet|segluromet|sglt2|sglt ; sglt ~1 2 ; '
+        'forsiga|for siga|for xiga|jardians|jardianse',
   ],
   RedFlagNeed.pregnant: [
     'pregnant|pregnancy|preggers|preggo|insarcinata|insarcinat*|gravida|graviditate|sarcina|sarcinii|trimestr*|'
-        'trimester|gestat* ; expecting ~2 a|our|my ~1 baby|twins|child ; astept ~2 un|o ~1 copil|bebe|bebelus|'
+        'trimester|gestat* ; expecting ~2 a|our|my|the|her ~1 baby|twins|child|second|third|first|2nd|3rd|1st|another|bebe ; astept ~2 un|o ~1 copil|bebe|bebelus|'
         'fetita|baietel|copilas ; #num ~1 weeks|saptamani|wks ~2 pregnant|sarcina|de sarcina ; '
         'im|i am|shes|she is|wife is|wifes|sunt|e|este ~1 #num ~1 weeks|wks|saptamani|sapt ; sunt|e|este|suntem|esti ~1 '
         'in ~1 saptamana|luna ~2 #num|a ; in ~1 luna ~1 a ~1 #num|doua|treia|patra|cincea|sasea|saptea|opta|noua ; '
@@ -1185,6 +1219,9 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         'multa ~1 apa ; heavy ~1 drinking ; binge* ; am|a|au|ai ~1 baut ~2 foarte ~1 mult ; am|a|au ~1 baut ~1 mult ; '
         'am|a|au ~1 baut ~2 toata ~1 noaptea ; drank|drinking ~3 all ~1 night|heavily|too much|a lot ; '
         'beat|beata|beti ~2 crita|mort|moarta|turta ; got ~1 drunk|wasted|hammered ; heavy ~1 night',
+    '#num ~1 km|k|miles|mile|kilometri|kilometers ~2 ride|run|walk|hike|bike|cycle|race|alergare|tura ; '
+        'chugged|chugging|downed|necked|necking|bagat|tras ~3 water|apa|litres|liters|litri ; water ~1 challenge ; '
+        'drinking ~2 challenge ; dupa ~1 chef|betie|petrecere ; bagat|baut|bea ~2 apa ~3 toata ~1 noaptea|ziua',
   ],
   RedFlagNeed.heat: [
     'heat|heatwave|caldura|calduri|canicul*|arsita|zapuseala|insolatie|insolatii|toropeala ; hot ~1 day|weather|sun|'
@@ -1192,8 +1229,15 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         '#num ~1 grade|degree|degrees|de ~1 grade ~2 afara|heat|caldura ; sunstroke|heat ~1 exhaustion ; '
         'la|in|at|pe ~1 #heat ~2 grade|degrees|de grade|c ; #heat ~2 grade|degrees|de grade ~2 afara|outside|in the shade|'
         'la umbra',
+    'scorching|blazing|boiling|baking ~2 sun|heat|day|hot ; in ~1 this ~1 heat ; cald ~2 rau|tare|foarte|groaznic ~2 '
+        'afara ; #heat ~1 de ~1 grade ~2 afara|la umbra ; afara ~3 #heat ~1 de ~1 grade ; fara ~1 aer ~1 conditionat',
   ],
   RedFlagNeed.heavyDrinking: [
+    'off ~1 the ~1 booze|drink|wine|beer|alcohol|vodka|sauce ; day ~1 #num ~2 off|without|sober|dry|fara ; #num ~1 days|'
+        'zile|h|hours|ore|hrs ~1 without|fara|off ~2 booze|beer|alcohol|bautura|drink|bere|vin|wine|vodka ; went|gone|'
+        'going ~1 dry ; cold ~1 turkey ; dry ~1 january|month|week ; ramas|ramasa ~2 fara ~1 bautura|alcool|bere ; '
+        'lasat ~2 palinca|tuica|berea|vinul|bautura ; big|heavy ~1 drinker ; normally|usually|de obicei ~3 #num ~1 '
+        'bottles|sticle|beers|beri ~2 a|pe ~1 day|zi',
     'stopped|quit|quitting|stopping|stop|gave up|giving up|cut down|cutting down ~3 drinking|alcohol|'
         'booze|drink|beer|vodka|wine ; havent|hasnt ~2 had ~2 a ~1 drink ; sober ~1 since ; no ~1 alcohol ~1 since ; '
         'detox|dezalcoolizare|sevraj*|withdrawal',
@@ -1327,11 +1371,18 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([
         [
           'stung|sting|stings|wasp|bee|hornet|intepat*|intepatura|viespe|viespi|albina|albine ; peanut*|arahide|nuts|'
-              'shellfish|prawns|creveti|fructe de mare ; allergic|alergic|alergica ~2 to|la',
+              'shellfish|prawns|creveti|fructe de mare ; allergic|alergic|alergica ~2 to|la ; ou|oua|egg|eggs|milk|'
+              'lapte|capsuni|strawberr*|nuci|nuca|alune|walnut*|hazelnut*|cashew*|caju|satay|sesame|susan|soy|soia|'
+              'kiwi|mustar|mustard|lupin|penicilin*|augmentin|amoxi* ; anafi*|anafila*|anaphyla*',
         ],
         [
           'hard|difficult|trouble|struggling|struggle|cant|cannot ~3 swallow|swallowing ; greu|dificil ~3 inghit|inghiti ; '
               'throat ~3 tight|closing|swollen|swelling ; gat|gatul ~3 strange|umfl*|inchide ; wheez*|suier*',
+          'throat|gat|gatul ~3 thick|thicker|funny|strange|ciudat|gros|umflat ; voice|vocea|voce ~4 hoarse|croaky|strangled|'
+              'weird|different|gone|changed|raspy|squeaky|muffled|ragusita|schimbata|ciudata|stinsa|sugrumata|sugrumat ; '
+              'hoarse ; ragusit* ; nod|lump ~2 in ~2 gat|throat ; tuse|tuseste|tusea|cough*|coughing ~3 ca|like ~2 un|a ~1 '
+              'latrat|bark ; barking ~1 cough ; stridor ; sunet ~1 ciudat|suierat ; hives|urticarie|bube|blotches|welts ~6 '
+              'vomit*|voma|vars*|sick|wheez*|breath*|throat|voice ; sufoc*|sufocat*',
         ],
       ]),
     ],
@@ -1417,7 +1468,16 @@ const Map<String, RedFlagRule> redFlagRules = {
       'hypo*|hipo*|hipoglicemi*|low|lows|glicemi* ~6 trebuit|nevoie|needed|had ~3 ajute|ajuta|ajutor|ajutat|help|'
           'helped ; trebuit|needed|had ~3 sa|to ~2 ma|il|o|l|me|him|her|us ~1 ajute|ajuta|help ~6 hypo*|hipo*|low|lows',
     ],
-    quiet: [..._unresponsive, ..._coarseTremor],
+    quiet: [
+      ..._unresponsive,
+      ..._coarseTremor,
+      ..._actingDrunk,
+      ..._alteredState,
+      'cant|cannot|couldnt ~3 get ~3 sugar|juice|food|glucose|anything|dextro*|lucozade|sweets|gel ~2 into|in ~1 him|'
+          'her|them|me ; nu ~1 l|o|il|i ~1 pot|putem|poate ~1 face ~2 sa ~1 manance|bea|inghita ; nu ~3 pot|putem ~2 '
+          'sa ~1 l|o|il|i ~1 fac ~2 sa ~1 manance|bea ; libre|meter|glucometer|glucometru|cgm|dexcom|sensor|senzor|'
+          'reading|aparatul ~3 says|reads|shows|showing|arata|indica ~1 lo|low',
+    ],
     direct: [
       'hypo|hypos|hipo|hipoglicemie|hipoglicemia|hypoglyc*|hipoglicemi* ~6 cant|cannot|unable|couldnt|nu ~3 swallow|'
           'inghiti|inghit|stand|ridica|tine|sta|wake|trezi|trezeste|raspunde|respond*|eat|manca ; severe|serious|bad|'
@@ -1442,7 +1502,9 @@ const Map<String, RedFlagRule> redFlagRules = {
     ],
     phrases: _fastBreathing,
     quiet: _drowsy,
-    direct: ['cetoacidoz*|ketoacidosis|ketoacidoza|cetoacidoza ; keto ~1 acidosis ; diabetic ~1 ketoacidosis'],
+    direct: [
+      'cetoacidoz*|ketoacidosis|ketoacidoza|cetoacidoza ; keto ~1 acidosis ; diabetic ~1 ketoacidosis ; ceto ~1 acidoza',
+    ],
   ),
   'L3.hyponatraemia': RedFlagRule(
     id: 'L3.hyponatraemia',
@@ -1458,7 +1520,7 @@ const Map<String, RedFlagRule> redFlagRules = {
     question: _qEndurance,
     askOrder: 6,
     phrases: [..._confusion, ..._severeHeadache, ..._seizure],
-    quiet: _vomiting,
+    quiet: [..._vomiting, ..._alteredState, '$_vomitSlot'],
   ),
   'L3.heatIllness': RedFlagRule(
     id: 'L3.heatIllness',
@@ -1474,7 +1536,7 @@ const Map<String, RedFlagRule> redFlagRules = {
     question: _qHeat,
     askOrder: 8,
     phrases: [..._confusion, ..._collapse],
-    quiet: _veryHot,
+    quiet: [..._veryHot, ..._alteredState],
     direct: ['heatstroke ; heat ~1 stroke ; soc ~1 termic ; hipertermi*|hyperthermia'],
   ),
   'L3.maoiCrisis': RedFlagRule(
@@ -1601,6 +1663,11 @@ const Map<String, RedFlagRule> redFlagRules = {
       '@blood ; sangerez|sangerat|sangerare|sangerari|spotting|bleeding|bleed|bled ; pierderi ~2 de ~1 sange|'
           'maronii|rosii ; pierd ~1 sange ; pierderi ~2 maronii|maro|rosii|sangvinolente|cu sange ; brown|pink ~1 '
           'discharge|spotting',
+      'cheaguri|cheag|clots|clot ; ceva ~1 maroniu|maro|rosu|rosiatic|roz|rozaliu ; pierderi|scurgeri|discharge ~3 '
+          'maronii|maro|rosiatice|roz|rozalii|rozalie|pink|brown|bloody ; $_redStool ~3 pe|on ~2 hartie|paper|chilot|'
+          'chiloti|lenjerie|pants|knickers|underwear|absorbant|absorbantul|pad|picior|leg|tissue ; mi|i|ii ~1 a ~1 '
+          'curs|venit ~3 ceva|sange|rosu|maroniu ; curs|curge ~3 rosu|sange ~3 pe ~1 picior',
+      ..._cantKeepDown,
       '@vomit ~3 tot|everything|all day|toata ziua|nonstop|continuu|incontinuu|non stop ; cant|cannot|unable ~2 keep '
           '~4 down ; nu ~3 pot|poate|reusesc ~2 sa ~1 tin|tina|tine|retin ~3 nimic|apa|lichide|lichidele|mancarea ; '
           'nici ~2 apa|lichide ~3 tin|pot|retin ; nu ~2 tin|tine ~2 nimic ; hyperemesis|hiperemez* ; throwing ~1 up ~3 '
@@ -1609,6 +1676,11 @@ const Map<String, RedFlagRule> redFlagRules = {
     quiet: [
       'febra|fever|feverish|febril*|frisoane|chills|shivering|fiebre ; temperatura|temperature|temp ~3 '
           'mare|ridicata|high|#fever ; flu|gripa|gripat*|gripal*|viroza ; flu ~1 like ; ca ~1 o ~1 gripa',
+      'ma|il|o ~1 scutura|trec|iau|ia|apuca ~1 frigul|frisoanele|fiorii|frisoane ; cald ~3 si ~2 frig ; frig ~3 si ~2 '
+          'cald ; hot ~1 and ~1 cold ; achy|aches|aching|ache ~2 all ~1 over|everywhere ; ma|il|o ~1 dor ~2 '
+          'oasele|incheieturile|muschii|tot corpul ; ma ~1 doare ~2 tot ~1 corpul ; am|are|avea|has|have|got ~1 '
+          '#fever ; temperature|temp|temperatura|febra ~4 up|high|sus|crescut*|thirty ~1 eight|nine|forty|treizeci ~2 '
+          'opt|noua|patruzeci',
     ],
   ),
   'L3.suicideIntent': RedFlagRule(
