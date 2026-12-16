@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:nouri/data/demo_mode.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -107,8 +108,18 @@ MemoryUserDataRepository demoStore() => storeWith((records) {
 
 /// Overrides every test app uses: the fixed clock and [store] (default: the
 /// demo day).
-List<Override> testOverrides({UserDataRepository? store, DateTime? now, DemoRepository? repository}) => [
+///
+/// [demo] picks the build: true (the default) shows mockup A's demo content
+/// (the household of three, the typed chat), as the goldens do; false is
+/// the family build, where a new person's household is just them.
+List<Override> testOverrides({
+  UserDataRepository? store,
+  DateTime? now,
+  DemoRepository? repository,
+  bool demo = true,
+}) => [
   clockProvider.overrideWithValue(() => now ?? demoNow),
+  demoContentProvider.overrideWithValue(demo),
   userDataProvider.overrideWithValue(store ?? demoStore()),
   if (repository != null) repositoryProvider.overrideWithValue(repository),
 ];
