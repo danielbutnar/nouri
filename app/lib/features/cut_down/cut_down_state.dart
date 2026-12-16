@@ -279,8 +279,9 @@ class CutDownRecord {
   /// Caffeine drinks tapped.
   final List<CaffeineTap> taps;
 
-  /// Days with a "lost control" tag, kept across goals for the 14-day rule
-  /// (H "More fixed rules").
+  /// The day of each "lost control" tag, one entry per tag (two on one day
+  /// are two tags), kept across goals for the 14-day rule (H "More fixed
+  /// rules": ≥2 tags in 14 days).
   final List<DateTime> lostControlDays;
 
   /// Edits of a day's count (taps taken back), for over-precision (H "More
@@ -685,6 +686,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
     final index = state.events.lastIndexWhere((e) => e.date == today);
     if (index < 0) return;
     final e = state.events[index];
+    final wasLostControl = e.lostControl;
     final tagged = CountedEvent(
       date: e.date,
       minute: e.minute,
@@ -694,15 +696,20 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
       treatingLow: treatingLow ?? e.treatingLow,
     );
     state = state.copyWith(events: [...state.events]..[index] = tagged);
-    if (lostControl ?? false) markLostControl();
+    // The chip on a tap is that tap's one tag: on adds it, off takes it back.
+    if (lostControl == true && !wasLostControl) markLostControl();
+    if (lostControl == false && wasLostControl) {
+      final at = state.lostControlDays.lastIndexOf(today);
+      if (at >= 0) state = state.copyWith(lostControlDays: [...state.lostControlDays]..removeAt(at));
+    }
   }
 
-  /// A "lost control" tag for today, from the lapse sheet or the counter
-  /// (H "More fixed rules").
+  /// One "lost control" tag for today, from the lapse sheet or the counter
+  /// (H "More fixed rules"). Each report is a tag, also a second one on the
+  /// same day: ≥2 tags in 14 days pause counting, and merging same-day
+  /// reports would loosen that rule (0003: tighten, never loosen).
   void markLostControl() {
-    final today = _today;
-    if (state.lostControlDays.contains(today)) return;
-    state = state.copyWith(lostControlDays: [...state.lostControlDays, today]);
+    state = state.copyWith(lostControlDays: [...state.lostControlDays, _today]);
   }
 
   void tapDrink(DrinkAt drink) => state = state.copyWith(

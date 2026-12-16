@@ -19,7 +19,7 @@ class EmergencyScreen extends ConsumerStatefulWidget {
   static final emergencyCall = Uri(scheme: 'tel', path: '112');
 
   /// What the demo red-flag message said; kept with the time (Safe screen:
-  /// "Your message and the time are kept on this phone").
+  /// "What happened and the time are kept on this phone").
   static const demoMessage = 'Chest pain with trouble breathing';
 
   /// The rule the demo message fires.

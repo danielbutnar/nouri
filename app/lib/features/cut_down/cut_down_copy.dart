@@ -230,6 +230,9 @@ String? flagLine(CutDownFlag flag) => switch (flag) {
 // Baseline.
 
 const baselineTitle = 'A usual day';
+
+/// Fast food is counted by the week (H "Less fast food").
+const fastFoodBaselineTitle = 'A usual week';
 const caffeineBaselinePrompt = 'What do you usually drink, and when?';
 const addDrinkLabel = 'Add this drink';
 const removeLabel = 'Remove';
@@ -760,6 +763,7 @@ const cutDownFixedStrings = [
   notesTitle,
   tellTeamLine,
   baselineTitle,
+  fastFoodBaselineTitle,
   caffeineBaselinePrompt,
   addDrinkLabel,
   removeLabel,

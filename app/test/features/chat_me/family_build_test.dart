@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:engine/engine.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -224,6 +225,26 @@ void main() {
       );
       expect(app.read(toldHouseholdProvider), isFalse);
       expect(find.textContaining('ready for you to send'), findsNothing);
+      expect(find.text('Copy the note'), findsOneWidget, reason: 'the sheet stays open');
+    });
+
+    testWidgets('when the phone cannot copy, nothing is marked as done', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'denied');
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final app = await _open(tester, Routes.safe);
+      await _tap(tester, find.text('Tell someone'));
+      await _tap(tester, find.text('Copy the note'));
+      expect(
+        find.descendant(
+          of: find.byType(NouriToast),
+          matching: find.text("Your phone couldn't copy it. Open your messages instead."),
+        ),
+        findsOneWidget,
+      );
+      expect(app.read(toldHouseholdProvider), isFalse);
       expect(find.text('Copy the note'), findsOneWidget, reason: 'the sheet stays open');
     });
 

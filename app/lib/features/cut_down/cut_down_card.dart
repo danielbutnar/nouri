@@ -649,13 +649,18 @@ class _Link extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: NouriSize.touch,
-    child: NouriTap(
-      onTap: onTap,
-      child: Center(
-        widthFactor: 1,
-        child: Text(label, style: NouriText.label.copyWith(color: NouriColors.paprikaText)),
+  Widget build(BuildContext context) => Align(
+    // Start-aligned like the card's other links, also in a stretched column.
+    alignment: AlignmentDirectional.centerStart,
+    widthFactor: 1,
+    child: SizedBox(
+      height: NouriSize.touch,
+      child: NouriTap(
+        onTap: onTap,
+        child: Center(
+          widthFactor: 1,
+          child: Text(label, style: NouriText.label.copyWith(color: NouriColors.paprikaText)),
+        ),
       ),
     ),
   );

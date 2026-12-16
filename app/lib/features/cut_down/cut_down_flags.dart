@@ -18,10 +18,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The kinds named in a build made with `--dart-define=NOURI_CUT_DOWN=...`.
 const cutDownFlag = String.fromEnvironment('NOURI_CUT_DOWN');
 
-/// The kinds in [flag], comma-separated by their engine names; unknown
-/// names are ignored.
+/// The kinds in [flag], comma-separated by their engine names in any
+/// letter case (`fastfood` is `fastFood`); unknown names are ignored.
 Set<CutDownKind> parseCutDownFlag(String flag) => {
-  for (final name in flag.split(',')) ?CutDownKind.values.asNameMap()[name.trim()],
+  for (final name in flag.split(','))
+    ?{for (final kind in CutDownKind.values) kind.name.toLowerCase(): kind}[name.trim().toLowerCase()],
 };
 
 /// The flagged kinds. Tests choose them through their overrides (as

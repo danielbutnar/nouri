@@ -130,6 +130,11 @@ void main() {
       final app = await open(tester, Routes.cutDown, cutDown: allKinds);
       expect(app.read(visibleCutDownKindsProvider), CutDownKind.values);
       expect(parseCutDownFlag('sweets, fastFood,nonsense'), {CutDownKind.sweets, CutDownKind.fastFood});
+      expect(parseCutDownFlag('sweets,fastfood,SweetDrinks'), {
+        CutDownKind.sweets,
+        CutDownKind.fastFood,
+        CutDownKind.sweetDrinks,
+      });
       expect(parseCutDownFlag(''), isEmpty);
     });
 
@@ -244,6 +249,10 @@ void main() {
       await next(tester);
       await next(tester);
       await next(tester); // notes
+      // No usual week yet: Next waits for it, so the goal is never built
+      // from a guess.
+      await next(tester);
+      expect(find.text(fastFoodBaselineTitle), findsOneWidget);
       await tap(tester, find.text('4–6'));
       await next(tester);
       expect(find.text(fastFoodTargetLine(4)), findsOneWidget);
@@ -610,6 +619,41 @@ void main() {
       expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).form, CutDownForm.paused);
       expect(find.text(lostControlPauseLine, skipOffstage: false), findsOneWidget);
       expect(find.bySemanticsLabel(addOneLabel), findsNothing);
+    });
+
+    testWidgets('two lost-control reports on one day are two tags: counting pauses', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      for (var i = 0; i < 2; i++) {
+        expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).form, isNot(CutDownForm.paused));
+        await tap(tester, find.text(moreThanPlannedLabel, skipOffstage: false));
+        await tap(tester, find.text(lostControlChip));
+        await tap(tester, find.text(lapseBackLabel));
+        // The toast goes before the sheet opens again.
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      }
+      expect(app.read(cutDownProvider).lostControlDays, [today, today]);
+      expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).form, CutDownForm.paused);
+    });
+
+    testWidgets('the counter chip is one tag for its tap: off takes it back', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      final controller = app.read(cutDownProvider.notifier)..count(1);
+      controller.tagLatest(lostControl: true);
+      controller.tagLatest(lostControl: true);
+      expect(app.read(cutDownProvider).lostControlDays, [today]);
+      controller.tagLatest(lostControl: false);
+      expect(app.read(cutDownProvider).lostControlDays, isEmpty);
     });
 
     testWidgets('the cue reminder says only its time, opens the plan, and can be removed', (tester) async {

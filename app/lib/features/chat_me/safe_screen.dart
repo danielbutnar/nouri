@@ -109,7 +109,7 @@ class _FollowUpCard extends ConsumerWidget {
           const _FollowUpRow(
             icon: NouriIcons.document,
             padding: NouriSpace.x16,
-            child: Text('Your message and the time are kept on this phone, so you can show your doctor.'),
+            child: Text('What happened and the time are kept on this phone, so you can show your doctor.'),
           ),
         ],
       ),
@@ -168,7 +168,14 @@ class _TellSheet extends ConsumerWidget {
           variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: note));
+            // A browser can refuse the clipboard: then nothing is marked as
+            // done, and the person is told (audit S2).
+            try {
+              await Clipboard.setData(ClipboardData(text: note));
+            } on Object {
+              toast.show("Your phone couldn't copy it. Open your messages instead.", bottom: ToastOffset.page);
+              return;
+            }
             done();
             toast.show('Copied. Paste it in a message to ${name ?? 'them'}.', bottom: ToastOffset.page);
           },

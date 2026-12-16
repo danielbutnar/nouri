@@ -190,7 +190,12 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     _Step.doctor => (doctorTitle, _doctorPage(access), access.form != CutDownForm.waitsForDoctor),
     _Step.why => (whyTitle, _whyPage(), ref.watch(cutDownProvider).why != null),
     _Step.notes => (notesTitle, [for (final line in _notes(access)) NouriNote(text: line)], true),
-    _Step.baseline => (baselineTitle, _baselinePage(access), _caffeine ? _baseline.isNotEmpty : true),
+    // Fast food needs a usual week first: the goal page is built from it.
+    _Step.baseline => (
+      kind == CutDownKind.fastFood ? fastFoodBaselineTitle : baselineTitle,
+      _baselinePage(access),
+      _caffeine ? _baseline.isNotEmpty : kind != CutDownKind.fastFood || _bucket != null,
+    ),
     _Step.goal => (goalTitle, _goalPage(access), _goalReady(access)),
     _Step.taper => (taperTitle, _taperPage(access), true),
     _Step.swap => (swapTitle, _swapPage(access), true),

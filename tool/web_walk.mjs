@@ -161,8 +161,8 @@ const walk = [
     await w.tap('More servings');
     await w.tap('More servings');
     await w.scroll(300);
-  }, ['5 servings'], { back: true }],
-  ['cook', (w) => w.tap('Start cooking'), ['PUI CU OREZ · 5 SERVINGS', 'Next step'], { back: true }],
+  }, [demo ? '5 servings' : '3 servings'], { back: true }],
+  ['cook', (w) => w.tap('Start cooking'), [`PUI CU OREZ · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {
     await w.tap('Close cooking mode');
@@ -235,6 +235,58 @@ const walk = [
   ['me-after-household', (w) => w.tap('Back', { exact: true }), [
     demo ? 'Ana and Mihai · pot portions' : 'Just you · inviting others comes with sync',
   ]],
+
+  // Cutting down: the caffeine goal, the one every build shows (phase 8;
+  // the other goals wait behind NOURI_CUT_DOWN). Me › Cutting down, the
+  // setup for a person whose medicines and eating answers are known, the
+  // Today card (a tap, the check-in, hold), then stopping the goal.
+  ['cut-down', (w) => w.tap('Cutting down One small goal at a time'), [
+    'ONE GOAL AT A TIME', 'Less coffee or caffeine',
+  ], { back: true }],
+  ['caffeine-words', (w) => w.tap('Start', { exact: true }), ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true }],
+  ['caffeine-baseline', async (w) => {
+    await w.type(0, 'Less coffee in the afternoon');
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['A usual day', 'What do you usually drink, and when?'], { back: true }],
+  ['caffeine-baseline-added', async (w) => {
+    await w.tap('Add this drink');
+    await w.tap('Afternoon', { exact: true });
+    await w.tap('Add this drink');
+  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true }],
+  ['caffeine-goal', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Less coffee', { exact: true });
+  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true }],
+  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true }],
+  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true }],
+  ['caffeine-plan', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true }],
+  ['today-caffeine', async (w) => {
+    await w.tap('Start the goal', { wait: 4500 });
+    await w.scroll(900);
+  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong']],
+  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step']],
+  ['caffeine-check-in', (w) => w.tap('Something feels wrong'), [
+    'How are you feeling?', 'Any headache or tiredness today?', 'Very bad or unusual',
+  ], { back: true }],
+  ['caffeine-check-in-fine', async (w) => {
+    await w.tap('Fine', { exact: true });
+    await w.tap('Continue', { exact: true });
+  }, ['Good. Keep going at your pace.'], { back: true }],
+  ['today-caffeine-held', async (w) => {
+    await w.tap('Done', { exact: true });
+    await w.tap('Hold this step', { wait: 600 });
+  }, ['Holding this step. Stay as long as you need.', 'Take one back']],
+  ['cut-down-stopped', async (w) => {
+    await w.page.waitForTimeout(4000);
+    await w.tap('Me', { exact: true });
+    await w.tap('Cutting down Less coffee or caffeine');
+    await w.tap('Stop this goal');
+  }, ['Goal stopped. Start another any time.', 'Start'], { back: true }],
+  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time']],
 
   // Chat, and the emergency and safe screens (0003).
   ['today-again', async (w) => {
@@ -551,6 +603,9 @@ try {
   }
   const { defaultBrowserType: _, ...profile } = device;
   const context = await browser.newContext(profile);
+  // A phone's browser lets a tap copy text; headless Chromium refuses the
+  // clipboard unless it is granted ("Copy the note" on the safe screen).
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await context.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
   const page = await context.newPage();
   currentPage = page;
