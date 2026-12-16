@@ -1,0 +1,57 @@
+import 'package:material_ui/material_ui.dart';
+
+/// The tappable surface under every Nouri control: a shape with a fill, an
+/// optional border and shadow, an ink ripple clipped to the shape, and button
+/// semantics. Borders sit inside the box, like CSS `box-sizing: border-box`
+/// (the default for buttons in the mockup).
+class NouriTap extends StatelessWidget {
+  const NouriTap({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.color = Colors.transparent,
+    this.borderRadius = BorderRadius.zero,
+    this.border = BorderSide.none,
+    this.shadows,
+    this.semanticLabel,
+    this.selected,
+  });
+
+  final VoidCallback? onTap;
+  final Widget child;
+  final Color color;
+  final BorderRadius borderRadius;
+  final BorderSide border;
+  final List<BoxShadow>? shadows;
+
+  /// Replaces the child's text for screen readers (icon-only buttons).
+  final String? semanticLabel;
+
+  /// For toggles and choices: announced as selected or not.
+  final bool? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(borderRadius: borderRadius, side: border);
+    Widget result = Material(
+      color: color,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, customBorder: shape, child: child),
+    );
+    if (shadows != null) {
+      result = DecoratedBox(
+        decoration: BoxDecoration(borderRadius: borderRadius, boxShadow: shadows),
+        child: result,
+      );
+    }
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: selected,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: result,
+    );
+  }
+}
