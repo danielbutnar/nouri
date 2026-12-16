@@ -68,6 +68,25 @@ Future<void> _signedUpSyncing(ProviderContainer app, FakeDevice device, {SyncCon
 }
 
 void main() {
+  test('the switch summaries name every kind of data the policy puts behind each switch (review of A3)', () {
+    final health = healthSummary.toLowerCase();
+    // Profile health fields (packages/sync policy.dart) and the health records.
+    for (final word in ['height', 'weight', 'pregnancy', 'conditions', 'medicines', 'limits', 'eating answers']) {
+      expect(health, contains(word));
+    }
+    for (final word in ['fasting', 'food preferences', 'allergies', 'day notes', 'chat']) {
+      expect(health, contains(word));
+    }
+    final everyday = everydaySummary.toLowerCase();
+    // The profile's everyday part goes to the account too.
+    for (final word in ['name', 'birth date', 'sex', 'place', 'goals', 'meals', 'plan', 'shopping', 'household']) {
+      expect(everyday, contains(word));
+    }
+    for (final word in ['settings', 'water', 'habits', 'reminders']) {
+      expect(everyday, contains(word));
+    }
+  });
+
   late FakeFirebase server;
   setUp(() => server = FakeFirebase());
 

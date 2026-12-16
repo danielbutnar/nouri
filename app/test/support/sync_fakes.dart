@@ -231,6 +231,9 @@ class FakeDevice {
   late final SyncStorage storage;
   final List<ManualTimer> timers = [];
 
+  /// Replaces the server side this device opens for an account (tests that hold a request half-way).
+  SyncAccount Function(String uid)? accountFor;
+
   /// Timers still waiting.
   List<ManualTimer> get pending => [
     for (final t in timers)
@@ -245,7 +248,7 @@ class FakeDevice {
     ),
     syncStorageProvider.overrideWithValue(storage),
     authRepositoryProvider.overrideWithValue(auth),
-    syncAccountOpenerProvider.overrideWithValue((uid, device) => server.account(uid)),
+    syncAccountOpenerProvider.overrideWithValue((uid, device) => accountFor?.call(uid) ?? server.account(uid)),
     syncTimingProvider.overrideWithValue(
       SyncTiming(
         timerFactory: (duration, callback) {

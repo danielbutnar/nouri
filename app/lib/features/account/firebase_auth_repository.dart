@@ -195,6 +195,14 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<SignInResult> reauthenticate({String? password, String? googleIdToken}) async {
     final current = _client.session;
     if (current == null) return SignInResult.failed;
+    // Another Google account is refused before Firebase sees it: signing in with it would create a Firebase account
+    // for that person, which nobody asked for (review of A3, seen in the browser against the Auth emulator).
+    if (googleIdToken != null) {
+      final email = googleTokenEmail(googleIdToken);
+      if (email != null && current.email != null && email.toLowerCase() != current.email!.toLowerCase()) {
+        return SignInResult.wrongAccount;
+      }
+    }
     // A separate client, so signing in as someone else by mistake changes nothing here.
     final fresh = _newClient(null);
     try {
@@ -220,6 +228,20 @@ class FirebaseAuthRepository implements AuthRepository {
     _onSession(fresh.session);
     old.close();
     return SignInResult.done;
+  }
+
+  /// The `email` claim of a Google id token, read without checking the signature (Firebase checks it); null when the
+  /// token cannot be read. Used only to refuse a token before it is sent.
+  static String? googleTokenEmail(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length < 2) return null;
+      final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final email = payload is Map ? payload['email'] : null;
+      return email is String && email.isNotEmpty ? email : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   @override

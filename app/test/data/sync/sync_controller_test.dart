@@ -4,6 +4,7 @@
 // off, delete everywhere, account deletion and what another device does when
 // it learns of it, a sign-in that ended, offline, sign-out, and the default
 // build without a backend.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,69 @@ import '../../support/seed.dart';
 import '../../support/sync_fakes.dart';
 
 const _everyday = SyncConsent(everyday: true);
+
+/// The account's server side, with a sync run held half-way while [gate] is set: after it read the consent
+/// ([holdPull] false) or inside the engine, after the pull and before the push ([holdPull] true). A run is then under
+/// way for as long as the test wants.
+class _GatedAccount implements SyncAccount {
+  _GatedAccount(this.inner) : records = _GatedRemote(inner.records);
+
+  final MemorySyncAccount inner;
+  Completer<void>? gate;
+  bool holdPull = false;
+  bool waiting = false;
+
+  @override
+  final _GatedRemote records;
+
+  Future<void> _hold() async {
+    final g = gate;
+    if (g == null) return;
+    waiting = true;
+    await g.future;
+    waiting = false;
+  }
+
+  @override
+  Future<SyncConsent> readConsent() async {
+    final consent = await inner.readConsent();
+    if (!holdPull) await _hold();
+    return consent;
+  }
+
+  @override
+  Future<void> writeConsent(SyncConsent consent) => inner.writeConsent(consent);
+
+  @override
+  Future<void> deleteEverything() => inner.deleteEverything();
+}
+
+class _GatedRemote implements SyncRemote {
+  _GatedRemote(this.inner);
+
+  final MemorySyncRemote inner;
+  late _GatedAccount account;
+
+  @override
+  Future<List<RemoteRecord>> changedSince(DateTime? since) async {
+    final changed = await inner.changedSince(since);
+    if (account.holdPull) await account._hold();
+    return changed;
+  }
+
+  @override
+  Future<List<RemoteRecord>> all() => inner.all();
+
+  @override
+  Future<RemoteRecord?> get(String key) => inner.get(key);
+
+  @override
+  Future<List<RemoteWriteResult>> commit(List<RemoteWrite> writes) => inner.commit(writes);
+
+  @override
+  int get maxBatch => inner.maxBatch;
+}
+
 const _all = SyncConsent(everyday: true, health: true);
 
 class _Phone {
@@ -392,5 +456,78 @@ void main() {
     expect(a.device.storage.readAccount('session'), isNull, reason: 'the fake keeps no session; see auth tests');
     expect(a.device.storage.account.keys.every((k) => k.startsWith(SyncStorage.accountPrefix)), isTrue);
     expect(a.device.storage.meta.keys.every((k) => k.startsWith(SyncStorage.metaPrefix)), isTrue);
+  });
+
+  group('a run under way (review of A3)', () {
+    late _Phone a;
+    late _GatedAccount gated;
+
+    setUp(() async {
+      final device = FakeDevice(server);
+      device.accountFor = (id) {
+        gated = _GatedAccount(server.account(id));
+        gated.records.account = gated;
+        return gated;
+      };
+      a = _Phone(device);
+      await a.signUp();
+    });
+
+    /// Starts a run and holds it after it read the consent.
+    Future<Completer<void>> holdRun() async {
+      final gate = gated.gate = Completer<void>();
+      unawaited(a.sync.syncNow());
+      await settle();
+      expect(gated.waiting, isTrue);
+      return gate;
+    }
+
+    void release(Completer<void> gate) {
+      gated.gate = null;
+      gate.complete();
+    }
+
+    test('deleting the account waits for it, so it cannot write records back under the deleted account', () async {
+      await a.sync.turnOn(_everyday);
+      await settle();
+      // A change not yet pushed, then a run that read the consent before the deletion.
+      a.app.read(waterLogProvider.notifier).addMl(250);
+      await settle();
+      gated.holdPull = true;
+      final gate = await holdRun();
+      final id = uid();
+      expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+      final deleting = a.sync.deleteAccount(removeLocal: false);
+      await settle();
+      release(gate);
+      expect(await deleting, SignInResult.done);
+      await settle();
+      expect(server.records(id), isEmpty);
+      expect(server.account(id).records.docs, isEmpty);
+    });
+
+    test('"Sync now" (and the export\'s pull) waits for it and reports a run of its own', () async {
+      await a.sync.turnOn(_everyday);
+      await settle();
+      final gate = await holdRun();
+      final asked = a.sync.syncNow();
+      await settle();
+      release(gate);
+      final report = await asked;
+      expect(report, isNotNull);
+      expect(report!.outcome, SyncOutcome.ok);
+    });
+
+    test('turning sync on while a run that read "off" is under way keeps it on', () async {
+      final gate = await holdRun();
+      final on = a.sync.turnOn(_everyday);
+      await settle();
+      release(gate);
+      expect(await on, SyncActionResult.done);
+      await settle();
+      expect(a.state.active, isTrue);
+      expect(a.state.notice, isNull);
+      expect(server.records(uid()), isNotEmpty);
+    });
   });
 }

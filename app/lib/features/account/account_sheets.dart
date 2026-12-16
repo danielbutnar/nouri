@@ -22,11 +22,18 @@ import '../onboarding/widgets/setup_page.dart';
 import 'account_state.dart';
 import 'google_sign_in.dart';
 
-/// What "Everyday data" covers (packages/sync policy.dart, everyday keys).
-const everydaySummary = 'Meals, plan, shopping list, settings, water, habits and reminders';
+/// What "Everyday data" covers (packages/sync policy.dart, everyday keys, and the profile fields that are not health
+/// answers: name, birth date, sex, place, goals, activity, eating pattern). Review of A3: the profile's everyday part
+/// was not named, so the consent did not say that the name and birth date go to the account.
+const everydaySummary =
+    'Your name, birth date, sex, place and goals; meals, plan, shopping list, household choices, settings, water, '
+    'habits and reminders';
 
-/// What "Health answers" covers (policy.dart: health records and the profile's health fields).
-const healthSummary = 'Body, conditions, medicines, eating answers, food preferences and allergies, day notes, chat';
+/// What "Health answers" covers (policy.dart: health records and the profile's health fields). Review of A3: pregnancy,
+/// limits and fasting are health fields too and are named.
+const healthSummary =
+    'Height and weight, pregnancy, conditions, medicines and limits, eating answers, fasting, food preferences and '
+    'allergies, day notes, chat';
 
 /// One line for a failed account action.
 String resultMessage(SignInResult result) => switch (result) {
@@ -403,6 +410,11 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
             'No backups: Nouri uses the free plan, which keeps no backups. Your export file (Me › Export my data) '
             'is your backup.',
           ),
+          if (!widget.addingHealth)
+            const _Paragraph(
+              'These choices are for your account: they apply on every device where you switch sync on. Changing '
+              'them here changes them there too.',
+            ),
           const _Paragraph(
             'You can switch sync off any time here. That deletes the copy in your account; each device keeps its '
             'own. Safety notes never leave this phone.',
@@ -594,12 +606,14 @@ class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
       try {
         token = await google?.idToken(context);
       } on GoogleSignInUnavailable catch (e) {
+        if (!mounted) return;
         setState(() {
           _busy = false;
           _error = e.message;
         });
         return;
       }
+      if (!mounted) return;
       if (token == null) {
         setState(() => _busy = false);
         return;

@@ -263,6 +263,23 @@ void main() {
     );
   });
 
+  test('re-authentication with another Google account never reaches Firebase, so no account is made for it', () async {
+    final google = open();
+    await google.signInWithGoogle(AuthClient.fakeGoogleIdToken(email: 'ana.test@example.com'));
+    identity.calls.clear();
+    expect(
+      await google.reauthenticate(googleIdToken: AuthClient.fakeGoogleIdToken(email: 'Mihai.Test@example.com')),
+      SignInResult.wrongAccount,
+    );
+    expect(identity.calls, isNot(contains('signInWithIdp')));
+    expect(identity.accounts.keys, isNot(contains('Mihai.Test@example.com')));
+    expect(
+      FirebaseAuthRepository.googleTokenEmail(AuthClient.fakeGoogleIdToken(email: 'ana.test@example.com')),
+      'ana.test@example.com',
+    );
+    expect(FirebaseAuthRepository.googleTokenEmail('not a token'), isNull);
+  });
+
   test('delete the account: signed out here, session forgotten', () async {
     final auth = open();
     await auth.createAccount(email: 'ana@example.org', password: 'secret12');

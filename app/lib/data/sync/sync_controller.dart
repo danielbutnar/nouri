@@ -191,6 +191,12 @@ class SyncController extends Notifier<SyncState> {
   /// A deliberate sign-out or deletion is under way: the session ending is not news.
   bool _leaving = false;
 
+  /// The account is being deleted: a run that is under way must not push anything any more.
+  bool _deleting = false;
+
+  /// The run under way, if any (the scheduler only says whether one is running).
+  Future<SyncReport>? _running;
+
   @override
   SyncState build() {
     final config = ref.watch(firebaseConfigProvider);
@@ -253,7 +259,7 @@ class SyncController extends Notifier<SyncState> {
     );
     final timing = ref.read(syncTimingProvider);
     _scheduler = SyncScheduler(
-      run: _tick,
+      run: _trackedTick,
       debounce: timing.debounce,
       maxDelay: timing.maxDelay,
       interval: timing.interval,
@@ -300,6 +306,27 @@ class SyncController extends Notifier<SyncState> {
 
   // ---- one run ----
 
+  Future<SyncReport> _trackedTick() {
+    final run = _tick();
+    _running = run;
+    return run.whenComplete(() {
+      if (identical(_running, run)) _running = null;
+    });
+  }
+
+  /// Waits for the run under way to end (review of A3): an action that changes consent or deletes the account must
+  /// not race a run that read the consent before it, or that pushes after the server copy was deleted. Bounded, so a
+  /// hung request cannot block the person's action for ever.
+  Future<void> _afterRun() async {
+    final run = _running;
+    if (run == null) return;
+    try {
+      await run.timeout(const Duration(seconds: 20));
+    } on Object {
+      // A failed or slow run: the action goes ahead.
+    }
+  }
+
   Future<SyncReport> _tick() async {
     final engine = _engine;
     final account = _account;
@@ -324,6 +351,7 @@ class SyncController extends Notifier<SyncState> {
       );
       return SyncReport(offline ? SyncOutcome.offline : SyncOutcome.failed, error: e);
     }
+    if (_deleting || _uid != uid) return const SyncReport(SyncOutcome.signedOut);
     final wasActive = state.active;
     var next = state.copyWith(consent: consent, consentKnown: true);
     if (!consent.everyday) {
@@ -492,6 +520,7 @@ class SyncController extends Notifier<SyncState> {
     final account = _account;
     final engine = _engine;
     if (account == null || engine == null || !consent.everyday) return SyncActionResult.failed;
+    await _afterRun();
     final wanted = SyncConsent(everyday: true, health: consent.health);
     try {
       if (!state.consentKnown || state.consent != wanted) await account.writeConsent(wanted);
@@ -505,7 +534,7 @@ class SyncController extends Notifier<SyncState> {
     await _save();
     if (healthWithdrawn) _afterEngine(await engine.withdrawHealthConsent());
     _scheduler?.start();
-    await _scheduler?.syncNow();
+    await syncNow();
     return SyncActionResult.done;
   }
 
@@ -514,6 +543,7 @@ class SyncController extends Notifier<SyncState> {
     final account = _account;
     final engine = _engine;
     if (account == null || engine == null || !state.active) return SyncActionResult.failed;
+    await _afterRun();
     final wanted = SyncConsent(everyday: true, health: on);
     try {
       // The account first, so other devices stop pushing health data before it is removed.
@@ -525,7 +555,7 @@ class SyncController extends Notifier<SyncState> {
     await _save();
     if (on) {
       engine.consent = wanted;
-      await _scheduler?.syncNow();
+      await syncNow();
       return SyncActionResult.done;
     }
     final report = await engine.withdrawHealthConsent();
@@ -538,6 +568,7 @@ class SyncController extends Notifier<SyncState> {
     final account = _account;
     final engine = _engine;
     if (account == null || engine == null) return SyncActionResult.failed;
+    await _afterRun();
     try {
       await account.writeConsent(SyncConsent.off);
     } on Object catch (e) {
@@ -549,8 +580,19 @@ class SyncController extends Notifier<SyncState> {
     return report.outcome == SyncOutcome.ok ? SyncActionResult.done : _outcomeFailure(report.outcome);
   }
 
-  /// "Sync now", and before an export (so the file covers every device).
-  Future<SyncReport?> syncNow() async => _scheduler?.syncNow();
+  /// "Sync now", and before an export (so the file covers every device). When a run is already under way, waits for
+  /// it and runs again, so the caller gets a report of a run that started after it asked (the scheduler alone answers
+  /// null then; review of A3: the export said "couldn't reach your account" while a run was merely under way).
+  Future<SyncReport?> syncNow() async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final scheduler = _scheduler;
+      if (scheduler == null) return null;
+      final report = await scheduler.syncNow();
+      if (report != null) return report;
+      await _afterRun();
+    }
+    return null;
+  }
 
   /// "Delete all my data" while syncing (0003 part 6): tombstones on the server, so every device wipes its copy on
   /// its next sync, and everything on this phone is deleted.
@@ -579,7 +621,7 @@ class SyncController extends Notifier<SyncState> {
     try {
       if (state.active) {
         // Last changes out first, when there is a connection.
-        await _scheduler?.syncNow().timeout(const Duration(seconds: 10), onTimeout: () => null);
+        await syncNow().timeout(const Duration(seconds: 10), onTimeout: () => null);
       }
       _close();
       await _auth?.signOut();
@@ -609,16 +651,22 @@ class SyncController extends Notifier<SyncState> {
     final auth = _auth;
     if (account == null || auth == null) return SignInResult.failed;
     _leaving = true;
+    _deleting = true;
     try {
       _scheduler?.stop();
+      // A run under way pushes nothing more (_deleting) and is over before the server copy is deleted, so it cannot
+      // write records back under an account that is about to disappear.
+      await _afterRun();
       try {
         await account.deleteEverything();
       } on Object catch (e) {
+        _deleting = false;
         _scheduler?.start();
         return _actionFailure(e) == SyncActionResult.offline ? SignInResult.offline : SignInResult.failed;
       }
       final result = await auth.deleteAccount();
       if (result != SignInResult.done) {
+        _deleting = false;
         // The server data is gone but the sign-in is not: sync is off for the account now (no account document).
         _set(state.copyWith(consent: SyncConsent.off, deviceOn: false, phase: SyncPhase.off));
         await _save();
@@ -633,6 +681,7 @@ class SyncController extends Notifier<SyncState> {
       return SignInResult.done;
     } finally {
       _leaving = false;
+      _deleting = false;
     }
   }
 
