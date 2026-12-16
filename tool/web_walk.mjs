@@ -22,9 +22,10 @@
 //
 // Usage (from the repo root, after a web build in app/):
 //   node tool/web_walk.mjs [--out-dir DIR] [--prefix walk-] [--dir app/build/web]
-//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo]
+//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
+// WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -52,7 +53,7 @@ if (!device) throw new Error(`No Playwright device "${deviceName}"`);
 const phone = device.viewport;
 
 // A way back, as each pushed screen labels it.
-const BACK = ['Back', 'Close', 'Done', "I'm safe now", 'Back to Today', 'Not now', 'Keep my data', 'Keep using Nouri on this phone'];
+const BACK = ['Back', 'Close', 'Done', "I'm safe now", 'Retake photo', 'Back to Today', 'Not now', 'Keep my data', 'Keep using Nouri on this phone'];
 
 // Every step of the walk, in order: [screenshot name, action, texts the
 // screen must then show, options]. Options: `back` checks the screen has
@@ -119,18 +120,22 @@ const walk = [
   ['guess', (w) => w.tap('Take photo', { wait: 2500 }), ['Ciorbă de burtă', "That's right"], { back: true }],
   ['portion', (w) => w.tap("That's right"), ['How big was the bowl?'], { back: true }],
   ['learned', (w) => w.tap('Confirm'), ["I'll remember your bowl"], { back: true }],
-  ['today-lunch', (w) => w.tap('Back to Today'), ['LUNCH Just added Ciorbă de burtă', 'WATER 0 of 7–8 glasses']],
+  ['today-lunch', (w) => w.tap('Back to Today'), ['LUNCH Just added Ciorbă de burtă']],
 
   // Water: the Today card, then the detail screen.
   ['today-water', async (w) => {
     await w.scroll(400);
+    await w.expect('WATER 0 of 7–8 glasses');
     await w.tap('One more glass', { exact: true });
     await w.tap('One more glass', { exact: true });
   }, ['WATER 2 of 7–8 glasses']],
   ['water', (w) => w.tap('WATER'), ['TODAY · DRINKS', '2 glasses', 'THIS WEEK'], { back: true }],
   ['water-added', (w) => w.tap('One more glass', { exact: true }), ['3 glasses'], { back: true }],
   ['today-after-water', (w) => w.tap('Back', { exact: true }), ['WATER 3 of 7–8 glasses']],
-  ['today-after-reload', (w) => w.reload(), ['LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses']],
+  ['today-after-reload', async (w) => {
+    await w.reload();
+    await w.scroll(400);
+  }, ['LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses']],
 
   // Plan, swap, recipe and cooking.
   ['plan', (w) => w.tap('Plan', { exact: true }), ['Your plan', '7 days · Change']],
@@ -171,13 +176,13 @@ const walk = [
     await w.scroll(700);
   }, ['Food preferences', 'Your answers']],
   ['food-preferences', (w) => w.tap('Food preferences'), ['LIKES, DISLIKES AND FOODS YOU AVOID', 'BROWSE BY CATEGORY'], { back: true }],
-  ['food-search', (w) => w.typeFirst('ton'), ['Ton'], { back: true }],
-  ['food-choice', (w) => w.tap('Ton'), ['Ton'], { back: true }],
-  ['food-disliked', (w) => w.tap('Dislike', { exact: true }), ['Ton'], { back: true }],
+  ['food-search', (w) => w.typeFirst('ton'), ['3 FOODS', 'Ton din conservă'], { back: true }],
+  ['food-choice', (w) => w.tap('Ton Tuna'), ['Like', 'Avoid', 'Done'], { back: true }],
+  ['food-disliked', (w) => w.tap('Dislike', { exact: true }), ["Nouri won't suggest dishes with it"], { back: true }],
   ['me-after-food', async (w) => {
     await w.closeSheet();
     await w.tap('Back', { exact: true });
-  }, ['Food preferences']],
+  }, ['Food preferences 1 dislike']],
   ['reminders', async (w) => {
     await w.scroll(-2000);
     await w.scroll(500);
@@ -215,7 +220,10 @@ const walk = [
   ['today-from-chat', (w) => w.tap('Back', { exact: true }), ['LUNCH Just added Ciorbă de burtă'], { demo: false }],
 
   // Everything kept across a reload.
-  ['today-after-reload-2', (w) => w.reload(), [
+  ['today-after-reload-2', async (w) => {
+    await w.reload();
+    await w.scroll(250);
+  }, [
     'LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses', 'Tonight, an example dish: Pui cu orez',
   ]],
   ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Prices from 14 Dec at Kaufland']],
@@ -250,21 +258,89 @@ async function ready(page) {
   await page.waitForTimeout(800);
 }
 
+// Taps a button where it is on screen: a finger tap in a touch profile
+// (`--device`), a mouse click otherwise. The finger tap goes through
+// Chromium's gesture pipeline (as a real tap does), so the browser also
+// fires the click that follows a tap; Playwright's own touchscreen.tap()
+// sends bare touch events without it, which Flutter's web accessibility
+// layer waits for on tappable nodes.
+//
+// Known limit of a touch profile: in headless Chromium's touch emulation
+// the boxes of Flutter's accessibility tree do not follow a scroll, so a
+// button below the fold cannot be found or tapped reliably, and the walk
+// stalls on long screens. The default (mouse, 390 x 844) walk is the one
+// that must pass; the touch profile is a smoke check of the Pages build.
+async function activate(button) {
+  if (!device.hasTouch) {
+    await button.click();
+    return;
+  }
+  const before = await button.boundingBox();
+  await button.scrollIntoViewIfNeeded();
+  let box = await button.boundingBox();
+  // A tap while the list still glides only stops it, as on a phone.
+  if (before?.y !== box?.y) {
+    await currentPage.waitForTimeout(1000);
+    box = await button.boundingBox();
+  }
+  if (!box) throw new Error('Button has no box');
+  const x = box.x + box.width / 2;
+  const y = box.y + Math.min(box.height / 2, 20);
+  // Only tap by position when the button is what a finger would touch
+  // there; otherwise activate it through the accessibility tree.
+  const onTop = await button.evaluate((e, { x, y }) => {
+    const hit = document.elementsFromPoint(x, y).find((h) => h.tagName === 'FLT-SEMANTICS' && h.getAttribute('role') === 'button');
+    return y > 0 && y < innerHeight && (hit === e || e.contains(hit));
+  }, { x, y });
+  if (onTop) await fingerTap(x, y);
+  else await button.evaluate((e) => e.click());
+}
+
+// The walk's page, for the finger taps.
+let currentPage;
+async function fingerTap(x, y) {
+  const cdp = await currentPage.context().newCDPSession(currentPage);
+  await cdp.send('Input.synthesizeTapGesture', { x, y, gestureSourceType: 'touch' });
+  await cdp.detach();
+}
+
 function walker(page) {
   const w = {
     page,
+    // Taps the button labelled [name] (or starting with it). A finger can
+    // only tap what is on screen and not covered, so when the button is
+    // off screen or under a bar, the walk scrolls towards it first.
     async tap(name, { exact = false, wait = 1200 } = {}) {
       for (let scrolls = 0; ; scrolls++) {
         const handle = await page.evaluateHandle(({ name, exact }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ');
-          return [...document.querySelectorAll('flt-semantics[role="button"]')]
-            .find((e) => (exact ? label(e) === name : label(e).startsWith(name))) ?? null;
+          const found = [...document.querySelectorAll('flt-semantics[role="button"]')]
+            .find((e) => (exact ? label(e) === name : label(e).startsWith(name)));
+          if (!found) return null;
+          const r = found.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + Math.min(r.height / 2, 20);
+          const top = document.elementsFromPoint(x, y).find((e) => e.tagName === 'FLT-SEMANTICS' && e.getAttribute('role') === 'button');
+          const visible = y > 0 && y < innerHeight && (!top || top === found || found.contains(top) || top.contains(found));
+          return { found, x, y, below: y >= innerHeight / 2, visible };
         }, { name, exact });
-        const button = handle.asElement();
-        if (button) {
-          await button.click();
+        const info = await handle.evaluate((h) => h !== null);
+        if (info && device.hasTouch) {
+          await activate((await handle.evaluateHandle((h) => h.found)).asElement());
           await page.waitForTimeout(wait);
           return;
+        }
+        if (info) {
+          const { x, y, visible, below } = await handle.evaluate((h) => ({ x: h.x, y: h.y, visible: h.visible, below: h.below }));
+          if (visible || scrolls >= 8) {
+            // Taps the uncovered point that was checked, not the middle of
+            // the button, which a bar may cover.
+            await page.mouse.click(x, y);
+            await page.waitForTimeout(wait);
+            return;
+          }
+          await w.scroll(below ? 250 : -250);
+          continue;
         }
         if (scrolls >= 6) throw new Error(`No button "${name}"`);
         await w.scroll(250);
@@ -316,22 +392,35 @@ function walker(page) {
     // yet selected, scrolling down when none is on screen.
     async tapAll(name, count) {
       for (let tapped = 0, scrolls = 0; tapped < count; ) {
-        const handle = await page.evaluateHandle(({ name, bottom }) => {
+        const handle = await page.evaluateHandle(({ name, bottom, stale }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim();
           const on = (e) => ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current'].some((a) => e.getAttribute(a) === 'true');
-          return [...document.querySelectorAll('flt-semantics[role="button"]')]
-            .find((e) => label(e) === name && !on(e) && e.getBoundingClientRect().bottom < bottom) ?? null;
-        }, { name, bottom: phone.height - 100 });
+          const all = [...document.querySelectorAll('flt-semantics[role="button"]')].filter((e) => label(e) === name && !on(e));
+          // In a touch profile the boxes can lag behind a swipe (see scroll).
+          return all.find((e) => e.getBoundingClientRect().bottom < bottom) ?? (stale ? all[0] : null) ?? null;
+        }, { name, bottom: device.hasTouch ? Infinity : phone.height - 100, stale: false });
         const button = handle.asElement();
         if (button) {
-          await button.click();
+          await activate(button);
           await page.waitForTimeout(500);
           tapped++;
         } else {
-          if (++scrolls > 12) throw new Error(`Only ${tapped} of ${count} "${name}" buttons found`);
+          if (++scrolls > 12) {
+            if (dump) {
+              console.log(await page.evaluate((name) => [...document.querySelectorAll('flt-semantics[role="button"]')]
+                .filter((e) => (e.getAttribute('aria-label') || e.textContent || '').trim() === name)
+                .map((e) => `${JSON.stringify(e.getBoundingClientRect())} ${[...e.attributes].map((a) => `${a.name}=${a.value}`).join(' ')}`)
+                .join('\n'), name));
+            }
+            throw new Error(`Only ${tapped} of ${count} "${name}" buttons found`);
+          }
           await w.scroll(200);
         }
       }
+    },
+    // Fails unless [text] is on screen now (a check in the middle of a step).
+    async expect(text) {
+      if (!(await labels(page)).join('\n').includes(text)) throw new Error(`missing "${text}"`);
     },
     // Closes the sheet on top through its own Done or Close button.
     async closeSheet() {
@@ -344,7 +433,19 @@ function walker(page) {
       await page.goBack();
       await page.waitForTimeout(1200);
     },
+    // Scrolls by [dy] pixels: a finger swipe in a touch profile, the mouse wheel otherwise.
     async scroll(dy) {
+      if (device.hasTouch) {
+        // A finger swipe. In headless Chromium the boxes of Flutter's
+        // accessibility tree can lag behind it, which tap and tapAll allow for.
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Input.synthesizeScrollGesture', {
+          x: phone.width / 2, y: phone.height / 2, yDistance: -dy, gestureSourceType: 'touch', speed: 1200,
+        });
+        await cdp.detach();
+        await page.waitForTimeout(1500);
+        return;
+      }
       await page.mouse.move(phone.width / 2, phone.height / 2);
       await page.mouse.wheel(0, dy);
       await page.waitForTimeout(800);
@@ -376,7 +477,7 @@ const shots = [];
 try {
   // Clear only this walk's own screenshots: other files in the folder are kept.
   await mkdir(outDir, { recursive: true });
-  const contact = `${prefix ? prefix.replace(/-$/, '-') : ''}contact.png`;
+  const contact = arg('--contact', 'contact.png');
   for (const f of await readdir(outDir)) {
     if (f === contact || (prefix ? f.startsWith(prefix) : /^\d/.test(f)) && f.endsWith('.png')) await rm(path.join(outDir, f));
   }
@@ -384,6 +485,7 @@ try {
   const context = await browser.newContext(profile);
   await context.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
   const page = await context.newPage();
+  currentPage = page;
   page.on('console', (msg) => { if (msg.type() === 'error') failures.push(`console: ${msg.text()}`); });
   page.on('pageerror', (err) => failures.push(`page error: ${err}`));
   page.on('requestfailed', (r) => failures.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
@@ -392,6 +494,7 @@ try {
   await ready(page);
   const w = walker(page);
   for (const [i, [name, act, expected, opts = {}]] of walk.entries()) {
+    if (process.env.WALK_STOP && i >= Number(process.env.WALK_STOP)) break;
     const file = `${prefix}${String(i + 1).padStart(2, '0')}-${name}.png`;
     try {
       if (act) await act(w);

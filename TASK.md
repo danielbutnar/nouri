@@ -212,7 +212,7 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 - [x] Every screen in mockup A exists in Flutter, and golden screenshots at 390×844 are compared side by side with the mockup by a reviewer that did not build them. (16 boards plus the camera have goldens in app/test/goldens; four independent reviews, one per feature, matched them to the boards within 1–2 px.)
 - [x] Every control does something (an automated tap-through test per screen). (Flow tests per feature; the whole-app walk below taps the main path in the real web build.)
 - [x] Engine unit tests cover portions, scaling, ranges, whole-pack rounding and totals. (108 engine tests.)
-- [x] The web build loads in a phone-sized headless Chromium with no console errors. (Local `tool/web_walk.mjs`, 29 steps, 0 console errors; not yet run in CI.)
+- [x] The web build loads in a phone-sized headless Chromium with no console errors. (Local `tool/web_walk.mjs`; after pass 2: 75 steps under /nouri/ from empty storage, 0 console errors; not yet run in CI.)
 - [ ] Daniel opens it on his iPhone. (This is the blind spot until he does: nothing here can run real iOS Safari.)
 
 ## Status
@@ -230,12 +230,28 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
     - The Today dinner picture now tells screen readers the dish ("Tonight: Tocăniță de fasole, ..."), not only "Open tonight's recipe".
   - Still missing or weak:
     - Shopping amounts and prices are the mockup's demo lines: the list follows which dishes are planned, but the amounts are not summed from the recipes, and many ingredients have no pack or price yet (for example sausage, zucchini, carrots, cabbage). This needs the data step (0006, 0008, prices).
-    - Nothing is stored yet (0009): a reload resets the log, plan and list.
+    - Nothing is stored yet (0009): a reload resets the log, plan and list. (Done in pass 2.)
     - Pushed screens (camera, guess, chat, emergency, recipe) do not show in the browser address, so a reload falls back to the tab.
     - Română changes only the tab bar (the app says so in a toast); full translation is not built.
     - The web walk and the console check run locally, not in CI.
     - Not yet seen on a real iPhone (iOS Safari).
     - The dislikes picker, more stores, the water screen and the Account section (Daniel's notes below) come after this pass.
+    - (Superseded by pass 2 below: storage, the dislikes picker, stores, water and Account are now built.)
+- [x] Pass 2 whole-app integration check (2026-12-16):
+  - Built in pass 2 (per feature, each with its own tests and screenshots in docs/design/build-screens/pass2/): first-run setup with consent, SCOFF + ARFID questions and the numbers gate (0002 Tier 0, 0003 4.1); local storage of every record, delete all data, setup again after delete (0009); food preferences and avoid list from a searchable, grouped food list (0002 dislikes); stores from the price monitor's chains, ordered and picked in Me and in Shop (0013 Q8); the water screen with a personal range (area 08); reminders 0–3 a day, quiet hours, pause, welcome-back (0012); Account in local-only mode until Firebase exists (0009, 0014); typed chat, "Yesterday, roughly" and the habit builder.
+  - Checks, all run on the working tree:
+    - `dart format --line-length 120`: 0 files changed (189). `flutter analyze --fatal-infos` (app) and `dart analyze --fatal-infos` (engine): 0 issues.
+    - Tests: engine 287 passed; app 366 passed (goldens included).
+    - `flutter build web --release --no-web-resources-cdn --base-href /nouri/` builds (the Pages build), and again with `--dart-define=NOURI_DEMO=true` for the emergency steps of the walk.
+  - Walk (`node tool/web_walk.mjs`, now served under /nouri/ like GitHub Pages; anything fetched from outside /nouri/ fails the walk): 75 steps from empty storage at 390×844 in the demo build: setup (18 screens) → Today → photo log → water card and water screen → reload (lunch and water kept) → Plan → 14 days → swap → recipe → 5 servings → cook → Me › Stores (add Carrefour) → Shop store picker → Kaufland → ticks → Me › Food preferences (search "ton", dislike) → Reminders → Account sign-in sheet → Română → chat (typed message) → emergency → reload, typed address and browser back all refused → I'm safe now → Safe → Today → reload (log, water, swap, plan length, store and ticks kept) → Me › Delete → setup starts again. Every pushed screen and sheet was left through its own Back, Close or Done, and the walk checks that one is there. 0 console errors, 0 failed requests. Screenshots `docs/design/build-screens/pass2/walk-01…75-*.png` and `contact.png`.
+  - Second walk with Playwright's iPhone 13 profile (390×664, 3×, touch, iOS user agent) on the Pages build without the demo flag (`--device "iPhone 13" --no-demo`): the build loads under /nouri/ with 0 console errors and 0 failed requests, the red-flag demo link is absent, and setup screens 1–13 pass by finger taps. It does **not** complete: in headless Chromium's touch emulation, Flutter's accessibility boxes do not follow a scroll, so the walk cannot reliably find or tap buttons below the fold (it stalls on the seven eating questions; in one run that got past them, three later checks missed the same way: water +, servings +, shop ticks). The same controls pass with the mouse at 390×844 and with touch pointers in the widget tests. No iPhone screenshots are kept for this reason.
+  - Fixed while integrating: the walk tool itself (base path, device profiles, a way-back check on every pushed screen, finger taps through Chromium's gesture pipeline). No app defects were found by the walk at 390×844.
+  - Blind spots and open items:
+    - **Typed chat does not check red flags.** In the family build the only way to the emergency screen is the demo link, which is hidden. A person who types "chest pain" into the chat gets no level-3 response; the fixed "Need help now? Call 112" line is always shown. 0003 part 2 needs fixed rules on free RO/EN text, which 0003 lists as unresearched (and chest pain still needs a guideline source). This must be decided before the chat box is offered as a place to write.
+    - **The household is the mockup's.** Every new person gets "Ana" and "Mihai" (pot for 3, "Tell Ana" on the safe screen); there is no way to add or remove members yet (0014).
+    - Real iOS Safari and the installed PWA are still untested: Playwright here has only Chromium, so the iPhone 13 run is Chromium with an iPhone screen, touch and user agent, not WebKit, and it does not get past scrolled screens (above). Scrolling and tapping by finger, and VoiceOver, are for Daniel's iPhone test.
+    - Plan dishes, shopping amounts and prices remain example data until the data step (0006, 0008, prices).
+    - The walk runs locally, not in CI.
 - Daniel (2026-12-16):
   - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Done 2026-12-16, each answer checked by an independent reviewer:
     - [x] 0013 Accepted: Q1–Q14 recorded in "Decisions from the evidence" (rolling week with 3 fixed days, one main meal a day, 3 cooking sessions, light pantry, 11 staples, one shop with an ≈ total, leftovers 2 days / rice 1 day, deterministic planner).
