@@ -178,6 +178,7 @@ const walk = [
   ['shop-store-picker', (w) => w.tap('Prices at Lidl. Change store'), ['Price the list at', 'Carrefour', 'Add or remove stores'], { back: true }],
   ['shop-kaufland', (w) => w.tap('Kaufland'), ['Example prices from 14 Dec at Kaufland']],
   ['shop-ticked', async (w) => {
+    await w.scroll(250);
     await w.tap('In the basket: Roșii');
     await w.tap('In the basket: Ceapă galbenă', { wait: 2500 });
   }, ['2 of']],
@@ -214,6 +215,8 @@ const walk = [
   ['export-downloaded', (w) => w.download('Download the file', 'nouri-export-2026-12-16.json'), [
     'Download started: nouri-export-2026-12-16.json',
   ]],
+  // The toast goes before the next sheet opens.
+  ['me-after-export', (w) => w.page.waitForTimeout(4500), ['Sign in with Google']],
   ['sign-in-sheet', (w) => w.tap('Sign in with Google'), ['Sign-in comes with sync', 'Keep using Nouri on this phone'], { back: true }],
   ['me-romana', async (w) => {
     await w.tap('Keep using Nouri on this phone');
@@ -489,7 +492,7 @@ function walker(page) {
       for (const key of ['nouri.profile', 'nouri.today', 'nouri.water']) {
         if (!keys.includes(key)) throw new Error(`the export has no ${key}`);
       }
-      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('flutter.nouri.')).length);
+      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('nouri.')).length);
       if (stored !== keys.length) throw new Error(`the export has ${keys.length} records, the device ${stored}`);
       if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
