@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
 import '../recipe_format.dart';
+import 'button_eyebrow.dart';
 
 /// What a plan card shows about one meal.
 class PlannedMeal {
@@ -18,6 +19,9 @@ class PlannedMeal {
 
   String get subtitle => leftover ? 'Leftovers from last night' : dish.subtitle;
 }
+
+final _subtitleStyle = NouriText.caption.inButton.copyWith(color: NouriColors.textMuted);
+final _metaStyle = NouriText.captionStrong.inButton.copyWith(color: NouriColors.textSecondary);
 
 /// The day's main meal: a 208 px picture over the dish, with Swap on top.
 class FeaturedMealCard extends StatelessWidget {
@@ -43,13 +47,10 @@ class FeaturedMealCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: NouriSpace.x4,
                   children: [
-                    Eyebrow(item.eyebrow),
+                    ButtonEyebrow(item.eyebrow),
                     Text(item.dish.name, style: NouriText.title),
-                    Text(item.subtitle, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
-                    Text(
-                      dishMeta(item.dish),
-                      style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary),
-                    ),
+                    Text(item.subtitle, style: _subtitleStyle),
+                    Text(dishMeta(item.dish), style: _metaStyle),
                   ],
                 ),
               ),
@@ -82,7 +83,6 @@ class MealRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = NouriText.caption.copyWith(color: NouriColors.textMuted);
     return NouriCard(
       padding: const EdgeInsets.only(right: NouriSpace.x8),
       child: Row(
@@ -104,13 +104,10 @@ class MealRowCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: NouriSpace.x2,
                         children: [
-                          Eyebrow(item.eyebrow),
-                          Text(item.dish.name, style: NouriText.bodyStrong),
-                          Text(item.subtitle, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(
-                            dishMeta(item.dish),
-                            style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary),
-                          ),
+                          ButtonEyebrow(item.eyebrow),
+                          Text(item.dish.name, style: NouriText.bodyStrong.inButton),
+                          Text(item.subtitle, style: _subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(dishMeta(item.dish), style: _metaStyle),
                         ],
                       ),
                     ),

@@ -1,13 +1,130 @@
-// PLACEHOLDER. OWNER: today_log agent, who replaces this file (mockup: Portion).
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../data/demo_repository.dart';
+import '../../design/design.dart';
 import '../../router.dart';
-import '../placeholder.dart';
+import 'log_demo.dart';
+import 'today_log_state.dart';
+import 'widgets/bowl_choice.dart';
 
-class PortionScreen extends StatelessWidget {
+/// Step 2 of 2: how big was the bowl? Small, usual or large, preset to what
+/// the photo showed (mockup A, Portion).
+class PortionScreen extends ConsumerWidget {
   const PortionScreen({super.key});
 
+  /// Width of each bowl drawing, by portion id.
+  static const _drawingWidths = {'small': 64.0, 'usual': 84.0, 'large': 104.0};
+
   @override
-  Widget build(BuildContext context) =>
-      const PlaceholderPage(title: 'How big was the bowl?', owner: 'today_log', fallback: Routes.today);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bowls = ref.watch(repositoryProvider).bowls;
+    final log = ref.watch(photoLogProvider);
+    final dish = ref.watch(repositoryProvider).dish(LogDemo.photoDishId);
+
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsets.only(top: NouriInsets.top(context), bottom: NouriInsets.bottom(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 56,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x8),
+                child: Row(
+                  spacing: NouriSpace.x4,
+                  children: [
+                    NouriIconButton(
+                      icon: NouriIcons.back,
+                      semanticLabel: 'Back',
+                      onPressed: () => context.canPop() ? context.pop() : context.go(Routes.guess),
+                    ),
+                    const Eyebrow('Step 2 of 2'),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
+                children: [
+                  Semantics(header: true, child: Text('How big was the bowl?', style: NouriText.display)),
+                  const SizedBox(height: NouriSpace.x8),
+                  Text(
+                    'From the photo it looks ${log.photoPortion.id}. Tap to correct it.',
+                    style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+                  ),
+                  const SizedBox(height: NouriSpace.x24),
+                  _DishRow(picture: dish.picture, name: log.name),
+                  const SizedBox(height: NouriSpace.x16),
+                  Row(
+                    spacing: NouriSpace.x8,
+                    children: [
+                      for (final bowl in bowls)
+                        Expanded(
+                          child: BowlChoice(
+                            label: bowlName(bowl),
+                            volume: '${bowl.volumeMl.round()} ml',
+                            drawingWidth: _drawingWidths[bowl.id] ?? 84,
+                            selected: bowl == log.portion,
+                            onTap: () => ref.read(photoLogProvider.notifier).pickPortion(bowl),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: NouriSpace.x16),
+                  const NouriNote(
+                    leading: NouriIcon(NouriIcons.info, strokeWidth: 1.8, color: NouriColors.textSecondary),
+                    text: 'Nouri remembers the bowl, not a number. Next time this bowl shows up, it already knows the size.',
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+              child: NouriButton(
+                label: 'Confirm: ${bowlName(log.portion).toLowerCase()}',
+                expand: true,
+                onPressed: () => context.push(Routes.learned),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The dish being logged, as a small card.
+class _DishRow extends StatelessWidget {
+  const _DishRow({required this.picture, required this.name});
+
+  final String picture;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriCard(
+      padding: const EdgeInsets.all(NouriSpace.x8),
+      borderRadius: NouriRadius.medium,
+      child: Row(
+        spacing: NouriSpace.x12,
+        children: [
+          SizedBox.square(
+            dimension: 56,
+            child: Illustration.id(picture, borderRadius: BorderRadius.circular(NouriRadius.small)),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: NouriText.bodyStrong),
+              Text('Lunch · ${LogDemo.lunchTime}', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

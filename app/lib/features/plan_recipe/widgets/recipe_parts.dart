@@ -26,7 +26,8 @@ class _RecipeFactsState extends State<RecipeFacts> {
   @override
   Widget build(BuildContext context) {
     const rule = BorderSide(color: NouriColors.lineRule);
-    return DecoratedBox(
+    // A Container adds its border to the box, as CSS does.
+    return Container(
       decoration: const BoxDecoration(
         border: Border(top: rule, bottom: rule),
       ),
@@ -46,9 +47,12 @@ class _RecipeFactsState extends State<RecipeFacts> {
                 selected: _showRange,
                 child: _Fact(
                   label: 'Per portion',
-                  value: _showRange
-                      ? Text(kcalRange(widget.dish.perPortion.kcal))
-                      : Text('Show range', style: NouriText.bodyStrong.copyWith(color: NouriColors.paprikaText)),
+                  value: Text(
+                    _showRange ? kcalRange(widget.dish.perPortion.kcal) : 'Show range',
+                    style: NouriText.bodyStrong.inButton.copyWith(
+                      color: _showRange ? NouriColors.ink : NouriColors.paprikaText,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -133,9 +137,7 @@ class IngredientRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
-      ),
+      decoration: _ruleBelow,
       child: Row(
         spacing: NouriSpace.x12,
         children: [
@@ -175,9 +177,7 @@ class MethodStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
-      ),
+      decoration: _ruleBelow,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x16,
@@ -205,3 +205,8 @@ class MethodStep extends StatelessWidget {
     );
   }
 }
+
+/// A 1 px rule under a row; the Container adds it to the row's height.
+const _ruleBelow = BoxDecoration(
+  border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
+);

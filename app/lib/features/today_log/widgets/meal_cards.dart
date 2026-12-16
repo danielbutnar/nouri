@@ -58,12 +58,15 @@ class MealCard extends StatelessWidget {
                           Row(
                             spacing: NouriSpace.x8,
                             children: [
-                              Eyebrow(eyebrow),
-                              if (tag case final text?) NouriTag(text, style: TagStyle.inline),
+                              Text(
+                                eyebrow.toUpperCase(),
+                                style: NouriText.eyebrow.inButton.copyWith(color: NouriColors.textMuted),
+                              ),
+                              if (tag case final text?) _InlineTag(text),
                             ],
                           ),
-                          Text(name, style: NouriText.bodyStrong),
-                          Text(meta, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                          Text(name, style: NouriText.bodyStrong.inButton),
+                          Text(meta, style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
                         ],
                       ),
                     ),
@@ -92,6 +95,24 @@ class MealCard extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Just added": an olive tag on the eyebrow line (line height of a button).
+class _InlineTag extends StatelessWidget {
+  const _InlineTag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: NouriColors.oliveTint, borderRadius: BorderRadius.circular(NouriRadius.tag)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x8),
+        child: Text(text, style: NouriText.tag.inButton.copyWith(color: NouriColors.oliveDeep)),
       ),
     );
   }

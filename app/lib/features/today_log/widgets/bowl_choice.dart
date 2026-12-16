@@ -42,14 +42,19 @@ class BowlChoice extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: NouriSpace.x12),
-                  child: Align(alignment: Alignment.bottomCenter, child: BowlDrawing(width: drawingWidth)),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: BowlDrawing(width: drawingWidth),
+                  ),
                 ),
               ),
               Text(
                 label,
-                style: NouriText.bodyStrong.copyWith(color: selected ? NouriColors.paprika : NouriColors.textMuted),
+                style: NouriText.bodyStrong.inButton.copyWith(
+                  color: selected ? NouriColors.paprika : NouriColors.textMuted,
+                ),
               ),
-              Text(volume, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              Text(volume, style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
             ],
           ),
         ),

@@ -113,3 +113,17 @@ abstract final class NouriText {
 
 /// Numbers in prices and totals line up (CSS `font-variant-numeric: tabular-nums`).
 const tabularFigures = [FontFeature.tabularFigures()];
+
+/// Text inside a `<button>` in the mockup: Chrome's button style resets
+/// `line-height` to `normal`, so the line is the font's ascent plus descent,
+/// each rounded to whole pixels (Instrument Sans 0.97 + 0.25 em, Newsreader
+/// 0.735 + 0.265 em). Use it where several lines stack inside a tappable
+/// card (meal rows, tiles); single-line labels centred in a fixed height
+/// look the same either way.
+extension ButtonLineHeight on TextStyle {
+  TextStyle get inButton {
+    final size = fontSize!;
+    final (ascent, descent) = fontFamily == NouriFonts.serif ? (0.735, 0.265) : (0.97, 0.25);
+    return copyWith(height: ((size * ascent).round() + (size * descent).round()) / size);
+  }
+}

@@ -73,7 +73,7 @@ class _DayChip extends StatelessWidget {
         children: [
           Text(
             weekdayTag(day.date),
-            style: NouriText.weekday.copyWith(color: selected ? NouriColors.onInk : NouriColors.textMuted),
+            style: NouriText.weekday.inButton.copyWith(color: selected ? NouriColors.onInk : NouriColors.textMuted),
           ),
           Text(
             '${day.date.day}',

@@ -87,10 +87,10 @@ class _SwapIdea extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: NouriSpace.x2,
                 children: [
-                  Text(dish.name, style: NouriText.bodyStrong),
-                  Text(dishMeta(dish), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                  Text(dish.name, style: NouriText.bodyStrong.inButton),
+                  Text(dishMeta(dish), style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
                   if (swapReasons[dish.id] case final reason?)
-                    Text(reason, style: NouriText.caption.copyWith(color: NouriColors.oliveText)),
+                    Text(reason, style: NouriText.caption.inButton.copyWith(color: NouriColors.oliveText)),
                 ],
               ),
             ),

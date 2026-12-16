@@ -115,7 +115,7 @@ class _LengthOption extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text('$length', style: NouriText.numeral.copyWith(color: foreground)),
-            Text('days', style: NouriText.caption.copyWith(color: foreground)),
+            Text('days', style: NouriText.caption.inButton.copyWith(color: foreground)),
           ],
         ),
       ),

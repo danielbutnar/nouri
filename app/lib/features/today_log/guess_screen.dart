@@ -27,21 +27,19 @@ class GuessScreen extends ConsumerWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: _photoHeight,
-            child: Illustration(Picture.ciorbaBurta),
-          ),
+          const Positioned(top: 0, left: 0, right: 0, height: _photoHeight, child: Illustration(Picture.ciorbaBurta)),
           Positioned(
             top: NouriInsets.top(context) + NouriSpace.x8,
             left: NouriSpace.gutter,
-            child: NouriIconButton(
-              icon: NouriIcons.back,
-              semanticLabel: 'Retake photo',
-              style: NouriIconButtonStyle.floating,
-              onPressed: retake,
+            child: SizedBox.square(
+              dimension: NouriSize.touch,
+              child: NouriTap(
+                onTap: retake,
+                semanticLabel: 'Retake photo',
+                color: NouriColors.floatingSurface,
+                borderRadius: BorderRadius.circular(NouriSize.touch / 2),
+                child: const Center(child: NouriIcon(NouriIcons.back)),
+              ),
             ),
           ),
           Positioned.fill(
@@ -118,7 +116,11 @@ class GuessScreen extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: NouriButton(label: "That's right", expand: true, onPressed: () => context.push(Routes.portion)),
+                  child: NouriButton(
+                    label: "That's right",
+                    expand: true,
+                    onPressed: () => context.push(Routes.portion),
+                  ),
                 ),
               ],
             ),

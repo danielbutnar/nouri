@@ -140,16 +140,19 @@ class WaterCard extends StatelessWidget {
       children: [
         _BigNumber('$glasses', 'of $goal glasses'),
         ExcludeSemantics(
+          // Drops shrink to fit, like the mockup's SVGs in a narrow card.
           child: Row(
             spacing: NouriSpace.x4,
             children: [
               for (var i = 0; i < goal; i++)
-                NouriIcon(
-                  NouriIcons.waterDrop,
-                  size: 14,
-                  strokeWidth: 1.2,
-                  color: i < glasses ? NouriColors.water : NouriColors.outlineDraft,
-                  fill: i < glasses ? NouriColors.water : null,
+                Flexible(
+                  child: NouriIcon(
+                    NouriIcons.waterDrop,
+                    size: 14,
+                    strokeWidth: 1.2,
+                    color: i < glasses ? NouriColors.water : NouriColors.outlineDraft,
+                    fill: i < glasses ? NouriColors.water : null,
+                  ),
                 ),
             ],
           ),

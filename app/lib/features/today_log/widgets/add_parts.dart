@@ -10,10 +10,7 @@ class PhotoCard extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Ink at 45 %, fading out by 80 % (CSS `linear-gradient(90deg, ...)`).
-  static const _shade = LinearGradient(
-    stops: [0.45, 0.8],
-    colors: [NouriColors.ink, Color.fromRGBO(37, 29, 23, 0)],
-  );
+  static const _shade = LinearGradient(stops: [0.45, 0.8], colors: [NouriColors.ink, Color.fromRGBO(37, 29, 23, 0)]);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +30,9 @@ class PhotoCard extends StatelessWidget {
               height: 200,
               child: Illustration(Picture.ciorbaBurta, borderRadius: BorderRadius.circular(100)),
             ),
-            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: _shade))),
+            const Positioned.fill(
+              child: DecoratedBox(decoration: BoxDecoration(gradient: _shade)),
+            ),
             Positioned(
               left: NouriSpace.x20,
               top: 0,
@@ -50,7 +49,10 @@ class PhotoCard extends StatelessWidget {
                       Text('Take a photo', style: NouriText.title.copyWith(color: NouriColors.surface)),
                     ],
                   ),
-                  Text('Nouri guesses, you confirm', style: NouriText.caption.copyWith(color: NouriColors.onInkMuted)),
+                  Text(
+                    'Nouri guesses, you confirm',
+                    style: NouriText.caption.inButton.copyWith(color: NouriColors.onInkMuted),
+                  ),
                 ],
               ),
             ),
@@ -86,7 +88,7 @@ class ModeButton extends StatelessWidget {
           spacing: NouriSpace.x4,
           children: [
             NouriIcon(icon, size: 22, strokeWidth: 1.8, color: foreground),
-            Text(label, style: NouriText.label.copyWith(color: foreground)),
+            Text(label, style: NouriText.label.inButton.copyWith(color: foreground)),
           ],
         ),
       ),
@@ -151,7 +153,7 @@ class _UsualTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(NouriRadius.image),
               ),
             ),
-            Text(item.name, textAlign: TextAlign.center, style: NouriText.captionStrong),
+            Text(item.name, textAlign: TextAlign.center, style: NouriText.captionStrong.inButton),
           ],
         ),
       ),

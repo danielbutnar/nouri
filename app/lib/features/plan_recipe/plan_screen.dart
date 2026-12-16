@@ -60,7 +60,10 @@ class _LengthButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: NouriSpace.x6,
         children: [
-          Text('$length days'),
+          // The mockup's template renders the number as its own flex item,
+          // so a 6 px gap, not a space, separates it from "days".
+          Text('$length'),
+          const Text('days'),
           Text('· Change', style: NouriText.label.copyWith(color: NouriColors.paprika)),
         ],
       ),

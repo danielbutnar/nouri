@@ -36,9 +36,12 @@ class DinnerHero extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: NouriSpace.x4,
                 children: [
-                  const Eyebrow('Tonight · dinner at 19:00', color: NouriColors.onPicture),
+                  Text(
+                    'Tonight · dinner at 19:00'.toUpperCase(),
+                    style: NouriText.eyebrow.inButton.copyWith(color: NouriColors.onPicture),
+                  ),
                   Text(name, style: NouriText.display.copyWith(letterSpacing: 0, color: NouriColors.surface)),
-                  Text(meta, style: NouriText.caption.copyWith(color: NouriColors.onPicture)),
+                  Text(meta, style: NouriText.caption.inButton.copyWith(color: NouriColors.onPicture)),
                 ],
               ),
             ),

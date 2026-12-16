@@ -24,11 +24,13 @@ class Viewfinder extends StatelessWidget {
                 height: 32,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(color: NouriColors.cameraLabel, borderRadius: BorderRadius.circular(16)),
-                alignment: Alignment.center,
-                child: Text(
-                  'Plate in the frame. Nouri guesses, you confirm.',
-                  maxLines: 1,
-                  style: NouriText.caption.copyWith(color: NouriColors.surface),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    'Plate in the frame. Nouri guesses, you confirm.',
+                    maxLines: 1,
+                    style: NouriText.caption.copyWith(color: NouriColors.surface),
+                  ),
                 ),
               ),
             ),
@@ -55,9 +57,9 @@ class _FrameCornersPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
       ..color = NouriColors.surface;
-    final left = _side;
+    const left = _side;
     final right = size.width - _side;
-    final top = _edge;
+    const top = _edge;
     final bottom = size.height - _edge;
     final path = Path()
       ..moveTo(left, top + _arm)
