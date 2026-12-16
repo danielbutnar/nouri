@@ -214,3 +214,45 @@ The same text, adapted, can go to a retailer's press/legal contact (Lidl Români
 **Are the recommended options within terms and law?** Option 1 (ask CC), option 3 (user's own prices/receipts, on-device, minimised), option 4 (Open Prices under ODbL) and option 5 (ask a retailer) need no unlawful act. Option 2 is within terms and law **as corrected** (in-store and own receipts, not a weekly copy of a website). The "do not" list is right, including the Monitor backend: an endpoint that needs no authentication is still not a licence.
 
 **Verdict: sound-after-fixes.** The structure and ranking hold, and the legal reasoning matches the verified notes in ../recipes/README.md section 4. But the evidence base is still search excerpts only. Before relying on any specific quote, open the pages in section 6 from a network that allows them.
+
+---
+
+## Primary check (2026-12-16)
+
+**Method.** Each [excerpt], [UNVERIFIED] and [TO CHECK] item was retried against its primary page, using ordinary single page loads with curl (TLS verification on). One API count query was sent to Open Prices. Nothing was crawled, no data endpoint was called in bulk and no personal data was sent. The one Lidl price PDF that was opened was read once and then deleted. Hosts that failed were retried once after 30 s.
+
+**Could not be opened (status unchanged):**
+
+| Host | What happened | Items that stay [excerpt]/[TO CHECK] |
+|---|---|---|
+| monitorulpreturilor.info | TLS error "unable to get local issuer certificate": the server sends only its leaf certificate (`*.monitorulpreturilor.info`, issuer "Sectigo Public Server Authentication CA DV R36") without the intermediate. The intermediate is served from crt.sectigo.com, which this network does not allow. Verification was not turned off. | Monitor terms, "despre", legal notice, reuse statement, API docs, robots.txt, chain list, update rhythm |
+| www.consiliulconcurentei.ro | Connection reset by peer (twice) | CC press releases, July 2025 consolidated Law 21/1996 PDF |
+| legislatie.just.ro | Empty reply / connection reset (twice) | **Current text of Law 21/1996 Art. 4** and the fine; Law 179/2022 |
+| data.gov.ro | Connection reset (twice) | Food-price datasets, OGL-ROU wording |
+| insse.ro | Connection reset (twice) | INS reuse terms, TEMPO-Online terms, average-price and CPI tables that could index the basket |
+| eur-lex.europa.eu | HTTP 202 bot challenge with an empty body (twice) | Directive 2019/1024 Art. 1(2)(c) |
+| www.mega-image.ro | HTTP 403 "Access Denied" (Akamai) for both robots.txt and /termeni-si-conditii | Mega Image terms and robots |
+| www.carrefour.ro | HTTP 301 to `https://carrefour.ro/`, a host this network does not allow | Carrefour website and app terms, robots |
+
+These hosts look like they block foreign or datacenter IP addresses. A browser from a Romanian connection (Daniel's) will very likely open them. The section 6 list still applies to them.
+
+**Opened and quoted verbatim [primary]:**
+
+- **Lidl robots.txt** (https://www.lidl.ro/robots.txt), in full: `User-agent: *` / `Disallow: /q/search?id=*` / `Disallow: /cc.js*` / `Disallow: /1*` … `Disallow: /9*` / `Disallow: /cdn/assets/cwv/` / `Sitemap: https://www.lidl.ro/static/sitemap.xml`. The price page and the PDF path (`/explore/assets/webPriceData/…`) are not disallowed. It has no lines on reuse; robots.txt is etiquette, not a licence.
+- **Lidl website terms:** none. The footer and the "Informații" menu have no terms-of-use page. "Informații companie pentru website-ul Lidl" (https://www.lidl.ro/c/informatii-informatii-companie-pentru-website-ul-lidl/s10058424) only says: "Operatorul tehnic al website-ului www.lidl.ro , responsabil pentru promovarea ofertelor din magazine, […]: LIDL DISCOUNT SRL […] Contact: Tel: 0800896622 info@lidl.ro". The Lidl Plus T&C (https://www.lidl.ro/ro/cataloage/lidl-plus-termeni-si-conditii) opens in a leaflet viewer as images, so it could not be read as text.
+- **Lidl national price list:** still published. Quotes in section 2. File: https://www.lidl.ro/explore/assets/webPriceData/ro/preturiZilniceLidl.pdf (PDF metadata title "EPEL_16.12.xlsb", created 2026-12-15 19:44 UTC). It has about 2,550 product lines in categories such as Bauturi, Dulciuri si snackuri, Legume si Fructe, Mezeluri, Conserve, Paine si patiserie, Lactate, Carne si peste, Congelate, Branzeturi. There is no licence or reuse notice in the file.
+- **Kaufland robots.txt** (https://www.kaufland.ro/robots.txt), in full: `User-agent: *` / `Disallow: /etc.clientlibs/` / `Allow: /etc.clientlibs/kaufland` / `Disallow: /*.shoppinglist_share*` / `Disallow: /*.klstorefinder*` / `Disallow: /*.storefinder_*` / `Disallow: /*.klonboarding*` / `Disallow: /*.mainnavigation*` / `Disallow: /*.marketplacemainnavigation*` / `Disallow: /*.priornoticestoreopening*` / `Disallow: /*.welcomemessage*` / `Disallow: /*.recipecollectioncluster*` / `Disallow: /*.calendar-overlay*` / `Disallow: /*.teasers.*` / `Sitemap: https://www.kaufland.ro/.sitemap.xml`. It has no lines on reuse.
+- **Kaufland website terms:** none found on kaufland.ro (footer and sitemap.html). Offers are per selected store (quote in section 2).
+- **Auchan robots.txt** (https://www.auchan.ro/robots.txt), lines on automated access: "# Blocaje standard pentru to?i ceilal?i / User-agent: * / Disallow: /account/ … /checkout/ /busca/ … /no-cache/"; "# Blocare URL-uri cu parametri non-SEO / Disallow: /*?map= … /*?query= …"; "# Blocheaza boti cunoscu?i de scraping / User-agent: 008 / … / User-agent: HTTrack / … / User-agent: EmailCollector / User-agent: penthesilea / Disallow: /". So Auchan explicitly names and blocks known scraping bots. Generic crawlers may read category pages but not search, query or map URLs.
+- **Auchan terms:** see section 2 (intellectual property and content clause, quoted verbatim). This clause forbids copying, publishing, using or putting any content outside the site without Auchan's express written consent.
+- **Open Prices:** 94 RON prices (section 4.1). The licence wording still comes from the OFF wiki [excerpt]. The prices.openfoodfacts.org front page is a JavaScript app with no licence text in its HTML.
+
+**Items not attempted:** Profi, Via Profi, abcmarket, Penny, Selgros, Metro terms and the comparison-app quotes (section 3). Their hosts were not in this session's allowed list, so their markers are unchanged.
+
+**What changed:**
+1. Lidl's single national price list is confirmed as current. It is now a weekday PDF of the whole permanent range, not the 2015 "daily at 9:00" web list. On Mondays it updates after 12:00.
+2. Open Prices has only 94 RON prices, so it moves from rank 4 to rank 5. Asking Lidl moves from rank 5 to rank 4.
+3. Auchan's reuse ban is now verbatim. Lidl and Kaufland have no website terms. The conclusion does not change: their data is still protected by copyright and the database right, so ask first.
+4. Nothing new was learned about the Monitor or Law 21/1996, so the CC draft in section 5 is unchanged. A Lidl variant was added.
+
+**Final ranking:** (1) ask the Competition Council for permission to reuse the Monitor data; (2) a hand-made weekly reference basket from in-store prices and Daniel's own receipts, checked against INS averages; (3) user-entered prices and on-device receipt reading; (4) written permission from Lidl for its daily national PDF, then other chains; (5) Open Prices (mainly to contribute to). Do not: scrape retailer sites, apps or leaflets, or call the Monitor backend in bulk.

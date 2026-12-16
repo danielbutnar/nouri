@@ -159,7 +159,7 @@ Hard-rule invariants over thousands of generated profiles (zero forbidden allerg
 - **0006 / PRICES:** unit prices per kg/L; Open Food Facts only by barcode from the phone.
 - **0008:** new recipe fields; the coverage test checks "150 is enough".
 - **0012:** one generated plan instead of a blank week; no missed states; forgiving "weeks with a plan"; mid-week offer inside the prompt limit; restart inside the welcome-back ladder; receipts out of v1.
-- **0014:** one shared list and pantry per household; household hard rules are the union of each eater's rules (HH Q6).
+- **0014:** one shared list and pantry per household; a shared dish must satisfy every eater's hard rules, with base + add-ons or per-person variants (HH Q6).
 
 ---
 
