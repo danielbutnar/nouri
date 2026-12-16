@@ -8,12 +8,15 @@ import 'fold.dart';
 /// Pattern syntax, one string per phrase. Several phrases can share one
 /// string, split by " ; ".
 ///
-/// - Words are separated by spaces and must follow each other directly.
-/// - `a|b|c` is one word slot with alternatives.
+/// - A pattern is a list of slots split by gap marks. Without a gap mark,
+///   words must follow each other directly.
+/// - `a|b c|d` is one slot with alternatives: "a", "b c" (two words in a
+///   row) or "d".
 /// - `word*` is a stem: any word that starts with it.
 /// - `word!` matches exactly, with no typo tolerance.
 /// - `@name` puts in a word group from the lexicon.
-/// - `#num`, `#big` (10 or more) and `#small` (1 to 9) match numbers.
+/// - `#num`, `#big` (10 or more), `#small` (1 to 9), `#fever` (38 to 45) and
+///   `#year` (1950 to 2030) match numbers.
 /// - `~` lets up to 3 other words sit before the next slot; `~5` up to 5.
 /// - `~~` (two slots only) lets the second slot sit up to 4 words before or
 ///   after the first.
@@ -23,7 +26,7 @@ class PhrasePattern {
   PhrasePattern._(this.source, this.slots, this.gaps, this.anyOrder, this.hasNegation);
 
   final String source;
-  final List<Slot> slots;
+  final List<PatternSlot> slots;
   final List<int> gaps;
   final bool anyOrder;
 
@@ -32,22 +35,59 @@ class PhrasePattern {
   final bool hasNegation;
 }
 
-/// One word slot: the ids of its alternatives.
+/// One slot of a pattern: single-word alternatives, plus alternatives of
+/// several words in a row.
+class PatternSlot {
+  PatternSlot(this.single, this.multi)
+    : firstAlts = {...single.alts, for (final seq in multi) ...seq.first.alts},
+      firstNumbers = single.numbers.isNotEmpty || multi.any((seq) => seq.first.numbers.isNotEmpty);
+
+  final Slot single;
+  final List<List<Slot>> multi;
+
+  /// Every alternative id the slot's first word can be, for a quick skip.
+  final Set<int> firstAlts;
+  final bool firstNumbers;
+
+  /// The last positions this slot can end at when it starts at [i].
+  List<int> ends(int i, List<RedFlagToken> tokens, List<Set<int>> alts, List<bool> masked) {
+    List<int>? out;
+    if (single.matches(tokens[i], alts[i])) out = [i];
+    for (final seq in multi) {
+      var ok = true;
+      for (var k = 0; k < seq.length; k++) {
+        final j = i + k;
+        if (j >= tokens.length || masked[j] || tokens[j].sentence != tokens[i].sentence) {
+          ok = false;
+          break;
+        }
+        if (!seq[k].matches(tokens[j], alts[j])) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) (out ??= []).add(i + seq.length - 1);
+    }
+    return out ?? const [];
+  }
+}
+
+/// One word slot: the ids of its alternatives and any number kinds.
 class Slot {
-  Slot(this.alts, {this.anyNumber = false, this.bigNumber = false, this.smallNumber = false});
+  Slot(this.alts, this.numbers);
 
   final Set<int> alts;
-  final bool anyNumber;
-  final bool bigNumber;
-  final bool smallNumber;
+
+  /// '#num', '#big', '#small', '#fever', '#year'.
+  final Set<String> numbers;
 
   bool matches(RedFlagToken token, Set<int> tokenAlts) {
-    if (anyNumber || bigNumber || smallNumber) {
+    if (numbers.isNotEmpty) {
       final n = token.number;
       if (n != null) {
-        if (anyNumber) return true;
-        if (bigNumber && n >= 10) return true;
-        if (smallNumber && n >= 1 && n < 10) return true;
+        for (final kind in numbers) {
+          if (_numberIs(kind, n, token.word)) return true;
+        }
       }
     }
     if (tokenAlts.isEmpty) return false;
@@ -63,6 +103,15 @@ class Slot {
     return false;
   }
 }
+
+bool _numberIs(String kind, double n, String word) => switch (kind) {
+  '#num' => true,
+  '#big' => n >= 10,
+  '#small' => n >= 1 && n < 10,
+  '#fever' => n >= 38 && n <= 45,
+  '#year' => word.length == 4 && n >= 1950 && n <= 2030,
+  _ => false,
+};
 
 /// One alternative word: exact, stem or typo-tolerant.
 class _Alt {
@@ -84,23 +133,25 @@ class PhraseMatch {
   int get end => positions.reduce((a, b) => a > b ? a : b);
 }
 
+const _numberKinds = {'#num', '#big', '#small', '#fever', '#year'};
+
 /// Words that never count as a typo of another word, because they are
 /// common words in their own right ("doar" is "only", not "doare").
 const _noTypo = {
-  'doar', 'chess', 'strike', 'stoke', 'sufoca', 'sufera', 'suferi', 'cheat', 'cheap', 'breadth', 'bread', //
-  'beast', 'chase', 'ached', 'heard', 'heats', 'heath', 'swing', 'sweet', 'sweat', 'stood', 'store', 'shore',
-  'stole', 'though', 'through', 'thought', 'throat', 'threat', 'throw', 'three', 'ateam', 'adica', 'rauri',
-  'stores', 'storks', 'start', 'stare', 'blade', 'blond', 'black', 'block', 'bleep', 'sleep', 'speed', 'spend',
-  'brand', 'brain', 'trains', 'strain', 'stain', 'faint', 'paint', 'saint', 'point', 'joint', 'pinta', 'pieptene',
-  'ploaie', 'plina', 'plin', 'gratar', 'grata', 'sange', 'singe', 'carne', 'carte', 'carti', 'masa', 'mama',
-  'tata', 'fata', 'fete', 'mane', 'maine', 'mainile', 'pune', 'puse', 'lunch', 'bunch', 'punch', 'pinch', 'lucru',
-  'never', 'fever', 'lever', 'seven', 'eleven', 'woken', 'token', 'spoken', 'broken', 'brokem', 'there', 'where',
-  'these', 'those', 'which', 'while', 'white', 'whole', 'whose', 'water', 'later', 'after', 'other', 'otter',
-  'cafea', 'cafele', 'ceapa', 'ciorba', 'branza', 'brinza', 'paine', 'pained', 'paint', 'pains', 'plans',
-  'planuri', 'stomacul', 'tomato', 'potato', 'hello', 'helps', 'happy', 'nappy', 'drink', 'drunk', 'drank',
-  'think', 'thank', 'thing', 'things', 'fainted', 'painted', 'tainted', 'feinted', 'ingrasat', 'ingrasa',
-  'slabit', 'slabesc', 'calorii', 'calorie', 'chicken', 'kitchen', 'rinse', 'sauce', 'souce', 'sause', 'slice',
-  'spice', 'swollen', 'pollen', 'stolen', 'wollen', 'arsuri', 'apasa', 'apasat', 'trece', 'treci', 'trezi',
+  'doar', 'chess', 'strike', 'stoke', 'sufoca', 'sufera', 'suferi', 'cheat', 'cheap', 'manca', 'mananca', 'wouldnt', 'shouldnt', 'breadth', 'bread', 'beast', //
+  'chase', 'ached', 'heard', 'heats', 'heath', 'swing', 'sweet', 'sweat', 'stood', 'store', 'shore', 'stole',
+  'though', 'through', 'thought', 'throat', 'threat', 'throw', 'three', 'ateam', 'adica', 'rauri', 'stores',
+  'storks', 'start', 'stare', 'blade', 'blond', 'black', 'block', 'bleep', 'sleep', 'speed', 'spend', 'brand',
+  'brain', 'trains', 'strain', 'stain', 'faint', 'paint', 'saint', 'point', 'joint', 'pinta', 'pieptene', 'ploaie',
+  'plina', 'plin', 'gratar', 'grata', 'sange', 'singe', 'carne', 'carte', 'carti', 'masa', 'mama', 'tata', 'fata',
+  'fete', 'mane', 'maine', 'mainile', 'pune', 'puse', 'lunch', 'bunch', 'punch', 'pinch', 'lucru', 'never',
+  'fever', 'lever', 'seven', 'eleven', 'woken', 'token', 'spoken', 'broken', 'brokem', 'there', 'where', 'these',
+  'those', 'which', 'while', 'white', 'whole', 'whose', 'water', 'later', 'after', 'other', 'otter', 'cafea',
+  'cafele', 'ceapa', 'ciorba', 'branza', 'brinza', 'paine', 'pained', 'pains', 'plans', 'planuri', 'stomacul',
+  'tomato', 'potato', 'hello', 'helps', 'happy', 'nappy', 'drink', 'drunk', 'drank', 'think', 'thank', 'thing',
+  'things', 'fainted', 'painted', 'tainted', 'feinted', 'ingrasat', 'ingrasa', 'slabit', 'slabesc', 'calorii',
+  'calorie', 'chicken', 'kitchen', 'rinse', 'sauce', 'souce', 'sause', 'slice', 'spice', 'swollen', 'pollen',
+  'stolen', 'wollen', 'arsuri', 'apasa', 'apasat', 'trece', 'treci', 'trezi',
 };
 
 /// The compiled lexicon: every alternative word of every pattern, with
@@ -118,59 +169,88 @@ class PatternIndex {
   final _cache = <String, Set<int>>{};
 
   /// Compiles a pattern string, which may hold several phrases split by ";".
-  List<PhrasePattern> compile(String source) => [
+  /// With [exact], no word in it is typo-tolerant.
+  List<PhrasePattern> compile(String source, {bool exact = false}) => [
     for (final part in source.split(';'))
-      if (part.trim().isNotEmpty) _compileOne(part.trim()),
+      if (part.trim().isNotEmpty) _compileOne(part.trim(), exact),
   ];
 
-  PhrasePattern _compileOne(String source) {
-    final slots = <Slot>[];
+  PhrasePattern _compileOne(String source, bool allExact) {
+    final segments = <String>[];
     final gaps = <int>[];
     var anyOrder = false;
-    var hasNegation = false;
     var nextGap = 0;
+    final current = <String>[];
+    void close() {
+      if (current.isEmpty) return;
+      segments.add(current.join(' '));
+      gaps.add(segments.length == 1 ? 0 : nextGap);
+      nextGap = 0;
+      current.clear();
+    }
+
     for (final item in source.split(RegExp(r'\s+'))) {
+      if (item.isEmpty) continue;
       if (item == '~~') {
+        close();
         anyOrder = true;
         nextGap = 4;
-        continue;
-      }
-      if (item.startsWith('~')) {
+      } else if (item.startsWith('~')) {
+        close();
         nextGap = item.length == 1 ? 3 : int.parse(item.substring(1));
+      } else {
+        current.add(item);
+      }
+    }
+    close();
+    if (segments.isEmpty) throw FormatException('Empty pattern', source);
+    if (anyOrder && segments.length != 2) throw FormatException('~~ needs exactly two slots', source);
+
+    var hasNegation = false;
+    final slots = <PatternSlot>[];
+    for (final segment in segments) {
+      final singleIds = <int>{};
+      final singleNumbers = <String>{};
+      final multi = <List<Slot>>[];
+      for (final alt in segment.split('|')) {
+        final words = alt.trim().split(' ').where((w) => w.isNotEmpty).toList();
+        if (words.isEmpty) continue;
+        if (words.length == 1) {
+          hasNegation |= _addWord(words.single, singleIds, singleNumbers, source, allExact);
+        } else {
+          final seq = <Slot>[];
+          for (final w in words) {
+            final ids = <int>{};
+            final numbers = <String>{};
+            hasNegation |= _addWord(w, ids, numbers, source, allExact);
+            seq.add(Slot(ids, numbers));
+          }
+          multi.add(seq);
+        }
+      }
+      slots.add(PatternSlot(Slot(singleIds, singleNumbers), multi));
+    }
+    return PhrasePattern._(source, slots, gaps, anyOrder, hasNegation);
+  }
+
+  /// Adds one word (or group) to a slot. Returns true if it is a negation.
+  bool _addWord(String item, Set<int> ids, Set<String> numbers, String source, bool allExact) {
+    var negation = false;
+    for (final raw in _expand(item)) {
+      if (raw.startsWith('#')) {
+        if (!_numberKinds.contains(raw)) throw FormatException('Unknown number kind', raw);
+        numbers.add(raw);
         continue;
       }
-      final ids = <int>{};
-      var anyNumber = false;
-      var bigNumber = false;
-      var smallNumber = false;
-      for (final raw in _expand(item)) {
-        if (raw == '#num') {
-          anyNumber = true;
-          continue;
-        }
-        if (raw == '#big') {
-          bigNumber = true;
-          continue;
-        }
-        if (raw == '#small') {
-          smallNumber = true;
-          continue;
-        }
-        final folded = raw.split('').map(foldRedFlagChar).join();
-        final stem = folded.endsWith('*');
-        final exact = folded.endsWith('!');
-        final word = folded.replaceAll(RegExp(r'[*!]'), '');
-        if (word.isEmpty) throw FormatException('Empty word in pattern', source);
-        if (negationWords.contains(word)) hasNegation = true;
-        ids.add(_altId(word, stem: stem, exact: exact));
-      }
-      slots.add(Slot(ids, anyNumber: anyNumber, bigNumber: bigNumber, smallNumber: smallNumber));
-      gaps.add(slots.length == 1 ? 0 : nextGap);
-      nextGap = 0;
+      final folded = raw.split('').map(foldRedFlagChar).join();
+      final stem = folded.contains('*');
+      final exact = allExact || folded.contains('!');
+      final word = folded.replaceAll(RegExp(r'[*!]'), '');
+      if (word.isEmpty || word.contains(RegExp('[^a-z0-9.]'))) throw FormatException('Bad word in pattern', source);
+      if (negationWords.contains(word)) negation = true;
+      ids.add(_altId(word, stem: stem, exact: exact));
     }
-    if (slots.isEmpty) throw FormatException('Empty pattern', source);
-    if (anyOrder && slots.length != 2) throw FormatException('~~ needs exactly two slots', source);
-    return PhrasePattern._(source, slots, gaps, anyOrder, hasNegation);
+    return negation;
   }
 
   Iterable<String> _expand(String item) sync* {
@@ -240,29 +320,63 @@ class PatternIndex {
     return _cache[token] = out;
   }
 
-  /// Finds every place [pattern] matches, skipping masked words.
-  List<PhraseMatch> find(PhrasePattern pattern, List<RedFlagToken> tokens, List<Set<int>> alts, List<bool> masked) {
-    final out = <PhraseMatch>[];
+  /// Finds every place [pattern] matches, skipping masked words. One match
+  /// per start word at most.
+  ///
+  /// [present] (every alternative id in the text) and [numbers] (the text has
+  /// a number) let a pattern that cannot start anywhere be skipped fast.
+  List<PhraseMatch> find(
+    PhrasePattern pattern,
+    List<RedFlagToken> tokens,
+    List<Set<int>> alts,
+    List<bool> masked, {
+    Set<int>? present,
+    bool numbers = true,
+  }) {
     final first = pattern.slots[0];
+    if (present != null && !(numbers && first.firstNumbers) && !present.any(first.firstAlts.contains)) {
+      return const [];
+    }
+    final out = <PhraseMatch>[];
     for (var i = 0; i < tokens.length; i++) {
-      if (masked[i] || !first.matches(tokens[i], alts[i])) continue;
-      if (pattern.anyOrder) {
-        final second = pattern.slots[1];
-        final gap = pattern.gaps[1];
-        for (var j = i - gap - 1; j <= i + gap + 1; j++) {
-          if (j < 0 || j >= tokens.length || j == i || masked[j]) continue;
-          if (tokens[j].sentence != tokens[i].sentence) continue;
-          if (second.matches(tokens[j], alts[j])) {
-            out.add(PhraseMatch(pattern, [i, j]));
-            break;
-          }
+      if (masked[i]) continue;
+      for (final end in first.ends(i, tokens, alts, masked)) {
+        final positions = [for (var k = i; k <= end; k++) k];
+        final done = pattern.anyOrder
+            ? _other(pattern, positions, tokens, alts, masked)
+            : _extend(pattern, 1, positions, tokens, alts, masked);
+        if (done != null) {
+          out.add(PhraseMatch(pattern, done));
+          break;
         }
-        continue;
       }
-      final positions = _extend(pattern, 1, [i], tokens, alts, masked);
-      if (positions != null) out.add(PhraseMatch(pattern, positions));
     }
     return out;
+  }
+
+  /// For `~~`: the second slot just before or just after the first.
+  List<int>? _other(
+    PhrasePattern pattern,
+    List<int> first,
+    List<RedFlagToken> tokens,
+    List<Set<int>> alts,
+    List<bool> masked,
+  ) {
+    final second = pattern.slots[1];
+    final gap = pattern.gaps[1];
+    final lo = first.first;
+    final hi = first.last;
+    final sentence = tokens[lo].sentence;
+    for (var j = lo - gap - 6; j <= hi + gap + 1; j++) {
+      if (j < 0 || j >= tokens.length || (j >= lo && j <= hi) || masked[j]) continue;
+      if (tokens[j].sentence != sentence) continue;
+      for (final end in second.ends(j, tokens, alts, masked)) {
+        final before = end < lo && lo - end - 1 <= gap;
+        final after = j > hi && j - hi - 1 <= gap;
+        if (before || after) return [...first, for (var k = j; k <= end; k++) k]..sort();
+      }
+    }
+    return null;
   }
 
   List<int>? _extend(
@@ -279,8 +393,8 @@ class PatternIndex {
     for (var j = last + 1; j <= last + 1 + gap && j < tokens.length; j++) {
       if (tokens[j].sentence != tokens[last].sentence) break;
       if (masked[j]) continue;
-      if (pattern.slots[slot].matches(tokens[j], alts[j])) {
-        final done = _extend(pattern, slot + 1, [...positions, j], tokens, alts, masked);
+      for (final end in pattern.slots[slot].ends(j, tokens, alts, masked)) {
+        final done = _extend(pattern, slot + 1, [...positions, for (var k = j; k <= end; k++) k], tokens, alts, masked);
         if (done != null) return done;
       }
     }
