@@ -1,0 +1,204 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design/design.dart';
+import '../log_demo.dart';
+
+/// A logged meal on Today: picture, eyebrow, name and meta. Tapping the row
+/// opens its ranges one tap down (0011 point 5).
+class MealCard extends StatelessWidget {
+  const MealCard({
+    super.key,
+    required this.picture,
+    required this.eyebrow,
+    required this.name,
+    required this.meta,
+    required this.expanded,
+    required this.onToggle,
+    required this.details,
+    this.tag,
+  });
+
+  final String picture;
+  final String eyebrow;
+  final String name;
+  final String meta;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  /// Shown under a divider while [expanded].
+  final Widget details;
+
+  /// A small tag after the eyebrow ("Just added").
+  final String? tag;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            expanded: expanded,
+            child: NouriTap(
+              onTap: onToggle,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                child: Row(
+                  spacing: NouriSpace.x16,
+                  children: [
+                    SizedBox.square(
+                      dimension: 72,
+                      child: Illustration.id(picture, borderRadius: BorderRadius.circular(NouriRadius.thumb)),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: NouriSpace.x2,
+                        children: [
+                          Row(
+                            spacing: NouriSpace.x8,
+                            children: [
+                              Eyebrow(eyebrow),
+                              if (tag case final text?) NouriTag(text, style: TagStyle.inline),
+                            ],
+                          ),
+                          Text(name, style: NouriText.bodyStrong),
+                          Text(meta, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                        ],
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0,
+                      duration: NouriDurations.short,
+                      child: const NouriIcon(NouriIcons.chevronDown, color: NouriColors.textMuted, strokeWidth: 1.75),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const CardDivider(),
+                  Padding(
+                    padding: const EdgeInsets.only(top: NouriSpace.x12, bottom: NouriSpace.x16),
+                    child: details,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Energy and protein as two range pills, with a note under them.
+class RangeDetails extends StatelessWidget {
+  const RangeDetails({super.key, required this.kcal, required this.protein, required this.note});
+
+  final String kcal;
+  final String protein;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: NouriSpace.x8,
+      children: [
+        Row(
+          spacing: NouriSpace.x8,
+          children: [
+            NouriTag(kcal, style: TagStyle.value),
+            NouriTag(protein, style: TagStyle.value),
+          ],
+        ),
+        Text(note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+      ],
+    );
+  }
+}
+
+/// A meal slot with nothing logged yet: dashed card with an Add button.
+class EmptyMealCard extends StatelessWidget {
+  const EmptyMealCard({super.key, required this.eyebrow, required this.onAdd});
+
+  final String eyebrow;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriDashedCard(
+      padding: const EdgeInsets.all(NouriSpace.x12),
+      child: Row(
+        spacing: NouriSpace.x16,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: NouriColors.fillMuted,
+              borderRadius: BorderRadius.circular(NouriRadius.thumb),
+            ),
+            alignment: Alignment.center,
+            child: const NouriIcon(NouriIcons.camera, size: 26, strokeWidth: 1.6, color: NouriColors.textMuted),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NouriSpace.x2,
+              children: [
+                Eyebrow(eyebrow),
+                Text('Not logged yet', style: NouriText.bodyStrong),
+                Text('A photo is enough', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              ],
+            ),
+          ),
+          NouriButton(label: 'Add', onPressed: onAdd, size: NouriButtonSize.small, horizontalPadding: 20),
+        ],
+      ),
+    );
+  }
+}
+
+/// Snacks and small items added today, one row each.
+class ExtrasCard extends StatelessWidget {
+  const ExtrasCard({super.key, required this.items});
+
+  final List<LoggedItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriCard(
+      padding: const EdgeInsets.symmetric(vertical: NouriSpace.x8, horizontal: NouriSpace.x16),
+      child: Column(
+        children: [
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: NouriSpace.x8),
+              child: Row(
+                spacing: NouriSpace.x12,
+                children: [
+                  SizedBox.square(
+                    dimension: 40,
+                    child: Illustration.id(
+                      item.picture,
+                      background: NouriColors.paper,
+                      borderRadius: BorderRadius.circular(NouriRadius.image),
+                    ),
+                  ),
+                  Expanded(child: Text(item.name, style: NouriText.bodyStrong)),
+                  Text('Snack · ${item.time}', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,207 @@
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../common/format.dart';
+import '../../../data/demo_repository.dart';
+import '../../../design/design.dart';
+import '../../../router.dart';
+import '../recipe_format.dart';
+
+/// Time, level and the per-portion energy range in three ruled columns.
+/// The range stays hidden until asked for (0011 point 5).
+class RecipeFacts extends StatefulWidget {
+  const RecipeFacts({super.key, required this.dish});
+
+  final Dish dish;
+
+  @override
+  State<RecipeFacts> createState() => _RecipeFactsState();
+}
+
+class _RecipeFactsState extends State<RecipeFacts> {
+  bool _showRange = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const rule = BorderSide(color: NouriColors.lineRule);
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: rule, bottom: rule),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _Fact(label: 'Time', value: Text(dishTime(widget.dish.minutes)), first: true),
+            ),
+            Expanded(
+              child: _Fact(label: 'Level', value: Text(levelLabel(widget.dish.level))),
+            ),
+            Expanded(
+              child: NouriTap(
+                onTap: () => setState(() => _showRange = !_showRange),
+                selected: _showRange,
+                child: _Fact(
+                  label: 'Per portion',
+                  value: _showRange
+                      ? Text(kcalRange(widget.dish.perPortion.kcal))
+                      : Text('Show range', style: NouriText.bodyStrong.copyWith(color: NouriColors.paprikaText)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value, this.first = false});
+
+  final String label;
+  final Widget value;
+
+  /// The first column has no rule on its left and no inner padding.
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(first ? 0 : NouriSpace.x16, NouriSpace.x12, 0, NouriSpace.x12),
+      decoration: first
+          ? null
+          : const BoxDecoration(
+              border: Border(left: BorderSide(color: NouriColors.lineRule)),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x2,
+        children: [
+          Eyebrow(label),
+          DefaultTextStyle(style: NouriText.bodyStrong, maxLines: 1, child: value),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Household pot: you 1,5 · Ana 1 · Mihai 0,5", opening the household.
+class HouseholdPotButton extends ConsumerWidget {
+  const HouseholdPotButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final members = ref.watch(repositoryProvider).members;
+    final shares = [
+      for (final m in members) '${m.role == MemberRole.owner ? 'you' : m.name} ${formatDecimal(m.portions)}',
+    ];
+    return NouriTap(
+      onTap: () => context.push(Routes.household),
+      color: NouriColors.oliveTint,
+      borderRadius: BorderRadius.circular(NouriRadius.medium),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12, horizontal: NouriSpace.x16),
+        child: Row(
+          spacing: NouriSpace.x12,
+          children: [
+            const NouriIcon(NouriIcons.people, size: 22, strokeWidth: 1.7, color: NouriColors.oliveDeep),
+            Expanded(
+              child: Text(
+                'Household pot: ${shares.join(' · ')}',
+                style: NouriText.label.copyWith(color: NouriColors.oliveDeep),
+              ),
+            ),
+            const NouriIcon(NouriIcons.chevronRight, size: 16, color: NouriColors.oliveDeep),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One ingredient: name, English gloss, an "At home" tag and the amount.
+class IngredientRow extends StatelessWidget {
+  const IngredientRow({super.key, required this.ingredient});
+
+  final Ingredient ingredient;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
+      ),
+      child: Row(
+        spacing: NouriSpace.x12,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(ingredient.name, style: NouriText.bodyStrong),
+                if (ingredient.nameEn.isNotEmpty)
+                  Text(ingredient.nameEn, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              ],
+            ),
+          ),
+          if (ingredient.atHome) const NouriTag('At home', style: TagStyle.small),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 64),
+            child: Text(
+              kitchenQuantity(kitchenAmount(ingredient.amount)),
+              textAlign: TextAlign.right,
+              style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One numbered method step, with its timer when it has one.
+class MethodStep extends StatelessWidget {
+  const MethodStep({super.key, required this.number, required this.step});
+
+  final int number;
+  final RecipeStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x16,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Text('$number', style: NouriText.stepNumber.copyWith(color: NouriColors.paprika)),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NouriSpace.x4,
+              children: [
+                Text(step.text, style: NouriText.body),
+                if (step.hasTimer)
+                  Text(
+                    'Timer: ${step.timerMinutes} min',
+                    style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

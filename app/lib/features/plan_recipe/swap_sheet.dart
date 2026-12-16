@@ -1,10 +1,17 @@
-// PLACEHOLDER. OWNER: plan_recipe agent, who replaces this file (mockup: Swap a meal).
 import 'package:engine/engine.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../placeholder.dart';
+import '../../common/format.dart';
+import '../../data/demo_repository.dart';
+import '../../design/design.dart';
+import 'plan_state.dart';
+import 'recipe_format.dart';
+import 'swap_ideas.dart';
 
-class SwapSheet extends StatelessWidget {
+/// Three dishes that could replace one planned meal; picking one swaps it.
+class SwapSheet extends ConsumerStatefulWidget {
   const SwapSheet({super.key, required this.day, required this.slot});
 
   /// Day offset from the plan start (0 = first day).
@@ -12,6 +19,85 @@ class SwapSheet extends StatelessWidget {
   final MealSlot slot;
 
   @override
-  Widget build(BuildContext context) =>
-      PlaceholderSheet(title: 'Swap ${slot.name}, day ${day + 1}', owner: 'plan_recipe');
+  ConsumerState<SwapSheet> createState() => _SwapSheetState();
+}
+
+class _SwapSheetState extends ConsumerState<SwapSheet> {
+  @override
+  void initState() {
+    super.initState();
+    // The plan behind the sheet shows the day being swapped, also when the
+    // sheet is opened by its URL.
+    Future.microtask(() => ref.read(planSettingsProvider.notifier).select(widget.day));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repository = ref.watch(repositoryProvider);
+    final plan = ref.watch(planProvider);
+    final index = widget.day.clamp(0, plan.length - 1);
+    final day = plan[index];
+    final current = day.meal(widget.slot)?.dishId ?? '';
+    final ideas = swapOptions(pool: swapPool(widget.slot), current: current).map(repository.dish);
+    return NouriSheet(
+      title: 'Swap ${slotLabel(widget.slot).toLowerCase()}, ${formatShortDate(day.date)}',
+      subtitle: 'Three ideas that fit your week',
+      gap: NouriSpace.x12,
+      children: [for (final dish in ideas) _SwapIdea(dish: dish, onTap: () => _pick(index, dish, day.fixed))],
+    );
+  }
+
+  void _pick(int day, Dish dish, bool fixed) {
+    ref.read(planSettingsProvider.notifier).swap(day: day, slot: widget.slot, dishId: dish.id);
+    ref
+        .read(toastProvider.notifier)
+        .show(
+          fixed
+              ? "${dish.name} is in. Added to this week's list."
+              : '${dish.name} is in. Still a draft, change it any time.',
+        );
+    context.pop();
+  }
+}
+
+class _SwapIdea extends StatelessWidget {
+  const _SwapIdea({required this.dish, required this.onTap});
+
+  final Dish dish;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriTap(
+      onTap: onTap,
+      color: NouriColors.surface,
+      border: const BorderSide(color: NouriColors.lineRule),
+      borderRadius: BorderRadius.circular(NouriRadius.card),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(NouriSpace.x8, NouriSpace.x8, NouriSpace.x16, NouriSpace.x8),
+        child: Row(
+          spacing: NouriSpace.x16,
+          children: [
+            SizedBox.square(
+              dimension: 88,
+              child: Illustration.id(dish.picture, borderRadius: BorderRadius.circular(NouriRadius.thumb)),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: NouriSpace.x2,
+                children: [
+                  Text(dish.name, style: NouriText.bodyStrong),
+                  Text(dishMeta(dish), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                  if (swapReasons[dish.id] case final reason?)
+                    Text(reason, style: NouriText.caption.copyWith(color: NouriColors.oliveText)),
+                ],
+              ),
+            ),
+            const NouriIcon(NouriIcons.chevronRight, size: 18, strokeWidth: 1.8, color: NouriColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
 }

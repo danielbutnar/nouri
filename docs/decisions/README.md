@@ -34,3 +34,4 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | Accepted |
 | [0013](0013-planning-shopping-pantry.md) | Meal planning, shopping lists and pantry | 0002, 0006, 0008, 0012 | Accepted (scope by Daniel; Q1–Q14 decided from the evidence 2026-12-16; prices on the shared list confirmed by Daniel) |
 | [0014](0014-household.md) | Household: cooking for and with others | 0003, 0009, 0012, 0013 | Accepted |
+| [0015](0015-adaptation-by-need.md) | Adapting to a person's needs, not diagnoses | 0003, 0005, 0007, 0012, 0014, research/behaviour/conditions | Proposed |

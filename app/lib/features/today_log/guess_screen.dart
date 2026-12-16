@@ -1,13 +1,143 @@
-// PLACEHOLDER. OWNER: today_log agent, who replaces this file (mockup: Nouri's guess).
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../design/design.dart';
 import '../../router.dart';
-import '../placeholder.dart';
+import 'log_demo.dart';
+import 'today_log_state.dart';
+import 'widgets/confidence.dart';
 
-class GuessScreen extends StatelessWidget {
+/// Nouri's guess, step 1 of 2: the dish it sees, alternatives, sides on the
+/// tray, and how sure it is (mockup A, Nouri's guess).
+class GuessScreen extends ConsumerWidget {
   const GuessScreen({super.key});
 
+  /// Height of the photo; the panel overlaps its last 28 px.
+  static const _photoHeight = 330.0;
+
   @override
-  Widget build(BuildContext context) =>
-      const PlaceholderPage(title: "Nouri's guess", owner: 'today_log', fallback: Routes.today);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final log = ref.watch(photoLogProvider);
+    final controller = ref.read(photoLogProvider.notifier);
+    final bottom = NouriInsets.bottom(context);
+    void retake() => context.canPop() ? context.pop() : context.go(Routes.camera);
+    final sides = log.sideNames;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: _photoHeight,
+            child: Illustration(Picture.ciorbaBurta),
+          ),
+          Positioned(
+            top: NouriInsets.top(context) + NouriSpace.x8,
+            left: NouriSpace.gutter,
+            child: NouriIconButton(
+              icon: NouriIcons.back,
+              semanticLabel: 'Retake photo',
+              style: NouriIconButtonStyle.floating,
+              onPressed: retake,
+            ),
+          ),
+          Positioned.fill(
+            top: _photoHeight - NouriRadius.sheet,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: NouriColors.paper,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(NouriRadius.sheet)),
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  NouriSpace.gutter,
+                  NouriSpace.x24,
+                  NouriSpace.gutter,
+                  bottom + NouriSize.buttonLarge + NouriSpace.x24,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: NouriSpace.x8,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Eyebrow("Nouri's guess · step 1 of 2"),
+                        Confidence(sure: log.isNourisGuess),
+                      ],
+                    ),
+                    Semantics(header: true, child: Text(log.name, style: NouriText.display)),
+                    Text(
+                      '1 ${bowlName(log.photoPortion).toLowerCase()}${sides.isEmpty ? '' : ', with ${sides.join(' and ')}'}',
+                      style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+                    ),
+                    const _GroupLabel('Or was it'),
+                    Wrap(
+                      spacing: NouriSpace.x8,
+                      runSpacing: NouriSpace.x8,
+                      children: [
+                        for (final (i, name) in LogDemo.guesses.indexed)
+                          NouriChoiceChip(label: name, selected: log.guess == i, onTap: () => controller.pickGuess(i)),
+                      ],
+                    ),
+                    const _GroupLabel('Also on the tray'),
+                    Wrap(
+                      spacing: NouriSpace.x8,
+                      runSpacing: NouriSpace.x8,
+                      children: [
+                        for (final side in LogDemo.sides)
+                          NouriCheckChip(
+                            label: side.label,
+                            checked: log.sides.contains(side.id),
+                            onTap: () => controller.toggleSide(side.id),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: NouriSpace.gutter,
+            right: NouriSpace.gutter,
+            bottom: bottom,
+            child: Row(
+              spacing: NouriSpace.x12,
+              children: [
+                SizedBox(
+                  width: 120,
+                  child: NouriButton(
+                    label: 'Retake',
+                    variant: NouriButtonVariant.secondary,
+                    expand: true,
+                    onPressed: retake,
+                  ),
+                ),
+                Expanded(
+                  child: NouriButton(label: "That's right", expand: true, onPressed: () => context.push(Routes.portion)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An eyebrow that starts a group, 16 px below the one before.
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: NouriSpace.x16),
+    child: Semantics(header: true, child: Eyebrow(text)),
+  );
 }

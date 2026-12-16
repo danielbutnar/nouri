@@ -16,9 +16,7 @@ final recipeProvider = Provider.family<Recipe, String>(
 );
 
 /// Servings chosen for a recipe; starts at the household pot.
-final servingsProvider = NotifierProvider.autoDispose.family<ServingsController, int, String>(
-  ServingsController.new,
-);
+final servingsProvider = NotifierProvider.autoDispose.family<ServingsController, int, String>(ServingsController.new);
 
 class ServingsController extends Notifier<int> {
   ServingsController(this.dishId);
@@ -35,8 +33,7 @@ class ServingsController extends Notifier<int> {
 
 /// The recipe scaled to the chosen servings.
 final scaledRecipeProvider = Provider.autoDispose.family<Recipe, String>(
-  (ref, dishId) =>
-      scaleRecipe(ref.watch(recipeProvider(dishId)), ref.watch(servingsProvider(dishId)).toDouble()),
+  (ref, dishId) => scaleRecipe(ref.watch(recipeProvider(dishId)), ref.watch(servingsProvider(dishId)).toDouble()),
 );
 
 @immutable
@@ -85,7 +82,10 @@ class CookController extends Notifier<CookState> {
     }
     final minutes = _steps[state.step].timerMinutes;
     if (minutes <= 0) return;
-    state = CookState(step: state.step, timerLeft: Duration(minutes: minutes));
+    state = CookState(
+      step: state.step,
+      timerLeft: Duration(minutes: minutes),
+    );
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 

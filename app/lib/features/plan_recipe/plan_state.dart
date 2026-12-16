@@ -43,8 +43,9 @@ class PlanController extends Notifier<PlanSettings> {
   void apply({required int length, required int startOffset}) =>
       state = PlanSettings(length: length, startOffset: startOffset);
 
-  void swap({required int day, required MealSlot slot, required String dishId}) =>
-      state = state.copyWith(swaps: withSwap(state.swaps, day: day, slot: slot, dishId: dishId));
+  void swap({required int day, required MealSlot slot, required String dishId}) => state = state.copyWith(
+    swaps: withSwap(state.swaps, day: day, slot: slot, dishId: dishId),
+  );
 }
 
 /// The first day of the plan.

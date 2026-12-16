@@ -88,11 +88,7 @@ class _DayChip extends StatelessWidget {
       ),
     );
     if (line != null) return chip;
-    return DashedBorder(
-      color: NouriColors.outlineDraft,
-      borderRadius: radius,
-      child: chip,
-    );
+    return DashedBorder(color: NouriColors.outlineDraft, borderRadius: radius, child: chip);
   }
 }
 

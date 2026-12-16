@@ -31,7 +31,7 @@ final tonightProvider = Provider<Meal>((ref) {
 String rangeText(NumberRange range, String unit) => '${formatDecimal(range.min)}–${formatDecimal(range.max)} $unit';
 
 /// Which meal card on Today shows its ranges.
-enum MealCard { breakfast, lunch }
+enum TodayMeal { breakfast, lunch }
 
 /// A meal logged from a photo: the dish card it is scored on, the name the
 /// user confirmed, its bowl and the sides on the tray.
@@ -62,7 +62,7 @@ class TodayState {
   final int water;
 
   /// The meal card that is open, one at a time.
-  final MealCard? expanded;
+  final TodayMeal? expanded;
   final LoggedMeal? lunch;
 
   /// Snacks and small items, in the order they were added.
@@ -71,7 +71,7 @@ class TodayState {
   TodayState copyWith({
     bool? paused,
     int? water,
-    MealCard? Function()? expanded,
+    TodayMeal? Function()? expanded,
     LoggedMeal? lunch,
     List<LoggedItem>? extras,
   }) => TodayState(
@@ -93,10 +93,9 @@ class TodayController extends Notifier<TodayState> {
 
   void unpause() => state = state.copyWith(paused: false);
 
-  void addWater(int glasses) =>
-      state = state.copyWith(water: (state.water + glasses).clamp(0, LogDemo.waterGoal));
+  void addWater(int glasses) => state = state.copyWith(water: (state.water + glasses).clamp(0, LogDemo.waterGoal));
 
-  void toggle(MealCard card) => state = state.copyWith(expanded: () => state.expanded == card ? null : card);
+  void toggle(TodayMeal card) => state = state.copyWith(expanded: () => state.expanded == card ? null : card);
 
   void addItems(Iterable<LoggedItem> items) => state = state.copyWith(extras: [...state.extras, ...items]);
 
@@ -160,9 +159,8 @@ class PhotoLogController extends Notifier<PhotoLog> {
 
   void pickGuess(int index) => state = state.copyWith(guess: index);
 
-  void toggleSide(String id) => state = state.copyWith(
-    sides: state.sides.contains(id) ? ({...state.sides}..remove(id)) : {...state.sides, id},
-  );
+  void toggleSide(String id) =>
+      state = state.copyWith(sides: state.sides.contains(id) ? ({...state.sides}..remove(id)) : {...state.sides, id});
 
   void pickPortion(Portion portion) => state = state.copyWith(portion: portion);
 
