@@ -4,7 +4,7 @@
 //
 // Behaviour evidence:
 // - Self-report only; every change visible and changeable; one tap off
-//   (decision 0015 §2 and §7; research/behaviour/conditions/README.md §7.4
+//   (0015 decision 2 and criterion 3; research/behaviour/conditions/README.md §7.4
 //   and §7.5).
 // - Letting people choose their adaptations: fewer drop-outs (OR 1.79) and
 //   better outcomes (d = 0.28) when preferences are accommodated

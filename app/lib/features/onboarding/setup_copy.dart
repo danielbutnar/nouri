@@ -140,7 +140,7 @@ String joinAnd(List<String> items) =>
 /// Why numbers stay off, in words that never name a score or a diagnosis.
 /// "What you told Nouri" covers both the eating questions and a reported
 /// binge-eating disorder (gates.dart), so the reason stays true when the
-/// chip alone set the lock (0015 §7: every change visible with its why;
+/// chip alone set the lock (0015 decision 2 and criterion 3: every change visible with its why;
 /// design choice, grade C).
 String numbersLockReason(Set<NumbersLock> locks) {
   if (locks.contains(NumbersLock.eatingAnswers)) {

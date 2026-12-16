@@ -3,7 +3,7 @@
 // follow from it are in gates.dart, so every rule is in one place and
 // tested without Flutter.
 //
-// What is deliberately not stored (0003 part 4.1, 0015 §8 "store the
+// What is deliberately not stored (0003 part 4.1, 0015 criterion 5 "store the
 // least"): the answers to the five SCOFF questions. Only whether the screen
 // was positive, and when it was taken, are kept, because those are what the
 // protections need. Nothing here is ever shown back as a score or a label.

@@ -703,7 +703,7 @@ class Dimensions {
       (planning.maxChoices ?? 1 << 30) <= (other.planning.maxChoices ?? 1 << 30) &&
       tone.keys.containsAll(other.tone.keys);
 
-  /// The short tags the language model may see (0015 §8). They describe
+  /// The short tags the language model may see (0015 decision 7). They describe
   /// how to speak and plan, never a condition.
   List<String> get modelTags {
     final tags = <String>{

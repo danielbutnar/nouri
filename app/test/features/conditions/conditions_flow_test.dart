@@ -261,7 +261,12 @@ void main() {
       expect(app.read(adaptationProvider).eatingDisorderGate, isTrue);
       final distance = bingeEatingApproach.change('binge.trigger-food-distance')!;
       expect(find.text(distance.summary, skipOffstage: false), findsOneWidget);
-      expect(anyText('Kept off: your answers about eating come first'), findsOneWidget);
+      // Every eating answer was "No": the chip set the gate (verify round 2).
+      expect(anyText('Kept off: what you told Nouri about eating comes first'), findsOneWidget);
+      expect(anyText('your answers about eating'), findsNothing);
+      // No question whose answer Nouri does not use yet (verify round 2).
+      expect(anyText('doctor or therapist'), findsNothing);
+      expect(anyText('A few questions'), findsNothing);
       // Tapping the words does nothing.
       await tapOn(tester, find.text(distance.summary));
       await tapOn(tester, find.text('Start'));
@@ -687,6 +692,30 @@ void main() {
         ),
         ChangeStatus.inUse,
       );
+    });
+
+    testWidgets('the ADHD preview shows "up to 3" held back too (verify round 2)', (tester) async {
+      Future<void> expectUpToThree(ApproachState state, Set<Condition> reported, String words) async {
+        await openApp(
+          tester,
+          Routes.adaptsPreview(Condition.adhd),
+          store: storeFor(reporting(reported), approaches: state),
+          enabled: allWave1,
+        );
+        final row = find.ancestor(
+          of: find.text(adhdApproach.change('adhd.up-to-three')!.summary, skipOffstage: false),
+          matching: find.byType(SettingsSwitchRow),
+        );
+        expect(find.descendant(of: row, matching: anyText(words), skipOffstage: false), findsOneWidget);
+      }
+
+      final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
+      // Control: nothing holds the offer down.
+      await expectUpToThree(adhdOnly, {Condition.adhd}, 'In use now');
+      // A depression low period holds the offer to 1.
+      await expectUpToThree(lowPeriod, lowPeriod.choices.keys.toSet(), 'held to fewer');
+      // Reported binge eating: the eating-disorder gate holds it to 1.
+      await expectUpToThree(adhdOnly, {Condition.adhd, Condition.bingeEating}, 'held to fewer');
     });
 
     test('numbers switched off by the person stay off with any approach', () {

@@ -267,7 +267,15 @@ class DoneStep extends ConsumerWidget {
         numbersLockReason(gates.numbersLocks),
       if (profile.goals.contains(Goal.loseWeight) && !gates.weightLossAllowed)
         'Weight-loss goals are off ${weightLossBlockReason(gates.deficitBlocks)}.',
-      if (profile.conditions.isNotEmpty || profile.otherCondition.isNotEmpty)
+      // Reported binge eating sets the eating protections at once
+      // (gates.dart; 0003 parts 4.1–4.3), so this line says so rather than
+      // "nothing changes", matching the conditions step: every change visible
+      // with its why (0015 decision 2 and criterion 3; design choice, grade C).
+      if (profile.conditions.contains(Condition.bingeEating))
+        'What you told Nouri about your health is kept on this phone. Binge eating switches on the eating '
+            'protections: numbers stay off, no weight-loss goal, and a note that your GP can help. Nothing else '
+            'changes because of it yet.'
+      else if (profile.conditions.isNotEmpty || profile.otherCondition.isNotEmpty)
         'What you told Nouri about your health is kept on this phone. Nothing changes because of it yet.',
       if (profile.medicines.isNotEmpty)
         'Your medicines are kept by name. Food checks for them come with the medicine list.',

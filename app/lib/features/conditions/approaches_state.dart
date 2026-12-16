@@ -123,18 +123,28 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
 /// (profile_state.dart) and by the "How Nouri adapts to you" screen. The
 /// rest (planning, reminder style, feedback, reward, lapse, tone, body
 /// signals, food range, model tags) waits for the screens that use it.
-final adaptationProvider = Provider<Adaptation>((ref) {
-  final gates = ref.watch(gatesProvider);
-  final enabled = ref.watch(enabledConditionsProvider);
+final adaptationProvider = Provider<Adaptation>(
+  (ref) => resolveAdaptation(
+    profile: ref.watch(profileProvider),
+    gates: ref.watch(gatesProvider),
+    state: ref.watch(approachesProvider),
+    enabled: ref.watch(enabledConditionsProvider),
+    today: ref.watch(currentDateProvider),
+  ),
+);
+
+/// [Adaptation.resolve], falling back to no approach should a clash ever
+/// reach a phone.
+Adaptation resolveAdaptation({
+  required Profile profile,
+  required SafetyGates gates,
+  required ApproachState state,
+  required Set<Condition> enabled,
+  required DateTime today,
+}) {
   if (enabled.isEmpty) return Adaptation.none(gates);
   try {
-    return Adaptation.resolve(
-      profile: ref.watch(profileProvider),
-      gates: gates,
-      state: ref.watch(approachesProvider),
-      enabled: enabled,
-      today: ref.watch(currentDateProvider),
-    );
+    return Adaptation.resolve(profile: profile, gates: gates, state: state, enabled: enabled, today: today);
   } on UnresolvedClash catch (error) {
     // The engine tests prove no wave-1 combination clashes (0003 part 7).
     // Should one ever reach a phone, Nouri falls back to no approach: the
@@ -142,7 +152,20 @@ final adaptationProvider = Provider<Adaptation>((ref) {
     debugPrint('Nouri: approaches could not be combined ($error); using none.');
     return Adaptation.none(gates);
   }
-});
+}
+
+/// The merged reminder offer as it would stand if [condition]'s choice were
+/// [draft]: the preview shows each change as it would really stand after
+/// Start, with a low period or the eating-disorder gate holding the offer
+/// down (0015 decision 2 and criterion 3; README §7.4; design choice,
+/// grade C).
+int draftReminderOfferUpTo(WidgetRef ref, Condition condition, ApproachChoice draft) => resolveAdaptation(
+  profile: ref.watch(profileProvider),
+  gates: ref.watch(gatesProvider),
+  state: ref.watch(approachesProvider).withChoice(condition, draft),
+  enabled: ref.watch(enabledConditionsProvider),
+  today: ref.watch(currentDateProvider),
+).reminderOfferUpTo;
 
 /// Where one change stands for the person, for the preview and the "How
 /// Nouri adapts to you" screen (README §7.2 and §7.4).
@@ -174,7 +197,8 @@ enum ChangeStatus {
 /// change list and the merged result does not hold it back. With
 /// [reminderOfferUpTo] (the merged [Adaptation.reminderOfferUpTo]), a
 /// change offering more reminders than that is held back, not "in use"
-/// (0015 §7: say what is really in force; design choice, grade C).
+/// (0015 decision 2 and criterion 3: say what is really in force; design
+/// choice, grade C).
 ChangeStatus changeStatus(
   ApproachChange change,
   ApproachChoice choice, {

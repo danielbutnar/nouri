@@ -69,9 +69,13 @@ abstract final class ConditionsCopy {
   static const off = (en: 'Off', ro: 'Oprit');
   static const offByDefault = (en: 'Off unless you switch it on', ro: 'Oprit, dacă nu îl pornești tu');
   static const fixed = (en: 'Always part of this approach', ro: 'Face mereu parte din această abordare');
+  // "What you told Nouri" covers the eating questions and a reported
+  // binge-eating disorder alike (gates.dart), so the reason stays true when
+  // the chip alone set the gate, as in setup_copy.dart's numbersLockReason
+  // (0015 decision 2 and criterion 3; design choice, grade C).
   static const edGate = (
-    en: 'Kept off: your answers about eating come first',
-    ro: 'Rămâne oprit: răspunsurile tale despre mâncare au prioritate',
+    en: 'Kept off: what you told Nouri about eating comes first',
+    ro: 'Rămâne oprit: ce i-ai spus lui Nouri despre mâncare are prioritate',
   );
 
   static const changeAnswers = (en: 'Change your answers', ro: 'Schimbă răspunsurile');

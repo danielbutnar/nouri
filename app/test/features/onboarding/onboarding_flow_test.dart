@@ -455,6 +455,34 @@ void main() {
       expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
     });
 
+    testWidgets('the done screen never says "nothing changes" when binge eating set the protections', (tester) async {
+      // Verify round 2: only the chip ticked, every eating answer "No".
+      Future<void> done(Set<Condition> conditions) async {
+        final store = storeWith(
+          (records) => records.save(
+            profileRecord,
+            demoProfile().copyWith(
+              consent: const Consent(body: true, conditionsAndMedicines: true),
+              heightCm: 170,
+              weightKg: 70,
+              conditions: conditions,
+            ),
+          ),
+        );
+        await open(tester, store: store, location: Routes.setup(SetupStep.done, editing: true));
+      }
+
+      await done(const {Condition.bingeEating});
+      expect(find.textContaining('Nothing changes because of it yet'), findsNothing);
+      expect(find.textContaining('Binge eating switches on the eating protections'), findsOneWidget);
+      expect(find.textContaining('your GP can help'), findsWidgets);
+
+      // Control: another condition still changes nothing yet.
+      await done(const {Condition.depression});
+      expect(find.textContaining('Nothing changes because of it yet'), findsOneWidget);
+      expect(find.textContaining('Binge eating switches on'), findsNothing);
+    });
+
     testWidgets('16 and 17: numbers off for age, no weight loss', (tester) async {
       await toGoals(tester, birthYear: '2009');
       expect(find.text('Lose body fat'), findsNothing);

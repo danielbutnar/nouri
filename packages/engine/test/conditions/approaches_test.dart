@@ -75,13 +75,19 @@ void main() {
       ];
       expect(ids.toSet(), hasLength(ids.length));
       for (final a in wave1Approaches) {
-        expect(a.insideQuestions, isNotEmpty);
+        // Binge eating asks nothing until a yes to "a clinician helps" is
+        // used (0003 part 7; README §8 "store the least").
+        if (a.condition != Condition.bingeEating) expect(a.insideQuestions, isNotEmpty);
         for (final q in a.insideQuestions) {
           expect(q.text.trim(), isNotEmpty);
           expect(q.textRo.trim(), isNotEmpty);
           expect(q.textRo, isNot(q.text));
         }
       }
+    });
+
+    test('binge eating does not ask about a clinician until the answer is used (verify round 2)', () {
+      expect(bingeEatingApproach.insideQuestions.map((q) => q.id), isNot(contains('binge.clinician')));
     });
 
     test('every approach names its condition in both languages', () {

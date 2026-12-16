@@ -2,7 +2,7 @@
 // - The GitHub Pages build passes no NOURI_CONDITIONS, and with the default
 //   flag nothing condition-related is reachable from Me (0015 decision 6;
 //   0003 part 2.3).
-// - Household members and reminders never see a condition (0014; 0015 §8;
+// - Household members and reminders never see a condition (0014; 0015 decision 7;
 //   README §8).
 // - The only helpline number is 112 (0003 part 2.2).
 // - Every screen file cites its behaviour evidence.
@@ -192,13 +192,25 @@ void main() {
     for (final name in ['adapts_entry.dart', 'adapts_screen.dart', 'approach_preview_screen.dart']) {
       final source = File('lib/features/conditions/$name').readAsStringSync();
       final header = source.split('\nimport ').first;
-      for (final cite in ['0015 §', 'README.md §7', '[O20]', '[O24]']) {
+      for (final cite in ['0015 decision 2', 'README.md §7', '[O20]', '[O24]']) {
         expect(header, contains(cite), reason: '$name should cite $cite');
       }
     }
   });
 
-  testWidgets('the model would see tags, never a condition (0015 §8)', (tester) async {
+  test('citations to 0015 name its criteria or decision items, never sections (verify round 2)', () {
+    // 0015 has criteria 1-6 and decision items 1-9; "§n" and "ground rule n"
+    // point at parts it does not have.
+    final wrong = RegExp(r'0015 (§|ground\s*(//\s*)?rule)');
+    for (final dir in ['lib', '../packages/engine/lib']) {
+      for (final file in Directory(dir).listSync(recursive: true).whereType<File>()) {
+        if (!file.path.endsWith('.dart')) continue;
+        expect(wrong.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+      }
+    }
+  });
+
+  testWidgets('the model would see tags, never a condition (0015 decision 7)', (tester) async {
     final app = await openApp(tester, Routes.adapts, store: everythingOn(), enabled: allWave1);
     final tags = app.read(adaptationProvider).modelTags;
     expect(tags, isNotEmpty);

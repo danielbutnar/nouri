@@ -70,7 +70,7 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
         const SizedBox(height: NouriSpace.x16),
         // Binge eating sets the eating protections at once (gates.dart; 0003
         // parts 4.1–4.3), so the note says so: every change visible with
-        // its why (0015 §7; design choice, grade C).
+        // its why (0015 decision 2 and criterion 3; design choice, grade C).
         const NouriNote(
           text:
               'What Nouri does with this today: it keeps it on this phone. Binge eating also switches on Nouri\'s '

@@ -1,5 +1,5 @@
 // Me › "How Nouri adapts to you": the one way in to the condition
-// approaches (decision 0015 §2 and §7; research/behaviour/conditions/
+// approaches (0015 decision 2 and criterion 3; research/behaviour/conditions/
 // README.md §7.1 "settings at any time" and §7.4). Behaviour evidence: the
 // person chooses their own adaptations (conditions/other-and-model.md
 // [O20], grade A for psychotherapy) and sees why each one is there ([O24],

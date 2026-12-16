@@ -189,6 +189,6 @@ class Adaptation {
   bool get deficitByDefault => gates.weightLossAllowed && deficitPaused == null;
 
   /// The short tags the language model may see. Never the condition
-  /// (0015 §8).
+  /// (0015 decision 7).
   List<String> get modelTags => dimensions.modelTags;
 }

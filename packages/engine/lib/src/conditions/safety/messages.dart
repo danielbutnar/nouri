@@ -99,8 +99,14 @@ const safetyCopy = <String, ({String en, String ro})>{
     ro: 'Răspunsurile tale arată un consum de alcool despre care merită să vorbești cu medicul de familie.',
   ),
   SafetyMessages.bypassDrinksAskTeam: (
-    en: 'After a gastric bypass, alcohol can affect you more. Please talk to your surgical team or GP.',
-    ro: 'După un bypass gastric, alcoolul te poate afecta mai tare. Te rog, vorbește cu echipa care te-a operat sau cu medicul de familie.',
+    // Says only what addiction.md §1.11 [X33], [X34] (grade C) support:
+    // drinking problems become more common after a gastric bypass.
+    en:
+        'Drinking problems can become more common in the years after a gastric bypass. '
+        'Please talk to your surgical team or GP.',
+    ro:
+        'Problemele cu băutura pot deveni mai frecvente în anii de după un bypass gastric. '
+        'Te rog, vorbește cu echipa care te-a operat sau cu medicul de familie.',
   ),
   SafetyMessages.quitSmokingTellPrescriber: (
     en: 'Please tell your prescriber you are quitting smoking. It can change how your medicine works.',

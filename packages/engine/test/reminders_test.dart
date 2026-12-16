@@ -472,6 +472,19 @@ void main() {
       );
     });
 
+    test('no step-up from 1 a day on fewer days back to every day under a cap (verify round 2)', () {
+      const before = ReminderSettings();
+      const now = ReminderSettings(fewerDays: true);
+      expect(before.perDay, 1);
+      final state = loggedOn([addDays(day0, -1), addDays(day0, -9)]).copyWith(beforeStepDown: () => before);
+      expect(schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 1).offer(day0), isNull);
+      // Without a cap, 0012 offers it back as before.
+      expect(
+        schedule(settings: now, state: state, startedOn: addDays(day0, -40)).offer(day0)?.kind,
+        ReminderOfferKind.stepUp,
+      );
+    });
+
     test('a declined offer is quiet for 3 weeks', () {
       final s = schedule(state: onTheirOwn(5), startedOn: addDays(day0, -30));
       final declined = schedule(state: s.declined(day0), startedOn: addDays(day0, -30));

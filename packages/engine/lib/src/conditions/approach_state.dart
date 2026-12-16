@@ -80,7 +80,8 @@ class InsideAnswers {
   // Binge eating (README §3.6).
 
   /// "Is a doctor or therapist helping you with this?" Yes: Nouri follows
-  /// their plan and says "set by your clinician".
+  /// their plan and says "set by your clinician". Not asked, so never set,
+  /// until the clinician-plan path (0003 part 7) reads it (approaches.dart).
   final bool? clinicianHelping;
 
   // Quitting smoking (README §3.8).

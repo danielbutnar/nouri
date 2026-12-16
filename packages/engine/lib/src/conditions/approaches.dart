@@ -667,13 +667,12 @@ const bingeEatingApproach = ConditionApproach(
     ),
     Evidence(file: _gaps, ref: 'S1 [G8]', grade: Grade.c, note: 'they start by building regular eating'),
   ],
-  insideQuestions: [
-    InsideQuestion(
-      id: 'binge.clinician',
-      text: 'Is a doctor or therapist helping you with this?',
-      textRo: 'Te ajută un medic sau un terapeut cu asta?',
-    ),
-  ],
+  // No inside question yet. "Is a doctor or therapist helping you with
+  // this?" (README §3.6) waits for the clinician-plan path (0003 part 7):
+  // until a yes changes something, Nouri neither asks nor stores it (README
+  // §7.3 "only when relevant" and §8 "store the least"; design choice,
+  // grade C).
+  insideQuestions: [],
   // The ED gate must count a reported BED; purging or skipped meals go to
   // the 4.4 check-in; an eating-disorder line only once phoned (README §3.6).
   safetyRules: [

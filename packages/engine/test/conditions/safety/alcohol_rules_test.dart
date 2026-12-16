@@ -91,6 +91,12 @@ void main() {
       expect(triggers(f), {'gastric-bypass-rising-drinks'});
       expect(f.single.level, Urgency.askDoctor);
       expect(f.single.messageKey, SafetyMessages.bypassDrinksAskTeam);
+      // Only what [X33], [X34] support: more drinking problems after
+      // surgery, nothing about alcohol acting more strongly (verify round 2).
+      final copy = safetyCopy[SafetyMessages.bypassDrinksAskTeam]!;
+      expect(copy.en, contains('Drinking problems can become more common'));
+      expect(copy.en, isNot(contains('affect you more')));
+      expect(copy.ro, isNot(contains('mai tare')));
       expect(alcoholFindings(answers: const AlcoholAnswers(pastGastricBypass: true)), isEmpty);
       expect(alcoholFindings(answers: const AlcoholAnswers(drinksRising: true)), isEmpty);
     });

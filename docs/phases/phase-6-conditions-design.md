@@ -8,8 +8,8 @@ Spec the build slices follow. Sources: decision 0015 (Accepted), 0003 parts 2.1�
 3. **The eating-disorder gate overrides every approach.** A reported binge-eating disorder is an eating-disorder answer: it forces numbers off and blocks deficits (0003 4.1–4.3).
 4. **No approach ships before its safety rule** (0003 2.3, 0015 decision 6). Every approach is behind a flag that is OFF in the family build (the GitHub Pages build). In this phase it stays OFF for all five.
 5. **Helplines: only 112** until a person has phoned each line (0003 2.2). No unverified number is written in code.
-6. **Household members never see conditions** (0014, 0015 §8). Nothing condition-related in notifications.
-7. **The language model would see only dimension tags**, never the condition (0015 §8).
+6. **Household members never see conditions** (0014, 0015 decision 7). Nothing condition-related in notifications.
+7. **The language model would see only dimension tags**, never the condition (0015 decision 7).
 8. Repo is public; no personal data.
 
 ## Engine layout (`packages/engine/lib/src/conditions/`)

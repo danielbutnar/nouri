@@ -5,7 +5,7 @@
 // Behaviour evidence:
 // - Self-report only, no proof asked; one screen lists every change, each
 //   with its own switch; the person keeps, changes or unticks each, then
-//   starts (decision 0015 §2; research/behaviour/conditions/README.md §7.2;
+//   starts (0015 decision 2; research/behaviour/conditions/README.md §7.2;
 //   model conditions/other-and-model.md [O27], [O28]).
 // - Inside questions asked once at the start, then only when relevant,
 //   because the same label can need opposite help: 45% of people with
@@ -17,7 +17,7 @@
 // - Every answer can stay unanswered. An unanswered "up to 3 reminders"
 //   keeps the 0012 offer of 1 (engine approaches.dart; behaviour/05 S8,
 //   design choice, grade C).
-// - Nothing starts until the person presses Start (0015 ground rule 1).
+// - Nothing starts until the person presses Start (0015 decision 2).
 //   Safety keys on symptoms, never on an approach (0003 part 2.3): the
 //   eating-disorder gate takes trigger-food distance away whatever the
 //   switch says (README §3.6 and §4 D10). The only number shown is 112.
@@ -93,6 +93,7 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
     final language = ref.watch(settingsProvider.select((s) => s.language));
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
+    final offerUpTo = draftReminderOfferUpTo(ref, widget.condition, _draft);
     final approach = _approach;
     final name = language == Language.romanian ? approach.nameRo : approach.name;
     final emergency = shippableHelplines(today).firstWhere((l) => l.purpose == HelplinePurpose.emergency);
@@ -113,35 +114,43 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
             padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
             child: NouriNote(text: ConditionsCopy.testBuild.of(language)),
           ),
-        GroupLabel(ConditionsCopy.questionsGroup.of(language)),
-        SettingsCard(
-          rows: [
-            for (final question in approach.insideQuestions)
-              _QuestionRow(
-                question: question,
-                answers: _draft.answers,
-                language: language,
-                today: today,
-                saidNoLowPeriod: _saidNoLowPeriod,
-                onSaidNoLowPeriod: () => setState(() => _saidNoLowPeriod = true),
-                onChanged: _setAnswers,
-              ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
-          child: Text(
-            ConditionsCopy.questionsNote.of(language),
-            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+        if (approach.insideQuestions.isNotEmpty) ...[
+          GroupLabel(ConditionsCopy.questionsGroup.of(language)),
+          SettingsCard(
+            rows: [
+              for (final question in approach.insideQuestions)
+                _QuestionRow(
+                  question: question,
+                  answers: _draft.answers,
+                  language: language,
+                  today: today,
+                  saidNoLowPeriod: _saidNoLowPeriod,
+                  onSaidNoLowPeriod: () => setState(() => _saidNoLowPeriod = true),
+                  onChanged: _setAnswers,
+                ),
+            ],
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
+            child: Text(
+              ConditionsCopy.questionsNote.of(language),
+              style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+            ),
+          ),
+        ],
         GroupLabel(ConditionsCopy.changesGroup.of(language)),
         SettingsCard(
           rows: [
             for (final change in approach.changes)
               _PreviewChangeRow(
                 change: change,
-                status: changeStatus(change, _draft, today: today, eatingDisorderGate: edGate),
+                status: changeStatus(
+                  change,
+                  _draft,
+                  today: today,
+                  eatingDisorderGate: edGate,
+                  reminderOfferUpTo: offerUpTo,
+                ),
                 language: language,
                 onChanged: (on) => _toggle(change, on: on),
               ),
@@ -302,13 +311,6 @@ class _QuestionRow extends StatelessWidget {
           segments: [for (final g in AlcoholGoal.values) (g, _w(ConditionsCopy.alcoholGoal[g]!))],
           selected: answers.alcoholGoal,
           onChanged: (v) => onChanged(answers.copyWith(alcoholGoal: v)),
-        ),
-      ],
-      'binge.clinician' => [
-        NouriSegmented<bool?>(
-          segments: _yesNo,
-          selected: answers.clinicianHelping,
-          onChanged: (v) => onChanged(answers.copyWith(clinicianHelping: v)),
         ),
       ],
       'smoking.quit-date' => [

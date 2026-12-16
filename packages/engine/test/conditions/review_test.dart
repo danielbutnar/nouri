@@ -29,7 +29,7 @@ Set<Condition> subset(int mask) => {
 /// research/, from packages/engine (where `dart test` runs).
 final research = Directory('../../research');
 
-/// Every short tag the model may see (0015 §8). A closed list, so a new tag
+/// Every short tag the model may see (0015 decision 7). A closed list, so a new tag
 /// that names a condition cannot slip in unnoticed.
 const allowedTags = {
   'process_goals',
