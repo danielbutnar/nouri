@@ -208,3 +208,42 @@ Allowed: parse "only dinners, nothing spicy, something quick on Wednesday" into 
 - Whether EFSA reference values may be met as weekly averages for every micronutrient (the planner assumes weekly averaging for micronutrients, daily for energy, protein and upper limits): to check against EFSA's own wording.
 - Vitamin K "steady intake" handling for VKA users depends on the medicine knowledge rule (0007, area 06), not re-checked here.
 - No study found that evaluates an individual app-based weekly planner with real users on cooked-meal adherence; P1 covers the closest trials.
+
+---
+
+## Verification
+
+Adversarial check, 2026-12-16, by a second agent. Method: all 28 PubMed records re-opened through the PubMed tool (metadata and abstracts); non-PubMed sources checked by web search (WebFetch could not reach edepot.wur.nl or api.crossref.org from this session). Design checked against decisions 0003, 0005, 0012, 0013 and against `01-planning-evidence.md` (P1). No personal data was used in any search.
+
+**Citations that check out (PMID, DOI, authors, journal, year, quoted wording):** van Dooren 2018 (29977894; note a published correction, PMID 35634406), Gazan 2018 (30239584), Wijesinha-Bettoni 2026 (41117389), Uzhir 2026 (41176885), Verly Junior 2021 (34852164), Eustachio Colombo 2019 (31438517), Benvenuti & De Santis 2020 (33240916), Paidipati 2021 (34360135), Ehsanitabar 2026 (42036420), Irankhah 2025 (41168733), Marić 2026 (42884591), Bello 2020 (31978089), Kang 2026 (43186449), van Wonderen 2025 (40609747), Niszczota & Rybicka 2023 (37269717), Haman 2024 (38194819), Kaya Kaçar 2025 (39861336), Wang 2024 (39278578), Shi 2026 (41917880), Bilen 2026 (41909033), Ajmera 2026 (42092297), Kulu 2026 (42884610), Aslan 2026 (41921620), Wang 2026 Med-Diet (42370370), Raynor & Epstein 2001 (11393299), Raynor & Vadiveloo 2018 (29435958), Raynor 2012 (22450259), Ducrot 2017 (28153017). Every quoted phrase in sections 1-3 was found verbatim in the abstract. All numbers (52 papers, 67 studies, 8 countries, 5 g steps, >800%, 62 recipes, 117,649 / 5628 / 4.78% / 2.71% / 9.47%, 2,541 trays / 17.2%, 56 diets, 97% within 40%, >50% off by >20%, +695 kcal, 36 of 48 = 75.0%, 4.09) match.
+
+**Non-PubMed sources:**
+- van Rooijen et al. 2024: title, authors, journal, volume and article number confirmed; **DOI 10.1016/j.resconrec.2024.107559 now confirmed** (repository record, irep.ntu.ac.uk/id/eprint/51716). Novelty claim is the authors' own. No effect sizes seen. Still C, excerpt.
+- arXiv:2511.18483: **exists**: Marin, Nguyen, Zheng & Weaver, "Optimal Meal Schedule for a Local Nonprofit Using LLM-Aided Data Extraction" (https://arxiv.org/abs/2511.18483); description in 1.12 is accurate. Results not seen.
+- ICML 2026 "Agentic Numeric Optimization for Nutrition Planning": listing exists (https://icml.cc/virtual/2026/82530); content still unverified.
+- El Sakkout & Wallace 2000: Constraints 5(4):359-388, doi:10.1023/A:1009856210543 confirmed (dblp record https://dblp.org/rec/journals/constraints/SakkoutW00).
+- Elsweiler, Trattner & Harvey 2017: SIGIR pp. 575-584, doi:10.1145/3077136.3080826; n = 138 nudging study, "unable to reliably identify" fat content and visually driven choice confirmed in search excerpts (author copy: https://eprints.whiterose.ac.uk/id/eprint/165585/). Also: participants *preferred* the higher-fat recipe, which strengthens the case for engine-side health-aware swaps.
+- Directive 2007/45/EC: EUR-Lex summary wording "liberalises pack sizes for most food and drinks sectors … mainly wine and spirits" confirmed (search excerpt; https://eur-lex.europa.eu/EN/legal-content/summary/deregulation-of-pack-sizes.html). Directive 98/6/EC Art. 3 wording not re-opened.
+- pub.dev: one more search also found only the `glpk` native binding; no pure-Dart MILP. Still [unverified] as an exhaustive claim.
+
+**Errors fixed in place:**
+1. Summary 3 said *every* chatbot evaluation found nutrient errors. Haman 2024 judged accuracy "reasonable" (within a wide 40% band) and Med-Diet 2026 used expert ratings only; Kulu 2026 found no significant mean difference after Holm correction (but large plan-level errors). Reworded to "8 of 10 … for at least some models or nutrients". Section 2 "Reading across" corrected the same way. Grade B- kept (consistent, many studies, none an RCT).
+2. Bilen 2026: the doc said "underestimation of ~695 kcal"; the abstract reports "undercalculate energy (bias: +695 kcal)" (sign convention unclear). Now quoted as reported.
+3. Wang 2024 row understated the finding: the abstract also reports nutritional analysis rated 2/5 and under-estimates of calories 36%, phosphorus 54%, potassium 49%. Added.
+4. Marić 2026: "feasibility is scarce" generalised from a 42-meal, 7-per-slot test set; now qualified.
+5. van Rooijen 2024: "the only published planner … found that … reduces waste" overstated an excerpt; reworded to the authors' novelty claim and a summary statement, with the DOI.
+6. **Algorithm flaw: strict lexicographic tiers.** With T3 a near-continuous nutrient deviation, T4-T7 (budget, time, pantry use, variety) would almost never act. Replaced by ε-lexicographic tiers (tolerance bands, versioned) for T3-T7; T1-T2 stay strict.
+7. **0003 calorie floors missing from T1**, and relaxation (4.4) could widen energy below them. Added floors and the no-deficit groups to T1; relaxation can never cross a floor or an upper limit; part-planned days are not read as a deficit.
+8. **Determinism on the web build (0005):** Dart `int` on web is a JS double (exact to 2^53, 32-bit bitwise ops) and `hashCode` is not stable across platforms, so the proposed `hash(...)` seed could break byte-identical output. Added a stable engine-owned hash and range rule; date and time zone added as explicit inputs per 0005.
+9. **Conflict with P1 on the shopping list horizon:** P1 Design 2 lists only chosen days plus long-life items, with perishables bought later; 4.6 put the whole period on one list. Aligned with P1.
+10. Pregnancy leftovers must be reheated until steaming (0003 via P1 Design 4); added. Hide-numbers mode: explanations carry no amounts (0003 part 4, 0005 output filter); added. Pantry parsing by the model now outputs household units, engine converts (0005 portions rule).
+11. Old-calendar note: "differ by 13 days" holds for fixed-date fasts only; Easter-linked fasts coincide because the Romanian Orthodox Church keeps the Julian Paschalion. Marked as general knowledge, unverified, to be checked in area 07.
+12. 0012 #9 allows randomising only timing and wording; the testing section now says structural choices are compared as user choices or decided by Daniel.
+
+**Open inconsistency (not resolved, needs a choice):** P1 ranks use-soon pantry items above time, cost and variety; this file puts pantry use-up in T6. Flagged in 4.3.
+
+**Other cautions (not changed):** "exact enumeration per day then dynamic programming over days" is only exact if no constraint spans days; weekly micronutrient averages, variety caps and leftovers do span days, so DP state grows quickly. Treat it as a small-instance benchmark, not a production path. The 1-14 day range, ±5/10/15% tolerances, portion multipliers and < 2 s target remain design choices (C). The variety grade B-/C is fair for short-term intake (lab experiments); no study links planned variety to long-term outcomes.
+
+**Fit with decisions:** 0003 (now with floors, no compensation, pregnancy rules, hide-numbers), 0005 (engine owns every number; model parses and explains; deterministic, offline, date as input; native solvers excluded), 0012 (no guilt, no missed states, restart after 14 days, low burden) and 0013 (week default, changeable, pantry-aware list) are respected after the fixes.
+
+**Verdict: sound-after-fixes.** The evidence is cited correctly and honestly graded (almost all C, as the file says). The architecture follows from it, but it had one real algorithmic flaw (strict lexicographic tiers), one safety gap (calorie floors not in the hard tier and relaxable), one determinism gap on the web build, and one conflict with P1; all four are now fixed or flagged.
