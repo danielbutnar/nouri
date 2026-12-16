@@ -19,8 +19,9 @@
 ///    file (ε-lexicographic tiers, research/planning/03 §4.3). Above them sit
 ///    the variety caps (at most [PlannerTuning.maxRunDays] days running of a
 ///    variety key; no recipe on two days running), counted as violations and
-///    relaxed in the knowledge file's order, and the number of empty slots.
-/// 4. **Greedy build**, most-constrained slot first (fewest candidates), ties
+///    relaxed in the knowledge file's order, and the number of empty slots
+///    (a dropped locked dish counts more than every other empty slot).
+/// 4. **Greedy build**, locked slots first, then most-constrained slot first (fewest candidates), ties
 ///    by the engine's seed hash, then recipe id.
 /// 5. **Improvement**: exhaustive search of the whole plan when the candidate
 ///    product is small ([PlannerTuning.exactLimit]); otherwise large-
@@ -32,7 +33,8 @@
 ///    session's second portion goes to the next free main meal within the
 ///    fridge window (2 days, rice 1), keeping at least one free slot a week.
 /// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
-///    eater's main-meal energy within every daily upper limit.
+///    eater's main-meal energy within every daily upper limit (main meal
+///    only; other meals keep the standard portion where the limits allow).
 /// 8. **Re-validate** every hard rule on the final plan; a slot that fails is
 ///    emptied (`failedRecheck`): a bug, never a refused dish.
 /// 9. **Reason codes** per slot.
@@ -369,12 +371,13 @@ class _Planner {
   /// slot, -1 for empty). Higher is better; compared with [compareObjective].
   List<int> score(List<int> values) {
     evaluations++;
-    var empty = 0, nutrient = 0, weeknight = 0, budget = 0, time = 0, pref = 0, variety = 0;
+    var empty = 0, dropped = 0, nutrient = 0, weeknight = 0, budget = 0, time = 0, pref = 0, variety = 0;
     final covered = List<bool>.filled(items.length, false);
     for (final (i, s) in cookSlots.indexed) {
       final r = values[i];
       if (r < 0) {
         if (s.candidates.isNotEmpty) empty++;
+        if (s.candidates.isNotEmpty && s.lockedId != null) dropped++;
         continue;
       }
       final recipe = recipes[r];
@@ -410,7 +413,10 @@ class _Planner {
     };
     final caps = {'varietyRun': run, 'repeatNextDay': repeat};
     return [
-      0 - empty, // "0 -", not unary minus: -0 would print as "-0.0" in the web build
+      // A locked dish the person chose outweighs any number of other empty
+      // slots: it is dropped only when two locks cannot share a day's limits.
+      // "0 -", not unary minus: -0 would print as "-0.0" in the web build.
+      0 - _check(dropped * (cookSlots.length + 1) + empty),
       for (final c in tuning.relaxOrder.reversed) 0 - caps[c]!,
       for (final t in tuning.tiers) _floorDiv(_check(raw[t.id]! * t.weight), t.band),
     ];
@@ -445,6 +451,9 @@ class _Planner {
     final values = List<int>.filled(cookSlots.length, -1);
     final order = [for (var i = 0; i < cookSlots.length; i++) i]
       ..sort((a, b) {
+        // Locked slots first, so another slot never takes the day's limits from them.
+        final la = cookSlots[a].lockedId != null, lb = cookSlots[b].lockedId != null;
+        if (la != lb) return la ? -1 : 1;
         final ca = cookSlots[a].candidates.length, cb = cookSlots[b].candidates.length;
         return ca != cb ? ca.compareTo(cb) : a.compareTo(b);
       });
@@ -662,7 +671,8 @@ class _Planner {
           }
           if (!fits) continue;
           final energy = r.nutrients[tuning.energyNutrient];
-          final target = e.mainMealEnergy;
+          // Only the main meal aims at the main-meal energy; other meals keep the standard portion.
+          final target = s.main ? e.mainMealEnergy : null;
           final miss = target == null || energy == null ? 0 : _check(energy * q - target * 4).abs();
           // Closest to the energy target, then closest to a standard portion, then smaller.
           final key = _check(miss * 8 + (q - 4).abs());
