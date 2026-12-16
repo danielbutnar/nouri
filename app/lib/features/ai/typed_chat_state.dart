@@ -230,11 +230,14 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
         try {
           final json = await ref.read(aiClientProvider).parse(text, localTime: _clockTime());
           reading = readParsed(json, FoodTaxonomy.standard);
-          // The helper may raise the level, never lower it.
+          // The helper may raise the level, never lower it (0005 part 1):
+          // its symptom phrases go through the same rules, and the red-flag
+          // rules it names count as a raise.
+          var raised = raiseOnly(flags, concernsResult(reading.concerns));
           if (reading.symptoms.isNotEmpty) {
-            final raised = raiseOnly(flags, checkRedFlags(reading.symptoms.join('. '), context: _context()));
-            if (_handleFlags(raised, text, lang)) return;
+            raised = raiseOnly(raised, checkRedFlags(reading.symptoms.join('. '), context: _context()));
           }
+          if (_handleFlags(raised, text, lang)) return;
         } on AiUnavailable {
           reading = null;
         } on FormatException {

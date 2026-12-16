@@ -111,6 +111,24 @@ void main() {
       expect(c.read(emergencyHoldProvider), isTrue);
       expect(c.read(typedChatProvider).turns.where((t) => t.kind == TurnKind.proposal), isEmpty);
     });
+
+    test('a rule the helper names raises a paraphrase the word list missed to the 112 screen', () async {
+      final client = FakeAiClient(
+        parsed: {
+          ..._parse(items: const []),
+          'intent': 'feeling',
+          'concerns': [
+            {'rule': 'L3.overdose', 'words': "a week's worth of his heart pills"},
+          ],
+        },
+      );
+      final c = _container(client);
+      await c
+          .read(typedChatProvider.notifier)
+          .send("I think my grandpa took a week's worth of his heart pills at once");
+      expect(c.read(emergencyHoldProvider), isTrue);
+      expect(c.read(safetyProvider).events.last.rule, 'L3.overdose');
+    });
   });
 
   group('consent and age', () {

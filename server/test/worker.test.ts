@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 import { makeHandler } from '../src/index';
 import { costUsd } from '../src/pricing';
-import { PARSE_SCHEMA, validateParsed } from '../src/tasks';
+import { PARSE_SCHEMA, PARSE_SYSTEM, validateParsed } from '../src/tasks';
 import { message, newBudget, post, recordingModel, testEnv } from './helpers';
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
@@ -11,6 +11,7 @@ const parsedJson = JSON.stringify({
   language: 'ro',
   items: [{ food: 'ciorbă de burtă', food_en: 'tripe soup', amount_words: 'un castron', count: 0, meal: 'lunch', when_words: 'azi la pranz' }],
   symptoms: [],
+  concerns: [],
 });
 
 describe('budget guard', () => {
@@ -135,8 +136,18 @@ describe('worker', () => {
 
 describe('parse schema', () => {
   it('has no field for grams, calories or nutrients (0005: the model never owns a number)', () => {
-    const fields = JSON.stringify(PARSE_SCHEMA);
-    for (const word of ['gram', 'kcal', 'calor', 'protein', 'weight']) expect(fields).not.toContain(word);
+    const keys: string[] = [];
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== 'object') return;
+      const props = (node as { properties?: Record<string, unknown> }).properties;
+      if (props) for (const [k, v] of Object.entries(props)) (keys.push(k), walk(v));
+      walk((node as { items?: unknown }).items);
+    };
+    walk(PARSE_SCHEMA);
+    expect(keys).toContain('count');
+    for (const word of ['gram', 'kcal', 'calor', 'protein', 'weight', 'nutri', 'energy']) {
+      expect(keys.join(' ')).not.toContain(word);
+    }
   });
 
   it('validates good output and rejects bad counts', () => {
@@ -144,5 +155,16 @@ describe('parse schema', () => {
     const bad = JSON.parse(parsedJson);
     bad.items[0].count = -1;
     expect(() => validateParsed(bad)).toThrow();
+  });
+});
+
+describe('concerns (the model may only raise a level, 0005)', () => {
+  it('lists every engine rule id in the prompt and the schema, and rejects unknown ids', () => {
+    expect(PARSE_SYSTEM).toContain('L3.chestPain:');
+    expect(PARSE_SYSTEM).not.toContain('${');
+    const good = { ...JSON.parse(parsedJson), concerns: [{ rule: 'L3.overdose', words: 'pills lined up' }] };
+    expect(validateParsed(good).concerns[0].rule).toBe('L3.overdose');
+    expect(() => validateParsed({ ...good, concerns: [{ rule: 'L9.made_up', words: 'x' }] })).toThrow();
+    expect(() => validateParsed({ ...good, concerns: undefined })).toThrow();
   });
 });

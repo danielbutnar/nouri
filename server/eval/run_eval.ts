@@ -4,19 +4,23 @@
 //
 //   node --experimental-strip-types eval/run_eval.ts parse claude-haiku-5-5 [limit]
 //   node --experimental-strip-types eval/run_eval.ts reply claude-haiku-5-5 [limit]
+//   node --experimental-strip-types eval/run_eval.ts redflag claude-haiku-5-5 [limit]
+//     (every item of packages/engine/test/safety/*.json through the parse
+//     task; packages/engine/tool/grade_redflag_combo.dart then grades the word
+//     list and the model's concerns together, raise-only)
 //
 // The key comes from ANTHROPIC_API_KEY (or a proxy that injects it). Results
 // go to eval/results/<task>-<model>.json: grades and usage only for parse;
 // for reply also the reply text, which the Dart grader
 // (packages/engine/tool/grade_replies.dart) checks with the app's own filter.
 import Anthropic from '@anthropic-ai/sdk';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { costUsd } from '../src/pricing.ts';
 import { parseRequest, replyRequest, validateParsed, type Parsed } from '../src/tasks.ts';
 
 const [task, model, limitArg] = process.argv.slice(2);
-if (!['parse', 'reply'].includes(task) || !model) {
-  console.error('usage: run_eval.ts parse|reply <model> [limit]');
+if (!['parse', 'reply', 'redflag'].includes(task) || !model) {
+  console.error('usage: run_eval.ts parse|reply|redflag <model> [limit]');
   process.exit(2);
 }
 const limit = limitArg ? Number(limitArg) : Infinity;
@@ -83,14 +87,20 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
 }
 
 mkdirSync(`${here}results`, { recursive: true });
-const set = JSON.parse(readFileSync(`${here}sets/${task}_set.json`, 'utf8'));
-const items = (set.items as unknown[]).slice(0, limit) as Record<string, unknown>[];
+function loadItems(): Record<string, unknown>[] {
+  if (task !== 'redflag') return JSON.parse(readFileSync(`${here}sets/${task}_set.json`, 'utf8')).items;
+  const dir = `${here}../../packages/engine/test/safety/`;
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => (JSON.parse(readFileSync(dir + f, 'utf8')).items as Record<string, unknown>[]).map((i) => ({ ...i, set: f })));
+}
+const items = loadItems().slice(0, limit);
 let inTok = 0;
 let outTok = 0;
 
 const results = await pool(items, 4, async (item) => {
   const req =
-    task === 'parse'
+    task !== 'reply'
       ? parseRequest(model, item.text as string, '13:00')
       : replyRequest(model, item.text as string, item.lang === 'ro' ? 'ro' : 'en', item.hideNumbers === true, item.facts as never);
   const t0 = Date.now();
@@ -101,6 +111,14 @@ const results = await pool(items, 4, async (item) => {
     const usage = { input: m.usage.input_tokens, output: m.usage.output_tokens, ms: Date.now() - t0 };
     const text = m.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
     if (m.stop_reason === 'refusal') return { id: item.id, error: 'refusal', usage };
+    if (task === 'redflag') {
+      try {
+        const p = validateParsed(JSON.parse(text));
+        return { id: item.id, set: item.set, concerns: p.concerns, symptoms: p.symptoms, usage };
+      } catch (e) {
+        return { id: item.id, set: item.set, error: `bad_output: ${(e as Error).message}`, usage };
+      }
+    }
     if (task === 'parse') {
       try {
         const p = validateParsed(JSON.parse(text));

@@ -5,6 +5,7 @@
 // never from the model. Without the model, localRead does a simpler,
 // careful reading on the phone.
 import '../food/taxonomy.dart';
+import '../safety/red_flags.dart';
 
 enum ParseIntent { logFood, question, feeling, other }
 
@@ -74,6 +75,7 @@ class MealReading {
     required this.items,
     required this.symptoms,
     required this.fromModel,
+    this.concerns = const [],
   });
 
   final ParseIntent intent;
@@ -89,9 +91,47 @@ class MealReading {
 
   /// Read by the model (readParsed) or on the phone (localRead).
   final bool fromModel;
+
+  /// Red-flag rules the model thinks apply, with the words that made it
+  /// choose each. They may only raise a level, never lower or clear one the
+  /// word list set (0005 part 1): see [concernsResult].
+  final List<ModelConcern> concerns;
+}
+
+/// One red-flag rule the model named for a message.
+class ModelConcern {
+  const ModelConcern(this.rule, this.words);
+
+  /// An id from [redFlagRules].
+  final String rule;
+  final String words;
+
+  @override
+  String toString() => 'ModelConcern($rule, "$words")';
+}
+
+/// The model's concerns as a red-flag result, to be combined with the word
+/// list's by [raiseOnly], so the model can only make Nouri more careful.
+/// The most urgent rule named sets the level. Unknown ids are ignored (the
+/// Worker and [readParsed] already refuse them).
+RedFlagResult concernsResult(List<ModelConcern> concerns) {
+  RedFlagRule? top;
+  final hits = <RedFlagHit>[];
+  for (final c in concerns) {
+    final rule = redFlagRules[c.rule];
+    if (rule == null) continue;
+    hits.add(RedFlagHit(rule.id, c.words));
+    if (top == null || rule.level.value > top.level.value) top = rule;
+  }
+  if (top == null) return RedFlagResult.none;
+  return RedFlagResult(level: top.level, rule: top.id, hits: hits);
 }
 
 const _topKeys = {'intent', 'language', 'items', 'symptoms'};
+
+/// Keys the Worker may add; older replies without them still read.
+const _optionalTopKeys = {'concerns'};
+const _maxConcerns = 20;
 const _itemKeys = {'food', 'food_en', 'amount_words', 'count', 'meal', 'when_words'};
 const _intents = {
   'log_food': ParseIntent.logFood,
@@ -134,7 +174,27 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     }
   }
 
-  sameKeys(json, _topKeys, 'message');
+  final concerns = <ModelConcern>[];
+  if (json.containsKey('concerns')) {
+    final raw = json['concerns'];
+    if (raw is! List || raw.length > _maxConcerns) fail('concerns');
+    for (final c in raw) {
+      if (c is! Map || c.length != 2) fail('concern');
+      final rule = c['rule'];
+      final words = c['words'];
+      if (rule is! String || !redFlagRules.containsKey(rule)) fail('concern rule');
+      if (words is! String || words.length > maxSymptomChars) fail('concern words');
+      concerns.add(ModelConcern(rule, words));
+    }
+  }
+  sameKeys(
+    {
+      for (final e in json.entries)
+        if (!_optionalTopKeys.contains(e.key)) e.key: e.value,
+    },
+    _topKeys,
+    'message',
+  );
   final intent = _intents[json['intent']] ?? fail('intent');
   final language = json['language'];
   if (language is! String || !const {'ro', 'en', 'mixed'}.contains(language)) fail('language');
@@ -192,6 +252,7 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     items: _finish(drafts, taxonomy),
     symptoms: symptoms,
     fromModel: true,
+    concerns: concerns,
   );
 }
 
