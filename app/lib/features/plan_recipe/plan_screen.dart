@@ -15,6 +15,7 @@ class PlanScreen extends StatelessWidget {
       eyebrow: 'Wed 16 Dec – Tue 22 Dec',
       title: 'Your plan',
       owner: 'plan_recipe',
+      trailingPlacement: HeaderTrailing.besideTitle,
       trailing: NouriPill(
         style: NouriPillStyle.surface,
         padding: const EdgeInsets.only(left: 16, right: 12),

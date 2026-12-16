@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The tappable surface under every Nouri control: a shape with a fill, an
 /// optional border and shadow, an ink ripple clipped to the shape, and button
-/// semantics. Borders sit inside the box, like CSS `box-sizing: border-box`
-/// (the default for buttons in the mockup).
+/// semantics. As in CSS, the border wraps the content: it adds to an
+/// intrinsic width, and sits inside a fixed height.
 class NouriTap extends StatelessWidget {
   const NouriTap({
     super.key,
@@ -37,7 +37,11 @@ class NouriTap extends StatelessWidget {
       color: color,
       shape: shape,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap, customBorder: shape, child: child),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: shape,
+        child: Padding(padding: EdgeInsets.all(border.width), child: child),
+      ),
     );
     if (shadows != null) {
       result = DecoratedBox(

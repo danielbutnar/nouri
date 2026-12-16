@@ -13,6 +13,7 @@ class PlaceholderTabScreen extends StatelessWidget {
     required this.title,
     required this.owner,
     this.trailing,
+    this.trailingPlacement = HeaderTrailing.besideAll,
   });
 
   final String eyebrow;
@@ -21,13 +22,14 @@ class PlaceholderTabScreen extends StatelessWidget {
   /// The feature agent that replaces the screen, for example `today_log`.
   final String owner;
   final Widget? trailing;
+  final HeaderTrailing trailingPlacement;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        ScreenHeader(eyebrow: eyebrow, title: title, trailing: trailing),
+        ScreenHeader(eyebrow: eyebrow, title: title, trailing: trailing, trailingPlacement: trailingPlacement),
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
           child: _PlaceholderNote(owner: owner),
@@ -37,9 +39,16 @@ class PlaceholderTabScreen extends StatelessWidget {
   }
 }
 
-/// A full-screen page that is not built yet: a back button, title and note.
+/// A full-screen page that is not built yet: a back button, title and note,
+/// under the dish picture when there is one.
 class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage({super.key, required this.title, required this.owner, required this.fallback});
+  const PlaceholderPage({
+    super.key,
+    required this.title,
+    required this.owner,
+    required this.fallback,
+    this.picture,
+  });
 
   final String title;
   final String owner;
@@ -47,36 +56,42 @@ class PlaceholderPage extends StatelessWidget {
   /// Where Back goes when there is nothing to pop (the page was opened by URL).
   final String fallback;
 
+  /// Illustration id for a 360 px header picture (Recipe).
+  final String? picture;
+
   @override
   Widget build(BuildContext context) {
+    final top = NouriInsets.top(context);
+    final back = NouriIconButton(
+      icon: NouriIcons.back,
+      semanticLabel: 'Back',
+      style: picture == null ? NouriIconButtonStyle.plain : NouriIconButtonStyle.floating,
+      onPressed: () => context.canPop() ? context.pop() : context.go(fallback),
+    );
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.only(top: NouriInsets.top(context)),
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                height: 56,
-                child: NouriIconButton(
-                  icon: NouriIcons.back,
-                  semanticLabel: 'Back',
-                  onPressed: () => context.canPop() ? context.pop() : context.go(fallback),
+          ListView(
+            padding: EdgeInsets.only(top: picture == null ? top + 56 : 0),
+            children: [
+              if (picture case final id?) SizedBox(height: 360, child: Illustration.id(id)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: NouriSpace.x24,
+                  children: [
+                    Text(title, style: NouriText.display),
+                    _PlaceholderNote(owner: owner),
+                  ],
                 ),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: NouriSpace.x24,
-              children: [
-                Text(title, style: NouriText.display),
-                _PlaceholderNote(owner: owner),
-              ],
-            ),
+          Positioned(
+            top: picture == null ? top + 6 : top + 8,
+            left: picture == null ? NouriSpace.x8 : NouriSpace.gutter,
+            child: back,
           ),
         ],
       ),

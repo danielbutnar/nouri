@@ -31,7 +31,7 @@ class NouriCard extends StatelessWidget {
         color: NouriColors.surface,
         border: border,
         borderRadius: radius,
-        child: Padding(padding: padding + const EdgeInsets.all(1), child: child),
+        child: Padding(padding: padding, child: child),
       );
     }
     return Container(

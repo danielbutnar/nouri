@@ -12,9 +12,8 @@ class RecipeScreen extends ConsumerWidget {
   final String dishId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PlaceholderPage(
-        title: ref.watch(repositoryProvider).dish(dishId).name,
-        owner: 'plan_recipe',
-        fallback: Routes.plan,
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dish = ref.watch(repositoryProvider).dish(dishId);
+    return PlaceholderPage(title: dish.name, picture: dish.picture, owner: 'plan_recipe', fallback: Routes.plan);
+  }
 }
