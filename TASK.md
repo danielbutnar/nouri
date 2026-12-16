@@ -225,3 +225,4 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
   - each choice taken down to the level the person means (for example "fish" or only "tuna");
   - "dislike", plus a separate "avoid" for allergies and medical reasons, both feeding the engine's hard rules.
   This matches 0002, "dislikes picked from a comprehensive food list". It goes into the build after the current pass.
+- Daniel (2026-12-16, watching the mockup): the shop switch has only Lidl, Kaufland and Auchan. It must also include Carrefour and the other chains, and the user must be able to add stores. The store list comes from the chains in the Competition Council's price monitor (9 chains). The user picks their preferred stores in settings (planning Q8), and the shopping list switches between them.

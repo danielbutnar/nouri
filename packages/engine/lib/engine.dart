@@ -1,0 +1,16 @@
+/// Nouri's engine: pure Dart, deterministic, no Flutter and no network.
+///
+/// It owns every number the app shows (0005). Screens read models from here
+/// and ask these functions for portions, scaling, shopping and plans.
+library;
+
+export 'src/models/amount.dart';
+export 'src/models/dish.dart';
+export 'src/models/member.dart';
+export 'src/models/plan.dart';
+export 'src/models/recipe.dart';
+export 'src/models/shopping.dart';
+export 'src/plan.dart';
+export 'src/portions.dart';
+export 'src/scaling.dart';
+export 'src/shopping.dart';
