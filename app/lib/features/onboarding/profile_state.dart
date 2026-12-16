@@ -8,11 +8,15 @@
 // plus a rationale, 05 S1, grade A for motivation); everything not needed
 // for safety can be skipped (05 S1 "real choices"; 01 S11 asks for a short,
 // value-first onboarding); safety questions cannot be skipped (0003).
+import 'dart:async';
+
 import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
+import '../conditions/approaches_state.dart';
 
 /// The profile, version 1: [Profile.toJson].
 final profileRecord = RecordType<Profile>(
@@ -37,9 +41,22 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void save(Profile profile) {
     var next = profile;
     if (!next.consent.body) next = next.withoutBody();
-    if (!next.consent.conditionsAndMedicines) next = next.withoutConditionsAndMedicines();
+    final withdrawn = !next.consent.conditionsAndMedicines;
+    if (withdrawn) next = next.withoutConditionsAndMedicines();
     if (!next.asksPregnancy) next = next.withoutPregnancy();
     state = next;
+    // The approaches chosen for a condition go with the consent (0003 part
+    // 6; research/behaviour/conditions/README.md §8). Removed here, so they
+    // go even when no screen has read them; approachesProvider watches the
+    // consent and starts empty.
+    if (withdrawn) {
+      unawaited(
+        ref
+            .read(userRecordsProvider)
+            .remove(approachesRecord)
+            .catchError((Object error) => debugPrint('Nouri: could not remove "approaches" ($error).')),
+      );
+    }
   }
 
   /// Setup is finished: the app opens on Today from now on.
@@ -52,9 +69,11 @@ final gatesProvider = Provider<SafetyGates>(
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a
-/// protection keeps them off (0002 #3, 0003 part 4.1).
+/// protection keeps them off (0002 #3, 0003 part 4.1), or an approach the
+/// person chose asks for words only (0015; README §4 D5). The gates decide
+/// first; an approach can only hide numbers, never show them.
 final numbersShownProvider = Provider<bool>(
-  (ref) => ref.watch(gatesProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
+  (ref) => ref.watch(adaptationProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
 );
 
 /// Reminders a day in force: the person's choice, within the gate (0012).
@@ -63,6 +82,13 @@ final remindersProvider = Provider<int>((ref) {
   final max = ref.watch(gatesProvider).maxReminders;
   return chosen > max ? max : chosen;
 });
+
+/// The most reminders a day Nouri may offer the person: 1 by default
+/// (0012), up to 3 only with an approach the person chose and a yes to "up
+/// to 3", 1 in a low period, never above the gate (0015; README §4 D4).
+/// It limits what Nouri suggests; the person's own choice in Me and setup,
+/// within the gate, still rules.
+final reminderOfferCapProvider = Provider<int>((ref) => ref.watch(adaptationProvider).reminderOfferUpTo);
 
 /// What Nouri calls the person: their name, or "You".
 final displayNameProvider = Provider<String>((ref) {

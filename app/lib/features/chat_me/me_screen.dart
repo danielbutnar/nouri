@@ -8,6 +8,7 @@ import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../account/account_card.dart';
+import '../conditions/adapts_entry.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
@@ -46,6 +47,7 @@ class MeScreen extends StatelessWidget {
             const _DefaultsCard(),
             const GroupLabel('Food and health'),
             const _FoodCard(),
+            const AdaptsEntry(),
             const GroupLabel('Account'),
             const AccountCard(),
             const GroupLabel('Data'),

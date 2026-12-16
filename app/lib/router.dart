@@ -15,6 +15,9 @@ import 'features/chat_me/household_screen.dart';
 import 'features/chat_me/me_screen.dart';
 import 'features/chat_me/safe_screen.dart';
 import 'features/chat_me/safety_state.dart';
+import 'features/conditions/adapts_screen.dart';
+import 'features/conditions/approach_preview_screen.dart';
+import 'features/conditions/conditions_flags.dart';
 import 'features/food_prefs/food_screens.dart';
 import 'features/habits/habit_screen.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
@@ -95,6 +98,12 @@ abstract final class Routes {
   static String setup(SetupStep step, {bool editing = false}) => '/setup/${step.name}${editing ? '?edit=1' : ''}';
   static String setupTooYoung({bool editing = false}) => '/setup/too-young${editing ? '?edit=1' : ''}';
   static const answers = '/answers';
+
+  // Me › How Nouri adapts to you, and one approach's preview (0015). Only
+  // reachable when this build switches on an approach the person reported
+  // (conditions_flags.dart); otherwise every address under it leads to Me.
+  static const adapts = '/adapts';
+  static String adaptsPreview(Condition condition) => '/adapts/${condition.name}';
 }
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -215,6 +224,11 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
       return SetupScreen(key: ValueKey(state.uri.toString()), step: step, editing: _editing(state));
     }),
     _page(Routes.answers, (_) => const AnswersScreen()),
+    _page(Routes.adapts, (_) => const AdaptsScreen()),
+    _page(
+      '/adapts/:condition',
+      (state) => ApproachPreviewScreen(condition: Condition.values.byName(state.pathParameters['condition']!)),
+    ),
   ],
 );
 
@@ -235,5 +249,18 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
     return inSetup || location.startsWith('/food') ? null : setupStart;
   }
   if (inSetup && !_editing(state)) return Routes.today;
+  if (location == Routes.adapts || location.startsWith('${Routes.adapts}/')) return _adaptsRedirect(container, state);
   return null;
+}
+
+/// The approach screens open only for an approach this build switches on
+/// and the person reported, under consent (0015 decision 6): in the family
+/// build every such address leads to Me.
+String? _adaptsRedirect(ProviderContainer container, GoRouterState state) {
+  final available = container.read(availableConditionsProvider);
+  if (available.isEmpty) return Routes.me;
+  final name = state.pathParameters['condition'];
+  if (name == null) return null;
+  final condition = Condition.values.asNameMap()[name];
+  return condition != null && available.contains(condition) ? null : Routes.adapts;
 }
