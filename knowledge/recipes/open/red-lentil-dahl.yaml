@@ -1,0 +1,53 @@
+# From based.cooking (red-lentil-dahl), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: red-lentil-dahl
+name: {ro: "Dahl de linte roșie", en: "Red lentil dahl"}
+subtitle: {ro: "Linte roșie cu roșii, ghimbir, curry și coriandru", en: "Red lentils with tomato, ginger, curry and coriander"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/red-lentil-dahl/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Water set at 1.08 l (the source gives 4-5 cups); the chilli \"to taste\" given as a pinch."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-04. No ratings."}
+servings: 6
+minutes: 50
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 41, measure: {value: 3, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 6, measure: {value: 1, unit: tbsp}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 13, measure: {value: 2, unit: tbsp}, name: {ro: "curry", en: "curry powder"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:20535, taxon: red-lentils, shop: red-lentils, g: 190, measure: {value: 190, unit: g}, name: {ro: "linte roșie", en: "red lentils"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 1080, measure: {value: 1080, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 350, measure: {value: 5, unit: piece}, name: {ro: "roșii prune", en: "plum tomatoes"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 35, measure: {value: 1, unit: piece}, name: {ro: "zeama de la o lămâie", en: "juice of 1 lemon"}, optional: false}
+  - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 16, measure: {value: 1, unit: cup}, name: {ro: "coriandru verde", en: "fresh coriander"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 0.6, measure: {value: 0.2, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+steps:
+  - ro: "Încinge uleiul într-o oală și călește ceapa tocată 5 minute."
+    en: "Heat the oil in a soup pot and fry the chopped onion for 5 minutes."
+    timer_min: 5
+  - ro: "Adaugă usturoiul și ghimbirul ras și mai călește 5 minute."
+    en: "Add the garlic and grated ginger and fry for 5 more minutes."
+    timer_min: 5
+  - ro: "Pune curry-ul, scorțișoara, ardeiul iute și sarea și mai amestecă 5 minute."
+    en: "Add the curry powder, cinnamon, chilli and salt and stir for 5 more minutes."
+    timer_min: 5
+  - ro: "Toarnă un litru de apă și amestecă. Adaugă roșiile tocate și lintea, adu la fiert, apoi dă focul mai mic și fierbe 20 de minute."
+    en: "Pour in a litre of the water and stir. Add the chopped tomatoes and lentils, bring to the boil, then lower the heat and simmer for 20 minutes."
+    timer_min: 20
+  - ro: "Adaugă zeama de lămâie, coriandrul și restul apei dacă e prea gros. Mai fierbe 10 minute, până lintea e complet moale."
+    en: "Add the lemon juice, the coriander and the rest of the water if it is too thick. Simmer for 10 more minutes, until the lentils are completely tender."
+    timer_min: 10
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

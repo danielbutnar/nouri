@@ -1,0 +1,47 @@
+# From based.cooking (chicken-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: chicken-soup
+name: {ro: "Supă de pui cu legume", en: "Chicken and vegetable soup"}
+subtitle: {ro: "Piept de pui, morcov, țelină și ceapă în supă", en: "Chicken breast, carrot, celery and onion in broth"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/chicken-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by aj (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Onion, listed but missing from the method, is fried with the carrots and celery; 1 tablespoon of oil added for frying."
+    - "Salt kept to a few pinches (the stock is salted) and pepper given as an amount; the optional hot sauce and noodles left out."
+    - "Simmering time shortened from 2 hours to 1 hour (the chicken is already cooked)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-16. No ratings."}
+servings: 4
+minutes: 90
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 400, measure: {value: 2, unit: piece}, name: {ro: "piept de pui", en: "chicken breast"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 140, measure: {value: 2, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 5, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Gătește pieptul de pui în tigaie, 6-7 minute pe fiecare parte, până e fiert complet. Lasă-l puțin și rupe-l fâșii cu două furculițe."
+    en: "Cook the chicken breasts in a pan for 6-7 minutes on each side, until cooked through. Let them rest a little, then shred with two forks."
+    timer_min: 14
+  - ro: "Toacă ceapa, morcovii și țelina, pune-le în oală cu uleiul și călește-le 5 minute."
+    en: "Chop the onion, carrots and celery, put them in a pot with the oil and fry for 5 minutes."
+    timer_min: 5
+  - ro: "Adaugă puiul și supa, amestecă bine și potrivește de sare și piper."
+    en: "Add the chicken and the stock, stir well and season with salt and pepper."
+    timer_min: 0
+  - ro: "Fierbe la foc mic o oră, amestecând din când în când, și servește fierbinte."
+    en: "Simmer on low heat for an hour, stirring now and then, and serve hot."
+    timer_min: 60
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

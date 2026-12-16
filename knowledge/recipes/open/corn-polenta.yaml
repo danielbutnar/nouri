@@ -1,0 +1,40 @@
+# From based.cooking (corn-polenta), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: corn-polenta
+name: {ro: "Mămăligă", en: "Mămăligă (polenta)"}
+subtitle: {ro: "Mălai fiert încet în apă, amestecat des", en: "Cornmeal cooked slowly in water, stirred often"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/corn-polenta/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by pestanzul (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Water (3 l, given in the method) listed; salt given as 1 teaspoon (the source says \"season with salt\")."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2025-12-15. No ratings."}
+servings: 4
+minutes: 65
+level: medium
+meals: [dinner, lunch]
+fast: strict
+pregnancy_safe: true
+equipment: [pot, whisk]
+ingredients:
+  - {food: ciqual:9545, taxon: cornmeal, shop: cornmeal, g: 500, measure: {value: 500, unit: g}, name: {ro: "mălai", en: "cornmeal"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 3000, measure: {value: 3, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Toarnă tot mălaiul în 3 litri de apă rece și amestecă cu telul până nu mai rămân cocoloașe."
+    en: "Pour all the cornmeal into 3 litres of cold water and whisk until no lumps remain."
+    timer_min: 0
+  - ro: "Pune pe foc și adu la fiert, amestecând încet cu o lingură mare."
+    en: "Heat until it boils, stirring slowly with a big spoon."
+    timer_min: 10
+  - ro: "Fierbe la foc mic cam o oră, amestecând foarte des. Dacă se îngroașă prea tare, adaugă puțină apă."
+    en: "Cook on low heat for about an hour, stirring very often. If it gets too thick, add a little water."
+    timer_min: 60
+  - ro: "Pune sarea, amestecă și servește."
+    en: "Stir in the salt and serve."
+    timer_min: 0
+romania: {available: true, note: "Mălai is sold everywhere; not every cornmeal suits mămăligă (the source warns), so pick one sold for it."}

@@ -1,0 +1,50 @@
+# From based.cooking (potato-leek-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: potato-leek-soup
+name: {ro: "Supă cremă de praz și cartofi", en: "Potato and leek soup"}
+subtitle: {ro: "Praz și cartofi fierți în supă, pasați, cu smântână lichidă", en: "Leek and potato simmered in stock, blended, finished with cream"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/potato-leek-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by cactar (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Optional nutmeg and dill kept as optional; salt set at a pinch or two, since the stock is already salted."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-18. No ratings."}
+servings: 2
+minutes: 50
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 42, measure: {value: 3, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz (partea albă și verde-deschis)", en: "leeks (white and pale green part)"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 310, measure: {value: 310, unit: g}, name: {ro: "cartofi cu pastă tare", en: "waxy potatoes"}, optional: false}
+  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11019, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper alb", en: "white pepper"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 180, measure: {value: 180, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11048, taxon: nutmeg, shop: nutmeg, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "nucșoară", en: "nutmeg"}, optional: true}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 2, measure: {value: 0.5, unit: tbsp}, name: {ro: "mărar", en: "dill"}, optional: true}
+steps:
+  - ro: "Taie partea albă și verde-deschis a prazului în bucăți potrivite; aruncă vârfurile verde-închis. Taie cartofii felii."
+    en: "Cut the white and pale green part of the leeks into medium pieces and discard the dark green tops. Slice the potatoes."
+    timer_min: 0
+  - ro: "Topește untul într-o oală la foc mediu-mic, adaugă prazul și cartofii și amestecă până se înmoaie prazul."
+    en: "Melt the butter in a pot over medium-low heat, add the leeks and potatoes and stir until the leeks soften."
+    timer_min: 8
+  - ro: "Toarnă supa, pune dafinul, piperul și, dacă vrei, nucșoara și mărarul. Dă focul mai mare și fierbe până cartofii sunt moi."
+    en: "Pour in the stock and add the bay leaf, the pepper and, if you like, the nutmeg and dill. Turn up the heat and simmer until the potatoes are tender."
+    timer_min: 25
+  - ro: "Ia oala de pe foc, scoate dafinul și pasează supa până ajunge cât de fină vrei."
+    en: "Take the pot off the heat, remove the bay leaf and blend the soup to the texture you like."
+    timer_min: 0
+  - ro: "Amestecă smântâna lichidă și sarea și servește."
+    en: "Stir in the cream and the salt and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,49 @@
+# From based.cooking (quarkbaellchen), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: quarkbaellchen
+name: {ro: "Gogoșele de brânză de vaci (ca papanașii prăjiți)", en: "Fried curd cheese balls (Quarkbällchen)"}
+subtitle: {ro: "Bilute pufoase din brânză de vaci, ouă și făină, prăjite, cu zahăr pudră", en: "Fluffy fried balls of curd cheese, egg and flour, dusted with icing sugar"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/quarkbaellchen/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by kirill-schmidt (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Baking powder given as 30 g (two German 15 g sachets); servings set at 8 (about 32 balls)."
+    - "The frying oil (1 l in the pot) is counted as 80 g absorbed by the dough, an estimate; the optional alcohol left out."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-04-15. No ratings."}
+servings: 8
+minutes: 45
+level: medium
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:19646, taxon: cottage-cheese, shop: cottage-cheese, g: 440, measure: {value: 440, unit: g}, name: {ro: "brânză de vaci (sau quark)", en: "curd cheese (quark)"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 80, measure: {value: 6.5, unit: tbsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:31044, taxon: vanilla, shop: vanilla-sugar, g: 16, measure: {value: 2, unit: piece}, name: {ro: "zahăr vanilat", en: "vanilla sugar"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 400, measure: {value: 400, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:11046, taxon: wheat-flour, shop: baking-powder, g: 30, measure: {value: 30, unit: g}, name: {ro: "praf de copt", en: "baking powder"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 80, measure: {value: 80, unit: g}, name: {ro: "ulei pentru prăjit (1 l în oală; socotim 80 g absorbit)", en: "oil for frying (1 l in the pot; 80 g counted as absorbed)"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 10, measure: {value: 1, unit: tbsp}, name: {ro: "zahăr pudră", en: "icing sugar"}, optional: true}
+steps:
+  - ro: "Amestecă într-un bol brânza, ouăle, zahărul, zahărul vanilat, făina și praful de copt, până obții un aluat moale."
+    en: "Mix the curd cheese, eggs, sugar, vanilla sugar, flour and baking powder in a bowl into a soft dough."
+    timer_min: 0
+  - ro: "Toarnă uleiul într-o oală și încinge-l la foc mediu."
+    en: "Pour the oil into a pot and heat it over medium heat."
+    timer_min: 5
+  - ro: "Formează bile cu două lingurițe ude și pune-le, câteva o dată, în uleiul fierbinte."
+    en: "Shape balls with two wet teaspoons and drop a few at a time into the hot oil."
+    timer_min: 0
+  - ro: "Prăjește-le până se rumenesc pe toate părțile și sunt pătrunse, apoi scoate-le pe hârtie absorbantă."
+    en: "Fry them until browned all over and cooked through, then lift them onto kitchen paper."
+    timer_min: 25
+  - ro: "Dacă vrei, pudrează-le cu zahăr pudră și servește-le calde."
+    en: "Dust with icing sugar if you like and serve warm."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

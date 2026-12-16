@@ -1,0 +1,49 @@
+# From based.cooking (shakshouka), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: shakshouka
+name: {ro: "Ouă în sos de roșii (șakșuka)", en: "Shakshouka"}
+subtitle: {ro: "Ouă gătite în roșii cu ceapă, chimion și boia", en: "Eggs cooked in tomatoes with onion, cumin and paprika"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/shakshouka/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by jakub-korsak (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Oil for the onion (used in the method, not listed) added at 1 tablespoon; spices and salt given as amounts."
+    - "The eggs are cooked until white and yolk are set (Nouri's food-safety default)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-29. No ratings."}
+servings: 2
+minutes: 25
+level: easy
+meals: [breakfast, dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 400, measure: {value: 5, unit: piece}, name: {ro: "roșii mici", en: "small tomatoes"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă albă", en: "white onion"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 1.2, measure: {value: 0.5, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 5, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11003, taxon: chives, shop: chives, g: 5, measure: {value: 1, unit: tbsp}, name: {ro: "arpagic", en: "chives"}, optional: false}
+steps:
+  - ro: "Opărește roșiile ca să se curețe ușor, cojește-le și taie-le cuburi."
+    en: "Scald the tomatoes so they peel easily, then peel and dice them."
+    timer_min: 2
+  - ro: "Toacă ceapa și călește-o în ulei într-o tigaie până devine sticloasă."
+    en: "Chop the onion and soften it in the oil in a frying pan until translucent."
+    timer_min: 5
+  - ro: "Adaugă roșiile, chimionul, boiaua și sarea, amestecă și lasă sosul să scadă până se îngroașă."
+    en: "Add the tomatoes, cumin, paprika and salt, stir and let the sauce cook down until thick."
+    timer_min: 8
+  - ro: "Fă mici adâncituri în sos și sparge ouăle în ele. Sare-le puțin, acoperă tigaia și gătește până se închegă complet albușul și gălbenușul."
+    en: "Make small wells in the sauce and crack the eggs into them. Season them lightly, cover the pan and cook until both the whites and yolks are fully set."
+    timer_min: 8
+  - ro: "Presară arpagicul tocat și servește."
+    en: "Scatter the chopped chives over and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,54 @@
+# From based.cooking (chicken-paprikash), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: chicken-paprikash
+name: {ro: "Papricaș de pui", en: "Chicken paprikash"}
+subtitle: {ro: "Pulpe de pui înăbușite în sos de boia și ceapă", en: "Chicken thighs braised in a paprika and onion sauce"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/chicken-paprikash/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by hcm444 (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt and pepper given as amounts (the source says \"to taste\")."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-06-18. No ratings."}
+servings: 8
+minutes: 95
+level: medium
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu os și piele", en: "bone-in, skin-on chicken thighs"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 9, measure: {value: 1, unit: tbsp}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 48, measure: {value: 3, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 28, measure: {value: 4, unit: tbsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 480, measure: {value: 480, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: true}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 240, measure: {value: 240, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: true}
+steps:
+  - ro: "Șterge pulpele cu un prosop de hârtie, ca pielea să se rumenească, și sare-le și piperează-le."
+    en: "Pat the thighs dry with paper towel so the skin browns, then season with salt and pepper."
+    timer_min: 0
+  - ro: "Încinge uleiul într-o tigaie adâncă și grea. Rumenește pulpele cu pielea în jos, câte 5 minute pe fiecare parte, apoi scoate-le pe o farfurie."
+    en: "Heat the oil in a deep, heavy pan. Brown the thighs skin side down, 5 minutes on each side, then lift them onto a plate."
+    timer_min: 10
+  - ro: "În grăsimea rămasă călește ceapa tocată până se aurește."
+    en: "Fry the chopped onion in the fat left in the pan until golden."
+    timer_min: 8
+  - ro: "Adaugă usturoiul granulat și pasta de tomate și amestecă 5 minute. Pune boiaua și mai amestecă un minut, fără s-o arzi."
+    en: "Add the garlic powder and tomato paste and stir for 5 minutes. Add the paprika and stir for one more minute without letting it burn."
+    timer_min: 6
+  - ro: "Toarnă supa, adu la fiert, dă focul mic și pune pulpele înapoi, cu sucul lor. Acoperă și fierbe încet 45-60 de minute, până carnea se desprinde ușor cu furculița."
+    en: "Pour in the stock, bring to a simmer, turn the heat down and return the thighs with their juices. Cover and simmer gently for 45-60 minutes, until the meat comes away easily with a fork."
+    timer_min: 50
+  - ro: "Gustă și potrivește de sare. Dacă vrei, amestecă smântâna în sos la final sau pune câte o lingură pe farfurie. Servește cu pâine."
+    en: "Taste and adjust the salt. If you like, stir the sour cream into the sauce at the end or add a spoonful on each plate. Serve with bread."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

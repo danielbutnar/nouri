@@ -1,0 +1,47 @@
+# From based.cooking (frittata), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: frittata
+name: {ro: "Frittata cu ardei și ceapă", en: "Pepper and onion frittata"}
+subtitle: {ro: "Omletă groasă cu ardei și ceapă, terminată la cuptor", en: "A thick omelette with pepper and onion, finished under the grill"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/frittata/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by aj (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Optional meat and cheese left out; oil for the vegetables (not listed) added at 1 tablespoon; salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-15. No ratings."}
+servings: 4
+minutes: 35
+level: easy
+meals: [breakfast, dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, oven]
+ingredients:
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 55, measure: {value: 0.5, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei", en: "bell pepper"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Taie ardeiul și ceapa cubulețe și călește-le în ulei, la foc mediu, într-o tigaie care poate intra în cuptor. Pornește grill-ul cuptorului la treapta mică."
+    en: "Dice the pepper and onion and soften them in the oil over medium heat in an ovenproof pan. Turn the oven grill on low."
+    timer_min: 6
+  - ro: "Bate ouăle cu smântâna, sarea și piperul într-un bol."
+    en: "Beat the eggs with the cream, salt and pepper in a bowl."
+    timer_min: 0
+  - ro: "Toarnă ouăle peste legume și amestecă o dată, ca să se întindă egal."
+    en: "Pour the eggs over the vegetables and stir once so they spread evenly."
+    timer_min: 0
+  - ro: "Gătește pe foc până ouăle încep să se întărească și marginile se desprind de tigaie, apoi pune tigaia la cuptor până frittata se întărește complet."
+    en: "Cook on the hob until the eggs begin to firm up and the edges pull away from the pan, then put the pan under the grill until the frittata is completely set."
+    timer_min: 12
+  - ro: "Răstoarn-o pe o farfurie și las-o puțin să se așeze înainte s-o tai."
+    en: "Turn it out onto a plate and let it settle a little before cutting."
+    timer_min: 5
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

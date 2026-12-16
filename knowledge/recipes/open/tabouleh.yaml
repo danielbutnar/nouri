@@ -1,0 +1,51 @@
+# From based.cooking (tabouleh), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: tabouleh
+name: {ro: "Tabbouleh cu bulgur și pătrunjel", en: "Tabbouleh"}
+subtitle: {ro: "Salată de bulgur cu pătrunjel, mentă, roșii și lămâie", en: "Bulgur salad with parsley, mint, tomato and lemon"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/tabouleh/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-09-10. No ratings."}
+servings: 12
+minutes: 45
+level: easy
+meals: [lunch, dinner]
+fast: oil
+pregnancy_safe: true
+equipment: []
+ingredients:
+  - {food: ciqual:9690, taxon: bulgur, shop: bulgur, g: 280, measure: {value: 280, unit: g}, name: {ro: "bulgur", en: "bulgur"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 480, measure: {value: 480, unit: ml}, name: {ro: "apă fierbinte", en: "very hot water"}, optional: false}
+  - {food: ciqual:20019, taxon: cucumber, shop: cucumber, g: 300, measure: {value: 1, unit: piece}, name: {ro: "castravete", en: "cucumber"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 160, measure: {value: 2, unit: piece}, name: {ro: "roșii mici", en: "small tomatoes"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 100, measure: {value: 1, unit: bunch}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:11027, taxon: mint, shop: mint, g: 24, measure: {value: 0.5, unit: cup}, name: {ro: "mentă proaspătă tocată", en: "chopped fresh mint"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 120, measure: {value: 2, unit: cup}, name: {ro: "pătrunjel proaspăt tocat", en: "chopped fresh parsley"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 124, measure: {value: 120, unit: ml}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 166, measure: {value: 180, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Pune bulgurul în apa fierbinte și lasă-l să absoarbă apa, cam 30 de minute."
+    en: "Soak the bulgur in the hot water until the water is absorbed, about 30 minutes."
+    timer_min: 30
+  - ro: "Scurge apa rămasă, dacă e cazul, și stoarce bine bulgurul."
+    en: "Drain any water left, if needed, and squeeze the bulgur dry."
+    timer_min: 0
+  - ro: "Amestecă într-un bol bulgurul cu castravetele, roșiile, ceapa verde, menta, pătrunjelul și usturoiul, toate tocate."
+    en: "In a bowl mix the bulgur with the chopped cucumber, tomatoes, spring onions, mint, parsley and garlic."
+    timer_min: 0
+  - ro: "Amestecă uleiul, zeama de lămâie, sarea și piperul și toarnă dressingul peste salată."
+    en: "Mix the oil, lemon juice, salt and pepper and stir the dressing into the salad."
+    timer_min: 0
+  - ro: "Servește rece sau la temperatura camerei."
+    en: "Serve chilled or at room temperature."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

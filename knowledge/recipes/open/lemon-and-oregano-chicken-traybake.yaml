@@ -1,0 +1,49 @@
+# From based.cooking (lemon-and-oregano-chicken-traybake), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: lemon-and-oregano-chicken-traybake
+name: {ro: "Pulpe de pui la tavă cu lămâie și oregano", en: "Lemon and oregano chicken traybake"}
+subtitle: {ro: "Pulpe de pui, cartofi noi, eșalotă și bacon, coapte cu lămâie", en: "Chicken thighs, new potatoes, shallots and bacon roasted with lemon"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/lemon-and-oregano-chicken-traybake/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by isaac-hill (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The oregano sprigs given as dried oregano (2 teaspoons); salt and pepper given as amounts."
+    - "Marked not for pregnancy because of the wine (Nouri's conservative reading of 0003)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-23. No ratings."}
+servings: 4
+minutes: 90
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [oven, baking-dish]
+ingredients:
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu piele", en: "skin-on chicken thighs"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 500, measure: {value: 500, unit: g}, name: {ro: "cartofi noi", en: "new potatoes"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 100, measure: {value: 100, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
+  - {food: ciqual:20097, taxon: shallot, shop: shallot, g: 240, measure: {value: 8, unit: piece}, name: {ro: "eșalotă", en: "shallot"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 2, measure: {value: 2, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:13009, taxon: lemon, shop: lemon, g: 200, measure: {value: 2, unit: piece}, name: {ro: "lămâie", en: "lemon"}, optional: false}
+  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 200, measure: {value: 200, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 99, measure: {value: 100, unit: ml}, name: {ro: "vin alb sec", en: "dry white wine"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 220 °C (200 °C cu ventilație). Taie cartofii felii de 0,5-1 cm, pune-i în tavă, stropește-i cu o lingură de ulei, sare-i și amestecă. Coace-i 20 de minute, până încep să se rumenească."
+    en: "Heat the oven to 220 °C (200 °C fan). Slice the potatoes 0.5-1 cm thick, put them in a roasting tray, drizzle with a tablespoon of the oil, season and toss. Roast for 20 minutes, until they start to crisp."
+    timer_min: 20
+  - ro: "Între timp sare și piperează pulpele. Taie eșalotele în opt și lămâile în sferturi."
+    en: "Meanwhile season the chicken thighs. Cut the shallots into eighths and the lemons into quarters."
+    timer_min: 0
+  - ro: "Scoate tava și pune peste cartofi puiul, eșalota, lămâia, baconul și oregano. Stropește cu restul de ulei și mai coace 20 de minute."
+    en: "Take out the tray and add the chicken, shallots, lemon, bacon and oregano. Drizzle with the rest of the oil and roast for another 20 minutes."
+    timer_min: 20
+  - ro: "Toarnă supa și vinul peste tot și mai coace 20 de minute, până puiul e fiert complet. Servește din tavă."
+    en: "Pour the stock and wine over everything and roast for a final 20 minutes, until the chicken is cooked through. Serve from the tray."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

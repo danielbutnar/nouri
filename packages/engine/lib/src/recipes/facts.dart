@@ -1,0 +1,350 @@
+/// What the engine computes from a recipe (0008 point 3): nutrients per
+/// serving from the food table (0006), allergens from the food list and the
+/// ingredient's food, the fast-day type the ingredients allow, the pregnancy
+/// hazards, and the consistency check that fails the build when a hand-set
+/// tag disagrees with the ingredients.
+library;
+
+import '../food/allergens.dart';
+import '../food/food_table.dart';
+import '../food/taxonomy.dart';
+import 'catalog.dart';
+
+/// One nutrient of one serving, summed over the ingredient lines.
+class ServingNutrient {
+  const ServingNutrient({
+    required this.nutrient,
+    required this.unit,
+    required this.amount,
+    required this.missingFrom,
+    required this.traceFrom,
+    required this.belowLimitFrom,
+    required this.sources,
+  });
+
+  final String nutrient;
+  final String unit;
+
+  /// The sum of the known values for one serving; null when no line has a value.
+  final double? amount;
+
+  /// Indexes of ingredient lines whose food has no value: the sum is a floor.
+  final List<int> missingFrom;
+
+  /// Lines with traces only (counted as nothing, never as a guess).
+  final List<int> traceFrom;
+
+  /// Lines below a detection limit (counted as nothing; their limit is not added).
+  final List<int> belowLimitFrom;
+
+  /// The sources of the values summed (`ciqual`, `usda:<fdc_id>`).
+  final Set<String> sources;
+
+  /// True when every line gave a number, a trace or a limit.
+  bool get isComplete => missingFrom.isEmpty;
+}
+
+/// Nutrients for one serving of [recipe], keyed by nutrient id. Optional
+/// lines are left out unless [withOptional].
+Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable table, {bool withOptional = false}) {
+  final sums = <String, double?>{};
+  final missing = <String, List<int>>{};
+  final trace = <String, List<int>>{};
+  final below = <String, List<int>>{};
+  final sources = <String, Set<String>>{};
+  for (final n in table.nutrients) {
+    sums[n.id] = null;
+    missing[n.id] = [];
+    trace[n.id] = [];
+    below[n.id] = [];
+    sources[n.id] = {};
+  }
+  for (final (i, ing) in recipe.ingredients.indexed) {
+    if (ing.optional && !withOptional) continue;
+    final values = table.nutrientsFor(ing.food, ing.grams / recipe.servings);
+    for (final v in values.values) {
+      switch (v.kind) {
+        case NutrientValueKind.value:
+          sums[v.nutrient] = (sums[v.nutrient] ?? 0) + v.amount!;
+          sources[v.nutrient]!.add(v.source!);
+        case NutrientValueKind.trace:
+          sums[v.nutrient] ??= 0;
+          trace[v.nutrient]!.add(i);
+        case NutrientValueKind.lessThan:
+          sums[v.nutrient] ??= 0;
+          below[v.nutrient]!.add(i);
+        case NutrientValueKind.missing:
+          missing[v.nutrient]!.add(i);
+      }
+    }
+  }
+  return {
+    for (final n in table.nutrients)
+      n.id: ServingNutrient(
+        nutrient: n.id,
+        unit: n.unit,
+        amount: sums[n.id],
+        missingFrom: List.unmodifiable(missing[n.id]!),
+        traceFrom: List.unmodifiable(trace[n.id]!),
+        belowLimitFrom: List.unmodifiable(below[n.id]!),
+        sources: Set.unmodifiable(sources[n.id]!),
+      ),
+  };
+}
+
+/// What an ingredient brings that matters on a fast day.
+enum FastContent { meat, fish, dairy, egg, oil, unknown }
+
+/// CIQUAL groups whose foods carry no allergen and need no food-list id:
+/// water and other plain drinks, salt, spices, herbs, sugars and honey.
+const _plainGroups = {'0601', '1004', '1005', '1006', '0701'};
+
+/// Words in a CIQUAL English name that mean an EU allergen the food list
+/// would have to declare (a spice mix with celery or mustard).
+final _allergenWords = RegExp(
+  r'\b(celery|mustard|sesame|nuts?|wheat|milk|eggs?|soy|soya|lupin)\b',
+  caseSensitive: false,
+);
+
+/// The fast-relevant contents of one ingredient line, from the food list
+/// (top group, allergens, what the food is made of) and the CIQUAL group of
+/// its food. Composite foods without a food-list id are [FastContent.unknown].
+Set<FastContent> fastContents(CatalogIngredient ing, FoodTable table, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  final out = <FastContent>{};
+  final food = table.food(ing.food);
+  if (food == null) return {FastContent.unknown};
+  final group = food.groupCode;
+  final sub = food.subgroupCode;
+  final subsub = food.subsubgroupCode;
+  if (group == '04') {
+    if (const {'0405', '0406', '0407', '0408', '0409'}.contains(sub)) {
+      out.add(FastContent.fish);
+    } else if (sub == '0410') {
+      out.add(FastContent.egg);
+    } else if (subsub != '040309') {
+      out.add(FastContent.meat);
+    }
+  } else if (group == '05') {
+    if (!const {'050205', '050306'}.contains(subsub)) out.add(FastContent.dairy);
+  } else if (group == '08') {
+    out.add(FastContent.dairy);
+  } else if (group == '09') {
+    switch (sub) {
+      case '0901':
+        out.add(FastContent.dairy);
+      case '0902' || '0903':
+        out.add(FastContent.oil);
+      case '0904':
+        out.add(FastContent.fish);
+      default:
+        out.add(FastContent.meat); // lard, goose fat and other animal fats
+    }
+  } else if (sub == '060204') {
+    out.add(FastContent.dairy);
+  } else if (group == '01' || group == '11' || (group == '07' && !const {'0701', '0704'}.contains(sub))) {
+    // A composite food: what is in it is known only through the food list.
+    if (ing.taxon == null) out.add(FastContent.unknown);
+  } else if (group == '10' && (sub == '1001' || sub == '1003') && ing.taxon == null) {
+    out.add(FastContent.unknown);
+  }
+  final taxon = ing.taxon;
+  if (taxon != null && tax.contains(taxon)) out.addAll(_taxonContents(taxon, tax, {}));
+  return out;
+}
+
+Set<FastContent> _taxonContents(String id, FoodTaxonomy tax, Set<String> seen) {
+  if (!seen.add(id)) return const {};
+  final out = <FastContent>{};
+  final top = tax.topGroup(id).id;
+  if (top == 'meat') out.add(FastContent.meat);
+  if (top == 'fish-seafood') out.add(FastContent.fish);
+  final allergens = tax.allergensOf(id);
+  if (allergens.contains(Allergen.eggs)) out.add(FastContent.egg);
+  if (allergens.contains(Allergen.milk)) out.add(FastContent.dairy);
+  if (allergens.any((a) => const {Allergen.fish, Allergen.crustaceans, Allergen.molluscs}.contains(a))) {
+    out.add(FastContent.fish);
+  }
+  if (const {'sunflower-oil', 'olive-oil', 'rapeseed-oil', 'coconut-oil', 'margarine'}.contains(id)) {
+    out.add(FastContent.oil);
+  }
+  if (id == 'lard') out.add(FastContent.meat);
+  for (final part in tax[id].contains) {
+    out.addAll(_taxonContents(part, tax, seen));
+  }
+  return out;
+}
+
+/// The strictest fast-day type the ingredients allow (optional lines
+/// included: the app cannot know they are left out).
+FastType fastFit(CatalogRecipe recipe, FoodTable table, {FoodTaxonomy? taxonomy}) {
+  final all = {for (final ing in recipe.ingredients) ...fastContents(ing, table, taxonomy: taxonomy)};
+  if (all.contains(FastContent.meat) ||
+      all.contains(FastContent.dairy) ||
+      all.contains(FastContent.egg) ||
+      all.contains(FastContent.unknown)) {
+    return FastType.none;
+  }
+  if (all.contains(FastContent.fish)) return FastType.fish;
+  if (all.contains(FastContent.oil)) return FastType.oil;
+  return FastType.strict;
+}
+
+/// The allergens of [recipe], from each line's food-list id and its CIQUAL
+/// food (eggs, milk, fish and seafood groups). Optional lines are included.
+Set<Allergen> recipeAllergens(CatalogRecipe recipe, FoodTable table, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  final out = <Allergen>{};
+  for (final ing in recipe.ingredients) {
+    final taxon = ing.taxon;
+    if (taxon != null && tax.contains(taxon)) out.addAll(tax.allergensOf(taxon));
+    final food = table.food(ing.food);
+    if (food == null) continue;
+    if (food.subgroupCode == '0410') out.add(Allergen.eggs);
+    if (food.groupCode == '05' && !const {'050205', '050306'}.contains(food.subsubgroupCode)) {
+      out.add(Allergen.milk);
+      if (taxon == null || !tax.contains(taxon)) out.add(Allergen.lactose);
+    }
+    if (food.subgroupCode == '0901') out.add(Allergen.milk);
+    if (const {'0405', '0406', '0409'}.contains(food.subgroupCode) && (taxon == null || !_isShellfish(taxon, tax))) {
+      out.add(Allergen.fish);
+    }
+    if (const {'0407', '0408'}.contains(food.subgroupCode) && (taxon == null || !tax.contains(taxon))) {
+      out.addAll(const {Allergen.crustaceans, Allergen.molluscs});
+    }
+  }
+  return out;
+}
+
+bool _isShellfish(String taxon, FoodTaxonomy tax) =>
+    tax.contains(taxon) && tax.allergensOf(taxon).any((a) => a == Allergen.crustaceans || a == Allergen.molluscs);
+
+/// A reason a recipe is not safe in pregnancy (0008: raw egg,
+/// unpasteurised cheese, liver).
+enum PregnancyHazard { liver, unpasteurisedCheese, coldSmokedFish, rawEgg }
+
+/// Food-list ids that carry a pregnancy hazard whatever the method.
+const _hazardTaxa = {
+  'liver': PregnancyHazard.liver,
+  'chicken-liver': PregnancyHazard.liver,
+  'pate': PregnancyHazard.liver,
+  'drob': PregnancyHazard.liver,
+  'burduf': PregnancyHazard.unpasteurisedCheese,
+  'smoked-salmon': PregnancyHazard.coldSmokedFish,
+};
+
+final _liverWords = RegExp(r'\bliver\b|\bfoie\b|pâté|\bpate\b', caseSensitive: false);
+final _rawMilkWords = RegExp(r'raw milk|lait cru', caseSensitive: false);
+final _rawEggWords = RegExp(
+  r'raw egg|uncooked egg|runny yolk|soft[- ]boiled|ou crud|ouă crude|gălbenuș crud|gălbenușuri crude',
+  caseSensitive: false,
+);
+
+/// The hazards found in [recipe]: from the food list, the CIQUAL names of
+/// the foods (liver, raw milk) and the step texts (raw or runny egg). A raw
+/// egg inside a cooked dish cannot be seen in the data, so the step words
+/// are the only computed guard for it; the reviewer checks the rest.
+Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
+  final out = <PregnancyHazard>{};
+  var hasEgg = false;
+  for (final ing in recipe.ingredients) {
+    final hazard = _hazardTaxa[ing.taxon];
+    if (hazard != null) out.add(hazard);
+    final food = table.food(ing.food);
+    if (food == null) continue;
+    final name = '${food.nameEn ?? ''} ${food.nameFr}';
+    if (const {'040108', '040208', '040305'}.contains(food.subsubgroupCode) && _liverWords.hasMatch(name)) {
+      out.add(PregnancyHazard.liver);
+    }
+    if (food.groupCode == '05' && _rawMilkWords.hasMatch(name)) out.add(PregnancyHazard.unpasteurisedCheese);
+    if (food.subgroupCode == '0410' || ing.taxon == 'chicken-egg') hasEgg = true;
+  }
+  if (hasEgg && recipe.steps.any((s) => _rawEggWords.hasMatch(s.en) || _rawEggWords.hasMatch(s.ro))) {
+    out.add(PregnancyHazard.rawEgg);
+  }
+  return out;
+}
+
+/// Water: the only line that may have no shopping class.
+bool isWaterFood(Food food) => food.subgroupCode == '0601' && (food.nameEn ?? '').toLowerCase().startsWith('water');
+
+/// Grams per millilitre a liquid or soft food may plausibly have, for
+/// checking a line's grams against its measure in ml or l.
+const _minDensity = 0.3;
+const _maxDensity = 1.6;
+
+/// Every consistency error of [recipe] against the food table, the food
+/// list and the shopping classes (0008 point 3: a recipe tagged "strict
+/// fast" with dairy fails the build). Empty when it is consistent.
+List<String> checkRecipe(
+  CatalogRecipe recipe,
+  FoodTable table, {
+  required Set<String> shopClasses,
+  FoodTaxonomy? taxonomy,
+}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  final errors = <String>[];
+  for (final (i, ing) in recipe.ingredients.indexed) {
+    final where = 'ingredients[$i] (${ing.name.en})';
+    final food = table.food(ing.food);
+    if (food == null) {
+      errors.add('$where: ciqual:${ing.food} is not in the food table');
+      continue;
+    }
+    final taxon = ing.taxon;
+    if (taxon != null && !tax.contains(taxon)) errors.add('$where: taxon "$taxon" is not in the food list');
+    if (taxon == null) {
+      final plain = _plainGroups.contains(food.subgroupCode);
+      if (!plain) errors.add('$where: ciqual:${ing.food} needs a food-list id (taxon) for its allergens');
+      if (_allergenWords.hasMatch(food.nameEn ?? '')) {
+        errors.add('$where: "${food.nameEn}" may carry an allergen; give it a food-list id');
+      }
+    }
+    final shop = ing.shop;
+    if (shop == null) {
+      if (!isWaterFood(food)) errors.add('$where: only water may have no shopping class');
+    } else if (!shopClasses.contains(shop)) {
+      errors.add('$where: shopping class "$shop" does not exist');
+    }
+    final m = ing.measure;
+    switch (m.unit) {
+      case 'g':
+        if ((m.value - ing.grams).abs() > 0.5) errors.add('$where: ${m.value} g measured but g is ${ing.grams}');
+      case 'kg':
+        if ((m.value * 1000 - ing.grams).abs() > 0.5) {
+          errors.add('$where: ${m.value} kg measured but g is ${ing.grams}');
+        }
+      case 'ml' || 'l':
+        final ml = m.unit == 'l' ? m.value * 1000 : m.value;
+        if (ing.grams < ml * _minDensity || ing.grams > ml * _maxDensity) {
+          errors.add('$where: ${m.value} ${m.unit} cannot weigh ${ing.grams} g');
+        }
+    }
+  }
+  if (errors.isNotEmpty) return errors;
+
+  final fit = fastFit(recipe, table, taxonomy: tax);
+  if (recipe.fast != fit) {
+    final why = <String>[];
+    for (final ing in recipe.ingredients) {
+      final c = fastContents(ing, table, taxonomy: tax);
+      if (c.isNotEmpty) why.add('${ing.name.en}: ${c.map((x) => x.name).join('+')}');
+    }
+    errors.add('fast: set to "${recipe.fast.name}" but the ingredients allow "${fit.name}" (${why.join(', ')})');
+  }
+  final hazards = pregnancyHazards(recipe, table);
+  if (recipe.pregnancySafe && hazards.isNotEmpty) {
+    errors.add('pregnancy_safe: true but the recipe has ${hazards.map((h) => h.name).join(', ')}');
+  }
+  // Steps can run side by side ("meanwhile"), so only the longest single timer must fit the total time.
+  final longest = recipe.steps.fold<int>(0, (m, s) => s.timerMinutes > m ? s.timerMinutes : m);
+  if (longest > recipe.minutes) errors.add('minutes: ${recipe.minutes} but one step alone takes $longest');
+  if (recipe.source.isShareAlike && !recipe.source.credit.contains('CC BY-SA')) {
+    errors.add('source.credit: a share-alike credit line must name the licence (CC BY-SA)');
+  }
+  final ids = <String>{};
+  for (final ing in recipe.ingredients) {
+    if (!ids.add('${ing.food}|${ing.name.en}')) errors.add('ingredients: "${ing.name.en}" is listed twice');
+  }
+  return errors;
+}
