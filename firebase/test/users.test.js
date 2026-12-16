@@ -1,0 +1,140 @@
+// users/{uid}/**: only the person themself (0009; 0003 part 6; phase 5 done criterion 2).
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { anon, as, assertFails, assertSucceeds, makeEnv, record, seed } from './helpers.js';
+
+let env;
+before(async () => {
+  env = await makeEnv();
+});
+after(async () => {
+  await env.cleanup();
+});
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(env);
+});
+
+describe('users/{uid} doc', () => {
+  test('owner reads own user doc', async () => {
+    await assertSucceeds(getDoc(doc(as(env, 'alice'), 'users/alice')));
+  });
+  test('another user cannot read it', async () => {
+    await assertFails(getDoc(doc(as(env, 'carol'), 'users/alice')));
+  });
+  test('a member of the same household cannot read it', async () => {
+    await assertFails(getDoc(doc(as(env, 'bob'), 'users/alice')));
+  });
+  test('signed-out cannot read it', async () => {
+    await assertFails(getDoc(doc(anon(env), 'users/alice')));
+  });
+  test('nobody can list the users collection', async () => {
+    await assertFails(getDocs(collection(as(env, 'alice'), 'users')));
+  });
+  test('owner creates own user doc with allowed fields', async () => {
+    await assertSucceeds(
+      setDoc(doc(as(env, 'carol'), 'users/carol'), {
+        createdAt: Timestamp.now(),
+        syncConsentAt: null,
+        healthSyncConsent: false,
+        householdId: null,
+      }),
+    );
+  });
+  test('owner creates own user doc with only createdAt', async () => {
+    await assertSucceeds(setDoc(doc(as(env, 'carol'), 'users/carol'), { createdAt: Timestamp.now() }));
+  });
+  test('cannot create someone else\'s user doc', async () => {
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/erin'), { createdAt: Timestamp.now() }));
+  });
+  test('user doc refuses unknown fields', async () => {
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol'), { createdAt: Timestamp.now(), weight: 70 }));
+  });
+  test('user doc refuses wrong types', async () => {
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol'), { createdAt: 'yesterday' }));
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol'), { createdAt: Timestamp.now(), healthSyncConsent: 'yes' }));
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol'), { createdAt: Timestamp.now(), syncConsentAt: 5 }));
+  });
+  test('owner switches health sync consent', async () => {
+    await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { healthSyncConsent: true }));
+  });
+  test('owner withdraws sync consent (null)', async () => {
+    await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { syncConsentAt: null }));
+  });
+  test('another user cannot update it', async () => {
+    await assertFails(updateDoc(doc(as(env, 'bob'), 'users/alice'), { healthSyncConsent: true }));
+  });
+  test('owner deletes own user doc; others cannot', async () => {
+    await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice')));
+  });
+  test('other subcollections under users/{uid} are closed, even to the owner', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/notes/n1'), { text: 'x' }));
+    await assertFails(getDoc(doc(as(env, 'alice'), 'users/alice/notes/n1')));
+  });
+});
+
+describe('users/{uid}/records/{key}', () => {
+  const path = 'users/alice/records/nouri.plan';
+
+  test('owner reads own record and lists own records', async () => {
+    await assertSucceeds(getDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+    await assertSucceeds(getDocs(collection(as(env, 'alice'), 'users/alice/records')));
+  });
+  test('another user cannot read or list them', async () => {
+    await assertFails(getDoc(doc(as(env, 'carol'), 'users/alice/records/nouri.today')));
+    await assertFails(getDocs(collection(as(env, 'carol'), 'users/alice/records')));
+  });
+  test('a member of the same household cannot read or list them', async () => {
+    await assertFails(getDoc(doc(as(env, 'bob'), 'users/alice/records/nouri.today')));
+    await assertFails(getDocs(collection(as(env, 'bob'), 'users/alice/records')));
+  });
+  test('signed-out cannot read them', async () => {
+    await assertFails(getDoc(doc(anon(env), 'users/alice/records/nouri.today')));
+  });
+  test('owner writes a valid record', async () => {
+    await assertSucceeds(setDoc(doc(as(env, 'alice'), path), record()));
+  });
+  test('owner updates a record', async () => {
+    await assertSucceeds(setDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today'), record({ data: '{"water":4}' })));
+  });
+  test('another user cannot write into it', async () => {
+    await assertFails(setDoc(doc(as(env, 'bob'), path), record()));
+  });
+  test('owner writes a tombstone (deleted, data empty)', async () => {
+    await assertSucceeds(setDoc(doc(as(env, 'alice'), path), record({ deleted: true, data: '' })));
+  });
+  test('a tombstone that keeps data is refused', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ deleted: true })));
+  });
+  test('serverUpdatedAt must be the server time, not a device clock', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ serverUpdatedAt: Timestamp.now() })));
+  });
+  test('unknown fields are refused', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ extra: 1 })));
+  });
+  test('missing fields are refused', async () => {
+    const r = record();
+    delete r.device;
+    await assertFails(setDoc(doc(as(env, 'alice'), path), r));
+  });
+  test('wrong types are refused', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ version: '1' })));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ version: 0 })));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ data: { water: 3 } })));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ deleted: 'no' })));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ device: '' })));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record({ savedAt: 5 })));
+  });
+  test('record key must be a plain key', async () => {
+    await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/records/bad key!'), record()));
+  });
+  test('owner deletes own record; others cannot', async () => {
+    await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice/records/nouri.today')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+  });
+  test('serverTimestamp helper is what clients must use', async () => {
+    // Documents the contract: the REQUEST_TIME transform satisfies `== request.time`.
+    await assertSucceeds(setDoc(doc(as(env, 'alice'), path), record({ serverUpdatedAt: serverTimestamp() })));
+  });
+});

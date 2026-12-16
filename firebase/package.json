@@ -1,0 +1,16 @@
+{
+  "name": "nouri-firestore-rules",
+  "private": true,
+  "description": "Firestore security rules for Nouri and their emulator tests (phase 5, slice B1).",
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --config firebase.rules-test.json --project demo-nouri --only firestore,auth \"node --test --test-concurrency=1 test/*.test.js\"",
+    "test:mutants": "firebase emulators:exec --config firebase.rules-test.json --project demo-nouri --only firestore,auth \"node test/mutate.mjs\"",
+    "test:raw": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.4.0",
+    "firebase-tools": "14.27.0"
+  }
+}

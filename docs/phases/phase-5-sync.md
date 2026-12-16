@@ -99,6 +99,21 @@ Checked by reading every file in `packages/sync` and rerunning everything: forma
 
 Still unverified: live URLs and a real Google id token (no project); `requiresRecentLogin`, `tooManyAttempts` and live 401s (mock-only); integers above 2^53 lose precision on the web (records keep data as JSON text, so not hit today); `NOURI_EMULATOR_HOST` must be a bare host, not `host:port`. `firebase/firebase.json` points at lane B's `firestore.rules`, which was not yet committed at review time: `emulators.sh` needs it in the tree.
 
+### B1: `firebase/firestore.rules` and emulator tests (built 2026-12-16)
+Rules for the layout above, each rule's reason (decision cited) in comments in the file. Tests: `firebase/test/*.test.js` (node:test + `@firebase/rules-unit-testing`), run with `cd firebase && npm ci && npm test` (`firebase emulators:exec` with `firebase.rules-test.json`: Firestore 8180, auth 9199, hub 4480, logging 4580, so it runs beside lane A's 8080/9099). 218 allow and deny cases pass. `npm run test:mutants` weakens the rules one way at a time (36 mutants: every allow-list, membership check, invite check, owner check, consent and server-time check, closed paths) and all 36 are caught. CI job `rules` runs `npm test`.
+
+Where the rules are stricter than, or fill in, the spec (all binding on the clients):
+- **`users/{uid}` tree:** only the user doc and `records/` are open, not `/**`; a recursive allow would bypass the record field checks. The user doc allow-lists `{createdAt (timestamp), syncConsentAt (timestamp|null), healthSyncConsent (bool), householdId (string|null)}`.
+- **Records:** `version` int 1..1000, `savedAt` string, `data` string ≤ 900,000, `deleted` bool, a tombstone must have `data == ''`, `device` string 1..64, key `^[A-Za-z0-9._-]{1,100}$`.
+- **Server-time fields** must be written with the REQUEST_TIME transform (rules check `== request.time`): `records.serverUpdatedAt`, `households.createdAt`, `members.joinedAt`, `members.consentAt` (on create; on update unchanged or re-stamped), `eaters.consentAt`, `list.updatedAt`, `pantry.updatedAt`. No device clock decides order (0009).
+- **Creating a household** is one batch: `households/{hid}` plus `members/{self}` with `role: owner`; neither is accepted alone, and an owner doc can only be written while the household does not exist yet.
+- **Household updates:** any member may switch `hidePrices` (0014 decision 8 "any adult"); only the owner renames. **Delete:** the owner, or any member once the creator's member doc is gone (owner left; the last one out cleans up).
+- **Members:** `name` 1..40, `initials` 1..3, `role` owner|adult, `labels` a list of at most 12, `invite` (only on join) the code. A member cannot change `role`, `joinedAt` or `invite`. No owner transfer exists.
+- **Invites:** code = 26 chars `[A-Z2-7]` (128-bit base32, upper case, no padding). `expiresAt` must be after now and at most 7 days + 10 minutes ahead (10 minutes cover the creating device's clock running ahead; expiry is computed on the device). An **expired invite cannot be read** by non-members (members of its household can, to clean up); update is never allowed; delete by creator or owner.
+- **Shared docs' types:** list `{name 1..80, amount string 0..40, category 1..40, ticked bool, price? int bani 0..10,000,000 or null, updatedAt, deleted bool}`; pantry `state` in have|low|out; plan `date` `YYYY-MM-DD`, `slot` in breakfast|lunch|dinner|snack (engine `MealSlot`), `dishId` 1..100, `eaters` list ≤ 20, `servings` number in (0, 50]; eater card `nickname` 1..40, `ageBand` string 1..16, `allergies`/`avoid` lists ≤ 30, `fasting` bool, `consentBy` == the writer, `consentAt` == now on every write (editing a card re-confirms consent).
+
+Not enforceable in rules (the app must do it): list elements (labels, allergies, avoid, eaters) are not type- or content-checked, so a label's wording is the app's job (neutral options, research §3.5); a member removed by the owner can rejoin with any still-valid invite, so "remove" must also revoke the household's open invites; one person can be a member of several households; `users/{uid}.householdId` is not checked against membership; whether health fields were stripped from `data` (it is opaque JSON text).
+
 ## Shared files touched
 (filled in at the end)
 

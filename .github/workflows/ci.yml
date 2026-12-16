@@ -59,3 +59,25 @@ jobs:
           name: golden-failures
           path: app/test/**/failures/
           if-no-files-found: ignore
+
+  # Firestore security rules against the emulator (phase 5, firebase/test/).
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - name: Install
+        run: npm ci
+        working-directory: firebase
+      - name: Rules tests
+        run: npm test
+        working-directory: firebase
