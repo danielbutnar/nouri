@@ -281,3 +281,10 @@ These hosts look like they block foreign or datacenter IP addresses. A browser f
 - "Do not" list (scraping, bulk use of the Monitor backend, copying comparison apps): correct.
 
 **Verdict: sound-after-fixes.** The quotes that could be opened are accurate (one punctuation fix, one missing source URL). One real gap was found and fixed: the spot-check allowance in option 2 did not respect Auchan's verbatim terms. The ranking stands. Monitor, CC, Law 21/1996, INS, data.gov.ro, Mega Image, Carrefour and EUR-Lex items remain unverified and still need a check from a Romanian connection (section 6).
+
+## Daniel's direction (2026-12-16)
+
+Daniel: if the Competition Council's Monitorul Prețurilor data can be used, no single shop's data is needed, because the monitor already covers the big chains. So:
+- **The Competition Council is the one source to pursue.** Its data still lets the app compare chains (Lidl, Kaufland, Auchan and others), because the monitor records each chain's prices.
+- Individual shops (the Lidl daily PDF, and the other chains) are only a fallback, used if the Council says no or does not answer.
+- Next step: send the Council permission email (section 5). Daniel sends it himself.
