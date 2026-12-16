@@ -77,6 +77,7 @@ void main() {
       expect(pregnancyDailyLimitMg, 200);
       expect(minorDailyLimitMg(60), 180);
       expect(minorDailyLimitMg(null), 150);
+      expect(minorDailyLimitMg(140), 400, reason: 'never above the adult limit');
     });
 
     test('the cut-off is bedtime minus 9 h: 23:00 gives 14:00', () {
@@ -163,13 +164,54 @@ void main() {
       expect(taperSchedule(_fourFilters, endMg: 400), isEmpty);
     });
 
+    test('an end target between steps: the last week lands as close to it as a drink change allows', () {
+      // 280 → 200 would go 50 under 250; a half-caf lands 10 under.
+      final to250 = taperSchedule(_fourFilters, endMg: 250);
+      expect([for (final w in to250) w.mg], [280, 240]);
+      expect(to250.last.changes.map(_describe), ['13:regular->halfCaf']);
+      final to150 = taperSchedule(_fourFilters, endMg: 150);
+      expect([for (final w in to150) w.mg], [280, 200, 160, 150]);
+      for (final (weeks, end) in [(to250, 250), (to150, 150)]) {
+        for (final w in weeks.take(weeks.length - 1)) {
+          expect(w.mg, greaterThan(end), reason: 'only the last week reaches it');
+        }
+      }
+    });
+
+    test('a single espresso: no change fits the half step, so each change is the person\'s choice', () {
+      final weeks = taperSchedule(const [DrinkAt(CaffeineDrink.espresso, minute: 8 * 60)], endMg: 0);
+      expect([for (final w in weeks) w.mg], [45, 10, 0]);
+      expect([for (final w in weeks) w.overStep], [true, true, false]);
+      // Every week without the flag stays within its step.
+      final step = taperStepMg(80, 80);
+      for (final w in weeks.where((w) => !w.overStep)) {
+        expect(w.changes.single.dropMg, lessThanOrEqualTo(step / 2 + 1e-9));
+      }
+    });
+
+    test('a default week never cuts more than a quarter of the start', () {
+      for (final baseline in [
+        _fourFilters,
+        const [DrinkAt(CaffeineDrink.espresso, minute: 480)],
+        const [DrinkAt(CaffeineDrink.blackTea, minute: 480), DrinkAt(CaffeineDrink.cola, minute: 900)],
+        const [DrinkAt(CaffeineDrink.energyDrink, minute: 480), DrinkAt(CaffeineDrink.energyDrink, minute: 900)],
+      ]) {
+        final start = dayCaffeine(baseline).mg;
+        var before = start;
+        for (final w in taperSchedule(baseline, endMg: 0, energyDrinksFirst: true)) {
+          if (!w.overStep) expect(before - w.mg, lessThanOrEqualTo(0.25 * start + 1e-9), reason: '$baseline');
+          before = w.mg;
+        }
+      }
+    });
+
     test('coffee-free goes on from decaf to none, one cup a week', () {
       final weeks = taperSchedule(_fourFilters, endMg: 0);
       expect([for (final w in weeks) w.mg], [280, 200, 120, 80, 40, 30, 20, 10, 0]);
       expect(weeks.last.plan, isEmpty);
     });
 
-    test('under 18: energy drinks change first, whatever the step', () {
+    test('under 18: energy drinks change first, by the same step rule (half the can, then none)', () {
       const teen = [
         DrinkAt(CaffeineDrink.cola, minute: 13 * 60),
         DrinkAt(CaffeineDrink.energyDrink, minute: 8 * 60),
@@ -177,9 +219,24 @@ void main() {
       ];
       final weeks = taperSchedule(teen, endMg: 0, energyDrinksFirst: true);
       expect(weeks.first.changes.single.from.drink, CaffeineDrink.energyDrink);
-      expect(weeks.first.plan.any((d) => d.drink == CaffeineDrink.energyDrink), isFalse);
+      expect(weeks.first.changes.single.to?.volumeMl, 125, reason: 'half the can fits the 40 mg step');
+      expect(weeks.first.overStep, isFalse);
+      expect(weeks[1].changes.single.from.drink, CaffeineDrink.energyDrink);
+      expect(weeks[1].plan.any((d) => d.drink == CaffeineDrink.energyDrink), isFalse);
       final adult = taperSchedule(teen, endMg: 0);
       expect(adult.first.changes.single.from.drink, isNot(CaffeineDrink.energyDrink));
+    });
+
+    test('under 18: a 500 mL can is never removed in one week', () {
+      const can = [
+        DrinkAt(CaffeineDrink.energyDrink, minute: 8 * 60, volumeMl: 500),
+        DrinkAt(CaffeineDrink.cola, minute: 15 * 60),
+      ];
+      final weeks = taperSchedule(can, endMg: 0, energyDrinksFirst: true);
+      expect(weeks.first.mg, 120, reason: '500 mL to 250 mL, not 200 to 40');
+      expect(weeks.first.changes.single.to?.volumeMl, 250);
+      expect(weeks.first.overStep, isTrue, reason: 'even half the can is over the 50 mg step: hold is the default');
+      expect([for (final w in weeks) w.mg], [120, 80, 40, 0]);
     });
 
     test('the cups view counts cups, half-caf and decaf apart', () {
@@ -189,8 +246,45 @@ void main() {
       expect([for (final w in weeks) w.decafCups], [1, 2, 3, 3, 4]);
     });
 
-    test('drinks without a sourced value are not tapered', () {
+    test('drinks without a sourced value are not tapered toward an mg target', () {
       expect(taperSchedule(const [DrinkAt(CaffeineDrink.instantCoffee, minute: 480)], endMg: 0), isEmpty);
+    });
+
+    test('taperFor: each goal chip stops where its week is judged met, and goes no further', () {
+      final mixed = [..._fourFilters, const DrinkAt(CaffeineDrink.blackTea, minute: 9 * 60)];
+      final free = taperFor(mixed, const CaffeineEndGoal.coffeeFree());
+      expect(coffeeCups(free.last.plan), 0);
+      expect(free.last.plan, hasLength(5), reason: 'decaf and tea are kept');
+      expect(free.where((w) => coffeeCups(w.plan) == 0), hasLength(1), reason: 'stops on the first coffee-free week');
+
+      final two = taperFor(mixed, const CaffeineEndGoal.lessCoffee(2));
+      expect(coffeeCups(two.last.plan), 2);
+      expect(coffeeCups(two[two.length - 2].plan), greaterThan(2));
+      expect(two.expand((w) => w.changes).every((c) => c.from.drink.isCoffee), isTrue);
+
+      final late = taperFor(mixed, const CaffeineEndGoal.noneAfterLunch());
+      expect(late.expand((w) => w.changes).every((c) => c.from.minute >= 14 * 60), isTrue);
+      expect(late.last.plan.where((d) => d.caffeinated && afterCutOff(d.minute)), isEmpty);
+      expect(late.last.plan.where((d) => d.minute < 14 * 60), unorderedEquals(mixed.where((d) => d.minute < 14 * 60)));
+
+      final mg = taperFor(_fourFilters, CaffeineEndGoal.lessCaffeine(200));
+      expect([for (final w in mg) w.mg], [280, 200]);
+      expect(taperFor(_fourFilters, CaffeineEndGoal.lessCaffeine(300), limitMg: 150).last.mg, lessThanOrEqualTo(150));
+    });
+
+    test('taperFor: coffee-free steps instant coffee as cups, one stage a week', () {
+      const instant = [
+        DrinkAt(CaffeineDrink.instantCoffee, minute: 8 * 60),
+        DrinkAt(CaffeineDrink.instantCoffee, minute: 15 * 60),
+      ];
+      final weeks = taperFor(instant, const CaffeineEndGoal.coffeeFree());
+      expect(weeks.map((w) => w.changes.map(_describe).join()), [
+        '15:regular->halfCaf',
+        '15:halfCaf->decaf',
+        '8:regular->halfCaf',
+        '8:halfCaf->decaf',
+      ]);
+      expect(coffeeCups(weeks.last.plan), 0);
     });
 
     test('hold and back one step', () {
@@ -238,6 +332,18 @@ void main() {
       expect(swapAllowed(dayMg: 150, fromMg: 0, toMg: 50, limitMg: 200), isTrue);
       expect(swapAllowed(dayMg: 250, fromMg: 90, toMg: 50, limitMg: 200), isTrue, reason: 'lowering is fine');
       expect(swapAllowed(dayMg: 190, fromMg: 0, toMg: 50), isTrue);
+    });
+
+    test('under a limit, instant coffee (unknown mg) gets only swaps of a known low caffeine', () {
+      const instant = DrinkAt(CaffeineDrink.instantCoffee, minute: 15 * 60);
+      expect(caffeineSwapsFor(instant, dayMg: 100, limitMg: 200), [
+        CaffeineSwap.decaf,
+        CaffeineSwap.herbalTea,
+        CaffeineSwap.water,
+        CaffeineSwap.breakRitual,
+      ]);
+      expect(caffeineSwapsFor(instant, dayMg: 100), contains(CaffeineSwap.blackTea), reason: 'no limit');
+      expect(caffeineSwapsFor(filter, dayMg: 180, limitMg: 200), contains(CaffeineSwap.blackTea), reason: 'tea lowers');
     });
 
     test('the swap effect is named at 80 mg or 25%', () {

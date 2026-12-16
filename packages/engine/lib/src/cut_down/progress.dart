@@ -88,10 +88,13 @@ int nextWeeklyTarget({required int current, required int usualPerWeek, required 
   return math.min(current, math.max(floor, current - weeklyStep(usualPerWeek)));
 }
 
-/// Before a cut of more than one sweet drink a day, on insulin or a
-/// sulfonylurea: "Tell your diabetes team" (H "Cutting sweet drinks on
-/// insulin"; C).
-bool tellTeamBeforeCut({required int fromWeekly, required int toWeekly}) => fromWeekly - toWeekly > 7;
+/// Before a cut of about one sweet drink a day or more from the usual
+/// count the dose was set on, on insulin or a sulfonylurea: "Tell your
+/// diabetes team" (H "Cutting sweet drinks on insulin"; C). The total cut
+/// from [usualPerWeek] is compared, not one step (a step is at most 7 a
+/// week), and a cut of exactly one a day counts (more protective than H's
+/// "more than one").
+bool tellTeamBeforeCut({required int usualPerWeek, required int toWeekly}) => usualPerWeek - toWeekly >= 7;
 
 /// Celebration days in a week from which it is "a special week", not
 /// judged (H "Lapses"; C).
@@ -169,12 +172,15 @@ bool advanceOffered({
   return last.where((w) => w.metGoal(currentGoal) ?? false).length >= advanceNeeded;
 }
 
-/// Offer "make it easier" (back one step): the last 2 weeks were both above
-/// the current goal. Never framed as failure (H S2). Special weeks break the
-/// run.
+/// Offer "make it easier" (back one step): the last 2 weeks were both on
+/// the current goal and above it. Weeks on an earlier step do not count, so
+/// it is never offered right after an advance. Never framed as failure (H
+/// S2). Special weeks break the run.
 bool easeOffered({required List<WeekResult> weeks, required int currentGoal}) {
   if (weeks.length < easeAfterWeeks) return false;
-  return weeks.sublist(weeks.length - easeAfterWeeks).every((w) => w.metGoal(currentGoal) == false);
+  return weeks
+      .sublist(weeks.length - easeAfterWeeks)
+      .every((w) => w.goal == currentGoal && w.metGoal(currentGoal) == false);
 }
 
 /// Reached: the current weekly goal is the end goal and the advance rule is
@@ -189,27 +195,25 @@ bool caffeineReached(List<bool?> weeksMet) =>
     weeksMet.length >= caffeineReachedWeeks &&
     weeksMet.sublist(weeksMet.length - caffeineReachedWeeks).every((m) => m == true);
 
-/// Coffee cups in a day's [drinks] for "Less coffee" and "Coffee-free":
-/// regular and half-caf coffees; decaf is not counted ("a few mg, fine for
-/// most goals"; H "Swaps"; C).
-int coffeeCups(Iterable<DrinkAt> drinks) => drinks.where((d) => d.drink.isCoffee && d.brew != Brew.decaf).length;
-
 /// Whether the 7 days from [start] met the caffeine [goal], or null for a
 /// special week (design "kinds.dart" caffeine end goals; H S9). Celebration
 /// days are left out; days without a record are not judged.
 ///
 /// - "Less caffeine overall": the average mg a day is at or under the
-///   target (a weekly frame, so one heavy day does not fail it).
+///   target (a weekly frame, so one heavy day does not fail it). A drink
+///   without a sourced value (instant coffee, green tea) makes the known mg
+///   a floor: over the target is not met, at or under is not judged (null),
+///   so unknown intake never counts toward "reached".
 /// - "Less coffee": the average coffee cups a day is at or under the target.
-/// - "No caffeine after lunch": nothing caffeinated at or after [cutOff]
-///   (decaf excluded) on any day.
+/// - "No caffeine after lunch": nothing caffeinated after the cut-off for
+///   [bedtimeMinute] ([afterCutOff]; decaf excluded) on any day.
 /// - "Coffee-free": no coffee cups on any day.
 bool? caffeineWeekMet({
   required CaffeineEndGoal goal,
   required DateTime start,
   required Map<DateTime, List<DrinkAt>> days,
   required Set<DateTime> celebrations,
-  int cutOff = 14 * 60,
+  int bedtimeMinute = defaultBedtimeMinute,
 }) {
   final judged = <List<DrinkAt>>[];
   var celebrating = 0;
@@ -224,21 +228,31 @@ bool? caffeineWeekMet({
   if (celebrating >= specialWeekDays) return null;
   if (judged.isEmpty) return null;
   return switch (goal.goal) {
-    CaffeineGoal.lessCaffeine =>
-      judged.map((d) => dayCaffeine(d).mg).reduce((a, b) => a + b) / judged.length <= goal.mgPerDay! + 1e-9,
+    CaffeineGoal.lessCaffeine => _lessCaffeineMet(judged, goal.mgPerDay!),
     CaffeineGoal.lessCoffee =>
       judged.map(coffeeCups).reduce((a, b) => a + b) / judged.length <= goal.cupsPerDay! + 1e-9,
-    CaffeineGoal.noneAfterLunch => judged.every((d) => d.every((drink) => !drink.caffeinated || drink.minute < cutOff)),
+    CaffeineGoal.noneAfterLunch => judged.every(
+      (d) => d.every((drink) => !drink.caffeinated || !afterCutOff(drink.minute, bedtimeMinute: bedtimeMinute)),
+    ),
     CaffeineGoal.coffeeFree => judged.every((d) => coffeeCups(d) == 0),
   };
+}
+
+bool? _lessCaffeineMet(List<List<DrinkAt>> judged, double target) {
+  final days = judged.map(dayCaffeine).toList();
+  final mean = days.map((d) => d.mg).reduce((a, b) => a + b) / days.length;
+  if (mean > target + 1e-9) return false;
+  return days.any((d) => d.atLeast) ? null : true;
 }
 
 /// The regular-eating anchor (H "Sweets" step 3; C): a sweet moment after a
 /// gap of 4 h or more without eating on the same day means the first plan
 /// offered is a planned snack, before any count or distance step. For every
 /// sweets and sweet-drink goal (design S23). [sweetMoments] and
-/// [eatingTimes] are wall-clock times; a moment with nothing eaten earlier
-/// that day is not judged.
+/// [eatingTimes] are wall-clock times. With nothing eaten earlier that day,
+/// the gap is counted from 07:00 ([regularEatingDayStartMinute]), so a
+/// sweet at 15:00 after no breakfast or lunch is a hunger moment (more
+/// protective; C).
 bool regularEatingAnchorFirst({required List<DateTime> sweetMoments, required List<DateTime> eatingTimes}) {
   for (final moment in sweetMoments) {
     DateTime? last;
@@ -247,13 +261,20 @@ bool regularEatingAnchorFirst({required List<DateTime> sweetMoments, required Li
         if (last == null || t.isAfter(last)) last = t;
       }
     }
-    if (last != null && moment.difference(last).inMinutes >= regularEatingGapMinutes) return true;
+    final gap = last == null
+        ? moment.hour * 60 + moment.minute - regularEatingDayStartMinute
+        : moment.difference(last).inMinutes;
+    if (gap >= regularEatingGapMinutes) return true;
   }
   return false;
 }
 
 /// The gap that makes a sweet moment a hunger moment (H "Sweets" step 3).
 const regularEatingGapMinutes = 4 * 60;
+
+/// Where the day's first gap is counted from when nothing was eaten earlier
+/// (C).
+const regularEatingDayStartMinute = 7 * 60;
 
 /// The fast-food baseline answers (H "Less fast food" step 2).
 enum FastFoodBucket {
@@ -301,27 +322,31 @@ FastFoodStep? nextFastFoodStep(FastFoodStep step) =>
 /// The review week for fast food (H step 6).
 const fastFoodReviewWeek = 4;
 
-/// At week 4, "one fewer" not met in any of the first 4 weeks: offer
-/// "better order when you go" (H step 6; "Measures").
+/// At week 4, "one fewer" not met by the advance rule (fewer than 3 of the
+/// first 4 weeks): offer "better order when you go" (H step 6, "has not met
+/// 'one fewer' by week 4"; "Measures"). A person between the two rules
+/// always gets one of the offers.
 bool betterOrderAtReview(List<WeekResult> weeksOnOneFewer) =>
     weeksOnOneFewer.length >= fastFoodReviewWeek &&
-    !weeksOnOneFewer.take(fastFoodReviewWeek).any((w) => w.met ?? false);
+    weeksOnOneFewer.take(fastFoodReviewWeek).where((w) => w.met ?? false).length < advanceNeeded;
 
 /// "Days at or under your goal this month": days of [today]'s calendar
-/// month up to [today] with a record and a count at or under the daily
-/// share of [weeklyGoal], celebration days left out. It never resets
-/// mid-month (H S1; 0012 row 6).
+/// month up to [today], from the goal's [startedOn], with a count at or
+/// under the daily share of [weeklyGoal], celebration days left out. A day
+/// with no tap counts as 0, as in [weekResult] ([dailyCounts] keeps no
+/// zero days). It never resets mid-month (H S1; 0012 row 6). For per-day
+/// goals only: fast food is weekly and is shown by [weekResult].
 int daysAtOrUnderThisMonth({
   required Map<DateTime, int> counts,
   required int weeklyGoal,
+  required DateTime startedOn,
   required DateTime today,
   Set<DateTime> celebrations = const {},
 }) {
   var days = 0;
   for (var date = DateTime.utc(today.year, today.month); !date.isAfter(today); date = addDays(date, 1)) {
-    final count = counts[date];
-    if (count == null || celebrations.contains(date)) continue;
-    if (count * 7 <= weeklyGoal) days++;
+    if (daysBetween(startedOn, date) < 0 || celebrations.contains(date)) continue;
+    if ((counts[date] ?? 0) * 7 <= weeklyGoal) days++;
   }
   return days;
 }
@@ -349,24 +374,34 @@ class CueInsight {
   int get hashCode => Object.hash(fromMinute, toMinute, cue);
 }
 
-/// The insight, from 14 days after [startedOn]: the 2-hour window holding
-/// most (more than half) of the counted events, and the chip on more than
-/// half of those (H "Progress feedback"; C for the window and the share).
+/// The insight, from 14 days after [startedOn]: over the last 14 days, the
+/// 2-hour window holding most (more than half) of the counted occasions,
+/// each event weighted by its count, and the chip on more than half of
+/// those (H "Progress feedback"; C for the window, the share and the 14
+/// days). Windows start on even hours (00:00–02:00, ..., 22:00–24:00), a
+/// fixed grid so the line reads as plain times (C).
 CueInsight? cueInsight({required List<CountedEvent> events, required DateTime startedOn, required DateTime today}) {
   if (daysBetween(startedOn, today) < insightAfterDays) return null;
-  final counted = events.where((e) => !e.treatingLow).toList();
+  final counted = events.where((e) {
+    final ago = daysBetween(e.date, today);
+    return !e.treatingLow && e.count > 0 && ago >= 0 && ago < insightAfterDays;
+  }).toList();
   if (counted.isEmpty) return null;
+  int weight(Iterable<CountedEvent> list) => list.fold(0, (sum, e) => sum + e.count);
   final windows = <int, List<CountedEvent>>{};
   for (final e in counted) {
     windows.putIfAbsent(e.minute ~/ 120, () => []).add(e);
   }
-  final top = windows.entries.reduce((a, b) => b.value.length > a.value.length ? b : a);
-  if (top.value.length * 2 <= counted.length) return null;
+  final top = windows.entries.reduce((a, b) => weight(b.value) > weight(a.value) ? b : a);
+  final topWeight = weight(top.value);
+  if (topWeight * 2 <= weight(counted)) return null;
   CueChip? cue;
+  var cueWeight = 0;
   for (final chip in CueChip.values) {
-    final n = top.value.where((e) => e.cues.contains(chip)).length;
-    if (n * 2 > top.value.length && (cue == null || n > top.value.where((e) => e.cues.contains(cue)).length)) {
+    final n = weight(top.value.where((e) => e.cues.contains(chip)));
+    if (n * 2 > topWeight && n > cueWeight) {
       cue = chip;
+      cueWeight = n;
     }
   }
   return CueInsight(fromMinute: top.key * 120, toMinute: top.key * 120 + 120, cue: cue);

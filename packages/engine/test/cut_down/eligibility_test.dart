@@ -103,6 +103,28 @@ void main() {
     });
   });
 
+  group('the negative gate (H "Definitions")', () {
+    test('an adult with every gate negative may be offered "none" and "Coffee-free"', () {
+      for (final kind in CutDownKind.values) {
+        final a = _access(_adult(), kind);
+        expect(a.gateNegative, isTrue, reason: kind.name);
+        expect(a.noneAllowed, isTrue, reason: kind.name);
+        expect(noneEndPointAllowed(gateNegative: a.gateNegative, singleNamedItem: true), isTrue);
+      }
+    });
+
+    test('a binge-eating screen not taken or declined is not negative for sweets and fast food', () {
+      for (final binge in [BingeScreen.notAvailable, BingeScreen.declined]) {
+        for (final kind in _foodKinds) {
+          final a = _access(_adult(), kind, binge: binge);
+          expect(a.gateNegative, isFalse, reason: '${binge.name} ${kind.name}');
+          expect(a.has(CutDownFlag.noNone), isTrue);
+        }
+        expect(_access(_adult(), CutDownKind.caffeine, binge: binge).gateNegative, isTrue);
+      }
+    });
+  });
+
   group('row: SCOFF not taken or declined', () {
     test('sweets and fast food: swap-first', () {
       for (final kind in _foodKinds) {
@@ -112,12 +134,20 @@ void main() {
       }
     });
 
-    test('caffeine: cups only, ask why', () {
+    test('caffeine: cups only, ask why, and no "Coffee-free" (the gate is not negative)', () {
       final a = _access(_adult(screened: false), CutDownKind.caffeine);
       expect(a.form, CutDownForm.cupsOnly);
-      expect(a.flags, containsAll({CutDownFlag.noMg, CutDownFlag.askWhy}));
-      expect(a.flags, isNot(contains(CutDownFlag.noNone)));
+      expect(a.flags, containsAll({CutDownFlag.noMg, CutDownFlag.askWhy, CutDownFlag.noNone}));
+      expect(a.gateNegative, isFalse);
+      expect(a.noneAllowed, isFalse);
+      expect(caffeineGoalsOffered(noNone: a.has(CutDownFlag.noNone)), isNot(contains(CaffeineGoal.coffeeFree)));
       expect(a.mgShown(numbersShown: true), isFalse);
+    });
+
+    test('the lapse flow is user-only (an eating-disorder flag)', () {
+      for (final kind in CutDownKind.values) {
+        expect(_access(_adult(screened: false), kind).flags, contains(CutDownFlag.lapseUserOnly), reason: kind.name);
+      }
     });
   });
 
@@ -206,6 +236,21 @@ void main() {
       expect(a.form, CutDownForm.cupsOnly);
       expect(a.flags, containsAll({CutDownFlag.noMg, CutDownFlag.energyDrinksFirst}));
       expect(a.limit, const CaffeineLimit(mgPerDay: 180, reason: CaffeineLimitReason.underEighteen));
+    });
+
+    test('no "Coffee-free" or "none" under 18, and the lapse flow is user-only', () {
+      for (final kind in CutDownKind.values) {
+        final a = _access(_adult(born: 2009, weightKg: 60), kind);
+        expect(a.flags, containsAll({CutDownFlag.noNone, CutDownFlag.lapseUserOnly}), reason: kind.name);
+        expect(a.noneAllowed, isFalse);
+      }
+      final caffeine = _access(_adult(born: 2009, weightKg: 60), CutDownKind.caffeine);
+      expect(caffeineGoalsOffered(noNone: caffeine.has(CutDownFlag.noNone)), isNot(contains(CaffeineGoal.coffeeFree)));
+    });
+
+    test('a heavy teenager never gets more than the adult limit', () {
+      final a = _access(_adult(born: 2009, weightKg: 140), CutDownKind.caffeine);
+      expect(a.limit!.mgPerDay, 400);
     });
 
     test('weight unknown: 50 kg, said as "about"', () {
@@ -307,8 +352,25 @@ void main() {
       expect(told.notes, containsAll({CutDownNote.doctorFirst, CutDownNote.maoiHeadacheRedFlag}));
     });
 
-    test('a medicine name is never stored through the answer', () {
-      expect(CaffeineMedicineAnswer.values.map((a) => a.name), ['noneOfThese', 'yesDoctorKnows', 'yes']);
+    test('the answer stands for classes only: no medicine name reaches the profile or the access', () {
+      final p = _adult(consent: false);
+      final yes = _access(p, CutDownKind.caffeine, answer: CaffeineMedicineAnswer.yes);
+      expect(yes.medicines, answeredYesClasses);
+      expect(p.medicines, isEmpty);
+      expect(effectiveMedicineClasses(p, answer: CaffeineMedicineAnswer.noneOfThese), isEmpty);
+    });
+
+    test('a typed name the table does not know is never read as "none of these"', () {
+      final p = _adult(medicines: ['Litium 300']);
+      expect(medicinesKnown(p), isTrue);
+      expect(allMedicinesRecognised(p), isFalse);
+      final a = _access(p, CutDownKind.caffeine);
+      expect(a.asksMedicineQuestion, isTrue);
+      expect(a.form, CutDownForm.waitsForDoctor);
+      final answered = _access(p, CutDownKind.caffeine, answer: CaffeineMedicineAnswer.noneOfThese);
+      expect(answered.form, CutDownForm.full);
+      expect(answered.asksMedicineQuestion, isFalse);
+      expect(_access(_adult(medicines: ['Lithiofor']), CutDownKind.caffeine).asksMedicineQuestion, isFalse);
     });
   });
 
@@ -326,6 +388,17 @@ void main() {
         expect(_access(p, CutDownKind.caffeine).form, CutDownForm.full);
       });
     }
+
+    test('insulin or a sulfonylurea listed without the diabetes condition: the same rules', () {
+      for (final name in ['Lantus', 'Diaprel']) {
+        final p = _adult(medicines: [name]);
+        for (final kind in _sweetsKinds) {
+          final a = _access(p, kind);
+          expect(a.form, CutDownForm.swapFirst, reason: '$name ${kind.name}');
+          expect(a.notes, {CutDownNote.treatLowNeverCounts, CutDownNote.tellTeamBeforeCut});
+        }
+      }
+    });
 
     test('diabetes with medicines unknown counts as on insulin', () {
       final p = _adult(conditions: {Condition.diabetes}).copyWith(noMedicines: false);
@@ -399,11 +472,11 @@ void main() {
     }
   });
 
-  test('row: bisphosphonate: plain water only for sugar goals', () {
+  test('row: bisphosphonate: plain water only for sugar goals and caffeine swaps', () {
     final p = _adult(medicines: ['Fosamax']);
     expect(_access(p, CutDownKind.sweetDrinks).flags, {CutDownFlag.plainWaterOnly});
     expect(_access(p, CutDownKind.fastFood).flags, isEmpty);
-    expect(_access(p, CutDownKind.caffeine).flags, isEmpty);
+    expect(_access(p, CutDownKind.caffeine).flags, {CutDownFlag.plainWaterOnly});
   });
 
   group('row: lost control or the 4.4 alert', () {

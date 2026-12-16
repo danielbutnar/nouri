@@ -39,6 +39,14 @@ void main() {
       expect(lent.end, DateTime.utc(2026, 4, 11));
     });
 
+    test('a time of day on the first or last day is inside the fast', () {
+      final nativity = longFasts(2026).firstWhere((p) => p.fast == LongFast.nativity);
+      expect(nativity.contains(DateTime.utc(2026, 12, 24, 10)), isTrue);
+      expect(nativity.contains(DateTime(2026, 12, 24, 23, 30)), isTrue);
+      expect(nativity.contains(DateTime.utc(2026, 12, 25, 0, 1)), isFalse);
+      expect(nativity.contains(addDays(nativity.start, -1)), isFalse);
+    });
+
     test("Apostles' fast: the Monday after All Saints to 28 June", () {
       final apostles = longFasts(2026).firstWhere((p) => p.fast == LongFast.apostles);
       expect(apostles.start, DateTime.utc(2026, 6, 8));

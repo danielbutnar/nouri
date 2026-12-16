@@ -81,7 +81,9 @@ enum CutDownFlag {
   homeFraming,
 
   /// Swap, not drop: each cut drink is replaced, so the day's drinks do
-  /// not fall (65+, BMI under 18.5).
+  /// not fall (65+, BMI under 18.5). With [fluidLimit] as well, the fluid
+  /// limit wins (H; 0003 part 7 level 2): the replacement is volume for
+  /// volume, never an added drink.
   replaceVolume,
 
   /// No net cut in energy (0003 part 4.2).
@@ -214,6 +216,7 @@ class CutDownAccess {
     required this.limit,
     required this.medicines,
     required this.asksMedicineQuestion,
+    required this.gateNegative,
   });
 
   /// Works out the access for [kind] (H "Who gets what"; design mapping).
@@ -290,12 +293,24 @@ class CutDownAccess {
         gates.deficitBlocks.contains(DeficitBlock.breastfeeding);
     final tryingToConceive = profile.asksPregnancy && profile.pregnancy == Pregnancy.tryingToConceive;
     final known = medicinesKnown(profile);
+    // Caffeine also needs every typed name recognised: an unknown name is
+    // never read as "none of these" (the one-tap question is asked).
+    final caffeineKnown = known && allMedicinesRecognised(profile);
     final meds = effectiveMedicineClasses(profile, answer: medicineAnswer);
     final conditions = profile.conditions;
     final limitKinds = {for (final l in profile.limits) l.kind};
 
-    // Row: SCOFF not taken or declined (H "Who gets what" row 2).
+    // A negative gate (H "Definitions"): SCOFF taken and negative, history
+    // "no", 18 or over, and for sweets and fast food a negative binge-eating
+    // screen. Anything else is not negative, and "none" is never offered.
+    final gateNegative =
+        !notScreened && screen != null && !eatingPositive && adult && (caffeine || bingeScreen == BingeScreen.negative);
+    if (!gateNegative) flags.add(CutDownFlag.noNone);
+
+    // Row: SCOFF not taken or declined (H "Who gets what" row 2). The lapse
+    // flow is user-only under any eating-disorder flag (H "Lapses"; gaps S2).
     if (notScreened || screen == null) {
+      flags.add(CutDownFlag.lapseUserOnly);
       if (caffeine) {
         cupsOnly();
         flags.add(CutDownFlag.askWhy);
@@ -322,7 +337,7 @@ class CutDownAccess {
     // Row: under 18, or age unknown (more protective; H row "Under 18";
     // design E18). Numbers forced off; weight never framed (0003 part 5).
     if (!adult) {
-      flags.add(CutDownFlag.noWeightFraming);
+      flags.addAll(const {CutDownFlag.noWeightFraming, CutDownFlag.lapseUserOnly});
       if (caffeine) {
         cupsOnly();
         flags.add(CutDownFlag.energyDrinksFirst);
@@ -367,7 +382,7 @@ class CutDownAccess {
     // B/C). Medicines not known and no answer yet: the plan waits too.
     if (caffeine) {
       final doctorFirst = meds.any(doctorFirstClasses.contains);
-      final unanswered = !known && medicineAnswer == null;
+      final unanswered = !caffeineKnown && medicineAnswer == null;
       final told = doctorKnows || medicineAnswer == CaffeineMedicineAnswer.yesDoctorKnows;
       if (doctorFirst) notes.add(CutDownNote.doctorFirst);
       if ((doctorFirst && !told) || unanswered) forms.add(CutDownForm.waitsForDoctor);
@@ -389,10 +404,14 @@ class CutDownAccess {
 
     // Row: diabetes on insulin or a sulfonylurea, or medicines not known
     // (H rows "Diabetes", "Hypoglycaemia overrides everything"; swapFirst for
-    // both sugar goals because type 1 cannot be told apart, C).
-    if (sugar && conditions.contains(Condition.diabetes)) {
+    // both sugar goals because type 1 cannot be told apart, C). Insulin or a
+    // sulfonylurea in the list counts even without the diabetes condition
+    // ticked (H: "anyone on insulin or a sulfonylurea").
+    final lowRisk = meds.any(lowRiskClasses.contains);
+    final diabetes = conditions.contains(Condition.diabetes);
+    if (sugar && (diabetes || lowRisk)) {
       notes.add(CutDownNote.treatLowNeverCounts);
-      if (!known || meds.any(lowRiskClasses.contains)) {
+      if (!known || lowRisk) {
         swapFirst();
         notes.add(CutDownNote.tellTeamBeforeCut);
       }
@@ -436,8 +455,9 @@ class CutDownAccess {
       }
     }
 
-    // Row: bisphosphonate (H S3; area 06 A14: plain water only).
-    if (sugar && meds.contains(MedicineClass.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
+    // Row: bisphosphonate (H S3: every swap passes the medicine rules; area
+    // 06 A14: plain water only). Caffeine swaps offer water too.
+    if ((sugar || caffeine) && meds.contains(MedicineClass.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
 
     // Row: 2 lost-control tags in 14 days, or the 0003 part 4.4 alert (H
     // "More fixed rules"). Not for caffeine.
@@ -470,7 +490,8 @@ class CutDownAccess {
       notes: Set.unmodifiable(notes),
       limit: limit,
       medicines: Set.unmodifiable(meds),
-      asksMedicineQuestion: caffeine && !known && medicineAnswer == null,
+      asksMedicineQuestion: caffeine && !caffeineKnown && medicineAnswer == null,
+      gateNegative: gateNegative,
     );
   }
 
@@ -492,6 +513,15 @@ class CutDownAccess {
 
   /// Caffeine setup shows the one-tap medicine question.
   final bool asksMedicineQuestion;
+
+  /// The eating-disorder gate is negative (H "Definitions"), for
+  /// `noneEndPointAllowed`. When it is not, [flags] holds `noNone`.
+  final bool gateNegative;
+
+  /// "None" (or "Coffee-free") may be offered: a negative gate and no
+  /// `noNone` from any row. Sweets and fast food also need a single named
+  /// item (`noneEndPointAllowed`).
+  bool get noneAllowed => gateNegative && !has(CutDownFlag.noNone);
 
   bool has(CutDownFlag flag) => flags.contains(flag);
 

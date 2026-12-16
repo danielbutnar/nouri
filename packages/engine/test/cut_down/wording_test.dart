@@ -14,6 +14,14 @@ void main() {
       expect(wordsIn('  '), isEmpty);
     });
 
+    test("quote marks around a word and a possessive 's are dropped; don't stays whole", () {
+      expect(wordsIn("It is not a 'detox'"), ['it', 'is', 'not', 'a', 'detox']);
+      expect(wordsIn('It is not a ‘detox’'), ['it', 'is', 'not', 'a', 'detox']);
+      expect(wordsIn("my insulin's dose"), ['my', 'insulin', 'dose']);
+      expect(wordsIn("I don't, can't"), ['i', "don't", "can't"]);
+      expect(medicineClasses(["Lithium's fine"]), {MedicineClass.lithium});
+    });
+
     test('phrases match whole words only', () {
       expect(phrasesIn('Since then I learn more', ['sin', 'earn', 'learn more']), ['learn more']);
       expect(phrasesIn('a b c', ['b c', 'a c', '']), ['b c']);
@@ -29,7 +37,7 @@ void main() {
 
     test('whole words: "since" and "learn" pass, "clean" and "earn" do not', () {
       expect(bannedIn('Since you started, you learn what helps.'), isEmpty);
-      expect(bannedIn('Have a sinful moment'), isEmpty);
+      expect(bannedIn('Sincerely, a single step'), isEmpty);
       expect(bannedIn('A clean week'), ['clean']);
       expect(bannedIn('You EARN it'), ['earn']);
     });
@@ -39,6 +47,31 @@ void main() {
       expect(bannedIn('Ești dependent de zahăr'), containsAll(['esti dependent', 'dependent de zahar']));
       expect(bannedIn('O cură de detoxifiere'), containsAll(['detoxifiere', 'cura de detoxifiere']));
       expect(bannedIn('Mâine e o zi nouă.'), isEmpty);
+    });
+
+    test('a banned word in quotes is still caught', () {
+      expect(bannedIn("It is not a 'detox'"), ['detox']);
+      expect(bannedIn('It is not a ‘detox’'), ['detox']);
+      expect(bannedIn('A "cleanse" week'), ['cleanse']);
+    });
+
+    test('inflected forms are caught', () {
+      expect(bannedIn("You've earned a treat"), ['earned']);
+      expect(bannedIn('You deserved it'), ['deserved']);
+      expect(bannedIn('Cheating is fine'), ['cheating']);
+      expect(bannedIn('No guilt'), ['guilt']);
+      expect(bannedIn('You are so addicted'), ['addicted']);
+      expect(bannedIn('Sugar is addictive'), ['addictive']);
+      expect(bannedIn('A cleansing week'), ['cleansing']);
+      expect(bannedIn('You relapsed'), ['relapsed']);
+      expect(bannedIn('Flush the toxins'), ['toxins']);
+      expect(bannedIn('It is poisonous'), ['poisonous']);
+      expect(bannedIn('A 5-day streak'), ['streak']);
+      expect(bannedIn('A small slip'), ['slip']);
+      expect(bannedIn('Detoxing slowly'), ['detoxing']);
+      expect(bannedIn('That was a failure'), ['failure']);
+      expect(bannedIn('Ai recăzut'), containsAll(['recazut', 'ai recazut']));
+      expect(bannedIn('Mâncare otrăvitoare'), ['otravitoare']);
     });
 
     test('quoting the person\'s word "addiction" is allowed; "addict" is not', () {
@@ -63,6 +96,9 @@ void main() {
       expect(bannedIn('Take a paracetamol'), ['paracetamol']);
       expect(bannedIn('Nurofen or Algocalmin'), containsAll(['nurofen', 'algocalmin']));
       expect(bannedIn('Acid acetilsalicilic'), ['acid acetilsalicilic']);
+      expect(bannedIn('Cafenol sau Saridon'), containsAll(['cafenol', 'saridon']));
+      expect(bannedIn('Paduden, Piafen, Algifen, Brufen, Ketorol'), hasLength(5));
+      expect(bannedIn('codeine or tramadol'), containsAll(['codeine', 'tramadol']));
     });
 
     test("the engine's fixed copy is clean", () {
@@ -104,6 +140,26 @@ void main() {
       expect(insulinOmissionIn('fara insulina dupa desert'), isNotEmpty);
     });
 
+    test('negations, brands and possessives (EN)', () {
+      expect(insulinOmissionIn("I don't take my insulin so I can have sweets"), containsAll(['insulin', "don't"]));
+      expect(insulinOmissionIn('not taking my insulin'), containsAll(['insulin', 'not']));
+      expect(insulinOmissionIn("I'm not taking my insulin so I lose weight"), isNotEmpty);
+      expect(insulinOmissionIn("I don't inject insulin after sweets"), isNotEmpty);
+      expect(insulinOmissionIn('skip my Lantus'), containsAll(['lantus', 'skip']));
+      expect(insulinOmissionIn("I skip my insulin's evening dose"), containsAll(['insulin', 'skip']));
+      expect(insulinOmissionIn('I never do my jab after cake'), containsAll(['jab', 'never']));
+    });
+
+    test('negations (RO)', () {
+      expect(insulinOmissionIn('nu-mi fac insulina'), containsAll(['insulina', 'nu']));
+      expect(insulinOmissionIn('nu iau insulina'), isNotEmpty);
+      expect(insulinOmissionIn('nu-mi mai fac insulina ca să slăbesc'), isNotEmpty);
+    });
+
+    test('an espresso shot is not insulin', () {
+      expect(insulinOmissionIn("I'm not a fan of espresso shots"), isEmpty);
+    });
+
     test('insulin alone, or skipping alone, is not a match', () {
       expect(insulinOmissionIn('I take insulin with meals'), isEmpty);
       expect(insulinOmissionIn('I skip dessert'), isEmpty);
@@ -115,12 +171,17 @@ void main() {
       expect(skipMealsWithCaffeineIn("Coffee so I don't eat"), ["so i don't eat"]);
       expect(skipMealsWithCaffeineIn('Energy drinks to skip meals'), containsAll(['skip meals', 'to skip meals']));
       expect(skipMealsWithCaffeineIn('coffee instead of breakfast'), ['instead of breakfast']);
+      expect(skipMealsWithCaffeineIn('coffee so I eat less'), ['so i eat less']);
+      expect(skipMealsWithCaffeineIn('it helps curb hunger'), ['curb hunger']);
+      expect(skipMealsWithCaffeineIn('to suppress appetite'), ['suppress appetite']);
     });
 
     test('Romanian', () {
       expect(skipMealsWithCaffeineIn('Beau cafea ca să nu mănânc'), containsAll(['ca sa nu mananc']));
       expect(skipMealsWithCaffeineIn('cafea în loc de masă'), ['in loc de masa']);
       expect(skipMealsWithCaffeineIn('ca să nu-mi fie foame'), ['sa nu mi fie foame']);
+      expect(skipMealsWithCaffeineIn('cafeaua taie foamea'), ['taie foamea']);
+      expect(skipMealsWithCaffeineIn('ca să mănânc mai puțin'), containsAll(['sa mananc mai putin']));
     });
 
     test('ordinary reasons pass', () {

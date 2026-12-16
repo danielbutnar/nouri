@@ -50,7 +50,9 @@ class FastPeriod {
   final DateTime start;
   final DateTime end;
 
-  bool contains(DateTime date) => !date.isBefore(start) && !date.isAfter(end);
+  /// Whether [date]'s calendar day is inside the fast; a time of day on the
+  /// last day still counts.
+  bool contains(DateTime date) => daysBetween(start, date) >= 0 && daysBetween(date, end) >= 0;
 
   @override
   bool operator ==(Object other) =>

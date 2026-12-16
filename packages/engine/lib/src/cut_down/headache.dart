@@ -181,18 +181,20 @@ bool pregnantOrPostpartum(Profile profile, {bool gaveBirthRecently = false}) =>
         (profile.pregnancy == Pregnancy.pregnant || profile.pregnancy == Pregnancy.breastfeeding));
 
 /// Whether "hold this step" is pre-selected: for "hard", except under
-/// `noDefaultHold` (pregnancy, breastfeeding) or after birth (H pregnancy
-/// row: hold is not the default answer).
-bool holdPreselected(HeadacheAnswer answer, {required bool noDefaultHold}) =>
-    answer == HeadacheAnswer.hard && !noDefaultHold;
+/// `noDefaultHold` (pregnancy, breastfeeding) or after a yes to the birth
+/// question, [gaveBirthRecently] (H pregnancy row: in pregnancy and the 6
+/// weeks after birth hold is not the default answer).
+bool holdPreselected(HeadacheAnswer answer, {required bool noDefaultHold, bool gaveBirthRecently = false}) =>
+    answer == HeadacheAnswer.hard && !noDefaultHold && !gaveBirthRecently;
 
 /// Why a check-in is due.
 enum HeadacheCheckInDue {
   /// Days 1–2 after a step, at the next app open (not a push).
   afterStep,
 
-  /// Day 7 or later after a step, when an earlier answer was a bit, hard
-  /// or very bad (level 1 needs it asked).
+  /// Day 8 or later after a step (more than 7 days, so a headache still
+  /// there reaches level 1), when an earlier answer was a bit, hard or very
+  /// bad.
   followUp,
 }
 
@@ -211,7 +213,7 @@ HeadacheCheckInDue? headacheCheckInDue({
 }) {
   if (goalReached) return null;
   if ((daysSinceLastStep == 1 || daysSinceLastStep == 2) && !answeredAfterStep) return HeadacheCheckInDue.afterStep;
-  if (daysSinceLastStep >= headacheDaysAfterStep && earlierDiscomfort && !answeredFollowUp) {
+  if (daysSinceLastStep > headacheDaysAfterStep && earlierDiscomfort && !answeredFollowUp) {
     return HeadacheCheckInDue.followUp;
   }
   return null;
@@ -224,6 +226,17 @@ HeadacheCheckInDue? headacheCheckInDue({
 const pregnancyHeadacheText =
     'A headache in pregnancy should be checked. Please call your midwife or doctor today, '
     'sooner if it is severe or comes with changes in your sight, swelling, or pain under your ribs.';
+
+/// The same check for the 6 weeks after birth when the person is not
+/// pregnant (H pregnancy row, worded for after birth; C).
+const postpartumHeadacheText =
+    'A headache in the weeks after giving birth should be checked. Please call your midwife or doctor today, '
+    'sooner if it is severe or comes with changes in your sight, swelling, or pain under your ribs.';
+
+/// The replacement text for [profile]: [pregnancyHeadacheText] when
+/// pregnant, else [postpartumHeadacheText].
+String pregnancyOrPostpartumHeadacheText(Profile profile) =>
+    profile.asksPregnancy && profile.pregnancy == Pregnancy.pregnant ? pregnancyHeadacheText : postpartumHeadacheText;
 
 /// Headache relief in pregnancy and breastfeeding (H pregnancy row). Nouri
 /// never names a pain reliever (0003 part 3).

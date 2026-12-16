@@ -237,6 +237,12 @@ Set<MedicineClass> medicineClasses(Iterable<String> typed) => {
 bool medicinesKnown(Profile profile) =>
     profile.consent.conditionsAndMedicines && (profile.medicines.isNotEmpty || profile.noMedicines);
 
+/// Every typed medicine maps to a class, or "No medicines" was tapped. A
+/// name the table does not know (a brand or spelling not listed, "litium")
+/// is never read as "none of these": caffeine setup then asks the one-tap
+/// question (more protective; C).
+bool allMedicinesRecognised(Profile profile) => profile.medicines.every((name) => medicineClasses([name]).isNotEmpty);
+
 /// The one-tap question asked in caffeine setup when medicines are not
 /// known (H "Goal structure" step 1): "Do you take clozapine, lithium,
 /// theophylline or an MAO inhibitor?" Only the answer is stored, never a

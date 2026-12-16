@@ -20,6 +20,7 @@
 import 'dart:math' as math;
 
 import '../plan.dart' show addDays, daysBetween;
+import 'kinds.dart';
 
 /// The drinks Nouri knows the caffeine of (H "Caffeine per drink").
 enum CaffeineDrink {
@@ -235,8 +236,11 @@ const minorMgPerKg = 3.0;
 /// "about" (H "Who gets what": 50 kg, 150 mg a day; C).
 const minorDefaultWeightKg = 50.0;
 
-/// The under-18 daily limit for [weightKg].
-double minorDailyLimitMg(double? weightKg) => minorMgPerKg * (weightKg ?? minorDefaultWeightKg);
+/// The under-18 daily limit for [weightKg], never above the adult limit of
+/// 400 (a heavy or mistyped weight must not give a teenager more than an
+/// adult; more protective, C).
+double minorDailyLimitMg(double? weightKg) =>
+    math.min(minorMgPerKg * (weightKg ?? minorDefaultWeightKg), adultDailyLimitMg);
 
 /// Bedtime when the person does not give one (design: 23:00; C).
 const defaultBedtimeMinute = 23 * 60;
@@ -248,6 +252,17 @@ const hoursBeforeBed = 9;
 /// The "No caffeine after lunch" cut-off: [bedtimeMinute] minus 9 h (14:00
 /// for the default 23:00).
 int cutOffMinute([int bedtimeMinute = defaultBedtimeMinute]) => (bedtimeMinute - hoursBeforeBed * 60) % (24 * 60);
+
+/// Hours after bedtime that still count as after the cut-off: a drink in the
+/// night belongs to the evening before (C).
+const _nightHours = 6;
+
+/// Whether a drink at [minute] is after the cut-off for [bedtimeMinute]:
+/// from the cut-off until 6 h after bedtime, across midnight. With a bedtime
+/// of 01:00 (cut-off 16:00), a drink at 00:30 is after the cut-off; with the
+/// default 23:00, a coffee at 07:00 is not (C).
+bool afterCutOff(int minute, {int bedtimeMinute = defaultBedtimeMinute}) =>
+    (minute - cutOffMinute(bedtimeMinute)) % (24 * 60) < (hoursBeforeBed + _nightHours) * 60;
 
 /// Below this daily mg, withdrawal appeared [2]: a step that would reach
 /// it is halved from then on (H step 4; B for the threshold, C for halving).
@@ -281,7 +296,13 @@ class TaperChange {
 
 /// One week of a taper.
 class TaperWeek {
-  const TaperWeek({required this.plan, required this.mg, required this.halfSteps, required this.changes});
+  const TaperWeek({
+    required this.plan,
+    required this.mg,
+    required this.halfSteps,
+    required this.changes,
+    this.overStep = false,
+  });
 
   /// The day's drinks this week, in time order.
   final List<DrinkAt> plan;
@@ -294,6 +315,13 @@ class TaperWeek {
 
   /// What changed from the week before.
   final List<TaperChange> changes;
+
+  /// No drink change fits under this week's step, so the change shown is
+  /// bigger than the step (one espresso, a can of energy drink). "Hold this
+  /// step" is then the default and the change is only the person's choice:
+  /// a week never takes more than the step by default (H step 4: "never
+  /// more than a quarter of the start in one week"; C).
+  final bool overStep;
 
   /// The cups view (numbers off, under 18): drinks that are not decaf.
   int get cups => plan.where((d) => d.brew != Brew.decaf).length;
@@ -328,19 +356,29 @@ double taperStepMg(double startMg, double cupMg, {bool quarterSteps = false}) {
 
 /// The taper from [baseline] down to [endMg] (H "Goal structure" steps 4
 /// and 5; all C, anchored on [2, 4, 5]). One week per entry, first week
-/// first; empty when the baseline is already at or under [endMg].
+/// first; empty when the baseline is already at or under [endMg]. For a goal
+/// chip, use [taperFor].
 ///
 /// - The step is [taperStepMg]. Once `current − step ≤ 100`, half steps
 ///   are used for that week and every later week.
-/// - Each week is one drink change (cup → half-caf → decaf → none; other
-///   drinks go), the change whose mg drop comes closest to the step without
-///   going over; ties go to the later drink, so afternoon and evening
-///   caffeine goes first and the morning cup last. When no change fits
-///   under the step, the smallest one is taken.
+/// - Each week is one drink change (cup → half-caf → decaf → none; an
+///   energy drink → half the can → none; other drinks go), the change whose
+///   mg drop comes closest to the step without going over; ties go to the
+///   later drink, so afternoon and evening caffeine goes first and the
+///   morning cup last.
+/// - The end target is the person's (H step 8): in the week a fitting
+///   change could reach [endMg], the change landing closest to it is taken
+///   (a tie goes to the result at or over it), so the taper goes no further
+///   under the target than a drink change has to (4 filter coffees to 250:
+///   280, then 240 with a half-caf, not 200).
+/// - When no change fits under the step at all, the smallest is shown with
+///   [TaperWeek.overStep]: hold is the default, the change is the person's
+///   choice.
 /// - With [quarterSteps], changes add up to the step (each drink at most
 ///   once a week).
-/// - With [energyDrinksFirst] (under 18), energy drinks go first, whatever
-///   the step (H "Energy drinks").
+/// - With [energyDrinksFirst] (under 18), energy drinks change first, by
+///   the same step rule (H "Who gets what": "same step rule"; "Energy
+///   drinks").
 /// - Drinks without a sourced value are never changed here; they stay as
 ///   cups.
 List<TaperWeek> taperSchedule(
@@ -348,26 +386,105 @@ List<TaperWeek> taperSchedule(
   required double endMg,
   bool quarterSteps = false,
   bool energyDrinksFirst = false,
+}) => _taper(baseline, endMg: endMg, quarterSteps: quarterSteps, energyDrinksFirst: energyDrinksFirst);
+
+/// Coffee cups in a day's [drinks] for "Less coffee" and "Coffee-free":
+/// regular and half-caf coffees; decaf is not counted ("a few mg, fine for
+/// most goals"; H "Swaps"; C).
+int coffeeCups(Iterable<DrinkAt> drinks) => drinks.where((d) => d.drink.isCoffee && d.brew != Brew.decaf).length;
+
+/// The taper for the person's goal chip (H step 8: the end target is what
+/// the person chose; design "kinds.dart"). Each goal stops where
+/// `caffeineWeekMet` would judge it met, and never goes past it:
+///
+/// - "Less caffeine overall": down to the person's mg, at or under
+///   [limitMg].
+/// - "Less coffee": down to the person's coffee cups (decaf is not a cup);
+///   only coffees change.
+/// - "Coffee-free": every coffee ends as decaf; decaf is kept, as is tea.
+/// - "No caffeine after lunch": only caffeinated drinks after the cut-off
+///   for [bedtimeMinute] change ([afterCutOff]).
+///
+/// In every case the day first comes down to [limitMg] (400 for adults, 200
+/// in pregnancy, 3 mg/kg under 18). For the cup and timing goals, a coffee
+/// without a sourced value (instant) changes one stage a week, as a cup.
+List<TaperWeek> taperFor(
+  List<DrinkAt> baseline,
+  CaffeineEndGoal goal, {
+  double limitMg = adultDailyLimitMg,
+  int bedtimeMinute = defaultBedtimeMinute,
+  bool quarterSteps = false,
+  bool energyDrinksFirst = false,
+}) {
+  bool cup(DrinkAt d) => d.drink.isCoffee && d.brew != Brew.decaf;
+  bool late(DrinkAt d) => d.caffeinated && afterCutOff(d.minute, bedtimeMinute: bedtimeMinute);
+  return switch (goal.goal) {
+    CaffeineGoal.lessCaffeine => _taper(
+      baseline,
+      endMg: math.min(goal.mgPerDay!, limitMg),
+      quarterSteps: quarterSteps,
+      energyDrinksFirst: energyDrinksFirst,
+    ),
+    CaffeineGoal.lessCoffee || CaffeineGoal.coffeeFree => _taper(
+      baseline,
+      endMg: limitMg,
+      quarterSteps: quarterSteps,
+      energyDrinksFirst: energyDrinksFirst,
+      done: (plan) => coffeeCups(plan) <= goal.cupsPerDay!,
+      changeable: cup,
+    ),
+    CaffeineGoal.noneAfterLunch => _taper(
+      baseline,
+      endMg: limitMg,
+      quarterSteps: quarterSteps,
+      energyDrinksFirst: energyDrinksFirst,
+      done: (plan) => !plan.any(late),
+      changeable: late,
+    ),
+  };
+}
+
+/// The taper loop: while the day is over [endMg], any drink may change; once
+/// it is at or under, only [changeable] drinks change, until [done].
+List<TaperWeek> _taper(
+  List<DrinkAt> baseline, {
+  required double endMg,
+  required bool quarterSteps,
+  required bool energyDrinksFirst,
+  bool Function(List<DrinkAt> plan)? done,
+  bool Function(DrinkAt drink)? changeable,
 }) {
   var plan = [...baseline]..sort((a, b) => a.minute.compareTo(b.minute));
   final start = dayCaffeine(plan).mg;
   final cup = usualCupMg(plan);
-  if (cup == null) return const [];
-  final step = taperStepMg(start, cup, quarterSteps: quarterSteps);
+  final step = cup == null ? 0.0 : taperStepMg(start, cup, quarterSteps: quarterSteps);
   final multiple = quarterSteps && start > adultDailyLimitMg;
   final weeks = <TaperWeek>[];
   var current = start;
   var half = false;
-  while (current > endMg + 1e-9 && weeks.length < 52) {
-    if (!half && current - step <= halfStepBelowMg) half = true;
+  bool over() => current > endMg + 1e-9;
+  while ((over() || (done != null && !done(plan))) && weeks.length < 52) {
+    if (cup != null && !half && current - step <= halfStepBelowMg) half = true;
     final weekStep = half ? step / 2 : step;
+    final mgPhase = over();
     final changed = <int>{};
     final changes = <TaperChange>[];
     var left = weekStep;
+    var overStep = false;
     while (true) {
-      final pick = _pickChange(plan, changed, left, energyDrinksFirst: energyDrinksFirst, allowOver: changes.isEmpty);
+      final pick = _pickChange(
+        plan,
+        changed,
+        left,
+        currentMg: dayCaffeine(plan).mg,
+        endMg: mgPhase ? endMg : null,
+        changeable: mgPhase ? null : changeable,
+        energyDrinksFirst: energyDrinksFirst,
+        first: changes.isEmpty,
+      );
       if (pick == null) break;
-      final (index, change) = pick;
+      final (index, change, beyond) = pick;
+      overStep = overStep || beyond;
       changes.add(change);
       changed.add(index);
       left -= change.dropMg;
@@ -385,18 +502,33 @@ List<TaperWeek> taperSchedule(
           ..clear()
           ..addAll(shifted);
       }
-      if (!multiple || left <= 1e-9) break;
+      if (!multiple || beyond || left <= 1e-9 || dayCaffeine(plan).mg <= endMg + 1e-9) break;
     }
     if (changes.isEmpty) break;
     current = dayCaffeine(plan).mg;
-    weeks.add(TaperWeek(plan: List.unmodifiable(plan), mg: current, halfSteps: half, changes: changes));
+    weeks.add(
+      TaperWeek(plan: List.unmodifiable(plan), mg: current, halfSteps: half, changes: changes, overStep: overStep),
+    );
   }
   return weeks;
 }
 
-/// The next stage of [drink]: cup → half-caf → decaf → none for coffee;
-/// any other drink goes. Null means the drink goes.
+/// The next stage of [drink]: cup → half-caf → decaf → none for coffee; an
+/// energy drink of 250 mL or more → half the can (C: a smaller can keeps the
+/// step rule for under-18s) → none; any other drink goes. Null means the
+/// drink goes.
 DrinkAt? _nextStage(DrinkAt drink) {
+  if (drink.drink == CaffeineDrink.energyDrink) {
+    final ml = drink.volumeMl ?? energyDrinkDefaultMl;
+    if (ml < energyDrinkDefaultMl) return null;
+    return DrinkAt(
+      drink.drink,
+      minute: drink.minute,
+      size: drink.size,
+      volumeMl: ml ~/ 2,
+      labelMgPer100Ml: drink.labelMgPer100Ml,
+    );
+  }
   if (!drink.drink.isCoffee) return null;
   return switch (drink.brew) {
     Brew.regular => drink.withBrew(Brew.halfCaf),
@@ -407,7 +539,6 @@ DrinkAt? _nextStage(DrinkAt drink) {
 
 /// The changes a drink can make this week: to any later stage.
 List<TaperChange> _changesFor(DrinkAt drink) {
-  if (drink.mg == null) return const [];
   final out = <TaperChange>[];
   var stage = _nextStage(drink);
   while (true) {
@@ -422,42 +553,81 @@ List<TaperChange> _changesFor(DrinkAt drink) {
   return out;
 }
 
-(int, TaperChange)? _pickChange(
+/// The week's change: the biggest drop that fits [step]; or, when a fitting
+/// drop could take the day under [endMg], the one landing closest to
+/// [endMg] (a tie goes to the result at or over it); else,
+/// for a goal past its mg target, one stage of a drink without a sourced
+/// value, counted as a cup; else, as the week's [first] change only, the
+/// smallest drop over the step (the third value is true). Ties go to the
+/// later drink.
+(int, TaperChange, bool)? _pickChange(
   List<DrinkAt> plan,
   Set<int> changed,
   double step, {
+  required double currentMg,
+  required double? endMg,
+  required bool Function(DrinkAt drink)? changeable,
   required bool energyDrinksFirst,
-  required bool allowOver,
+  required bool first,
 }) {
-  final energyLeft = energyDrinksFirst && plan.any((d) => d.drink == CaffeineDrink.energyDrink);
-  (int, TaperChange)? under;
-  (int, TaperChange)? smallest;
+  bool eligible(int i) => !changed.contains(i) && (changeable == null || changeable(plan[i]));
+  final energyLeft =
+      energyDrinksFirst &&
+      [for (var i = 0; i < plan.length; i++) i]
+          .any((i) => eligible(i) && plan[i].drink == CaffeineDrink.energyDrink && plan[i].mg != null);
+  (int, TaperChange)? biggest;
+  (int, TaperChange)? closest;
+  var crosses = false;
+  (int, TaperChange)? beyond;
+  bool later(int i, (int, TaperChange) than) => plan[i].minute >= plan[than.$1].minute;
+  bool bigger(double drop, int i, (int, TaperChange)? than) =>
+      than == null || drop > than.$2.dropMg + 1e-9 || ((drop - than.$2.dropMg).abs() <= 1e-9 && later(i, than));
+  bool smaller(double drop, int i, (int, TaperChange)? than) =>
+      than == null || drop < than.$2.dropMg - 1e-9 || ((drop - than.$2.dropMg).abs() <= 1e-9 && later(i, than));
+  // Closest to the end target; a tie goes to the result at or over it, then
+  // to the later drink.
+  bool nearer(double result, int i, (int, TaperChange)? than) {
+    if (than == null) return true;
+    final other = currentMg - than.$2.dropMg;
+    final d = (result - endMg!).abs();
+    final e = (other - endMg).abs();
+    if ((d - e).abs() > 1e-9) return d < e;
+    if ((result - other).abs() > 1e-9) return result > other;
+    return later(i, than);
+  }
+
+  int? unsourced;
   for (var i = 0; i < plan.length; i++) {
-    if (changed.contains(i)) continue;
+    if (!eligible(i)) continue;
     if (energyLeft && plan[i].drink != CaffeineDrink.energyDrink) continue;
+    if (plan[i].mg == null) {
+      if (unsourced == null || plan[i].minute >= plan[unsourced].minute) unsourced = i;
+      continue;
+    }
     for (final change in _changesFor(plan[i])) {
       final drop = change.dropMg;
       if (drop <= 1e-9) continue;
-      if (energyLeft) {
-        // Energy drinks go first, the latest one first.
-        if (under == null || plan[i].minute >= plan[under.$1].minute) under = (i, change);
-        continue;
-      }
       if (drop <= step + 1e-9) {
-        // Closest to the step; ties to the later drink (afternoon first).
-        if (under == null ||
-            drop > under.$2.dropMg + 1e-9 ||
-            ((drop - under.$2.dropMg).abs() <= 1e-9 && plan[i].minute >= plan[under.$1].minute)) {
-          under = (i, change);
+        if (bigger(drop, i, biggest)) biggest = (i, change);
+        if (endMg != null) {
+          crosses = crosses || currentMg - drop < endMg - 1e-9;
+          if (nearer(currentMg - drop, i, closest)) closest = (i, change);
         }
-      } else if (smallest == null ||
-          drop < smallest.$2.dropMg - 1e-9 ||
-          ((drop - smallest.$2.dropMg).abs() <= 1e-9 && plan[i].minute >= plan[smallest.$1].minute)) {
-        smallest = (i, change);
+      } else if (smaller(drop, i, beyond)) {
+        beyond = (i, change);
       }
     }
   }
-  return under ?? (allowOver ? smallest : null);
+  // When a change that fits could reach the end target this week, the one
+  // landing closest to it is taken; else the biggest that fits.
+  final fit = crosses ? closest : biggest;
+  if (fit != null) return (fit.$1, fit.$2, false);
+  if (!first) return null;
+  if (endMg == null && unsourced != null) {
+    return (unsourced, TaperChange(plan[unsourced], _nextStage(plan[unsourced])), false);
+  }
+  if (beyond != null) return (beyond.$1, beyond.$2, true);
+  return null;
 }
 
 /// "Hold this step": the week index stays (H step 6; 04 S4). Week 0 is the
@@ -514,12 +684,17 @@ double swapMg(DrinkAt from, CaffeineSwap swap) => switch (swap) {
 /// The swaps offered for [from], on a day of [dayMg], under [limitMg]
 /// (H "Swaps"; "More fixed rules": under a 200 mg limit a swap that would
 /// take the total over it is not offered). Only swaps that lower the drink.
+/// Under a limit, a drink without a sourced value (instant coffee) gets
+/// only swaps of a known, low caffeine (decaf, herbal tea, water, a break):
+/// tea or a half-caf of an unknown cup might add caffeine (more protective;
+/// C).
 List<CaffeineSwap> caffeineSwapsFor(DrinkAt from, {required double dayMg, double? limitMg}) {
   final mg = from.mg;
   return [
     for (final swap in CaffeineSwap.values)
       if (_swapFits(from, swap) &&
           (mg == null || swapMg(from, swap) < mg) &&
+          (mg != null || limitMg == null || (swap != CaffeineSwap.halfCaf && swap != CaffeineSwap.blackTea)) &&
           swapAllowed(dayMg: dayMg, fromMg: mg ?? 0, toMg: swapMg(from, swap), limitMg: limitMg))
         swap,
   ];

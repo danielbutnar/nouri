@@ -71,9 +71,16 @@ void main() {
       expect(nextWeeklyTarget(current: 1, usualPerWeek: 7, end: EndGoal.onlyWhenOut(3)), 1, reason: 'never raised');
     });
 
-    test('the diabetes team line comes before a cut of more than one a day', () {
-      expect(tellTeamBeforeCut(fromWeekly: 21, toWeekly: 16), isFalse);
-      expect(tellTeamBeforeCut(fromWeekly: 21, toWeekly: 13), isTrue);
+    test('the diabetes team line comes before a total cut of one a day or more from the usual', () {
+      expect(tellTeamBeforeCut(usualPerWeek: 21, toWeekly: 16), isFalse);
+      expect(tellTeamBeforeCut(usualPerWeek: 21, toWeekly: 13), isTrue);
+    });
+
+    test('the diabetes team line fires on the default steps: usual 28, first goal 21', () {
+      expect(firstWeeklyTarget(28), 21);
+      expect(tellTeamBeforeCut(usualPerWeek: 28, toWeekly: firstWeeklyTarget(28)), isTrue);
+      // Two smaller steps that add up to a day's drink also fire.
+      expect(tellTeamBeforeCut(usualPerWeek: 21, toWeekly: 14), isTrue);
     });
   });
 
@@ -143,6 +150,23 @@ void main() {
       expect(easeOffered(weeks: _weeks([7], goal: 5), currentGoal: 5), isFalse);
       expect(easeOffered(weeks: _weeks([7, 7], goal: 5, celebrating: {1: 3}), currentGoal: 5), isFalse);
     });
+
+    test('ease is not offered right after an advance: weeks on the earlier step do not count', () {
+      final weeks = [
+        ..._weeks([15, 15], goal: 16),
+      ];
+      expect(easeOffered(weeks: weeks, currentGoal: 12), isFalse);
+      final oneOnNew = [
+        ...weeks,
+        ..._weeks([14], goal: 12),
+      ];
+      expect(easeOffered(weeks: oneOnNew, currentGoal: 12), isFalse);
+      final twoOnNew = [
+        ...weeks,
+        ..._weeks([14, 13], goal: 12),
+      ];
+      expect(easeOffered(weeks: twoOnNew, currentGoal: 12), isTrue);
+    });
   });
 
   group('days at or under the goal this month (H S1; 0012 row 6)', () {
@@ -158,17 +182,52 @@ void main() {
         DateTime.utc(2026, 10, 19): 3,
         DateTime.utc(2026, 10, 21): 0,
       };
-      expect(daysAtOrUnderThisMonth(counts: counts, weeklyGoal: 16, today: today), 3);
+      final started = DateTime.utc(2026, 9, 20);
+      // 1–20 October: 20 days, of which 2, 15 and 19 October are over 16 / 7.
+      expect(daysAtOrUnderThisMonth(counts: counts, weeklyGoal: 16, startedOn: started, today: today), 17);
       expect(
-        daysAtOrUnderThisMonth(counts: counts, weeklyGoal: 16, today: today, celebrations: {DateTime.utc(2026, 10, 1)}),
-        2,
+        daysAtOrUnderThisMonth(
+          counts: counts,
+          weeklyGoal: 16,
+          startedOn: started,
+          today: today,
+          celebrations: {DateTime.utc(2026, 10, 1)},
+        ),
+        16,
       );
       // A heavy day later in the month does not take earlier days away.
       expect(
-        daysAtOrUnderThisMonth(counts: {...counts, DateTime.utc(2026, 10, 20): 30}, weeklyGoal: 16, today: today),
-        3,
+        daysAtOrUnderThisMonth(
+          counts: {...counts, DateTime.utc(2026, 10, 20): 30},
+          weeklyGoal: 16,
+          startedOn: started,
+          today: today,
+        ),
+        16,
       );
-      expect(daysAtOrUnderThisMonth(counts: counts, weeklyGoal: 16, today: DateTime.utc(2026, 11, 1)), 0);
+      expect(
+        daysAtOrUnderThisMonth(counts: counts, weeklyGoal: 16, startedOn: started, today: DateTime.utc(2026, 11, 1)),
+        1,
+        reason: 'a new month starts again from its first day',
+      );
+    });
+
+    test('a day with no tap counts as 0, from the day the goal started', () {
+      final events = [
+        CountedEvent(date: DateTime.utc(2026, 10, 12), minute: 600, count: 5),
+        CountedEvent(date: DateTime.utc(2026, 10, 13), minute: 600),
+      ];
+      final counts = dailyCounts(events);
+      expect(
+        daysAtOrUnderThisMonth(
+          counts: counts,
+          weeklyGoal: 16,
+          startedOn: DateTime.utc(2026, 10, 10),
+          today: DateTime.utc(2026, 10, 14),
+        ),
+        4,
+        reason: '10, 11, 13 and 14 October; 12 October had 5',
+      );
     });
   });
 
@@ -268,12 +327,55 @@ void main() {
       };
       expect(caffeineWeekMet(goal: goal, start: _start, days: late, celebrations: const {}), isFalse);
       expect(caffeineWeekMet(goal: goal, start: _start, days: late, celebrations: {_day(3)}), isTrue);
-      expect(caffeineWeekMet(goal: goal, start: _start, days: late, celebrations: const {}, cutOff: 16 * 60), isTrue);
+      expect(
+        caffeineWeekMet(goal: goal, start: _start, days: late, celebrations: const {}, bedtimeMinute: 60),
+        isTrue,
+        reason: 'bedtime 01:00: the cut-off is 16:00',
+      );
       final tea = {
         ...ok,
         _day(2): const [DrinkAt(CaffeineDrink.greenTea, minute: 17 * 60)],
       };
       expect(caffeineWeekMet(goal: goal, start: _start, days: tea, celebrations: const {}), isFalse);
+    });
+
+    test('a bedtime after midnight: a drink between midnight and bedtime is after the cut-off', () {
+      const goal = CaffeineEndGoal.noneAfterLunch();
+      final night = week(
+        (k) => [
+          ...filters([8]),
+          if (k == 2) const DrinkAt(CaffeineDrink.cola, minute: 30),
+        ],
+      );
+      expect(
+        caffeineWeekMet(goal: goal, start: _start, days: night, celebrations: const {}, bedtimeMinute: 60),
+        isFalse,
+      );
+      expect(afterCutOff(30, bedtimeMinute: 60), isTrue);
+      expect(afterCutOff(15 * 60, bedtimeMinute: 60), isFalse);
+      expect(afterCutOff(7 * 60), isFalse, reason: 'the morning cup with the default 23:00');
+      expect(afterCutOff(14 * 60), isTrue);
+      expect(afterCutOff(23 * 60 + 30), isTrue);
+    });
+
+    test('less caffeine overall: instant coffee (no sourced mg) is never judged as met', () {
+      final instant = week((k) => const [DrinkAt(CaffeineDrink.instantCoffee, minute: 480)]);
+      expect(
+        caffeineWeekMet(goal: CaffeineEndGoal.lessCaffeine(50), start: _start, days: instant, celebrations: const {}),
+        isNull,
+      );
+      final over = week(
+        (k) => [
+          ...filters([8, 10, 12]),
+          const DrinkAt(CaffeineDrink.instantCoffee, minute: 900),
+        ],
+      );
+      expect(
+        caffeineWeekMet(goal: CaffeineEndGoal.lessCaffeine(200), start: _start, days: over, celebrations: const {}),
+        isFalse,
+        reason: 'the known mg alone is already over',
+      );
+      expect(caffeineReached([true, true, true, null]), isFalse);
     });
 
     test('coffee-free: no coffee on any day', () {
@@ -326,10 +428,15 @@ void main() {
       );
     });
 
-    test('nothing eaten earlier that day is not judged', () {
+    test('nothing eaten earlier that day: the gap counts from 07:00', () {
       expect(
         regularEatingAnchorFirst(sweetMoments: [DateTime(2026, 10, 5, 9)], eatingTimes: [DateTime(2026, 10, 4, 20)]),
         isFalse,
+      );
+      expect(
+        regularEatingAnchorFirst(sweetMoments: [DateTime(2026, 10, 5, 15)], eatingTimes: [DateTime(2026, 10, 4, 20)]),
+        isTrue,
+        reason: 'no breakfast or lunch, a sweet at 15:00',
       );
     });
   });
@@ -353,10 +460,26 @@ void main() {
       expect(nextFastFoodStep(FastFoodStep.ownCeiling), isNull);
     });
 
-    test('week-4 review: "one fewer" never met offers better order', () {
+    test('week-4 review: "one fewer" not met by the advance rule offers better order', () {
       expect(betterOrderAtReview(_weeks([3, 3, 3, 3], goal: 2)), isTrue);
-      expect(betterOrderAtReview(_weeks([3, 2, 3, 3], goal: 2)), isFalse);
+      expect(betterOrderAtReview(_weeks([3, 2, 3, 3], goal: 2)), isTrue, reason: 'met in 1 of 4');
+      expect(betterOrderAtReview(_weeks([2, 2, 3, 3], goal: 2)), isTrue, reason: 'met in 2 of 4');
+      expect(betterOrderAtReview(_weeks([2, 2, 2, 3], goal: 2)), isFalse, reason: 'the advance offer comes instead');
       expect(betterOrderAtReview(_weeks([3, 3, 3], goal: 2)), isFalse);
+    });
+
+    test('at week 4 every person gets the advance offer or the better-order offer', () {
+      for (final counts in [
+        [3, 3, 3, 3],
+        [2, 3, 3, 3],
+        [2, 2, 3, 3],
+        [2, 2, 2, 3],
+        [2, 2, 2, 2],
+      ]) {
+        final weeks = _weeks(counts, goal: 2);
+        final advance = advanceOffered(weeks: weeks, currentGoal: 2, weeksOnStep: 4);
+        expect(advance != betterOrderAtReview(weeks), isTrue, reason: '$counts');
+      }
     });
   });
 
@@ -372,6 +495,20 @@ void main() {
       expect(
         cueInsight(events: events, startedOn: _start, today: _day(14)),
         const CueInsight(fromMinute: 14 * 60, toMinute: 16 * 60, cue: CueChip.atWork),
+      );
+    });
+
+    test('events are weighted by their count, and only the last 14 days are read', () {
+      final events = [
+        CountedEvent(date: _day(15), minute: 9 * 60, count: 3),
+        CountedEvent(date: _day(16), minute: 15 * 60),
+        CountedEvent(date: _day(17), minute: 15 * 60),
+        // Old events, more than 14 days before today, are not read.
+        for (var k = 0; k < 5; k++) CountedEvent(date: _day(k), minute: 15 * 60),
+      ];
+      expect(
+        cueInsight(events: events, startedOn: _start, today: _day(20)),
+        const CueInsight(fromMinute: 8 * 60, toMinute: 10 * 60),
       );
     });
 

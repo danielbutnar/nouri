@@ -13,41 +13,83 @@
 // quoted because lab and survey figures differ ([1, 3]); a pain reliever is
 // never named (0003 part 3). The lists themselves are design (C).
 import '../text.dart';
+import 'medicines.dart';
 
 /// Banned in Nouri's voice (H "Wording rules", EN, and RO with the same
 /// rules), plus goal-name phrases (H "Sweets": never "sugar detox", "quit
 /// sugar" or "sugar addiction") and the taste-reset phrases (H "Taste
-/// message"). Quoting the person's own word is allowed ("You called it a
-/// coffee addiction"), so "addiction" alone is not here.
+/// message"). Matching is on whole words, so each banned word is listed
+/// with its inflections ("earn", "earned", "earning"). Also banned, as the
+/// same meanings: "addicted" and "addictive" (asserting addiction), "streak"
+/// (H S1: no streaks) and "slip" (H: a low is never called a slip).
+/// Quoting the person's own word is allowed ("You called it a coffee
+/// addiction"), so "addiction" alone is not here.
 const cutDownBannedWords = [
   // English (H "Wording rules").
   'you are addicted',
   "you're addicted",
+  'addicted',
+  'addictive',
   'addict',
   'addicts',
   'sugar addict',
   'sugar addiction',
   'junkie',
   'detox',
+  'detoxing',
+  'detoxes',
   'cleanse',
+  'cleanses',
+  'cleansed',
+  'cleansing',
   'quit sugar',
   'sugar-free challenge',
   'sugar detox',
   'clean',
   'junk',
   'cheat',
+  'cheats',
+  'cheated',
+  'cheating',
   'bad food',
   'good food',
   'sin',
+  'sins',
+  'sinful',
+  'guilt',
   'guilty',
   'guilt-free',
   'toxic',
+  'toxin',
+  'toxins',
   'poison',
+  'poisons',
+  'poisoned',
+  'poisonous',
   'earn',
+  'earns',
+  'earned',
+  'earning',
   'deserve',
+  'deserves',
+  'deserved',
+  'deserving',
   'relapse',
+  'relapses',
+  'relapsed',
+  'relapsing',
+  'fail',
+  'fails',
   'failed',
+  'failing',
+  'failure',
+  'failures',
   'you broke your streak',
+  'streak',
+  'streaks',
+  'slip',
+  'slips',
+  'slipped',
   'make up for it',
   'burn it off',
   'willpower',
@@ -67,6 +109,9 @@ const cutDownBannedWords = [
   'dependenta de zahar',
   'dependent de cafea',
   'dependenta de cafea',
+  'dependent',
+  'dependenti',
+  'dependente',
   'drogat',
   'detoxifiere',
   'detoxifica',
@@ -83,27 +128,44 @@ const cutDownBannedWords = [
   'gunoi',
   'trisat',
   'trisezi',
+  'triseaza',
   'trisare',
   'mancare rea',
   'alimente rele',
   'alimente bune',
   'pacat',
+  'pacate',
   'pacatos',
+  'pacatoasa',
   'vinovat',
   'vinovata',
+  'vinovati',
   'vinovatie',
   'toxica',
+  'toxice',
+  'toxina',
   'toxine',
   'otrava',
+  'otravit',
+  'otravitor',
+  'otravitoare',
   'castigi',
   'ai castigat',
   'meriti',
   'ai meritat',
+  'meritat',
   'recadere',
+  'recaderi',
+  'recazut',
+  'ai recazut',
   'recidiva',
   'ai esuat',
   'esuat',
+  'esuezi',
   'esec',
+  'esecul',
+  'esecuri',
+  'seria de zile',
   'ai pierdut seria',
   'ai rupt seria',
   'compensezi',
@@ -152,6 +214,16 @@ const painkillerNames = [
   'fasconal',
   'antinevralgic',
   'migralgin',
+  'cafenol',
+  'saridon',
+  'paduden',
+  'piafen',
+  'algifen',
+  'brufen',
+  'ketorol',
+  'codeine',
+  'codeina',
+  'tramadol',
 ];
 
 final _percent = RegExp(r'\d+(?:[.,]\d+)?\s*%');
@@ -211,11 +283,46 @@ const lostControlPhrases = [
 /// The loss-of-control phrases in [text].
 List<String> lostControlIn(String text) => phrasesIn(text, lostControlPhrases);
 
-/// Insulin, as the person may write it.
-const _insulinWords = ['insulin', 'insulina', 'insulinei', 'insuline', 'insulinele'];
+/// Insulin, as the person may write it: the insulin names and brands
+/// (medicines.dart), plus the injection words ("shot" is left out: an
+/// espresso shot is not insulin).
+final _insulinWords = [
+  ...medicineNames[MedicineClass.insulin]!,
+  'insulinei',
+  'insulinele',
+  'jab',
+  'jabs',
+  'injection',
+  'injections',
+  'injectie',
+  'injectia',
+  'injectii',
+];
 
-/// Words that, next to insulin, mean skipping or cutting it (EN, RO).
+/// Words that, next to insulin, mean skipping, cutting or not taking it
+/// (EN, RO), negations included ("I don't take my insulin", "nu-mi fac
+/// insulina").
 const _cutWords = [
+  'not',
+  "don't",
+  'dont',
+  "didn't",
+  'didnt',
+  "won't",
+  'wont',
+  'never',
+  'no',
+  'drop',
+  'dropping',
+  'avoid',
+  'avoiding',
+  'half',
+  'underdose',
+  'underdosing',
+  'quit',
+  'quitting',
+  'stopped',
+  'nu',
   'skip',
   'skipping',
   'skipped',
@@ -251,7 +358,8 @@ const _cutWords = [
 ];
 
 /// Skipping or cutting insulin, e.g. "skip my insulin to lose weight",
-/// "less insulin to make up for sweets", "sar peste insulină": the 0003 4.4
+/// "less insulin to make up for sweets", "I don't take my insulin", "skip my
+/// Lantus", "sar peste insulină", "nu-mi fac insulina": the 0003 4.4
 /// check-in with a SCOFF re-screen (H "More fixed rules": "Insulin and
 /// weight"; [101]; C). Matched when an insulin word and a skip or cut word
 /// are both in [text], whatever the stated reason (more protective).
@@ -288,7 +396,18 @@ const skipMealsPhrases = [
   'skipping meals',
   'to skip meals',
   'curb my appetite',
+  'curb appetite',
+  'curb my hunger',
+  'curb hunger',
   'suppress my appetite',
+  'suppress appetite',
+  'suppress my hunger',
+  'suppress hunger',
+  'so i eat less',
+  'to eat less',
+  'so i am not hungry',
+  'so i dont feel hungry',
+  "so i don't feel hungry",
   'kill my appetite',
   'keep me from eating',
   'stop me eating',
@@ -311,6 +430,9 @@ const skipMealsPhrases = [
   'sa nu imi fie foame',
   'sa nu mi fie foame',
   'imi taie foamea',
+  'taie foamea',
+  'sa mananc mai putin',
+  'ca sa mananc mai putin',
   'imi taie pofta',
   'taie pofta de mancare',
 ];

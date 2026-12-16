@@ -125,6 +125,17 @@ void main() {
       expect(holdPreselected(HeadacheAnswer.hard, noDefaultHold: true), isFalse);
       expect(holdPreselected(HeadacheAnswer.aBit, noDefaultHold: false), isFalse);
     });
+
+    test('nor after a yes to the birth question, and the text then speaks of after birth', () {
+      expect(holdPreselected(HeadacheAnswer.hard, noDefaultHold: false, gaveBirthRecently: true), isFalse);
+      const pregnant = Profile(sex: Sex.female, pregnancy: Pregnancy.pregnant);
+      const feeding = Profile(sex: Sex.female, pregnancy: Pregnancy.breastfeeding);
+      const other = Profile(sex: Sex.female);
+      expect(pregnancyOrPostpartumHeadacheText(pregnant), pregnancyHeadacheText);
+      expect(pregnancyOrPostpartumHeadacheText(feeding), postpartumHeadacheText);
+      expect(pregnancyOrPostpartumHeadacheText(other), postpartumHeadacheText);
+      expect(postpartumHeadacheText, isNot(contains('pregnancy')));
+    });
   });
 
   group('when the check-in runs', () {
@@ -150,12 +161,32 @@ void main() {
       expect(due(3), isNull);
     });
 
-    test('a day-7 follow-up after a bit, hard or very bad', () {
-      expect(due(7, answered: true, discomfort: true), HeadacheCheckInDue.followUp);
+    test('a follow-up from day 8 (more than 7 days) after a bit, hard or very bad', () {
+      expect(due(8, answered: true, discomfort: true), HeadacheCheckInDue.followUp);
       expect(due(9, answered: true, discomfort: true), HeadacheCheckInDue.followUp);
-      expect(due(7, answered: true), isNull);
-      expect(due(8, answered: true, discomfort: true, followUpDone: true), isNull);
+      expect(due(7, answered: true, discomfort: true), isNull);
+      expect(due(8, answered: true), isNull);
+      expect(due(9, answered: true, discomfort: true, followUpDone: true), isNull);
       expect(due(6, answered: true, discomfort: true), isNull);
+    });
+
+    test('the scheduled follow-up can reach level 1 ("talk to your GP")', () {
+      for (var day = 3; day <= 14; day++) {
+        if (due(day, answered: true, discomfort: true) != HeadacheCheckInDue.followUp) continue;
+        expect(
+          headacheLevel(
+            answer: HeadacheAnswer.hard,
+            pregnantOrPostpartum: false,
+            maoi: false,
+            lithium: false,
+            age: 30,
+            daysSinceLastStep: day,
+          ),
+          1,
+          reason: 'day $day',
+        );
+      }
+      expect(due(8, answered: true, discomfort: true), HeadacheCheckInDue.followUp);
     });
 
     test('none once the caffeine goal is reached', () {
@@ -165,7 +196,7 @@ void main() {
   });
 
   test('the fixed texts never name a pain reliever or a percentage', () {
-    for (final text in [pregnancyHeadacheText, pregnancyReliefText, lithiumShakingText]) {
+    for (final text in [pregnancyHeadacheText, postpartumHeadacheText, pregnancyReliefText, lithiumShakingText]) {
       expect(bannedIn(text), isEmpty, reason: text);
     }
     expect(pregnancyHeadacheText, startsWith('A headache in pregnancy should be checked.'));

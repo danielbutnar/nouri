@@ -27,11 +27,19 @@ String foldText(String text) {
 
 /// The words of [text], folded ([foldText]), in order. Anything that is not
 /// a letter or an apostrophe splits words, so "don't" stays one word and
-/// "m-am" is two.
+/// "m-am" is two. Quote marks around a word and a possessive "'s" are
+/// dropped, so "'detox'" reads as "detox" and "insulin's" as "insulin".
 List<String> wordsIn(String text) => [
-  for (final word in foldText(text).split(RegExp(r"[^a-z']+")))
-    if (word.isNotEmpty) word,
+  for (final raw in foldText(text).split(RegExp(r"[^a-z']+")))
+    if (_bare(raw) case final word when word.isNotEmpty) word,
 ];
+
+final _edgeQuotes = RegExp(r"^'+|'+$");
+
+String _bare(String word) {
+  final bare = word.replaceAll(_edgeQuotes, '');
+  return bare.endsWith("'s") ? bare.substring(0, bare.length - 2) : bare;
+}
 
 /// The [phrases] that occur in [text] as whole words, in the order the
 /// phrases are given. A phrase is folded and split like [text], so it may
