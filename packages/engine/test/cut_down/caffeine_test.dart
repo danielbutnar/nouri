@@ -422,4 +422,42 @@ void main() {
       expect(suddenRise({today: 300.0}, today), isFalse);
     });
   });
+
+  group('targets, thresholds and the week on a step (H "Goal structure", "Limits")', () {
+    test('the suggested mg target: half the start to 10 mg, within the limit', () {
+      expect(suggestedCaffeineEndMg(360, limitMg: adultDailyLimitMg), 180);
+      expect(suggestedCaffeineEndMg(1000, limitMg: adultDailyLimitMg), 400);
+      expect(suggestedCaffeineEndMg(10, limitMg: adultDailyLimitMg), caffeineTargetStepMg);
+      expect(suggestedCaffeineEndMg(360, limitMg: adultDailyLimitMg, tryingToConceive: true), pregnancyDailyLimitMg);
+      expect(caffeineTargetWithin(500, 200), 200);
+      expect(caffeineTargetWithin(0, 200), caffeineTargetStepMg);
+    });
+
+    test('the cups target: one fewer, at least 1', () {
+      expect(suggestedCupsTarget(4), 3);
+      expect(suggestedCupsTarget(1), 1);
+      expect(suggestedCupsTarget(0), 1);
+    });
+
+    test('quarter steps only over 400 mg', () {
+      expect(quarterStepsOffered(400), isFalse);
+      expect(quarterStepsOffered(401), isTrue);
+    });
+
+    test('over the limit, and at once over the single dose', () {
+      expect(overDailyLimit(200, 200), isFalse);
+      expect(overDailyLimit(201, 200), isTrue);
+      expect(overSingleDose(null), isFalse);
+      expect(overSingleDose(160), isFalse);
+      expect(overSingleDose(200), isTrue);
+    });
+
+    test('a week on each step before the next', () {
+      final start = DateTime.utc(2026, 12, 1);
+      expect(caffeineStepReady(since: start, today: addDays(start, 6)), isFalse);
+      expect(caffeineStepReady(since: start, today: addDays(start, 7)), isTrue);
+      expect(suddenRiseDays(start), hasLength(8));
+      expect(suddenRiseDays(start).last, addDays(start, -7));
+    });
+  });
 }

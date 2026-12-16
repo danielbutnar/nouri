@@ -40,13 +40,15 @@ String countNoun(CutDownKind kind) => switch (kind) {
 };
 
 /// How a gated form works, said kindly and with no reason asked (design
-/// "Screens"). Null for the full goal.
-String? formLine(CutDownForm form) => switch (form) {
+/// "Screens"). Null for the full goal. Without [mgShown] no mg are named
+/// (H "Progress feedback").
+String? formLine(CutDownForm form, {required bool mgShown}) => switch (form) {
   CutDownForm.full => null,
   CutDownForm.swapFirst => 'For now this goal starts with swaps.',
   CutDownForm.addAndSwap => 'For you this goal is about adding and swapping, without counting.',
   CutDownForm.cupsOnly => 'Counted in cups and times of day.',
-  CutDownForm.fixedLimit => 'A steady limit of about 200 mg a day, rather than steps.',
+  CutDownForm.fixedLimit =>
+    mgShown ? 'A steady limit of about 200 mg a day, rather than steps.' : 'A steady daily limit, rather than steps.',
   CutDownForm.waitsForDoctor => 'This one starts once your doctor knows.',
   CutDownForm.paused => 'Counting is paused for now.',
 };
@@ -123,16 +125,22 @@ String reflection(CutDownKind kind) => switch (kind) {
   CutDownKind.fastFood => "It sounds like ordering in is hard to cut back. That's very common, and small changes work.",
 };
 
-/// The person's own word quoted, never asserted (H "Wording rules").
+/// The person's own word quoted, never asserted, and an offer, not a
+/// command (H "Wording rules"; 0012 section 5).
 String quotedWord(CutDownKind kind) =>
     'You called it an addiction. Whatever we call it, you want fewer ${countNoun(kind)}. '
-    "Let's see where they happen.";
+    'Want to see where they happen?';
 
-/// After loss-of-control words (H "Wording rules": routed, not only
-/// reflected). The binge-eating screen is not in Nouri yet.
+/// After nothing typed in "In your words": no reflection of words the
+/// person never said (MI spirit, 03 S7).
+const reflectionSkippedLine = 'No words needed. The next questions are enough to start.';
+
+/// After loss-of-control words about eating (H "Wording rules": routed, not
+/// only reflected). The binge-eating screen is not in Nouri yet. Not for
+/// caffeine, which is not about eating; "starts with swaps" is said only
+/// where the form is swap-first (formLine).
 const lostControlLine =
-    "It sounds like eating sometimes feels out of control. That's common and treatable, and a GP can help. "
-    'Nouri starts this goal with swaps.';
+    "It sounds like eating sometimes feels out of control. That's common and treatable, and a GP can help.";
 
 /// The interim 0003 part 4.4 check-in (design rule 9) after words about
 /// coffee or drinks to eat less, or "appetite or weight" as the why.
@@ -178,8 +186,9 @@ String whyLabel(CaffeineWhy why) => switch (why) {
 
 const notesTitle = 'Before you start';
 
-/// The information lines from H "Who gets what".
-String noteLine(CutDownNote note) => switch (note) {
+/// The information lines from H "Who gets what". Without [mgShown] no mg
+/// are named (H "Progress feedback").
+String noteLine(CutDownNote note, {required bool mgShown}) => switch (note) {
   CutDownNote.doctorFirst => doctorLine,
   CutDownNote.helpfulToCut => 'With your medicine, caffeine stays in your body longer, so less coffee may feel better.',
   CutDownNote.levothyroxineTiming => 'Keep your thyroid tablet and coffee well apart, as now, and the same with decaf.',
@@ -190,8 +199,10 @@ String noteLine(CutDownNote note) => switch (note) {
     'With your medicine, stopping smoking comes first: talk to your doctor about that change before this one.',
   CutDownNote.stimulantNote => 'If you notice your heart racing or poor sleep, tell your doctor.',
   CutDownNote.tryingToConceive =>
-    'A suggestion: end at or under about 200 mg a day, the pregnancy limit, so nothing changes if you become '
-        'pregnant.',
+    mgShown
+        ? 'A suggestion: end at or under about 200 mg a day, the pregnancy limit, so nothing changes if you become '
+              'pregnant.'
+        : 'A suggestion: end at or under the pregnancy limit, so nothing changes if you become pregnant.',
   CutDownNote.treatLowNeverCounts => 'Sugar you take to treat a low is never counted.',
   CutDownNote.tellTeamBeforeCut => tellTeamLine,
   CutDownNote.maoiHeadacheRedFlag =>
@@ -305,6 +316,8 @@ const endQuestion = 'Where would you like to end up?';
 const timesOutLabel = 'Times out a week';
 const lessLabel = 'Less';
 const moreLabel = 'More';
+const earlierLabel = 'Earlier';
+const laterLabel = 'Later';
 
 String endLabel(EndPoint point) => switch (point) {
   EndPoint.oneADay => '1 a day',
@@ -370,7 +383,7 @@ String taperWeekLine(int index, TaperWeek week, {required bool mgShown}) {
 
 const swapTitle = 'One swap to try';
 const swapNote = 'Pick one, or skip. You can change it later.';
-const decafNote = 'Decaf has a little caffeine, a few mg, which is fine for most goals.';
+const decafNote = 'Decaf has a little caffeine, which is fine for most goals.';
 
 String caffeineSwapLabel(CaffeineSwap swap) => switch (swap) {
   CaffeineSwap.halfCaf => 'Half-caf in the same cup',
@@ -479,7 +492,13 @@ List<(String, String)> planIdeas(CutDownKind kind) => switch (kind) {
 const cueTitle = 'A reminder before your moment';
 const cueLine =
     'Optional. One reminder at a time you choose, on the days you choose. You can change or remove it later.';
-const cueBudgetNote = 'On your plan days this takes the place of the dinner check-in.';
+
+/// The engine puts the cue in place of the earliest check-in in force that
+/// day (reminders.dart), so the line names none.
+const cueBudgetNote = 'On your plan days it takes the place of one check-in, so you get no extra reminders.';
+
+/// A cue time inside the quiet hours is never sent (0012).
+const cueQuietLine = 'That time is inside your quiet hours, so this one would stay quiet. Pick another time.';
 const remindMeLabel = 'Remind me';
 const cueTimeLabel = 'Time';
 const cueOffLine = 'Reminders are off in Me, so this one would stay quiet.';
@@ -565,7 +584,9 @@ String maintenanceLabel(MaintenanceMode mode) => switch (mode) {
   MaintenanceMode.stopTracking => 'Stop tracking',
 };
 
-const estimateQuestion = 'About how many this week?';
+/// The weekly estimate (H S9), with what is counted. Caffeine has none
+/// (the engine's maintenanceModes).
+String estimateQuestion(CutDownKind kind) => 'About how many ${countNoun(kind)} this week?';
 const saveLabel = 'Save';
 const estimateSavedToast = 'Saved. Thanks.';
 const driftLine = 'The last two weeks were above your goal. Want to restart at your last step?';
@@ -599,13 +620,19 @@ String caffeineToday({required double mg, required bool atLeast, required int cu
 
 String tapLabel(DrinkAt drink) => drinkLabel(drink);
 
+/// What a screen reader says for a drink pill: a tap adds one.
+String tapSemanticsLabel(DrinkAt drink) => 'Add one: ${tapLabel(drink)}';
+
 String nextChangeLine(TaperWeek week) => 'Ready for the next step? ${changeLine(week.changes.first)}.';
 
 /// The next change is bigger than a step: holding is the default (taper
 /// `overStep`; H step 4).
 const biggerChangeNote = 'It is a bigger change than a usual step, so holding is fine too.';
 const overLimitLine = "That's over your limit today. A half-caf or decaf can help tomorrow.";
-const checkInDueLine = "Any headache or tiredness? That's common in the first couple of days.";
+
+/// Neutral on purpose: nothing about withdrawal before the red flags are
+/// asked (H "Caffeine withdrawal headache").
+const checkInDueLine = 'A quick check-in after your last step.';
 const checkInLabel = 'Check in';
 const stopAllCardLine = 'You chose to stop all at once. Count what you have, if you like.';
 
@@ -627,16 +654,16 @@ const lapseBackToast = "Fine. Tomorrow's plan is the same.";
 const lapsePlanLabel = 'Add this moment to my plan';
 const lapseNothingLabel = 'Nothing now';
 const lapseNothingToast = 'OK. Nothing else to do.';
-const lapseCelebrationLabel = 'Mark today as a celebration';
 const lapseLostControlLine =
     "It sounds like eating felt out of control. That's common and treatable, and a GP can help.";
 
 // The withdrawal check-in (H "Withdrawal-aware messages"; headache.dart).
 
 const headacheTitle = 'How are you feeling?';
-const headacheSubtitle =
-    "Any headache or tiredness? That's common in the first couple of days. For most people it passes within a few "
-    'days to a week; sometimes it takes up to about 9 days.';
+
+/// Neutral on purpose: the withdrawal wording ([commonLine]) shows only
+/// after the red flags, at level 0 (H "Caffeine withdrawal headache").
+const headacheSubtitle = 'Any headache or tiredness today? Pick what fits.';
 const redFlagsEyebrow = 'A few quick questions first';
 const yesLabel = 'Yes';
 const noLabel = 'No';
@@ -668,6 +695,8 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.lithiumShaking => 'Is your shaking worse than usual?',
 };
 
+/// The one screening question after "a bit" (the engine's asksScreening).
+const screeningQuestion = 'Is anything about it new, unusual or getting worse?';
 const birthQuestion = 'Have you given birth in the last 6 weeks?';
 const painRelieversQuestion = 'Do you need a pain reliever on most days?';
 const levelTwoLine =
@@ -714,6 +743,7 @@ const cutDownFixedStrings = [
   fastFoodWordsPrompt,
   fastFoodWordsLabel,
   ...fastFoodWordIdeas,
+  reflectionSkippedLine,
   lostControlLine,
   checkInTitle,
   appetiteCheckInLine,
@@ -746,6 +776,8 @@ const cutDownFixedStrings = [
   timesOutLabel,
   lessLabel,
   moreLabel,
+  earlierLabel,
+  laterLabel,
   coffeeCupsLabel,
   mgTargetLabel,
   bedtimeLabel,
@@ -772,6 +804,7 @@ const cutDownFixedStrings = [
   cueTitle,
   cueLine,
   cueBudgetNote,
+  cueQuietLine,
   remindMeLabel,
   cueTimeLabel,
   cueOffLine,
@@ -805,7 +838,6 @@ const cutDownFixedStrings = [
   betterOrderLine,
   caffeineReachedLine,
   maintenanceQuestion,
-  estimateQuestion,
   saveLabel,
   estimateSavedToast,
   driftLine,
@@ -832,7 +864,6 @@ const cutDownFixedStrings = [
   lapsePlanLabel,
   lapseNothingLabel,
   lapseNothingToast,
-  lapseCelebrationLabel,
   lapseLostControlLine,
   headacheTitle,
   headacheSubtitle,
@@ -841,6 +872,7 @@ const cutDownFixedStrings = [
   noLabel,
   continueLabel,
   doneLabel,
+  screeningQuestion,
   birthQuestion,
   painRelieversQuestion,
   levelTwoLine,

@@ -486,3 +486,50 @@ Set<CutDownKind> energyDrinkCounts({required bool sugarFree}) => {
   CutDownKind.caffeine,
   if (!sugarFree) CutDownKind.sweetDrinks,
 };
+
+/// Days before an offer shows again after a choice: "Hold this step", "Not
+/// yet", "Go back one step", "Make it easier" or a step taken. One change a
+/// week (H "Goal structure" steps 3, 4 and 6; S2; C).
+const offerPauseDays = 7;
+
+/// The first day an offer may show again after a choice made on [today].
+DateTime nextOfferFrom(DateTime today) => addDays(today, offerPauseDays);
+
+/// Whether an offer may show on [today], with offers paused until
+/// [offerFrom] (null: not paused).
+bool offerOpenOn(DateTime? offerFrom, DateTime today) => offerFrom == null || !today.isBefore(offerFrom);
+
+/// The first day of the goal week holding [today]: weeks run from the
+/// goal's [startedOn] (H S1: weekly feedback).
+DateTime goalWeekStart({required DateTime startedOn, required DateTime today}) =>
+    addDays(startedOn, 7 * (math.max(0, daysBetween(startedOn, today)) ~/ 7));
+
+/// The first days of the full goal weeks from [startedOn] before [today],
+/// oldest first. A week is full once its 7th day has passed, so the week
+/// holding [today] is never judged (04 S4: a weekly frame).
+List<DateTime> fullWeekStarts({required DateTime startedOn, required DateTime today}) => [
+  for (var k = 0; addDays(startedOn, 7 * k + 6).isBefore(today); k++) addDays(startedOn, 7 * k),
+];
+
+/// "Make it easier" (H S2): one step back up from [current], never above
+/// the person's [usualPerWeek]. A step is [weeklyStep], or one a week for
+/// fast food (H "Less fast food"). Taken again it goes up again, never back
+/// down; at the usual it stays.
+int easierWeeklyTarget({required int current, required int usualPerWeek, bool fastFood = false}) =>
+    math.max(current, math.min(usualPerWeek, current + (fastFood ? 1 : weeklyStep(usualPerWeek))));
+
+/// The maintenance choices once reached, the default first (H S9).
+/// Caffeine has no weekly estimate: its end goals are mg, cups or a time of
+/// day, not one weekly count, so "About how many this week?" would have no
+/// unit; keep counting comes first there (C).
+List<MaintenanceMode> maintenanceModes(CutDownKind kind) => kind == CutDownKind.caffeine
+    ? const [MaintenanceMode.keepCounting, MaintenanceMode.stopTracking]
+    : const [MaintenanceMode.weeklyEstimate, MaintenanceMode.keepCounting, MaintenanceMode.stopTracking];
+
+/// Caffeine drift in maintenance: the end target not met in the last 2
+/// judged weeks in a row ([caffeineWeekMet], oldest first; null weeks are
+/// special and skipped), as [driftOffered] for counts (H S9; C).
+bool caffeineDriftOffered(List<bool?> weeksMet) {
+  final judged = weeksMet.whereType<bool>().toList();
+  return judged.length >= 2 && !judged[judged.length - 1] && !judged[judged.length - 2];
+}

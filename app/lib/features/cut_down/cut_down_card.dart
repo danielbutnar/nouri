@@ -17,6 +17,11 @@
 //   (H "Withdrawal-aware messages"; red flags first, headache_check_in.dart).
 // - A logged low on insulin or a sulfonylurea holds the step and repeats
 //   the diabetes-team line (H "Cutting sweet drinks on insulin").
+// - Celebration days only where a week is compared: not without counts and
+//   not under the pregnancy fixed limit (H "Lapses"; 04 S4).
+// - Maintenance follows the gate as it is now: where counts are not allowed
+//   any more, nothing is counted, asked or restarted (H "Who gets what",
+//   S9). Every number and window comes from the engine.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +46,8 @@ class CutDownCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final record = ref.watch(cutDownProvider);
     final goal = record.goal;
+    // A kind this build does not show is kept, not shown.
+    if (!ref.watch(hasCutDownGoalProvider)) return const SizedBox.shrink();
     if (goal == null) {
       final kept = record.maintenance;
       if (kept == null || kept.mode == MaintenanceMode.stopTracking) return const SizedBox.shrink();
@@ -56,7 +63,7 @@ class CutDownCard extends ConsumerWidget {
           if (goal.kind == CutDownKind.caffeine) _CaffeineBody(goal: goal) else _CountBody(goal: goal),
           if (goal.swap case final swap?) _Caption(swapLine(swap)),
           if (goal.environment case final idea?) _Caption(environmentLine(idea)),
-          const _CelebrationChip(),
+          _CelebrationChip(kind: goal.kind),
         ],
       ),
     );
@@ -189,7 +196,7 @@ class _CountBodyState extends ConsumerState<_CountBody> {
           _Link(rescreenLabel, onTap: () => context.push(Routes.setup(SetupStep.eatingQuestions, editing: true))),
         ],
         if (p.reached)
-          _Reached(line: reachedLine(kind, p.weeklyGoal))
+          _Reached(line: reachedLine(kind, p.weeklyGoal), kind: kind)
         else if (p.betterOrder)
           _Offer(
             line: betterOrderLine,
@@ -218,8 +225,8 @@ class _CountBodyState extends ConsumerState<_CountBody> {
             yes: easeLabel,
             no: keepLabel,
             onYes: () {
-              controller.goBackOneStep();
-              toast.show(backToast, bottom: ToastOffset.today);
+              final eased = controller.goBackOneStep();
+              toast.show(eased ? backToast : heldToast, bottom: ToastOffset.today);
             },
             onNo: controller.hold,
           ),
@@ -296,18 +303,16 @@ class _CaffeineBody extends ConsumerWidget {
           runSpacing: NouriSpace.x8,
           children: [
             for (final d in tappable)
-              NouriPill(
-                label: Text(tapLabel(d)),
-                style: NouriPillStyle.surface,
-                leadingIcon: NouriIcons.plus,
-                onPressed: () => controller.tapDrink(
+              _DrinkPill(
+                drink: d,
+                onTap: () => controller.tapDrink(
                   DrinkAt(d.drink, minute: minute, size: d.size, brew: d.brew, volumeMl: d.volumeMl),
                 ),
               ),
           ],
         ),
         if (p.todayDrinks.isNotEmpty) _Link(takeOneBackLabel, onTap: controller.untapDrink),
-        if (atOnce case final mg? when mg >= singleDoseLimitMg) NouriNote(text: atOnceLine(mg)),
+        if (atOnce case final mg? when overSingleDose(mg)) NouriNote(text: atOnceLine(mg)),
         if (minorEnergy) const NouriNote(text: minorEnergyDrinkLine),
         if (limit != null && !adult) ...[
           _Caption(
@@ -318,7 +323,7 @@ class _CaffeineBody extends ConsumerWidget {
               cupName: goal.baseline.isEmpty ? null : drinkName(goal.baseline.first.drink),
             ),
           ),
-          if (day.mg > limit.mgPerDay + 1e-9) const _Caption(overLimitLine),
+          if (overDailyLimit(day.mg, limit.mgPerDay)) const _Caption(overLimitLine),
         ],
         if (p.rise) NouriNote(text: access.maoi ? riseMaoiLine : riseCypLine),
         if (goal.stopAll)
@@ -329,7 +334,7 @@ class _CaffeineBody extends ConsumerWidget {
         ],
         if (p.checkInDue != null) ...[const NouriNote(text: checkInDueLine), _Link(checkInLabel, onTap: checkIn)],
         if (p.reached)
-          const _Reached(line: caffeineReachedLine)
+          const _Reached(line: caffeineReachedLine, kind: CutDownKind.caffeine)
         else if (p.nextOffered)
           _Offer(
             line: p.nextOverStep
@@ -377,9 +382,10 @@ class _CaffeineBody extends ConsumerWidget {
 
 /// After the end goal is reached: the person picks how to keep it (H S9).
 class _Reached extends ConsumerWidget {
-  const _Reached({required this.line});
+  const _Reached({required this.line, required this.kind});
 
   final String line;
+  final CutDownKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
@@ -392,11 +398,7 @@ class _Reached extends ConsumerWidget {
         spacing: NouriSpace.x8,
         runSpacing: NouriSpace.x8,
         children: [
-          for (final mode in [
-            MaintenanceMode.weeklyEstimate,
-            MaintenanceMode.keepCounting,
-            MaintenanceMode.stopTracking,
-          ])
+          for (final mode in maintenanceModes(kind))
             NouriChoiceChip(
               label: maintenanceLabel(mode),
               selected: false,
@@ -425,14 +427,26 @@ class _MaintenanceCardState extends ConsumerState<_MaintenanceCard> {
   @override
   Widget build(BuildContext context) {
     final m = widget.maintenance;
-    final now = ref.watch(clockProvider)();
+    final record = ref.watch(cutDownProvider);
+    final access = ref.watch(cutDownAccessProvider(m.kind));
+    // Read when the card builds (on open and on every change to Today);
+    // there is no minute tick, so the window shows from the next rebuild.
+    final now = ref.read(clockProvider)();
     final today = ref.watch(currentDateProvider);
     final minute = minuteOfDay(now);
     final controller = ref.read(cutDownProvider.notifier);
+    // The eating-disorder gate can change after a goal is reached: where a
+    // counted goal is not allowed now, nothing is counted or asked (H "Who
+    // gets what").
+    final counts = access.counts;
     final inWindow = today.weekday == reviewWeekday && minute >= reviewFromMinute && minute < reviewUntilMinute;
-    final asked = m.mode == MaintenanceMode.weeklyEstimate && inWindow && !m.estimates.containsKey(today);
-    final estimates = [for (final k in m.estimates.keys.toList()..sort()) m.estimates[k]!];
-    final drift = m.end != null && driftOffered(weeklyEstimates: estimates, end: m.end!);
+    final asked =
+        counts &&
+        m.kind != CutDownKind.caffeine &&
+        m.mode == MaintenanceMode.weeklyEstimate &&
+        inWindow &&
+        !m.estimates.containsKey(today);
+    final drift = maintenanceDrift(maintenance: m, record: record, counts: counts, today: today);
     final estimate = _estimate ?? m.end?.weekly ?? 0;
     return NouriCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
@@ -442,8 +456,9 @@ class _MaintenanceCardState extends ConsumerState<_MaintenanceCard> {
         children: [
           _Header(title: kindName(m.kind)),
           const NouriTag(maintenanceTag),
+          if (counts && m.mode == MaintenanceMode.keepCounting) _KeptCounter(maintenance: m),
           if (asked) ...[
-            const _Caption(estimateQuestion),
+            _Caption(estimateQuestion(m.kind)),
             Row(
               spacing: NouriSpace.x16,
               children: [
@@ -468,6 +483,76 @@ class _MaintenanceCardState extends ConsumerState<_MaintenanceCard> {
           if (drift) ...[const _Caption(driftLine), _Link(restartLabel, onTap: controller.restartAtLastStep)],
         ],
       ),
+    );
+  }
+}
+
+/// "Keep counting" after the goal is reached: today's count, or the
+/// drinks, and nothing more; no goal and no offers (H S9: light contact).
+class _KeptCounter extends ConsumerWidget {
+  const _KeptCounter({required this.maintenance});
+
+  final CutDownMaintenance maintenance;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final record = ref.watch(cutDownProvider);
+    final today = ref.watch(currentDateProvider);
+    final controller = ref.read(cutDownProvider.notifier);
+    if (maintenance.kind != CutDownKind.caffeine) {
+      final n = dailyCounts(record.events)[today] ?? 0;
+      return Row(
+        children: [
+          Expanded(child: Text(countToday(n), style: NouriText.title)),
+          NouriStepper(
+            value: '$n',
+            decrementLabel: takeOneBackLabel,
+            incrementLabel: addOneLabel,
+            onDecrement: n > 0 ? () => controller.count(-1) : null,
+            onIncrement: () => controller.count(1),
+          ),
+        ],
+      );
+    }
+    final drinks = drinksOn(record.taps, today);
+    final mgShown = ref.watch(cutDownNumbersProvider(CutDownKind.caffeine));
+    final day = dayCaffeine(drinks);
+    final minute = minuteOfDay(ref.read(clockProvider)());
+    final tappable = <DrinkAt>[];
+    for (final d in maintenance.baseline) {
+      if (!tappable.any((t) => t.drink == d.drink && t.brew == d.brew && t.size == d.size)) tappable.add(d);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x8,
+      children: [
+        if (drinks.isEmpty)
+          const _Caption(tapHintLine)
+        else
+          Text(
+            caffeineToday(
+              mg: day.mg,
+              atLeast: day.atLeast,
+              cups: drinks.where((d) => d.caffeinated).length,
+              mgShown: mgShown,
+            ),
+            style: NouriText.title,
+          ),
+        Wrap(
+          spacing: NouriSpace.x8,
+          runSpacing: NouriSpace.x8,
+          children: [
+            for (final d in tappable)
+              _DrinkPill(
+                drink: d,
+                onTap: () => controller.tapDrink(
+                  DrinkAt(d.drink, minute: minute, size: d.size, brew: d.brew, volumeMl: d.volumeMl),
+                ),
+              ),
+          ],
+        ),
+        if (drinks.isNotEmpty) _Link(takeOneBackLabel, onTap: controller.untapDrink),
+      ],
     );
   }
 }
@@ -499,12 +584,18 @@ class _Offer extends StatelessWidget {
   );
 }
 
-/// "Today is a celebration": left out of the week (H "Lapses").
+/// "Today is a celebration": left out of the week (H "Lapses"). Only where
+/// a week is compared: not when nothing is counted, and not under the
+/// pregnancy fixed limit, where a day left out would hide a day over 200 mg.
 class _CelebrationChip extends ConsumerWidget {
-  const _CelebrationChip();
+  const _CelebrationChip({required this.kind});
+
+  final CutDownKind kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final access = ref.watch(cutDownAccessProvider(kind));
+    if (!access.counts || access.form == CutDownForm.fixedLimit) return const SizedBox.shrink();
     final today = ref.watch(currentDateProvider);
     final on = ref.watch(cutDownProvider.select((r) => r.celebrations.contains(today)));
     return Align(
@@ -516,6 +607,30 @@ class _CelebrationChip extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A drink to tap: a screen reader hears "Add one: Filter coffee", and the
+/// tap works from there too.
+class _DrinkPill extends StatelessWidget {
+  const _DrinkPill({required this.drink, required this.onTap});
+
+  final DrinkAt drink;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tapSemanticsLabel(drink),
+    button: true,
+    container: true,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: NouriPill(
+      label: Text(tapLabel(drink)),
+      style: NouriPillStyle.surface,
+      leadingIcon: NouriIcons.plus,
+      onPressed: onTap,
+    ),
+  );
 }
 
 class _Caption extends StatelessWidget {

@@ -550,4 +550,47 @@ void main() {
       expect(countSugarInTeaByDefault, isFalse);
     });
   });
+
+  group('offer pauses, goal weeks and "make it easier" (H S2, steps 3, 4 and 6)', () {
+    test('an offer pauses a week after a choice', () {
+      expect(offerPauseDays, 7);
+      expect(nextOfferFrom(_day(3)), _day(10));
+      expect(offerOpenOn(null, _day(0)), isTrue);
+      expect(offerOpenOn(_day(10), _day(9)), isFalse);
+      expect(offerOpenOn(_day(10), _day(10)), isTrue);
+    });
+
+    test('goal weeks run from the start; only finished weeks are judged', () {
+      expect(goalWeekStart(startedOn: _day(0), today: _day(0)), _day(0));
+      expect(goalWeekStart(startedOn: _day(0), today: _day(6)), _day(0));
+      expect(goalWeekStart(startedOn: _day(0), today: _day(7)), _day(7));
+      expect(goalWeekStart(startedOn: _day(0), today: _day(20)), _day(14));
+      expect(fullWeekStarts(startedOn: _day(0), today: _day(6)), isEmpty);
+      expect(fullWeekStarts(startedOn: _day(0), today: _day(7)), [_day(0)]);
+      expect(fullWeekStarts(startedOn: _day(0), today: _day(14)), [_day(0), _day(7)]);
+    });
+
+    test('easier goes one step up, again on a second tap, never above the usual', () {
+      // Usual 21, step 5: 16 → 21 at most.
+      expect(easierWeeklyTarget(current: 11, usualPerWeek: 21), 16);
+      expect(easierWeeklyTarget(current: 16, usualPerWeek: 21), 21);
+      expect(easierWeeklyTarget(current: 21, usualPerWeek: 21), 21);
+      // At the first step it still eases, toward the usual.
+      expect(easierWeeklyTarget(current: firstWeeklyTarget(14), usualPerWeek: 14), 14);
+      // Fast food: one a week.
+      expect(easierWeeklyTarget(current: 2, usualPerWeek: 4, fastFood: true), 3);
+    });
+
+    test('caffeine keeps counting by default; the others a weekly estimate', () {
+      expect(maintenanceModes(CutDownKind.caffeine), [MaintenanceMode.keepCounting, MaintenanceMode.stopTracking]);
+      expect(maintenanceModes(CutDownKind.sweets).first, defaultMaintenance);
+    });
+
+    test('caffeine drift: two judged weeks in a row not met', () {
+      expect(caffeineDriftOffered([true, false]), isFalse);
+      expect(caffeineDriftOffered([false, false]), isTrue);
+      expect(caffeineDriftOffered([false, null, false]), isTrue);
+      expect(caffeineDriftOffered([false, true]), isFalse);
+    });
+  });
 }

@@ -7,14 +7,14 @@
 //   eating-disorder flag it must be user-initiated; gaps S2).
 // - The "lost control" chip ships with the goal: 2 tags in 14 days pause
 //   counting (H "More fixed rules"; the engine's CutDownAccess).
-// - Planned flexibility: a day can be marked a celebration and is left out
-//   of the weekly comparison (H "Lapses"; 04 S4).
+// - No celebration day here: celebration days are planned in advance (04
+//   S4; H "Lapses"), so marking one after a heavier day would erase its
+//   count. The card's chip is the place for them.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/current_date.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import 'cut_down_copy.dart';
@@ -59,8 +59,6 @@ class _CutDownLapseSheetState extends ConsumerState<CutDownLapseSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final today = ref.watch(currentDateProvider);
-    final celebrating = ref.watch(cutDownProvider.select((r) => r.celebrations.contains(today)));
     return NouriSheet(
       title: lapseTitle,
       subtitle: lapseSubtitle,
@@ -85,14 +83,6 @@ class _CutDownLapseSheetState extends ConsumerState<CutDownLapseSheet> {
           ],
         ),
         if (_lostControl) const NouriNote(text: lapseLostControlLine),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: NouriCheckChip(
-            label: lapseCelebrationLabel,
-            checked: celebrating,
-            onTap: () => ref.read(cutDownProvider.notifier).toggleCelebration(),
-          ),
-        ),
         const Eyebrow(lapseNextEyebrow),
         NouriButton(label: lapseBackLabel, expand: true, onPressed: () => _close(lapseBackToast)),
         NouriButton(

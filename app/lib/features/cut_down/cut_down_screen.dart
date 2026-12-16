@@ -75,7 +75,8 @@ class _KindCard extends ConsumerWidget {
         ? maintenanceTag
         : null;
     // Unknown medicines: setup asks one question first, so no form line yet.
-    final form = access.asksMedicineQuestion ? null : formLine(access.form);
+    final mgShown = ref.watch(cutDownNumbersProvider(kind));
+    final form = access.asksMedicineQuestion ? null : formLine(access.form, mgShown: mgShown);
     final cue = ref.watch(reminderSettingsProvider.select((s) => s.cue));
     return NouriCard(
       padding: const EdgeInsets.all(NouriSpace.x16),

@@ -789,3 +789,55 @@ bool suddenRise(Map<DateTime, double> dayMg, DateTime today) {
   final average = before.reduce((a, b) => a + b) / before.length;
   return todayMg - average >= suddenRiseMg - 1e-9;
 }
+
+/// The days [suddenRise] reads: [today] and the 7 days before it, newest
+/// first.
+List<DateTime> suddenRiseDays(DateTime today) => [for (var k = 0; k <= 7; k++) addDays(today, -k)];
+
+/// Over the day's [limitMg] (pregnancy, breastfeeding, under 18; H
+/// "Limits"). The tolerance keeps a day exactly at the limit under it.
+bool overDailyLimit(double mg, double limitMg) => mg > limitMg + 1e-9;
+
+/// Energy drinks at once at or over EFSA's single-dose level for adults,
+/// 200 mg ([energyDrinksAtOnceMg]; H "Energy drinks"; EFSA [9]).
+bool overSingleDose(double? mgAtOnce) => mgAtOnce != null && mgAtOnce >= singleDoseLimitMg - 1e-9;
+
+/// Days on each step, and on the baseline, before the next is offered: one
+/// change a week (H "Goal structure" steps 3 and 4; C).
+const daysOnCaffeineStep = 7;
+
+/// Whether the next taper step may be offered on [today], [since] the last
+/// step (or the start, before any step).
+bool caffeineStepReady({required DateTime since, required DateTime today}) =>
+    daysBetween(since, today) >= daysOnCaffeineStep;
+
+/// "Bigger steps, a quarter of the start" is offered only from a start over
+/// 400 mg a day (H "Goal structure" step 4; [taperStepMg] ignores it
+/// otherwise).
+bool quarterStepsOffered(double startMg) => startMg > adultDailyLimitMg;
+
+/// The "Less caffeine overall" target moves in steps of this many mg, and
+/// never under it (C).
+const caffeineTargetStepMg = 10.0;
+
+/// [mg] as an end target: at least [caffeineTargetStepMg], at or under
+/// [limitMg] (H step 8: at or under the limit, never pushed to zero).
+double caffeineTargetWithin(double mg, double limitMg) =>
+    math.max(caffeineTargetStepMg, math.min(mg, math.max(caffeineTargetStepMg, limitMg)));
+
+/// A starting point for the person's own "Less caffeine overall" number,
+/// which they then set (H step 8): half the start, rounded to 10 mg (C), at
+/// or under [limitMg]; when trying to conceive, the pregnancy limit, so
+/// nothing changes if they become pregnant (H "Who gets what").
+double suggestedCaffeineEndMg(double startMg, {required double limitMg, bool tryingToConceive = false}) =>
+    caffeineTargetWithin(
+      tryingToConceive ? pregnancyDailyLimitMg : (startMg / 2 / caffeineTargetStepMg).round() * caffeineTargetStepMg,
+      limitMg,
+    );
+
+/// The most coffee cups a "Less coffee" target can be set to (C).
+const maxCupsTarget = 12;
+
+/// A starting point for the "Less coffee" target: one cup fewer a day than
+/// the usual (H step 4: about one cup less a day; C), at least 1.
+int suggestedCupsTarget(int usualCups) => math.max(1, usualCups - 1);

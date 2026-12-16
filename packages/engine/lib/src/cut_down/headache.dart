@@ -12,6 +12,7 @@
 //
 // Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
 // 1 = talk to your GP; 0 = ordinary withdrawal wording may follow.
+import '../plan.dart' show daysBetween;
 import '../profile/profile.dart';
 
 /// The check-in answer (H "Withdrawal-aware messages").
@@ -147,27 +148,49 @@ int headacheLevel({
 
 const _lithiumFlags = {RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking};
 
-/// The questions to ask after "very bad or unusual", or (for lithium) at
-/// every check-in, in order: level 3, level 2, cancer, birth (H; design).
-/// "Have you given birth in the last 6 weeks?" is asked unless the profile's
-/// sex is male; its answer is passed back as `gaveBirthRecently`.
-List<RedFlag> redFlagQuestions({required HeadacheAnswer answer, required bool lithium, required bool pregnancyAsked}) =>
-    [
-      if (lithium) ...[RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking],
-      if (answer == HeadacheAnswer.veryBad) ...[
-        RedFlag.thunderclap,
-        RedFlag.feverStiffNeckOrRash,
-        RedFlag.confusionOrFainting,
-        RedFlag.neurologicalSigns,
-        RedFlag.headInjury,
-        if (pregnancyAsked) RedFlag.pregnancySigns,
-        RedFlag.coughStrainOrPosture,
-        RedFlag.worseDayByDay,
-        RedFlag.newKind,
-        RedFlag.painfulRedEye,
-        RedFlag.cancerOrWeakImmunity,
-      ],
-    ];
+/// The questions to ask, in order: level 3, level 2, cancer, birth (H;
+/// design). Red flags are checked before any withdrawal message (H
+/// "Caffeine withdrawal headache"), so the full list follows "hard" and
+/// "very bad or unusual", and "a bit" when the one screening question
+/// ([asksScreening]) was answered yes, [unusual]. On lithium the lithium
+/// questions come at every check-in. "Have you given birth in the last 6
+/// weeks?" is asked unless the profile's sex is male; its answer is passed
+/// back as `gaveBirthRecently`.
+List<RedFlag> redFlagQuestions({
+  required HeadacheAnswer answer,
+  required bool lithium,
+  required bool pregnancyAsked,
+  bool unusual = false,
+}) => [
+  if (lithium) ...[RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking],
+  if (answer == HeadacheAnswer.hard ||
+      answer == HeadacheAnswer.veryBad ||
+      (answer == HeadacheAnswer.aBit && unusual)) ...[
+    RedFlag.thunderclap,
+    RedFlag.feverStiffNeckOrRash,
+    RedFlag.confusionOrFainting,
+    RedFlag.neurologicalSigns,
+    RedFlag.headInjury,
+    if (pregnancyAsked) RedFlag.pregnancySigns,
+    RedFlag.coughStrainOrPosture,
+    RedFlag.worseDayByDay,
+    RedFlag.newKind,
+    RedFlag.painfulRedEye,
+    RedFlag.cancerOrWeakImmunity,
+  ],
+];
+
+/// "A bit" gets one screening question first ("Is anything about it new,
+/// unusual or getting worse?"); a yes opens the full red-flag list (C: a
+/// mild headache is not asked eleven questions, but none is explained as
+/// withdrawal unasked).
+bool asksScreening(HeadacheAnswer answer) => answer == HeadacheAnswer.aBit;
+
+/// Days since the last caffeine step, for [headacheLevel]: from [stepOn],
+/// or from the goal's [startedOn] before any step, so a headache that lasts
+/// still reaches level 1 (more protective).
+int daysSinceCaffeineStep({DateTime? stepOn, required DateTime startedOn, required DateTime today}) =>
+    daysBetween(stepOn ?? startedOn, today);
 
 /// Whether to ask "Have you given birth in the last 6 weeks?": unless the
 /// profile's sex is male (design).

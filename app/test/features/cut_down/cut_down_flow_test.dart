@@ -19,6 +19,7 @@ import 'package:nouri/features/cut_down/cut_down_card.dart';
 import 'package:nouri/features/cut_down/cut_down_copy.dart';
 import 'package:nouri/features/cut_down/cut_down_flags.dart';
 import 'package:nouri/features/cut_down/cut_down_state.dart';
+import 'package:nouri/features/cut_down/lapse_sheet.dart';
 import 'package:nouri/features/habits/habit_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
@@ -191,7 +192,7 @@ void main() {
       await next(tester);
       // The binge-eating screen does not exist: swaps first.
       expect(find.text(notesTitle), findsOneWidget);
-      expect(find.text(formLine(CutDownForm.swapFirst)!), findsOneWidget);
+      expect(find.text(formLine(CutDownForm.swapFirst, mgShown: true)!), findsOneWidget);
       await next(tester);
       await tap(tester, find.bySemanticsLabel(moreLabel)); // 3 a day
       await next(tester);
@@ -305,7 +306,7 @@ void main() {
         completedOn: today,
       );
       final app = await open(tester, Routes.cutDown, store: storeFor(profile: profile));
-      expect(find.text(formLine(CutDownForm.cupsOnly)!), findsOneWidget);
+      expect(find.text(formLine(CutDownForm.cupsOnly, mgShown: true)!), findsOneWidget);
       await tap(tester, find.text(startLabel));
       await next(tester);
       await next(tester);
@@ -332,7 +333,7 @@ void main() {
         cutDown: allKinds,
         store: storeFor(profile: profile),
       );
-      expect(find.text(formLine(CutDownForm.addAndSwap)!, skipOffstage: false), findsWidgets);
+      expect(find.text(formLine(CutDownForm.addAndSwap, mgShown: true)!, skipOffstage: false), findsWidgets);
       expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).counts, isFalse);
     });
 
@@ -340,7 +341,26 @@ void main() {
       await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
       await tester.enterText(find.byType(EditableText), "I can't stop once I start");
       await next(tester);
-      expect(find.text(lostControlLine), findsOneWidget);
+      // Sweets start swap-first (no binge-eating screen yet), so the line
+      // says so; never for caffeine, which is not about eating.
+      expect(find.text('$lostControlLine ${formLine(CutDownForm.swapFirst, mgShown: false)}'), findsOneWidget);
+    });
+
+    testWidgets('caffeine: no loss-of-control line about eating, and no reflection of words never said', (
+      tester,
+    ) async {
+      await open(tester, Routes.cutDownKind(CutDownKind.caffeine), store: storeFor(profile: knownMedicines()));
+      await next(tester);
+      expect(find.text(reflectionSkippedLine), findsOneWidget);
+      expect(find.text(reflection(CutDownKind.caffeine)), findsNothing);
+    });
+
+    testWidgets("caffeine: \"I can't stop\" gets the reflection, not the eating line", (tester) async {
+      await open(tester, Routes.cutDownKind(CutDownKind.caffeine), store: storeFor(profile: knownMedicines()));
+      await tester.enterText(find.byType(EditableText), "I can't stop drinking coffee");
+      await next(tester);
+      expect(find.text(reflection(CutDownKind.caffeine)), findsOneWidget);
+      expect(find.textContaining(lostControlLine), findsNothing);
     });
 
     testWidgets('insulin words open the check-in with the eating questions', (tester) async {
@@ -571,7 +591,7 @@ void main() {
       expect(app.read(cutDownProvider).goal!.weeklyGoal, 7);
     });
 
-    testWidgets('the lapse sheet: kind words, the lost-control chip, a celebration', (tester) async {
+    testWidgets('the lapse sheet: kind words, the lost-control chip, no celebration after the fact', (tester) async {
       final app = await open(
         tester,
         Routes.today,
@@ -582,8 +602,8 @@ void main() {
       expect(find.text(lapseSubtitle), findsOneWidget);
       await tap(tester, find.text(lostControlChip));
       expect(find.text(lapseLostControlLine), findsOneWidget);
-      await tap(tester, find.text(lapseCelebrationLabel));
-      expect(app.read(cutDownProvider).celebrations, contains(today));
+      // Celebration days are planned, never marked after a heavier day (04 S4).
+      expect(find.descendant(of: find.byType(CutDownLapseSheet), matching: find.text(celebrationLabel)), findsNothing);
       await tap(tester, find.text(lapseBackLabel));
       expect(app.read(cutDownProvider).lostControlDays, contains(today));
       // Two lost-control tags in 14 days: counting pauses, with the GP line.
@@ -717,6 +737,299 @@ void main() {
       expect(cutDownRecord.encode(back), cutDownRecord.encode(record));
       expect(back.goal!.baseline.last.mg, 150);
       expect(back.maintenance!.end, EndGoal.onlyWhenOut(3));
+    });
+  });
+
+  group('review fixes: check-ins without a step, easing, reached and maintenance', () {
+    Future<void> answerNo(WidgetTester tester) async {
+      final rows = find.text(noLabel).evaluate().length;
+      for (var i = 0; i < rows; i++) {
+        await tap(tester, find.text(noLabel).at(i));
+      }
+      await tap(tester, find.text(continueLabel));
+    }
+
+    testWidgets('stopping all at once is the step: its check-ins count from the start', (tester) async {
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.caffeine),
+        store: storeFor(profile: knownMedicines()),
+      );
+      await next(tester);
+      await next(tester);
+      for (final slot in ['Morning', 'Midday']) {
+        await tap(tester, find.text(slot));
+        await tap(tester, find.text(addDrinkLabel));
+      }
+      await next(tester);
+      await tap(tester, find.text('Less coffee'));
+      await next(tester);
+      await tap(tester, find.text(stopAllLabel));
+      await next(tester); // swap
+      await next(tester); // environment
+      await next(tester); // plan
+      await tap(tester, find.text(startGoalLabel));
+      final goal = app.read(cutDownProvider).goal!;
+      expect(goal.stopAll, isTrue);
+      expect(goal.stepOn, today);
+    });
+
+    testWidgets('after stopping all at once, the day-1 check-in is due', (tester) async {
+      final record = caffeineGoal(stepOn: addDays(today, -1), week: 0);
+      final stopped = CutDownRecord(
+        medicineAnswer: record.medicineAnswer,
+        goal: CutDownGoal(
+          kind: CutDownKind.caffeine,
+          startedOn: addDays(today, -1),
+          baseline: record.goal!.baseline,
+          caffeineEnd: record.goal!.caffeineEnd,
+          stopAll: true,
+          stepOn: addDays(today, -1),
+        ),
+      );
+      await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: stopped),
+      );
+      expect(find.text(checkInDueLine, skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('no step yet: a headache more than 7 days after the start reaches the GP line', (tester) async {
+      final record = caffeineGoal(week: 0);
+      final noStep = CutDownRecord(
+        medicineAnswer: record.medicineAnswer,
+        goal: CutDownGoal(
+          kind: CutDownKind.caffeine,
+          startedOn: addDays(today, -10),
+          baseline: record.goal!.baseline,
+          caffeineEnd: record.goal!.caffeineEnd,
+        ),
+      );
+      await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: noStep),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      // Nothing about withdrawal before the answer.
+      expect(find.textContaining('common'), findsNothing);
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
+      expect(find.text(screeningQuestion), findsOneWidget);
+      await answerNo(tester);
+      expect(find.text(levelOneLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('"a bit" and unusual: the red flags come before any withdrawal line', (tester) async {
+      await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal()),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
+      expect(find.text(redFlagQuestion(RedFlag.worseDayByDay)), findsNothing);
+      final row = find.ancestor(of: find.text(screeningQuestion), matching: find.byType(Column)).first;
+      await tap(tester, find.descendant(of: row, matching: find.text(yesLabel)));
+      expect(find.text(redFlagQuestion(RedFlag.worseDayByDay)), findsOneWidget);
+    });
+
+    testWidgets('"hard" asks the red flags too', (tester) async {
+      await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal()),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
+      expect(find.text(redFlagQuestion(RedFlag.worseDayByDay)), findsOneWidget);
+    });
+
+    testWidgets('pregnancy: no check-in tied to a step, no withdrawal words, no step held', (tester) async {
+      final profile = knownMedicines(demoProfile().copyWith(sex: Sex.female, pregnancy: Pregnancy.pregnant));
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(
+          profile: profile,
+          record: caffeineGoal(stepOn: addDays(today, -1)),
+        ),
+      );
+      expect(find.text(checkInDueLine, skipOffstage: false), findsNothing);
+      // No celebration day under the fixed limit.
+      expect(find.text(celebrationLabel, skipOffstage: false), findsNothing);
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      expect(find.textContaining('common'), findsNothing);
+      expect(find.textContaining('passes'), findsNothing);
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
+      await answerNo(tester);
+      expect(find.text(pregnancyHeadacheText), findsOneWidget);
+      expect(find.text(stepHeldLine), findsNothing);
+      expect(app.read(cutDownProvider).goal!.offerFrom, isNull);
+    });
+
+    testWidgets('"make it easier" goes up toward the usual, twice never back down, never above it', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      final controller = app.read(cutDownProvider.notifier);
+      expect(app.read(cutDownProvider).goal!.weeklyGoal, 11);
+      expect(controller.goBackOneStep(), isTrue);
+      expect(app.read(cutDownProvider).goal!.weeklyGoal, 14);
+      expect(controller.goBackOneStep(), isFalse);
+      expect(app.read(cutDownProvider).goal!.weeklyGoal, 14);
+      expect(app.read(cutDownProvider).goal!.offerFrom, nextOfferFrom(today));
+    });
+
+    testWidgets('reached: maintenance keeps the usual; drift restarts at the last step, sized from the usual', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      final controller = app.read(cutDownProvider.notifier);
+      controller.reach(MaintenanceMode.weeklyEstimate);
+      var m = app.read(cutDownProvider).maintenance!;
+      expect(m.usualPerWeek, 14);
+      expect(m.lastStep, 11);
+      expect(app.read(cutDownProvider).goal, isNull);
+      // Two weekly estimates above the end goal (7 a week): drift.
+      final record = app.read(cutDownProvider);
+      final drifted = CutDownMaintenance(
+        kind: m.kind,
+        mode: m.mode,
+        since: m.since,
+        end: m.end,
+        lastStep: m.lastStep,
+        usualPerWeek: m.usualPerWeek,
+        estimates: {addDays(today, -7): 9, today: 10},
+      );
+      expect(maintenanceDrift(maintenance: drifted, record: record, counts: true, today: today), isTrue);
+      expect(maintenanceDrift(maintenance: drifted, record: record, counts: false, today: today), isFalse);
+      m = drifted;
+      app.read(cutDownProvider.notifier).state = record.copyWith(maintenance: () => m);
+      await tester.pumpAndSettle();
+      expect(find.text(driftLine, skipOffstage: false), findsOneWidget);
+      await tap(tester, find.text(restartLabel, skipOffstage: false));
+      final goal = app.read(cutDownProvider).goal!;
+      expect(goal.weeklyGoal, 11);
+      expect(goal.usualPerWeek, 14);
+    });
+
+    testWidgets('a reached goal under a gate that now forbids counts asks nothing and offers no restart', (
+      tester,
+    ) async {
+      final profile = demoProfile().copyWith(birthDate: DateTime.utc(2009, 1, 1));
+      final record = CutDownRecord(
+        maintenance: CutDownMaintenance(
+          kind: CutDownKind.sweets,
+          mode: MaintenanceMode.keepCounting,
+          since: addDays(today, -21),
+          end: const EndGoal.oneADay(),
+          lastStep: 7,
+          usualPerWeek: 14,
+        ),
+        events: [for (var d = 1; d <= 21; d++) CountedEvent(date: addDays(today, -d), minute: 600, count: 3)],
+      );
+      await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(profile: profile, record: record),
+      );
+      expect(find.text(maintenanceTag, skipOffstage: false), findsOneWidget);
+      expect(find.text(driftLine, skipOffstage: false), findsNothing);
+      expect(find.bySemanticsLabel(addOneLabel), findsNothing);
+    });
+
+    testWidgets('keep counting: the counter stays, and counted drift offers the restart', (tester) async {
+      final record = CutDownRecord(
+        maintenance: CutDownMaintenance(
+          kind: CutDownKind.sweets,
+          mode: MaintenanceMode.keepCounting,
+          since: addDays(today, -14),
+          end: const EndGoal.oneADay(),
+          lastStep: 7,
+          usualPerWeek: 14,
+        ),
+        events: [for (var d = 1; d <= 14; d++) CountedEvent(date: addDays(today, -d), minute: 600, count: 2)],
+      );
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: record),
+      );
+      expect(find.text(countToday(0), skipOffstage: false), findsOneWidget);
+      expect(find.text(driftLine, skipOffstage: false), findsOneWidget);
+      await tap(tester, find.text(restartLabel, skipOffstage: false));
+      expect(app.read(cutDownProvider).goal!.weeklyGoal, 7);
+    });
+
+    testWidgets('caffeine reached: kept counting, the drinks stay; no weekly count question', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal(week: 3)),
+      );
+      expect(maintenanceModes(CutDownKind.caffeine), isNot(contains(MaintenanceMode.weeklyEstimate)));
+      app.read(cutDownProvider.notifier).reach(MaintenanceMode.keepCounting);
+      await tester.pumpAndSettle();
+      final m = app.read(cutDownProvider).maintenance!;
+      expect(m.caffeineEnd, const CaffeineEndGoal.lessCoffee(2));
+      expect(m.baseline, hasLength(4));
+      expect(m.lastWeek, 3);
+      expect(find.text('Filter coffee', skipOffstage: false), findsOneWidget);
+      expect(find.bySemanticsLabel('Add one: Filter coffee', skipOffstage: false), findsOneWidget);
+      app.read(cutDownProvider.notifier).restartAtLastStep();
+      final goal = app.read(cutDownProvider).goal!;
+      expect(goal.week, 3);
+      expect(goal.caffeineEnd, const CaffeineEndGoal.lessCoffee(2));
+      expect(goal.baseline, hasLength(4));
+    });
+
+    testWidgets('stop tracking removes the cue reminder', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      app.read(reminderRecordProvider.notifier).setCue(const CueReminder(minute: 900, weekdays: {1, 2, 3}));
+      app.read(cutDownProvider.notifier).reach(MaintenanceMode.stopTracking);
+      expect(app.read(reminderRecordProvider).settings.cue, isNull);
+      expect(app.read(hasCutDownGoalProvider), isFalse);
+    });
+
+    testWidgets('a goal of a kind this build hides is kept, not shown', (tester) async {
+      final app = await open(tester, Routes.today, demo: false, store: storeFor(record: sweetsGoal()));
+      expect(app.read(cutDownProvider).goal, isNotNull);
+      expect(app.read(hasCutDownGoalProvider), isFalse);
+      expect(find.byType(CutDownCard, skipOffstage: false), findsNothing);
+    });
+
+    test('a bad field drops only itself, not the record', () {
+      final good = cutDownRecord.encode(sweetsGoal());
+      final data = {
+        ...good,
+        'events': 'nonsense',
+        'checkIns': [
+          {'date': 'x'},
+        ],
+        'celebrations': null,
+      };
+      final read = cutDownRecord.decode(data);
+      expect(read.goal!.weeklyGoal, 11);
+      expect(read.events, isEmpty);
+      expect(read.checkIns, isEmpty);
     });
   });
 }

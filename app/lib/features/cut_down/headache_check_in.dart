@@ -3,15 +3,17 @@
 // "Caffeine withdrawal headache: what Nouri says", the pregnancy, lithium
 // and MAO-inhibitor rows; 0003 parts 2.1 and 2.4; headache.dart).
 //
-// - Red flags are never explained as withdrawal: they are asked before any
-//   other text when the answer is "very bad or unusual", and for lithium at
-//   every check-in (SNNOOP10 [108], C; lithium [14, 15], C).
+// - Red flags are never explained as withdrawal: nothing about withdrawal
+//   shows before the answer (the subtitle is neutral); the red-flag
+//   questions follow "hard" and "very bad or unusual", "a bit" gets one
+//   screening question that opens them, and lithium's come at every
+//   check-in (SNNOOP10 [108], C; lithium [14, 15], C).
 // - Level 3 holds the emergency screen (0003 part 2). Level 2 sees a doctor
 //   soon (same day in pregnancy) and the step holds; level 1 talks to the
 //   GP. Only at level 0 does the ordinary withdrawal wording follow.
 // - In pregnancy and the 6 weeks after birth a headache is never explained
-//   as withdrawal: the fixed text replaces the check-in, and "hold this
-//   step" is not the default (H pregnancy row).
+//   as withdrawal: the fixed text replaces the check-in, and no step is
+//   held or named (H pregnancy row: "hold this step" is not the answer).
 // - Nouri never names a pain reliever (0003 part 3).
 // - In-app only, never a push (H "Reminders"). The cancer and birth answers
 //   are asked and never stored; only the first answer is kept.
@@ -39,7 +41,11 @@ enum _After { hold, back, keepGoing }
 
 class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
   HeadacheAnswer? _answer;
+
+  /// The screening answer after "a bit" (asksScreening).
+  bool? _unusual;
   final _flags = <RedFlag, bool>{};
+  var _held = false;
   bool? _birth;
   bool? _painRelievers;
   int? _level;
@@ -47,12 +53,20 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
 
   List<RedFlag> _questions(CutDownAccess access) {
     final profile = ref.read(profileProvider);
-    return redFlagQuestions(answer: _answer!, lithium: access.lithium, pregnancyAsked: profile.asksPregnancy);
+    return redFlagQuestions(
+      answer: _answer!,
+      lithium: access.lithium,
+      pregnancyAsked: profile.asksPregnancy,
+      unusual: _unusual ?? false,
+    );
   }
+
+  bool get _asksScreening => _answer != null && asksScreening(_answer!);
 
   bool get _asksBirth => (_answer?.any ?? false) && asksAboutBirth(ref.read(profileProvider));
 
   bool _answered(CutDownAccess access) =>
+      (!_asksScreening || _unusual != null) &&
       _questions(access).every(_flags.containsKey) &&
       (!_asksBirth || _birth != null) &&
       (!(_answer?.any ?? false) || _painRelievers != null);
@@ -65,14 +79,19 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       for (final e in _flags.entries)
         if (e.value) e.key,
     };
+    final pregnant = pregnantOrPostpartum(profile, gaveBirthRecently: _birth ?? false);
     final level = headacheLevel(
       answer: _answer!,
       redFlags: yes,
-      pregnantOrPostpartum: pregnantOrPostpartum(profile, gaveBirthRecently: _birth ?? false),
+      pregnantOrPostpartum: pregnant,
       maoi: access.maoi,
       lithium: access.lithium,
       age: ref.read(gatesProvider).age,
-      daysSinceLastStep: goal?.stepOn == null ? 0 : daysBetween(goal!.stepOn!, today),
+      // Before any step (or after stopping all at once) the days count from
+      // the start, so a lasting headache still reaches level 1.
+      daysSinceLastStep: goal == null
+          ? 0
+          : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
       painRelieversMostDays: _painRelievers ?? false,
     );
     final controller = ref.read(cutDownProvider.notifier);
@@ -87,9 +106,13 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       router.go(Routes.emergency);
       return;
     }
-    if (level == 2) controller.hold();
+    // Level 2 holds the step, but never in pregnancy, after birth or under
+    // the fixed limit: no step there, and the headache is not tied to one.
+    final hold = level == 2 && !pregnant && access.form != CutDownForm.fixedLimit;
+    if (hold) controller.hold();
     setState(() {
       _level = level;
+      _held = hold;
       _after =
           holdPreselected(
             _answer!,
@@ -138,11 +161,16 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
             NouriChoiceChip(
               label: headacheAnswerLabel(a),
               selected: answer == a,
-              onTap: () => setState(() => _answer = a),
+              onTap: () => setState(() {
+                _answer = a;
+                _unusual = null;
+              }),
             ),
         ],
       ),
       if (answer != null) ...[
+        if (_asksScreening)
+          _YesNo(question: screeningQuestion, value: _unusual, onChanged: (v) => setState(() => _unusual = v)),
         if (_questions(access).isNotEmpty) const Eyebrow(redFlagsEyebrow),
         for (final flag in _questions(access))
           _YesNo(
@@ -172,11 +200,12 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         if (pregnant && answer.any) ...[
           NouriNote(text: pregnancyOrPostpartumHeadacheText(profile)),
           const NouriNote(text: pregnancyReliefText),
+          if (_flags[RedFlag.lithiumShaking] ?? false) const NouriNote(text: lithiumShakingText),
         ] else if (_flags[RedFlag.lithiumShaking] ?? false)
           const NouriNote(text: lithiumShakingText)
         else
           const NouriNote(text: levelTwoLine),
-        Text(stepHeldLine, style: NouriText.body),
+        if (_held) Text(stepHeldLine, style: NouriText.body),
         done,
       ],
       1 => [const NouriNote(text: levelOneLine), const NouriNote(text: painRelieverLine), done],
@@ -209,18 +238,25 @@ class _YesNo extends StatelessWidget {
   final bool? value;
   final ValueChanged<bool> onChanged;
 
+  /// The two chips sit in a group named by the question, so a screen reader
+  /// says which question "Yes" answers.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: NouriSpace.x8,
     children: [
-      Text(question, style: NouriText.bodyStrong),
-      Row(
-        spacing: NouriSpace.x8,
-        children: [
-          NouriChoiceChip(label: yesLabel, selected: value == true, onTap: () => onChanged(true)),
-          NouriChoiceChip(label: noLabel, selected: value == false, onTap: () => onChanged(false)),
-        ],
+      ExcludeSemantics(child: Text(question, style: NouriText.bodyStrong)),
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: question,
+        child: Row(
+          spacing: NouriSpace.x8,
+          children: [
+            NouriChoiceChip(label: yesLabel, selected: value == true, onTap: () => onChanged(true)),
+            NouriChoiceChip(label: noLabel, selected: value == false, onTap: () => onChanged(false)),
+          ],
+        ),
       ),
     ],
   );

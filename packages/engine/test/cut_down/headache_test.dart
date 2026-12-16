@@ -100,8 +100,32 @@ void main() {
       expect(q.indexOf(RedFlag.headInjury), lessThan(q.indexOf(RedFlag.coughStrainOrPosture)));
     });
 
-    test('lighter answers ask nothing, except the lithium questions at every check-in', () {
-      expect(redFlagQuestions(answer: HeadacheAnswer.hard, lithium: false, pregnancyAsked: true), isEmpty);
+    test('"hard" asks the full list too: red flags before any withdrawal message', () {
+      expect(
+        redFlagQuestions(answer: HeadacheAnswer.hard, lithium: false, pregnancyAsked: true),
+        redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: true),
+      );
+    });
+
+    test('"a bit" asks one screening question; a yes opens the full list', () {
+      expect(asksScreening(HeadacheAnswer.aBit), isTrue);
+      expect(asksScreening(HeadacheAnswer.hard), isFalse);
+      expect(redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false), isEmpty);
+      expect(
+        redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false, unusual: true),
+        contains(RedFlag.worseDayByDay),
+      );
+    });
+
+    test('days since the last step count from the start before any step', () {
+      final start = DateTime.utc(2026, 12, 1);
+      final today = DateTime.utc(2026, 12, 12);
+      expect(daysSinceCaffeineStep(startedOn: start, today: today), 11);
+      expect(daysSinceCaffeineStep(stepOn: DateTime.utc(2026, 12, 10), startedOn: start, today: today), 2);
+    });
+
+    test('fine asks nothing, except the lithium questions at every check-in', () {
+      expect(redFlagQuestions(answer: HeadacheAnswer.fine, lithium: false, pregnancyAsked: true), isEmpty);
       expect(redFlagQuestions(answer: HeadacheAnswer.fine, lithium: true, pregnancyAsked: true), [
         RedFlag.lithiumConfusion,
         RedFlag.lithiumUnsteady,

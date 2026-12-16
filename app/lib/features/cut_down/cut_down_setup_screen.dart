@@ -133,10 +133,13 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   /// The "Before you start" lines: the form, the notes and the flags the
   /// person would notice (the doctor line has its own page).
   List<String> _notes(CutDownAccess access) => [
-    if (formLine(access.form) case final line? when access.form != CutDownForm.waitsForDoctor) line,
+    if (formLine(access.form, mgShown: _mgShown(access)) case final line?
+        when access.form != CutDownForm.waitsForDoctor)
+      line,
     if (access.form == CutDownForm.paused) lostControlPauseLine,
     for (final note in access.notes)
-      if (note != CutDownNote.doctorFirst && note != CutDownNote.tellTeamBeforeCut) noteLine(note),
+      if (note != CutDownNote.doctorFirst && note != CutDownNote.tellTeamBeforeCut)
+        noteLine(note, mgShown: _mgShown(access)),
     for (final flag in access.flags) ?flagLine(flag),
   ];
 
@@ -182,7 +185,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
 
   (String, List<Widget>, bool) _page(CutDownAccess access) => switch (_step) {
     _Step.words => (wordsTitle, _wordsPage(), true),
-    _Step.reflection => (wordsTitle, _reflectionPage(), true),
+    _Step.reflection => (wordsTitle, _reflectionPage(access), true),
     _Step.medicine => (medicineTitle, _medicinePage(), ref.watch(cutDownProvider).medicineAnswer != null),
     _Step.doctor => (doctorTitle, _doctorPage(access), access.form != CutDownForm.waitsForDoctor),
     _Step.why => (whyTitle, _whyPage(), ref.watch(cutDownProvider).why != null),
@@ -208,14 +211,26 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     ];
   }
 
-  List<Widget> _reflectionPage() {
+  /// The reflection reflects what the person said: with nothing typed, a
+  /// neutral line instead (MI spirit, 03 S7). The loss-of-control line is
+  /// about eating, so not for caffeine; "starts with swaps" only where the
+  /// form is swap-first.
+  List<Widget> _reflectionPage(CutDownAccess access) {
     final text = _words.text;
     final insulin = insulinOmissionIn(text).isNotEmpty;
     final skipMeals = skipMealsWithCaffeineIn(text).isNotEmpty;
+    final lostControl = !_caffeine && lostControlIn(text).isNotEmpty;
+    final swapsFirst = access.form == CutDownForm.swapFirst;
     return [
-      Text(reflection(kind), style: NouriText.quote.copyWith(color: NouriColors.textSecondary)),
+      if (text.trim().isEmpty)
+        const _Line(reflectionSkippedLine)
+      else
+        Text(reflection(kind), style: NouriText.quote.copyWith(color: NouriColors.textSecondary)),
       if (wordsIn(text).contains('addiction')) _Line(quotedWord(kind)),
-      if (lostControlIn(text).isNotEmpty) const NouriNote(text: lostControlLine),
+      if (lostControl)
+        NouriNote(
+          text: swapsFirst ? '$lostControlLine ${formLine(CutDownForm.swapFirst, mgShown: false)}' : lostControlLine,
+        ),
       if (insulin || skipMeals) ...[
         const Eyebrow(checkInTitle),
         NouriNote(text: insulin ? insulinCheckInLine : appetiteCheckInLine),
@@ -246,7 +261,8 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
       leading: NouriIcon(NouriIcons.info, strokeWidth: 1.8, color: NouriColors.textSecondary),
       text: doctorLine,
     ),
-    if (access.notes.contains(CutDownNote.smokingRuleFirst)) NouriNote(text: noteLine(CutDownNote.smokingRuleFirst)),
+    if (access.notes.contains(CutDownNote.smokingRuleFirst))
+      NouriNote(text: noteLine(CutDownNote.smokingRuleFirst, mgShown: _mgShown(access))),
     if (access.form == CutDownForm.waitsForDoctor) ...[
       NouriButton(
         label: doctorKnowsLabel,
@@ -480,7 +496,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
           limitLine(limit, mgShown: mgShown, cupMg: cupMg, cupName: cupName),
           style: NouriText.title,
         ),
-        _Line(formLine(CutDownForm.fixedLimit)!),
+        _Line(formLine(CutDownForm.fixedLimit, mgShown: mgShown)!),
         const NouriNote(text: pregnancyReliefText),
       ];
     }
@@ -488,13 +504,9 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
       for (final g in caffeineGoalsOffered(noNone: !access.noneAllowed))
         if (g != CaffeineGoal.lessCaffeine || mgShown) g,
     ];
-    final cups = coffeeCups(_baseline);
-    final cupsTarget = _cups ?? (cups > 1 ? cups - 1 : 1);
+    final cupsTarget = _cupsTarget;
     final maxMg = limit?.mgPerDay ?? adultDailyLimitMg;
-    final suggestedMg = access.notes.contains(CutDownNote.tryingToConceive)
-        ? pregnancyDailyLimitMg
-        : ((_startMg / 2) / 10).round() * 10.0;
-    final mg = (_mg ?? suggestedMg).clamp(10.0, maxMg);
+    final mg = _mgTarget(access);
     final bedtime = ref.watch(cutDownProvider).bedtime;
     return [
       if (limit != null && limit.reason != CaffeineLimitReason.adult)
@@ -509,47 +521,60 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         _NumberRow(
           value: '$cupsTarget',
           onLess: cupsTarget > 1 ? () => setState(() => _cups = cupsTarget - 1) : null,
-          onMore: cupsTarget < 12 ? () => setState(() => _cups = cupsTarget + 1) : null,
+          onMore: cupsTarget < maxCupsTarget ? () => setState(() => _cups = cupsTarget + 1) : null,
         ),
       ],
       if (_caffeineGoal == CaffeineGoal.lessCaffeine) ...[
         const Eyebrow(mgTargetLabel),
         _NumberRow(
           value: '${aboutMg(mg)}',
-          onLess: mg > 10 ? () => setState(() => _mg = mg - 10) : null,
-          onMore: mg < maxMg ? () => setState(() => _mg = (mg + 10).clamp(10.0, maxMg)) : null,
+          onLess: mg > caffeineTargetStepMg
+              ? () => setState(() => _mg = caffeineTargetWithin(mg - caffeineTargetStepMg, maxMg))
+              : null,
+          onMore: mg < maxMg
+              ? () => setState(() => _mg = caffeineTargetWithin(mg + caffeineTargetStepMg, maxMg))
+              : null,
         ),
       ],
       if (_caffeineGoal == CaffeineGoal.noneAfterLunch) ...[
         const Eyebrow(bedtimeLabel),
         _NumberRow(
           value: clockText(bedtime),
+          decrementLabel: earlierLabel,
+          incrementLabel: laterLabel,
           onLess: () => ref.read(cutDownProvider.notifier).setBedtime(bedtime - 15),
           onMore: () => ref.read(cutDownProvider.notifier).setBedtime(bedtime + 15),
         ),
         _Line(cutOffLine(bedtime)),
       ],
       for (final note in const [CutDownNote.tryingToConceive, CutDownNote.smokingStopped])
-        if (access.notes.contains(note)) NouriNote(text: noteLine(note)),
+        if (access.notes.contains(note)) NouriNote(text: noteLine(note, mgShown: mgShown)),
     ];
+  }
+
+  /// The person's cups target, or the engine's suggestion.
+  int get _cupsTarget => _cups ?? suggestedCupsTarget(coffeeCups(_baseline));
+
+  /// The person's mg target, or the engine's suggestion, within the limit.
+  double _mgTarget(CutDownAccess access) {
+    final limit = access.limit?.mgPerDay ?? adultDailyLimitMg;
+    return caffeineTargetWithin(
+      _mg ??
+          suggestedCaffeineEndMg(
+            _startMg,
+            limitMg: limit,
+            tryingToConceive: access.notes.contains(CutDownNote.tryingToConceive),
+          ),
+      limit,
+    );
   }
 
   CaffeineEndGoal _caffeineEnd(CutDownAccess access) {
     final limit = access.limit?.mgPerDay ?? adultDailyLimitMg;
     if (access.form == CutDownForm.fixedLimit) return CaffeineEndGoal.lessCaffeine(limit);
-    final cups = coffeeCups(_baseline);
     return switch (_caffeineGoal ?? CaffeineGoal.lessCoffee) {
-      CaffeineGoal.lessCoffee => CaffeineEndGoal.lessCoffee(_cups ?? (cups > 1 ? cups - 1 : 1)),
-      CaffeineGoal.lessCaffeine => CaffeineEndGoal.lessCaffeine(
-        endTargetWithin(
-          (_mg ??
-                  (access.notes.contains(CutDownNote.tryingToConceive)
-                      ? pregnancyDailyLimitMg
-                      : ((_startMg / 2) / 10).round() * 10.0))
-              .clamp(10.0, limit),
-          limit,
-        ),
-      ),
+      CaffeineGoal.lessCoffee => CaffeineEndGoal.lessCoffee(_cupsTarget),
+      CaffeineGoal.lessCaffeine => CaffeineEndGoal.lessCaffeine(endTargetWithin(_mgTarget(access), limit)),
       CaffeineGoal.noneAfterLunch => const CaffeineEndGoal.noneAfterLunch(),
       CaffeineGoal.coffeeFree => const CaffeineEndGoal.coffeeFree(),
     };
@@ -576,7 +601,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         const NouriNote(text: stopAllText)
       else ...[
         const _Line(taperIntro),
-        if (_startMg > adultDailyLimitMg)
+        if (quarterStepsOffered(_startMg))
           _Option(label: quarterStepsLabel, selected: _quarter, onTap: () => setState(() => _quarter = !_quarter)),
         if (schedule.isEmpty)
           const _Line(alreadyThereLine)
@@ -705,7 +730,8 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   }
 
   List<Widget> _cuePage() {
-    final perDay = ref.watch(reminderSettingsProvider).perDay;
+    final settings = ref.watch(reminderSettingsProvider);
+    final perDay = settings.perDay;
     return [
       const _Line(cueLine),
       NouriCheckChip(label: remindMeLabel, checked: _cueOn, onTap: () => setState(() => _cueOn = !_cueOn)),
@@ -713,6 +739,8 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         const Eyebrow(cueTimeLabel),
         _NumberRow(
           value: clockText(_cueMinute),
+          decrementLabel: earlierLabel,
+          incrementLabel: laterLabel,
           onLess: () => setState(() => _cueMinute = (_cueMinute - 15) % (24 * 60)),
           onMore: () => setState(() => _cueMinute = (_cueMinute + 15) % (24 * 60)),
         ),
@@ -733,7 +761,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
           ],
         ),
         NouriNote(text: '$cueBudgetNote ${cueGenericLine(_cueMinute)}'),
-        if (perDay == 0) const _Line(cueOffLine),
+        if (perDay == 0) const _Line(cueOffLine) else if (settings.isQuiet(_cueMinute)) const _Line(cueQuietLine),
       ],
     ];
   }
@@ -755,6 +783,9 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         baseline: List.unmodifiable(_baseline),
         caffeineEnd: _caffeineEnd(access),
         stopAll: _stopAll,
+        // Stopping all at once is the step: the check-ins on days 1–2 and
+        // the follow-up count from today (H step 7).
+        stepOn: _stopAll ? today : null,
         quarterSteps: _quarter,
         swap: _swap,
         environment: _environment,
@@ -924,9 +955,20 @@ class _Option extends StatelessWidget {
 }
 
 class _NumberRow extends StatelessWidget {
-  const _NumberRow({required this.value, required this.onLess, required this.onMore});
+  const _NumberRow({
+    required this.value,
+    required this.onLess,
+    required this.onMore,
+    this.decrementLabel = lessLabel,
+    this.incrementLabel = moreLabel,
+  });
 
   final String value;
+
+  /// What a screen reader says for the two buttons ("Earlier", "Later" for
+  /// a time).
+  final String decrementLabel;
+  final String incrementLabel;
   final VoidCallback? onLess;
   final VoidCallback? onMore;
 
@@ -936,8 +978,8 @@ class _NumberRow extends StatelessWidget {
       NouriStepper(
         value: value,
         valueWidth: 112,
-        decrementLabel: lessLabel,
-        incrementLabel: moreLabel,
+        decrementLabel: decrementLabel,
+        incrementLabel: incrementLabel,
         onDecrement: onLess,
         onIncrement: onMore,
       ),

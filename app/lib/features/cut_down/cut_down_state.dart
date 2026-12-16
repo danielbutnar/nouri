@@ -29,6 +29,7 @@ import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../onboarding/profile_state.dart';
 import '../reminders/reminders_state.dart';
+import 'cut_down_flags.dart';
 
 /// One caffeinated drink tapped on the card, on [date].
 @immutable
@@ -186,6 +187,11 @@ class CutDownMaintenance {
     required this.since,
     this.end,
     this.lastStep,
+    this.usualPerWeek,
+    this.baseline = const [],
+    this.caffeineEnd,
+    this.lastWeek = 0,
+    this.quarterSteps = false,
     this.estimates = const {},
   });
 
@@ -200,8 +206,33 @@ class CutDownMaintenance {
   /// baseline; H S9).
   final int? lastStep;
 
+  /// The person's usual count a week, kept so a restart's later steps are
+  /// sized from it, not from the last step (H S2).
+  final int? usualPerWeek;
+
+  /// Caffeine: the usual day, the end target and the taper week reached, so
+  /// drift is judged and a restart rebuilds the same plan (H S9).
+  final List<DrinkAt> baseline;
+  final CaffeineEndGoal? caffeineEnd;
+  final int lastWeek;
+  final bool quarterSteps;
+
   /// Weekly estimates by review day.
   final Map<DateTime, int> estimates;
+
+  CutDownMaintenance withEstimate(DateTime day, int count) => CutDownMaintenance(
+    kind: kind,
+    mode: mode,
+    since: since,
+    end: end,
+    lastStep: lastStep,
+    usualPerWeek: usualPerWeek,
+    baseline: baseline,
+    caffeineEnd: caffeineEnd,
+    lastWeek: lastWeek,
+    quarterSteps: quarterSteps,
+    estimates: {...estimates, day: count},
+  );
 }
 
 /// One finished goal: kept so Nouri can say what was reached, never as a
@@ -380,10 +411,10 @@ CutDownGoal _goal(Json j) => CutDownGoal(
   words: j['words'] as String? ?? '',
   mode: CutDownMode.values.byName(j['mode'] as String),
   usualPerWeek: j['usualPerWeek'] as int?,
-  steps: [
-    for (final s in j['steps'] as List<Object?>)
-      GoalStep(from: parseIsoDate((s as Json)['from'] as String), weekly: s['weekly'] as int),
-  ],
+  steps: _each(
+    j['steps'],
+    (s) => GoalStep(from: parseIsoDate((s as Json)['from'] as String), weekly: s['weekly'] as int),
+  ),
   end: switch (j['end']) {
     final Json e => _end(e),
     _ => null,
@@ -392,7 +423,7 @@ CutDownGoal _goal(Json j) => CutDownGoal(
     final String s => FastFoodStep.values.byName(s),
     _ => null,
   },
-  baseline: [for (final d in j['baseline'] as List<Object?>) _drink(d as Json)],
+  baseline: _each(j['baseline'], (d) => _drink(d as Json)),
   caffeineEnd: switch (j['caffeineEnd']) {
     final Json e => _caffeineEnd(e),
     _ => null,
@@ -426,19 +457,38 @@ CountedEvent _event(Json j) => CountedEvent(
   date: parseIsoDate(j['date'] as String),
   minute: j['minute'] as int,
   count: j['count'] as int,
-  cues: {for (final c in j['cues'] as List<Object?>) CueChip.values.byName(c as String)},
-  lostControl: j['lostControl'] as bool,
-  treatingLow: j['treatingLow'] as bool,
+  cues: {for (final c in _list(j['cues'])) ?_byName(CueChip.values, c)},
+  lostControl: j['lostControl'] as bool? ?? false,
+  treatingLow: j['treatingLow'] as bool? ?? false,
 );
 
 Map<String, int> _dateMapJson(Map<DateTime, int> map) => {for (final e in map.entries) isoDate(e.key): e.value};
 
 Map<DateTime, int> _dateMap(Object? json) => {
   if (json case final Json map)
-    for (final e in map.entries) parseIsoDate(e.key): e.value as int,
+    for (final e in map.entries)
+      if ((_tryRead(() => parseIsoDate(e.key)), e.value) case (final DateTime date, final int n)) date: n,
 };
 
 T? _byName<T extends Enum>(List<T> values, Object? name) => name is String ? values.asNameMap()[name] : null;
+
+/// A stored list, or empty when missing or not a list: one odd field never
+/// drops the whole record.
+List<Object?> _list(Object? json) => json is List<Object?> ? json : const [];
+
+/// The items of [json] that [read] can read; the rest are skipped.
+List<T> _each<T>(Object? json, T Function(Object? item) read) => [
+  for (final item in _list(json))
+    if (_tryRead(() => read(item)) case final T value) value,
+];
+
+T? _tryRead<T>(T Function() read) {
+  try {
+    return read();
+  } on Object {
+    return null;
+  }
+}
 
 /// Cutting down, version 1: `{"goal": {...} | null, "queued": "sweets",
 /// "events": [...], "taps": [...], "celebrations": ["2026-12-25"], ...}`.
@@ -472,6 +522,11 @@ final cutDownRecord = RecordType<CutDownRecord>(
         'since': isoDate(m.since),
         if (m.end case final end?) 'end': _endJson(end),
         'lastStep': m.lastStep,
+        'usualPerWeek': ?m.usualPerWeek,
+        'baseline': [for (final d in m.baseline) _drinkJson(d)],
+        if (m.caffeineEnd case final end?) 'caffeineEnd': _caffeineEndJson(end),
+        'lastWeek': m.lastWeek,
+        'quarterSteps': m.quarterSteps,
         'estimates': _dateMapJson(m.estimates),
       },
     },
@@ -482,18 +537,18 @@ final cutDownRecord = RecordType<CutDownRecord>(
   },
   decode: (data) => CutDownRecord(
     goal: switch (data['goal']) {
-      final Json g => _goal(g),
+      final Json g => _tryRead(() => _goal(g)),
       _ => null,
     },
     queued: _byName(CutDownKind.values, data['queued']),
-    events: [for (final e in data['events'] as List<Object?>) _event(e as Json)],
-    taps: [
-      for (final t in data['taps'] as List<Object?>)
-        CaffeineTap(date: parseIsoDate((t as Json)['date'] as String), drink: _drink(t['drink'] as Json)),
-    ],
-    lostControlDays: [for (final d in data['lostControlDays'] as List<Object?>) parseIsoDate(d as String)],
+    events: _each(data['events'], (e) => _event(e as Json)),
+    taps: _each(
+      data['taps'],
+      (t) => CaffeineTap(date: parseIsoDate((t as Json)['date'] as String), drink: _drink(t['drink'] as Json)),
+    ),
+    lostControlDays: _each(data['lostControlDays'], (d) => parseIsoDate(d as String)),
     edits: _dateMap(data['edits']),
-    celebrations: {for (final d in data['celebrations'] as List<Object?>) parseIsoDate(d as String)},
+    celebrations: {..._each(data['celebrations'], (d) => parseIsoDate(d as String))},
     nameDay: switch (data['nameDay']) {
       final String s => parseIsoDate(s),
       _ => null,
@@ -506,36 +561,46 @@ final cutDownRecord = RecordType<CutDownRecord>(
       final Json p => QueuedPlan(cue: p['cue'] as String, action: p['action'] as String),
       _ => null,
     },
-    checkIns: [
-      for (final c in data['checkIns'] as List<Object?>)
-        CheckInRecord(
-          date: parseIsoDate((c as Json)['date'] as String),
-          answer: HeadacheAnswer.values.byName(c['answer'] as String),
-        ),
-    ],
+    checkIns: _each(
+      data['checkIns'],
+      (c) => CheckInRecord(
+        date: parseIsoDate((c as Json)['date'] as String),
+        answer: HeadacheAnswer.values.byName(c['answer'] as String),
+      ),
+    ),
     maintenance: switch (data['maintenance']) {
-      final Json m => CutDownMaintenance(
-        kind: CutDownKind.values.byName(m['kind'] as String),
-        mode: MaintenanceMode.values.byName(m['mode'] as String),
-        since: parseIsoDate(m['since'] as String),
-        end: switch (m['end']) {
-          final Json e => _end(e),
-          _ => null,
-        },
-        lastStep: m['lastStep'] as int?,
-        estimates: _dateMap(m['estimates']),
+      final Json m => _tryRead(
+        () => CutDownMaintenance(
+          kind: CutDownKind.values.byName(m['kind'] as String),
+          mode: MaintenanceMode.values.byName(m['mode'] as String),
+          since: parseIsoDate(m['since'] as String),
+          end: switch (m['end']) {
+            final Json e => _end(e),
+            _ => null,
+          },
+          lastStep: m['lastStep'] as int?,
+          usualPerWeek: m['usualPerWeek'] as int?,
+          baseline: _each(m['baseline'], (d) => _drink(d as Json)),
+          caffeineEnd: switch (m['caffeineEnd']) {
+            final Json e => _caffeineEnd(e),
+            _ => null,
+          },
+          lastWeek: m['lastWeek'] as int? ?? 0,
+          quarterSteps: m['quarterSteps'] as bool? ?? false,
+          estimates: _dateMap(m['estimates']),
+        ),
       ),
       _ => null,
     },
-    history: [
-      for (final h in data['history'] as List<Object?>)
-        CutDownHistory(
-          kind: CutDownKind.values.byName((h as Json)['kind'] as String),
-          from: parseIsoDate(h['from'] as String),
-          to: parseIsoDate(h['to'] as String),
-          reached: h['reached'] as bool,
-        ),
-    ],
+    history: _each(
+      data['history'],
+      (h) => CutDownHistory(
+        kind: CutDownKind.values.byName((h as Json)['kind'] as String),
+        from: parseIsoDate(h['from'] as String),
+        to: parseIsoDate(h['to'] as String),
+        reached: h['reached'] as bool,
+      ),
+    ),
   ),
 );
 
@@ -687,26 +752,38 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 
   /// "Hold this step": stay as long as needed, no penalty (H step 6; 04
   /// S4). The next-step offer waits a week.
-  void hold() => _updateGoal((g) => g.copyWith(offerFrom: () => addDays(_today, 7)));
+  void hold() => _updateGoal((g) => g.copyWith(offerFrom: () => nextOfferFrom(_today)));
 
   /// "Go back one step" (H "Caffeine withdrawal headache"; S2 "make it
-  /// easier"), never framed as failure.
-  void goBackOneStep() {
+  /// easier"), never framed as failure. A counted goal goes one step up
+  /// toward the usual, never above it (the engine's easierWeeklyTarget).
+  /// Returns whether the goal changed; when it could not ease further, the
+  /// step holds instead.
+  bool goBackOneStep() {
     final today = _today;
-    _updateGoal((g) {
-      if (g.kind == CutDownKind.caffeine) {
-        return g.copyWith(week: backOneStep(g.week), offerFrom: () => addDays(today, 7));
-      }
-      if (g.steps.length < 2) return g.copyWith(offerFrom: () => addDays(today, 7));
-      final previous = g.steps[g.steps.length - 2].weekly;
-      return g.copyWith(
-        steps: [
-          ...g.steps,
-          GoalStep(from: today, weekly: previous),
-        ],
-        offerFrom: () => addDays(today, 7),
-      );
-    });
+    final goal = state.goal;
+    if (goal == null) return false;
+    final pause = nextOfferFrom(today);
+    if (goal.kind == CutDownKind.caffeine) {
+      final week = backOneStep(goal.week);
+      _updateGoal((g) => g.copyWith(week: week, offerFrom: () => pause));
+      return week != goal.week;
+    }
+    final current = goal.weeklyGoal;
+    final easier = current == null
+        ? null
+        : easierWeeklyTarget(
+            current: current,
+            usualPerWeek: goal.usualPerWeek ?? current,
+            fastFood: goal.kind == CutDownKind.fastFood,
+          );
+    _updateGoal(
+      (g) => g.copyWith(
+        steps: easier == null || easier == current ? null : [...g.steps, GoalStep(from: today, weekly: easier)],
+        offerFrom: () => pause,
+      ),
+    );
+    return easier != null && easier != current;
   }
 
   /// The next step, taken because the person agreed (H S2).
@@ -714,7 +791,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
     final today = _today;
     _updateGoal((g) {
       if (g.kind == CutDownKind.caffeine) {
-        return g.copyWith(week: g.week + 1, stepOn: today, offerFrom: () => addDays(today, 7));
+        return g.copyWith(week: g.week + 1, stepOn: today, offerFrom: () => nextOfferFrom(today));
       }
       if (g.kind == CutDownKind.fastFood) {
         final next = nextFastFoodStep(g.fastFoodStep ?? FastFoodStep.oneFewer);
@@ -724,7 +801,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
           fastFoodStep: next,
           steps: ceiling == null ? null : [...g.steps, GoalStep(from: today, weekly: ceiling)],
           stepOn: today,
-          offerFrom: () => addDays(today, 7),
+          offerFrom: () => nextOfferFrom(today),
         );
       }
       final current = g.weeklyGoal;
@@ -736,7 +813,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
           GoalStep(from: today, weekly: next),
         ],
         stepOn: today,
-        offerFrom: () => addDays(today, 7),
+        offerFrom: () => nextOfferFrom(today),
       );
     });
   }
@@ -744,18 +821,31 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
   /// Fast food at week 4 without "one fewer": "better order when you go"
   /// (H "Less fast food" step 6).
   void betterOrder() => _updateGoal(
-    (g) => g.copyWith(fastFoodStep: FastFoodStep.betterOrder, stepOn: _today, offerFrom: () => addDays(_today, 7)),
+    (g) => g.copyWith(fastFoodStep: FastFoodStep.betterOrder, stepOn: _today, offerFrom: () => nextOfferFrom(_today)),
   );
 
   /// Reached: the goal moves to maintenance in [mode] (H S9); the slot opens
   /// for a queued goal.
+  /// "Stop tracking" also removes the cue reminder: nothing is counted or
+  /// asked any more (H S9: it can be dropped in one tap).
   void reach(MaintenanceMode mode) {
     final goal = state.goal;
     if (goal == null) return;
+    if (mode == MaintenanceMode.stopTracking) ref.read(reminderRecordProvider.notifier).setCue(null);
     state = state.copyWith(
       goal: () => null,
-      maintenance: () =>
-          CutDownMaintenance(kind: goal.kind, mode: mode, since: _today, end: goal.end, lastStep: goal.weeklyGoal),
+      maintenance: () => CutDownMaintenance(
+        kind: goal.kind,
+        mode: mode,
+        since: _today,
+        end: goal.end,
+        lastStep: goal.weeklyGoal,
+        usualPerWeek: goal.usualPerWeek,
+        baseline: goal.baseline,
+        caffeineEnd: goal.caffeineEnd,
+        lastWeek: goal.week,
+        quarterSteps: goal.quarterSteps,
+      ),
       history: [
         ...state.history,
         CutDownHistory(kind: goal.kind, from: goal.startedOn, to: _today, reached: true),
@@ -767,31 +857,31 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
   void estimate(int count) {
     final m = state.maintenance;
     if (m == null) return;
-    state = state.copyWith(
-      maintenance: () => CutDownMaintenance(
-        kind: m.kind,
-        mode: m.mode,
-        since: m.since,
-        end: m.end,
-        lastStep: m.lastStep,
-        estimates: {...m.estimates, _today: count},
-      ),
-    );
+    state = state.copyWith(maintenance: () => m.withEstimate(_today, count));
   }
 
-  /// Drift: "restart at your last step", never at the baseline (H S9).
+  /// Drift: "restart at your last step", never at the baseline (H S9). A
+  /// counted goal keeps the person's usual count, so later steps are sized
+  /// from it; caffeine restarts on the taper week it reached.
   void restartAtLastStep() {
     final m = state.maintenance;
     if (m == null) return;
     final today = _today;
+    final caffeine = m.kind == CutDownKind.caffeine;
+    if (caffeine && m.caffeineEnd == null) return;
+    if (!caffeine && m.lastStep == null) return;
     state = state.copyWith(
       maintenance: () => null,
       goal: () => CutDownGoal(
         kind: m.kind,
         startedOn: today,
-        steps: [if (m.lastStep case final weekly?) GoalStep(from: today, weekly: weekly)],
+        steps: [if (m.lastStep case final weekly? when !caffeine) GoalStep(from: today, weekly: weekly)],
         end: m.end,
-        usualPerWeek: m.lastStep,
+        usualPerWeek: m.usualPerWeek ?? m.lastStep,
+        baseline: m.baseline,
+        caffeineEnd: m.caffeineEnd,
+        week: m.lastWeek,
+        quarterSteps: m.quarterSteps,
         stepOn: today,
       ),
       events: const [],
@@ -826,10 +916,15 @@ final cutDownNumbersProvider = Provider.family<bool, CutDownKind>(
 
 /// A goal (or a kept maintenance) that Today shows a card for. Without one,
 /// Today is unchanged.
+/// A goal of a kind this build does not show (made in a flagged build) is
+/// kept, but not shown.
 final hasCutDownGoalProvider = Provider<bool>((ref) {
   final record = ref.watch(cutDownProvider);
-  return record.goal != null ||
-      (record.maintenance != null && record.maintenance!.mode != MaintenanceMode.stopTracking);
+  final visible = ref.watch(visibleCutDownKindsProvider);
+  final goal = record.goal;
+  final kept = record.maintenance;
+  return (goal != null && visible.contains(goal.kind)) ||
+      (kept != null && kept.mode != MaintenanceMode.stopTracking && visible.contains(kept.kind));
 });
 
 /// Where a counted goal stands this week, worked out by the engine.
@@ -883,28 +978,21 @@ CountProgress countProgress({
   required DateTime today,
 }) {
   final counts = dailyCounts(record.events);
-  final sinceStart = daysBetween(goal.startedOn, today);
-  final weekStart = addDays(goal.startedOn, 7 * (sinceStart ~/ 7));
   final weeklyGoal = goal.weeklyGoal;
   final current = weekResult(
-    start: weekStart,
+    start: goalWeekStart(startedOn: goal.startedOn, today: today),
     counts: counts,
     celebrations: record.celebrations,
     goal: weeklyGoal ?? 0,
   );
   final weeks = [
-    for (var k = 0; addDays(goal.startedOn, 7 * k + 6).isBefore(today); k++)
-      weekResult(
-        start: addDays(goal.startedOn, 7 * k),
-        counts: counts,
-        celebrations: record.celebrations,
-        goal: goal.goalOn(addDays(goal.startedOn, 7 * k)) ?? 0,
-      ),
+    for (final start in fullWeekStarts(startedOn: goal.startedOn, today: today))
+      weekResult(start: start, counts: counts, celebrations: record.celebrations, goal: goal.goalOn(start) ?? 0),
   ];
   final stepFrom = goal.steps.isEmpty ? goal.startedOn : goal.steps.last.from;
   final weeksOnStep = weeks.where((w) => !w.start.isBefore(stepFrom)).length;
   final low = access.notes.contains(CutDownNote.treatLowNeverCounts) && lowLoggedSince(record.events, stepFrom);
-  final offerOpen = goal.offerFrom == null || !today.isBefore(goal.offerFrom!);
+  final offerOpen = offerOpenOn(goal.offerFrom, today);
   final fastHolds = access.has(CutDownFlag.fastHoldsSteps);
   final advanceMet =
       weeklyGoal != null &&
@@ -984,6 +1072,62 @@ class CaffeineProgress {
   final bool rise;
 }
 
+/// Whether each full week from [from] met the caffeine [end] (null for a
+/// special week), oldest first (caffeineWeekMet; H S9).
+List<bool?> caffeineWeeksMet({
+  required CaffeineEndGoal end,
+  required DateTime from,
+  required CutDownRecord record,
+  required DateTime today,
+}) => [
+  for (final start in fullWeekStarts(startedOn: from, today: today))
+    caffeineWeekMet(
+      goal: end,
+      start: start,
+      days: {
+        for (var d = 0; d < 7; d++)
+          if (drinksOn(record.taps, addDays(start, d)) case final drinks when drinks.isNotEmpty)
+            addDays(start, d): drinks,
+      },
+      celebrations: record.celebrations,
+      bedtimeMinute: record.bedtime,
+    ),
+];
+
+/// Whether a kept maintenance has drifted (H S9): two weekly estimates in a
+/// row above the end goal; when counting is kept, two full weeks counted
+/// above it (counts) or two weeks not meeting the caffeine target. Never
+/// when counts are not allowed for the kind now ([counts]: the eating-
+/// disorder gate may have changed since).
+bool maintenanceDrift({
+  required CutDownMaintenance maintenance,
+  required CutDownRecord record,
+  required bool counts,
+  required DateTime today,
+}) {
+  final m = maintenance;
+  if (!counts) return false;
+  if (m.kind == CutDownKind.caffeine) {
+    final end = m.caffeineEnd;
+    return m.mode == MaintenanceMode.keepCounting &&
+        end != null &&
+        caffeineDriftOffered(caffeineWeeksMet(end: end, from: m.since, record: record, today: today));
+  }
+  final end = m.end;
+  if (end == null || m.lastStep == null) return false;
+  final weekly = switch (m.mode) {
+    MaintenanceMode.weeklyEstimate => [for (final k in m.estimates.keys.toList()..sort()) m.estimates[k]!],
+    MaintenanceMode.keepCounting => [
+      for (final start in fullWeekStarts(startedOn: m.since, today: today))
+        if (weekResult(start: start, counts: dailyCounts(record.events), celebrations: record.celebrations, goal: 0)
+            case final week when !week.special)
+          week.count,
+    ],
+    MaintenanceMode.stopTracking => const <int>[],
+  };
+  return driftOffered(weeklyEstimates: weekly, end: end);
+}
+
 /// The day's drinks on [date] from [taps].
 List<DrinkAt> drinksOn(List<CaffeineTap> taps, DateTime date) => [
   for (final t in taps)
@@ -1018,35 +1162,22 @@ CaffeineProgress caffeineProgress({
   bool answeredOn(bool Function(int day) when) => stepCheckIns.any((c) => when(daysBetween(stepOn!, c.date)));
   final discomfort = stepCheckIns.any((c) => c.answer.any);
   final hardSinceStep = stepCheckIns.any((c) => c.answer == HeadacheAnswer.hard || c.answer == HeadacheAnswer.veryBad);
-  final weeksMet = [
-    for (var k = 0; addDays(goal.startedOn, 7 * k + 6).isBefore(today); k++)
-      if (goal.caffeineEnd case final end?)
-        caffeineWeekMet(
-          goal: end,
-          start: addDays(goal.startedOn, 7 * k),
-          days: {
-            for (var d = 0; d < 7; d++)
-              if (drinksOn(record.taps, addDays(goal.startedOn, 7 * k + d)) case final drinks when drinks.isNotEmpty)
-                addDays(goal.startedOn, 7 * k + d): drinks,
-          },
-          celebrations: record.celebrations,
-          bedtimeMinute: record.bedtime,
-        ),
-  ];
+  final weeksMet = goal.caffeineEnd == null
+      ? const <bool?>[]
+      : caffeineWeeksMet(end: goal.caffeineEnd!, from: goal.startedOn, record: record, today: today);
   final reached = goal.caffeineEnd != null && caffeineReached(weeksMet);
   // A week on each step (and on the baseline) before the next is offered
   // (H "Goal structure" steps 3, 4: one change a week).
-  final weekOn = daysBetween(goal.stepOn ?? goal.startedOn, today) >= 7;
-  final offerOpen = weekOn && (goal.offerFrom == null || !today.isBefore(goal.offerFrom!));
+  final weekOn = caffeineStepReady(since: goal.stepOn ?? goal.startedOn, today: today);
+  final offerOpen = weekOn && offerOpenOn(goal.offerFrom, today);
   final fixed = access.form == CutDownForm.fixedLimit;
   final waiting = access.form == CutDownForm.waitsForDoctor;
   final next = goal.week < schedule.length ? schedule[goal.week] : null;
   // Inside a long fast no new step starts (which covers its last week).
   final fastHolds = access.has(CutDownFlag.fastHoldsSteps);
   final dayMg = <DateTime, double>{
-    for (var k = 0; k <= 7; k++)
-      if (drinksOn(record.taps, addDays(today, -k)) case final drinks when drinks.isNotEmpty)
-        addDays(today, -k): dayCaffeine(drinks).mg,
+    for (final day in suddenRiseDays(today))
+      if (drinksOn(record.taps, day) case final drinks when drinks.isNotEmpty) day: dayCaffeine(drinks).mg,
   };
   return CaffeineProgress(
     schedule: schedule,
@@ -1054,7 +1185,9 @@ CaffeineProgress caffeineProgress({
     todayDrinks: drinksOn(record.taps, today),
     nextOffered: !fixed && !waiting && !fastHolds && !hardSinceStep && offerOpen && next != null && !reached,
     nextOverStep: next?.overStep ?? false,
-    checkInDue: since == null
+    // A fixed limit (pregnancy, breastfeeding) has no steps: a headache
+    // there is never tied to one (H pregnancy row).
+    checkInDue: since == null || fixed
         ? null
         : headacheCheckInDue(
             daysSinceLastStep: since,

@@ -53,13 +53,16 @@ void main() {
         ...environmentIdeas(k, energyDrinks: true),
         for (final (cue, action) in planIdeas(k)) planSentence(cue, action),
         insightLine(const CueInsight(fromMinute: 840, toMinute: 960, cue: CueChip.atWork), k),
+        estimateQuestion(k),
       ],
-      for (final f in CutDownForm.values) ?formLine(f),
-      for (final n in CutDownNote.values) noteLine(n),
+      for (final mgShown in [true, false]) ...[
+        for (final f in CutDownForm.values) ?formLine(f, mgShown: mgShown),
+        for (final n in CutDownNote.values) noteLine(n, mgShown: mgShown),
+      ],
       for (final f in CutDownFlag.values) ?flagLine(f),
       for (final a in CaffeineMedicineAnswer.values) medicineAnswerLabel(a),
       for (final w in CaffeineWhy.values) whyLabel(w),
-      for (final d in drinks) ...[drinkLabel(d), drinkAtLine(d), tapLabel(d)],
+      for (final d in drinks) ...[drinkLabel(d), drinkAtLine(d), tapLabel(d), tapSemanticsLabel(d)],
       for (final s in DaySlot.values) slotName(s),
       for (final s in CupSize.values) sizeName(s),
       for (final b in FastFoodBucket.values) bucketLabel(b),
@@ -133,6 +136,23 @@ void main() {
       }
     }
     expect(count, greaterThan(300));
+  });
+
+  test('numbers off: the form and note lines name no mg (H "Progress feedback")', () {
+    for (final f in CutDownForm.values) {
+      expect(formLine(f, mgShown: false) ?? '', isNot(contains('mg')));
+    }
+    for (final n in CutDownNote.values) {
+      expect(noteLine(n, mgShown: false), isNot(contains('mg')));
+    }
+    expect(decafNote, isNot(contains('mg')));
+  });
+
+  test('nothing about withdrawal shows before the red flags are asked', () {
+    for (final text in [headacheSubtitle, checkInDueLine]) {
+      expect(text.toLowerCase(), isNot(contains('common')));
+      expect(text.toLowerCase(), isNot(contains('passes')));
+    }
   });
 
   test('the engine lines shown as they are pass too', () {
