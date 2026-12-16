@@ -126,6 +126,15 @@ void main() {
       expect(find.text('Then it is a pot for 1,5: you eat tonight, the rest is lunch tomorrow.'), findsOneWidget);
     });
 
+    testWidgets('the pot answer follows shares changed on Household', (tester) async {
+      final container = await _open(tester, Routes.chat);
+      container.read(householdProvider.notifier).more('mihai');
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('1 slice'));
+      await _tap(tester, find.text('Yes, for 3,5'));
+      expect(find.text('Pot for 3,5 it is. I kept Mihai at one portion.'), findsOneWidget);
+    });
+
     testWidgets('sending the coffee logs a snack, then water adds two glasses', (tester) async {
       final container = await _open(tester, Routes.chat);
       await _tap(tester, find.text('Send: “Coffee with milk at 16:00”'));

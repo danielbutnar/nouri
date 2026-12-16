@@ -99,6 +99,7 @@ class _Conversation extends ConsumerWidget {
     final water = ref.watch(todayProvider.select((s) => s.water));
     final pot = formatDecimal(potPortions(members));
     final ownShare = formatDecimal(members.firstWhere((m) => m.role == MemberRole.owner).portions);
+    final eater = members.where((m) => m.role == MemberRole.eaterCard).firstOrNull;
     final lunchDish = repository.dish(LogDemo.photoDishId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,7 +146,7 @@ class _Conversation extends ConsumerWidget {
             ChatBubble(cookingFor == CookingFor.everyone ? 'Yes, for $pot' : 'Just me tonight', from: Sender.you),
             ChatBubble(
               cookingFor == CookingFor.everyone
-                  ? 'Pot for $pot it is. I kept Mihai at half a portion.'
+                  ? 'Pot for $pot it is.${eater == null ? '' : ' I kept ${eater.name} at ${_share(eater.portions)}.'}'
                   : 'Then it is a pot for $ownShare: you eat tonight, the rest is lunch tomorrow.',
               from: Sender.nouri,
             ),
@@ -174,6 +175,13 @@ class _Conversation extends ConsumerWidget {
 
 /// "Ciorbă de burtă" -> "ciorbă de burtă" inside a sentence.
 String _lower(String name) => name.isEmpty ? name : name[0].toLowerCase() + name.substring(1);
+
+/// A pot share in words: "half a portion", "one portion", "1,5 portions".
+String _share(double portions) => switch (portions) {
+  0.5 => 'half a portion',
+  1 => 'one portion',
+  _ => '${formatDecimal(portions)} portions',
+};
 
 /// "all three of you"; digits beyond ten.
 String _count(int n) =>

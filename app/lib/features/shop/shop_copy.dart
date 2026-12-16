@@ -52,8 +52,20 @@ String homeNote(ShoppingEntry entry) => entry.ranOut
 /// "You have 1 l; recipes need 300 ml".
 String coveredNote(ShoppingLine line) => 'You have ${formatAmount(line.atHome!)}; recipes need ${_needAmount(line)}';
 
-/// "1 kg, loose", "2 × 400 g tub".
-String packText(PackChoice choice) => choice.count == 1 ? choice.pack.label : '${choice.count} × ${choice.pack.label}';
+/// Loose produce bought by the piece: what one piece is called and about
+/// how much it weighs. Several packs of it read as one count of pieces with
+/// grams (0013 Q10), never "2 × 2 loose onions".
+const _loosePieces = {'ceapa': (noun: 'loose onions', gramsEach: 150)};
+
+/// "1 kg, loose", "2 × 400 g tub", "4 loose onions, about 600 g".
+String packText(ShoppingEntry entry) {
+  final choice = entry.choice!;
+  if (choice.count == 1) return choice.pack.label;
+  final loose = _loosePieces[entry.line.id];
+  if (loose == null) return '${choice.count} × ${choice.pack.label}';
+  final pieces = choice.amount.value;
+  return '${formatDecimal(pieces)} ${loose.noun}, about ${formatAmount(Amount.grams(pieces * loose.gramsEach))}';
+}
 
 /// "4 items", "1 item".
 String itemCount(int count) => count == 1 ? '1 item' : '$count items';

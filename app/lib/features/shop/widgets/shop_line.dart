@@ -126,7 +126,7 @@ class ShopLine extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            packText(entry.choice!),
+                            packText(entry),
                             style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary),
                           ),
                           Text(needText(line), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),

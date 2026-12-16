@@ -134,7 +134,7 @@ void main() {
     await tapOn(tester, find.bySemanticsLabel('Ran out: Ceapă galbenă'));
     expect(_toast('Ceapă galbenă added to the list'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', 'Not at home, so the full amount is listed'), findsOneWidget);
-    expect(_inLine('Ceapă galbenă', '2 × 2 loose onions, about 300 g'), findsOneWidget);
+    expect(_inLine('Ceapă galbenă', '4 loose onions, about 600 g'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', '2,98 lei'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', 'I have it'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '154,16 lei', total: '154,16 lei');

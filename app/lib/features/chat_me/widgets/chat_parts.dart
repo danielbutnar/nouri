@@ -14,7 +14,8 @@ class ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 64,
+      // CSS `height: 64px` plus the 1 px bottom border (content-box).
+      height: 65,
       padding: const EdgeInsets.only(left: NouriSpace.x8, right: NouriSpace.gutter),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: NouriColors.lineRule)),
@@ -49,7 +50,8 @@ class ChatHeader extends StatelessWidget {
             ),
           ),
           Container(
-            height: 28,
+            // CSS `height: 28px` plus the 1 px border above and below (a span is content-box).
+            height: 30,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
             decoration: BoxDecoration(
