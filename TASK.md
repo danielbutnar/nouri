@@ -217,7 +217,13 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 - [x] 0011 accepted with direction A (2026-12-16)
 - [ ] Foundation
 - Daniel (2026-12-16):
-  - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Workflow running.
+  - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Done 2026-12-16, each answer checked by an independent reviewer:
+    - [x] 0013 Accepted: Q1–Q14 recorded in "Decisions from the evidence" (rolling week with 3 fixed days, one main meal a day, 3 cooking sessions, light pantry, 11 staples, one shop with an ≈ total, leftovers 2 days / rice 1 day, deterministic planner).
+    - [x] 0006: Fineli before USDA, once its licence is recorded from fineli.fi.
+    - [x] 0003 4.1: Romanian SCOFF as an unvalidated gate, scored as published.
+    - [x] 0003 4.4: rapid-loss alert runs from week 1, no 2–4 week skip; kind check-in for early fires.
+    - [x] 0005 part 1: output filter, red flags, portion contract and explicit time inputs confirmed as binding.
+    - [ ] For Daniel: may 0014's "number-free" shared screens show prices? (0014 decision 8 note; shown by default meanwhile, with a hide switch.)
   - Reminders decided from the evidence (2026-12-16), recorded in 0012 "Reminders, decided from the evidence": 1 a day by default, the user sets 0–3, one shared budget, safety outside it, a tighter gate for eating-disorder, compulsive-use and under-18 users, and the back-off and win-back rules. 0011's prompt-budget item is closed. Still open: 0005 (skip-signal privacy terms, push time-to-live), 0013 (planning day), design/02 wording.
   - Recipes: established, proven-tasty ones only (0008).
   - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended), and he sends the Competition Council email himself.
@@ -244,3 +250,4 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 - Daniel (2026-12-16):
   - **Voice:** a check of Romanian voice quality is running (research/logging/l5). If Romanian quality is low, voice ships in English only (Daniel's rule).
   - **Future:** connect Nouri to a fitness app, possibly one we build. Not now; recorded in 0002 under later.
+- Daniel (2026-12-16): Me needs an Account section: sign in with Google or with email and password (already decided in 0009 and 0014). Until Daniel creates the Firebase project, the build shows it with local-only mode. Added to the build after the current pass.
