@@ -2,7 +2,7 @@
 
 Date: 2026-12-16. Source: the audit summary [README.md](README.md) and its six files. Only fixes that need no choice from Daniel were applied: wrong or unverified facts corrected, wording made consistent between records, and a **Premises** table (premise | source | verified / secondary / unresearched) added to every accepted record that lacked one. No status was changed. Fixes that need Daniel's choice got an "Open after audit (2026-12-16)" line in each affected record instead.
 
-While this was being applied, Daniel answered some audit questions in parallel (Firestore location, Garmin/Strava, the meaning of "private", the welcome-back day; recorded in 0002, 0009 and 0012 by another session). The open lines for those were turned into "answered" pointers. Still open: A, B, C, F, the 3/7 ring part of L, sync as an opt-in switch (part of D), and web hosting (M).
+While this was being applied, Daniel answered some audit questions in parallel (Firestore location, Garmin/Strava, the meaning of "private", the welcome-back day; recorded in 0002, 0009 and 0012 by another session). The open lines for those were turned into "answered" pointers. Still open: ~~A, B, C, F~~ (corrected on review: Daniel had answered A, B, C and F in README §5; see Review), the 3/7 ring part of L, sync as an opt-in switch (part of D), web hosting (M), and how limits combine (part of F).
 
 ## Changes by record
 
@@ -74,3 +74,25 @@ While this was being applied, Daniel answered some audit questions in parallel (
 - Design changes the audit recommends but that are choices: splitting Tier 0 onboarding, numbers off pre-selected, unranked differentials, the formula registry and closed condition schema (0004), JSON as the asset format, self-experiment limits, field-level encryption, sync conflict design (tombstones, server timestamps).
 - Research files were not edited: research/areas/07 Rule 1 (800–1000 IU) and line 65 (600–2000 IU "safe range") still need rewriting as information; 0002 Q7 records this.
 - 0008, 0011, 0013, 0014 were outside this task.
+
+## Review (2026-12-16)
+
+Independent check of every row above against the six audit files, the audit README and the records as they now stand. No git used; nothing sent anywhere.
+
+**What holds.** Every factual correction in the table traces to the audit file and item it cites, and the figures match (e.g. CIQUAL 3,484 foods/74 constituents, F1; Open Food Facts 15/10 per min, F11; 806 bare "COMBINATII", 616 control-character rows, 60 duplicate CIM codes, 13 of 51 INNs missing, M2/M6; Firebase Auth US-only, 5 email-link mails a day, 3,000 DAU, 180-day purge, first database free regardless of location, storage-sync P3–P6, P14; Endocrine Society 75+ and no routine testing, P16; NICE NG246, I-2; Goodell/Ramaswamy/Fridolfsson PMIDs, E1–E2). No accepted choice (Flutter, Firebase local-first, YAML, CIQUAL base, ANMDMR bundle, hybrid engine, 0012 defaults, 0002 answers) was reversed, and the premises tables exist in every accepted record the task covered.
+
+**Errors found and fixed in place.**
+1. **A, B, C and F were wrongly listed as open.** README §5 records Daniel's answers (iPhone daily + spike gate; free Cloudflare Worker, more than one reminder allowed; repo stays public with a private store; clinician value overrides protective defaults). The records still asked these questions. Open lines turned into answered pointers in 0001, 0002, 0003 part 7, 0004, 0005, 0009, 0010 and 0012. In 0003 part 7 the accepted list is kept and Daniel's 1a/1b split is recorded beside it. How limits combine stays open.
+2. **Strava premises were stale.** scope-safety.md and platform-verification.md (primary check and its review, 2026-12-16) verified Strava's API Policy at source (effective 2026-06-01): s. 5.3 bars any AI use, including context windows; s. 5.4 bars combining Strava Data with other data "for ... any other purposes"; 7-day cache cap; 10-user Standard Tier that needs a Strava subscription. 0002 (#17, premises, post-audit answers), 0005 and 0010 updated from "secondary/reportedly" to verified. 0002 now flags as **open for Daniel** (not decided) whether the rule engine may combine Strava activity with Nouri's logs.
+3. **Safari storage and GitHub billing premises were stale.** platform-verification.md V4 and the primary check verified WebKit's home-screen carve-out (own day counter; still evictable under storage pressure unless persistent) and GitHub's private-repo dollar allowance. Updated in 0001, 0009 and 0010, where they had said "undocumented" or "secondary". The 8-day device test stays.
+4. **Negative searches were mislabelled.** "A validated Romanian SCOFF exists" was marked unresearched although PubMed was searched. Changed to secondary (searched, none found) in 0002 and 0003, matching 0006's label for the Romanian food table and 0000's rule.
+5. **Choices applied as if they were facts.** These are now marked in the records as needing Daniel's confirmation, without being reverted:
+   - Fineli inserted before USDA (0006 and its index row). The audit itself says "if its licence and coverage check out"; 0006's build-script lines now say "Fineli if confirmed".
+   - Skipping the first 2–4 weeks of the rapid-loss alert (0003 4.4). It loosens an accepted safety alert, so the alert runs from week 1 until Daniel confirms.
+   - The unvalidated Romanian SCOFF (0003 4.1). Audit fix G asked Daniel to confirm.
+   - 0005 part 1 enforcement details (output filter, red-flag method and zero-miss gate, portion contract, explicit date/time inputs). They are noted as specifying *how* part 1 works, not yet confirmed.
+
+**Not changed (noted).** The audit README §2 A still says Safari data retention is "undocumented by Apple". That text sits in a research file, and the WebKit primary check in platform-verification.md supersedes it. 0005's status line on Gemini's terms (18+, no "medical advice", EEA paid-only) was written by another session and is outside this log. 0008, 0011, 0013 and 0014 were not reviewed.
+
+**Verdict: sound-after-fixes.** The factual corrections are accurate and well cited. The log under-reported Daniel's answers. Several premises were overtaken by same-day primary checks. Four design changes went in as fixes when they needed Daniel's choice. All of these are now corrected or flagged.
+

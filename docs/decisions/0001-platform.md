@@ -27,7 +27,7 @@ Back-filled 2026-12-16 from research/decision-audit/platform-verification.md (00
 | A pure Dart engine can be tested without screens | standard Dart tooling (`dart test`) | secondary (by construction, no source opened) |
 | The Flutter SDK can be installed and run in the cloud container | pub.dev API reachable 2026-12-16; SDK download not tested | secondary |
 | Firebase plugins (core, auth, firestore, app_check) have no Linux support; Windows support is for development only | pub.dev platform tags, 2026-12-16 (Linux); FlutterFire README and Firebase C++ docs (Windows) | verified (Linux); secondary (Windows) |
-| GitHub macOS runners are free for public repositories | github.com/resources/insights/2026-pricing-changes-for-github-actions | verified (public); secondary (private-repo minutes) |
+| GitHub macOS runners are free for public repositories | github.com/resources/insights/2026-pricing-changes-for-github-actions; docs.github.com Actions billing (opened 2026-12-16) | verified (public: standard runners free; private repos get a dollar allowance, e.g. $12/month on Free, macOS $0.062/min, about 193 macOS minutes; platform-verification.md primary check) |
 | Testing Flutter in a cloud container is weaker than for web technology | none | unresearched (not decisive) |
 
 ## Options
@@ -54,5 +54,4 @@ Back-filled 2026-12-16 from research/decision-audit/platform-verification.md (00
 - **Not considered when this was decided** (recorded 2026-12-16): a web-first stack (TypeScript web app, Capacitor for phones, Tauri for desktop) and Kotlin/Compose Multiplatform. Neither was researched.
 - Claude can install the Flutter SDK in the cloud container (from storage.googleapis.com and pub.dev, which are both allowed) to build and test the engine, and to run the web and Linux builds for screenshots. iOS builds can only be checked on a Mac or in macOS CI (GitHub Actions has macOS runners; free minutes are limited for private repos).
 - The parked Expo starter is discarded.
-- Open: what Daniel will run day to day (which phone or desktop), which sets the first build target.
-- **Open after audit (2026-12-16):** should a 3–5 day Flutter-web test on Daniel's iPhone 14 Pro (diacritics typing, offline start, data surviving 8 days unused, barcode camera, one push, first-load time) gate all screen work, with 0001 reopened if it fails and the iPhone is the daily device? Which device is the daily one: iPhone, Android or computer? (research/decision-audit/README.md, fix A)
+- *Audit question A answered by Daniel 2026-12-16 (research/decision-audit/README.md §5): the **iPhone is the daily device**, so a 3–5 day Flutter-web spike on Daniel's iPhone 14 Pro, installed from the Home Screen (diacritics typing, offline start, data surviving 8 days unused, barcode camera, one push, first-load time), is a **gate before building screens**. If it fails, 0001 is reopened.*

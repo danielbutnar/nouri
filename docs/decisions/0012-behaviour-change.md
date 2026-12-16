@@ -55,9 +55,9 @@ How Nouri uses behavioural science and behaviour therapy so that it works in rea
 
 **Open after audit (2026-12-16):**
 - *Welcome-back day (audit fix L): answered 2026-12-16, day 3; see "Welcome-back day" at the end.*
-- Should the ring's "enough" be **3 of 7** with 5 of 7 an optional stretch, as the research resolved (gaps P2), instead of "5 of 7"? Related: the research's contact policy lets the user set 0–3 prompts a day (default 1 in weeks 1–2, then fewer), where this record says "at most 1". (fix L)
-- Who sends iPhone reminders: a free sender now (e.g. a Cloudflare Worker) or in-app only for the first months? (fix B; decided in 0005)
-- The repo is public: Daniel's real test messages must not be committed there unless the repo becomes private or they are kept elsewhere. Which? (fix C)
+- Should the ring's "enough" be **3 of 7** with 5 of 7 an optional stretch, as the research resolved (gaps P2), instead of "5 of 7"? Related: the research's contact policy lets the user set 0–3 prompts a day (default 1 in weeks 1–2, then fewer), where this record says "at most 1". (fix L) *Partly answered 2026-12-16 (research/decision-audit/README.md §5): Daniel allows more than one reminder a day where the research and the user's choice support it, with the no-nagging rules kept; the default and the cap are still to be set.* *Partly answered 2026-12-16 (research/decision-audit/README.md §5): Daniel allows more than one reminder a day where the research and the user's choice support it, with the no-nagging rules kept; the default and the cap are still to be set.*
+- *Who sends iPhone reminders (fix B): answered 2026-12-16 (research/decision-audit/README.md §5), a free Cloudflare Worker; design in 0005.*
+- *Daniel's real test messages (fix C): answered 2026-12-16 (research/decision-audit/README.md §5), the repo stays public and the real messages live in a separate private store fetched at build time, never in the repo.*
 
 ## Premises (what this rests on)
 Back-filled 2026-12-16 from research/decision-audit/behaviour.md (B1–B10, D1–D17).

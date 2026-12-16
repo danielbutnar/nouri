@@ -29,7 +29,7 @@ Back-filled 2026-12-16 from research/decision-audit/storage-sync.md (P1–P22). 
 | Phone sign-in and multi-factor sign-in | docs/auth/limits; docs/auth/flutter/multi-factor | verified unavailable on Spark (Blaze or Identity Platform) |
 | Sign in with Apple needs the Apple Developer Program | firebase.google.com/docs/auth/web/apple | verified |
 | FlutterFire covers Nouri's platforms | pub.dev, 2026-12-16 | verified with gaps: no Linux; `google_sign_in` has no Windows or Linux |
-| Local-first works on the iPhone web app | drift/sqlite3 web support (pub.dev); Safari eviction undocumented | secondary (test on the device) |
+| Local-first works on the iPhone web app | drift/sqlite3 web support (pub.dev); webkit.org blog 10218 and 14403 (opened 2026-12-16): home-screen apps exempt from the 7-day cap, evictable under storage pressure unless persistent | secondary (packages); eviction rules verified; test on the device |
 | The server is a backup | docs/firestore/quotas (backups, PITR and restore not free) | wrong: no backups on Spark |
 | Photos can sync later | Storage FAQ (Cloud Storage needs Blaze since Feb 2026) | wrong on Spark |
 | Account deletion removes server data | support/privacy (Auth backups purged within 180 days); no Functions on Spark | secondary (client-driven deletion) |
@@ -66,7 +66,7 @@ Full control and relational. But Oracle needs a card to verify, free servers can
 - **No backups on Spark** (added 2026-12-16): Firestore backups, point-in-time recovery and restore need billing, and so does Cloud Storage, so **photos cannot sync on Spark**. The user's export file is the backup. The server holds a synced copy, so a mistaken "delete all" spreads to every device.
 - **Account deletion is done by the app** (no Cloud Functions on Spark): delete the user's Firestore data, then the sign-in account (needs a recent login). Google removes sign-in data from its backups within 180 days.
 - **Desktop sync is limited** (added 2026-12-16): no Firebase plugins for Linux, Windows only for development, and `google_sign_in` has no Windows or Linux build. Desktop syncs through the web build in a browser, through Firestore's REST API, or not at all (0001).
-- Nothing runs server-side on Spark (no Cloud Functions, no Cloud Run), so anything that must happen on a server (e.g. sending iPhone notifications, 0012) needs a separate server: open in 0005.
+- Nothing runs server-side on Spark (no Cloud Functions, no Cloud Run), so anything that must happen on a server (e.g. sending iPhone notifications, 0012) needs a separate server: Daniel chose a free Cloudflare Worker for iPhone notifications on 2026-12-16 (audit question B, research/decision-audit/README.md §5); its design is in 0005.
 - Conflicts between devices: last write wins per record, with timestamps. Logs are append-mostly, which keeps conflicts rare.
 - To check before building: the current Spark plan limits and the Firestore locations offered, from Firebase's official pages. **Done 2026-12-16** (research/decision-audit/storage-sync.md).
 
