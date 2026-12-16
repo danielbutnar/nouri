@@ -21,6 +21,6 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0007](0007-medicine-data.md) | Medicine data: ANMDMR list bundled (brand → INN → ATC); researched rules | 0002 | Accepted |
 | [0008](0008-recipes.md) | Recipes: ~150 curated in-house, safety-tagged and checked | 0002, 0006 | Accepted |
 | [0009](0009-storage-sync.md) | Storage, accounts and sync: local-first + Firebase | 0001, 0003 | Accepted |
-| [0010](0010-verification.md) | How we prove it works (tests, personas, real phone) | 0001, 0005 | Proposed |
+| [0010](0010-verification.md) | Verification: personas + full CI; iPhone via web app for now | 0001, 0005 | Accepted |
 | [0011](0011-design.md) | Design system and screens | 0002, 0005, 0012 | Proposed |
 | [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | In progress |
