@@ -22,7 +22,7 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0000](0000-decision-records.md) | How we make decisions | none | Accepted |
 | [0001](0001-platform.md) | Platform and framework: Flutter | none | Accepted |
 | [0002](0002-product-scope.md) | Product scope: what Nouri does, for whom, in what order | research | Accepted |
-| [0003](0003-safety-boundary.md) | Safety and regulation boundary | 0002, research area 09 | Accepted (Romanian SCOFF and alert start decided from the evidence 2026-12-16) |
+| [0003](0003-safety-boundary.md) | Safety and regulation boundary | 0002, research area 09 | Accepted (Romanian SCOFF and alert start decided from the evidence 2026-12-16; safety additions from 0015 accepted by Daniel 2026-12-16: mental-health, lithium, alcohol and signs-of-a-high red flags, helpline rule (only 112 until each line is phoned), 4.4 triggers, ARFID question) |
 | [0004](0004-knowledge-format.md) | Knowledge format: sourced YAML in the repo, CI-checked, bundled per build | 0002 | Accepted |
 | [0005](0005-engine.md) | Engine: rule engine + language model (hybrid) | 0001, 0004 | In progress (part 1 accepted; its enforcement details decided from the evidence 2026-12-16) |
 | [0006](0006-food-data.md) | Food data: CIQUAL (gaps from Fineli once its licence is recorded, then USDA; in app), Open Food Facts live | 0002 | Accepted (Fineli decided from the evidence 2026-12-16) |
@@ -34,4 +34,4 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | Accepted |
 | [0013](0013-planning-shopping-pantry.md) | Meal planning, shopping lists and pantry | 0002, 0006, 0008, 0012 | Accepted (scope by Daniel; Q1–Q14 decided from the evidence 2026-12-16; prices on the shared list confirmed by Daniel) |
 | [0014](0014-household.md) | Household: cooking for and with others | 0003, 0009, 0012, 0013 | Accepted |
-| [0015](0015-adaptation-by-need.md) | Adapting to a condition the person reports: evidence-based approach per condition, combined through shared dimensions; doctor suggestions for unreported conditions (0003 part 1) | 0002, 0003, 0005, 0007, 0009, 0012, 0014, research/behaviour/conditions | Proposed |
+| [0015](0015-adaptation-by-need.md) | Adapting to a condition the person reports: evidence-based approach per condition, combined through shared dimensions; doctor suggestions for unreported conditions (0003 part 1) | 0002, 0003, 0005, 0007, 0009, 0012, 0014, research/behaviour/conditions | Accepted (2026-12-16, "Accept all three": 0003 amended; helplines phoned by Daniel or a named Romanian speaker before wave 1; no carer access in v1) |

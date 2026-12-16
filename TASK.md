@@ -30,6 +30,8 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - [ ] Remaining decisions: 0005 model + hosting (waits for the primary check of AI-provider terms), 0011 design
 - [x] Devices: iPhone (web app for now; no Mac), Android and desktop native (0010)
 - [ ] Daniel later: create the Firebase project; decide on Apple Developer ($99/yr) for native iPhone
+- [x] 0015 adaptation by need accepted; 0003 safety additions accepted (Daniel, "Accept all three", 2026-12-16)
+- [ ] Daniel (or a Romanian speaker he names): phone each Romanian helpline and service (crisis line, alcohol, eating disorders, quit-smoking) before wave 1 of 0015 ships; record the date, number and hours in `knowledge/`; re-check every year. Until then the app shows only 112 (0003 part 2.2)
 - [ ] Build
 - [ ] Verified on a real phone
 
@@ -236,9 +238,10 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 - Daniel (2026-12-16): behaviour science is the source of everything, including how the app reaches its goals. This is recorded as the ground rule in docs/decisions/README.md. Every screen and decision cites its behaviour evidence. The build review checks each screen against 0012.
 - Daniel (2026-12-16): behaviour science covers every function for reaching goals and preventing relapse, not only reminders. Two pieces of work follow:
   1. A full behaviour audit of the app after the build: every goal and relapse function mapped to its evidence, with the gaps named.
-  2. New research, running: adapting behaviour strategy to conditions (ADHD, depression and anxiety, addictions including fast food and alcohol, others). It is based on needs, not hard-coded diagnosis categories. Output: research/behaviour/conditions/ and a Proposed record 0015.
+  2. New research, running: adapting behaviour strategy to conditions (ADHD, depression and anxiety, addictions including fast food and alcohol, others). It is based on needs, not hard-coded diagnosis categories. Output: research/behaviour/conditions/ and record 0015 (done; accepted 2026-12-16).
 - Daniel's clarification (2026-12-16): Nouri never diagnoses. If someone already has a diagnosis (for example ADHD or depression) and chooses to tell Nouri, Nouri uses the structural approach the evidence supports for that condition, so the person can keep to their goals. "There is a difference between diagnosing somebody and adapting for their specific needs." The adaptation follows the condition the person reports, is evidence-based for each condition, is opt-in, and can be changed.
 - Daniel (2026-12-16): the 0003 consensus still holds. Nouri may name possible causes (what fits, what is missing) and suggest a doctor visit or tests, but it never labels the person. For conditions the person has not reported, Nouri may suggest talking to a doctor. A condition approach is switched on only by the person.
+- Daniel (2026-12-16): "Accept all three" on 0015. (1) All safety additions are in 0003 (parts 2.1–2.3, 4.1, 4.4). (2) Helplines: Daniel or a Romanian speaker he names phones each one before wave 1; only 112 until then (task above). (3) **Carer access is out of version 1**; legal advice before building any. No approach ships before its safety rule; wave 1 is binge eating, depression, ADHD, alcohol and quitting smoking.
 - Daniel (2026-12-16, watching the mockup):
   - **Water detail.** Tapping water on Today opens a water screen with more functions, built from research/areas/08-hydration.md:
     - a personal target from body, activity, heat and conditions, including higher targets such as kidney stones and limits such as heart or kidney fluid restriction (0003 and 0007 rules);

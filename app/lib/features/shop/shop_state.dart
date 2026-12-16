@@ -20,11 +20,8 @@ class ShopChoices {
   /// Ids of the lines whose home amount ran out.
   final Set<String> ranOut;
 
-  ShopChoices copyWith({Store? store, Set<String>? inBasket, Set<String>? ranOut}) => ShopChoices(
-    store: store ?? this.store,
-    inBasket: inBasket ?? this.inBasket,
-    ranOut: ranOut ?? this.ranOut,
-  );
+  ShopChoices copyWith({Store? store, Set<String>? inBasket, Set<String>? ranOut}) =>
+      ShopChoices(store: store ?? this.store, inBasket: inBasket ?? this.inBasket, ranOut: ranOut ?? this.ranOut);
 }
 
 final shopChoicesProvider = NotifierProvider<ShopController, ShopChoices>(ShopController.new);
@@ -40,8 +37,7 @@ class ShopController extends Notifier<ShopChoices> {
   /// "Ran out" and "I have it" on a line with something at home.
   void toggleRanOut(String lineId) => state = state.copyWith(ranOut: _toggled(state.ranOut, lineId));
 
-  static Set<String> _toggled(Set<String> ids, String id) =>
-      ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
+  static Set<String> _toggled(Set<String> ids, String id) => ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
 }
 
 /// The list priced for the chosen shop, with every count and sum.

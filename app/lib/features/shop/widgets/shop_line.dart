@@ -80,7 +80,11 @@ class ShopLine extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!first) const Padding(padding: EdgeInsets.only(left: NouriSpace.x4), child: CardDivider()),
+        if (!first)
+          const Padding(
+            padding: EdgeInsets.only(left: NouriSpace.x4),
+            child: CardDivider(),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
           child: Column(
@@ -109,7 +113,9 @@ class ShopLine extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   line.name,
-                                  style: inBasket ? nameStyle.copyWith(decoration: TextDecoration.lineThrough) : nameStyle,
+                                  style: inBasket
+                                      ? nameStyle.copyWith(decoration: TextDecoration.lineThrough)
+                                      : nameStyle,
                                 ),
                               ),
                               Text(

@@ -14,44 +14,25 @@ Pack _pack(String label, Amount size, {int? lidl, int? kaufland, int? auchan, Da
   },
 );
 
-ShoppingLine _line(String id, Amount need, List<Pack> packs, {Amount? atHome}) => ShoppingLine(
-  id: id,
-  aisle: 'Pantry',
-  name: id,
-  nameEn: id,
-  picture: id,
-  need: need,
-  atHome: atHome,
-  packs: packs,
-);
+ShoppingLine _line(String id, Amount need, List<Pack> packs, {Amount? atHome}) =>
+    ShoppingLine(id: id, aisle: 'Pantry', name: id, nameEn: id, picture: id, need: need, atHome: atHome, packs: packs);
 
 final _tomatoes = _line('rosii', const Amount.grams(750), [
   _pack('1 kg, loose', const Amount.grams(1000), lidl: 899, kaufland: 939, auchan: 849),
 ]);
 
-final _rice = _line(
-  'orez',
-  const Amount.grams(1200),
-  [_pack('1 kg bag', const Amount.grams(1000), lidl: 699, kaufland: 739, auchan: 669)],
-  atHome: const Amount.grams(500),
-);
+final _rice = _line('orez', const Amount.grams(1200), [
+  _pack('1 kg bag', const Amount.grams(1000), lidl: 699, kaufland: 739, auchan: 669),
+], atHome: const Amount.grams(500));
 
-final _onions = _line(
-  'ceapa',
-  const Amount.pieces(4),
-  [
-    _pack('2 loose onions', const Amount.pieces(2), lidl: 149, kaufland: 159, auchan: 139),
-    _pack('1 net, 1 kg', const Amount.pieces(7), lidl: 349, kaufland: 369, auchan: 339),
-  ],
-  atHome: const Amount.pieces(2),
-);
+final _onions = _line('ceapa', const Amount.pieces(4), [
+  _pack('2 loose onions', const Amount.pieces(2), lidl: 149, kaufland: 159, auchan: 139),
+  _pack('1 net, 1 kg', const Amount.pieces(7), lidl: 349, kaufland: 369, auchan: 339),
+], atHome: const Amount.pieces(2));
 
-final _milk = _line(
-  'lapte',
-  const Amount.millilitres(300),
-  [_pack('1 carton, 1 l', const Amount.millilitres(1000), lidl: 649, kaufland: 709, auchan: 639)],
-  atHome: const Amount.millilitres(1000),
-);
+final _milk = _line('lapte', const Amount.millilitres(300), [
+  _pack('1 carton, 1 l', const Amount.millilitres(1000), lidl: 649, kaufland: 709, auchan: 639),
+], atHome: const Amount.millilitres(1000));
 
 final _yogurt = _line('iaurt', const Amount.grams(600), [
   _pack('400 g tub', const Amount.grams(400), lidl: 699, kaufland: 749, auchan: 679),
@@ -92,9 +73,7 @@ void main() {
     test('an exact fit buys no extra pack, despite float noise', () {
       final exact = _line('x', const Amount.grams(800), _yogurt.packs);
       expect(choosePacks(exact, Store.lidl)!.count, 2);
-      final noisy = _line('y', const Amount.grams(0.1 + 0.2), [
-        _pack('0,3 g', const Amount.grams(0.3), lidl: 1),
-      ]);
+      final noisy = _line('y', const Amount.grams(0.1 + 0.2), [_pack('0,3 g', const Amount.grams(0.3), lidl: 1)]);
       expect(choosePacks(noisy, Store.lidl)!.count, 1);
     });
 

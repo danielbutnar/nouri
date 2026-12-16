@@ -25,8 +25,7 @@ Member stepMemberShare(Member member, int steps) => member.copyWith(portions: st
 
 /// How many other people see the shared plan and list (Me: "shared with 2
 /// people"). The owner is not counted.
-int sharedWith(Iterable<Member> members) =>
-    members.where((m) => m.role != MemberRole.owner && m.seesPlan).length;
+int sharedWith(Iterable<Member> members) => members.where((m) => m.role != MemberRole.owner && m.seesPlan).length;
 
 /// Whether [member] can be switched between seeing and not seeing the plan
 /// and list. The owner always sees them (0014).

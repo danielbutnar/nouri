@@ -1,13 +1,13 @@
 // Chat runs on tap paths only until 0005 picks a model: Nouri asks two
 // short questions and two messages can be sent. Answers log through Today's
 // state, so the cards (not the chat) show every number.
+import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
-import 'package:engine/engine.dart';
 
 /// Answers to "bread with the soup?".
 enum BreadAnswer {
@@ -82,14 +82,4 @@ class ChatController extends Notifier<ChatState> {
     ref.read(todayProvider.notifier).addWater(ChatDemo.waterGlasses);
     state = state.copyWith(sentWater: true);
   }
-}
-
-/// Whether the person told Ana after an emergency (Safe screen).
-final toldHouseholdProvider = NotifierProvider<ToldController, bool>(ToldController.new);
-
-class ToldController extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void tell() => state = true;
 }
