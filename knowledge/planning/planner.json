@@ -1,0 +1,21 @@
+{
+  "format": "nouri-planner-tuning/1",
+  "about": "Planner tiers, bands, caps, leftovers and search budget (decision 0013 Q2, Q3, Q7, Q9, Q14). Every number is a design choice, grade C (research/planning/03-planner-algorithm.md 4.3-4.5); change only by a reviewed diff that re-runs the persona plans (0010). Mirrored by defaultPlannerTuning in packages/engine/lib/src/planner/model.dart; a test keeps them equal.",
+  "tiers": [
+    {"id": "nutrients", "weight": 1, "band": 50, "note": "T3 goal programming: weighted deviation from per-serving goals; band in the goals' units"},
+    {"id": "weeknightTime", "weight": 1, "band": 1, "note": "the weeknight time band sits above T4 (Q7): long dishes go to the weekend"},
+    {"id": "useSoon", "weight": 1, "band": 1, "note": "T4: use-soon perishables covered before their last day (Q7)"},
+    {"id": "budget", "weight": 1, "band": 500, "note": "T5: bani per plan; differences under 5 lei count as equal"},
+    {"id": "time", "weight": 1, "band": 15, "note": "T6: total minutes; 15-minute band"},
+    {"id": "preferences", "weight": 1, "band": 1, "note": "T7: liked foods minus learned swaps"},
+    {"id": "variety", "weight": 1, "band": 1, "note": "T8: repeats within the window and the same variety key on consecutive days"}
+  ],
+  "relaxOrder": ["varietyRun", "repeatNextDay"],
+  "maxRunDays": 2,
+  "repeatWindowDays": 7,
+  "weeknightMaxMinutes": 45,
+  "energyNutrient": "energy_kcal",
+  "lowCoverage": 5,
+  "leftovers": {"enabled": false, "fridgeDays": 2, "riceDays": 1, "note": "Q9: strictest authority figures; off until the release gate on the FSA/FSIS/FoodKeeper pages is passed"},
+  "search": {"iterationBudget": 400, "exactLimit": 4096, "dayEnumLimit": 512}
+}

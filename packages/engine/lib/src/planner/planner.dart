@@ -1,0 +1,802 @@
+/// The meal planner (decision 0013 Q14, done criterion 5 of phase 3).
+///
+/// A deterministic, staged heuristic in pure Dart, integers only:
+///
+/// 1. **Expand slots**: days × planned meals. The first meal is the main meal
+///    (Q2: dinner). Main meals are cooked on the person's cooking days (Q3:
+///    3 a week, spread evenly unless days are given); the other main meals are
+///    "easy / eat out" free slots that never count against anyone. Other meals
+///    the person ticked (breakfast, lunch) are planned every day.
+/// 2. **Hard filters per slot** (T1): every eater's [EaterRules.allows]
+///    (allergens, avoid list, never-again, pregnancy, fast day, medicine rules)
+///    and the meal type. Daily upper limits are checked per day at the
+///    smallest portion, so a feasible portion always exists. Hard rules are
+///    never relaxed; a slot with no candidate stays empty (`nothingFits`).
+/// 3. **Integer sub-scores by tier** (Q7): nutrient goals by goal programming
+///    (T3), the weeknight time band (above T4), use-soon pantry items (T4),
+///    budget (T5), time (T6), preferences (T7), variety (T8). Each tier is
+///    `floor(raw × weight / band)` with weight and band from the knowledge
+///    file (ε-lexicographic tiers, research/planning/03 §4.3). Above them sit
+///    the variety caps (at most [PlannerTuning.maxRunDays] days running of a
+///    variety key; no recipe on two days running), counted as violations and
+///    relaxed in the knowledge file's order, and the number of empty slots.
+/// 4. **Greedy build**, most-constrained slot first (fewest candidates), ties
+///    by the engine's seed hash, then recipe id.
+/// 5. **Improvement**: exhaustive search of the whole plan when the candidate
+///    product is small ([PlannerTuning.exactLimit]); otherwise large-
+///    neighbourhood search that re-fills one day, or two days, exactly by
+///    enumeration when small ([PlannerTuning.dayEnumLimit]) and swaps two
+///    slots otherwise. The budget is counted in iterations, never time, so
+///    every device gives the same plan. A move is kept only if strictly better.
+/// 6. **Leftovers** (only when the knowledge file enables them, Q2/Q3/Q9): a
+///    session's second portion goes to the next free main meal within the
+///    fridge window (2 days, rice 1), keeping at least one free slot a week.
+/// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
+///    eater's main-meal energy within every daily upper limit.
+/// 8. **Re-validate** every hard rule on the final plan; a slot that fails is
+///    emptied (`failedRecheck`): a bug, never a refused dish.
+/// 9. **Reason codes** per slot.
+///
+/// Evidence (all grade C for the method; see 0013 Q14 and
+/// research/planning/03-planner-algorithm.md): dishes in slots with bounded
+/// repeats give realistic menus (Benvenuti 2020, PMID 33240916); free gram
+/// optimisation gives absurd diets (Eustachio Colombo 2019, PMID 31438517);
+/// metaheuristics come close to exact methods (Bello 2020, PMID 31978089);
+/// feasible combinations can be scarce, hence explicit relaxation
+/// (Marić 2026, PMID 42884591); goal programming for nutrient targets
+/// (Paidipati 2021, PMID 34360135); home-cooked main meals carry the benefit
+/// (Mills 2017, PMID 28818089). Language models never pick dishes or amounts
+/// (0005); they only word the reason codes.
+///
+/// Every intermediate integer stays within ±(2^53 − 1): inputs are bounded
+/// (see [plannerBound]) and the scorer checks each sum and product at run
+/// time. No `hashCode`, no bitwise operators, no floating point.
+library;
+
+import '../models/plan.dart';
+import 'model.dart';
+import 'seed.dart';
+
+/// Compares two objective vectors: positive when [a] is better.
+int compareObjective(List<int> a, List<int> b) {
+  for (var i = 0; i < a.length && i < b.length; i++) {
+    if (a[i] != b[i]) return a[i] > b[i] ? 1 : -1;
+  }
+  return a.length - b.length;
+}
+
+/// The worst-case absolute value any scorer intermediate can reach for
+/// [input], from the input bounds. Always below 2^53 for valid inputs.
+int plannerBound(PlannerInput input) {
+  var weight = 1;
+  for (final t in input.tuning.tiers) {
+    if (t.weight > weight) weight = t.weight;
+  }
+  final slots = input.days * input.meals.length;
+  // One serving's nutrient penalty: goals × goal weight × deviation (≤ 2 × max value).
+  final perServing = maxPlannerGoals * maxGoalWeight * 2 * maxPlannerValue;
+  return slots * perServing * weight;
+}
+
+/// Plans [input]. Throws an [ArgumentError] when an input is out of range.
+PlannerResult planMeals(PlannerInput input) => _Planner(input).run();
+
+/// Scores cooking assignments for one [PlannerInput] exactly as the planner
+/// does: for exact comparisons in tests and for checking a plan.
+class PlannerScorer {
+  PlannerScorer(PlannerInput input) : _p = _Planner(input);
+
+  final _Planner _p;
+
+  /// The objective of [assignment] (day → meal → recipe id); slots without an
+  /// entry, or with an unknown id, count as empty.
+  List<int> score(Map<int, Map<MealSlot, String>> assignment) {
+    final values = List<int>.filled(_p.cookSlots.length, -1);
+    for (final (i, s) in _p.cookSlots.indexed) {
+      final id = assignment[s.day]?[s.meal];
+      if (id != null) values[i] = _p.recipeIndex[id] ?? -1;
+    }
+    return _p.score(values);
+  }
+}
+
+/// The objective of one cooking [assignment] for [input] (see [PlannerScorer]).
+List<int> plannerObjective(PlannerInput input, Map<int, Map<MealSlot, String>> assignment) =>
+    PlannerScorer(input).score(assignment);
+
+/// The cooking slots of [input] in planning order (day, then meal): the
+/// slots the search fills. Free slots are not listed.
+List<(int day, MealSlot meal)> plannerCookSlots(PlannerInput input) => [
+  for (final s in _Planner(input).cookSlots) (s.day, s.meal),
+];
+
+/// Whether every eater's per-slot hard rules allow [recipe] on [day] at [meal].
+bool plannerAllows(PlannerInput input, PlannerRecipe recipe, int day, MealSlot meal) =>
+    recipe.meals.contains(meal) && input.eaters.every((e) => e.allows(recipe, day, meal));
+
+class _Slot {
+  _Slot(this.day, this.mealIndex, this.meal, {required this.lockedId});
+  final int day;
+  final int mealIndex;
+  final MealSlot meal;
+  final String? lockedId;
+  bool get main => mealIndex == 0;
+  List<int> candidates = const [];
+}
+
+class _Planner {
+  _Planner(this.input) : tuning = input.tuning {
+    _validate();
+    recipes = [...input.recipes]..sort((a, b) => a.id.compareTo(b.id));
+    for (final (i, r) in recipes.indexed) {
+      if (recipeIndex.containsKey(r.id)) throw ArgumentError.value(r.id, 'recipes', 'Duplicate recipe id');
+      recipeIndex[r.id] = i;
+    }
+    eaters = [...input.eaters]..sort((a, b) => a.id.compareTo(b.id));
+    goals = [...input.goals]..sort((a, b) => a.id.compareTo(b.id));
+    items = input.useSoonItems.keys.toList()..sort();
+    tieKey = [for (final r in recipes) seedHash(input.seed, r.id)];
+    _expand();
+    _precompute();
+  }
+
+  final PlannerInput input;
+  final PlannerTuning tuning;
+  late final List<PlannerRecipe> recipes;
+  final recipeIndex = <String, int>{};
+  late final List<EaterRules> eaters;
+  late final List<NutrientGoal> goals;
+  late final List<String> items;
+  late final List<int> tieKey;
+
+  /// Every slot by day then meal, and the cooking ones (the search's variables).
+  final slots = <_Slot>[];
+  final cookSlots = <_Slot>[];
+  final cookDays = <int>{};
+
+  /// Per recipe: nutrient penalty (T3, raw), cost, use-soon item indices.
+  late final List<int> nutrientPenalty;
+  late final List<int> cost;
+  late final List<List<int>> itemsUsed;
+
+  /// Cook slot indices per day, and the main cook slot per day (or -1).
+  late final List<List<int>> slotsOfDay;
+  late final List<int> mainOfDay;
+
+  int maxSeen = 0;
+  int evaluations = 0;
+
+  // --- validation -----------------------------------------------------------
+
+  void _validate() {
+    void range(int v, int lo, int hi, String name) {
+      if (v < lo || v > hi) throw ArgumentError.value(v, name, 'Must be in $lo..$hi');
+    }
+
+    range(input.days, 1, 28, 'days');
+    range(input.startWeekday, DateTime.monday, DateTime.sunday, 'startWeekday');
+    range(input.meals.length, 1, 4, 'meals');
+    if (input.meals.toSet().length != input.meals.length) throw ArgumentError.value(input.meals, 'meals', 'Repeated');
+    range(input.cookingSessionsPerWeek, 0, 7, 'cookingSessionsPerWeek');
+    range(input.goals.length, 0, maxPlannerGoals, 'goals');
+    range(input.useSoonItems.length, 0, maxUseSoonItems, 'useSoonItems');
+    range(input.recipes.length, 0, 100000, 'recipes');
+    range(input.seed, -maxSafeInteger, maxSafeInteger, 'seed');
+    input.tuning.validate();
+    const v = maxPlannerValue;
+    for (final r in input.recipes) {
+      range(r.minutes, 0, v, 'minutes');
+      range(r.costBani ?? 0, 0, v, 'costBani');
+      range(r.preference, -v, v, 'preference');
+      for (final n in r.nutrients.values) {
+        range(n, 0, v, 'nutrients');
+      }
+    }
+    for (final g in input.goals) {
+      range(g.min, 0, v, 'goal.min');
+      range(g.max, g.min, v, 'goal.max');
+      range(g.weight, 0, maxGoalWeight, 'goal.weight');
+      range(g.missingPenalty, 0, v, 'goal.missingPenalty');
+    }
+    final ids = <String>{};
+    for (final e in input.eaters) {
+      if (!ids.add(e.id)) throw ArgumentError.value(e.id, 'eaters', 'Duplicate eater id');
+      range(e.minQuarters, 3, 6, 'minQuarters');
+      range(e.maxQuarters, e.minQuarters, 6, 'maxQuarters');
+      range(e.mainMealEnergy ?? 0, 0, v, 'mainMealEnergy');
+      for (final m in e.dailyMax.values) {
+        range(m, 0, v, 'dailyMax');
+      }
+    }
+  }
+
+  // --- stage 1: expand slots ------------------------------------------------
+
+  Set<int> _defaultCookingDays() {
+    final days = <int>{};
+    final s = input.cookingSessionsPerWeek;
+    for (var start = 0; start < input.days; start += 7) {
+      final length = input.days - start < 7 ? input.days - start : 7;
+      var n = (2 * s * length + 7) ~/ 14;
+      if (n > length) n = length;
+      for (var i = 0; i < n; i++) {
+        days.add(start + ((2 * i + 1) * length) ~/ (2 * n));
+      }
+    }
+    return days;
+  }
+
+  void _expand() {
+    final cooking = input.cookingDays ?? _defaultCookingDays();
+    cookDays.addAll(cooking.where((d) => d >= 0 && d < input.days));
+    for (var d = 0; d < input.days; d++) {
+      for (final (m, meal) in input.meals.indexed) {
+        final slot = _Slot(d, m, meal, lockedId: input.locked[d]?[meal]);
+        slots.add(slot);
+        if (slot.lockedId != null || m > 0 || cookDays.contains(d)) cookSlots.add(slot);
+      }
+    }
+    slotsOfDay = List.generate(input.days, (_) => <int>[]);
+    mainOfDay = List.filled(input.days, -1);
+    for (final (i, s) in cookSlots.indexed) {
+      slotsOfDay[s.day].add(i);
+      if (s.main) mainOfDay[s.day] = i;
+    }
+  }
+
+  // --- stage 2: hard filters --------------------------------------------------
+
+  void _precompute() {
+    nutrientPenalty = [for (final r in recipes) _penalty(r)];
+    var maxKnown = 0;
+    for (final r in recipes) {
+      if ((r.costBani ?? 0) > maxKnown) maxKnown = r.costBani!;
+    }
+    // An unknown price counts as the dearest known one, so it never wins on budget.
+    cost = [for (final r in recipes) r.costBani ?? maxKnown];
+    itemsUsed = [
+      for (final r in recipes)
+        [
+          for (final (i, item) in items.indexed)
+            if (r.useSoon.contains(item)) i,
+        ],
+    ];
+    for (final s in cookSlots) {
+      final locked = s.lockedId;
+      bool ok(int r) => plannerAllows(input, recipes[r], s.day, s.meal) && _fitsAlone(r);
+      if (locked != null) {
+        final r = recipeIndex[locked];
+        s.candidates = r != null && ok(r) ? [r] : const [];
+      } else {
+        s.candidates = [
+          for (var r = 0; r < recipes.length; r++)
+            if (ok(r)) r,
+        ]..sort((a, b) => tieKey[a] != tieKey[b] ? tieKey[a].compareTo(tieKey[b]) : a.compareTo(b));
+      }
+    }
+  }
+
+  int _penalty(PlannerRecipe r) {
+    var total = 0;
+    for (final g in goals) {
+      final v = r.nutrients[g.id];
+      final dev = v == null ? g.missingPenalty : (v < g.min ? g.min - v : (v > g.max ? v - g.max : 0));
+      total = _check(total + _check(dev * g.weight));
+    }
+    return total;
+  }
+
+  /// Whether recipe [r] alone, at every eater's smallest portion, is within
+  /// that eater's daily limits.
+  bool _fitsAlone(int r) {
+    for (final e in eaters) {
+      for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+        if (_check(recipes[r].nutrients[id]! * e.minQuarters) > max * 4) return false;
+      }
+    }
+    return true;
+  }
+
+  /// Whether the cook slots of [day] in [values], at the smallest portions,
+  /// stay within every eater's daily limits.
+  bool _dayFits(List<int> values, int day) {
+    for (final e in eaters) {
+      for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+        var sum = 0;
+        for (final i in slotsOfDay[day]) {
+          if (values[i] >= 0) sum = _check(sum + recipes[values[i]].nutrients[id]! * e.minQuarters);
+        }
+        if (sum > max * 4) return false;
+      }
+    }
+    return true;
+  }
+
+  // --- stage 3: the objective ---------------------------------------------------
+
+  int _check(int v) {
+    final a = v < 0 ? -v : v;
+    if (a > maxSeen) {
+      maxSeen = a;
+      if (a > maxSafeInteger) throw StateError('planner: an intermediate left ±2^53 ($v)');
+    }
+    return v;
+  }
+
+  static int _floorDiv(int a, int b) => (a - a % b) ~/ b;
+
+  bool _weeknight(int day) => (input.startWeekday - 1 + day) % 7 < 5;
+
+  /// Cap violations: [varietyRun] and [repeatNextDay] counts, and the slots involved.
+  (int run, int repeat) _caps(List<int> values, [Set<int>? runSlots, Set<int>? repeatSlots]) {
+    var run = 0;
+    final k = tuning.maxRunDays;
+    for (var d = k; d < input.days; d++) {
+      final last = mainOfDay[d];
+      if (last < 0 || values[last] < 0) continue;
+      final key = recipes[values[last]].varietyKey;
+      if (key.isEmpty) continue;
+      var same = true;
+      for (var back = 1; back <= k && same; back++) {
+        final i = mainOfDay[d - back];
+        same = i >= 0 && values[i] >= 0 && recipes[values[i]].varietyKey == key;
+      }
+      if (same) {
+        run++;
+        for (var back = 0; back <= k; back++) {
+          runSlots?.add(mainOfDay[d - back]);
+        }
+      }
+    }
+    var repeat = 0;
+    for (var d = 0; d < input.days; d++) {
+      for (final i in slotsOfDay[d]) {
+        if (values[i] < 0) continue;
+        for (final j in [...slotsOfDay[d].where((j) => j > i), if (d + 1 < input.days) ...slotsOfDay[d + 1]]) {
+          if (values[j] == values[i]) {
+            repeat++;
+            repeatSlots
+              ?..add(i)
+              ..add(j);
+          }
+        }
+      }
+    }
+    return (run, repeat);
+  }
+
+  /// The objective of a cooking assignment ([values]: recipe index per cook
+  /// slot, -1 for empty). Higher is better; compared with [compareObjective].
+  List<int> score(List<int> values) {
+    evaluations++;
+    var empty = 0, nutrient = 0, weeknight = 0, budget = 0, time = 0, pref = 0, variety = 0;
+    final covered = List<bool>.filled(items.length, false);
+    for (final (i, s) in cookSlots.indexed) {
+      final r = values[i];
+      if (r < 0) {
+        if (s.candidates.isNotEmpty) empty++;
+        continue;
+      }
+      final recipe = recipes[r];
+      nutrient = _check(nutrient - nutrientPenalty[r]);
+      if (s.main && _weeknight(s.day) && recipe.minutes > tuning.weeknightMaxMinutes) weeknight--;
+      budget = _check(budget - cost[r]);
+      time = _check(time - recipe.minutes);
+      pref = _check(pref + recipe.preference);
+      for (final item in itemsUsed[r]) {
+        if (s.day <= input.useSoonItems[items[item]]!) covered[item] = true;
+      }
+      // Repeats of the same recipe within the window, and the same key on consecutive days.
+      for (var j = i + 1; j < cookSlots.length; j++) {
+        final t = cookSlots[j];
+        if (t.day - s.day >= tuning.repeatWindowDays) break;
+        if (values[j] == r) variety--;
+        if (s.main && t.main && t.day == s.day + 1 && values[j] >= 0) {
+          final key = recipe.varietyKey;
+          if (key.isNotEmpty && recipes[values[j]].varietyKey == key) variety--;
+        }
+      }
+    }
+    final useSoon = covered.where((c) => c).length;
+    final (run, repeat) = _caps(values);
+    final raw = {
+      'nutrients': nutrient,
+      'weeknightTime': weeknight,
+      'useSoon': useSoon,
+      'budget': budget,
+      'time': time,
+      'preferences': pref,
+      'variety': variety,
+    };
+    final caps = {'varietyRun': run, 'repeatNextDay': repeat};
+    return [
+      0 - empty, // "0 -", not unary minus: -0 would print as "-0.0" in the web build
+      for (final c in tuning.relaxOrder.reversed) 0 - caps[c]!,
+      for (final t in tuning.tiers) _floorDiv(_check(raw[t.id]! * t.weight), t.band),
+    ];
+  }
+
+  // --- stage 4: greedy, most constrained slot first --------------------------------
+
+  /// Best value for slot [i] given the rest of [values]; keeps the current
+  /// value on ties. Returns whether it changed.
+  bool _bestFor(List<int> values, int i, {required List<int> best}) {
+    final current = values[i];
+    var bestValue = current;
+    var bestScore = best;
+    for (final r in [...cookSlots[i].candidates, -1]) {
+      if (r == current) continue;
+      values[i] = r;
+      if (r >= 0 && !_dayFits(values, cookSlots[i].day)) continue;
+      final s = score(values);
+      if (compareObjective(s, bestScore) > 0) {
+        bestScore = s;
+        bestValue = r;
+      }
+    }
+    values[i] = bestValue;
+    best
+      ..clear()
+      ..addAll(bestScore);
+    return bestValue != current;
+  }
+
+  List<int> _greedy() {
+    final values = List<int>.filled(cookSlots.length, -1);
+    final order = [for (var i = 0; i < cookSlots.length; i++) i]
+      ..sort((a, b) {
+        final ca = cookSlots[a].candidates.length, cb = cookSlots[b].candidates.length;
+        return ca != cb ? ca.compareTo(cb) : a.compareTo(b);
+      });
+    for (final i in order) {
+      List<int>? best;
+      var bestValue = -1;
+      // Candidates are in seed-hash order, so ties go to the seed's pick.
+      for (final r in cookSlots[i].candidates) {
+        values[i] = r;
+        if (!_dayFits(values, cookSlots[i].day)) continue;
+        final s = score(values);
+        if (best == null || compareObjective(s, best) > 0) {
+          best = s;
+          bestValue = r;
+        }
+      }
+      values[i] = bestValue;
+    }
+    return values;
+  }
+
+  // --- stage 5: exact search when small, else large-neighbourhood search -------
+
+  /// The number of combinations of [indices] (candidates + empty each), capped just above [limit].
+  int _product(Iterable<int> indices, int limit) {
+    var p = 1;
+    for (final i in indices) {
+      // Each candidate or empty; a slot with no candidate has one option (empty).
+      p = p * (cookSlots[i].candidates.length + 1);
+      if (p > limit) return limit + 1;
+    }
+    return p;
+  }
+
+  /// Enumerates every value of [indices] (each candidate, then empty) in
+  /// [values], keeping the best; ties keep the earlier (current values first).
+  void _enumerate(List<int> values, List<int> indices) {
+    final keep = [...values];
+    var bestValues = [...values];
+    var best = score(values);
+    void walk(int k) {
+      if (k == indices.length) {
+        final s = score(values);
+        if (compareObjective(s, best) > 0) {
+          best = s;
+          bestValues = [...values];
+        }
+        return;
+      }
+      final i = indices[k];
+      for (final r in [...cookSlots[i].candidates, -1]) {
+        if (cookSlots[i].candidates.isEmpty && r < 0) {
+          values[i] = -1;
+          walk(k + 1);
+          continue;
+        }
+        values[i] = r;
+        if (r >= 0 && !_dayFits(values, cookSlots[i].day)) continue;
+        walk(k + 1);
+      }
+      values[i] = keep[i];
+    }
+
+    walk(0);
+    values.setAll(0, bestValues);
+  }
+
+  (List<int>, int, bool) _search() {
+    final all = [for (var i = 0; i < cookSlots.length; i++) i];
+    if (_product(all, tuning.exactLimit) <= tuning.exactLimit) {
+      final values = List<int>.filled(cookSlots.length, -1);
+      _enumerate(values, all);
+      return (values, 0, true);
+    }
+    final values = _greedy();
+    final days = [
+      for (var d = 0; d < input.days; d++)
+        if (slotsOfDay[d].any((i) => cookSlots[i].lockedId == null)) d,
+    ];
+    if (days.isEmpty) return (values, 0, false);
+    var current = score(values);
+    final offset = seedHashInt(input.seed, 0) % days.length;
+    var idle = 0;
+    var it = 0;
+    while (it < tuning.iterationBudget && idle < 2 * days.length + 2) {
+      final d1 = days[(offset + it) % days.length];
+      List<int> open(int d) => slotsOfDay[d].where((i) => cookSlots[i].lockedId == null).toList();
+      // The neighbourhood: day d1, grown by more days while exact enumeration
+      // stays within the limit. Even iterations take the following days (caps
+      // span consecutive days), odd ones days picked by the seed hash.
+      final joint = open(d1);
+      final chosen = {d1};
+      for (var k = 1; k < days.length; k++) {
+        final step = it % 2 == 0 ? k : 1 + seedHashInt(input.seed, it * days.length + k) % (days.length - 1);
+        final d = days[(days.indexOf(d1) + step) % days.length];
+        if (!chosen.add(d)) continue;
+        final grown = [...joint, ...open(d)];
+        if (_product(grown, tuning.dayEnumLimit) > tuning.dayEnumLimit) break;
+        joint
+          ..clear()
+          ..addAll(grown);
+      }
+      final before = [...values];
+      if (_product(joint, tuning.dayEnumLimit) <= tuning.dayEnumLimit) {
+        _enumerate(values, joint);
+      } else {
+        // Too many candidates for exact re-fill: best response per slot, then
+        // swaps with another day's dishes.
+        for (final i in joint) {
+          _bestFor(values, i, best: [...score(values)]);
+        }
+        if (days.length > 1) {
+          final other = days[(days.indexOf(d1) + 1 + seedHashInt(input.seed, it) % (days.length - 1)) % days.length];
+          for (final a in joint) {
+            for (final b in open(other)) {
+              _swap(values, a, b);
+            }
+          }
+        }
+      }
+      final next = score(values);
+      if (compareObjective(next, current) > 0) {
+        current = next;
+        idle = 0;
+      } else {
+        values.setAll(0, before);
+        idle++;
+      }
+      it++;
+    }
+    return (values, it, false);
+  }
+
+  /// Swaps the recipes of slots [a] and [b] when both stay hard-feasible and
+  /// the objective improves.
+  void _swap(List<int> values, int a, int b) {
+    final ra = values[a], rb = values[b];
+    if (ra == rb) return;
+    if (ra >= 0 && !cookSlots[b].candidates.contains(ra)) return;
+    if (rb >= 0 && !cookSlots[a].candidates.contains(rb)) return;
+    final before = score(values);
+    values[a] = rb;
+    values[b] = ra;
+    final ok = _dayFits(values, cookSlots[a].day) && _dayFits(values, cookSlots[b].day);
+    if (!ok || compareObjective(score(values), before) <= 0) {
+      values[a] = ra;
+      values[b] = rb;
+    }
+  }
+
+  // --- stages 6-9 -------------------------------------------------------------------
+
+  PlannerResult run() {
+    final (values, iterations, exact) = _search();
+    final objective = score(values);
+    final byKey = <int, int>{for (final (i, s) in cookSlots.indexed) s.day * 4 + s.mealIndex: i};
+
+    // Stage 6: leftovers (off until the knowledge file enables them).
+    final leftoverOf = <int, int>{}; // slot index (in [slots]) -> cook slot index
+    if (tuning.leftoversEnabled && input.leftovers) {
+      final freeInWeek = <int, int>{};
+      for (final s in slots) {
+        if (s.main && !byKey.containsKey(s.day * 4)) freeInWeek[s.day ~/ 7] = (freeInWeek[s.day ~/ 7] ?? 0) + 1;
+      }
+      final usedInWeek = <int, int>{};
+      for (final (i, s) in cookSlots.indexed) {
+        if (!s.main || values[i] < 0) continue;
+        final r = recipes[values[i]];
+        final window = r.containsRice ? tuning.riceDays : tuning.fridgeDays;
+        for (var d = s.day + 1; d <= s.day + window && d < input.days; d++) {
+          final target = d * input.meals.length;
+          if (byKey.containsKey(d * 4) || leftoverOf.containsKey(target)) continue;
+          final week = d ~/ 7;
+          if ((usedInWeek[week] ?? 0) >= (freeInWeek[week] ?? 0) - 1) continue;
+          if (!plannerAllows(input, r, d, slots[target].meal)) continue;
+          if (!_leftoverFits(values, values[i], d)) continue;
+          leftoverOf[target] = i;
+          usedInWeek[week] = (usedInWeek[week] ?? 0) + 1;
+          break;
+        }
+      }
+    }
+
+    // Stage 7: portions per eater, in day order.
+    final portions = List<Map<String, int>>.generate(cookSlots.length, (_) => {});
+    final leftoverTwin = <int, int>{for (final MapEntry(key: t, value: i) in leftoverOf.entries) i: slots[t].day};
+    for (final e in eaters) {
+      int dayLoad(int day, String id, {int? except}) {
+        var sum = 0;
+        for (final i in slotsOfDay[day]) {
+          if (values[i] < 0) continue;
+          final q = i == except ? 0 : (portions[i][e.id] ?? e.minQuarters);
+          sum = _check(sum + recipes[values[i]].nutrients[id]! * q);
+        }
+        for (final MapEntry(key: t, value: i) in leftoverOf.entries) {
+          if (slots[t].day == day && i != except) {
+            sum = _check(sum + recipes[values[i]].nutrients[id]! * (portions[i][e.id] ?? e.minQuarters));
+          }
+        }
+        return sum;
+      }
+
+      for (final (i, s) in cookSlots.indexed) {
+        if (values[i] < 0) continue;
+        final r = recipes[values[i]];
+        final twinDay = leftoverTwin[i];
+        int? bestQ;
+        var bestKey = 0;
+        for (var q = e.minQuarters; q <= e.maxQuarters; q++) {
+          var fits = true;
+          for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+            final per = _check(r.nutrients[id]! * q);
+            if (_check(dayLoad(s.day, id, except: i) + per) > max * 4) fits = false;
+            if (twinDay != null && _check(dayLoad(twinDay, id, except: i) + per) > max * 4) fits = false;
+          }
+          if (!fits) continue;
+          final energy = r.nutrients[tuning.energyNutrient];
+          final target = e.mainMealEnergy;
+          final miss = target == null || energy == null ? 0 : _check(energy * q - target * 4).abs();
+          // Closest to the energy target, then closest to a standard portion, then smaller.
+          final key = _check(miss * 8 + (q - 4).abs());
+          if (bestQ == null || key < bestKey) {
+            bestQ = q;
+            bestKey = key;
+          }
+        }
+        portions[i][e.id] = bestQ ?? e.minQuarters;
+      }
+    }
+
+    // Stage 8: re-validate every hard rule on the final plan.
+    final failed = <int>{};
+    for (final (i, s) in cookSlots.indexed) {
+      if (values[i] < 0) continue;
+      final r = recipes[values[i]];
+      if (!plannerAllows(input, r, s.day, s.meal)) failed.add(i);
+      for (final e in eaters) {
+        final q = portions[i][e.id]!;
+        if (q < e.minQuarters || q > e.maxQuarters) failed.add(i);
+      }
+    }
+    for (final MapEntry(key: t, value: i) in leftoverOf.entries) {
+      if (!plannerAllows(input, recipes[values[i]], slots[t].day, slots[t].meal)) failed.add(i);
+    }
+    for (var d = 0; d < input.days; d++) {
+      for (final e in eaters) {
+        for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+          var sum = 0;
+          for (final i in slotsOfDay[d]) {
+            if (values[i] >= 0) sum = _check(sum + recipes[values[i]].nutrients[id]! * portions[i][e.id]!);
+          }
+          for (final MapEntry(key: t, value: i) in leftoverOf.entries) {
+            if (slots[t].day == d) sum = _check(sum + recipes[values[i]].nutrients[id]! * portions[i][e.id]!);
+          }
+          if (sum > max * 4) {
+            failed.addAll(slotsOfDay[d].where((i) => values[i] >= 0));
+            failed.addAll([
+              for (final MapEntry(key: t, value: i) in leftoverOf.entries)
+                if (slots[t].day == d) i,
+            ]);
+          }
+        }
+      }
+    }
+
+    // Stage 9: reason codes.
+    final runSlots = <int>{}, repeatSlots = <int>{};
+    _caps(values, runSlots, repeatSlots);
+    final firstUse = <int, List<String>>{};
+    for (final (k, item) in items.indexed) {
+      for (final (i, s) in cookSlots.indexed) {
+        if (values[i] >= 0 &&
+            !failed.contains(i) &&
+            s.day <= input.useSoonItems[item]! &&
+            itemsUsed[values[i]].contains(k)) {
+          (firstUse[i] ??= []).add(item);
+          break;
+        }
+      }
+    }
+    final out = <PlannedSlot>[];
+    for (final (t, s) in slots.indexed) {
+      final i = byKey[s.day * 4 + s.mealIndex];
+      final twin = leftoverOf[t];
+      if (twin != null && !failed.contains(twin)) {
+        out.add(
+          PlannedSlot(
+            day: s.day,
+            meal: s.meal,
+            kind: SlotKind.leftover,
+            recipeId: recipes[values[twin]].id,
+            portions: Map.unmodifiable(portions[twin]),
+            reasons: const [PlanReason.leftover],
+            leftoverFromDay: cookSlots[twin].day,
+          ),
+        );
+      } else if (i == null || (twin != null && failed.contains(twin))) {
+        out.add(PlannedSlot(day: s.day, meal: s.meal, kind: SlotKind.free, reasons: const [PlanReason.free]));
+      } else if (values[i] < 0 || failed.contains(i)) {
+        final reason = failed.contains(i)
+            ? PlanReason.failedRecheck
+            : (s.lockedId != null ? PlanReason.lockedRefused : PlanReason.nothingFits);
+        out.add(PlannedSlot(day: s.day, meal: s.meal, kind: SlotKind.empty, reasons: [reason]));
+      } else {
+        final r = recipes[values[i]];
+        final weekend = !_weeknight(s.day);
+        final long = r.minutes > tuning.weeknightMaxMinutes;
+        out.add(
+          PlannedSlot(
+            day: s.day,
+            meal: s.meal,
+            kind: SlotKind.cook,
+            recipeId: r.id,
+            portions: Map.unmodifiable(portions[i]),
+            usesSoon: List.unmodifiable(firstUse[i] ?? const <String>[]),
+            reasons: List.unmodifiable([
+              if (s.lockedId != null) PlanReason.locked,
+              if (s.lockedId == null && s.candidates.length < tuning.lowCoverage) PlanReason.lowCoverage,
+              if (firstUse.containsKey(i)) PlanReason.usesSoon,
+              if (goals.isNotEmpty && nutrientPenalty[values[i]] == 0) PlanReason.fitsGoals,
+              if (s.main && !weekend && !long) PlanReason.quickWeeknight,
+              if (s.main && weekend && long) PlanReason.longOnWeekend,
+              if (r.preference > 0) PlanReason.liked,
+              if (runSlots.contains(i)) PlanReason.relaxedVarietyRun,
+              if (repeatSlots.contains(i)) PlanReason.relaxedRepeatNextDay,
+            ]),
+          ),
+        );
+      }
+    }
+    return PlannerResult(
+      slots: List.unmodifiable(out),
+      objective: objective,
+      iterations: iterations,
+      evaluations: evaluations,
+      exact: exact,
+      maxIntermediate: maxSeen,
+    );
+  }
+
+  /// Whether recipe [r] as a leftover on [day], at the smallest portions, keeps
+  /// that day within every eater's daily limits.
+  bool _leftoverFits(List<int> values, int r, int day) {
+    for (final e in eaters) {
+      for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+        var sum = _check(recipes[r].nutrients[id]! * e.minQuarters);
+        for (final i in slotsOfDay[day]) {
+          if (values[i] >= 0) sum = _check(sum + recipes[values[i]].nutrients[id]! * e.minQuarters);
+        }
+        if (sum > max * 4) return false;
+      }
+    }
+    return true;
+  }
+}
