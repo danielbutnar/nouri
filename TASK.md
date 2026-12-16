@@ -216,3 +216,7 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 ## Status
 - [x] 0011 accepted with direction A (2026-12-16)
 - [ ] Foundation
+- Daniel (2026-12-16):
+  - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Workflow running.
+  - Recipes: established, proven-tasty ones only (0008).
+  - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended), and he sends the Competition Council email himself.
