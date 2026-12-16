@@ -199,7 +199,21 @@ Both can hold if the medical Tier 0 fields come first and the first log follows 
 | 100 | Sources and about | Every rule and number traceable to its source and grade; AI disclosure; "not a medical device, private build" | 0004; 0003 p1 | R | S |
 | 101 | Account and sync | Sign-in state, last sync, sign out | 0009 | R | S |
 
-**Count.** 101 rows. Many are sheets or cards, so the build has roughly 55–60 full screens. **Daily surfaces:** #23, 24, 25, 26, 31–40, 42, 43, 46, plus #83 or #91 when the user has switched them on. **Weekly:** #27, 64, 70, 75–79, 85, 87. Everything else is periodic, event-triggered or rare.
+### A14. Pantry and household (provisional: scopes accepted in 0013 and 0014, mechanics still being researched)
+
+Added in verification: 0013 and 0014 scopes were accepted on 2026-12-16 but were missing from this inventory. Rows are placeholders until research/planning and research/household report.
+
+| # | Screen | Purpose | Source | Freq | Type |
+|---|---|---|---|---|---|
+| 102 | Pantry / "at home" | What is in the fridge and cupboard, so the list holds only what is missing. Update method open (barcode, "used it up" tap, deduction when a planned meal is cooked, estimates) | 0013 scope 3, open questions | W | S |
+| 103 | Plan period and scope | Choose days and which meals are planned; week is the default | 0013 scope 2 | R / W | Sh |
+| 104 | Household setup | Optional mode: add 2–3 or more people who eat together; individual use stays complete without it | 0014 scope 1–2 | R | S |
+| 105 | Shared dish split | One dish logged once, split into each member's portion; works both when I cook and when someone cooks for me | 0014 scope 2–3 | E | Sh |
+| 106 | Shared plan and list | Plan and shopping list shared across members; meals that fit every member's hard rules, or per-person variants | 0014; 0013 | W | S |
+| 107 | Member privacy | What members see of each other: never another person's numbers, weight or screening results (0003 protections stay private) | 0014 open questions; 0003 p4 | R | S |
+| 108 | Dish variant and portion picker | For named dishes with many versions and bowl sizes (e.g. *ciorbă de burtă*, small vs large bowl): pick the closest variant and a household-measure portion. Extends #37 | 0006; R §4.2; Daniel's logging concern (2026-12-16, recorded in the session, not yet in a decision) | D | Sh |
+
+**Count.** 108 numbered rows (7–16 is one row covering 10 steps). By type: about 71 full screens (including the 10 Tier 0 steps), 18 sheets, about 10 cards, 2 notification surfaces, plus the 7 provisional A14 rows. (The earlier figure of "roughly 55–60 full screens" was a miscount, corrected in verification.) **Daily surfaces:** #23, 24, 25, 26, 31–40, 42, 43, 46 (about 17), plus #83 or #91 when the user has switched them on, and #108. **Weekly:** #27, 64, 70, 75–79, 85, 87. Everything else is periodic, event-triggered or rare.
 
 ---
 
@@ -233,7 +247,7 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 | Study (date) | Design, population | Finding (quoted from abstract where possible) | Grade | Status |
 |---|---|---|---|---|
 | Soni H et al., Front Digit Health, 2022. DOI [10.3389/fdgth.2022.954069](https://doi.org/10.3389/fdgth.2022.954069), PMID 36310920 | Counterbalanced within-subject experiment; health assessment by chatbot vs REDCap form; n = 206 after cleaning (mTurk) | "Most participants (69.9%) preferred the chatbot over the online form." SUS 69.7 vs 67.7, "not statistically significant". "The chatbot took longer to complete but was perceived as conversational, interactive, and intuitive. The online form received favorable comments for its familiar survey-like interface." | B (lab, single session) | Opened (abstract) |
-| Nguyen MH, Sedoc J, Taylor CO, JMIR, 2024. DOI [10.2196/55164](https://doi.org/10.2196/55164), PMID 39348188 | Randomised, crowdsourced; flow-based chatbot "optimized to reduce user burden" vs form; family health history | SUS "80.2 versus 61.9 (P<.001)". Chatbot users "spent less time… (mean 5.90 vs 7.97 min)" but "reported more conditions" on the form (7.8 vs 10.1). Both groups showed "a mutual appreciation for the multiple-choice button response format". Negative comments: "KIT's personality, conversational pace, and ability to manage errors" | B (single session) | Opened (abstract) |
+| Nguyen MH, Sedoc J, Taylor CO, JMIR, 2024. DOI [10.2196/55164](https://doi.org/10.2196/55164), PMID 39348188 | Randomised, crowdsourced; flow-based chatbot "optimized to reduce user burden" vs form; family health history | SUS "80.2 versus 61.9 (P<.001)". Chatbot users "spent less time… (mean 5.90 vs 7.97 min)". The abstract says KIT users "reported more conditions", but the full text says the opposite and matches the numbers: "form-based users reporting more conditions on average than KIT users, respectively (10.1 vs 7.8)"; the authors note onboarding differences "may have introduced some measurement bias". Both groups showed "a mutual appreciation for the multiple-choice button response format". Negative comments: "KIT's personality, conversational pace, and ability to manage errors" | B (single session) | Opened (abstract) |
 | Te Pas ME et al., JMIR Med Inform, 2020. DOI [10.2196/21982](https://doi.org/10.2196/21982), PMID 33284125 | Within-subject, n = 40 preoperative patients | "Patients preferred the chatbot questionnaire… Time to completion of both questionnaires did not differ" (men 9.00 vs 8.33 min; women 7.72 vs 7.36) | C (small) | Opened (abstract) |
 | Kim S, Lee J, Gweon G, CHI 2019. DOI 10.1145/3290605.3300316 | 2 × 2: platform (web vs chatbot) × style (formal vs casual) | Per the search summary, chatbot respondents satisficed less and gave more differentiated answers; casual style helped only in the chatbot | B | **Unverified** (search summary) |
 | Zarouali B, Araujo T (date not confirmed) | Chatbot vs online survey | Reported to favour the web survey for data quality | — | **Unverified** (mentioned in a search summary only) |
@@ -245,10 +259,10 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 | Study (date) | Finding | Grade | Status |
 |---|---|---|---|
 | Singh B et al., npj Digit Med, 2023. DOI [10.1038/s41746-023-00856-1](https://doi.org/10.1038/s41746-023-00856-1), PMID 37353578. 19 trials to Sept 2022 | Fruit and vegetables "SMD = 0.59 [95% CI = 0.25, 0.93]"; "most trials had a low-quality rating (n = 14, 74%)"; "text-based, and artificial intelligence chatbots were more efficacious than speech/voice chatbots for fruit and vegetable consumption" | B (meta-analysis, mixed designs, low quality) | Opened (abstract) |
-| Systematic review of NLP-chatbot RCTs, JMIR, 2025. DOI [10.2196/66403](https://doi.org/10.2196/66403), PMID 40503914. 7 RCTs to July 2024 | "no such evidence was found on diet or physical activity behaviors among adults or children"; users interacted a lot in general, but "not a satisfactorily high percentage of interactions specific to health behaviors" | B | Opened (abstract) |
+| Systematic review of NLP-chatbot RCTs, JMIR mHealth uHealth, 2025. DOI [10.2196/66403](https://doi.org/10.2196/66403), PMID 40503914. 7 RCTs to July 2024 | "no such evidence was found on diet or physical activity behaviors among adults or children"; users interacted a lot in general, but "not a satisfactorily high percentage of interactions specific to health behaviors" | B | Opened (abstract) |
 | Mixed review of dietary conversational agents, JMIR, 2025. DOI [10.2196/78220](https://doi.org/10.2196/78220), PMID 41328816. 10 studies | Gains in some studies; "goal setting, feedback, and tailored recommendations were linked to higher satisfaction"; challenges: "unnatural conversation style, simplistic content, and limited perceived usefulness"; "high attrition" | C | Opened (abstract) |
 | Adolescent AI-chatbot review, Digit Health, 2026. DOI [10.1177/20552076261509210](https://doi.org/10.1177/20552076261509210), PMID 43128941. 11 studies to Aug 2026 | "Dietary findings were null, mixed, or unfavorable"; "reporting of chatbot-specific data governance, content safety, crisis management, and adverse events was limited" | B (moderate certainty for diet, per authors) | Opened (abstract) |
-| Engagement with conversational agents in cardiometabolic disease, JMIR, 2025. DOI [10.2196/67913](https://doi.org/10.2196/67913), PMID 40966680. 20 studies, 18 qualitative or quasi-experimental | "integrating redundancy and anthropomorphism were identified as effective strategies for improving engagement by increasing user autonomy" | C | Opened (abstract) |
+| Engagement with conversational agents in cardiometabolic disease, JMIR mHealth uHealth, 2025. DOI [10.2196/67913](https://doi.org/10.2196/67913), PMID 40966680. 20 studies, 18 qualitative or quasi-experimental | "integrating redundancy and anthropomorphism were identified as effective strategies for improving engagement by increasing user autonomy and investment". Full text defines redundant features as "those that offer additional input options and delivery channels of content", and warns: "care must be taken to avoid inundating users with excessive redundancy" | C | Opened (full text, PMC12491886) |
 
 **What this means for Nouri.** Chat can carry the coaching that 0012 needs, but the diet benefit is uncertain. For 16–17-year-olds (an allowed group, 0002 #4) it is null to unfavourable, and safety reporting in those studies was poor. "Redundancy" in that review means offering more than one way to do the same thing, which favours a hybrid. Engagement with the chat itself is not the goal: health-specific interaction was low even when general chatting was high (PMID 40503914). This fits 0012's "no chat for its own sake".
 
@@ -256,10 +270,10 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 
 | Study (date) | Finding | Grade | Status |
 |---|---|---|---|
-| Patel ML et al., JMIR Form Res, 2022. DOI [10.2196/42191](https://doi.org/10.2196/42191), PMID 36512404. Randomised pilot, n = 38 | Diet self-monitoring "median of 49% of days for detailed, 97% for simplified" (red-zone checklist); weight change −3.4 vs −3.3 kg, reported descriptively | C (pilot) | Opened (abstract) |
+| Patel ML et al., JMIR Form Res, 2022. DOI [10.2196/42191](https://doi.org/10.2196/42191), PMID 36512404. Randomised pilot, n = 38 | Diet self-monitoring "median of 49% of days for detailed, 97% for simplified"; weight change −3.4 vs −3.3 kg, reported descriptively. Caveat: the simplified arm logged only "red zone foods" on a web checklist, so the arms differ in *what* is logged as well as how; this is not a mode comparison | C (pilot) | Opened (abstract) |
 | Chikwetu L et al., JMIR Form Res, 2023. DOI [10.2196/46659](https://doi.org/10.2196/46659), PMID 37191989. n = 18, 28 days | Logging events "1.7 times higher in the voice arm"; active days 1.5×; dropouts 1 (voice) vs 5 (text) | C (pilot) | Opened (abstract) |
 | Liu YC et al., JMIR mHealth uHealth, 2020. DOI [10.2196/20317](https://doi.org/10.2196/20317), PMID 32985999. RCT, n = 57 aged 60–90 | Voice-only "required significantly (P<.001) less time" than voice plus buttons; button group "more error prone owing to the required use of button-tapping actions"; SUS not different | B (lab, older adults) | Opened (abstract) |
-| Chew HSJ et al., JMIR, 2024. DOI [10.2196/46036](https://doi.org/10.2196/46036), PMID 38713909. Single group, n = 230+ | Photo recognition then chatbot questions on triggers at mealtimes; users valued "a simple, easy, and appealing user interface"; 67.1% of meals reported skipped | C | Opened (abstract) |
+| Chew HSJ et al., JMIR, 2024. DOI [10.2196/46036](https://doi.org/10.2196/46036), PMID 38713909. Single group pre-post, 1-week run-in, n = 230 completers | Photo recognition then chatbot questions on triggers at mealtimes; one feedback theme was "engaging with a simple, easy, and appealing user interface" (80 of 230 gave text feedback). "Forty-one participants reported skipping at least 1 meal… summing to a total of 578 (67.1%) of the 862 meals skipped" (a skipped-meal tally, not a logging rate) | C | Opened (abstract) |
 | Zhou H et al. (NutriRAG), JAMIA, 2026. DOI [10.1093/jamia/ocag003](https://doi.org/10.1093/jamia/ocag003), PMID 41617202 | Retrieval-augmented GPT-4 classified free-text meal entries with micro-F1 82.24 | C (method) | Opened (abstract) |
 | Scheel R et al., Stud Health Technol Inform, 2026. DOI [10.3233/SHTI260346](https://doi.org/10.3233/SHTI260346), PMID 42175020. n = 16 | LLM nutrition coach with a validated nutrient database: "high user acceptance, while revealing limitations in efficiency and consistency" | C | Opened (abstract) |
 | López Torres JF et al., Nutrients, 2026. DOI 10.3390/nu18193233 (cited in behaviour 02 [54]) | LLM energy ICC 0.71 (text), 0.53 (with photos) on repeated identical descriptions | C | Not re-opened here |
@@ -271,7 +285,7 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 
 ### C4. How many taps should logging take?
 
-- **No trial sets a tap target for food logging.** I found none, 2015–2026, in PubMed searches. The evidence measures **time and burden**, not taps. Detailed logging took about 23 min/day early in a 24-week programme, falling to about 15 (Harvey 2019, DOI 10.1002/oby.22382, via area 09 R3; B). Successful users logged in more often (2.4 vs 1.6 times/day), with short sessions (same source).
+- **No trial sets a tap target for food logging.** I found none, 2015–2026, in PubMed searches. The evidence measures **time and burden**, not taps. Detailed logging took "23.2 minutes per day… in month 1 and 14.6 minutes in month 6" of a 24-week online programme (Harvey 2019, Obesity, DOI 10.1002/oby.22382, PMID 30801989; n = 142; re-opened in verification; C, observational analysis within a programme). Those losing ≥5% logged in more often (2.4 vs 1.6 times/day), while time spent did not differ by success among those still logging (same source).
 - **The "three-click rule" is not supported.** Porter (UIE, 2003) found no satisfaction drop on longer click paths, and NN/g (Laubheimer, 2019) calls it an arbitrary heuristic. Grade C. **Unverified**: nngroup.com was blocked, so this rests on a search summary.
 - In Liu 2020 (above), required button taps were the main source of errors for older users. Taps cost accuracy as well as time (B, lab).
 - **Practical rule for Nouri (grade C, design choice):** budget by *time and decisions*, with taps as a proxy:
@@ -295,7 +309,8 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 3. **The AI must be disclosed.** Chat must disclose AI from the first interaction (09 R22, AI Act Art. 50). A labelled Chat destination makes that disclosure permanent and obvious.
 4. **Hide-numbers must hold everywhere.** Every surface must respect hide-numbers (0003 p4). Free-text chat is the hardest place to enforce it, so the engine's cards, not model prose, must carry anything numeric.
 5. **iPhone runs as a web app for now.** Notifications are limited and there is no Apple Health (0010). Notification quick actions (#42) will be weaker on iPhone, so the in-app Today path must be just as short.
-6. **Romanian digital skills.** Romania has the EU's lowest basic digital skills (27.7%; gaps G33, from web summaries, **not opened**). This favours picture tiles, ticks and Romanian voice over free typing (gaps, "Low income and low digital skills").
+6. **Model terms may exclude 16–17-year-olds from chat.** The Gemini API terms read in 0005 (2026-12-16) require users to be 18+. If that provider is kept, chat is unavailable to an allowed group (0002 #4), so the tap paths must be complete, not a fallback. Another reason to reject chat-first (Option B).
+7. **Romanian digital skills.** Romania has the EU's lowest basic digital skills (27.7%; gaps G33, from web summaries, **not opened**). This favours picture tiles, ticks and Romanian voice over free typing (gaps, "Low income and low digital skills").
 
 ---
 
@@ -354,6 +369,7 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
    2. Onboarding order: the full Tier 0 (about 2 min, 0002) before the first log, or the safety-critical fields first and the rest just-in-time? This resolves the conflict in A1.
    3. Level-3 exit wording.
    4. Is "Week" a toggle on Today (recommended) or a fifth destination?
+   5. Where do pantry and household live (A14)? Suggested: pantry and the shared list under Plan; household setup under Me; the shared-dish split inside the capture sheet.
 
 ---
 
@@ -368,7 +384,7 @@ Each flow states its tap budget (Nouri design choice, grade C; Part C4 explains 
 - Material 3 navigation-bar guidelines (m3.material.io) and WCAG 2.2 SC 2.5.8 target size (w3.org): blocked.
 - Android layout and navigation page: opened, but it shows no last-updated date.
 - Romania's basic digital skills figure (27.7%): taken from research/behaviour/gaps.md [G33], itself from web summaries.
-- López Torres 2026 and Harvey 2019: cited through earlier Nouri research files, not re-opened here.
+- López Torres 2026: cited through behaviour file 02 [54], not re-opened here. (Harvey 2019 was re-opened in verification.)
 - No study found compares chat-first, card-first and hybrid navigation for *daily* food logging. This is a real evidence gap, not a search failure. The PubMed queries run on 2026-12-16 are listed below.
 
 **Searches run (PubMed, 2026-12-16):** "chatbot versus questionnaire user experience comparative" (2018–); "conversational agent food logging dietary self-monitoring" (2018–); "virtual conversational agents versus online forms health data collection"; "large language model meal logging app usability" (2023–); "chatbot nutrition randomized controlled trial dietary intake app" (2020–); "(chatbot OR conversational agent) AND (diet OR nutrition) AND systematic review" (2022–, 27 hits, 12 screened); "food logging time burden voice photo barcode comparison app" (0 hits); "dietary assessment app time to record entry usability comparison" (0 hits); "chatbot graphical user interface comparison task efficiency health app randomized" (0 hits). Web: three searches (Kim 2019; LLM food journaling 2024–2025; Material navigation bar).
