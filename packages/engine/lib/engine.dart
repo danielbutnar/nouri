@@ -10,6 +10,7 @@ export 'src/models/member.dart';
 export 'src/models/plan.dart';
 export 'src/models/recipe.dart';
 export 'src/models/shopping.dart';
+export 'src/household.dart';
 export 'src/plan.dart';
 export 'src/portions.dart';
 export 'src/scaling.dart';
