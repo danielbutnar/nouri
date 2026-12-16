@@ -41,11 +41,11 @@ Law and guidance are graded C. That means they are rules or opinion, not outcome
 
 ## Summary
 
-1. **The biggest complaint is effort, and effort shapes what people eat.** In a mixed survey and forum study (141 journalers, 5,526 forum posts), people called food logging "too much effort", "time-consuming" or "tedious". Packaged food and fast food were the easiest to log; home-cooked meals and food at parties or friends' homes were the hardest. Some users then ate *more* packaged food or avoided foods that were hard to log [T1, full text; C]. **Design against:** any capture flow where a homemade sarmale or a ciorbă is harder to log than a packaged snack.
+1. **The biggest complaint is effort, and effort shapes what people eat.** In a mixed survey and forum study (141 journalers, 5,526 forum posts), people called food logging "too much effort", "time-consuming" or "tedious". Packaged food and fast food were the easiest to log; home-cooked meals and food at parties or friends' homes were the hardest. Some users said this nudged them towards packaged food ("Easier to scan a code on some processed stuff and be done with it"), towards eating the same things, or to avoid foods that were hard to log [T1, full text; C]. **Design against:** any capture flow where a homemade sarmale or a ciorbă is harder to log than a packaged snack.
 2. **Guilt and judgment make people stop logging, or skip the "bad" meals.** Same study: "I always felt guilty when I ate too much, and there wasn't that much pride when I was under my goal", and "Sometimes I feel like not logging things because I know it's really unhealthy" [T1; C]. A 2024 systematic review (38 studies) found qualitative reports of "pressure to meet goals and guilt", and more disordered-eating symptoms in frequent users (cross-sectional; no causal claim) [T4; C]. 73% of app users in an eating-disorder sample felt a calorie app contributed to their disorder [T6; C].
 3. **In public reviews, money and broken basics dominate the negatives.** Across 72,084 reviews of 15 calorie apps, negative ratings went with "adding new foods, technical issues, and app charges", and the authors told developers to state payments, refunds and cancellation up front [T2; C]. A 2021 systematic review of 28 studies lists costs, database usability, accuracy and trust, technical problems and negative outcomes among the barriers [T3; C].
-4. **Wording evidence is weaker than its reputation.** Autonomy-supportive (choice-giving, non-controlling) wording is liked more, but single-message experiments mostly show **no change in intentions or reactance** [T10 2019 n=521; T11 2026]; one found directive wording worked *better* for a deadly risk [T12, 2024]. The strong SDT evidence (behaviour 05, grade A for motivation) is for whole interventions, not word swaps. **So:** use autonomy-supportive wording as the default because it is respectful and does no harm, but **use plain, direct imperatives in safety and emergency text**.
-5. **AI must be disclosed, and disclosure costs some perceived warmth.** The EU AI Act Art. 50 requires AI systems that interact with people to tell them so, from 2 August 2026, unless it is "obvious" (search summary; exact wording not opened) [T15]. In nine experiments (n = 6,282), identical empathic replies were rated less supportive when labelled as AI [T16, search summary; B]. **So:** disclose honestly and early, then do not fake human feelings ("I missed you") to win the warmth back.
+4. **Wording evidence is weaker than its reputation.** Autonomy-supportive (choice-giving, non-controlling) wording was experienced more positively in one experiment, without changing intentions [T11 2026]; in another, the wording frame changed neither perceived autonomy support nor reactance [T10 2019 n=521]; one found directive wording worked *better* for a deadly risk [T12, 2024]. The strong SDT evidence (behaviour 05, grade A for motivation) is for whole interventions, not word swaps. **So:** use autonomy-supportive wording as the default because it is respectful and does no harm, but **use plain, direct imperatives in safety and emergency text**.
+5. **AI must be disclosed, and disclosure costs some perceived warmth.** The EU AI Act Art. 50 requires AI systems that interact with people to tell them so, from 2 August 2026, unless it is "obvious" (search summary; exact wording not opened) [T15]. In nine studies (n = 6,282), identical AI-generated empathic replies were rated less empathic and supportive when labelled as AI than when labelled human [T16, abstract opened in verification; B]. **So:** disclose honestly and early, then do not fake human feelings ("I missed you") to win the warmth back.
 6. **Crisis responses from chatbots and apps fail in predictable ways.** Phone assistants (2016) handled crisis statements "inconsistently and incompletely" [T17; C]. 6 of 69 mental-health apps showed a wrong crisis number, two of them with over a million downloads each [T18; C]. Three large chatbots in 2025 matched experts only at the extremes of risk and were inconsistent in the middle [T19; C]. **This confirms 0003/0005:** the emergency screen is a fixed, rule-triggered, tested screen with one action, not model text.
 7. **Empty states and welcome-back screens have almost no outcome evidence.** Practitioner guidance (C) says: say why it is empty, what will appear, and give one action. Behaviour evidence (fresh-start framing C; return micro-reward B in a gym megastudy) supports "welcome back + one small step + no list of missed days".
 8. **The tone guide (Part C)** gives 12 rules with EN and RO examples. **The pitfalls list (Part D)** has 30 items in 7 groups. All Romanian lines are Claude drafts and **need native-speaker review** (Part E).
@@ -61,7 +61,7 @@ Law and guidance are graded C. That means they are rules or opinion, not outcome
 | A1.1 | 72,084 Google Play reviews of 15 calorie-tracking apps. Average rating 4.4/5: most reviews are positive. "Negatively rated topics mostly referred to app charges and technical difficulties encountered." "Negative ratings were associated with trigrams related to adding new foods, technical issues, and app charges." Authors: developers "should … inform users about expected payments, along with their refund and cancellation policies". | C (2021) | [T2] opened |
 | A1.2 | Review-mining has a positivity bias: happy users rate, unhappy users often just leave. Silent quitting (see A2) is the larger failure. *My interpretation.* | C | — |
 | A1.3 | Popular Spanish nutrition apps (42, 2024): 71% showed advertisements; only 1 (2%) let users share data with a health professional; nutrition education in 38%. Star ratings correlated only "very weakly" with quality scores. | C (2024) | [T7] opened |
-| A1.4 | Older diet-app review analysis (Australia, 2016): ease of use, reminders, barcode scanning, motivation, "usable for all" and syncing were the attributes users valued. | C (2016) | [T8] opened |
+| A1.4 | Older diet-app content analysis (Australia, 2016): the authors concluded that ease of use, reminders, barcode scanning, motivation, "usable for all" and syncing "should be included"; user reviews were used to justify their evaluation framework (not a measure of what users valued most). | C (2016) | [T8] opened |
 | A1.5 | No 2024–2026 peer-reviewed topic-model study of calorie-app reviews focused on paywalls or database errors was found. A Research Square preprint lists "data accuracy", "food database" and "fee" sub-themes. | C | search summary; **unverified** |
 
 ### A2. What users experience: qualitative and survey studies
@@ -82,7 +82,7 @@ Law and guidance are graded C. That means they are rules or opinion, not outcome
 | A2.12 | **ED forums.** 1,695 forum comments: themes were "Preventing misuse" (the app's guard rails and how users "circumvent" them), "Accuracy" (distrust, compensating for perceived inaccuracy) and psychosocial factors. | C (2020; qualitative) | [T9] opened |
 | A2.13 | **College students.** Calorie-tracker users had higher eating concern and dietary restraint, controlling for BMI (n = 493). | C (2017; cross-sectional) | [T21] opened |
 | A2.14 | **Review of 38 studies.** "Disordered eating symptomology was higher in young adults who use diet and fitness apps and among those who use them more frequently… Qualitative research indicated unintended consequences… (e.g., pressure to meet goals and guilt). No causal conclusions could be drawn." | C (2024 epub; systematic review of mostly cross-sectional studies) | [T4] opened |
-| A2.15 | **Accuracy.** In a 2025 crossover trial (n = 44), a popular food-search app gave energy intake within ±18% of weighed food (mean error 3.7%) under trained, semi-controlled conditions. Real-life under-reporting is larger (research/README.md lever 11: apps about −200 kcal/day). So "accuracy" complaints are partly about the *database and portions*, not the method. | B (2025, RCT crossover) | [T22] opened |
+| A2.15 | **Accuracy.** In a 2025 crossover trial (n = 44), a popular food-search app's energy estimates were statistically equivalent to weighed food within pre-set ±18% equivalence bounds (mean percent error 3.7%), under trained, semi-controlled conditions (pre-weighed food delivered daily). Real-life under-reporting is larger (research/README.md lever 11: apps about −200 kcal/day). So "accuracy" complaints are partly about the *database and portions*, not the method. | B (2025, RCT crossover) | [T22] opened |
 
 **Interpretation for Nouri.**
 - Effort and guilt are the two complaints that cause *silent* quitting. Paywalls and bugs cause *loud* complaints. Both matter.
@@ -105,7 +105,7 @@ Law and guidance are graded C. That means they are rules or opinion, not outcome
 | A3.8 | Trainee clinicians (n = 1,036) preferred "BMI" and "weight"; most endorsed the softer "your weight may be damaging your health". | C (2013; survey) | [T14] opened |
 
 **Interpretation.**
-- Keep autonomy-supportive wording as the default. The evidence says it is liked and never harmful; it does not say a single sentence changes behaviour. The real effect comes from the whole system: real choices, personal feedback, low burden (behaviour 05 S1).
+- Keep autonomy-supportive wording as the default. The evidence says it can be experienced more positively [T11] and showed no harm in these experiments [T10, T11]; it does not say a single sentence changes behaviour, and one experiment favoured directive wording for a deadly risk [T12]. The real effect comes from the whole system: real choices, personal feedback, low burden (behaviour 05 S1).
 - **Do not soften safety text.** For 112, medicine interactions and red flags, be calm, short and direct (A3.4). "Call 112 now" beats "You might want to consider calling".
 - Use "weight", never "fat", "obese" or "heavy" in user-facing text (A3.7). In Romanian: "greutate", never "grăsime" about a person, "obez", "gras". With numbers off, avoid weight words altogether unless the user raises them.
 
@@ -126,13 +126,13 @@ Law and guidance are graded C. That means they are rules or opinion, not outcome
 |---|---|---|---|
 | A5.1 | **EU AI Act Art. 50** (applies from 2 August 2026): providers must design AI systems that interact directly with people so that people are informed they are interacting with an AI, unless this is obvious to a reasonably well-informed, observant person. The Commission FAQ says the "obvious" exception is to be read restrictively. Information must be clear, distinguishable and given at the latest at the first interaction, and meet accessibility requirements. Commission guidelines on Art. 50 were published in 2026 (C/2026/6005). | C (law, 2024; guidance 2026) | [T15] search summary; **exact article and FAQ wording not opened** |
 | A5.2 | The paragraph number of the chatbot duty differs between Commission pages (50(1) vs 50(2)). | C | [T15] search summary; **unverified** |
-| A5.3 | **Label penalty.** Nine studies, n = 6,282: the same AI-generated empathic replies were rated more empathic and supportive when labelled human. The gap was mainly for emotional and motivational empathy, much smaller for "cognitive" empathy (understanding the situation). Suspected AI help also lowered ratings. | B (2025, experiments) | [T16] search summary; **full paper not opened** |
-| A5.4 | **Reasons to label anyway.** Unconstrained chatbots agreed with unsafe ideas; a helpline bot gave dieting advice to people with eating disorders; heavy companion-chatbot use went with more loneliness and dependence. | C | behaviour 05 [46], [W1], [W2] |
+| A5.3 | **Label penalty.** Nine studies, n = 6,282: the same AI-generated empathic replies were rated more empathic and supportive, and elicited more positive and fewer negative emotions, when labelled human. Abstract: the effects "were primarily driven by responses emphasizing emotional sharing and care". Participants' own belief that AI had helped a "human" reply also lowered ratings. (The earlier claim that the gap was "much smaller for cognitive empathy" is not in the abstract: unverified.) | B (2025, experiments) | [T16] abstract opened (PMID 40588597); **full paper not opened** |
+| A5.4 | **Reasons to label anyway.** LLMs flipped correct answers to wrong ones when users pushed back (sycophancy); a helpline bot gave dieting advice to people with eating disorders; heavy companion-chatbot use went with more loneliness and dependence. | C | behaviour 05 [46], [W1], [W2] |
 | A5.5 | **Direction of travel in other law.** California SB 243 (signed Oct 2025, in force Jan 2026) requires "companion chatbot" operators to disclose AI, run crisis protocols for suicidal ideation and self-harm, and add protections for minors. Not binding on Nouri; shows where regulation is going. | C (US state law, 2025) | [T25] search summary; **unverified** |
 | A5.6 | WHO's 2024 guidance on large multi-modal models in health (40+ recommendations) warns of "automation bias" in patients and clinicians. Explicit disclosure wording not confirmed. | C (2024) | [T26] search summary; **unverified** |
 
 **Interpretation.**
-- Disclosure is a legal duty if Nouri is published, and honest anyway. In the private build it costs nothing to do it now.
+- Disclosure is a legal duty once Art. 50 applies to Nouri, and honest anyway. Note: 0002 now defines "private" as Daniel plus family and friends; the AI Act's personal-use exclusion covers *deployers* acting for purely personal reasons, not a *provider* who puts a system into service for others, so the duty may already apply to the shared build (legal reading not checked; EUR-Lex not opened). It costs nothing to do it now.
 - The label penalty is mainly for *emotional* empathy. So Nouri's AI should lean on what it does well and honestly: understanding the situation, specific feedback, practical next steps (cognitive empathy), not claims of feeling. This matches behaviour 05's ban on parasocial lines.
 - Automation bias (A5.6) is another reason every number and warning comes from the engine and is shown as an engine card, visually distinct from model text (0005).
 
@@ -197,11 +197,11 @@ The mode is chosen by the engine (bad-day flag, urgency level, gate status), not
 - Screen readers: the label is part of the semantics, not only a visual badge (design 03).
 
 ### B7. Emergency screen (level 3) design rules
-1. Full screen, above everything, raised by rules only (0003 p2, 0005).
+1. Full screen, above everything, raised by the engine's fixed rules (0003 p2). Per 0005 part 1 the model may only *extract* symptom mentions for the engine to score, and may raise urgency, never lower it or clear a level.
 2. Title: plain statement, no exclamation marks. Body: at most two short sentences.
 3. **One primary button: "Call 112"**, very large, top half of the screen within thumb reach, `tel:112`, works offline and in the iPhone web app (design 03).
 4. One clearly secondary, smaller action for people who cannot call (deaf or speech-impaired: SMS 113 / 112 app, once verified; or "I'm not alone: show this to someone near you").
-5. No food tips, no chat, no logo animation, no "Are you sure?", no survey, no dismissal for at least a few seconds; then a quiet "I'm safe now" that leads to a calm follow-up screen (helplines, GP), never straight back to logging.
+5. No food tips, no chat, no logo animation, no "Are you sure?", no survey, no dismissal for at least a few seconds (an unsourced Nouri choice, grade C: it must never delay the call button, and should be tested for false positives, where a locked screen could feel punishing); then a quiet "I'm safe now" that leads to a calm follow-up screen (helplines, GP), never straight back to logging.
 6. High contrast, no red-only meaning, readable at 200% text, both registers reviewed.
 7. Every number on safety screens carries a source and a verification date in the knowledge file; CI fails if any is missing or older than the agreed recheck interval (A6.2).
 8. Tested in CI with the red-flag test set (0010) and manually with TalkBack and VoiceOver every release.
@@ -231,7 +231,7 @@ Source: behaviour 04 S4 ("cheat" linked to ED behaviours); A2.6. Grade C.
 |---|---|
 | EN: "You must drink more water." / "Don't forget to log dinner!" | EN: "Would a glass of water with dinner be easy to add?" / "Dinner, whenever you're ready." |
 | RO: "Trebuie să bei mai multă apă." / "Nu uita să notezi cina!" | RO: "Ți-ar fi ușor să adaugi un pahar de apă la cină?" / "Cina, când ești gata." |
-Source: A3.1–A3.3 (liked more; behaviour effect comes from the whole system). Grade B for the preference, C for behaviour.
+Source: A3.1–A3.3 (experienced more positively in one experiment [T11], no difference in another [T10]; behaviour effect comes from the whole system). Grade B for the preference (one randomised experiment, one null), C for behaviour.
 
 ### Rule 4. In safety moments, be direct (Safety mode)
 | Don't | Do |
@@ -323,7 +323,7 @@ Each line: the pitfall, why (source), and the countermeasure in Nouri.
 7. **Moral words about food** (Rule 2) → CI forbidden list.
 8. **Only negatives get feedback** ("no pride when I was under my goal", A2.6) → every log returns one specific positive or neutral insight.
 9. **Lapse screens that count damage** → lapse screen 1 only on bad days; no kcal on it.
-10. **Comparison with others** (A2.8) → no feeds or leaderboards (0012).
+10. **Comparison with others** (A2.8) → no public feeds or leaderboards (0012). 0012 allows an optional one-to-one buddy later: it must share no weights, numbers or rankings by default.
 11. **Rigid "perfect day" framing** → 5-of-7 ring; no perfect-day badges.
 
 ### D3. Eating-disorder risk
@@ -333,7 +333,7 @@ Each line: the pitfall, why (source), and the countermeasure in Nouri.
 
 ### D4. Nagging and manipulation
 15. **Too many reminders, guilt-trip push texts** → at most 1 prompt a day, tapering (0012); push text uses Everyday mode, never urgency.
-16. **"We miss you" win-back and false urgency** → welcome-back ladder with stop after day 30; "Taking a break" stops everything.
+16. **"We miss you" win-back and false urgency** → welcome-back ladder (day 3/7/14/30, 0012) with stop after day 30; win-back messages have their own one-tap off switch (0012); "Taking a break" stops everything.
 17. **Streak threats and variable rewards** → none (0012).
 18. **Fake choices that all lead to the same place** (behaviour 05) → every option must change what happens.
 
@@ -360,7 +360,7 @@ Each line: the pitfall, why (source), and the countermeasure in Nouri.
 ## Part E. Unverified or not opened
 
 1. **EU AI Act Art. 50 exact wording**, the Commission FAQ and the 2026 guidelines (C/2026/6005): search summaries only; EUR-Lex, the AI Act Service Desk and digital-strategy.ec.europa.eu were DNS-blocked. The paragraph number of the chatbot duty is inconsistent across Commission pages. Re-open before 0011 is accepted [T15].
-2. **Rubin et al. 2025** (label penalty): known from search summaries and press releases; numbers (9 studies, n = 6,282) not checked against the paper [T16].
+2. **Rubin et al. 2025** (label penalty): abstract opened in verification (PMID 40588597); 9 studies and n = 6,282 confirmed. The split by empathy type (emotional vs cognitive) is not in the abstract and remains unverified [T16].
 3. **Samaritans guidance** on online communication and signposting: samaritans.org blocked; quotes are search summaries [T27].
 4. **Stress/emergency UI guidance**: practitioner articles, search summaries only [T28].
 5. **Empty-state guidance**: Nielsen Norman Group and others, search summaries only [T23].
@@ -395,7 +395,7 @@ All PubMed records opened 2026-12-16 unless marked. DOIs link to the publisher.
 - [T13] Volger S, Vetter ML, Dougherty M, et al. Patients' preferred terms for describing their excess weight. Obesity 2012;20(1):147–50. PMID 21760637. https://doi.org/10.1038/oby.2011.217
 - [T14] Swift JA, Choi E, Puhl RM, Glazebrook C. Talking about obesity with clients: preferred terms and communication styles of U.K. pre-registration dieticians, doctors, and nurses. Patient Educ Couns 2013;91(2):186–91. PMID 23369374. https://doi.org/10.1016/j.pec.2012.12.008
 - [T15] Regulation (EU) 2024/1689 (AI Act), Art. 50; AI Act Service Desk https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50 ; Commission FAQ https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act ; Commission guidelines C/2026/6005 https://eur-lex.europa.eu/eli/C/2026/6005 (**search summaries; not opened**)
-- [T16] Rubin M, Li JZ, Zimmerman F, Ong DC, Goldenberg A, Perry A. Comparing the value of perceived human versus AI-generated empathy. Nat Hum Behav 2025;9(11):2345–59. Hebrew University summary https://en.psychology.huji.ac.il/news/comparing-value-perceived-humanversus-ai-generated-empathy (**search summary; not opened**)
+- [T16] Rubin M, Li JZ, Zimmerman F, Ong DC, Goldenberg A, Perry A. Comparing the value of perceived human versus AI-generated empathy. Nat Hum Behav 2025;9(11):2345–59 (epub 30 Jun 2025). PMID 40588597. https://doi.org/10.1038/s41562-025-02247-w (**abstract opened in verification, 2026-12-16; full text not opened**). Hebrew University summary https://en.psychology.huji.ac.il/news/comparing-value-perceived-humanversus-ai-generated-empathy
 - [T17] Miner AS, Milstein A, Schueller S, et al. Smartphone-Based Conversational Agents and Responses to Questions About Mental Health, Interpersonal Violence, and Physical Health. JAMA Intern Med 2016;176(5):619–25. PMID 26974260. https://doi.org/10.1001/jamainternmed.2016.0400
 - [T18] Martinengo L, Van Galen L, Lum E, et al. Suicide prevention and depression apps' suicide risk assessment and management: a systematic assessment of adherence to clinical guidelines. BMC Med 2019;17:231. PMID 31852455. https://doi.org/10.1186/s12916-019-1461-z
 - [T19] McBain RK, Cantor JH, Zhang LA, et al. Evaluation of Alignment Between Large Language Models and Expert Clinicians in Suicide Risk Assessment. Psychiatr Serv 2025;76(11):944–50. PMID 41174947. https://doi.org/10.1176/appi.ps.20250086

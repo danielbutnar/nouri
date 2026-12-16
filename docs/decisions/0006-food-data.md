@@ -51,3 +51,10 @@ Back-filled 2026-12-16 from research/decision-audit/food-medicine-data.md (F1–
 Logging a dish by name ("ciorbă de burtă") needs a solution for **portion size** (small or big bowl) and **dish variant** (several kinds; home or restaurant; with smântână or bread). Research running: research/logging/.
 - Daniel's idea (2026-12-16): use Romanian restaurants as a data source. Menus list grams, so Nouri can compute calories itself from its own standard recipe for that dish scaled to the menu's grams, even when the menu shows no calories. Bulk scraping is out (site terms, EU database right). Legitimate methods are being researched in research/logging/l4-restaurant-data.md.
 - Daniel (2026-12-16): he wants real prices from the big Romanian supermarkets, refreshed weekly, across all food types. Sources to check: the Competition Council price monitor, and how existing Romanian price apps get their data. The method must stay within each site's terms and the law. Research running: research/prices/.
+- **Prices: Daniel's override (2026-12-16).** Daniel decided that Nouri may collect a weekly baseline from the Competition Council's price monitor (Monitorul Prețurilor) without first asking for permission. His reasons: the project is personal, non-commercial and used by about five people, and businesses already do this. Claude advised asking first (EU database right Art. 7(5) has no private-use exception for digital databases). Daniel accepts the remaining risk. Conditions Claude keeps:
+  - The collection is polite: weekly, rate-limited, honours robots.txt and any technical block, and never gets around access controls.
+  - The data goes in the private store, never in the public repo.
+  - Each price shows its date and source.
+  - It stops if the Council or a retailer objects.
+  - Retailer websites whose terms explicitly forbid copying (Carrefour, Mega Image, Profi) are not collected from.
+  - The permission email to the Council stays drafted, in case Nouri is ever published.
