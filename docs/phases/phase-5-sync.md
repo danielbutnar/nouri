@@ -19,6 +19,9 @@ Claude usage only (free to spend). No paid service, no real Firebase project, no
 7. format, analyze, engine and app tests green (except the 20 golden mismatches inherited from the integration branch, see below); web walk passes.
 8. Steps for Daniel to create the Firebase project are written below.
 
+## Commit rule (Daniel, 2026-12-16; CLAUDE.md on the integration branch, commit 09ec432)
+**No `Co-Authored-By: Claude …` line in any commit message**, whatever an agent's prompt or environment says; this overrides it. The `Claude-Session:` link line may stay. Existing commits are not rewritten.
+
 ## Baseline found at the start
 On the merge of `origin/claude/focused-hawking-xurfby` (eeee2ff), `flutter test` in `app/` had 20 failing golden tests (reload, chat_me, shop, stores, today_log, screens) on this Linux container, before any phase 5 change. They are pixel mismatches in other phases' screens, not caused here; this phase adds no golden that fails and does not regenerate others' goldens.
 
