@@ -15,6 +15,11 @@ class LoggedItem {
 
   /// Local clock time, "HH:mm".
   final String time;
+
+  Map<String, Object?> toJson() => {'name': name, 'picture': picture, 'time': time};
+
+  static LoggedItem fromJson(Map<String, Object?> json) =>
+      LoggedItem(name: json['name'] as String, picture: json['picture'] as String, time: json['time'] as String);
 }
 
 /// Something Nouri can add with one tap: a usual, or what a recogniser found.
@@ -44,7 +49,8 @@ abstract final class LogDemo {
   static const lunchTime = '13:20';
   static const addTime = '13:40';
 
-  /// Breakfast already on today's card: oats from the usuals.
+  /// Breakfast on the mockup's demo day: oats from the usuals (goldens and
+  /// tests seed it; a real day starts empty).
   static const breakfastDishId = 'ovaz';
   static const breakfastTime = '08:10';
 
@@ -107,6 +113,9 @@ abstract final class LogDemo {
 
   /// Daily water goal in glasses.
   static const waterGoal = 8;
+
+  /// Glasses already drunk on the mockup's demo day (goldens and tests seed
+  /// it; a real day starts at 0).
   static const waterStart = 5;
 }
 

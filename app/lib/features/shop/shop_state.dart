@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
 import '../plan_recipe/plan_state.dart';
 
@@ -24,11 +25,28 @@ class ShopChoices {
   final Set<String> ranOut;
 }
 
+/// Shopping ticks, version 1: `{"inBasket": ["rosii"], "ranOut": []}`.
+final shopRecord = RecordType<ShopChoices>(
+  key: 'shop',
+  version: 1,
+  encode: (choices) => {
+    'inBasket': [...choices.inBasket],
+    'ranOut': [...choices.ranOut],
+  },
+  decode: (data) => ShopChoices(
+    inBasket: {for (final id in data['inBasket'] as List<Object?>) id as String},
+    ranOut: {for (final id in data['ranOut'] as List<Object?>) id as String},
+  ),
+);
+
 final shopChoicesProvider = NotifierProvider<ShopController, ShopChoices>(ShopController.new);
 
-class ShopController extends Notifier<ShopChoices> {
+class ShopController extends Notifier<ShopChoices> with PersistedNotifier<ShopChoices> {
   @override
-  ShopChoices build() => const ShopChoices();
+  RecordType<ShopChoices> get record => shopRecord;
+
+  @override
+  ShopChoices build() => loadStored() ?? const ShopChoices();
 
   void toggleBasket(String lineId) =>
       state = ShopChoices(inBasket: _toggled(state.inBasket, lineId), ranOut: state.ranOut);

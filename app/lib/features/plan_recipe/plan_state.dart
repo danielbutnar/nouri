@@ -1,10 +1,14 @@
 // The plan the Plan tab shows: its length, start day, selected day and the
 // user's swaps. The days themselves come from the engine (buildPlan).
+import 'dart:async';
+
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 
 @immutable
 class PlanSettings {
@@ -30,11 +34,72 @@ class PlanSettings {
   );
 }
 
+/// The plan as stored: its first date, length and swaps. The selected day
+/// is not stored (the plan opens on its first day).
+typedef StoredPlan = ({DateTime start, int length, Map<int, Map<MealSlot, String>> swaps});
+
+/// Plan record, version 1: `{"start": "2026-12-16", "length": 7,
+/// "swaps": {"1": {"dinner": "pui"}}}` (swap keys: days from the start).
+final planRecord = RecordType<StoredPlan>(
+  key: 'plan',
+  version: 1,
+  encode: (plan) => {
+    'start': isoDate(plan.start),
+    'length': plan.length,
+    'swaps': {
+      for (final MapEntry(key: day, value: slots) in plan.swaps.entries)
+        '$day': {for (final MapEntry(key: slot, value: dish) in slots.entries) slot.name: dish},
+    },
+  },
+  decode: (data) {
+    final length = data['length'] as int;
+    if (!planLengths.contains(length)) throw FormatException('Unknown plan length $length');
+    return (
+      start: parseIsoDate(data['start'] as String),
+      length: length,
+      swaps: {
+        for (final MapEntry(key: day, value: slots) in (data['swaps'] as Json).entries)
+          int.parse(day): {
+            for (final MapEntry(key: slot, value: dish) in (slots as Json).entries)
+              MealSlot.values.byName(slot): dish as String,
+          },
+      },
+    );
+  },
+);
+
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
+/// The plan's settings, kept on the device. A plan saved on an earlier day
+/// rolls forward to start today (engine `rollPlan`), keeping each swap on
+/// its date.
 class PlanController extends Notifier<PlanSettings> {
+  late DateTime _today;
+
   @override
-  PlanSettings build() => PlanSettings(length: ref.read(repositoryProvider).planLength);
+  PlanSettings build() {
+    _today = ref.watch(currentDateProvider);
+    final stored = ref.watch(userRecordsProvider).load(planRecord);
+    if (stored == null) return PlanSettings(length: ref.read(repositoryProvider).planLength);
+    final rolled = rollPlan(start: stored.start, swaps: stored.swaps, today: _today);
+    return PlanSettings(
+      length: stored.length,
+      startOffset: daysBetween(_today, rolled.start),
+      swaps: rolled.swaps,
+    );
+  }
+
+  @override
+  set state(PlanSettings value) {
+    super.state = value;
+    // Every change is saved; the selected day is not part of the record.
+    unawaited(
+      ref
+          .read(userRecordsProvider)
+          .save(planRecord, (start: addDays(_today, value.startOffset), length: value.length, swaps: value.swaps))
+          .catchError((Object error) => debugPrint('Nouri: could not save the plan ($error).')),
+    );
+  }
 
   void select(int day) => state = state.copyWith(selectedDay: day.clamp(0, state.length - 1));
 
@@ -50,7 +115,7 @@ class PlanController extends Notifier<PlanSettings> {
 
 /// The first day of the plan.
 final planStartProvider = Provider<DateTime>(
-  (ref) => addDays(ref.watch(repositoryProvider).today, ref.watch(planSettingsProvider.select((s) => s.startOffset))),
+  (ref) => addDays(ref.watch(currentDateProvider), ref.watch(planSettingsProvider.select((s) => s.startOffset))),
 );
 
 /// The plan's days, built by the engine.
@@ -62,7 +127,7 @@ final planProvider = Provider<List<PlanDay>>((ref) {
     length: settings.length,
     rotation: repository.planRotation,
     swaps: settings.swaps,
-    rotationStart: repository.planStart,
+    rotationStart: repository.rotationStart,
     times: DemoRepository.mealTimes,
   );
 });

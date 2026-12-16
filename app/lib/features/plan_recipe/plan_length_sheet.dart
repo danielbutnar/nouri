@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import 'plan_state.dart';
@@ -24,7 +25,7 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final today = ref.watch(repositoryProvider.select((r) => r.today));
+    final today = ref.watch(currentDateProvider);
     final start = addDays(today, _startOffset);
     return NouriSheet(
       title: 'Plan length',

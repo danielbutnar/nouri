@@ -107,7 +107,7 @@ void main() {
       final small = container.read(repositoryProvider).bowls.first;
       container
           .read(todayProvider.notifier)
-          .logLunch(LoggedMeal(dishId: 'ciorba', name: 'Ciorbă de burtă', portion: small));
+          .logLunch(LoggedMeal(dishId: 'ciorba', name: 'Ciorbă de burtă', portion: small, time: '13:20'));
       await _tap(tester, find.text('1 slice'));
       expect(container.read(todayProvider).lunch!.portion.id, 'small');
     });

@@ -5,7 +5,9 @@ import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
 
@@ -23,9 +25,13 @@ enum BreadAnswer {
 /// Answers to "cooking for all of you?".
 enum CookingFor { everyone, justMe }
 
+/// Today's chat: what was answered and sent. It belongs to one local date,
+/// like Today's log, so a new day starts a new chat.
 @immutable
 class ChatState {
-  const ChatState({this.bread, this.cookingFor, this.sentCoffee = false, this.sentWater = false});
+  const ChatState({required this.date, this.bread, this.cookingFor, this.sentCoffee = false, this.sentWater = false});
+
+  final DateTime date;
 
   final BreadAnswer? bread;
   final CookingFor? cookingFor;
@@ -33,6 +39,7 @@ class ChatState {
   final bool sentWater;
 
   ChatState copyWith({BreadAnswer? bread, CookingFor? cookingFor, bool? sentCoffee, bool? sentWater}) => ChatState(
+    date: date,
     bread: bread ?? this.bread,
     cookingFor: cookingFor ?? this.cookingFor,
     sentCoffee: sentCoffee ?? this.sentCoffee,
@@ -48,11 +55,45 @@ abstract final class ChatDemo {
   static const waterGlasses = 2;
 }
 
+/// Today's chat, version 1: `{"date": "2026-12-16", "bread": "oneSlice"?,
+/// "cookingFor": "everyone"?, "sentCoffee": false, "sentWater": false}`.
+final chatRecord = RecordType<ChatState>(
+  key: 'chat',
+  version: 1,
+  encode: (chat) => {
+    'date': isoDate(chat.date),
+    if (chat.bread case final bread?) 'bread': bread.name,
+    if (chat.cookingFor case final cookingFor?) 'cookingFor': cookingFor.name,
+    'sentCoffee': chat.sentCoffee,
+    'sentWater': chat.sentWater,
+  },
+  decode: (data) => ChatState(
+    date: parseIsoDate(data['date'] as String),
+    bread: switch (data['bread']) {
+      final String name => BreadAnswer.values.byName(name),
+      _ => null,
+    },
+    cookingFor: switch (data['cookingFor']) {
+      final String name => CookingFor.values.byName(name),
+      _ => null,
+    },
+    sentCoffee: data['sentCoffee'] as bool,
+    sentWater: data['sentWater'] as bool,
+  ),
+);
+
 final chatProvider = NotifierProvider<ChatController, ChatState>(ChatController.new);
 
-class ChatController extends Notifier<ChatState> {
+class ChatController extends Notifier<ChatState> with PersistedNotifier<ChatState> {
   @override
-  ChatState build() => const ChatState();
+  RecordType<ChatState> get record => chatRecord;
+
+  @override
+  ChatState build() {
+    final date = ref.watch(currentDateProvider);
+    final stored = loadStored();
+    return stored != null && stored.date == date ? stored : ChatState(date: date);
+  }
 
   /// Answers the bread question. The photo's lunch goes on Today if it is
   /// not there yet.
@@ -65,6 +106,7 @@ class ChatController extends Notifier<ChatState> {
           dishId: LogDemo.photoDishId,
           name: LogDemo.guesses.first,
           portion: closestPortion(bowls, LogDemo.photoVolumeMl),
+          time: LogDemo.lunchTime,
         ),
       );
     }

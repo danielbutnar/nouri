@@ -90,3 +90,24 @@ Map<int, Map<MealSlot, String>> withSwap(
   ...swaps,
   day: {...?swaps[day], slot: dishId},
 };
+
+/// A stored plan seen again on [today]. A plan never starts in the past:
+/// when [start] is before [today], the days already gone drop off the front,
+/// the plan runs from [today] with the same length (a rolling plan, 0013),
+/// and each kept swap stays on its date. A plan that starts today or later
+/// is returned unchanged.
+({DateTime start, Map<int, Map<MealSlot, String>> swaps}) rollPlan({
+  required DateTime start,
+  required Map<int, Map<MealSlot, String>> swaps,
+  required DateTime today,
+}) {
+  final gone = daysBetween(start, today);
+  if (gone <= 0) return (start: addDays(start, 0), swaps: swaps);
+  return (
+    start: addDays(today, 0),
+    swaps: {
+      for (final MapEntry(key: day, value: slots) in swaps.entries)
+        if (day - gone >= 0) day - gone: slots,
+    },
+  );
+}

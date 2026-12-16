@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../today_log/log_demo.dart';
 
 /// App language. Dish names stay Romanian in both.
@@ -85,11 +86,42 @@ const dislikes = <Dislike>[
   (id: 'ardei', label: 'Ardei iute'),
 ];
 
+/// Settings, version 1: every field of [Settings], enums by name.
+final settingsRecord = RecordType<Settings>(
+  key: 'settings',
+  version: 1,
+  encode: (s) => {
+    'numbers': s.numbers,
+    'language': s.language.name,
+    'address': s.address.name,
+    'reminders': s.reminders,
+    'store': s.store.name,
+    'usualBowl': s.usualBowl,
+    'avoid': [...s.avoid],
+    'garmin': s.garmin,
+  },
+  decode: (data) => Settings(
+    numbers: data['numbers'] as bool,
+    language: Language.values.byName(data['language'] as String),
+    address: Address.values.byName(data['address'] as String),
+    reminders: (data['reminders'] as int).clamp(0, maxReminders),
+    store: Store.values.byName(data['store'] as String),
+    usualBowl: data['usualBowl'] as String,
+    avoid: {for (final id in data['avoid'] as List<Object?>) id as String},
+    garmin: data['garmin'] as bool,
+  ),
+);
+
 final settingsProvider = NotifierProvider<SettingsController, Settings>(SettingsController.new);
 
-class SettingsController extends Notifier<Settings> {
+class SettingsController extends Notifier<Settings> with PersistedNotifier<Settings> {
+  @override
+  RecordType<Settings> get record => settingsRecord;
+
   @override
   Settings build() {
+    final stored = loadStored();
+    if (stored != null) return stored;
     // Until the person picks one, the usual bowl is the one learned from
     // their photos.
     final learned = closestPortion(ref.watch(repositoryProvider).bowls, LogDemo.photoVolumeMl);

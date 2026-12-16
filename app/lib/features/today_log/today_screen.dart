@@ -34,7 +34,7 @@ class TodayScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           children: [
             ScreenHeader(
-              eyebrow: formatLongDate(repository.today),
+              eyebrow: formatLongDate(state.date),
               title: 'Today',
               trailing: state.paused
                   ? null
@@ -65,7 +65,7 @@ class TodayScreen extends ConsumerWidget {
               title: 'Earlier today',
               note: 'Tap a meal for details',
               children: [
-                const _Breakfast(),
+                if (state.breakfast != null) const _Breakfast(),
                 const _Lunch(),
                 if (state.extras.isNotEmpty) ExtrasCard(items: state.extras),
               ],
@@ -147,18 +147,17 @@ class _Breakfast extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repository = ref.watch(repositoryProvider);
-    final dish = repository.dish(LogDemo.breakfastDishId);
-    final usualBowl = repository.bowls.firstWhere((bowl) => bowl.id == 'usual');
+    final breakfast = ref.watch(todayProvider.select((s) => s.breakfast))!;
+    final dish = ref.watch(repositoryProvider).dish(breakfast.dishId);
     return MealCard(
       picture: dish.picture,
-      eyebrow: 'Breakfast · ${LogDemo.breakfastTime}',
-      name: dish.name,
+      eyebrow: 'Breakfast · ${breakfast.time}',
+      name: breakfast.name,
       meta: 'From your usuals',
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.breakfast)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.breakfast),
       details: RangeDetails(
-        ranges: rangesForPortion(dish, usualBowl),
+        ranges: rangesForPortion(dish, breakfast.portion),
         note: 'Ranges from your meal card. Bowls vary, so Nouri never pretends to be exact.',
       ),
     );
@@ -180,7 +179,7 @@ class _Lunch extends ConsumerWidget {
       eyebrow: 'Lunch',
       tag: 'Just added',
       name: lunch.name,
-      meta: '${bowlName(lunch.portion)} · from your photo · ${LogDemo.lunchTime}',
+      meta: '${bowlName(lunch.portion)} · from your photo · ${lunch.time}',
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.lunch)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.lunch),
       details: RangeDetails(

@@ -4,7 +4,9 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../plan_recipe/plan_state.dart';
 import 'log_demo.dart';
 
@@ -12,7 +14,7 @@ import 'log_demo.dart';
 /// starts later, the rotation still says what today's dinner is.
 final tonightProvider = Provider<Meal>((ref) {
   final repository = ref.watch(repositoryProvider);
-  final today = repository.today;
+  final today = ref.watch(currentDateProvider);
   final days = ref.watch(planProvider).where((day) => day.date == today);
   final day = days.isNotEmpty
       ? days.first
@@ -20,7 +22,7 @@ final tonightProvider = Provider<Meal>((ref) {
           start: today,
           length: 1,
           rotation: repository.planRotation,
-          rotationStart: repository.planStart,
+          rotationStart: repository.rotationStart,
           times: DemoRepository.mealTimes,
         ).single;
   return day.meal(MealSlot.dinner)!;
@@ -29,33 +31,58 @@ final tonightProvider = Provider<Meal>((ref) {
 /// Which meal card on Today shows its ranges.
 enum TodayMeal { breakfast, lunch }
 
-/// A meal logged from a photo: the dish card it is scored on, the name the
-/// user confirmed and its bowl.
+/// A meal on Today's card: the dish card it is scored on, the name the user
+/// confirmed, its bowl and when it was eaten.
 class LoggedMeal {
-  const LoggedMeal({required this.dishId, required this.name, required this.portion});
+  const LoggedMeal({required this.dishId, required this.name, required this.portion, required this.time});
 
   final String dishId;
   final String name;
   final Portion portion;
+
+  /// Local clock time, "HH:mm".
+  final String time;
+
+  Json toJson() => {'dishId': dishId, 'name': name, 'portion': portion.id, 'time': time};
+
+  /// Reads a meal; the bowl is looked up by id in [bowls].
+  static LoggedMeal fromJson(Json json, List<Portion> bowls) {
+    final portionId = json['portion'] as String;
+    return LoggedMeal(
+      dishId: json['dishId'] as String,
+      name: json['name'] as String,
+      portion: bowls.firstWhere((b) => b.id == portionId, orElse: () => throw FormatException('No bowl $portionId')),
+      time: json['time'] as String,
+    );
+  }
 }
 
+/// One day on Today. A new day (by the device's local date) starts empty:
+/// nothing logged, no water, prompts on.
 class TodayState {
   const TodayState({
+    required this.date,
     this.paused = false,
-    this.water = LogDemo.waterStart,
+    this.water = 0,
     this.expanded,
+    this.breakfast,
     this.lunch,
     this.extras = const [],
   });
 
-  /// "Not today": prompts are paused until tomorrow (0012).
+  /// The local date this log belongs to.
+  final DateTime date;
+
+  /// "Not today": prompts are paused until tomorrow (0012). Also set by the
+  /// emergency screen (0003).
   final bool paused;
 
   /// Glasses of water, 0 to [LogDemo.waterGoal].
   final int water;
 
-  /// The meal card that is open, one at a time.
+  /// The meal card that is open, one at a time. Not stored.
   final TodayMeal? expanded;
+  final LoggedMeal? breakfast;
   final LoggedMeal? lunch;
 
   /// Snacks and small items, in the order they were added.
@@ -68,19 +95,59 @@ class TodayState {
     LoggedMeal? lunch,
     List<LoggedItem>? extras,
   }) => TodayState(
+    date: date,
     paused: paused ?? this.paused,
     water: water ?? this.water,
     expanded: expanded == null ? this.expanded : expanded(),
+    breakfast: breakfast,
     lunch: lunch ?? this.lunch,
     extras: extras ?? this.extras,
   );
 }
 
+/// Today's log, version 1: `{"date": "2026-12-16", "paused": false,
+/// "water": 3, "breakfast": {...}?, "lunch": {...}?, "extras": [...]}`.
+RecordType<TodayState> todayRecord(List<Portion> bowls) => RecordType(
+  key: 'today',
+  version: 1,
+  encode: (day) => {
+    'date': isoDate(day.date),
+    'paused': day.paused,
+    'water': day.water,
+    if (day.breakfast case final meal?) 'breakfast': meal.toJson(),
+    if (day.lunch case final meal?) 'lunch': meal.toJson(),
+    'extras': [for (final item in day.extras) item.toJson()],
+  },
+  decode: (data) => TodayState(
+    date: parseIsoDate(data['date'] as String),
+    paused: data['paused'] as bool,
+    water: (data['water'] as int).clamp(0, LogDemo.waterGoal),
+    breakfast: switch (data['breakfast']) {
+      final Json meal => LoggedMeal.fromJson(meal, bowls),
+      _ => null,
+    },
+    lunch: switch (data['lunch']) {
+      final Json meal => LoggedMeal.fromJson(meal, bowls),
+      _ => null,
+    },
+    extras: [for (final item in data['extras'] as List<Object?>) LoggedItem.fromJson(item as Json)],
+  ),
+);
+
 final todayProvider = NotifierProvider<TodayController, TodayState>(TodayController.new);
 
-class TodayController extends Notifier<TodayState> {
+/// Today's log, kept on the device. A log stored on an earlier date is left
+/// behind: the new day starts empty.
+class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayState> {
   @override
-  TodayState build() => const TodayState();
+  late final RecordType<TodayState> record = todayRecord(ref.read(repositoryProvider).bowls);
+
+  @override
+  TodayState build() {
+    final date = ref.watch(currentDateProvider);
+    final stored = loadStored();
+    return stored != null && stored.date == date ? stored : TodayState(date: date);
+  }
 
   void pause() => state = state.copyWith(paused: true);
 
@@ -158,5 +225,6 @@ class PhotoLogController extends Notifier<PhotoLog> {
   void pickPortion(Portion portion) => state = state.copyWith(portion: portion);
 
   /// The confirmed photo as a meal for today's card.
-  LoggedMeal toMeal() => LoggedMeal(dishId: LogDemo.photoDishId, name: state.name, portion: state.portion);
+  LoggedMeal toMeal() =>
+      LoggedMeal(dishId: LogDemo.photoDishId, name: state.name, portion: state.portion, time: LogDemo.lunchTime);
 }

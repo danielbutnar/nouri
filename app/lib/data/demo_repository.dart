@@ -1,6 +1,8 @@
 // The demo repository: mockup A's content as engine models, so every
 // screen shows the same household, plan, recipes and shopping list as the
-// accepted design. Real storage (0009) replaces it behind the same provider.
+// accepted design. This is seed content: it is never stored and never
+// changed by the person. What the person enters lives in records
+// (data/storage/records.dart), on top of this seed.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,17 +17,18 @@ import 'demo_shopping.dart';
 final repositoryProvider = Provider<DemoRepository>((ref) => DemoRepository());
 
 class DemoRepository {
-  /// The demo's "today": Wednesday 16 December 2026.
-  final DateTime today = DateTime.utc(2026, 12, 16);
-
   Map<String, Dish> get dishes => demoDishes;
 
   Map<String, Recipe> get recipes => demoRecipes;
 
   Dish dish(String id) => demoDishes[id] ?? (throw ArgumentError.value(id, 'id', 'No such dish'));
 
-  /// The plan starts today and runs 7 days by default.
-  DateTime get planStart => today;
+  /// The date the weekly rotation starts on (Wednesday 16 December 2026,
+  /// the mockup's day), so every date keeps the same dishes from one day to
+  /// the next.
+  final DateTime rotationStart = DateTime.utc(2026, 12, 16);
+
+  /// A new plan runs 7 days from today.
   final int planLength = 7;
 
   /// Default meal times.
