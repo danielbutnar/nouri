@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/design.dart';
+import 'features/onboarding/profile_state.dart';
 import 'router.dart';
 
 /// The app. State lives in Riverpod providers (see data/demo_repository.dart
@@ -18,7 +19,10 @@ class NouriApp extends ConsumerStatefulWidget {
 }
 
 class _NouriAppState extends ConsumerState<NouriApp> {
-  late final GoRouter _router = createRouter(initialLocation: widget.initialLocation);
+  /// Tells the router to look again when setup is finished or the data is
+  /// deleted (then setup starts again).
+  final _setupChanged = _Signal();
+  late final GoRouter _router = createRouter(initialLocation: widget.initialLocation, refreshListenable: _setupChanged);
   final _theme = buildNouriTheme();
 
   @override
@@ -33,11 +37,13 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   void dispose() {
     _router.routerDelegate.removeListener(_onNavigated);
     _router.dispose();
+    _setupChanged.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
     return MaterialApp.router(
       title: 'Nouri',
       debugShowCheckedModeBanner: false,
@@ -48,4 +54,8 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       builder: (context, child) => Stack(children: [?child, const ToastLayer()]),
     );
   }
+}
+
+class _Signal extends ChangeNotifier {
+  void ping() => notifyListeners();
 }

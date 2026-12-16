@@ -95,7 +95,8 @@ class _Conversation extends ConsumerWidget {
     final controller = ref.read(chatProvider.notifier);
     final members = ref.watch(householdProvider);
     final repository = ref.watch(repositoryProvider);
-    final dinner = repository.dish(ref.watch(tonightProvider).dishId);
+    final tonight = ref.watch(tonightProvider);
+    final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final water = ref.watch(todayProvider.select((s) => s.water));
     final pot = formatDecimal(potPortions(members));
     final ownShare = formatDecimal(members.firstWhere((m) => m.role == MemberRole.owner).portions);
@@ -134,7 +135,7 @@ class _Conversation extends ConsumerWidget {
             from: Sender.nouri,
           ),
           ChatBubble(
-            'Tonight is ${_lower(dinner.name)}. Cooking for all ${_count(members.length)} of you?',
+            'Tonight is ${dinner == null ? 'still open' : _lower(dinner.name)}. Cooking for all ${_count(members.length)} of you?',
             from: Sender.nouri,
           ),
         ] else

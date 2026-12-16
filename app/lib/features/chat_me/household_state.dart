@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../onboarding/profile_state.dart';
 
 /// What the person changed per member: their pot share and whether they
 /// see the plan. The members themselves are seed content (the repository).
@@ -37,17 +38,23 @@ class HouseholdController extends Notifier<List<Member>> {
   @override
   List<Member> build() {
     final choices = ref.watch(userRecordsProvider).load(householdRecord) ?? const {};
+    // The owner is the person who set Nouri up: their name from setup.
+    final name = ref.watch(profileProvider.select((p) => p.name)).trim();
     return [
-      for (final member in ref.watch(repositoryProvider).members)
-        if (choices[member.id] case final c?)
-          member.copyWith(
-            portions: stepShare(c.portions, 0),
-            seesPlan: member.role == MemberRole.owner || c.seesPlan,
-          )
-        else
-          member,
+      for (final seed in ref.watch(repositoryProvider).members) _withChoice(_named(seed, name), choices[seed.id]),
     ];
   }
+
+  static Member _withChoice(Member member, ({double portions, bool seesPlan})? choice) => choice == null
+      ? member
+      : member.copyWith(
+          portions: stepShare(choice.portions, 0),
+          seesPlan: member.role == MemberRole.owner || choice.seesPlan,
+        );
+
+  static Member _named(Member member, String name) => member.role != MemberRole.owner || name.isEmpty
+      ? member
+      : member.copyWith(name: name, initials: String.fromCharCode(name.runes.first).toUpperCase());
 
   @override
   set state(List<Member> value) {

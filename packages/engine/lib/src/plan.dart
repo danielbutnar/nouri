@@ -36,6 +36,14 @@ DateTime planEnd(DateTime start, int length) => addDays(start, length - 1);
 /// (default: [start]), so a plan that starts later keeps each date's meals.
 /// The first [fixedDays] days are fixed. Throws an [ArgumentError] for a
 /// length below 1 or an empty rotation.
+///
+/// Food preferences: when [allows] is given, a dish it refuses (something
+/// the person avoids or dislikes) is never planned. A refused swap falls
+/// back to the rotation's dish; a refused rotation dish is replaced by the
+/// first allowed dish of [pools] for that slot, counted from a point that
+/// moves one step a day (so replacements vary), skipping the dish of the
+/// day before and dishes already on that day where it can. With no allowed
+/// dish at all the slot stays empty: nothing is better than a refused dish.
 List<PlanDay> buildPlan({
   required DateTime start,
   required int length,
@@ -43,24 +51,48 @@ List<PlanDay> buildPlan({
   Map<int, Map<MealSlot, String>> swaps = const {},
   DateTime? rotationStart,
   Map<MealSlot, String> times = defaultMealTimes,
+  bool Function(String dishId)? allows,
+  Map<MealSlot, List<String>> pools = const {},
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
   if (rotation.isEmpty) throw ArgumentError.value(rotation, 'rotation', 'Must not be empty');
   final shift = daysBetween(rotationStart ?? start, start);
-  return [
-    for (var k = 0; k < length; k++)
-      PlanDay(
-        date: addDays(start, k),
-        fixed: k < fixedDays,
-        meals: [
-          for (final MapEntry(key: slot, value: dishId) in {
-            ...rotation[(shift + k) % rotation.length],
-            ...?swaps[k],
-          }.entries)
-            Meal(slot: slot, dishId: dishId, time: times[slot] ?? ''),
-        ],
-      ),
+  final days = <PlanDay>[];
+  for (var k = 0; k < length; k++) {
+    final planned = rotation[_mod(shift + k, rotation.length)];
+    final dishes = {...planned, ...?swaps[k]};
+    final meals = <Meal>[];
+    final usedToday = <String>{};
+    for (final MapEntry(key: slot, value: chosen) in dishes.entries) {
+      var dishId = chosen;
+      if (allows != null && !allows(dishId)) {
+        final yesterday = days.isEmpty ? null : days.last.meal(slot)?.dishId;
+        dishId = switch (planned[slot]) {
+          final fromRotation? when fromRotation != chosen && allows(fromRotation) => fromRotation,
+          _ => _replacement(pools[slot] ?? const [], allows, shift + k, avoid: {?yesterday, ...usedToday}) ?? '',
+        };
+        if (dishId.isEmpty) continue;
+      }
+      usedToday.add(dishId);
+      meals.add(Meal(slot: slot, dishId: dishId, time: times[slot] ?? ''));
+    }
+    days.add(PlanDay(date: addDays(start, k), fixed: k < fixedDays, meals: meals));
+  }
+  return days;
+}
+
+/// [a] modulo [n], never negative (a plan can start before its rotation).
+int _mod(int a, int n) => ((a % n) + n) % n;
+
+/// The first dish of [pool] that [allows] accepts, counted from [offset];
+/// one not in [avoid] if there is one.
+String? _replacement(List<String> pool, bool Function(String) allows, int offset, {required Set<String> avoid}) {
+  final allowed = [
+    for (var i = 0; i < pool.length; i++)
+      if (allows(pool[_mod(offset + i, pool.length)])) pool[_mod(offset + i, pool.length)],
   ];
+  if (allowed.isEmpty) return null;
+  return allowed.firstWhere((id) => !avoid.contains(id), orElse: () => allowed.first);
 }
 
 /// Whether the [slot] meal on day [day] of [plan] is last night's dinner
@@ -72,11 +104,27 @@ bool isLeftover(List<PlanDay> plan, int day, MealSlot slot) {
   return lunch != null && lunch.dishId == lastDinner?.dishId;
 }
 
-/// Up to [count] dishes from [pool], in pool order, that could replace
-/// [current]: never [current] itself, never the same dish twice.
-List<String> swapOptions({required List<String> pool, required String current, int count = 3}) {
+/// Up to [count] dishes from [pool] that could replace [current]: never
+/// [current] itself, never the same dish twice, never one [allows] refuses
+/// (food preferences). With [score] (liked foods in a dish), higher scores
+/// come first; ties keep pool order.
+List<String> swapOptions({
+  required List<String> pool,
+  required String current,
+  int count = 3,
+  bool Function(String dishId)? allows,
+  int Function(String dishId)? score,
+}) {
   if (count < 0) throw ArgumentError.value(count, 'count', 'Must not be negative');
-  return pool.where((id) => id != current).toSet().take(count).toList();
+  final candidates = pool.where((id) => id != current && (allows?.call(id) ?? true)).toSet().toList();
+  return (score == null ? candidates : rankByScore(candidates, score)).take(count).toList();
+}
+
+/// [ids] by [score], highest first; equal scores keep their order.
+List<String> rankByScore(List<String> ids, int Function(String id) score) {
+  final indexed = [for (final (i, id) in ids.indexed) (i, id, score(id))];
+  indexed.sort((a, b) => b.$3 != a.$3 ? b.$3.compareTo(a.$3) : a.$1.compareTo(b.$1));
+  return [for (final (_, id, _) in indexed) id];
 }
 
 /// [swaps] with day [day]'s [slot] set to [dishId]; other days and slots keep

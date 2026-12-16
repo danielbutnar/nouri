@@ -9,6 +9,7 @@ class Ingredient {
     required this.amount,
     required this.grams,
     this.atHome = false,
+    this.food,
   });
 
   /// Shopping id this ingredient maps to, for example `ceapa`.
@@ -28,6 +29,11 @@ class Ingredient {
 
   /// Already in the pantry, so the shopping list subtracts it.
   final bool atHome;
+
+  /// The food-list id this ingredient is (`sour-cream`), or a group when
+  /// the recipe does not say which kind (`berries`). Food preferences are
+  /// checked through it (food/preferences.dart).
+  final String? food;
 }
 
 /// One method step.
@@ -44,10 +50,26 @@ class RecipeStep {
 
 /// A recipe for a dish, written for [servings] portions.
 class Recipe {
-  const Recipe({required this.dishId, required this.servings, required this.ingredients, required this.steps});
+  const Recipe({
+    required this.dishId,
+    required this.servings,
+    required this.ingredients,
+    required this.steps,
+    this.alsoContains = const [],
+  });
 
   final String dishId;
   final double servings;
   final List<Ingredient> ingredients;
   final List<RecipeStep> steps;
+
+  /// Food-list ids the dish has that are not shopping lines: what the method
+  /// or the garnish adds (bay leaf, almonds on top), and the dish itself
+  /// when it is in the food list (`sarmale`), so a dislike of the dish
+  /// reaches it.
+  final List<String> alsoContains;
+
+  /// Every food-list id of the dish: each ingredient's food, then
+  /// [alsoContains].
+  List<String> get foods => [for (final ingredient in ingredients) ?ingredient.food, ...alsoContains];
 }

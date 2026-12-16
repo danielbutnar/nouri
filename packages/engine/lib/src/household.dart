@@ -33,10 +33,10 @@ bool canToggleSharing(Member member) => member.role != MemberRole.owner;
 
 extension MemberEdits on Member {
   /// A copy with the given fields replaced.
-  Member copyWith({double? portions, bool? seesPlan}) => Member(
+  Member copyWith({String? name, String? initials, double? portions, bool? seesPlan}) => Member(
     id: id,
-    name: name,
-    initials: initials,
+    name: name ?? this.name,
+    initials: initials ?? this.initials,
     role: role,
     portions: portions ?? this.portions,
     age: age,

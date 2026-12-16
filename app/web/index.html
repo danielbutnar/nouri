@@ -54,6 +54,16 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!--
+    Nouri keeps the person's data in this browser's storage (0009,
+    local-first). A home-screen web app is exempt from Safari's 7-day limit
+    but can still be cleared under storage pressure unless its storage is
+    persistent, so ask for that. The browser may say no; nothing else
+    depends on the answer.
+  -->
+  <script>
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ import 'package:nouri/app.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
+import '../../support/seed.dart';
 
 Future<void> _golden(WidgetTester tester, String name) =>
     expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
@@ -66,7 +67,8 @@ void main() {
   });
 
   testWidgets('recipe, range shown, 1 serving, scrolled to the method', (tester) async {
-    await pumpRoute(tester, Routes.recipe('fasole'));
+    // As if the dish's numbers had a source (the demo dishes are examples).
+    await pumpRoute(tester, Routes.recipe('fasole'), repository: SourcedDemoRepository());
     await _tap(tester, find.text('Show range'));
     await _tap(tester, find.bySemanticsLabel('Fewer servings'));
     await _tap(tester, find.bySemanticsLabel('Fewer servings'));

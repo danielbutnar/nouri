@@ -39,6 +39,12 @@ abstract final class NouriIcons {
   static const swap = NouriIconData('M7 7h12l-3-3M17 17H5l3 3');
   static const download = NouriIconData('M12 4v11M7 10l5 5 5-5M5 20h14');
 
+  /// Search (food preferences). Not in mockup A; drawn in its line style.
+  static const search = NouriIconData('M4 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0zM15.8 15.8L20 20');
+
+  /// Undo (food preferences). Not in mockup A; drawn in its line style.
+  static const undo = NouriIconData('M9 6L4.5 10.5 9 15M5 10.5h9a5 5 0 0 1 0 10h-3');
+
   // Logging.
   static const camera = NouriIconData('M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z');
   static const mic = NouriIconData('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3');

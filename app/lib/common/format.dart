@@ -36,3 +36,6 @@ String formatLongDate(DateTime date) => '${_weekdays[date.weekday - 1]} ${date.d
 /// "Wed 16 Dec".
 String formatShortDate(DateTime date) =>
     '${_weekdays[date.weekday - 1].substring(0, 3)} ${date.day} ${_months[date.month - 1].substring(0, 3)}';
+
+/// "1 May 1990".
+String formatFullDate(DateTime date) => '${date.day} ${_months[date.month - 1]} ${date.year}';

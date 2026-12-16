@@ -7,6 +7,7 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../onboarding/profile_state.dart';
 import '../plan_recipe/recipe_format.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
@@ -25,7 +26,8 @@ class TodayScreen extends ConsumerWidget {
     final repository = ref.watch(repositoryProvider);
     final state = ref.watch(todayProvider);
     final today = ref.read(todayProvider.notifier);
-    final dinner = repository.dish(ref.watch(tonightProvider).dishId);
+    final tonight = ref.watch(tonightProvider);
+    final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final pot = formatDecimal(potPortions(repository.members));
 
     return Stack(
@@ -55,15 +57,27 @@ class TodayScreen extends ConsumerWidget {
                 child: PausedNotice(onUndo: today.unpause),
               ),
             const SizedBox(height: NouriSpace.x24),
-            DinnerHero(
-              picture: dinner.picture,
-              name: dinner.name,
-              meta: '${dishMeta(dinner)} · pot for $pot',
-              onTap: () => context.push(Routes.recipe(dinner.id)),
-            ),
+            if (dinner == null)
+              const _OpenDinner()
+            else
+              DinnerHero(
+                picture: dinner.picture,
+                name: dinner.name,
+                meta: '${dishMeta(dinner)} · pot for $pot',
+                example: dinner.isExample,
+                onTap: () => context.push(Routes.recipe(dinner.id)),
+              ),
+            if (dinner?.isExample ?? false)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
+                child: Text(
+                  "Nouri's own checked recipes are still being written; until then its meals are examples.",
+                  style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                ),
+              ),
             _Section(
               title: 'Earlier today',
-              note: 'Tap a meal for details',
+              note: state.breakfast != null || state.lunch != null ? 'Tap a meal for details' : null,
               children: [
                 if (state.breakfast != null) const _Breakfast(),
                 const _Lunch(),
@@ -142,6 +156,38 @@ class _Section extends StatelessWidget {
   }
 }
 
+/// When food preferences rule out every dinner Nouri knows: say so kindly
+/// and offer the way to the preferences, never a refused dish.
+class _OpenDinner extends StatelessWidget {
+  const _OpenDinner();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
+    child: NouriDashedCard(
+      padding: const EdgeInsets.all(NouriSpace.x16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x8,
+        children: [
+          const Eyebrow('Tonight · dinner'),
+          Text('Dinner is still open', style: NouriText.title),
+          Text(
+            "None of Nouri's dinners fit your food preferences yet. More recipes are coming.",
+            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+          ),
+          NouriButton(
+            label: 'Food preferences',
+            variant: NouriButtonVariant.secondary,
+            size: NouriButtonSize.small,
+            onPressed: () => context.push(Routes.food),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Breakfast extends ConsumerWidget {
   const _Breakfast();
 
@@ -157,7 +203,8 @@ class _Breakfast extends ConsumerWidget {
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.breakfast)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.breakfast),
       details: RangeDetails(
-        ranges: rangesForPortion(dish, breakfast.portion),
+        ranges: sourcedRangesForPortion(dish, breakfast.portion),
+        numbersShown: ref.watch(numbersShownProvider),
         note: 'Ranges from your meal card. Bowls vary, so Nouri never pretends to be exact.',
       ),
     );
@@ -183,7 +230,8 @@ class _Lunch extends ConsumerWidget {
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.lunch)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.lunch),
       details: RangeDetails(
-        ranges: rangesForPortion(dish, lunch.portion),
+        ranges: sourcedRangesForPortion(dish, lunch.portion),
+        numbersShown: ref.watch(numbersShownProvider),
         note: 'From the ciorbă card, scaled to your bowl.',
       ),
     );

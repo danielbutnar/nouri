@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../food_prefs/food_prefs_state.dart';
 import '../today_log/log_demo.dart';
 
 /// App language. Dish names stay Romanian in both.
@@ -14,9 +15,6 @@ enum Language { romanian, english }
 
 /// How Nouri addresses the person in Romanian.
 enum Address { informal, formal }
-
-/// A food the person can mark to avoid (Me, "Dislikes").
-typedef Dislike = ({String id, String label});
 
 /// Reminders a day the person can choose (0012: 0 to 3).
 const maxReminders = 3;
@@ -30,7 +28,6 @@ class Settings {
     this.reminders = 1,
     this.store = Store.lidl,
     required this.usualBowl,
-    this.avoid = const {'ficat', 'ciuperci'},
     this.garmin = true,
   });
 
@@ -49,9 +46,6 @@ class Settings {
   /// Id of the bowl Nouri learned from photos (`small`, `usual`, `large`).
   final String usualBowl;
 
-  /// Ids of [dislikes] the planner avoids.
-  final Set<String> avoid;
-
   /// Garmin steps and activity on Today.
   final bool garmin;
 
@@ -62,7 +56,6 @@ class Settings {
     int? reminders,
     Store? store,
     String? usualBowl,
-    Set<String>? avoid,
     bool? garmin,
   }) => Settings(
     numbers: numbers ?? this.numbers,
@@ -71,25 +64,18 @@ class Settings {
     reminders: reminders ?? this.reminders,
     store: store ?? this.store,
     usualBowl: usualBowl ?? this.usualBowl,
-    avoid: avoid ?? this.avoid,
     garmin: garmin ?? this.garmin,
   );
 }
 
-/// The dislikes offered in Me (mockup A; the full picker comes later).
-const dislikes = <Dislike>[
-  (id: 'ficat', label: 'Ficat, liver'),
-  (id: 'ciuperci', label: 'Ciuperci, mushrooms'),
-  (id: 'coriandru', label: 'Coriandru'),
-  (id: 'peste', label: 'Pește cu oase'),
-  (id: 'telemea', label: 'Telemea'),
-  (id: 'ardei', label: 'Ardei iute'),
-];
-
-/// Settings, version 1: every field of [Settings], enums by name.
+/// Settings, version 2: every field of [Settings], enums by name.
+/// Version 1 also held `avoid`, the six dislikes of the first build; they
+/// moved to the food preferences record (food_prefs_state.dart), which
+/// carries them over, so the step from 1 drops nothing else.
 final settingsRecord = RecordType<Settings>(
   key: 'settings',
-  version: 1,
+  version: 2,
+  migrate: (data, from) => data,
   encode: (s) => {
     'numbers': s.numbers,
     'language': s.language.name,
@@ -97,7 +83,6 @@ final settingsRecord = RecordType<Settings>(
     'reminders': s.reminders,
     'store': s.store.name,
     'usualBowl': s.usualBowl,
-    'avoid': [...s.avoid],
     'garmin': s.garmin,
   },
   decode: (data) => Settings(
@@ -107,7 +92,6 @@ final settingsRecord = RecordType<Settings>(
     reminders: (data['reminders'] as int).clamp(0, maxReminders),
     store: Store.values.byName(data['store'] as String),
     usualBowl: data['usualBowl'] as String,
-    avoid: {for (final id in data['avoid'] as List<Object?>) id as String},
     garmin: data['garmin'] as bool,
   ),
 );
@@ -120,6 +104,9 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
 
   @override
   Settings build() {
+    // Food preferences first: they carry over the dislikes an old settings
+    // record held, before a changed setting is saved without them.
+    ref.read(foodPreferencesProvider);
     final stored = loadStored();
     if (stored != null) return stored;
     // Until the person picks one, the usual bowl is the one learned from
@@ -134,6 +121,8 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
 
   void setAddress(Address address) => state = state.copyWith(address: address);
 
+  void setReminders(int count) => state = state.copyWith(reminders: count.clamp(0, maxReminders));
+
   void fewerReminders() => state = state.copyWith(reminders: (state.reminders - 1).clamp(0, maxReminders));
 
   void moreReminders() => state = state.copyWith(reminders: (state.reminders + 1).clamp(0, maxReminders));
@@ -141,9 +130,6 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
   void setStore(Store store) => state = state.copyWith(store: store);
 
   void setUsualBowl(String id) => state = state.copyWith(usualBowl: id);
-
-  void toggleAvoid(String id) =>
-      state = state.copyWith(avoid: state.avoid.contains(id) ? ({...state.avoid}..remove(id)) : {...state.avoid, id});
 
   void toggleGarmin() => state = state.copyWith(garmin: !state.garmin);
 }

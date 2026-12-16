@@ -1,12 +1,11 @@
 // Reloads the whole app (a new ProviderScope on the same device store) after
 // tapping through it, as a person reloading the PWA would, and checks what
-// is still there. Also the first-run Today and a midnight turnover while the
-// app is open.
+// is still there. Also the first Today after setup and a midnight turnover
+// while the app is open. (First-run setup itself: onboarding tests.)
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
-import 'package:nouri/data/current_date.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
@@ -28,10 +27,7 @@ Future<void> _load(WidgetTester tester, UserDataRepository store, String locatio
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
-      overrides: [
-        clockProvider.overrideWithValue(clock ?? () => demoNow),
-        userDataProvider.overrideWithValue(store),
-      ],
+      overrides: [clockProvider.overrideWithValue(clock ?? () => demoNow), userDataProvider.overrideWithValue(store)],
       child: NouriApp(initialLocation: location),
     ),
   );
@@ -41,15 +37,16 @@ Future<void> _load(WidgetTester tester, UserDataRepository store, String locatio
 void main() {
   late MemoryUserDataRepository store;
 
-  setUp(() => store = MemoryUserDataRepository());
+  // A phone where setup was just finished.
+  setUp(() => store = setUpStore());
 
-  testWidgets('first run: an empty day, nothing logged, no water yet', (tester) async {
+  testWidgets('after setup: an empty day, nothing logged, no water yet', (tester) async {
     await _load(tester, store, Routes.today);
     expect(find.text('WEDNESDAY 16 DECEMBER'), findsOneWidget);
     expect(find.text('Ovăz cu iaurt și fructe'), findsNothing, reason: 'the demo breakfast is not user data');
     expect(find.text('Not logged yet'), findsOneWidget);
     expect(water(tester), '0');
-    expect(store.documents, isEmpty);
+    expect(store.keys, ['profile'], reason: 'only the setup answers are stored');
   });
 
   testWidgets('a logged meal and the water count survive a reload', (tester) async {
@@ -135,8 +132,9 @@ void main() {
     await tapLabel(tester, 'One more glass');
     expect(water(tester), '1');
 
-    now = DateTime(2026, 12, 17, 0, 0, 2);
-    ProviderScope.containerOf(tester.element(find.byType(TodayScreen))).read(currentDateProvider.notifier).check();
+    // The midnight timer fires (2 min 1 s after 23:58) and finds a new date.
+    now = DateTime(2026, 12, 17, 0, 0, 1);
+    await tester.pump(const Duration(minutes: 2, seconds: 1));
     await tester.pumpAndSettle();
     expect(water(tester), '0');
     await tester.fling(find.byType(ListView), const Offset(0, 2000), 3000);
@@ -144,7 +142,7 @@ void main() {
     expect(find.text('THURSDAY 17 DECEMBER'), findsOneWidget);
   });
 
-  testWidgets('first-run Today matches its golden', (tester) async {
+  testWidgets('the first Today after setup matches its golden', (tester) async {
     await _load(tester, store, Routes.today);
     await precacheImages(tester);
     await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/today_first_run.png'));

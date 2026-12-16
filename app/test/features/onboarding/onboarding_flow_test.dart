@@ -1,0 +1,459 @@
+// First-run setup (0002 #5, 0003): taps through every step as a person
+// would, and checks what is stored, what each answer switches on, and that
+// the safety steps cannot be skipped.
+import 'package:engine/engine.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/design/design.dart';
+import 'package:nouri/features/chat_me/me_screen.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/onboarding/answers_screen.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/steps/about_steps.dart';
+import 'package:nouri/features/today_log/today_screen.dart';
+import 'package:nouri/router.dart';
+
+import '../../support/pump.dart';
+import '../../support/seed.dart';
+
+/// Opens the app on [store] (default: a new, empty phone).
+Future<ProviderContainer> open(
+  WidgetTester tester, {
+  MemoryUserDataRepository? store,
+  String location = Routes.today,
+}) async {
+  tester.view
+    ..physicalSize = phone
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(overrides: testOverrides(store: store ?? MemoryUserDataRepository()));
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      key: UniqueKey(),
+      container: container,
+      child: NouriApp(initialLocation: location),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+String location(WidgetTester tester) =>
+    GoRouter.of(tester.element(find.byType(Navigator).first)).routerDelegate.currentConfiguration.last.matchedLocation;
+
+Future<void> tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapText(WidgetTester tester, String text) => tap(tester, find.text(text));
+
+Future<void> next(WidgetTester tester) => tapText(tester, 'Continue');
+
+/// Types [text] into the field labelled [label].
+Future<void> type(WidgetTester tester, String label, String text) async {
+  final field = find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(Column)).first,
+    matching: find.byType(TextField),
+  );
+  await tester.ensureVisible(field);
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
+}
+
+/// The step's main button, to check whether it is enabled.
+NouriButton button(WidgetTester tester, String label) =>
+    tester.widget<NouriButton>(find.widgetWithText(NouriButton, label));
+
+/// Answers the eating questions: [yes] of the five SCOFF items "Yes".
+Future<void> answerEatingQuestions(
+  WidgetTester tester, {
+  int yes = 0,
+  String history = 'No',
+  bool restricts = false,
+}) async {
+  await tapText(tester, history);
+  final yesChips = find.widgetWithText(NouriChoiceChip, 'Yes');
+  final noChips = find.widgetWithText(NouriChoiceChip, 'No');
+  // The history question has its own "Yes"/"No": the SCOFF items follow it.
+  for (var i = 0; i < 5; i++) {
+    await tap(tester, (i < yes ? yesChips : noChips).at(i + 1));
+  }
+  await tap(tester, (restricts ? yesChips : noChips).at(6));
+}
+
+/// Taps from the first step to the birth date: English, a name.
+Future<void> startSetup(WidgetTester tester, {String name = 'Daniel'}) async {
+  expect(find.text('Language'), findsOneWidget);
+  await tapText(tester, 'English');
+  await next(tester);
+  await type(tester, 'What should Nouri call you? (optional)', name);
+  await next(tester);
+}
+
+Future<void> enterBirthDate(
+  WidgetTester tester,
+  String day,
+  String month,
+  String year, {
+  String done = 'Continue',
+}) async {
+  await type(tester, 'Day', day);
+  await type(tester, 'Month', month);
+  await type(tester, 'Year', year);
+  await tapText(tester, done);
+}
+
+void main() {
+  group('first run', () {
+    testWidgets('a new phone opens setup, and no address skips it', (tester) async {
+      await open(tester);
+      expect(location(tester), '/setup/language');
+      for (final address in [Routes.today, Routes.me, Routes.plan, Routes.recipe('fasole')]) {
+        await open(tester, location: address);
+        expect(location(tester), '/setup/language', reason: address);
+      }
+    });
+
+    testWidgets('a whole setup, then the app uses the answers', (tester) async {
+      final store = MemoryUserDataRepository();
+      final c = await open(tester, store: store);
+      await startSetup(tester);
+      await enterBirthDate(tester, '1', '5', '1990');
+
+      // Consent: both kinds switched on.
+      expect(find.text('What may Nouri keep?'), findsOneWidget);
+      await tapText(tester, 'Height and weight');
+      await tapText(tester, 'Conditions, medicines and limits');
+      await next(tester);
+
+      await tapText(tester, 'Male');
+      await next(tester);
+      await type(tester, 'Height', '180');
+      await type(tester, 'Weight', '80,5');
+      await next(tester);
+      await tapText(tester, 'Romania');
+      await type(tester, 'City or town (optional)', 'Cluj-Napoca');
+      await next(tester);
+
+      // Male at birth: no pregnancy question.
+      expect(find.text('How do you eat?'), findsOneWidget);
+      await tapText(tester, 'No meat, but fish');
+      await tapText(tester, 'Orthodox fasts, strict');
+      await next(tester);
+
+      expect(find.text('Foods you avoid'), findsOneWidget);
+      await next(tester);
+
+      await tapText(tester, 'ADHD');
+      await next(tester);
+      await type(tester, 'Add a medicine', 'Euthyrox 50');
+      await tapText(tester, 'Add');
+      expect(find.text('Euthyrox 50'), findsOneWidget);
+      await next(tester);
+      await tapText(tester, 'No limits');
+
+      expect(find.text('A few questions about eating'), findsOneWidget);
+      expect(button(tester, 'Continue').onPressed, isNull, reason: 'every question needs an answer');
+      await answerEatingQuestions(tester);
+      await next(tester);
+
+      // A screened adult with a height and weight may choose weight loss.
+      expect(find.text('Lose body fat'), findsOneWidget);
+      await tapText(tester, 'Strength');
+      await tapText(tester, 'Energy');
+      await next(tester);
+
+      expect(button(tester, 'Continue').onPressed, isNull, reason: 'numbers need a choice');
+      await tapText(tester, 'Yes, show numbers');
+      await next(tester);
+      await tapText(tester, 'Active job or daily exercise');
+      await tapText(tester, 'Yes');
+      await next(tester);
+      await tapText(tester, '2 a day, lunch and dinner');
+      await next(tester);
+
+      expect(find.text("You're set, Daniel"), findsOneWidget);
+      expect(find.text('Numbers are on, as ranges one tap down.'), findsOneWidget);
+      await tapText(tester, 'Start using Nouri');
+      expect(find.byType(TodayScreen), findsOneWidget);
+
+      final profile = c.read(profileProvider);
+      expect(profile.isComplete, isTrue);
+      expect(profile.name, 'Daniel');
+      expect(profile.birthDate, DateTime.utc(1990, 5, 1));
+      expect(profile.heightCm, 180);
+      expect(profile.weightKg, 80.5);
+      expect(profile.country, 'RO');
+      expect(profile.city, 'Cluj-Napoca');
+      expect(profile.eatingPattern, EatingPattern.pescatarian);
+      expect(profile.fasting, Fasting.orthodoxStrict);
+      expect(profile.conditions, {Condition.adhd});
+      expect(profile.medicines, ['Euthyrox 50']);
+      expect(profile.noLimits, isTrue);
+      expect(profile.goals, {Goal.strength});
+      expect(profile.whys, {Why.energy});
+      expect(profile.activity, Activity.active);
+      expect(profile.trains, isTrue);
+      expect(c.read(settingsProvider).numbers, isTrue);
+      expect(c.read(settingsProvider).reminders, 2);
+      expect(c.read(numbersShownProvider), isTrue);
+
+      // Stored on the device, without the SCOFF answers.
+      final stored = storedJson(store, 'profile')!['data']! as Map<String, Object?>;
+      expect(
+        (stored['eatingScreen']! as Map).keys,
+        unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons']),
+      );
+
+      // Me shows the person, their medicine and their answers.
+      await tapText(tester, 'Me');
+      expect(find.byType(MeScreen), findsOneWidget);
+      expect(find.text('Daniel'), findsOneWidget);
+      expect(find.text('1 added · Euthyrox 50'), findsOneWidget);
+      await tapText(tester, 'Your answers');
+      expect(find.byType(AnswersScreen), findsOneWidget);
+      expect(find.text('1 May 1990'), findsOneWidget);
+      expect(find.text('180 cm · 80,5 kg'), findsOneWidget);
+      expect(find.text('Romania · Cluj-Napoca'), findsOneWidget);
+      expect(find.text('ADHD'), findsOneWidget);
+      expect(find.textContaining('Answered 16 December 2026'), findsOneWidget);
+    });
+
+    testWidgets('every step has a way back, says why it asks, and only safety steps cannot be skipped', (tester) async {
+      await open(tester);
+      await startSetup(tester);
+      // Birth date: required.
+      expect(find.text('Skip'), findsNothing);
+      expect(find.textContaining('Why Nouri asks:'), findsOneWidget);
+      await tap(tester, find.bySemanticsLabel('Back'));
+      expect(location(tester), '/setup/welcome');
+      expect(find.byType(TextField), findsOneWidget);
+      await next(tester);
+      await enterBirthDate(tester, '1', '5', '1990');
+      await next(tester); // consent, nothing switched on
+      // Sex: skippable.
+      expect(find.text('Skip'), findsOneWidget);
+      await tapText(tester, 'Skip');
+      // Without consent: no height and weight, straight to where you live.
+      expect(find.text('Where do you live?'), findsOneWidget);
+      await tapText(tester, 'Skip');
+      // Sex skipped: pregnancy is still asked, and cannot be skipped.
+      expect(find.text('Does any of these apply now?'), findsOneWidget);
+      expect(find.text('Skip'), findsNothing);
+      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+      await tapText(tester, 'None of these');
+      await next(tester);
+      await tapText(tester, 'Skip'); // how you eat
+      await next(tester); // avoid list
+      // Without consent: no conditions, medicines or limits.
+      expect(find.text('A few questions about eating'), findsOneWidget);
+      expect(find.text('Skip'), findsNothing);
+      await answerEatingQuestions(tester);
+      await next(tester);
+      // No height and weight: weight loss cannot be checked, so it is not offered.
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('Weight-loss goals are off without your height and weight'), findsOneWidget);
+      await tapText(tester, 'Skip');
+      expect(find.text('Skip'), findsNothing, reason: 'numbers need an answer');
+      await tapText(tester, 'No numbers');
+      await next(tester);
+      await tapText(tester, 'Skip'); // activity
+      await next(tester); // reminders: 1 pre-selected
+      await tapText(tester, 'Start using Nouri');
+      expect(find.byType(TodayScreen), findsOneWidget);
+    });
+
+    testWidgets('under 16: Nouri says it is for 16 and over and keeps nothing', (tester) async {
+      final store = MemoryUserDataRepository();
+      final c = await open(tester, store: store);
+      await startSetup(tester, name: '');
+      await enterBirthDate(tester, '17', '12', '2010');
+      expect(find.byType(TooYoungScreen), findsOneWidget);
+      expect(find.text('Nouri is for people 16 and over'), findsOneWidget);
+      expect(c.read(profileProvider).birthDate, isNull);
+      expect(storedJson(store, 'profile')?['data'], isNot(containsPair('birthDate', anything)));
+      // There is no way into the app.
+      await open(tester, store: store, location: Routes.today);
+      expect(location(tester), '/setup/language');
+    });
+
+    testWidgets('a mistyped date is caught, the 16th birthday lets you in', (tester) async {
+      final c = await open(tester);
+      await startSetup(tester);
+      await enterBirthDate(tester, '31', '2', '2000');
+      expect(find.textContaining('That date does not look right'), findsOneWidget);
+      await enterBirthDate(tester, '16', '12', '2010');
+      expect(find.text('What may Nouri keep?'), findsOneWidget);
+      expect(c.read(gatesProvider).ageGroup, AgeGroup.minor);
+    });
+
+    testWidgets('a reload in the middle resumes with the answers kept', (tester) async {
+      final store = MemoryUserDataRepository();
+      await open(tester, store: store);
+      await startSetup(tester, name: 'Ana');
+      await open(tester, store: store);
+      expect(location(tester), '/setup/language');
+      await next(tester);
+      expect(find.text('Ana'), findsOneWidget);
+    });
+  });
+
+  group('protections', () {
+    /// Runs setup to the goals step with [birthYear] and eating answers.
+    Future<ProviderContainer> toGoals(
+      WidgetTester tester, {
+      String birthYear = '1990',
+      int scoffYes = 0,
+      String history = 'No',
+      String sex = 'Male',
+      String? pregnancy,
+    }) async {
+      final c = await open(tester);
+      await startSetup(tester);
+      await enterBirthDate(tester, '1', '5', birthYear);
+      await tapText(tester, 'Height and weight');
+      await next(tester);
+      await tapText(tester, sex);
+      await next(tester);
+      await type(tester, 'Height', '170');
+      await type(tester, 'Weight', '70');
+      await next(tester);
+      await tapText(tester, 'Skip'); // place
+      if (pregnancy != null) {
+        await tapText(tester, pregnancy);
+        await next(tester);
+      }
+      await tapText(tester, 'Skip'); // how you eat
+      await next(tester); // avoid
+      await answerEatingQuestions(tester, yes: scoffYes, history: history);
+      await next(tester);
+      return c;
+    }
+
+    testWidgets('a positive screen: no weight loss, numbers locked off, a kind GP note, never a result', (
+      tester,
+    ) async {
+      final c = await toGoals(tester, scoffYes: 2);
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('because of your answers about eating'), findsOneWidget);
+      await tapText(tester, 'Everyday health');
+      await next(tester);
+      expect(find.text('Numbers stay off'), findsOneWidget);
+      expect(find.text('Yes, show numbers'), findsNothing);
+      await next(tester);
+      await tapText(tester, 'Skip'); // activity
+      // At most 1 reminder a day under this gate (0012).
+      expect(find.text('2 a day, lunch and dinner'), findsNothing);
+      await next(tester);
+      expect(find.textContaining('your GP can help'), findsOneWidget);
+      for (final word in ['SCOFF result', 'positive', 'score', 'eating disorder']) {
+        expect(find.textContaining(word), findsNothing, reason: word);
+      }
+      await tapText(tester, 'Start using Nouri');
+      expect(c.read(numbersShownProvider), isFalse);
+
+      // Me shows why, and offers no switch that would do nothing.
+      await tapText(tester, 'Me');
+      expect(find.text('Numbers: off'), findsOneWidget);
+      expect(find.text('Numbers'), findsNothing);
+    });
+
+    testWidgets('"rather not say" gets the same protections as yes', (tester) async {
+      final c = await toGoals(tester, history: "I'd rather not say");
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(c.read(gatesProvider).numbersAllowed, isFalse);
+    });
+
+    testWidgets('16 and 17: numbers off for age, no weight loss', (tester) async {
+      await toGoals(tester, birthYear: '2009');
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('Weight-loss goals are off under 18'), findsOneWidget);
+      await tapText(tester, 'Skip');
+      expect(find.textContaining('Numbers stay off under 18'), findsOneWidget);
+    });
+
+    testWidgets('pregnancy: no weight loss, and an honest note about the example meals', (tester) async {
+      await toGoals(tester, sex: 'Female', pregnancy: 'Pregnant');
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('during pregnancy'), findsOneWidget);
+    });
+  });
+
+  group('editing from Me', () {
+    Future<ProviderContainer> openAnswers(WidgetTester tester, {Profile? profile}) async {
+      final store = storeWith((records) {
+        if (profile != null) records.save(profileRecord, profile);
+      });
+      final c = await open(tester, store: store, location: Routes.me);
+      await tapText(tester, 'Your answers');
+      return c;
+    }
+
+    testWidgets('a changed name shows on Me and the household; Back leaves without saving', (tester) async {
+      final c = await openAnswers(tester);
+      await tapText(tester, 'Name');
+      expect(find.text('Save'), findsOneWidget);
+      expect(find.textContaining(' of '), findsNothing, reason: 'no setup progress when editing');
+      await type(tester, 'What should Nouri call you? (optional)', 'Mara');
+      await tap(tester, find.bySemanticsLabel('Back'));
+      expect(c.read(profileProvider).name, '');
+      await tapText(tester, 'Name');
+      await type(tester, 'What should Nouri call you? (optional)', 'Mara');
+      await tapText(tester, 'Save');
+      expect(find.byType(AnswersScreen), findsOneWidget);
+      expect(find.text('Mara'), findsOneWidget);
+      await tap(tester, find.bySemanticsLabel('Back'));
+      expect(find.text('Mara'), findsOneWidget);
+    });
+
+    testWidgets('switching consent off deletes what it covered', (tester) async {
+      final c = await openAnswers(
+        tester,
+        profile: demoProfile().copyWith(consent: const Consent(body: true), heightCm: 170, weightKg: 70),
+      );
+      expect(find.text('170 cm · 70 kg'), findsOneWidget);
+      await tapText(tester, 'What Nouri may keep');
+      await tapText(tester, 'Height and weight');
+      await tapText(tester, 'Save');
+      expect(find.text('Removed from this phone: height and weight.'), findsOneWidget);
+      expect(c.read(profileProvider).heightCm, isNull);
+      expect(find.text('Height and weight'), findsNothing);
+    });
+
+    testWidgets('taking the eating questions again never lifts a protection', (tester) async {
+      final positive = demoProfile().copyWith(
+        eatingScreen: EatingScreen(
+          takenOn: DateTime.utc(2026, 9, 1),
+          positive: true,
+          history: EatingDisorderHistory.no,
+          restrictsForOtherReasons: false,
+        ),
+      );
+      final c = await openAnswers(tester, profile: positive);
+      await tapText(tester, 'Questions about eating');
+      await answerEatingQuestions(tester);
+      await tapText(tester, 'Save');
+      expect(c.read(profileProvider).eatingScreen!.positive, isTrue);
+      expect(c.read(profileProvider).eatingScreen!.takenOn, DateTime.utc(2026, 12, 16));
+      expect(c.read(gatesProvider).numbersAllowed, isFalse);
+    });
+
+    testWidgets('under 16 when editing the date: nothing is changed', (tester) async {
+      final c = await openAnswers(tester);
+      await tapText(tester, 'Date of birth');
+      await enterBirthDate(tester, '1', '1', '2015', done: 'Save');
+      expect(find.byType(TooYoungScreen), findsOneWidget);
+      await tapText(tester, 'Change the date');
+      expect(find.text('When were you born?'), findsOneWidget);
+      expect(c.read(profileProvider).birthDate, DateTime.utc(1990, 5, 1));
+    });
+  });
+}

@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../food_prefs/food_prefs_state.dart';
 import '../plan_recipe/plan_state.dart';
 import 'log_demo.dart';
 
 /// Tonight's dinner: today's day of the plan, swaps included. When the plan
-/// starts later, the rotation still says what today's dinner is.
-final tonightProvider = Provider<Meal>((ref) {
+/// starts later, the rotation still says what today's dinner is. Null when
+/// food preferences rule out every dinner Nouri knows.
+final tonightProvider = Provider<Meal?>((ref) {
   final repository = ref.watch(repositoryProvider);
   final today = ref.watch(currentDateProvider);
   final days = ref.watch(planProvider).where((day) => day.date == today);
@@ -24,8 +26,10 @@ final tonightProvider = Provider<Meal>((ref) {
           rotation: repository.planRotation,
           rotationStart: repository.rotationStart,
           times: DemoRepository.mealTimes,
+          allows: ref.watch(dishAllowedProvider),
+          pools: planPools,
         ).single;
-  return day.meal(MealSlot.dinner)!;
+  return day.meal(MealSlot.dinner);
 });
 
 /// Which meal card on Today shows its ranges.

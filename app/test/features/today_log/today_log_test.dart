@@ -11,6 +11,7 @@ import 'package:nouri/features/today_log/portion_screen.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 
 import '../../support/pump.dart';
+import '../../support/seed.dart';
 
 /// Scrolls [finder] into view only when it is off screen, then taps it.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
@@ -56,13 +57,26 @@ void main() {
       expect(find.text('45 min · Easy · pot for 3'), findsOneWidget);
       await tapOn(
         tester,
-        find.bySemanticsLabel('Tonight: Tocăniță de fasole, 45 min · Easy · pot for 3. Open the recipe'),
+        find.bySemanticsLabel(
+          'Tonight, an example dish: Tocăniță de fasole, 45 min · Easy · pot for 3. Open the recipe',
+        ),
       );
       expect(find.byType(RecipeScreen), findsOneWidget);
     });
 
-    testWidgets('a meal opens its ranges one tap down and closes again', (tester) async {
+    testWidgets('an example dish says it has no sourced numbers instead of showing any', (tester) async {
       await pumpRoute(tester, '/today');
+      expect(find.text('TONIGHT · EXAMPLE DINNER AT 19:00'), findsOneWidget);
+      await tapText(tester, 'Ovăz cu iaurt și fructe');
+      expect(find.textContaining('kcal'), findsNothing);
+      expect(
+        find.text("Example dish: its numbers have no checked source yet, so Nouri doesn't show them."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a meal opens its ranges one tap down and closes again', (tester) async {
+      await pumpRoute(tester, '/today', repository: SourcedDemoRepository());
       expect(find.text('380–450 kcal'), findsNothing);
       await tapText(tester, 'Ovăz cu iaurt și fructe');
       expect(find.text('380–450 kcal'), findsOneWidget);
@@ -164,7 +178,7 @@ void main() {
 
   group('Photo flow', () {
     testWidgets('photo, guess, portion and learned put lunch on Today', (tester) async {
-      await pumpRoute(tester, '/today/add');
+      await pumpRoute(tester, '/today/add', repository: SourcedDemoRepository());
       await tapText(tester, 'Take a photo');
       expect(find.byType(CameraScreen), findsOneWidget);
       expect(find.byType(AddSheet), findsNothing);
@@ -216,7 +230,7 @@ void main() {
     });
 
     testWidgets('a large bowl shows the engine ranges for a large bowl', (tester) async {
-      await pumpRoute(tester, '/log/learned');
+      await pumpRoute(tester, '/log/learned', repository: SourcedDemoRepository());
       await tapText(tester, 'Back to Today');
       await tapText(tester, 'Ciorbă de burtă');
       expect(find.text('560–680 kcal'), findsOneWidget);

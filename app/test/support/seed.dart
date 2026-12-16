@@ -1,6 +1,7 @@
-// Test fixtures for stored data: a fixed clock on the mockup's day and the
-// mockup's demo day (breakfast oats, 5 glasses of water) as a stored record,
-// so goldens and flow tests show mockup A. The real app starts empty.
+// Test fixtures for stored data: a fixed clock on the mockup's day, and the
+// mockup's demo day (breakfast oats, 5 glasses of water) and its two
+// dislikes as stored records, so goldens and flow tests show mockup A. The
+// real app starts empty.
 import 'dart:async';
 import 'dart:convert';
 
@@ -9,6 +10,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/food_prefs/food_prefs_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 
@@ -30,23 +34,79 @@ TodayState demoDay(DateTime now) {
   );
 }
 
-/// A store holding what [write] saves, as the app would have written it.
-/// (Memory writes finish synchronously.)
+/// A store holding a finished setup ([demoProfile]) and what [write]
+/// saves, as the app would have written it. (Memory writes finish
+/// synchronously.) Tests of setup itself start from an empty
+/// [MemoryUserDataRepository] instead.
 MemoryUserDataRepository storeWith(void Function(UserRecords records) write) {
   final store = MemoryUserDataRepository();
-  write(UserRecords(store, clock: () => demoNow));
+  final records = UserRecords(store, clock: () => demoNow);
+  unawaited(records.save(profileRecord, demoProfile()));
+  write(records);
   return store;
 }
 
-/// A store with the mockup's demo day.
-MemoryUserDataRepository demoStore() =>
-    storeWith((records) => unawaited(records.save(todayRecord(DemoRepository().bowls), demoDay(demoNow))));
+/// Mockup A's settings: the defaults.
+Settings demoSettings() => Settings(usualBowl: closestPortion(DemoRepository().bowls, LogDemo.photoVolumeMl).id);
+
+/// The two dislikes mockup A shows (liver and mushrooms), now in the food
+/// preferences record (a real first run has none).
+FoodPreferences demoFoodPreferences() =>
+    FoodPreferences.none.withFood('liver', const FoodMark.dislike()).withFood('mushrooms', const FoodMark.dislike());
+
+/// A finished setup: an adult who answered the eating questions (negative
+/// screen) and shared nothing else, so the screens behind setup open. No
+/// name, so Me shows "You" as in the mockup.
+Profile demoProfile() => Profile(
+  birthDate: DateTime.utc(1990, 5, 1),
+  sex: Sex.male,
+  eatingScreen: EatingScreen(
+    takenOn: DateTime.utc(2026, 12, 16),
+    positive: false,
+    history: EatingDisorderHistory.no,
+    restrictsForOtherReasons: false,
+  ),
+  completedOn: DateTime.utc(2026, 12, 16),
+);
+
+/// A store holding only a finished setup: the first day after setup.
+MemoryUserDataRepository setUpStore() => storeWith((_) {});
+
+/// The demo dishes as if their numbers had a checked source, to test how
+/// sourced numbers show (the real demo dishes are examples: no numbers).
+class SourcedDemoRepository extends DemoRepository {
+  @override
+  Map<String, Dish> get dishes => {
+    for (final d in super.dishes.values)
+      d.id: Dish(
+        id: d.id,
+        name: d.name,
+        subtitle: d.subtitle,
+        picture: d.picture,
+        minutes: d.minutes,
+        level: d.level,
+        perPortion: d.perPortion,
+        nutrientSource: 'test fixture',
+      ),
+  };
+
+  @override
+  Dish dish(String id) => dishes[id] ?? (throw ArgumentError.value(id, 'id', 'No such dish'));
+}
+
+/// A store with the mockup's demo day and settings.
+MemoryUserDataRepository demoStore() => storeWith((records) {
+  unawaited(records.save(todayRecord(DemoRepository().bowls), demoDay(demoNow)));
+  unawaited(records.save(settingsRecord, demoSettings()));
+  unawaited(records.save(foodPreferencesRecord, demoFoodPreferences()));
+});
 
 /// Overrides every test app uses: the fixed clock and [store] (default: the
 /// demo day).
-List<Override> testOverrides({UserDataRepository? store, DateTime? now}) => [
+List<Override> testOverrides({UserDataRepository? store, DateTime? now, DemoRepository? repository}) => [
   clockProvider.overrideWithValue(() => now ?? demoNow),
   userDataProvider.overrideWithValue(store ?? demoStore()),
+  if (repository != null) repositoryProvider.overrideWithValue(repository),
 ];
 
 /// Decodes what [store] holds under [key], for checks on the stored JSON.

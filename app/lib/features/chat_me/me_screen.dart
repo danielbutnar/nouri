@@ -8,6 +8,11 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
+import '../food_prefs/food_copy.dart';
+import '../food_prefs/food_prefs_state.dart';
+import '../onboarding/profile_state.dart';
+import '../onboarding/setup_copy.dart';
+import '../onboarding/setup_flow.dart';
 import 'household_state.dart';
 import 'me_state.dart';
 import 'widgets/member_avatar.dart';
@@ -97,14 +102,34 @@ class _TalkCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
+    final gates = ref.watch(gatesProvider);
+    final reminders = ref.watch(remindersProvider);
     return SettingsCard(
       rows: [
-        SettingsSwitchRow(
-          title: 'Numbers',
-          subtitle: 'kcal and protein as ranges, one tap down',
-          value: settings.numbers,
-          onTap: controller.toggleNumbers,
-        ),
+        if (gates.numbersAllowed)
+          SettingsSwitchRow(
+            title: 'Numbers',
+            subtitle: 'kcal and protein as ranges, one tap down',
+            value: settings.numbers,
+            onTap: controller.toggleNumbers,
+          )
+        else
+          // Kept off by a protection (0002 #3, 0003 part 4.1): a statement,
+          // not a switch that does nothing.
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: NouriSpace.x2,
+              children: [
+                Text('Numbers: off', style: NouriText.bodyStrong),
+                Text(
+                  numbersLockReason(gates.numbersLocks),
+                  style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                ),
+              ],
+            ),
+          ),
         SettingsBlockRow(
           title: 'Language',
           note: const SettingsNote('Dish names stay Romanian'),
@@ -146,19 +171,16 @@ class _TalkCard extends ConsumerWidget {
                   spacing: NouriSpace.x2,
                   children: [
                     Text('Reminders', style: NouriText.bodyStrong),
-                    Text(
-                      _reminderLabels[settings.reminders],
-                      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-                    ),
+                    Text(_reminderLabels[reminders], style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
                   ],
                 ),
               ),
               NouriStepper(
-                value: '${settings.reminders}',
+                value: '$reminders',
                 decrementLabel: 'Fewer reminders',
                 incrementLabel: 'More reminders',
-                onDecrement: settings.reminders > 0 ? controller.fewerReminders : null,
-                onIncrement: settings.reminders < maxReminders ? controller.moreReminders : null,
+                onDecrement: reminders > 0 ? () => controller.setReminders(reminders - 1) : null,
+                onIncrement: reminders < gates.maxReminders ? () => controller.setReminders(reminders + 1) : null,
               ),
             ],
           ),
@@ -222,57 +244,50 @@ class _DefaultsCard extends ConsumerWidget {
 String _nameList(List<String> names) =>
     names.length < 2 ? names.join() : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
 
-class _FoodCard extends ConsumerStatefulWidget {
+class _FoodCard extends ConsumerWidget {
   const _FoodCard();
 
   @override
-  ConsumerState<_FoodCard> createState() => _FoodCardState();
-}
-
-class _FoodCardState extends ConsumerState<_FoodCard> {
-  bool _medicinesOpen = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final avoid = ref.watch(settingsProvider.select((s) => s.avoid));
-    final controller = ref.read(settingsProvider.notifier);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferences = ref.watch(foodPreferencesProvider);
+    final taxonomy = ref.watch(foodTaxonomyProvider);
+    final profile = ref.watch(profileProvider);
+    final consented = profile.consent.conditionsAndMedicines;
     return SettingsCard(
       rows: [
-        SettingsBlockRow(
-          title: 'Dislikes',
-          note: const SettingsNote('Tap to avoid or allow'),
-          child: Wrap(
-            spacing: NouriSpace.x8,
-            runSpacing: NouriSpace.x8,
-            children: [
-              for (final dislike in dislikes)
-                NouriChoiceChip(
-                  label: dislike.label,
-                  tone: ChipTone.paprika,
-                  selected: avoid.contains(dislike.id),
-                  onTap: () => controller.toggleAvoid(dislike.id),
-                ),
-            ],
-          ),
+        SettingsTapRow(
+          title: 'Your answers',
+          subtitle: 'What you told Nouri at setup. Change any of it',
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.answers),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SettingsTapRow(
-              title: 'Medicines',
-              subtitle: '1 added · Vitamina D3',
-              trailing: RowChevron(turns: _medicinesOpen ? 0.25 : 0),
-              onTap: () => setState(() => _medicinesOpen = !_medicinesOpen),
-            ),
-            if (_medicinesOpen)
-              Padding(
-                padding: const EdgeInsets.only(bottom: NouriSpace.x16),
-                child: Text(
-                  'Vitamina D3, 1 capsule with breakfast. Nouri reminds you with your breakfast prompt and never suggests doses.',
-                  style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
-                ),
-              ),
-          ],
+        SettingsTapRow(
+          title: 'Food preferences',
+          subtitle: preferencesSummary(preferences),
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.food),
+        ),
+        SettingsTapRow(
+          title: 'Avoid list',
+          subtitle: avoidSummary(taxonomy, preferences),
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.foodAvoid),
+        ),
+        SettingsTapRow(
+          title: 'Medicines',
+          subtitle: !consented
+              ? 'Not kept. Allow it under Your answers'
+              : profile.noMedicines
+              ? 'None'
+              : profile.medicines.isEmpty
+              ? 'None added'
+              : '${profile.medicines.length} added · ${profile.medicines.join(', ')}',
+          trailing: const RowChevron(),
+          onTap: () => context.push(
+            consented
+                ? Routes.setup(SetupStep.medicines, editing: true)
+                : Routes.setup(SetupStep.consent, editing: true),
+          ),
         ),
       ],
     );

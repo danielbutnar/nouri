@@ -15,6 +15,13 @@ import 'features/chat_me/household_screen.dart';
 import 'features/chat_me/me_screen.dart';
 import 'features/chat_me/safe_screen.dart';
 import 'features/chat_me/safety_state.dart';
+import 'features/food_prefs/food_screens.dart';
+import 'features/food_prefs/widgets/food_picker.dart';
+import 'features/onboarding/answers_screen.dart';
+import 'features/onboarding/profile_state.dart';
+import 'features/onboarding/setup_flow.dart';
+import 'features/onboarding/setup_screen.dart';
+import 'features/onboarding/steps/about_steps.dart';
 import 'features/plan_recipe/cook_screen.dart';
 import 'features/plan_recipe/plan_length_sheet.dart';
 import 'features/plan_recipe/plan_screen.dart';
@@ -59,6 +66,17 @@ abstract final class Routes {
   static const emergency = '/emergency';
   static const safe = '/safe';
   static const household = '/household';
+
+  // Food preferences (Me).
+  static const food = '/food';
+  static const foodAvoid = '/food/avoid';
+  static String foodGroup(String groupId) => '/food/group/$groupId';
+
+  // First-run setup (0002 #5), one route per step; `edit` opens one step
+  // from Me › Your answers.
+  static String setup(SetupStep step, {bool editing = false}) => '/setup/${step.name}${editing ? '?edit=1' : ''}';
+  static String setupTooYoung({bool editing = false}) => '/setup/too-young${editing ? '?edit=1' : ''}';
+  static const answers = '/answers';
 }
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -72,16 +90,11 @@ GoRoute _addSheet() => GoRoute(
 GoRoute _page(String path, Widget Function(GoRouterState state) build) =>
     GoRoute(path: path, parentNavigatorKey: _rootKey, builder: (context, state) => build(state));
 
-GoRouter createRouter({String initialLocation = Routes.today}) => GoRouter(
+GoRouter createRouter({String initialLocation = Routes.today, Listenable? refreshListenable}) => GoRouter(
   navigatorKey: _rootKey,
   initialLocation: initialLocation,
-  // While an emergency holds (0003), every address leads to the emergency
-  // screen: a reload or a typed address cannot skip it. The hold is stored
-  // on the device (safety_state.dart).
-  redirect: (context, state) =>
-      ProviderScope.containerOf(context).read(emergencyHoldProvider) && state.matchedLocation != Routes.emergency
-      ? Routes.emergency
-      : null,
+  refreshListenable: refreshListenable,
+  redirect: (context, state) => _redirect(ProviderScope.containerOf(context), state),
   routes: [
     GoRoute(path: '/', redirect: (_, _) => Routes.today),
     StatefulShellRoute.indexedStack(
@@ -157,5 +170,34 @@ GoRouter createRouter({String initialLocation = Routes.today}) => GoRouter(
     ),
     _page(Routes.safe, (_) => const SafeScreen()),
     _page(Routes.household, (_) => const HouseholdScreen()),
+    _page(Routes.food, (_) => const FoodPreferencesScreen()),
+    _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),
+    _page('/food/group/:groupId', (state) => FoodGroupScreen(groupId: state.pathParameters['groupId']!)),
+    _page('/setup/too-young', (state) => TooYoungScreen(editing: _editing(state))),
+    _page('/setup/:step', (state) {
+      final step = SetupStep.values.asNameMap()[state.pathParameters['step']] ?? SetupStep.language;
+      return SetupScreen(key: ValueKey(state.uri.toString()), step: step, editing: _editing(state));
+    }),
+    _page(Routes.answers, (_) => const AnswersScreen()),
   ],
 );
+
+bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
+
+/// Where an address really leads.
+/// - While an emergency holds (0003), every address leads to the emergency
+///   screen: a reload or a typed address cannot skip it. The hold is stored
+///   on the device (safety_state.dart).
+/// - Until setup is finished, every address leads to setup (the food pages
+///   it opens stay reachable), so the app never runs on someone else's
+///   defaults. Once it is finished, setup opens only to change an answer.
+String? _redirect(ProviderContainer container, GoRouterState state) {
+  final location = state.matchedLocation;
+  if (container.read(emergencyHoldProvider)) return location == Routes.emergency ? null : Routes.emergency;
+  final inSetup = location.startsWith('/setup/');
+  if (!container.read(profileProvider).isComplete) {
+    return inSetup || location.startsWith('/food') ? null : setupStart;
+  }
+  if (inSetup && !_editing(state)) return Routes.today;
+  return null;
+}

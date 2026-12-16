@@ -108,21 +108,33 @@ const _dishes = <Dish>[
 /// Every demo dish, by id.
 final Map<String, Dish> demoDishes = {for (final d in _dishes) d.id: d};
 
-Ingredient _i(String id, String name, String nameEn, double value, Unit unit, double grams, {bool home = false}) =>
-    Ingredient(id: id, name: name, nameEn: nameEn, amount: Amount(value, unit), grams: grams, atHome: home);
+/// An ingredient line; [food] is its food-list id (engine food/taxonomy_data.dart),
+/// which food preferences are checked against.
+Ingredient _i(
+  String id,
+  String name,
+  String nameEn,
+  double value,
+  Unit unit,
+  double grams, {
+  required String food,
+  bool home = false,
+}) =>
+    Ingredient(id: id, name: name, nameEn: nameEn, amount: Amount(value, unit), grams: grams, atHome: home, food: food);
 
 /// Every demo recipe, by dish id. All are written for 3 servings.
 final Map<String, Recipe> demoRecipes = {
   'ciorba': Recipe(
     dishId: 'ciorba',
+    alsoContains: const ['bay-leaf', 'ciorba-de-burta'],
     servings: 3,
     ingredients: [
-      _i('burta', 'Burtă de vită', 'cleaned tripe', 600, Unit.g, 600),
-      _i('smantana', 'Smântână 20%', '', 200, Unit.g, 200),
-      _i('oua', 'Gălbenușuri', 'egg yolks', 2, Unit.piece, 36, home: true),
-      _i('usturoi', 'Usturoi', 'garlic', 4, Unit.clove, 20, home: true),
-      _i('morcovi', 'Morcovi', 'carrots', 2, Unit.piece, 160, home: true),
-      _i('otet', 'Oțet', 'vinegar', 2, Unit.tbsp, 30, home: true),
+      _i('burta', 'Burtă de vită', 'cleaned tripe', 600, Unit.g, 600, food: 'beef-tripe'),
+      _i('smantana', 'Smântână 20%', '', 200, Unit.g, 200, food: 'sour-cream'),
+      _i('oua', 'Gălbenușuri', 'egg yolks', 2, Unit.piece, 36, food: 'chicken-egg', home: true),
+      _i('usturoi', 'Usturoi', 'garlic', 4, Unit.clove, 20, food: 'garlic', home: true),
+      _i('morcovi', 'Morcovi', 'carrots', 2, Unit.piece, 160, food: 'carrot', home: true),
+      _i('otet', 'Oțet', 'vinegar', 2, Unit.tbsp, 30, food: 'vinegar', home: true),
     ],
     steps: const [
       RecipeStep('Simmer the tripe with carrots and a bay leaf until tender.', timerMinutes: 120),
@@ -133,14 +145,15 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'sarmale': Recipe(
     dishId: 'sarmale',
+    alsoContains: const ['tomato', 'dill', 'black-pepper', 'sarmale'],
     servings: 3,
     ingredients: [
-      _i('varza', 'Varză murată', 'sour cabbage leaves', 18, Unit.piece, 540),
-      _i('carne', 'Carne tocată', 'minced pork', 500, Unit.g, 500),
-      _i('orez', 'Orez', 'rice', 80, Unit.g, 80, home: true),
-      _i('ceapa', 'Ceapă', 'onion', 1, Unit.piece, 150, home: true),
-      _i('malai', 'Mălai', 'cornmeal', 300, Unit.g, 300, home: true),
-      _i('smantana', 'Smântână', '', 150, Unit.g, 150),
+      _i('varza', 'Varză murată', 'sour cabbage leaves', 18, Unit.piece, 540, food: 'sauerkraut'),
+      _i('carne', 'Carne tocată', 'minced pork', 500, Unit.g, 500, food: 'pork-mince'),
+      _i('orez', 'Orez', 'rice', 80, Unit.g, 80, food: 'rice', home: true),
+      _i('ceapa', 'Ceapă', 'onion', 1, Unit.piece, 150, food: 'onion', home: true),
+      _i('malai', 'Mălai', 'cornmeal', 300, Unit.g, 300, food: 'cornmeal', home: true),
+      _i('smantana', 'Smântână', '', 150, Unit.g, 150, food: 'sour-cream'),
     ],
     steps: const [
       RecipeStep('Mix the meat with rice, onion and pepper.'),
@@ -152,14 +165,15 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'fasole': Recipe(
     dishId: 'fasole',
+    alsoContains: const ['thyme', 'parsley', 'fasole-cu-carnati'],
     servings: 3,
     ingredients: [
-      _i('fasole', 'Fasole albă fiartă', 'cooked white beans', 600, Unit.g, 600, home: true),
-      _i('carnati', 'Cârnați afumați', 'smoked sausage', 250, Unit.g, 250),
-      _i('ceapa', 'Ceapă', 'onions', 2, Unit.piece, 300, home: true),
-      _i('rosii', 'Roșii', 'tomatoes', 400, Unit.g, 400),
-      _i('pasta-tomate', 'Pastă de tomate', 'tomato paste', 2, Unit.tbsp, 30, home: true),
-      _i('ulei', 'Ulei', 'sunflower oil', 30, Unit.ml, 30, home: true),
+      _i('fasole', 'Fasole albă fiartă', 'cooked white beans', 600, Unit.g, 600, food: 'white-beans', home: true),
+      _i('carnati', 'Cârnați afumați', 'smoked sausage', 250, Unit.g, 250, food: 'smoked-sausage'),
+      _i('ceapa', 'Ceapă', 'onions', 2, Unit.piece, 300, food: 'onion', home: true),
+      _i('rosii', 'Roșii', 'tomatoes', 400, Unit.g, 400, food: 'tomato'),
+      _i('pasta-tomate', 'Pastă de tomate', 'tomato paste', 2, Unit.tbsp, 30, food: 'tomato-paste', home: true),
+      _i('ulei', 'Ulei', 'sunflower oil', 30, Unit.ml, 30, food: 'sunflower-oil', home: true),
     ],
     steps: const [
       RecipeStep('Soften the chopped onions in the oil, about 8 minutes.', timerMinutes: 8),
@@ -173,12 +187,12 @@ final Map<String, Recipe> demoRecipes = {
     dishId: 'pastrav',
     servings: 3,
     ingredients: [
-      _i('pastrav', 'Păstrăv', 'whole trout', 2, Unit.piece, 700),
-      _i('dovlecei', 'Dovlecei', 'zucchini', 400, Unit.g, 400),
-      _i('rosii-cherry', 'Roșii cherry', '', 250, Unit.g, 250),
-      _i('lamaie', 'Lămâie', 'lemon', 1, Unit.piece, 100, home: true),
-      _i('marar', 'Mărar', 'dill', 10, Unit.g, 10),
-      _i('ulei', 'Ulei', '', 20, Unit.ml, 20, home: true),
+      _i('pastrav', 'Păstrăv', 'whole trout', 2, Unit.piece, 700, food: 'trout'),
+      _i('dovlecei', 'Dovlecei', 'zucchini', 400, Unit.g, 400, food: 'courgette'),
+      _i('rosii-cherry', 'Roșii cherry', '', 250, Unit.g, 250, food: 'cherry-tomato'),
+      _i('lamaie', 'Lămâie', 'lemon', 1, Unit.piece, 100, food: 'lemon', home: true),
+      _i('marar', 'Mărar', 'dill', 10, Unit.g, 10, food: 'dill'),
+      _i('ulei', 'Ulei', '', 20, Unit.ml, 20, food: 'sunflower-oil', home: true),
     ],
     steps: const [
       RecipeStep('Heat the grill pan until very hot.'),
@@ -189,13 +203,14 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'vinete': Recipe(
     dishId: 'vinete',
+    alsoContains: const ['salata-de-vinete'],
     servings: 3,
     ingredients: [
-      _i('vinete', 'Vinete', 'aubergines', 1000, Unit.g, 1000),
-      _i('ceapa-rosie', 'Ceapă roșie', 'red onion', 1, Unit.piece, 120, home: true),
-      _i('ulei', 'Ulei', '', 60, Unit.ml, 60, home: true),
-      _i('paine', 'Pâine', 'bread', 6, Unit.slice, 180),
-      _i('rosii', 'Roșii', 'tomatoes', 2, Unit.piece, 240),
+      _i('vinete', 'Vinete', 'aubergines', 1000, Unit.g, 1000, food: 'aubergine'),
+      _i('ceapa-rosie', 'Ceapă roșie', 'red onion', 1, Unit.piece, 120, food: 'red-onion', home: true),
+      _i('ulei', 'Ulei', '', 60, Unit.ml, 60, food: 'sunflower-oil', home: true),
+      _i('paine', 'Pâine', 'bread', 6, Unit.slice, 180, food: 'white-bread'),
+      _i('rosii', 'Roșii', 'tomatoes', 2, Unit.piece, 240, food: 'tomato'),
     ],
     steps: const [
       RecipeStep('Char the aubergines whole over a flame until soft.', timerMinutes: 20),
@@ -206,13 +221,14 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'ovaz': Recipe(
     dishId: 'ovaz',
+    alsoContains: const ['almonds'],
     servings: 3,
     ingredients: [
-      _i('ovaz', 'Fulgi de ovăz', 'oats', 150, Unit.g, 150, home: true),
-      _i('iaurt', 'Iaurt grecesc', 'yogurt', 450, Unit.g, 450),
-      _i('fructe', 'Fructe de pădure', 'berries', 200, Unit.g, 200),
-      _i('banana', 'Banană', '', 1, Unit.piece, 120),
-      _i('miere', 'Miere', 'honey', 2, Unit.tbsp, 42, home: true),
+      _i('ovaz', 'Fulgi de ovăz', 'oats', 150, Unit.g, 150, food: 'oats', home: true),
+      _i('iaurt', 'Iaurt grecesc', 'yogurt', 450, Unit.g, 450, food: 'greek-yogurt'),
+      _i('fructe', 'Fructe de pădure', 'berries', 200, Unit.g, 200, food: 'berries'),
+      _i('banana', 'Banană', '', 1, Unit.piece, 120, food: 'banana'),
+      _i('miere', 'Miere', 'honey', 2, Unit.tbsp, 42, food: 'honey', home: true),
     ],
     steps: const [
       RecipeStep('Spoon the oats into bowls.'),
@@ -224,11 +240,11 @@ final Map<String, Recipe> demoRecipes = {
     dishId: 'omleta',
     servings: 3,
     ingredients: [
-      _i('oua', 'Ouă', 'eggs', 6, Unit.piece, 360),
-      _i('ardei', 'Ardei', 'peppers', 1, Unit.piece, 150),
-      _i('rosii', 'Roșii', 'tomatoes', 2, Unit.piece, 240),
-      _i('branza', 'Telemea', '', 90, Unit.g, 90),
-      _i('ulei', 'Ulei', '', 15, Unit.ml, 15, home: true),
+      _i('oua', 'Ouă', 'eggs', 6, Unit.piece, 360, food: 'chicken-egg'),
+      _i('ardei', 'Ardei', 'peppers', 1, Unit.piece, 150, food: 'bell-pepper'),
+      _i('rosii', 'Roșii', 'tomatoes', 2, Unit.piece, 240, food: 'tomato'),
+      _i('branza', 'Telemea', '', 90, Unit.g, 90, food: 'telemea'),
+      _i('ulei', 'Ulei', '', 15, Unit.ml, 15, food: 'sunflower-oil', home: true),
     ],
     steps: const [
       RecipeStep('Whisk the eggs with a pinch of salt.'),
@@ -239,13 +255,14 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'papanasi': Recipe(
     dishId: 'papanasi',
+    alsoContains: const ['sour-cherry', 'sunflower-oil', 'papanasi'],
     servings: 3,
     ingredients: [
-      _i('branza-vaci', 'Brânză de vaci', 'curd cheese', 500, Unit.g, 500),
-      _i('oua', 'Ouă', 'eggs', 2, Unit.piece, 120),
-      _i('faina', 'Făină', 'flour', 150, Unit.g, 150, home: true),
-      _i('smantana', 'Smântână', '', 200, Unit.g, 200),
-      _i('dulceata', 'Dulceață de vișine', 'jam', 150, Unit.g, 150, home: true),
+      _i('branza-vaci', 'Brânză de vaci', 'curd cheese', 500, Unit.g, 500, food: 'cottage-cheese'),
+      _i('oua', 'Ouă', 'eggs', 2, Unit.piece, 120, food: 'chicken-egg'),
+      _i('faina', 'Făină', 'flour', 150, Unit.g, 150, food: 'wheat-flour', home: true),
+      _i('smantana', 'Smântână', '', 200, Unit.g, 200, food: 'sour-cream'),
+      _i('dulceata', 'Dulceață de vișine', 'jam', 150, Unit.g, 150, food: 'jam', home: true),
     ],
     steps: const [
       RecipeStep('Mix curd, eggs and flour into a soft dough.'),
@@ -256,13 +273,14 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'supa': Recipe(
     dishId: 'supa',
+    alsoContains: const ['croutons', 'cream-soup'],
     servings: 3,
     ingredients: [
-      _i('morcovi', 'Morcovi', 'carrots', 500, Unit.g, 500, home: true),
-      _i('dovleac', 'Dovleac', 'pumpkin', 400, Unit.g, 400),
-      _i('ceapa', 'Ceapă', '', 1, Unit.piece, 150, home: true),
-      _i('smantana', 'Smântână', '', 100, Unit.g, 100),
-      _i('seminte', 'Semințe de dovleac', '', 30, Unit.g, 30, home: true),
+      _i('morcovi', 'Morcovi', 'carrots', 500, Unit.g, 500, food: 'carrot', home: true),
+      _i('dovleac', 'Dovleac', 'pumpkin', 400, Unit.g, 400, food: 'pumpkin'),
+      _i('ceapa', 'Ceapă', '', 1, Unit.piece, 150, food: 'onion', home: true),
+      _i('smantana', 'Smântână', '', 100, Unit.g, 100, food: 'sour-cream'),
+      _i('seminte', 'Semințe de dovleac', '', 30, Unit.g, 30, food: 'pumpkin-seeds', home: true),
     ],
     steps: const [
       RecipeStep('Soften the onion, add the vegetables and water.', timerMinutes: 5),
@@ -273,13 +291,14 @@ final Map<String, Recipe> demoRecipes = {
   ),
   'pui': Recipe(
     dishId: 'pui',
+    alsoContains: const ['parsley'],
     servings: 3,
     ingredients: [
-      _i('pui', 'Pulpe de pui', 'drumsticks', 6, Unit.piece, 900),
-      _i('orez', 'Orez', 'rice', 300, Unit.g, 300, home: true),
-      _i('morcov', 'Morcov', 'carrot', 1, Unit.piece, 80, home: true),
-      _i('cimbru', 'Cimbru', 'thyme', 3, Unit.sprig, 3),
-      _i('lamaie', 'Lămâie', '', 1, Unit.piece, 100, home: true),
+      _i('pui', 'Pulpe de pui', 'drumsticks', 6, Unit.piece, 900, food: 'chicken-legs'),
+      _i('orez', 'Orez', 'rice', 300, Unit.g, 300, food: 'rice', home: true),
+      _i('morcov', 'Morcov', 'carrot', 1, Unit.piece, 80, food: 'carrot', home: true),
+      _i('cimbru', 'Cimbru', 'thyme', 3, Unit.sprig, 3, food: 'thyme'),
+      _i('lamaie', 'Lămâie', '', 1, Unit.piece, 100, food: 'lemon', home: true),
     ],
     steps: const [
       RecipeStep('Season the drumsticks with thyme and lemon.'),
@@ -292,9 +311,9 @@ final Map<String, Recipe> demoRecipes = {
     dishId: 'zacusca',
     servings: 3,
     ingredients: [
-      _i('zacusca', 'Zacuscă', '', 1, Unit.jar, 314, home: true),
-      _i('paine', 'Pâine de casă', '', 6, Unit.slice, 180),
-      _i('usturoi', 'Usturoi', 'garlic', 1, Unit.clove, 5, home: true),
+      _i('zacusca', 'Zacuscă', '', 1, Unit.jar, 314, food: 'zacusca', home: true),
+      _i('paine', 'Pâine de casă', '', 6, Unit.slice, 180, food: 'white-bread'),
+      _i('usturoi', 'Usturoi', 'garlic', 1, Unit.clove, 5, food: 'garlic', home: true),
     ],
     steps: const [
       RecipeStep('Toast the bread.', timerMinutes: 3),

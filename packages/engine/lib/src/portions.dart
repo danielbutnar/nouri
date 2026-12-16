@@ -28,6 +28,12 @@ NutrientRanges rangesForPortion(Dish dish, Portion portion) {
   );
 }
 
+/// [rangesForPortion], but only when the dish's numbers have a source:
+/// null for example dishes, whose numbers the app must not show (0005: the
+/// engine owns every number, and a number without a source is not one).
+NutrientRanges? sourcedRangesForPortion(Dish dish, Portion portion) =>
+    dish.nutrientSource == null ? null : rangesForPortion(dish, portion);
+
 /// [range] with both ends rounded to the nearest multiple of [step]
 /// (halves round up, away from zero).
 NumberRange roundRange(NumberRange range, double step) {

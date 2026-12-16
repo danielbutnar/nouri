@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../food_prefs/food_prefs_state.dart';
+import 'swap_ideas.dart';
 
 @immutable
 class PlanSettings {
@@ -82,11 +84,7 @@ class PlanController extends Notifier<PlanSettings> {
     final stored = ref.watch(userRecordsProvider).load(planRecord);
     if (stored == null) return PlanSettings(length: ref.read(repositoryProvider).planLength);
     final rolled = rollPlan(start: stored.start, swaps: stored.swaps, today: _today);
-    return PlanSettings(
-      length: stored.length,
-      startOffset: daysBetween(_today, rolled.start),
-      swaps: rolled.swaps,
-    );
+    return PlanSettings(length: stored.length, startOffset: daysBetween(_today, rolled.start), swaps: rolled.swaps);
   }
 
   @override
@@ -118,7 +116,16 @@ final planStartProvider = Provider<DateTime>(
   (ref) => addDays(ref.watch(currentDateProvider), ref.watch(planSettingsProvider.select((s) => s.startOffset))),
 );
 
-/// The plan's days, built by the engine.
+/// The dishes that can fill each planned slot when food preferences rule
+/// out the rotation's dish.
+final planPools = {
+  MealSlot.breakfast: swapPool(MealSlot.breakfast),
+  MealSlot.lunch: swapPool(MealSlot.lunch),
+  MealSlot.dinner: swapPool(MealSlot.dinner),
+};
+
+/// The plan's days, built by the engine. A dish with something the person
+/// avoids or dislikes is never planned (food_prefs_state.dart).
 final planProvider = Provider<List<PlanDay>>((ref) {
   final repository = ref.watch(repositoryProvider);
   final settings = ref.watch(planSettingsProvider);
@@ -129,5 +136,7 @@ final planProvider = Provider<List<PlanDay>>((ref) {
     swaps: settings.swaps,
     rotationStart: repository.rotationStart,
     times: DemoRepository.mealTimes,
+    allows: ref.watch(dishAllowedProvider),
+    pools: planPools,
   );
 });

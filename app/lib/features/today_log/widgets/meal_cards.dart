@@ -120,19 +120,30 @@ class _InlineTag extends StatelessWidget {
   }
 }
 
-/// Energy and protein as two range pills, with a note under them.
+/// Energy and protein as two range pills, with a note under them. Without
+/// pills when numbers are off (0002 #3) or when the dish's numbers have no
+/// source yet (example dishes): then the note says so plainly.
 class RangeDetails extends StatelessWidget {
-  const RangeDetails({super.key, required this.ranges, required this.note});
+  const RangeDetails({super.key, required this.ranges, required this.note, this.numbersShown = true});
 
-  /// Already rounded by the engine.
-  final NutrientRanges ranges;
+  /// Already rounded by the engine; null when they have no source.
+  final NutrientRanges? ranges;
   final String note;
+  final bool numbersShown;
 
   static String _range(NumberRange range, String unit) =>
       '${formatDecimal(range.min)}–${formatDecimal(range.max)} $unit';
 
   @override
   Widget build(BuildContext context) {
+    final ranges = this.ranges;
+    final style = NouriText.caption.copyWith(color: NouriColors.textMuted);
+    if (!numbersShown) {
+      return Text('Numbers are off. Nouri will describe meals in words once its recipes are checked.', style: style);
+    }
+    if (ranges == null) {
+      return Text("Example dish: its numbers have no checked source yet, so Nouri doesn't show them.", style: style);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: NouriSpace.x8,
@@ -144,7 +155,7 @@ class RangeDetails extends StatelessWidget {
             NouriTag(_range(ranges.proteinGrams, 'g protein'), style: TagStyle.value),
           ],
         ),
-        Text(note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+        Text(note, style: style),
       ],
     );
   }

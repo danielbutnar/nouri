@@ -81,7 +81,8 @@ class _PotCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(householdProvider);
-    final dinner = ref.watch(repositoryProvider).dish(ref.watch(tonightProvider).dishId);
+    final tonight = ref.watch(tonightProvider);
+    final dinner = tonight == null ? null : ref.watch(repositoryProvider).dish(tonight.dishId);
     final pot = formatDecimal(potPortions(members));
     final controller = ref.read(householdProvider.notifier);
     return Padding(
@@ -90,28 +91,40 @@ class _PotCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 136,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Illustration.id(dinner.picture, alignment: Alignment.center),
-                  const DecoratedBox(decoration: BoxDecoration(gradient: NouriColors.cardShade)),
-                  Positioned(
-                    left: NouriSpace.x16,
-                    right: NouriSpace.x16,
-                    bottom: NouriSpace.x12,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Eyebrow("Tonight's pot", color: NouriColors.onPicture),
-                        Text('${dinner.name} for $pot', style: NouriText.title.copyWith(color: NouriColors.surface)),
-                      ],
+            if (dinner == null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(NouriSpace.x16, NouriSpace.x16, NouriSpace.x16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Eyebrow("Tonight's pot"),
+                    Text('Dinner is still open', style: NouriText.title),
+                  ],
+                ),
+              )
+            else
+              SizedBox(
+                height: 136,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Illustration.id(dinner.picture, alignment: Alignment.center),
+                    const DecoratedBox(decoration: BoxDecoration(gradient: NouriColors.cardShade)),
+                    Positioned(
+                      left: NouriSpace.x16,
+                      right: NouriSpace.x16,
+                      bottom: NouriSpace.x12,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Eyebrow("Tonight's pot", color: NouriColors.onPicture),
+                          Text('${dinner.name} for $pot', style: NouriText.title.copyWith(color: NouriColors.surface)),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: NouriSpace.x8, horizontal: NouriSpace.x16),
               child: Column(

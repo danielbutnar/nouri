@@ -34,9 +34,11 @@ Recipe scaleRecipe(Recipe recipe, double servings) {
           amount: i.amount * factor,
           grams: i.grams * factor,
           atHome: i.atHome,
+          food: i.food,
         ),
     ],
     steps: recipe.steps,
+    alsoContains: recipe.alsoContains,
   );
 }
 

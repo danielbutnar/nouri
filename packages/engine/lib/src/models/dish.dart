@@ -13,6 +13,7 @@ class Dish {
     required this.minutes,
     required this.level,
     required this.perPortion,
+    this.nutrientSource,
   });
 
   /// Stable id, for example `fasole`.
@@ -34,6 +35,14 @@ class Dish {
 
   /// Energy and protein for one standard portion.
   final NutrientRanges perPortion;
+
+  /// Where [perPortion] comes from (a food-data calculation, 0006 and 0008).
+  /// Null for example dishes: their numbers are placeholders from the
+  /// mockup, so the app never shows them as real (see [sourcedRangesForPortion]).
+  final String? nutrientSource;
+
+  /// True for example dishes, until the recipe pipeline (0008) replaces them.
+  bool get isExample => nutrientSource == null;
 }
 
 /// A bowl or plate size the user picks when logging (step 2 of the photo flow).

@@ -15,6 +15,7 @@ import 'package:nouri/features/chat_me/chat_state.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
@@ -35,10 +36,7 @@ class _Clock {
 /// Opens the app's state on [store] at [clock], as a reload would.
 ProviderContainer _open(UserDataRepository store, _Clock clock) {
   final container = ProviderContainer(
-    overrides: [
-      clockProvider.overrideWithValue(() => clock.now),
-      userDataProvider.overrideWithValue(store),
-    ],
+    overrides: [clockProvider.overrideWithValue(() => clock.now), userDataProvider.overrideWithValue(store)],
   );
   addTearDown(container.dispose);
   return container;
@@ -72,6 +70,7 @@ void main() {
       expect(app.read(planStartProvider), DateTime.utc(2026, 12, 16));
       expect(app.read(shopChoicesProvider).inBasket, isEmpty);
       expect(app.read(settingsProvider).reminders, 1);
+      expect(app.read(foodPreferencesProvider), FoodPreferences.none);
       expect(app.read(householdProvider), DemoRepository().members);
       expect(app.read(emergencyHoldProvider), isFalse);
       expect(store.documents, isEmpty);
@@ -183,8 +182,6 @@ void main() {
         ..moreReminders()
         ..setStore(Store.kaufland)
         ..setUsualBowl('small')
-        ..toggleAvoid('ficat')
-        ..toggleAvoid('telemea')
         ..toggleGarmin();
       final settings = reload().read(settingsProvider);
       expect(settings.numbers, isFalse);
@@ -193,7 +190,6 @@ void main() {
       expect(settings.reminders, 3);
       expect(settings.store, Store.kaufland);
       expect(settings.usualBowl, 'small');
-      expect(settings.avoid, {'ciuperci', 'telemea'});
       expect(settings.garmin, isFalse);
     });
 
@@ -321,7 +317,8 @@ void main() {
       version: 2,
       encode: (value) => {'count': value},
       decode: (data) => data['count']! as int,
-      migrate: (data, from) => from == 1 ? {'count': int.parse(data['n']! as String)} : RecordType.noMigration(data, from),
+      migrate: (data, from) =>
+          from == 1 ? {'count': int.parse(data['n']! as String)} : RecordType.noMigration(data, from),
     );
 
     test('an older record goes through the migration hook', () {

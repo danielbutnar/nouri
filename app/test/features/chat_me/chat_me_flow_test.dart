@@ -13,6 +13,8 @@ import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/food_prefs/food_prefs_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
@@ -32,7 +34,12 @@ Future<ProviderContainer> _open(
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: [...testOverrides(store: store), ...overrides]);
+  final container = ProviderContainer(
+    overrides: [
+      ...testOverrides(store: store),
+      ...overrides,
+    ],
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -344,25 +351,27 @@ void main() {
       expect(_location(tester), Routes.me);
     });
 
-    testWidgets('dislikes toggle between avoid and allow', (tester) async {
-      final container = await _open(tester, Routes.me);
-      expect(container.read(settingsProvider).avoid, {'ficat', 'ciuperci'});
-      await _tap(tester, find.text('Coriandru'));
-      await _tap(tester, find.text('Ficat, liver'));
-      expect(container.read(settingsProvider).avoid, {'ciuperci', 'coriandru'});
-      final chip = tester.widget<NouriChoiceChip>(find.widgetWithText(NouriChoiceChip, 'Coriandru'));
-      expect(chip.selected, isTrue);
+    testWidgets('Food preferences and the avoid list open from Me, and Back returns', (tester) async {
+      await _open(tester, Routes.me);
+      expect(find.text('2 dislikes'), findsOneWidget);
+      await _tap(tester, find.text('Food preferences'));
+      expect(_location(tester), Routes.food);
+      await _tap(tester, find.bySemanticsLabel('Back'));
+      expect(_location(tester), Routes.me);
+      await _tap(tester, find.text('Avoid list'));
+      expect(_location(tester), Routes.foodAvoid);
+      expect(find.text('ALLERGENS AND INTOLERANCES'), findsOneWidget);
+      await _tap(tester, find.bySemanticsLabel('Back'));
+      expect(_location(tester), Routes.me);
     });
 
-    testWidgets('Medicines opens and closes', (tester) async {
+    testWidgets('Medicines shows what setup kept, and asks for consent first', (tester) async {
       await _open(tester, Routes.me);
-      const detail =
-          'Vitamina D3, 1 capsule with breakfast. Nouri reminds you with your breakfast prompt and never suggests doses.';
-      expect(find.text(detail), findsNothing);
+      expect(find.text('Not kept. Allow it under Your answers'), findsOneWidget);
       await _tap(tester, find.text('Medicines'));
-      expect(find.text(detail), findsOneWidget);
-      await _tap(tester, find.text('Medicines'));
-      expect(find.text(detail), findsNothing);
+      expect(find.text('What may Nouri keep?'), findsOneWidget);
+      await _tap(tester, find.bySemanticsLabel('Back'));
+      expect(find.text('Medicines'), findsOneWidget);
     });
 
     testWidgets('Export my data confirms the export', (tester) async {
@@ -389,12 +398,15 @@ void main() {
       expect(find.text('Delete all my data?'), findsNothing);
       expect(_toast('Deleted. Nothing of yours is left on this phone.'), findsOneWidget);
       expect(store.keys, isEmpty);
-      // Every slice is back to its first-run state.
+      // Every slice is back to its first-run state, and setup starts again.
       expect(container.read(settingsProvider).numbers, isTrue);
+      expect(container.read(profileProvider).isComplete, isFalse);
+      // No dislikes are shown as the person's once their data is gone.
+      expect(container.read(foodPreferencesProvider), FoodPreferences.none);
       expect(container.read(todayProvider).water, 0);
       expect(container.read(todayProvider).breakfast, isNull);
-      await tester.dragUntilVisible(_row('Numbers'), find.byType(Scrollable).first, const Offset(0, 300));
-      expect(_switchOn(tester, _row('Numbers')), isTrue);
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('1 of 15'), findsOneWidget);
     });
 
     testWidgets('the profile counts who the plan is shared with', (tester) async {

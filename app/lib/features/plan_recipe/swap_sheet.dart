@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
+import '../food_prefs/food_prefs_state.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 import 'swap_ideas.dart';
@@ -38,12 +39,26 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final index = widget.day.clamp(0, plan.length - 1);
     final day = plan[index];
     final current = day.meal(widget.slot)?.dishId ?? '';
-    final ideas = swapOptions(pool: swapPool(widget.slot), current: current).map(repository.dish);
+    // Never a dish with something the person avoids or dislikes; dishes
+    // with foods they like first.
+    final ideas = swapOptions(
+      pool: swapPool(widget.slot),
+      current: current,
+      allows: ref.watch(dishAllowedProvider),
+      score: ref.watch(dishLikesProvider),
+    ).map(repository.dish).toList();
     return NouriSheet(
       title: 'Swap ${slotLabel(widget.slot).toLowerCase()}, ${formatShortDate(day.date)}',
-      subtitle: 'Three ideas that fit your week',
+      subtitle: ideas.length == 3 ? 'Three ideas that fit your week' : 'Ideas that fit your food preferences',
       gap: NouriSpace.x12,
-      children: [for (final dish in ideas) _SwapIdea(dish: dish, onTap: () => _pick(index, dish, day.fixed))],
+      children: [
+        for (final dish in ideas) _SwapIdea(dish: dish, onTap: () => _pick(index, dish, day.fixed)),
+        if (ideas.isEmpty)
+          Text(
+            'No other dish fits your food preferences yet. Nouri is adding more recipes; your choices stay as they are.',
+            style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+          ),
+      ],
     );
   }
 

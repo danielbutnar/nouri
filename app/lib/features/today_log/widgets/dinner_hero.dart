@@ -4,7 +4,14 @@ import '../../../design/design.dart';
 
 /// Tonight's dinner as a full-width picture that opens the recipe.
 class DinnerHero extends StatelessWidget {
-  const DinnerHero({super.key, required this.picture, required this.name, required this.meta, required this.onTap});
+  const DinnerHero({
+    super.key,
+    required this.picture,
+    required this.name,
+    required this.meta,
+    required this.onTap,
+    this.example = false,
+  });
 
   /// Illustration id of the dish.
   final String picture;
@@ -14,6 +21,9 @@ class DinnerHero extends StatelessWidget {
   final String meta;
   final VoidCallback onTap;
 
+  /// An example dish (no checked recipe yet): said in the eyebrow.
+  final bool example;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -21,7 +31,7 @@ class DinnerHero extends StatelessWidget {
       child: NouriTap(
         onTap: onTap,
         color: NouriColors.imageWell,
-        semanticLabel: 'Tonight: $name, $meta. Open the recipe',
+        semanticLabel: 'Tonight${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -37,7 +47,7 @@ class DinnerHero extends StatelessWidget {
                 spacing: NouriSpace.x4,
                 children: [
                   Text(
-                    'Tonight · dinner at 19:00'.toUpperCase(),
+                    (example ? 'Tonight · example dinner at 19:00' : 'Tonight · dinner at 19:00').toUpperCase(),
                     style: NouriText.eyebrow.inButton.copyWith(color: NouriColors.onPicture),
                   ),
                   Text(name, style: NouriText.display.copyWith(letterSpacing: 0, color: NouriColors.surface)),

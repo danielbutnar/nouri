@@ -11,6 +11,7 @@ import 'package:nouri/design/design.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
+import '../../support/seed.dart';
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -108,7 +109,7 @@ void main() {
       await pumpRoute(tester, Routes.plan);
       await _tap(tester, find.text('Tocăniță de fasole'));
       expect(_location(tester), Routes.recipe('fasole'));
-      expect(find.text('RECIPE · FROM YOUR PLAN'), findsOneWidget);
+      expect(find.text('EXAMPLE RECIPE · FROM YOUR PLAN'), findsOneWidget);
 
       await _tap(tester, find.bySemanticsLabel('Back'));
       expect(_location(tester), Routes.plan);
@@ -231,8 +232,15 @@ void main() {
       expect(find.text('Timer: 8 min'), findsOneWidget);
     });
 
-    testWidgets('Show range toggles the per-portion energy range', (tester) async {
+    testWidgets('an example recipe says so and shows no numbers', (tester) async {
       await pumpRoute(tester, Routes.recipe('fasole'));
+      expect(find.text('EXAMPLE RECIPE · FROM YOUR PLAN'), findsOneWidget);
+      expect(find.text('Not sourced yet'), findsOneWidget);
+      expect(find.text('Show range'), findsNothing);
+    });
+
+    testWidgets('Show range toggles the per-portion energy range', (tester) async {
+      await pumpRoute(tester, Routes.recipe('fasole'), repository: SourcedDemoRepository());
       await _tap(tester, find.text('Show range'));
       expect(find.text('520–640 kcal'), findsOneWidget);
       await _tap(tester, find.text('520–640 kcal'));

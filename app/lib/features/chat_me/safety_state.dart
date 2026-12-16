@@ -82,7 +82,10 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
     state = state.copyWith(
       hold: true,
       toldHousehold: false,
-      events: [...state.events, SafetyEvent(at: now, message: message)],
+      events: [
+        ...state.events,
+        SafetyEvent(at: now, message: message),
+      ],
     );
   }
 

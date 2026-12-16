@@ -66,9 +66,8 @@ void main() {
     await _golden(tester, 'me_middle');
   });
 
-  testWidgets('me, end with medicines open', (tester) async {
+  testWidgets('me, end', (tester) async {
     await pumpRoute(tester, Routes.me);
-    await _tap(tester, find.text('Medicines'));
     await _scrollBy(tester, 2000);
     await _golden(tester, 'me_end');
   });

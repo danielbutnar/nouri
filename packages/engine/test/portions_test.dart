@@ -28,6 +28,28 @@ Dish dishWith(NumberRange kcal, NumberRange protein) => Dish(
 );
 
 void main() {
+  group('sourcedRangesForPortion', () {
+    test('hides the numbers of an example dish (no source)', () {
+      expect(ciorba.isExample, isTrue);
+      expect(sourcedRangesForPortion(ciorba, usual), isNull);
+    });
+
+    test('gives the card ranges of a dish whose numbers have a source', () {
+      const sourced = Dish(
+        id: 'ciorba',
+        name: 'Ciorbă de burtă',
+        subtitle: '',
+        picture: 'ciorba-burta',
+        minutes: 150,
+        level: Level.slowCook,
+        perPortion: NutrientRanges(kcal: NumberRange(430, 520), proteinGrams: NumberRange(26, 32)),
+        nutrientSource: 'CIQUAL 2020 recipe calculation',
+      );
+      expect(sourced.isExample, isFalse);
+      expect(sourcedRangesForPortion(sourced, usual), rangesForPortion(sourced, usual));
+    });
+  });
+
   group('rangesForPortion', () {
     test('a usual bowl gives the dish card ranges', () {
       expect(

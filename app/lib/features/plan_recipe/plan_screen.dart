@@ -8,6 +8,7 @@ import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import 'plan_state.dart';
+import 'recipe_format.dart';
 import 'widgets/day_strip.dart';
 import 'widgets/meal_cards.dart';
 import 'widgets/shopping_card.dart';
@@ -35,6 +36,16 @@ class PlanScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
           child: PlanLegend(),
         ),
+        // Every dish is an example until the recipe pipeline (0008) exists.
+        if (ref.watch(repositoryProvider).dishes.values.any((d) => d.isExample))
+          const Padding(
+            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(
+              text:
+                  "Example meals: Nouri's own checked recipes are still being written. These show how planning "
+                  'works; their numbers are not shown.',
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
           child: _DaySection(plan: plan, index: selected),
@@ -108,11 +119,55 @@ class _DaySection extends ConsumerWidget {
             FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
           else
             MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item)),
+        if ([
+              for (final slot in plannedSlots)
+                if (day.meal(slot) == null) slot,
+            ]
+            case final open when open.isNotEmpty)
+          _OpenSlots(slots: open),
         const Padding(
           padding: EdgeInsets.only(top: NouriSpace.x12),
           child: ShoppingCard(),
         ),
       ],
+    );
+  }
+}
+
+/// Slots of a day that food preferences left empty (no dish Nouri knows
+/// fits): say so plainly, never show a refused dish, and offer the way to
+/// the preferences (as Today's "Dinner is still open").
+class _OpenSlots extends StatelessWidget {
+  const _OpenSlots({required this.slots});
+
+  final List<MealSlot> slots;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = slots.map((s) => slotLabel(s).toLowerCase()).toList();
+    final listed = names.length == 1
+        ? names.single
+        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+    final title = '${listed[0].toUpperCase()}${listed.substring(1)} ${names.length == 1 ? 'is' : 'are'} still open';
+    return NouriDashedCard(
+      padding: const EdgeInsets.all(NouriSpace.x16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x8,
+        children: [
+          Text(title, style: NouriText.title),
+          Text(
+            "None of Nouri's dishes fit your food preferences yet. More recipes are coming.",
+            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+          ),
+          NouriButton(
+            label: 'Food preferences',
+            variant: NouriButtonVariant.secondary,
+            size: NouriButtonSize.small,
+            onPressed: () => context.push(Routes.food),
+          ),
+        ],
+      ),
     );
   }
 }

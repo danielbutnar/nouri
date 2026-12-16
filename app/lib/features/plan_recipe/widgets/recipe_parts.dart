@@ -7,20 +7,21 @@ import '../../../common/format.dart';
 import '../../../data/demo_repository.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
+import '../../onboarding/profile_state.dart';
 import '../recipe_format.dart';
 
 /// Time, level and the per-portion energy range in three ruled columns.
 /// The range stays hidden until asked for (0011 point 5).
-class RecipeFacts extends StatefulWidget {
+class RecipeFacts extends ConsumerStatefulWidget {
   const RecipeFacts({super.key, required this.dish});
 
   final Dish dish;
 
   @override
-  State<RecipeFacts> createState() => _RecipeFactsState();
+  ConsumerState<RecipeFacts> createState() => _RecipeFactsState();
 }
 
-class _RecipeFactsState extends State<RecipeFacts> {
+class _RecipeFactsState extends ConsumerState<RecipeFacts> {
   bool _showRange = false;
 
   @override
@@ -41,22 +42,38 @@ class _RecipeFactsState extends State<RecipeFacts> {
             Expanded(
               child: _Fact(label: 'Level', value: Text(levelLabel(widget.dish.level))),
             ),
-            Expanded(
-              child: NouriTap(
-                onTap: () => setState(() => _showRange = !_showRange),
-                selected: _showRange,
-                child: _Fact(
-                  label: 'Per portion',
-                  value: Text(
-                    _showRange ? kcalRange(widget.dish.perPortion.kcal) : 'Show range',
-                    style: NouriText.bodyStrong.inButton.copyWith(
-                      color: _showRange ? NouriColors.ink : NouriColors.paprikaText,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            Expanded(child: _perPortion()),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The range one tap down; a plain statement when numbers are off or the
+  /// dish's numbers have no source yet (example dishes), never a button
+  /// that shows nothing.
+  Widget _perPortion() {
+    final muted = NouriText.bodyStrong.copyWith(color: NouriColors.textSecondary);
+    if (!ref.watch(numbersShownProvider)) {
+      return _Fact(
+        label: 'Per portion',
+        value: Text('Numbers off', style: muted),
+      );
+    }
+    if (widget.dish.isExample) {
+      return _Fact(
+        label: 'Per portion',
+        value: Text('Not sourced yet', style: muted),
+      );
+    }
+    return NouriTap(
+      onTap: () => setState(() => _showRange = !_showRange),
+      selected: _showRange,
+      child: _Fact(
+        label: 'Per portion',
+        value: Text(
+          _showRange ? kcalRange(widget.dish.perPortion.kcal) : 'Show range',
+          style: NouriText.bodyStrong.inButton.copyWith(color: _showRange ? NouriColors.ink : NouriColors.paprikaText),
         ),
       ),
     );

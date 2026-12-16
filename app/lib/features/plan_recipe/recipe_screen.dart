@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../food_prefs/food_copy.dart';
+import '../food_prefs/food_prefs_state.dart';
 import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/recipe_parts.dart';
@@ -39,12 +41,13 @@ class RecipeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: NouriSpace.x8,
                     children: [
-                      const Eyebrow('Recipe · from your plan'),
+                      Eyebrow(dish.isExample ? 'Example recipe · from your plan' : 'Recipe · from your plan'),
                       Semantics(header: true, child: Text(dish.name, style: NouriText.display)),
                       Text(dish.subtitle, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
                     ],
                   ),
                 ),
+                _PreferenceNote(dishId: dishId),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
                   child: RecipeFacts(dish: dish),
@@ -152,6 +155,60 @@ class _IngredientsHeader extends ConsumerWidget {
           onIncrement: servings < maxServings ? controller.more : null,
         ),
       ],
+    );
+  }
+}
+
+/// When the dish has something the person avoids or dislikes (it can still
+/// be opened from a link or the log): which food, and that Nouri won't
+/// plan it. Plain words, no warning colour for a dislike (0012).
+class _PreferenceNote extends ConsumerWidget {
+  const _PreferenceNote({required this.dishId});
+
+  final String dishId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final check = ref.watch(dishFitProvider)[dishId];
+    if (check == null || check.isOk) return const SizedBox.shrink();
+    final taxonomy = ref.watch(foodTaxonomyProvider);
+    final hit = check.hits.first;
+    final name = taxonomy[hit.foodId].nameRo.toLowerCase();
+    final avoided = check.fit == Fit.avoided;
+    final why = switch (hit.resolved) {
+      ResolvedChoice(fromAllergen: final allergen?, :final reason) =>
+        ' (${allergen.shortName.toLowerCase()}, ${reasonLabels[reason]!.toLowerCase()})',
+      ResolvedChoice(:final reason?) => ' (${reasonLabels[reason]!.toLowerCase()})',
+      _ => '',
+    };
+    final text = avoided
+        ? "Has $name, which you avoid$why. Nouri won't plan it."
+        : "Has $name, which you'd rather not eat. Nouri won't suggest it.";
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: NouriColors.fillMuted,
+          borderRadius: BorderRadius.circular(NouriRadius.medium),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(NouriSpace.x16, NouriSpace.x12, NouriSpace.x8, NouriSpace.x4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(text, style: NouriText.caption.copyWith(color: NouriColors.textNote)),
+              Align(
+                alignment: Alignment.centerRight,
+                child: NouriPill(
+                  label: const Text('Food preferences'),
+                  style: NouriPillStyle.outline,
+                  onPressed: () => context.push(avoided ? Routes.foodAvoid : Routes.food),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
