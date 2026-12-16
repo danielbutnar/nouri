@@ -26,3 +26,4 @@ Where nutrient data for foods comes from, how packaged products work, and where 
 
 ## Open follow-up (Daniel, 2026-12-16)
 Logging a dish by name ("ciorbă de burtă") needs a solution for **portion size** (small or big bowl) and **dish variant** (several kinds; home or restaurant; with smântână or bread). Research running: research/logging/.
+- Daniel's idea (2026-12-16): use Romanian restaurants as a data source. Menus list grams, so Nouri can compute calories itself from its own standard recipe for that dish scaled to the menu's grams, even when the menu shows no calories. Bulk scraping is out (site terms, EU database right). Legitimate methods are being researched in research/logging/l4-restaurant-data.md.
