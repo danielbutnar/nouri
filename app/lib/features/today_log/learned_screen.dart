@@ -133,12 +133,13 @@ class _PhotoWithTick extends StatelessWidget {
           Positioned(
             right: 4,
             bottom: 8,
+            // CSS: a 56 px span plus a 4 px border each side, 28 px corners.
             child: Container(
-              width: 56,
-              height: 56,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 color: NouriColors.olive,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(28),
                 border: Border.all(color: NouriColors.paper, width: 4),
               ),
               alignment: Alignment.center,

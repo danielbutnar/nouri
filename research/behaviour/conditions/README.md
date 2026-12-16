@@ -1,214 +1,303 @@
-# Adapting Nouri to needs, not diagnoses: synthesis
+# Condition approaches, chosen by the person: synthesis
 
 For Daniel. Date: 16 December 2026. Plain English, short sentences.
 
-**What this file is.** The short version of the four condition files in this folder: `adhd.md`, `mood-anxiety.md`, `addiction.md` and `other-and-model.md`. All four were read in full, including their Review sections. This file merges them into one model. It proposes how Nouri adapts to what a person *needs*, not to a diagnosis label. Decision record [0015](../../../docs/decisions/0015-adaptation-by-need.md) (Proposed) is drafted from it.
+**What this file is.** The short version of the four condition files in this folder: `adhd.md`, `mood-anxiety.md`, `addiction.md` and `other-and-model.md`. All four were read in full, including their Review sections. This file turns them into one model. Decision record [0015](../../../docs/decisions/0015-adaptation-by-need.md) (Proposed) is drafted from it.
 
-**Daniel's idea (2026-12-16).** Some conditions change how the app should behave, because the behaviour science differs (ADHD, depression, addiction to fast food or alcohol). No hard-coded categories. Ideally a needs-based adaptation.
+**What Daniel asked (2026-12-16).** Some conditions change how the app should behave, because the behaviour science differs (ADHD, depression, addiction to fast food or alcohol). No hard-coded categories; ideally needs-based.
 
-**Method.** First, everything the existing files already say was listed (below). Then PubMed was searched only for gaps that block the model. Seven new sources were opened as PubMed abstracts (December 2026). No full texts were read. Legal points not opened at source are marked **unverified**. Only search terms went to PubMed. Nothing personal was sent anywhere.
+**What Daniel clarified (2026-12-16).** "There is a difference between diagnosing somebody and adapting for their specific needs." Nouri never diagnoses. If a person reports an **existing** diagnosis (ADHD, depression, anxiety, alcohol use disorder, binge eating, autism, and so on), Nouri switches to the structural approach the evidence supports for that condition, so the person keeps their goals. And, in line with 0003 part 1, when logged patterns or answers fit a condition the person has **not** reported, Nouri may gently name it as a possibility, say what fits and what is missing, and suggest which check to ask a doctor about. It never labels the person and never switches an approach on by itself.
 
-**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs. **B** = RCTs or strong, consistent studies. **C** = observational, lab, expert opinion, frameworks, or a Nouri design choice.
+**This replaces an earlier draft of this file** (same day). That draft made "needs" the thing the person chooses and treated a diagnosis only as a hint. Under Daniel's clarification, the **condition approach** is what the person chooses. Needs survive one level down, as **dimensions** that let several approaches combine (section 4). The earlier draft's "no inference from behaviour logs" question is answered by Daniel: Nouri may suggest from logged patterns, within the rules in section 6.
 
-**How to read the citations.** "ADHD [H5]" = `adhd.md`, reference H5. "mood [M1]" = `mood-anxiety.md`. "addiction [X10]" = `addiction.md`. "model [O20]" = `other-and-model.md`. "05 S9" = `../05-motivation-coaching-ethics.md`, solution 9. "gaps S1" = `../gaps.md`. "0003 part 4" = decision 0003. New sources in this file are **[N1]–[N7]**.
+**Method.** First, everything the existing files already say was listed ("Already covered"). Then PubMed was searched only for what this model needs and the files lack: screening tools Nouri would name for unreported conditions, whether app data can detect a condition, whether screening alone helps, and how possible-cause lists affect anxious people. New sources were opened as PubMed abstracts (December 2026). No full texts were read. Only search terms went to PubMed. Nothing personal was sent anywhere.
+
+**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs (here also meta-analyses of diagnostic accuracy, as in `mood-anxiety.md`). **B** = RCTs or strong, consistent studies. **C** = observational, lab, expert opinion, frameworks, or a Nouri design choice.
+
+**How to read the citations.** "ADHD [H5]" = `adhd.md`, reference H5. "mood [M1]" = `mood-anxiety.md`. "addiction [X10]" = `addiction.md`. "model [O20]" = `other-and-model.md`. "05 S9" = `../05-motivation-coaching-ethics.md`, solution 9. "gaps S1" = `../gaps.md`. "area 05" = `research/areas/05-clinical-conditions-symptoms.md`. "0003 part 4" = decision 0003. New sources in this file are **[N1]–[N20]**.
 
 ---
 
 ## Already covered
 
-These say most of what is needed. This file cites them and does not repeat their evidence.
+This file cites these and does not repeat their evidence.
 
 | Topic | Where | What it already says |
 |---|---|---|
-| First adaptations for ADHD, depression, low income, students | 05 S9 | Lower load, bad-day mode, budget-first meals, exam-week mode. Grade C (derived, not trialled). |
-| Populations: ADHD, depression, students, shift work, low income | gaps P5, S9 | ADHD: obesity OR 1.55, any eating disorder OR 3.82, binge-eating disorder OR 4.13 [G24], [G25]. Depression: RAINBOW RCT, behavioural activation SMD −0.74 [G15], [G16]. Shift work anchors [G21]–[G23]. |
-| Binge-eating screen and BED pathway | gaps S1; 0003 part 4 | Screen weight-goal users; ADHD adds the screen. Positive → regular eating, no deficit. |
+| First adaptations for ADHD, depression, low income, students | 05 S9 | Lower load, bad-day mode, budget-first meals, exam-week mode. Grade C (derived). |
+| Populations | gaps P5, S9 | ADHD: obesity OR 1.55, any eating disorder OR 3.82, binge-eating disorder OR 4.13 [G24], [G25]. Depression: behavioural activation SMD −0.74; RAINBOW [G15], [G16]. Shift work anchors [G21]–[G23]. |
+| Binge-eating screen and BED pathway | gaps S1; 0003 part 4 | Screen weight-goal users and self-identified ADHD; after ≥2 "lost control" tags in 14 days. CBT and CBT-based self-help work (A, low-quality trials) [G3]. Positive → regular eating, no deficit, GP or ED service. |
 | Food-addiction framing | gaps [G54], "what does not work"; 03 | Overlaps with BED (OR 5.72). No "detox" or forbidden lists. |
-| Bad days, mood check, activation micro-steps | gaps S6; 01 S8; 02 S10 | One state machine for bad days; monthly opt-in mood check. |
+| Bad days, mood check, activation micro-steps | gaps S6; 01 S8; 02 S10 | One bad-day state for everyone; monthly opt-in mood check. |
 | Sleep and shift work | gaps S5 | Sleep loss +253 kcal/day (A); shift-relative anchors. |
-| Behaviour change defaults | 0012 | 1 reminder a day by default, user 0–3; quiet hours; welcome-back days 3/7/14/30; no variable rewards; JITAIs off in version 1. |
-| Safety boundary | 0003 parts 1–7 | Fixed-rule red flags; SCOFF gate; numbers forced off; calorie floors; 4.4 alerts; never touch medicines; GDPR Art. 9 consent switches; rule order. |
+| Behaviour-change defaults | 0012 | 1 reminder a day, user 0–3; quiet hours; welcome-back days 3/7/14/30; no variable rewards; JITAIs off in version 1. |
+| Safety boundary | 0003 parts 1–7 | Possible causes plus tests plus "see a doctor" (part 1); fixed red flags (part 2); never touch medicines (part 3); SCOFF gate, floors, numbers forced off, 4.4 alerts (part 4); GDPR Art. 9 consent switches (part 6); rule order (part 7). |
+| Fatigue and possible physical causes | area 05 (symptoms list) | Persistent fatigue, breathlessness, pallor: possible anaemia, thyroid problem or diabetes; suggest blood tests via the doctor (expert consensus, C). |
 | Medicines and appetite | area 11 J1–J4, K1–K4, L1–L2; area 06 A15 | Stimulant meal anchors; antipsychotic weight; antidepressant weight; lithium rules. |
-| Consent and regulation | area 09 R21, §3 | Explicit, granular, revocable consent; data minimisation; age of digital consent 16. |
-| **ADHD in depth** | `adhd.md` | Delay discounting (B), time perception (B), stimulant appetite numbers (A/B), no ADHD diet trial exists, stimulant misuse for weight as an ED signal (C). Needs table §2. Reviewed: sound after fixes. |
-| **Depression, anxiety, bipolar in depth** | `mood-anxiety.md` | Appetite goes both ways [M1]; movement treats depression (A); PHQ-2/GAD-2 accuracy (A/B); proposed mental-health red flags. Needs table "Needs, not labels". Reviewed: sound after fixes. |
-| **Alcohol, smoking, food addiction in depth** | `addiction.md` | AUDIT-C (A/B); brief and digital advice work a little (A); reduction goals are valid [X10] (B); smoking-quit weight gain [X26] (B); bariatric surgery and alcohol (C). Needs table §2. Reviewed: sound with minor corrections. |
-| **Other conditions and the first draft of the model** | `other-and-model.md` | Autism and ARFID, pain and fatigue, insomnia, cognitive decline. Evidence for needs over labels (B1). Three layers, need list, opt-in flow, GDPR (B2–B4). Reviewed: sound, with corrections. |
+| **ADHD in depth** | `adhd.md` | Delay discounting (B), time perception (B), stimulant appetite (A/B), if-then plans (B, children), no ADHD diet trial, stimulant misuse for weight as an ED signal (C). Reviewed: sound after fixes. |
+| **Depression, anxiety, bipolar in depth** | `mood-anxiety.md` | Appetite goes both ways [M1]; movement treats depression (A); PHQ-2 and GAD-2 accuracy (A/B); asking about suicide is safe [M31]; proposed mental-health red flags. Reviewed: sound after fixes. |
+| **Alcohol, smoking, food addiction in depth** | `addiction.md` | AUDIT-C (A/B); brief and digital advice work a little (A); reduction goals valid [X10] (B); quit-smoking weight gain [X26] (B); bariatric surgery and alcohol (C). Reviewed: sound with minor corrections. |
+| **Autism, ARFID, pain, fatigue, insomnia, memory; tailoring evidence** | `other-and-model.md` | ARFID overlap [O1]; CBT-AR is clinician-led [O32]; pacing [O11]; CBT-I parts [O13]; self-report autism screens weak in real settings [O26]; choice lowers drop-out [O20]; GDPR points (B4). Reviewed: sound, with corrections. |
 
 ## New here
 
-1. **One merged model.** The four files each built a need table. They overlap and sometimes disagree (expiry 7 vs 14 days; some needs "switched on" by patterns). This file merges them into **8 adaptation dimensions with 18 switches**, and settles the disagreements with one rule: Nouri may *offer* a need from a pattern, but only the person switches it on (section 4).
-2. **Modular beats diagnosis-specific packages in one RCT** [N2]: a modular therapy that picks modules by the person's current problems beat both standard per-diagnosis manuals and usual care in referred youth. **B** (one RCT, clinician-delivered, children). This is the closest trial evidence for Daniel's idea. A secondary analysis found the same pattern in youth with severe irritability [N3] (C).
-3. **Dimensions fit mental health better than categories** [N1]: the HiTOP model groups symptoms by how they occur together, to fix comorbidity, mixed-up diagnoses and unstable labels. **C** (conceptual review). It supports "dimensions, not boxes".
-4. **Pain medicines and weight, partly answered** (open question 5 in `other-and-model.md`). Pregabalin: weight gain in 5.4–17.1% of patients, dose-related, in pooled RCT data [N4] (B); more weight gain than active comparators in a Cochrane review [N5] (A, epilepsy add-on); weight gain listed as a common adverse event over years of use [N6] (C). Methadone: BMI rose 2.2–5.4 units after at least a year [N7] (C). No source found for opioid painkillers in chronic pain. So the "my medicine affects my appetite or weight" need covers gabapentinoids and methadone too.
-5. **Safety links in one place** (section 6): every proposed red flag from the four files, mapped to 0003 levels. None changes 0003 until Daniel accepts it.
-6. **Data handling in one place** (section 7), and the few questions only Daniel can answer (section 9).
+1. **One condition approach per reported condition** (section 3), merged from the four files' feature tables, each with the evidence that makes it specific to that condition.
+2. **A composition layer** (section 4): ten dimensions underneath, with one combining rule each, so two or three approaches never contradict each other.
+3. **The "not reported" path** (section 6), aligned with 0003 part 1. It names the checks a person can ask a doctor about, with new evidence on how good they are:
+   - The WHO adult ADHD screener (ASRS, 6 questions) did well in a community sample (sensitivity 68.7%, specificity 99.5%) [N8] and a health plan (AUC 0.90) [N9]. But in people with another condition its specificity fell to 43.9% [N10], and it did worse with DSM-5 criteria [N11]. **C.** So Nouri names it; it does not run it.
+   - The bipolar screen (MDQ) caught only 37% of cases in depressed people without a known diagnosis [N12]. **A** (accuracy). So Nouri never screens for bipolar disorder; it routes reported symptoms.
+4. **App data cannot detect a condition.** No single digital marker is enough to detect depression; prediction intervals were wide [N13]. Phone-GPS movement links to depression only weakly (r = −0.25 at best; most studies underpowered) [N14]. Passive-sensing studies are small (median n = 15) [N15]. **C.** So suggestions come only from what the person logged or said, never from silent sensing.
+5. **Screening alone has no proven benefit.** Systematic reviews found no well-conducted RCT showing that depression screening improves outcomes, in pregnancy and postpartum or in cancer [N16], [N17]. **C** (absence of evidence). So every suggestion comes with where to go, never a score alone.
+6. **Possible-cause lists can feed health anxiety.** Health anxiety correlates strongly with distressing health searching ("cyberchondria", r = 0.62) [N18], which works like a reassurance-seeking safety behaviour kept going by intermittent reinforcement [N19]. **C.** So the anxiety approach changes how possible causes are offered (section 3.3), without hiding red flags.
+7. **An update for ADHD**: an umbrella review (BMJ 2025) found moderate-certainty evidence in adults for atomoxetine, CBT and methylphenidate, and no high-certainty long-term evidence for any treatment [N20]. **A.** It does not change the ADHD approach; it updates `adhd.md` [H16].
+8. **Why per-condition approaches can still be "not hard-coded"**: a modular therapy that combines evidence-based modules beat both separate per-diagnosis manuals and usual care [N2] (**B**, one RCT, youth, clinician-delivered). Dimensional models handle overlap between diagnoses better than boxes [N1] (**C**). Section 4 builds on both.
+9. **Pain medicines and weight, partly answered** (open question 5 in `other-and-model.md`): pregabalin weight gain 5.4–17.1%, dose-related [N4] (B), more than comparators [N5] (A), over years [N6] (C); methadone BMI +2.2 to +5.4 after a year or more [N7] (C).
 
-**Searched, nothing usable found (December 2026):** a meta-analysis of prospective memory in adult ADHD (the one hit was off-topic); trials comparing self-selected with system-assigned components in digital health; reviews of users' willingness to disclose conditions to health apps. These stay **unresearched**.
+**Searched, nothing usable found (December 2026):** a meta-analysis of ASRS accuracy; reviews of autistic adults' communication preferences in health care; trials of self-chosen versus assigned adaptation in apps; studies of harm from being told "you may have condition X" by an app. These stay **unresearched**.
 
 ---
 
 ## 1. The answer in short
 
-- Nouri adapts to **needs**, never to a diagnosis. A need is a plain-language switch such as "Keep it short" or "Numbers make me anxious". Each switch says exactly what it changes.
-- **The person switches needs on.** A diagnosis the person mentions only *suggests* a bundle, shown pre-ticked but not active. Nouri may *offer* a need when it notices a pattern. It never switches one on or off silently, and it never infers a condition.
-- **Safety never adapts downwards.** Red flags, the eating-disorder gate, calorie floors and the 4.4 alerts are triggered by symptoms, answers, medicines and age (0003), never by a need. A need can make Nouri more careful, never less.
-- **Evidence.** The case for needs over labels is good (sections 2 and 3: A–B for the principle). The case for each *specific* feature change is weak: almost all are grade C design choices. No trial has tested a needs-based nutrition app. Nouri has to measure its own needs (section 8).
+- **The person reports, Nouri adapts.** If someone says "I have ADHD" (or depression, anxiety, bipolar disorder, an alcohol problem, binge eating, autism, or "I'm quitting smoking"), Nouri offers that condition's approach. It shows every change before it starts. The person can keep, change or untick each one. No proof is asked for.
+- **Goals stay.** The approach changes *how* Nouri helps (load, reminders, feedback, lapses, tone), not *whether* the person can pursue their goal. Only 0003 can block a goal (for example no deficit with binge-eating disorder).
+- **Several conditions combine.** Each approach sets values on ten shared dimensions. One rule per dimension settles clashes. For numbers, goals, food restriction and activity, the more protective value always wins.
+- **Nouri never diagnoses and never labels.** When answers or logs fit a condition the person has not reported, Nouri may say what fits, what is missing, that it cannot examine or test, and which check to ask a doctor about. Serious possibilities always come with "see a doctor". It never switches an approach on by itself.
+- **Safety never adapts downwards.** Red flags, the eating-disorder gate, calorie floors and the 4.4 alerts key on symptoms, answers, medicines and age (0003). No approach can weaken them.
+- **Evidence.** The mechanisms behind each approach are mostly A–B (stimulant appetite, quit-smoking weight gain, reduction goals for alcohol, regular eating for binge eating, movement for depression). The exact feature changes are grade C design choices. No trial has tested a condition-adapted nutrition app.
 
-## 2. Why needs, not labels
+## 2. Why this model fits the evidence
 
-| Finding | Source | Grade | Consequence |
+| Finding | Source | Grade | What it means for the model |
 |---|---|---|---|
-| The same label needs opposite help. Depression: 45% eat less, 16% eat more. ADHD goes with binge *and* restrictive eating | mood [M1]; ADHD [H8] | C | A "depression mode" would be wrong for many people |
-| Severity, a state, decided who needed guided help in depression, not the label | model [O19] | A | Needs must be able to come and go |
-| One shared approach worked across anxiety and depression | model [O34] | A vs control | One shared tool set can serve many labels |
-| A modular therapy, chosen by current problems, beat per-diagnosis manuals and usual care | [N2]; [N3] | B; C | The closest trial support for need modules over diagnosis packages |
-| Dimensions handle comorbidity and unstable diagnoses better than categories | [N1] | C | Build dimensions, not boxes |
-| Letting people choose: fewer drop-outs (OR 1.79), better outcomes (d 0.28) | model [O20] | A (psychotherapy) | Self-chosen adaptation is itself evidence-based |
-| Lack of personalisation is an app barrier; feeling in control helps | model [O35] | C | Choice and visible control |
-| Tailoring adds only a small effect (r = 0.074); LLM style-tailoring added nothing | 05 S6 [13]; 01 [76] | A; B | Keep the list short; each need must change something concrete |
-| Self-report screens for autism or ADHD do poorly in real settings | model [O25], [O26] | C | Never screen for, or guess, a neurodevelopmental condition |
-| Trait tests (impulsivity, executive function) predict outcomes weakly | model [O21], [O22] | C | Ask what helps; do not profile |
+| Some conditions change the mechanism, so the structure must change: stimulants cut daytime appetite; quitting smoking adds 4–5 kg; reduction goals are valid for alcohol; binge eating is driven by restriction | ADHD [H10]–[H12]; addiction [X26], [X10]; gaps S1 | A–B | A per-condition approach is justified, not just a set of generic toggles |
+| The same label can need opposite help (depression: 45% eat less, 16% more; ADHD: binge *and* restrictive eating) | mood [M1]; ADHD [H8] | C | Each approach asks a few **inside questions** ("less, more or the same?") instead of assuming |
+| Combining modules beat separate per-diagnosis manuals | [N2]; [N3] | B; C | Approaches are made of shared modules (dimensions) that combine |
+| Dimensions handle overlap between diagnoses | [N1] | C | Combine through dimensions, not by stacking modes |
+| Letting people choose: fewer drop-outs (OR 1.79), better outcomes (d 0.28) | model [O20] | A (psychotherapy) | The person opts in and can change every element |
+| Explanations give a sense of control; lack of personalisation is an app barrier | model [O24], [O35] | C | "Because you told Nouri about ADHD, reminders are tied to events. Change this?" |
+| Tailoring adds a small effect (r = 0.074); LLM style-tailoring added nothing | 05 S6 [13]; 01 [76] | A; B | Each approach must change concrete things, not just wording |
+| Self-report screens for autism and ADHD do poorly in real settings | model [O26]; [N10], [N11] | C | Accept reported diagnoses; never run these screens in-app |
+| App data detect depression poorly | [N13]–[N15] | C | Suggestions come only from what the person logged or said |
 
-## 3. The model: three layers
+## 3. The condition approaches
 
-1. **Safety (fixed, never weakened).** 0003 parts 2–5 and 7. Triggered by symptoms, answers, medicines (0007) and age. Proposed additions are in section 6.
-2. **Needs (this file).** Switches the person controls. Anyone may turn any need on, with or without a condition.
-3. **Preferences.** Tone, times, foods, cooking effort, language (05 S6; 0013).
+Each approach lists: why it is specific to the condition, the questions Nouri asks inside it, and what changes. "Default" means 0012 behaviour. All feature changes are **grade C** unless a grade is given. Evidence details are in the source file named in each heading.
 
-**Where needs sit in 0003 part 7.** Needs never override levels 1–5 (safety, clinician targets, medical rules, life stage, goals). They change *how* Nouri asks, plans, reminds and talks. When two needs clash, the **more protective** one wins for anything about numbers, goals, food restriction or activity (model B2). Example: "Show me results now" plus "Numbers make me anxious" gives instant feedback in words, with no numbers.
+### 3.1 ADHD (`adhd.md` §1–3)
+- **Why specific:** reward now beats reward later (d 0.43–0.47, B) [H1]–[H3]; time is hard to feel (g 0.69, B) [H5], [H6]; overeating and restriction both (C) [H7], [H8]; stimulants cut appetite (children RR 3.66, A; adults RR 1.77, B) [H10], [H12]; adults drop out of programmes more (C) [H24]–[H26]; if-then plans work in children with ADHD (B) [H18a].
+- **Inside questions:** "Do you take ADHD medicine? About when does it start and wear off?" "Would up to 3 reminders a day help?"
+- **Goals:** one if-then process goal tied to an event ("after my morning dose, I eat breakfast"). What it gives *today* shown first.
+- **Planning load:** plan 1–3 days ahead; 3–5 repeating anchor meals; standing shopping list; one "no energy, no plan" meal.
+- **Reminders:** tied to events or fixed alarms the person chose, never "in 2 hours". Up to 3 offered; default stays 1. One-tap actions. No repeats. On medicine: breakfast before the dose, a meal at wear-off (area 11 J1).
+- **Feedback and numbers:** right after each log, one line plus one icon. Ranges and weekly patterns over daily totals. ADHD alone never forces numbers off.
+- **Streaks and rings:** "enough" = 3 of 7; streaks off by default; no badges; rotating useful insights instead (05 S9).
+- **Lapses:** "the plan didn't fit the day", then one tweak. Look for the setup (long gaps, skipped lunch on medicine days). Hunger check paired with "when did you last eat?" [H23]. Repeated "lost control" → binge-eating screen.
+- **Tone:** short; one idea, one question; no willpower language.
+- **Safety links:** binge-eating screen even without a weight goal (gaps S1); stimulant use not as prescribed, or for appetite or weight → 0003 4.4 check-in (proposal, [H29]–[H31]); "lighter day on your medicine" wording never replaces the 4.4 low-intake check-in; under 18 on stimulants → no deficit (area 11 J2).
 
-## 4. The adaptation dimensions
+### 3.2 Depression (`mood-anxiety.md` F1–F9)
+- **Why specific:** appetite changes both ways [M1] (C); movement treats depression (walking g −0.62, A, low certainty) [M4]; self-compassion lowers depression (A, low quality) [M6]; lifestyle programmes do not worsen mood on average [M3] (A); self-guided help is weak, guided help works (g 0.34 vs 0.63) [M8] (A), so Nouri connects to people.
+- **Inside questions:** "Has your appetite changed: less, more, or the same?" "Is this a low period right now?" (a one-tap state inside the approach; asks "still?" after 7 days). Medicines from the list (0007).
+- **Goals:** the goal stays, but in a low period no new goals and no step-ups: "just keep the thread". One activation step instead of a food goal (a short walk outside, daylight, message someone), never framed as burning food off. No deficit while appetite is low.
+- **Planning load:** three easy meals the person likes; no-cook options; choices of at most 3.
+- **Reminders:** 0–1 a day at the person's best time; never "you haven't logged".
+- **Feedback and numbers:** in a low period, words by default; name one thing that went OK; no weekly review of low days.
+- **Streaks and rings:** "enough" = 3 of 7; streaks hidden; nothing resets.
+- **Lapses:** skip "what triggered it?"; one kind line, then done.
+- **Welcome-back:** asks about the person, not the logs; "Not great" opens the support card.
+- **Tone:** gentle, short, no exclamation marks, no "challenge".
+- **Safety links:** monthly opt-in PHQ-2 (gaps S6); proposed mental-health red flags (section 5); support card always one tap away; only 112 ships until Romanian helplines are confirmed by a person; medicine-linked weight explained neutrally, "worth raising with your prescriber", never a drug change.
 
-Eight dimensions. The person sees them as eight short groups on one screen ("What would make Nouri easier for you?"). Each switch has one line on what it changes. Grades: the evidence for the *need*, then **C** for the feature change unless stated.
+### 3.3 Anxiety (`mood-anxiety.md` F3, F4, F6; new [N18], [N19])
+- **Why specific:** movement helps anxiety (median effect −0.42, A, low-quality reviews) [M5]; compassion-based work helps (d 0.49, A, small samples) [M7]; numbers can soothe or frighten; health anxiety goes with distressing health searching (r 0.62, C) [N18], a reassurance loop kept going by intermittent reinforcement (C) [N19]. Anxiety-specific nutrition evidence is thin: mostly **C**.
+- **Inside questions:** "Do numbers help you feel in control, or make you more worried?" (sets numbers on or the hide-numbers mode). "When Nouri spots something worth checking with a doctor, should it tell you straight away, or only when you ask?"
+- **Goals:** process goals ("vegetables at lunch"); weight or calorie goals only if the person wants numbers.
+- **Planning load:** predictable; same structure each week.
+- **Reminders:** neutral text; never right after weighing; no alarming words.
+- **Feedback and numbers:** weight as a 4-week trend, no daily dots; calm wording.
+- **Possible causes (0003 part 1):** with "only when I ask", ordinary level-0 and level-1 possibilities wait in a "worth checking" list the person opens. They are shown one at a time, most likely first, with what is missing. Nouri does not repeat the same list on request within a day. **Red flags and level 2–3 messages are never held back.** (Design from [N18], [N19]; C.)
+- **Tone:** validate first; no "should".
+- **Safety links:** GAD-2 ≥ 3 → level 1 card (mood F6); "the app makes me feel controlled" or anxiety about eating → the area 09 ED signals.
 
-### D1. Mental load
-| Switch | Kind | What it changes | Evidence |
+### 3.4 Bipolar disorder (`mood-anxiety.md` F9, F11)
+- **Why specific:** more obesity and eating disorders (C) [M23]–[M25]; routine helps, too much or too little exercise may tip mood (C) [M26]; lithium raises weight (OR 1.89) and needs steady salt and fluid [M18], area 06 A15; antipsychotic weight gain comes fast (A) [M19].
+- **Inside questions:** medicines (0007); "Would fixed meal times help?"
+- **Goals:** steady; no stretch goals; no "do more" pushes.
+- **Planning load:** fixed meal times. On lithium: no fasting plans or low-salt plans (area 06 A15); religious fasting days get "check with your prescriber first".
+- **Reminders:** same time daily; never late at night.
+- **Feedback:** calm; activity shown without "more is better".
+- **Lapses:** binge eating after a high → the ED safety flow (area 09).
+- **Safety links:** signs of a high (days of little sleep with lots of energy) → level 2; lithium toxicity signs → 112 (proposals, section 5); antipsychotic weight → weight-neutral habits early, prescriber prompt.
+
+### 3.5 Alcohol use disorder, drinking less, or in recovery (`addiction.md` §1–3)
+- **Why specific:** brief and digital advice cut drinking a little (−20 to −23 g/week, A) [X4], [X5]; substitution and problem solving carry the effect (B) [X5]; reduction goals are not worse than abstinence (B) [X10]; alcohol raises next-meal intake (d 1.03) [X12]; skipping food to drink goes with disordered eating (C) [X19]; withdrawal can be dangerous (C) [X14].
+- **Inside question:** "What is your goal: drink less, or not at all?" The person chooses [X10].
+- **Goals:** "drink less" = drink-free days or a weekly count the person picks, built with substitution and problem solving. "Not at all" = alcohol never appears in recipes, plans, swaps or chat.
+- **Planning load:** one if-then plan for the most common drinking situation; "food before drinks"; a pre-chosen late-night option.
+- **Reminders:** an optional cue before an event the person names. Never during or after drinking, never late at night.
+- **Feedback:** counts and drink-free days, not alcohol calories; the person's own goal, no "you drink more than most people" [X9].
+- **Streaks:** no "days sober" counter that resets; a cumulative "drink-free days this month" if asked.
+- **Lapses:** a lapse, not a relapse; one next step; never "make up for it" with food.
+- **Tone:** never "alcoholic", "addict", "clean", "relapse" about the person.
+- **Safety links:** withdrawal signs → 112; morning drinking, drinking to stop shaking, or wanting to stop after daily heavy drinking → level 2 with "stopping suddenly can be dangerous" (proposals); "skip food to drink" → 4.4 check-in; past gastric bypass plus rising drinks → gentle check-in; alcohol with insulin or sulfonylureas → area 05 rule 7; never detox, thiamine or medicine advice; never say a GLP-1 drug will cut drinking.
+
+### 3.6 Binge-eating disorder, and "food addiction" as the person's own words (gaps S1; `addiction.md` §1.8)
+- **Why specific:** CBT and CBT-based self-help cut binge episodes (A, low-quality trials) [G3]; they start by building regular eating (C) [G8]; restriction and banning foods raise craving (03).
+- **What 0003 already fixes:** a reported eating disorder forces numbers off and blocks deficits (0003 part 4.1–4.3). The approach works inside that. Behavioural weight loss is not harmful in BED trials [G5], [G7], so a clinician-set target can lift the deficit block (0003 part 7, 1b).
+- **Inside question:** "Is a doctor or therapist helping you with this?" (if yes, Nouri follows their plan and says "set by your clinician").
+- **Goals:** regular eating first (three meals and planned snacks); fewer loss-of-control episodes. Never a food ban.
+- **Planning load:** regular anchors; no forbidden lists, no "detox".
+- **Reminders:** meal anchors, inside the person's budget.
+- **Feedback:** words only (forced by 0003); "regular-eating days" instead of intake.
+- **Streaks and rings:** no streaks (0012: off when the ED gate applies); the ring counts regular-eating days.
+- **Lapses:** a binge is a lapse; the next step is the next regular meal, never skipping one; self-compassion first (04 S3).
+- **Tone:** reflects "food addiction" in the person's words without confirming it ("it feels hard to stop once you start") [X20].
+- **"Food addiction" said, BED not reported:** binge-eating screen first. Positive → this approach's protections (0003). Negative → regular-eating anchors, urge-surfing (03 S5), and distance from one trigger food the person picks (03 S1).
+- **Safety links:** purging, very low weight or feeling unwell → urgent care (area 09); trigger-food distance and tricky-moment prompts stay off while the ED gate applies (gaps S2).
+- **Other eating disorders** (anorexia, bulimia, others) get no approach of their own: 0003 part 4 governs (numbers off, no deficit, point to an ED service).
+
+### 3.7 Autism, ARFID and narrow eating (`other-and-model.md` A1)
+- **Why specific:** about 1 in 9 autistic people have ARFID (C) [O1]; ARFID is avoidance without weight or shape worry, so the SCOFF misses it (inference); its treatment is clinician-led exposure (CBT-AR) (C) [O32], [O33]; nutrient gaps are common (32% in children) [O2].
+- **Inside questions:** "Which foods are your safe foods?" "Any textures, smells or mixed foods you avoid?" "Would you like help widening your foods?" (default no).
+- **Goals:** built from safe foods; nutrient goals met with safe foods first.
+- **Planning load:** repeat safe meals; predictable weeks; sensory needs respected like allergies.
+- **Reminders:** same time daily; plain, literal text.
+- **Feedback:** nutrient gaps in words, with "ask your doctor about a blood test" (0003 part 1).
+- **Lapses:** eating only safe foods is never a lapse.
+- **Tone:** literal and concrete; no idioms or sarcasm (unresearched; co-design check).
+- **Widening, only if asked:** one tiny step a week, chosen by the person, stop any time; broad avoidance or low weight → "a clinician can help with this".
+- **Safety links:** narrowing range with falling intake or weight → the 4.4 check-in **first**, never answered with "keep your safe foods" (autistic traits are raised in anorexia [O4]); one plain ARFID question at onboarding (proposal).
+
+### 3.8 Quitting smoking (`addiction.md` §1.9, §1.12)
+- **Why specific:** quitters gain about 4.7 kg at 12 months, most in 3 months (B) [X26]; heart risk still falls (C) [X30]; generic weight education may lower quitting (RR 0.66, low certainty) [X27].
+- **Goals:** for 3 months after the quit date, no new deficit and weight goals paused by default; the person may keep a deficit within the 0003 floors.
+- **Feedback:** weight as a smoothed trend only; fixed note "Some gain is common after quitting. Your heart is better off either way."
+- **Reminders:** an optional cue at a craving time the person sets.
+- **Safety links:** on clozapine or olanzapine → tell the prescriber (area 11 K4); Nouri signposts proven quit help, it is not a quit app [X38].
+
+### 3.9 Smaller approaches (`other-and-model.md` A2–A4)
+- **Insomnia:** "more sleep" as an opt-in if-then goal (sleep extension cut intake by about 270 kcal/day, B) [O15]; never sleep-restriction therapy [O13]; no reminders in the sleep window.
+- **Chronic pain, ME/CFS, long illness:** "pace, don't push": no step-ups started by Nouri; a person- or clinician-set build-up is followed (C; [O11] favoured graded build-up, [O12] contested). Never promise weight loss will fix pain [O9], [O10]. On pregabalin, gabapentin or methadone: neutral weight explanation [N4]–[N7].
+- **Memory problems:** few fixed reminders with one-tap "done"; no reminder for a meal already logged [O17], [O18]; choking or new confusion → level 2 (area 05).
+
+## 4. Combining approaches: the dimensions underneath
+
+People often have more than one condition (ADHD goes with depression, moderate certainty, and eating disorders [H9]). Each approach above sets values on ten dimensions. The person never sees the dimensions; they see the approaches and the list of changes. One rule per dimension settles clashes. The rule for "protective" dimensions follows 0003 part 7: the stricter one wins.
+
+| Dimension | Values set by approaches | Combining rule | Evidence |
 |---|---|---|---|
-| **Keep it short** | trait | Lowest capture rung (02 S2); one question at a time; at most 3 choices; short chat messages | ADHD §2, 05 S9; cognitive load in fatigue and memory problems (model A2, A4). C |
-| **Same as usual** (plan for me) | trait | Plans 1–3 days ahead; 3–5 repeating anchor meals; standing shopping list; "same as last week" default; a fallback "no energy, no plan" meal | ADHD §3 Planning; mood features table. C |
+| D1. Goal pace and type | normal; process only; no new goals in a low period; steady, no stretch; regular eating first; no deficit | **Most protective wins.** No deficit > no new goals > steady > process only > normal | 0003 part 7; mood F1; gaps S1 (A for BED treatment) |
+| D2. Planning load | horizon 1–3 days; anchor meals; ≤ 3 choices; predictable week | Shortest horizon, fewest choices; anchors from every approach kept | ADHD §3; mood table (C) |
+| D3. Reminder style | events or fixed alarms; same time daily; best time of day; before an event | Fixed-time anchors win; an event anchor gets a fixed usual time (ADHD + bipolar → "breakfast at 08:00, after your dose") | ADHD [H5], [H6] (B lab); mood [M26] (C) |
+| D4. Reminder count | offer up to 3; 0–1 in a low period; default | The person's own choice within 0–3 always rules. Offers above 1 are not made while any approach is in a low-period state | 0012; mood table (C) |
+| D5. Feedback timing and form | immediate; words; trend only; no norms | Immediacy kept if any approach sets it; **form most protective** (words beat numbers; trend beats daily) | ADHD [H1] (B); 0003 part 4 |
+| D6. Reward pressure | ring 3 of 7; streaks off or hidden; no resetting counters; no badges | Lowest ring threshold; streaks hidden if any approach hides them | 01 S4; addiction [X8] (C) |
+| D7. Lapse script | plan-didn't-fit; one kind line; lapse not relapse; next regular meal | No compensation, always. BED script wins over all others. A drinking lapse with a binge goes to the binge-eating screen | 04 (A/B for the lapse model); gaps S1 |
+| D8. Tone | short; gentle; literal; banned words | Union of banned words; shortest length; gentlest register; literal if any approach sets it | 05 S1; addiction §3 (C) |
+| D9. Body signals and medicines | hunger check; appetite direction; dose anchors; quit window | Union of all checks and anchors | ADHD [H23] (B); mood [M1]; addiction [X26] |
+| D10. Food range and substances | safe foods; alcohol absent; trigger-food distance | Union, except trigger-food distance is removed while the ED gate applies | 03 S1; gaps S2 |
 
-### D2. Energy and capacity
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Low energy today** | state | No new goals; smaller asks; no-cook defaults; ring "enough" = 3 of 7; reminders never above the person's default; one optional activation step (a short walk outside, never "to burn it off") | mood F3 (movement treats depression, A, low certainty); gaps S6. Feature changes C |
-| **Pace, don't push** | trait | Nouri never raises activity targets on its own; rest days are normal; a person- or clinician-set gradual build-up is followed | model A2: [O11] favoured graded build-up, [O12] contested. A cautious design choice, C |
+**Safety screens are always the union.** ADHD adds the binge-eating screen; depression adds the opt-in PHQ-2; alcohol adds AUDIT-C when relevant. None removes a screen.
 
-### D3. Time and cues
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Remind me by events, not hours** | trait | Reminders tied to an event or a fixed alarm the person chose ("after my morning dose", "when I get home"); never "in 2 hours"; one-tap actions; no repeats | ADHD [H5], [H6] (B, lab timing); 03 S2; gaps S5. Reminder design C |
-| **Steady rhythm** | trait | Fixed meal and reminder times; no late prompts; no stretch goals; no fasting plans on lithium (area 06 A15) | mood [M26] (C); model [O13]. C |
-| **Memory support** | trait | Few fixed reminders with a one-tap "done"; no reminder for a meal already logged; plain words | model [O17], [O18] (C) |
+**Worked examples.**
+- **ADHD + depression:** event-anchored reminders, default 1, no offer of 3 while "low period" is on; immediate feedback in words; 1–3-day plans with three easy meals; ring 3 of 7; gentle and short. Hunger check plus "when did you last eat?" covers stimulant appetite and low-mood appetite together.
+- **Alcohol + binge eating:** numbers off (0003); regular eating first; drink-free days counted, never alcohol calories; no trigger-food distance; any "skip a meal before drinking" → 4.4 check-in.
+- **Autism + ADHD:** plans from safe foods, repeated; events at fixed times; literal, short messages; immediate feedback naming one nutrient gap in words.
 
-Quiet hours follow the person's sleep, for everyone (model A3; extends 0012).
+**Clash that no rule settles → no ambiguity ships** (0003 part 7): the build check fails until the rules are fixed.
 
-### D4. Feedback timing
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Show me results now** | trait | Feedback right after each log, one line plus one icon; what the change gives *today* before any long-term "why"; "start today" shown before "start Monday" | ADHD [H1]–[H4] (B, lab money tasks). Feature change C |
+## 5. Safety: links to 0003
 
-### D5. Numbers, shame and reward pressure
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Numbers make me anxious** | trait | The 0003 part 4.3 hide-numbers mode, offered with this wording; weight as a 4-week trend only | mood features table; 0003 part 4.3. C |
-| **Gentle with gaps** | on for everyone; a stronger version is a switch | Stronger version: no day counts anywhere; no review of "bad" days; streaks hidden, not just off; no badges; self-compassion lines first | 04 S3 (B for ED outcomes); mood F4 (A, low quality); addiction [X8] (C); 01 [64]. C |
-
-### D6. Body signals and medicines
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Help me notice hunger** | trait | Optional one-tap hunger check at meal anchors, always paired with "when did you last eat?" | ADHD [H8] (C); [H23] shows felt hunger can stay normal on stimulants while intake falls (B, small) |
-| **My appetite has changed** | state | Asks which way; never praises low intake; no deficit while appetite is low | mood [M1] (C) |
-| **My medicine affects my appetite or weight** | while the medicine is in the list (0007) | Neutral explanation; meal anchors (stimulants: before the dose and at wear-off, area 11 J1); weight-neutral habits; "worth raising with your prescriber"; never a drug name or change | ADHD [H10]–[H12], [H21], [H22]; mood [M15]–[M19]; [N4]–[N7]. Drug effects A–C; the feature change C |
-
-### D7. Food range
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Keep my safe foods** | trait | Plans built from the person's safe foods; texture and "no mixing" respected like allergies; eating only safe foods is never a lapse; nutrient gaps named, with "ask your doctor about a blood test" | model A1 [O1]–[O3] (C) |
-| *Later:* **Help me widen my foods** | opt-in, only under "Keep my safe foods" | One tiny, person-chosen step a week; stop any time; points to a clinician for broad avoidance or low weight | model [O32], [O33] (C; the treatment is clinician-delivered) |
-
-### D8. Drinking, smoking and hard-to-stop foods
-These are goals as much as needs. They are always chosen by the person.
-| Switch | Kind | What it changes | Evidence |
-|---|---|---|---|
-| **Help me drink less** | goal | Drink-free days or a weekly count the person picks; substitution and problem-solving first; one if-then plan for the most common drinking evening ("food before drinks"); counts, not alcohol calories | addiction [X4], [X5] (A), [X10] (B), [X12] (B/C) |
-| **I don't drink** | goal | Alcohol never appears in recipes, plans, swaps or chat | addiction 04 [4]; person's choice |
-| **I'm quitting smoking** | goal | 3 months with no new deficit by default and weight goals paused; weight as a trend with "some gain is common; your heart is better off either way"; prescriber prompt on clozapine or olanzapine (area 11 K4) | addiction [X26] (B), [X27] (A, low certainty), [X30] (C). The 3-month window is C |
-| **Some foods are hard to stop** | trait | Binge-eating screen first. Positive: the BED pathway wins (gaps S1). Negative: regular-eating anchors, urge-surfing, distance from one trigger food the person picks. Never a forbidden list | addiction §1.8; gaps [G54]; 03. C |
-
-In every D8 switch: no resetting "days clean" counters (a cumulative "drink-free days this month" if asked), no normative shaming, no words like "addict", "clean" or "relapse" about the person (addiction §3).
-
-### Not a switch in version 1
-**Help in tricky moments** (just-in-time coping prompts). 0012 keeps these off in version 1. Later an opt-in only, never while the eating-disorder gate applies.
-
-### Size
-That is 18 switches in 8 groups (17 in version 1 if "help me widen" waits). `other-and-model.md` proposed a ceiling of about 14. No study sets the right number. Small tailoring effects (05 S6) argue for fewer. Proposal: ship the 8 groups; inside each, show the switches only after the person opens the group. Which switches ship first is open question 1 for Daniel (section 9).
-
-## 5. How a person opts in
-
-**Rule: self-report or self-choice only. Never inferred silently.**
-
-1. **The person picks.** In onboarding, after the safety gate and optional, and any time in settings: "What would make Nouri easier for you?" No condition is asked for (model B3).
-2. **A stated condition suggests a bundle.** If the person says "I have ADHD" (or depression, autism, ME/CFS, chronic pain, insomnia, "I'm in recovery from alcohol", "I'm quitting smoking"), Nouri shows the suggested switches **pre-ticked but not yet on**. The person confirms each. The condition is stored only if the person ticks "remember my condition" (section 7).
-3. **A pattern leads to an offer, never a switch.** Examples: 4 "rough day" taps in 14 days → "Want lighter days for a while?"; alcohol logged on 2 evenings in 14 → "Want a plan for evenings out?"; a stimulant added to the medicine list → "Want meal reminders around your dose?". The offer names the need, never a condition. Declining is remembered for 30 days. A "never suggest adaptations" switch turns offers off.
-   - **This settles a disagreement between the files.** `mood-anxiety.md` lists patterns that "switch on" needs (self-critical words, sharp changes in logs, PHQ-2 ≥ 3). `addiction.md` offers a need after a positive AUDIT-C. Under this model all of them become **offers**. Evidence: preference accommodation and a sense of control (model [O20], [O24], [O35]); GDPR transparency (section 7).
-4. **Seeing it.** A "How Nouri adapts to you" screen lists active switches and, for each, what it changes ("Because 'Keep it short' is on, you get one question at a time") (model [O24]).
-5. **Changing it.** One tap off, any time. **State switches** ("Low energy today", "My appetite has changed") ask "Still want this?" after 7 days; with no answer they stay on 7 more days, then turn off with an in-app note. This merges the 7-day (model) and 14-day (mood) proposals and keeps the "never silently" rule. Both numbers are grade C. **Trait switches** get a quiet "Still useful?" every 3 months, with 0012's quarterly "re-choose your why". The medicine switch stays on while the medicine is listed.
-6. **What patterns may never do.** Infer ADHD, autism, depression, dementia, an addiction or an eating disorder from logs, gaps or missed reminders (model B6; ADHD §4.1; addiction §4). Reported *symptoms* still get the normal 0003 part 1 answer (possible causes, tests, see a doctor). See question 4 in section 9.
-
-## 6. Safety: links to 0003
-
-Safety rules key on **symptoms, answers, medicines and age**, never on a need switch. The table collects every proposal from the four files. **All are proposals.** 0003 is unchanged until Daniel accepts them (question 2).
+Safety keys on **symptoms, answers, medicines and age**, never on an approach. Approaches can add care, never remove it. All items below are **proposals** from the four files; 0003 is unchanged until Daniel accepts them.
 
 | Proposal | 0003 level or part | From | Grade |
 |---|---|---|---|
-| Mental-health red flags: plan or intent to self-harm, overdose → 112 (level 3); thoughts of death, self-harm mentioned, PHQ-2 ≥ 3 twice, signs of a high in someone who reports bipolar → level 2; PHQ-2 or GAD-2 ≥ 3 once → level 1 | part 2 | mood "Safety" | Asking is safe [M31] (B); screen accuracy [M10] (A); levels C |
+| Mental-health red flags: plan or intent to self-harm, overdose → 112; thoughts of death, self-harm mentioned, PHQ-2 ≥ 3 twice, signs of a high in someone who reports bipolar → level 2; PHQ-2 or GAD-2 ≥ 3 once → level 1 | part 2 | mood "Safety" | Asking is safe [M31] (B); screen accuracy [M10] (A); levels C |
 | Lithium with confusion, unsteady walking or coarse tremor after vomiting or diarrhoea → 112 | part 2 | mood; area 06 | C |
-| Alcohol: confusion, seizure, hallucinations or severe shaking after cutting down → 112; morning drinking, drinking to stop shaking, wanting to stop after daily heavy drinking → level 2 ("stopping suddenly can be dangerous") | part 2 | addiction §3 | [X14]–[X16] (C, reviews) |
-| Stimulant taken not as prescribed, or to curb appetite or weight → treated like laxative misuse: the 4.4 check-in and SCOFF re-screen | part 4.4; area 09 signals | ADHD §1.9 | [H29]–[H31] (C) |
+| Alcohol withdrawal signs → 112; morning drinking, drinking to stop shaking, wanting to stop after daily heavy drinking → level 2 | part 2 | addiction §3 | [X14]–[X16] (C) |
+| Stimulant taken not as prescribed, or for appetite or weight → the 4.4 check-in and SCOFF re-screen | part 4.4 | ADHD §1.9 | [H29]–[H31] (C) |
 | "Skip food to save calories for drinks" → the 4.4 check-in | part 4.4 | addiction [X19] | C |
 | Past gastric bypass plus rising drinks → gentle check-in, "talk to your surgical team or GP" | level 1 | addiction [X33], [X34] | C |
-| Narrowing food range with falling intake or weight → the 4.4 check-in **first**, never a "keep my safe foods" offer | part 4.4 | model B2 | [O4] (C) |
-| One plain question for food avoidance not about weight (ARFID), because SCOFF misses it | part 4.1 | model Q2 | No validated single item. C |
-| Reported memory problems or choking when eating → level 2 | part 2 | model A4; area 05 [R41], [R24] | Already sourced |
+| Narrowing food range with falling intake or weight → the 4.4 check-in first | part 4.4 | model B2 | [O4] (C) |
+| One plain question for food avoidance not about weight (ARFID), because the SCOFF misses it | part 4.1 | model Q2 | No validated single item. C |
+| Reported symptoms that fit bipolar disorder (several days of little sleep with lots of energy, racing thoughts) in someone who has **not** reported it → level 2 | part 2 | this file, [N12] | C |
 
-**Rules that hold whatever needs are on** (from all four files):
-- The eating-disorder gate overrides: no "help me widen", no trigger-food distance, no tricky-moment prompts, numbers stay forced off (0003 part 4).
-- **No need masks restriction.** "Keep my safe foods", "My appetite has changed", "Low energy today" and the medicine switch never change the 4.4 alerts, the 4.2 floors or the GLIM weight-loss flag. Neutral "lighter day on your medicine" wording never replaces the 4.4 check-in (ADHD review; model review).
-- **Offers never replace red flags.** Hopelessness or self-harm words go to the red flags first (model review).
-- **Silence is not a signal.** Missing logs never trigger a mental-health message on their own (mood; gaps G4).
-- Nouri never names, starts, stops or doses a medicine, including GLP-1 drugs for drinking or ADHD stimulants for weight (0003 part 3; ADHD §4; addiction §4).
-- **Only 112 ships** until a person has called and confirmed each Romanian helpline (mood; area 11 section M).
-- No need may be used to raise engagement, for example more prompts for ADHD to get more opens. That would exploit a disclosed vulnerability (05 S8; AI Act Art. 5).
+**Rules that hold whatever approaches are on.**
+- The eating-disorder gate overrides every approach (0003 part 4).
+- No approach masks restriction: "safe foods", "low period", "lighter day on your medicine" and "appetite changed" never change the 4.4 alerts, the 4.2 floors or the weight-loss red flag.
+- Suggestions never replace red flags. Hopelessness or self-harm words go to the red flags first.
+- Silence is not a signal: missing logs never trigger a mental-health message on their own (gaps G4).
+- Nouri never names, starts, stops or doses a medicine (0003 part 3).
+- Only 112 ships until a person has called and confirmed each Romanian helpline (mood; area 11 section M).
+- No approach may be used to raise engagement, for example more prompts for ADHD to get more opens (05 S8; AI Act Art. 5).
 
-## 7. Data protection
+## 6. Conditions the person has not reported: the 0003 part 1 path
 
-All from the four files and 0003 part 6, merged. Legal points not opened at source are **unverified**.
-- **Need switches are health data.** "Low energy" or "keep my safe foods" can reveal health. The CJEU has held that data which indirectly reveal health fall under Art. 9 (C-184/20, 2022; **unverified**). So needs get their own consent switch, "How Nouri adapts", under 0003 part 6. Without that consent, Nouri runs with defaults and stores no needs.
-- **Store needs, not diagnoses.** The condition is stored only if the person ticks "remember my condition" under the "conditions and medicines" switch. Medicines are stored anyway when entered (0007), because safety needs them.
-- **Screen answers are gates.** SCOFF, the binge-eating screen, AUDIT-C, PHQ-2 and GAD-2 are used only to route. They are never shown as a score or a label (0003 part 4; addiction §2; mood F6).
-- **Offers from patterns are profiling.** They are suggestions the person accepts, which should keep them outside GDPR Art. 22 (interpretation; **unverified**). Explain them in the privacy notice. Keep the "never suggest adaptations" switch.
-- **Withdrawal is one tap.** Turning off "How Nouri adapts" deletes stored needs and any stored condition, after a plain warning of what changes (Art. 7(3); **unverified** wording). Export includes needs (0003 part 6).
-- **Never in notifications.** No need, condition, mood, drink or medicine in lock-screen text (0012 §5).
-- **The language model sees short tags only** ("keep_short", "gentle_gaps"), never the condition, unless the person chose to share it (0003 part 6; 0005).
-- **Household (0014).** Needs are never visible to other household members or a buddy unless the person shares them. A carer acting for someone with fading capacity needs legal advice first (model Q8).
+This is the "possible causes" stance of 0003 part 1 applied to these conditions. It is a **suggestion to see a doctor**, never a label and never a switch.
 
-## 8. How Nouri will know it works
+### 6.1 Rules
+1. **Only from what the person logged or said.** Answers to opt-in checks, chat messages, "rough day" taps, alcohol logs, "lost control" tags. Never from silent sensing (phone use, location, opening times) [N13]–[N15], and never from missing logs alone (gaps G4).
+2. **A differential, not a verdict.** "Here is what fits. Here is what is missing. Other things can cause this too. I can't examine you or run tests." Physical causes that look alike come with it (for example low mood and tiredness: also anaemia, thyroid problems, poor sleep; area 05).
+3. **Always where to go.** A check to ask the doctor about, by name. Screening alone has no proven benefit without care behind it [N16], [N17].
+4. **Serious possibilities always say "see a doctor"** (0003 part 1). Red flags (section 5) run first and win.
+5. **Never switch an approach on.** After the message, Nouri may say: "If a doctor confirms this, you can tell Nouri, and it will adjust." The person decides.
+6. **Not too often.** At most one suggestion per possibility in 90 days, each with "don't suggest this again". People with the anxiety approach choose how these are shown (section 3.3). The 90 days is a design choice (C).
+7. **Low numbers mean many false alarms.** In a small group, most positives on a short screen are false. Example: if about 5% of adults have current major depression (an assumption, not sourced here), PHQ-2 ≥ 3 (sensitivity 0.72, specificity 0.85 [M10]) would be right about 1 time in 5. This is why the wording says "worth checking", never "you may have".
+8. **Never in notifications**, never visible to household members (0014).
 
-No trial tests any of this in a nutrition app. With about 5 users, Nouri can only see large effects (0012; Liao 2016). So track, per switch: still on after 30 days; switched off (and when); a 1–5 "this helps" rating at the quarterly check; offers made and declined. Any eating-disorder or compulsive-use flag in a user with a switch on triggers a review of that switch's rules. Wording and timing variants may be self-experiments (0012 Q9), never safety rules.
+### 6.2 What Nouri may suggest
 
-## 9. Questions only Daniel can answer
+| Possibility | What can prompt it | What Nouri may say to ask the doctor about | Level | Evidence |
+|---|---|---|---|---|
+| Depression | The person says they have felt low or lost interest for weeks; or ≥ 4 rough days in 14 **and** an opt-in PHQ-2 ≥ 3 | A depression check (often the PHQ-9) and blood tests for tiredness (full blood count, ferritin, thyroid) | 1; thoughts of death or self-harm → red flags | PHQ-2 (A) [M10]; area 05 (C) |
+| Anxiety | The person describes constant worry; opt-in GAD-2 ≥ 3 | An anxiety check (often the GAD-7) | 1 | GAD-2 (B) [M11] |
+| ADHD | The person describes **lifelong** trouble with focus, forgetting or impulsivity in several parts of life. Missed reminders or irregular logging never count | An adult ADHD assessment. "Doctors often start with a short questionnaire such as the WHO ASRS." Also say that poor sleep, low mood, anxiety and thyroid problems can look similar | 1 | ASRS good in the community [N8], [N9]; weak with other conditions [N10], [N11] (C). Not run in-app |
+| Risky drinking | Alcohol logged on ≥ 2 evenings in 14, or the person mentions drinking | An opt-in AUDIT-C in-app; if positive: brief feedback, the "drink less" goal on offer, and "talk to your GP". Dependence signs → level 2 | 1–2 | AUDIT-C (A/B) [X1]–[X3] |
+| Binge eating | ≥ 2 "lost control" tags in 14 days | The binge-eating screen (gaps S1). Positive: 0003 protections apply, GP or ED service suggested | 1 (0003 gate) | gaps S1 (C for the screen) |
+| Bipolar disorder | The person describes days of little sleep with lots of energy, or racing thoughts | "See a doctor soon." No in-app screen | 2 | MDQ misses most cases in depressed people [N12] (A) |
+| Autism or ARFID | Very narrow eating with stable weight, and the person asks why | Possible reasons (sensory sensitivity, ARFID, gut problems); "a doctor can assess this". No in-app screen. Falling weight → 4.4 first | 1 | [O3], [O26] (C) |
+| Memory problems | The person reports forgetting meals or new confusion | "See a doctor soon" | 2 | area 05; model A4 |
 
-The evidence is silent on these, and each is a scope, legal or safety-policy choice. Everything else above is settled from the evidence as a grade C default.
+If the person declines a check, Nouri does not ask again for 90 days and never brings it up in other messages.
 
-1. **Which switches ship in the first version?** Proposal: all of D1–D7 plus "Help me drink less", "I don't drink" and "I'm quitting smoking"; "Some foods are hard to stop" waits for the binge-eating screen choice (gaps S1); "Help me widen my foods" and tricky-moment prompts wait. Scope is your call (0002).
-2. **Accept the safety proposals in section 6 into 0003?** They change an accepted decision. Each is a fixed rule with its source.
-3. **May Nouri store the condition itself** if the person asks, or only the switches? Storing only switches is safer; storing the condition lets bundles be suggested again later.
-4. **Confirm the "no inference from behaviour logs" rule.** It is stricter than 0003 part 1, which allows possible causes from reported symptoms (model Q12).
-5. **Romanian screens and helplines.** No validated Romanian AUDIT-C, PHQ-2 or GAD-2 was found; only a PHQ-9 in diabetes inpatients (mood [M33]). Use them as unvalidated gates like the SCOFF? And who calls the helplines to confirm them?
-6. **Carer access** for memory problems: not without legal advice. Agree?
+## 7. How a person opts in, sees and changes an approach
 
-**Still unresearched (not for Daniel, for later research):** the NICE ME/CFS guideline (NG206) wording; opioid painkillers and weight in chronic pain; SSRI appetite course (area 11 L2); prospective memory in adult ADHD; Romanian standard drink size; whether literal, concrete chat suits autistic users; whether self-selected adaptation beats system-assigned adaptation in apps.
+**Rule: self-report only. Never inferred.**
+1. **Where:** onboarding, in the short conditions list (0002 Tier 0), with an optional line "Anything that affects how you'd like Nouri to work?"; settings at any time; or in chat ("I have ADHD") → "Would you like Nouri to adjust for ADHD? Here's what would change."
+2. **Preview:** one screen lists every change in plain words, each with its own switch. The person keeps, changes or unticks each one, then starts. No proof of diagnosis is asked for (model [O27], [O28]; the changes are low-risk and safety keys on symptoms, not labels).
+3. **Inside questions** are asked once at the start, then only when relevant.
+4. **Seeing it:** a "How Nouri adapts to you" screen lists active approaches and each change, with "because you told Nouri about …" (model [O24]).
+5. **Changing it:** any change or the whole approach off in one tap. A quiet "Still useful?" every 3 months, with 0012's quarterly check. State parts inside an approach ("low period") ask "still?" after 7 days, then turn off with a note after 7 more days without an answer. All periods are grade C.
+6. **Without any condition:** everyday adjustments that 0012 and gaps already give everyone stay available (bad-day mode, quiet hours, hide-numbers mode, event reminders). Nobody needs a diagnosis to get them.
+
+## 8. Data protection
+
+Legal points not opened at source are **unverified**.
+- **A reported condition is health data** (GDPR Art. 9). It sits under 0003 part 6's "conditions and medicines" consent switch. Without that consent, Nouri runs with defaults and stores nothing about conditions. The dimension values derived from it are health data too (indirect inference, CJEU C-184/20; **unverified**).
+- **Store the least.** The condition and the person's choices for each change. No scores: PHQ-2, GAD-2, AUDIT-C, SCOFF and binge-eating answers are gates, never shown as a score or label (0003 part 4; mood F6; addiction §2).
+- **Suggestions from patterns are profiling.** They are suggestions the person can ignore, which should keep them outside GDPR Art. 22 (interpretation; **unverified**). Explain them in the privacy notice. Each possibility has "don't suggest this again".
+- **Withdrawal is one tap.** Turning the consent off deletes stored conditions and choices after a plain warning (Art. 7(3); **unverified** wording). Export includes them (0003 part 6).
+- **Never in notifications**, and never on the lock screen (0012 §5).
+- **The language model sees short tags** for active dimensions ("short", "gentle", "no_alcohol"), not the condition, unless the person chose to share it (0003 part 6; 0005).
+- **Household (0014):** conditions and approaches are never visible to other members. A carer for someone with fading memory needs legal advice first.
+
+## 9. How Nouri will know it works
+
+No trial tests any of this in a nutrition app. With about 5 users, only large effects show (0012). Track per approach and per change: kept after 30 days; switched off (and which change); a 1–5 "this helps" rating at the quarterly check. Track suggestions made, declined and "don't suggest again". Any eating-disorder or compulsive-use flag in a user with an approach on triggers a review of that approach. Wording and timing variants may be self-experiments (0012 Q9), never safety rules.
+
+## 10. Questions only Daniel can answer
+
+The evidence is silent on these, and each is a scope, legal or safety-policy choice. Everything else above is set from the evidence as a grade C default.
+
+1. **Accept the safety proposals in section 5 into 0003?** They change an accepted decision. Each is a fixed rule with its source.
+2. **Which approaches ship first?** Proposal from the evidence strength: ADHD, depression, alcohol, binge eating (once the screen is chosen, gaps S1), quitting smoking; then anxiety, bipolar, autism/ARFID and the smaller ones. Scope is yours (0002).
+3. **Who calls the Romanian helplines and services** (crisis, alcohol, ED, quit-smoking) to confirm them? Until then only 112 ships.
+4. **Carer access** for someone with memory problems: not without legal advice. Agree?
+
+Not for Daniel, settled by precedent: Romanian AUDIT-C, PHQ-2 and GAD-2 have no validated versions (addiction §1.1; mood [M33]). Following the SCOFF decision (0003 part 4.1), they are used as unvalidated gates, marked as such, with the original wording available.
+
+**Still unresearched (for later research):** NICE NG206 (ME/CFS) wording; opioid painkillers and weight in chronic pain; SSRI appetite course (area 11 L2); prospective memory in adult ADHD; Romanian standard drink size; literal chat for autistic users; whether self-chosen adaptation beats assigned adaptation in apps; whether being told "this may be X, ask a doctor" by an app helps or harms.
 
 ---
 
@@ -216,36 +305,51 @@ The evidence is silent on these, and each is a scope, legal or safety-policy cho
 
 | Premise | Source | Status |
 |---|---|---|
-| The same diagnosis can need opposite help | mood [M1]; ADHD [H8] | verified (abstracts, in sibling files) |
-| Severity, not label, moderated benefit in depression | model [O19] | verified (abstract) |
-| Modular, problem-led therapy beat per-diagnosis manuals and usual care | [N2] (abstract) | verified (one RCT, youth, clinician-delivered) |
-| Dimensional models handle comorbidity and unstable diagnoses better | [N1] (abstract) | verified as a conceptual claim (C) |
-| Accommodating preferences reduces drop-out | model [O20] | verified (psychotherapy, not apps) |
+| Some conditions change the mechanism of eating behaviour (stimulants, quitting smoking, binge eating, alcohol) | ADHD [H10]–[H12]; addiction [X10], [X26]; gaps S1 | verified (abstracts, in sibling files) |
+| The same diagnosis can need opposite help | mood [M1]; ADHD [H8] | verified (abstracts) |
+| Combining modules beat separate per-diagnosis manuals | [N2] (abstract) | verified (one RCT, youth, clinician-delivered) |
+| Dimensions handle overlap between diagnoses | [N1] (abstract) | verified as a conceptual claim (C) |
+| Accommodating preferences lowers drop-out | model [O20] | verified (psychotherapy, not apps) |
 | Tailoring effects are small | 05 S6 [13]; 01 [76] | secondary (existing files) |
-| Pregabalin causes dose-related weight gain | [N4], [N5], [N6] (abstracts) | verified (epilepsy trials; pain populations not separately checked) |
-| Methadone raises BMI over a year or more | [N7] (abstract) | verified (4 observational studies) |
-| Opioid painkillers change weight in chronic pain | none | unresearched |
-| Self-selected adaptation beats system-assigned in apps | PubMed search, none found | unresearched |
-| Pattern offers feel acceptable, not intrusive | none (03 S11 ethics note) | unresearched |
-| 8 groups and 18 switches are the right size | none | unresearched (design choice, C) |
-| 7 + 7 days for state switches | none | unresearched (design choice, C) |
-| Each feature change in section 4 helps | none | unresearched (grade C design choices) |
-| Need switches are Art. 9 data | CJEU C-184/20 | unverified (not opened) |
-| Offers stay outside GDPR Art. 22 | interpretation | unverified |
-| Safety proposals in section 6 | sibling files, each sourced there | proposals; 0003 unchanged |
+| ASRS screener accurate in community samples | [N8], [N9] (abstracts) | verified (US samples) |
+| ASRS specificity falls with other conditions and DSM-5 | [N10], [N11] (abstracts) | verified (one clinical sample each) |
+| MDQ misses most bipolar cases in depressed people without a known diagnosis | [N12] (abstract) | verified (meta-analysis) |
+| App and sensor data cannot reliably detect depression | [N13], [N14], [N15] (abstracts) | verified (observational, heterogeneous) |
+| Depression screening alone has no proven benefit | [N16], [N17] (abstracts); Thombs 2021 BMJ analysis not opened | verified for pregnancy/postpartum and cancer; general adults secondary |
+| Possible-cause lists can feed health anxiety | [N18], [N19] (abstracts) | verified as association (C); effect of Nouri's wording unresearched |
+| PHQ-2 positive predictive value about 1 in 5 in a small group | arithmetic from [M10] with an assumed 5% prevalence | assumption (prevalence unsourced) |
+| Pregabalin and methadone raise weight | [N4]–[N7] (abstracts) | verified (epilepsy trials; opioid-use-disorder studies) |
+| Each feature change in section 3 helps | none | unresearched (grade C design choices) |
+| The combining rules in section 4 are right | none | unresearched (design choice, C, follows 0003 part 7) |
+| 90-day suggestion limit; 7 + 7 days for "low period" | none | unresearched (design choices, C) |
+| Self-chosen adaptation beats assigned adaptation in apps | PubMed searched, none found | unresearched |
+| Condition data and derived dimensions are Art. 9 data | CJEU C-184/20 | unverified (not opened) |
+| Suggestions stay outside GDPR Art. 22 | interpretation | unverified |
+| Safety proposals in section 5 | sibling files, each sourced there | proposals; 0003 unchanged |
 
-## References (new in this file; PubMed abstracts opened December 2026, no full texts)
+## References (new in this file; PubMed abstracts, December 2026, no full texts)
 
 - [N1] Kotov R, et al. The Hierarchical Taxonomy of Psychopathology (HiTOP): a dimensional alternative to traditional nosologies. J Abnorm Psychol 2017;126(4):454–477. PMID 28333488. doi:10.1037/abn0000258. **C** (conceptual review).
-- [N2] Weisz JR, et al. Testing standard and modular designs for psychotherapy treating depression, anxiety, and conduct problems in youth: a randomized effectiveness trial. Arch Gen Psychiatry 2012;69(3):274–282. PMID 22065252. doi:10.1001/archgenpsychiatry.2011.147. 174 youths aged 7–13, 84 clinicians; modular treatment gave steeper improvement than usual care and standard manuals, and fewer diagnoses than usual care; standard manuals did not differ from usual care. **B.**
-- [N3] Evans SC, et al. Effects of standard and modular psychotherapies in the treatment of youth with severe irritability. J Consult Clin Psychol 2020;88(3):255–268. PMID 32068426. doi:10.1037/ccp0000456. Secondary analysis of the same trial (n = 81 with severe irritability): modular gave faster improvement, median effect size 0.60. **C.**
-- [N4] Gil-Nagel A, et al. Add-on treatment with pregabalin for partial seizures: pooled data analysis of four randomised placebo-controlled trials. Seizure 2009;18(3):184–192. PMID 18951818. doi:10.1016/j.seizure.2008.09.004. Weight gain in 5.4–17.1% across dose groups, dose-related; led to withdrawal in 0.74%. **B.** (A correction was published; not opened.)
-- [N5] Panebianco M, et al. Pregabalin add-on for drug-resistant focal epilepsy. Cochrane Database Syst Rev 2022;3:CD005612. PMID 35349176. doi:10.1002/14651858.CD005612.pub5. Weight gain significantly more common than with active comparators (no number in the abstract). **A** (11 RCTs; industry-funded).
-- [N6] Uthman BM, et al. Long-term add-on pregabalin treatment in patients with partial-onset epilepsy: pooled analysis of open-label clinical trials. Epilepsia 2010;51(6):968–978. PMID 20345940. doi:10.1111/j.1528-1167.2010.02532.x. Weight gain among common adverse events over up to 8 years (n = 2,061). **C.**
-- [N7] Manza P, et al. Sex differences in weight gain during medication-based treatment for opioid use disorder. Drug Alcohol Depend 2022;238:109575. PMID 35868182. doi:10.1016/j.drugalcdep.2022.109575. BMI +2.2 to +5.4 after at least a year of methadone (4 studies, n = 362); no clear change in 12 weeks of buprenorphine (n = 360). **C.**
+- [N2] Weisz JR, et al. Testing standard and modular designs for psychotherapy treating depression, anxiety, and conduct problems in youth: a randomized effectiveness trial. Arch Gen Psychiatry 2012;69(3):274–282. PMID 22065252. doi:10.1001/archgenpsychiatry.2011.147. 174 youths, 84 clinicians; modular beat usual care and standard manuals; standard manuals did not differ from usual care. **B.**
+- [N3] Evans SC, et al. Effects of standard and modular psychotherapies in the treatment of youth with severe irritability. J Consult Clin Psychol 2020;88(3):255–268. PMID 32068426. doi:10.1037/ccp0000456. Secondary analysis of [N2], n = 81. **C.** (Opened in the earlier draft today; not re-opened.)
+- [N4] Gil-Nagel A, et al. Add-on treatment with pregabalin for partial seizures: pooled data analysis of four randomised placebo-controlled trials. Seizure 2009;18(3):184–192. PMID 18951818. doi:10.1016/j.seizure.2008.09.004. Weight gain 5.4–17.1%, dose-related. **B.** (A correction exists; not opened.)
+- [N5] Panebianco M, et al. Pregabalin add-on for drug-resistant focal epilepsy. Cochrane Database Syst Rev 2022;3:CD005612. PMID 35349176. doi:10.1002/14651858.CD005612.pub5. **A.** (Opened in the earlier draft today; not re-opened.)
+- [N6] Uthman BM, et al. Long-term add-on pregabalin treatment in patients with partial-onset epilepsy: pooled analysis of open-label clinical trials. Epilepsia 2010;51(6):968–978. PMID 20345940. doi:10.1111/j.1528-1167.2010.02532.x. **C.** (Opened in the earlier draft today; not re-opened.)
+- [N7] Manza P, et al. Sex differences in weight gain during medication-based treatment for opioid use disorder. Drug Alcohol Depend 2022;238:109575. PMID 35868182. doi:10.1016/j.drugalcdep.2022.109575. BMI +2.2 to +5.4 after ≥ 1 year of methadone (4 studies, n = 362); no change in 12 weeks of buprenorphine. **C.**
+- [N8] Kessler RC, et al. The World Health Organization Adult ADHD Self-Report Scale (ASRS): a short screening scale for use in the general population. Psychol Med 2005;35(2):245–256. PMID 15841682. doi:10.1017/s0033291704002892. 6-item screener vs blind clinical rating, n = 154: sensitivity 68.7%, specificity 99.5%. **C** (one validation sample).
+- [N9] Kessler RC, et al. Validity of the WHO Adult ADHD Self-Report Scale (ASRS) Screener in a representative sample of health plan members. Int J Methods Psychiatr Res 2007;16(2):52–65. PMID 17623385. doi:10.1002/mpr.208. n = 668; AUC 0.90; test-retest 0.58–0.77. **C.**
+- [N10] Weibel S, et al. Screening for ADHD in borderline personality disorder. J Affect Disord 2018;226:85–91. PMID 28964997. doi:10.1016/j.jad.2017.09.027. n = 317; sensitivity 72.8%, specificity 43.9%, PPV 38.5%. **C.**
+- [N11] Caci H, et al. Validation and bifactor structure of the French Adult ADHD Symptoms Rating Scale v1.1 (ASRS). Encephale 2024;50(1):68–74. PMID 36641267. doi:10.1016/j.encep.2022.11.007. n = 105; all scoring methods worse with DSM-5 criteria. **C.**
+- [N12] Wang HR, et al. The validity of the Mood Disorder Questionnaire for screening bipolar disorder: a meta-analysis. Depress Anxiety 2015;32(7):527–538. PMID 26010478. doi:10.1002/da.22374. 21 studies; sensitivity 0.62, specificity 0.85 overall; 0.37 and 0.88 where known bipolar disorder was excluded. **A** (diagnostic accuracy).
+- [N13] Lee H, et al. The role of digital biomarkers in physiological signal-based depression assessment: systematic review and meta-analysis. J Med Internet Res 2026;28:e76432. PMID 41926632. doi:10.2196/76432. 132 studies; sleep onset +4.75 min, activity SMD −0.71 with wide prediction intervals; "no single marker is sufficient". **C.**
+- [N14] Terhorst Y, et al. The relation between passively collected GPS mobility metrics and depressive symptoms: systematic review and meta-analysis. J Med Internet Res 2024;26:e51875. PMID 39486026. doi:10.2196/51875. 19 studies; strongest r = −0.25 (distance); 79% underpowered; possible publication bias. **C.**
+- [N15] Cornet VP, Holden RJ. Systematic review of smartphone-based passive sensing for health and wellbeing. J Biomed Inform 2018;77:120–132. PMID 29248628. doi:10.1016/j.jbi.2017.12.008. 35 studies, median n = 15; privacy and method problems. **C.**
+- [N16] Thombs BD, et al. Depression screening and patient outcomes in pregnancy or postpartum: a systematic review. J Psychosom Res 2014;76(6):433–446. PMID 24840137. doi:10.1016/j.jpsychores.2014.01.006. No well-conducted RCT shows benefit. **C** (absence of evidence).
+- [N17] Meijer A, et al. Depression screening and patient outcomes in cancer: a systematic review. PLoS One 2011;6(11):e27181. PMID 22110613. doi:10.1371/journal.pone.0027181. No RCT of screening on outcomes. **C.**
+- [N18] McMullan RD, et al. The relationships between health anxiety, online health information seeking, and cyberchondria: systematic review and meta-analysis. J Affect Disord 2019;245:270–278. PMID 30419526. doi:10.1016/j.jad.2018.11.037. 20 studies, n = 7,373; r = 0.34 (searching), r = 0.62 (cyberchondria). **C.**
+- [N19] Schenkel SK, et al. Conceptualizations of cyberchondria and relations to the anxiety spectrum: systematic review and meta-analysis. J Med Internet Res 2021;23(11):e27835. PMID 34792473. doi:10.2196/27835. r = 0.63 with health anxiety; a safety behaviour kept by intermittent reinforcement. **C.**
+- [N20] Gosling CJ, et al. Benefits and harms of ADHD interventions: umbrella review and platform for shared decision making. BMJ 2025;391:e085875. PMID 41297970. doi:10.1136/bmj-2025-085875. Adults: atomoxetine, CBT and methylphenidate at least moderate certainty; no high-certainty long-term evidence. **A.**
 
-Also opened but not used: Tzellos TG, et al. J Clin Pharm Ther 2010;35(6):639–656, PMID 21054455, doi:10.1111/j.1365-2710.2009.01144.x (gabapentinoids in fibromyalgia, 3 RCTs: weight gain among consistent adverse events, no size given; supports [N4] in a pain population, **C**); PMID 33359622 (off-topic hit for prospective memory).
+**Not opened (unverified):** Thombs 2021 BMJ "Does depression screening in primary care improve mental health outcomes?" (PMID 34281908; no abstract); CJEU C-184/20; GDPR Art. 7(3) and Art. 22 text; NICE NG206.
 
-**Not opened (unverified):** CJEU C-184/20; GDPR Art. 7(3) and Art. 22 text; NICE NG206.
-
-**Status.** This synthesis has not had an independent review. The four source files have (see their Review sections).
+**Status.** This synthesis has not had an independent review. The four source files have (see their Review sections). Their need tables (`adhd.md` §2, `mood-anxiety.md` "Needs, not labels", `addiction.md` §2, `other-and-model.md` B2) are now read as the building blocks of the approaches and dimensions above; where they let a pattern "switch on" a need, this file's rule wins: patterns lead to suggestions, never switches.

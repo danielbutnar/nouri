@@ -1,7 +1,8 @@
 // Taps every control on the plan, plan length, swap, recipe and cooking
 // screens and checks what each one changes.
 import 'package:engine/engine.dart';
-import 'package:flutter/semantics.dart';
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -163,7 +164,10 @@ void main() {
       await pumpRoute(tester, Routes.plan);
       await _tap(tester, find.bySemanticsLabel('Swap breakfast'));
       await _tap(tester, find.text('Omletă cu legume'));
+      expect(find.text('Omletă cu legume'), findsOneWidget);
 
+      await tester.drag(find.text('Omletă cu legume'), const Offset(0, 600));
+      await tester.pumpAndSettle();
       await _tap(tester, find.text('· Change'));
       await _tap(tester, find.bySemanticsLabel('14 days'));
       await _tap(tester, find.text('Mon 21'));
@@ -183,8 +187,11 @@ void main() {
       expect(find.bySemanticsLabel(RegExp(r', (fixed|draft)$')), findsNWidgets(14));
       expect(find.bySemanticsLabel('Wed 23 Dec, fixed'), findsOneWidget);
       expect(find.bySemanticsLabel('Thu 24 Dec, draft'), findsOneWidget);
+      expect(find.text('Omletă cu legume'), findsNothing); // Mon 21 breakfast from the rotation again.
 
-      // The strip scrolls to the last day.
+      // The strip scrolls sideways to the last day.
+      await tester.drag(find.bySemanticsLabel('Mon 21 Dec, fixed'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
       await _tap(tester, find.bySemanticsLabel('Sun 3 Jan, draft'));
       expect(_section('Sun 3 Jan'), findsOneWidget);
     });

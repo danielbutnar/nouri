@@ -1,71 +1,78 @@
-# 0015. Adapting Nouri to a person's needs (not to diagnoses)
+# 0015. Adapting Nouri to a condition the person reports
 
-- **Status:** Proposed (drafted 2026-12-16). Not accepted: nothing is built on it yet.
-- **Depends on:** 0003 (safety boundary), 0005 (rule engine decides, the model speaks), 0007 (medicine list), 0009 (storage), 0012 (behaviour change), 0014 (household), research/behaviour/conditions/ (README plus four condition files)
+- **Status:** Proposed (drafted 2026-12-16, revised the same day after Daniel's clarification). Not accepted: nothing is built on it yet.
+- **Depends on:** 0002 (scope, onboarding), 0003 (safety boundary, especially part 1), 0005 (rule engine decides, the model speaks), 0007 (medicine list), 0009 (storage), 0012 (behaviour change), 0014 (household), research/behaviour/conditions/ (README plus four condition files)
 
 ## What we are deciding
-Daniel (2026-12-16): some conditions change how the app should behave, because the behaviour science differs (ADHD, depression, addiction to fast food or alcohol). He does not want hard-coded categories; ideally a needs-based adaptation. This record decides how Nouri adapts, who switches it on, how safety stays intact, and how the data is handled.
+Daniel (2026-12-16): some conditions change how the app should behave, because the behaviour science differs (ADHD, depression, addiction to fast food or alcohol). No hard-coded categories. Clarified the same day: "there is a difference between diagnosing somebody and adapting for their specific needs." Nouri never diagnoses. If a person reports an existing diagnosis, Nouri switches to the structural approach the evidence supports for that condition, so the person keeps their goals. When answers or logs fit a condition the person has not reported, Nouri may suggest a check with a doctor, as 0003 part 1 allows. This record decides how approaches are chosen, combined, kept safe and stored.
 
 ## What matters (criteria)
-1. **Safety first** (0003): no adaptation may weaken a red flag, the eating-disorder gate, the calorie floors or the 4.4 alerts.
-2. **Behaviour evidence** (ground rule, docs/decisions/README.md): adapt where the science shows people differ, and say plainly where it is only a design choice.
-3. **The person stays in control**: nothing switched on or off silently; no label put on anyone.
-4. **Privacy**: adaptation data is health data (GDPR Art. 9); collect the least.
-5. **Small and testable**: tailoring effects are small, and Nouri has about 5 users.
+1. **Safety first** (0003): no approach may weaken a red flag, the eating-disorder gate, the calorie floors or the 4.4 alerts.
+2. **Behaviour evidence** (ground rule, docs/decisions/README.md): change structure where the science shows the condition changes the mechanism; say plainly where a change is only a design choice.
+3. **The person stays in control:** self-report only; every change visible and changeable; no label put on anyone.
+4. **Goals stay:** an approach changes how Nouri helps, not whether the person can pursue their goal (only 0003 can block a goal).
+5. **Privacy:** a condition is health data (GDPR Art. 9); collect the least.
+6. **Small and testable:** tailoring effects are small, and Nouri has about 5 users.
 
 ## Premises (what this rests on)
 | Premise | Source | Status |
 |---|---|---|
-| The same diagnosis can need opposite help (depression: 45% eat less, 16% eat more; ADHD: binge and restrictive eating) | research/behaviour/conditions/mood-anxiety.md [M1]; adhd.md [H8] | verified (abstracts; C) |
-| Severity, not the label, decided who needed guided help in depression | other-and-model.md [O19] (Karyotaki 2021, PMID 33471111) | verified (abstract; A) |
-| A modular, problem-led therapy beat per-diagnosis manuals and usual care | conditions/README.md [N2] (Weisz 2012, PMID 22065252) | verified (abstract; B, one RCT in youth, clinician-delivered) |
-| Dimensional models handle comorbidity and unstable diagnoses better than categories | conditions/README.md [N1] (Kotov 2017, PMID 28333488) | verified (abstract; C, conceptual) |
-| Accommodating people's preferences lowers drop-out (OR 1.79) and improves outcomes (d 0.28) | other-and-model.md [O20] (Swift 2018, PMID 30091140) | verified (abstract; A, psychotherapy not apps) |
+| Some conditions change the mechanism: stimulants cut daytime appetite (children RR 3.66; adults RR 1.77); quitters gain about 4.7 kg in a year; reduction goals are as good as abstinence goals for alcohol; binge eating is treated by building regular eating | conditions/adhd.md [H10], [H12]; addiction.md [X26], [X10]; behaviour/gaps.md S1 [G3] | verified (abstracts; A–B) |
+| The same diagnosis can need opposite help (depression: 45% eat less, 16% eat more) | mood-anxiety.md [M1]; adhd.md [H8] | verified (abstracts; C) |
+| Combining evidence-based modules beat separate per-diagnosis manuals and usual care | conditions/README.md [N2] (Weisz 2012, PMID 22065252) | verified (abstract; B, one RCT, youth, clinician-delivered) |
+| Dimensional models handle overlap between diagnoses better than categories | conditions/README.md [N1] (Kotov 2017, PMID 28333488) | verified (abstract; C) |
+| Accommodating people's preferences lowers drop-out (OR 1.79) and improves outcomes (d 0.28) | other-and-model.md [O20] (PMID 30091140) | verified (abstract; A, psychotherapy not apps) |
 | Tailoring adds only a small effect (r = 0.074); LLM style-tailoring added nothing | behaviour/05 S6 [13]; 01 [76] | secondary (existing files) |
-| Self-report screens for autism or ADHD do poorly in real settings | other-and-model.md [O25], [O26] | verified (abstracts; C) |
-| Explanations of a recommendation give users a sense of control | other-and-model.md [O24] | verified (abstract; C, one study) |
-| Mechanisms behind specific needs: delay discounting and time perception in ADHD (B); stimulant appetite loss (A/B); smoking-quit weight gain (B); reduction goals valid for alcohol (B); pregabalin and methadone weight gain (A–C) | adhd.md [H1]–[H6], [H10]–[H12]; addiction.md [X10], [X26]; conditions/README.md [N4]–[N7] | verified (abstracts) |
-| Each specific feature change (e.g. 3-of-7 ring under "low energy", event reminders, 3-month quit window) helps | none | unresearched (grade C design choices) |
-| 8 groups and 18 switches is the right size; 7 + 7 days for state switches | none | unresearched (design choices) |
-| Self-chosen adaptation beats system-assigned adaptation in apps | PubMed searched 2026-12-16, nothing found | unresearched |
-| Need switches are GDPR Art. 9 data (indirect inference, CJEU C-184/20) | other-and-model.md B4 | unverified (judgment not opened) |
-| Pattern-based offers stay outside GDPR Art. 22 | interpretation | unverified |
+| Short screens are accurate enough to suggest a doctor's check: PHQ-2 ≥3 (0.72/0.85), GAD-2 ≥3 (0.76/0.81), AUDIT-C (0.70–0.85) | mood-anxiety.md [M10], [M11]; addiction.md [X1]–[X3] | verified (abstracts; A/B) |
+| Self-report ADHD and autism screens are weak outside research samples (ASRS specificity 43.9% with another condition; AQ-10 poor in referrals); the bipolar MDQ misses 63% in depressed people | conditions/README.md [N10], [N11], [N12]; other-and-model.md [O26] | verified (abstracts; A for MDQ, C otherwise) |
+| App and sensor data cannot reliably detect depression | conditions/README.md [N13]–[N15] | verified (abstracts; C) |
+| Screening alone has no proven benefit without care behind it | conditions/README.md [N16], [N17] | verified for pregnancy and cancer (abstracts; C); general adults secondary |
+| Possible-cause lists can feed health anxiety (cyberchondria r = 0.62) | conditions/README.md [N18], [N19] | verified as association (C) |
+| Each feature change in an approach helps (e.g. 3-of-7 ring, event reminders, 3-month quit window) | none | unresearched (grade C design choices) |
+| The ten combining rules are right; 90-day suggestion limit; 7 + 7 days for a "low period" | none | unresearched (design choices, C) |
+| Self-chosen adaptation beats assigned adaptation in apps | PubMed searched 2026-12-16, nothing found | unresearched |
+| Condition data and what is derived from it are Art. 9 data (CJEU C-184/20) | other-and-model.md B4 | unverified (judgment not opened) |
+| Suggestions from patterns stay outside GDPR Art. 22 | interpretation | unverified |
 
 ## Options
-### A. Condition modes ("ADHD mode", "depression mode")
-For: simple to explain and build. Against: the same label needs opposite help [M1], [H8]; labels are unstable and overlap [N1]; per-diagnosis packages did worse than modular care [N2]; it stores diagnoses, the most sensitive data. Rejected.
+### A. Fixed condition modes ("ADHD mode")
+For: simple to explain; matches the condition-specific mechanisms. Against: fixed packages ignore that the same label needs opposite help [M1]; stacking two modes gives contradictions; per-diagnosis manuals did worse than combined modules [N2]. Rejected as fixed packages; its strength is kept in option D.
 
-### B. Needs chosen by the person, with conditions only suggesting needs
-For: matches the evidence on states and dimensions ([O19], [N1], [N2]) and on choice and control ([O20], [O24], [O35]); anyone can use any adaptation, with or without a diagnosis; stores less. Against: more switches to design; people may not know what helps them (answered by offers, below); every feature change is still grade C.
+### B. Needs only, with conditions as hints (the first draft of this record)
+For: anyone can use any adaptation; stores less. Against: Daniel wants the evidence-based approach for a reported condition, not a list of switches to assemble; the person carries the design work; condition-specific evidence (stimulants, quitting smoking, binge eating, alcohol goals) gets diluted. Rejected as the main model; kept as the hidden combining layer in option D.
 
-### C. Nouri infers needs or conditions automatically from logs and chat
-For: no effort from the person. Against: screens and trait tests predict poorly [O21], [O22], [O26]; silent profiling of health data raises GDPR and trust problems; risks labelling people. Rejected.
+### C. Nouri infers conditions and adapts automatically
+For: no effort from the person. Against: app data detect depression poorly [N13]–[N15]; ADHD and autism screens fail in real settings [N10], [O26]; it labels people and profiles health data silently. Rejected.
 
-### D. No adaptation beyond 0012 defaults
-For: nothing new to build. Against: ignores clear mechanisms (stimulant appetite, quit-smoking weight gain, food avoidance, reward sensitivity) and Daniel's request. Rejected.
+### D. Condition approaches chosen by the person, combined through shared dimensions, plus 0003 part 1 suggestions for unreported conditions
+For: uses each condition's specific evidence; the person chooses and can change every element [O20], [O24]; inside questions handle "same label, different needs" [M1]; dimensions make several approaches combine without clashes [N1], [N2]; suggestions follow the accepted 0003 part 1 stance. Against: more rules to build and test; every feature change is still grade C; suggestions in a small group are often false alarms (PHQ-2 PPV about 1 in 5 at an assumed 5% prevalence).
+
+### E. No adaptation beyond 0012 defaults
+For: nothing new to build. Against: ignores clear mechanisms and Daniel's request. Rejected.
 
 ## Decision (proposed)
-**Option B**, as set out in research/behaviour/conditions/README.md. In short:
-1. **Three layers.** Safety (0003, fixed) → needs (person-controlled switches) → preferences. Needs never override 0003 part 7 levels 1–5. When needs clash, the more protective one wins.
-2. **Eight groups of switches:** mental load; energy and capacity; time and cues; feedback timing; numbers, shame and reward pressure; body signals and medicines; food range; drinking, smoking and hard-to-stop foods. Each switch states what it changes ("Because 'Keep it short' is on, you get one question at a time").
-3. **Opt-in only.** The person picks switches in onboarding (optional, after the safety gate) or settings. A stated condition shows a suggested bundle, pre-ticked but not on. A pattern (for example 4 rough days in 14) leads to an **offer** that names the need, never a condition; declining is remembered for 30 days; "never suggest adaptations" turns offers off. Nouri never switches a need on or off silently and never infers a condition from logs.
-4. **State switches** ("Low energy today", "My appetite has changed") ask "Still want this?" after 7 days, then turn off with a note after 7 more days without an answer. Trait switches get a "Still useful?" every 3 months. The medicine switch stays on while the medicine is listed.
-5. **Safety keys on symptoms, answers, medicines and age, never on a switch.** No switch changes the 4.4 alerts, the 4.2 floors, forced numbers-off or red flags. A narrowing food range with falling intake goes to the 4.4 check-in first. The eating-disorder gate overrides trigger-food, food-widening and tricky-moment features.
-6. **Data.** Switches sit under their own consent switch ("How Nouri adapts", 0003 part 6). Conditions are stored only if the person asks. Screen answers are gates, never scores. Nothing in notifications. The language model sees short tags only. Household members never see switches unless shared. Turning consent off deletes stored switches and conditions.
-7. **Measure.** Per switch: kept on at 30 days, switched off, a 1–5 "this helps" rating; review a switch's rules if an eating-disorder or compulsive-use flag appears.
+**Option D**, as set out in research/behaviour/conditions/README.md. In short:
+1. **Approaches, one per reported condition:** ADHD; depression; anxiety; bipolar disorder; alcohol use disorder, drinking less or in recovery; binge-eating disorder (and "food addiction" in the person's own words); autism, ARFID and narrow eating; quitting smoking; smaller ones for insomnia, chronic pain or ME/CFS, and memory problems. Each sets goals, planning load, reminders, feedback and numbers, rings and streaks, lapse handling, tone and safety links (README §3). Other eating disorders get no approach: 0003 part 4 governs.
+2. **Self-report only.** Onboarding (0002 Tier 0 conditions list), settings, or chat. A preview lists every change, each with its own switch; no proof is asked. A "How Nouri adapts to you" screen explains each change. One tap off. "Still useful?" every 3 months. Never inferred, never switched on by Nouri.
+3. **Goals stay.** Approaches change how Nouri helps. Only 0003 blocks a goal (for example no deficit with binge-eating disorder, unless a clinician sets one, 0003 part 7).
+4. **Combining.** Ten hidden dimensions (goal pace, planning load, reminder style, reminder count, feedback, reward pressure, lapse script, tone, body signals and medicines, food range and substances), each with one combining rule. For numbers, goals, food restriction and activity, the more protective value wins (0003 part 7). Safety screens are always the union. An unresolved clash fails the build (0003 part 7).
+5. **Unreported conditions (0003 part 1).** Only from what the person logged or said, never from silent sensing or missing logs. A differential ("what fits, what is missing, other causes, I can't examine or test"), always with the check to ask a doctor about (README §6.2); serious possibilities say "see a doctor". At most one suggestion per possibility in 90 days, with "don't suggest this again". In-app checks only where accurate enough (PHQ-2, GAD-2, AUDIT-C, binge-eating screen); ADHD, autism and bipolar screens are named, never run. People with the anxiety approach choose whether ordinary suggestions wait until they ask; red flags never wait.
+6. **Safety keys on symptoms, answers, medicines and age, never on an approach.** No approach changes the 4.4 alerts, the 4.2 floors, forced numbers-off or red flags. Proposed additions to 0003 are listed in README §5 and need Daniel's acceptance.
+7. **Data.** Conditions sit under 0003 part 6's "conditions and medicines" consent switch. Screen answers are gates, never scores. Nothing in notifications. The language model sees dimension tags, not the condition. Household members never see conditions. Withdrawing consent deletes them.
+8. **Measure.** Per approach and per change: kept at 30 days, switched off, a 1–5 "this helps" rating; suggestions made and declined; review an approach if an eating-disorder or compulsive-use flag appears.
 
-Main reason: the evidence says people with the same label need different things and that choice and control help, so adapting to self-chosen needs fits the science better than diagnosis modes, while safety stays in 0003 where it cannot be switched off.
+Main reason: the evidence shows that some conditions change the mechanism behind eating behaviour, so a reported condition deserves its own evidence-based structure; building those structures from shared dimensions keeps them combinable and changeable, and safety stays in 0003 where no approach can switch it off.
 
 ## Questions for Daniel (the evidence is silent; these are his choices)
-1. **First-version switches.** Proposal: all of groups 1–7 plus "Help me drink less", "I don't drink" and "I'm quitting smoking". "Some foods are hard to stop" waits for the binge-eating screen choice (gaps S1). "Help me widen my foods" and tricky-moment prompts wait.
-2. **Safety additions to 0003** (conditions/README.md §6): mental-health red flags, alcohol withdrawal red flags, stimulant misuse for weight, "skip food to drink", the ARFID question, bariatric surgery plus alcohol. Accept each into 0003?
-3. **Store the condition itself** when the person asks, or only the switches?
-4. **The "no inference from behaviour logs" rule**, stricter than 0003 part 1: confirm?
-5. **Unvalidated Romanian screens** (AUDIT-C, PHQ-2, GAD-2) as gates like the SCOFF, and who verifies the Romanian helplines (until then only 112 ships)?
-6. **Carer access** for memory problems: not without legal advice?
+1. **Safety additions to 0003** (README §5): mental-health red flags, lithium toxicity, alcohol withdrawal, stimulant misuse for weight, "skip food to drink", bariatric surgery plus alcohol, the ARFID question, unreported bipolar symptoms → level 2. Accept each?
+2. **First-version approaches.** Proposal from evidence strength: ADHD, depression, alcohol, binge eating (once the screen is chosen, gaps S1), quitting smoking; then anxiety, bipolar, autism/ARFID and the smaller ones.
+3. **Who calls the Romanian helplines and services** to confirm them? Until then only 112 ships.
+4. **Carer access** for memory problems: not without legal advice?
+
+Settled by precedent, not a question: Romanian AUDIT-C, PHQ-2 and GAD-2 are used as unvalidated gates, marked as such, as decided for the SCOFF (0003 part 4.1).
 
 ## Consequences
-- **Easier:** one switch set serves ADHD, low mood, anxiety, alcohol, smoking, food avoidance, pain, fatigue, sleep and memory problems without a mode per diagnosis. New conditions add suggested bundles, not new code paths.
-- **Harder:** each switch needs its rule-engine changes (0005), copy in Romanian and English, and CI persona tests (0010) proving that no switch weakens a 0003 rule.
-- **Next:** Daniel answers the questions above; 0003 is amended only for the safety proposals he accepts; 0011 designs the "What would make Nouri easier for you?" and "How Nouri adapts to you" screens; 0009 adds the needs consent switch and deletion; research gaps (NICE NG206, opioid painkillers and weight, SSRI appetite, prospective memory in adult ADHD) are researched before the switches that depend on them ship.
-- **Revisit when:** a trial of self-chosen versus assigned adaptation in a health app is published; any user with a switch on shows an eating-disorder or compulsive-use flag; a switch is turned off by most users who try it; Nouri goes beyond the private group (then re-check the GDPR points at source).
+- **Easier:** a person with ADHD, depression, an alcohol goal or binge eating gets a structure built for them without assembling it; several conditions combine predictably; new conditions add an approach on the same dimensions, not new code paths.
+- **Harder:** each approach needs rule-engine work (0005), Romanian and English copy, and CI persona tests (0010) proving that no approach or combination weakens a 0003 rule; the suggestion texts need the same red-flag test set (0012 answer 11).
+- **Next:** Daniel answers the questions above; 0003 is amended only for the safety proposals he accepts; 0002's Tier 0 conditions list gains the optional line; 0011 designs the preview and "How Nouri adapts to you" screens; 0009 stores conditions and choices under the consent switch; the open research items (NICE NG206, opioid painkillers and weight, SSRI appetite, prospective memory in adult ADHD, literal chat for autistic users) are researched before the approaches that depend on them ship. The README needs an independent review before acceptance.
+- **Revisit when:** a trial of condition-adapted or self-chosen adaptation in a health app is published; any user with an approach on shows an eating-disorder or compulsive-use flag; a change is switched off by most users who get it; suggestions are mostly declined; Nouri goes beyond the private group (then re-check the GDPR points at source and MDR Rule 11 for the suggestion feature, 0003 part 1).

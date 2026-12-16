@@ -89,7 +89,8 @@ class ToastLayer extends ConsumerWidget {
       left: NouriSpace.gutter,
       right: NouriSpace.gutter,
       bottom: message.bottom,
-      child: NouriToast(message.text),
+      // Above the Navigator there is no Material, so give the text its own.
+      child: Material(type: MaterialType.transparency, child: NouriToast(message.text)),
     );
   }
 }
