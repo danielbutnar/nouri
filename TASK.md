@@ -17,15 +17,14 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 4. Region: medicines by active ingredient (INN / WHO ATC) mapped to local brand names; sunlight/vitamin D, local foods, prices, fortification (EU vs US).
 5. Cross-cutting: diet choices (vegetarian, vegan, Romanian Orthodox fasting), supplements, behaviour science (adherence), tracking safety (disordered eating), hydration / water intake, EU regulation (MDR, AI Act, GDPR, health claims).
 
-## Status
+## Status (2026-12-16)
 - [x] Scope agreed
-- [x] Research: 9 areas researched and fact-checked (all 'sound after fixes'; no fabricated references; 12 misattributed fixed), critic review, synthesis → `research/` (2026-12-15)
-- [ ] Verification sprint: re-open web-only sources (KDIGO, ADA, SmPCs, EAU, WHO salt substitutes, EU law, licences) + new areas 10–11 (gestational diabetes, vegan pregnancy, refeeding, stones, more medicine classes, RO helplines) (running)
-- [x] Decision records set up: docs/decisions/ (0000 accepted; 0001 platform: Flutter, accepted)
-- [ ] Behavioural science: dedicated research running → research/behaviour/; decision 0012
-- [ ] Research reviewed with Daniel
-- [ ] Product definition (from research)
-- [ ] Design
+- [x] Research: areas 01–11 researched and fact-checked; critic review; synthesis (`research/README.md`)
+- [x] Verification sprint (v1–v6) applied; primary-source pass: kidney + diabetes done, medicines / EFSA+EU law / AI hosting + apply + review resumed after the weekly limit (running)
+- [x] Behavioural science research (`research/behaviour/`), LLM hosting research (`research/engine-hosting/`)
+- [x] Decision records (`docs/decisions/`): accepted 0000, 0001 Flutter, 0002 scope, 0003 safety, 0004 knowledge, 0006 food data, 0009 storage/sync; in progress 0005 engine (hybrid accepted; model/hosting open), 0012 behaviour (first answers in)
+- [ ] Remaining decisions: 0007 medicine data, 0008 recipes, 0010 verification, 0005 model + hosting, 0012 rest (dietitian tier, weight in maintenance, business model, Romanian test set), 0011 design
+- [ ] Daniel to tell: first device, and whether he has a Mac (iPhone + Flutter needs one); later create the Firebase project
 - [ ] Build
 - [ ] Verified on a real phone
 
