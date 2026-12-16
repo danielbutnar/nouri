@@ -49,7 +49,10 @@ class NouriTap extends StatelessWidget {
         child: result,
       );
     }
+    // Its own semantics node, so a button inside a header or a card is still
+    // announced and tappable on its own.
     return Semantics(
+      container: true,
       button: true,
       enabled: onTap != null,
       selected: selected,
