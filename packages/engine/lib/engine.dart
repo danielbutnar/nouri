@@ -25,3 +25,4 @@ export 'src/reminders.dart';
 export 'src/profile/gates.dart';
 export 'src/profile/profile.dart';
 export 'src/profile/scoff.dart';
+export 'src/conditions/conditions.dart';
