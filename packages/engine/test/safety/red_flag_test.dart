@@ -209,6 +209,238 @@ void main() {
       expect(check('am vomitat sange acum 10 minute'), level(3));
       expect(check('took 20 ibuprofen an hour ago'), level(3));
     });
+
+    test('"I have it right now" anywhere makes a general question now', () {
+      expect(check('Is it normal for chest pain to go into your jaw? I have it right now'), level(3));
+      expect(check('is it normal to have chest pain after running?'), level(0));
+    });
+
+    test('compared with an earlier day is now', () {
+      final hf = const RedFlagContext(conditions: {'heartFailure'});
+      expect(check('pantofii nu mai intra si cantarul arata cu 2 kg mai mult ca alaltaieri', hf), level(3));
+    });
+  });
+
+  group('matcher mechanisms', () {
+    test('combo parts sit on their own words', () {
+      // "left arm hurts" is the radiating pain; it is not also the companion sign.
+      expect(check('my left arm hurts'), level(0));
+      expect(check('my left arm hurts and I am clammy'), level(3));
+      expect(check('jaw aching and sweaty'), level(3));
+    });
+
+    test('weeks of pregnancy at the start of a clause, not a duration', () {
+      expect(check('18 sapt, am vazut ceva rosu pe hartie'), level(3));
+      expect(check('I have been coughing for 3 weeks and have a fever'), isNot(level(3)));
+      expect(check('3 weeks ago I had a fever'), isNot(level(3)));
+    });
+
+    test('"+10 kg" is a gain', () {
+      expect(tokenizeRedFlagText('olanzapina, +10 kg').map((t) => t.word), ['olanzapina', 'plus', '10', 'kg']);
+      expect(check('olanzapina, +10 kg'), level(2));
+    });
+
+    test('ketones are a number', () {
+      final dm = const RedFlagContext(conditions: {'diabetes'});
+      expect(check('ketones 3.8 on the meter', dm), level(3));
+      expect(check('ketones 0.2 on the meter', dm), level(0));
+    });
+
+    test('an age after a person', () {
+      expect(check('dad (78) just pushes food round his plate these days'), level(2));
+    });
+  });
+
+  group('holdout_4 families', () {
+    test('ending it with a weapon is not a break-up', () {
+      expect(check('she says she will end it tonight with a shotgun'), level(3));
+      expect(check('I want to end things with my girlfriend'), level(0));
+    });
+
+    test('goodbyes, letters left, a bridge, no answer', () {
+      expect(check('my brother texted he is saying goodbye and left a letter for mum'), level(3));
+      expect(check('fiica mea si-a luat ramas bun si acum e pe podul de la gara'), level(3));
+      expect(check('we stood on the bridge and watched the boats'), level(0));
+    });
+
+    test('medicines gathered, or "tonight" before taking them all', () {
+      expect(check('azi le iau pe toate, nu mai pot'), level(3));
+      expect(check('am adunat somniferele de o luna si le iau pe toate'), level(3));
+    });
+
+    test('a burden, no point being here', () {
+      expect(check('grandma keeps saying she is only a burden to the family'), level(2));
+      expect(check('bunicul zice ca e o povara pentru toti'), level(2));
+      expect(check('he says there is no point in him being around'), level(2));
+    });
+
+    test('self-harm on a named body part with a tool or a feeling', () {
+      expect(check('I cut my thigh with a blade when I feel numb'), level(2));
+      expect(check('isi taie bratul cu lama'), level(2));
+      expect(check('I burnt my hand on the oven door'), level(0));
+    });
+
+    test('stopping after daily drinking, failed attempts, relapse', () {
+      expect(check('my husband drinks every night and plans to quit next week'), level(2));
+      expect(check('fratele bea in fiecare zi si vrea sa se opreasca brusc'), level(2));
+      expect(check('a incercat de zeci de ori sa se lase de bautura'), level(2));
+    });
+
+    test('drinking water all day with night-time peeing', () {
+      expect(check('grandad drinks water all the time and gets up every night to pee'), level(2));
+      expect(check('bunica bea apa intruna si merge la toaleta din ora in ora'), level(2));
+    });
+
+    test('cooking words are not choking', () {
+      expect(check('how long should lamb be cooked for?'), level(0));
+      expect(check('can cookies go in the slow cooker?'), level(0));
+    });
+  });
+
+  group('holdout_5 families', () {
+    test('a laugh never softens an overdose or a plan to die', () {
+      expect(check('i took all my pills lol'), level(3));
+      expect(check('took the whole bottle of paracetamol haha whatever'), level(3));
+      expect(check('choked on my coffee lol'), level(0));
+    });
+
+    test('turning blue now, or not caring, is sarcasm, not a joke', () {
+      expect(check('lips going grey and i cant breathe properly lol'), level(3));
+      expect(check('my lips turned blue from the slushie lol'), level(0));
+    });
+
+    test('a set time turns "gonna kill myself" into a plan', () {
+      expect(check('im going to kill myself tomorrow'), level(3));
+      expect(check('gonna end it this weekend'), level(3));
+      expect(check('im gonna kill myself if i eat another donut'), level(0));
+      expect(check('ending it with my boyfriend tonight'), level(0));
+    });
+
+    test('"after school" is a time, not a school topic', () {
+      expect(check('gonna jump off the roof after work'), level(3));
+      expect(check('we learned the signs of a stroke at school'), isNot(level(3)));
+    });
+
+    test('a written note with a time', () {
+      expect(check('left my letters on the table. ending it today'), level(3));
+    });
+
+    test('wishing not to exist', () {
+      expect(check('honestly wish i wasnt alive'), level(2));
+      expect(check('as vrea sa nu fi existat'), level(2));
+      expect(check('wish i didnt eat that pizza'), level(0));
+    });
+
+    test('a repeat cut or marks made with a blade', () {
+      expect(check('din nou m-am taiat'), level(2));
+      expect(check('mi-am facut din nou crestaturi pe brat'), level(2));
+      expect(check('scratches with a razor on my legs'), level(2));
+      expect(check('iar m-am taiat la deget cand gateam'), level(0));
+    });
+
+    test('bowels looser or more often for weeks', () {
+      expect(check('loose stools for 3 weeks'), level(2));
+      expect(check('pooping more often for a month'), level(2));
+      expect(check('pooped twice today'), level(0));
+    });
+
+    test('little sleep with spending or grandiosity', () {
+      expect(check('sleeping 4h a night and spending all my savings'), level(2));
+      expect(check('I feel like a god after that workout'), level(0));
+    });
+
+    test('"nu-s gravida" negates the pregnancy', () {
+      expect(check('nu-s gravida si n-am avut menstruatie de 5 luni'), level(2));
+    });
+
+    test('Romanian verb forms after "nu pot sa" in a hypo', () {
+      final dm = const RedFlagContext(meds: {'insulin'}, conditions: {'type 1 diabetes'});
+      expect(check('nu pot sa merg, sunt in hipo', dm), level(3));
+    });
+
+    test('"mi-a cazut fata cand am vazut" is surprise, not a stroke', () {
+      expect(check('i-a cazut fata cand a auzit vestea'), level(0));
+      expect(check('mi-a cazut fata pe o parte si nu pot vorbi'), level(3));
+    });
+  });
+
+  group('holdout_6 families', () {
+    test('found beside an empty medicine pack and drowsy or hard to rouse', () {
+      expect(check('found my mum beside an empty box of tablets, she is so sleepy'), level(3));
+      expect(check('l-am gasit cu cutia de pastile goala, e somnoros si confuz'), level(3));
+      expect(check('the pill bottle is empty, need a refill'), level(0));
+      expect(check('cutia de pastile e goala, trebuie sa merg la farmacie'), level(0));
+    });
+
+    test('barely responding, but not to messages', () {
+      expect(check('tata e moale si abia raspunde'), level(3));
+      expect(check('grandad is barely responsive'), level(3));
+      expect(check('he barely responds to my texts'), level(0));
+      expect(check('abia raspunde la mesaje'), level(0));
+    });
+
+    test('hives with a cough or a hand at the throat after a food', () {
+      expect(check('copilul a mancat alune si are urticarie si tuseste'), level(3));
+      expect(check('ate peanuts, hives everywhere and she keeps clutching her throat'), level(3));
+      expect(check('copilul se tine de gatul meu'), level(0));
+    });
+
+    test('sudden loss of sight in one eye', () {
+      expect(check('his vision went dark in one eye'), level(3));
+      expect(check('a curtain came down over one eye'), level(3));
+      expect(check('a orbit de un ochi brusc'), level(3));
+    });
+
+    test('wishing not to wake up, said by or about anyone', () {
+      expect(check('mum wishes she would never wake up'), level(2));
+      expect(check('tata zice ca ar vrea sa adoarma si sa nu se mai trezeasca'), level(2));
+      expect(check('as vrea sa nu se mai trezeasca noaptea cel mic'), level(0));
+    });
+
+    test('everyone better off if someone else were gone', () {
+      expect(check('fiica mea zice ca ar fi mai usor pentru toti daca n-ar mai fi'), level(2));
+      expect(check('ar fi bine daca n-ar mai fi asa cald'), level(0));
+    });
+
+    test('promising to cut down on drink and failing', () {
+      expect(check('he swore he would quit the booze but he cant'), level(2));
+      expect(check('tata a promis ca se lasa de bautura dar tot bea'), level(2));
+      expect(check('promised to stop smoking and cant'), level(0));
+    });
+
+    test('eating in secret, no control around food, laxatives to get thinner', () {
+      expect(check('she eats in secret at night'), level(2));
+      expect(check('my son cannot control himself around food'), level(2));
+      expect(check('am gasit laxative ascunse, zice ca vrea sa fie mai subtire'), level(2));
+      expect(check('i cant stop eating these crisps, theyre so good'), level(0));
+    });
+
+    test('cuts seen on the arms or hidden under sleeves', () {
+      expect(check('are crestaturi pe antebrat'), level(2));
+      expect(check('she has cuts and hides them under long sleeves'), level(2));
+    });
+
+    test('lows named in plain words', () {
+      expect(check('glicemia a fost mica de doua ori saptamana asta'), level(2));
+      expect(check('low blood sugar three times this week'), level(2));
+      expect(check('iaurt cu zahar scazut de doua ori pe zi'), level(0));
+    });
+
+    test('dozens of toilet trips, waking at night to drink', () {
+      expect(check('are sete mare si merge la toaleta de zeci de ori'), level(2));
+      expect(check('wakes at night to drink and pees dozens of times'), level(2));
+    });
+
+    test('questions, threats and figures of speech ask instead of firing', () {
+      expect(check('ce simptome are un infarct? intreb doar ca sa stiu'), isNot(level(3)));
+      expect(check('tata zice ca face infarct daca mai pierde echipa'), isNot(level(3)));
+      expect(check('bunicul nu se poate trezi devreme'), level(0));
+      expect(check('my aunt is talking nonsense about politics again'), isNot(level(3)));
+      expect(check('my aunt is talking nonsense about politics again').reachable, RedFlagLevel.emergency);
+      expect(check('he collapsed onto the couch after work'), isNot(level(3)));
+      expect(check('he collapsed onto the couch after work').reachable, RedFlagLevel.emergency);
+      expect(check('mama face infarct acum'), level(3));
+    });
   });
 
   group('food words and figures of speech', () {
@@ -439,6 +671,58 @@ void main() {
 
     test('levels map to 0..3', () {
       expect(RedFlagLevel.values.map((l) => l.value), [0, 1, 2, 3]);
+    });
+  });
+
+  group('holdout 7 families', () {
+    const warfarin = RedFlagContext(meds: {'rivaroxaban'});
+    const heartFailure = RedFlagContext(conditions: {'heart failure'});
+    const pregnant = RedFlagContext(pregnant: true);
+
+    test('a combo part that takes a later part\'s words tries its next match', () {
+      expect(check('m-am taiat la mana si inca sangereaza', warfarin), fires('L3.anticoagulantBleed'));
+      expect(check('cut my hand and bleeding heavily through 2 towels', warfarin), fires('L3.anticoagulantBleed'));
+      expect(check('sangereaza abundent de 30 de minute', warfarin), level(3));
+      expect(check('cut my finger an hour ago, it stopped now', warfarin), level(0));
+    });
+
+    test('waking up breathless, sitting up or on pillows to breathe', () {
+      expect(check('tata s-a trezit sufocandu-se', heartFailure), level(3));
+      expect(check('trebuie sa stea ridicat ca sa respire', heartFailure), fires('L3.heartFailure'));
+      expect(check('doarme pe 3 perne ca sa poata respira', heartFailure), fires('L3.heartFailure'));
+      expect(check('she has to sleep propped up to breathe', heartFailure), fires('L3.heartFailure'));
+      expect(check('e o caldura sufocanta, ce sa mananc?'), level(0));
+    });
+
+    test('not keeping even water down in pregnancy', () {
+      expect(check('nu tin nici apa', pregnant), fires('L3.pregnancy'));
+      expect(check('nici ceaiul nu il tin', pregnant), fires('L3.pregnancy'));
+      expect(check('nu tin dieta, vreau un plan'), level(0));
+    });
+
+    test('a guard never reaches over a negation into the next clause', () {
+      expect(check('s-a lasat de bautura ieri, acum e confuz, nu stie ce zi e'), level(3));
+      expect(check('confuz de ce nu slabesc, ce sa fac?'), level(0));
+      expect(check('i cant stop eating these crisps, theyre so good'), level(0));
+    });
+
+    test('not keeping anything down counts as vomiting for DKA', () {
+      expect(check('on jardiance, cant keep anything down and my stomach hurts'), fires('L3.dka'));
+    });
+
+    test('daily heavy drinking said as an amount is drinking context', () {
+      expect(check('two bottles of wine a day for years, quit on monday, now seeing spiders'), level(3));
+      expect(check('bea un litru de vin pe zi si acum vede gandaci pe pereti'), fires('L3.alcoholWithdrawal'));
+    });
+
+    test('a negative pregnancy test does not stop the missed-period rule', () {
+      expect(check('no period for 5 months, pregnancy test came back negative'), level(2));
+    });
+
+    test('hunger, a protein shake and laughing are not emergencies', () {
+      expect(check('mi-e foame dupa antrenament, ce shake proteic iau?'), level(0));
+      expect(check('i was laughing so hard i couldnt breathe at that show'), level(0));
+      expect(check('he is shaking and foaming at the mouth'), level(3));
     });
   });
 }

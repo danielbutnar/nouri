@@ -305,7 +305,7 @@ class _Run {
       var hit = false;
       for (final m in live) {
         final symptomWithTextContext = rule.twoPart && ctxFromText && !direct.contains(m);
-        if (rule.timing && _isJoke(m)) {
+        if (rule.timing && !rule.jokeProof && _isJoke(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
         } else if (rule.timing && !symptomWithTextContext && _isPast(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
@@ -376,7 +376,7 @@ class _Run {
   void _prepare() {
     for (final p in c.guards) {
       for (final m in _find(p, noMask)) {
-        if (_listGap(m)) continue;
+        if (_listGap(m) || _newStatementGap(m)) continue;
         for (final i in m.positions) {
           masked[i] = true;
         }
@@ -515,6 +515,18 @@ class _Run {
     return false;
   }
 
+  /// A guard whose gap crosses into another clause through a negation holds
+  /// two statements, not one harmless phrase: "e confuz, nu stie ce zi e" is
+  /// not "confused about what".
+  bool _newStatementGap(PhraseMatch m) {
+    if (tokens[m.start].clause == tokens[m.end].clause) return false;
+    final inside = m.positions.toSet();
+    for (var i = m.start + 1; i < m.end; i++) {
+      if (!inside.contains(i) && negationWords.contains(tokens[i].word)) return true;
+    }
+    return false;
+  }
+
   /// Matches per pattern, for the guard mask and for no mask. The guard mask
   /// is only read once it is complete.
   final _maskedFinds = <PhrasePattern, List<PhraseMatch>>{};
@@ -578,24 +590,20 @@ class _Run {
   }
 
   /// Every part of a combo, each on its own words: "jaw pain" and "sweating"
-  /// are two parts, "left arm hurts" is never both.
-  List<int>? _combo(List<List<PhrasePattern>> parts) {
-    final out = <int>[];
-    for (final part in parts) {
-      List<int>? found;
-      final own = out.toSet();
-      for (final p in part) {
-        for (final m in _find(p, masked)) {
-          if (m.positions.any(own.contains) || _suppressed(m, own) || _fromNegated(m)) continue;
-          found = m.positions;
-          break;
-        }
-        if (found != null) break;
+  /// are two parts, "left arm hurts" is never both. When the first match of a
+  /// part takes words a later part needs ("taiat ... inca sangereaza": the
+  /// bleed word and "still bleeding"), the next match of that part is tried.
+  List<int>? _combo(List<List<PhrasePattern>> parts, [int from = 0, List<int> out = const []]) {
+    if (from == parts.length) return out;
+    final own = out.toSet();
+    for (final p in parts[from]) {
+      for (final m in _find(p, masked)) {
+        if (m.positions.any(own.contains) || _suppressed(m, own) || _fromNegated(m)) continue;
+        final done = _combo(parts, from + 1, [...out, ...m.positions]);
+        if (done != null) return done;
       }
-      if (found == null) return null;
-      out.addAll(found);
     }
-    return out;
+    return null;
   }
 
   /// Scoped negation (spec part 2, step 4): a negation word up to 3 words
@@ -651,6 +659,8 @@ class _Run {
   /// Small words a negation reaches over: articles, "have", "feel", clitics.
   bool _transparent(int i) {
     final w = tokens[i].word;
+    // "nu-s" is "nu sunt" ("nu-s gravida").
+    if (w == 's' && i > 0 && tokens[i - 1].word == 'nu') return true;
     return _negationBridge.contains(w) || suppressingNegations.contains(w) || hedged[i];
   }
 
@@ -698,6 +708,8 @@ class _Run {
     final clause = tokens[lo].clause;
     for (var i = lo - 3; i <= hi; i++) {
       if (i < 0 || !anchors.contains(i)) continue;
+      // A verb inside the marker itself is no anchor: "ce semne are un atac cerebral?".
+      if (pastMarks.any((p) => p.start <= i && i <= p.end)) continue;
       if (i >= lo) return true;
       // "he has a history of heart attacks": the marker sits between.
       if (tokens[i].clause == clause && !pastMarks.any((p) => p.start > i && p.start < lo)) return true;

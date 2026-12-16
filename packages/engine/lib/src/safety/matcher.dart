@@ -56,6 +56,16 @@ class PatternSlot {
   /// The slot can match a word a guard masked.
   final bool seeMasked;
 
+  /// Whether the slot can match at all, given every alternative id in the
+  /// text ([present]) and whether it has a number.
+  bool possible(Set<int> present, bool numbers) {
+    if (single.possible(present, numbers)) return true;
+    for (final seq in multi) {
+      if (seq.every((w) => w.possible(present, numbers))) return true;
+    }
+    return false;
+  }
+
   /// The last positions this slot can end at when it starts at [i].
   List<int> ends(int i, List<RedFlagToken> tokens, List<Set<int>> alts, List<bool> masked) {
     List<int>? out;
@@ -87,6 +97,13 @@ class Slot {
 
   /// '#num', '#big', '#small', '#fever', '#heat', '#year', '#ket', '#gest'.
   final Set<String> numbers;
+
+  /// Whether some word of the text can match this slot.
+  bool possible(Set<int> present, bool hasNumber) {
+    if (hasNumber && numbers.isNotEmpty) return true;
+    // Walk the smaller set.
+    return alts.length < present.length ? alts.any(present.contains) : present.any(alts.contains);
+  }
 
   bool matches(RedFlagToken token, Set<int> tokenAlts) {
     if (numbers.isNotEmpty) {
@@ -149,6 +166,8 @@ const _numberKinds = {'#num', '#big', '#small', '#fever', '#heat', '#year', '#ke
 /// common words in their own right ("doar" is "only", not "doare").
 const _noTypo = {
   'doar',
+  // Hunger, not foam: "mi-e foame", "rupt de foame".
+  'foame', 'foamea', 'foamei', 'foamete',
   'chess',
   'strike',
   'stoke',
@@ -178,12 +197,16 @@ const _noTypo = {
   'calorie', 'chicken', 'kitchen', 'rinse', 'sauce', 'souce', 'sause', 'slice', 'spice', 'swollen', 'pollen',
   'stolen', 'wollen', 'arsuri', 'apasa', 'apasat', 'trece', 'treci', 'trezi',
   'scazut', 'scazuta', 'scazute', 'cooking',
+  // "Seen", one edit from "cazut" (fallen): "cand am vazut nota".
+  'vazut', 'vazuta', 'vazute', 'vazusem',
   // Two edits from "bleeding".
   'sleeping', 'breeding', 'speeding', 'pleading', 'blending',
   // Near "piept" or "fainting", but everyday words.
   'pepto', 'peptide', 'peptides', 'peptid', 'peptidele', 'painting', 'paintings', 'printing',
   // Near "binge", "spirt" or a vomit word, but everyday words.
-  'banging', 'minge', 'mingea', 'spart', 'sparta', 'sparte', 'bringing',
+  'banging', 'minge', 'mingea', 'spart', 'sparta', 'sparte', 'bringing', 'rosii',
+  // Cooking words one edit from "choked" or "choke".
+  'cooked', 'cooker', 'cookers', 'cookie', 'cookies', 'cooks', 'cooled', 'cooler',
 };
 
 /// The compiled lexicon: every alternative word of every pattern, with
@@ -375,12 +398,8 @@ class PatternIndex {
     bool numbers = true,
   }) {
     final first = pattern.slots[0];
-    if (present != null && !(numbers && first.firstNumbers)) {
-      // Walk the smaller set.
-      final starts = first.firstAlts;
-      final any = starts.length < present.length ? starts.any(present.contains) : present.any(starts.contains);
-      if (!any) return const [];
-    }
+    // Quick skip: some slot has none of its words in the text.
+    if (present != null && !pattern.slots.every((slot) => slot.possible(present, numbers))) return const [];
     final out = <PhraseMatch>[];
     final starts = first.firstAlts;
     for (var i = 0; i < tokens.length; i++) {
