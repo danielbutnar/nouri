@@ -411,3 +411,62 @@ All PubMed records opened 2026-12-16 unless marked. DOIs link to the publisher.
 - [T29] Romania SMS 113 / 112 app: ANCOM https://www.ancom.ro/?p=377745 ; Romania Insider (2016, 2026) https://www.romania-insider.com/society/romanian-emergency-number-video-call-feb-2026 ; uptake figure from https://reference-global.com/2/v2/download/article/10.2478/picbe-2025-0388.pdf (**search summaries; not opened**)
 
 Internal cross-references: research/behaviour/README.md (P2, P4), 01 [61]–[63], 04 [19], [31], [35], 05 S1, [46], [W1], [W2]; gaps [G9]; research/areas/09 (Samdal 2017, PMID 28351367); research/areas/11 section M; research/design/01, 02, 03; decisions 0003, 0005, 0006, 0009, 0012.
+
+---
+
+## Verification (adversarial check, 2026-12-16)
+
+Done by a separate agent, which re-opened the sources through the PubMed tools on 2026-12-16 and compared the file with decisions 0002, 0003, 0005 (part 1) and 0012 and with the cited internal files. No personal data was sent anywhere.
+
+**Checked.**
+- All 20 PubMed-indexed references (T1–T14, T17–T22) were re-opened. T1 was re-read in full text (PMC4755274). The others were checked at abstract level: authors, journal, year, volume, PMID and DOI.
+- T16 (Rubin 2025) was found on PubMed (PMID 40588597) and its abstract was opened.
+- Internal cross-references were checked: behaviour 01 [61]–[63], behaviour 04 [19], [31], [35], [62] and S4, behaviour 05 S1 (banned list), [46], [W1] and [W2], behaviour README P2 (g = 0.58, n = 93), areas/09 (Samdal, PMID 28351367), and design 01 F9 and F6.
+- The file was compared with 0002 (16+, numbers chosen at onboarding, "private" = family and friends), 0003 p2–p4 (112 hard stop, medicines, eating-disorder gates), 0005 part 1 (red-flag method) and 0012 (≤1 prompt a day, 5-of-7 ring, day 3/7/14/30 ladder, win-back off switch, no public feeds, humour off).
+
+**Correct as written.**
+- T1 quotes and numbers are verbatim in the full text: "too much effort" / "time-consuming" / "tedious" (31, 27, 16); P126 + 75 others; P128 + 27 others; portions + 39 others; the difficulty ratings 6.5 / 6.3 / 4.6 / 3.6 / 3.2 / 2.9; the P27, P117, P70, P113 and P42 quotes; "Journals cannot assume continuous and complete compliance"; "designs that create feelings of judgment can be self-defeating".
+- T2 matches its abstract: 72,084 reviews, 15 apps, average 4.4, the "app charges" and "adding new foods" trigrams, and the refund/cancellation advice.
+- T3 (28 studies, 328 barriers and facilitators, 12 categories, "one-size-fits-all") is correct, as is T4 (38 articles, "pressure to meet goals and guilt", "No causal conclusions could be drawn").
+- These are correct: T5 (9 / 7 / 2, 10 with weight or shape concern), T6 (~75%, 73%), T7 (71% ads, 1 of 42 shared with a professional, 38% education, "very weakly"), T9 (1,695 comments, 3 themes) and T10 (n = 521, null on autonomy support and reactance).
+- These are also correct: T11 (no effect on intentions, more positive experience), T12 (n = 206, quote verbatim), T13 (term order), T14 (n = 1,036, BMI and weight, 67.6%), T17 (68 phones, "inconsistently and incompletely"), T18 (6/69 wrong numbers, 2 apps over 1 million downloads, 94%, 67%), T19 (9,000 responses, quote verbatim), T20 (80% vs 97%, 29 chatbots, framing bypass) and T21 (n = 493).
+- Grades are honest overall. The qualitative and review studies are C, the randomised message experiments B, and law and practitioner guidance C.
+- Recommendations follow from the evidence or are labelled as interpretation.
+- No contradiction with 0002, 0003 or 0012 was found in the safety rules:
+  - The level-3 screen is fixed and shows nothing else.
+  - Medicines are never changed, and the grapefruit–simvastatin example follows 0003 p3.
+  - Numbers are forced off per 0003 p4.
+  - The ring, prompt cap and welcome-back ladder match 0012.
+  - Humour is off by default.
+
+**Fixed in this pass.**
+1. **Summary 1 overstated T1.** It said users "ate *more* packaged food". The paper reports that users felt nudged towards packaged food, repeated meals and avoidance. It is reworded to match.
+2. **Summary 4, A3 interpretation and Rule 3 overstated the wording evidence.** They said the wording is "liked more" and "never harmful". T10 found no difference even in perceived autonomy support, and only T11 found a more positive experience. These passages now say that, and Rule 3's grade note says "one randomised experiment, one null".
+3. **A2.15 misread ±18%.** That figure is the pre-set equivalence bound, not the observed accuracy. Corrected.
+4. **A1.4 misstated T8.** The listed attributes are the authors' recommended inclusions, not a measure of what users valued. Reworded.
+5. **A5.3, Summary 5, T16 and Part E item 2: Rubin 2025 is now verified at abstract level.** The PMID and DOI were added. The claim that the gap is "much smaller for cognitive empathy" is not in the abstract and is now marked unverified. The abstract's own wording ("primarily driven by responses emphasizing emotional sharing and care") was added.
+6. **A5.4 misdescribed behaviour 05 [46].** That source shows answer flips under pushback (sycophancy), not that chatbots "agreed with unsafe ideas". Reworded.
+7. **The A5 interpretation was out of date against 0002.** It said disclosure is a legal duty "if Nouri is published", but 0002 now defines "private" as Daniel plus family and friends, and the AI Act's personal-use exclusion is for deployers, not providers. The duty may therefore already apply. This is flagged as an unchecked legal reading.
+8. **B7 rule 1 now follows 0005 part 1.** The model may extract symptom mentions and raise urgency, never lower it. The earlier wording "raised by rules only" was too absolute.
+9. **B7 rule 5 is now labelled.** "No dismissal for a few seconds" is marked as an unsourced grade-C Nouri choice that must not delay the call button and must be tested for false positives.
+10. **D10 and D16 now cover 0012 details they missed.** D10 covers the optional one-to-one buddy (no numbers or rankings shared by default). D16 covers the win-back one-tap off switch.
+
+**Still unverified (unchanged from Part E unless noted).**
+- **EU AI Act Art. 50 wording, its numbering and C/2026/6005.** In this pass EUR-Lex returned an empty page and artificialintelligenceact.eu was DNS-blocked, so nothing was re-opened. From the verifier's background knowledge, which was not re-opened: the chatbot duty is Art. 50(1), the "at the latest at the time of the first interaction" and accessibility requirements are in Art. 50(5), and Art. 50(2) is the marking of synthetic content. That would explain the "50(1) vs 50(2)" inconsistency in A5.2.
+- **These sources were not opened:**
+  - SB 243
+  - the WHO LMM guidance
+  - Samaritans
+  - the stress-UI articles
+  - the empty-state guidance
+  - the fresh-start paper
+  - SMS 113 / the 112 app
+  - Romanian helplines
+  - the Research Square preprint
+- **Only the abstracts of T3 and T4 were read.**
+- **The split by empathy type in Rubin 2025** is not in the abstract (see fix 5).
+- **All Romanian lines** still need native-speaker review.
+- **T12 is a sunscreen-purchase experiment under mortality salience.** Using it to justify direct wording on a 112 screen is an extrapolation. The direct-imperative rule rests equally on practitioner guidance (C).
+- **Pending clinician-override question.** If the answer recorded in the coordinator session ("clinician overrides" for protective defaults) is written into 0003 p7, D12 and Rule 10 need the exception "unless set by your clinician" for numbers-off. Red flags and the 112 screen stay absolute either way.
+
+**Verdict: sound-after-fixes.** The empirical core (T1–T22) checks out against the primary records. The errors were overstatements, one misread statistic and two places out of date against 0002 and 0005, and none of them changed a safety recommendation.

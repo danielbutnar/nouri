@@ -40,7 +40,7 @@ This file does not repeat their evidence. It covers only what the design *system
   - Firebase's pricing-plan page, in its Markdown form.
 - **Flutter source code read:** framework and web engine, `master` branch on raw.githubusercontent.com, and the Flutter 3.50.3 SDK.
 - **Measured myself:** I installed the **Flutter 3.50.3 stable SDK** (released 2026-12-10) in the container and built two test apps for the web. All bundle sizes below are my measurements.
-- **Blocked by this session's network:** flutter.dev (blog), api.flutter.dev, webkit.org, developer.mozilla.org, caniuse.com, syncfusion.com, heise.de, w3.org and the GitHub API. Claims that rely on those come from search-result summaries and are marked **unverified**.
+- **Blocked by this session's network:** flutter.dev (blog), api.flutter.dev, webkit.org (later opened by the verifier), developer.mozilla.org, caniuse.com, syncfusion.com, heise.de, w3.org and the GitHub API. Claims that rely on those come from search-result summaries and are marked **unverified**.
 
 **Grades** (same scale as research/behaviour/README.md):
 - **A** = meta-analyses of RCTs.
@@ -324,13 +324,12 @@ They differ in **which widget set draws the UI and how much it changes per platf
 | R4 | **Override Material defaults that break Nouri rules:**<br>- never map logged food, days or totals to `colorScheme.error` or any red (02 L7);<br>- no badge counts on the nav bar;<br>- no snackbar "undo" countdown on lapse screens;<br>- the fill bar extends in the same colour above the range (02 N3).<br>Check each rule with golden tests in both numbers-on and numbers-off modes. | C | 02 L7, N3; 0012 |
 | R5 | **The emergency hard-stop screen (0003 p2) uses fixed, non-themeable tokens.** It ignores dynamic colour, dark-mode tweaks and M3E variants. It has high contrast, a 112 action at least 48 dp tall, and no animation. | C | A5.2; 0003 p2 |
 | R6 | **Dynamic colour off by default.** It is unavailable on the iPhone web app anyway, and it would make meaning-carrying colours drift. If it is ever offered, apply it only to decorative surfaces. | C | A5.1–A5.2 |
-| R7 | **Bundle the fonts; make no runtime font or engine calls to Google:**<br>- use one OFL family that covers ș ț (03 suggests Atkinson Hyperlegible Next or Noto Sans) and register it so the Roboto fallback is not fetched;<br>- build with `--no-web-resources-cdn`;<br>- set `fontFallbackBaseUrl` to our own host;<br>- verify with a CI network log that the web build makes no request to `*.gstatic.com`.<br>This is a privacy hygiene step: no personal data goes there, but a CDN request still reveals the user's IP and usage times. | C | A6.1–A6.4 |
+| R7 | **Bundle the fonts; make no runtime font or engine calls to Google:**<br>- use one OFL family that covers ș ț (03 suggests Atkinson Hyperlegible Next or Noto Sans) and register it so the Roboto fallback is not fetched;<br>- build with `--no-web-resources-cdn`;<br>- set `fontFallbackBaseUrl` to our own host **and mirror the fallback font files there** (at least the emoji font), or emoji and glyphs missing from the bundled family render as empty boxes (verifier addition, from A6.1);<br>- verify with a CI network log that the web build makes no request to `*.gstatic.com`.<br>This is a privacy hygiene step: no personal data goes there, but a CDN request still reveals the user's IP and usage times. | C | A6.1–A6.4 |
 | R8 | **Motion: implicit animations only, short (≤300 ms), and every one honours `MediaQuery.disableAnimations`.** Do this through a Nouri `motion` token whose durations go to zero when reduced. No celebratory confetti and no variable rewards (0012). | C | A7.1–A7.2; 0012 |
 | R9 | **Haptics are optional extras.** Use one helper (`NouriHaptics.confirm()`) that calls `HapticFeedback` on Android and native builds and does nothing on the web. Never use the iOS switch hack. Every action keeps a visual or text confirmation. | C | A8 |
-| R10 | **Web build profile:**<br>- validate this profile first in the Flutter-web spike on Daniel's iPhone, which his audit answer A (2026-12-16) makes a gate before screens are built;
-- `flutter build web --wasm --no-web-resources-cdn --web-content-hash`;<br>- set `wasmAllowList: { webkit: true }` only after testing on Daniel's iPhone (iOS 26.2+);<br>- inline the bootstrap script, plus a light HTML loading shell;<br>- a custom Workbox service worker fed by `precache_manifest.json`;<br>- `SemanticsBinding.instance.ensureSemantics()` on start;<br>- request persistent storage. | C | A9.2, A9.3, A9.8, A9.9, A10 |
+| R10 | **Web build profile:**<br>- validate this profile first in the Flutter-web spike on Daniel's iPhone, which his audit answer A (2026-12-16) makes a gate before screens are built;<br>- `flutter build web --wasm --no-web-resources-cdn --web-content-hash`;<br>- set `wasmAllowList: { webkit: true }` only after testing on Daniel's iPhone (iOS 26.2+);<br>- inline the bootstrap script, plus a light HTML loading shell;<br>- a custom Workbox service worker fed by `precache_manifest.json`;<br>- `SemanticsBinding.instance.ensureSemantics()` on start;<br>- request persistent storage. | C | A9.2, A9.3, A9.8, A9.9, A10 |
 | R11 | **Charts: fl_chart (MIT) for trend lines; own `CustomPainter` for the ring and fill bar.** Every chart sits in a `NouriChart` wrapper that provides a `Semantics` label with a plain-language summary, an optional table view, reduced-motion handling and Nouri tokens. Do not use Syncfusion (licence terms). | C | A11 |
-| R12 | **Notifications on iPhone need an owner decision before the notification screens are designed.** Web push works only after Home Screen install and a tap to grant permission, and it needs a sending server that Spark probably does not provide (A9.5–A9.7). Until that is decided, design the iPhone web flow so the daily prompt can be **in-app only**: a gentle card on opening, plus an install hint. Keep push payloads generic, with no health data in the text. | C | A9.5–A9.7; 0009; 0012 |
+| R12 | **Notifications on iPhone: sender decided (Cloudflare Worker, audit answer B), screens still need three states.** Web push works only after Home Screen install and a tap to grant permission, and Spark cannot send it (A9.5–A9.7). Design: (1) not installed: an install hint and an **in-app** gentle card on opening; (2) installed, permission not asked: a permission request only after a user tap, with a plain reason; (3) granted: push within the user's 0–3/day budget (default 1, 0012 rules). Keep push payloads generic, with no health data in the text, because the Worker and the push service see them. *(Updated by verifier: was "needs an owner decision".)* | C | A9.5–A9.7; 0009; 0012; audit §5 B |
 | R13 | **Do not copy any existing app's look.** Avoid recognisable kit aesthetics (A4.4). Make a one-page Nouri "component sampler" screen early: every token and component in light, dark, high-contrast, RO and EN, numbers on and off. It becomes the golden-test baseline for 0010. | C | task constraint; 0010 |
 
 ---
@@ -340,14 +339,14 @@ They differ in **which widget set draws the UI and how much it changes per platf
 1. **The Flutter team blog post** on decoupling and the official M3E and Liquid Glass plans (flutter.dev blocked; search summary only) [S1].
 2. **Flutter issue #170310 (Liquid Glass)**: whether it is still open (GitHub API blocked) [S2].
 3. **Community Liquid Glass and M3E packages**: features and maintenance (search summaries) [S1], [S2].
-4. **`navigator.vibrate` on iOS Safari**: caniuse and MDN say unsupported, one MDN issue says otherwise; the switch-haptic trick and its minimum iOS version (caniuse, MDN and WebKit blocked) [S3].
-5. **iOS 26 "Open as Web App" default** for Add to Home Screen (heise and webkit.org blocked; press summaries) [S4].
-6. **Storage policy for Home Screen web apps**: the 7-day cap exemption, quotas and eviction on iOS 17+ (webkit.org and MDN blocked) [S5].
+4. **`navigator.vibrate` on iOS Safari**: now opened in MDN browser-compat-data (unsupported); still unverified: the MDN issue that disputes it, and the switch-haptic trick and its minimum iOS version [S3].
+5. ~~iOS 26 "Open as Web App" default~~: **opened by verifier** (webkit.org Safari 26.0 post, Sep 2025) [S4].
+6. ~~Storage policy for Home Screen web apps~~: **opened by verifier** (webkit.org 2020 and 2023 posts); not "exempt" but an own use counter, see A9.9 [S5].
 7. **Syncfusion Community Licence terms**: US$1 M, 5 developers, 10 employees (syncfusion.com blocked) [S6].
 8. **Google's own research claims for M3E** (user-preference studies): not found; not used here.
 9. **iOS Dynamic Type → Flutter web text scale.** The web engine reads the browser font size [G3], but whether iOS Safari's text-size setting changes it was not tested.
 10. **Real bundle size of Nouri** with its data files, and **real cold-start time on Daniel's iPhone**: not measured (no device).
-11. **Whether Cloud Functions can be deployed on Spark at all** (the Firebase page is ambiguous, A9.7), **whether Blaze can be kept at €0** with a budget cap, and whether the LLM server (engine-hosting) can send web pushes: not researched here.
+11. ~~Whether Cloud Functions can be deployed on Spark~~: **resolved by verifier**, they need Blaze (Functions FAQ, A9.7). Still open: Cloudflare Workers free-plan cron triggers and VAPID push from a Worker (not opened here; see research/decision-audit/behaviour.md).
 
 ---
 
@@ -374,7 +373,7 @@ Flutter source code (read 2026-12-16):
 - [G1] `packages/flutter/lib/src/foundation/_platform_web.dart` (master): https://raw.githubusercontent.com/flutter/flutter/master/packages/flutter/lib/src/foundation/_platform_web.dart
 - [G2] `packages/flutter/lib/src/widgets/scroll_configuration.dart` (master), `getScrollPhysics`
 - [G3] `engine/src/flutter/lib/web_ui/lib/src/engine/platform_dispatcher.dart` (master): reduced motion, high contrast, text scale
-- [G4] `engine/src/flutter/lib/web_ui/lib/src/engine/primitives/font_collection.dart` (master): Roboto fallback
+- [G4] `engine/src/flutter/lib/web_ui/lib/src/engine/skwasm/skwasm_impl/font_collection.dart` and `canvaskit/fonts.dart`: Roboto fallback; `engine/configuration.dart`: `fontFallbackBaseUrl` default; `packages/flutter_tools/lib/src/build_system/targets/web.dart` `_bundleLocalRobotoFallback` (path corrected by verifier; checked in SDK 3.50.3)
 - [G5] `packages/flutter/lib/src/services/haptic_feedback.dart` (master)
 - [G6] `platform_dispatcher.dart`, `case 'HapticFeedback.vibrate'` → `vibrate(_getHapticFeedbackDuration(type))`
 - Also read: SDK 3.50.3 `material/constants.dart` and `widgets/media_query.dart`; package sources in `~/.pub-cache` for material_ui 1.14.0 (`theme_data.dart` StyleVariant, `color_scheme.dart` DynamicSchemeVariant), cupertino_ui 1.1.8 (`constants.dart`) and fl_chart 1.3.2.
@@ -399,6 +398,9 @@ Apple and Firebase (opened 2026-12-16):
 - [A1] Apple Developer, "Sending web push notifications in web apps and browsers", https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers (read through the documentation JSON endpoint; undated)
 - [FB1] Firebase, "Firebase pricing plans", https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
 - [FB2] Firebase, "Set up a JavaScript Firebase Cloud Messaging client app", https://firebase.google.com/docs/cloud-messaging/js/client
+- [FB3] Firebase, "Cloud Functions FAQ and troubleshooting", https://firebase.google.com/docs/functions/faq-and-troubleshooting (Markdown form; opened by verifier 2026-12-16)
+- [BCD] MDN browser-compat-data, `api/Navigator.json`, https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Navigator.json (opened by verifier 2026-12-16)
+- [WK] WebKit blog: "Full Third-Party Cookie Blocking and More" (2020-03-24), https://webkit.org/blog/10218/ ; "Updates to Storage Policy" (2023-08-10), https://webkit.org/blog/14403/ ; "WebKit Features in Safari 26.0" (2025-09-15), https://webkit.org/blog/17333/ (opened by verifier 2026-12-16)
 
 Search summaries only (**unverified**, 2026-12-16):
 - [S1] Search "Flutter Material 3 Expressive support material_ui package 2026" → flutter.dev/blog/decoupling-material-cupertino; pub.dev m3_expressive, material_3_expressive, material_expressive_ui.
