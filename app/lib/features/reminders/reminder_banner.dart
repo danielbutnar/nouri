@@ -89,6 +89,18 @@ class _Banner extends ConsumerWidget {
 
     final actions = <Widget>[
       ...switch (reminder.winBack) {
+        // The person's own cue reminder (phase 8): it opens their plan.
+        null when reminder.isCue => [
+          _Action(
+            'Open my plan',
+            primary: true,
+            onTap: () {
+              controller.answer();
+              context.push(Routes.habit()).ignore();
+            },
+          ),
+          _Action('Later', onTap: controller.answer),
+        ],
         null => [
           _Action('Add a meal', primary: true, onTap: add),
           _Action('Later', onTap: controller.answer),

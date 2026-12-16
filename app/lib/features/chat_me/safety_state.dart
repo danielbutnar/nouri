@@ -14,10 +14,10 @@ import '../../data/storage/records.dart';
 
 /// What the emergency screen says for one red-flag rule (0003 parts 2 and
 /// 2.1): each rule has its own fixed headline and its own steps, from the
-/// knowledge files (0004), never a generic text (audit S1). Only the chest
-/// pain rule exists so far; the 2.1 rules (self-harm, overdose, lithium,
-/// alcohol withdrawal) get theirs when their wording is sourced and
-/// reviewed, as 0003 requires.
+/// knowledge files (0004), never a generic text (audit S1). Chest pain, the
+/// 2.4 headache flags and lithium during a caffeine change (phase 8) exist so
+/// far; the other 2.1 rules (self-harm, overdose, alcohol withdrawal) get
+/// theirs when their wording is sourced and reviewed, as 0003 requires.
 @immutable
 class RedFlagStop {
   const RedFlagStop({required this.id, required this.message, required this.headline, required this.steps});
@@ -43,8 +43,33 @@ const chestPainStop = RedFlagStop(
   ],
 );
 
+/// A headache with a level-3 sign (0003 part 2.4; research/behaviour/
+/// habits.md "Caffeine withdrawal headache": SNNOOP10, Do 2019 [108], C):
+/// never explained as caffeine withdrawal. The steps are the general ones
+/// of the chest-pain screen, without its own first step.
+const headacheRedFlagStop = RedFlagStop(
+  id: 'headache',
+  message: 'Headache with a warning sign',
+  headline: 'A headache with these signs needs a doctor now.',
+  steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
+);
+
+/// Lithium with confusion or unsteady walking during a caffeine change
+/// (0003 part 2.1, phase 8 row; habits.md "Who gets what", lithium row
+/// [14, 15], C).
+const lithiumCaffeineStop = RedFlagStop(
+  id: 'lithium-caffeine',
+  message: 'Lithium with confusion or unsteady walking',
+  headline: 'Confusion or unsteady walking on lithium needs a doctor now.',
+  steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
+);
+
 /// Every rule with a screen, by id.
-const redFlagStops = {'chest-pain': chestPainStop};
+const redFlagStops = {
+  'chest-pain': chestPainStop,
+  'headache': headacheRedFlagStop,
+  'lithium-caffeine': lithiumCaffeineStop,
+};
 
 /// One emergency: when the screen opened and the message that raised it.
 @immutable

@@ -12,6 +12,7 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/cut_down/cut_down_flags.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
@@ -112,14 +113,18 @@ MemoryUserDataRepository demoStore() => storeWith((records) {
 /// [demo] picks the build: true (the default) shows mockup A's demo content
 /// (the household of three, the typed chat), as the goldens do; false is
 /// the family build, where a new person's household is just them.
+/// [cutDown] stands for `--dart-define=NOURI_CUT_DOWN=...` (default: none,
+/// as in the Pages and CI builds).
 List<Override> testOverrides({
   UserDataRepository? store,
   DateTime? now,
   DemoRepository? repository,
   bool demo = true,
+  Set<CutDownKind> cutDown = const {},
 }) => [
   clockProvider.overrideWithValue(() => now ?? demoNow),
   demoContentProvider.overrideWithValue(demo),
+  cutDownFlagProvider.overrideWithValue(cutDown),
   userDataProvider.overrideWithValue(store ?? demoStore()),
   if (repository != null) repositoryProvider.overrideWithValue(repository),
 ];

@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../../router.dart';
+import '../cut_down/cut_down_copy.dart';
+import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
 import '../today_log/widgets/add_parts.dart';
@@ -117,6 +119,22 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                           }
                         : null,
                   ),
+                  if (habit != null && (ref.watch(cutDownProvider).goal?.planIsGoal ?? false))
+                    Center(
+                      child: SizedBox(
+                        height: NouriSize.touch,
+                        child: NouriTap(
+                          onTap: () => context.push(Routes.cutDown),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              habitLinkLabel,
+                              style: NouriText.label.copyWith(color: NouriColors.paprikaText),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (habit != null)
                     NouriButton(
                       label: 'Stop this plan',

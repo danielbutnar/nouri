@@ -149,6 +149,14 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
 
   void toggleWinBack() => state = state.copyWith(settings: state.settings.copyWith(winBack: !state.settings.winBack));
 
+  /// The person's cue reminder for their plan, or null to remove it (phase 8;
+  /// stored only here). It uses the shared budget: on a cue day it takes the
+  /// place of the earliest check-in (the engine's `plannedFor`).
+  void setCue(CueReminder? cue) {
+    if (state.settings.cue == cue) return;
+    state = state.copyWith(settings: state.settings.copyWith(cue: () => cue));
+  }
+
   /// Applies [settings] chosen through an offer (step-down, easier, "ask less").
   void _apply(ReminderSettings settings) {
     ref.read(settingsProvider.notifier).setReminders(settings.perDay);

@@ -15,6 +15,8 @@ import 'features/chat_me/household_screen.dart';
 import 'features/chat_me/me_screen.dart';
 import 'features/chat_me/safe_screen.dart';
 import 'features/chat_me/safety_state.dart';
+import 'features/cut_down/cut_down_screen.dart';
+import 'features/cut_down/cut_down_setup_screen.dart';
 import 'features/food_prefs/food_screens.dart';
 import 'features/habits/habit_screen.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
@@ -81,6 +83,10 @@ abstract final class Routes {
 
   /// The current habit's plan builder; [cue] starts it ("feel tired").
   static String habit({String? cue}) => cue == null ? '/habit' : '/habit?cue=${Uri.encodeQueryComponent(cue)}';
+
+  /// Cutting down (phase 8): the picker, and one goal's setup.
+  static const cutDown = '/cut-down';
+  static String cutDownKind(CutDownKind kind) => '/cut-down/${kind.name}';
 
   /// "Yesterday, roughly": a short recall of yesterday's meals.
   static const recall = '/recall';
@@ -205,6 +211,11 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
     _page(Routes.water, (_) => const WaterScreen()),
     _page(Routes.reminders, (_) => const RemindersScreen()),
     _page('/habit', (state) => HabitScreen(cue: state.uri.queryParameters['cue'])),
+    _page(Routes.cutDown, (_) => const CutDownScreen()),
+    _page('/cut-down/:kind', (state) {
+      final kind = CutDownKind.values.asNameMap()[state.pathParameters['kind']];
+      return kind == null ? const CutDownScreen() : CutDownSetupScreen(key: ValueKey(kind), kind: kind);
+    }),
     _page(Routes.recall, (_) => const RecallScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),
     _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),

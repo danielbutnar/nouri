@@ -8,6 +8,8 @@ import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../account/account_card.dart';
+import '../cut_down/cut_down_copy.dart';
+import '../cut_down/cut_down_state.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
@@ -312,6 +314,15 @@ class _FoodCard extends ConsumerWidget {
                 ? Routes.setup(SetupStep.medicines, editing: true)
                 : Routes.setup(SetupStep.consent, editing: true),
           ),
+        ),
+        SettingsTapRow(
+          title: pickerTitle,
+          subtitle: switch (ref.watch(cutDownProvider.select((r) => r.goal?.kind))) {
+            final kind? => kindName(kind),
+            null => meRowEmpty,
+          },
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.cutDown),
         ),
       ],
     );

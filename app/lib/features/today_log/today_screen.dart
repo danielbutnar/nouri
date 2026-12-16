@@ -14,6 +14,8 @@ import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
 import '../chat_me/chat_state.dart';
 import '../chat_me/household_state.dart';
+import '../cut_down/cut_down_card.dart';
+import '../cut_down/cut_down_state.dart';
 import 'day_notes_state.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
@@ -125,6 +127,8 @@ class TodayScreen extends ConsumerWidget {
                 WeekCard(week: ref.watch(weekMarksProvider), gated: ref.watch(completenessGateProvider)),
                 const _Water(),
                 const HabitCard(),
+                // Only with a goal, so Today is unchanged without one.
+                if (ref.watch(hasCutDownGoalProvider)) const CutDownCard(),
               ],
             ),
             const SizedBox(height: 96),
