@@ -220,3 +220,8 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
   - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Workflow running.
   - Recipes: established, proven-tasty ones only (0008).
   - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended), and he sends the Competition Council email himself.
+- Daniel (2026-12-16, watching the mockup): the dislikes list (six options) is far too thin. The build needs a full dislikes picker:
+  - a comprehensive, searchable food and ingredient list, grouped by category;
+  - each choice taken down to the level the person means (for example "fish" or only "tuna");
+  - "dislike", plus a separate "avoid" for allergies and medical reasons, both feeding the engine's hard rules.
+  This matches 0002, "dislikes picked from a comprehensive food list". It goes into the build after the current pass.

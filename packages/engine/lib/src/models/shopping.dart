@@ -1,0 +1,66 @@
+import 'amount.dart';
+
+/// A shop whose shelf prices Nouri knows.
+enum Store { lidl, kaufland, auchan }
+
+/// A shelf price for one pack, in bani (1 leu = 100 bani), so sums are exact.
+class Price {
+  const Price(this.bani, {required this.seenOn}) : assert(bani >= 0);
+
+  final int bani;
+
+  /// The day the price was read at the shelf.
+  final DateTime seenOn;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Price && other.bani == bani && other.seenOn == seenOn;
+
+  @override
+  int get hashCode => Object.hash(bani, seenOn);
+}
+
+/// A pack as sold, with its price in each store.
+class Pack {
+  const Pack({required this.label, required this.size, required this.prices});
+
+  /// Shelf description, for example "1 kg, loose" or "400 g tub".
+  final String label;
+
+  /// Contents of one pack, for example 400 g or 10 pieces.
+  final Amount size;
+
+  final Map<Store, Price> prices;
+}
+
+/// One product line of the shopping list: what the recipes need, what is at
+/// home, and the packs it can be bought in.
+class ShoppingLine {
+  const ShoppingLine({
+    required this.id,
+    required this.aisle,
+    required this.name,
+    required this.nameEn,
+    required this.picture,
+    required this.need,
+    required this.packs,
+    this.atHome,
+  });
+
+  final String id;
+  final String aisle;
+  final String name;
+  final String nameEn;
+
+  /// Illustration id (file stem in `app/assets/img/`).
+  final String picture;
+
+  /// What the planned recipes need in total.
+  final Amount need;
+
+  /// What is already at home, if known.
+  final Amount? atHome;
+
+  /// Packs on the shelf, smallest first.
+  final List<Pack> packs;
+}
