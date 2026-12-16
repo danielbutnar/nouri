@@ -128,7 +128,7 @@ void main() {
     await _tap(tester, find.descendant(of: find.byType(StorePickerSheet), matching: find.text('Kaufland')));
     expect(find.byType(StorePickerSheet), findsNothing);
     expect(_settings(tester).store, Store.kaufland);
-    expect(_toast('Prices from Kaufland, 14 Dec'), findsOneWidget);
+    expect(_toast('Example prices from Kaufland, 14 Dec'), findsOneWidget);
     await _dismissToast(tester);
 
     // "Add or remove stores" in the picker leads to the list too.

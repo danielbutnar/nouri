@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/storage/records.dart';
 import '../../../design/design.dart';
 import '../../reminders/reminders_state.dart';
+import '../export/data_export.dart';
 
 /// Opens [child] as a Nouri bottom sheet over the current screen, like the
 /// router's [SheetPage], for sheets that have no route of their own here
@@ -80,49 +81,51 @@ Future<void> deleteAllUserData(WidgetRef ref) async {
   ref.invalidate(userRecordsProvider);
 }
 
-/// Everything Nouri stored on this phone as one JSON text: `{"nouri":
-/// "export", "records": {"today": {...}, ...}}`. Records that cannot be
-/// read as JSON are kept as text, so nothing is silently left out.
-String exportUserData(UserRecords records) {
-  final repository = records.repository;
-  final keys = repository.keys.toList()..sort();
-  final out = <String, Object?>{};
-  for (final key in keys) {
-    final text = repository.read(key);
-    if (text == null) continue;
-    try {
-      out[key] = jsonDecode(text);
-    } on FormatException {
-      out[key] = text;
-    }
-  }
-  return const JsonEncoder.withIndent('  ').convert({'nouri': 'export', 'records': out});
-}
-
 /// "Export my data" (0003 part 6: export is the person's backup while
-/// nothing is synced). An iPhone web app cannot save a file by itself, so
-/// the data is copied as text, to paste into a note or an email the person
-/// sends themselves. Nothing leaves the phone otherwise.
+/// nothing is synced). "Download the file" saves every `nouri.*` record as
+/// readable JSON (export/data_export.dart) to the phone's downloads; "Copy
+/// all as text" puts the same text on the clipboard. Nothing is sent
+/// anywhere, and no success is claimed that did not happen.
 class ExportSheet extends ConsumerWidget {
   const ExportSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final records = ref.watch(userRecordsProvider);
-    final text = exportUserData(records);
+    final now = ref.read(clockProvider)();
+    final text = exportText(records.repository, now);
+    final name = exportFileName(now);
     final count = records.repository.keys.length;
     final kb = (utf8.encode(text).length / 1024).ceil();
     return NouriSheet(
       title: 'Export my data',
-      subtitle: count == 0 ? 'Nothing is stored yet.' : '$count records on this phone, about $kb KB as text.',
+      subtitle: count == 0 ? 'Nothing is stored yet.' : '$count records on this phone, about $kb KB.',
       children: [
         Text(
-          'Nouri copies your data as text. Paste it into a note or an email to yourself to keep a copy. '
-          'Nouri sends nothing anywhere.',
+          'Nouri saves everything it keeps on this phone as one file ($name) that you can open and read. '
+          'Keep it somewhere safe: it is your backup. Nouri sends nothing anywhere.',
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         NouriButton(
+          label: 'Download the file',
+          expand: true,
+          onPressed: count == 0
+              ? null
+              : () async {
+                  final navigator = Navigator.of(context);
+                  final toast = ref.read(toastProvider.notifier);
+                  final saved = await ref.read(fileSaverProvider)(name, text).catchError((Object _) => false);
+                  if (!saved) {
+                    toast.show("This phone couldn't save the file. Copy it as text instead.");
+                    return;
+                  }
+                  navigator.pop();
+                  toast.show('Download started: $name');
+                },
+        ),
+        NouriButton(
           label: 'Copy all as text',
+          variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: count == 0
               ? null

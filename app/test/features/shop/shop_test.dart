@@ -56,7 +56,7 @@ void main() {
     await pumpRoute(tester, Routes.shop);
     expect(find.text('DAYS 1 TO 3 · WED 16 TO FRI 18'), findsOneWidget);
     expect(find.text('Shopping'), findsOneWidget);
-    expect(find.text('Prices from 14 Dec at Lidl. Amounts rounded up to the packs on the shelf.'), findsOneWidget);
+    expect(find.text('Example prices from 14 Dec at Lidl. Amounts rounded up to the packs on the shelf.'), findsOneWidget);
     expect(find.text('0 of 12 in the basket'), findsOneWidget);
     expect(find.text('3 covered at home'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '152,67 lei', total: '152,67 lei');
@@ -127,18 +127,18 @@ void main() {
     await pumpRoute(tester, Routes.shop);
 
     await tapOn(tester, find.text('Kaufland'));
-    expect(_toast('Prices from Kaufland, 14 Dec'), findsOneWidget);
-    expect(find.text('Prices from 14 Dec at Kaufland. Amounts rounded up to the packs on the shelf.'), findsOneWidget);
+    expect(_toast('Example prices from Kaufland, 14 Dec'), findsOneWidget);
+    expect(find.text('Example prices from 14 Dec at Kaufland. Amounts rounded up to the packs on the shelf.'), findsOneWidget);
     expect(_inLine('Roșii', '9,39 lei'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '162,27 lei', total: '162,27 lei');
 
     await tapOn(tester, find.text('Auchan'));
-    expect(_toast('Prices from Auchan, 14 Dec'), findsOneWidget);
+    expect(_toast('Example prices from Auchan, 14 Dec'), findsOneWidget);
     expect(_inLine('Roșii', '8,49 lei'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '147,17 lei', total: '147,17 lei');
 
     await tapOn(tester, find.text('Lidl'));
-    expect(_toast('Prices from Lidl, 14 Dec'), findsOneWidget);
+    expect(_toast('Example prices from Lidl, 14 Dec'), findsOneWidget);
     expect(_inLine('Roșii', '8,99 lei'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '152,67 lei', total: '152,67 lei');
   });

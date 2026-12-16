@@ -97,7 +97,8 @@ class ModeButton extends StatelessWidget {
   }
 }
 
-/// "Your usuals · one tap": three tiles that add straight to today.
+/// "Quick add · example meals": three tiles that add straight to today
+/// (mockup A's examples until Nouri learns the person's own usuals).
 class UsualsGrid extends StatelessWidget {
   const UsualsGrid({super.key, required this.usuals, required this.onAdd});
 
@@ -110,7 +111,7 @@ class UsualsGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x8,
       children: [
-        const Eyebrow('Your usuals · one tap'),
+        const Eyebrow('Quick add · example meals'),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,8 +209,8 @@ class ModeResult extends StatelessWidget {
           if (!matched)
             const NouriNote(
               text:
-                  "Nouri can't read your own words yet, so nothing is matched or added. Use a photo, a barcode or "
-                  'one of your usual meals for now.',
+                  "Nouri can't read your own words yet, so nothing is matched or added. Tap one of the meals "
+                  'above for now.',
             )
           else ...[
             Row(
@@ -228,7 +229,8 @@ class ModeResult extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: NouriSpace.x2,
                     children: [
-                      Eyebrow(result.title),
+                      // Recognition is not built: every result is mockup A's example.
+                      Eyebrow('Example · ${result.title}'),
                       Text(result.label, style: NouriText.bodyStrong),
                       Text(result.note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
                     ],

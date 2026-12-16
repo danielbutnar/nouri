@@ -344,7 +344,7 @@ class _DataCard extends ConsumerWidget {
         ),
         SettingsTapRow(
           title: 'Export my data',
-          subtitle: 'Copied as text, to keep a copy yourself',
+          subtitle: 'A file you can read and keep, your backup',
           trailing: const NouriIcon(NouriIcons.download, size: 18, strokeWidth: 1.8, color: NouriColors.textMuted),
           onTap: () => showNouriSheet(context, const ExportSheet()),
         ),

@@ -6,8 +6,9 @@
 // text fields that take dictated text like typed text.
 //
 // Still open (l5 section 5): Daniel's phrase test of Romanian dictation in
-// Nouri's own field on his iPhone. If it fails, the hint says "speak in
-// English" instead (Daniel's rule).
+// Nouri's own field on his iPhone (9 phrases). Until it passes, the hint
+// names no language: it promises nothing about Romanian. If the test fails,
+// the hint says "speak in English" instead (Daniel's rule).
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,10 +39,9 @@ class DictationHintController extends Notifier<bool> with PersistedNotifier<bool
   }
 }
 
-/// The hint's text.
-const dictationHintText =
-    "To speak, tap the field, then the microphone on your phone's keyboard. "
-    'For Romanian, add the Romanian keyboard in your phone settings.';
+/// The hint's text: neutral about language until Daniel's Romanian phrase
+/// test passes (research/logging/l5-romanian-voice.md section 5).
+const dictationHintText = 'Tap the microphone on your keyboard and say what you ate.';
 
 /// The one-time hint: tap the keyboard's microphone. Gone for good after
 /// "Got it" (on Tell Nouri and on the Add sheet alike).

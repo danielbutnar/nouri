@@ -27,7 +27,7 @@ class Viewfinder extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: Text(
-                    'Plate in the frame. Nouri guesses, you confirm.',
+                    'Example photo: the camera comes later',
                     maxLines: 1,
                     style: NouriText.caption.copyWith(color: NouriColors.surface),
                   ),

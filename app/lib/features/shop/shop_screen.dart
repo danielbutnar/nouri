@@ -61,6 +61,10 @@ class ShopScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           children: [
             ScreenHeader(eyebrow: shopRange(ref.watch(planStartProvider)), title: 'Shopping'),
+            const _Section(
+              top: NouriSpace.x16,
+              child: NouriNote(text: exampleListNote),
+            ),
             _Section(
               top: NouriSpace.x16,
               child: _StoreSwitch(

@@ -116,7 +116,7 @@ String priceNote(ShoppingSummary summary) {
     return 'No prices from $store in Nouri yet, so there is no total. '
         'The packs are shown; prices will come from the Monitorul Prețurilor.';
   }
-  final dated = 'Prices from ${dayAndMonth(summary.pricesFrom!)} at $store.';
+  final dated = 'Example prices from ${dayAndMonth(summary.pricesFrom!)} at $store.';
   if (!summary.isFullyPriced) {
     final missing = summary.unpricedCount;
     return '$dated ${missing == 1 ? '1 item has' : '$missing items have'} no price there yet, '
@@ -125,16 +125,23 @@ String priceNote(ShoppingSummary summary) {
   return '$dated Amounts rounded up to the packs on the shelf.';
 }
 
-/// The toast after switching shops: "Prices from Kaufland, 14 Dec", or
-/// that the chain has none yet.
+/// The toast after switching shops: "Example prices from Kaufland, 14
+/// Dec", or that the chain has none yet.
 String storeToast(ShoppingSummary summary) {
   final store = storeName(summary.store);
   if (summary.hasNoPrices) return 'No prices from $store yet';
   return switch (summary.pricesFrom) {
-    final date? => 'Prices from $store, ${dayAndMonth(date)}',
-    null => 'Prices from $store',
+    final date? => 'Example prices from $store, ${dayAndMonth(date)}',
+    null => 'Example prices from $store',
   };
 }
+
+/// The note at the top of Shop: the list is mockup A's example (0006, 0008
+/// and the price monitor are not flowing yet), so nobody reads it as a real
+/// list or real prices.
+const exampleListNote =
+    'Example list: the items, amounts and prices are examples until Nouri\'s recipes and the store prices are '
+    'ready. Check prices in the store.';
 
 /// A line's price, or that the shop has none for it.
 String linePrice(ShoppingEntry entry) => switch (entry.priceBani) {

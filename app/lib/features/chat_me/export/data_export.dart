@@ -1,0 +1,74 @@
+// "Export my data" (0003 part 6: export of all your data in a readable
+// format; while nothing is synced, the export file is the person's backup).
+// The file holds every document Nouri stored on this device, under the
+// keys that start with `nouri.`, as readable, versioned JSON:
+//
+//   {
+//     "format": "nouri-export",
+//     "formatVersion": 1,
+//     "exportedAt": "2026-12-16T09:00:00.000",
+//     "about": "...",
+//     "keyPrefix": "nouri.",
+//     "recordCount": 2,
+//     "records": {
+//       "nouri.profile": {"version": 3, "savedAt": "...", "data": {...}},
+//       "nouri.today": {...}
+//     }
+//   }
+//
+// Each record is stored exactly as the app keeps it (its own version, the
+// time it was saved and its data). A document that is not JSON is kept as
+// text, so nothing is silently left out.
+import 'dart:convert';
+
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../data/storage/user_data_repository.dart';
+import 'file_saver.dart' as saver;
+
+/// What the file says it is, and the version of its layout. Raise
+/// [exportFormatVersion] when the layout above changes.
+const exportFormat = 'nouri-export';
+const exportFormatVersion = 1;
+
+/// The export as a JSON object: see the file comment.
+Map<String, Object?> buildExport(UserDataRepository repository, DateTime now) {
+  final records = <String, Object?>{};
+  for (final key in repository.keys.toList()..sort()) {
+    final text = repository.read(key);
+    if (text == null) continue;
+    Object? value;
+    try {
+      value = jsonDecode(text);
+    } on FormatException {
+      value = text;
+    }
+    records['${LocalUserDataRepository.prefix}$key'] = value;
+  }
+  return {
+    'format': exportFormat,
+    'formatVersion': exportFormatVersion,
+    'exportedAt': now.toIso8601String(),
+    'about':
+        'Everything Nouri stored on this device, under keys starting with "${LocalUserDataRepository.prefix}". '
+        'Each record keeps its own format version, the time it was saved and its data.',
+    'keyPrefix': LocalUserDataRepository.prefix,
+    'recordCount': records.length,
+    'records': records,
+  };
+}
+
+/// The export as indented JSON text, for people as well as programs.
+String exportText(UserDataRepository repository, DateTime now) =>
+    const JsonEncoder.withIndent('  ').convert(buildExport(repository, now));
+
+/// `nouri-export-2026-12-16.json`.
+String exportFileName(DateTime now) => 'nouri-export-${isoDate(DateTime.utc(now.year, now.month, now.day))}.json';
+
+/// Saves a text file on this device: a download in the browser (the web
+/// app, iPhone included). Returns false where this build cannot save a file
+/// (the sheet then offers the copy instead). Tests replace it.
+final fileSaverProvider = Provider<Future<bool> Function(String name, String text)>(
+  (ref) => (name, text) => saver.saveTextFile(name, text, type: 'application/json'),
+);

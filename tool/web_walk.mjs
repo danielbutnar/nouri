@@ -162,9 +162,9 @@ const walk = [
   ['stores', (w) => w.tap('Stores'), ['PRICES FOR THE SHOPPING LIST', 'ADD A STORE'], { back: true }],
   ['stores-added', (w) => w.tap('Carrefour'), ['Make Carrefour the default'], { back: true }],
   ['me-after-stores', (w) => w.tap('Back', { exact: true }), ['4 stores']],
-  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'in the basket', 'Prices from 14 Dec at Lidl']],
+  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'in the basket', 'Example prices from 14 Dec at Lidl']],
   ['shop-store-picker', (w) => w.tap('Prices at Lidl. Change store'), ['Price the list at', 'Carrefour', 'Add or remove stores'], { back: true }],
-  ['shop-kaufland', (w) => w.tap('Kaufland'), ['Prices from 14 Dec at Kaufland']],
+  ['shop-kaufland', (w) => w.tap('Kaufland'), ['Example prices from 14 Dec at Kaufland']],
   ['shop-ticked', async (w) => {
     await w.tap('In the basket: Roșii');
     await w.tap('In the basket: Ceapă galbenă', { wait: 2500 });
@@ -226,7 +226,7 @@ const walk = [
   }, [
     'LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses', 'Tonight, an example dish: Pui cu orez',
   ]],
-  ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Prices from 14 Dec at Kaufland']],
+  ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Example prices from 14 Dec at Kaufland']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
   // Delete all data: setup starts again.

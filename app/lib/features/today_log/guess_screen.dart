@@ -73,6 +73,10 @@ class GuessScreen extends ConsumerWidget {
                       '${sides.isEmpty ? '' : ', with ${sides.join(' and ')}'}',
                       style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                     ),
+                    Text(
+                      'An example: photo recognition comes later, so Nouri shows how a photo is logged.',
+                      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                    ),
                     if (log.oneTap)
                       Align(
                         alignment: Alignment.centerLeft,
