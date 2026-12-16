@@ -4,8 +4,31 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/format.dart';
 import '../../data/demo_repository.dart';
+import '../plan_recipe/plan_state.dart';
 import 'log_demo.dart';
+
+/// Tonight's dinner: today's day of the plan, swaps included. When the plan
+/// starts later, the rotation still says what today's dinner is.
+final tonightProvider = Provider<Meal>((ref) {
+  final repository = ref.watch(repositoryProvider);
+  final today = repository.today;
+  final days = ref.watch(planProvider).where((day) => day.date == today);
+  final day = days.isNotEmpty
+      ? days.first
+      : buildPlan(
+          start: today,
+          length: 1,
+          rotation: repository.planRotation,
+          rotationStart: repository.planStart,
+          times: DemoRepository.mealTimes,
+        ).single;
+  return day.meal(MealSlot.dinner)!;
+});
+
+/// A range as cards show it: "430–520 kcal", "26–32 g protein".
+String rangeText(NumberRange range, String unit) => '${formatDecimal(range.min)}–${formatDecimal(range.max)} $unit';
 
 /// Which meal card on Today shows its ranges.
 enum MealCard { breakfast, lunch }
