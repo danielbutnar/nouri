@@ -302,3 +302,5 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k |
 | 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB |
 | 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
+
+**Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line, then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor.
