@@ -32,5 +32,5 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0010](0010-verification.md) | Verification: personas + full CI; iPhone via web app for now | 0001, 0005 | Accepted |
 | [0011](0011-design.md) | Design system and screens | 0002, 0005, 0012 | Accepted (direction A) |
 | [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | Accepted |
-| [0013](0013-planning-shopping-pantry.md) | Meal planning, shopping lists and pantry | 0002, 0006, 0008, 0012 | Accepted (scope by Daniel; Q1–Q14 decided from the evidence 2026-12-16; prices on the shared list await Daniel, see 0014) |
+| [0013](0013-planning-shopping-pantry.md) | Meal planning, shopping lists and pantry | 0002, 0006, 0008, 0012 | Accepted (scope by Daniel; Q1–Q14 decided from the evidence 2026-12-16; prices on the shared list confirmed by Daniel) |
 | [0014](0014-household.md) | Household: cooking for and with others | 0003, 0009, 0012, 0013 | Accepted |
