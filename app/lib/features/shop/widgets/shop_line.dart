@@ -159,28 +159,32 @@ class _TickButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: NouriSize.touch,
-      height: 56,
-      child: NouriTap(
-        onTap: onTap,
-        semanticLabel: 'In the basket: $name',
-        selected: ticked,
-        borderRadius: BorderRadius.circular(NouriRadius.small),
-        child: Center(
-          child: AnimatedContainer(
-            duration: NouriDurations.short,
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: ticked ? NouriColors.olive : NouriColors.surface,
-              border: Border.all(color: ticked ? NouriColors.olive : NouriColors.outlineDraft, width: 1.5),
-              borderRadius: BorderRadius.circular(NouriRadius.tag),
-            ),
-            alignment: Alignment.center,
-            child: Opacity(
-              opacity: ticked ? 1 : 0,
-              child: const NouriIcon(NouriIcons.check, size: 14, strokeWidth: 3, color: NouriColors.surface),
+    // Its own semantics node, so the label never merges into the aisle's.
+    return Semantics(
+      container: true,
+      child: SizedBox(
+        width: NouriSize.touch,
+        height: 56,
+        child: NouriTap(
+          onTap: onTap,
+          semanticLabel: 'In the basket: $name',
+          selected: ticked,
+          borderRadius: BorderRadius.circular(NouriRadius.small),
+          child: Center(
+            child: AnimatedContainer(
+              duration: NouriDurations.short,
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: ticked ? NouriColors.olive : NouriColors.surface,
+                border: Border.all(color: ticked ? NouriColors.olive : NouriColors.outlineDraft, width: 1.5),
+                borderRadius: BorderRadius.circular(NouriRadius.tag),
+              ),
+              alignment: Alignment.center,
+              child: Opacity(
+                opacity: ticked ? 1 : 0,
+                child: const NouriIcon(NouriIcons.check, size: 14, strokeWidth: 3, color: NouriColors.surface),
+              ),
             ),
           ),
         ),
@@ -217,7 +221,7 @@ class _HomeNote extends StatelessWidget {
               ),
             ),
           ),
-          _HomeButton(label: entry.ranOut ? 'I have it' : 'Ran out', onTap: onToggle),
+          _HomeButton(label: entry.ranOut ? 'I have it' : 'Ran out', name: entry.line.name, onTap: onToggle),
         ],
       ),
     );
@@ -226,16 +230,21 @@ class _HomeNote extends StatelessWidget {
 
 /// A 36 px surface button inside a 44 px touch area.
 class _HomeButton extends StatelessWidget {
-  const _HomeButton({required this.label, required this.onTap});
+  const _HomeButton({required this.label, required this.name, required this.onTap});
 
   final String label;
+
+  /// The line's name, so a screen reader says which line the button is for.
+  final String name;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
-      label: label,
+      label: '$label: $name',
+      onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

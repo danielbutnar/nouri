@@ -61,17 +61,20 @@ class _CoveredRow extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(
-            height: NouriSize.touch,
-            child: NouriTap(
-              onTap: onRanOut,
-              semanticLabel: 'Ran out: ${line.name}',
-              color: NouriColors.surface,
-              border: const BorderSide(color: NouriColors.outline),
-              borderRadius: BorderRadius.circular(22),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12),
-                child: Center(widthFactor: 1, child: Text('Ran out', maxLines: 1, style: NouriText.captionStrong)),
+          Semantics(
+            container: true,
+            child: SizedBox(
+              height: NouriSize.touch,
+              child: NouriTap(
+                onTap: onRanOut,
+                semanticLabel: 'Ran out: ${line.name}',
+                color: NouriColors.surface,
+                border: const BorderSide(color: NouriColors.outline),
+                borderRadius: BorderRadius.circular(22),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12),
+                  child: Center(widthFactor: 1, child: Text('Ran out', maxLines: 1, style: NouriText.captionStrong)),
+                ),
               ),
             ),
           ),

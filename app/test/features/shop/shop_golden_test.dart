@@ -20,14 +20,12 @@ Future<void> _board(WidgetTester tester) async {
   await pumpRoute(tester, Routes.shop);
   await tapOn(tester, tickBox('Roșii'));
   await tapOn(tester, tickBox('Pâine de casă'));
-  await scrollToTop(tester);
+  await jumpListTo(tester, 0);
   await precacheImages(tester);
 }
 
-Future<void> _scrollTo(WidgetTester tester, String text, double dy) async {
-  await reveal(tester, find.text(text));
-  await tester.drag(find.text(text), Offset(0, dy));
-  await tester.pumpAndSettle();
+Future<void> _jump(WidgetTester tester, double offset) async {
+  await jumpListTo(tester, offset);
   await precacheImages(tester);
 }
 
@@ -39,15 +37,13 @@ void main() {
 
   testWidgets('shop, dairy and pantry', (tester) async {
     await _board(tester);
-    await _scrollTo(tester, 'Dairy and eggs', -150);
+    await _jump(tester, 560);
     await _golden(tester, 'shop_dairy');
   });
 
   testWidgets('shop, meat and covered at home', (tester) async {
     await _board(tester);
-    await tester.fling(find.text('Shopping'), const Offset(0, -3000), 5000);
-    await tester.pumpAndSettle();
-    await precacheImages(tester);
+    await _jump(tester, double.infinity);
     await _golden(tester, 'shop_end');
   });
 
@@ -56,7 +52,7 @@ void main() {
     await tapOn(tester, find.text('Kaufland'));
     await tapOn(tester, find.bySemanticsLabel('Ran out: Lapte 1,5%'));
     await tester.pump(const Duration(seconds: 3));
-    await _scrollTo(tester, 'Pantry', -150);
+    await _jump(tester, 1000);
     await _golden(tester, 'shop_ran_out');
   });
 }

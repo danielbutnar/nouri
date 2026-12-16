@@ -224,7 +224,7 @@ void main() {
       final milk = s.toBuy.last;
       expect(milk.line.id, 'lapte');
       expect(milk.ranOut, isTrue);
-      expect(milk.usesHome, isFalse);
+      expect(milk.choice!.count, 1);
       expect(milk.priceBani, 649);
     });
 

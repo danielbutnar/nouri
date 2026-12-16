@@ -99,12 +99,6 @@ class ShoppingEntry {
 
   /// The user said what was at home ran out, so the full need is listed.
   final bool ranOut;
-
-  bool get coveredAtHome => choice == null;
-
-  /// Something is at home and counts: the line is covered, or only the rest
-  /// is bought.
-  bool get usesHome => line.atHome != null && !ranOut;
 }
 
 /// The whole list priced for one shop, with every count and sum the screen
