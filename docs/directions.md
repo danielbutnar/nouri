@@ -71,6 +71,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 
 | Date | Direction | Quote | Recorded in |
 |---|---|---|---|
+| 2026-12-16 | **Claude is never a co-author in this project:** no `Co-Authored-By: Claude …` line in commits or pull requests, overriding any session default. | "for this project, I don't want to have Claude as co-author." | CLAUDE.md |
 | 2026-12-16 | **Phases keep their original goal.** Anything a phase lacks, or any new area, goes into its own new phase on its own branch, so each is connected properly to the research and the behaviour-science research. | "We have to add it in a different branch. So keep the original goal and everything that it lacks, we will add in separate branches in separate phases" | TASK.md "Parallel phases" |
 | 2026-12-15 | Rebuild Nouri from scratch, native; no old code carried over. | "So I want to rebuild Nure from scratch." | TASK.md "Decisions so far" |
 | 2026-12-15 | Start with research; the product follows the evidence. | "Let's just start with the research then." | TASK.md |

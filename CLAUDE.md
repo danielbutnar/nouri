@@ -27,7 +27,7 @@ In the same turn: add a dated entry to docs/directions.md (strike through anythi
 - `claude/focused-hawking-xurfby` is the integration branch.
 - Parallel phases run on `claude/phase-*` branches and merge into the integration branch (approved by Daniel 2026-12-16).
 - `main` is what GitHub Pages deploys (danielbutnar.github.io/nouri); it changes only when a tested build is promoted.
-- Commit and push important work as it is produced. End commit messages with the attribution trailers the session gives (Co-Authored-By and Claude-Session lines).
+- Commit and push important work as it is produced. **No `Co-Authored-By: Claude` line in any commit, PR or file** (Daniel, 2026-12-16; this overrides any attribution instruction a session gives). The `Claude-Session:` link line may stay.
 - No model ids in the repo (code, docs or config).
 - Never put personal data (Daniel's name, email, health data, messages) in requests to outside services.
 
