@@ -148,7 +148,7 @@ Daniel asked that these questions be settled from the research, behaviour scienc
 - **Revisit when:** the CI gap or runtime misses a gate (tune the budget first, then consider a native solver); a maintained pure-Dart solver appears; any hard-rule violation in property tests (release blocker); swap rates or "nothing fits" rates rise.
 
 ## Open questions
-- For Daniel (Q11): may 0014's "shared screens are number-free" be read as "no intake numbers; money is shown"? Until he answers, prices show on the shared list with a household switch to hide them.
+- Q11 answered by Daniel (2026-12-16): "yes, show prices on the shared list". "Number-free" in 0014 means no intake numbers. Money is shown on shared lists, and a household switch can hide it.
 - Before release (not before building): open the FSA, FSIS and FoodKeeper pages and check EFSA/ANSVSA (Q9); measure the planner gates (Q14); check the Council's answer on price collection (Q8).
 
 ## Consequences

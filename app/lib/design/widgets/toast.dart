@@ -40,20 +40,27 @@ final toastProvider = NotifierProvider<ToastController, ToastMessage?>(ToastCont
 
 class ToastController extends Notifier<ToastMessage?> {
   Timer? _timer;
-  final _age = Stopwatch();
+
+  /// True right after [show], while the navigation that caused the toast
+  /// (if any) is still settling.
+  bool _fresh = false;
+  Timer? _freshTimer;
 
   @override
   ToastMessage? build() {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      _freshTimer?.cancel();
+    });
     return null;
   }
 
   void show(String text, {double bottom = ToastOffset.tab}) {
     _timer?.cancel();
     _timer = Timer(NouriDurations.toast, dismiss);
-    _age
-      ..reset()
-      ..start();
+    _fresh = true;
+    _freshTimer?.cancel();
+    _freshTimer = Timer(NouriDurations.medium, () => _fresh = false);
     state = ToastMessage(text, bottom: bottom);
   }
 
@@ -65,7 +72,7 @@ class ToastController extends Notifier<ToastMessage?> {
   /// Called on every route change. A toast belongs to the moment it was
   /// shown: the navigation that caused it keeps it, a later one clears it.
   void onNavigated() {
-    if (state != null && _age.elapsed > NouriDurations.medium) dismiss();
+    if (state != null && !_fresh) dismiss();
   }
 }
 

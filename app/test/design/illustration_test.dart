@@ -1,16 +1,22 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/design/illustrations.dart';
 
 void main() {
-  test('every picture has a 1x, 2x and 3x asset in the pubspec folders', () {
+  test('every picture is rendered at 1x, 2x and 3x', () {
     for (final picture in Picture.values) {
-      expect(picture.asset, 'assets/img/${picture.id}.webp');
+      for (final folder in ['', '2.0x/', '3.0x/']) {
+        expect(File('assets/img/$folder${picture.id}.webp').existsSync(), isTrue, reason: '$folder${picture.id}');
+      }
     }
   });
 
   test('focal points map to the same place as CSS object-position', () {
-    expect(Picture.fasoleTocanita.focus, const Alignment(-0.06, 0.02));
+    final focus = Picture.fasoleTocanita.focus;
+    expect(focus.x, closeTo(-0.06, 1e-9));
+    expect(focus.y, closeTo(0.02, 1e-9));
     expect(Picture.oua.focus, Alignment.center);
   });
 
