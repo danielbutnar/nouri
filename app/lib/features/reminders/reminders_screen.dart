@@ -12,6 +12,7 @@ import '../../common/format.dart';
 import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
+import '../../platform/notifications/reminder_delivery.dart';
 import '../../router.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
@@ -92,11 +93,7 @@ class _NextCard extends ConsumerWidget {
                 nextReminderNote(next, gated: schedule.context.gated),
                 style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
               ),
-            const NouriNote(
-              text:
-                  'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
-                  'time. Notifications on your phone need a Nouri server, which comes with sync.',
-            ),
+            NouriNote(text: deliveryNote(ref.watch(reminderNotificationsProvider))),
           ],
         ),
       ),

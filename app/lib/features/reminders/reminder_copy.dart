@@ -6,6 +6,7 @@
 import 'package:engine/engine.dart';
 
 import '../../common/format.dart';
+import '../../platform/notifications/reminder_notifications.dart';
 
 String slotName(CaptureSlot slot) => switch (slot) {
   CaptureSlot.breakfast => 'Breakfast',
@@ -65,3 +66,16 @@ String nextReminderNote(Reminder reminder, {required bool gated}) {
 String startWeeksNote(int chosen, DateTime from) =>
     'For your first two weeks Nouri sends just one a day, at dinner, so reminders stay light while you '
     'settle in. Your $chosen a day start on ${formatShortDate(from)}.';
+
+/// How reminders reach the person on this device (Reminders page).
+String deliveryNote(ReminderNotifications notifications) {
+  if (!notifications.delivers) {
+    return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
+        'time. Notifications on your phone need a Nouri server, which comes with sync.';
+  }
+  if (!notifications.schedulesAhead) {
+    return 'Reminders show inside Nouri, and as a notification at their time while Nouri is open.';
+  }
+  return 'Reminders come as a notification at their time, and show on Today when you open Nouri. '
+      'If notifications are off for Nouri in your system settings, they show only inside the app.';
+}
