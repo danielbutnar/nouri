@@ -16,6 +16,16 @@ Where recipes come from, how many there are at launch, and how they connect to t
    - checked automatically on every change (schema, every ingredient exists in the food data, hand-set tags consistent with ingredients: e.g. a recipe tagged "strict fast" with dairy fails the build).
 4. **Review:** Claude writes each recipe; an independent reviewer agent checks it (culinary sense, quantities, steps, translations, tags) before it ships (0002 #13).
 
+- **Daniel's choices on sources (2026-12-16):**
+  1. **Baseline:** open-source recipe collections (for example on GitHub) that are good on quality and taste come first. A deeper search is running in research/recipes/q5-github-open.md. More recipes are added on top over time.
+  2. **Food.com rated collection: use it privately (Daniel's call, a grey area).** The data has no licence. Daniel accepts the risk for a private app for about five people. Conditions:
+     - It lives in the private store, never in the public repo.
+     - Only well-rated recipes with many reviews, whose ingredients are available in Romania.
+     - Quantities are converted to grams and the steps rewritten in Nouri's own words.
+     - Each recipe keeps a source field.
+     - It is removed before any publication.
+  3. **No paid sources for now.**
+
 ## Premises
 | Premise | Source | Status |
 |---|---|---|
