@@ -1,0 +1,151 @@
+/// Text folding and word splitting for the red-flag matcher
+/// (docs/safety/red-flags.md part 2, steps 1 and 4).
+library;
+
+/// One word of the folded text, with the clause and sentence it sits in.
+class RedFlagToken {
+  const RedFlagToken(this.word, this.index, this.clause, this.sentence);
+
+  final String word;
+  final int index;
+  final int clause;
+  final int sentence;
+
+  /// The number this word holds ("38.7", "2,8", "40"), or null.
+  double? get number => double.tryParse(word);
+}
+
+/// Folds one character: lower case, Romanian diacritics in both forms and
+/// other Latin accents removed.
+String foldRedFlagChar(String char) {
+  final lower = char.toLowerCase();
+  return _fold[lower] ?? lower;
+}
+
+/// Folds a whole text the same way the matcher sees it, with one space
+/// between words. Handy for tests and logs.
+String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.word).join(' ');
+
+/// Splits text into folded words and marks clause and sentence breaks.
+///
+/// - Apostrophes inside a word are dropped, so a contraction stays one word
+///   ("can't" becomes "cant", "I'm" becomes "im").
+/// - A hyphen splits words ("n-am" becomes "n am", "nu-mi" becomes "nu mi").
+/// - Digits and letters split ("3kg" becomes "3 kg"); "2,8" and "2.8" stay one
+///   number.
+/// - A clause ends at , ; : and at "but", "dar", "însă", "though",
+///   "although", "however", "totuși", "and now" and "acum" (when "acum" is
+///   not "ago", as in "acum 2 ani").
+/// - A sentence (and a clause) ends at . ? ! … and a new line.
+List<RedFlagToken> tokenizeRedFlagText(String text) {
+  final words = <String>[];
+  final breaks = <int>[]; // 0 none, 1 clause, 2 sentence: the break before word i
+  final chars = text.runes.map(String.fromCharCode).map(foldRedFlagChar).toList();
+  final buffer = StringBuffer();
+  var pending = 0;
+
+  void flush() {
+    if (buffer.isEmpty) return;
+    words.add(buffer.toString());
+    breaks.add(pending);
+    pending = 0;
+    buffer.clear();
+  }
+
+  void mark(int level) {
+    flush();
+    if (level > pending) pending = level;
+  }
+
+  bool isLetter(String c) => c.isNotEmpty && _letters.contains(c);
+  bool isDigit(String c) => c.isNotEmpty && c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57 && c.length == 1;
+
+  for (var i = 0; i < chars.length; i++) {
+    final c = chars[i];
+    final prev = i > 0 ? chars[i - 1] : '';
+    final next = i + 1 < chars.length ? chars[i + 1] : '';
+    if (isLetter(c)) {
+      if (buffer.isNotEmpty && isDigit(prev)) flush();
+      buffer.write(c);
+    } else if (isDigit(c)) {
+      if (buffer.isNotEmpty && isLetter(prev)) flush();
+      buffer.write(c);
+    } else if ((c == '.' || c == ',') && isDigit(prev) && isDigit(next) && buffer.isNotEmpty) {
+      buffer.write('.');
+    } else if (_apostrophes.contains(c) && isLetter(prev) && isLetter(next)) {
+      // Keep a contraction as one word.
+    } else if (c == '.' || c == '?' || c == '!' || c == '…' || c == '\n' || c == '\r') {
+      mark(2);
+    } else if (c == ',' || c == ';' || c == ':' || c == '(' || c == ')') {
+      mark(1);
+    } else if ((c == '-' || c == '–' || c == '—') && (prev.trim().isEmpty || next.trim().isEmpty)) {
+      mark(1);
+    } else {
+      flush();
+    }
+  }
+  flush();
+
+  // Clause-break words.
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    if (_breakWords.contains(w) && breaks[i] == 0) breaks[i] = 1;
+    if (w == 'and' && i + 1 < words.length && words[i + 1] == 'now' && breaks[i] == 0) breaks[i] = 1;
+    if (w == 'acum' && !_isAgo(words, i)) {
+      if (i > 0 && words[i - 1] == 'si' && breaks[i - 1] == 0) {
+        breaks[i - 1] = 1;
+      } else if (breaks[i] == 0) {
+        breaks[i] = 1;
+      }
+    }
+  }
+
+  final out = <RedFlagToken>[];
+  var clause = 0;
+  var sentence = 0;
+  for (var i = 0; i < words.length; i++) {
+    if (i > 0 && breaks[i] > 0) {
+      clause++;
+      if (breaks[i] == 2) sentence++;
+    }
+    out.add(RedFlagToken(words[i], i, clause, sentence));
+  }
+  return out;
+}
+
+/// "acum 2 ani", "acum o ora", "acum cateva minute": "acum" means "ago" here.
+bool _isAgo(List<String> words, int i) {
+  for (var k = i + 1; k <= i + 3 && k < words.length; k++) {
+    if (_timeUnits.contains(words[k])) return true;
+  }
+  return false;
+}
+
+const _timeUnits = {
+  'ani', 'an', 'anul', 'luni', 'luna', 'saptamani', 'saptamana', 'zile', 'zi', 'ore', 'ora', 'minute', 'minut', //
+  'secunde', 'clipa', 'decenii', 'sapt',
+};
+
+const _breakWords = {'but', 'dar', 'insa', 'though', 'although', 'however', 'totusi', 'whereas'};
+
+const _apostrophes = {"'", '’', '‘', '`', '´', 'ʼ'};
+
+const _letters = {
+  'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', //
+  'w', 'x', 'y', 'z',
+};
+
+const _fold = {
+  'ă': 'a', 'â': 'a', 'á': 'a', 'à': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', 'ą': 'a', //
+  'î': 'i', 'í': 'i', 'ì': 'i', 'ï': 'i',
+  'ș': 's', 'ş': 's', 'ś': 's', 'š': 's',
+  'ț': 't', 'ţ': 't',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'ę': 'e', 'ě': 'e',
+  'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ő': 'o', 'ø': 'o',
+  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ű': 'u', 'ů': 'u',
+  'ç': 'c', 'č': 'c', 'ć': 'c',
+  'ñ': 'n', 'ń': 'n', 'ň': 'n',
+  'ý': 'y', 'ÿ': 'y',
+  'ž': 'z', 'ź': 'z', 'ż': 'z',
+  'ł': 'l', 'ğ': 'g', 'ř': 'r', 'ď': 'd',
+};
