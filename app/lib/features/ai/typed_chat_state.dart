@@ -166,12 +166,12 @@ abstract final class TypedChatCopy {
       ? 'Nu am găsit un aliment în mesaj. Poți scrie, de exemplu, „o ciorbă și o felie de pâine”, sau poți adăuga din Azi.'
       : "I couldn't find a food in that. Try e.g. \"a bowl of soup and a slice of bread\", or add it from Today.";
   static String proposal(String lang) => lang == 'ro' ? 'Am înțeles asta. Adaug?' : "Here's what I understood. Add it?";
-  static String dismissed(String lang) =>
-      lang == 'ro' ? 'Bine, nu am adăugat nimic.' : 'Fine, nothing was added.';
+  static String dismissed(String lang) => lang == 'ro' ? 'Bine, nu am adăugat nimic.' : 'Fine, nothing was added.';
   static String checkIn(String lang) => lang == 'ro'
       ? 'Mulțumesc că mi-ai spus. Mâncatul suficient contează mai mult decât orice cifră. Dacă vrei, un medic de familie te poate ajuta să găsești un plan care să-ți facă bine.'
       : 'Thank you for telling me. Eating enough matters more than any number. If you like, a GP can help you find a plan that feels good.';
-  static String followUpNo(String lang) => lang == 'ro' ? 'Bine. Sunt aici dacă se schimbă ceva.' : "OK. I'm here if anything changes.";
+  static String followUpNo(String lang) =>
+      lang == 'ro' ? 'Bine. Sunt aici dacă se schimbă ceva.' : "OK. I'm here if anything changes.";
 }
 
 final typedChatProvider = NotifierProvider<TypedChatController, TypedChat>(TypedChatController.new);
@@ -309,7 +309,13 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     final turns = [...state.turns]..[index] = turn.copyWith(answer: yes);
     state = state.copyWith(turns: turns);
     final lang = turn.lang;
-    _add(ChatTurn(kind: TurnKind.you, text: yes ? (lang == 'ro' ? 'Da' : 'Yes') : (lang == 'ro' ? 'Nu' : 'No'), lang: lang));
+    _add(
+      ChatTurn(
+        kind: TurnKind.you,
+        text: yes ? (lang == 'ro' ? 'Da' : 'Yes') : (lang == 'ro' ? 'Nu' : 'No'),
+        lang: lang,
+      ),
+    );
     if (!yes) {
       _add(ChatTurn(kind: TurnKind.nouri, text: TypedChatCopy.followUpNo(lang), lang: lang));
       return;
@@ -337,7 +343,9 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     if (turn.status != ProposalStatus.open) return;
     final items = [...turn.items]..removeAt(item);
     final turns = [...state.turns]
-      ..[index] = items.isEmpty ? turn.copyWith(items: items, status: ProposalStatus.dismissed) : turn.copyWith(items: items);
+      ..[index] = items.isEmpty
+          ? turn.copyWith(items: items, status: ProposalStatus.dismissed)
+          : turn.copyWith(items: items);
     state = state.copyWith(turns: turns);
   }
 
@@ -357,13 +365,15 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     final turns = [...state.turns]..[index] = turn.copyWith(status: ProposalStatus.added);
     state = state.copyWith(turns: turns);
     final time = _clockTime();
-    ref
-        .read(todayProvider.notifier)
-        .addItems([for (final item in turn.items) LoggedItem(name: item.label, picture: item.picture, time: time)]);
+    ref.read(todayProvider.notifier).addItems([
+      for (final item in turn.items) LoggedItem(name: item.label, picture: item.picture, time: time),
+    ]);
     final asked = state.turns.sublist(0, index).lastWhere((t) => t.kind == TurnKind.you, orElse: () => turn).text;
     state = state.copyWith(busy: true);
     try {
-      await _reply(asked, turn.lang, [factLogged([for (final i in turn.items) i.label])]);
+      await _reply(asked, turn.lang, [
+        factLogged([for (final i in turn.items) i.label]),
+      ]);
     } finally {
       state = state.copyWith(busy: false);
     }
@@ -382,15 +392,13 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
               text,
               lang: lang,
               hideNumbers: hideNumbers,
-              facts: [
-                for (final f in facts) (code: f.code, text: lang == 'ro' ? f.textRo : f.textEn),
-              ],
+              facts: [for (final f in facts) (code: f.code, text: lang == 'ro' ? f.textRo : f.textEn)],
             );
         final allowed = [for (final f in facts) ...f.numbers];
         final check = filterReply(reply, allowed: allowed, hideNumbers: hideNumbers, lang: lang);
         // The filter's hit rate is what 0005 asks to track; nothing of the
         // message is kept for it.
-        ref.read(filterStatsProvider.notifier).record(passed: check.ok);
+        ref.read(filterStatsProvider.notifier).count(passed: check.ok);
         if (check.ok) {
           _add(ChatTurn(kind: TurnKind.nouri, text: reply.trim(), fromHelper: true, lang: lang));
           return;
@@ -443,6 +451,12 @@ const _pictures = [
   ('tomato', 'rosii'),
   ('onion', 'ceapa'),
   ('oat', 'ovaz-iaurt-fructe'),
+  ('sarmal', 'sarmale-mamaliga'),
+  ('ciorb', 'ciorba-burta'),
+  ('papanas', 'papanasi'),
+  ('zacusc', 'zacusca-paine'),
+  ('omlet', 'omleta-legume'),
+  ('salata-de-vinete', 'salata-vinete'),
 ];
 
 /// How often helper replies passed the output filter, on this phone only
@@ -472,7 +486,7 @@ class FilterStatsController extends Notifier<FilterStats> with PersistedNotifier
   @override
   FilterStats build() => loadStored() ?? const FilterStats();
 
-  void record({required bool passed}) => state = passed
+  void count({required bool passed}) => state = passed
       ? FilterStats(passed: state.passed + 1, failed: state.failed)
       : FilterStats(passed: state.passed, failed: state.failed + 1);
 }

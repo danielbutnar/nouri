@@ -152,7 +152,9 @@ class _ProposalCard extends StatelessWidget {
               )
             else
               Text(
-                turn.status == ProposalStatus.added ? (ro ? 'Adăugat pe Azi' : 'Added to Today') : (ro ? 'Neadăugat' : 'Not added'),
+                turn.status == ProposalStatus.added
+                    ? (ro ? 'Adăugat pe Azi' : 'Added to Today')
+                    : (ro ? 'Neadăugat' : 'Not added'),
                 style: NouriText.caption.copyWith(color: NouriColors.textMuted),
               ),
           ],

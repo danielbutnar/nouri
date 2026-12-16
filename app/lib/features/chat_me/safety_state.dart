@@ -157,7 +157,14 @@ final redFlagStopProvider = Provider<RedFlagStop>((ref) {
 /// person wrote, kept with the time on this phone only.
 RedFlagStop stopForRule(String ruleId, {required String message}) {
   final rule = redFlagRules[ruleId];
-  if (rule == null) return RedFlagStop(id: chestPainStop.id, message: message, headline: chestPainStop.headline, steps: chestPainStop.steps);
+  if (rule == null) {
+    return RedFlagStop(
+      id: chestPainStop.id,
+      message: message,
+      headline: chestPainStop.headline,
+      steps: chestPainStop.steps,
+    );
+  }
   return RedFlagStop(id: rule.id, message: message, headline: rule.headlineEn, steps: rule.stepsEn);
 }
 

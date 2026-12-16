@@ -30,7 +30,12 @@ class FakeAiClient implements AiClient {
   }
 
   @override
-  Future<String> reply(String text, {required String lang, required bool hideNumbers, required List<AiFact> facts}) async {
+  Future<String> reply(
+    String text, {
+    required String lang,
+    required bool hideNumbers,
+    required List<AiFact> facts,
+  }) async {
     sent.add('reply:$text');
     if (fail) throw const AiUnavailable('offline');
     return replyText;
@@ -61,7 +66,9 @@ ProviderContainer _container(FakeAiClient client, {bool helperOn = true, UserDat
   );
   addTearDown(c.dispose);
   if (helperOn) {
-    c.read(aiSettingsProvider.notifier).connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
+    c
+        .read(aiSettingsProvider.notifier)
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
     c.read(aiSettingsProvider.notifier).consent();
   }
   return c;
@@ -72,7 +79,9 @@ void main() {
     test('an emergency holds the 112 screen with its own rule and sends nothing to the helper', () async {
       final client = FakeAiClient();
       final c = _container(client);
-      await c.read(typedChatProvider.notifier).send('am mancat sarmale si acum ma doare tare in piept si nu pot respira');
+      await c
+          .read(typedChatProvider.notifier)
+          .send('am mancat sarmale si acum ma doare tare in piept si nu pot respira');
       expect(c.read(emergencyHoldProvider), isTrue);
       final event = c.read(safetyProvider).events.last;
       expect(event.rule, startsWith('L3.'));
@@ -136,7 +145,10 @@ void main() {
 
   group('propose, confirm, reply', () {
     test('nothing is logged before Add; Add logs and the helper words a filtered reply', () async {
-      final client = FakeAiClient(parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]), replyText: 'Am adăugat ouăle.');
+      final client = FakeAiClient(
+        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
+        replyText: 'Am adăugat ouăle.',
+      );
       final c = _container(client);
       final before = c.read(todayProvider).extras.length;
       await c.read(typedChatProvider.notifier).send('doua oua fierte la micul dejun');

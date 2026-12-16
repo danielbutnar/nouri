@@ -202,14 +202,6 @@ class _TalkCard extends ConsumerWidget {
           onTap: () => showNouriSheet(context, const BreakSheet()),
         ),
         SettingsTapRow(
-          title: 'AI helper',
-          subtitle: ref.watch(aiActiveProvider)
-              ? 'On: reads your chat messages'
-              : 'Off: Nouri reads messages on your phone',
-          trailing: const RowChevron(),
-          onTap: () => context.push(Routes.aiHelper),
-        ),
-        SettingsTapRow(
           title: 'Reminder times and pauses',
           subtitle: nextReminderLine(
             schedule: ref.watch(reminderScheduleProvider),
@@ -218,6 +210,14 @@ class _TalkCard extends ConsumerWidget {
           ),
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.reminders),
+        ),
+        SettingsTapRow(
+          title: 'AI helper',
+          subtitle: ref.watch(aiActiveProvider)
+              ? 'On: reads your chat messages'
+              : 'Off: Nouri reads messages on your phone',
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.aiHelper),
         ),
       ],
     );
