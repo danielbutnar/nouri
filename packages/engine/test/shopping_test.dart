@@ -271,4 +271,34 @@ void main() {
       expect(covered.pricesFrom, isNull);
     });
   });
+
+  group('linesForPlan', () {
+    Recipe recipe(String dishId, List<String> ingredientIds) => Recipe(
+      dishId: dishId,
+      servings: 3,
+      ingredients: [
+        for (final id in ingredientIds)
+          Ingredient(id: id, name: id, nameEn: id, amount: const Amount.grams(100), grams: 100),
+      ],
+      steps: const [],
+    );
+    final recipes = {
+      'fasole': recipe('fasole', ['rosii', 'ceapa']),
+      'pui': recipe('pui', ['orez', 'ceapa']),
+    };
+    final lines = [_tomatoes, _rice, _onions, _milk];
+    List<String> ids(Iterable<String> planned) =>
+        linesForPlan(lines, recipes: recipes, plannedDishIds: planned).map((l) => l.id).toList();
+
+    test('keeps the lines the planned dishes use, and staples no recipe uses', () {
+      expect(ids(['fasole']), ['rosii', 'ceapa', 'lapte']);
+      expect(ids(['pui']), ['orez', 'ceapa', 'lapte']);
+      expect(ids(['fasole', 'pui']), ['rosii', 'orez', 'ceapa', 'lapte']);
+    });
+
+    test('an empty plan or an unknown dish leaves only the staples', () {
+      expect(ids([]), ['lapte']);
+      expect(ids(['nothing']), ['lapte']);
+    });
+  });
 }

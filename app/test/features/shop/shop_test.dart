@@ -1,6 +1,8 @@
 // Taps every control on the shopping list and checks what each one changes:
 // the store switch, every tick box, "Ran out" and "I have it" on lines with
-// something at home, and "Ran out" in "Covered at home".
+// something at home, and "Ran out" in "Covered at home". The list follows the
+// plan's fixed days, so a swap there changes it.
+import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/design/design.dart';
@@ -106,6 +108,16 @@ void main() {
     _expectTotals(left: 0, leftLei: '0,00 lei', total: '152,67 lei');
     final bar = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
     expect(bar.widthFactor, 1);
+  });
+
+  testWidgets('a swap on a fixed day of the plan changes the list', (tester) async {
+    await pumpRoute(tester, Routes.swap(1, MealSlot.dinner));
+    await tapOn(tester, find.text('Pui cu orez'));
+    await tapOn(tester, find.bySemanticsLabel('Shop'));
+
+    expect(find.text('Păstrăv proaspăt'), findsNothing);
+    expect(find.text('0 of 11 in the basket'), findsOneWidget);
+    _expectTotals(left: 11, leftLei: '113,78 lei', total: '113,78 lei');
   });
 
   testWidgets('the store switch reprices the list and says so', (tester) async {

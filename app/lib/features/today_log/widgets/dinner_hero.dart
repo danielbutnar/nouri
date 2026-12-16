@@ -21,7 +21,7 @@ class DinnerHero extends StatelessWidget {
       child: NouriTap(
         onTap: onTap,
         color: NouriColors.imageWell,
-        semanticLabel: "Open tonight's recipe",
+        semanticLabel: 'Tonight: $name, $meta. Open the recipe',
         child: Stack(
           fit: StackFit.expand,
           children: [

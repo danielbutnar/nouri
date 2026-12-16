@@ -6,6 +6,7 @@
 import 'dart:math' as math;
 
 import 'models/amount.dart';
+import 'models/recipe.dart';
 import 'models/shopping.dart';
 
 /// Amounts closer than this count as equal, so float noise such as
@@ -144,6 +145,30 @@ class ShoppingSummary {
   int get progressPercent => itemCount == 0 ? 0 : (inBasketCount * 100 / itemCount).round();
 
   bool isInBasket(ShoppingEntry entry) => inBasket.contains(entry.line.id);
+}
+
+/// The lines the planned dishes call for, in the order of [lines]: the list
+/// follows the plan (0013 Q1: the fixed days are shopped now).
+///
+/// A line stays when an ingredient of a recipe in [plannedDishIds] maps to
+/// it, or when no recipe in [recipes] uses it at all (a staple such as milk
+/// or apples). The lines keep their own amounts; scaling them to the plan
+/// comes with the recipe pipeline (0008).
+List<ShoppingLine> linesForPlan(
+  List<ShoppingLine> lines, {
+  required Map<String, Recipe> recipes,
+  required Iterable<String> plannedDishIds,
+}) {
+  Set<String> ingredientIds(Iterable<Recipe> from) => {
+    for (final recipe in from)
+      for (final ingredient in recipe.ingredients) ingredient.id,
+  };
+  final used = ingredientIds(recipes.values);
+  final planned = ingredientIds([for (final id in plannedDishIds) ?recipes[id]]);
+  return [
+    for (final line in lines)
+      if (planned.contains(line.id) || !used.contains(line.id)) line,
+  ];
 }
 
 /// Prices [lines] for [store]. [ranOut] holds the ids whose home amount

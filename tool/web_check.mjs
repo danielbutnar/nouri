@@ -10,17 +10,14 @@
 // (CanvasKit is bundled, so nothing is fetched from a CDN at run time).
 // Without it the existing app/build/web is served.
 import { createRequire } from 'node:module';
-import { createServer } from 'node:http';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+
+import { baseUrl, root, serve } from './web_serve.mjs';
 
 // Playwright is installed globally (NODE_PATH), which only CommonJS resolution sees.
 const { chromium } = createRequire(import.meta.url)('playwright');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const webRoot = path.join(root, 'app/build/web');
 
 function parseArgs(argv) {
   const args = { routes: [], wait: 1500, build: false, out: null, outDir: null };
@@ -39,34 +36,6 @@ function parseArgs(argv) {
   return args;
 }
 
-const TYPES = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
-  '.wasm': 'application/wasm', '.png': 'image/png', '.webp': 'image/webp', '.ttf': 'font/ttf',
-  '.otf': 'font/otf', '.css': 'text/css', '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
-  '.frag': 'application/octet-stream', '.bin': 'application/octet-stream',
-};
-
-function serve() {
-  const server = createServer(async (req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(webRoot, url);
-    if (!file.startsWith(webRoot)) { res.writeHead(403).end(); return; }
-    try {
-      if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
-    } catch {
-      file = path.join(webRoot, 'index.html');
-    }
-    try {
-      const body = await readFile(file);
-      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
-      res.end(body);
-    } catch {
-      res.writeHead(404).end();
-    }
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
-
 const args = parseArgs(process.argv.slice(2));
 if (args.build) {
   execFileSync('flutter', ['build', 'web', '--release', '--no-web-resources-cdn'], {
@@ -74,12 +43,8 @@ if (args.build) {
     stdio: 'inherit',
   });
 }
-await stat(path.join(webRoot, 'index.html')).catch(() => {
-  throw new Error('No web build in app/build/web; run with --build');
-});
-
 const server = await serve();
-const base = `http://127.0.0.1:${server.address().port}`;
+const base = baseUrl(server);
 const browser = await chromium.launch();
 const failures = [];
 try {

@@ -54,7 +54,10 @@ void main() {
       await pumpRoute(tester, '/today');
       expect(find.text('Tocăniță de fasole'), findsOneWidget);
       expect(find.text('45 min · Easy · pot for 3'), findsOneWidget);
-      await tapLabel(tester, "Open tonight's recipe");
+      await tapOn(
+        tester,
+        find.bySemanticsLabel('Tonight: Tocăniță de fasole, 45 min · Easy · pot for 3. Open the recipe'),
+      );
       expect(find.byType(RecipeScreen), findsOneWidget);
     });
 

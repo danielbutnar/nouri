@@ -1,14 +1,17 @@
 // The shopping list's state: what is in the basket and what ran out at home.
 // The shop prices come from is the person's setting (Me, settingsProvider),
 // so switching it here or in Me is the same choice (0013 Q8: one shop, kept
-// until the person changes it). Every number on the list comes from the
-// engine (summarizeList); this file only holds the person's choices.
+// until the person changes it). The lines follow the plan's fixed days
+// (linesForPlan), so a swap on Plan changes the list. Every number on the
+// list comes from the engine (summarizeList); this file only holds the
+// person's choices.
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
 import '../chat_me/me_state.dart';
+import '../plan_recipe/plan_state.dart';
 
 @immutable
 class ShopChoices {
@@ -37,11 +40,21 @@ class ShopController extends Notifier<ShopChoices> {
   static Set<String> _toggled(Set<String> ids, String id) => ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
 }
 
-/// The list priced for the chosen shop, with every count and sum.
+/// The list for the plan's fixed days, priced for the chosen shop, with
+/// every count and sum.
 final shoppingSummaryProvider = Provider<ShoppingSummary>((ref) {
   final choices = ref.watch(shopChoicesProvider);
+  final repository = ref.watch(repositoryProvider);
+  final lines = linesForPlan(
+    repository.shoppingLines,
+    recipes: repository.recipes,
+    plannedDishIds: [
+      for (final day in ref.watch(planProvider).take(fixedDays))
+        for (final meal in day.meals) meal.dishId,
+    ],
+  );
   return summarizeList(
-    ref.watch(repositoryProvider).shoppingLines,
+    lines,
     ref.watch(settingsProvider.select((s) => s.store)),
     ranOut: choices.ranOut,
     inBasket: choices.inBasket,
