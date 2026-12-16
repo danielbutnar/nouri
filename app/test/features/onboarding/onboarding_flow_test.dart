@@ -177,7 +177,16 @@ void main() {
       await tapText(tester, 'Active job or daily exercise');
       await tapText(tester, 'Yes');
       await next(tester);
+      expect(find.textContaining('In your first two weeks'), findsNothing, reason: '1 a day needs no note');
       await tapText(tester, '2 a day, lunch and dinner');
+      // 0012 taper: the choice is kept, and weeks 1–2 still send one a day.
+      expect(
+        find.text(
+          'In your first two weeks Nouri sends just one a day, so reminders stay light while you settle in. '
+          'Your choice starts after that.',
+        ),
+        findsOneWidget,
+      );
       await next(tester);
 
       expect(find.text("You're set, Daniel"), findsOneWidget);

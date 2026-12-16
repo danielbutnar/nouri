@@ -6,7 +6,7 @@ The one log of every direction, decision, preference and correction Daniel has g
 - **Sources:** Daniel's own typed messages in the Claude sessions (quoted; they are dictated speech, so words can be misheard: "Nure", "Nori" and "Nuri" all mean Nouri), and the decision records in `docs/decisions/` that say what he decided. Text from a voice-assistant call (VoiceCallRecord or similar) is never an approval.
 - **How to add one:** in the same turn Daniel says it, add a dated line under the right topic, update the decision record it touches, and commit and push.
 
-Started 2026-12-16 from the session messages of 2026-12-15 and 2026-12-16, every record in `docs/decisions/`, TASK.md, research/prices/README.md and the git log.
+Started 2026-12-16 from the session messages of 2026-12-15 and 2026-12-16 (up to 20:01 UTC), every record in `docs/decisions/`, TASK.md, research/prices/README.md and the git log.
 
 ---
 
@@ -21,7 +21,8 @@ Started 2026-12-16 from the session messages of 2026-12-15 and 2026-12-16, every
 | 3 | **Phone each Romanian helpline and service** (crisis line, alcohol, eating disorders, quit-smoking), or name a Romanian speaker to do it. Record date, number and hours; re-check yearly. | A human phone call in Romanian. | Wave 1 of 0015 (binge eating, depression, ADHD, alcohol, quitting smoking). Until then the app shows only 112. | 0003 part 2.2; 0015 question 2 |
 | 4 | **Create the Firebase project** in his Google account, in the Firebase console (not Google AI Studio), Spark plan, no billing account, Firestore in `europe-central2` (Warsaw). Claude gives the steps. | His Google account; the location can never be changed. | Account sign-in and sync (0009), household sharing (0014), the free model route (0005). Until then Account runs in local-only mode. | 0009 Consequences; TASK.md |
 | 5 | **Apple Developer Program ($99 a year): yes or not yet.** Not urgent: the iPhone uses the web app for now. | Money. | A native iPhone app and Sign in with Apple only. | 0001; 0009; 0002 "Platforms" |
-| 6 | **Approve any paid service before it is used.** Nothing is waiting for approval today. | Money. | Any paid model API, paid recipe source, paid cook or tester, second-vendor judge. | TASK.md Budget; 0005 "Still open" 1; 0008 "No paid sources" |
+| 6 | **Approve any other paid service before it is used.** Nothing is waiting for approval today. Already approved: the Anthropic API, budget about $100 (2026-12-16, 0005). | Money. | Any other paid model API, paid recipe source, paid cook or tester, second-vendor judge, or spending beyond the ~$100. | TASK.md Budget; 0005 "Still open" 1; 0008 "No paid sources" |
+| 6a | **Not yet; Claude asks when phase 4 reaches real model calls:** put the Anthropic API key in through the secure credential form (never in chat or the repo), set a hard monthly spending limit in his Anthropic console well under the ~$100, and deploy the Cloudflare Worker that holds the key (or provide the Cloudflare credential). Claude writes the exact steps. | His Anthropic and Cloudflare accounts; money. | Real model calls in phase 4 (chat, typed and spoken logging through the model). Everything before that (red-flag rules, test sets, the Worker code) does not wait. | 0005 "Still open" 1; TASK.md "Parallel phases" |
 | 7 | *Optional, whenever he likes, not blocking:* add 20–30 of his own real messages to the Romanian conversation test set (kept in the private store, never the repo). | His own messages and health data. | Nothing; Claude's ~200 drafted messages are the test set meanwhile. | 0012 #11 |
 
 **Deliberately not on this list** (checked against the newest directions):
@@ -30,6 +31,8 @@ Started 2026-12-16 from the session messages of 2026-12-15 and 2026-12-16, every
 - **Reading the Fineli licence at fineli.fi.** Not Daniel's job; Claude records it when a session can reach the site. Until then USDA fills the gaps, as accepted (0006).
 - **Cook-testing recipes in his kitchen** (research/recipes/README.md D2). Replaced by his direction that recipes come from established collections whose taste is already proven (0008).
 - **Product choices** (defaults, thresholds, wording, ordering). Decided from the evidence, not by Daniel (ground rule).
+- **Choosing the model provider.** Done: the Anthropic API, about $100 approved (0005, 2026-12-16).
+- **Weighing dishes or photographing bowl sizes at home** (research/logging README Q2). Replaced by his propose-confirm-learn photo flow (0011 #6; research/logging README "Daniel's decision"); dishware setup is only an optional in-app step for any user.
 - **Hosting and Pages settings.** Done: Pages hosts the iPhone test, and Daniel switched Pages to GitHub Actions on 2026-12-16.
 
 ---
@@ -56,9 +59,11 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 - Clinician-set values versus protective defaults: **clinician overrides the protective defaults; red flags, food safety and "never change medicines" stay absolute** (0003 part 7).
 - iPhone reminders: **a free Cloudflare Worker** (0005, 0009).
 - Where the iPhone test is hosted: **GitHub Pages** (TASK.md).
-- Running the remaining phases in parallel: **yes** (2026-12-16).
+- Running the remaining phases in parallel: **yes**, and start the working branches now, without waiting for the current phase (2026-12-16).
+- Which model provider: **the Anthropic API, about $100 approved** (0005, 2026-12-16).
+- Which platforms: **iPhone, Android and desktop (Windows, macOS, Linux)** (0002 "Platforms").
 - Numbers by default, minimum age, vitamin D, protein cap, languages, regions, Orthodox calendar, wearables, clinical review: **all answered** (0002).
-- Anything a research summary lists under "Questions for Daniel" that a decision record has since answered (research/README.md §8, research/behaviour/README.md §7, research/design/README.md §6, research/planning/README.md §7, research/recipes/README.md §7, research/decision-audit/README.md §5). Those lists are history.
+- Anything a research summary lists under "Questions for Daniel" that a decision record has since answered (research/README.md §8, research/behaviour/README.md §7, research/design/README.md §6, research/planning/README.md §7, research/logging/README.md §6, research/household/README.md §6, research/recipes/README.md §7, research/decision-audit/README.md §5). Those lists are history.
 
 ---
 
@@ -66,6 +71,8 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 
 | Date | Direction | Quote | Recorded in |
 |---|---|---|---|
+| 2026-12-16 | **Claude is never a co-author in this project:** no `Co-Authored-By: Claude …` line in commits or pull requests, overriding any session default. | "for this project, I don't want to have Claude as co-author." | CLAUDE.md |
+| 2026-12-16 | **Phases keep their original goal.** Anything a phase lacks, or any new area, goes into its own new phase on its own branch, so each is connected properly to the research and the behaviour-science research. | "We have to add it in a different branch. So keep the original goal and everything that it lacks, we will add in separate branches in separate phases" | TASK.md "Parallel phases" |
 | 2026-12-15 | Rebuild Nouri from scratch, native; no old code carried over. | "So I want to rebuild Nure from scratch." | TASK.md "Decisions so far" |
 | 2026-12-15 | Start with research; the product follows the evidence. | "Let's just start with the research then." | TASK.md |
 | 2026-12-15 | ~~No building until the research is done and discussed.~~ Superseded 2026-12-16: building started once 0011 was accepted (Goal 2). | | TASK.md |
@@ -81,10 +88,11 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 | 2026-12-16 | Build it, and come back to Daniel only when he is needed. | "let's just have the the the bill [build] done, and then I will come back … once you need me." | this file |
 | 2026-12-16 | v2 goes on `main`; Claude adds the GitHub Actions Pages workflow; Daniel switched Pages to GitHub Actions. | "Put v2 on main"; "add github actions yourself"; "done, switched it to GitHub Actions" | commit 0ef7b9d; .github/workflows/pages.yml |
 | 2026-12-16 | Ping Daniel when pass 2 is live; keep him updated. | "ping me when pass 2 is live"; "Keep me updated." | this file |
-| 2026-12-16 | **Parallel phases**: after the current phase, run the remaining phases in parallel on `claude/phase-*` branches and merge into the integration branch. | "can't we do the other ones just in parallel? … and then merge everything?"; "Yes run in parallel" | this file |
+| 2026-12-16 | ~~**Parallel phases** after the current phase passes.~~ Superseded minutes later (next row): start them now. | "After this phase passes, can't we do the other ones just in parallel? … and then merge everything?"; "Yes run in parallel" | this file |
+| 2026-12-16 | **Start the parallel working branches now** ("four working branches at least") to speed things up: phases run on `claude/phase-*` branches and merge into the integration branch. Started 20:03 UTC (phases 3–7). | "for the moment, I said we can probably start the working branches already. Like I think there are four working branches at least. That we can start so we can speed this up." | TASK.md "Parallel phases" |
 | 2026-12-16 | **Log everything in GitHub** so no session forgets a decision or repeats a stale to-do: this file, CLAUDE.md, decision records, commit and push in the same turn. | (after a session repeated the Council email) | this file; CLAUDE.md |
 | 2026-12-15 | Everything important is committed and pushed as it is produced, so nothing is lost to context compaction. | | TASK.md |
-| 2026-12-15 | Budget: Claude usage is free to spend; no paid services. | | TASK.md "Budget" |
+| 2026-12-15 | Budget: Claude usage is free to spend; no paid services. *Exception approved 2026-12-16: the Anthropic API, about $100 (see Platform).* | | TASK.md "Budget"; 0005 |
 
 ## Product and scope
 
@@ -111,7 +119,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 | 2026-12-16 | **Private first**: licence or legal limits that only bite on publication don't block the private build; each is listed for "before publishing". | "this is also private application, so we shouldn't really care that much." | 0002 "Principle: private first" |
 | 2026-12-16 | "Private" = Daniel plus family and friends, free, not sold (about five people). | "family and friends as well." | 0002 "Answers after the decision audit" |
 | 2026-12-16 | The repo stays public; restricted data, licensed text and Daniel's own messages live in a private store fetched at build time. | | 0002; 0010; audit answer C |
-| 2026-12-16 | Daniel accepts the remaining risk of collecting the price monitor without asking first. | "I'm over overwriting you on this … The risk is again zero. It's about maybe five people." | 0006 "Prices: Daniel's override" |
+| 2026-12-16 | Daniel accepts the remaining risk of collecting the price monitor without asking first. | "You can just use it again. It's a private thing, so nobody cares."; then, after Claude pushed back: "I'm over overwriting you on this … The risk is again zero. It's about maybe five people." | 0006 "Prices: Daniel's override" |
 | 2026-12-16 | No carer access in version 1; legal advice before building any. | "Accept all three" | 0015 Q3 |
 
 ## Safety and medicine
@@ -135,6 +143,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 | 2026-12-16 | Welcome-back day: research decides (it chose day 3). | "that's the behavioral science research to decide." | 0012 "Welcome-back day" |
 | 2026-12-16 | ~~At most 1 reminder a day.~~ Superseded 2026-12-16: more than one allowed where research and the user's choice support it; the evidence set 1 a day by default, 0–3 by choice. | | 0012 "Reminders, decided from the evidence"; audit B |
 | 2026-12-16 | Adapt behaviour strategy to reported conditions (ADHD, depression, anxiety, addictions incl. fast food and alcohol), based on needs, not hard-coded categories. | "I don't want it to be hard coded in either of in either of the categories" | 0015 |
+| 2026-12-16 | Support also cutting down on **sugar, coffee/caffeine and fast food** ("sugar addiction, coffee addiction, fast food addiction"), not only mental-health conditions. These are goals anyone can pick, not diagnoses; research decides how (gaps found: caffeine reduction and sugary-drink/fast-food reduction were not researched in depth; sugar/fast food partly covered as "some foods are hard to stop" in conditions/addiction.md). ~~Added to phase 6.~~ Corrected the same day: its own phase 8 (`claude/phase-8-habits`). | "not only for depression … but also for things like sugar addiction and coffee addiction, fast food addiction. Because we also need to incorporate that." | 0015 "Habit-reduction goals" |
 | 2026-12-16 | A full behaviour audit of the app after the build. | | TASK.md |
 | 2026-12-16 | Behaviour science does the switching to healthier food (small steps, familiar dishes first), not invented recipes. | "then the behavioral … science in order to actually make you … switch" | 0008 "Daniel's direction" |
 
@@ -166,7 +175,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 | 2026-12-16 | Spotted that "no open recipe dataset" was unresearched; search for it. | "there was something about not finding any any recipes open source?" | 0008 status |
 | 2026-12-16 | Criteria: ingredients findable in Romania, and genuinely tasty. Extremely high quality; a big number of recipes (record: 10,000–15,000 goal), so people with few liked meals still have choice. | "they have to be extremely high quality. And to to really settle for a bigger number" | 0008 status |
 | 2026-12-16 | Sources: open-source collections with a quality signal first; the Food.com rated collection privately (with conditions); no paid sources. | "Use the food.com rated collection privately … I'm not really that comfortable right now to pay" | 0008 "Daniel's choices on sources" |
-| 2026-12-16 | **Established, proven-tasty recipes, not our own.** Health comes from choosing, portions and small recorded swaps. | "we don't necessarily want to create recipes on our own. We want something which is already established" | 0008 "Daniel's direction" |
+| 2026-12-16 | **Established, proven-tasty recipes, not our own.** Health comes from choosing, portions and small recorded swaps. | "we don't necessarily want to create recipes on our own. We want something which is already established" (first at 09:06: "this is why i would prefer to have established uh, databases so we know for sure that uh, the recipes are good") | 0008 "Daniel's direction" |
 
 ### Medicines
 | Date | Direction | Quote | Recorded in |
@@ -176,7 +185,7 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 ### Wearables
 | Date | Direction | Quote | Recorded in |
 |---|---|---|---|
-| 2026-12-15 | Apple Health and Health Connect, Garmin, and Strava. | | 0002 Q17 |
+| 2026-12-15 | Apple Health and Health Connect, Garmin, ~~and Strava~~ (Strava dropped 2026-12-16, below). | | 0002 Q17 |
 | 2026-12-16 | ~~Daniel uses both Garmin and Strava, so both stay.~~ Superseded the same day: **Strava dropped, Garmin is the activity source** (Strava's API policy bars AI use and combining data). | "we can drop Strava, we can use Garmin." | 0002 "Answers after the decision audit" |
 
 ## Planning, shopping and household
@@ -205,7 +214,8 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 | 2026-12-15 | **Flutter** (over Claude's Expo recommendation); free, not published to stores for now. | "Go with Flutter" | 0001 |
 | 2026-12-15 | Knowledge as reviewed files in Git, compiled per build. | | 0004 |
 | 2026-12-15 | Hybrid engine: language model for conversation, rule engine for every number and warning. Any paid model API needs Daniel's approval. | | 0005 part 1 |
-| 2026-12-15 | ~~Daniel leans towards a separate server for the model.~~ He asked the research to decide; the research recommends Firebase AI Logic with the free Gemini tier for now. | "I would go with a different uh, server, but let's see what. What the research says." | 0005 "Still open" 2 |
+| 2026-12-15 | ~~Daniel leans towards a separate server for the model; he asked the research to decide (it recommended Firebase AI Logic with the free Gemini tier).~~ Superseded 2026-12-16 by his choice of the Anthropic API (next row). | "I would go with a different uh, server, but let's see what. What the research says." | 0005 "Still open" 2 |
+| 2026-12-16 | **Model provider: the Anthropic API (Claude models), budget about $100, approved.** Conditions recorded in 0005: the key never ships in the web app (calls go through a small server, e.g. the free Cloudflare Worker); a hard monthly spending limit well under the budget; separate consent before health data goes to the model; Anthropic's terms checked for health use, EU data and minors before go-live; the engine still owns every number. | "We will use the Anthropic APIs. I have like $100 that we can use. So that's fine again." | 0005 "Still open" 1 (commit b12bc9b) |
 | 2026-12-15 | Local-first storage plus Firebase (Spark, no billing); server-readable sync; sign in with Google and email (Apple once there is a paid Apple account). | | 0009; 0003 part 6 |
 | 2026-12-16 | Region doesn't matter to him; Claude picks (Warsaw). | "You can choose Warsaw for example … It's not really that important for me." | 0009 |
 | 2026-12-16 | iPhone is the daily device; a Flutter-web spike on it gates the screens (if it fails, 0001 reopens). Devices: iPhone (web app, no Mac), Android and desktop. | | 0001 audit A; 0010 |
@@ -216,14 +226,22 @@ Already decided. Act on the answer; do not re-ask, re-offer or re-list.
 
 ## Stale or contradictory instructions found (2026-12-16)
 
-Kept here so they are not mistaken for current to-dos.
-- TASK.md said "he sends the Competition Council email himself"; corrected (commit c61020e). research/prices/README.md has the email step struck through. **0013 premises still say "Competition Council permission email pending"**: stale.
-- 0006 "Also part of food data" still says prices are estimated, "no scraping" and "Monitorul Prețurilor only with permission"; 0002 Q15 says "no scraping": both superseded by the 0006 override.
-- 0013 status line and TASK.md still listed "For Daniel: may number-free shared screens show prices?"; 0014 #8 still says "until Daniel confirms". Answered: yes.
-- 0010 consequences and 0005 "Still open" still say "Garmin and Strava stay"; Strava was dropped.
-- 0008 status still says "one question for Daniel is open (the share-alike lane)" and "~150 written in-house"; his later direction (established collections, open collections first) answers both.
-- research/decision-audit/README.md §5 says D, E, K, L are "still open"; all have since been answered.
-- 0011 has a leftover "Decision: Pending." line above the accepted decision.
+Kept here so they are not mistaken for current to-dos. **Fixed in place** (annotated, history kept) by the verification pass of 2026-12-16:
+- 0013 status line ("One point is left for Daniel") and its premise row ("Competition Council permission email pending"); 0014 #8 ("Until Daniel confirms"). Answered: prices shown; no email.
+- 0006 "Also part of food data" (estimated prices, "no scraping", "Monitorul Prețurilor only with permission") and 0002 Q15 ("no scraping"): marked superseded by the 0006 override.
+- 0005 status ("Model choice and hosting are still open") and the decisions README row for 0005: model chosen (the Anthropic API, ~$100); hosting still open.
+- 0005 "Still open" 2 and 0010 "Garmin and Strava stay": marked superseded (Strava dropped).
+- 0008 status ("one question for Daniel is open") and the README row for 0008 ("~150 curated in-house"): answered by the established-recipes direction.
+- 0011's leftover "Decision: Pending." line.
+- research/decision-audit/README.md §5 "Still open: D, E, K, L": all answered.
+- research/prices/README.md "Practical plan" ("send the option 1 request") and the draft-email heading: marked not to be sent.
+- research/recipes/README.md §7 D1–D9 (including D2, household cook-testing): marked history.
+- TASK.md "Remaining decisions: 0005 model + hosting, 0011 design" and Goal 2 Budget: model chosen, 0011 accepted.
+- Earlier: TASK.md "he sends the Competition Council email himself" (commit c61020e); research/prices/README.md "Next step: send the Council permission email"; TASK.md "For Daniel: may number-free shared screens show prices?"; TASK.md iPhone hosting "needs his OK".
+
+**Still as written** (not instructions to Daniel, or need a real change rather than a note):
 - 0001 / audit answer A make the iPhone spike a gate *before* building screens; the screens were built first and the iPhone test is still open (item 1 above).
-- TASK.md Goal 2 said iPhone hosting "needs his OK"; it was approved (GitHub Pages).
 - The l5 voice test is titled a "10-phrase test": 9 Romanian phrases decide it, plus one English phrase.
+- TASK.md status lines "Decision audit running" and "Recipe sources search running" are out of date (both finished).
+- Research summaries' "Questions for Daniel" lists (research/README.md §8, behaviour/README §7, design/README §3 and §6, planning/README §7, logging/README §6, household/README §6, behaviour/conditions files' "Open questions (for Daniel)") are history: everything in them is decided by a record, by the evidence (ground rule), or by a direction above. research/logging/README Q10 (emailing EFSA or the CARF survey team for Romanian portion data) was never answered; it is not needed for the propose-confirm-learn flow and is not on Daniel's list.
+- research/engine-hosting/ and research/verification/p-gemini-terms.md still recommend the free Gemini route; superseded by Daniel's choice of the Anthropic API (0005).

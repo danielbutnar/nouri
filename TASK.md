@@ -29,7 +29,7 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - [x] 0012 behaviour change accepted (2026-12-16)
 - [ ] Decision audit running (research/decision-audit/): every accepted decision checked for unresearched premises (Daniel, 2026-12-16)
 - [ ] Recipe sources search running (research/recipes/); 0008 under review
-- [ ] Remaining decisions: 0005 model + hosting (waits for the primary check of AI-provider terms), 0011 design
+- [ ] Remaining decisions: 0005 ~~model +~~ hosting (model: the Anthropic API, ~$100, chosen by Daniel 2026-12-16), ~~0011 design~~ (0011 accepted 2026-12-16)
 - [x] Devices: iPhone (web app for now; no Mac), Android and desktop native (0010)
 - [ ] Daniel later: create the Firebase project; decide on Apple Developer ($99/yr) for native iPhone. *Tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel) (items 4 and 5).*
 - [x] 0015 adaptation by need accepted; 0003 safety additions accepted (Daniel, "Accept all three", 2026-12-16)
@@ -207,7 +207,7 @@ Build the Flutter app to match the accepted design (0011, mockup A). Daniel can 
 4. **Data:** CIQUAL base and the recipe pipeline (0006, 0008), local storage (0009). Firebase waits for Daniel to create the project (tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel), item 4).
 
 ## Budget
-No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them.
+No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them. *(2026-12-16: Daniel chose the Anthropic API with about $100 approved, 0005; it is built in phase 4.)*
 
 ## Done criteria (verifiable)
 - [x] `flutter analyze` is clean and `dart test` / `flutter test` pass in CI on GitHub. (CI run 49793641287 green on 7ff543e; the integration fixes of 2026-12-16 are not yet pushed, so CI must pass again on the next push.)
@@ -301,3 +301,4 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 5 Accounts, sync, household (Firebase emulator) | claude/phase-5-sync | session_01Ug2BDff6LqEZFyxnBUEzUv |
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k |
 | 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB |
+| 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
