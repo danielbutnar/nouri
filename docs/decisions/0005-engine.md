@@ -1,6 +1,6 @@
 # 0005. Engine
 
-- **Status:** In progress. Part 1 (rules plus a language model, hybrid) accepted on 2026-12-15. Model choice and hosting are still open.
+- **Status:** In progress. Part 1 (rules plus a language model, hybrid) accepted on 2026-12-15. Model choice and hosting are still open. **2026-12-16, Gemini terms read and verified (research/verification/p-gemini-terms.md):** the EEA clause holds, so free-tier prompts are not used for training. But the terms also say: users must be 18+; the service is for professional or business use, not consumer use; it may only be offered to EEA end users as a Paid Service; and it may not be used "to provide medical advice". That last clause applies to paid use too. Nouri's conditions and medicines coaching may fall under it, so the Gemini route needs a fresh look against Claude, Mistral and on-device Gemma 4 (Apache 2.0).
 - **Depends on:** 0001 (Flutter), 0003 (safety), 0004 (knowledge format), 0009 (storage), 0012 (behaviour change)
 
 ## What we are deciding
