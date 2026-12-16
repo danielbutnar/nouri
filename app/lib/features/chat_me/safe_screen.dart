@@ -10,7 +10,8 @@ import 'safety_state.dart';
 import 'widgets/sheets.dart';
 
 /// After "I'm safe now": a calm follow-up. No reminders today, an offer to
-/// tell the household's other adult, and a record kept for the doctor.
+/// tell someone (the household's other adult in the demo build), and a
+/// record kept for the doctor.
 class SafeScreen extends ConsumerWidget {
   const SafeScreen({super.key});
 
@@ -74,36 +75,36 @@ class _FollowUpCard extends ConsumerWidget {
             padding: NouriSpace.x16,
             child: Text('No reminders until tomorrow. Nothing to log today.'),
           ),
-          if (adult != null) ...[
-            const CardDivider(),
-            _FollowUpRow(
-              icon: NouriIcons.person,
-              padding: NouriSpace.x12,
-              child: told
-                  ? ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: NouriSize.touch),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Your note to ${adult.name} is ready for you to send. Nouri sends nothing itself.',
-                          style: const TextStyle(color: NouriColors.oliveDeep),
-                        ),
+          const CardDivider(),
+          _FollowUpRow(
+            icon: NouriIcons.person,
+            padding: NouriSpace.x12,
+            child: told
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: NouriSize.touch),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        adult == null
+                            ? 'Your note is ready for you to send. Nouri sends nothing itself.'
+                            : 'Your note to ${adult.name} is ready for you to send. Nouri sends nothing itself.',
+                        style: const TextStyle(color: NouriColors.oliveDeep),
                       ),
-                    )
-                  : Row(
-                      spacing: NouriSpace.x12,
-                      children: [
-                        Expanded(child: Text('Let ${adult.name} know?')),
-                        NouriButton(
-                          label: 'Tell ${adult.name}',
-                          variant: NouriButtonVariant.dark,
-                          size: NouriButtonSize.small,
-                          onPressed: () => showNouriSheet(context, _TellSheet(name: adult.name)),
-                        ),
-                      ],
                     ),
-            ),
-          ],
+                  )
+                : Row(
+                    spacing: NouriSpace.x12,
+                    children: [
+                      Expanded(child: Text(adult == null ? 'Let someone you trust know?' : 'Let ${adult.name} know?')),
+                      NouriButton(
+                        label: adult == null ? 'Tell someone' : 'Tell ${adult.name}',
+                        variant: NouriButtonVariant.dark,
+                        size: NouriButtonSize.small,
+                        onPressed: () => showNouriSheet(context, _TellSheet(name: adult?.name)),
+                      ),
+                    ],
+                  ),
+          ),
           const CardDivider(),
           const _FollowUpRow(
             icon: NouriIcons.document,
@@ -117,12 +118,15 @@ class _FollowUpCard extends ConsumerWidget {
 }
 
 /// The note, shown in full, for the person to send themselves: in their
-/// message app, or copied (audit S2). Nouri has no channel to anyone and
-/// never claims to have sent anything.
+/// message or email app, or copied (audit S2). Nouri has no channel to
+/// anyone and never claims to have sent anything; if the phone cannot open
+/// the app, nothing is marked as done.
 class _TellSheet extends ConsumerWidget {
   const _TellSheet({required this.name});
 
-  final String name;
+  /// Who the note is for, when the household has another adult (demo
+  /// build); null: whoever the person chooses.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,18 +140,32 @@ class _TellSheet extends ConsumerWidget {
       navigator.pop();
     }
 
+    Future<void> open(Uri link) async {
+      final opened = await dial(link).catchError((Object _) => false);
+      if (opened) {
+        done();
+      } else {
+        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page);
+      }
+    }
+
     return NouriSheet(
-      title: 'A note for $name',
-      subtitle: 'You send it yourself. Nouri shares nothing.',
+      title: name == null ? 'A note to send' : 'A note for $name',
+      subtitle: name == null
+          ? 'Send it to someone you trust, yourself. Nouri shares nothing.'
+          : 'You send it yourself. Nouri shares nothing.',
       children: [
         NouriNote(text: '„$note”'),
         NouriButton(
           label: 'Open my messages',
           expand: true,
-          onPressed: () async {
-            await dial(Uri.parse('sms:?&body=${Uri.encodeComponent(note)}'));
-            done();
-          },
+          onPressed: () => open(smsLink(note)),
+        ),
+        NouriButton(
+          label: 'Open my email',
+          variant: NouriButtonVariant.secondary,
+          expand: true,
+          onPressed: () => open(mailLink(note)),
         ),
         NouriButton(
           label: 'Copy the note',
@@ -156,7 +174,7 @@ class _TellSheet extends ConsumerWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: note));
             done();
-            toast.show('Copied. Paste it in a message to $name.', bottom: ToastOffset.page);
+            toast.show('Copied. Paste it in a message to ${name ?? 'them'}.', bottom: ToastOffset.page);
           },
         ),
       ],

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
+import '../chat_me/household_state.dart';
 
 /// The recipe as written, by dish id.
 final recipeProvider = Provider.family<Recipe, String>(
@@ -24,7 +25,7 @@ class ServingsController extends Notifier<int> {
   final String dishId;
 
   @override
-  int build() => servingsForPot(ref.read(repositoryProvider).members);
+  int build() => servingsForPot(ref.read(householdProvider));
 
   void less() => state = stepServings(state, -1);
 

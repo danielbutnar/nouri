@@ -153,6 +153,13 @@ final redFlagStopProvider = Provider<RedFlagStop>((ref) {
 /// was sent when it sent nothing).
 String householdNote() => "I had a health scare and I'm OK now. Can you check on me?";
 
+/// A message-app link with [note] filled in; the person picks who and sends.
+Uri smsLink(String note) => Uri.parse('sms:?&body=${Uri.encodeComponent(note)}');
+
+/// An email link with [note] filled in; the person picks who and sends.
+Uri mailLink(String note) =>
+    Uri.parse('mailto:?subject=${Uri.encodeComponent('Checking in')}&body=${Uri.encodeComponent(note)}');
+
 /// Whether the person told Ana after the latest emergency (Safe screen).
 final toldHouseholdProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.toldHousehold)));
 

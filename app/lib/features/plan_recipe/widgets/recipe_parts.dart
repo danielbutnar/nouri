@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../common/format.dart';
-import '../../../data/demo_repository.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
+import '../../chat_me/household_state.dart';
 import '../../onboarding/profile_state.dart';
 import '../recipe_format.dart';
 
@@ -110,16 +110,18 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// "Household pot: you 1,5 · Ana 1 · Mihai 0,5", opening the household.
+/// "Household pot: you 1,5 · Ana 1 · Mihai 0,5" (or "Cooking for you: 1
+/// portion" for a household of one), opening the household.
 class HouseholdPotButton extends ConsumerWidget {
   const HouseholdPotButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final members = ref.watch(repositoryProvider).members;
+    final members = ref.watch(householdProvider);
     final shares = [
       for (final m in members) '${m.role == MemberRole.owner ? 'you' : m.name} ${formatDecimal(m.portions)}',
     ];
+    final label = cooksForOthers(members) ? 'Household pot: ${shares.join(' · ')}' : 'Cooking for you: ${potText(members)}';
     return NouriTap(
       onTap: () => context.push(Routes.household),
       color: NouriColors.oliveTint,
@@ -132,7 +134,7 @@ class HouseholdPotButton extends ConsumerWidget {
             const NouriIcon(NouriIcons.people, size: 22, strokeWidth: 1.7, color: NouriColors.oliveDeep),
             Expanded(
               child: Text(
-                'Household pot: ${shares.join(' · ')}',
+                label,
                 style: NouriText.label.copyWith(color: NouriColors.oliveDeep),
               ),
             ),

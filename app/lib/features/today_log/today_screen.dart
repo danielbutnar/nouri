@@ -12,6 +12,8 @@ import '../onboarding/profile_state.dart';
 import '../plan_recipe/recipe_format.dart';
 import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
+import '../chat_me/chat_state.dart';
+import '../chat_me/household_state.dart';
 import 'day_notes_state.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
@@ -34,7 +36,7 @@ class TodayScreen extends ConsumerWidget {
     final state = ref.watch(todayProvider);
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
-    final pot = formatDecimal(potPortions(repository.members));
+    final pot = potText(ref.watch(householdProvider));
 
     return Stack(
       children: [
@@ -86,7 +88,7 @@ class TodayScreen extends ConsumerWidget {
               DinnerHero(
                 picture: dinner.picture,
                 name: dinner.name,
-                meta: '${dishMeta(dinner)} · pot for $pot',
+                meta: '${dishMeta(dinner)} · $pot',
                 example: dinner.isExample,
                 onTap: () => context.push(Routes.recipe(dinner.id)),
               ),
@@ -141,7 +143,7 @@ class TodayScreen extends ConsumerWidget {
           left: NouriSpace.gutter,
           right: NouriSpace.gutter,
           bottom: NouriSpace.x16,
-          child: TellNouriBar(onTap: () => context.push(Routes.chat)),
+          child: TellNouriBar(onTap: () => context.push(Routes.chat), typing: ref.watch(chatTypingProvider)),
         ),
       ],
     );
@@ -302,7 +304,9 @@ class _Dinner extends ConsumerWidget {
       picture: dish.picture,
       eyebrow: 'Dinner · ${dinner.time}',
       name: dinner.name,
-      meta: 'Your share of the pot · from cooking',
+      meta: cooksForOthers(ref.watch(householdProvider))
+          ? 'Your share of the pot · from cooking'
+          : 'Your portion · from cooking',
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.dinner)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.dinner),
       details: MealDetails(
@@ -310,7 +314,9 @@ class _Dinner extends ConsumerWidget {
         child: RangeDetails(
           ranges: sourcedRangesForPortion(dish, dinner.portion),
           numbersShown: ref.watch(numbersShownProvider),
-          note: 'Your usual share of the pot. Bowls vary, so Nouri never pretends to be exact.',
+          note: cooksForOthers(ref.watch(householdProvider))
+              ? 'Your usual share of the pot. Bowls vary, so Nouri never pretends to be exact.'
+              : 'Your usual portion. Bowls vary, so Nouri never pretends to be exact.',
         ),
       ),
     );

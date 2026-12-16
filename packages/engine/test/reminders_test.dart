@@ -24,6 +24,14 @@ ReminderSchedule schedule({
   ),
 );
 
+/// A schedule past the start weeks (setup [startWeeksDays] days ago, a meal
+/// logged yesterday), where the number chosen applies in full.
+ReminderSchedule pastStart({ReminderSettings settings = const ReminderSettings()}) => schedule(
+  settings: settings,
+  state: ReminderState(occasions: {addDays(day0, -1): 1}),
+  startedOn: addDays(day0, -startWeeksDays),
+);
+
 /// A state with [count] occasions logged on each of [dates].
 ReminderState loggedOn(Iterable<DateTime> dates, {int count = 2}) =>
     ReminderState(occasions: {for (final d in dates) d: count});
@@ -39,14 +47,14 @@ void main() {
     test('the person chooses 0 to 3', () {
       for (final n in [0, 1, 2, 3]) {
         final settings = ReminderSettings(slots: ReminderSettings.slotsFor(n));
-        expect(schedule(settings: settings).plannedFor(day0), hasLength(n), reason: '$n a day');
+        expect(pastStart(settings: settings).plannedFor(day0), hasLength(n), reason: '$n a day');
       }
       expect(ReminderSettings.slotsFor(9), hasLength(maxRemindersPerDay));
       expect(ReminderSettings.slotsFor(2), {CaptureSlot.lunch, CaptureSlot.dinner});
     });
 
     test('3 a day follow the meal times, in order', () {
-      final planned = schedule(settings: ReminderSettings(slots: ReminderSettings.slotsFor(3))).plannedFor(day0);
+      final planned = pastStart(settings: ReminderSettings(slots: ReminderSettings.slotsFor(3))).plannedFor(day0);
       expect([for (final r in planned) clockText(r.minute)], ['08:30', '13:30', '19:30']);
     });
 
@@ -59,6 +67,60 @@ void main() {
       expect(s.plannedFor(day0), isEmpty);
       expect(s.next(at(day0, 9)), isNull);
       expect(schedule().plannedFor(addDays(day0, -1)), isEmpty);
+    });
+  });
+
+  group('start weeks (0012: 1 a day in weeks 1–2)', () {
+    final three = ReminderSettings(slots: ReminderSettings.slotsFor(3));
+    final two = ReminderSettings(slots: ReminderSettings.slotsFor(2));
+
+    test('2 or 3 chosen: only the dinner prompt in the first 14 days', () {
+      for (final settings in [two, three]) {
+        final s = schedule(settings: settings);
+        for (var k = 0; k < startWeeksDays; k++) {
+          final date = addDays(day0, k);
+          // A meal a day keeps the person out of silence, never counted.
+          final logged = schedule(
+            settings: settings,
+            state: ReminderState(occasions: {addDays(date, -1): 1}),
+          );
+          expect(logged.plannedFor(date), [Reminder.capture(date, 19 * 60 + 30, CaptureSlot.dinner)], reason: 'day $k');
+          expect(logged.startWeeksCap(date), isTrue);
+        }
+        expect(s.inStartWeeks(day0), isTrue);
+        expect(s.inStartWeeks(addDays(day0, startWeeksDays - 1)), isTrue);
+        expect(s.inStartWeeks(addDays(day0, startWeeksDays)), isFalse);
+        expect(s.startWeeksEnd, addDays(day0, startWeeksDays));
+      }
+    });
+
+    test('from day 15 the number chosen applies in full', () {
+      final date = addDays(day0, startWeeksDays);
+      final s = schedule(settings: three, state: ReminderState(occasions: {addDays(date, -1): 1}));
+      expect([for (final r in s.plannedFor(date)) r.slot], [
+        CaptureSlot.breakfast,
+        CaptureSlot.lunch,
+        CaptureSlot.dinner,
+      ]);
+      expect(s.startWeeksCap(date), isFalse);
+    });
+
+    test('next follows the cap: no breakfast or lunch prompt in the start weeks', () {
+      final s = schedule(settings: three);
+      expect(s.next(at(day0, 7))?.slot, CaptureSlot.dinner);
+    });
+
+    test('1 or 0 chosen are not changed, and nothing caps before setup', () {
+      expect(schedule().plannedFor(day0), hasLength(1));
+      expect(schedule().startWeeksCap(day0), isFalse);
+      expect(schedule(settings: ReminderSettings(slots: ReminderSettings.slotsFor(0))).plannedFor(day0), isEmpty);
+      const before = ReminderSchedule(
+        settings: ReminderSettings(slots: {CaptureSlot.lunch, CaptureSlot.dinner}),
+        state: ReminderState(),
+        context: ReminderContext(startedOn: null),
+      );
+      expect(before.inStartWeeks(day0), isFalse);
+      expect(before.startWeeksEnd, isNull);
     });
   });
 
@@ -110,7 +172,7 @@ void main() {
       final settings = const ReminderSettings().copyWith(quietStart: 13 * 60, quietEnd: 15 * 60);
       expect(settings.isQuiet(14 * 60), isTrue);
       expect(settings.isQuiet(22 * 60), isFalse);
-      final planned = schedule(settings: settings.copyWith(slots: ReminderSettings.slotsFor(3))).plannedFor(day0);
+      final planned = pastStart(settings: settings.copyWith(slots: ReminderSettings.slotsFor(3))).plannedFor(day0);
       expect([for (final r in planned) r.slot], [CaptureSlot.breakfast, CaptureSlot.dinner]);
     });
   });
@@ -141,7 +203,7 @@ void main() {
     });
 
     test('next is the first one after now', () {
-      final s = schedule(settings: ReminderSettings(slots: ReminderSettings.slotsFor(3)));
+      final s = pastStart(settings: ReminderSettings(slots: ReminderSettings.slotsFor(3)));
       expect(s.next(at(day0, 7))?.slot, CaptureSlot.breakfast);
       expect(s.next(at(day0, 9))?.slot, CaptureSlot.lunch);
       expect(s.next(at(day0, 20))!.date, addDays(day0, 1));

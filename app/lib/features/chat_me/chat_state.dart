@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/current_date.dart';
+import '../../data/demo_mode.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
@@ -13,6 +14,13 @@ import '../today_log/log_demo.dart';
 import '../today_log/log_feedback.dart';
 import '../today_log/today_log_state.dart';
 import '../today_log/water_state.dart';
+
+/// Whether the chat offers a box to type or dictate in. Only the demo build
+/// does: typed words are not checked for red flags yet (0003 part 2 needs
+/// fixed rules on free Romanian and English text, and 0005's release gate
+/// before the box is offered to the family). Until then the family chat
+/// keeps its fixed, safe content and the "Call 112" line.
+final chatTypingProvider = Provider<bool>((ref) => ref.watch(demoContentProvider));
 
 /// Answers to "bread with the soup?".
 enum BreadAnswer {

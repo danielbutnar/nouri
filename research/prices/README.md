@@ -287,4 +287,4 @@ These hosts look like they block foreign or datacenter IP addresses. A browser f
 Daniel: if the Competition Council's Monitorul Prețurilor data can be used, no single shop's data is needed, because the monitor already covers the big chains. So:
 - **The Competition Council is the one source to pursue.** Its data still lets the app compare chains (Lidl, Kaufland, Auchan and others), because the monitor records each chain's prices.
 - Individual shops (the Lidl daily PDF, and the other chains) are only a fallback, used if the Council says no or does not answer.
-- Next step: send the Council permission email (section 5). Daniel sends it himself.
+- ~~Next step: send the Council permission email (section 5).~~ Superseded the same day by Daniel's override (decision 0006, "Prices: Daniel's override"): no email; Nouri collects a polite weekly baseline from the monitor (weekly, rate-limited, robots.txt honoured, private store, dated and sourced, stops on objection). The draft in section 5 is kept only for a possible future publication.

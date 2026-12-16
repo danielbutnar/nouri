@@ -10,6 +10,9 @@
 // - Taper: Nouri never raises the number itself. It sends conditionally
 //   (no capture prompt once the day is counted), pauses slots that are
 //   ignored, and offers a step-down; going up is only ever offered.
+// - Start weeks: in the first 2 weeks after setup at most 1 capture prompt
+//   a day, whatever the person chose (0012 "Taper: 1 a day in weeks 1–2").
+//   The evening slot is the one kept; the chosen number starts on day 15.
 // - The day-completer: dinner time + 30 minutes, only if the day is not
 //   counted (fewer than 2 eating occasions logged). Breakfast and lunch
 //   slots follow the same rule.
@@ -71,6 +74,13 @@ const countedOccasions = 2;
 /// Most capture prompts a day by choice, and under the safety gate.
 const maxRemindersPerDay = 3;
 const gatedRemindersPerDay = 1;
+
+/// The start weeks (0012 section 1, "Taper: 1 a day in weeks 1–2"): for
+/// this many days from the day setup finished, at most
+/// [startRemindersPerDay] capture prompt a day, even if the person chose
+/// 2 or 3.
+const startWeeksDays = 14;
+const startRemindersPerDay = 1;
 
 /// Ignored prompts in a row at one slot before it pauses.
 const ignoredBeforePause = 5;
@@ -548,6 +558,32 @@ class ReminderSchedule {
     return context.gated && chosen.length > gatedRemindersPerDay ? [chosen.last] : chosen;
   }
 
+  /// Whether [date] falls in the start weeks: the first [startWeeksDays]
+  /// days from the day reminders started.
+  bool inStartWeeks(DateTime date) {
+    final start = context.startedOn;
+    return start != null && !date.isBefore(start) && _daysBetween(start, date) < startWeeksDays;
+  }
+
+  /// The first day after the start weeks, when the number chosen applies in
+  /// full. Null before reminders start.
+  DateTime? get startWeeksEnd => switch (context.startedOn) {
+    final start? => addDays(start, startWeeksDays),
+    null => null,
+  };
+
+  /// Whether the start weeks hold the person to fewer prompts on [date]
+  /// than they chose (the safety gate aside).
+  bool startWeeksCap(DateTime date) => inStartWeeks(date) && activeSlots.length > startRemindersPerDay;
+
+  /// The capture slots in force on [date]: [activeSlots], capped to
+  /// [startRemindersPerDay] in the start weeks. The evening slot (the
+  /// day-completer) is the one kept.
+  List<CaptureSlot> slotsOn(DateTime date) {
+    final slots = activeSlots;
+    return startWeeksCap(date) ? slots.sublist(slots.length - startRemindersPerDay) : slots;
+  }
+
   /// The last date on or before [date] with a log, else the start day.
   DateTime? lastLogOnOrBefore(DateTime date) {
     DateTime? last;
@@ -603,7 +639,7 @@ class ReminderSchedule {
     if (settings.fewerDays && !fewerDaysWeekdays.contains(date.weekday)) return const [];
     if (state.counted(date)) return const [];
     return [
-      for (final slot in activeSlots)
+      for (final slot in slotsOn(date))
         if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
           Reminder.capture(date, settings.promptMinute(slot), slot),
     ];

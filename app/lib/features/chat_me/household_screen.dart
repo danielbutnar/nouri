@@ -12,7 +12,8 @@ import 'household_state.dart';
 import 'widgets/member_avatar.dart';
 
 /// Household (0014): tonight's pot by member, who sees the shared plan and
-/// list, and the eater card of the child.
+/// list, and the eater card of the child. A household of one (everyone who
+/// set Nouri up, until sync can invite others) sees an honest empty state.
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
 
@@ -49,14 +50,19 @@ class HouseholdScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: NouriSpace.x4,
                   children: [
-                    Eyebrow('${members.length} people · shared plan and list'),
+                    Eyebrow(
+                      cooksForOthers(members) ? '${members.length} people · shared plan and list' : 'Just you for now',
+                    ),
                     Text('Household', style: NouriText.display),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: NouriSpace.x24),
-            const _PotCard(),
+            if (!cooksForOthers(members))
+              const _JustYou()
+            else ...[
+              const _PotCard(),
             const GroupLabel('Members'),
             const _MembersCard(),
             Padding(
@@ -66,10 +72,57 @@ class HouseholdScreen extends ConsumerWidget {
                 style: NouriText.caption.copyWith(color: NouriColors.textMuted),
               ),
             ),
-            for (final eater in eaters) ...[const SizedBox(height: NouriSpace.x24), _EaterCard(member: eater)],
+              for (final eater in eaters) ...[const SizedBox(height: NouriSpace.x24), _EaterCard(member: eater)],
+            ],
             const SizedBox(height: 48),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The household of one: who Nouri plans for, and what comes with sync.
+/// Nobody is made up and no invitation is pretended (0014; 0009).
+class _JustYou extends ConsumerWidget {
+  const _JustYou();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(householdProvider).single;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x16,
+        children: [
+          NouriCard(
+            padding: const EdgeInsets.all(NouriSpace.x16),
+            child: Row(
+              spacing: NouriSpace.x12,
+              children: [
+                MemberAvatar(member: me),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(me.name, style: NouriText.bodyStrong),
+                      Text(
+                        'Plans and shops · ${potText([me])} a meal',
+                        style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const NouriNote(
+            text:
+                'Inviting others comes with sync. Until then Nouri plans, scales recipes and writes the '
+                'shopping list for you alone, and nothing is shared with anyone.',
+          ),
+        ],
       ),
     );
   }

@@ -10,6 +10,23 @@ const minShare = 0.5;
 /// The largest share of a pot: three standard portions.
 const maxShare = 3.0;
 
+/// A person's share of a pot when they cook only for themselves: one
+/// standard portion.
+const soloShare = 1.0;
+
+/// The id of the person who set Nouri up on this phone.
+const ownerId = 'you';
+
+/// A new person's household: just them (0014 scope 1: Nouri is built for
+/// the individual first). Others join only when sync can invite them, so
+/// nobody is made up. Pots and recipes then scale to [soloShare].
+List<Member> soloHousehold({String name = 'You', String initials = 'Tu'}) => [
+  Member(id: ownerId, name: name, initials: initials, role: MemberRole.owner, portions: soloShare, seesPlan: true),
+];
+
+/// Whether anyone besides the owner eats from the household's pots.
+bool cooksForOthers(Iterable<Member> members) => members.any((m) => m.role != MemberRole.owner);
+
 /// [share] moved by [steps] half portions, snapped to the half-portion grid
 /// and kept within [minShare] and [maxShare].
 ///

@@ -91,4 +91,28 @@ void main() {
       [_ana.id, _ana.name, _ana.initials, _ana.role, _ana.portions, _ana.age, _ana.seesPlan],
     );
   });
+
+  group('soloHousehold', () {
+    test('is just the owner, sharing with nobody', () {
+      final solo = soloHousehold(name: 'Daniel', initials: 'D');
+      expect(solo, hasLength(1));
+      expect(solo.single.role, MemberRole.owner);
+      expect(solo.single.name, 'Daniel');
+      expect(solo.single.id, ownerId);
+      expect(sharedWith(solo), 0);
+      expect(cooksForOthers(solo), isFalse);
+    });
+
+    test('pots and servings are for one', () {
+      final solo = soloHousehold();
+      expect(potPortions(solo), soloShare);
+      expect(potPortions(solo), 1);
+      expect(servingsForPot(solo), 1);
+    });
+
+    test('a household with others cooks for them', () {
+      expect(cooksForOthers(const [_you, _ana, _mihai]), isTrue);
+      expect(cooksForOthers(const [_you]), isFalse);
+    });
+  });
 }

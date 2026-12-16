@@ -1,12 +1,19 @@
 // The household (0014): each member's share of a shared pot and whether
 // they see the plan and the shopping list. Recipe, Today and Shop scale to
 // the pot through [householdProvider]; the engine owns every step.
+//
+// A person who set Nouri up has a household of one: just them, eating one
+// portion (engine `soloHousehold`). Nobody is made up: others join only when
+// sync can invite them (0009, 0014). Mockup A's household of three (Ana and
+// Mihai) shows only in the demo build (data/demo_mode.dart).
 import 'dart:async';
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/format.dart';
+import '../../data/demo_mode.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../onboarding/profile_state.dart';
@@ -33,13 +40,19 @@ final householdRecord = RecordType<MemberChoices>(
 
 final householdProvider = NotifierProvider<HouseholdController, List<Member>>(HouseholdController.new);
 
-/// The household: the seed members with the person's own choices on top.
+/// The household: just the person, or in the demo build the seed members
+/// with the person's own choices on top.
 class HouseholdController extends Notifier<List<Member>> {
   @override
   List<Member> build() {
-    final choices = ref.watch(userRecordsProvider).load(householdRecord) ?? const {};
     // The owner is the person who set Nouri up: their name from setup.
     final name = ref.watch(profileProvider.select((p) => p.name)).trim();
+    if (!ref.watch(demoContentProvider)) {
+      return name.isEmpty
+          ? soloHousehold()
+          : soloHousehold(name: name, initials: String.fromCharCode(name.runes.first).toUpperCase());
+    }
+    final choices = ref.watch(userRecordsProvider).load(householdRecord) ?? const {};
     return [
       for (final seed in ref.watch(repositoryProvider).members) _withChoice(_named(seed, name), choices[seed.id]),
     ];
@@ -80,7 +93,16 @@ class HouseholdController extends Notifier<List<Member>> {
       state = [for (final m in state) m.id == id ? change(m) : m];
 }
 
-/// The member who shares the household's account: the first adult (Ana).
+/// "pot for 3" with others at the table; "1 portion" for one person. The
+/// engine sums the shares ([potPortions]).
+String potText(List<Member> members) {
+  final pot = potPortions(members);
+  if (cooksForOthers(members)) return 'pot for ${formatDecimal(pot)}';
+  return '${formatDecimal(pot)} ${pot == 1 ? 'portion' : 'portions'}';
+}
+
+/// The member who shares the household's account: the first adult (Ana,
+/// demo build only; a real household of one has none).
 final householdAdultProvider = Provider<Member?>((ref) {
   final adults = ref.watch(householdProvider).where((m) => m.role == MemberRole.adult);
   return adults.isEmpty ? null : adults.first;

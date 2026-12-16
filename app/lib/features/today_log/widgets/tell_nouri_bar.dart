@@ -2,11 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
 
-/// The floating "Tell Nouri what you ate…" bar that opens the chat.
+/// The floating "Tell Nouri what you ate…" bar that opens the chat. Where
+/// the chat has no typing box (the family build, until red flags in free
+/// text are checked: 0003 part 2, 0005), it says so and shows no microphone.
 class TellNouriBar extends StatelessWidget {
-  const TellNouriBar({super.key, required this.onTap});
+  const TellNouriBar({super.key, required this.onTap, this.typing = true});
 
   final VoidCallback onTap;
+
+  /// Whether the chat takes typed or dictated words.
+  final bool typing;
 
   @override
   Widget build(BuildContext context) {
@@ -23,14 +28,17 @@ class TellNouriBar extends StatelessWidget {
             spacing: NouriSpace.x12,
             children: [
               Expanded(
-                child: Text('Tell Nouri what you ate…', style: NouriText.body.copyWith(color: NouriColors.onInk)),
+                child: Text(
+                  typing ? 'Tell Nouri what you ate…' : 'Tell Nouri · typing comes later',
+                  style: NouriText.body.copyWith(color: NouriColors.onInk),
+                ),
               ),
               Container(
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(color: NouriColors.paprika, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: const NouriIcon(NouriIcons.mic, size: 18, color: NouriColors.surface),
+                child: NouriIcon(typing ? NouriIcons.mic : NouriIcons.chevronRight, size: 18, color: NouriColors.surface),
               ),
             ],
           ),

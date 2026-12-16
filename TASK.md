@@ -262,7 +262,7 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
     - [ ] For Daniel: may 0014's "number-free" shared screens show prices? (0014 decision 8 note; shown by default meanwhile, with a hide switch.)
   - Reminders decided from the evidence (2026-12-16), recorded in 0012 "Reminders, decided from the evidence": 1 a day by default, the user sets 0–3, one shared budget, safety outside it, a tighter gate for eating-disorder, compulsive-use and under-18 users, and the back-off and win-back rules. 0011's prompt-budget item is closed. Still open: 0005 (skip-signal privacy terms, push time-to-live), 0013 (planning day), design/02 wording.
   - Recipes: established, proven-tasty ones only (0008).
-  - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended), and he sends the Competition Council email himself.
+  - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended). *Corrected 2026-12-16:* no email to the Competition Council. Daniel's override in 0006 stands: Nouri collects a polite weekly baseline from the price monitor without asking first, under the conditions listed there.
 - Daniel (2026-12-16, watching the mockup): the dislikes list (six options) is far too thin. The build needs a full dislikes picker:
   - a comprehensive, searchable food and ingredient list, grouped by category;
   - each choice taken down to the level the person means (for example "fish" or only "tuna");

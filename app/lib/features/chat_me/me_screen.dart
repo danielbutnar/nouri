@@ -53,7 +53,7 @@ class MeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, NouriSpace.x32),
               child: Text(
-                'Nouri is private. Only your household sees what you choose to share.',
+                'Nouri is private. Everything stays on this phone until you choose to sync or share.',
                 style: NouriText.caption.copyWith(color: NouriColors.textMuted),
               ),
             ),
@@ -87,7 +87,9 @@ class _ProfileCard extends ConsumerWidget {
                 children: [
                   Text(owner.name, style: NouriText.title),
                   Text(
-                    'Private and free · shared with $shared ${shared == 1 ? 'person' : 'people'}',
+                    shared == 0
+                        ? 'Private and free · only on this phone'
+                        : 'Private and free · shared with $shared ${shared == 1 ? 'person' : 'people'}',
                     style: NouriText.caption.copyWith(color: NouriColors.textMuted),
                   ),
                 ],
@@ -224,7 +226,8 @@ class _DefaultsCard extends ConsumerWidget {
     final controller = ref.read(settingsProvider.notifier);
     final planLength = ref.watch(planSettingsProvider.select((s) => s.length));
     final bowls = ref.watch(repositoryProvider).bowls;
-    final names = [for (final m in ref.watch(householdProvider)) m.name];
+    final members = ref.watch(householdProvider);
+    final names = [for (final m in members) m.name];
     return SettingsCard(
       rows: [
         SettingsTapRow(
@@ -250,7 +253,9 @@ class _DefaultsCard extends ConsumerWidget {
         ),
         SettingsTapRow(
           title: 'Household',
-          subtitle: '${_nameList(names)} · pot portions',
+          subtitle: cooksForOthers(members)
+              ? '${_nameList(names)} · pot portions'
+              : 'Just you · inviting others comes with sync',
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.household),
         ),
