@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking cannot see that flutter_local_notifications looks
+     up the notification icon by name, so it is kept here (the plugin's
+     README). Without it a release build can drop the icon and
+     notifications fail to show. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_nouri" />

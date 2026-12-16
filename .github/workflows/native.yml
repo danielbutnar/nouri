@@ -7,10 +7,15 @@
 #
 # - Android: release build signed with the debug key (no keystore in the
 #   repo). Install by opening the APK on the phone ("install unknown apps").
-# - Windows: unsigned; SmartScreen asks "Run anyway" on first launch.
-# - macOS: unsigned and not notarised; first launch needs right-click › Open
-#   (or System Settings › Privacy & Security › Open Anyway).
-# - Linux: x64 bundle; needs GTK 3 (present on common desktops).
+# - Windows: unsigned; SmartScreen asks "Run anyway" on first launch. The
+#   zip carries the Visual C++ runtime DLLs, so it runs on a PC without the
+#   VC++ redistributable.
+# - macOS: ad-hoc signed only, not notarised; first launch needs System
+#   Settings › Privacy & Security › Open Anyway (right-click › Open works
+#   only before macOS 15).
+# - Linux: x64 bundle; needs GTK 3 (present on common desktops) and, for
+#   reminders, a running notification service. Built on ubuntu-latest, so
+#   it needs a glibc at least as new as that image's.
 # - iPhone: not built; it waits on the Apple Developer decision (TASK.md).
 name: Native builds
 
@@ -23,9 +28,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to a branch cancels the older run, except on main and tags:
+# there a run is never cancelled part-way, because the release job deletes
+# and recreates native-latest, and a cancel between the two would leave no
+# release. A newer run waits for the running one instead.
 concurrency:
   group: native-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   FLUTTER_VERSION: 3.50.3
@@ -36,6 +45,19 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      # app/android/.../NouriBootReceiver.java calls package-private code and
+      # reads the private cache of flutter_local_notifications 23.2.0, to drop
+      # reminders more than 2 hours past due after a reboot (0012). An upgrade
+      # must re-check that receiver against the new plugin source, then
+      # change the version here.
+      - name: Notification plugin is the version NouriBootReceiver was written for
+        run: |
+          v=$(awk '/^  flutter_local_notifications:$/{f=1} f&&/^    version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)
+          echo "flutter_local_notifications $v"
+          if [ "$v" != "23.2.0" ]; then
+            echo "::error file=app/android/app/src/main/java/com/dexterous/flutterlocalnotifications/NouriBootReceiver.java::flutter_local_notifications is '$v', not 23.2.0. NouriBootReceiver depends on its internals (removeNotificationFromCache, rescheduleNotifications, the scheduled_notifications cache, scheduledDateTime and timeZoneName). Re-check it against the new source, then update this guard."
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -70,6 +92,10 @@ jobs:
           "$aapt" dump badging "$apk" | grep -q "name='app.nouri.nouri'"
           "$aapt" dump badging "$apk" | grep -q "POST_NOTIFICATIONS"
           "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "ScheduledNotificationReceiver"
+          "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "NouriBootReceiver"
+          if "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "ScheduledNotificationBootReceiver"; then
+            echo "The plugin's own boot receiver is registered; it replays reminders hours late"; exit 1
+          fi
           cp "$apk" "$RUNNER_TEMP/nouri-android.apk"
       - uses: actions/upload-artifact@v4
         with:
@@ -138,6 +164,17 @@ jobs:
           if ($p.HasExited) { Write-Error "Nouri exited early with code $($p.ExitCode)"; exit 1 }
           "Nouri is running (pid $($p.Id))"
           Stop-Process -Id $p.Id
+      # Flutter's Windows bundle links the Visual C++ runtime dynamically and
+      # does not include it, so on a PC without the VC++ redistributable
+      # nouri.exe would not start. Flutter's Windows build docs say to ship
+      # these three DLLs next to the exe.
+      - name: Add the Visual C++ runtime
+        shell: pwsh
+        run: |
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" app/build/windows/x64/runner/Release/ -ErrorAction Stop
+          }
+          Get-ChildItem app/build/windows/x64/runner/Release -Filter *.dll | Select-Object Name, Length
       - name: Package
         shell: pwsh
         run: Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath "$env:RUNNER_TEMP/nouri-windows-x64.zip"
@@ -199,9 +236,11 @@ jobs:
         run: |
           rm -f dist/*.png
           ls -l dist
-          notes="Unsigned test builds of Nouri from ${GITHUB_SHA::7}. Android: open the APK on the phone to install. Windows: SmartScreen › More info › Run anyway. macOS: right-click › Open the first time. Linux: unpack and run bundle/nouri."
+          notes="Unsigned test builds of Nouri from ${GITHUB_SHA::7}. Android: open the APK on the phone to install. Windows: unzip, then SmartScreen › More info › Run anyway. macOS: unzip, open Nouri once, then System Settings › Privacy & Security › Open Anyway. Linux: unpack and run bundle/nouri (needs GTK 3)."
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            gh release create "$GITHUB_REF_NAME" dist/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes "$notes" --prerelease
+            # A re-run finds the release already there and replaces its files.
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes "$notes" --prerelease \
+              || gh release upload "$GITHUB_REF_NAME" dist/* --repo "$REPO" --clobber
           else
             gh release delete native-latest --repo "$REPO" --yes --cleanup-tag || true
             gh release create native-latest dist/* --repo "$REPO" --target "$GITHUB_SHA" \
