@@ -47,3 +47,6 @@ How Nouri uses behavioural science and behaviour therapy so that it works in rea
 | 11. Romanian conversation test set | **Claude drafts about 200 realistic messages** (slang, diacritics, mixed RO/EN, bad days, red flags) with expected behaviour; **Daniel adds 20–30 real ones over time.** Used in CI (0010). The model choice itself is in 0005. |
 | 12. Commitment devices | Not in version 1 (phase 2 at best; legality in Romania unchecked). |
 | 10. Receipt photos | Not in version 1. |
+
+## Welcome-back day (2026-12-16)
+Daniel asked for the research to decide between day 2 and day 3. No study compares them; both are grade C design choices (decision audit D5). **Choice: day 3.** Reasons: it matches the primary research file (behaviour/01 S5) and the "gap of 3 or more days" trigger in behaviour/02. A single quiet day, such as a weekend, is normal and should not draw a message, and that is less nagging, which matches 0012's own rules. The ladder (3/7/14/30) stays a grade C default, to be tuned on Nouri's own data. Win-back messages get their own one-tap off switch.

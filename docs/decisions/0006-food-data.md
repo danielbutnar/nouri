@@ -2,17 +2,39 @@
 
 - **Status:** Accepted (2026-12-15)
 - **Depends on:** 0002 (Romania first, EU-ready; cost is core), 0004 (knowledge format), research/README.md §7.1, research/verification/v6-legal-licences.md
+- **Audit corrections (2026-12-16):** facts corrected and premises added from research/decision-audit/food-medicine-data.md; log in research/decision-audit/applied.md. The structure (EU base table, bundled offline, Open Food Facts live by barcode) is unchanged.
 
 ## What we are deciding
 Where nutrient data for foods comes from, how packaged products work, and where the data lives.
 
 ## Decision (Daniel, on the research's recommendations)
-1. **Basic foods: CIQUAL 2025 as the base, USDA FoodData Central to fill gaps.**
-   - CIQUAL (ANSES, France; Ciqual 2025, published 19 Nov 2025): about 3,000 EU foods. Free, open access; **the source must be cited** (licence name not found; "Etalab" unconfirmed). EU foods match Romania better than US ones.
-   - USDA FoodData Central: public domain (CC0 1.0, confirmed). Used only for nutrients CIQUAL lacks (e.g. vitamin K for warfarin/acenocoumarol users). Never use USDA values for fortified US grain products for Romanian foods.
+1. **Basic foods: CIQUAL 2025 as the base; gaps filled from Fineli, then USDA FoodData Central.** *(Corrected 2026-12-16.)*
+   - CIQUAL (ANSES, France; Ciqual 2025, published 19 Nov 2025): **3,484 foods and 74 constituents** (ANSES news, snippet), in Excel and XML. Licence: **Etalab Licence Ouverte 2.0** (recherche.data.gouv record doi:10.57745/RDMHWY; secondary, record page blocked), so reuse is allowed with credit; **the source must be cited** (ANSES and the DOI). EU foods match Romania better than US ones.
+   - **CIQUAL 2025 already has vitamin K1 and K2, iodine, vitamin D, B12 and folate (DFE, with added folic acid separated)** (secondary: two independent parsers of its constituent list). The earlier reason for USDA ("vitamin K, which CIQUAL lacks") was wrong. How many foods actually have a value for each nutrient is unknown.
+   - **The build script first counts what CIQUAL is missing**, per nutrient and per food. Only then are gaps filled, per food and nutrient, **first from Fineli** (Finland, THL; CC BY 4.0, secondary; its vitamin K and iodine coverage not yet checked) **and then from USDA FoodData Central** (public domain, CC0 1.0; secondary). Nutrients neither table has (caffeine, oxalate, purines, tyramine) come from the specialist lists below. Never use USDA values for fortified US grain products for Romanian foods.
    - Every food records which source each nutrient came from.
-2. **Packaged foods: Open Food Facts, looked up live by barcode**, with a local cache of what the user scans. Nouri's own food file stays separate from Open Food Facts data, so the ODbL share-alike duty isn't triggered. Missing Romanian products can be added back to Open Food Facts. Crowd data varies in quality: label nutrients as "from the package label (Open Food Facts)". API limits: about 100 product reads/min, 10 searches/min per IP.
+2. **Packaged foods: Open Food Facts, looked up live by barcode**, with a local cache of what the user scans. Nouri's own food file stays separate from Open Food Facts data, so the ODbL share-alike duty isn't triggered. Missing Romanian products can be added back to Open Food Facts. Crowd data varies in quality: label nutrients as "from the package label (Open Food Facts)". **API limits (corrected 2026-12-16, Open Food Facts API docs fetched that day): 15 product reads a minute and 10 searches a minute per IP address; no search-as-you-type; API v2 is deprecated, use v3.** The limits apply per user only when calls come from the user's device, so **Open Food Facts is called from the phone, never through a Nouri server.** It must be tested in iPhone Safari (web app, 0010): browser access (CORS) was fixed by Open Food Facts in 2026 but not tested from Nouri, and barcode scanning in a home-screen web app is untested.
 3. **The basic food database ships inside the app** as a compact file, built by a script from CIQUAL and USDA, versioned and checked automatically like the knowledge files (0004). Logging and planning work fully offline.
+
+## Premises (what this rests on)
+Back-filled 2026-12-16 from research/decision-audit/food-medicine-data.md (F1–F18).
+
+| Premise | Source | Status |
+|---|---|---|
+| CIQUAL 2025: 3,484 foods, 74 constituents, Excel and XML | ANSES news 19/11/2025; data.gouv metadata mirror (snippets) | secondary |
+| CIQUAL licence is Etalab Licence Ouverte 2.0 | recherche.data.gouv doi:10.57745/RDMHWY; Zenodo 17550133 (search results) | secondary |
+| CIQUAL lacks vitamin K | constituent list via two third-party parsers | wrong: CIQUAL 2025 has K1 and K2 (secondary); per-food coverage unresearched |
+| EU foods match Romania better than US foods | none | unresearched (low risk) |
+| USDA FoodData Central is public domain (CC0) | USDA API guide (snippet) | secondary |
+| Fineli is CC BY 4.0 | University of Helsinki page (snippet) | secondary; coverage unresearched |
+| No open Romanian food composition table exists | web and PubMed searches (0 hits), INFOODS | secondary (searched; negative result) |
+| EFSA's EU food composition database is not usable yet | EFSA page (opened 2026-12-16) | verified |
+| Open Food Facts licences: ODbL / DbCL / CC BY-SA | Open Food Facts API docs source (fetched 2026-12-16) | verified |
+| Open Food Facts limits: 15 reads/min, 10 searches/min per IP | Open Food Facts API docs (fetched 2026-12-16) | verified |
+| Open Food Facts works from the iPhone web app | Dart SDK source (web mode); CORS issues closed 2026 | secondary (not tested from a browser) |
+| Many Romanian products in Open Food Facts | ro.openfoodfacts.org pages (snippets: 14,719 with Romanian text) | secondary |
+| Keeping Nouri's food file separate avoids ODbL share-alike | Open Food Facts support page (snippet) | secondary (reasonable privately) |
+| "Low sodium" water below 20 mg/L | Directive 2009/54/EC (EUR-Lex not opened) | secondary |
 
 ## Also part of food data
 - **Romanian dishes** (sarmale, mămăligă, ciorbă, zacuscă and fast-day versions) are built from ingredients (0008), since no open Romanian food table exists.
@@ -21,7 +43,8 @@ Where nutrient data for foods comes from, how packaged products work, and where 
 
 ## Consequences
 - Write the build script that turns CIQUAL 2025 and USDA FDC downloads into Nouri's food file, with checks (units, missing values, source per nutrient).
-- Watch for EFSA's harmonised EU food composition database; switch if it opens.
+- EFSA's harmonised EU food composition database: **checked 2026-12-16, dashboard only, no download or licence, and Romania is not included**. Re-check every six months; switch if it opens.
+- Before publishing: a local or bundled Open Food Facts extract is an ODbL database (share-alike) and carries Open Food Facts' "no assurances" disclaimer.
 - The v1 ingredient table (81 foods) is not reused.
 
 ## Open follow-up (Daniel, 2026-12-16)
