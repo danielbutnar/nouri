@@ -99,6 +99,36 @@ void main() {
       expect(find.text('Off'), findsNWidgets(2));
     });
 
+    testWidgets('weeks 1–2: 2 or 3 chosen still send 1 a day, and the page says so kindly (0012)', (tester) async {
+      final c = await open(tester, Routes.reminders);
+      expect(find.textContaining('For your first two weeks'), findsNothing, reason: '1 a day needs no note');
+      await tap(tester, find.text('3'));
+      expect(c.read(settingsProvider).reminders, 3, reason: 'the choice is kept');
+      expect(
+        find.text(
+          'For your first two weeks Nouri sends just one a day, at dinner, so reminders stay light while you '
+          'settle in. Your 3 a day start on Wed 30 Dec.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Starts Wed 30 Dec, after your first two weeks'), findsNWidgets(2));
+      expect(find.text('Reminder at 19:30, only if needed'), findsOneWidget);
+      final today = DateTime.utc(2026, 12, 16);
+      expect(c.read(reminderScheduleProvider).plannedFor(today).map((r) => r.slot), [CaptureSlot.dinner]);
+    });
+
+    testWidgets('after the first two weeks the number chosen applies, with no note', (tester) async {
+      final store = demoStore();
+      unawaited(
+        UserRecords(store).save(profileRecord, demoProfile().copyWith(completedOn: DateTime.utc(2026, 11, 30))),
+      );
+      final c = await open(tester, Routes.reminders, store: store);
+      await tap(tester, find.text('3'));
+      expect(find.textContaining('For your first two weeks'), findsNothing);
+      expect(find.textContaining('after your first two weeks'), findsNothing);
+      expect(c.read(reminderScheduleProvider).slotsOn(DateTime.utc(2026, 12, 16)), hasLength(3));
+    });
+
     testWidgets('meal times move by 15 minutes and the reminder follows', (tester) async {
       final c = await open(tester, Routes.reminders);
       await tap(tester, find.bySemanticsLabel('Later dinner time'));

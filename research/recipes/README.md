@@ -91,6 +91,8 @@ The licence findings in the earlier summary (further down this file, and files A
 
 ### 7. Decisions for Daniel (options and recommendation)
 
+*History (2026-12-16): these are no longer open. Daniel answered the sources (0008 "Daniel's choices on sources": open collections first, Food.com privately, no paid sources) and then directed "established recipes, not our own" (0008 "Daniel's direction"), which replaces D2's household cook-testing; the rest is decided from the evidence. Nothing here waits on Daniel: see docs/directions.md.*
+
 **D1. What does "10,000-15,000" mean?**
 - (a) Build 10-15k recipes as the target now. (b) **Target coverage per person-type** (every supported persona has ≥60 liked mains, ≥15 breakfasts, ≥15 snacks), report "N dishes, M variants", with 10-15k as a ceiling reached only if real use shows the need. (c) Stay at ~150.
 - **Recommendation: (b).** Launch with 150-300 base dishes, first real target ~1,000, then ~3,000. Reason: hard-case people are served by a designed pool at a few thousand; 10-15k distinct good dishes does not exist to be written.

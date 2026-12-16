@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/clipboard.dart';
 import '../../../data/storage/records.dart';
 import '../../../design/design.dart';
 import '../../reminders/reminders_state.dart';
@@ -132,7 +132,10 @@ class ExportSheet extends ConsumerWidget {
               : () async {
                   final navigator = Navigator.of(context);
                   final toast = ref.read(toastProvider.notifier);
-                  await Clipboard.setData(ClipboardData(text: text));
+                  if (!await copyText(text)) {
+                    toast.show("This phone didn't allow the copy. Download the file instead.");
+                    return;
+                  }
                   navigator.pop();
                   toast.show('Copied. Paste it into a note or an email to keep it.');
                 },
