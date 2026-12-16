@@ -11,6 +11,10 @@ Whether Nouri plans meals and writes shopping lists, how long a plan covers, and
 2. **The plan period is not fixed.** A week is the default; the user can change it (for example 3 days, 2 weeks, or only some meals).
 3. **The shopping list takes into account what is already at home** (fridge and pantry), so it lists only what is missing.
 
+## Daniel's rules (2026-12-16)
+4. **The shopping list shows what you pay at the till.** Recipe amounts (30 g of apple) are turned into what is actually bought: whole units and real pack sizes (1 apple, a 500 g bag, a 680 g jar). Each line has the price of that pack, and the list has a **final total**. The cost of a plan is the cost of the shopping, with leftovers carried in the pantry, not the sum of per-portion costs.
+5. **Nothing is hard-coded; every default is the user's to change.** This covers the plan length (a week by default), the shop-twice rhythm, which meals are planned, how many times you cook, leftovers, the staples assumed at home, the reminders, the numbers and the shops. Defaults are a starting point, shown with a change control, and the settings are stored per user (and per household for shared plans).
+
 ## Premises (what this rests on)
 Updated 2026-12-16 from research/planning/README.md. Status words as in 0000; papers read as PubMed abstracts count as secondary.
 
