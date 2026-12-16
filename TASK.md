@@ -301,3 +301,4 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 5 Accounts, sync, household (Firebase emulator) | claude/phase-5-sync | session_01Ug2BDff6LqEZFyxnBUEzUv |
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k |
 | 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB |
+| 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
