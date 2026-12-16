@@ -1,5 +1,7 @@
 # TASK — Nouri v2 (native rebuild from scratch)
 
+> **What only Daniel can do lives in one place: [Waiting on Daniel](docs/directions.md#waiting-on-daniel).** Daniel's directions, newest first wins, are in [docs/directions.md](docs/directions.md). Items below that ask something of Daniel are history; check that list before acting on them.
+
 ## Goal
 Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist in your pocket that tracks what you eat and gives advice specific to *you* (goals, body, life stage, conditions, medications, symptoms, region), not generic. Pillars: nutrition, recipes, sport, personalisation. The product is reverse-engineered from an evidence review: the research decides what Nouri asks, tracks and recommends.
 
@@ -7,7 +9,7 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - Why rebuild: all of it — code unmaintainable, product feels wrong, wants native, recipes not good enough. Start from scratch; no old code carried over.
 - Platform: Flutter (Dart), one codebase for iOS, Android, web and desktop. Not published to stores for now; keep it free. See docs/decisions/0001-platform.md.
 - Old single-file web app (v1) is replaced; it stays in git history (commit a6b1cc6 and earlier).
-- No building until the research is done and discussed.
+- ~~No building until the research is done and discussed.~~ *Superseded 2026-12-16: building started once 0011 was accepted (Goal 2 below).*
 - Everything important is committed and pushed as it is produced, so nothing is lost to context compaction.
 
 ## Research scope (agreed on the call, 2026-12-15)
@@ -27,11 +29,11 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - [x] 0012 behaviour change accepted (2026-12-16)
 - [ ] Decision audit running (research/decision-audit/): every accepted decision checked for unresearched premises (Daniel, 2026-12-16)
 - [ ] Recipe sources search running (research/recipes/); 0008 under review
-- [ ] Remaining decisions: 0005 model + hosting (waits for the primary check of AI-provider terms), 0011 design
+- [ ] Remaining decisions: 0005 ~~model +~~ hosting (model: the Anthropic API, ~$100, chosen by Daniel 2026-12-16), ~~0011 design~~ (0011 accepted 2026-12-16)
 - [x] Devices: iPhone (web app for now; no Mac), Android and desktop native (0010)
-- [ ] Daniel later: create the Firebase project; decide on Apple Developer ($99/yr) for native iPhone
+- [ ] Daniel later: create the Firebase project; decide on Apple Developer ($99/yr) for native iPhone. *Tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel) (items 4 and 5).*
 - [x] 0015 adaptation by need accepted; 0003 safety additions accepted (Daniel, "Accept all three", 2026-12-16)
-- [ ] Daniel (or a Romanian speaker he names): phone each Romanian helpline and service (crisis line, alcohol, eating disorders, quit-smoking) before wave 1 of 0015 ships; record the date, number and hours in `knowledge/`; re-check every year. Until then the app shows only 112 (0003 part 2.2)
+- [ ] Daniel (or a Romanian speaker he names): phone each Romanian helpline and service (crisis line, alcohol, eating disorders, quit-smoking) before wave 1 of 0015 ships; record the date, number and hours in `knowledge/`; re-check every year. Until then the app shows only 112 (0003 part 2.2). *Tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel) (item 3).*
 - [ ] Build
 - [ ] Verified on a real phone
 
@@ -200,12 +202,12 @@ Build the Flutter app to match the accepted design (0011, mockup A). Daniel can 
    - the illustration library as assets;
    - the router and tab shell;
    - CI (analyze and tests).
-2. **Spike screens:** Today, Add → photo guess → portion → learned, and the 112 emergency screen. Build for web and check it in a phone-sized browser. Then Daniel tries it on his iPhone (hosting to be decided: needs his OK).
+2. **Spike screens:** Today, Add → photo guess → portion → learned, and the 112 emergency screen. Build for web and check it in a phone-sized browser. Then Daniel tries it on his iPhone ~~(hosting to be decided: needs his OK)~~ *(superseded 2026-12-16: hosted on GitHub Pages, approved; the iPhone test is tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel), item 1)*.
 3. **Remaining screens:** Plan (length sheet, swap), Recipe and Cook, Shop (packs, prices, total, store), Chat (tap paths only until 0005 picks a model), Me, Household.
-4. **Data:** CIQUAL base and the recipe pipeline (0006, 0008), local storage (0009). Firebase waits for Daniel to create the project.
+4. **Data:** CIQUAL base and the recipe pipeline (0006, 0008), local storage (0009). Firebase waits for Daniel to create the project (tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel), item 4).
 
 ## Budget
-No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them.
+No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them. *(2026-12-16: Daniel chose the Anthropic API with about $100 approved, 0005; it is built in phase 4.)*
 
 ## Done criteria (verifiable)
 - [x] `flutter analyze` is clean and `dart test` / `flutter test` pass in CI on GitHub. (CI run 49793641287 green on 7ff543e; the integration fixes of 2026-12-16 are not yet pushed, so CI must pass again on the next push.)
@@ -213,7 +215,7 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
 - [x] Every control does something (an automated tap-through test per screen). (Flow tests per feature; the whole-app walk below taps the main path in the real web build.)
 - [x] Engine unit tests cover portions, scaling, ranges, whole-pack rounding and totals. (108 engine tests.)
 - [x] The web build loads in a phone-sized headless Chromium with no console errors. (Local `tool/web_walk.mjs`; after pass 2: 75 steps under /nouri/ from empty storage, 0 console errors; not yet run in CI.)
-- [ ] Daniel opens it on his iPhone. (This is the blind spot until he does: nothing here can run real iOS Safari.)
+- [ ] Daniel opens it on his iPhone. (This is the blind spot until he does: nothing here can run real iOS Safari.) *Tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel), item 1.*
 
 ## Status
 - [x] 0011 accepted with direction A (2026-12-16)
@@ -259,7 +261,7 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
     - [x] 0003 4.1: Romanian SCOFF as an unvalidated gate, scored as published.
     - [x] 0003 4.4: rapid-loss alert runs from week 1, no 2–4 week skip; kind check-in for early fires.
     - [x] 0005 part 1: output filter, red flags, portion contract and explicit time inputs confirmed as binding.
-    - [ ] For Daniel: may 0014's "number-free" shared screens show prices? (0014 decision 8 note; shown by default meanwhile, with a hide switch.)
+    - [x] ~~For Daniel: may 0014's "number-free" shared screens show prices? (0014 decision 8 note; shown by default meanwhile, with a hide switch.)~~ *Superseded: answered by Daniel 2026-12-16, "yes, show prices on the shared list" (0013 Q11, 0014 #8).*
   - Reminders decided from the evidence (2026-12-16), recorded in 0012 "Reminders, decided from the evidence": 1 a day by default, the user sets 0–3, one shared budget, safety outside it, a tighter gate for eating-disorder, compulsive-use and under-18 users, and the back-off and win-back rules. 0011's prompt-budget item is closed. Still open: 0005 (skip-signal privacy terms, push time-to-live), 0013 (planning day), design/02 wording.
   - Recipes: established, proven-tasty ones only (0008).
   - "Everything else is all right": the iPhone test is hosted on GitHub Pages (recommended). *Corrected 2026-12-16:* no email to the Competition Council. Daniel's override in 0006 stands: Nouri collects a polite weekly baseline from the price monitor without asking first, under the conditions listed there.
@@ -285,6 +287,20 @@ No paid services. Claude usage is free to spend. The model choice (0005) and Fir
     It goes into the build after the current pass, and the behaviour audit covers it.
   - **Calendar connection (future, nice to have).** Connect to the person's own calendar (Google or Apple). Planning and reminders then fit busy days, for example an easy dinner on a late-meeting day. It is not in the first version and is recorded in 0002 under later.
 - Daniel (2026-12-16):
-  - **Voice:** a check of Romanian voice quality is running (research/logging/l5). If Romanian quality is low, voice ships in English only (Daniel's rule).
+  - **Voice:** a check of Romanian voice quality is running (research/logging/l5). If Romanian quality is low, voice ships in English only (Daniel's rule). The check is done (l5); it ends in Daniel's dictation test on his iPhone, tracked in [Waiting on Daniel](docs/directions.md#waiting-on-daniel), item 2.
   - **Future:** connect Nouri to a fitness app, possibly one we build. Not now; recorded in 0002 under later.
 - Daniel (2026-12-16): Me needs an Account section: sign in with Google or with email and password (already decided in 0009 and 0014). Until Daniel creates the Firebase project, the build shows it with local-only mode. Added to the build after the current pass.
+
+## Parallel phases (started 2026-12-16 20:03 UTC, Daniel approved)
+Each phase runs in its own cloud session, from the integration branch `claude/focused-hawking-xurfby` at b12bc9b, and pushes only to its own branch. The orchestrator (this session) merges them one at a time into the integration branch. After each merge it runs every check and the full walk, then pushes to `main` (which deploys to GitHub Pages). Each phase writes its report to `docs/phases/<phase>.md`.
+
+| Phase | Branch | Session |
+|---|---|---|
+| 3 Real food data | claude/phase-3-food-data | session_01Ug2BDh3gBbeZkprzAS2mXt |
+| 4 AI (Anthropic API, ~$100 approved) and red-flag safety | claude/phase-4-ai | session_01Ug2BDemBwS8sEn8AMTP2gj |
+| 5 Accounts, sync, household (Firebase emulator) | claude/phase-5-sync | session_01Ug2BDff6LqEZFyxnBUEzUv |
+| 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k |
+| 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB |
+| 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
+
+**Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line, then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor.

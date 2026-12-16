@@ -16,9 +16,18 @@
 // loading another address, so each step also checks that the screen has a
 // visible way back.
 //
-// The emergency steps use the red-flag demo link, which only demo builds
-// show (`--dart-define=NOURI_DEMO=true`); `--no-demo` skips them and checks
-// that the link is absent, for the build the family uses.
+// The demo build (`--dart-define=NOURI_DEMO=true`) shows mockup A's demo
+// content: the household of three (Ana, Mihai), the typed chat and the
+// red-flag demo link the emergency steps use. `--no-demo` walks the build
+// the family uses: the household is just the person, the chat has no
+// typing box (and no red-flag link), and the emergency steps are skipped.
+// Steps marked `demo: true` or `demo: false` run in one build only; the
+// others check what each build must show.
+//
+// Pushed screens show their own address (go_router), so the walk reloads
+// on the chat and on Reminders and checks that the same screen comes back
+// with its way back. Export my data is checked as a real browser download
+// of a JSON file.
 //
 // Usage (from the repo root, after a web build in app/):
 //   node tool/web_walk.mjs [--out-dir DIR] [--prefix walk-] [--dir app/build/web]
@@ -114,10 +123,13 @@ const walk = [
   ['setup-done', (w) => w.tap('Continue', { exact: true }), ["You're set, Daniel", 'Start using Nouri']],
 
   // Today and logging a meal by photo.
-  ['today', (w) => w.tap('Start using Nouri'), ['Today', 'Tonight, an example dish: Tocăniță de fasole']],
+  ['today', (w) => w.tap('Start using Nouri'), [
+    'Today', 'Tonight, an example dish: Tocăniță de fasole', demo ? 'pot for 3' : '1 portion',
+    demo ? 'Tell Nouri what you ate' : 'Tell Nouri · typing comes later',
+  ]],
   ['add', (w) => w.tap('Add a meal'), ['Take a photo'], { back: true }],
-  ['camera', (w) => w.tap('Take a photo'), ['Take photo'], { back: true }],
-  ['guess', (w) => w.tap('Take photo', { wait: 2500 }), ['Ciorbă de burtă', "That's right"], { back: true }],
+  ['camera', (w) => w.tap('Take a photo'), ['Take photo', 'Example photo: the camera comes later'], { back: true }],
+  ['guess', (w) => w.tap('Take photo', { wait: 2500 }), ['Ciorbă de burtă', "That's right", 'An example: photo recognition comes later'], { back: true }],
   ['portion', (w) => w.tap("That's right"), ['How big was the bowl?'], { back: true }],
   ['learned', (w) => w.tap('Confirm'), ["I'll remember your bowl"], { back: true }],
   ['today-lunch', (w) => w.tap('Back to Today'), ['LUNCH Just added Ciorbă de burtă']],
@@ -162,7 +174,7 @@ const walk = [
   ['stores', (w) => w.tap('Stores'), ['PRICES FOR THE SHOPPING LIST', 'ADD A STORE'], { back: true }],
   ['stores-added', (w) => w.tap('Carrefour'), ['Make Carrefour the default'], { back: true }],
   ['me-after-stores', (w) => w.tap('Back', { exact: true }), ['4 stores']],
-  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'in the basket', 'Example prices from 14 Dec at Lidl']],
+  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'Example list', 'in the basket', 'Example prices from 14 Dec at Lidl']],
   ['shop-store-picker', (w) => w.tap('Prices at Lidl. Change store'), ['Price the list at', 'Carrefour', 'Add or remove stores'], { back: true }],
   ['shop-kaufland', (w) => w.tap('Kaufland'), ['Example prices from 14 Dec at Kaufland']],
   ['shop-ticked', async (w) => {
@@ -188,10 +200,20 @@ const walk = [
     await w.scroll(500);
     await w.tap('Reminder times and pauses');
   }, ['Reminders', 'Quiet from'], { back: true }],
+  ['reminders-3-a-day', (w) => w.tap('3', { exact: true }), [
+    'For your first two weeks Nouri sends just one a day', 'Your 3 a day start on Wed 30 Dec',
+    'Starts Wed 30 Dec, after your first two weeks',
+  ], { back: true }],
+  ['reminders-after-reload', (w) => w.reload(), ['Reminders', 'Your 3 a day start on Wed 30 Dec'], { back: true }],
   ['me-account', async (w) => {
+    await w.tap('1', { exact: true });
     await w.tap('Back', { exact: true });
     await w.scroll(2000);
   }, ['Sign in with Google', 'Delete all my data on this phone']],
+  ['export', (w) => w.tap('Export my data'), ['Download the file', 'nouri-export-2026-12-16.json'], { back: true }],
+  ['export-downloaded', (w) => w.download('Download the file', 'nouri-export-2026-12-16.json'), [
+    'Download started: nouri-export-2026-12-16.json',
+  ]],
   ['sign-in-sheet', (w) => w.tap('Sign in with Google'), ['Sign-in comes with sync', 'Keep using Nouri on this phone'], { back: true }],
   ['me-romana', async (w) => {
     await w.tap('Keep using Nouri on this phone');
@@ -199,23 +221,39 @@ const walk = [
     await w.tap('Română', { exact: true });
   }, ['Azi', 'Listă', 'Eu']],
 
+  // Household: the mockup's three in the demo build; just the person in the family build.
+  ['household', async (w) => {
+    await w.tap('English', { exact: true });
+    await w.scroll(600);
+    await w.tap('Household');
+  }, demo ? ['3 PEOPLE · SHARED PLAN AND LIST', 'Ana', 'Mihai'] : [
+    'JUST YOU FOR NOW', 'Daniel', 'Plans and shops · 1 portion a meal', 'Inviting others comes with sync',
+  ], { back: true }],
+  ['me-after-household', (w) => w.tap('Back', { exact: true }), [
+    demo ? 'Ana and Mihai · pot portions' : 'Just you · inviting others comes with sync',
+  ]],
+
   // Chat, and the emergency and safe screens (0003).
   ['today-again', async (w) => {
-    await w.tap('English', { exact: true });
     await w.tap('Today', { exact: true });
   }, ['LUNCH Just added Ciorbă de burtă', 'Tonight, an example dish: Pui cu orez']],
-  ['chat', (w) => w.tap('Tell Nouri'), ['Need help now? Call 112'], { back: true }],
+  ['chat', (w) => w.tap('Tell Nouri'), ['Need help now? Call 112', ...(demo ? [] : [
+    'Typing to Nouri arrives later', 'More than planned?', 'Add a meal on Today',
+  ])], { back: true }],
+  ['chat-after-reload', (w) => w.reload(), ['Need help now? Call 112'], { back: true }],
   ['chat-typed', async (w) => {
     await w.typeFirst('Am mâncat o banană');
     await w.page.keyboard.press('Enter');
     await w.page.waitForTimeout(1200);
-  }, ['Am mâncat o banană'], { back: true }],
+  }, ['Am mâncat o banană'], { back: true, demo: true }],
   ['emergency', (w) => w.tap('Demo: send a red-flag message'), ['Call 112'], { demo: true }],
   ['emergency-after-reload', (w) => w.reload(), ['Call 112'], { demo: true }],
   ['emergency-after-opening-today', (w) => w.load('/today'), ['Call 112'], { demo: true }],
   ['emergency-after-browser-back', (w) => w.back(), ['Call 112'], { demo: true }],
   ['emergency-safe-button', (w) => w.page.waitForTimeout(4500), ["I'm safe now"], { demo: true, back: true }],
   ['safe', (w) => w.tap("I'm safe now"), ['Tell Ana', 'Back to Today'], { demo: true, back: true }],
+  ['safe-tell-sheet', (w) => w.tap('Tell Ana'), ['A note for Ana', 'Open my messages', 'Open my email', 'Copy the note'], { demo: true, back: true }],
+  ['safe-told', (w) => w.tap('Copy the note'), ['Your note to Ana is ready for you to send. Nouri sends nothing itself.'], { demo: true }],
   ['today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
   ['today-from-chat', (w) => w.tap('Back', { exact: true }), ['LUNCH Just added Ciorbă de burtă'], { demo: false }],
 
@@ -429,6 +467,33 @@ function walker(page) {
       if (!name) throw new Error('No Done or Close on the sheet');
       await w.tap(name, { exact: true });
     },
+    // Text fields a person could type in, on screen now.
+    async visibleFields() {
+      let n = 0;
+      for (const e of await page.$$('input, textarea')) {
+        const box = await e.boundingBox();
+        if (box?.width && box.height) n++;
+      }
+      return n;
+    },
+    // Taps [name] and checks that the browser downloads a file called
+    // [file] holding Nouri's JSON export of the nouri.* records.
+    async download(name, file) {
+      const [download] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), w.tap(name, { exact: true })]);
+      if (download.suggestedFilename() !== file) throw new Error(`downloaded "${download.suggestedFilename()}", not "${file}"`);
+      const text = await readFile(await download.path(), 'utf8');
+      const json = JSON.parse(text);
+      if (json.format !== 'nouri-export' || json.formatVersion !== 1) throw new Error('the download is not a Nouri export');
+      const keys = Object.keys(json.records);
+      if (!keys.length || !keys.every((k) => k.startsWith('nouri.'))) throw new Error(`unexpected record keys: ${keys}`);
+      for (const key of ['nouri.profile', 'nouri.today', 'nouri.water']) {
+        if (!keys.includes(key)) throw new Error(`the export has no ${key}`);
+      }
+      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('flutter.nouri.')).length);
+      if (stored !== keys.length) throw new Error(`the export has ${keys.length} records, the device ${stored}`);
+      if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
+      console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
+    },
     async back() {
       await page.goBack();
       await page.waitForTimeout(1200);
@@ -505,8 +570,13 @@ try {
         const names = await buttons(page);
         if (!names.some((n) => BACK.includes(n) || /^(Back|Close)/.test(n))) failures.push(`${name}: no way back`);
       }
-      if (!demo && name === 'chat-typed' && seen.includes('Demo: send a red-flag message')) {
-        failures.push('chat: the red-flag demo link shows in a build without NOURI_DEMO');
+      if (!demo && name.startsWith('chat')) {
+        if (seen.includes('Demo: send a red-flag message')) failures.push(`${name}: the red-flag demo link shows in a build without NOURI_DEMO`);
+        if (await w.visibleFields()) failures.push(`${name}: the chat offers a typing box in a build without NOURI_DEMO`);
+      }
+      if (!demo) {
+        const made = ['Ana', 'Mihai', 'pot for 3', 'Tell Ana'].filter((t) => new RegExp(`\\b${t}\\b`).test(seen));
+        if (made.length) failures.push(`${name}: mockup household in the family build: ${made.join(', ')}`);
       }
       if (dump || missing.length) console.log(`--- ${name}\n${seen}\n--- buttons: ${(await buttons(page)).join(' | ')}`);
     } catch (err) {
