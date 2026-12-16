@@ -449,7 +449,6 @@ List<NumberMention> _numberWords(String f) {
     var current = 0.0;
     var j = i;
     var any = false;
-    var articleOnly = false;
     int? lastSmall;
     var lastScale = false;
     if (_articles.contains(words[i])) {
@@ -506,7 +505,7 @@ List<NumberMention> _numberWords(String f) {
       j++;
     }
     if (!any) return null;
-    return (total + current, j, articleOnly);
+    return (total + current, j, false);
   }
 
   String? unitAt(int k) {
