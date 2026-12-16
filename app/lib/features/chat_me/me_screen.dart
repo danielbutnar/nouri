@@ -7,6 +7,7 @@ import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../ai/ai_settings.dart';
 import '../account/account_card.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
@@ -199,6 +200,14 @@ class _TalkCard extends ConsumerWidget {
           subtitle: 'No reminders or check-ins for a while',
           trailing: const RowChevron(),
           onTap: () => showNouriSheet(context, const BreakSheet()),
+        ),
+        SettingsTapRow(
+          title: 'AI helper',
+          subtitle: ref.watch(aiActiveProvider)
+              ? 'On: reads your chat messages'
+              : 'Off: Nouri reads messages on your phone',
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.aiHelper),
         ),
         SettingsTapRow(
           title: 'Reminder times and pauses',

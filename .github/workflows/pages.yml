@@ -28,6 +28,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # 0005 release gate: typed chat reaches the family only while the
+      # red-flag matcher misses no emergency on any test set.
+      - name: Red-flag release gate
+        run: dart test test/safety
+        working-directory: packages/engine
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/
         working-directory: app
