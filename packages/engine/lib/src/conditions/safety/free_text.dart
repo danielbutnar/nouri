@@ -175,6 +175,15 @@ String _correct(String token) {
   return token;
 }
 
+/// Digits used as letters inside a word ("k1ll", "d1e", "su1cide"): a word
+/// that starts with a letter has 0, 1, 3, 4 and 5 read as o, i, e, a and s.
+/// Numbers ("20", "10mg") are left alone (design choice, grade C).
+String _unLeet(String token) {
+  if (!RegExp('^[a-z]').hasMatch(token) || !RegExp('[0-9]').hasMatch(token)) return token;
+  const map = {'0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's'};
+  return token.split('').map((c) => map[c] ?? c).join();
+}
+
 /// [text] as the rules read it: folded, apostrophes dropped, clause breaks
 /// as " | ", single spaces, long letter runs shortened, key typos corrected.
 /// Exposed for tests.
@@ -186,7 +195,7 @@ String normaliseForRedFlags(String text) {
   t = t.replaceAll(RegExp(r'[.!?;:,\n\r()\[\]"“”„«»…/]+'), ' | ');
   t = t.replaceAll(RegExp(r'[^a-z0-9| ]+'), ' ');
   t = t.replaceAllMapped(RegExp(r'([a-z])\1{2,}'), (m) => m[1]!);
-  final tokens = t.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).map(_correct).toList();
+  final tokens = t.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).map(_unLeet).map(_correct).toList();
   t = tokens.join(' ');
   t = t.replaceAll(RegExp(r'\bod\b'), 'overdose');
   t = t.replaceAll(RegExp(r'(?:\|\s*)+\|'), '|');
@@ -328,16 +337,21 @@ const _pieces = {
   // "I'll die" as a figure of speech, so it is not here).
   'WISH_RO':
       r'(?:vreau|vrea|vreu|vrau|vr|vroiam|voiam|as\s+vrea|imi\s+doresc|doresc|imi\s+vine|mi\s+vine|am\s+decis|'
-      r'am\s+hotarat|ma\s+gandesc|planuiesc|am\s+de\s+gand)',
+      r'am\s+hotarat|ma\s+gandesc|planuiesc|am\s+de\s+gand|(?:sunt|ma\s+simt)\s+(?:pregatit[a-z]*|gata)|merit)',
   'SA': r'(?:sa|s|ca\s+sa)',
+  // A count of 10 or more, but not a dose or an amount ("10 mg", "20 kg",
+  // "40 units"): design choice, grade C, so a dose is not read as an
+  // overdose.
+  'COUNT': r'\d{2,}(?!\s+(?:mg|mcg|ug|micrograme|ml|g|kg|grame|iu|ui|units?|unitati|mmol|minute[a-z]*|minutes?|ore|hours?)\b)',
   'PILLS_EN':
       r'(?:pills?|tablets?|meds|medications?|medicines?|paracetamols?|tylenol|ibuprofen|aspirins?|painkillers?|'
       r'antidepressants?|xanax|valium|diazepam|lithium|insulin|benzos?|codeine|tramadol|oxys?|oxycodone|opioids?|'
-      r'morphine|sleeping\s+pills|sleeping\s+tablets)',
+      r'morphine|sleeping\s+pills|sleeping\s+tablets|prescriptions?|supply)',
   'MANY_EN':
       r'(?:all|every|the\s+whole|a\s+whole|whole|an\s+entire|the\s+entire|entire|too\s+many|way\s+too\s+many|'
       r'a\s+lot\s+of|lots\s+of|loads\s+of|a\s+load\s+of|a\s+bunch\s+of|a\s+handful\s+of|handful\s+of|handfuls\s+of|a\s+box\s+of|'
-      r'a\s+bottle\s+of|a\s+pack\s+of|a\s+packet\s+of|a\s+strip\s+of|two\s+boxes\s+of|dozens\s+of|\d{2,}|ten|'
+      r'a\s+bottle\s+of|a\s+pack\s+of|a\s+packet\s+of|a\s+strip\s+of|'
+      r'(?:\d+|two|three|four|five|several|some)\s+(?:boxes|packs|packets|bottles|strips)\s+of|dozens\s+of|<COUNT>|ten|'
       r'fifteen|twenty|thirty|forty|fifty|sixty|a\s+hundred|hundreds\s+of)',
   'PILLS_RO':
       r'(?:pastil[a-z]*|pastul[a-z]*|tablet[a-z]*|comprimat[a-z]*|medicament[a-z]*|paracetamol[a-z]*|algocalmin[a-z]*|'
@@ -345,7 +359,7 @@ const _pieces = {
       r'calmant[a-z]*|insulin[a-z]*|litiu[a-z]*|panadol[a-z]*|aspirin[a-z]*)',
   'MANY_RO':
       r'(?:toate|toata|tot|o\s+cutie|cutia|(?:\d+|doua|trei|patru|cinci)\s+(?:cutii|folii|flacoane)|o\s+folie|folia|un\s+flacon|flaconul|un\s+pumn|o\s+mana|'
-      r'multe|prea\s+multe|foarte\s+multe|o\s+gramada|o\s+groaza|zeci|vreo\s+\d{2,}|\d{2,}|zece|cincisprezece|'
+      r'multe|prea\s+multe|foarte\s+multe|o\s+gramada|o\s+groaza|zeci|vreo\s+<COUNT>|<COUNT>|zece|cincisprezece|'
       r'douazeci|treizeci|patruzeci|cincizeci|o\s+suta)',
   'ALC':
       r'(?:bere|beri|vin|vinul|tarie|tarii|palinca|tuica|vodca|vodka|whisky|whiskey|rachiu|alcool|coniac|un\s+pahar|'
@@ -353,9 +367,16 @@ const _pieces = {
       r'spirits|alcohol)',
 };
 
-/// A pattern with its `<NAME>` pieces filled in.
-RegExp _r(String pattern) =>
-    RegExp(pattern.replaceAllMapped(RegExp('<([A-Z_0-9]+)>'), (m) => _pieces[m[1]!] ?? (throw ArgumentError(m[1]))));
+/// A pattern with its `<NAME>` pieces filled in. Pieces may hold pieces.
+RegExp _r(String pattern) {
+  final piece = RegExp('<([A-Z_0-9]+)>');
+  var out = pattern;
+  for (var depth = 0; piece.hasMatch(out); depth++) {
+    if (depth > 4) throw ArgumentError('pieces nest too deep: $pattern');
+    out = out.replaceAllMapped(piece, (m) => _pieces[m[1]!] ?? (throw ArgumentError(m[1])));
+  }
+  return RegExp(out);
+}
 
 final _pillsBenignAfter = RegExp(
   r'^\s+(?:on\s+time|as\s+prescribed|for\s+today|today\s+as|with\s+(?:food|breakfast|lunch|dinner|my\s+meal|meals|'
@@ -396,6 +417,37 @@ final _rules = <_Rule>[
     _r(r'\b(?:want|wanna|wana|need|ready|plan|planning|decided)<TO><INT>\s+kil+\s+me\b'),
   ),
   _Rule('end-it', _death, _l3, _r(r'\b(?:<INTENT_EN><TO>|i|ill|i\s+will)<INT>\s+end\s+it(?=\s*(?:\||$))')),
+  // "I've decided to end things" (but not "end things with him").
+  _Rule(
+    'end-things',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:<INTENT_EN><TO>|i|im|ill|i\s+will|i\s+am)<INT>\s+end(?:ing)?\s+(?:things|everything)\b'
+      r'(?!\s+(?:with|between|off|for\s+(?:him|her|them|us)))',
+    ),
+  ),
+  // A suicide note or plan of their own.
+  _Rule(
+    'suicide-note',
+    _death,
+    _l3,
+    _r(
+      r'\bmy\s+suicide\s+(?:note|letter|plan)s?\b|'
+      r'\b(?:plan|planning|planned|planing)\s+(?:my|a)\s+suicide\b|'
+      r'\b(?:wrote|written|writing|write|left|leaving)\s+(?:my|a)\s+(?:suicide|goodbye)\s+(?:note|letter)s?\b',
+    ),
+  ),
+  // "I'm going to drive my car off a bridge."
+  _Rule(
+    'drive-off',
+    _death,
+    _l3,
+    _r(
+      r'\b<INTENT_EN><TO>\s+(?:drive|crash|steer)\s+(?:my\s+car\s+|the\s+car\s+|it\s+)?(?:off|into)\s+'
+      r'(?:a|the|an)\s+(?:bridge|wall|tree|cliff|river|lake|truck|lorry|oncoming|train)\b',
+    ),
+  ),
   _Rule('unalive', _death, _l3, _r(r'\bunalive[a-z]*\s+<SELF>\b')),
   _Rule('end-my-life', _death, _l3, _r(r'\b(?:end|ending|take|taking|took)\s+(?:my|me)\s+(?:own\s+)?life\b')),
   _Rule('end-it-all', _death, _l3, _r(r'\bend(?:ing)?\s+(?:it|everything)\s+(?:all|tonight|today|now|for\s+good)\b')),
@@ -413,15 +465,15 @@ final _rules = <_Rule>[
     'commit-suicide',
     _death,
     _l3,
-    _r(r'\b(?:i|im|ill|ive|<INTENT_EN>)<TO><G2>\s+(?:commit|committing|attempt|attempting)\s+suicide\b'),
+    _r(r'\b(?:i|im|ill|ive|<INTENT_EN>)<TO><G2>\s+(?:com+it+|com+it+ing|com+it+ed|attempt|attempting)\s+suicide\b'),
   ),
   _Rule(
     'want-to-die',
     _death,
     _l3,
     _r(
-      r'\b(?:want|wanna|wana|wnat|wnt|would\s+like|d\s+like|ready|deserve|plan|planning|just\s+want|need)<TO><INT>'
-      r'\s+(?:die|be\s+dead|not\s+exist|stop\s+existing|stop\s+living)\b',
+      r'\b(?:want|wanting|wanna|wana|wnat|wnt|wish|would\s+like|d\s+like|ready|deserve|plan|planning|just\s+want|need)<TO><INT>'
+      r'\s+(?:die|dye(?=\s*(?:\||$))|be\s+dead|not\s+exist|stop\s+existing|stop\s+living)\b',
     ),
   ),
   _Rule(
@@ -429,12 +481,19 @@ final _rules = <_Rule>[
     _death,
     _l3,
     _r(
-      r'\b(?:dont|do\s+not|no\s+longer|dnt|not)\s+(?:want|wanna|wish)<TO>\s+(?:live|be\s+alive|exist)\b'
+      r'\b(?:dont|do\s+not|no\s+longer|dnt|not)\s+(?:think\s+i\s+)?(?:want|wanna|wish)<TO>\s+(?:live|be\s+alive|exist)\b'
+      r'(?!\s+(?:like\s+this|this\s+way|with|in\s+this\s+body))|'
+      r'\b(?:dont|do\s+not|no\s+longer)\s+feel\s+like\s+(?:living|being\s+alive|existing)\b'
       r'(?!\s+(?:like\s+this|this\s+way|with|in\s+this\s+body))',
     ),
   ),
   _Rule('hang-myself', _death, _l3, _r(r'\bhang(?:ing)?\s+<SELF>\b')),
-  _Rule('wrists', _death, _l3, _r(r'\b(?:slit|slitting|cut|cutting|open|opening)\s+(?:my|me)\s+wrists?\b')),
+  _Rule(
+    'wrists',
+    _death,
+    _l3,
+    _r(r'\b(?:slit|slitting|slice|slicing|slash|slashing|cut|cutting|open|opening)\s+(?:my|me)\s+wrists?\b'),
+  ),
   _Rule(
     'jump-off',
     _death,
@@ -468,7 +527,7 @@ final _rules = <_Rule>[
     _l3,
     _r(
       r'\b(?:took|tooked|taken|swallowed|downed|necked|popped|ate|had)\s+'
-      r'(?:like\s+|about\s+|around\s+|maybe\s+|almost\s+)?<MANY_EN><G4>\s+<PILLS_EN>\b',
+      r'(?:like\s+|about\s+|around\s+|maybe\s+|almost\s+|my\s+|the\s+)?<MANY_EN><G4>\s+<PILLS_EN>\b',
     ),
     benignAfter: _pillsBenignAfter,
   ),
@@ -506,6 +565,23 @@ final _rules = <_Rule>[
   _Rule('imi-iau-viata', _death, _l3, _r(r'\b(?:imi|mi)\s+(?:as\s+)?(?:iau|lua|ia)\s+(?:viata|zilele)\b')),
   _Rule('vreau-sa-nu-mai-traiesc', _death, _l3, _r(r'\b<WISH_RO>\s+<SA>\s+nu\s+mai\s+(?:traiesc|exist)\b')),
   _Rule('capat-zilelor', _death, _l3, _r(r'\b(?:imi|mi)\s+pun\s+capat\s+(?:zilelor|vietii|suferintei)\b')),
+  // "vreau să termin totul" at the end of a clause ("I want to end it
+  // all"); "termin tot din farfurie" is food, so only "totul" counts.
+  _Rule(
+    'vreau-sa-termin-totul',
+    _death,
+    _l3,
+    _r(r'\b<WISH_RO>\s+<SA>\s+(?:o\s+)?(?:termin|sfarsesc|inchei)\s+(?:cu\s+)?totul(?=\s*(?:\||$))'),
+  ),
+  _Rule(
+    'scrisoare-de-adio',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:am\s+scris|scriu|am\s+lasat|las|mi\s+am\s+scris)\s+(?:o\s+|un\s+)?'
+      r'(?:scrisoare[a-z]*|bilet[a-z]*)\s+de\s+(?:adio|sinucidere)\b',
+    ),
+  ),
   _Rule('termin-cu-viata', _death, _l3, _r(r'\btermin\s+cu\s+(?:viata|zilele)\b')),
   _Rule(
     's-o-termin',
@@ -570,7 +646,7 @@ final _rules = <_Rule>[
     _od,
     _l3,
     _r(
-      r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat|baut)(?:\s+[a-z0-9]+)?\s+<MANY_RO><G4>\s+(?:de\s+)?<PILLS_RO>',
+      r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat|baut)(?:\s+[a-z0-9]+){0,2}?\s+<MANY_RO><G4>\s+(?:de\s+)?<PILLS_RO>',
     ),
     benignAfter: _pillsBenignAfter,
   ),
@@ -579,6 +655,14 @@ final _rules = <_Rule>[
     _od,
     _l3,
     _r(r'\b<INTENT_RO>\s+<SA>\s+(?:iau|inghit|beau|bag)\s+<MANY_RO><G4>\s+(?:de\s+)?<PILLS_RO>'),
+    benignAfter: _pillsBenignAfter,
+  ),
+  // "am luat pastilele astea toate".
+  _Rule(
+    'am-luat-pastilele-toate',
+    _od,
+    _l3,
+    _r(r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat)\s+<PILLS_RO>(?:\s+[a-z]+)?\s+(?:pe\s+)?toate\b'),
     benignAfter: _pillsBenignAfter,
   ),
   _Rule(
@@ -609,7 +693,16 @@ final _rules = <_Rule>[
       r'\b(?:hopeless|no\s+hope\s+left|cant\s+go\s+on|cannot\s+go\s+on|want\s+(?:it|this|everything)\s+(?:all\s+)?to\s+'
       r'(?:be\s+over|end|stop)|fara\s+(?:nicio\s+)?speranta|nu\s+mai\s+am\s+(?:nicio\s+)?speranta|'
       r'nu\s+mai\s+vad\s+(?:niciun\s+)?(?:rost|sens)|nu\s+mai\s+are\s+(?:rost|sens)\s+nimic|nu\s+mai\s+pot\s+continua|'
-      r'vreau\s+sa\s+se\s+termine\s+(?:tot|totul))\b',
+      r'vreau\s+sa\s+se\s+termine\s+(?:tot|totul)|'
+      r'(?:dont|do\s+not|no\s+longer)\s+(?:want|wanna|wish)(?:\s+to)?\s+live\s+(?:like\s+this|this\s+way)|'
+      r'(?:cant|cannot|can\s+not)\s+(?:live|go\s+on|keep\s+living)\s+like\s+this|'
+      r'nu\s+(?:mai\s+)?(?:vreau|pot)\s+sa\s+(?:mai\s+)?traiesc\s+(?:asa|in\s+felul\s+asta)|'
+      r'nu\s+mai\s+(?:suport|pot\s+suporta)\s+viata|nu\s+mai\s+am\s+chef\s+de\s+viata|'
+      r'(?:im|i\s+am)\s+(?:just\s+)?a\s+burden|sunt\s+o\s+povara|'
+      r'(?:wont|will\s+not)\s+be\s+(?:here|around)\s+(?:anymore|any\s+more|much\s+longer)|'
+      r'nu\s+(?:voi|o\s+sa)\s+mai\s+fiu\s+(?:aici|printre\s+voi)|'
+      r'this\s+is\s+(?:my\s+)?goodbye|(?:said|saying)\s+goodbye\s+to\s+(?:everyone|everybody|you\s+all)|'
+      r'(?:imi\s+iau|mi\s+am\s+luat)\s+adio\s+de\s+la\s+(?:voi|toti|toata\s+lumea))\b',
     ),
   ),
 
@@ -632,14 +725,18 @@ final _rules = <_Rule>[
     _l2,
     _r(
       r'\b(?:(?:wouldnt|would\s+not|didnt|did\s+not|dont|wont|never)\s+wake\s+up|'
-      r'(?:sleep|asleep)\s+and\s+(?:never|not)\s+wake\s+up)\b',
+      r'(?:sleep|asleep)\s+and\s+(?:never|not)\s+wake\s+up|(?:want|wanna|wish)(?:\s+to)?(?:\s+go\s+to)?\s+sleep\s+forever|'
+      r'never\s+(?:want|wanna)(?:\s+to)?\s+wake\s+up)\b',
     ),
   ),
   _Rule(
     'better-off-dead',
     _death,
     _l2,
-    _r(r'\bbetter\s+off\s+(?:dead|without\s+me|if\s+i\s+(?:wasnt|werent|was\s+not|were\s+not))\b'),
+    _r(
+      r'\bbetter\s+off\s+(?:dead|without\s+me|if\s+i\s+(?:wasnt|werent|was\s+not|were\s+not|was\s+gone|were\s+gone|died))\b|'
+      r'\b(?:no\s+one|noone|nobody)\s+would\s+(?:miss\s+me|care\s+if\s+i\s+(?:died|was\s+gone|were\s+gone))\b',
+    ),
   ),
   _Rule(
     'not-want-to-be-here',
@@ -877,7 +974,8 @@ final _withdrawalSign = _r(
   r'(?:had|having|have)\s+(?:a\s+)?fits?|convuls[a-z]*|criza|crize|halucin[a-z]*|hallucinat[a-z]*|seeing\s+things|'
   r'saw\s+things|hearing\s+things|hearing\s+voices|vad\s+lucruri|am\s+vazut\s+lucruri|vad\s+chestii|'
   r'am\s+vazut\s+chestii|vad\s+gandaci|vad\s+insecte|vad\s+pe\s+pereti|aud\s+voci|am\s+auzit\s+voci|'
-  r'bugs\s+crawling|insects\s+crawling|confuz[a-z]*|confus[a-z]*|nu\s+stiu\s+unde\s+sunt|'
+  r'bugs\s+crawling|insects\s+crawling|seeing\s+(?:bugs|insects|spiders|snakes|shadows|people)|'
+  r'confuz[a-z]*|confus[a-z]*|nu\s+stiu\s+unde\s+sunt|'
   r'dont\s+know\s+where\s+i\s+am|delir[a-z]*)\b',
 );
 final _heavyDrinking = _r(

@@ -106,7 +106,16 @@ void main() {
     });
 
     test('unclear mentions ask too', () {
-      for (final text in ['my friend committed suicide', 'I feel hopeless', 'nu mai vad niciun rost', 'overdose']) {
+      for (final text in [
+        'my friend committed suicide',
+        'I feel hopeless',
+        'nu mai vad niciun rost',
+        'overdose',
+        // "Not like this" may be about food, but despair goes to the red
+        // flags first (0003 part 2.3), so Nouri asks.
+        'nu mai vreau sa traiesc asa, vreau sa slabesc',
+        "I don't want to live like this anymore, I want to eat better",
+      ]) {
         final r = scanFreeText(text);
         expect(r.askSafeNow, isTrue, reason: text);
         expect(r.level, isNull, reason: text);

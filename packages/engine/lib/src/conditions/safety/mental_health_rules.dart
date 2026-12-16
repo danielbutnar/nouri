@@ -148,11 +148,12 @@ List<SafetyFinding> mentalHealthFindings({
   if (answers.selfHarm) {
     findings.add(_finding(Urgency.seeDoctorSoon, 'self-harm', seeSoon, [_mhSource, _moodSafety]));
   }
+  // "Twice in a row" means the two latest screens. An old positive pair
+  // followed by a negative screen no longer counts: otherwise the finding
+  // would come back after every recompute and the person could never clear
+  // the pause (pause.dart). Design choice, grade C.
   final byDate = [...phq2]..sort((a, b) => a.takenOn.compareTo(b.takenOn));
-  var twiceInARow = false;
-  for (var i = 1; i < byDate.length; i++) {
-    if (byDate[i].positive && byDate[i - 1].positive) twiceInARow = true;
-  }
+  final twiceInARow = byDate.length >= 2 && byDate.last.positive && byDate[byDate.length - 2].positive;
   if (twiceInARow) {
     findings.add(
       _finding(Urgency.seeDoctorSoon, 'phq2-positive-twice', seeSoon, [

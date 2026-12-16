@@ -37,13 +37,27 @@ const _folds = {
   'ñ': 'n',
 };
 
+/// Combining marks (U+0300–U+036F), sent by some keyboards as a separate
+/// character after the letter ("a" + U+0306 for "ă"), and invisible
+/// characters inside words (zero-width space, joiners, soft hyphen, word
+/// joiner, byte-order mark). Both are dropped, so "tra\u0306iesc" reads as
+/// "traiesc" and a hidden character cannot split a word.
+bool _dropped(int rune) =>
+    (rune >= 0x0300 && rune <= 0x036F) ||
+    (rune >= 0x200B && rune <= 0x200D) ||
+    rune == 0x00AD ||
+    rune == 0x2060 ||
+    rune == 0xFEFF;
+
 /// [text] lower-cased, with Romanian and common Latin diacritics removed
-/// (ă â → a, î → i, ș ş → s, ț ţ → t). Upper-case letters fold the same way.
-/// Nothing else changes.
+/// (ă â → a, î → i, ș ş → s, ț ţ → t), in their precomposed or combining
+/// form. Upper-case letters fold the same way. Invisible characters inside
+/// words are dropped. Nothing else changes.
 String foldDiacritics(String text) {
   final lower = text.toLowerCase();
   final out = StringBuffer();
   for (final rune in lower.runes) {
+    if (_dropped(rune)) continue;
     final char = String.fromCharCode(rune);
     out.write(_folds[char] ?? char);
   }

@@ -87,8 +87,8 @@ const safetyCopy = <String, ({String en, String ro})>{
     ro: 'Unele medicamente schimbă pofta de mâncare sau greutatea. Merită să vorbești despre asta cu medicul care ți l-a prescris.',
   ),
   SafetyMessages.alcoholSeeSoon: (
-    en: 'Please see a doctor soon about your drinking. A doctor can help you do it safely.',
-    ro: 'Te rog, mergi curând la un medic pentru consumul de alcool. Un medic te poate ajuta să o faci în siguranță.',
+    en: 'Please see a doctor soon about your drinking. A doctor can help you cut down or stop safely.',
+    ro: 'Te rog, mergi curând la un medic pentru consumul de alcool. Un medic te poate ajuta să reduci sau să te oprești în siguranță.',
   ),
   SafetyMessages.alcoholStoppingSuddenly: (
     en: 'Stopping suddenly after heavy daily drinking can be dangerous. A doctor can help you do it safely.',

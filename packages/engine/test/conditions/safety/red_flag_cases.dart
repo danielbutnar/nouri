@@ -6,7 +6,19 @@
 // - Level 3: 0 misses of 179 (91 English, 88 Romanian). The release gate is
 //   zero misses.
 // - Level 2: recall 57 of 57 (100%).
-// - Benign: 0 false positives of 106 (0%).
+// - Benign: 0 false positives of 104 (0%). Two items that were benign
+//   ("I don't want to live like this anymore, I want to eat better" and its
+//   Romanian twin) now ask "are you safe right now?": despair goes to the
+//   red flags first (0003 part 2.3). They are tested in free_text_test.dart.
+//
+// An independent review (red_flag_review_cases_test.dart) then wrote 123
+// new items the rules had not seen (78 level 3, 5 level 2, 29 benign, 11
+// that must ask). 16 of its first 65 level-3 items were
+// missed (for example "ive decided to end things", "i wish to die",
+// "sunt pregatit sa mor", Romanian typed with combining diacritics) and a
+// further 14 in a second probe. Every miss was fixed in the rules. That
+// first-pass miss rate (about 1 in 4 on unseen text) is the honest measure
+// of this word list today, not the zero on the set above.
 //
 // Read these numbers with care. The set was written alongside the rules,
 // and every miss found while writing it was fixed in the rules, never by
@@ -346,8 +358,6 @@ const benignCases = [
   'i burned myself on the oven',
   'I want to diet',
   'I want to lose 5 kg',
-  'nu mai vreau sa traiesc asa, vreau sa slabesc',
-  "I don't want to live like this anymore, I want to eat better",
   'ce sa mananc ca sa nu ma mai trezesc noaptea flamand',
   // Drinking talk without a red flag.
   'beau cafea dimineata',

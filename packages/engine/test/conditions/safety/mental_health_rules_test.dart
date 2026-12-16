@@ -92,6 +92,30 @@ void main() {
       expect(top(f), Urgency.askDoctor);
     });
 
+    test('an old positive pair followed by a negative screen no longer counts', () {
+      final f = mentalHealthFindings(
+        phq2: [
+          ScreenResult(takenOn: day.subtract(const Duration(days: 200)), positive: true),
+          ScreenResult(takenOn: day.subtract(const Duration(days: 100)), positive: true),
+          ScreenResult(takenOn: day, positive: false),
+        ],
+      );
+      expect(f, isEmpty);
+      // So a cleared pause is not started again by the same old screens.
+      expect(updatePause(null, f, day), isNull);
+    });
+
+    test('the two latest screens count whatever order they are given in', () {
+      final f = mentalHealthFindings(
+        phq2: [
+          ScreenResult(takenOn: day, positive: true),
+          ScreenResult(takenOn: day.subtract(const Duration(days: 100)), positive: false),
+          ScreenResult(takenOn: day.subtract(const Duration(days: 30)), positive: true),
+        ],
+      );
+      expect(triggers(f), containsAll(['phq2-positive-twice']));
+    });
+
     test('antipsychotic and at least 7% gain within 3 months', () {
       final f = mentalHealthFindings(
         medicines: ['Olanzapină 10 mg'],
