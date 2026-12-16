@@ -81,3 +81,16 @@ jobs:
       - name: Rules tests
         run: npm test
         working-directory: firebase
+
+  # Reminder push Worker (phase 5 slice B2, workers/push/): node:test, no dependencies.
+  push-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Push Worker tests
+        run: npm test
+        working-directory: workers/push

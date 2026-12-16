@@ -1,0 +1,11 @@
+{
+  "name": "nouri-push",
+  "private": true,
+  "type": "module",
+  "description": "Reminder push Worker for Nouri (docs/design/push-worker.md)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --disable-warning=ExperimentalWarning test/*.test.js",
+    "vapid-keys": "node scripts/vapid-keys.mjs"
+  }
+}

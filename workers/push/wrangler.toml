@@ -1,0 +1,41 @@
+# nouri-push: the reminder push Worker (docs/design/push-worker.md).
+# Nothing here is secret. Secrets are set with:
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+#   npx wrangler secret put PSEUDONYM_SALT
+# Not deployed yet: no Cloudflare account exists for Nouri (phase 5 budget).
+name = "nouri-push"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Every minute: reminders go out at the minute the person chose.
+# One of the account's 5 free cron triggers (the model Worker may use others).
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+PROJECT_ID = "demo-nouri"                       # set to the real Firebase project id at deploy
+ALLOWED_ORIGINS = "https://danielbutnar.github.io"
+VAPID_PUBLIC_KEY = ""                           # from scripts/vapid-keys.mjs; public
+VAPID_SUBJECT = "mailto:push@example.invalid"   # a contact address push services can reach; set at deploy
+ALLOW_EMULATOR_TOKENS = "false"
+MAX_SENDS_PER_TICK = "10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nouri-push"
+database_id = "00000000-0000-0000-0000-000000000000"  # from `wrangler d1 create nouri-push` at deploy
+
+# Local development against the Firebase emulators: `npx wrangler dev --env dev`
+[env.dev]
+name = "nouri-push-dev"
+[env.dev.vars]
+PROJECT_ID = "demo-nouri"
+ALLOWED_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000"
+VAPID_PUBLIC_KEY = ""
+VAPID_SUBJECT = "mailto:push@example.invalid"
+ALLOW_EMULATOR_TOKENS = "true"
+MAX_SENDS_PER_TICK = "10"
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "nouri-push-dev"
+database_id = "00000000-0000-0000-0000-000000000000"

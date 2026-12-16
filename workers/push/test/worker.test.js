@@ -1,0 +1,344 @@
+// The Worker end to end: HTTP routes with real RS256 tokens, then cron ticks
+// that encrypt real Web Push messages to a fake push service which decrypts
+// them with the subscriber's keys.
+import assert from 'node:assert/strict';
+import { before, beforeEach, test } from 'node:test';
+
+import { pseudonym } from '../src/auth.js';
+import { b64url, utf8 } from '../src/bytes.js';
+import { createWorker } from '../src/index.js';
+import { STALE_DAYS } from '../src/sender.js';
+import { D1Store, MemoryStore } from '../src/store.js';
+import { defaultSettings } from '../src/validate.js';
+import {
+  PROJECT,
+  certCacheFor,
+  claimsFor,
+  fakePushService,
+  makeCert,
+  makeSubscriber,
+  makeVapidConfig,
+  signToken,
+  sqliteD1,
+  verifyVapid,
+} from './helpers.js';
+
+const ORIGIN = 'https://danielbutnar.github.io';
+const SALT = 'test-salt-0123456789abcdef';
+// 19:30 in Bucharest on Wednesday 16 Dec 2026.
+const DINNER = Date.parse('2026-12-16T17:30:00Z');
+
+let cert;
+let vapidCfg;
+before(async () => {
+  cert = makeCert();
+  vapidCfg = await makeVapidConfig();
+});
+
+let clock;
+let store;
+let worker;
+let push;
+let subscribers;
+let env;
+
+function setup(storeImpl = new MemoryStore()) {
+  clock = { now: Date.parse('2026-12-16T10:00:00Z') };
+  store = storeImpl;
+  subscribers = [];
+  push = { status: () => 201 };
+  const service = fakePushService(subscribers, (url) => push.status(url));
+  push.received = service.received;
+  worker = createWorker({
+    storeFor: () => store,
+    certs: certCacheFor({ kid1: cert.cert }),
+    now: () => clock.now,
+    fetchFn: service.fetchFn,
+  });
+  env = {
+    PROJECT_ID: PROJECT,
+    ALLOWED_ORIGINS: ORIGIN,
+    VAPID_PUBLIC_KEY: vapidCfg.publicKey,
+    VAPID_PRIVATE_KEY: vapidCfg.privateKey,
+    VAPID_SUBJECT: 'mailto:push@example.invalid',
+    PSEUDONYM_SALT: SALT,
+    ALLOW_EMULATOR_TOKENS: 'false',
+  };
+}
+beforeEach(() => setup());
+
+const token = (uid = 'uid-a', patch = {}) => signToken({ ...claimsFor(uid, clock.now), ...patch }, { key: cert.key });
+
+async function call(path, body, { auth = token(), origin = ORIGIN, method = 'POST', raw } = {}) {
+  const headers = { 'Content-Type': 'application/json', Origin: origin };
+  if (auth) headers.Authorization = `Bearer ${auth}`;
+  const res = await worker.fetch(
+    new Request(`https://push.example.invalid${path}`, {
+      method,
+      headers,
+      body: method === 'POST' ? (raw ?? JSON.stringify(body)) : undefined,
+    }),
+    env,
+  );
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
+}
+
+async function subscribe(uid = 'uid-a', endpoint = undefined, settings = defaultSettings('Europe/Bucharest')) {
+  const sub = await makeSubscriber(endpoint);
+  subscribers.push(sub);
+  const res = await call('/push/subscribe', { subscription: sub.json, settings }, { auth: token(uid) });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  return sub;
+}
+
+const tick = (atMs) => worker.scheduled({ scheduledTime: atMs }, env, {});
+
+test('every route refuses a missing, forged, expired or wrong-project token with 401', async () => {
+  for (const path of ['/push/subscribe', '/push/settings', '/push/skip', '/push/unsubscribe']) {
+    assert.equal((await call(path, {}, { auth: null })).status, 401);
+    assert.equal((await call(path, {}, { auth: 'not.a.token' })).status, 401);
+    assert.equal((await call(path, {}, { auth: token('u', { exp: Math.floor(clock.now / 1000) - 1 }) })).status, 401);
+    assert.equal((await call(path, {}, { auth: token('u', { aud: 'nouri-other' }) })).status, 401);
+    const none = `${b64url(utf8('{"alg":"none"}'))}.${b64url(utf8(JSON.stringify(claimsFor('u', clock.now))))}.`;
+    assert.equal((await call(path, {}, { auth: none })).status, 401, 'emulator tokens are off by default');
+  }
+  assert.equal((await store.listPeople()).length, 0);
+});
+
+test('emulator tokens work with the dev flag on a demo project', async () => {
+  env.ALLOW_EMULATOR_TOKENS = 'true';
+  const none = `${b64url(utf8('{"alg":"none","typ":"JWT"}'))}.${b64url(utf8(JSON.stringify(claimsFor('emu', clock.now))))}.`;
+  const sub = await makeSubscriber();
+  const res = await call('/push/subscribe', { subscription: sub.json, settings: defaultSettings('UTC') }, { auth: none });
+  assert.equal(res.status, 200);
+});
+
+test('CORS: allowed origin echoed, preflight answered, others get no CORS headers', async () => {
+  const pre = await worker.fetch(
+    new Request('https://push.example.invalid/push/skip', { method: 'OPTIONS', headers: { Origin: ORIGIN } }),
+    env,
+  );
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), ORIGIN);
+  assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+  const bad = await call('/push/skip', {}, { origin: 'https://evil.example' });
+  assert.equal(bad.headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal((await call('/push/skip', {}, { method: 'GET' })).status, 405);
+  assert.equal((await call('/other', {})).status, 404);
+  assert.equal((await call('/push/nope', {})).status, 404);
+});
+
+test('subscribe stores a pseudonym, never the uid, and only the allowed fields', async () => {
+  await subscribe('uid-a');
+  const pid = await pseudonym('uid-a', SALT);
+  const dump = await store.dump(pid);
+  assert.ok(dump.person);
+  assert.equal(dump.subs.length, 1);
+  assert.ok(!JSON.stringify([...store.people.values(), ...store.subs.values()]).includes('uid-a'));
+  assert.deepEqual(Object.keys(dump.person.settings).sort(), [
+    'budget',
+    'fewerDays',
+    'lastLog',
+    'pausedUntil',
+    'quiet',
+    'scheduled',
+    'slots',
+    'timeZone',
+    'winBack',
+  ]);
+});
+
+test('anything beyond the listed fields is refused (no food or health can reach storage)', async () => {
+  const sub = await makeSubscriber();
+  const s = defaultSettings('Europe/Bucharest');
+  const cases = [
+    { subscription: sub.json, settings: { ...s, reason: 'eating disorder gate' } },
+    { subscription: sub.json, settings: { ...s, slots: { dinner: { minute: 1170, food: 'pizza' } } } },
+    { subscription: sub.json, settings: s, profile: { weight: 80 } },
+    { subscription: { ...sub.json, note: 'x' }, settings: s },
+    { subscription: sub.json, settings: { ...s, budget: 4 } },
+    { subscription: sub.json, settings: { ...s, timeZone: 'Mars/Base' } },
+    { subscription: { ...sub.json, endpoint: 'https://attacker.example/collect' }, settings: s },
+    { subscription: { ...sub.json, endpoint: 'http://fcm.googleapis.com/fcm/send/x' }, settings: s },
+    { subscription: { ...sub.json, endpoint: 'https://fcm.googleapis.com.evil.example/x' }, settings: s },
+    { subscription: { ...sub.json, keys: { ...sub.json.keys, auth: 'AAAA' } }, settings: s },
+  ];
+  for (const body of cases) {
+    const res = await call('/push/subscribe', body);
+    assert.equal(res.status, 400, JSON.stringify(body).slice(0, 120));
+  }
+  assert.equal((await call('/push/subscribe', null, { raw: '{' })).status, 400);
+  assert.equal((await call('/push/subscribe', null, { raw: JSON.stringify({ x: 'y'.repeat(9000) }) })).status, 413);
+  assert.equal((await store.listPeople()).length, 0);
+  const pid = await pseudonym('uid-a', SALT);
+  await subscribe('uid-a');
+  assert.equal((await call('/push/skip', { date: '2026-12-16', slot: 'capture', meal: 'soup' })).status, 400);
+  assert.equal((await call('/push/skip', { date: '2026-12-16', slot: 'snack' })).status, 400);
+  assert.equal((await call('/push/skip', { date: '2026-12-10', slot: 'capture' })).status, 400, 'only around today');
+  assert.equal((await store.dump(pid)).skips.length, 0);
+});
+
+test('settings and skip need a subscription first', async () => {
+  assert.equal((await call('/push/settings', { settings: defaultSettings('UTC') })).status, 404);
+  assert.equal((await call('/push/skip', { date: '2026-12-16', slot: 'all' })).status, 404);
+});
+
+test('a due reminder is encrypted, VAPID-signed, sent with a 2-hour TTL and says only the generic text', async () => {
+  const sub = await subscribe();
+  assert.deepEqual((await tick(DINNER - 60_000)).sent, 0);
+  const summary = await tick(DINNER);
+  assert.equal(summary.sent, 1);
+  assert.equal(push.received.length, 1);
+  const got = push.received[0];
+  assert.equal(got.url, sub.json.endpoint);
+  assert.equal(got.headers.TTL, '7200');
+  assert.equal(got.headers['Content-Encoding'], 'aes128gcm');
+  assert.equal(got.headers.Topic, 'nouri-reminder');
+  const vapid = await verifyVapid(got.headers.Authorization, vapidCfg.verifyKey);
+  assert.equal(vapid.claims.aud, 'https://fcm.googleapis.com');
+  assert.deepEqual(got.payload, {
+    v: 1,
+    kind: 'capture',
+    key: 'capture:dinner',
+    date: '2026-12-16',
+    slot: 'dinner',
+    title: 'Nouri',
+    body: '10-second check-in?',
+    tag: 'nouri-reminder',
+  });
+  // Next minute: already sent, nothing more today at budget 1.
+  assert.equal((await tick(DINNER + 60_000)).sent, 0);
+  assert.equal(push.received.length, 1);
+});
+
+test('one reminder reaches all of the person’s devices and counts once', async () => {
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/phone');
+  await subscribe('uid-a', 'https://web.push.apple.com/iphone');
+  const summary = await tick(DINNER);
+  assert.equal(summary.sent, 1);
+  assert.deepEqual(push.received.map((r) => new URL(r.url).host).sort(), ['fcm.googleapis.com', 'web.push.apple.com']);
+  const audiences = await Promise.all(
+    push.received.map(async (r) => (await verifyVapid(r.headers.Authorization, vapidCfg.verifyKey)).claims.aud),
+  );
+  assert.deepEqual(audiences.sort(), ['https://fcm.googleapis.com', 'https://web.push.apple.com']);
+});
+
+test('a skip signal stops the prompt: the day counted', async () => {
+  await subscribe();
+  assert.equal((await call('/push/skip', { date: '2026-12-16', slot: 'capture' })).status, 200);
+  assert.equal((await tick(DINNER)).sent, 0);
+  assert.equal(push.received.length, 0);
+});
+
+test('settings changes take effect: a new time, budget 0, a pause', async () => {
+  await subscribe();
+  const s = defaultSettings('Europe/Bucharest');
+  await call('/push/settings', { settings: { ...s, slots: { dinner: { minute: 20 * 60 } } } });
+  assert.equal((await tick(DINNER)).sent, 0);
+  assert.equal((await tick(DINNER + 30 * 60_000)).sent, 1);
+  await call('/push/settings', { settings: { ...s, budget: 0 } });
+  assert.equal((await tick(DINNER + 24 * 3600_000)).sent, 0);
+  await call('/push/settings', { settings: { ...s, pausedUntil: '2026-12-20' } });
+  assert.equal((await tick(DINNER + 24 * 3600_000)).sent, 0);
+});
+
+test('a gone subscription (410) is deleted; with no device left the person is deleted', async () => {
+  const sub = await subscribe();
+  push.status = () => 410;
+  const summary = await tick(DINNER);
+  assert.equal(summary.gone, 1);
+  const pid = await pseudonym('uid-a', SALT);
+  assert.deepEqual(await store.dump(pid), { person: null, subs: [], skips: [], sent: [] });
+  assert.ok(sub);
+});
+
+test('a transient failure is retried on the next tick inside the window, then dropped', async () => {
+  await subscribe();
+  push.status = () => 503;
+  assert.equal((await tick(DINNER)).failed, 1);
+  push.status = () => 201;
+  assert.equal((await tick(DINNER + 60_000)).sent, 1);
+  // A failure that lasts past the window is dropped, not queued.
+  setup();
+  await subscribe();
+  push.status = () => 500;
+  for (let m = 0; m < 30; m++) await tick(DINNER + m * 60_000);
+  push.status = () => 201;
+  assert.equal((await tick(DINNER + 30 * 60_000)).sent, 0);
+  assert.equal((await tick(DINNER + 2 * 3600_000)).sent, 0);
+});
+
+test('unsubscribe one device keeps the other; the last device deletes everything', async () => {
+  const a = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
+  const b = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/two');
+  await call('/push/skip', { date: '2026-12-16', slot: 'all' });
+  const pid = await pseudonym('uid-a', SALT);
+  let res = await call('/push/unsubscribe', { endpoint: a.json.endpoint });
+  assert.deepEqual(res.body, { ok: true, deleted: 'subscription' });
+  assert.equal((await store.dump(pid)).subs.length, 1);
+  res = await call('/push/unsubscribe', { endpoint: b.json.endpoint });
+  assert.deepEqual(res.body, { ok: true, deleted: 'everything' });
+  assert.deepEqual(await store.dump(pid), { person: null, subs: [], skips: [], sent: [] });
+});
+
+test('account deletion: unsubscribe everything removes all rows; another person is untouched', async () => {
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/a1');
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/a2');
+  await subscribe('uid-b', 'https://fcm.googleapis.com/fcm/send/b1');
+  await tick(DINNER);
+  await call('/push/skip', { date: '2026-12-16', slot: 'capture' });
+  const res = await call('/push/unsubscribe', { everything: true });
+  assert.deepEqual(res.body, { ok: true, deleted: 'everything' });
+  assert.deepEqual(await store.dump(await pseudonym('uid-a', SALT)), { person: null, subs: [], skips: [], sent: [] });
+  const b = await store.dump(await pseudonym('uid-b', SALT));
+  assert.equal(b.subs.length, 1);
+  assert.equal(b.sent.length, 1);
+});
+
+test('a person cannot unsubscribe someone else’s device', async () => {
+  const a = await subscribe('uid-a');
+  await subscribe('uid-b', 'https://fcm.googleapis.com/fcm/send/b');
+  await call('/push/unsubscribe', { endpoint: a.json.endpoint }, { auth: token('uid-b') });
+  assert.equal((await store.dump(await pseudonym('uid-a', SALT))).subs.length, 1);
+});
+
+test('people not seen for 60 days are pruned by the daily tick', async () => {
+  await subscribe();
+  const pid = await pseudonym('uid-a', SALT);
+  const prune = Date.parse('2026-12-17T03:17:00Z') + STALE_DAYS * 86_400_000;
+  const summary = await tick(prune);
+  assert.equal(summary.pruned, true);
+  assert.equal(await store.getPerson(pid), null);
+});
+
+test('a skip for a meal ends a silence: the win-back gives way to capture prompts', async () => {
+  // Subscribed on 12 Dec, nothing logged: on the 15th (day 3) win-back runs.
+  clock.now = Date.parse('2026-12-12T10:00:00Z');
+  await subscribe();
+  const day15 = Date.parse('2026-12-15T17:30:00Z');
+  await tick(day15);
+  assert.equal(push.received.at(-1).payload.key, 'winback:day3');
+  clock.now = Date.parse('2026-12-16T09:00:00Z');
+  await call('/push/skip', { date: '2026-12-16', slot: 'breakfast' });
+  await tick(DINNER);
+  assert.equal(push.received.at(-1).payload.key, 'capture:dinner');
+});
+
+test('the whole flow also runs on the D1 store (node:sqlite stand-in)', async () => {
+  setup(new D1Store(sqliteD1()));
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/d1');
+  assert.equal((await tick(DINNER)).sent, 1);
+  assert.equal((await tick(DINNER + 60_000)).sent, 0);
+  await call('/push/unsubscribe', { everything: true });
+  assert.deepEqual(await store.dump(await pseudonym('uid-a', SALT)), { person: null, subs: [], skips: [], sent: [] });
+});
+
+test('a tick sends at most MAX_SENDS_PER_TICK; the rest go on later ticks', async () => {
+  env.MAX_SENDS_PER_TICK = '2';
+  for (let i = 0; i < 5; i++) await subscribe(`uid-${i}`, `https://fcm.googleapis.com/fcm/send/n${i}`);
+  assert.equal((await tick(DINNER)).sent, 2);
+  assert.equal((await tick(DINNER + 60_000)).sent, 2);
+  assert.equal((await tick(DINNER + 120_000)).sent, 1);
+  assert.equal(push.received.length, 5);
+});
