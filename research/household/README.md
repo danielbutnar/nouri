@@ -140,12 +140,14 @@ Data model implication (extends 0008, needs an amendment there): a recipe has **
 | **Ryneš**, C-212/13 (2014) | The exemption is interpreted **narrowly**; "purely" matters. A home camera that also covered a public path was not purely household. | secondary (CJEU press release 175/14 via search; commentaries; para 33 per one commentary, unchecked) | [L3] |
 | **Jehovan todistajat**, C-25/17 (2018) | Notes collected by members in door-to-door preaching are not purely personal or household because the activity reaches beyond the private sphere; the community was a joint controller with its members. | secondary (press-release summary) | [L4] |
 
+**Note (verification 2026-12-16):** all three judgments interpret the household exemption of Directive 95/46/EC (Art. 3(2), second indent), not the GDPR; the GDPR wording is near-identical and they are generally read as still applying, but no post-GDPR CJEU ruling on Art. 2(2)(c) was checked (secondary).
+
 **Cloud storage.** No CJEU case on "household data kept in a cloud service" was found. One Article 29 Working Party text (not identified with certainty) is quoted in a search excerpt as accepting storage "on a private device or on a private cloud" within household use; academic commentary says WP29/EDPB have tried to soften the Court's narrow reading [L5]. **Unverified.** What is clear from Recital 18 is that **the provider of the tool is not exempt** even when users are.
 
 ### 3.3 What this means for Nouri
 
 - **Daniel alone:** his own data is very likely exempt (DA-S Q10).
-- **Daniel's household on Daniel's Firebase project:** arguably still "household" (small, closed group, no commercial link, not published to an indefinite audience; Lindqvist and Ryneš do not directly decide it). But the exemption is read narrowly [L3], and Daniel is the one "providing the means" [L1]. **Not settled; secondary.**
+- **Daniel's household on Daniel's Firebase project:** arguably still "household" (small, closed group, no commercial link, not published to an indefinite audience; Lindqvist and Ryneš do not directly decide it). But the exemption is read narrowly [L3], and Daniel is the one "providing the means" [L1]. **Not settled; secondary.** (Reviewer's caveat 2026-12-16: Recital 18 is usually read as aimed at third-party service providers such as social networks; whether a household member who runs the app for his own household counts as a "provider of the means" is an interpretation, not stated in any source opened here.)
 - **Anyone outside the household (friends, another family):** Daniel is a controller (DA-SS I-7). Google is his processor.
 - **Recommendation (C, legal-risk reasoning, not legal advice):** build household mode **as if GDPR applies from the first other member**: own explicit Art. 9(2)(a) consent per adult, separate switches (0003 part 6), withdrawal, export, deletion. It costs little because 0003 and 0009 already require it for Daniel, and it avoids rebuilding if the circle widens.
 
@@ -233,7 +235,7 @@ Other implications:
 
 | # | Recommendation | Grade | Basis |
 |---|---|---|---|
-| R1 | Log the pot once; each eater's share = servings of the pot via L1 picture steps; "my usual" after the first time; sum check against yield and leftovers | C (B that formula splits are biased) | [1], [2], [3]; L1 |
+| R1 | Log the pot once; each eater's share = servings of the pot via L1 picture steps; "my usual" after the first time; sum check against yield and leftovers | C (C that formula splits are unreliable for individuals; corrected from B 2026-12-16) | [1], [2], [3]; L1 |
 | R2 | The cook's split is a draft; members with accounts confirm in one tap or opt in to auto-accept | C | [3] |
 | R3 | No portion logs for eater cards; their split only scales recipes and shopping | C | 0003 p6 (minimisation) |
 | R4 | Hard rules filter the shared base (union over eaters of that meal); soft preferences scored by least misery; never relax a hard rule silently | C | [13], [14] |
@@ -327,3 +329,31 @@ Legal (all **secondary**; primary texts not opened):
 Technical (**verified**, page opened 2026-12-16):
 
 - F1. Firebase. Writing conditions for Cloud Firestore Security Rules. https://firebase.google.com/docs/firestore/security/rules-conditions (per-user `request.auth.uid`; `get()`/`exists()`; 10/20 document-access limit; "security rules are not filters").
+
+---
+
+## Verification (adversarial review, 2026-12-16)
+
+**Verdict: sound-after-fixes.** The design conclusions (servings-of-the-pot split, member confirms, hard rules filter the shared base, number-free household screens, build as if GDPR applies, hybrid accounts) survive. Several evidence statements were overstated or mis-described and one privacy claim was wrong; all fixed in place above.
+
+**What was re-opened.**
+- PubMed (MCP), abstracts and metadata, 2026-12-16: [1] Bromage 2018, [2] Karageorgou 2018 (doi:10.1371/journal.pone.0202831), [2b] Knight 2022, [3] Wallace 2018, [3b] Burrows 2010, [3c] Sawczuk 2026, [4] Burrows 2019, [5] Dallacker 2018, [6] Dallacker 2019, [7] Neumark-Sztainer 2008, [8] Sabelli 2025, [9] Gillison 2016. Status stays **secondary** (abstracts only).
+- Firebase docs opened 2026-12-16: `firestore/security/rules-conditions` (access-call limits, "security rules are not filters"; last updated 2026-12-14) and `auth/limits` ("Email link sign-in emails 5 emails/day" on Spark). **Verified.**
+- Web search 2026-12-16 on Romania's digital-majority bill: still only Senate passage (6 Oct 2025) reported; no promulgation found. **Unverified.**
+- **Could not open:** EUR-Lex (empty response, HTTP 202 / 0 bytes), curia.europa.eu, gdpr-info.eu, legislation.gov.uk, ncbi.nlm.nih.gov (not allowed by this session's network). All legal statements remain **secondary**; the CJEU paragraph numbers remain unchecked.
+
+**Errors found and fixed.**
+1. **Bromage [1] mis-summarised** (Summary 1, table 1.1): the 1.9–2.6× energy over-estimate is for *per-capita* splitting only; AME performed variably and was not shown to over-estimate by that much. Grade lowered from B to C; caveat added that these studies compare acquisition surveys with recalls, so the bias is partly a data-type artefact, not purely the allocation rule.
+2. **[2] was unidentified and unread**; now identified (Karageorgou 2018) with the abstract's effect sizes (foods +4% to ~+240%, nutrients +11% to +55%).
+3. **Knight 2022 [2b] mis-cited as evidence of bias** (here and in 0014's Premises): it compares Optifood model parameters, and its authors conclude AME-split household data *can* be used for that purpose. Re-described in both files.
+4. **Sabelli [8] overstated:** "weight talk removes the protection" → *self-directed* parental weight talk *weakens* the association; cross-sectional (Summary 4, 3.6, 0014).
+5. **Eater cards were called free of health data** (Summary 7, 3.4, 4.1, R9, 0014). Allergies are data concerning health and Orthodox fasting reveals religious belief, both Art. 9 categories. Corrected; mitigations added (consent of the person or parent, neutral labels, device-only option).
+6. **Potassium substitute row:** children and pregnancy are excluded by WHO's target population, not shown to be at hyperkalaemia risk; reworded.
+7. **Firestore limits:** "20" also applies to multi-document reads; wording aligned with the page.
+8. **Legal framing:** added that Lindqvist, Ryneš and C-25/17 interpret Directive 95/46, and that "Daniel provides the means" (Recital 18) is an interpretation.
+9. **Gap added:** MDR "making available" grey zone once family members use the build (DA-SS I-7).
+
+**Checked and correct:** Dallacker 2018 (57 studies, 203,706; r = 0.13/0.10/−0.05), Dallacker 2019 (50 studies, 49,137; r values as given), Neumark-Sztainer 2008 (n = 2,516; OR 0.71, 0.52–0.97; girls only), Gillison 2016 (38 associative studies; 0.20–0.47), Wallace 2018 (n = 40; 79.2%), Burrows 2010 (food records −19% to −41%; parent-proxy multiple-pass recall best at 4–11 y), Burrows 2019 (research gap), Sawczuk 2026 (no agreement without screening thresholds; agreement with ≥1000–1500 kcal thresholds), L1 cross-references (90–98% correct or adjacent; ~36% MAPE), Spark email-link limit.
+
+**Still open (blocks nothing in scope, blocks R11):** primary GDPR text and CJEU judgments; Romanian bill status; whether "household" covers a family on Daniel's Firebase project. The premise "little effort" for the split remains untested design reasoning.
+
