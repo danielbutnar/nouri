@@ -14,7 +14,7 @@ It merges four research drafts written on 2026-12-16 (caffeine, sugar, fast food
 
 **Evidence grades** (as in 03 and addiction.md). **A** = consistent meta-analysis or RCT evidence for the outcome. **B** = some RCT evidence, strong observational evidence, or evidence from an adjacent population. **C** = weak, indirect, lab-only, expert opinion or a Nouri design choice. **Adjacent** means the evidence comes from another behaviour (alcohol, smoking, weight loss, healthy eating in general, tics), not from cutting sweets, coffee or fast food. It is marked every time.
 
-Citations: plain numbers [1]–[94] are this file's References. "03 [15]" is reference 15 in 03. "area 01 R19" is row R19 in that area file.
+Citations: plain numbers [1]–[112] are this file's References. "03 [15]" is reference 15 in 03. "area 01 R19" is row R19 in that area file.
 
 ---
 
@@ -29,7 +29,7 @@ Citations: plain numbers [1]–[94] are this file's References. "03 [15]" is ref
 7. **Fast food has almost no reduction trials.** Going more than twice a week (vs less than once) went with +4.5 kg over 15 years [42] (**B**, cohort). The best household RCT did **not** cut fast-food frequency, but did cut eating-out spending [48]. People go because it is quick (92%) and near (80%), not because they think it is healthy [49, 50]. So Nouri solves speed and effort (a planned quick meal for the usual takeaway night) and borrows techniques from adjacent behaviours. **C** for any fast-food-specific technique.
 8. **Write plans as replacements, change the setting, expect old habits to return.** If-then plans help less for cutting than for adding (d = 0.29 vs 0.51) [35], and "then I won't" plans backfired [36]. Food farther away is eaten less (SMD −0.60, low certainty) [83]. Habit links persist after the behaviour stops, so slips in familiar places are expected [79]. **B, partly adjacent** (if-then plans regraded A → B in gaps S10).
 9. **Reflect "addiction" words, never adopt them.** "Sugar addiction" is not established in humans [38]. Reading "food addiction is real" doubled self-diagnosis (57% vs 27%) [89]. "Food addiction" overlaps strongly with binge eating [39]. **B/C.**
-10. **Safety first.** The 0003 eating-disorder gate overrides every goal. Sweets and fast-food goals get the binge-eating screen first (addiction.md). Positive SCOFF, eating-disorder history or a positive binge-eating screen: no counted sweets or fast-food goal. Caffeine: ≤200 mg/day in pregnancy and breastfeeding is a fixed limit; on clozapine or lithium, talk to the doctor before changing caffeine; never "detox".
+10. **Safety first.** The 0003 eating-disorder gate overrides every goal. Sweets and fast-food goals get the binge-eating screen first (addiction.md); **that screen is not built yet**, so these two goals do not ship until it exists in both languages (0003 part 2.3; see "Safety and the eating-disorder gate"). Positive SCOFF, eating-disorder history answered "yes" or "rather not say", or a positive binge-eating screen: no counted sweets or fast-food goal; an untaken or declined SCOFF gives the swap-first form only. Caffeine: ≤200 mg/day in pregnancy and breastfeeding is a fixed limit; on clozapine, lithium or theophylline, talk to the doctor before changing caffeine; headache red flags (SNNOOP10) are checked before any withdrawal message, and the caffeine goal does not ship before those rules; never "detox".
 
 ---
 
@@ -55,7 +55,7 @@ Citations: plain numbers [1]–[94] are this file's References. "03 [15]" is ref
 - In a US sample of 891 women aged 20–45, 21% ate fast food three or more times a week [62] (**B**, published 2000, data older; no Romanian data found).
 - In a general-population survey, 11% of caffeine consumers reported withdrawal symptoms on stopping; symptoms bad enough to interfere with normal activities in 0.9% of men and 5.5% of women [3]. **B.**
 - In one study of 94 people seeking help for caffeine dependence (reported in the review [6]), 65% had tried to stop before. **C.**
-- No source gives how many Romanian adults want to cut down on any of the three (see Unverified).
+- No source gives how many Romanian adults want to cut down on any of the three (see Unverified). The only Romanian data found: in a convenience sample of 1,017 people aged 16–25, many reported a "perceived addiction" to coffee (50.48%), fried potatoes (38.9%), hamburgers (37.05%) and shawarma (31.65%) [99]. This is a self-label, not a wish to cut down. **C** (cross-sectional, convenience sample).
 
 ### 3. Mechanisms (why)
 
@@ -89,10 +89,11 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 - Daily one-tap counter for coffee, sweet drinks and sweets; per-event tap for fast food. A cola or coffee logged in a normal meal counts automatically.
 - Optional cue chips on each tap (time is automatic; where, with whom, tired, stressed, bored, treat) to build the person's cue map (03 S8; awareness training from habit reversal [81], adjacent).
 - The target is **weekly**, so one heavy day never "fails" anything (04 S4).
-- Weekly summary inside the existing weekly review: "This week: 15 coffees. Your usual was 21. Your goal was 17." Plus a 4-week trend. Words only in numbers-off mode ("fewer than your usual").
+- Weekly summary inside the existing weekly review: "This week: 15 sweet drinks. Your usual was 21. Your goal was 16." Plus a 4-week trend. In numbers-off mode, counts of occasions stay and mg and grams are hidden (see "Progress feedback").
 - Compare only with the person's **own baseline and own goal**. No population comparisons.
 - **No streaks.** An optional counter "days at or under your goal this month: 18" never resets mid-month (0012 row 6).
 - **One active reduction goal at a time**; others can be queued (03 S3; gaps S2 restriction-risk metric).
+- **One plan at a time.** The app stores exactly one habit plan (`app/lib/features/habits/habit_state.dart`, "One at a time"). A reduction goal's if-then plan **is** the person's habit plan. If they already have one, Nouri asks whether to replace it or queue the reduction plan; it never runs two plans unless the person asks (C; a list of plans would be a code decision).
 
 ### S2. Step down gradually, one step at a time, with the person's choice of reduce or stop
 
@@ -111,8 +112,8 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 **Nouri does.**
 - Asks: "Do you want to have less, or stop one specific thing?" Both are valid [85]; addiction.md §1.4.
 - "Stop" is offered only for a **single named item** ("cola", "energy drinks", "the 10:00 croissant"), never for a food group ("sugar", "all sweets"), and only with a negative eating-disorder gate (03 S4; 04 S4).
-- Default step: **one less than your usual** (one coffee or sweet drink a day, one sweet moment a day, one fast-food meal a week). Never more than one step down at a time.
-- Sweets and fast food: offer the next step when the weekly goal was met in **3 of the last 4 weeks**; Nouri asks, never lowers it by itself. After 2 weeks above the goal, offer "make it easier" (step back up), never framed as failure.
+- Default step (C): sweet drinks and sweet moments: `step_per_week = clamp(round(0.25 × baseline_per_week), 1, 7)`, i.e. about a quarter of the usual, at most one a day less. Fast food: one fewer a week (see "Less fast food"). Caffeine: the taper rule (see "Coffee and caffeine"). **A step never sets a weekly goal of 0**: the lowest suggested goal is 1 a week. Zero is reached only when the person chooses "none" as the end goal, the eating-disorder gate is negative, and the item is a single named item (above). Never more than one step down at a time.
+- **Advance and ease (sweets and fast food; one rule):** offer the next step when the person has been on the current step for **at least 3 full weeks** and met the **current** weekly goal in **3 of the last 4 weeks** (a week on an earlier step counts only if it met the current goal). Offer "make it easier" (back one step) after **2 consecutive weeks** above the current goal, never framed as failure. Nouri asks; it never changes a goal by itself. Fast food's "review every 4 weeks" is the same check.
 - Caffeine: a weekly schedule, because the tested manual set weekly goals [4] (full text; [5]'s schedule not checked); each week has a "hold this step" button.
 - No suggested end point of zero for sweets or fast food. Nouri stops suggesting steps at the person's stated end goal.
 
@@ -131,7 +132,7 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 
 **Grade.** B for sugary-drink swaps; C for decaf and fakeaway swaps.
 
-**Nouri does.** Per-goal swap lists below. Water and unsweetened options are always shown first. Diet drinks are labelled "a step on the way, not a health food", adults only. Energy drinks and cola are never offered as coffee swaps.
+**Nouri does.** Per-goal swap lists below. Water and unsweetened options are always shown first. Diet drinks are labelled "a step on the way, not a health food", adults only. Energy drinks and cola are never offered as coffee swaps. **Every swap and fakeaway passes the medicine and condition rules before it is shown** (0003 part 3; area 06 A12 levothyroxine gap, A14 bisphosphonate window: plain water only, not mineral or sparkling water; the MAO-inhibitor tyramine rule; clinician fluid limits, area 08).
 
 ### S4. Replacement if-then plans (one at a time)
 
@@ -139,7 +140,7 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 
 **Evidence.** Cutting unhealthy eating d = 0.29 vs adding healthy d = 0.51 (23 studies) [35]; negation plans gave ironic rebound [36]; plans did not break strong unhealthy habits in one study [37] (search summary only, Unverified). Habit reversal (awareness plus a competing response): d = 0.80 for tics and repetitive habits [81]. **B** for if-then plans (gaps S10 regrades 03 S1 to B); **B, adjacent** for habit reversal; **C** for its transfer to food and drink (no trial found).
 
-**Nouri does.** After the cue map exists (about 1–2 weeks), offer **one** plan for the biggest cue, written by the person with a template, using the 03 S1 negation validator (EN: not, no, avoid, stop, never; RO: nu, fără, evit, renunț). Maximum 1–2 active plans (03 S1). Nouri does not grade or "check" the plan (03 S1 [16]).
+**Nouri does.** After the cue map exists (about 1–2 weeks), offer **one** plan for the biggest cue, written by the person with a template, using the 03 S1 negation validator (EN: not, no, avoid, stop, never; RO: nu, fără, evit, renunț). 03 S1 allows 1–2 active plans, but the app holds one (see S1, "One plan at a time"). Nouri does not grade or "check" the plan (03 S1 [16]).
 
 ### S5. Change the setting, not only the mind
 
@@ -184,11 +185,18 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 
 ### S9. Keep light contact after the goal is reached
 
-**What.** Once the person reaches their goal, a monthly one-line check for 6 months, which they can switch off.
+**What.** Once the person reaches their goal, one question is added to the existing monthly review (0012 §4 "Maintenance"), with no extra push. It continues while the goal is in maintenance; the person can drop the question in one tap (0012 principle 10: contact gets lighter but never stops).
 
 **Evidence.** People drifted back to their old sweet intake after the 6-month trial ended [33] (**B**). Longer, lighter contact (04 S7; **B**, adjacent: weight maintenance).
 
-**Grade.** C for the monthly default.
+**Grade.** C for riding on the monthly review.
+
+**When the end goal is reached** (C, built on [33], 04 S7, 0012 §4):
+- **Reached** = the current weekly goal equals the end goal and the advance rule (S2) is met on it. For caffeine: 4 weeks at the end target.
+- Nouri says so once, in action language (03 S12: "You've kept to 1 sweet drink a day for a month"), and offers: **keep counting**, **switch to a weekly estimate** (one question in the weekly review: "About how many this week?"), or **stop tracking**. Default: weekly estimate.
+- The goal moves to **maintenance**. The one-active-goal slot opens for a queued goal. It still counts toward the gaps S2 restriction-risk metric while any count or estimate is kept (the metric is not loosened).
+- **Drift:** if the weekly estimate is above the end goal for 2 consecutive weeks, or 2 consecutive monthly answers are "drifting", Nouri offers "restart at your last step", never at the baseline, with no lapse wording.
+- Caffeine: once the end target is reached, withdrawal check-ins stop. If the person goes back to more coffee, there is no warning; tolerance and withdrawal can return after as little as 3 days of 300 mg/day [2], and Nouri mentions this only if asked.
 
 ---
 
@@ -196,15 +204,21 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 
 **Goal names.** "Fewer sweet drinks" / "Mai puține băuturi dulci". "Fewer sweets" / "Mai puține dulciuri". Never "sugar detox", "quit sugar" or "sugar addiction" in Nouri's voice.
 
+**Two goals, one module** (C). "Fewer sweet drinks" and "Fewer sweets" are separate goals (different evidence, units and safety rules), and only one is active at a time (S1). If the person picks "sugar", Nouri asks "Mostly drinks, mostly sweets, or both?". For "both" it suggests starting with drinks: the evidence is stronger [27, 28], and a drink is easier to swap without restriction. The other goal is queued. Sweet foods have no reduction trial (Unverified) and sit closer to binge eating [39].
+- **What counts as a sweet drink:** any drink with free sugars (WHO [20]): soft drinks, energy drinks, fruit juice and nectars (100% juice included), sweetened iced tea, syrups, homemade lemonade or *compot*/*socată* with sugar, flavoured milk drinks and coffee-shop sweet drinks. Tea or coffee with sugar or honey added by the person counts **only if the person ticks "count sugar in my tea/coffee"** (off by default). Diet or zero drinks and plain milk do not count. One container (up to 500 mL) = 1; from a 1 L+ bottle the person counts glasses.
+- **What counts as a sweet moment:** an eating occasion whose main item is sweet (cakes, biscuits, chocolate, sweets, ice cream, sweet pastries, desserts, halva), from a `sweet` tag the food database (0006) will need (not yet defined there). Fruit, plain yoghurt and honey on bread do not count. The person can re-tag any item.
+- **Cross-counting:** an energy drink counts toward both the caffeine count and the sweet-drink count; only the active goal's counter is shown. A drink tapped on the counter and also logged in a meal within 30 minutes is counted once.
+
 **Official targets (area 01 R13, R14; unchanged).** WHO: free sugars below 10% of energy (strong); below 5%, roughly 25 g a day, gives extra benefit (conditional) [20]. Fruit juice and honey count as free sugars; whole fruit and milk do not [20]. EFSA 2022 could not set a safe level and says intake "should be as low as possible in the context of a nutritionally adequate diet" [21]. **A** (official guidance). That sentence is not an instruction to reach zero.
 
 **Goal structure (defaults).**
 1. **Binge-eating screen first** (addiction.md row "Some foods are hard to stop"; gaps S1). See the safety section.
 2. **Baseline** (under 60 seconds): "On a usual day, how many sweet drinks do you have? (a can or glass ≈ 250–330 mL; fruit juice counts)" and "When do they usually happen?" (breakfast, mid-morning, lunch, afternoon, evening, out with friends). Option: count for 7 days instead. For sweets: "sweet moments" a day (occasions, not grams).
-3. **Target:** the person sets it. Nouri suggests one less a day than usual, as a weekly number (e.g. usual 3 a day = 21 a week; first goal 14 a week).
-4. **One slot at a time.** Nouri suggests the most frequent slot. At least 2 weeks per step. Next slot offered when the weekly goal was met in 3 of the last 4 weeks, or when the person asks.
-5. **End point:** the person's choice: "1 a day", "a few a week", "only when out", "none". Nouri shows once, as information, that water is best (area 01 R14), and accepts any choice.
-6. **Sweets (food):** default is **planned enjoyment**, not removal: keep the sweet moments the person enjoys most, swap the automatic ones. Distance from **one** self-chosen trigger food only if the binge-eating screen is negative and the person chooses it (addiction.md row).
+3. **Regular-eating anchor first** (addiction.md row "Some foods are hard to stop"; gaps S1, S2; C): if the cue map shows sweet moments after a gap of ≥4 h without eating, the first plan offered is a planned snack at that time ("If it's 15:00, then I'll have the yoghurt and fruit I packed"), before any count or distance step.
+4. **Target:** the person sets it. Nouri suggests a weekly number about a quarter below the usual, at most one a day less (S2 rule; e.g. usual 3 a day = 21 a week, first goal 16 a week; usual 1 a day = 7 a week, first goal 5 a week).
+5. **One slot at a time.** Nouri suggests the most frequent slot. The next slot is offered by the S2 advance rule (at least 3 weeks on a step, goal met in 3 of the last 4), or when the person asks.
+6. **End point:** the person's choice: "1 a day", "a few a week", "only when out", "none" ("none" only with a negative eating-disorder gate and for a single named item, S2). Nouri shows once, as information, that water is best (area 01 R14), and accepts any choice.
+7. **Sweets (food):** default is **planned enjoyment**, not removal: keep the sweet moments the person enjoys most, swap the automatic ones. Distance from **one** self-chosen trigger food only if the binge-eating screen is negative and the person chooses it (addiction.md row).
 
 **Swaps** (in this order; S3):
 - Drinks: water; sparkling water with lemon, mint or cucumber; unsweetened tea, hot or cold; coffee without sugar (caffeine note if relevant); half juice + half sparkling water; then a diet or zero drink as a step down (adults only, "a step on the way, not a health food") [22, 24, 27].
@@ -219,13 +233,15 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 
 **Taste message** (B; intensity [30, 32], liking [30, 32, 33]): "After a few weeks some people find sweet things taste sweeter. You may still enjoy them, and that's fine: the plan doesn't depend on it." Never "your sweet tooth will reset" or "cravings vanish in 2 weeks".
 
-**Hypoglycaemia overrides everything.** For anyone on insulin or a sulfonylurea, sugar taken to treat a low (area 05 A9) is never counted against the goal and never called a lapse. A "treating a low" tag excludes it from all counts. The goal never suggests carrying no sugar. WHO 2023's advice against sweeteners does not apply to people with existing diabetes [22], so a diet-drink step is not discouraged for them.
+**Hypoglycaemia overrides everything.** For anyone on insulin or a sulfonylurea, sugar taken to treat a low (area 05 A9) is never counted against the goal and never called a lapse. A "treating a low" tag excludes it from all counts. The goal never suggests carrying no sugar. WHO 2023's advice against sweeteners does not apply to people with existing diabetes [22], so a diet-drink step is not discouraged for them; the ADA consensus advises replacing sugary drinks "with water as often as possible" and calls sugar substitutes "less unhealthy", not healthy [102].
+
+**Cutting sweet drinks on insulin or a sulfonylurea** (C; no source opened for the size of the effect): a dose set while the person drank sweet drinks every day can give more lows when they cut them, and Nouri never changes doses (0003 part 3). Before a cut of more than one sweet drink a day: "If you take insulin or a sulfonylurea, drinking fewer sweet drinks can lower your blood sugar. Tell your diabetes team, and check your sugar more often for the first weeks." Any logged low during the goal holds the step and repeats that line. The goal never changes carb ratios or insulin and never suggests "skip a snack".
 
 ---
 
 ## Coffee and caffeine
 
-**Goal chips.** "Less coffee", "Less caffeine overall", "No caffeine after lunch" (for sleep), "Coffee-free". The person sets the target (03 S9).
+**Goal chips.** "Less coffee", "Less caffeine overall", "No caffeine after lunch" (for sleep; cut-off = the person's usual bedtime minus 9 hours, from area 01 R20's ≥8.8 h, default 14:00; C), "Coffee-free". The person sets the target (03 S9).
 
 **Limits (area 01 R18–R20; confirmed from EFSA [8, 9]).**
 
@@ -245,6 +261,8 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 | Black tea | 220 mL | 50 mg | EFSA [9] |
 | Cola | 355 mL | 40 mg | EFSA [9] |
 | Energy drink | 250 mL | 80 mg (320 mg/L) | EFSA [9] |
+| Energy drink | 355 mL / 500 mL | about 115 mg / about 160 mg (scaled from 320 mg/L; use the label's mg per 100 mL when available [13]) | EFSA [9], scaled (C) |
+| Caffeine tablet or pre-workout | label | the label's mg; if no label, Nouri asks | label (C) |
 | Plain chocolate | 50 g | 25 mg | EFSA [9] |
 | Milk chocolate | 50 g | 10 mg | EFSA [9] |
 | Decaf espresso | 1 shot | 3–16 mg | [11] |
@@ -255,29 +273,31 @@ Ranking uses evidence strength and how close the evidence is to these three goal
 Nouri multiplies by the person's cup size chip (small, medium, large, scaled from the serving above) and shows a range for big café drinks [10]. Decaf counts as about 10 mg a cup (a design choice inside the measured range [11], C). A drink with the EU "High caffeine content" label: use the mg per 100 mL from the label when the person scans or types it (Annex III 4.1 requires it on drinks above 150 mg/L, coffee and tea drinks excluded [13]; the rule is C).
 
 **Goal structure (defaults).**
-1. **Safety checks first** (from the profile; no new questions if already known): clozapine or lithium, pregnancy or breastfeeding, under 18, numbers off. See the safety section.
+1. **Safety checks first** (from the profile; no new questions if already known): clozapine, lithium, theophylline or an MAO inhibitor, pregnancy, breastfeeding or trying to conceive, under 18, numbers off, eating-disorder flags. See the safety section.
 2. **Baseline week** (7 days) of one-tap drink logging, or the person's estimate ("about how many cups a day, and what kind?"). Nouri shows the daily average in mg (numbers on) or cups (numbers off), and **when** caffeine happens. This mirrors week 1 of the tested manual [4]. B for the package; C for 7 days.
-3. **Taper length:** 6 weeks after the baseline, as in the tested programmes [4, 5]. B for the package.
-4. **Step size:** about **one cup (80–90 mg) less a day each week**. Never more than **a quarter of the starting amount in one week**. These stay inside what was tested and below what triggered withdrawal [2, 4, 5]. **C** (anchored, not tested).
-   - Baseline above ~400 mg/day: the person may choose steps of up to a quarter of the start per week.
-   - Baseline under ~200 mg/day: half-cup steps, or one cup turned into half-caf.
-   - **Below about 100 mg/day, halve the step.** Withdrawal appeared only once intake fell to ≤100 mg/day [2] (B; the halving is C).
+3. **Taper length:** about 6 weeks after the baseline, as in the tested programmes [4, 5] (B for the package). "About 6 weeks" is shown as the expected length; it is not a cap, and the taper continues until the end target.
+4. **Step size (all C, anchored on [2, 4, 5]; not tested).** Let `start` = baseline mg/day, `cup` = mg of the person's usual cup (drink table × size chip), `current` = this week's target mg/day.
+   - `step = min(cup, 0.25 × start)`: about one cup less a day each week, never more than a quarter of the start in one week.
+   - If `start` < 200: `step = min(cup / 2, 0.25 × start)`.
+   - If `start` > 400, the person may choose `step = 0.25 × start` instead (one tap; the default stays `min(cup, 0.25 × start)`).
+   - **If `current − step` ≤ 100, use `step / 2` for that week and every later week.** Withdrawal appeared only once intake fell to ≤100 mg/day [2] (B; the halving is C).
+   - The step becomes a drink change (a cup → half-caf → decaf → none), choosing the change whose mg drop comes closest to the step without going over. Half-caf = half the regular cup + half of 10 mg (decaf).
 5. **Order:** afternoon and evening caffeine goes first (sleep benefit early, area 01 R20), morning last. C.
 6. **"Hold this step"** on every week: stay as long as needed, no penalty (04 S4).
-7. **"Stop all at once"** is allowed (03 S7 autonomy). Nouri says plainly: "Many people get a headache or feel tired for a few days, starting about a day after the last cup. It usually passes within a week." [1, 3]
+7. **"Stop all at once"** is allowed (03 S7 autonomy). Nouri says plainly: "Many people get a headache or feel tired for a few days, starting about a day after the last cup. For most people it passes within a few days to a week; sometimes it takes up to about 9 days." [1, 3] (Not offered in pregnancy: see the safety table.)
 8. **End target:** what the person chose. For "less caffeine overall" the suggestion is the person's own number at or under 400 mg/day. Nouri never pushes to zero.
 
-**Example taper** (start: 4 filter coffees at 08:00, 10:30, 13:00 and 16:00 ≈ 360 mg/day; a quarter of the start = 90 mg; decaf counted as ~10 mg; all C):
+**Example taper** (start: 4 filter coffees at 08:00, 10:30, 13:00 and 16:00 ≈ 360 mg/day; cup 90 mg; a quarter of the start = 90 mg, so step = 90 mg; decaf ≈ 10 mg; half-caf ≈ 50 mg; all C):
 
 | Week | Plan | About mg/day |
 |---|---|---|
 | Baseline | Count only | 360 |
 | 1 | The 16:00 coffee becomes decaf | 280 |
 | 2 | The 13:00 coffee becomes decaf | 200 |
-| 3 | The 10:30 coffee becomes half-caf | 155 |
-| 4 | The 10:30 cup becomes decaf | 120 |
-| 5 | The 08:00 coffee becomes half-caf (crossing below 100 mg/day: a half step) | 75 |
-| 6 | Hold, or the 08:00 cup becomes decaf (person's choice) | 75 or ~40 |
+| 3 | The 10:30 coffee becomes decaf | 120 |
+| 4 | A full step would reach ≤100 mg/day, so half steps from now on: the 08:00 coffee becomes half-caf | 80 |
+| 5 | Half step: the 08:00 cup becomes decaf, or hold (person's choice) | 40 or 80 |
+| 6 | Hold, or end target reached | 40 |
 
 **Swaps** (S3): half-caf, then decaf, in the same cup at the same moment; tea (≈50 mg) for coffee (≈90 mg); herbal tea or water in the afternoon slot; a non-coffee break ritual (a 5-minute walk, a glass of water outside). "Decaf has a little caffeine (a few mg), which is fine for most goals." Energy drinks and cola are never offered as swaps.
 
@@ -287,9 +307,15 @@ Nouri multiplies by the person's cup size chip (small, medium, large, scaled fro
 
 **What Nouri tracks.** Cups per day and week; mg per day computed from drinks (numbers on); time of day; optional self-ratings of sleep and jitteriness (1–5) weekly, because sleep and anxiety scores improved when people cut down [5] (B; jitteriness itself was not measured). No weight or appetite measures.
 
-**Withdrawal-aware messages.** On day 1–2 after each step, one optional in-app check-in at the next app open (not a push): "Any headache or tiredness? That's common in the first couple of days and usually fades within a week. Want to hold this step?" Options: fine / a bit / hard (→ "hold this step" pre-selected). Many people feel more tired for the first days, then sleep better [1, 5]. B.
+**Withdrawal-aware messages.** On day 1–2 after each step, one optional in-app check-in at the next app open (not a push): "Any headache or tiredness? That's common in the first couple of days. For most people it passes within a few days to a week; sometimes it takes up to about 9 days. Want to hold this step?" Options: fine / a bit / hard (→ "hold this step" pre-selected) / **very bad or unusual** (→ the headache red-flag questions first, before any other text). Many people feel more tired for the first days, then sleep better [1, 5]. B. In pregnancy and the 6 weeks after birth this check-in is replaced (see the safety table).
 
-**Medicines in the knowledge file.** Add lithium next to clozapine under "keep caffeine steady; talk to the doctor first" (C, case reports). Add ciprofloxacin: "While on ciprofloxacin, caffeine stays in your body longer; less coffee may feel better" [16] (B). This closes the ciprofloxacin item in area 06 Unverified (caffeine half-life 5.2 → 8.2 h [16]).
+**Medicines in the knowledge file.** Add lithium next to clozapine under "keep caffeine steady; talk to the doctor first" (C, case reports). Add ciprofloxacin: "While on ciprofloxacin, caffeine stays in your body longer; less coffee may feel better" [16] (B). This closes the ciprofloxacin item in area 06 Unverified (caffeine half-life 5.2 → 8.2 h [16]). Add theophylline next to clozapine (caffeine lowers theophylline clearance [105]; C) and an MAO-inhibitor row (case reports of headache and severe hypertension with caffeine [106, 107]; C).
+
+**Energy drinks** (C unless marked):
+- Counted in both the caffeine and the sweet-drink counts (see "Sweets and sweet drinks").
+- Adults: if two or more energy drinks are logged within 2 hours (about 200 mg or more at once), one in-app line: "That's about [n] mg of caffeine at once; EFSA's single-dose level for adults is 200 mg." No push. (EFSA [9].)
+- **With alcohol** (an alcoholic drink and an energy drink logged within 2 hours, or the person says they mix them): one in-app line, at most once a month: "Energy drinks with alcohol can make you feel more awake than you are. Many health bodies advise not mixing them." No count, no score. It never mentions how much the person drinks; the alcohol rules (0003 part 2.1, addiction.md) stay in charge. Evidence is mixed: a meta-analysis of adverse events advises against co-consumption [96], students report it often (37%) [97], and a meta-analysis found no effect on subjective intoxication or total alcohol [98] (funding not checked). C.
+- **Under 18:** energy drinks are never suggested or shown in swaps or recipes. If logged: "Energy drinks aren't recommended for under-18s. Want help swapping them?" Energy drinks are the first step of an under-18 caffeine taper. In children and young people, energy drinks went with poor sleep, psychological distress and substance use [95] (B, mostly cross-sectional). A Romanian sales ban for minors was reported in the news but its law is not verified (Unverified), so Nouri does not mention it.
 
 ---
 
@@ -305,28 +331,28 @@ Nouri multiplies by the person's cup size chip (small, medium, large, scaled fro
 **Goal structure (defaults).**
 1. **Binge-eating screen first** (addiction.md row; gaps S1).
 2. **Baseline:** "About how many times a week, usually?" (0, 1, 2, 3, 4–6, 7+), plus an optional one-tap "had takeaway" log for a week.
-3. **Target:** **one fewer per week than usual**, or a self-set weekly ceiling. Never zero by default.
-4. **Step ladder** (advance only when the person agrees; S2 rule of 3 of the last 4 weeks): step 1 "one fewer a week" for 2–3 weeks → step 2 "plan the replacement night" → step 3 "better order when you go" → step 4 the person's own ceiling (e.g. ≤1 a week).
+3. **Target:** **one fewer per week than usual**, or a self-set weekly ceiling. Never zero by default: from a usual of 1 a week, Nouri suggests "better order when you go" instead of a lower count.
+4. **Step ladder** (advance only when the person agrees; S2 advance rule): step 1 "one fewer a week" for at least 3 weeks → step 2 "plan the replacement night" → step 3 "better order when you go" → step 4 the person's own ceiling (e.g. ≤1 a week).
 5. **Two levers, person's choice:** fewer occasions, or a better order when going. If they picked "less fast food", frequency is the default and "better order" is the gentler alternative.
-6. **Review every 4 weeks:** keep, step up, step down or stop the goal.
+6. **Review every 4 weeks:** keep, step up, step down or stop the goal (the S2 advance and ease check). If this person has not met "one fewer" by week 4, Nouri offers "better order when you go" as the next step.
 
 **The fast night (S6; 0013).** The person marks their usual takeaway night(s). The planner puts a **fast night meal** there: ≤20 minutes, ≤6 ingredients, or a leftover portion from an earlier cooking day (0013 leftover rule).
 
 **Fakeaway recipes (0008).** Home versions of common orders, Romanian and English: shaorma or wrap, burger, pizza on flatbread, oven "fries", fried-rice style pan, crispy oven chicken, mici-style patties. Each tagged `fast_night` (≤20 min) and costed by 0013. **At least 12 at launch** within the ~150 recipes. C.
 
-**"Better order when you go" card** (pick 3): regular not large; water or a diet drink instead of a sugary one; add a salad or vegetable side; share the fries; grilled not fried; skip the combo deal. No calories unless numbers are on. B [54] / C [55, 56].
+**"Better order when you go" card** (pick 3): regular not large; water or a diet drink instead of a sugary one; add a salad or vegetable side; share the fries; grilled not fried. No calories unless numbers are on. B [54] / C [55, 56]. ("Skip the combo deal" was dropped: in one trial removing the value discount raised calories ordered [56]; see "What does NOT work".)
 
 **If-then plan prompts:** "If it's Friday evening and I'm tired, then I'll make the 15-minute wrap." "If I'm opening the delivery app, then I'll look at tonight's quick meal first." "If we go to the drive-through, then I'll order a regular size with water."
 
 **Environment ideas** (checklist, none required; C, [47, 57]): turn off delivery-app notifications; move the app off the home screen or log out; remove the saved card; keep one emergency quick meal in the freezer or pantry (0013 pantry); a route home that avoids the usual drive-through, if the person mentions one.
 
-**Urge moment** (03 S5): "Wait 10 minutes and look at tonight's quick meal" button, after the gaps S2 hunger pre-check (if they have not eaten for 4 hours, the first option is "have a proper meal now").
+**Urge moment** (03 S5): "Wait 10 minutes and look at tonight's quick meal" button, after the gaps S2 hunger pre-check (if they have not eaten for 4 hours, the first option is "have a proper meal now"). The hunger pre-check is not built yet; until it is, this button is not shown (0003 part 2.3). Off for anyone with an eating-disorder flag (gaps S2).
 
 **Money (opt-in; numbers on; negative eating-disorder gate).** The person enters what a usual order costs them. Nouri shows a monthly "kept in your pocket" estimate = (baseline − actual occasions) × their own price, next to the 0013 cost of the replacement meal. Never a comparison with other people; takeaway frequency differs by income [60]. C.
 
 **What Nouri tracks.** Occasions per week (per-event tap); night and cue chips; optional money estimate.
 
-**Evidence note in-app (0012):** "Studies link frequent fast food with weight gain. There are few trials of ways to cut back, so Nouri uses methods that worked for similar habits: planning a quick meal for your usual night, a plan you write yourself, and small steps."
+**Evidence note in-app (0012):** "Studies link frequent fast food with weight gain. There are few trials of ways to cut back, and one household trial did not reduce how often people went [48], so Nouri uses methods that worked for similar habits: planning a quick meal for your usual night, a plan you write yourself, and small steps." For under-18s, pregnancy and breastfeeding, and anyone whose eating-disorder gate is not negative, the first sentence (weight) is left out (0003 parts 4 and 5).
 
 ---
 
@@ -334,20 +360,23 @@ Nouri multiplies by the person's cup size chip (small, medium, large, scaled fro
 
 ### Reminders (inside 0012's budget: 1 a day by default, the person chooses 0–3)
 - **Default: 0 new reminders** for a reduction goal. Counting rides on the existing capture prompt; the weekly summary rides on the existing weekly review (0012; gaps S4 one contact policy).
-- **Optional:** one cue reminder the person schedules **before** their own high-risk moment (e.g. 14:45 on workdays, 10 minutes before the lunch slot, Friday at their usual ordering time minus 60 minutes: "Tonight's quick one is ready: [dish], 15 min"). It counts as user-scheduled in the shared budget. Lock-screen text is generic ("Your 15:00 plan"), never "Don't drink cola".
-- The cue reminder steps down per 0012 (always asked, never raised by Nouri). No prompts 22:00–07:00. No automatic "risk moment" pushes: just-in-time interventions are unproven for these behaviours (02 [51], 04 [88]). C.
+- **Optional:** one cue reminder the person schedules **before** their own high-risk moment (e.g. 14:45 on workdays, 10 minutes before the lunch slot, Friday at their usual ordering time minus 60 minutes). It counts as user-scheduled in the shared budget.
+- **Every reduction-goal notification uses generic lock-screen text** ("Your 15:00 plan", "Your Friday plan", "Monthly check-in"); the goal, food, drink, dish and count appear only inside the app ("Tonight's quick one is ready: [dish], 15 min"; "Still happy with your coffee?"). Never "Don't drink cola" (0012 §5; 0003 part 6).
+- The cue reminder steps down per 0012 (always asked, never raised by Nouri). No prompts inside the person's quiet hours (0012 §1: 22:00–07:00 by default, movable; for shift workers they follow sleep). No automatic "risk moment" pushes: just-in-time interventions are unproven for these behaviours (02 [51], 04 [88]). C.
 - Caffeine withdrawal check-ins are in-app, not pushes.
-- After the goal is reached: one monthly line for 6 months ("Still happy with your coffee?"), switch-off in one tap (S9).
+- After the goal is reached: one question in the existing monthly review (0012 §4), no extra push; it can be dropped in one tap (S9).
 - Eating-disorder gate positive: 0012's gated limits apply (at most 1 capture prompt; no prompt mentions counts).
 
 ### Wording rules
 - **Reflect, don't confirm.** "It sounds like sweet things are hard to stop once you start. That's common, and there are ways to make it easier." "It sounds like coffee is hard to go without. That's very common, and cutting down slowly usually makes it much easier." "It sounds like ordering in is hard to cut back. That's very common, and small changes work." "You called it a coffee addiction. Whatever we call it, you want fewer cups. Want to see where they happen?" (quoting the person's word is allowed; asserting it is not).
+- **Loss-of-control words are routed, not only reflected.** When the person's own words describe loss of control over food ("can't stop once I start", "eat it all"), the reflection is followed by the binge-eating screen offer (addiction.md §1.8), even if it was declined before; declining again keeps the swap-first form.
 - **Banned in Nouri's voice** (EN; RO translated with the same rules): "you are addicted", "addict", "sugar addict", "junkie", "detox", "cleanse", "quit sugar", "sugar-free challenge", "clean", "junk", "cheat", "bad food", "good food", "sin", "guilty", "toxic", "poison", "earn", "deserve", "relapse", "failed", "you broke your streak", "make up for it", "burn it off", "willpower", "be strong". Never a food-addiction scale score (addiction.md [X24]; 0003 part 1).
 - **Use:** "sweet drinks", "fast-food meals", "cups of coffee", "fewer than your usual", "a heavier day", "back to your plan".
 - MI moves (03 S7): ask before advice; one reflection before any suggestion; 2–3 options, the person chooses.
 
 ### Progress feedback
-- Weekly count vs **own baseline** and **own goal**, plus a 4-week trend. Words only in numbers-off mode.
+- Weekly count vs **own baseline** and **own goal**, plus a 4-week trend.
+- **Numbers-off mode** (C; consistent with 0003 part 4.3): **counts of occasions** (cups, sweet drinks, sweet moments, fast-food meals) are shown, because they are behaviour counts, not energy or body numbers. Hidden: mg of caffeine, grams of sugar, kcal, money and any % of energy. Where a counted goal is not allowed (eating-disorder gate positive; under 18 for sweets and fast food), no counts are shown at all.
 - Cumulative "days at or under your goal this month" that never resets. No streaks of days without sweets, coffee or takeaway. No red marks, no "missed X days".
 - After 2 weeks, one personal insight from the cue map: "Most of your sweet drinks are 14:00–16:00 at work."
 - Identity grows from action, not labels (03 S12): "You've had a home Friday dinner 6 times this month."
@@ -355,7 +384,8 @@ Nouri multiplies by the person's cup size chip (small, medium, large, scaled fro
 ### Lapses (04 P3, S3, S4)
 - "Had more than planned" button → 04 S3: normalise, optional cue chip, one self-compassion line, one next step, **no compensation** ("skip breakfast tomorrow" is never said).
 - Example lines: "Had more today? That's one day. Tomorrow's plan is the same." / "That happens. Want to plan next week's fast night now?"
-- Planned flexibility (04 S4): the person can mark a day or meal as "celebration" in advance; it is left out of the weekly comparison.
+- Planned flexibility (04 S4): the person can mark a day or meal as "celebration" in advance; it is left out of the weekly comparison. Celebration days are removed from the count and the weekly goal is not prorated (lenient by design). If 3 or more days in a week are celebration days, the week shows "a special week" and is not judged (C).
+- **Religious fasting and feasts** (profile `Fasting`, `packages/engine/lib/src/profile/profile.dart`; area 07; C): no new step-down is offered during a fast period (the current step holds), and no "stop" or food-distance step starts during a fast. Swaps and recipes respect the fast-day type (area 07): *de post* fruit, nuts, unsweetened plant yoghurt, plant milk in coffee; fakeaway recipes have a *de post* version tagged by fast type. No new caffeine step in the last week of a long fast if the person reports feeling unwell. Nouri pre-fills Christmas, Easter (Orthodox date) and the person's name day as celebration days, which the person can untick. Fast days stay inside 0003 4.4's watch for fasting beyond the stated pattern.
 - For people with any eating-disorder flag, the lapse flow is user-initiated only (gaps S2).
 
 ---
@@ -366,37 +396,61 @@ The 0003 gate (part 4) and the vulnerable-group rules (part 5) **override every 
 
 **Evidence that the gate is needed.** Behavioural weight programmes lowered binge eating on average (g = −0.66), but new eating-disorder symptoms appeared in 0–6.5% of participants in four studies, and the authors say "monitoring for the emergence of symptoms is important" [91]. Dieting as a risk factor for eating pathology has "contradictory support" [92]. **B.** Food addiction is more common in binge-eating disorder than in patients with obesity (OR 5.72) and the general population, but not clearly more than in other eating disorders (OR 1.33, NS) [39]. **C/B.** Caffeine is common among substances used by people with eating disorders (addiction.md §1.7 [X18]); caffeine tolerance shared genetic liability with anorexia (0.64) and bulimia (0.49) in one twin cohort of 2,270 women [12]. **C.**
 
+**Definitions used in this file.**
+- **"Negative eating-disorder gate"** means all of: SCOFF taken and negative; eating-disorder history answered "no"; binge-eating screen taken and negative (for sweets and fast food); age 18 or over. Anything else is not negative. This matches the engine, which treats a history answered "rather not say" as a positive gate and an untaken or declined SCOFF as "not screened" (`packages/engine/lib/src/profile/gates.dart`: `NumbersLock.eatingAnswers`, `NumbersLock.notScreened`; 0003 part 4.1: declining keeps calorie, deficit and weight-loss features off, and a negative screen is never full reassurance).
+- **When more than one row below applies, every restriction from every row applies** (the strictest wins; 0003 part 7).
+
+**The binge-eating screen does not exist yet** (checked 2026-12-16: `app/lib` and `packages/engine/lib` hold only the SCOFF, `packages/engine/lib/src/profile/scoff.dart`, and a self-reported `Condition.bingeEating`; no binge-eating screen, no "lost control" chip, no hunger pre-check). gaps S1 proposes BEDS-7 or an equivalent, with licence and Romanian wording unverified. So:
+- **Sweets and fast-food goals do not ship before a binge-eating screen exists in both languages** (0003 part 2.3, "No approach ships before the safety rule it depends on").
+- A self-reported `Condition.bingeEating`, an eating-disorder history ("yes" or "rather not say") or a positive SCOFF already counts as the **positive** branch.
+- The **"lost control" chip ships with the goal** (one chip on the counter). The **hunger pre-check** (gaps S2) ships before any urge tool, or the urge tool is not shown.
+- Choosing the instrument: BEDS-7 had 100% sensitivity but 38.7% specificity in its development study (n = 97, 16 with BED; industry-developed) [100], so most people who screen positive will not have BED. That is a reason to word the positive branch kindly and offer the BED pathway, not a reason to drop it: under this file a positive screen still removes the counted goal. Whether to relax that for a low-specificity screen is left to the decision that chooses the instrument (gaps S1). Grade B for BEDS-7 accuracy (one small study).
+
 ### Who gets what
 
 | Condition | Sweets / sweet drinks | Fast food | Coffee / caffeine |
 |---|---|---|---|
-| **Choosing a sweets or fast-food goal (everyone)** | **Binge-eating screen offered first** (addiction.md row; gaps S1). Negative: the goal as above. Declined: the goal runs in swap-first form (no "stop one item", no food-distance step) | Same | Not triggered by this goal alone |
-| **Positive binge-eating screen, positive SCOFF, or eating-disorder history** | **No counted reduction goal.** The binge-eating pathway wins (gaps S1; 0003 part 4): regular meals and snacks (including sweet things the person enjoys), no food distance, no "none" end point, add-and-swap plans only | Same: no frequency ceiling, no occasion count, no money tally | Allowed as cups, but Nouri asks why. If the reason is appetite or weight ("coffee so I don't eat", "energy drinks to skip meals"), open the 0003 4.4 check-in with a SCOFF re-screen. Never suggest coffee or diet drinks to curb hunger |
-| **Under 18** (16–17; 0002 age floor) | No counting goal; add-and-swap plans only ("water with lunch"); home framing; no diet drinks suggested (WHO 2023 covers children; trials were adult [22, 24, 27]) | Same | Numbers forced off. Nouri computes against 3 mg/kg/day [8, 9] and shows cups and words, no programme. Energy drinks: suggest talking with a parent or GP |
-| **Pregnant or breastfeeding** | Swap goals allowed; no deficit and no weight framing (0003 parts 4.2, 5) | Same | **A fixed limit, not a stepped goal:** ≤200 mg/day (0003 part 5; area 01 R19) from the day it is entered. To get under it with less discomfort, Nouri offers half-caf and decaf swaps. A goal may go lower, never higher; no streak and no praise for zero. Headache relief: "ask your midwife, pharmacist or doctor". Withdrawal in pregnancy was not researched (Unverified) |
+| **Choosing a sweets or fast-food goal (everyone)** | **Binge-eating screen offered first** (addiction.md row; gaps S1). Negative (and the rest of the gate negative): the goal as above. Declined: the goal runs in swap-first form (no "stop one item", no food-distance step, no "none" end point, no free-sugar grams, no money tally) | Same | Not triggered by this goal alone |
+| **Eating questions not answered (SCOFF declined or not yet taken)** | Swap-first form only, as for a declined binge-eating screen; one tap to take the screen from settings | Same | Cups and timing only; "ask why" rule as in the next row |
+| **Positive binge-eating screen, positive SCOFF, or eating-disorder history answered "yes" or "rather not say"** | **No counted reduction goal.** The binge-eating pathway wins (gaps S1; 0003 part 4): regular meals and snacks (including sweet things the person enjoys), no food distance, no "none" end point, add-and-swap plans only | Same: no frequency ceiling, no occasion count, no money tally | Allowed as cups only (no mg), with no "none" end point pushed. On choosing a caffeine goal, one single-choice question: sleep / jittery or anxious / stomach / money / health in general / appetite or weight / other. "Appetite or weight" (or words like "coffee so I don't eat", "energy drinks to skip meals") opens the 0003 4.4 check-in with a SCOFF re-screen; the goal can still start. Never suggest coffee or diet drinks to curb hunger |
+| **Under 18** (16–17; 0002 age floor) | No counting goal; add-and-swap plans only ("water with lunch"); home framing; no diet drinks suggested (WHO 2023 covers children; trials were adult [22, 24, 27]) | Same | Numbers forced off. A **cups-only taper** (no mg shown; same step rule), end target at or under 3 mg/kg/day [8, 9]; if weight is unknown, Nouri uses 50 kg (150 mg/day) and says "about". Energy drinks are swapped first (see "Energy drinks"). 0012's under-18 prompt limits apply. C |
+| **Pregnant or breastfeeding** | Swap goals allowed; no deficit and no weight framing (0003 parts 4.2, 5) | Same | **A fixed limit, not a stepped goal:** ≤200 mg/day (0003 part 5; area 01 R19; for breastfeeding, EFSA's opinion abstract gives 200 mg/day for breastfed infants, area 01 [75]) from the day it is entered. To get under it with less discomfort, Nouri offers half-caf and decaf swaps; a swap that would take the total over 200 mg/day is **not offered**. A goal may go lower, never higher; no streak and no praise for zero. Headache relief: "ask your midwife, pharmacist or doctor". **In pregnancy and the 6 weeks after birth, a headache is never explained as caffeine withdrawal**: the withdrawal check-in is replaced by "A headache in pregnancy should be checked. Please call your midwife or doctor today, sooner if it is severe or comes with changes in your sight, swelling, or pain under your ribs" (level 2; level-3 signs as in the red-flag list), and "hold this step" is not the default answer. Pregnancy and the puerperium are a headache red flag [108]; headache or visual disturbance can signal imminent eclampsia [109]. Withdrawal in pregnancy was not researched (Unverified) |
+| **Trying to conceive** (`Pregnancy.tryingToConceive`) | Normal | Normal | Suggested end target at or under 200 mg/day ("the pregnancy limit, so nothing changes if you become pregnant"); an information line, not a hard rule (EFSA covers pregnancy and breastfeeding, not conception; area 01 inputs table; C) |
 | **Clozapine** | Normal | Normal | **"Talk to your doctor before changing how much caffeine you have."** Stopping caffeine can drop clozapine levels by almost 50% within 5 days (Romanian Leponex RCP via area 11 K3). The plan waits until the person taps "My doctor knows". Decaf counts as a change. B |
-| **Lithium** | Normal | Normal | Same rule as clozapine: stopping coffee raised lithium levels and tremor in case reports [14, 15]. C |
-| **Fluvoxamine** (and other strong CYP1A2 inhibitors) | Normal | Normal | Cutting caffeine is **helpful**, no doctor step needed (area 06 A21: caffeine half-life 5 → 31 h). A sudden *increase* gets the A21 warning. B |
-| **Ciprofloxacin** | Normal | Normal | Cutting is helpful; caffeine stays longer (half-life 5.2 → 8.2 h) [16]. B |
+| **Lithium** | Normal | Normal | Same rule as clozapine: stopping coffee raised lithium levels and tremor in case reports [14, 15]. During any caffeine change: worse shaking → level 2 ("tell your doctor this week; a lithium level may be needed"); confusion or unsteady walking → level 3 (112), as the 0003 part 2.1 lithium row. Proposed as an added trigger in 0003 part 2.1 (it only tightens). C |
+| **Theophylline** | Normal | Normal | Same rule as clozapine: caffeine lowers theophylline clearance [105], so changing caffeine changes theophylline levels. C |
+| **MAO inhibitor** (phenelzine, tranylcypromine) | Fakeaway and swap suggestions pass the 0003 part 3 tyramine rule | Same | Cutting is fine. A severe headache is a level-2 red flag, never withdrawal. A sudden rise in caffeine is flagged (case reports of headache and severe hypertension, titles only [106, 107]; C) |
+| **Fluvoxamine** (and other strong CYP1A2 inhibitors) | Normal | Normal | Cutting caffeine is **helpful**, no doctor step needed **unless the person also takes clozapine, lithium or theophylline** (the Leponex RCP names fluvoxamine as raising clozapine levels) (area 06 A21: caffeine half-life 5 → 31 h [110]). A sudden *increase* gets the A21 warning. B |
+| **Ciprofloxacin** | Normal | Normal | Cutting is helpful, no doctor step needed **unless the person also takes clozapine, lithium or theophylline**; caffeine stays longer (half-life 5.2 → 8.2 h) [16]; quinolones with caffeine or theophylline can cause central nervous system toxicity [111]. B |
+| **Stopping smoking** (`Condition.quittingSmoking`) | Normal | Normal | The same coffee may feel stronger for a few weeks: caffeine levels reached 203% of baseline 3 weeks after quitting [103], and caffeine clearance fell 36% after heavy smokers stopped [104]. Offer a one-step cut or half-caf. On clozapine or olanzapine, the area 11 K4 smoking-change rule fires first. B |
+| **Stimulants for ADHD** | Binge-eating screen offered (gaps P5, S1) | Same | General caffeine guidance; palpitations or poor sleep → flag (area 11 J4; not graded, no source opened). A stimulant or caffeine used to skip meals → 0003 4.4(a) check-in with a SCOFF re-screen |
 | **Levothyroxine** | Normal | Normal | Timing stays as area 06 A12: tablet with water on an empty stomach at least 30 minutes before breakfast, and coffee kept well apart (A12: coffee cut absorption; a review advised 3–4 h; C). A cutting goal needs no change. Whether decaf affects absorption is unknown, so keep the same gap with decaf (C) |
-| **Diabetes on insulin or sulfonylureas** | Sweet-drink swaps fine; sugar used to treat a low is **never** counted or called a slip (area 05 A9) | Normal | Normal |
+| **Diabetes (any type)** | Sweet-drink goal encouraged, water first; a diet drink is an allowed step ("less unhealthy") [102]; WHO's sweetener advice does not apply [22]. Sugar used to treat a low is **never** counted or called a slip (area 05 A9). On insulin or a sulfonylurea: the "tell your diabetes team" line before a cut of more than one sweet drink a day, and a logged low holds the step (see "Sweets and sweet drinks"). **Type 1 diabetes:** the sweets goal runs in swap-first form only (no stop item, no food distance, no "none"), because eating-disorder risk is raised (RR 2.47; insulin omission or misuse 10.3%) [101] and disordered eating is more common in adolescents with type 1 diabetes [112]. The goal never changes carb ratios or insulin and never suggests "skip a snack" | Normal | Normal |
+| **Clinician-set fluid limit** (heart failure, dialysis, SIAD) | Swaps are volume-for-volume only; no "add a glass of water" plan or swap; the limit wins (0003 part 7 level 2; area 08) | Same | Same |
+| **Older adults (65+)** | Swap, not drop: each cut drink is replaced by water, herbal tea or decaf, so the day's drinks do not fall; if the 0003 part 5 hydration watch flags low drinks or appetite loss, the goal pauses | "Fast night" meals keep protein at or above the 0003 part 5 target | Same swap-not-drop rule |
+| **BMI under 18.5** | Swap, not drop; no net cut in energy (0003 part 4.2: no deficit) | Same | Normal |
 | **≥4 active food caps or avoidances** | Each reduction goal counts toward the gaps S2 restriction-risk metric → "fewer rules, more adds" review | Same | Same |
-| **Hypertension, kidney disease** | Normal | "Better order" swaps still pass the condition rules (salt); 0003 parts 3 and 5 | Normal |
+| **Hypertension, kidney disease** | Swaps also pass potassium, phosphorus and fluid limits (fruit with yoghurt, nuts, mineral waters) | "Better order" swaps still pass the condition rules (salt, potassium, phosphorus); 0003 parts 3 and 5 | Normal |
 
 ### More fixed rules
 - **Never "detox".** No sugar detox, caffeine detox or "clean" weeks, in any language.
-- **≥2 "lost control" tags in 14 days** while on a sweets or fast-food goal pause the counting and offer the binge-eating screen (gaps S1 trigger).
+- **≥2 "lost control" tags in 14 days** while on a sweets or fast-food goal pause the counting and offer the binge-eating screen (gaps S1 trigger), with: "It sounds like eating sometimes feels out of control. That's common and treatable. A GP can help; we've paused counting for now."
 - **Hunger pre-check** runs before any urge tool (gaps S2).
 - **Over-precision signals** (re-editing counts, logging every bite) → soft check-in and re-screen (gaps S2).
 - **Falling intake or weight** while cutting sweets: the 0003 4.4 check-in fires as usual and the goal pauses with other deficit advice.
 - A reduction goal never sets a calorie target and never shows calories in numbers-off mode.
-- **Caffeine hidden in swaps.** Cola, iced tea and energy drinks contain caffeine. Cola → water lowers caffeine; cola → diet cola keeps it. If the person is on clozapine, lithium or fluvoxamine, or is pregnant, Nouri says so when a swap changes caffeine a lot.
+- **Caffeine hidden in swaps.** Cola, iced tea and energy drinks contain caffeine. Cola → water lowers caffeine; cola → diet cola keeps it. If the person is on clozapine, lithium, theophylline or fluvoxamine, is pregnant or breastfeeding, or is under 18, Nouri says so when a swap changes daily caffeine by ≥80 mg (about one cup) or ≥25%. In pregnancy and breastfeeding a swap that would take the total over 200 mg/day is not offered.
+- **Insulin and weight.** Any text or answer about skipping or cutting insulin to lose weight or to "make up" for sweets opens the 0003 4.4 check-in with a SCOFF re-screen ([101]; C). This tightens 0003 and is proposed as a new 4.4 trigger.
 
 ### Caffeine withdrawal headache: what Nouri says
 - Ordinary withdrawal: headache, tiredness, low mood, poor concentration, starting 12–24 h after the last dose, peaking around day 1–2, lasting 2–9 days [1]. "Many people get a headache or feel tired for a few days; for most it is mild." Nouri does not quote one percentage (the lab and survey figures differ [1, 3]).
 - Advice: "hold this step" or go back one step; slower steps; cut afternoon caffeine first.
 - Nouri never names a painkiller (0003 part 3). It may say: "If you usually take a pain reliever, check whether it contains caffeine" (no source opened; C).
-- **Red flags are never explained as withdrawal:** a sudden severe ("worst ever") headache, or headache with fever, stiff neck, confusion, weakness or vision loss, or one lasting beyond about 10 days → 0003 part 2 urgency levels. (Standard clinical teaching; no source opened in this session; C.)
+- **Red flags are never explained as withdrawal.** They are checked first, as fixed rules (0003 part 2), before any withdrawal message. Source: the SNNOOP10 list (Do 2019 [108], review, abstract; grade C for accuracy, since "the lack of prospective epidemiologic studies on red flags ... leave many questions unanswered"). NICE CKS headache red flags and ICHD-3 8.3.1 (caffeine-withdrawal headache) must be opened before release (hosts blocked 2026-12-16).
+  - **Level 3 (112):** sudden severe headache that peaks within about a minute ("worst ever"); headache with fever and a stiff neck or a rash; with confusion, drowsiness, fainting or a seizure; with new weakness, numbness, slurred speech, double or lost vision; after a head injury.
+  - **Level 2 (see a doctor soon; same day if pregnant):** any new or severe headache in pregnancy or the 6 weeks after birth (also visual changes, swelling of face or hands, pain under the ribs: "call your midwife or doctor today"); headache brought on by coughing, sneezing, straining or exercise, or worse lying down or standing; a headache that gets worse day by day; new headache at 50 or over; headache with a history of cancer or a weakened immune system; a painful red eye with headache; a severe headache on an MAO inhibitor.
+  - **Level 1 (talk to your GP):** a headache still there more than 7 days after the last caffeine step (withdrawal lasts 2–9 days [1]); pain relievers needed on most days.
+  - These rows are proposed as additions to 0003 part 2 (they only add triggers), with "Source and grade" as in 2.1. **The caffeine goal does not ship before these rules** (0003 part 2.3).
 
 ---
 
@@ -417,12 +471,12 @@ The 0003 gate (part 4) and the vulnerable-group rules (part 5) **override every 
 | **Pushing water-only at once on regular diet-drink drinkers** | Less weight loss than keeping diet drinks [25, 26]; smaller drop in hunger at 12 weeks [25] | C (one industry-linked trial) |
 | **Labelling the person** ("sugar addict", "coffee addict", "junk-food junkie") | Raises self-diagnosis and outward blame [89]; stigmatising labels raise blame and avoidance [87, 88]; contested science (addiction.md §1.8); DSM-5 caffeine use disorder is a research condition [6] | B/C |
 | **Streaks that reset** ("12 days sugar-free") | AVE and broken-streak disengagement (04 [19]; 01 [64]) | B/C |
-| **Comparing with others** ("you drink more coffee than 80% of people") | No main effect in an alcohol app (addiction.md [X9]); shame | B, adjacent |
+| **Comparing with others** ("you drink more coffee than 80% of people") | No main effect in an alcohol app (addiction.md [X9]); shame is a design judgement, not sourced | C (one null adjacent trial) |
 | **Compensation advice** ("skip dinner after that burger", "burn it off") | Compensatory behaviour is an eating-disorder behaviour (04 S3; 0003 part 4) | C (consensus) |
 | **Several reduction goals at once** | Each is a cap; ≥4 rules triggers review (gaps S2); logging decays (03 [14]) | C |
 | **Relying on willpower** | Ego depletion failed replication (03 [86], [93]); cue-driven behaviour needs cue and setting changes [84] | B |
 | **Menu calorie labels as the main fast-food lever** | −47 kcal/meal, low certainty [55]; null in a fast-food menu RCT [72] | C |
-| **Value and upsized deals** | Apps push combos and volume deals for unhealthy items [57]. No trial shows that avoiding them cuts intake: in a virtual RCT, proportional pricing (removing the value discount) *raised* fast-food calories ordered (+51 kcal) [56], and value pricing made no difference in a fast-food menu RCT [72] | C ("skip the combo" is a design choice, not evidence-based) |
+| **Value and upsized deals** | Apps push combos and volume deals for unhealthy items [57]. No trial shows that avoiding them cuts intake: in a virtual RCT, proportional pricing (removing the value discount) *raised* fast-food calories ordered (+51 kcal) [56], and value pricing made no difference in a fast-food menu RCT [72] | C ("skip the combo" was dropped from the "better order" card for this reason) |
 | **Insisting on either cold turkey or gradual** | Neither is better on average (smoking [85]); person's choice | B, adjacent |
 | **Money-based contingencies** | Used only in the n = 3 caffeine study [7]; Nouri has no money features. The larger caffeine RCTs worked without them [4, 5] | C |
 
@@ -430,10 +484,10 @@ The 0003 gate (part 4) and the vulnerable-group rules (part 5) **override every 
 
 ## Measures (how Nouri would know if it's working)
 
-**Primary behaviour outcome (per person, per goal).** Weekly count vs baseline: sweet drinks or sweet moments per week, cups per week (and mg when numbers are on), fast-food occasions per week. "Working" = at or under the goal in 3 of the last 4 weeks (C).
+**Primary behaviour outcome (per person, per goal).** Weekly count vs baseline: sweet drinks or sweet moments per week, cups per week (and mg when numbers are on), fast-food occasions per week. "Working" = the S2 advance rule is met (at least 3 weeks on the step and the current goal met in 3 of the last 4 weeks) (C).
 
 **Process.**
-- Share of people who reach their first step by week 4. Fast food: if fewer than half reach "one fewer" by week 4, make "better order" the default first step (C).
+- Whether each person reaches their first step by week 4. Fast food: if this person has not met "one fewer" by week 4, offer "better order when you go" as the next step (C; with about 5 users, no share-based rule is usable, 0012 §4).
 - Logging days per week; drop-off of the counter.
 - Plan completion (if-then plan done / cue occasions); "hold this step" use per caffeine step.
 - Withdrawal check-in answers (fine / a bit / hard) by step size and by mg level (above or below 100 mg/day).
@@ -446,21 +500,22 @@ The 0003 gate (part 4) and the vulnerable-group rules (part 5) **override every 
 - Binge-eating screen positives, SCOFF re-screen triggers and 4.4 alerts in the 12 weeks after starting a goal vs before.
 - "Lost control" tags per 14 days.
 - Restriction-risk count (gaps S2).
-- Share reporting guilt after the weekly review (1 item; >10% frequent guilt → content review, 03 Measures).
+- Guilt after the weekly review (1 item): any single report triggers a content review for that user and a wording check (0012 §4; this replaces 03's "above 10%").
 - Any headache red-flag routes during a caffeine taper.
+- Any logged low during a sweet-drink goal on insulin or a sulfonylurea.
 
 ---
 
 ## Experiments Nouri could run on itself
 
-All are opt-in with research consent, change only harmless things (timing, wording, order, step size), never a safety rule (0012 row 9), have stop rules if safety measures worsen, and show results to the person.
+All are opt-in with research consent, change only harmless things (timing, wording, order, step size), never a safety rule (0012 row 9), have stop rules if safety measures worsen, and show results to the person. **Every experiment excludes:** under 18; pregnancy or breastfeeding; clozapine, lithium, theophylline or an MAO inhibitor; any eating-disorder gate that is not negative (definition in the safety section). With about 5 users (0012 §4), between-person A/B tests have no power: experiments 1, 3 and 6 run only if the user base grows past about 100 per arm; otherwise they are not run. Experiments 2, 4 and 5 are within-person.
 
-1. **Caffeine step size A/B** (between people, negative gates, no clozapine or lithium): "one cup a week" vs "a quarter of the start a week". Outcomes: "hard" withdrawal check-ins, hold-step use, mg at week 6 and week 20. Based on [2, 4, 5].
-2. **Taper order A/B:** afternoon-first vs morning-first. Outcomes: self-rated sleep, withdrawal check-ins, completion.
-3. **Fast-food first step A/B:** "one fewer a week" vs "better order when you go" as the default first step. Outcomes: occasions per week at week 8, goal kept at 12 weeks. Based on [48, 54].
+1. **Caffeine step size A/B** (between people; only past ~100 per arm): "one cup a week" vs "a quarter of the start a week". Outcomes: "hard" withdrawal check-ins, hold-step use, mg at week 6 and week 20. Based on [2, 4, 5].
+2. **Taper order** (within person, randomised order of the next two steps): afternoon-first vs morning-first. Outcomes: self-rated sleep, withdrawal check-ins, completion.
+3. **Fast-food first step A/B** (only past ~100 per arm): "one fewer a week" vs "better order when you go" as the default first step. Outcomes: occasions per week at week 8, goal kept at 12 weeks. Based on [48, 54].
 4. **Cue reminder MRT** (within person): before the person's own high-risk slot, randomise reminder vs no reminder. Proximal outcome: plan done in the next 3 hours. Based on 03 Experiments 1 and 4.
 5. **n-of-1 afternoon caffeine and sleep** (ABAB, 4 weeks): afternoon coffee vs afternoon decaf in alternating weeks; outcome self-rated sleep (1–5). Shown as a personal report; not blinded; not a medical claim.
-6. **Swap list order** (sweet drinks): diet drink listed as a step vs not listed. Outcomes: sweet drinks per week at week 8, share choosing water. Adults with negative gates only.
+6. **Swap list order** (sweet drinks; only past ~100 per arm): diet drink listed as a step vs not listed. Outcomes: sweet drinks per week at week 8, share choosing water. Adults with negative gates only.
 
 ---
 
@@ -472,10 +527,18 @@ All are opt-in with research consent, change only harmless things (timing, wordi
 - **EU Regulation 1169/2011 Annex III 4.1**: opened in the fact-check (EUR-Lex HTML, 2026-12-16): >150 mg/L, coffee- and tea-based drinks excluded, "High caffeine content. Not recommended for children or pregnant or breast-feeding women", content in mg per 100 ml. Still unverified: a 2026 Council text that reportedly rewords the coffee and tea exclusion (snippet only).
 - **Caffeine in instant coffee and green tea:** no primary or official source opened. Fitt 2013 [19] built UK values for NDNS but its tables were not opened. Needs a food-composition source (0006) before Nouri shows mg for them.
 - **Mester 1995** [14] (lithium): title only, no abstract.
-- **Headache red-flag list** and **"many headache tablets contain caffeine"**: standard clinical knowledge, no source opened.
+- **Headache red-flag list:** SNNOOP10 abstract opened (PMID 30587518) [108]; NICE CKS headache red flags and ICHD-3 8.3.1 not opened (hosts blocked 2026-12-16). The level given to each flag is a Nouri choice (C) and must be added to 0003 part 2 before the caffeine goal ships.
+- **"Many headache tablets contain caffeine"** and caffeine-containing pain relievers with medication-overuse headache: no source opened.
+- **Binge-eating screen:** not built; BEDS-7 licence (Shire, now Takeda) and a Romanian version not checked [100].
+- **Romanian energy-drink sales ban for under-18s** (Parliament vote reported 20 February 2024): law number, promulgation and date in force not verified; the Romanian product definition is from a news summary only. Not mentioned in-app until verified.
+- **Verster 2018** [98] (alcohol mixed with energy drinks): funding not checked; this group has had industry links.
+- **Swanson 1997** [103] measured caffeine in saliva or sputum, not plasma; "roughly double" is from the abstract.
+- **Insulin or sulfonylurea and cutting sweet drinks:** no source opened for the size of the effect on lows (C).
+- **MAO inhibitors and caffeine** [106, 107]: titles only (no abstracts).
+- **Lithium SmPC** (medicines.org.uk): not opened (host blocked).
 - **Whether decaf affects levothyroxine absorption:** not found.
 - **Caffeine withdrawal in pregnancy:** not researched.
-- **Other caffeine interactions** (oral contraceptives, cimetidine, other CYP1A2 inhibitors or inducers, ADHD stimulants, area 11 J4): not researched here.
+- **Other caffeine interactions** (oral contraceptives, cimetidine, CYP1A2 inhibitors other than fluvoxamine and ciprofloxacin): not researched here. Smoking cessation [103, 104], theophylline [105], MAO inhibitors [106, 107] and ADHD stimulants (area 11 J4, not graded) were added in the second pass.
 - **James JE** caffeine-reduction work and the Bernstein adolescent caffeine study: not found or not opened.
 - **WHO 2015 sugars guideline** and **WHO 2023 sweeteners guideline** documents: hosts blocked. The news releases and the WHO eLENA page were opened; the exact bracketed strength labels and the guideline sentence "WHO suggests that non-sugar sweeteners not be used…" are from search snippets.
 - **Rogers 2016** (Int J Obes 40:381–394, doi 10.1038/ijo.2015.177; low-energy sweeteners vs sugar, −1.35 kg): search snippet only; PMID not retrieved; not used.
@@ -487,7 +550,7 @@ All are opt-in with research consent, change only harmless things (timing, wordi
 - **Rydell 2008** [49] sample size (≈594) is inferred from the companion trial [72], whose abstract gives 594; the Rydell abstract does not state n.
 - **Appetite suppression** as a reason for caffeine or diet-drink use in eating disorders: plausible and clinically common, no source opened. The "ask why" rule is C.
 - **No trial found** of: gradual vs abrupt self-directed sugar or sugary-drink reduction in adults; self-monitoring alone for sugary drinks; decaf substitution; taper speeds for caffeine; "reduce by one" step sizes or weekly vs daily targets; habit reversal for sweets, coffee or fast food; muting delivery-app notifications; "money saved" feedback for fast food.
-- **Romanian data:** takeaway frequency, sugary-drink intake, share wanting to cut down; free-sugar content of Romanian drinks (e.g. a 330 mL can of cola) must come from the food database (0006).
+- **Romanian data:** takeaway frequency, sugary-drink intake, share wanting to cut down (only a 16–25-year-old convenience sample with "perceived addiction" was found [99]); free-sugar content of Romanian drinks (e.g. a 330 mL can of cola) must come from the food database (0006).
 - **Habit discontinuity** (Verplanken & Roy 2016) and the **TIPPME typology** (Hollands 2017): not opened; not used.
 
 ---
@@ -571,6 +634,22 @@ Exact sentences from the sources, as copied by the researchers on 2026-12-16, so
 | [90] | Addiction frame and stigma | "the food-addiction model produced less stigma, less blame, and lower perceived psychopathology attributed to the target" | Abstract |
 | [91] | ED risk in weight programmes | "Four studies reported eating disorder symptoms, not present at baseline, in a subset of participants (0%-6.5%)" | Abstract |
 | [93] | MI | "The overall effect showed a statistically significant, modest advantage for MI: Odd ratio=1.55 (CI: 1.40-1.71)"; "MI was not particularly effective with eating disorder or self-care behaviors" | Abstract |
+| [95] | Energy drinks in young people | "ED consumption by children and young people is associated with numerous adverse physical and mental health outcomes"; "The precautionary principle should be considered in regulatory policy and restriction of ED sales to this population." | Abstract |
+| [96] | Energy drinks, insomnia, alcohol | "insomnia (OR, 5.02; 95% CI, 1.72-14.63)"; "The authors recommend that individuals avoid frequent energy drink consumption (5-7 energy drinks/week) and avoid co-consumption with alcohol" | Abstract |
+| [97] | AmED prevalence | "An overall prevalence rate of 37% was estimated for AmEDs use in undergraduates" | Abstract |
+| [98] | AmED and intoxication | "mixing alcohol with energy drink does not affect subjective intoxication and seems unlikely to increase total alcohol consumption" | Abstract |
+| [99] | Romanian young people | "a perceived addiction to the consumption of certain products: coffee (50.48%), fried potatoes (38.9%), hamburgers (37.05%), shawarma (31.65%), and snacks (30.08%)" | Abstract |
+| [100] | BEDS-7 accuracy | "Seven BEDS items (BEDS-7) yielded 100% sensitivity and 38.7% specificity." | Abstract |
+| [101] | Type 1 diabetes and eating disorders | "T1DM was associated with increased risk of ED compared with nondiabetic individuals (RR = 2.47, 95% CI = 1.84-3.32"; "Prevalence of insulin omission/misuse was 10.3%" | Abstract |
+| [102] | ADA consensus | "Replace sugar-sweetened beverages (SSBs) with water as often as possible."; "Using sugar substitutes does not make an unhealthy choice healthy; rather, it makes such a choice less unhealthy." | Full text (PMC) |
+| [103] | Smoking cessation and caffeine | "Continuous caffeine consumption with smoking cessation has been associated with more than doubled caffeine plasma levels"; "Three weeks after cessation, concentrations reached 203% of baseline for the caffeine user." | Abstract |
+| [104] | Smoking cessation and clearance | "caffeine clearance ... decreased significantly (P <.01), by 36.1% (30.9%-42.2%)" | Abstract |
+| [105] | Theophylline | "Theophylline clearance is decreased by concomitant use of erythromycin, cimetidine, high-dose allopurinol, oral contraceptives, and caffeine." | Abstract |
+| [108] | Headache red flags | "(11) pregnancy or puerperium"; "(8) precipitated by sneezing, coughing, or exercise"; "The lack of prospective epidemiologic studies on red flags ... leave many questions unanswered" | Abstract |
+| [109] | Pre-eclampsia signs | "persistent signs of imminent eclampsia (headache or visual disturbances), persistent epigastric pain" | English abstract |
+| [110] | Fluvoxamine | "the half-life increased from 5 to 31 h"; "intake of caffeine during fluvoxamine treatment may lead to caffeine intoxication" | Abstract |
+| [111] | Quinolones | "concomitant use of caffeine or theophylline with some quinolones may cause toxicity to the central nervous system" | Abstract |
+| [112] | Adolescents with type 1 diabetes | "disordered eating behaviour (39.3 and 32.5%; d = 0.52"; "Screening in clinics is recommended." | Abstract |
 
 ---
 
@@ -680,6 +759,26 @@ PubMed items give PMID and DOI. "Opened" says what was read on 2026-12-16. "(= 0
 93. Lundahl B, Moleni T, Burke BL, et al. Motivational interviewing in medical care settings: a systematic review and meta-analysis of randomized controlled trials. Patient Educ Couns. 2013;93(2):157–68. PMID 24001658. DOI 10.1016/j.pec.2013.07.012. Abstract.
 94. Hollands GJ, Shemilt I, Marteau TM, et al. Altering micro-environments to change population health behaviour: towards an evidence base for choice architecture interventions. BMC Public Health. 2013;13:1218. PMID 24359583. DOI 10.1186/1471-2458-13-1218. Abstract (conceptual; not used for a number).
 
+**Added in the second pass (2026-12-16; each PMID's metadata and abstract re-opened in PubMed by the editor)**
+95. Ajibo C, Van Griethuysen A, Visram S, Lake AA. Consumption of energy drinks by children and young people: a systematic review examining evidence of physical effects and consumer attitudes. Public Health. 2024;227:274–81. PMID 38228408. DOI 10.1016/j.puhe.2023.08.024. Abstract.
+96. Nadeem IM, Shanmugaraj A, Sakha S, Horner NS, Ayeni OR, Khan M. Energy drinks and their adverse health effects: a systematic review and meta-analysis. Sports Health. 2021;13(3):265–77. PMID 33211984. PMC8083152. DOI 10.1177/1941738120949181. Abstract.
+97. De Giorgi A, et al. Alcohol mixed with energy drinks (AmED) use among university students: a systematic review and meta-analysis. Nutrients. 2022;14(23):4985. PMID 36501015. PMC9737502. DOI 10.3390/nu14234985. Abstract.
+98. Verster JC, Benson S, Johnson SJ, Alford C, Godefroy SB, Scholey A. Alcohol mixed with energy drink (AMED): a critical review and meta-analysis. Hum Psychopharmacol. 2018;33(2):e2650. PMID 29417616. PMC5901036. DOI 10.1002/hup.2650. Abstract (funding not checked).
+99. Mititelu M, et al. Evaluation of the consumption of junk food products and lifestyle among teenagers and young population from Romania. Nutrients. 2024;16(11):1769. PMID 38892702. PMC11174916. DOI 10.3390/nu16111769. Abstract.
+100. Herman BK, Deal LS, DiBenedetti DB, Nelson L, Fehnel SE, Brown TM. Development of the 7-item Binge-Eating Disorder Screener (BEDS-7). Prim Care Companion CNS Disord. 2016;18(2). PMID 27486542. PMC4956427. DOI 10.4088/PCC.15m01896. Abstract (Shire-developed).
+101. Dean YE, et al. Association between type 1 diabetes mellitus and eating disorders: a systematic review and meta-analysis. Endocrinol Diabetes Metab. 2024;7(3):e473. PMID 38597269. PMC11005101. DOI 10.1002/edm2.473. Abstract.
+102. Evert AB, et al. Nutrition therapy for adults with diabetes or prediabetes: a consensus report. Diabetes Care. 2019;42(5):731–54. PMID 31000505. PMC7011201. DOI 10.2337/dci19-0014. Full text (PMC; no abstract in PubMed).
+103. Swanson JA, Lee JW, Hopp JW, Berk LS. The impact of caffeine use on tobacco cessation and withdrawal. Addict Behav. 1997;22(1):55–68. PMID 9022872. DOI 10.1016/s0306-4603(96)00023-8. Abstract.
+104. Faber MS, Fuhr U. Time response of cytochrome P450 1A2 activity on cessation of heavy smoking. Clin Pharmacol Ther. 2004;76(2):178–84. PMID 15289794. DOI 10.1016/j.clpt.2004.04.003. Abstract.
+105. Bukowskyj M, Nakatsu K, Munt PW. Theophylline reassessed. Ann Intern Med. 1984;101(1):63–73. PMID 6145380. DOI 10.7326/0003-4819-101-1-63. Abstract.
+106. Pakes GE. Phenelzine-cola headache. Am J Hosp Pharm. 1979;36(6):736. PMID 463881. No DOI in PubMed. Title only.
+107. van der Hoeven N, Visser I, Schene A, van den Born BJ. Severe hypertension related to caffeinated coffee and tranylcypromine: a case report. Ann Intern Med. 2014;160(9):657–8. PMID 24798537. DOI 10.7326/L14-5009-8. Title only.
+108. Do TP, et al. Red and orange flags for secondary headaches in clinical practice: SNNOOP10 list. Neurology. 2019;92(3):134–44. PMID 30587518. PMC6340385. DOI 10.1212/WNL.0000000000006697. Abstract.
+109. Haddad B, et al. [Criteria of pregnancy termination in women with preeclampsia] (French CNGOF/SFAR guideline). Ann Fr Anesth Reanim. 2010;29(4):e59–68. PMID 20347561. DOI 10.1016/j.annfar.2010.02.019. English abstract.
+110. Jeppesen U, Loft S, Poulsen HE, Brøsen K. A fluvoxamine-caffeine interaction study. Pharmacogenetics. 1996;6(3):213–22. PMID 8807660. DOI 10.1097/00008571-199606000-00003. Abstract.
+111. Walker RC, Wright AJ. The fluoroquinolones. Mayo Clin Proc. 1991;66(12):1249–59. PMID 1749294. DOI 10.1016/s0025-6196(12)62477-x. Abstract.
+112. Young V, et al. Eating problems in adolescents with type 1 diabetes: a systematic review with meta-analysis. Diabet Med. 2013;30(2):189–98. PMID 22913589. DOI 10.1111/j.1464-5491.2012.03771.x. Abstract.
+
 **Existing repo sources used, not redone:** 03 [7], [14], [15]–[23], [38], [39], [41]–[44], [49], [50], [55], [56], [58], [67], [68], [86], [93]; 04 [19], [22], [57]–[62], [88]; 01 [64]; 02 [51]; addiction.md [X9], [X10], [X18], [X24]; gaps S1, S2, S4, S10, [G54]; area 01 R13, R14, R18–R20 ([43], [45], [46], [75]); area 05 A9; area 06 A12, A21 ([47]); area 11 K3 ([M27], [M30], Leponex RCP); decisions 0003, 0008, 0012, 0013, 0015.
 
 ---
@@ -771,7 +870,7 @@ PubMed items give PMID and DOI. "Opened" says what was read on 2026-12-16. "(= 0
 | [92] Stice 2002 | Dieting has "contradictory support" as a risk factor | "or have received contradictory support (e.g.. dieting)" | CONFIRMED | B |
 | [93] Lundahl 2013 | OR 1.55, 48 RCTs; not effective for ED or self-care | Quotes match | CONFIRMED; grade CORRECTED A → B (adjacent) | B, adjacent |
 | [94] Hollands 2013 | Conceptual only | Abstract matches | CONFIRMED | n/a |
-| Example taper | 360 → 280 → 200 → 155 → 120 → 75 → 40 mg | Arithmetic checked with 90 mg filter, 45 mg half-caf, 10 mg decaf; no weekly step above a quarter of the start (90 mg); the step below 100 mg/day is smaller | CONFIRMED | C |
+| Example taper | 360 → 280 → 200 → 155 → 120 → 75 → 40 mg | Arithmetic checked with 90 mg filter, 45 mg half-caf, 10 mg decaf; no weekly step above a quarter of the start (90 mg); the step below 100 mg/day is smaller | CONFIRMED (sums only; **replaced in the second pass**: step rules not followed and half-caf is 50 mg; new table 360 → 280 → 200 → 120 → 80 → 40, step rules checked) | C |
 | Area 01 R13, R14, R18–R20 | Sugars targets, sweetener wording, 400 mg (B), pregnancy 200 mg (A), coffee ≥8.8 h before bed | Rows say the same | CONFIRMED | as cited |
 | Area 06 A21 | Fluvoxamine: caffeine half-life 5 → 31 h; cut caffeine | "half-life rose from 5 to 31 h"; "reduce coffee, energy drinks and caffeine pills" | CONFIRMED | B |
 | Area 06 A12 | "Tablet at least 30 minutes before breakfast and coffee" | A12: empty stomach ≥30 min before breakfast, and "keep high-fibre/soy foods and coffee well apart" (3–4 h spacing advised by a review; coffee grade C) | CORRECTED (coffee kept well apart) | B/C |
@@ -782,8 +881,63 @@ PubMed items give PMID and DOI. "Opened" says what was read on 2026-12-16. "(= 0
 | 03, 04, 01, 02 reference numbers | 03 [7], [14]–[23], [38]–[44], [49], [50], [58], [67], [68], [86], [93]; 04 [19], [22], [57]–[62], [88]; 01 [64]; 02 [51] | Each number points to the paper the text describes | CONFIRMED | as cited |
 | Headache red flags; caffeine in pain relievers; instant coffee and green tea values; withdrawal in pregnancy | Labelled as no source opened | Still no source; labels are correct and the rules are C | NOT OPENED | C |
 
-**Safety note.** The safety content matches 0003, area 11 K3, area 06 A21 and area 01 R18–R20, and only tightens them. One suggestion, not made here because it would add a rule to 0003: someone on lithium who cuts caffeine and gets worse shaking, confusion or unsteadiness could be routed to the existing 0003 part 2.1 lithium red flag ([15] describes tremor worsening after coffee was stopped).
+**Safety note.** The safety content matches 0003, area 11 K3, area 06 A21 and area 01 R18–R20, and only tightens them. One suggestion, not made here because it would add a rule to 0003 (made in the second pass as a proposed 0003 2.1 trigger, safety M7): someone on lithium who cuts caffeine and gets worse shaking, confusion or unsteadiness could be routed to the existing 0003 part 2.1 lithium red flag ([15] describes tremor worsening after coffee was stopped).
 
 **Verdict counts** (91 rows above): CONFIRMED 72, CORRECTED 14, UNSUPPORTED 2, NOT OPENED 3. Rows are counted by their first verdict; five CONFIRMED rows also carry a corrected grade or wording ([28], [35], [73], [93], and [12] sample added).
 
-**Overall verdict: sound after fixes.** No fabricated reference was found: every PMID, DOI, title and first author matches PubMed. The errors were one wrong study count ([27]: 12 RCTs, not 17), findings carried beyond their source ([33] intensity, [34] cohorts, [25]/[26] hunger timing, [6] "review" and "case reports", [39] comparator, [64]–[67] trial types), one citation that supported the opposite of its row ([56] value pricing), weekly-step and jitteriness claims put on [5] without support, and five adjacent-evidence grades given as A (now B).
+**First-pass verdict: sound after fixes.** No fabricated reference was found: every PMID, DOI, title and first author matches PubMed. The errors were one wrong study count ([27]: 12 RCTs, not 17), findings carried beyond their source ([33] intensity, [34] cohorts, [25]/[26] hunger timing, [6] "review" and "case reports", [39] comparator, [64]–[67] trial types), one citation that supported the opposite of its row ([56] value pricing), weekly-step and jitteriness claims put on [5] without support, and five adjacent-evidence grades given as A (now B).
+
+### Second pass (2026-12-16): completeness and safety
+
+Two independent reviewers who did not write this file: a completeness critic (findings A1–A8, B1–B10, C1–C5, D) and a safety verifier (H1–H3, M1–M9, L1–L6). The editor checked each finding against its source or repo file before applying it: every new PMID's metadata and abstract was re-opened in PubMed ([95]–[112]); [102] full text was opened in PMC and the three quoted sentences found; repo claims were checked in 0003 (parts 2, 2.1, 2.3, 4.1, 4.4, 5, 7), 0012 §1, §4, §5, `gates.dart`, `habit_state.dart`, `profile.dart`, `scoff.dart`, addiction.md §1.8 and its "Some foods are hard to stop" row, gaps S1/S2, area 01 inputs table and line on breastfeeding, area 06 A14, area 08 and area 11 J4, K3, K4. All applied fixes are in the text above. Nothing applied loosens 0003; items proposed as new 0003 triggers (headache red flags, lithium during a caffeine change, insulin omission) are marked "proposed" and need the 0003 record updated before the rule they support ships.
+
+| Finding | What | Outcome | Why |
+|---|---|---|---|
+| A1 | Example taper broke its own step rules; half-caf is 50 mg | Applied | Checked the arithmetic: weeks 3–4 used half steps no rule allowed. Step algorithm and new table (360 → 280 → 200 → 120 → 80 → 40); first-pass row updated |
+| A2 | Sweets step reached 0 at low baselines; S1 example inconsistent | Applied | "One less a day" from 1 a day is a 100% cut. Quarter-step clamp, goal never 0, example 21 → 16 |
+| A3 | Advance timing contradicted itself | Applied in part | One advance/ease rule for sweets and fast food. Not applied to caffeine: its weekly schedule follows the tested manual [4] and has "hold this step" |
+| A4 | Withdrawal "within a week" vs 2–9 days | Applied | [1] says 2–9 days |
+| A5 | "Numbers off" undefined for counts | Applied | Counts of occasions shown; mg, g, kcal, money hidden; no counts where a counted goal is barred |
+| A6.1 | Quiet hours fixed at 22:00–07:00 | Applied | 0012 §1: movable, follow sleep for shift workers |
+| A6.2 | Separate 6-month monthly push | Applied | 0012 §4 already has the monthly review; 0012 principle 10 |
+| A6.3 | 10% guilt and "fewer than half" thresholds | Applied | 0012 §4: single report triggers review; per-person rule for fast food |
+| A7 / M1 | Lock-screen example named a dish and coffee | Applied | 0012 §5: no foods on the lock screen |
+| A8 | Between-person A/B tests with about 5 users | Applied | Experiments 1, 3, 6 only past ~100 per arm; "working" uses the S2 rule |
+| B1 | No rule for reaching the end goal | Applied in part | Added. Rejected "no longer counts toward the restriction-risk metric": that would loosen a gaps S2 safety metric while counting continues |
+| B2 | Binge-eating screen not built | Applied in part | Verified by grep (only SCOFF and `Condition.bingeEating`). Applied: self-report/history/SCOFF = positive branch, "lost control" chip ships with the goal, no urge button before the hunger pre-check, BEDS-7 specificity noted. Rejected: (a) running the goals in "declined form" until a screen exists, because L5 and 0003 2.3 are stricter; (b) "a positive BEDS-7 does not by itself remove counting", because it loosens this file's gate; left to the decision that picks the instrument |
+| B3 | One goal or two; what counts | Applied | Two goals, one active; definitions. The `sweet` food tag is marked as not yet defined in 0006 (critic implied it exists) |
+| B4 | Energy drinks: can size, adolescents, alcohol, Romanian ban | Applied in part | Applied with [95]–[99]. The in-app line "can't be sold to them in Romania" was not used, because the law is unverified |
+| B5 / M3 | Diabetes: type 1 ED risk, ADA advice, lows when cutting | Applied | [101], [102], [112] checked; Evert graded as consensus, not A |
+| B6 | Orthodox fasting | Applied in part | Hold steps in fasts, *de post* swaps, feast pre-fill, celebration-week rule. Rejected "fast days not counted in the restriction-risk metric": loosens a safety metric; 0003 4.4's fasting watch stays |
+| B7.1 | Smoking cessation raises caffeine | Applied | [103], [104] checked. Corrected the area 11 rule reference: the smoking-change rule is K4, not K3; [103] measured saliva/sputum |
+| B7.2–B7.6 | Under-18 weight default, cups-only taper, caffeine tablets, after-lunch cut-off, "a lot" threshold, pregnancy swap block | Applied | Under-18 taper is cups only with 0012's under-18 limits; no deficit involved, so 0003 part 5 is not loosened |
+| B7.7 / M7 | Lithium symptoms during a caffeine change | Applied | [15] checked; 0003 2.1 row only covers vomiting or diarrhoea; proposed as a 0003 2.1 trigger |
+| B7.8 | Breastfeeding 200 mg source | Applied | Area 01 line on EFSA breastfeeding checked |
+| B7.9 / L1 | Trying to conceive | Applied | Area 01 inputs table; `Pregnancy.tryingToConceive` exists; information only |
+| B8 | ED-positive caffeine "ask why" undefined | Applied | Single-choice question defined |
+| B9 | Regular-eating anchors missing | Applied | addiction.md row says so |
+| B10 | One-habit app vs 1–2 plans | Applied | `habit_state.dart` "One at a time" confirmed |
+| C1 | Summary hid the missing screen | Applied | — |
+| C2 | "Comparing with others" graded B | Applied | One null adjacent trial; regraded C |
+| C3 | Romanian data | Applied | [99] checked; reported as a self-label in a convenience sample |
+| C4 | "Skip the combo" against the evidence | Applied | [56]; dropped from the card |
+| C5 | Fast-food note should admit the null trial | Applied | [48] |
+| D | Unverified additions | Applied | Added to Unverified |
+| H1 | Headache red flags unsourced and unrouted | Applied | SNNOOP10 [108] checked; levels assigned; "beyond 10 days" replaced by 7 days after the last step; progressive headache set to level 2 (SNNOOP10 item 10), not 1/2 as proposed; the caffeine goal waits for the 0003 rows |
+| H2 | Pregnancy headache explained as withdrawal | Applied | [108] item 11, [109] checked |
+| H3 | "Rather not say" and untaken SCOFF missing | Applied | `gates.dart` confirmed; definition of a negative gate and a new row |
+| M2 | Fluid limits and older adults | Applied | Area 08 rule and 0003 part 5 hydration confirmed |
+| M4 | Strictest row wins | Applied | Leponex RCP via area 11 K3; 0003 part 7 |
+| M5 | MAO inhibitors and theophylline | Applied | [105] abstract; [106], [107] titles only; 0003 part 3 tyramine rule confirmed |
+| M6 | ADHD stimulants | Applied | Area 11 J4 and 0003 4.4(a) confirmed; `Condition.adhd` exists |
+| M8 | Loss-of-control words not routed | Applied | addiction.md §1.8 "must route the behaviour" |
+| M9 | Experiments could change caffeine in risk groups | Applied | Exclusion line for every experiment |
+| L2 | Caffeine-in-swaps list; BMI < 18.5 | Applied | 0003 part 4.2 no deficit |
+| L3 | Weight wording to everyone | Applied | 0003 part 5 ("never weight" for under-18s) |
+| L4 | No red-flag option in the check-in | Applied | "Very bad or unusual" option |
+| L5 | Goals ship before the screen | Applied | 0003 part 2.3 |
+| L6 | Swaps must pass medicine timing | Applied | Area 06 A14 "water only (not mineral water)" confirmed |
+
+Rejected outright: none. Rejected in part: A3 (caffeine), B1 (metric exemption), B2 (interim declined form; BEDS-7 relaxation), B4 (unverified law in-app), B6 (metric exemption). Each partial rejection keeps the stricter rule.
+
+**Overall verdict: sound after fixes (two passes).** The first pass found no fabricated reference and fixed source errors. The second pass fixed internal inconsistencies (taper table, sweets step, advance timing, withdrawal duration, reminder rules against 0012), filled missing rules (end goal, two sugar goals, energy drinks, diabetes, fasting, smoking, theophylline, MAOIs, ADHD, fluid limits, older adults), closed safety gaps ("rather not say" and untaken SCOFF, pregnancy headache, sourced headache red flags) and added references [95]–[112], all checked in PubMed. Before build: the binge-eating screen must exist in both languages, and the headache, lithium and insulin-omission triggers must be added to 0003.
