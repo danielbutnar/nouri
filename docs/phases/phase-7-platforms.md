@@ -6,7 +6,7 @@ Branch `claude/phase-7-platforms`. Direction: 0002 "Platforms" (Daniel, 2026-12-
 | # | Criterion | Status |
 |---|---|---|
 | 1 | Web: phone layout unchanged; tablet and desktop get a proper layout in design A's style | Done. Goldens at 390x844, 768x1024 and 1440x900; browser check at 9 sizes |
-| 2 | Native builds: Android APK, Windows, Linux, macOS (unsigned), built by a separate workflow and uploaded as artifacts | Done. All four build and start on GitHub's runners (run 49907566899). That run predates the last review round: `NouriBootReceiver`, the status-bar icon and the Windows runtime DLL step are not yet built by CI (see blind spots) |
+| 2 | Native builds: Android APK, Windows, Linux, macOS (unsigned), built by a separate workflow and uploaded as artifacts | Done. All four build and start on GitHub's runners, including this round's `NouriBootReceiver`, status-bar icon, plugin-version guard and Windows runtime DLLs (run 49919404784 at 183509f; CI run 49919404947 green) |
 | 3 | Attach builds to a GitHub Release with the workflow's own token | Written, not yet run. It only runs on `main` and on `v*` tags (see blind spots) |
 | 4 | Storage and notifications per platform, behind the existing interfaces; Health Connect as a stub | Done. Storage round-trip checked on Linux; notification logic covered by tests; Health Connect interface only |
 | 5 | Format, analyze, engine and app tests, and the web walk all pass | Done: 452 app tests, 294 engine tests, walk of 76 steps with no console errors at phone, tablet (810x1080) and desktop (1280x720) sizes |
@@ -106,7 +106,7 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
   - Tab reaches the navigation
   - resizing keeps the page
   - Romanian labels
-- CI on the merged branch: success. Native builds: all four succeed (run 49907566899).
+- CI on the merged branch: success. Native builds: all four succeed (run 49907566899, then run 49919404784 after the second round). The Android job confirms `NouriBootReceiver` in the APK manifest and plugin 23.2.0; the Windows zip carries `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll`, and `nouri.exe` was still running after 20 s.
 - **Independent review:** one review agent per slice, frame and delivery. It found 13 real defects; all are fixed and each has a test.
   - Frame: navigation invisible to screen readers, unreachable by keyboard, overflowing short windows, shown on setup's food pages, label only in English.
   - Delivery: delete-all left notifications scheduled for up to 31 days, Linux timers were never cancelled, overlapping syncs after a rebuild, a refused permission or a stale prompt counted as ignored, taps were not counted as answers, no TTL off Android, one failed schedule stopped the rest.
@@ -133,7 +133,7 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
   - Never seen running: the permission dialog, a notification arriving, Doze delaying an inexact alarm, a tap opening Today, reboot rescheduling, and time-zone or daylight-saving moves.
   - CI proves only that each build compiles and that its process is still alive after 20 seconds.
 - **The Linux notification popup itself:** the container has no notification daemon. Scheduling and storage were checked, but a popup was not.
-- **This round's native changes are not compiled yet:** `NouriBootReceiver.java` (checked with `javac` against stubs only), the vector icon and `keep.xml` (whether the path data parses and the icon survives shrinking), the Windows runtime DLL step, the `cancel-in-progress` expression and the release job's `--clobber` fallback. The next Native builds run is their first real check. The iOS `AppDelegate.swift` line has no build at all.
+- **This round's native changes compile but are unseen on devices:** Native builds run 49919404784 compiled `NouriBootReceiver.java`, the vector icon with `keep.xml`, and the Windows runtime DLL step. Still unproven: the receiver's behaviour after a real reboot, the icon in a real status bar, the zip on a clean PC, the `cancel-in-progress` expression on `main`, and the release job's `--clobber` fallback. The iOS `AppDelegate.swift` line has no build at all.
 - **The Windows zip on a clean PC:** the runner already has the VC++ runtime, so the smoke test cannot show whether the copied DLLs are enough. Never tried on a PC without the redistributable.
 - **macOS notifications from an ad-hoc signed app:** whether macOS shows the permission prompt and delivers notifications for an app that is not signed with a developer ID was not checked (no Mac).
 - **The Android status-bar icon:** the Android CI job builds and inspects the APK but never launches it, so a missing icon (which makes `initialize` fail) would not be caught there.
