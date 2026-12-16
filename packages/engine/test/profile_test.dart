@@ -127,6 +127,71 @@ void main() {
     });
   });
 
+  group('a reported binge-eating disorder (0003 4.1–4.3; conditions README §3.6)', () {
+    Profile bed({EatingScreen? eating, bool consent = true}) => adult(eating: eating).copyWith(
+      conditions: {Condition.bingeEating},
+      consent: Consent(conditionsAndMedicines: consent),
+    );
+
+    test('forces numbers off, blocks a deficit and suggests a GP, even with a negative screen', () {
+      final gates = SafetyGates.of(bed(), today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.numbersShown(true), isFalse);
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.allowedGoals({Goal.loseWeight, Goal.everydayHealth}), {Goal.everydayHealth});
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+    });
+
+    test('holds before the screen too, alongside "not screened"', () {
+      final gates = SafetyGates.of(
+        Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80, conditions: {Condition.bingeEating}),
+        today,
+      );
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers, NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers, DeficitBlock.notScreened});
+      expect(gates.suggestGp, isTrue);
+    });
+
+    test('cannot be undone while it is reported: no choice, retake or other answer lifts it', () {
+      final retaken = screen().retake(
+        on: DateTime.utc(2027, 3, 16),
+        positive: false,
+        history: EatingDisorderHistory.no,
+        restrictsForOtherReasons: false,
+      );
+      for (final profile in [
+        bed(),
+        bed(eating: retaken),
+        bed(consent: false),
+        bed().copyWith(goals: {Goal.loseWeight}),
+        bed().copyWith(conditions: {Condition.bingeEating, Condition.adhd, Condition.depression}),
+      ]) {
+        final gates = SafetyGates.of(profile, today);
+        expect(gates.numbersShown(true), isFalse);
+        expect(gates.weightLossAllowed, isFalse);
+        expect(gates.suggestGp, isTrue);
+      }
+    });
+
+    test('only stops once it is no longer reported', () {
+      final gates = SafetyGates.of(bed().copyWith(conditions: {Condition.adhd}), today);
+      expect(gates.numbersAllowed, isTrue);
+      expect(gates.weightLossAllowed, isTrue);
+      expect(gates.suggestGp, isFalse);
+    });
+
+    test('other reported conditions do not lock anything', () {
+      for (final condition in Condition.values.where((c) => c != Condition.bingeEating)) {
+        final gates = SafetyGates.of(adult().copyWith(conditions: {condition}), today);
+        expect(gates.numbersAllowed, isTrue, reason: condition.name);
+        expect(gates.weightLossAllowed, isTrue, reason: condition.name);
+      }
+    });
+  });
+
   group('body and life stage (0003 parts 4.2 and 5)', () {
     test('BMI under 18.5 blocks weight loss, without locking numbers', () {
       final gates = SafetyGates.of(adult(height: 180, weight: 59), today);
