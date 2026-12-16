@@ -307,3 +307,18 @@ Each has options and a recommendation. Plain words.
 - Neagu et al. (CARF). EFSA Supporting Publications 2020. DOI 10.2903/sp.efsa.2020.EN-1923 [details from extract].
 - EFSA FoodEx2 / data standardisation: https://www.efsa.europa.eu/en/data/data-standardisation
 - Regulation (EU) No 1169/2011, Art. 44: https://eur-lex.europa.eu/eli/reg/2011/1169/oj ; ANPC Order 201/2022: https://legislatie.just.ro/Public/DetaliiDocument/259513 (not opened).
+
+---
+
+## Daniel's direction (2026-12-16): solve portion size with photos
+Daniel wants a feature where you photograph your plate and Nouri works out the size. That replaces most of the kitchen work.
+
+What the evidence (l1 §1.3) says this can and cannot do:
+- **From a photo alone, AI is about 36% off** on weight and energy on standard photos, and 52–90% off on real-world photos (preprint). It underestimates big portions, and soups are worst because the bowl's depth hides the volume. Fat (oil, smântână) is among the least reliable things to estimate from an image.
+- **A photo plus the dish name is clearly better** than either alone [19, 20]. In the one head-to-head study, a person choosing from a photo series beat the AI [15].
+
+Proposed design (for Daniel to confirm):
+1. **Photo logging is a core feature.** The photo plus the spoken or typed dish name goes to the model. The model names the dish and estimates the size class, and the engine computes the numbers as a range (0005).
+2. **One-time calibration of your own dishware** replaces the 20-dish kitchen work. Once, you photograph your usual bowls and plates and enter how much each holds. A measuring jug and water take about 2 minutes per item. After that, Nouri only judges "which of my bowls, and how full", which is far easier than absolute volume. At restaurants, it falls back to the menu's grams (ANPC Order 201/2022) or to typical sizes.
+3. **A one-tap correction** ("less / about right / more") follows the photo estimate, only when the size matters (the one-question budget).
+4. **Validation still needed:** a small check against weighed portions at home, about 10 meals, before trusting the estimates. The design was synthesised from the evidence; no study has tested dishware calibration.
