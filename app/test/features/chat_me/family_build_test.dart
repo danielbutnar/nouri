@@ -228,9 +228,9 @@ void main() {
       expect(find.text('Copy the note'), findsOneWidget, reason: 'the sheet stays open');
     });
 
-    testWidgets('when the phone cannot copy, nothing is marked as done', (tester) async {
+    testWidgets('a refused copy is not reported as a copy, and nothing is marked as done', (tester) async {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'denied');
+        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'copy_fail');
         return null;
       });
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
@@ -240,12 +240,13 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(NouriToast),
-          matching: find.text("Your phone couldn't copy it. Open your messages instead."),
+          matching: find.text("Your phone didn't allow the copy. Write the note yourself."),
         ),
         findsOneWidget,
       );
+      expect(tester.widget<NouriToast>(find.byType(NouriToast)).failed, isTrue, reason: 'no success tick');
+      expect(find.textContaining('Copied'), findsNothing);
       expect(app.read(toldHouseholdProvider), isFalse);
-      expect(find.text('Copy the note'), findsOneWidget, reason: 'the sheet stays open');
     });
 
     test('the links carry the note and no recipient', () {

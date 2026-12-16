@@ -26,7 +26,8 @@
 //
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
-// with its way back. Export my data is checked as a real browser download
+// with its way back. The browser's history after "I'm safe now" cannot
+// bring the emergency screen back or record a second emergency. Export my data is checked as a real browser download
 // of a JSON file.
 //
 // Usage (from the repo root, after a web build in app/):
@@ -157,7 +158,9 @@ const walk = [
   ['swap', (w) => w.tap('Swap', { exact: true }), ['Pui cu orez'], { back: true }],
   ['plan-swapped', (w) => w.tap('Pui cu orez'), ['DINNER · 19:00 Pui cu orez']],
   ['recipe', (w) => w.tap('DINNER · 19:00 Pui cu orez'), ['EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez', 'Start cooking'], { back: true }],
-  ['recipe-5-servings', async (w) => {
+  // The pot is 3 servings for the demo household, 1 for a person on their own.
+  ['recipe-more-servings', async (w) => {
+    await w.expect(demo ? 'Household pot: you 1,5 · Ana 1 · Mihai 0,5' : 'Cooking for you: 1 portion');
     await w.tap('More servings');
     await w.tap('More servings');
     await w.scroll(300);
@@ -310,6 +313,21 @@ const walk = [
   ['safe-tell-sheet', (w) => w.tap('Tell Ana'), ['A note for Ana', 'Open my messages', 'Open my email', 'Copy the note'], { demo: true, back: true }],
   ['safe-told', (w) => w.tap('Copy the note'), ['Your note to Ana is ready for you to send. Nouri sends nothing itself.'], { demo: true }],
   ['today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
+  // Browser back past the safe screen to the emergency address: no hold, so
+  // no emergency screen and no second record; Today again.
+  ['today-after-history-back', async (w) => {
+    await w.back();
+    await w.back();
+    await w.page.waitForTimeout(1200);
+    if ((await labels(w.page)).join('\n').includes('THIS NEEDS HELP NOW')) throw new Error('the emergency screen came back from the history');
+    const events = await w.page.evaluate(() => {
+      // Flutter's web storage keeps each record as a JSON string.
+      let record = JSON.parse(localStorage.getItem('nouri.safety'));
+      if (typeof record === 'string') record = JSON.parse(record);
+      return record.data.events.length;
+    });
+    if (events !== 1) throw new Error(`${events} emergencies recorded, not 1`);
+  }, ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
   ['today-from-chat', (w) => w.tap('Back', { exact: true }), ['LUNCH Just added Ciorbă de burtă'], { demo: false }],
 
   // Everything kept across a reload.
@@ -603,8 +621,7 @@ try {
   }
   const { defaultBrowserType: _, ...profile } = device;
   const context = await browser.newContext(profile);
-  // A phone's browser lets a tap copy text; headless Chromium refuses the
-  // clipboard unless it is granted ("Copy the note" on the safe screen).
+  // The copy buttons write to the clipboard, as a phone allows after a tap.
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await context.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
   const page = await context.newPage();

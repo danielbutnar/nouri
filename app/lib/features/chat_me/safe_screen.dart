@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/clipboard.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import 'household_state.dart';
@@ -109,7 +109,7 @@ class _FollowUpCard extends ConsumerWidget {
           const _FollowUpRow(
             icon: NouriIcons.document,
             padding: NouriSpace.x16,
-            child: Text('What happened and the time are kept on this phone, so you can show your doctor.'),
+            child: Text('Your message and the time are kept on this phone, so you can show your doctor.'),
           ),
         ],
       ),
@@ -145,7 +145,7 @@ class _TellSheet extends ConsumerWidget {
       if (opened) {
         done();
       } else {
-        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page);
+        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page, failed: true);
       }
     }
 
@@ -168,12 +168,12 @@ class _TellSheet extends ConsumerWidget {
           variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: () async {
-            // A browser can refuse the clipboard: then nothing is marked as
-            // done, and the person is told (audit S2).
-            try {
-              await Clipboard.setData(ClipboardData(text: note));
-            } on Object {
-              toast.show("Your phone couldn't copy it. Open your messages instead.", bottom: ToastOffset.page);
+            if (!await copyText(note)) {
+              toast.show(
+                "Your phone didn't allow the copy. Write the note yourself.",
+                bottom: ToastOffset.page,
+                failed: true,
+              );
               return;
             }
             done();
