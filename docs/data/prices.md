@@ -1,0 +1,206 @@
+# Prices: the weekly collection and the private-data path
+
+Decision 0006, "Prices: Daniel's override" (2026-12-16), lets Nouri collect a weekly baseline of shelf prices from the Competition Council's price monitor, Monitorul Prețurilor, without asking first. Claude kept a set of conditions, and 0013 Q8 and Q10 add the collection limits. This page explains how to run the collection on Daniel's machine and how to load the result on the iPhone. It then lists every condition with the code that enforces it and the test that proves it.
+
+Nothing collected is ever in this repository or in the GitHub Pages build. The price pack lives in `~/.nouri/private/prices/` on Daniel's machine and on the phone that loads it.
+
+## What runs
+
+`packages/engine/tool/prices/collect.dart` reads the monitor's retail XML API (`https://monitorulpreturilor.info/pmonsvc/Retail/...`, documented by the third-party repository gov2-ro/monitorulpreturilor; Nouri copies none of its code or data). It works through these steps:
+
+1. Reads the stop switch `knowledge/shop/prices_stop.yaml` and exits if it says `stopped: true`.
+2. Fetches `robots.txt` and exits if any path it needs is disallowed.
+3. Fetches the chains, then the category tree, then the products of only the categories named in `knowledge/shop/classes.yaml` (`monitor` blocks).
+4. Keeps only the products that match a shopping class: up to 4 per class, about 114 classes in all.
+5. Looks up one area (`--uat`, a town as the monitor names it).
+6. Asks for the prices of only those products in that area.
+7. Writes a `nouri-prices/1` pack. Each price is the lower median over the chain's stores in the area. It is dated by the oldest shelf date used, and it carries its source.
+
+A run makes about 10 to 20 requests, 5 seconds apart.
+
+## Running it on Daniel's machine
+
+You need the repository checked out and the Dart SDK (it comes with Flutter 3.50.3).
+
+```sh
+cd ~/nouri/packages/engine        # wherever the repository is
+dart pub get
+dart run tool/prices/collect.dart --uat "CLUJ-NAPOCA"
+```
+
+- **`--uat`** is required. Use the town's name as the monitor writes it. If the name matches more than one place, or none, the run stops and lists what the monitor offered. Run it again with the exact name.
+- **Output.** The file goes to `~/.nouri/private/prices/YYYY-MM-DD.json`. The collector refuses any path inside this repository or inside any git working tree (`--out` cannot change that).
+- **Missing intermediate certificate.** The monitor's server leaves out its intermediate certificate, and some clients then fail with "unable to get local issuer certificate". If that happens:
+  1. Find the issuer's address: `openssl s_client -connect monitorulpreturilor.info:443 </dev/null 2>/dev/null | openssl x509 -noout -text | grep "CA Issuers"`.
+  2. Download that certificate.
+  3. Convert it to PEM if it is DER: `openssl x509 -inform DER -in issuer.crt -out ~/.nouri/certs/monitor-intermediate.pem`.
+  4. Pass it with `--ca-file ~/.nouri/certs/monitor-intermediate.pem`.
+
+  This only adds a certificate to trust. Verification stays on, and the collector has no way to turn it off.
+- **Dry run.** No network is used: `dart run tool/prices/collect.dart --fixtures test/fixtures/monitor --uat TESTOPOLIS`. The fixtures are files we wrote by hand. The pack is written to `~/.nouri/private/prices/dry-run/` and marked `"fixture": true`, and both the app and the engine refuse to load it. `--force` works only with `--fixtures`: it skips the weekly guard for a dry run.
+- **Exit codes:**
+
+  | Code | Meaning |
+  |---|---|
+  | 0 | Pack written |
+  | 2 | Wrong option |
+  | 3 | Stop switch |
+  | 4 | Weekly guard |
+  | 5 | robots.txt disallows |
+  | 6 | Technical block or network error (403, 429, 5xx, redirect, TLS) |
+  | 7 | Output path refused |
+  | 8 | Daily cap reached |
+
+### Schedule
+
+Once a week, at a quiet hour. The weekly guard refuses a second real run within 6 days, so a schedule that fires twice does no harm.
+
+With cron, on Monday at 06:37 (`crontab -e`):
+
+```cron
+37 6 * * 1  cd $HOME/nouri/packages/engine && $HOME/flutter/bin/dart run tool/prices/collect.dart --uat "CLUJ-NAPOCA" >> $HOME/.nouri/private/prices/collect.log 2>&1
+```
+
+On a Mac, a launchd agent with `StartCalendarInterval` (Weekday 1, Hour 6, Minute 37) running the same command works too. A missed week is fine: the app shows the pack's date, prominently when it is older than 7 days (0013 Q8).
+
+### Loading it on the iPhone
+
+1. Send `~/.nouri/private/prices/YYYY-MM-DD.json` to the iPhone: AirDrop it to "Save to Files", or put it in iCloud Drive.
+2. In the Nouri web app on the iPhone, open **Me › Data › Private data › Load private data file** and pick the file.
+3. The app checks the file with the engine and keeps it on the phone, under the storage key `privateData`. The row then shows the source and the date, for example "Prices · Monitorul Prețurilor · 14 Dec 2026".
+4. A newer file replaces the older one. "Remove" in the same sheet drops it, and "Delete all my data" removes it with everything else.
+
+The same row loads a private recipe pack (`nouri-recipes/1` with `"private": true`, for example `~/.nouri/private/packs/nouri-recipes-by-sa.json`).
+
+A build made at home can also carry packs in `app/assets/private/` (git ignores that folder except its README). The GitHub Pages build never has them, and the privacy check fails CI if one gets in.
+
+With no price pack loaded, the app shows no price at all. Shopping lines then use the typical packs from `knowledge/shop/classes.yaml`, marked "typical size", with no price (engine `shoppingLinesFor`).
+
+## Stopping
+
+The collection stops if the Competition Council or a retailer objects, or if the monitor blocks it. To stop it:
+
+1. Edit `knowledge/shop/prices_stop.yaml`:
+   - set `stopped: true`;
+   - write who objected, when and how in `reason`;
+   - set `since` to that date.
+2. Commit and push.
+3. Every later run reads the file first and exits (code 3) before any request. A missing or unreadable file also stops it.
+4. If the objection asks for it, delete `~/.nouri/private/prices/` on the machine, and remove the pack from each phone (Me › Private data › Remove).
+5. Only a written answer from the objector that allows collection again may set `stopped` back to `false`.
+
+An HTTP 403 or 429 already stops the current run without a retry. If it happens again the next week, set the switch.
+
+## The conditions and how the code enforces them
+
+Paths are under `packages/engine/` unless they say otherwise.
+
+### From 0006, "Prices: Daniel's override"
+
+**Weekly.**
+- Enforced by: the weekly guard in `tool/prices/src/collector.dart` (`weeklyGuardDays = 6`; `newestPackDate`). `--force` is accepted only with `--fixtures`, and dry-run packs do not count.
+- Test: `test/price_collector_test.dart`, group "weekly guard".
+
+**Rate-limited.**
+- Enforced by: at least 5 s between requests (`minIntervalSeconds`), which can only be raised. A longer robots.txt `Crawl-delay` is used instead. The daily cap is 60 requests (`maxDailyRequests`), which can only be lowered. It is counted in `~/.nouri/private/prices/log/`, and an unreadable count is treated as a full day.
+- Test: "rate limit…", "the interval can only be raised…", "the daily cap stops the run…".
+
+**Honours robots.txt.**
+- Enforced by: robots.txt is fetched first and read by RFC 9309 rules (`tool/prices/src/robots.dart`). Every needed path is checked before any API call, and every request URL is checked again before it is sent.
+  - A 5xx answer, or an unreadable robots.txt, means disallow.
+  - A 4xx answer (no robots.txt) means allow, as the RFC says.
+  - The pack records `robotsCheckedOn`, `robotsAllowed: true` and the group and status used. The engine refuses a pack without `robotsAllowed: true`.
+- Test: group "robots.txt"; `test/price_pack_test.dart` "refuses robots not recorded…".
+
+**Honours any technical block; never gets around access controls.**
+- Enforced by:
+  - HTTP 401, 403 or 429 ends the run at once, with no retry.
+  - So do 5xx answers, redirects (they are not followed) and network or TLS errors.
+  - Certificate verification is always on. `--ca-file` only adds a trusted certificate, and there is no option to skip verification.
+  - The client sends no cookies, no login and no rotating identity.
+- Test: group "technical blocks"; "a TLS failure on robots.txt…".
+
+**Honest identity.**
+- Enforced by: `userAgent` = `NouriPriceCollector/1.0 (weekly basket … private, non-commercial nutrition app; at most one run a week)`. It contains no name, e-mail or account.
+- Test: "only the monitor host… a generic User-Agent".
+
+**The data goes in the private store, never in the public repo.**
+- Enforced by:
+  - The output goes to `~/.nouri/private/prices/`. `refuseRepoPath` refuses the repository and any git working tree, also through symbolic links.
+  - `tool/check_private.dart` and `tool/src/privacy_check.dart` scan the git tree (tracked and untracked, not ignored) and `app/build/web`. They flag price packs, private recipe packs, share-alike or private-use recipes, Food.com markers, monitor answers or databases, and any file in `app/assets/private/` except its README.
+  - `.gitignore` ignores `app/assets/private/*`.
+- Test: "output stays private"; `test/privacy_check_test.dart` (runs on the real tree in every `dart test`). CI runs `dart run tool/check_private.dart --web ../../app/build/web` after the web build (`.github/workflows/ci.yml`, `pages.yml`, before upload).
+
+**Each price shows its date and source.**
+- Enforced by:
+  - Every price carries `seenOn`: the oldest shelf date among the stores used. Shelf dates in the future, or more than 30 days old, are dropped.
+  - The pack carries `source`, `sourceUrl`, `collectedOn` and `area`.
+  - The engine refuses a price without a date, a date after the collection, or a pack without a source.
+  - `summarizeList` gives the oldest date of the prices used (`pricesFrom`), and the app's row shows the source and the date.
+- Test: `test/price_pack_test.dart`; "writes a valid private pack…".
+
+**It stops if the Council or a retailer objects.**
+- Enforced by: the stop switch `knowledge/shop/prices_stop.yaml`, read before any request. If the file is missing or broken, the run stops (fail closed).
+- Test: group "stop switch".
+
+**Retailer websites whose terms forbid copying (Carrefour, Mega Image, Profi) are not collected from.**
+- Enforced by: the collector contacts only `monitorulpreturilor.info` over https, and every request is checked (`monitorHost`). No retailer site is ever fetched. The chains' prices come only from the Council's monitor.
+- Test: "a URL to any other host is refused"; "only the monitor host…".
+
+**The permission email to the Council stays drafted.**
+- Not code. Per docs/directions.md, no e-mail is sent. Nothing here sends anything.
+
+### From 0013 Q8 and Q10
+
+**Only the basket: products mapped to the shopping classes, not the whole catalogue.**
+- Enforced by: only the categories named in the `monitor` blocks are listed, and only products matching a class are priced, at most 4 per class (`--max-products-per-class`, 1–8). A product that matches two classes is left out and reported.
+- Test: `test/price_mapping_test.dart`.
+
+**The pipeline runs on Daniel's machine or CI, not on Firebase.**
+- Enforced by: it is a command-line Dart tool. The app has no collector.
+
+**Promotions are used only when they are known to be valid on the shopping day.**
+- Enforced by: the monitor's promo flag carries no validity, so promo prices are left out (counted in `skipped`). Only regular prices are used.
+- Test: "writes a valid private pack…" (the promo is excluded).
+
+**Pack sizes come from the product name and unit; one rule picks the lowest till total.**
+- Enforced by:
+  - `lib/src/prices/pack_size.dart`: the size in the name wins, then a size in the unit, then a per-kg or per-litre unit means loose. A bare "BUC" counts only for classes sold by the piece. Otherwise the size is unknown, and the product is skipped, never guessed.
+  - Pack choice stays `choosePacks` in `lib/src/shopping.dart`.
+- Test: `test/pack_size_test.dart`; `test/price_pack_test.dart`.
+
+**With no monitor data: the hand-built basket, never an invented price.**
+- Enforced by: `shoppingLinesFor` without a pack (or for a class the pack lacks) offers the typical packs with no price, and the list shows the line as unpriced.
+- Test: `test/price_pack_test.dart` "without a price pack…".
+
+## The pack format (`nouri-prices/1`)
+
+```
+format              "nouri-prices/1"
+source, sourceUrl   "Monitorul Prețurilor (Consiliul Concurenței)", "https://monitorulpreturilor.info/"
+collectedOn         ISO date of the run
+robotsCheckedOn     ISO date robots.txt was read; robotsAllowed: true; robots {status, group, crawlDelaySeconds}
+area                the UAT the store medians cover
+notice              "Private. … Never commit, publish or share this file."
+collector           {tool, userAgent, intervalSeconds, requests}
+stores              {<Store enum name>: {<class id>: [{product, productId, sizeValue, sizeUnit (g|ml|piece),
+                     loose?, bani, seenOn, stores}]}}
+skipped             counts by reason (chain not in Nouri, promotion, stale, size not readable), unresolved
+                    categories, products matching two classes
+fixture             true only for a dry run; the engine and the app refuse it
+```
+
+The engine reads it with `PricePack.fromJson` (`lib/src/prices/price_pack.dart`). `shoppingLinesFor` turns the products into `Pack`s, each with a `Price(bani, seenOn)` per `Store`. The same product name and size at two chains becomes one pack with two prices. Millilitres convert to grams with the class's `g_per_ml`, and pieces with its `grams_per_piece`. `gramsByShopClass` and `cookingsForFixedDays` sum each class's grams over the plan's fixed days, servings and portion steps. What is at home is subtracted by the existing rule.
+
+## Blind spots
+
+- **The live API was never reached from the development environment.** monitorulpreturilor.info fails TLS there (the intermediate certificate is missing). Everything was tested only against hand-written fixtures in the shape the gov2-ro README and parsers document. The first live run on Daniel's machine is the real test. Check its `skipped` block and the price count. The following are inferred, not seen:
+  - the real robots.txt;
+  - the exact XML element names;
+  - the `csvprodids` / `csvnetworkids` syntax;
+  - the promo flag's values;
+  - the network names.
+- **Category paths** in `classes.yaml` come from a copy of the monitor's category list in the gov2-ro repository, not from the monitor. A renamed category shows up under "unresolved categories" in the pack.
+- **The mapping patterns and the size parser** were checked on names we wrote, not on real monitor names. No shop-checked pack table exists yet (Q10's fallback is the typical sizes, which were not read at a shop).
+- **Carrefour, Mega Image and Profi.** Prices for these chains come from the Council's monitor, never from their sites. Whether their terms reach monitor data was not assessed beyond 0006.
+- **Not yet used by any screen.** The shop screen still runs on demo shopping lines with demo prices. Switching it to `shoppingLinesFor` and the loaded pack is the app-on-real-data slice (done criterion 6).

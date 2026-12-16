@@ -4,8 +4,19 @@
 #
 # typical_packs are TYPICAL sizes as these foods are usually sold in Romanian supermarkets, written from general
 # knowledge; they were NOT read at a shop and carry no price. grams_per_piece is the edible weight of one medium piece
-# for foods sold by the piece (the same values as knowledge/recipes/ingredient_map.yaml). The `monitor` block is left
-# empty on purpose: the prices slice fills it with the Monitorul Prețurilor categories and product patterns.
+# for foods sold by the piece (the same values as knowledge/recipes/ingredient_map.yaml).
+#
+# `monitor` (0013 Q10; used only by packages/engine/tool/prices/collect.dart, docs/data/prices.md): which Monitorul
+# Prețurilor products belong to the class. `categories` are the monitor's category paths (names as the monitor writes
+# them, typos included, e.g. "CARNE PROAPSPATA"; resolved to ids at run time from GetProductCategoriesNetwork; the
+# names were read from a copy of that response in the third-party gov2-ro/monitorulpreturilor repository, not live).
+# `include` / `exclude` are regular expressions over the folded product name (lower case, no diacritics); a product
+# belongs to the class when it is in one of the categories, matches an include and no exclude. A product that matches
+# two classes is left out and reported. `loose: kg` or `loose: piece` says the food is also sold loose; `piece` lets a
+# bare "BUC" unit count as one piece. `g_per_ml` converts packs sold by volume to grams (estimates, not measured).
+# Pack sizes are read from the product name and unit (engine prices/pack_size.dart); a size that cannot be read is
+# never guessed. Patterns are written from general knowledge of Romanian product names and checked in CI against
+# hand-written names (test/price_mapping_test.dart), not against the live monitor.
 
 aisles:
   - {id: produce, name: {ro: "Legume și fructe", en: "Fruit and vegetables"}}
@@ -26,720 +37,720 @@ classes:
     perishable: false
     typical_packs: [{label: "net 1 kg", size: {value: 1, unit: kg}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 110
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bceapa\b'], exclude: ['verde', 'praf', 'granulat', 'deshidrat', 'prajit', 'murat'], loose: kg, size_from_name: true}
   - id: garlic
     name: {ro: "Usturoi", en: "Garlic"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "net of 3 heads", size: {value: 3, unit: piece}}, {label: "loose head", size: {value: 1, unit: piece}}]
     grams_per_piece: 50
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\busturoi\b'], exclude: ['granulat', 'praf', 'pasta', 'sos', 'verde'], loose: piece, size_from_name: true}
   - id: garlic-powder
     name: {ro: "Usturoi și ceapă granulate", en: "Garlic and onion powder"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['usturoi.*(granulat|praf|pudra)', 'ceapa.*(granulat|praf|pudra)'], exclude: [], size_from_name: true}
   - id: shallot
     name: {ro: "Eșalotă", en: "Shallots"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "net", size: {value: 250, unit: g}}]
     grams_per_piece: 30
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\besalot'], exclude: [], loose: kg, size_from_name: true}
   - id: spring-onion
     name: {ro: "Ceapă verde", en: "Spring onions"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 100
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['ceapa verde'], exclude: [], loose: piece, size_from_name: true}
   - id: chives
     name: {ro: "Arpagic", en: "Chives"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 25
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\barpagic'], exclude: [], loose: piece, size_from_name: true}
   - id: leek
     name: {ro: "Praz", en: "Leeks"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 180
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bpraz\b'], exclude: [], loose: piece, size_from_name: true}
   - id: carrot
     name: {ro: "Morcovi", en: "Carrots"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bag 1 kg", size: {value: 1, unit: kg}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 70
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bmorcov'], exclude: ['suc', 'piure', 'baby'], loose: kg, size_from_name: true}
   - id: celery-stalk
     name: {ro: "Țelină apio", en: "Celery"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "head", size: {value: 1, unit: piece}}]
     grams_per_piece: 400
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['telina (apio|verde|petiol)', '\bapio\b'], exclude: ['suc'], loose: piece, size_from_name: true}
   - id: celeriac
     name: {ro: "Țelină rădăcină", en: "Celeriac"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 400
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\btelina\b'], exclude: ['apio', 'verde', 'petiol', 'suc'], loose: kg, size_from_name: true}
   - id: parsley-root
     name: {ro: "Rădăcină de pătrunjel", en: "Parsley root"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 60
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['radacin[ai] (de )?patrunjel', 'patrunjel radacin'], exclude: [], loose: kg, size_from_name: true}
   - id: potato
     name: {ro: "Cartofi", en: "Potatoes"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "bag 2 kg", size: {value: 2, unit: kg}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 170
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > CARTOFI'], include: ['\bcartofi\b'], exclude: ['dulci', 'prajit', 'chips', 'congelat', 'pai', 'wedges', 'piure'], loose: kg, size_from_name: true}
   - id: sweet-potato
     name: {ro: "Cartofi dulci", en: "Sweet potatoes"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 250
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE', 'LEGUME > PROASPETE > CARTOFI'], include: ['cartofi dulci', '\bbatat'], exclude: [], loose: kg, size_from_name: true}
   - id: tomato
     name: {ro: "Roșii", en: "Tomatoes"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "tray 500 g", size: {value: 500, unit: g}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 120
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ROSII'], include: ['\brosii\b', '\btomate\b'], exclude: ['conserv', 'pasat', 'suc', 'uscat', 'bulion', 'pasta', 'decojit', 'cuburi'], loose: kg, size_from_name: true}
   - id: canned-tomatoes
     name: {ro: "Roșii din conservă", en: "Canned tomatoes"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "can", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE'], include: ['(rosii|tomate).*(decojit|cuburi|tocat|in suc)'], exclude: ['pasat', 'pasta', 'ketchup', 'bulion'], size_from_name: true}
   - id: passata
     name: {ro: "Pasată de roșii", en: "Tomato passata"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 500, unit: g}}, {label: "carton", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bpasat', '\bpassata\b'], exclude: [], size_from_name: true}
   - id: tomato-paste
     name: {ro: "Pastă de tomate", en: "Tomato paste"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "jar", size: {value: 140, unit: g}}, {label: "tin", size: {value: 70, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['pasta (de )?(tomate|rosii)', '\bbulion\b', 'concentrat (de )?(tomate|rosii)'], exclude: [], size_from_name: true}
   - id: bell-pepper
     name: {ro: "Ardei gras", en: "Peppers"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "tray of 3", size: {value: 3, unit: piece}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 150
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['ardei (gras|kapia|capia|rosu|galben|verde)\b'], exclude: ['iute', 'umplut', 'copt', 'zacusca', 'murat'], loose: kg, size_from_name: true}
   - id: chili-pepper
     name: {ro: "Ardei iute", en: "Chilli peppers"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "tray", size: {value: 100, unit: g}}]
     grams_per_piece: 15
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['ardei iute', '\bchili\b'], exclude: ['sos', 'pasta', 'murat', 'fulgi', 'macinat'], loose: kg, size_from_name: true}
   - id: courgette
     name: {ro: "Dovlecei", en: "Courgettes"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 200
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bdovlec', '\bzucchini'], exclude: ['placinta', 'zacusca', 'congelat', 'seminte'], loose: kg, size_from_name: true}
   - id: aubergine
     name: {ro: "Vinete", en: "Aubergines"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 300
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bvinete\b'], exclude: ['salata', 'zacusca', 'copte'], loose: kg, size_from_name: true}
   - id: cucumber
     name: {ro: "Castraveți", en: "Cucumbers"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 300
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bcastravet'], exclude: ['murat', 'otet', 'cornison', 'saramura'], loose: kg, size_from_name: true}
   - id: lettuce
     name: {ro: "Salată verde", en: "Lettuce"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "head", size: {value: 1, unit: piece}}]
     grams_per_piece: 300
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['salata (verde|iceberg|romana|lollo|eisberg)', '\blaptuc'], exclude: [], loose: piece, size_from_name: true}
   - id: chard
     name: {ro: "Mangold", en: "Swiss chard"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 300
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bmangold'], exclude: [], loose: piece, size_from_name: true}
   - id: spinach
     name: {ro: "Spanac", en: "Spinach"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bag", size: {value: 250, unit: g}}, {label: "frozen block", size: {value: 450, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE', 'LEGUME > CONGELATE'], include: ['\bspanac\b'], exclude: ['piure', 'placinta', 'paste'], size_from_name: true}
   - id: white-cabbage
     name: {ro: "Varză albă", en: "White cabbage"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 1500
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bvarza\b'], exclude: ['rosie', 'murat', 'acra', 'chinez', 'salata', 'calit', 'rosu'], loose: kg, size_from_name: true}
   - id: beetroot
     name: {ro: "Sfeclă roșie", en: "Beetroot"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "net 1 kg", size: {value: 1, unit: kg}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 150
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bsfecl'], exclude: ['zahar', 'suc', 'murat', 'salata'], loose: kg, size_from_name: true}
   - id: radish
     name: {ro: "Ridichi", en: "Radishes"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 150
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bridich'], exclude: ['neagra', 'hrean'], loose: piece, size_from_name: true}
   - id: button-mushroom
     name: {ro: "Ciuperci", en: "Mushrooms"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "punnet", size: {value: 500, unit: g}}, {label: "punnet", size: {value: 250, unit: g}}]
     grams_per_piece: 20
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['ciuperc.*(champignon|albe|brune)', '\bchampignon'], exclude: ['conserv', 'marinat', 'congelat', 'sos'], size_from_name: true}
   - id: green-beans
     name: {ro: "Fasole verde", en: "Green beans"}
     aisle: frozen
     perishable: false
     typical_packs: [{label: "frozen bag", size: {value: 450, unit: g}}, {label: "jar", size: {value: 680, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LEGUME > CONGELATE'], include: ['fasole (verde|pastai)', '\bpastai\b'], exclude: [], size_from_name: true}
   - id: peas
     name: {ro: "Mazăre verde", en: "Peas"}
     aisle: frozen
     perishable: false
     typical_packs: [{label: "frozen bag", size: {value: 400, unit: g}}, {label: "jar", size: {value: 680, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LEGUME > CONGELATE'], include: ['\bmazare\b'], exclude: ['uscat', 'despicat', 'boabe uscate', 'morcov'], size_from_name: true}
   - id: sweetcorn
     name: {ro: "Porumb dulce", en: "Sweetcorn"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "can", size: {value: 340, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE'], include: ['porumb (dulce|boabe)'], exclude: [], size_from_name: true}
   - id: pickled-cucumber
     name: {ro: "Castraveți murați", en: "Pickled cucumbers"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "jar", size: {value: 680, unit: g}}]
     grams_per_piece: 40
-    monitor: {}
+    monitor: {categories: ['CONSERVE > MURATURI'], include: ['\bcastravet', '\bcornison'], exclude: [], size_from_name: true}
   - id: black-olives
     name: {ro: "Măsline negre", en: "Black olives"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "jar", size: {value: 350, unit: g}}, {label: "loose", size: {value: 200, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['MASLINE'], include: ['masline.*\bnegre\b', 'masline kalamata'], exclude: ['pasta', 'tapenade'], size_from_name: true}
   - id: capers
     name: {ro: "Capere", en: "Capers"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "jar", size: {value: 100, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE', 'CONSERVE > MURATURI'], include: ['\bcapere\b'], exclude: [], size_from_name: true}
   - id: parsley
     name: {ro: "Pătrunjel verde", en: "Parsley"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 50
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bpatrunjel'], exclude: ['radacin', 'uscat'], loose: piece, size_from_name: true}
   - id: dill
     name: {ro: "Mărar", en: "Dill"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 40
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bmarar\b'], exclude: ['uscat'], loose: piece, size_from_name: true}
   - id: coriander
     name: {ro: "Coriandru verde", en: "Fresh coriander"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 40
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bcoriandru\b'], exclude: ['macinat', 'seminte', 'boabe'], loose: piece, size_from_name: true}
   - id: mint
     name: {ro: "Mentă", en: "Mint"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "bunch", size: {value: 1, unit: piece}}]
     grams_per_piece: 30
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bmenta\b'], exclude: ['ceai', 'guma', 'bomboan', 'sirop'], loose: piece, size_from_name: true}
   - id: basil
     name: {ro: "Busuioc", en: "Basil"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "pot", size: {value: 1, unit: piece}}]
     grams_per_piece: 25
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bbusuioc\b'], exclude: ['uscat', 'pesto', 'sos'], loose: piece, size_from_name: true}
   - id: dried-herbs
     name: {ro: "Ierburi uscate", en: "Dried herbs"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\boregano\b', '\bcimbru\b', '\bierburi\b', '\bmaghiran\b', '\brozmarin\b', 'busuioc uscat', 'provensal'], exclude: [], size_from_name: true}
   - id: bay-leaf
     name: {ro: "Foi de dafin", en: "Bay leaves"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 5, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bdafin\b'], exclude: [], size_from_name: true}
   - id: salt
     name: {ro: "Sare", en: "Salt"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI', 'ALIMENTE DE BAZA > ALTELE'], include: ['\bsare\b'], exclude: ['sarat', 'biscuit', 'nuci', 'alune', 'chips', 'migdale', 'arahide', 'sticks'], size_from_name: true}
   - id: black-pepper
     name: {ro: "Piper", en: "Pepper"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}, {label: "grinder", size: {value: 50, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bpiper\b'], exclude: ['ardei', 'cayenne', 'chili', 'boia'], size_from_name: true}
   - id: paprika
     name: {ro: "Boia dulce", en: "Sweet paprika"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}, {label: "jar", size: {value: 50, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bboia\b'], exclude: ['iute', 'chili'], size_from_name: true}
   - id: hot-paprika
     name: {ro: "Boia iute sau fulgi de chili", en: "Hot paprika or chilli flakes"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['boia iute', 'fulgi (de )?chili', 'chili (macinat|fulgi)', '\bcayenne\b'], exclude: [], size_from_name: true}
   - id: cumin
     name: {ro: "Chimion", en: "Cumin"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bchimion\b', '\bcumin\b'], exclude: [], size_from_name: true}
   - id: caraway
     name: {ro: "Chimen", en: "Caraway"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bchimen\b'], exclude: [], size_from_name: true}
   - id: coriander-seed
     name: {ro: "Coriandru măcinat", en: "Ground coriander"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['coriandru (macinat|seminte|boabe)'], exclude: [], size_from_name: true}
   - id: turmeric
     name: {ro: "Turmeric", en: "Turmeric"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bturmeric\b', '\bcurcuma\b'], exclude: [], size_from_name: true}
   - id: curry-powder
     name: {ro: "Curry", en: "Curry powder"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 20, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bcurry\b'], exclude: ['sos', 'pasta', 'ketchup'], size_from_name: true}
   - id: cinnamon
     name: {ro: "Scorțișoară", en: "Cinnamon"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 15, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bscortisoara\b'], exclude: ['biscuit', 'ceai', 'rulou', 'napolitan'], size_from_name: true}
   - id: nutmeg
     name: {ro: "Nucșoară", en: "Nutmeg"}
     aisle: spices
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bnucsoara\b'], exclude: [], size_from_name: true}
   - id: ginger-root
     name: {ro: "Ghimbir", en: "Fresh ginger"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 100
-    monitor: {}
+    monitor: {categories: ['LEGUME > PROASPETE > ALTELE'], include: ['\bghimbir\b'], exclude: ['macinat', 'ceai', 'suc', 'confiat', 'praf'], loose: kg, size_from_name: true}
   - id: stock-cube
     name: {ro: "Supă concentrată", en: "Stock cubes and broth"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "box of 6 cubes", size: {value: 6, unit: piece}}, {label: "carton", size: {value: 1, unit: l}}]
     grams_per_piece: 10
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI', 'ALIMENTE DE BAZA > ALTELE'], include: ['supa concentrat', '\bcub(uri)? (de )?supa', 'concentrat (de )?supa', '\bbaza (de|pentru) supa'], exclude: [], size_from_name: true}
   - id: red-lentils
     name: {ro: "Linte roșie", en: "Red lentils"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'CONSERVE > ALTELE'], include: ['linte rosie'], exclude: [], size_from_name: true}
   - id: green-lentils
     name: {ro: "Linte", en: "Lentils"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'CONSERVE > ALTELE'], include: ['\blinte\b'], exclude: ['rosie'], size_from_name: true}
   - id: chickpeas
     name: {ro: "Năut", en: "Chickpeas"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "can (240 g drained)", size: {value: 400, unit: g}}, {label: "dried bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE', 'ALIMENTE DE BAZA > ALTELE'], include: ['\bnaut\b'], exclude: ['humus', 'hummus', 'faina', 'snack'], size_from_name: true}
   - id: kidney-beans
     name: {ro: "Fasole roșie", en: "Kidney beans"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "can (240 g drained)", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE', 'ALIMENTE DE BAZA > ALTELE'], include: ['fasole rosie'], exclude: [], size_from_name: true}
   - id: white-beans
     name: {ro: "Fasole albă", en: "White beans"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "dried bag", size: {value: 500, unit: g}}, {label: "can (240 g drained)", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'CONSERVE > ALTELE'], include: ['fasole (alba|boabe)'], exclude: ['verde', 'pastai', 'rosie', 'iahnie'], size_from_name: true}
   - id: split-peas
     name: {ro: "Mazăre uscată", en: "Split peas"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE'], include: ['mazare (uscata|boabe|despicata)'], exclude: [], size_from_name: true}
   - id: rice
     name: {ro: "Orez", en: "Rice"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}, {label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > OREZ'], include: ['\borez\b'], exclude: ['faina', 'lapte', 'tort', 'napolitan', 'expandat', 'rondele', 'budinca'], size_from_name: true}
   - id: bulgur
     name: {ro: "Bulgur", en: "Bulgur"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE'], include: ['\bbulgur\b'], exclude: [], size_from_name: true}
   - id: cornmeal
     name: {ro: "Mălai", en: "Cornmeal"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > MALAI'], include: ['\bmalai\b'], exclude: ['gris'], size_from_name: true}
   - id: wheat-flour
     name: {ro: "Făină albă", en: "Wheat flour"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > FAINA'], include: ['\bfaina\b'], exclude: ['integral', 'porumb', 'malai', 'orez', 'migdale', 'cocos', 'naut', 'secara', 'spelta', 'fara gluten', 'clatite', 'cozonac'], size_from_name: true}
   - id: dried-pasta
     name: {ro: "Paste", en: "Pasta"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "pack", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['PANIFICATIE > PASTE'], include: ['\bpaste\b', 'spaghet', '\bpenne\b', '\bfusilli\b', 'tagliatelle', 'macaroan', 'farfalle', '\btaitei\b'], exclude: ['proaspete', 'umplute', 'ravioli', 'tortellini', 'sos', 'gnocchi'], size_from_name: true}
   - id: oats
     name: {ro: "Fulgi de ovăz", en: "Rolled oats"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CEREALE', 'ALIMENTE DE BAZA > ALTELE'], include: ['fulgi (de )?ovaz'], exclude: ['batoan', 'biscuit', 'lapte', 'musli', 'granola'], size_from_name: true}
   - id: breadcrumbs
     name: {ro: "Pesmet", en: "Breadcrumbs"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 200, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['PANIFICATIE > ALTELE', 'ALIMENTE DE BAZA > ALTELE'], include: ['\bpesmet\b'], exclude: [], size_from_name: true}
   - id: lemon
     name: {ro: "Lămâi", en: "Lemons"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "net", size: {value: 500, unit: g}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 100
-    monitor: {}
+    monitor: {categories: ['FRUCTE > CITRICE'], include: ['\blamai\b', '\blamaie\b'], exclude: ['suc', 'verzi', 'lime'], loose: kg, size_from_name: true}
   - id: banana
     name: {ro: "Banane", en: "Bananas"}
     aisle: produce
     perishable: true
     typical_packs: [{label: "loose", size: {value: 1, unit: kg}}]
     grams_per_piece: 120
-    monitor: {}
+    monitor: {categories: ['FRUCTE > BANANE'], include: ['\bbanan'], exclude: ['chips', 'uscat'], loose: kg, size_from_name: true}
   - id: apple
     name: {ro: "Mere", en: "Apples"}
     aisle: produce
     perishable: false
     typical_packs: [{label: "bag 1 kg", size: {value: 1, unit: kg}}, {label: "loose", size: {value: 1, unit: piece}}]
     grams_per_piece: 150
-    monitor: {}
+    monitor: {categories: ['FRUCTE > MERE'], include: ['\bmere\b'], exclude: ['suc', 'piure', 'uscat', 'chips'], loose: kg, size_from_name: true}
   - id: raisins
     name: {ro: "Stafide", en: "Raisins"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 100, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['FRUCTE > ALTELE (FRUCTE CONG, FRUCTE/NUCI)', 'ALIMENTE DE BAZA > ALTELE'], include: ['\bstafide\b'], exclude: ['ciocolata'], size_from_name: true}
   - id: walnuts
     name: {ro: "Miez de nucă", en: "Walnuts"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 100, unit: g}}, {label: "bag", size: {value: 200, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['FRUCTE > ALTELE (FRUCTE CONG, FRUCTE/NUCI)', 'SNACKS'], include: ['miez (de )?nuc', 'nuca miez', '\bnuci\b.*miez'], exclude: ['ciocolata', 'caramel'], size_from_name: true}
   - id: peanut-butter
     name: {ro: "Unt de arahide", en: "Peanut butter"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "jar", size: {value: 350, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['(unt|crema) de arahide'], exclude: [], size_from_name: true}
   - id: tahini
     name: {ro: "Tahini", en: "Tahini"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "jar", size: {value: 300, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\btahini\b', 'pasta de susan'], exclude: [], size_from_name: true}
   - id: olive-oil
     name: {ro: "Ulei de măsline", en: "Olive oil"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 500, unit: ml}}, {label: "bottle", size: {value: 750, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ULEI > ALTELE'], include: ['ulei (de )?masline'], exclude: ['spray', 'tescovina'], g_per_ml: 0.91, size_from_name: true}
   - id: sunflower-oil
     name: {ro: "Ulei de floarea-soarelui", en: "Sunflower oil"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 1, unit: l}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ULEI > FLOAREA SOARELUI'], include: ['ulei.*floarea[- ]soarelui'], exclude: ['spray'], g_per_ml: 0.92, size_from_name: true}
   - id: butter
     name: {ro: "Unt", en: "Butter"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "block", size: {value: 200, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > UNT'], include: ['\bunt\b'], exclude: ['arahide', 'vegetal', 'margarin', 'cacao', 'biscuit', 'mix'], size_from_name: true}
   - id: milk
     name: {ro: "Lapte", en: "Milk"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "carton", size: {value: 1, unit: l}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > LAPTE'], include: ['\blapte\b'], exclude: ['praf', 'condensat', 'ciocolat', 'cacao', 'vegetal', 'soia', 'migdale', 'ovaz', 'orez', 'cocos', 'batut', 'acru', 'kefir', 'capra', 'bivolita', 'fara lactoza'], g_per_ml: 1.03, size_from_name: true}
   - id: sour-cream
     name: {ro: "Smântână", en: "Sour cream"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "tub", size: {value: 200, unit: g}}, {label: "tub", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > SMANTANA'], include: ['\bsmantana\b'], exclude: ['lichida', 'frisca', 'dulce', 'pentru gatit'], size_from_name: true}
   - id: whipping-cream
     name: {ro: "Smântână lichidă", en: "Cream"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "carton", size: {value: 200, unit: ml}}, {label: "carton", size: {value: 500, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > FRISCA', 'LACTATE > SMANTANA'], include: ['smantana (lichida|dulce|pentru gatit)', 'frisca lichida'], exclude: ['spray', 'praf'], g_per_ml: 1.0, size_from_name: true}
   - id: plain-yogurt
     name: {ro: "Iaurt", en: "Plain yogurt"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "pot", size: {value: 140, unit: g}}, {label: "tub", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > IAURTURI'], include: ['\biaurt\b'], exclude: ['grecesc', 'greek', 'fructe', 'capsun', 'piersic', 'vanili', 'de baut', 'drink', 'cereale', 'ciocolat', 'cirese', 'afine', 'visine', 'proteic'], size_from_name: true}
   - id: greek-yogurt
     name: {ro: "Iaurt grecesc", en: "Greek yogurt"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "pot", size: {value: 150, unit: g}}, {label: "tub", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > IAURTURI'], include: ['iaurt grecesc', '\bgreek\b'], exclude: ['fructe', 'capsun', 'piersic', 'miere', 'vanili'], size_from_name: true}
   - id: cottage-cheese
     name: {ro: "Brânză de vaci", en: "Curd cheese"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "tub", size: {value: 250, unit: g}}, {label: "tub", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > BRANZETURI'], include: ['branz(a|ica) (proaspata )?de vaci'], exclude: ['desert', 'dulce'], size_from_name: true}
   - id: feta
     name: {ro: "Telemea sau feta", en: "Feta or telemea"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "pack", size: {value: 200, unit: g}}, {label: "loose", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > BRANZETURI'], include: ['\btelemea\b', '\bfeta\b'], exclude: [], size_from_name: true}
   - id: parmesan
     name: {ro: "Parmezan", en: "Parmesan"}
     aisle: dairy-eggs
     perishable: false
     typical_packs: [{label: "wedge", size: {value: 200, unit: g}}, {label: "grated bag", size: {value: 100, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > BRANZETURI'], include: ['\bparmezan\b', 'parmigiano', 'grana padano'], exclude: [], size_from_name: true}
   - id: cascaval
     name: {ro: "Cașcaval", en: "Cașcaval"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "pack", size: {value: 400, unit: g}}, {label: "sliced", size: {value: 150, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['LACTATE > BRANZETURI'], include: ['\bcascaval\b'], exclude: ['pane'], size_from_name: true}
   - id: chicken-egg
     name: {ro: "Ouă", en: "Eggs"}
     aisle: dairy-eggs
     perishable: true
     typical_packs: [{label: "box of 10", size: {value: 10, unit: piece}}, {label: "box of 6", size: {value: 6, unit: piece}}]
     grams_per_piece: 50
-    monitor: {}
+    monitor: {categories: ['OUA > OUA DE GAINA'], include: ['\boua\b', '\bou\b'], exclude: ['prepelita', 'ciocolat', 'kinder'], size_from_name: true}
   - id: chicken-legs
     name: {ro: "Pulpe de pui", en: "Chicken thighs and legs"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 1, unit: kg}}]
     grams_per_piece: 130
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > PASARE', 'CARNE > CARNE CONGELATA > PASARE'], include: ['pulp[ae].*\bpui\b', '\bpui\b.*pulp[ae]'], exclude: ['afumat', 'pane', 'dezosat'], loose: kg, size_from_name: true}
   - id: chicken-breast
     name: {ro: "Piept de pui", en: "Chicken breast"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
     grams_per_piece: 200
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > PASARE', 'CARNE > CARNE CONGELATA > PASARE'], include: ['piept.*\bpui\b', 'file (de )?pui'], exclude: ['afumat', 'pane', 'sunca', 'snitel'], loose: kg, size_from_name: true}
   - id: beef-stew-meat
     name: {ro: "Carne de vită pentru gătit", en: "Stewing beef"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > VITA', 'CARNE > CARNE CONGELATA > VITA'], include: ['\bvita\b'], exclude: ['tocat', 'mici', 'burger', 'vitel', 'antricot', 'muschi'], loose: kg, size_from_name: true}
   - id: beef-mince
     name: {ro: "Carne tocată de vită", en: "Minced beef"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > VITA', 'CARNE > CARNE CONGELATA > VITA'], include: ['tocat.*\bvita\b', '\bvita\b.*tocat'], exclude: ['porc', 'mixt', 'amestec'], size_from_name: true}
   - id: pork-mince
     name: {ro: "Carne tocată de porc", en: "Minced pork"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > PORC', 'CARNE > CARNE CONGELATA > PORC'], include: ['tocat.*\bporc\b', '\bporc\b.*tocat'], exclude: ['vita', 'mixt', 'amestec'], size_from_name: true}
   - id: mixed-mince
     name: {ro: "Carne tocată mixtă", en: "Mixed mince"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > ALTELE', 'CARNE > CARNE PROAPSPATA > PORC', 'CARNE > CARNE PROAPSPATA > VITA'], include: ['tocat.*(mixt|amestec|porc si vita|vita si porc)'], exclude: [], size_from_name: true}
   - id: veal
     name: {ro: "Carne de vițel", en: "Veal"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > VITA'], include: ['\bvitel\b'], exclude: [], loose: kg, size_from_name: true}
   - id: lamb
     name: {ro: "Carne de miel", en: "Lamb"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > ALTELE', 'CARNE > CARNE CONGELATA > ALTELE'], include: ['\bmiel\b'], exclude: [], loose: kg, size_from_name: true}
   - id: pork-neck
     name: {ro: "Ceafă de porc", en: "Pork shoulder"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "tray", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROAPSPATA > PORC'], include: ['ceafa (de )?porc'], exclude: ['afumat'], loose: kg, size_from_name: true}
   - id: bacon
     name: {ro: "Bacon afumat", en: "Smoked bacon"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "pack", size: {value: 150, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CARNE > CARNE PROCESATA > PORC', 'MEZELURI > ALTELE'], include: ['\bbacon\b', 'costita afumat', '\bkaiser\b'], exclude: [], size_from_name: true}
   - id: smoked-sausage
     name: {ro: "Cârnați afumați", en: "Smoked sausage"}
     aisle: meat
     perishable: true
     typical_packs: [{label: "pack", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['MEZELURI > CARNATI'], include: ['\bcarnati\b'], exclude: ['pui', 'curcan', 'vegetal'], size_from_name: true}
   - id: salmon
     name: {ro: "Somon", en: "Salmon fillet"}
     aisle: fish
     perishable: true
     typical_packs: [{label: "tray of 2 fillets", size: {value: 250, unit: g}}]
     grams_per_piece: 125
-    monitor: {}
+    monitor: {categories: ['PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'PESTE/FRUCTE DE MARE > CONGELATE > PESTE'], include: ['\bsomon\b'], exclude: ['afumat', 'conserv', 'pate', 'salata'], size_from_name: true}
   - id: white-fish
     name: {ro: "Pește alb (file)", en: "White fish fillet"}
     aisle: frozen
     perishable: false
     typical_packs: [{label: "frozen bag", size: {value: 400, unit: g}}, {label: "tray", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['PESTE/FRUCTE DE MARE > CONGELATE > PESTE'], include: ['(file|fileuri).*(cod|merluciu|pollock|hake|tilapia|pangasius|panga)\b', '(cod|merluciu|pollock|hake|tilapia|pangasius|panga)\b.*(file|fileuri)'], exclude: ['pane', 'batoan', 'sticks', 'crocant'], size_from_name: true}
   - id: anchovies
     name: {ro: "Anșoa în ulei", en: "Anchovies in oil"}
     aisle: canned
     perishable: false
     typical_packs: [{label: "jar", size: {value: 50, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONSERVE > ALTELE'], include: ['\bansoa\b', '\bhamsii\b.*ulei'], exclude: ['pasta'], size_from_name: true}
   - id: sugar
     name: {ro: "Zahăr", en: "Sugar"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ZAHAR'], include: ['\bzahar\b'], exclude: ['vanil', 'pudra'], size_from_name: true}
   - id: vanilla-sugar
     name: {ro: "Zahăr vanilat", en: "Vanilla sugar"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 8, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI', 'ALIMENTE DE BAZA > ALTELE'], include: ['zahar vanil', '\bvanilin'], exclude: [], size_from_name: true}
   - id: honey
     name: {ro: "Miere", en: "Honey"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "jar", size: {value: 400, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bmiere\b'], exclude: ['turta', 'biscuit', 'bomboan', 'cereale'], size_from_name: true}
   - id: baking-powder
     name: {ro: "Praf de copt și bicarbonat", en: "Baking powder and soda"}
     aisle: dry-goods
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'CONDIMENTE, CONSERVANTI'], include: ['praf de copt', '\bbicarbonat\b'], exclude: [], size_from_name: true}
   - id: vinegar
     name: {ro: "Oțet", en: "Vinegar"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 500, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'CONDIMENTE, CONSERVANTI'], include: ['\botet\b'], exclude: ['castravet', 'murat', 'ardei', 'gogosar'], g_per_ml: 1.0, size_from_name: true}
   - id: soy-sauce
     name: {ro: "Sos de soia", en: "Soy sauce"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 150, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE', 'ALIMENTE DE BAZA > ALTELE'], include: ['sos (de )?soia'], exclude: [], size_from_name: true}
   - id: ketchup
     name: {ro: "Ketchup", en: "Ketchup"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 500, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bketchup\b'], exclude: [], size_from_name: true}
   - id: mayonnaise
     name: {ro: "Maioneză", en: "Mayonnaise"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "jar", size: {value: 250, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bmaionez'], exclude: ['salata'], size_from_name: true}
   - id: horseradish
     name: {ro: "Hrean", en: "Horseradish"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "jar", size: {value: 200, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE', 'CONSERVE > MURATURI'], include: ['\bhrean\b'], exclude: [], size_from_name: true}
   - id: mustard
     name: {ro: "Muștar", en: "Mustard"}
     aisle: oils-sauces
     perishable: false
     typical_packs: [{label: "jar", size: {value: 300, unit: g}}]
-    monitor: {}
+    monitor: {categories: ['ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bmustar\b'], exclude: ['seminte'], size_from_name: true}
   - id: beer
     name: {ro: "Bere", en: "Beer"}
     aisle: drinks
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 500, unit: ml}}, {label: "can", size: {value: 500, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['BAUTURI ALCOOLICE > BERE'], include: ['\bbere\b'], exclude: ['fara alcool', '0,0', '0.0'], g_per_ml: 1.0, size_from_name: true}
   - id: cooking-wine
     name: {ro: "Vin alb sec", en: "Dry white wine"}
     aisle: drinks
     perishable: false
     typical_packs: [{label: "bottle", size: {value: 750, unit: ml}}]
-    monitor: {}
+    monitor: {categories: ['BAUTURI ALCOOLICE > VIN'], include: ['\bvin\b.*\balb\b.*\bsec\b'], exclude: [], g_per_ml: 0.99, size_from_name: true}

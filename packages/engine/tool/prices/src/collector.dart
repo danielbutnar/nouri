@@ -1,0 +1,672 @@
+/// The weekly price collector (0006 "Prices: Daniel's override"; 0013 Q8,
+/// Q10): reads the Competition Council's Monitorul Prețurilor for the
+/// basket of Nouri's shopping classes only, politely, and writes a private
+/// price pack (`nouri-prices/1`) outside the repository. Every condition of
+/// 0006 is enforced here; docs/data/prices.md lists them with the code that
+/// enforces each.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:engine/engine.dart';
+import 'package:yaml/yaml.dart';
+
+import '../../recipes/src/import_common.dart' show ImportError, refuseRepoPath;
+import '../../src/recipe_build.dart';
+import 'monitor_xml.dart';
+import 'robots.dart';
+
+/// The only host the collector ever contacts. Retailer websites are never
+/// fetched (0006: Carrefour, Mega Image and Profi forbid copying; the
+/// collector reads none of them).
+const monitorHost = 'monitorulpreturilor.info';
+
+/// The monitor's retail API.
+const retailPath = '/pmonsvc/Retail';
+
+/// The robots.txt product token.
+const userAgentToken = 'NouriPriceCollector';
+
+/// An honest, generic User-Agent: the tool and what it does, no person, no
+/// e-mail, no account.
+const userAgent =
+    '$userAgentToken/1.0 (weekly basket of about 100 food classes for a private, non-commercial nutrition app; '
+    'at most one run a week)';
+
+/// The shortest pause between two requests. It can only be raised.
+const minIntervalSeconds = 5;
+
+/// The most requests on one day. It can only be lowered.
+const maxDailyRequests = 60;
+
+/// Days that must pass between two real packs.
+const weeklyGuardDays = 6;
+
+/// Shelf prices older than this many days are left out.
+const staleDays = 30;
+
+const _source = 'Monitorul Prețurilor (Consiliul Concurenței)';
+const _sourceUrl = 'https://monitorulpreturilor.info/';
+const _categoryBatch = 8;
+const _productBatch = 50;
+
+/// The paths the collector needs; robots.txt must allow every one.
+const neededPaths = [
+  '$retailPath/GetRetailNetworks',
+  '$retailPath/GetProductCategoriesNetwork',
+  '$retailPath/GetCatalogProductsByNameNetwork',
+  '$retailPath/GetUATByName',
+  '$retailPath/GetStoresForProductsByUat',
+];
+
+/// The URL of a retail API [endpoint]: every parameter written out, also
+/// an empty one (`csvnetworkids=`), commas in lists left as commas, as the
+/// documented calls show them.
+Uri monitorUri(String endpoint, Map<String, String> query) {
+  final q = [
+    for (final MapEntry(key: k, value: v) in query.entries)
+      '${Uri.encodeQueryComponent(k)}=${Uri.encodeQueryComponent(v).replaceAll('%2C', ',')}',
+  ].join('&');
+  return Uri.parse('https://$monitorHost$retailPath/$endpoint${q.isEmpty ? '' : '?$q'}');
+}
+
+/// Exit codes of the command.
+abstract final class CollectExit {
+  static const ok = 0;
+  static const usage = 2;
+  static const stopped = 3;
+  static const weeklyGuard = 4;
+  static const robots = 5;
+  static const blocked = 6;
+  static const outputRefused = 7;
+  static const dailyCap = 8;
+}
+
+/// Why a run ended early.
+class CollectStop implements Exception {
+  CollectStop(this.exitCode, this.message);
+  final int exitCode;
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// An HTTP answer.
+typedef TransportResponse = ({int status, String body});
+
+/// How the collector reaches the network; tests and dry runs use
+/// [FixtureTransport].
+abstract interface class MonitorTransport {
+  Future<TransportResponse> get(Uri uri, {required String userAgent});
+  Future<void> close();
+}
+
+/// The real network: dart:io with certificate verification always on.
+/// [caFile] adds a PEM file of trusted certificates (for example the
+/// intermediate the monitor's server leaves out of its chain); it never
+/// turns verification off.
+class HttpTransport implements MonitorTransport {
+  HttpTransport({String? caFile}) : _client = HttpClient(context: _context(caFile)) {
+    _client.connectionTimeout = const Duration(seconds: 30);
+  }
+
+  static SecurityContext _context(String? caFile) {
+    final context = SecurityContext(withTrustedRoots: true);
+    if (caFile != null) context.setTrustedCertificates(caFile);
+    return context;
+  }
+
+  final HttpClient _client;
+
+  @override
+  Future<TransportResponse> get(Uri uri, {required String userAgent}) async {
+    final request = await _client.getUrl(uri);
+    request
+      ..followRedirects = false
+      ..headers.set(HttpHeaders.userAgentHeader, userAgent)
+      ..headers.set(HttpHeaders.acceptHeader, 'application/xml, text/xml, text/plain');
+    final response = await request.close().timeout(const Duration(seconds: 60));
+    final body = await response.transform(utf8.decoder).join().timeout(const Duration(seconds: 60));
+    return (status: response.statusCode, body: body);
+  }
+
+  @override
+  Future<void> close() async => _client.close(force: true);
+}
+
+/// Answers from files written by us in the documented shape: `robots.txt`
+/// for /robots.txt and `Endpoint.xml` for `/pmonsvc/Retail/Endpoint`.
+/// A missing file is a 404. Never collected data.
+class FixtureTransport implements MonitorTransport {
+  FixtureTransport(this.dir);
+
+  final String dir;
+  final requested = <Uri>[];
+
+  @override
+  Future<TransportResponse> get(Uri uri, {required String userAgent}) async {
+    requested.add(uri);
+    final name = uri.path == '/robots.txt' ? 'robots.txt' : '${uri.pathSegments.last}.xml';
+    final file = File('$dir/$name');
+    if (!file.existsSync()) return (status: 404, body: '');
+    return (status: 200, body: file.readAsStringSync());
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+/// What a run is told to do.
+class CollectOptions {
+  CollectOptions({
+    required this.repo,
+    required this.pricesDir,
+    required this.today,
+    this.out,
+    this.uat,
+    this.intervalSeconds = minIntervalSeconds,
+    this.dailyCap = maxDailyRequests,
+    this.maxProductsPerClass = 4,
+    this.force = false,
+    this.fixtures = false,
+  });
+
+  final String repo;
+  final String pricesDir;
+  final DateTime today;
+  final String? out;
+  final String? uat;
+  final int intervalSeconds;
+  final int dailyCap;
+  final int maxProductsPerClass;
+  final bool force;
+  final bool fixtures;
+
+  String get todayIso => today.toIso8601String().substring(0, 10);
+}
+
+/// What a run did.
+class CollectResult {
+  CollectResult({required this.outPath, required this.requests, required this.priceCount, required this.notes});
+  final String outPath;
+  final int requests;
+  final int priceCount;
+  final List<String> notes;
+}
+
+/// The stop switch (`knowledge/shop/prices_stop.yaml`): `stopped: true`
+/// with a reason ends every run before its first request. A missing or
+/// unreadable file also stops it (fail closed).
+({bool stopped, String reason}) readStopSwitch(String repo) {
+  final file = File('$repo/knowledge/shop/prices_stop.yaml');
+  if (!file.existsSync()) return (stopped: true, reason: 'the stop switch file ${file.path} is missing');
+  try {
+    final yaml = loadYaml(file.readAsStringSync());
+    if (yaml is! Map || yaml['stopped'] is! bool) {
+      return (stopped: true, reason: 'the stop switch file has no stopped: true/false');
+    }
+    return (stopped: yaml['stopped'] as bool, reason: '${yaml['reason'] ?? ''}'.trim());
+  } on Object catch (e) {
+    return (stopped: true, reason: 'the stop switch file cannot be read ($e)');
+  }
+}
+
+/// The newest real pack in [pricesDir] (`YYYY-MM-DD.json`), or null.
+DateTime? newestPackDate(String pricesDir) {
+  final dir = Directory(pricesDir);
+  if (!dir.existsSync()) return null;
+  DateTime? newest;
+  for (final f in dir.listSync().whereType<File>()) {
+    final m = RegExp(r'(\d{4})-(\d{2})-(\d{2})\.json$').firstMatch(f.uri.pathSegments.last);
+    if (m == null || f.uri.pathSegments.last.length != 15) continue;
+    final d = DateTime.utc(int.parse(m.group(1)!), int.parse(m.group(2)!), int.parse(m.group(3)!));
+    if (newest == null || d.isAfter(newest)) newest = d;
+  }
+  return newest;
+}
+
+/// Maps a monitor network to one of Nouri's chains by its name or id;
+/// null for a chain Nouri does not list (Cora, Supeco, ...).
+Store? storeForNetwork(String? id, String? name) {
+  final text = foldName('${name ?? ''} ${id ?? ''}');
+  const tokens = {
+    'auchan': Store.auchan,
+    'carrefour': Store.carrefour,
+    'kaufland': Store.kaufland,
+    'lidl': Store.lidl,
+    'mega image': Store.megaImage,
+    'penny': Store.penny,
+    'profi': Store.profi,
+    'selgros': Store.selgros,
+  };
+  for (final MapEntry(key: token, value: store) in tokens.entries) {
+    if (text.contains(token)) return store;
+  }
+  return null;
+}
+
+/// Which classes a product belongs to: those whose categories hold
+/// [categoryId] and whose patterns match the folded [name].
+List<ShopClass> classesForProduct(
+  String name,
+  int? categoryId,
+  ShopCatalog catalog,
+  Map<String, Set<int>> classCategories,
+) {
+  final folded = foldName(name);
+  return [
+    for (final c in catalog.classes)
+      if (c.monitor != null &&
+          categoryId != null &&
+          (classCategories[c.id]?.contains(categoryId) ?? false) &&
+          c.monitor!.matchesName(folded))
+        c,
+  ];
+}
+
+/// Category paths ("LACTATE > LAPTE") to ids.
+Map<String, int> categoryPaths(List<MonitorCategory> categories) {
+  final byId = {for (final c in categories) c.id: c};
+  String path(MonitorCategory c) {
+    final parts = <String>[];
+    MonitorCategory? at = c;
+    final seen = <int>{};
+    while (at != null && seen.add(at.id)) {
+      parts.add(at.name.trim().toUpperCase());
+      at = at.parentId == null ? null : byId[at.parentId];
+    }
+    return parts.reversed.join(' > ');
+  }
+
+  return {for (final c in categories) path(c): c.id};
+}
+
+/// The lower median of [values] (whole bani, no rounding).
+int lowerMedian(List<int> values) {
+  final sorted = [...values]..sort();
+  return sorted[(sorted.length - 1) ~/ 2];
+}
+
+/// Runs one collection.
+class Collector {
+  Collector({
+    required this.options,
+    required this.transport,
+    Future<void> Function(Duration)? sleep,
+    DateTime Function()? now,
+    void Function(String)? log,
+  }) : _sleep = sleep ?? ((d) => Future<void>.delayed(d)),
+       _now = now ?? DateTime.now,
+       _log = log ?? ((_) {});
+
+  final CollectOptions options;
+  final MonitorTransport transport;
+  final Future<void> Function(Duration) _sleep;
+  final DateTime Function() _now;
+  final void Function(String) _log;
+
+  /// The pauses the rate limit asked for, in order (tests read them).
+  final pauses = <Duration>[];
+
+  /// Every URL requested, in order.
+  final requested = <Uri>[];
+
+  DateTime? _last;
+  late Duration _interval;
+  late RobotsRules _robots;
+  int _requestsToday = 0;
+  String _lastError = '';
+
+  String get _ledgerPath => options.fixtures
+      ? '${options.pricesDir}/dry-run/log/requests-${options.todayIso}.json'
+      : '${options.pricesDir}/log/requests-${options.todayIso}.json';
+
+  /// Runs the collection; throws [CollectStop] when a rule stops it.
+  Future<CollectResult> run() async {
+    // 1. Stop switch, before anything else.
+    final stop = readStopSwitch(options.repo);
+    if (stop.stopped) {
+      throw CollectStop(CollectExit.stopped, 'Stopped by knowledge/shop/prices_stop.yaml: ${stop.reason}');
+    }
+    // 2. Options: limits can only be made stricter.
+    if (options.intervalSeconds < minIntervalSeconds) {
+      throw CollectStop(CollectExit.usage, 'The interval can only be raised: at least $minIntervalSeconds s');
+    }
+    if (options.dailyCap < 1 || options.dailyCap > maxDailyRequests) {
+      throw CollectStop(CollectExit.usage, 'The daily cap can only be lowered: 1 to $maxDailyRequests requests');
+    }
+    if (options.maxProductsPerClass < 1 || options.maxProductsPerClass > 8) {
+      throw CollectStop(CollectExit.usage, 'Products per class: 1 to 8');
+    }
+    if (options.force && !options.fixtures) {
+      throw CollectStop(CollectExit.usage, '--force works only for a dry run against fixtures (--fixtures DIR)');
+    }
+    if (options.uat == null || options.uat!.trim().isEmpty) {
+      throw CollectStop(CollectExit.usage, 'Name the area with --uat (a town as the monitor lists it)');
+    }
+    // 3. The output stays private: never inside the repository or any git
+    // working tree.
+    final out =
+        options.out ??
+        (options.fixtures
+            ? '${options.pricesDir}/dry-run/${options.todayIso}.json'
+            : '${options.pricesDir}/${options.todayIso}.json');
+    try {
+      refuseRepoPath(out, repoRoot: options.repo);
+      refuseRepoPath(options.pricesDir, repoRoot: options.repo);
+    } on ImportError catch (e) {
+      throw CollectStop(CollectExit.outputRefused, e.message);
+    }
+    // 4. Weekly guard.
+    final notes = <String>[];
+    final last = newestPackDate(options.pricesDir);
+    if (last != null) {
+      final age = options.today.difference(last).inDays;
+      if (age < weeklyGuardDays) {
+        if (!(options.force && options.fixtures)) {
+          throw CollectStop(
+            CollectExit.weeklyGuard,
+            'The last pack is from ${last.toIso8601String().substring(0, 10)} ($age days ago); '
+            'the collector runs at most once every $weeklyGuardDays days',
+          );
+        }
+        notes.add('Weekly guard overridden for a dry run against fixtures (last real pack $age days old).');
+      }
+    }
+    _interval = Duration(seconds: options.intervalSeconds);
+    _requestsToday = _readLedger();
+
+    final catalog = ShopCatalog.fromJson(
+      jsonDecode(encodeShop(buildShop(File('${options.repo}/knowledge/shop/classes.yaml').readAsStringSync()).json))
+          as Map<String, dynamic>,
+    );
+
+    // 5. robots.txt first, honoured for every path.
+    final robotsResponse = await _fetch(Uri.https(monitorHost, '/robots.txt'), checkRobots: false, robotsFetch: true);
+    final robotsStatus = robotsResponse.status;
+    if (robotsStatus == 599) {
+      throw CollectStop(
+        CollectExit.blocked,
+        'robots.txt could not be read ($_lastError). Nothing collected. If the error is about the certificate '
+        'chain, pass the missing intermediate certificate with --ca-file (verification stays on).',
+      );
+    }
+    if (robotsStatus == 200) {
+      _robots = parseRobots(robotsResponse.body, userAgentToken);
+    } else if (robotsStatus >= 400 && robotsStatus < 500 && robotsStatus != 429) {
+      _robots = RobotsRules.allowAll();
+    } else {
+      _robots = RobotsRules.disallowAll();
+    }
+    final refused = [
+      for (final p in neededPaths)
+        if (!_robots.allows(p)) p,
+    ];
+    if (refused.isNotEmpty) {
+      throw CollectStop(
+        CollectExit.robots,
+        'robots.txt (HTTP $robotsStatus, group ${_robots.group}) does not allow: ${refused.join(', ')}. Nothing collected.',
+      );
+    }
+    final delay = _robots.crawlDelaySeconds;
+    if (delay != null && delay > options.intervalSeconds) {
+      _interval = Duration(seconds: delay);
+      notes.add('robots.txt asks for a crawl delay of $delay s; used.');
+    }
+    final robotsCheckedOn = options.todayIso;
+
+    // 6. Chains, categories, the basket's products.
+    final networks = parseNetworks((await _api('GetRetailNetworks', {})).body);
+    final networkStore = {for (final n in networks) n.id: storeForNetwork(n.id, n.name)};
+    final paths = categoryPaths(parseCategories((await _api('GetProductCategoriesNetwork', {})).body));
+    final classCategories = <String, Set<int>>{};
+    final unresolved = <String>{};
+    for (final c in catalog.classes) {
+      final m = c.monitor;
+      if (m == null) continue;
+      for (final p in m.categories) {
+        final id = paths[p.trim().toUpperCase()];
+        if (id == null) {
+          unresolved.add(p);
+        } else {
+          (classCategories[c.id] ??= {}).add(id);
+        }
+      }
+    }
+    final categoryIds = {for (final s in classCategories.values) ...s}.toList()..sort();
+    final products = <int, MonitorProduct>{};
+    for (var i = 0; i < categoryIds.length; i += _categoryBatch) {
+      final batch = categoryIds.skip(i).take(_categoryBatch).toSet();
+      final answer = await _api('GetCatalogProductsByNameNetwork', {'CSVcategids': batch.join(',')});
+      for (final p in parseProducts(answer.body)) {
+        if (batch.contains(p.categoryId)) products[p.id] = p;
+      }
+    }
+    final byClass = <String, List<MonitorProduct>>{};
+    final ambiguous = <String>[];
+    for (final p in products.values) {
+      final classes = classesForProduct(p.name, p.categoryId, catalog, classCategories);
+      if (classes.length == 1) {
+        (byClass[classes.single.id] ??= []).add(p);
+      } else if (classes.length > 1) {
+        ambiguous.add('${p.name} (${classes.map((c) => c.id).join(', ')})');
+      }
+    }
+    final chosen = <int, ShopClass>{};
+    for (final MapEntry(key: id, value: list) in byClass.entries) {
+      list.sort((a, b) {
+        final sa = parsePackSize(a.name) != null ? 0 : 1;
+        final sb = parsePackSize(b.name) != null ? 0 : 1;
+        return sa != sb ? sa.compareTo(sb) : a.id.compareTo(b.id);
+      });
+      for (final p in list.take(options.maxProductsPerClass)) {
+        chosen[p.id] = catalog[id]!;
+      }
+    }
+
+    // 7. The area.
+    final uats = parseUats((await _api('GetUATByName', {'uatname': options.uat ?? ''})).body);
+    final wanted = foldName(options.uat ?? '');
+    final exact = uats.where((u) => foldName(u.name) == wanted).toList();
+    if (exact.length != 1) {
+      throw CollectStop(
+        CollectExit.usage,
+        'The area "${options.uat}" matched ${exact.length} places: '
+        '${uats.take(12).map((u) => u.name).join(', ')}. Name it exactly with --uat.',
+      );
+    }
+    final uat = exact.single;
+
+    // 8. Prices for the chosen products in that area.
+    final productIds = chosen.keys.toList()..sort();
+    final observations = <MonitorPrice>[];
+    for (var i = 0; i < productIds.length; i += _productBatch) {
+      final batch = productIds.skip(i).take(_productBatch).toSet();
+      final answer = await _api('GetStoresForProductsByUat', {
+        'uatId': '${uat.id}',
+        'csvprodids': batch.join(','),
+        'csvnetworkids': '',
+        'OrderBy': 'price',
+      });
+      observations.addAll(parseStorePrices(answer.body).where((o) => batch.contains(o.productId)));
+    }
+
+    // 9. Medians per chain and product, dated, regular prices only.
+    final skipped = <String, int>{};
+    void skip(String why) => skipped[why] = (skipped[why] ?? 0) + 1;
+    final grouped = <(Store, int), List<MonitorPrice>>{};
+    for (final o in observations) {
+      final store = networkStore[o.networkId] ?? storeForNetwork(o.networkId, o.networkName);
+      if (store == null) {
+        skip('chain not in Nouri (${o.networkName ?? o.networkId})');
+        continue;
+      }
+      if (o.promo) {
+        skip('promotion (validity unknown, 0013 Q8)');
+        continue;
+      }
+      if (o.date.isAfter(options.today)) {
+        skip('shelf date after today');
+        continue;
+      }
+      if (options.today.difference(o.date).inDays > staleDays) {
+        skip('older than $staleDays days');
+        continue;
+      }
+      (grouped[(store, o.productId)] ??= []).add(o);
+    }
+    final stores = <String, Map<String, List<Map<String, Object?>>>>{};
+    var priceCount = 0;
+    final keys = grouped.keys.toList()
+      ..sort((a, b) => a.$1.index != b.$1.index ? a.$1.index.compareTo(b.$1.index) : a.$2.compareTo(b.$2));
+    for (final key in keys) {
+      final (store, productId) = key;
+      final obs = grouped[key]!;
+      final product = products[productId]!;
+      final shopClass = chosen[productId]!;
+      final units = <String, int>{};
+      for (final o in obs) {
+        units[o.unit] = (units[o.unit] ?? 0) + 1;
+      }
+      final unit =
+          (units.entries.toList()
+                ..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : a.key.compareTo(b.key)))
+              .first
+              .key;
+      final size = parsePackSize(product.name, unit: unit, loosePiece: shopClass.monitor?.loose == 'piece');
+      if (size == null) {
+        skip('pack size not readable');
+        continue;
+      }
+      final oldest = obs.map((o) => o.date).reduce((a, b) => a.isBefore(b) ? a : b);
+      final entry = <String, Object?>{
+        'product': product.name,
+        'productId': productId,
+        'sizeValue': size.value == size.value.roundToDouble() ? size.value.round() : size.value,
+        'sizeUnit': switch (size.unit) {
+          SizeUnit.g => 'g',
+          SizeUnit.ml => 'ml',
+          SizeUnit.piece => 'piece',
+        },
+        if (size.loose) 'loose': true,
+        'bani': lowerMedian([for (final o in obs) o.bani]),
+        'seenOn': oldest.toIso8601String().substring(0, 10),
+        'stores': obs.map((o) => o.storeId).toSet().length,
+      };
+      ((stores[store.name] ??= {})[shopClass.id] ??= []).add(entry);
+      priceCount++;
+    }
+
+    final pack = <String, Object?>{
+      'format': pricePackFormat,
+      if (options.fixtures) 'fixture': true,
+      'source': options.fixtures ? 'FIXTURE (dry run, not real prices) in the shape of $_source' : _source,
+      'sourceUrl': _sourceUrl,
+      'collectedOn': options.todayIso,
+      'robotsCheckedOn': robotsCheckedOn,
+      'robotsAllowed': true,
+      'robots': {'status': robotsStatus, 'group': _robots.group, 'crawlDelaySeconds': _robots.crawlDelaySeconds},
+      'area': uat.name,
+      'notice':
+          'Private. Shelf prices from $_source, collected weekly for personal, non-commercial use '
+          '(decision 0006, "Prices: Daniel\'s override"). Each price is the median over the chain\'s stores in the '
+          'area, dated by its oldest shelf date. Never commit, publish or share this file.',
+      'collector': {
+        'tool': 'packages/engine/tool/prices/collect.dart',
+        'userAgent': userAgent,
+        'intervalSeconds': _interval.inSeconds,
+        'requests': requested.length,
+      },
+      'stores': stores,
+      'skipped': {
+        for (final k in skipped.keys.toList()..sort()) k: skipped[k],
+        if (unresolved.isNotEmpty) 'unresolved categories': (unresolved.toList()..sort()),
+        if (ambiguous.isNotEmpty) 'products matching two classes': (ambiguous..sort()),
+      },
+    };
+    // The engine must accept what we write.
+    PricePack.fromJson(jsonDecode(jsonEncode(pack)) as Map<String, dynamic>, allowFixture: options.fixtures);
+    File(out)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(pack)}\n');
+    return CollectResult(outPath: out, requests: requested.length, priceCount: priceCount, notes: notes);
+  }
+
+  /// One request through every guard except robots.txt (tests check the
+  /// host guard with it).
+  Future<TransportResponse> debugFetch(Uri uri) => _fetch(uri, checkRobots: false);
+
+  Future<TransportResponse> _api(String endpoint, Map<String, String> query) async {
+    final uri = monitorUri(endpoint, query);
+    final response = await _fetch(uri);
+    if (response.status != 200) {
+      throw CollectStop(
+        CollectExit.blocked,
+        'HTTP ${response.status} from $endpoint: treated as a block or an error. The run stops here, '
+        'without retrying, and writes no pack.',
+      );
+    }
+    return response;
+  }
+
+  Future<TransportResponse> _fetch(Uri uri, {bool checkRobots = true, bool robotsFetch = false}) async {
+    if (uri.scheme != 'https' || uri.host != monitorHost) {
+      throw CollectStop(CollectExit.usage, 'Refusing $uri: the collector only reads $monitorHost');
+    }
+    if (checkRobots && !_robots.allows(uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path)) {
+      throw CollectStop(CollectExit.robots, 'robots.txt does not allow $uri');
+    }
+    if (_requestsToday >= options.dailyCap) {
+      throw CollectStop(CollectExit.dailyCap, 'Daily cap of ${options.dailyCap} requests reached; no pack written');
+    }
+    final last = _last;
+    if (last != null) {
+      final wait = _interval - _now().difference(last);
+      if (wait > Duration.zero) {
+        pauses.add(wait);
+        await _sleep(wait);
+      }
+    }
+    _requestsToday++;
+    _writeLedger();
+    requested.add(uri);
+    _log('GET $uri');
+    TransportResponse response;
+    try {
+      response = await transport.get(uri, userAgent: userAgent);
+    } on Object catch (e) {
+      _last = _now();
+      _lastError = '$e';
+      if (robotsFetch) return (status: 599, body: '');
+      throw CollectStop(CollectExit.blocked, 'Request failed ($e). The run stops; no pack written.');
+    }
+    _last = _now();
+    if (response.status == 429 || response.status == 403 || response.status == 401) {
+      throw CollectStop(
+        CollectExit.blocked,
+        'HTTP ${response.status} for $uri: a technical block. The collector stops and does not retry; '
+        'if it repeats, set the stop switch (knowledge/shop/prices_stop.yaml).',
+      );
+    }
+    return response;
+  }
+
+  int _readLedger() {
+    try {
+      final f = File(_ledgerPath);
+      if (!f.existsSync()) return 0;
+      return ((jsonDecode(f.readAsStringSync()) as Map)['requests'] as num).toInt();
+    } on Object {
+      // An unreadable ledger counts as a full day: fail closed.
+      return options.dailyCap;
+    }
+  }
+
+  void _writeLedger() {
+    File(_ledgerPath)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode({'date': options.todayIso, 'requests': _requestsToday}));
+  }
+}

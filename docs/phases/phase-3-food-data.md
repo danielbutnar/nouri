@@ -18,7 +18,7 @@ Claude usage is free to spend; no paid services. One multi-agent workflow (Danie
 7. Nothing collected (monitor prices, Food.com) is in git or in the web build: checked by a test or script that scans the repo and `build/web`.
 
 ## Status
-- [ ] 1 food table · [ ] 2 recipes · [ ] 3 Food.com importer · [ ] 4 prices · [ ] 5 planner · [ ] 6 app on real data · [ ] 7 privacy check
+- [ ] 1 food table · [ ] 2 recipes · [ ] 3 Food.com importer · [ ] 4 prices · [ ] 5 planner · [ ] 6 app on real data · [x] 7 privacy check
 
 ## Shared contract (all slices build against this)
 
@@ -54,3 +54,13 @@ Built for done criterion 5 (0013 Q1, Q2, Q3, Q7, Q9, Q14): `packages/engine/lib/
 - **Evidence.** 0013 Q14 and research/planning/03 (Benvenuti 2020 PMID 33240916; Eustachio Colombo 2019 PMID 31438517; Bello 2020 PMID 31978089; Marić 2026 PMID 42884591; Paidipati 2021 PMID 34360135; Mills 2017 PMID 28818089). Every weight, band and limit is a grade-C design choice.
 - **Checks** (`packages/engine/test/planner_test.dart`): hard rules never broken over 300 generated cases (independent validator); equal to an exhaustive solver on 150 cases up to 3 days × 4 recipes; with whole-plan search off, 120 cases of 4–5 days × 5–6 recipes: whole objective equal in 111, nutrient-tier gap median 0 and 95th percentile 0 (max 50%); determinism, also under reordered inputs; intermediates within ±2^53 at extreme values; 14 days × 300 recipes in 30 iterations / 10,272 evaluations (64 ms on the VM). Independent review (`test/planner_review_test.dart`): the exhaustive search could drop a locked dish to free a daily limit for another slot (and called it `lockedRefused`), and breakfasts were scaled toward the main-meal energy; both fixed and pinned, plus a 200-case property that a lock passing the hard rules alone is always cooked. `dart run tool/planner_fingerprint.dart` and the same file compiled with `dart compile js` and run in Node printed identical plans on 2026-12-16.
 - **Not yet.** Weekly micronutrient averages (T3 is per serving), T2 safety-soft rules, the 0003 daily calorie floor (the planner plans one meal; it only never shrinks a portion below the eater's `minQuarters`), whole-day planning; release gates (gap against a MILP solver, timing on a low-end phone and Safari) are not measured.
+
+## Prices and the private-data path
+Built for done criteria 4 and 7 (0006 "Prices: Daniel's override", 0013 Q8 and Q10); how to run it and every 0006 condition with the code that enforces it: [docs/data/prices.md](../data/prices.md).
+- **Collector** `packages/engine/tool/prices/collect.dart` (+ `tool/prices/src/`): stop switch `knowledge/shop/prices_stop.yaml` read first (fail closed), robots.txt read and honoured (RFC 9309), only `monitorulpreturilor.info`, ≥ 5 s between requests (only raised), ≤ 60 requests a day (only lowered), weekly guard (6 days; `--force` only for a fixture dry run), stops on 401/403/429/5xx/redirect/TLS without retry, `--ca-file` adds a certificate with verification on, generic User-Agent, basket only (≤ 4 products per class), promotions left out, writes `nouri-prices/1` to `~/.nouri/private/prices/` and refuses any git tree.
+- **Mapping** `monitor` blocks for all 114 classes in `knowledge/shop/classes.yaml`; size parser `lib/src/prices/pack_size.dart` (never guesses).
+- **Engine** `lib/src/prices.dart`: `PricePack.fromJson` (refuses fixtures, undated or robots-less packs), `cookingsForFixedDays`, `gramsByShopClass`, `shoppingLinesFor` (typical packs without a price when no pack is loaded; pack choice stays `choosePacks`).
+- **App** `app/lib/data/private_data/`: packs from `assets/private/` (pubspec lists the folder) or a file loaded in Me › Data › Private data (web file chooser; elsewhere "not available on this platform yet"), stored under the key `privateData`.
+- **Privacy check** `packages/engine/tool/check_private.dart`: git tree in `dart test` (`test/privacy_check_test.dart`), `app/build/web` in CI after the build (ci.yml, pages.yml before upload). Passed on 2026-12-16 on the tree and a `--base-href /nouri/` release build.
+- **Not yet / blind spots.** No live run (TLS from here): the XML shape, robots.txt and category names are from the gov2-ro README and parsers, tested on our own fixtures. The shop screen still shows demo prices; switching it to `shoppingLinesFor` and the loaded pack is criterion 6, so criterion 4 stays open.
+

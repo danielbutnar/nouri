@@ -28,6 +28,7 @@ class ShopClass {
     required this.perishable,
     required this.typicalPacks,
     this.gramsPerPiece,
+    this.monitor,
   });
 
   /// The food-list id where one exists, else kebab English.
@@ -40,6 +41,88 @@ class ShopClass {
 
   /// Grams of one piece where the food is sold by the piece.
   final double? gramsPerPiece;
+
+  /// How the price collector finds this class among the monitor's products
+  /// (0013 Q10), or null when the class is not in the basket.
+  final MonitorMapping? monitor;
+
+  /// Grams per millilitre for packs sold by volume (oil, milk); 1 when the
+  /// mapping does not say.
+  double get gramsPerMl => monitor?.gramsPerMl ?? 1;
+}
+
+/// The `monitor` block of a shopping class: the monitor categories to look
+/// in (paths such as `LACTATE > LAPTE`), and patterns over the folded
+/// product name (lower case, no diacritics; see `foldName`). A product
+/// belongs to the class when it is in one of the categories, matches an
+/// include pattern and no exclude pattern.
+class MonitorMapping {
+  MonitorMapping({
+    required this.categories,
+    required List<String> include,
+    required List<String> exclude,
+    this.loose,
+    this.gramsPerMl,
+  }) : include = [for (final p in include) RegExp(p)],
+       exclude = [for (final p in exclude) RegExp(p)];
+
+  /// Parses a `monitor` block; null for an empty one. Throws
+  /// [FormatException] for a bad pattern or field.
+  static MonitorMapping? fromJson(Object? raw, String classId) {
+    if (raw == null || (raw is Map && raw.isEmpty)) return null;
+    if (raw is! Map) throw FormatException('shop $classId: monitor must be an object');
+    List<String> strings(String key) {
+      final v = raw[key] ?? const <Object?>[];
+      if (v is! List || v.any((e) => e is! String || e.isEmpty)) {
+        throw FormatException('shop $classId: monitor.$key must be a list of strings');
+      }
+      return v.cast<String>();
+    }
+
+    for (final key in raw.keys) {
+      if (!const {'categories', 'include', 'exclude', 'loose', 'g_per_ml', 'size_from_name'}.contains(key)) {
+        throw FormatException('shop $classId: unknown monitor field $key');
+      }
+    }
+    final categories = strings('categories');
+    final include = strings('include');
+    if (categories.isEmpty || include.isEmpty) {
+      throw FormatException('shop $classId: monitor needs categories and include');
+    }
+    final loose = raw['loose'];
+    if (loose != null && loose != 'kg' && loose != 'piece') {
+      throw FormatException('shop $classId: monitor.loose must be kg or piece');
+    }
+    final gPerMl = raw['g_per_ml'];
+    if (gPerMl != null && (gPerMl is! num || gPerMl <= 0)) {
+      throw FormatException('shop $classId: monitor.g_per_ml must be > 0');
+    }
+    try {
+      return MonitorMapping(
+        categories: categories,
+        include: include,
+        exclude: strings('exclude'),
+        loose: loose as String?,
+        gramsPerMl: (gPerMl as num?)?.toDouble(),
+      );
+    } on FormatException catch (e) {
+      throw FormatException('shop $classId: bad monitor pattern (${e.message})');
+    }
+  }
+
+  final List<String> categories;
+  final List<RegExp> include;
+  final List<RegExp> exclude;
+
+  /// `kg` or `piece` when the food is also sold loose; `piece` lets a bare
+  /// "BUC" unit count as one piece.
+  final String? loose;
+  final double? gramsPerMl;
+
+  /// Whether [foldedName] (see `foldName`) belongs to this class, ignoring
+  /// the category.
+  bool matchesName(String foldedName) =>
+      include.any((r) => r.hasMatch(foldedName)) && !exclude.any((r) => r.hasMatch(foldedName));
 }
 
 /// The shopping classes, from the decoded JSON of `shop.json`.
@@ -72,6 +155,7 @@ class ShopCatalog {
             ),
         ],
         gramsPerPiece: (c['grams_per_piece'] as num?)?.toDouble(),
+        monitor: MonitorMapping.fromJson(c['monitor'], id),
       );
     }
     return ShopCatalog._(Map.unmodifiable(classes), List.unmodifiable(aisles));

@@ -95,7 +95,15 @@ ShopBuild buildShop(String yamlText) {
     final gpp = c['grams_per_piece'];
     if (gpp != null && (gpp is! num || gpp <= 0)) errors.add('shop $id: grams_per_piece must be > 0');
     final monitor = c['monitor'];
-    if (monitor is! Map) errors.add('shop $id: monitor must be a map (empty until the prices slice fills it)');
+    if (monitor is! Map) {
+      errors.add('shop $id: monitor must be a map');
+    } else {
+      try {
+        MonitorMapping.fromJson(monitor, id);
+      } on FormatException catch (e) {
+        errors.add(e.message);
+      }
+    }
     for (final k in c.keys) {
       if (!const {'id', 'name', 'aisle', 'perishable', 'typical_packs', 'grams_per_piece', 'monitor'}.contains(k)) {
         errors.add('shop $id: unknown field $k');

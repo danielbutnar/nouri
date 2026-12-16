@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/private_data/private_data_row.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
@@ -342,6 +343,7 @@ class _DataCard extends ConsumerWidget {
             ],
           ),
         ),
+        const PrivateDataRow(),
         SettingsTapRow(
           title: 'Export my data',
           subtitle: 'A file you can read and keep, your backup',

@@ -95,7 +95,7 @@ void main() {
       }
     });
 
-    test('shop.json loads; packs are marked typical and the monitor block is still empty', () {
+    test('shop.json loads; packs are marked typical and every class has its monitor mapping', () {
       final json = jsonDecode(File('$_repo/app/assets/data/shop.json').readAsStringSync()) as Map<String, dynamic>;
       final catalog = ShopCatalog.fromJson(json);
       expect(catalog.ids, shop.ids);
@@ -103,8 +103,8 @@ void main() {
         for (final p in (c as Map)['typical_packs'] as List) {
           expect((p as Map)['typical'], isTrue);
         }
-        expect(c['monitor'], isEmpty);
       }
+      expect(catalog.classes.where((c) => c.monitor == null), isEmpty);
       expect(catalog['onion']!.gramsPerPiece, 110);
     });
   });

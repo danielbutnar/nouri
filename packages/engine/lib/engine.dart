@@ -23,6 +23,7 @@ export 'src/planner/model.dart';
 export 'src/planner/planner.dart';
 export 'src/planner/seed.dart';
 export 'src/portions.dart';
+export 'src/prices.dart';
 export 'src/recipes/catalog.dart';
 export 'src/recipes/facts.dart';
 export 'src/recipes/recipe_pack.dart';
