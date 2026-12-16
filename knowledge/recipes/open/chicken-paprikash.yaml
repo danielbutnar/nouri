@@ -29,11 +29,11 @@ ingredients:
   - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 9, measure: {value: 1, unit: tbsp}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 48, measure: {value: 3, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
   - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 28, measure: {value: 4, unit: tbsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
-  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 480, measure: {value: 480, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 480, measure: {value: 480, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
   - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: true}
   - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 240, measure: {value: 240, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: true}
 steps:
-  - ro: "Șterge pulpele cu un prosop de hârtie, ca pielea să se rumenească, și sare-le și piperează-le."
+  - ro: "Șterge pulpele cu un prosop de hârtie, ca pielea să se rumenească, și sărează-le și piperează-le."
     en: "Pat the thighs dry with paper towel so the skin browns, then season with salt and pepper."
     timer_min: 0
   - ro: "Încinge uleiul într-o tigaie adâncă și grea. Rumenește pulpele cu pielea în jos, câte 5 minute pe fiecare parte, apoi scoate-le pe o farfurie."

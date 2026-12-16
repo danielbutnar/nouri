@@ -28,7 +28,7 @@ ingredients:
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 140, measure: {value: 2, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
   - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
-  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 5, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
 steps:

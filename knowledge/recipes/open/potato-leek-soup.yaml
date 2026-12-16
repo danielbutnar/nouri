@@ -24,7 +24,7 @@ ingredients:
   - {food: ciqual:16400, taxon: butter, shop: butter, g: 42, measure: {value: 3, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
   - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz (partea albă și verde-deschis)", en: "leeks (white and pale green part)"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 310, measure: {value: 310, unit: g}, name: {ro: "cartofi cu pastă tare", en: "waxy potatoes"}, optional: false}
-  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 950, measure: {value: 950, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
   - {food: ciqual:11019, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper alb", en: "white pepper"}, optional: false}
   - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 180, measure: {value: 180, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}

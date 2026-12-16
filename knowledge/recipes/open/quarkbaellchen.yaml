@@ -1,7 +1,7 @@
 # From based.cooking (quarkbaellchen), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
 id: quarkbaellchen
 name: {ro: "Gogoșele de brânză de vaci (ca papanașii prăjiți)", en: "Fried curd cheese balls (Quarkbällchen)"}
-subtitle: {ro: "Bilute pufoase din brânză de vaci, ouă și făină, prăjite, cu zahăr pudră", en: "Fluffy fried balls of curd cheese, egg and flour, dusted with icing sugar"}
+subtitle: {ro: "Biluțe pufoase din brânză de vaci, ouă și făină, prăjite, cu zahăr pudră", en: "Fluffy fried balls of curd cheese, egg and flour, dusted with icing sugar"}
 source:
   name: "based.cooking"
   url: "https://based.cooking/quarkbaellchen/"
@@ -37,7 +37,7 @@ steps:
   - ro: "Toarnă uleiul într-o oală și încinge-l la foc mediu."
     en: "Pour the oil into a pot and heat it over medium heat."
     timer_min: 5
-  - ro: "Formează bile cu două lingurițe ude și pune-le, câteva o dată, în uleiul fierbinte."
+  - ro: "Formează bile cu două lingurițe ude și pune-le, câte câteva, în uleiul fierbinte."
     en: "Shape balls with two wet teaspoons and drop a few at a time into the hot oil."
     timer_min: 0
   - ro: "Prăjește-le până se rumenesc pe toate părțile și sunt pătrunse, apoi scoate-le pe hârtie absorbantă."

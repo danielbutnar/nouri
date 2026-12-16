@@ -220,8 +220,9 @@ bool _isShellfish(String taxon, FoodTaxonomy tax) =>
     tax.contains(taxon) && tax.allergensOf(taxon).any((a) => a == Allergen.crustaceans || a == Allergen.molluscs);
 
 /// A reason a recipe is not safe in pregnancy (0008: raw egg,
-/// unpasteurised cheese, liver).
-enum PregnancyHazard { liver, unpasteurisedCheese, coldSmokedFish, rawEgg }
+/// unpasteurised cheese, liver; 0003 food-safety hard rules: no alcohol, no
+/// raw or undercooked meat or fish).
+enum PregnancyHazard { liver, unpasteurisedCheese, coldSmokedFish, rawEgg, alcohol, undercookedMeatOrFish }
 
 /// Food-list ids that carry a pregnancy hazard whatever the method.
 const _hazardTaxa = {
@@ -235,13 +236,26 @@ const _hazardTaxa = {
 
 final _liverWords = RegExp(r'\bliver\b|\bfoie\b|pâté|\bpate\b', caseSensitive: false);
 final _rawMilkWords = RegExp(r'raw milk|lait cru', caseSensitive: false);
+
+/// Food-list ids of alcoholic drinks (0003: no alcohol in pregnancy). Foods
+/// with alcohol in the food table are caught by their value as well.
+const _alcoholTaxa = {'beer', 'wine', 'spirits', 'liqueur', 'cooking-wine'};
+
+/// Grams of alcohol per 100 g from which a food counts as an alcoholic drink.
+const _alcoholPer100g = 0.5;
+
+final _undercookedWords = RegExp(
+  r'\b(rare|medium[- ]rare|pink in the middle|tartare|carpaccio|sushi|sashimi|ceviche|crudo|raw (fish|meat|beef|salmon|tuna))\b|în sânge|tartar|carpaccio|pește crud|carne crudă',
+  caseSensitive: false,
+);
 final _rawEggWords = RegExp(
   r'raw egg|uncooked egg|runny yolk|soft[- ]boiled|ou crud|ouă crude|gălbenuș crud|gălbenușuri crude',
   caseSensitive: false,
 );
 
 /// The hazards found in [recipe]: from the food list, the CIQUAL names of
-/// the foods (liver, raw milk) and the step texts (raw or runny egg). A raw
+/// the foods (liver, raw milk), the alcohol value of the foods (wine, beer)
+/// and the step texts (raw or runny egg, rare or raw meat or fish). A raw
 /// egg inside a cooked dish cannot be seen in the data, so the step words
 /// are the only computed guard for it; the reviewer checks the rest.
 Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
@@ -258,6 +272,14 @@ Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
     }
     if (food.groupCode == '05' && _rawMilkWords.hasMatch(name)) out.add(PregnancyHazard.unpasteurisedCheese);
     if (food.subgroupCode == '0410' || ing.taxon == 'chicken-egg') hasEgg = true;
+    if (_alcoholTaxa.contains(ing.taxon)) out.add(PregnancyHazard.alcohol);
+    final alcohol = table.nutrientsFor(ing.food, 100)['alcohol_g'];
+    if (alcohol != null && alcohol.kind == NutrientValueKind.value && alcohol.amount! >= _alcoholPer100g) {
+      out.add(PregnancyHazard.alcohol);
+    }
+  }
+  if (recipe.steps.any((s) => _undercookedWords.hasMatch(s.en) || _undercookedWords.hasMatch(s.ro))) {
+    out.add(PregnancyHazard.undercookedMeatOrFish);
   }
   if (hasEgg && recipe.steps.any((s) => _rawEggWords.hasMatch(s.en) || _rawEggWords.hasMatch(s.ro))) {
     out.add(PregnancyHazard.rawEgg);
@@ -272,6 +294,33 @@ bool isWaterFood(Food food) => food.subgroupCode == '0601' && (food.nameEn ?? ''
 /// checking a line's grams against its measure in ml or l.
 const _minDensity = 0.3;
 const _maxDensity = 1.6;
+
+/// Plausible grams for one counted household unit, from the lightest food
+/// to the heaviest ever measured that way (a pinch of chilli to a pinch of
+/// salt, a bay leaf to a cabbage leaf, one peppercorn to one cabbage). A
+/// line outside its range is a typing or conversion error (1 kg of salt
+/// written as 1 tsp). Grade C: kitchen conversion values.
+const _gramsPerUnit = {
+  'pinch': (0.05, 1.5),
+  'tsp': (0.1, 12.0),
+  'tbsp': (1.0, 30.0),
+  'cup': (5.0, 350.0),
+  'clove': (2.0, 15.0),
+  'leaf': (0.05, 30.0),
+  'sprig': (0.1, 10.0),
+  'bunch': (5.0, 300.0),
+  'slice': (3.0, 100.0),
+  'can': (100.0, 900.0),
+  'piece': (0.03, 3000.0),
+};
+
+/// Salt per serving above which a recipe is taken as a typing or scaling
+/// error (1 kg of salt): about twice the WHO daily limit of 5 g. Grade C.
+const maxSaltPerServing = 10.0;
+
+/// Energy per serving above which a recipe is taken as a typing or scaling
+/// error (servings wrong by a factor). Grade C.
+const maxEnergyPerServing = 2500;
 
 /// Every consistency error of [recipe] against the food table, the food
 /// list and the shopping classes (0008 point 3: a recipe tagged "strict
@@ -319,9 +368,25 @@ List<String> checkRecipe(
         if (ing.grams < ml * _minDensity || ing.grams > ml * _maxDensity) {
           errors.add('$where: ${m.value} ${m.unit} cannot weigh ${ing.grams} g');
         }
+      default:
+        final range = _gramsPerUnit[m.unit];
+        final each = ing.grams / m.value;
+        if (range != null && (each < range.$1 || each > range.$2)) {
+          errors.add('$where: ${m.value} ${m.unit} cannot weigh ${ing.grams} g (${range.$1}-${range.$2} g each)');
+        }
     }
   }
   if (errors.isNotEmpty) return errors;
+
+  final perServing = nutrientsPerServing(recipe, table, withOptional: true);
+  final salt = perServing['salt_g']?.amount;
+  if (salt != null && salt > maxSaltPerServing) {
+    errors.add('salt: ${salt.toStringAsFixed(1)} g per serving is not plausible (above $maxSaltPerServing g)');
+  }
+  final energy = perServing['energy_kcal']?.amount;
+  if (energy != null && energy > maxEnergyPerServing) {
+    errors.add('energy: ${energy.round()} kcal per serving is not plausible (above $maxEnergyPerServing kcal)');
+  }
 
   final fit = fastFit(recipe, table, taxonomy: tax);
   if (recipe.fast != fit) {

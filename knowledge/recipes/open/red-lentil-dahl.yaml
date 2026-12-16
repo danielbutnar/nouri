@@ -33,7 +33,7 @@ ingredients:
   - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 35, measure: {value: 1, unit: piece}, name: {ro: "zeama de la o lămâie", en: "juice of 1 lemon"}, optional: false}
   - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 16, measure: {value: 1, unit: cup}, name: {ro: "coriandru verde", en: "fresh coriander"}, optional: false}
   - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: false}
-  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 0.6, measure: {value: 0.2, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 0.65, measure: {value: 0.25, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
 steps:
   - ro: "Încinge uleiul într-o oală și călește ceapa tocată 5 minute."
     en: "Heat the oil in a soup pot and fry the chopped onion for 5 minutes."

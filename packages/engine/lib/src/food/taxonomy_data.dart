@@ -413,6 +413,13 @@ final _groups = <_Seed>[
       _i('beef-mince', 'Carne tocată de vită', 'Minced beef', aka: 'carne tocata|mince'),
       _i('veal', 'Vițel', 'Veal', aka: 'vitel'),
       _i('mixed-mince', 'Carne tocată amestec', 'Mixed mince', aka: 'porc si vita|tocatura'),
+      _i(
+        'beef-stock',
+        'Supă de vită',
+        'Beef stock',
+        aka: 'supa de vita|supa de carne|bulion de vita',
+        has: ['beef-stew-meat', 'stock-cube'],
+      ),
     ]),
     _g('poultry', 'Pui și pasăre', 'Chicken and poultry', aka: 'pasare|pasari', [
       _i('chicken-breast', 'Piept de pui', 'Chicken breast'),
@@ -420,6 +427,13 @@ final _groups = <_Seed>[
       _i('chicken-wings', 'Aripi de pui', 'Chicken wings', aka: 'aripioare'),
       _i('whole-chicken', 'Pui întreg', 'Whole chicken', aka: 'pui'),
       _i('chicken-mince', 'Carne tocată de pui', 'Minced chicken'),
+      _i(
+        'chicken-stock',
+        'Supă de pui',
+        'Chicken stock',
+        aka: 'supa de pui|bulion de pui|zeama de pui',
+        has: ['whole-chicken', 'stock-cube'],
+      ),
       _i('turkey', 'Curcan', 'Turkey'),
       _i('duck', 'Rață', 'Duck', aka: 'rata'),
       _i('goose', 'Gâscă', 'Goose', aka: 'gasca'),

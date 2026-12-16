@@ -22,8 +22,13 @@ const permissiveLicences = {'public-domain', 'CC0-1.0', 'Unlicense', 'MIT', 'CC-
 /// never committed or deployed.
 const shareAlikeLicences = {'CC-BY-SA-3.0', 'CC-BY-SA-4.0'};
 
+/// No licence: kept for private use only (Food.com, 0008 "Daniel's choices on
+/// sources" 2). Such recipes live in the private store and reach the app only
+/// in a private pack; they are removed before any publication.
+const privateUseLicences = {'LicenseRef-none-private-use'};
+
 /// Every licence the schema accepts.
-const knownLicences = {...permissiveLicences, ...shareAlikeLicences};
+const knownLicences = {...permissiveLicences, ...shareAlikeLicences, ...privateUseLicences};
 
 /// The source's evidence of taste (0008, Daniel's direction).
 enum QualitySignal {
@@ -130,6 +135,7 @@ class RecipeSource {
 
   bool get isPermissive => permissiveLicences.contains(licence);
   bool get isShareAlike => shareAlikeLicences.contains(licence);
+  bool get isPrivateUse => privateUseLicences.contains(licence);
 
   Map<String, Object?> toJson() => {
     'name': name,

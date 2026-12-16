@@ -36,7 +36,9 @@ food list and the ingredient's CIQUAL group, the fast-day type the ingredients a
 every `ciqual:` code exists in `app/assets/data/foods.json`; every food-list id exists; every shopping class exists
 (only water may have none); grams agree with a measure in g, kg, ml or l; `fast` equals what the ingredients allow
 (a "strict" recipe with oil, dairy, eggs, meat or fish fails; so does a "none" recipe that would fit a fast day);
-`pregnancy_safe: true` with liver, unpasteurised cheese, cold-smoked fish or a raw-egg step fails; the longest
+`pregnancy_safe: true` with liver, unpasteurised cheese, cold-smoked fish, alcohol (wine, beer; 0003), a raw-egg
+step or a rare / raw meat or fish step fails; each counted household measure weighs a plausible amount (a tsp
+0.1-12 g, a pinch at most 1.5 g, ...), and a serving has at most 10 g of salt and 2,500 kcal; the longest
 step timer fits `minutes`; a share-alike credit names its licence; the licence is permissive for anything under
 `open/`. The compiled `app/assets/data/recipes.json` and `shop.json` must equal a fresh compile.
 
@@ -59,7 +61,7 @@ LLM cannot judge taste (q2 summary 2); the source's taste evidence is what `qual
 | open-recipe-corpus, Polish Wikibooks records (github.com/Rippy1911/open-recipe-corpus) | CC BY-SA 4.0 (LICENSE-DATA.md) | `community-wiki`: Wikibooks page edited by its community, corpus validation | private store only | `tool/recipes/open_recipe_corpus_import.dart` |
 | Romanian Wikibooks, *Carte de bucate* (ro.wikibooks.org) | CC BY-SA 4.0 | `community-wiki`: page history (edits, editors, first edit) read through the API | private store only | `tool/recipes/ro_wikibooks_import.dart` |
 | UniTools, English Wikibooks | CC BY-SA 4.0 | community / editorial | private store only | not built yet |
-| Food.com (Kaggle "Food.com Recipes and Interactions") | none: private use only (0008, Daniel's call) | `rated`: mean ≥ 4.5 from ≥ 25 ratings (defaults) | `~/.nouri/private/foodcom/` only | `tool/recipes/foodcom_import.dart` |
+| Food.com (Kaggle "Food.com Recipes and Interactions") | none: private use only (0008, Daniel's call); licence id `LicenseRef-none-private-use`, accepted only in a private pack | `rated`: mean ≥ 4.5 from ≥ 25 ratings (defaults) | `~/.nouri/private/foodcom/` only | `tool/recipes/foodcom_import.dart` |
 
 ## The import filter
 

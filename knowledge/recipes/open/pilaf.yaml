@@ -11,7 +11,7 @@ source:
   changes:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
-    - "Scaled from about 10 servings (1 kg rice, 1.5 kg meat) to 4."
+    - "Scaled from about 10 servings (1 kg rice, 1.5 kg meat, 1 l water) to 4."
     - "The first step's burnt onion \"to flavour the oil\" left out; tomato paste (used in the method, not listed) added at 2 tablespoons."
     - "Salt lowered from 2 tablespoons for the full pot to 2 teaspoons for 4 servings."
     - "Optional raisins and spices left out."
@@ -29,7 +29,7 @@ ingredients:
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 130, measure: {value: 130, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 130, measure: {value: 130, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
-  - {food: ciqual:18066, taxon: null, shop: null, g: 500, measure: {value: 500, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 260, measure: {value: 260, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:9100, taxon: rice, shop: rice, g: 260, measure: {value: 260, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}

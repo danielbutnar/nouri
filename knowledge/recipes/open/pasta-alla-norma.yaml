@@ -33,7 +33,7 @@ ingredients:
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
 steps:
-  - ro: "Încinge cuptorul la 220 °C (200 °C cu ventilație, treapta 7 la aragaz)."
+  - ro: "Încinge cuptorul la 220 °C (200 °C cu ventilație)."
     en: "Heat the oven to 220 °C (200 °C fan, gas 7)."
     timer_min: 0
   - ro: "Curăță vinetele în dungi, din loc în loc, apoi taie-le felii de 1 cm. Amestecă-le într-un bol cu 75 ml de ulei, un praf bun de sare și piper, întinde-le pe tăvi cu hârtie de copt și coace-le 30-35 de minute, până se rumenesc bine."

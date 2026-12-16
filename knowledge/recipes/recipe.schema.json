@@ -28,8 +28,8 @@
         "name": {"$ref": "#/$defs/text"},
         "url": {"type": "string", "pattern": "^https?://"},
         "licence": {
-          "enum": ["public-domain", "CC0-1.0", "Unlicense", "MIT", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"],
-          "description": "SPDX id. Only the first six may be committed or deployed; CC-BY-SA recipes live in the private store."
+          "enum": ["public-domain", "CC0-1.0", "Unlicense", "MIT", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "LicenseRef-none-private-use"],
+          "description": "SPDX id. Only the first six may be committed or deployed; CC-BY-SA recipes and LicenseRef-none-private-use (Food.com, no licence) live in the private store."
         },
         "credit": {"$ref": "#/$defs/text"},
         "changed": {"type": "boolean"},

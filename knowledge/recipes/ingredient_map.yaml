@@ -24,7 +24,8 @@
 #   expands       a combined line ("salt and pepper") that stands for several entries
 # Stand-ins where CIQUAL has no such food (reviewed): parsley root -> parsnip; Swiss chard -> chard leaf and stalk,
 # boiled (no raw leaf entry); cașcaval -> Gouda; mixed and pork mince -> raw pork shoulder (unseasoned); rosemary,
-# thyme and marjoram -> their dried forms; chicken and beef stock -> reconstituted poultry stock.
+# thyme and marjoram -> their dried forms; chicken and beef stock -> reconstituted poultry stock
+# (their food-list ids chicken-stock and beef-stock contain the meat and a stock cube, so celery is declared).
 # Sources for the unit weights: common kitchen conversion values (US cup 240 ml); they are drafts' starting points,
 # and every launch recipe's grams were checked by hand against its source.
 
@@ -123,7 +124,8 @@ foods:
   # --- stocks and water
   - {id: water, names: [water, hot water, very hot water, cold water, warm water, boiling water, pot of water, apa, apa calda, apa rece, woda, woda goraca], ro: apă, en: water, ciqual: 18066, taxon: null, shop: null, density: 1.0, taste_g: 0}
   - {id: vegetable-stock, names: [bulion z kostki, vegetable broth, vegetable stock, veggie stock, stock or water, water or stock, broth, stock, supa de legume, bulion warzywny], ro: supă de legume, en: vegetable stock, ciqual: 25948, taxon: stock-cube, shop: stock-cube, density: 1.0}
-  - {id: chicken-stock, names: [bulion drobiowy, chicken stock, chicken broth, chicken stock or broth, chicken or beef broth, chicken or veggie stock, beef stock, beef broth, supa de pui, supa de carne, rosol], ro: supă de pui, en: chicken stock, ciqual: 25947, taxon: whole-chicken, shop: stock-cube, density: 1.0}
+  - {id: chicken-stock, names: [bulion drobiowy, chicken stock, chicken broth, chicken stock or broth, chicken or beef broth, chicken or veggie stock, supa de pui, rosol], ro: supă de pui, en: chicken stock, ciqual: 25947, taxon: chicken-stock, shop: stock-cube, density: 1.0}
+  - {id: beef-stock, names: [beef stock, beef broth, supa de vita, supa de carne], ro: supă de vită, en: beef stock, ciqual: 25947, taxon: beef-stock, shop: stock-cube, density: 1.0}
   # --- pulses and grains
   - {id: red-lentils, names: [red lentils, dried red lentils, linte rosie, soczewica czerwona], ro: linte roșie, en: red lentils, ciqual: 20535, taxon: red-lentils, shop: red-lentils, density: 0.8}
   - {id: green-lentils, names: [lentils, green lentils, brown lentils, dry brown lentils, linte, linte verde, soczewica, soczewica zielona], ro: linte, en: lentils, ciqual: 20585, taxon: green-lentils, shop: green-lentils, density: 0.8}

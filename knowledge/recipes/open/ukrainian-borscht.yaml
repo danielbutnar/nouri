@@ -23,7 +23,7 @@ equipment: [pot, pan, grater]
 ingredients:
   - {food: ciqual:20091, taxon: beetroot, shop: beetroot, g: 450, measure: {value: 3, unit: piece}, name: {ro: "sfeclă roșie", en: "beetroot"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
-  - {food: ciqual:25947, taxon: whole-chicken, shop: stock-cube, g: 1900, measure: {value: 1.9, unit: l}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 1900, measure: {value: 1.9, unit: l}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 480, measure: {value: 480, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 450, measure: {value: 3, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 140, measure: {value: 2, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}

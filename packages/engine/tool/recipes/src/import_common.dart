@@ -29,25 +29,53 @@ class ImportError implements Exception {
 /// ancestor holds `.git`) or inside [repoRoot]. Private recipes (share-alike,
 /// Food.com) must never land where `git add` could pick them up.
 void refuseRepoPath(String path, {String? repoRoot}) {
-  final abs = File(path).absolute.path;
-  final normal = Uri.file(abs).normalizePath().toFilePath();
+  final real = _realPath(path);
+  final logical = Uri.file(File(path).absolute.path).normalizePath().toFilePath();
   if (repoRoot != null) {
-    final root = Uri.file(Directory(repoRoot).absolute.path).normalizePath().toFilePath();
-    final rootSlash = root.endsWith('/') ? root : '$root/';
-    if (normal == root || normal.startsWith(rootSlash)) {
-      throw ImportError('Refusing to write private data inside the repository: $path');
+    for (final root in {
+      _realPath(repoRoot),
+      Uri.file(Directory(repoRoot).absolute.path).normalizePath().toFilePath(),
+    }) {
+      final rootSlash = root.endsWith('/') ? root : '$root/';
+      for (final p in [real, logical]) {
+        if (p == root || p == rootSlash || p.startsWith(rootSlash)) {
+          throw ImportError('Refusing to write private data inside the repository: $path');
+        }
+      }
     }
   }
-  var dir = Directory(normal);
-  while (true) {
-    final probe = dir.existsSync() ? Directory(dir.resolveSymbolicLinksSync()) : dir;
-    if (Directory('${probe.path}/.git').existsSync() || File('${probe.path}/.git').existsSync()) {
-      throw ImportError('Refusing to write private data inside a git working tree (${probe.path}): $path');
+  // Walk up both the path as written and the path with every symbolic link
+  // resolved: a link from the private store into a working tree is refused.
+  for (final start in [logical, real]) {
+    var dir = Directory(start);
+    while (true) {
+      if (Directory('${dir.path}/.git').existsSync() || File('${dir.path}/.git').existsSync()) {
+        throw ImportError('Refusing to write private data inside a git working tree (${dir.path}): $path');
+      }
+      final parent = dir.parent;
+      if (parent.path == dir.path) break;
+      dir = parent;
     }
-    final parent = dir.parent;
-    if (parent.path == dir.path) break;
-    dir = parent;
   }
+}
+
+/// [path] made absolute with every symbolic link in its existing part
+/// resolved; the part that does not exist yet is appended as written.
+String _realPath(String path) {
+  final normal = Uri.file(File(path).absolute.path).normalizePath().toFilePath();
+  var existing = normal;
+  final rest = <String>[];
+  while (!FileSystemEntity.isDirectorySync(existing) && !FileSystemEntity.isFileSync(existing)) {
+    final parent = File(existing).parent.path;
+    if (parent == existing) break;
+    rest.insert(0, existing.substring(parent.length).replaceFirst(RegExp('^/'), ''));
+    existing = parent;
+  }
+  final resolved = FileSystemEntity.isDirectorySync(existing)
+      ? Directory(existing).resolveSymbolicLinksSync()
+      : File(existing).resolveSymbolicLinksSync();
+  final joined = [resolved, ...rest].join('/').replaceAll(RegExp('/+'), '/');
+  return Uri.file(joined).normalizePath().toFilePath();
 }
 
 /// The Nouri repository root, found from [start] upwards by its
