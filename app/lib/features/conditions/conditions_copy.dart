@@ -62,6 +62,10 @@ abstract final class ConditionsCopy {
     en: 'On. Used when your answers fit',
     ro: 'Pornit. Folosit când se potrivește cu răspunsurile tale',
   );
+  static const heldBack = (
+    en: 'On, but held to fewer for now: a low period or a safety rule comes first',
+    ro: 'Pornit, dar limitat deocamdată: o perioadă mai grea sau o regulă de siguranță are prioritate',
+  );
   static const off = (en: 'Off', ro: 'Oprit');
   static const offByDefault = (en: 'Off unless you switch it on', ro: 'Oprit, dacă nu îl pornești tu');
   static const fixed = (en: 'Always part of this approach', ro: 'Face mereu parte din această abordare');

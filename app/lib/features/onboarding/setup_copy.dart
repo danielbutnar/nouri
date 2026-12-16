@@ -138,9 +138,13 @@ String joinAnd(List<String> items) =>
     items.length < 2 ? items.join() : '${items.sublist(0, items.length - 1).join(', ')} and ${items.last}';
 
 /// Why numbers stay off, in words that never name a score or a diagnosis.
+/// "What you told Nouri" covers both the eating questions and a reported
+/// binge-eating disorder (gates.dart), so the reason stays true when the
+/// chip alone set the lock (0015 §7: every change visible with its why;
+/// design choice, grade C).
 String numbersLockReason(Set<NumbersLock> locks) {
   if (locks.contains(NumbersLock.eatingAnswers)) {
-    return 'Numbers stay off because of your answers about eating. Nouri describes meals in words instead.';
+    return 'Numbers stay off because of what you told Nouri about eating. Nouri describes meals in words instead.';
   }
   if (locks.contains(NumbersLock.age)) {
     return 'Numbers stay off under 18. Nouri focuses on energy, growth and sport, never weight.';
@@ -150,7 +154,7 @@ String numbersLockReason(Set<NumbersLock> locks) {
 
 /// Why a weight-loss goal is not offered.
 String weightLossBlockReason(Set<DeficitBlock> blocks) {
-  if (blocks.contains(DeficitBlock.eatingAnswers)) return 'because of your answers about eating';
+  if (blocks.contains(DeficitBlock.eatingAnswers)) return 'because of what you told Nouri about eating';
   if (blocks.contains(DeficitBlock.age)) return 'under 18';
   if (blocks.contains(DeficitBlock.pregnancy)) return 'during pregnancy';
   if (blocks.contains(DeficitBlock.breastfeeding)) return 'while breastfeeding';

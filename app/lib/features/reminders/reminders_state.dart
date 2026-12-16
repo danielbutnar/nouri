@@ -237,7 +237,8 @@ ReminderSettings effectiveReminderSettings(ReminderSettings stored, int count) =
 
 /// What the app knows that changes reminders: when setup finished, the
 /// safety gate (eating-disorder answers or under 18, 0003 parts 4 and 5),
-/// and the emergency hold (0003 part 2). Nouri has no tracking of a rise in
+/// the emergency hold (0003 part 2) and the cap a low period sets on
+/// offers (profile_state.dart). Nouri has no tracking of a rise in
 /// eating-disorder flags yet, so that input stays off.
 final reminderContextProvider = Provider<ReminderContext>((ref) {
   final profile = ref.watch(profileProvider);
@@ -246,6 +247,7 @@ final reminderContextProvider = Provider<ReminderContext>((ref) {
     startedOn: profile.completedOn == null ? null : calendarDate(profile.completedOn!),
     gated: gates.maxReminders < maxRemindersPerDay,
     safetyPause: ref.watch(emergencyHoldProvider),
+    offerCap: ref.watch(reminderStepUpCapProvider),
   );
 });
 

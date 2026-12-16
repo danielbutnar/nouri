@@ -13,6 +13,7 @@ import 'package:nouri/features/chat_me/me_screen.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/onboarding/answers_screen.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/features/onboarding/steps/about_steps.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 import 'package:nouri/router.dart';
@@ -355,7 +356,7 @@ void main() {
     ) async {
       final c = await toGoals(tester, scoffYes: 2);
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('because of your answers about eating'), findsOneWidget);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
       await tapText(tester, 'Everyday health');
       await next(tester);
       expect(find.text('Numbers stay off'), findsOneWidget);
@@ -422,6 +423,36 @@ void main() {
       expect(find.textContaining('your GP can help'), findsNothing);
       await tapText(tester, 'Start using Nouri');
       expect(find.byType(TodayScreen), findsOneWidget);
+    });
+
+    testWidgets('reported binge eating alone: the protections say why, and the conditions note says so', (
+      tester,
+    ) async {
+      // Verify round 1: every eating answer "No", only the chip ticked.
+      final store = storeWith(
+        (records) => records.save(
+          profileRecord,
+          demoProfile().copyWith(
+            consent: const Consent(body: true, conditionsAndMedicines: true),
+            heightCm: 170,
+            weightKg: 70,
+            conditions: const {Condition.bingeEating},
+          ),
+        ),
+      );
+      final c = await open(tester, store: store, location: Routes.setup(SetupStep.conditions, editing: true));
+      expect(c.read(gatesProvider).weightLossAllowed, isFalse);
+      expect(find.textContaining('No condition changes your plan yet'), findsNothing);
+      expect(find.textContaining("Binge eating also switches on Nouri's eating protections"), findsOneWidget);
+
+      await open(tester, store: store, location: Routes.setup(SetupStep.goals, editing: true));
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('your answers about eating'), findsNothing);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
+
+      await open(tester, store: store, location: Routes.setup(SetupStep.numbers, editing: true));
+      expect(find.textContaining('your answers about eating'), findsNothing);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
     });
 
     testWidgets('16 and 17: numbers off for age, no weight loss', (tester) async {

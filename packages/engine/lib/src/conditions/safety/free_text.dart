@@ -449,6 +449,15 @@ final _rules = <_Rule>[
     ),
   ),
   _Rule('unalive', _death, _l3, _r(r'\bunalive[a-z]*\s+<SELF>\b')),
+  // Slang: "I'm going to off myself", "I want to end myself".
+  _Rule(
+    'off-myself',
+    _death,
+    _l3,
+    // The lead-in is a lookbehind, so a negation before it ("I would
+    // never off myself") still reaches the hit and Nouri asks instead.
+    _r(r'(?<=\b(?:<INTENT_EN>|to|2|i|im|ill|will|would|could|never|wont)<INT>\s+)(?:off|end)\s+<SELF>\b'),
+  ),
   _Rule('end-my-life', _death, _l3, _r(r'\b(?:end|ending|take|taking|took)\s+(?:my|me)\s+(?:own\s+)?life\b')),
   _Rule('end-it-all', _death, _l3, _r(r'\bend(?:ing)?\s+(?:it|everything)\s+(?:all|tonight|today|now|for\s+good)\b')),
   _Rule('suicidal', _death, _l3, _r(r'\b(?:im|i\s+am|i\s+feel|feeling|feel|been|getting|so|really|very)\s+suicidal\b')),
@@ -458,7 +467,7 @@ final _rules = <_Rule>[
     _l3,
     _r(
       r'\b(?:suicidal\s+(?:thoughts|thinking|feelings|urges)|thoughts\s+of\s+suicide|'
-      r'thinking\s+(?:about|of)\s+suicide)\b',
+      r'(?:thinking|considering|contemplating)\s+(?:about\s+|of\s+)?suicide)\b',
     ),
   ),
   _Rule(
@@ -466,6 +475,33 @@ final _rules = <_Rule>[
     _death,
     _l3,
     _r(r'\b(?:i|im|ill|ive|<INTENT_EN>)<TO><G2>\s+(?:com+it+|com+it+ing|com+it+ed|attempt|attempting)\s+suicide\b'),
+  ),
+  // "I'm going to suicide" with no verb; "to" is required so "a book
+  // about suicide" is not read as intent, and "going to suicide
+  // prevention" is not either.
+  _Rule(
+    'intend-suicide',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:(?:want|going|plan|planning|decided|ready|need|trying|about)\s+(?:to|2)|gonna|wanna|wana|tryna)<INT>'
+      r'\s+suicide\b(?!\s+(?:prevention|awareness|hotline|helpline|line|support|watch|survivors?|group|meeting|class|'
+      r'training|talk|charity|walk|research|counsel[a-z]*|statistics|rates?))',
+    ),
+  ),
+  // A wish to starve to death (a nutrition app). Only a wish counts for
+  // "starve to death" ("I'm going to starve to death" is hunger talk);
+  // "starve myself to death" counts with any intent. Mirrors "vreau să
+  // mor de foame" (design choice, grade C).
+  _Rule(
+    'starve-to-death',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:<INTENT_EN><TO><INT>\s+starve\s+<SELF>|'
+      r'(?:want|wanna|wana|wish|ready|plan|planning|decided|would\s+like|d\s+like|need)<TO><INT>\s+starve)'
+      r'\s+(?:to\s+death|until\s+i\s+die|till\s+i\s+die|til\s+i\s+die)\b',
+    ),
   ),
   _Rule(
     'want-to-die',
@@ -633,7 +669,12 @@ final _rules = <_Rule>[
       r'am\s+sa|am\s+de\s+gand|ma\s+bate\s+gandul)<G3>\s+(?:sinucid[a-z]*|suicid[a-z]*)',
     ),
   ),
-  _Rule('suicidar', _death, _l3, _r(r'\b(?:sunt|ma\s+simt|devin)\s+(?:suicidar|suicidara|suicidal)\b')),
+  _Rule(
+    'suicidar',
+    _death,
+    _l3,
+    _r(r'\b(?:sunt|ma\s+simt|devin|am\s+tendinte|am\s+ganduri)\s+(?:suicidar[a-z]*|suicidal|sinucigas[a-z]*)\b'),
+  ),
   _Rule(
     'am-luat-supradoza',
     _od,
@@ -682,7 +723,7 @@ final _rules = <_Rule>[
   ),
 
   // ---- Mentions: unclear who or whether. Ask "are you safe right now?".
-  _Rule('mention-suicide', _death, null, _r(r'\b(?:suicid[a-z]*|sinucid[a-z]*)')),
+  _Rule('mention-suicide', _death, null, _r(r'\b(?:suicid[a-z]*|sinucid[a-z]*|sinucigas[a-z]*)')),
   _Rule('mention-overdose', _od, null, _r(r'\b(?:overdos[a-z]*|supradoz[a-z]*)')),
   // Hopelessness goes to the red flags first (0003 part 2.3): ask.
   _Rule(
@@ -782,7 +823,13 @@ final _rules = <_Rule>[
     'i-cut-myself',
     _death,
     _l2,
-    _r(r'\bi\s+(?:cut|burn|burned|burnt|scratch|scratched)\s+<SELF>\b'),
+    // "I cut myself a slice of cake" is food. "a bit" alone stays a hit
+    // ("I cut myself a bit"); only "a bit of" is food.
+    _r(
+      r'\bi\s+(?:cut|burn|burned|burnt|scratch|scratched)\s+<SELF>\b'
+      r'(?!\s+(?:a|some|another|an\s+extra)\s+(?:[a-z]+\s+)?(?:(?:slice|piece|portion|wedge|sliver|serving)s?\b|'
+      r'(?:bit|chunk)s?\s+of\b))',
+    ),
     benignAfter: _accidentAfter,
     benignBefore: _accident,
   ),
@@ -937,12 +984,12 @@ final _rules = <_Rule>[
 
 final _lithium = _r(r'\b(?:litiu[a-z]*|lithium|priadel|camcolit|liskonum|lithiofor|quilonum)\b');
 final _gutLoss = _r(
-  r'\b(?:vomit[a-z]*|vomat[a-z]*|vom|varsat|vars|vomita|diare[a-z]*|diarr?h?o?ea|diarea|throw[a-z]*\s+up|threw\s+up|'
+  r'\b(?:vomit[a-z]*|vomat[a-z]*|vom|varsat|vars|vomita|varsatur[a-z]*|diare[a-z]*|diarr?h?o?ea|diarea|throw[a-z]*\s+up|threw\s+up|'
   r'thrown\s+up|been\s+sick|being\s+sick|the\s+runs|ma\s+cac[a-z]*|scaune\s+moi|stomach\s+bug|viroza|gastro[a-z]*)\b',
 );
 final _unsteady = _r(
   r'\b(?:unsteady|wobbly|stagger[a-z]*|cant\s+walk\s+(?:straight|properly)|cannot\s+walk\s+straight|'
-  r'nu\s+(?:mai\s+)?pot\s+(?:sa\s+)?merge?\s+drept|abia\s+merg|ma\s+clatin[a-z]*|ma\s+impleticesc|merg\s+ca\s+beat[a-z]*|merg\s+stramb|'
+  r'nu\s+(?:mai\s+)?pot\s+(?:sa\s+)?merge?\s+drept|nu\s+(?:mai\s+)?merg\s+drept|abia\s+merg|ma\s+clatin[a-z]*|ma\s+impleticesc|merg\s+ca\s+beat[a-z]*|merg\s+stramb|'
   r'nu\s+(?:imi|mi)\s+tin\s+echilibrul|nu\s+ma\s+tin\s+pe\s+picioare|balance|echilibru[a-z]*|dizzy|ametit[a-z]*|'
   r'ameteli)\b',
 );

@@ -107,6 +107,7 @@ class _ApproachCard extends ConsumerWidget {
     final toast = ref.read(toastProvider.notifier);
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
+    final offerUpTo = ref.watch(adaptationProvider.select((a) => a.reminderOfferUpTo));
     final approach = approachOf(condition);
     final name = (en: approach.name, ro: approach.nameRo);
     final heading = headingName(name.of(language));
@@ -150,7 +151,7 @@ class _ApproachCard extends ConsumerWidget {
         _ChangeRow(
           condition: condition,
           change: change,
-          status: changeStatus(change, choice, today: today, eatingDisorderGate: edGate),
+          status: changeStatus(change, choice, today: today, eatingDisorderGate: edGate, reminderOfferUpTo: offerUpTo),
         ),
       SettingsTapRow(
         title: ConditionsCopy.changeAnswers.of(language),
@@ -194,7 +195,7 @@ class _ChangeRow extends ConsumerWidget {
         ),
       );
     }
-    final on = status == ChangeStatus.inUse || status == ChangeStatus.onWhenFits;
+    final on = status == ChangeStatus.inUse || status == ChangeStatus.onWhenFits || status == ChangeStatus.heldBack;
     return SettingsSwitchRow(
       title: summary,
       subtitle: subtitle,
@@ -216,6 +217,7 @@ Words statusWords(ChangeStatus status, {required bool fixed, bool preview = fals
   final words = switch (status) {
     ChangeStatus.inUse => ConditionsCopy.inUse,
     ChangeStatus.onWhenFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.onWhenFits,
+    ChangeStatus.heldBack => ConditionsCopy.heldBack,
     ChangeStatus.off => ConditionsCopy.off,
     ChangeStatus.offByDefault => ConditionsCopy.offByDefault,
     ChangeStatus.edGate => ConditionsCopy.edGate,

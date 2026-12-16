@@ -117,6 +117,24 @@ void main() {
       }
     });
 
+    test('cited grades never exceed what the research file says (verify round 1)', () {
+      ApproachChange byId(String id) => changes.firstWhere((c) => c.id == id);
+      // adhd.md §1.2: [H5], [H6] are lab timing tasks of seconds to minutes;
+      // they back event anchors, not a 1-3 day plan horizon (§3, grade C).
+      expect(byId('adhd.short-plans').evidence.map((e) => e.ref), isNot(contains('[H5], [H6]')));
+      expect(byId('adhd.short-plans').evidence.map((e) => e.grade), everyElement(Grade.c));
+      // [H1] measured lab money choices, not feedback timing.
+      final h1 = byId('adhd.quick-feedback').evidence.firstWhere((e) => e.ref == '[H1]');
+      expect(h1.note, isNot(contains('feedback')));
+      // addiction.md §1.5 grades [X12] B/C: the typed grade takes the lower.
+      final x12 = [
+        ...alcoholApproach.evidence,
+        ...byId('alcohol.food-before-drinks').evidence,
+      ].where((e) => e.ref == '[X12]');
+      expect(x12, hasLength(2));
+      expect(x12.map((e) => e.grade), everyElement(Grade.c));
+    });
+
     test('a design choice is grade C and says so', () {
       const e = Evidence.designChoice(file: EvidenceFiles.adhd, ref: '§3');
       expect(e.grade, Grade.c);

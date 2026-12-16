@@ -153,6 +153,11 @@ enum ChangeStatus {
   /// On, but used only when the answers fit (a low period, medicine times).
   onWhenFits,
 
+  /// On and its answers fit, but a stricter rule in the merged result
+  /// keeps it from taking full effect now (a low period or a gate holding
+  /// the reminder offer below what this change offers).
+  heldBack,
+
   /// Switched off by the person.
   off,
 
@@ -166,14 +171,21 @@ enum ChangeStatus {
 
 /// [change]'s status under [choice] on [today]. Matches what
 /// [Adaptation.resolve] applies: in use exactly when it is in the active
-/// change list.
+/// change list and the merged result does not hold it back. With
+/// [reminderOfferUpTo] (the merged [Adaptation.reminderOfferUpTo]), a
+/// change offering more reminders than that is held back, not "in use"
+/// (0015 §7: say what is really in force; design choice, grade C).
 ChangeStatus changeStatus(
   ApproachChange change,
   ApproachChoice choice, {
   required DateTime today,
   required bool eatingDisorderGate,
+  int? reminderOfferUpTo,
 }) {
-  if (eatingDisorderGate && change.effectFor(choice.answers).foodRange.triggerFoodDistance) return ChangeStatus.edGate;
+  final effect = change.effectFor(choice.answers);
+  if (eatingDisorderGate && effect.foodRange.triggerFoodDistance) return ChangeStatus.edGate;
   if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
-  return change.appliesTo(choice.answers, today) ? ChangeStatus.inUse : ChangeStatus.onWhenFits;
+  if (!change.appliesTo(choice.answers, today)) return ChangeStatus.onWhenFits;
+  if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;
+  return ChangeStatus.inUse;
 }

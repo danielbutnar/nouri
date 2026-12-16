@@ -245,10 +245,7 @@ const adhdApproach = ConditionApproach(
       effect: Dimensions(
         planning: PlanningDimension(horizonDays: 3, anchorMeals: true, standingShoppingList: true, noEnergyMeal: true),
       ),
-      evidence: [
-        Evidence(file: _adhd, ref: '[H5], [H6]', grade: Grade.b, note: 'time is hard to feel, so near plans'),
-        Evidence(file: _adhd, ref: '§3 Planning load', grade: Grade.c),
-      ],
+      evidence: [Evidence(file: _adhd, ref: '§3 Planning load', grade: Grade.c)],
     ),
     ApproachChange(
       id: 'adhd.event-reminders',
@@ -294,8 +291,18 @@ const adhdApproach = ConditionApproach(
           'Imediat după fiecare notare: un rând și o iconiță. Intervale și tipare pe săptămână, nu totaluri zilnice.',
       effect: Dimensions(feedback: FeedbackDimension(immediate: true, oneLineOneIcon: true, form: FeedbackForm.trend)),
       evidence: [
-        Evidence(file: _adhd, ref: '[H1]', grade: Grade.b, note: 'feedback now beats feedback later'),
-        Evidence(file: _adhd, ref: '§3 Feedback and numbers', grade: Grade.c),
+        Evidence(
+          file: _adhd,
+          ref: '[H1]',
+          grade: Grade.b,
+          note: 'a reward now counts more than one later (lab money choices)',
+        ),
+        Evidence(
+          file: _adhd,
+          ref: '§3 Feedback and numbers',
+          grade: Grade.c,
+          note: 'feedback right after a log is a design inference from [H1]',
+        ),
       ],
     ),
     ApproachChange(
@@ -514,7 +521,12 @@ const alcoholApproach = ConditionApproach(
   evidence: [
     Evidence(file: _add, ref: '[X4], [X5]', grade: Grade.a, note: 'brief and digital advice cut drinking a little'),
     Evidence(file: _add, ref: '[X10]', grade: Grade.b, note: 'reduction goals are not worse than abstinence'),
-    Evidence(file: _add, ref: '[X12]', grade: Grade.b, note: 'alcohol raises next-meal intake (d 1.03); B/C'),
+    Evidence(
+      file: _add,
+      ref: '[X12]',
+      grade: Grade.c,
+      note: 'alcohol raises next-meal intake (d 1.03); lab meta-analysis, file grade B/C',
+    ),
     Evidence(file: _add, ref: '[X14]', grade: Grade.c, note: 'withdrawal can be dangerous'),
   ],
   insideQuestions: [
@@ -561,7 +573,12 @@ const alcoholApproach = ConditionApproach(
       effect: Dimensions(planning: PlanningDimension(foodBeforeDrinks: true)),
       appliesWhen: _drinkLess,
       evidence: [
-        Evidence(file: _add, ref: '[X12]', grade: Grade.b, note: 'intake rises after alcohol; lab meta-analysis, B/C'),
+        Evidence(
+          file: _add,
+          ref: '[X12]',
+          grade: Grade.c,
+          note: 'intake rises after alcohol; lab meta-analysis, file grade B/C',
+        ),
         Evidence.designChoice(file: _add, ref: '§3 Planning load'),
       ],
     ),

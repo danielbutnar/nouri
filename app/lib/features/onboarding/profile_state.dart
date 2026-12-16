@@ -102,6 +102,16 @@ final remindersProvider = Provider<int>((ref) {
 /// within the gate, still rules.
 final reminderOfferCapProvider = Provider<int>((ref) => ref.watch(adaptationProvider).reminderOfferUpTo);
 
+/// The cap the reminder offers obey (ReminderContext.offerCap): set only
+/// while an approach holds offers down (a low period, README §4 D4; mood
+/// table, grade C), so no step-up goes above it. Otherwise null, and 0012's
+/// step-up back to the person's own earlier choice is unchanged. It can
+/// only take an offer away, never add one.
+final reminderStepUpCapProvider = Provider<int?>((ref) {
+  final adaptation = ref.watch(adaptationProvider);
+  return adaptation.dimensions.reminderCount.lowPeriod ? adaptation.reminderOfferUpTo : null;
+});
+
 /// What Nouri calls the person: their name, or "You".
 final displayNameProvider = Provider<String>((ref) {
   final name = ref.watch(profileProvider.select((p) => p.name)).trim();

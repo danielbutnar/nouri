@@ -6,12 +6,15 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/data/storage/records.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/widgets/settings_rows.dart';
 import 'package:nouri/features/conditions/approaches_state.dart';
 import 'package:nouri/features/conditions/conditions_flags.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/onboarding/setup_flow.dart';
+import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/seed.dart';
@@ -618,6 +621,72 @@ void main() {
       );
       c.read(settingsProvider.notifier).setReminders(3);
       expect(c.read(remindersProvider), 3);
+    });
+
+    testWidgets('a low period: Reminders offers no step back up above 1 a day (verify round 1)', (tester) async {
+      // Stepped down from 3 a day, then two quiet weeks: 0012 would offer
+      // the 3 back. During a low period the offer cap (1) holds.
+      Future<MemoryUserDataRepository> store() async {
+        final s = storeFor(
+          reporting(lowPeriod.choices.keys.toSet()).copyWith(completedOn: DateTime.utc(2026, 11, 1)),
+          approaches: lowPeriod,
+        );
+        await UserRecords(s).save(
+          reminderRecord,
+          ReminderRecord(
+            state: ReminderState(beforeStepDown: ReminderSettings(slots: ReminderSettings.slotsFor(3))),
+          ),
+        );
+        return s;
+      }
+
+      // Control: without the approaches, 0012's step-up shows.
+      await openApp(tester, Routes.reminders, store: await store());
+      expect(find.text('Reminders back as they were before?'), findsOneWidget);
+
+      final app = await openApp(tester, Routes.reminders, store: await store(), enabled: allWave1);
+      expect(app.read(reminderStepUpCapProvider), 1);
+      expect(app.read(reminderScheduleProvider).offer(today)?.kind, isNot(ReminderOfferKind.stepUp));
+      expect(find.text('Reminders back as they were before?'), findsNothing);
+    });
+
+    testWidgets('a low period: "up to 3" shows as held back, not in use (verify round 1)', (tester) async {
+      await openApp(
+        tester,
+        Routes.adapts,
+        store: storeFor(reporting(lowPeriod.choices.keys.toSet()), approaches: lowPeriod),
+        enabled: allWave1,
+      );
+      final upToThree = adhdApproach.change('adhd.up-to-three')!;
+      final row = find.ancestor(
+        of: find.text(upToThree.summary, skipOffstage: false),
+        matching: find.byType(SettingsSwitchRow),
+      );
+      expect(
+        find.descendant(of: row, matching: anyText('ADHD · On, but held to fewer for now'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: row, matching: anyText('In use now'), skipOffstage: false), findsNothing);
+      expect(
+        changeStatus(
+          upToThree,
+          lowPeriod.choices[Condition.adhd]!,
+          today: today,
+          eatingDisorderGate: false,
+          reminderOfferUpTo: 1,
+        ),
+        ChangeStatus.heldBack,
+      );
+      expect(
+        changeStatus(
+          upToThree,
+          lowPeriod.choices[Condition.adhd]!,
+          today: today,
+          eatingDisorderGate: false,
+          reminderOfferUpTo: 3,
+        ),
+        ChangeStatus.inUse,
+      );
     });
 
     test('numbers switched off by the person stay off with any approach', () {

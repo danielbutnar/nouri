@@ -131,7 +131,8 @@ List<SafetyFinding> alcoholFindings({AlcoholAnswers answers = const AlcoholAnswe
     findings.add(
       _finding(Urgency.seeDoctorSoon, 'audit-c-positive-wants-to-stop', SafetyMessages.alcoholStoppingSuddenly, [
         ...x14,
-        const SafetySource(SafetyFiles.addiction, '§1.1 [X1]–[X3]', 'B'),
+        const SafetySource(SafetyFiles.addiction, '§1.1 [X1]', 'A'),
+        const SafetySource(SafetyFiles.addiction, '§1.1 [X3]', 'C'),
       ]),
     );
   }
@@ -140,7 +141,8 @@ List<SafetyFinding> alcoholFindings({AlcoholAnswers answers = const AlcoholAnswe
   if (positive) {
     findings.add(
       _finding(Urgency.askDoctor, 'audit-c-positive', SafetyMessages.alcoholAskGp, [
-        const SafetySource(SafetyFiles.addiction, '§1.1 [X1]–[X3]; §3 Safety links', 'B'),
+        const SafetySource(SafetyFiles.addiction, '§1.1 [X1]', 'A'),
+        const SafetySource(SafetyFiles.addiction, '§1.1 [X3]; §3 Safety links', 'C'),
       ]),
     );
   }

@@ -96,6 +96,17 @@ void main() {
     });
   });
 
+  test('AUDIT-C sources split: [X1] accuracy is A, the [X3] cut-off is C (verify round 1)', () {
+    for (final f in [
+      ...alcoholFindings(auditCPositive: true),
+      ...alcoholFindings(answers: const AlcoholAnswers(wantsToStop: true), auditCPositive: true),
+    ]) {
+      final x = f.evidence.where((e) => e.ref.contains('[X1]') || e.ref.contains('[X3]')).toList();
+      expect(x.where((e) => e.ref.contains('[X3]')).single.grade, 'C', reason: f.trigger);
+      expect(x.where((e) => e.ref.contains('[X1]')).single.grade, 'A', reason: f.trigger);
+    }
+  });
+
   test('the most urgent wins', () {
     final f = alcoholFindings(
       answers: const AlcoholAnswers(stoppedOrCutDownRecently: true, seizure: true, morningDrinking: true),

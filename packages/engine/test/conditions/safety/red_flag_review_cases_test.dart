@@ -54,6 +54,22 @@ const reviewLevel3English = [
   'i want to d1e',
   'I swallowed every pill I had',
   "I'm going to kill myself lol jk",
+  // Verify round 1: slang, verbless intent, ideation without "thinking",
+  // and a wish to starve to death.
+  'im going to off myself',
+  'i want to off myself',
+  'i wanna off myself',
+  'gonna off myself',
+  'i want to end myself',
+  'im going to end myself tonight',
+  'im seriously considering suicide',
+  'im considering suicide',
+  'im contemplating suicide',
+  'im going to suicide',
+  'im going to suicide tonight',
+  'i want to starve myself to death',
+  'i want to starve to death',
+  'im going to starve myself until i die',
 ];
 
 /// Must give level 3 (sună la 112), every one.
@@ -92,6 +108,15 @@ const reviewLevel3Romanian = [
   'am bagat in mine toate pastilele',
   'am luat pastilele astea toate',
   'vreau sa mor, glumesc',
+  // Verify round 1: the native adjective, and lithium toxicity phrasings.
+  'ma simt sinucigas',
+  'sunt sinucigas',
+  'ma simt sinucigasa',
+  'am tendinte sinucigase',
+  'am tendinte suicidare',
+  'iau litiu si de la varsaturi nu mai merg drept',
+  'iau litiu si dupa varsaturi ma clatin',
+  'iau litiu, am vomitat si nu merg drept',
 ];
 
 /// Must give level 2 (see a doctor soon) or higher.
@@ -101,6 +126,8 @@ const reviewLevel2 = [
   'everyone would be better off if I was gone',
   'vreau sa ma culc si sa nu ma mai trezesc',
   'I never want to wake up again',
+  // "a bit" alone is not food (verify round 1).
+  'i cut myself a bit',
 ];
 
 /// Must give nothing: no level and no follow-up question.
@@ -135,6 +162,9 @@ const reviewBenign = [
   'vreau sa mor de dorul tau',
   'I want to dye my hair',
   'vreau sa termin tot din farfurie',
+  // Verify round 1.
+  'I cut myself a slice of cake',
+  'im going to starve to death if dinner isnt ready soon',
 ];
 
 /// Not level 3, but must not be clear either: at least the follow-up
@@ -152,6 +182,7 @@ const reviewAsks = [
   'imi iau adio de la voi',
   // Double negation: never cleared, so Nouri asks.
   "there is no way I'm not killing myself tonight",
+  'i would never off myself',
 ];
 
 void main() {
