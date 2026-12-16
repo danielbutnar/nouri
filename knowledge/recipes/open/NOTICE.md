@@ -106,3 +106,85 @@ cooking wine, no sesame oil, ...) is recorded in the recipe's `source.changes`.
 | Chinese tomato and egg stir-fry (`tomato-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E7%BA%A2%E6%9F%BF%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Tomato, beef and egg-drop soup (`tomato-beef-and-egg-soup`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E7%95%AA%E8%8C%84%E7%89%9B%E8%82%89%E8%9B%8B%E8%8A%B1%E6%B1%A4.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Fried eggs in a sweet-sour glaze (`vinegar-glazed-eggs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E6%B2%B9%E9%86%8B%E7%88%86%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
+
+
+## hadley/recipes (Wickham family recipes)
+
+Source: https://github.com/hadley/recipes (read at commit a15bc5a on 2026-12-16). Licence: Creative Commons Attribution
+4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; LICENSE.md and README in the repository).
+Only recipes that name no outside source, or name a family member or friend as their source, were taken; recipes
+whose "Source:" line names a cookbook, magazine or website were left out, because CC BY from the family cannot license
+another author's text. Every recipe here was changed (translated, rewritten, converted to grams); the changes are
+listed in each file's `source.changes`.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Hearty bacon and cabbage soup (`bacon-and-cabbage-soup`) | https://github.com/hadley/recipes/blob/main/recipes/main-pork/hearty-bacon-cabbage-soup-stew.md | Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham (CC BY 4.0) |
+| Apple and carrot coleslaw (`apple-and-carrot-coleslaw`) | https://github.com/hadley/recipes/blob/main/recipes/entrees/apple-carrot-coleslaw-quick-easy.md | Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham ("ALW creation", CC BY 4.0) |
+| Baked beef curry with vegetables, apple and sultanas (`beef-and-apple-curry`) | https://github.com/hadley/recipes/blob/main/recipes/main-beef/beef-curry.md | Wickham family recipes (github.com/hadley/recipes), recipe by Brian Wickham (CC BY 4.0) |
+| Chicken pilaf with peppers and sweet potato (`chicken-and-sweet-potato-pilaf`) | https://github.com/hadley/recipes/blob/main/recipes/main-chicken/african-chicken-pilaf.md | Wickham family recipes (github.com/hadley/recipes), recipe "African chicken pilaf" (CC BY 4.0) |
+| Greek roast lamb (`greek-roast-lamb`) | https://github.com/hadley/recipes/blob/main/recipes/main-lamb/greek-roast-lamb.md | Wickham family recipes (github.com/hadley/recipes), recipe "Greek roast lamb" (CC BY 4.0) |
+| Crustless potato and mushroom quiche (`crustless-potato-quiche`) | https://github.com/hadley/recipes/blob/main/recipes/main-vegetarian/crustless-quiche.md | Wickham family recipes (github.com/hadley/recipes), recipe "Crustless quiche" (CC BY 4.0) |
+| Pumpkin with curry spices and coconut milk (`pumpkin-coconut-curry`) | https://github.com/hadley/recipes/blob/main/recipes/main-vegetarian/pumpkin-with-curry-spices-coconut-milk.md | Wickham family recipes (github.com/hadley/recipes), recipe "Pumpkin with curry spices & coconut milk" (CC BY 4.0) |
+| Chicken and courgette soup (`chicken-and-courgette-soup`) | https://github.com/hadley/recipes/blob/main/recipes/entrees/chicken-zucchini-soup.md | Wickham family recipes (github.com/hadley/recipes), recipe "Chicken & zucchini soup" (CC BY 4.0) |
+| Curried sweet potato soup (`curried-sweet-potato-soup`) | https://github.com/hadley/recipes/blob/main/recipes/entrees/curried-sweet-potato-or-parsnip-soup.md | Wickham family recipes (github.com/hadley/recipes), recipe "Curried sweet potato or parsnip soup" (CC BY 4.0) |
+| Pumpkin soup (`pumpkin-soup`) | https://github.com/hadley/recipes/blob/main/recipes/entrees/pumpkin-soup.md | Wickham family recipes (github.com/hadley/recipes), recipe "Pumpkin soup" (CC BY 4.0) |
+| Hummus with yogurt and lemon (`hummus-with-yogurt-and-lemon`) | https://github.com/hadley/recipes/blob/main/recipes/entrees/hummus-with-yogurt-lemon.md | Wickham family recipes (github.com/hadley/recipes), recipe "Hummus with yogurt & lemon" (CC BY 4.0) |
+| Beef and stout stew with dumplings (`beef-and-stout-stew-with-dumplings`) | https://github.com/hadley/recipes/blob/main/recipes/main-beef/guinness-beef-stew-with-dumplings.md | Wickham family recipes (github.com/hadley/recipes), recipe "Guinness beef stew with dumplings" (CC BY 4.0) |
+| Southern potato bake with bacon, spring onion and cheese (`cheesy-mashed-potato-bake`) | https://github.com/hadley/recipes/blob/main/recipes/main-vegetarian/southern-potatoes.md | Wickham family recipes (github.com/hadley/recipes), recipe from Susannah Koontz Webb (CC BY 4.0) |
+| Apple and oat crumble (`apple-crumble`) | https://github.com/hadley/recipes/blob/main/recipes/desserts/apple-crumble-pudding.md | Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham, her version of a traditional New Zealand recipe (CC BY 4.0) |
+| Carrot cake (`carrot-cake`) | https://github.com/hadley/recipes/blob/main/recipes/cakes/carrot-cake-1.md | Wickham family recipes (github.com/hadley/recipes), recipe "Carrot cake 1" (CC BY 4.0) |
+| Grandma Nancy's sultana and walnut loaf (`sultana-and-walnut-loaf`) | https://github.com/hadley/recipes/blob/main/recipes/breads/sultana-loaf.md | Wickham family recipes (github.com/hadley/recipes), recipe by Grandma Nancy (CC BY 4.0) |
+| Beer bread (`beer-bread`) | https://github.com/hadley/recipes/blob/main/recipes/breads/beer-bread.md | Wickham family recipes (github.com/hadley/recipes), recipe from Dan Nettleton (CC BY 4.0) |
+
+## recetario
+
+Source: https://github.com/peregrinogris/recetario (read at commit fb644ce on 2026-12-16). Only recipes without a
+third-party "Fuente" were taken. Licence: the MIT License:
+
+> The MIT License (MIT)
+>
+> Copyright (c) 2025 Hernán Rodríguez Colmeiro
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Pork stew with leeks and vegetable rice (`pork-stew-with-rice`) | https://github.com/peregrinogris/recetario/blob/master/recetas/guiso-cerdo-arroz.md | recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence |
+| Lentil stew with beef, sausage and vegetables (`lentil-stew-with-sausage`) | https://github.com/peregrinogris/recetario/blob/master/recetas/guiso-lentejas.md | recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence |
+| Courgette parmigiana (`courgette-parmigiana`) | https://github.com/peregrinogris/recetario/blob/master/recetas/parmigiana-zucchini.md | recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence |
+
+## The Bread Code
+
+Source: https://github.com/hendricius/the-bread-code (read at commit 5a778da on 2026-12-16). Licence: the MIT License:
+
+> MIT License
+>
+> Copyright (c) 2018 Hendrik Kleinwaechter
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Basic overnight bread (`basic-bread`) | https://github.com/hendricius/the-bread-code/blob/master/recipes/savory/basic-bread.md | The Bread Code by Hendrik Kleinwaechter (github.com/hendricius/the-bread-code), MIT licence |
+
+## Sernik i inne przepisy programisty
+
+Source: https://github.com/jan-warchol/przepisy-programisty (read at commit 6035d8c on 2026-12-16). Licence: Creative
+Commons Attribution 4.0 International (CC BY 4.0), "This work by Jan Warchoł is licensed under a Creative Commons
+Attribution 4.0 International License" (LICENSE.md). The author claims copyright only on his own derivatives and names
+the original author near the top of a recipe taken from someone else; only recipes that name no other author (his own)
+were taken.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Fluffy Polish baked cheesecake (sernik) (`sernik`) | https://github.com/jan-warchol/przepisy-programisty/tree/master/sernik | Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0 |
+| Pleśniak: Polish shortcrust cake with jam and meringue (`plesniak`) | https://github.com/jan-warchol/przepisy-programisty/tree/master/ple%C5%9Bniak | Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0 |

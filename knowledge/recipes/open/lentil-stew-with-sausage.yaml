@@ -1,0 +1,69 @@
+# From recetario (recetas/guiso-lentejas), MIT licence. Translated and rewritten for Nouri; see source.changes.
+id: lentil-stew-with-sausage
+name: {ro: "Tocană de linte cu vită, cârnați și legume", en: "Lentil stew with beef, sausage and vegetables"}
+subtitle: {ro: "Linte înăbușită cu vită, bacon afumat, cârnați, dovleac, cartof dulce și ardei, mai bună a doua zi", en: "Lentils braised with beef, smoked bacon, sausage, pumpkin, sweet potato and peppers, better the next day"}
+source:
+  name: "recetario"
+  url: "https://github.com/peregrinogris/recetario/blob/master/recetas/guiso-lentejas.md"
+  licence: MIT
+  credit: "recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence"
+  changed: true
+  changes:
+    - "Translated from Spanish into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The two Argentine sausages (chorizo colorado and fresh pork chorizo) given as 200 g of Romanian smoked sausage."
+    - "Herbs and spices \"as needed\" given as amounts (parsley, oregano, chilli flakes as cayenne, a little salt); chicken stock chosen over vegetable stock."
+quality: {signal: author-iterated, note: "The author's own collection of \"recipes I have already tried and know I liked\" (repository description); this recipe names no outside source (no \"Fuente\"). No ratings."}
+servings: 10
+minutes: 100
+level: weekend
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: false
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 300, measure: {value: 300, unit: g}, name: {ro: "linte", en: "lentils"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 150, measure: {value: 150, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
+  - {food: ciqual:30102, taxon: smoked-sausage, shop: smoked-sausage, g: 200, measure: {value: 200, unit: g}, name: {ro: "cârnați afumați", en: "smoked sausage"}, optional: false}
+  - {food: ciqual:6231, taxon: beef-stew-meat, shop: beef-stew-meat, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de vită (spată)", en: "beef (shoulder)"}, optional: false}
+  - {food: ciqual:20044, taxon: pumpkin, shop: pumpkin, g: 250, measure: {value: 250, unit: g}, name: {ro: "dovleac", en: "pumpkin"}, optional: false}
+  - {food: ciqual:4101, taxon: sweet-potato, shop: sweet-potato, g: 250, measure: {value: 1, unit: piece}, name: {ro: "cartof dulce", en: "sweet potato"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă medie", en: "medium onion"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 30, measure: {value: 2, unit: piece}, name: {ro: "fire de ceapă verde", en: "spring onions"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 200, measure: {value: 1, unit: piece}, name: {ro: "praz mare", en: "large leek"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
+  - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 198, measure: {value: 200, unit: ml}, name: {ro: "vin alb sec", en: "dry white wine"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 120, measure: {value: 1, unit: piece}, name: {ro: "roșie medie", en: "medium tomato"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 500, measure: {value: 500, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 1, measure: {value: 1, unit: tsp}, name: {ro: "oregano uscat", en: "dried oregano"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "fulgi de ardei iute", en: "chilli flakes"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 8, measure: {value: 2, unit: tbsp}, name: {ro: "pătrunjel tocat", en: "chopped parsley"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi tocat", en: "chopped garlic"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.6, measure: {value: 3, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 170, measure: {value: 1, unit: piece}, name: {ro: "cartof mediu", en: "medium potato"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Dacă ai timp, înmoaie lintea cel puțin 8 ore; dacă nu, fierbe-o 10 minute înainte, sau doar clătește-o (va fierbe mai mult)."
+    en: "If you can, soak the lentils for at least 8 hours; if not, boil them for 10 minutes first, or just rinse them (they will take longer to cook)."
+    timer_min: 0
+  - ro: "Taie toate legumele cubulețe, în afară de cartof. Ține separat legumele tari (dovleac, cartof dulce, morcov) de cele moi (ceapă, praz, ceapă verde, ardei). Taie cartoful cuburi mai mari și pune-l deoparte."
+    en: "Cut all the vegetables into small cubes except the potato. Keep the hard ones (pumpkin, sweet potato, carrot) apart from the soft ones (onion, leek, spring onion, peppers). Cut the potato into larger cubes and set it aside."
+    timer_min: 0
+  - ro: "Taie vita cuburi de 2 cm, baconul bețișoare și cârnații rondele. Prăjește baconul și cârnații într-o oală mare până lasă grăsime și scoate-i; în aceeași grăsime rumenește vita și scoate-o și pe ea."
+    en: "Cut the beef into 2 cm cubes, the bacon into sticks and the sausage into slices. Fry the bacon and sausage in a large pot until their fat runs and lift them out; brown the beef in the same fat and lift it out too."
+    timer_min: 12
+  - ro: "În aceeași oală, călește legumele tari câteva minute și scoate-le."
+    en: "In the same pot, sauté the hard vegetables for a few minutes and lift them out."
+    timer_min: 5
+  - ro: "Călește legumele moi în fundul rămas, răzuind tot ce s-a prins, până se înmoaie. Toarnă vinul și lasă alcoolul să se evapore."
+    en: "Soften the soft vegetables in what is left in the pot, scraping up everything stuck to the bottom. Pour in the wine and let the alcohol boil off."
+    timer_min: 8
+  - ro: "Pune înapoi legumele tari, adaugă roșia tăiată cubulețe, carnea, baconul și cârnații și acoperă cu supa. Adaugă oregano, ardeiul iute, pătrunjelul și usturoiul tocate și dafinul; cu sarea mai așteaptă, mezelurile sunt sărate. Fierbe 20 de minute la foc mediu, cu apă în plus dacă scade prea mult."
+    en: "Return the hard vegetables, add the diced tomato, the beef, bacon and sausage and cover with the stock. Add the oregano, chilli, chopped parsley and garlic and the bay leaves; hold back the salt, as the sausage is salty. Cook over a medium heat for 20 minutes, adding water if it starts to dry out."
+    timer_min: 20
+  - ro: "Adaugă lintea scursă și cartoful, potrivește de sare și fierbe încă circa 20 de minute, până lintea e moale. Servește în farfurii adânci; a doua zi e și mai bună."
+    en: "Add the drained lentils and the potato, adjust the salt and cook for about 20 minutes more, until the lentils are tender. Serve in deep bowls; it is even better the next day."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

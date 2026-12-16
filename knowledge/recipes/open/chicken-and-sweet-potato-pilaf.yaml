@@ -1,0 +1,55 @@
+# From hadley/recipes (main-chicken/african-chicken-pilaf), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: chicken-and-sweet-potato-pilaf
+name: {ro: "Pilaf cu pui, ardei și cartof dulce", en: "Chicken pilaf with peppers and sweet potato"}
+subtitle: {ro: "Orez cu coriandru și turmeric fiert în roșii, cu pui și legume călite", en: "Rice with coriander and turmeric cooked in tomatoes, with stir-fried chicken and vegetables"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-chicken/african-chicken-pilaf.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"African chicken pilaf\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Servings (not given) set at 4."
+    - "The chopped cashews for the top left out; vegetable stock chosen over chicken stock."
+    - "Safety (0003): the chicken is cooked through before it goes into the rice, not only browned."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
+servings: 4
+minutes: 50
+level: medium
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie mare", en: "large red onion"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 200, measure: {value: 200, unit: g}, name: {ro: "orez cu bob lung", en: "long-grain rice"}, optional: false}
+  - {food: ciqual:11026, taxon: coriander, shop: coriander-seed, g: 4, measure: {value: 2, unit: tsp}, name: {ro: "coriandru măcinat", en: "ground coriander"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 300, measure: {value: 300, unit: ml}, name: {ro: "roșii tăiate din conservă", en: "canned chopped tomatoes"}, optional: false}
+  - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 450, measure: {value: 450, unit: ml}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
+  - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 400, measure: {value: 2, unit: piece}, name: {ro: "piept de pui", en: "chicken breasts"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei galben", en: "yellow pepper"}, optional: false}
+  - {food: ciqual:4101, taxon: sweet-potato, shop: sweet-potato, g: 250, measure: {value: 1, unit: piece}, name: {ro: "cartof dulce", en: "sweet potato"}, optional: false}
+  - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 9, measure: {value: 1, unit: tbsp}, name: {ro: "stafide", en: "raisins"}, optional: false}
+  - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 2, measure: {value: 2, unit: tbsp}, name: {ro: "coriandru verde tocat", en: "chopped fresh coriander"}, optional: false}
+steps:
+  - ro: "Încinge jumătate din ulei într-o tigaie largă și călește ceapa feliată până se înmoaie. Adaugă orezul și amestecă să se acopere cu ulei, apoi pune coriandrul și turmericul și mai gătește 2-3 minute."
+    en: "Heat half the oil in a wide sauté pan and soften the sliced onion. Stir in the rice to coat it with oil, then add the ground coriander and turmeric and cook for 2-3 minutes."
+    timer_min: 8
+  - ro: "Adaugă roșiile și două treimi din supă și lasă să fiarbă încet 20 de minute, amestecând din când în când ca să nu se prindă; mai pune supă dacă e nevoie."
+    en: "Stir in the tomatoes and two thirds of the stock and simmer gently for 20 minutes, stirring now and then so it does not stick; add more stock as needed."
+    timer_min: 20
+  - ro: "Între timp, încinge restul uleiului în a doua tigaie și călește puiul tăiat bucăți, la foc iute, până se rumenește și e făcut complet (fără roz înăuntru). Scoate-l și ține-l la cald."
+    en: "Meanwhile, heat the rest of the oil in a second pan and stir-fry the chicken pieces over a brisk heat until browned and cooked through (no pink inside). Lift out and keep warm."
+    timer_min: 6
+  - ro: "În aceeași tigaie, călește ardeii, cartoful dulce tăiat bucăți și stafidele până se înmoaie, adaugă restul de supă și fierbe până cartoful dulce e moale."
+    en: "In the same pan, sauté the peppers, sweet potato chunks and raisins until softened, add any remaining stock and simmer until the sweet potato is tender."
+    timer_min: 12
+  - ro: "Când orezul e aproape gata, adaugă puiul și legumele, amestecă și presară coriandrul verde."
+    en: "Just before the rice is done, stir in the chicken and vegetables and scatter over the fresh coriander."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

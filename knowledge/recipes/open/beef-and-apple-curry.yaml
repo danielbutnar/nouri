@@ -1,0 +1,60 @@
+# From hadley/recipes (main-beef/beef-curry), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: beef-and-apple-curry
+name: {ro: "Curry de vită la cuptor cu legume, măr și stafide", en: "Baked beef curry with vegetables, apple and sultanas"}
+subtitle: {ro: "Vită rumenită, coaptă încet cu morcov, păstârnac, măr, ananas și curry", en: "Browned beef baked slowly with carrot, parsnip, apple, pineapple and curry"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-beef/beef-curry.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe by Brian Wickham (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Servings (not given) set at 8 for 1.5 kg of beef."
+    - "\"A small piece of ginger\" given as 10 g; the condiments served alongside are left out of the list."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe is Brian Wickham's own. No ratings."}
+servings: 8
+minutes: 160
+level: slowCook
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, oven, baking-dish]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 280, measure: {value: 4, unit: piece}, name: {ro: "cepe mici", en: "small onions"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 8, measure: {value: 4, unit: tsp}, name: {ro: "curry praf", en: "curry powder"}, optional: false}
+  - {food: ciqual:6231, taxon: beef-stew-meat, shop: beef-stew-meat, g: 1500, measure: {value: 1500, unit: g}, name: {ro: "carne de vită (spată sau pulpă)", en: "beef (blade or topside)"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 200, measure: {value: 2, unit: piece}, name: {ro: "morcovi mari", en: "large carrots"}, optional: false}
+  - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 300, measure: {value: 2, unit: piece}, name: {ro: "păstârnac", en: "parsnips"}, optional: false}
+  - {food: ciqual:13039, taxon: apple, shop: apple, g: 300, measure: {value: 2, unit: piece}, name: {ro: "mere", en: "apples"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 32, measure: {value: 4, unit: tbsp}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi pisat", en: "crushed garlic"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "piper măcinat", en: "ground pepper"}, optional: false}
+  - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 145, measure: {value: 1, unit: cup}, name: {ro: "stafide aurii", en: "sultanas"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 25, measure: {value: 2, unit: tbsp}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+  - {food: ciqual:13717, taxon: pineapple, shop: pineapple, g: 225, measure: {value: 225, unit: g}, name: {ro: "ananas mărunțit din conservă, cu zeamă", en: "crushed canned pineapple with its juice"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 62, measure: {value: 4, unit: tbsp}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 10, measure: {value: 10, unit: g}, name: {ro: "ghimbir proaspăt ras", en: "fresh ginger, grated"}, optional: false}
+steps:
+  - ro: "Taie ceapa cubulețe și călește-o cu curry în ulei, într-o tigaie, apoi pune-o într-un vas mare de cuptor."
+    en: "Dice the onions and fry them with the curry powder in the oil in a frying pan, then put them in a large casserole dish."
+    timer_min: 5
+  - ro: "Taie carnea cuburi mici și rumenește-o pe toate părțile în aceeași tigaie, în reprize. Pune-o peste ceapă."
+    en: "Cut the beef into bite-sized cubes and brown it in batches in the same pan. Add it to the dish."
+    timer_min: 10
+  - ro: "Curăță morcovii, păstârnacul și merele, taie-le cuburi și pune-le în vas."
+    en: "Peel the carrots, parsnips and apples, cut them into cubes and add them to the dish."
+    timer_min: 0
+  - ro: "Adaugă restul ingredientelor (făina, usturoiul, sarea, piperul, stafidele, zahărul, ananasul cu zeamă, zeama de lămâie și ghimbirul) și amestecă."
+    en: "Add the rest of the ingredients (flour, garlic, salt, pepper, sultanas, sugar, pineapple with its juice, lemon juice and ginger) and stir."
+    timer_min: 0
+  - ro: "Acoperă și coace 2 ore la 150 °C, până carnea e fragedă."
+    en: "Cover and bake at 150 °C for 2 hours, until the beef is tender."
+    timer_min: 120
+  - ro: "Servește cu orez și, alături, felii de banană, roșie și castravete."
+    en: "Serve with rice, with sliced banana, tomato and cucumber on the side."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

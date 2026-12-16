@@ -1,0 +1,44 @@
+# From hadley/recipes (entrees/apple-carrot-coleslaw-quick-easy), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: apple-and-carrot-coleslaw
+name: {ro: "Salată de varză cu morcov și măr", en: "Apple and carrot coleslaw"}
+subtitle: {ro: "Varză crudă, morcov și măr rase, cu semințe și un dressing de iaurt cu muștar", en: "Raw cabbage, grated carrot and apple with seeds and a yogurt-mustard dressing"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/entrees/apple-carrot-coleslaw-quick-easy.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham (\"ALW creation\", CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "\"2-3 cups\" of cabbage taken as 2.5 cups; \"mixed seeds\" counted as pumpkin seeds (the unsalted seeds in the food table)."
+    - "Salt and pepper \"to taste\" given as small amounts."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe is Alison Wickham's own creation (\"Leftovers keep well for 24 hours\"). No ratings."}
+servings: 4
+minutes: 15
+level: easy
+meals: [lunch, dinner]
+fast: none
+pregnancy_safe: true
+equipment: [grater]
+ingredients:
+  - {food: ciqual:20116, taxon: white-cabbage, shop: white-cabbage, g: 220, measure: {value: 2.5, unit: cup}, name: {ro: "varză dulce tăiată fin", en: "finely sliced mild cabbage"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:13039, taxon: apple, shop: apple, g: 150, measure: {value: 1, unit: piece}, name: {ro: "măr roșu", en: "red eating apple"}, optional: false}
+  - {food: ciqual:15064, taxon: pumpkin-seeds, shop: pumpkin-seeds, g: 16, measure: {value: 2, unit: tbsp}, name: {ro: "semințe (dovleac, floarea-soarelui)", en: "mixed seeds (pumpkin, sunflower)"}, optional: false}
+  - {food: ciqual:11054, taxon: mayonnaise, shop: mayonnaise, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "maioneză", en: "mayonnaise"}, optional: false}
+  - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "iaurt natural neîndulcit", en: "plain unsweetened yogurt"}, optional: false}
+  - {food: ciqual:11013, taxon: mustard, shop: mustard, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "muștar cu boabe", en: "wholegrain mustard"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Taie varza fâșii fine de 7-8 cm, rade morcovul curățat și mărul spălat, apoi amestecă-le într-un bol cu semințele (păstrează câteva pentru deasupra)."
+    en: "Cut the cabbage into fine 7-8 cm shreds, coarsely grate the peeled carrot and the washed apple, and toss them in a bowl with the seeds (keep a few for the top)."
+    timer_min: 0
+  - ro: "Amestecă iaurtul, maioneza și muștarul și încorporează dressingul în salată."
+    en: "Mix the yogurt, mayonnaise and mustard and stir the dressing through the slaw."
+    timer_min: 0
+  - ro: "Potrivește de sare și piper și presară semințele păstrate. Acoperită, în frigider, salata ține 24 de ore."
+    en: "Season with salt and pepper and scatter over the remaining seeds. Covered in the fridge, it keeps for 24 hours."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -152,6 +152,30 @@ const _examples = <(String, String, String, String)>[
   ('PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'Crap întreg', 'KG', 'carp'),
   ('LACTATE > LAPTE', 'Chefir 1,5% 330 g', 'BUC', 'kefir'),
   ('ALIMENTE DE BAZA > ULEI > ALTELE', 'Untură de porc 250 g', 'BUC', 'lard'),
+  (_ab, 'Arpacaș 500 g', 'BUC', 'barley'),
+  (_ab, 'Mei decorticat 500 g', 'BUC', 'millet'),
+  (_cons, 'Fasole în sos tomat 400 g', 'BUC', 'baked-beans'),
+  (_l, 'Varză chinezească', 'KG', 'chinese-cabbage'),
+  ('LACTATE > BRANZETURI', 'Mozzarella 125 g', 'BUC', 'mozzarella'),
+  ('BAUTURI NEALCOOLICE > SUCURI', 'Suc de roșii 100% 1 l', 'BUC', 'tomato-juice'),
+  ('PANIFICATIE > PAINE > PAINE PROASPATA ALBA FRANZELA', 'Franzelă albă 500 g', 'BUC', 'white-bread'),
+  ('PANIFICATIE > ALUATURI', 'Foi de plăcintă 500 g', 'BUC', 'filo'),
+  ('CARNE > CARNE PROCESATA > PORC', 'Coaste de porc afumate', 'KG', 'pork-ribs'),
+  // batch d
+  (_l, 'Păstârnac', 'KG', 'parsnip'),
+  (_l, 'Dovleac butternut', 'KG', 'pumpkin'),
+  ('FRUCTE > CITRICE', 'Portocale', 'KG', 'orange'),
+  (_sos, 'Gem de caise 340 g', 'BUC', 'jam'),
+  (_ab, 'Cacao pudră neîndulcită 100 g', 'BUC', 'cocoa'),
+  (_cons, 'Lapte de cocos 400 ml', 'BUC', 'coconut-milk'),
+  (_ab, 'Fulgi de cocos 200 g', 'BUC', 'coconut'),
+  (_fra, 'Semințe de dovleac decojite 100 g', 'BUC', 'pumpkin-seeds'),
+  ('ALIMENTE DE BAZA > FAINA', 'Făină integrală de grâu 1 kg', 'BUC', 'wholemeal-flour'),
+  ('SNACKS', 'Ciocolată amăruie 70% cacao 100 g', 'BUC', 'dark-chocolate'),
+  ('PANIFICATIE > ALTELE', 'Pișcoturi 200 g', 'BUC', 'biscuits'),
+  (_ab, 'Budincă cu aromă de vanilie 40 g', 'BUC', 'pudding-powder'),
+  (_ab, 'Drojdie uscată de panificație 7 g', 'BUC', 'yeast'),
+  (_cons, 'Ananas felii în suc propriu 565 g', 'BUC', 'pineapple'),
 ];
 
 /// Names that must not land in any class.
@@ -160,7 +184,7 @@ const _outside = <(String, String)>[
   ('LACTATE > LAPTE', 'Lapte de soia 1 L'),
   ('OUA > OUA DE GAINA', 'Ouă de prepeliță 18 buc'),
   ('LACTATE > IAURTURI', 'Iaurt cu căpșuni 125 g'),
-  ('ALIMENTE DE BAZA > FAINA', 'Făină integrală 1 kg'),
+  ('ALIMENTE DE BAZA > FAINA', 'Făină de secară integrală 1 kg'),
   ('LEGUME > PROASPETE > ROSII', 'Suc de roșii 1 L'),
   ('BAUTURI ALCOOLICE > BERE', 'Bere fără alcool 0,5 l'),
   ('LACTATE > UNT', 'Margarină 250 g'),
@@ -169,6 +193,9 @@ const _outside = <(String, String)>[
   ('PESTE/FRUCTE DE MARE > CONGELATE > PESTE', 'Batoane de pește pane 300 g'),
   (_cond, 'Sos curry 250 g'),
   ('LACTATE > LAPTE', 'Lapte cu ciocolată 250 ml'),
+  (_cons, 'Fasole albă boabe în sos tomat cu cârnați 400 g'),
+  ('LACTATE > BRANZETURI', 'Mozzarella sticks pane 250 g'),
+  ('PANIFICATIE > PAINE > PAINE AMBALATA', 'Pâine albă feliată integrală 500 g'),
 ];
 
 void main() {

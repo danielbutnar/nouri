@@ -61,8 +61,13 @@ LLM cannot judge taste (q2 summary 2); the source's taste evidence is what `qual
 | HowToCook (github.com/Anduin2017/HowToCook), Chinese home cooking with grams per serving | Unlicense (LICENSE, read 2026-12-16) | `editor-curated`: merged after pull-request review by the maintainers | `open/` (repo, public build) | none: drafted by hand from the Markdown (amounts are formulas per serving), checked against the same filter |
 | open-recipe-corpus, Polish Wikibooks records (github.com/Rippy1911/open-recipe-corpus) | CC BY-SA 4.0 (LICENSE-DATA.md) | `community-wiki`: Wikibooks page edited by its community, corpus validation | private store only | `tool/recipes/open_recipe_corpus_import.dart` |
 | Romanian Wikibooks, *Carte de bucate* (ro.wikibooks.org) | CC BY-SA 4.0 | `community-wiki`: page history (edits, editors, first edit) read through the API | private store only | `tool/recipes/ro_wikibooks_import.dart` |
-| UniTools, English Wikibooks | CC BY-SA 4.0 | community / editorial | private store only | not built yet |
+| UniTools World Recipes (github.com/farcrak/unitools-recipes, also theunitools.com/en/data), dishes in English | CC BY-SA 4.0 (LICENSE and README, read 2026-12-16; photos carry their own licences and are never imported) | `editor-curated`: traditional dishes chosen and written by the one maintainer, corrected from reported mistakes; no ratings | private store only | `tool/recipes/unitools_import.dart` |
 | Food.com (Kaggle "Food.com Recipes and Interactions") | none: private use only (0008, Daniel's call); licence id `LicenseRef-none-private-use`, accepted only in a private pack | `rated`: mean ≥ 4.5 from ≥ 25 ratings (defaults) | `~/.nouri/private/foodcom/` only | `tool/recipes/foodcom_import.dart` |
+| hadley/recipes (github.com/hadley/recipes), the Wickham family's recipes | CC BY 4.0 (LICENSE.md and README, read 2026-12-16) | `author-iterated`: family recipes kept and cooked over years, some with the family's comments; only recipes naming no outside source or a family member or friend | `open/` (repo, public build) | none: drafted by hand from the Markdown |
+| recetario (github.com/peregrinogris/recetario) | MIT (LICENSE, read 2026-12-16) | `author-iterated`: "recipes I have already tried and know I liked"; only recipes without a third-party *Fuente* | `open/` | none: drafted by hand |
+| The Bread Code (github.com/hendricius/the-bread-code) | MIT (LICENSE, read 2026-12-16) | `author-iterated`: base recipe refined over years of documented bakes | `open/` | none: drafted by hand |
+| Sernik i inne przepisy programisty (github.com/jan-warchol/przepisy-programisty) | CC BY 4.0 (LICENSE.md, read 2026-12-16); covers the author's own derivatives only | `author-iterated`: logged iterations (cheesecake 70+); only recipes naming no other author | `open/` | none: drafted by hand |
+| SAVOR corpus (Romanian-Italian recipes, Zenodo record 8729471) | **not read at source**: zenodo.org answered HTTP 403 ("restricted due to unusual traffic from your network") to every request on 2026-12-16, and the project pages are not reachable from here. Search excerpts disagree (CC0 for pre-1925 records, CC BY-SA 4.0 for the rest), so the licence is unrecorded | - | **nothing imported** (gate closed until the licence is read at source) | none |
 
 ## The import filter
 
@@ -128,6 +133,63 @@ New map entries: broccoli, cauliflower, canned mushrooms, pork loin, pork chop, 
 chicken. New shopping classes: `broccoli`, `cauliflower`, `pork-loin`, `ham` (with monitor mappings and test
 examples). Every recipe here is "checked, not yet cooked"; the translations are an LLM's, not yet read by a native
 speaker.
+
+## Batch c (2026-12-16): vegetables, pulses, fish and whole grains (share-alike, private store)
+
+60 more **share-alike** recipes, private store only (134 there in all): **24 from UniTools World Recipes** (new importer
+`tool/recipes/unitools_import.dart`, read at commit 2f55407 of github.com/farcrak/unitools-recipes, version 2.0.0) and
+**36 more Polish Wikibooks records** of open-recipe-corpus. **20 for strict or oil fast days** (tavče gravče, ratatouille,
+hummus, gemista, chakalaka, jollof rice, Sudanese aubergine salad, gazpacho, galayet bandora, Armenian Lenten tolma,
+Swabian potato salad, tomato-garlic soup, a quick tomato and pepper salad, tumbet, roast potatoes, sauerkraut with beans and millet, brown rice with beans,
+barley pilaf and two green-bean dishes) and 4 for fish days (halászlé, Ohrid trout, wine-basted trout, ryba po grecku);
+whole grains (pearl barley, millet, brown rice, bulgur) and pulses in 16; Moldovan sarmale, harira, minestrone, spanakopita.
+The filter was applied as for the launch batch; the importer drafts were the starting point, and amounts the sources
+leave "to taste" (salt, lemon, oil for frying) are given as stated amounts and recorded in `source.changes`. Swaps are
+recorded too: chicken stock → vegetable stock in jollof rice (the source marks it vegan), scotch bonnet → hot chilli,
+curdled milk → kefir, margarine → butter, dried red peppers → fresh. Safety (0003): the tortilla is cooked until set;
+dishes with wine are marked not safe in pregnancy; dried red kidney beans boil hard for 10 minutes. The batch-a
+`pl-zupa-kremowa-z-kukurydzy` was rewritten from the same page: it had mapped the sweetcorn to the potato food and left the
+potatoes out. New map entries: brown rice, pearl barley, millet, dried red kidney beans, dried chickpeas, baked beans,
+Chinese cabbage, mozzarella, tomato juice, white bread, filo pastry, smoked pork ribs (stand-ins in the map's comment).
+New shopping classes: `barley`, `millet`, `baked-beans`, `chinese-cabbage`, `mozzarella`, `tomato-juice`, `white-bread`,
+`filo`, `pork-ribs`. Every recipe is "checked, not yet cooked"; the Romanian is an LLM's, not yet read by a native
+speaker.
+
+## Batch d (2026-12-16): small high-signal sets
+
+23 more permissive recipes in `open/` from the small sets in research/recipes/q5-github-open.md §3 rank 5: **17 from
+hadley/recipes** (CC BY 4.0: bacon and cabbage soup, chicken and courgette soup, pumpkin soup, curried sweet potato
+soup, beef and apple curry, beef and stout stew with dumplings, chicken pilaf, Greek roast lamb, crustless quiche,
+pumpkin and coconut curry for oil fast days, potato bake, coleslaw, hummus, apple crumble, carrot cake, a sultana loaf
+and beer bread), **3 from recetario** (MIT: pork stew with rice, lentil stew with sausage, courgette parmigiana), **1
+from The Bread Code** (MIT: the basic overnight bread, a strict fast-day staple) and **2 from przepisy-programisty**
+(CC BY 4.0: sernik and pleśniak). Every licence was read at source in a fresh clone; MIT notices are copied into
+`open/NOTICE.md`.
+
+**Per-recipe licence rule** (as for recetario in q5): CC BY or MIT on a collection cannot license text the collector
+copied from someone else, so a recipe was taken only when it names no outside source, or names a family member or
+friend (hadley/recipes "Source:" lines such as "Alison Wickham", "Brian Wickham", "Grandma Nancy"). Recipes whose source
+is a cookbook, magazine or website (about two thirds of hadley/recipes), recetario files with a *Fuente*, and
+przepisy-programisty recipes based on another author's (e.g. `biszkopt`, `ciasteczka-kokosowe`) were left out.
+
+**Not taken, and why**: recipes with vague amounts ("a handful of pasta", "breadcrumbs", "olive oil" without an
+amount; lasagna, minestrone, potato gratin, chicken risotto, Indian stir-fry); recipes built on packet soup mixes or
+Worcestershire sauce (not in the food table); hendricius/pizza-dough (a dough without a dish; toppings are "beyond this
+guide"); the Sourdough Framework recipes (CC BY-SA, and need a starter); preserves. The aim was 60; these sources hold
+far fewer usable recipes, and **SAVOR**, the Romanian source that could have filled the gap, stays closed: its licence
+could not be read at source (zenodo.org answered HTTP 403 to every request on 2026-12-16), so no SAVOR recipe was
+imported, in either lane. No Romanian dish came from this batch.
+
+New map entries: parsnip, pumpkin, orange (flesh, juice, zest), jam, cocoa, coconut milk, desiccated coconut, mixed
+seeds, wholemeal flour, bread flour, dark chocolate, sponge fingers, vanilla pudding powder, dry and fresh yeast,
+canned pineapple, red wine, stout, sultanas, leg of lamb (stand-ins listed in the map's batch d comment). Two new
+food-list ids, `yeast` and `baking-soda`, so bread and soda breads are not taken as "unknown" composite foods (a plain
+loaf now computes as a strict fast-day food). New shopping classes: `parsnip`, `pumpkin`, `orange`, `jam`, `cocoa`,
+`coconut-milk`, `coconut`, `pumpkin-seeds`, `wholemeal-flour`, `dark-chocolate`, `biscuits`, `pudding-powder`,
+`yeast`, `pineapple` (monitor mappings and test examples added). Changes recorded per recipe include: self-raising
+flour as plain flour with baking powder, golden syrup as honey, cheddar as cașcaval, margarine as butter, salt halved
+in the pumpkin curry, and the chicken in the pilaf cooked through (0003). Every recipe is "checked, not yet cooked";
+the translations are an LLM's, not yet read by a native speaker.
 
 ## How to add a recipe
 

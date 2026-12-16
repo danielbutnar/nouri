@@ -1,0 +1,48 @@
+# From hadley/recipes (entrees/chicken-zucchini-soup), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: chicken-and-courgette-soup
+name: {ro: "Supă de pui cu dovlecei", en: "Chicken and courgette soup"}
+subtitle: {ro: "Piept de pui feliat fin, dovlecei și morcov rași, legate cu puțină făină și lapte", en: "Finely sliced chicken breast with grated courgette and carrot, thickened with a little flour and milk"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/entrees/chicken-zucchini-soup.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Chicken & zucchini soup\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Chicken stock chosen over vegetable stock; the left-over cooked chicken variation left out."
+    - "Salt and pepper given as amounts."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source; the family note calls it \"a quick, colourful and tasty way of using up courgettes\". No ratings."}
+servings: 4
+minutes: 30
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, grater]
+ingredients:
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 20, measure: {value: 20, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 450, measure: {value: 3, unit: piece}, name: {ro: "fileuri de piept de pui", en: "chicken breast fillets"}, optional: false}
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 800, measure: {value: 800, unit: g}, name: {ro: "dovlecei rași", en: "grated courgettes"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi pisat", en: "crushed garlic"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov ras", en: "grated carrot"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 16, measure: {value: 2, unit: tbsp}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 750, measure: {value: 750, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 257, measure: {value: 250, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1.5, measure: {value: 0.25, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Topește untul într-o oală mare. Adaugă puiul tăiat fâșii subțiri și gătește-l până e făcut complet, fără să se rumenească."
+    en: "Melt the butter in a large pot. Add the finely sliced chicken and cook until cooked through but not browned."
+    timer_min: 6
+  - ro: "Adaugă dovleceii, morcovul și usturoiul și gătește 5 minute, amestecând din când în când."
+    en: "Add the courgettes, carrot and garlic and cook for 5 minutes, stirring now and then."
+    timer_min: 5
+  - ro: "Presară făina și mai gătește 2 minute. Toarnă supa, adu la fierbere amestecând până se îngroașă ușor, apoi fierbe încă 1-2 minute."
+    en: "Stir in the flour and cook for 2 minutes. Add the stock and bring to the boil, stirring until the soup thickens slightly, then simmer for 1-2 minutes."
+    timer_min: 4
+  - ro: "Adaugă laptele, încălzește fără să mai fiarbă și potrivește de sare și piper."
+    en: "Stir in the milk, heat without boiling and season with salt and pepper."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

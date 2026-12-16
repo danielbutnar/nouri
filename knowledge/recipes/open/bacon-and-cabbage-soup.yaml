@@ -1,0 +1,48 @@
+# From hadley/recipes (main-pork/hearty-bacon-cabbage-soup-stew), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: bacon-and-cabbage-soup
+name: {ro: "Supă groasă de varză cu bacon și cartofi", en: "Hearty bacon and cabbage soup"}
+subtitle: {ro: "Bacon rumenit, praz, morcov și cartof fierte cu roșii, cu varză tăiată fin la sfârșit", en: "Browned bacon, leek, carrot and potato simmered with tomatoes, with fine-cut cabbage stirred in at the end"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-pork/hearty-bacon-cabbage-soup-stew.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "The 15-ounce can of tomatoes given as a 400 g can, as sold in Romania."
+    - "The leeks were chosen over the \"1 large onion\" alternative; the sausage and baked-bean variations left out."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe is Alison Wickham's own, with her note \"Satisfying and tasty for a cold night\". No ratings."}
+servings: 2
+minutes: 55
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 250, measure: {value: 250, unit: g}, name: {ro: "bacon afumat slab", en: "lean smoked bacon"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz", en: "leeks"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 220, measure: {value: 1, unit: piece}, name: {ro: "cartof mare", en: "large potato"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 400, measure: {value: 1, unit: can}, name: {ro: "roșii tăiate din conservă, cu zeamă", en: "canned chopped tomatoes with their juice"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 2, measure: {value: 0.5, unit: tsp}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 2.5, measure: {value: 0.5, unit: tsp}, name: {ro: "supă de legume praf", en: "vegetable stock powder"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 120, measure: {value: 120, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20116, taxon: white-cabbage, shop: white-cabbage, g: 180, measure: {value: 2, unit: cup}, name: {ro: "varză albă tăiată foarte fin", en: "very thinly sliced white cabbage"}, optional: false}
+steps:
+  - ro: "Taie baconul fâșii și rumenește-l într-o oală mare, apoi scurge grăsimea în plus."
+    en: "Cut the bacon into strips and brown it in a large pan, then pour off the excess fat."
+    timer_min: 8
+  - ro: "Adaugă prazul tăiat subțire, morcovul ras, usturoiul pisat și cartoful tăiat cubulețe. Gătește amestecând din când în când, până se înmoaie, fără să se rumenească."
+    en: "Add the finely sliced leeks, grated carrot, crushed garlic and diced potato. Cook, stirring now and then, until soft but not brown."
+    timer_min: 8
+  - ro: "Pune roșiile cu zeama lor, zahărul, supa praf și apa. Acoperă și lasă să fiarbă încet 30 de minute, amestecând din când în când."
+    en: "Add the tomatoes with their juice, the sugar, stock powder and water. Cover and simmer gently for 30 minutes, stirring now and then."
+    timer_min: 30
+  - ro: "Chiar înainte de servire, adaugă varza și mai fierbe câteva minute. Servește în boluri, cu pâine neagră."
+    en: "Just before serving, stir in the cabbage and cook for a few minutes. Serve in bowls with brown bread."
+    timer_min: 4
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -357,6 +357,8 @@ final _groups = <_Seed>[
       _i('rice-noodles', 'Tăiței de orez', 'Rice noodles'),
       _i('popcorn', 'Floricele', 'Popcorn', aka: 'pop corn'),
     ]),
+    _i('yeast', 'Drojdie', 'Yeast', aka: 'drojdie uscata|drojdie proaspata'),
+    _i('baking-soda', 'Bicarbonat de sodiu', 'Baking soda', aka: 'bicarbonat'),
     _g(
       'bread',
       'Pâine și produse de panificație',

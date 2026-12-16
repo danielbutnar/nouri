@@ -1,0 +1,67 @@
+# From hadley/recipes (main-beef/guinness-beef-stew-with-dumplings), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: beef-and-stout-stew-with-dumplings
+name: {ro: "Tocăniță de vită cu bere brună și găluște", en: "Beef and stout stew with dumplings"}
+subtitle: {ro: "Vită și bacon înăbușite la cuptor cu bere brună, roșii și legume, cu găluște cu pătrunjel deasupra", en: "Beef and bacon braised in the oven with stout, tomatoes and vegetables, topped with parsley dumplings"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-beef/guinness-beef-stew-with-dumplings.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Guinness beef stew with dumplings\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Guinness given as any dark beer (stout); ranges taken at their middle (1.5 tablespoons of sugar, 4 cloves of garlic, 3 onions)."
+    - "Beef stock chosen over bacon stock; black pepper given as an amount; the dumplings' mixing written out."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
+servings: 8
+minutes: 200
+level: weekend
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [pan, oven, baking-dish]
+ingredients:
+  - {food: ciqual:6231, taxon: beef-stew-meat, shop: beef-stew-meat, g: 1500, measure: {value: 1500, unit: g}, name: {ro: "carne de vită (vrăbioară sau pulpă), bucăți mari", en: "beef rump, in large chunks"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 350, measure: {value: 350, unit: g}, name: {ro: "bacon tăiat cubulețe", en: "diced bacon"}, optional: false}
+  - {food: ciqual:25947, taxon: beef-stock, shop: stock-cube, g: 240, measure: {value: 1, unit: cup}, name: {ro: "supă de vită", en: "beef stock"}, optional: false}
+  - {food: ciqual:5000, taxon: beer, shop: beer, g: 355, measure: {value: 355, unit: ml}, name: {ro: "bere brună (stout)", en: "stout (dark beer)"}, optional: false}
+  - {food: ciqual:20170, taxon: tomato, shop: passata, g: 400, measure: {value: 400, unit: g}, name: {ro: "pasată de roșii", en: "tomato passata"}, optional: false}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 4.5, measure: {value: 1, unit: tbsp}, name: {ro: "cimbru uscat", en: "dried thyme"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 19, measure: {value: 1.5, unit: tbsp}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi tocat", en: "minced garlic"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 330, measure: {value: 3, unit: piece}, name: {ro: "cepe medii", en: "medium onions"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "tulpini de țelină apio", en: "celery sticks"}, optional: false}
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 250, measure: {value: 250, unit: g}, name: {ro: "ciuperci feliate", en: "sliced mushrooms"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 210, measure: {value: 3, unit: piece}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 254, measure: {value: 2, unit: cup}, name: {ro: "făină albă (găluște)", en: "wheat flour (dumplings)"}, optional: false}
+  - {food: ciqual:11046, taxon: wheat-flour, shop: baking-powder, g: 9, measure: {value: 2, unit: tsp}, name: {ro: "praf de copt", en: "baking powder"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 50, measure: {value: 50, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 60, measure: {value: 1, unit: piece}, name: {ro: "ou mare", en: "large egg"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 185, measure: {value: 0.75, unit: cup}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 15, measure: {value: 4, unit: tbsp}, name: {ro: "pătrunjel tocat mărunt", en: "finely chopped parsley"}, optional: false}
+steps:
+  - ro: "Rumenește baconul și carnea de vită, în reprize, într-o tigaie grea, până se colorează (nu trebuie să fie făcute complet). Pune-le într-un vas mare de cuptor."
+    en: "Brown the bacon and beef in batches in a heavy frying pan until coloured but not cooked through. Put them in a large casserole dish."
+    timer_min: 15
+  - ro: "Deglasează tigaia cu supa și toarn-o peste carne. Adaugă berea, pasata, cimbrul și zahărul."
+    en: "Deglaze the pan with the stock and pour it over the beef. Add the stout, passata, thyme and sugar."
+    timer_min: 0
+  - ro: "Călește usturoiul și ceapa până se înmoaie și se rumenesc ușor, apoi adaugă-le peste carne."
+    en: "Sauté the garlic and onions until soft and lightly browned and add them to the meat."
+    timer_min: 8
+  - ro: "Gătește ușor țelina, ciupercile și morcovii câteva minute, adaugă-le în vas și piperează."
+    en: "Gently cook the celery, mushrooms and carrots for a few minutes, add them to the meat and season with pepper."
+    timer_min: 5
+  - ro: "Acoperă și coace 2 ore la 150 °C."
+    en: "Cover and cook for 2 hours at 150 °C."
+    timer_min: 120
+  - ro: "Pentru găluște, cerne făina cu praful de copt și sarea și frământă untul în ea cu vârful degetelor. Bate oul cu laptele, adaugă-l împreună cu pătrunjelul și amestecă până obții un aluat moale."
+    en: "For the dumplings, sift the flour, baking powder and salt and rub in the butter. Beat the egg with the milk, add it with the parsley and mix to a soft dough."
+    timer_min: 0
+  - ro: "Pune aluatul cu lingura, în grămăjoare rotunde, peste tocăniță și coace încă 30 de minute la 180 °C, neacoperit, până găluștele cresc și se rumenesc."
+    en: "Drop rounds of the dough on top of the stew and bake uncovered for a further 30 minutes at 180 °C, until the dumplings are risen and golden."
+    timer_min: 30
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

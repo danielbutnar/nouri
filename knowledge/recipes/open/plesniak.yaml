@@ -1,0 +1,47 @@
+# From przepisy-programisty (pleśniak), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: plesniak
+name: {ro: "Pleśniak: prăjitură poloneză cu gem și bezea", en: "Pleśniak: Polish shortcrust cake with jam and meringue"}
+subtitle: {ro: "Aluat fraged ras în straturi, unul cu cacao, cu gem și bezea la mijloc", en: "Grated shortcrust layers, one with cocoa, with jam and meringue in between"}
+source:
+  name: "Sernik i inne przepisy programisty"
+  url: "https://github.com/jan-warchol/przepisy-programisty/tree/master/ple%C5%9Bniak"
+  licence: CC-BY-4.0
+  credit: "Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0"
+  changed: true
+  changes:
+    - "Translated from Polish into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The chilling time (not given) set at 30 minutes; the optional nuts and raisins, given without amounts, left out."
+    - "Blackcurrant jam or plum butter counted as jam; servings set at 12."
+quality: {signal: author-iterated, note: "The author's own recipe, with a log of his bakes and what he changed (analysis file in the repository). No ratings."}
+servings: 12
+minutes: 85
+level: medium
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [grater, mixer, oven, baking-dish]
+ingredients:
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 400, measure: {value: 400, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 200, measure: {value: 200, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 230, measure: {value: 4, unit: piece}, name: {ro: "ouă medii", en: "medium eggs"}, optional: false}
+  - {food: ciqual:18100, taxon: cocoa, shop: cocoa, g: 20, measure: {value: 2, unit: tbsp}, name: {ro: "cacao", en: "cocoa powder"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 110, measure: {value: 110, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:30990, taxon: jam, shop: jam, g: 250, measure: {value: 250, unit: g}, name: {ro: "gem de coacăze negre sau magiun de prune", en: "blackcurrant jam or plum butter"}, optional: false}
+steps:
+  - ro: "Frământă făina cu untul și gălbenușurile (păstrează albușurile)."
+    en: "Knead the flour with the butter and egg yolks (keep the whites)."
+    timer_min: 0
+  - ro: "Împarte aluatul în 3 părți și adaugă cacao într-una dintre ele. Pune-le la frigider circa 30 de minute."
+    en: "Divide the dough into 3 parts and work the cocoa into one of them. Chill them for about 30 minutes."
+    timer_min: 30
+  - ro: "Unge cu unt o formă de 24 cm, rade în ea o parte de aluat deschis și apasă-l ușor. Întinde gemul peste el, apoi rade deasupra aluatul cu cacao."
+    en: "Butter a 24 cm tin, grate one plain part of the dough into it and press it down lightly. Spread the jam over it, then grate the cocoa dough on top."
+    timer_min: 0
+  - ro: "Bate albușurile spumă cu zahărul și întinde bezeaua peste stratul închis la culoare. Rade deasupra restul de aluat."
+    en: "Whisk the egg whites with the sugar to a meringue and spread it over the dark layer. Grate the rest of the dough over the top."
+    timer_min: 0
+  - ro: "Coace circa 30 de minute la 170 °C, cu ventilator."
+    en: "Bake for about 30 minutes at 170 °C with the fan on."
+    timer_min: 30
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
