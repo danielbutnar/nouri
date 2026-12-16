@@ -4,3 +4,5 @@
 tags:
   emulator:
     timeout: 2x
+# Emulator test files each wipe the emulators before every test, so files must not run in parallel.
+concurrency: 1

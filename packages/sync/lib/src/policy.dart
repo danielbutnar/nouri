@@ -1,0 +1,159 @@
+/// What may be synced, per record key (phase 5 spec, "Consent" and "Device-only keys").
+///
+/// Sync is opt-in (0003 part 6; the 0009 open question answered from the evidence: research area 09 R16 and the
+/// storage audit recommend opt-in). Two switches: "Everyday data" and "Health answers". Each record key is one of:
+/// - [SyncClass.deviceOnly]: never leaves the device;
+/// - [SyncClass.everyday]: synced when everyday sync is on;
+/// - [SyncClass.health]: the whole record is health data; synced only when both switches are on;
+/// - [SyncClass.everyday] with [KeyRule.healthFields]: the record syncs as everyday data, but those top-level fields
+///   are stripped from what is pushed unless health sync is on, and the merge keeps them on this device.
+///
+/// A key the policy does not know is device-only: nothing is synced until someone classified it, with a reason.
+library;
+
+enum SyncClass { deviceOnly, everyday, health }
+
+/// The person's sync choices. Both are off until they switch sync on after sign-in.
+class SyncConsent {
+  /// "Everyday data": meals, plan, list, settings, preferences, water, habits.
+  final bool everyday;
+
+  /// "Health answers": profile body and conditions fields, and other health records. Needs [everyday] too.
+  final bool health;
+
+  const SyncConsent({this.everyday = false, this.health = false});
+
+  static const off = SyncConsent();
+
+  @override
+  bool operator ==(Object other) => other is SyncConsent && other.everyday == everyday && other.health == health;
+
+  @override
+  int get hashCode => Object.hash(everyday, health);
+
+  @override
+  String toString() => 'SyncConsent(everyday: $everyday, health: $health)';
+}
+
+/// How one record key syncs, and why.
+class KeyRule {
+  final SyncClass syncClass;
+
+  /// Top-level fields of the record's `data` that are health answers (only for [SyncClass.everyday]).
+  final Set<String> healthFields;
+
+  /// Why the key is classified this way (kept next to the rule so a reviewer can check it).
+  final String reason;
+
+  const KeyRule.deviceOnly(this.reason) : syncClass = SyncClass.deviceOnly, healthFields = const {};
+  const KeyRule.everyday(this.reason, {this.healthFields = const {}}) : syncClass = SyncClass.everyday;
+  const KeyRule.health(this.reason) : syncClass = SyncClass.health, healthFields = const {};
+}
+
+/// The one list of Nouri's record keys and how each syncs (keys from app/lib/**/…_state.dart `RecordType`s).
+/// Tighten freely; loosening a health or device-only key needs the evidence and 0003's boundary.
+const Map<String, KeyRule> nouriKeyRules = {
+  'safety': KeyRule.deviceOnly(
+    'Emergency state: health data, and bound to the device where it happened (phase 5 spec, "Device-only keys").',
+  ),
+  'dictationHint': KeyRule.deviceOnly('A per-device UI hint (phase 5 spec, "Device-only keys").'),
+  'account': KeyRule.deviceOnly('Sign-in interest recorded before accounts existed; about this device only.'),
+  'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").'),
+  'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),
+  'shop': KeyRule.everyday('Shopping list choices and ticks (spec: everyday data, "list").'),
+  'settings': KeyRule.everyday('App settings (spec: everyday data, "settings").'),
+  'foodPreferences': KeyRule.everyday('Liked and avoided foods (spec: everyday data, "preferences").'),
+  'water': KeyRule.everyday('Water log (spec: everyday data, "water").'),
+  'habit': KeyRule.everyday('The current habit (spec: everyday data, "habits").'),
+  'reminders': KeyRule.everyday(
+    'Reminder choices and history: the 0012 budget is per person, so devices share it (spec: everyday data).',
+  ),
+  'household': KeyRule.everyday('Pot shares and plan visibility per member: food logistics, no health answers.'),
+  'profile': KeyRule.everyday(
+    'Name, place, goals and consent sync as everyday data; the health answers stay on the device unless the '
+    '"Health answers" switch is on (spec: "profile body and conditions fields"). Pregnancy, the eating screen and '
+    'fasting are added to the body and conditions fields: pregnancy and screening are health data, fasting can '
+    'reveal religious belief (GDPR Art. 9), so they are treated the stricter way (0003: tighten, never loosen).',
+    healthFields: {
+      'heightCm',
+      'weightKg',
+      'conditions',
+      'otherCondition',
+      'medicines',
+      'noMedicines',
+      'limits',
+      'noLimits',
+      'pregnancy',
+      'eatingScreen',
+      'fasting',
+    },
+  ),
+  'days': KeyRule.health(
+    'Day ratings with reasons such as "unwell" and remembered meals: health-adjacent, so health consent only.',
+  ),
+  'chat': KeyRule.health(
+    'Free text the person typed; it may carry health details and cannot be checked yet (0003, 0005).',
+  ),
+};
+
+/// Decides per key whether and how a record syncs, and strips health fields from what is pushed.
+class SyncPolicy {
+  final Map<String, KeyRule> rules;
+
+  /// The newest record format version this app knows, per key (the app's `RecordType.version`s). A key without a
+  /// known version is not synced: the engine could not tell whether a remote record is newer than it understands.
+  final Map<String, int> versions;
+
+  const SyncPolicy({required this.rules, required this.versions});
+
+  /// Nouri's policy ([nouriKeyRules]) with the app's record versions.
+  const SyncPolicy.nouri({required Map<String, int> versions}) : this(rules: nouriKeyRules, versions: versions);
+
+  KeyRule ruleFor(String key) => rules[key] ?? const KeyRule.deviceOnly('Not classified: device-only by default.');
+
+  int? knownVersion(String key) => versions[key];
+
+  /// Whether [key] is synced at all under [consent].
+  bool syncs(String key, SyncConsent consent) {
+    if (!consent.everyday || versions[key] == null) return false;
+    return switch (ruleFor(key).syncClass) {
+      SyncClass.deviceOnly => false,
+      SyncClass.everyday => true,
+      SyncClass.health => consent.health,
+    };
+  }
+
+  /// Whether [key] has fields that are pushed only with health consent.
+  bool hasHealthFields(String key) => ruleFor(key).healthFields.isNotEmpty;
+
+  /// The redaction hook: [data] as it may be pushed for [key] under [consent]. Without health consent the key's
+  /// health fields are removed. Returns a new map; [data] is not changed.
+  Map<String, Object?> redact(String key, Map<String, Object?> data, SyncConsent consent) {
+    if (consent.health) return data;
+    final fields = ruleFor(key).healthFields;
+    if (fields.isEmpty) return data;
+    return {
+      for (final e in data.entries)
+        if (!fields.contains(e.key)) e.key: e.value,
+    };
+  }
+
+  /// [merged] with this device's health fields put back from [local] (or removed when [local] has none): without
+  /// health consent the merge never touches them.
+  Map<String, Object?> keepLocalHealth(
+    String key,
+    Map<String, Object?> merged,
+    Map<String, Object?> local,
+    SyncConsent consent,
+  ) {
+    if (consent.health) return merged;
+    final fields = ruleFor(key).healthFields;
+    if (fields.isEmpty) return merged;
+    return {
+      for (final e in merged.entries)
+        if (!fields.contains(e.key)) e.key: e.value,
+      for (final f in fields)
+        if (local.containsKey(f)) f: local[f],
+    };
+  }
+}

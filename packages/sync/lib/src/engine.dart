@@ -1,0 +1,581 @@
+/// The sync engine (phase 5 spec, "Sync (conflict rules)").
+///
+/// A sync pulls what changed on the server since the last pull and merges it into this device's records (3-way,
+/// [merge3]), then pushes every record that differs from its base in one batched commit, each write with a
+/// precondition on the base's `updateTime` (or "must not exist" for a new record). When a precondition fails the
+/// conflicting records are fetched, merged and pushed again, at most [SyncEngine.maxAttempts] times.
+///
+/// Spark's free tier allows 20,000 writes a day, so the engine never writes unchanged data: a record is pushed only
+/// when what would be pushed differs from its base, and an idle sync writes nothing.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'auth.dart';
+import 'firestore.dart';
+import 'merge.dart';
+import 'policy.dart';
+import 'remote.dart';
+import 'store.dart';
+
+enum SyncOutcome {
+  /// Everything is in sync.
+  ok,
+
+  /// Sync consent is off; nothing was read or written.
+  disabled,
+
+  /// No connection or the server is unavailable; try again later.
+  offline,
+
+  /// The session no longer works (signed out, refresh token revoked or expired). Sign in again. In the Auth emulator
+  /// an account deleted elsewhere also lands here (docs/phases/phase-5-sync.md, A1 facts).
+  signedOut,
+
+  /// The account was deleted or disabled (from another device). The app tells the person and calls
+  /// [SyncEngine.forgetSyncedData].
+  accountGone,
+
+  /// Some records still conflicted after [SyncEngine.maxAttempts] rounds; they stay dirty for the next sync.
+  conflictsLeft,
+
+  /// Anything else (e.g. the rules refused a write); [SyncReport.error] says what.
+  failed,
+}
+
+/// What one engine operation did.
+class SyncReport {
+  final SyncOutcome outcome;
+
+  /// Server documents written (each counts against Spark's daily write quota).
+  final int writes;
+
+  /// Server documents read (a query that returns nothing still costs one read).
+  final int reads;
+
+  /// Keys whose local record changed because of the server (merged, replaced or wiped).
+  final List<String> changedLocally;
+
+  /// Keys pushed.
+  final List<String> pushed;
+
+  /// Keys still conflicting ([SyncOutcome.conflictsLeft]).
+  final List<String> conflicts;
+
+  /// Keys the server holds in a format newer than this app knows; both copies are left alone.
+  final List<String> newerRemote;
+
+  /// Keys not pushed because the record is larger than the server accepts.
+  final List<String> tooLarge;
+  final Object? error;
+
+  const SyncReport(
+    this.outcome, {
+    this.writes = 0,
+    this.reads = 0,
+    this.changedLocally = const [],
+    this.pushed = const [],
+    this.conflicts = const [],
+    this.newerRemote = const [],
+    this.tooLarge = const [],
+    this.error,
+  });
+
+  @override
+  String toString() =>
+      'SyncReport(${outcome.name}, writes: $writes, reads: $reads, changed: $changedLocally, pushed: $pushed'
+      '${conflicts.isEmpty ? '' : ', conflicts: $conflicts'}${newerRemote.isEmpty ? '' : ', newer: $newerRemote'}'
+      '${error == null ? '' : ', error: $error'})';
+}
+
+class _Run {
+  int writes = 0;
+  int reads = 0;
+  final changed = <String>{};
+  final pushed = <String>{};
+  final newer = <String>{};
+  final tooLarge = <String>{};
+
+  SyncReport report(SyncOutcome outcome, {List<String> conflicts = const [], Object? error}) => SyncReport(
+    outcome,
+    writes: writes,
+    reads: reads,
+    changedLocally: changed.toList(),
+    pushed: pushed.toList(),
+    conflicts: conflicts,
+    newerRemote: newer.toList(),
+    tooLarge: tooLarge.toList(),
+    error: error,
+  );
+}
+
+/// A record as the app stores it on the device.
+class _Local {
+  final int version;
+  final String savedAt;
+  final Map<String, Object?> data;
+  const _Local(this.version, this.savedAt, this.data);
+}
+
+class SyncEngine {
+  final SyncRemote remote;
+  final SyncStore store;
+  final SyncPolicy policy;
+
+  /// The person's current choices. The app sets it when the switches change; withdrawing goes through
+  /// [withdrawConsent] or [withdrawHealthConsent], which also clean the server.
+  SyncConsent consent;
+
+  /// Push rounds before giving up on conflicts (each round after the first follows a conflict).
+  final int maxAttempts;
+
+  /// How far before the last pull a pull looks again. A write's `serverUpdatedAt` is its request time, which can be
+  /// a little before its commit becomes visible; looking back a little catches such a write. Records already in
+  /// sync cost a read and nothing else.
+  final Duration pullOverlap;
+
+  /// The largest record `data` the server accepts (firebase/firestore.rules).
+  static const maxDataLength = 900000;
+
+  SyncEngine({
+    required this.remote,
+    required this.store,
+    required this.policy,
+    this.consent = SyncConsent.off,
+    this.maxAttempts = 3,
+    this.pullOverlap = const Duration(seconds: 30),
+  }) : assert(maxAttempts >= 1);
+
+  Future<void> _queue = Future.value();
+
+  /// Runs [op] after every earlier operation: one engine never runs two at once.
+  Future<SyncReport> _serial(Future<SyncReport> Function(_Run run) op) {
+    final result = _queue.then((_) => _guard(op));
+    _queue = result.then((_) {});
+    return result;
+  }
+
+  Future<SyncReport> _guard(Future<SyncReport> Function(_Run run) op) async {
+    final run = _Run();
+    try {
+      return await op(run);
+    } on AuthException catch (e) {
+      return run.report(switch (e.kind) {
+        AuthErrorKind.accountGone => SyncOutcome.accountGone,
+        AuthErrorKind.network => SyncOutcome.offline,
+        AuthErrorKind.sessionExpired => SyncOutcome.signedOut,
+        _ => SyncOutcome.failed,
+      }, error: e);
+    } on FirestoreException catch (e) {
+      return run.report(switch (e.kind) {
+        FirestoreErrorKind.network => SyncOutcome.offline,
+        FirestoreErrorKind.unauthenticated => SyncOutcome.signedOut,
+        _ => SyncOutcome.failed,
+      }, error: e);
+    } on StateError catch (e) {
+      // AuthClient: not signed in, or the session changed during the call.
+      return run.report(SyncOutcome.signedOut, error: e);
+    }
+  }
+
+  /// Notes that the app saved [key] on this device. Advisory (see [SyncMeta.dirty]); the scheduler uses it to know
+  /// a push is due.
+  Future<void> markDirty(String key) async {
+    if (key.isEmpty) return;
+    await store.writeMeta(key, (store.readMeta(key) ?? SyncMeta.empty).copyWith(dirty: true));
+  }
+
+  /// Keys a push would write now under [consent].
+  List<String> get pendingKeys => [for (final w in _pendingWrites(_Run())) w.key];
+
+  /// Pull, merge, push. With sync consent off, does nothing.
+  Future<SyncReport> sync() => _serial((run) async {
+    if (!consent.everyday) return run.report(SyncOutcome.disabled);
+    await _pull(run);
+    await _retract(run);
+    return _push(run);
+  });
+
+  /// "Delete all my data" while signed in (0003 part 6): every record on the server becomes a tombstone, so other
+  /// devices wipe it on their next pull, and every record on this device is deleted. Works whatever the consent.
+  /// This device keeps the tombstones as its bases, so what it saves afterwards syncs again.
+  Future<SyncReport> deleteEverywhere() => _serial((run) async {
+    final docs = await remote.all();
+    run.reads += _readCost(docs.length);
+    final writes = [
+      for (final d in docs)
+        if (!d.deleted)
+          RemoteWrite.put(d.key, version: d.version < 1 ? 1 : d.version, savedAt: '', data: '', deleted: true),
+    ];
+    final results = await _commitAll(run, writes);
+    final tombstoned = <String>{};
+    for (final (i, w) in writes.indexed) {
+      tombstoned.add(w.key);
+      await store.writeMeta(
+        w.key,
+        SyncMeta(baseData: '', baseUpdateTime: results[i].updateTime, baseVersion: w.version, baseDeleted: true),
+      );
+    }
+    for (final d in docs.where((d) => d.deleted)) {
+      tombstoned.add(d.key);
+      await store.writeMeta(
+        d.key,
+        SyncMeta(baseData: '', baseUpdateTime: d.updateTime, baseVersion: d.version, baseDeleted: true),
+      );
+    }
+    for (final key in store.metaKeys.toList()) {
+      if (!tombstoned.contains(key)) await store.writeMeta(key, null);
+    }
+    for (final key in store.recordKeys.toList()) {
+      run.changed.add(key);
+      await store.deleteRecord(key);
+    }
+    return run.report(SyncOutcome.ok);
+  });
+
+  /// Sync consent withdrawn: the server copy is deleted (documents removed, not tombstoned, so other devices keep
+  /// their own copies), this device keeps its records and forgets its bases. Consent becomes [SyncConsent.off].
+  Future<SyncReport> withdrawConsent() => _serial((run) async {
+    consent = SyncConsent.off;
+    final docs = await remote.all();
+    run.reads += _readCost(docs.length);
+    await _commitAll(run, [for (final d in docs) RemoteWrite.remove(d.key)]);
+    for (final key in store.metaKeys.toList()) {
+      await store.writeMeta(key, null);
+    }
+    await store.setLastPull(null);
+    return run.report(SyncOutcome.ok);
+  });
+
+  /// "Health answers" withdrawn, everyday sync kept: health records are removed from the server, health fields are
+  /// stripped from the server's copies of the other records. This device keeps everything.
+  Future<SyncReport> withdrawHealthConsent() => _serial((run) async {
+    consent = SyncConsent(everyday: consent.everyday);
+    final docs = await remote.all();
+    run.reads += _readCost(docs.length);
+    final writes = <RemoteWrite>[];
+    for (final d in docs) {
+      if (d.deleted) continue;
+      if (policy.ruleFor(d.key).syncClass == SyncClass.health) {
+        writes.add(RemoteWrite.remove(d.key));
+      } else if (_hasHealthFields(d)) {
+        if (consent.everyday && policy.syncs(d.key, consent) && store.readRecord(d.key) != null) {
+          // Merged here (keeping this device's health fields); the push below sends the stripped record.
+          await _apply(run, d);
+        } else {
+          // Not on this device, or everyday sync is off: strip the server copy without touching this device.
+          writes.add(
+            RemoteWrite.put(
+              d.key,
+              version: d.version,
+              savedAt: d.savedAt,
+              data: jsonEncode(policy.redact(d.key, _decodeData(d.data)!, consent)),
+              ifUpdateTime: d.updateTime,
+            ),
+          );
+        }
+      }
+    }
+    final results = await _commitAll(run, writes);
+    for (final (i, w) in writes.indexed) {
+      final keepBase = !w.remove && consent.everyday && (store.readMeta(w.key)?.hasBase ?? false);
+      await store.writeMeta(
+        w.key,
+        keepBase ? SyncMeta(baseData: w.data, baseUpdateTime: results[i].updateTime, baseVersion: w.version) : null,
+      );
+    }
+    if (!consent.everyday) return run.report(SyncOutcome.ok);
+    return _push(run);
+  });
+
+  /// The account is gone (deleted from another device) or the person signed out for good: removes from this device
+  /// every record that was synced, and all sync metadata. Consent becomes [SyncConsent.off].
+  Future<SyncReport> forgetSyncedData() => _serial((run) async {
+    consent = SyncConsent.off;
+    for (final key in store.metaKeys.toList()) {
+      final meta = store.readMeta(key);
+      if (meta != null && meta.hasBase && store.readRecord(key) != null) {
+        run.changed.add(key);
+        await store.deleteRecord(key);
+      }
+      await store.writeMeta(key, null);
+    }
+    await store.setLastPull(null);
+    return run.report(SyncOutcome.ok);
+  });
+
+  // ---- pull ----
+
+  /// A health record this device synced earlier but may no longer sync (health consent off), or a key that became
+  /// device-only: its server copy is removed. Other devices keep their own copies.
+  Future<void> _retract(_Run run) async {
+    final removes = <RemoteWrite>[];
+    for (final key in store.metaKeys) {
+      final meta = store.readMeta(key);
+      if (meta == null || !meta.hasLiveBase) continue;
+      final cls = policy.ruleFor(key).syncClass;
+      final retract = cls == SyncClass.deviceOnly || (cls == SyncClass.health && !consent.health);
+      if (retract) removes.add(RemoteWrite.remove(key));
+    }
+    if (removes.isEmpty) return;
+    await _commitAll(run, removes);
+    for (final w in removes) {
+      await store.writeMeta(w.key, null);
+    }
+  }
+
+  Future<void> _pull(_Run run) async {
+    final last = store.lastPull;
+    final docs = await remote.changedSince(last?.subtract(pullOverlap));
+    run.reads += _readCost(docs.length);
+    var newest = last;
+    for (final d in docs) {
+      await _apply(run, d);
+      final t = d.serverUpdatedAt;
+      if (t != null && (newest == null || t.isAfter(newest))) newest = t;
+    }
+    // Records left alone earlier because they were newer than this app: fetch them again once it knows the version.
+    for (final key in store.metaKeys.toList()) {
+      final meta = store.readMeta(key);
+      final known = policy.knownVersion(key);
+      if (meta?.remoteNewer == null || known == null || meta!.remoteNewer! > known) continue;
+      await store.writeMeta(key, meta.copyWith(clearRemoteNewer: true));
+      final d = await remote.get(key);
+      run.reads++;
+      if (d != null) await _apply(run, d);
+    }
+    if (newest != last) await store.setLastPull(newest);
+  }
+
+  /// Applies one server record to this device: merge, replace, wipe (tombstone) or leave alone (newer version).
+  Future<void> _apply(_Run run, RemoteRecord d) async {
+    final key = d.key;
+    if (!policy.syncs(key, consent)) {
+      // "Delete all my data" reaches a record this device synced earlier even if it no longer syncs that key
+      // (e.g. health sync switched off since).
+      final meta = store.readMeta(key);
+      if (d.deleted && meta != null && meta.hasLiveBase && meta.baseUpdateTime != d.updateTime) {
+        if (store.readRecord(key) != null) {
+          run.changed.add(key);
+          await store.deleteRecord(key);
+        }
+        await store.writeMeta(key, null);
+      }
+      return;
+    }
+    final known = policy.knownVersion(key)!;
+    final meta = store.readMeta(key) ?? SyncMeta.empty;
+    if (d.version > known) {
+      run.newer.add(key);
+      if (meta.remoteNewer != d.version) await store.writeMeta(key, meta.copyWith(remoteNewer: d.version));
+      return;
+    }
+    if (meta.baseUpdateTime == d.updateTime) return;
+
+    final text = store.readRecord(key);
+    final local = text == null ? null : _parseLocal(text);
+    if (text != null && local == null) return; // Unreadable here: leave both copies alone.
+    if (local != null && local.version > known) return;
+
+    if (d.deleted) {
+      // A tombstone wipes what this device had synced before. A record this device never synced (no live base)
+      // was not covered by the delete and survives; it is pushed over the tombstone.
+      final wipe = local != null && meta.hasLiveBase;
+      if (wipe) {
+        run.changed.add(key);
+        await store.deleteRecord(key);
+      }
+      await store.writeMeta(
+        key,
+        SyncMeta(
+          baseData: '',
+          baseUpdateTime: d.updateTime,
+          baseVersion: d.version,
+          baseDeleted: true,
+          dirty: local != null && !wipe,
+        ),
+      );
+      return;
+    }
+
+    final remoteData = _decodeData(d.data) ?? const <String, Object?>{};
+    final Map<String, Object?> result;
+    final int version;
+    String savedAt = d.savedAt;
+    if (local == null) {
+      result = remoteData;
+      version = d.version;
+    } else if (local.version != d.version) {
+      // Different formats cannot be merged field by field: the newer format wins whole.
+      if (local.version > d.version) {
+        result = local.data;
+        version = local.version;
+        savedAt = local.savedAt;
+      } else {
+        result = policy.keepLocalHealth(key, remoteData, local.data, consent);
+        version = d.version;
+      }
+    } else {
+      final baseData = meta.hasLiveBase && meta.baseVersion == d.version ? _decodeData(meta.baseData ?? '') : null;
+      final b = baseData == null ? absent : policy.redact(key, baseData, consent);
+      final l = policy.redact(key, local.data, consent);
+      final r = policy.redact(key, remoteData, consent);
+      final merged = merge3(b, l, r);
+      result = policy.keepLocalHealth(
+        key,
+        merged is Map<String, Object?> ? merged : const <String, Object?>{},
+        local.data,
+        consent,
+      );
+      version = d.version;
+      if (!jsonEquals(policy.redact(key, result, consent), r)) savedAt = local.savedAt;
+    }
+
+    if (local == null || local.version != version || !jsonEquals(local.data, result)) {
+      run.changed.add(key);
+      await store.writeRecord(key, jsonEncode({'version': version, 'savedAt': savedAt, 'data': result}));
+    }
+    final pushNeeded = !jsonEquals(policy.redact(key, result, consent), remoteData) || version != d.version;
+    await store.writeMeta(
+      key,
+      SyncMeta(baseData: d.data, baseUpdateTime: d.updateTime, baseVersion: d.version, dirty: pushNeeded),
+    );
+  }
+
+  // ---- push ----
+
+  List<RemoteWrite> _pendingWrites(_Run run) {
+    final writes = <RemoteWrite>[];
+    for (final key in store.recordKeys) {
+      if (!policy.syncs(key, consent)) continue;
+      final known = policy.knownVersion(key)!;
+      final meta = store.readMeta(key) ?? SyncMeta.empty;
+      if (meta.remoteNewer != null && meta.remoteNewer! > known) continue;
+      final text = store.readRecord(key);
+      final local = text == null ? null : _parseLocal(text);
+      if (local == null || local.version > known) continue;
+      final payload = policy.redact(key, local.data, consent);
+      if (meta.hasLiveBase && meta.baseVersion == local.version) {
+        final base = _decodeData(meta.baseData ?? '');
+        if (base != null && jsonEquals(base, payload)) continue;
+      }
+      final data = jsonEncode(payload);
+      if (data.length > maxDataLength) {
+        run.tooLarge.add(key);
+        continue;
+      }
+      writes.add(
+        RemoteWrite.put(
+          key,
+          version: local.version,
+          savedAt: local.savedAt,
+          data: data,
+          ifUpdateTime: meta.baseUpdateTime,
+          ifAbsent: meta.baseUpdateTime == null,
+        ),
+      );
+    }
+    return writes;
+  }
+
+  Future<SyncReport> _push(_Run run) async {
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      final writes = _pendingWrites(run);
+      if (writes.isEmpty) {
+        await _clearDirtyFlags();
+        return run.report(SyncOutcome.ok);
+      }
+      var conflicted = false;
+      for (var i = 0; i < writes.length; i += remote.maxBatch) {
+        final chunk = writes.sublist(i, i + remote.maxBatch > writes.length ? writes.length : i + remote.maxBatch);
+        try {
+          final results = await remote.commit(chunk);
+          run.writes += chunk.length;
+          for (final (j, w) in chunk.indexed) {
+            run.pushed.add(w.key);
+            await store.writeMeta(
+              w.key,
+              SyncMeta(baseData: w.data, baseUpdateTime: results[j].updateTime, baseVersion: w.version),
+            );
+          }
+        } on SyncConflict {
+          conflicted = true;
+          // Find which records changed on the server and merge them; the next round pushes the result.
+          for (final w in chunk) {
+            final d = await remote.get(w.key);
+            run.reads++;
+            if (d == null) {
+              final meta = store.readMeta(w.key);
+              if (meta != null && meta.hasBase) {
+                await store.writeMeta(w.key, SyncMeta(dirty: true, remoteNewer: meta.remoteNewer));
+              }
+            } else {
+              await _apply(run, d);
+            }
+          }
+        }
+      }
+      // A round without conflicts leaves nothing pending; the next round sees that and returns.
+      if (!conflicted) continue;
+    }
+    final left = [for (final w in _pendingWrites(run)) w.key];
+    if (left.isEmpty) {
+      await _clearDirtyFlags();
+      return run.report(SyncOutcome.ok);
+    }
+    return run.report(SyncOutcome.conflictsLeft, conflicts: left);
+  }
+
+  Future<void> _clearDirtyFlags() async {
+    for (final key in store.metaKeys.toList()) {
+      final meta = store.readMeta(key);
+      if (meta != null && meta.dirty) await store.writeMeta(key, meta.copyWith(dirty: false));
+    }
+  }
+
+  Future<List<RemoteWriteResult>> _commitAll(_Run run, List<RemoteWrite> writes) async {
+    final results = <RemoteWriteResult>[];
+    for (var i = 0; i < writes.length; i += remote.maxBatch) {
+      final end = i + remote.maxBatch > writes.length ? writes.length : i + remote.maxBatch;
+      final chunk = writes.sublist(i, end);
+      results.addAll(await remote.commit(chunk));
+      run.writes += chunk.length;
+    }
+    return results;
+  }
+
+  // ---- helpers ----
+
+  static int _readCost(int docs) => docs == 0 ? 1 : docs;
+
+  bool _hasHealthFields(RemoteRecord d) {
+    final fields = policy.ruleFor(d.key).healthFields;
+    if (fields.isEmpty) return false;
+    final data = _decodeData(d.data);
+    return data != null && data.keys.any(fields.contains);
+  }
+
+  static _Local? _parseLocal(String text) {
+    try {
+      final env = jsonDecode(text);
+      if (env is! Map) return null;
+      final version = env['version'];
+      final data = env['data'];
+      if (version is! int || data is! Map) return null;
+      return _Local(version, env['savedAt'] as String? ?? '', data.cast<String, Object?>());
+    } on Object {
+      return null;
+    }
+  }
+
+  static Map<String, Object?>? _decodeData(String text) {
+    if (text.isEmpty) return null;
+    try {
+      final v = jsonDecode(text);
+      return v is Map ? v.cast<String, Object?>() : null;
+    } on Object {
+      return null;
+    }
+  }
+}

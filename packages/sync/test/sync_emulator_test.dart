@@ -1,0 +1,411 @@
+// The sync engine against the Firebase Local Emulator Suite (project demo-nouri, firebase/firestore.rules), with
+// two or three simulated devices of one person: each device has its own AuthClient, FirestoreClient and store.
+//
+// Run for real:  tool/firebase/emulators.sh test
+// When the emulators are not reachable every test here is skipped with a message.
+@Tags(['emulator'])
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:nouri_sync/nouri_sync.dart';
+import 'package:test/test.dart';
+
+(String, int) _hostPort(String? env, int fallback) {
+  if (env == null || env.isEmpty) return ('127.0.0.1', fallback);
+  final i = env.lastIndexOf(':');
+  return (env.substring(0, i), int.parse(env.substring(i + 1)));
+}
+
+final _auth = _hostPort(Platform.environment['FIREBASE_AUTH_EMULATOR_HOST'], 9099);
+final _fs = _hostPort(Platform.environment['FIRESTORE_EMULATOR_HOST'], 8080);
+final FirebaseConfig _config = FirebaseConfig.emulator(host: _auth.$1, authPort: _auth.$2, firestorePort: _fs.$2);
+
+const _versions = {'profile': 1, 'today': 1, 'plan': 1, 'settings': 3, 'chat': 3, 'safety': 1};
+const _everyday = SyncConsent(everyday: true);
+
+/// Counts what reaches Firestore: commit requests and the writes they carry.
+class _CountingClient extends http.BaseClient {
+  final http.Client inner = http.Client();
+  int commits = 0;
+  int writes = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    if (request.url.path.endsWith(':commit') && request is http.Request) {
+      commits++;
+      writes += ((jsonDecode(request.body) as Map)['writes'] as List).length;
+    }
+    return inner.send(request);
+  }
+
+  @override
+  void close() => inner.close();
+}
+
+/// A [SyncRemote] that can run something just before a commit (another device's write, to force a real conflict).
+class _HookRemote implements SyncRemote {
+  final SyncRemote inner;
+  Future<void> Function()? beforeCommit;
+  _HookRemote(this.inner);
+
+  @override
+  int get maxBatch => inner.maxBatch;
+  @override
+  Future<List<RemoteRecord>> all() => inner.all();
+  @override
+  Future<List<RemoteRecord>> changedSince(DateTime? since) => inner.changedSince(since);
+  @override
+  Future<RemoteRecord?> get(String key) => inner.get(key);
+  @override
+  Future<List<RemoteWriteResult>> commit(List<RemoteWrite> writes) async {
+    final hook = beforeCommit;
+    beforeCommit = null;
+    if (hook != null) await hook();
+    return inner.commit(writes);
+  }
+}
+
+class _Device {
+  final String name;
+  final AuthClient auth;
+  final _CountingClient http = _CountingClient();
+  final store = MemorySyncStore();
+  late final FirestoreClient firestore;
+  late final _HookRemote remote;
+  late final SyncEngine engine;
+
+  _Device(this.name, this.auth, {SyncConsent consent = _everyday, Map<String, int> versions = _versions}) {
+    firestore = FirestoreClient(_config, idToken: () => auth.idToken(), httpClient: http);
+    remote = _HookRemote(FirestoreSyncRemote(firestore, uid: auth.session!.uid, device: 'device-$name'));
+    engine = SyncEngine(
+      remote: remote,
+      store: store,
+      policy: SyncPolicy.nouri(versions: versions),
+      consent: consent,
+    );
+  }
+
+  Future<void> save(String key, Map<String, Object?> data, {int version = 1}) async {
+    await store.writeRecord(key, jsonEncode({'version': version, 'savedAt': '2026-12-16T10:00:00.000', 'data': data}));
+    await engine.markDirty(key);
+  }
+
+  Map<String, Object?>? data(String key) {
+    final text = store.readRecord(key);
+    return text == null ? null : (jsonDecode(text) as Map)['data'] as Map<String, Object?>;
+  }
+
+  Future<SyncReport> sync() async {
+    final r = await engine.sync();
+    expect(r.outcome, SyncOutcome.ok, reason: '$name: $r');
+    return r;
+  }
+
+  void close() {
+    firestore.close();
+    auth.close();
+  }
+}
+
+void main() {
+  final admin = http.Client();
+  String? unreachable;
+
+  setUpAll(() async {
+    try {
+      await admin.get(Uri.parse('http://${_auth.$1}:${_auth.$2}/')).timeout(const Duration(seconds: 2));
+      await admin.get(Uri.parse('http://${_fs.$1}:${_fs.$2}/')).timeout(const Duration(seconds: 2));
+    } on Object catch (e) {
+      unreachable =
+          'Firebase emulators not reachable ($e). Start them with tool/firebase/emulators.sh, or run '
+          'tool/firebase/emulators.sh test.';
+    }
+  });
+  tearDownAll(admin.close);
+
+  late String uid;
+  late List<_Device> devices;
+
+  /// Wipes both emulators, signs one person up, and opens [count] devices signed in as them.
+  Future<bool> fresh({int count = 2, SyncConsent consent = _everyday}) async {
+    if (unreachable != null) {
+      markTestSkipped(unreachable!);
+      return false;
+    }
+    final a = await admin.delete(_config.emulatorAdmin('auth', 'accounts'));
+    final f = await admin.delete(_config.emulatorAdmin('firestore', 'databases/(default)/documents'));
+    expect([a.statusCode, f.statusCode], [200, 200]);
+    final first = AuthClient(_config);
+    uid = (await first.signUp(email: 'ana@example.org', password: 'secret12')).uid;
+    devices = [_Device('a', first, consent: consent)];
+    for (var i = 1; i < count; i++) {
+      final auth = AuthClient(_config);
+      await auth.signInWithPassword(email: 'ana@example.org', password: 'secret12');
+      devices.add(_Device(String.fromCharCode(97 + i), auth, consent: consent));
+    }
+    addTearDown(() {
+      for (final d in devices) {
+        d.close();
+      }
+    });
+    return true;
+  }
+
+  /// The server's copy, read with the emulator's admin token (bypasses the rules).
+  Future<FirestoreDocument?> serverDoc(String key) async {
+    final owner = FirestoreClient(_config, idToken: () async => 'owner');
+    try {
+      return await owner.get('users/$uid/records/$key');
+    } finally {
+      owner.close();
+    }
+  }
+
+  Future<Map<String, Object?>?> serverData(String key) async {
+    final doc = await serverDoc(key);
+    final data = doc?.fields['data'] as String?;
+    return data == null || data.isEmpty ? null : jsonDecode(data) as Map<String, Object?>;
+  }
+
+  test('offline edits on two devices: different fields both kept, same field decided by arrival', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('settings', {'language': 'ro', 'store': 'lidl', 'numbers': true}, version: 3);
+    await a.sync();
+    await b.sync();
+    expect(b.data('settings'), {'language': 'ro', 'store': 'lidl', 'numbers': true});
+
+    // Both offline: different fields (language on A, numbers on B), and the same field (store) to different values.
+    await a.save('settings', {'language': 'en', 'store': 'mega', 'numbers': true}, version: 3);
+    await b.save('settings', {'language': 'ro', 'store': 'kaufland', 'numbers': false}, version: 3);
+    await a.sync();
+    await b.sync(); // B arrives last: its value of the shared field wins.
+    await a.sync();
+    const expected = {'language': 'en', 'store': 'kaufland', 'numbers': false};
+    expect(a.data('settings'), expected);
+    expect(b.data('settings'), expected);
+    expect(await serverData('settings'), expected);
+    expect((await serverDoc('settings'))!.fields['device'], 'device-b');
+
+    // Idle: zero writes reach the server.
+    final before = a.http.writes + b.http.writes;
+    final ra = await a.sync(), rb = await b.sync();
+    expect(ra.writes + rb.writes, 0);
+    expect(a.http.writes + b.http.writes, before);
+    expect(a.http.commits + b.http.commits, greaterThan(0));
+  });
+
+  test('a real precondition conflict (a write between pull and push) is merged and retried', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('plan', {'x': 0, 'y': 0});
+    await a.sync();
+    await b.sync();
+    await a.save('plan', {'x': 1, 'y': 0});
+    await b.save('plan', {'x': 0, 'y': 2});
+    a.remote.beforeCommit = () async => b.sync();
+    final r = await a.sync();
+    expect(r.pushed, ['plan']);
+    expect(r.reads, greaterThanOrEqualTo(2), reason: 'the conflicting doc was fetched');
+    expect(a.data('plan'), {'x': 1, 'y': 2});
+    expect(await serverData('plan'), {'x': 1, 'y': 2});
+    await b.sync();
+    expect(b.data('plan'), {'x': 1, 'y': 2});
+  });
+
+  test('three devices editing lists offline converge with nothing lost', () async {
+    if (!await fresh(count: 3)) return;
+    await devices[0].save('today', {
+      'meals': [
+        {'id': 'm1', 'portion': 1},
+      ],
+    });
+    for (final d in devices) {
+      await d.sync();
+    }
+    for (final (i, d) in devices.indexed) {
+      await d.save('today', {
+        'meals': [
+          {'id': 'm1', 'portion': 1 + i},
+          {'id': 'n$i', 'portion': 1},
+        ],
+      });
+    }
+    for (var round = 0; round < 2; round++) {
+      for (final d in devices) {
+        await d.sync();
+      }
+    }
+    final meals = devices[0].data('today')!['meals'] as List;
+    expect([for (final m in meals) (m as Map)['id']], unorderedEquals(['m1', 'n0', 'n1', 'n2']));
+    expect((meals.first as Map)['portion'], 3, reason: 'device c reached the server last');
+    for (final d in devices) {
+      expect(d.data('today'), devices[0].data('today'));
+    }
+    expect(await serverData('today'), devices[0].data('today'));
+  });
+
+  test('delete everywhere writes tombstones; the other device wipes on its next pull', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('plan', {'days': 7});
+    await a.save('today', {'meals': []});
+    await a.sync();
+    await b.sync();
+    final r = await a.engine.deleteEverywhere();
+    expect(r.outcome, SyncOutcome.ok);
+    expect(r.writes, 2);
+    for (final key in ['plan', 'today']) {
+      final doc = (await serverDoc(key))!;
+      expect(doc.fields['deleted'], isTrue);
+      expect(doc.fields['data'], '');
+    }
+    final rb = await b.sync();
+    expect(rb.changedLocally, unorderedEquals(['plan', 'today']));
+    expect(b.store.recordKeys, isEmpty);
+    expect(rb.writes, 0);
+
+    // New data afterwards syncs again over the tombstone.
+    await a.save('plan', {'days': 1});
+    await a.sync();
+    await b.sync();
+    expect(b.data('plan'), {'days': 1});
+  });
+
+  test('health consent off: health fields and health records never reach the server', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    const profile = {
+      'name': 'Ana',
+      'city': 'Cluj',
+      'heightCm': 168.0,
+      'weightKg': 61.5,
+      'conditions': ['diabetes2'],
+      'medicines': ['metformin'],
+      'eatingScreen': {'positive': false},
+    };
+    await a.save('profile', profile);
+    await a.save('chat', {
+      'typed': ['I feel dizzy'],
+    }, version: 3);
+    await a.save('safety', {'emergency': true});
+    await a.sync();
+    final doc = (await serverDoc('profile'))!;
+    final raw = doc.fields['data'] as String;
+    expect(jsonDecode(raw), {'name': 'Ana', 'city': 'Cluj'});
+    for (final word in ['heightCm', 'weightKg', 'diabetes', 'metformin', 'eatingScreen']) {
+      expect(raw, isNot(contains(word)));
+    }
+    expect(await serverDoc('chat'), isNull);
+    expect(await serverDoc('safety'), isNull);
+    expect(a.data('profile'), profile, reason: 'kept on the device');
+
+    await b.save('profile', {'name': 'Ana', 'weightKg': 70.0});
+    await b.sync();
+    expect(b.data('profile'), {'name': 'Ana', 'weightKg': 70.0, 'city': 'Cluj'});
+    expect(jsonDecode((await serverDoc('profile'))!.fields['data'] as String), {'name': 'Ana', 'city': 'Cluj'});
+  });
+
+  test('health consent withdrawn: the server copy loses health data, devices keep theirs', () async {
+    if (!await fresh(consent: const SyncConsent(everyday: true, health: true))) return;
+    final [a, b] = devices;
+    await a.save('profile', {'name': 'Ana', 'weightKg': 61.5});
+    await a.save('chat', {
+      'typed': ['hi'],
+    }, version: 3);
+    await a.sync();
+    await b.sync();
+    expect(await serverData('profile'), {'name': 'Ana', 'weightKg': 61.5});
+    final r = await a.engine.withdrawHealthConsent();
+    expect(r.outcome, SyncOutcome.ok);
+    expect(await serverData('profile'), {'name': 'Ana'});
+    expect(await serverDoc('chat'), isNull);
+    expect(a.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
+    b.engine.consent = _everyday;
+    await b.sync();
+    expect(b.data('profile'), {'name': 'Ana', 'weightKg': 61.5});
+    expect(b.data('chat'), isNotNull);
+  });
+
+  test('a record in a newer format is not clobbered by a device that does not know it', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('plan', {'v1': true});
+    await a.sync();
+    await b.sync();
+    // A newer app on device A writes format 2.
+    final newer = SyncEngine(
+      remote: a.remote,
+      store: a.store,
+      policy: SyncPolicy.nouri(versions: Map.of(_versions)..['plan'] = 2),
+      consent: _everyday,
+    );
+    await a.save('plan', {'shape': 'v2'}, version: 2);
+    expect((await newer.sync()).outcome, SyncOutcome.ok);
+    final before = (await serverDoc('plan'))!;
+    expect(before.fields['version'], 2);
+
+    await b.save('plan', {'v1': false});
+    final r = await b.sync();
+    expect(r.newerRemote, ['plan']);
+    expect(r.writes, 0);
+    final after = (await serverDoc('plan'))!;
+    expect(after.updateTime, before.updateTime);
+    expect(after.fields['data'], before.fields['data']);
+    expect(b.data('plan'), {'v1': false}, reason: 'B keeps its own copy');
+    expect((await b.sync()).writes, 0);
+  });
+
+  test('withdrawing sync consent deletes the server copy; devices keep theirs', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('plan', {'days': 7});
+    await a.save('today', {'meals': []});
+    await a.sync();
+    await b.sync();
+    final r = await a.engine.withdrawConsent();
+    expect(r.outcome, SyncOutcome.ok);
+    final owner = FirestoreClient(_config, idToken: () async => 'owner');
+    addTearDown(owner.close);
+    expect(await owner.listDocuments('users/$uid/records'), isEmpty);
+    expect(a.data('plan'), {'days': 7});
+    await b.sync();
+    expect(b.data('plan'), {'days': 7});
+  });
+
+  test('account deleted on one device: the other is signed out and forgets the synced data', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('plan', {'days': 7});
+    await a.sync();
+    await b.save('safety', {'hold': true});
+    await b.sync();
+    // Device A: delete all data everywhere, then the account (spec "Account deletion").
+    await a.engine.withdrawConsent();
+    await a.auth.deleteAccount();
+
+    // Device B an hour later: its id token has expired, the refresh fails.
+    final later = AuthClient(_config, session: b.auth.session, now: () => DateTime.now().add(const Duration(hours: 2)));
+    final fs = FirestoreClient(_config, idToken: () => later.idToken());
+    addTearDown(() {
+      fs.close();
+      later.close();
+    });
+    final engine = SyncEngine(
+      remote: FirestoreSyncRemote(fs, uid: uid, device: 'device-b'),
+      store: b.store,
+      policy: const SyncPolicy.nouri(versions: _versions),
+      consent: _everyday,
+    );
+    final r = await engine.sync();
+    // The Auth emulator answers INVALID_REFRESH_TOKEN (signedOut); a live project answers USER_NOT_FOUND
+    // (accountGone). See docs/phases/phase-5-sync.md, A1 facts.
+    expect(r.outcome, anyOf(SyncOutcome.signedOut, SyncOutcome.accountGone));
+    await engine.forgetSyncedData();
+    expect(b.store.readRecord('plan'), isNull);
+    expect(b.store.readRecord('safety'), isNotNull, reason: 'device-only data stays');
+  });
+}

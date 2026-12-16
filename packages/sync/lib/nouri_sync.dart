@@ -3,5 +3,12 @@ library;
 
 export 'src/auth.dart';
 export 'src/config.dart';
+export 'src/engine.dart';
 export 'src/firestore.dart';
+export 'src/memory_remote.dart';
+export 'src/merge.dart';
+export 'src/policy.dart';
+export 'src/remote.dart';
+export 'src/scheduler.dart';
+export 'src/store.dart';
 export 'src/value.dart';
