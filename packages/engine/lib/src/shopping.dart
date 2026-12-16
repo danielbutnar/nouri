@@ -1,27 +1,197 @@
-// OWNER: shop feature agent. Stub: replace the bodies, keep the file.
+// OWNER: shop feature agent.
+//
+// The shopping list's arithmetic (0013 Q4, Q8, Q10): what is still missing
+// after what is at home, the cheapest whole packs that cover it in one shop,
+// and exact sums in bani.
+import 'dart:math' as math;
+
 import 'models/amount.dart';
 import 'models/shopping.dart';
 
+/// Amounts closer than this count as equal, so float noise such as
+/// 0.1 + 0.2 never buys an extra pack.
+const _epsilon = 1e-9;
+
 /// Whole packs to buy for one line, after subtracting what is at home.
 class PackChoice {
-  const PackChoice({required this.pack, required this.count});
+  const PackChoice({required this.pack, required this.count}) : assert(count > 0);
 
   final Pack pack;
   final int count;
+
+  /// What the packs hold together, for example 2 x 400 g = 800 g.
+  Amount get amount => pack.size * count.toDouble();
+
+  @override
+  bool operator ==(Object other) => other is PackChoice && identical(other.pack, pack) && other.count == count;
+
+  @override
+  int get hashCode => Object.hash(identityHashCode(pack), count);
+
+  @override
+  String toString() => 'PackChoice($count x ${pack.label})';
 }
 
 /// The amount still missing: [need] minus [atHome], never below zero.
-Amount missingAmount(Amount need, Amount? atHome) => throw UnimplementedError('TODO(shop): missingAmount');
+///
+/// Throws an [ArgumentError] when the two are in different units: the engine
+/// never guesses a conversion (0005).
+Amount missingAmount(Amount need, Amount? atHome) {
+  if (atHome == null) return need;
+  _checkUnit(atHome, need.unit, 'atHome');
+  return Amount(math.max(0, need.value - atHome.value), need.unit);
+}
 
 /// The cheapest whole packs in [store] that cover what [line] is missing,
-/// or null when home already covers it. Set [useHome] to false when the user
-/// says they ran out.
-PackChoice? choosePacks(ShoppingLine line, Store store, {bool useHome = true}) =>
-    throw UnimplementedError('TODO(shop): choosePacks');
+/// or null when home already covers it (or nothing is needed). Set [useHome]
+/// to false when the user says they ran out.
+///
+/// Each pack size is tried on its own; the lowest till price wins, and on a
+/// tie the smaller amount (less left over). Packs without a price in [store]
+/// are skipped. Throws a [StateError] when no pack has a price there, and an
+/// [ArgumentError] for a pack in another unit or of size 0.
+PackChoice? choosePacks(ShoppingLine line, Store store, {bool useHome = true}) {
+  final missing = useHome ? missingAmount(line.need, line.atHome) : line.need;
+  if (missing.value <= _epsilon) return null;
+
+  PackChoice? best;
+  var bestBani = 0;
+  for (final pack in line.packs) {
+    final price = pack.prices[store];
+    if (price == null) continue;
+    _checkUnit(pack.size, missing.unit, 'pack ${pack.label}');
+    if (pack.size.value <= 0) throw ArgumentError.value(pack.size, 'pack ${pack.label}', 'Must hold more than 0');
+
+    final count = math.max(1, (missing.value / pack.size.value - _epsilon).ceil());
+    final bani = count * price.bani;
+    final choice = PackChoice(pack: pack, count: count);
+    if (best == null || bani < bestBani || (bani == bestBani && choice.amount.value < best.amount.value)) {
+      best = choice;
+      bestBani = bani;
+    }
+  }
+  return best ?? (throw StateError('No pack of ${line.id} has a price at ${store.name}'));
+}
 
 /// The till price of [choice] in [store], in bani.
-int linePriceBani(PackChoice choice, Store store) => throw UnimplementedError('TODO(shop): linePriceBani');
+///
+/// Throws a [StateError] when the pack has no price in [store].
+int linePriceBani(PackChoice choice, Store store) {
+  final price = choice.pack.prices[store] ?? (throw StateError('${choice.pack.label} has no price at ${store.name}'));
+  return choice.count * price.bani;
+}
 
 /// Sum of the line prices in bani: the total at the till, or, given only the
 /// lines not yet in the basket, the amount left to buy.
-int totalBani(Iterable<int> linePrices) => throw UnimplementedError('TODO(shop): totalBani');
+int totalBani(Iterable<int> linePrices) => linePrices.fold(0, (sum, bani) => sum + bani);
+
+/// One line of a priced shopping list.
+class ShoppingEntry {
+  const ShoppingEntry({required this.line, required this.choice, required this.priceBani, required this.ranOut});
+
+  final ShoppingLine line;
+
+  /// The packs to buy, or null when home covers the line.
+  final PackChoice? choice;
+
+  /// Till price of [choice] in bani; 0 when covered at home.
+  final int priceBani;
+
+  /// The user said what was at home ran out, so the full need is listed.
+  final bool ranOut;
+
+  bool get coveredAtHome => choice == null;
+
+  /// Something is at home and counts: the line is covered, or only the rest
+  /// is bought.
+  bool get usesHome => line.atHome != null && !ranOut;
+}
+
+/// The whole list priced for one shop, with every count and sum the screen
+/// shows.
+class ShoppingSummary {
+  const ShoppingSummary({
+    required this.store,
+    required this.toBuy,
+    required this.covered,
+    required this.inBasket,
+    required this.totalBani,
+    required this.leftBani,
+    required this.pricesFrom,
+  });
+
+  final Store store;
+
+  /// Lines to buy, in list order.
+  final List<ShoppingEntry> toBuy;
+
+  /// Lines home covers completely, in list order.
+  final List<ShoppingEntry> covered;
+
+  /// Ids of the lines to buy that are in the basket.
+  final Set<String> inBasket;
+
+  /// Total at the till for every line to buy.
+  final int totalBani;
+
+  /// What the lines not yet in the basket cost.
+  final int leftBani;
+
+  /// The oldest shelf date among the prices used, or null when there is
+  /// nothing to buy.
+  final DateTime? pricesFrom;
+
+  int get itemCount => toBuy.length;
+  int get inBasketCount => inBasket.length;
+  int get leftCount => itemCount - inBasketCount;
+  int get coveredCount => covered.length;
+
+  /// Share of the lines in the basket, in whole percent (0 for an empty list).
+  int get progressPercent => itemCount == 0 ? 0 : (inBasketCount * 100 / itemCount).round();
+
+  bool isInBasket(ShoppingEntry entry) => inBasket.contains(entry.line.id);
+}
+
+/// Prices [lines] for [store]. [ranOut] holds the ids whose home amount
+/// is gone; [inBasket] the ids ticked off in the shop (ids of covered lines
+/// are ignored).
+ShoppingSummary summarizeList(
+  List<ShoppingLine> lines,
+  Store store, {
+  Set<String> ranOut = const {},
+  Set<String> inBasket = const {},
+}) {
+  final toBuy = <ShoppingEntry>[];
+  final covered = <ShoppingEntry>[];
+  DateTime? pricesFrom;
+  for (final line in lines) {
+    final out = ranOut.contains(line.id);
+    final choice = choosePacks(line, store, useHome: !out);
+    if (choice == null) {
+      covered.add(ShoppingEntry(line: line, choice: null, priceBani: 0, ranOut: out));
+      continue;
+    }
+    toBuy.add(ShoppingEntry(line: line, choice: choice, priceBani: linePriceBani(choice, store), ranOut: out));
+    final seen = choice.pack.prices[store]!.seenOn;
+    if (pricesFrom == null || seen.isBefore(pricesFrom)) pricesFrom = seen;
+  }
+  final ticked = {
+    for (final e in toBuy)
+      if (inBasket.contains(e.line.id)) e.line.id,
+  };
+  return ShoppingSummary(
+    store: store,
+    toBuy: toBuy,
+    covered: covered,
+    inBasket: ticked,
+    totalBani: totalBani(toBuy.map((e) => e.priceBani)),
+    leftBani: totalBani(toBuy.where((e) => !ticked.contains(e.line.id)).map((e) => e.priceBani)),
+    pricesFrom: pricesFrom,
+  );
+}
+
+void _checkUnit(Amount amount, Unit unit, String name) {
+  if (amount.unit != unit) {
+    throw ArgumentError.value(amount, name, 'Must be in ${unit.name}, like the need');
+  }
+}

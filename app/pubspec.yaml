@@ -17,6 +17,7 @@ dependencies:
   path_drawing: ^1.0.1
   engine:
     path: ../packages/engine
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
