@@ -6,12 +6,15 @@ plugins {
 
 android {
     namespace = "app.nouri.nouri"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs 37 or later (its README).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications schedules with java.time on old Android.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -31,8 +34,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Nouri is not published (0002 "Platforms"): the APK is installed
+            // directly and signed with the debug key. No keystore is committed.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -46,4 +49,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
