@@ -38,3 +38,17 @@ Where recipes come from, how many there are at launch, and how they connect to t
 - Recipes are files in the repo (like `knowledge/`), compiled into the app at build time with the food data.
 - The planner can trust the tags: it never offers a recipe that breaks a person's rules (allergies, medicines, pregnancy, fasting day).
 - Next: the recipe file format and a first batch, written once the food data build exists.
+
+## Daniel's direction (2026-12-16, after the open-source search q5)
+
+- **Established recipes, not our own.** Daniel: "we don't necessarily want to create recipes on our own. We want something which is already established … we know it tastes good, and we know it's okay." Point 1 ("written in-house") is replaced. Nouri's recipes come from established collections with evidence of taste: ratings and reviews, a test kitchen, or long community use.
+- **Tasty and healthy, in that order of proof.** Taste must be shown by the source (well rated by many people). Health comes from Nouri's engine: choosing among proven recipes, portions, and swaps.
+  - Any change for health is small and recorded, for example less oil or a side of salad.
+  - A changed recipe is marked as changed.
+  - The original stays available, so the taste evidence still applies to what the user cooks.
+- **Behaviour science does the switching.** Getting people from what they eat now to healthier dishes is done with the behaviour plan already accepted in 0012: small steps, familiar dishes first, gradual swaps. It is not done by inventing new recipes.
+- **Sources, as Daniel already chose:**
+  1. Open collections with a quality signal first (research/recipes/q5-github-open.md: open-recipe-corpus, Wikibooks, UniTools, based.cooking and the small cooked-many-times sets).
+  2. The Food.com rated collection for private use, with the conditions recorded above.
+  3. No paid sources.
+- **Consequence for "about 150 at launch" (point 2).** The launch set is drawn from these sources by the quality filter, not written. Its size follows from how many recipes pass the filter.
