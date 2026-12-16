@@ -145,7 +145,7 @@ class _TellSheet extends ConsumerWidget {
       if (opened) {
         done();
       } else {
-        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page);
+        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page, failed: true);
       }
     }
 
@@ -169,7 +169,11 @@ class _TellSheet extends ConsumerWidget {
           expand: true,
           onPressed: () async {
             if (!await copyText(note)) {
-              toast.show("Your phone didn't allow the copy. Write the note yourself.", bottom: ToastOffset.page);
+              toast.show(
+                "Your phone didn't allow the copy. Write the note yourself.",
+                bottom: ToastOffset.page,
+                failed: true,
+              );
               return;
             }
             done();

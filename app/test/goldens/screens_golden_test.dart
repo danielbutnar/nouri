@@ -12,6 +12,7 @@ import 'package:nouri/app.dart';
 import 'package:nouri/router.dart';
 
 import '../support/pump.dart';
+import '../support/seed.dart';
 
 final screens = <String, String>{
   'today': Routes.today,
@@ -38,7 +39,7 @@ final screens = <String, String>{
 void main() {
   for (final MapEntry(key: name, value: location) in screens.entries) {
     testWidgets(name, (tester) async {
-      await pumpRoute(tester, location);
+      await pumpRoute(tester, location, store: location == Routes.emergency ? emergencyStore() : null);
       await expectLater(find.byType(NouriApp), matchesGoldenFile('$name.png'));
     });
   }

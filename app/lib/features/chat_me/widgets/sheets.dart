@@ -116,7 +116,7 @@ class ExportSheet extends ConsumerWidget {
                   final toast = ref.read(toastProvider.notifier);
                   final saved = await ref.read(fileSaverProvider)(name, text).catchError((Object _) => false);
                   if (!saved) {
-                    toast.show("This phone couldn't save the file. Copy it as text instead.");
+                    toast.show("This phone couldn't save the file. Copy it as text instead.", failed: true);
                     return;
                   }
                   navigator.pop();
@@ -133,7 +133,7 @@ class ExportSheet extends ConsumerWidget {
                   final navigator = Navigator.of(context);
                   final toast = ref.read(toastProvider.notifier);
                   if (!await copyText(text)) {
-                    toast.show("This phone didn't allow the copy. Download the file instead.");
+                    toast.show("This phone didn't allow the copy. Download the file instead.", failed: true);
                     return;
                   }
                   navigator.pop();

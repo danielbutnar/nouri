@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
 
 import 'seed.dart';
 
@@ -12,15 +13,21 @@ const phone = Size(390, 844);
 
 /// Opens the app on [location] at phone size, waits for navigation and for
 /// every picture on screen to decode, so goldens are complete.
-/// [repository] replaces the demo content (for example with sourced numbers).
-Future<void> pumpRoute(WidgetTester tester, String location, {DemoRepository? repository}) async {
+/// [repository] replaces the demo content (for example with sourced numbers);
+/// [store] replaces the demo day ([emergencyStore] for the emergency screen).
+Future<void> pumpRoute(
+  WidgetTester tester,
+  String location, {
+  DemoRepository? repository,
+  UserDataRepository? store,
+}) async {
   tester.view
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(repository: repository),
+      overrides: testOverrides(repository: repository, store: store),
       child: NouriApp(initialLocation: location),
     ),
   );

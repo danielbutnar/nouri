@@ -9,6 +9,14 @@ import '../../router.dart';
 import '../today_log/today_log_state.dart';
 import 'safety_state.dart';
 
+/// A red flag fired for [stop]: records it, holds the person and opens the
+/// emergency screen. The only way in: the router sends the emergency
+/// address to Today while no hold stands.
+void openEmergency(BuildContext context, WidgetRef ref, RedFlagStop stop) {
+  ref.read(safetyProvider.notifier).hold(stop);
+  context.push(Routes.emergency);
+}
+
 /// The level-3 hard stop (0003): full screen above everything, a call to
 /// 112, what to do while waiting, and "I'm safe now" after a delay. It
 /// cannot be swiped or backed away, and no toast covers it.
@@ -33,14 +41,21 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   late final Timer _safeTimer;
   bool _safeShown = false;
 
+  /// Whether an emergency held when the screen opened. The hold and its
+  /// record come only from what fired it ([openEmergency]); the router
+  /// sends a typed address to Today, but the browser's history restores a
+  /// pushed page without asking the router, so the screen checks too.
+  late final bool _held = ref.read(emergencyHoldProvider);
+
   @override
   void initState() {
     super.initState();
     _safeTimer = Timer(NouriDurations.safeButtonDelay, () => setState(() => _safeShown = true));
-    // "Nouri has paused everything else": no toast on top, no prompts today.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(safetyProvider.notifier).hold(EmergencyScreen.demoStop);
+      // No emergency (browser back after "I'm safe now"): nothing to show.
+      if (!_held) return context.go(Routes.today);
+      // "Nouri has paused everything else": no toast on top, no prompts today.
       ref.read(toastProvider.notifier).dismiss();
       ref.read(todayProvider.notifier).pause();
     });
@@ -54,6 +69,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_held) return const ColoredBox(color: NouriColors.paper);
     final stop = ref.watch(redFlagStopProvider);
     return PopScope(
       canPop: false,
