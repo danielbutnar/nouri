@@ -83,7 +83,9 @@ String _realPath(String path) {
 String? findRepoRoot([String? start]) {
   var dir = Directory(start ?? Directory.current.path).absolute;
   while (true) {
-    if (Directory('${dir.path}/knowledge/recipes').existsSync() && Directory('${dir.path}/.git').existsSync()) {
+    // `.git` is a directory in a clone and a file in a linked worktree.
+    final git = Directory('${dir.path}/.git').existsSync() || File('${dir.path}/.git').existsSync();
+    if (Directory('${dir.path}/knowledge/recipes').existsSync() && git) {
       return dir.path;
     }
     final parent = dir.parent;
@@ -169,7 +171,7 @@ class UnitTable {
 
 /// The reviewed ingredient map (`knowledge/recipes/ingredient_map.yaml`).
 class IngredientMap {
-  IngredientMap._(this.entries, this.units, this.descriptors, this._byName);
+  IngredientMap._(this.entries, this.units, this.descriptors, this._byName, this.ambiguous);
 
   /// Parses the map. Throws [ImportError] on a repeated name or id, or an
   /// entry that cannot be converted to grams.
@@ -183,6 +185,7 @@ class IngredientMap {
       count: {for (final e in (u['count'] as YamlMap).entries) e.key as String: e.value as String},
     );
     final descriptors = {for (final d in doc['descriptors'] as YamlList) normaliseName(d as String)};
+    final ambiguous = {for (final a in (doc['ambiguous'] as YamlList?) ?? YamlList()) normaliseName(a as String)};
     final entries = <String, MapEntry>{};
     final byName = <String, MapEntry>{};
     for (final raw in doc['foods'] as YamlList) {
@@ -224,18 +227,27 @@ class IngredientMap {
         byName[n] = entry;
       }
     }
+    for (final a in ambiguous) {
+      final listed = byName[a];
+      if (listed != null) throw ImportError('ingredient map: ambiguous name "$a" is listed for ${listed.id}');
+    }
     for (final e in entries.values) {
       for (final x in e.expands) {
         if (!entries.containsKey(x)) throw ImportError('ingredient map: ${e.id} expands to unknown $x');
       }
     }
-    return IngredientMap._(entries, units, descriptors, byName);
+    return IngredientMap._(entries, units, descriptors, byName, ambiguous);
   }
 
   final Map<String, MapEntry> entries;
   final UnitTable units;
   final Set<String> descriptors;
   final Map<String, MapEntry> _byName;
+
+  /// Names that mean different foods in different languages ("bulion": tomato
+  /// paste in Romanian, stock in Polish). [find] never maps a line whose name,
+  /// or any alternative or comma part of it, is one of these.
+  final Set<String> ambiguous;
 
   /// The entry for a normalised name, by exact lookup only.
   MapEntry? lookup(String normalisedName) => _byName[normalisedName];
@@ -255,14 +267,20 @@ class IngredientMap {
     for (final c in candidates) {
       final n = normaliseName(c);
       if (n.isEmpty) continue;
+      if (ambiguous.contains(n) || ambiguous.contains(_withoutDescriptors(n))) return null;
+    }
+    for (final c in candidates) {
+      final n = normaliseName(c);
+      if (n.isEmpty) continue;
       final direct = _byName[n];
       if (direct != null) return direct;
-      final stripped = n.split(' ').where((w) => !descriptors.contains(w)).join(' ');
-      final hit = _byName[stripped];
+      final hit = _byName[_withoutDescriptors(n)];
       if (hit != null) return hit;
     }
     return null;
   }
+
+  String _withoutDescriptors(String n) => n.split(' ').where((w) => !descriptors.contains(w)).join(' ');
 }
 
 /// Lower case, diacritics folded, punctuation as spaces (the food list's

@@ -155,6 +155,14 @@ New shopping classes: `barley`, `millet`, `baked-beans`, `chinese-cabbage`, `moz
 `filo`, `pork-ribs`. Every recipe is "checked, not yet cooked"; the Romanian is an LLM's, not yet read by a native
 speaker.
 
+**Review of batches a and c (2026-12-16).** Fifteen recipes were checked by hand against their sources (credit,
+private lane, grams, Romanian, tags). Two shared defects were fixed: a bare "bulion" no longer maps to passata (it is
+stock in Polish and tomato paste in Romanian; `ambiguous` names in the map are left unmapped for a person to decide),
+and potato starch is now bought as `potato-starch`, not as wheat flour (a gluten-free dish put wheat flour on the
+shopping list); a test keeps every line bought as wheat flour a wheat-flour food. Plausibility notes, not changed:
+poaching stock is counted in full in the fish poached in stock (salt there is an upper bound), and the hummus from
+UniTools (private) and the hummus with yogurt (open) are two takes on one dish (food overlap 0.5, under the filter's 0.8).
+
 ## Batch d (2026-12-16): small high-signal sets
 
 23 more permissive recipes in `open/` from the small sets in research/recipes/q5-github-open.md §3 rank 5: **17 from

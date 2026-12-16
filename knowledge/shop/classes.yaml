@@ -467,6 +467,12 @@ classes:
     perishable: false
     typical_packs: [{label: "bag", size: {value: 1, unit: kg}}]
     monitor: {categories: ['ALIMENTE DE BAZA > FAINA'], include: ['\bfaina\b'], exclude: ['integral', 'porumb', 'malai', 'orez', 'migdale', 'cocos', 'naut', 'secara', 'spelta', 'fara gluten', 'clatite', 'cozonac'], size_from_name: true}
+  - id: potato-starch
+    name: {ro: "Amidon de cartofi", en: "Potato starch"}
+    aisle: dry-goods
+    perishable: false
+    typical_packs: [{label: "bag", size: {value: 200, unit: g}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'ALIMENTE DE BAZA > FAINA'], include: ['\bamidon\b'], exclude: ['porumb', 'orez', 'budinca'], size_from_name: true}
   - id: dried-pasta
     name: {ro: "Paste", en: "Pasta"}
     aisle: dry-goods

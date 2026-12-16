@@ -57,6 +57,10 @@ descriptors: [chopped, diced, minced, sliced, thinly, finely, coarsely, roughly,
   mari, mica, mici, mijlocie, mijlocii, uscata, uscate, curatata, curatate, posiekana, posiekany, drobno, swieza,
   swieze, swiezy, duza, duze, mala, male, startej, starta, obrane, obrana, pokrojona, pokrojone]
 
+# Names that mean different foods in different source languages are never mapped: the importer fails the line
+# ("unmapped") so a person decides. "bulion" is tomato paste in Romanian but stock in Polish (recipes batch a review).
+ambiguous: [bulion]
+
 foods:
   # --- vegetables
   - {id: onion, names: [onion, onions, yellow onion, white onion, brown onion, red onion, ceapa, ceapa uscata, cepe, cebula, cebule, cebulka, cebula czerwona, czerwona cebula], ro: ceapă, en: onion, ciqual: 20034, taxon: onion, shop: onion, per: {piece: 110}, density: 0.67}
@@ -75,7 +79,7 @@ foods:
   - {id: sweet-potato, names: [sweet potato, sweet potatoes, cartof dulce, cartofi dulci, batat, bataty], ro: cartof dulce, en: sweet potato, ciqual: 4101, taxon: sweet-potato, shop: sweet-potato, per: {piece: 250}, density: 0.55}
   - {id: tomato, names: [tomato, tomatoes, plum tomato, plum tomatoes, fresh tomatoes, baby tomatoes, rosie, rosii, pomidor, pomidory], ro: roșii, en: tomatoes, ciqual: 20385, taxon: tomato, shop: tomato, per: {piece: 120}, density: 0.75}
   - {id: canned-tomatoes, names: [canned tomatoes, tinned tomatoes, chopped tomatoes, tinned chopped tomatoes, canned chopped tomatoes, diced tomatoes, peeled tomatoes, peeled tomatoes sugo, crushed tomatoes, whole peeled tomatoes, rosii din conserva, rosii decojite, pomidory z puszki, pomidory krojone z puszki], ro: roșii din conservă, en: canned tomatoes, ciqual: 20137, taxon: tomato, shop: canned-tomatoes, per: {can: 400}, density: 1.0}
-  - {id: passata, names: [passata pomidorowa, przecier pomidorowy, koncentrat pomidorowy lub passata, passata, tomato sauce, tomato puree, tomato passata, suc de rosii, bulion, pasata de rosii, przecier pomidorowy, passata pomidorowa], ro: pasată de roșii, en: tomato passata, ciqual: 20170, taxon: tomato, shop: passata, per: {can: 400}, density: 1.03}
+  - {id: passata, names: [passata pomidorowa, przecier pomidorowy, koncentrat pomidorowy lub passata, passata, tomato sauce, tomato puree, tomato passata, suc de rosii, pasata de rosii, przecier pomidorowy, passata pomidorowa], ro: pasată de roșii, en: tomato passata, ciqual: 20170, taxon: tomato, shop: passata, per: {can: 400}, density: 1.03}
   - {id: tomato-paste, names: [tomato paste, concentrated tomato paste, tomato puree concentrate, pasta de tomate, pasta de rosii, koncentrat pomidorowy], ro: pastă de tomate, en: tomato paste, ciqual: 20068, taxon: tomato-paste, shop: tomato-paste, density: 1.1}
   - {id: bell-pepper, names: [bell pepper, bell peppers, sweet pepper, sweet peppers, pepper red, red pepper, red peppers, red bell pepper, red bell peppers, green bell peppers, yellow bell peppers, green pepper, green peppers, green bell pepper, yellow pepper, yellow peppers, capsicum, ardei, ardei gras, ardei rosu, ardei rosii, ardei kapia, gogosari, gogosar, papryka, papryka czerwona, papryka zolta, zolta papryka, papryka zielona, zielona papryka, czerwona papryka], ro: ardei, en: bell pepper, ciqual: 20041, taxon: bell-pepper, shop: bell-pepper, per: {piece: 150}, density: 0.62}
   - {id: chili-pepper, names: [ostre papryczki, ostre papryczki czuszki, czuszki, chili, chilli, chilies, chillies, chili pepper, chilli pepper, fresh chili, fresh chilli, chopped chillies, red chili, ardei iute, papryczka chili, czerwona papryczka chili, ostra papryczka, green chilli, green chillies, hot chilli, hot cherry pepper], ro: ardei iute, en: chilli pepper, ciqual: 20151, taxon: chili-pepper, shop: chili-pepper, per: {piece: 15}}
@@ -144,7 +148,7 @@ foods:
   - {id: rice-cooked, names: [ugotowany ryz, cooked rice, cooked white or brown rice, orez fiert, ryz ugotowany], ro: orez fiert, en: cooked rice, ciqual: 9104, taxon: rice, shop: rice, density: 0.66}
   - {id: bulgur, names: [bulgur, bulghur, cracked wheat, cracked wheat bulghur, kasza bulgur], ro: bulgur, en: bulgur, ciqual: 9690, taxon: bulgur, shop: bulgur, density: 0.58}
   - {id: cornmeal, names: [corn flour, cornmeal, maize flour, polenta, malai, faina de porumb, maka kukurydziana], ro: mălai, en: cornmeal, ciqual: 9545, taxon: cornmeal, shop: cornmeal, density: 0.6}
-  - {id: potato-starch, names: [potato starch, maka ziemniaczana, amidon, amidon de cartofi], ro: amidon de cartofi, en: potato starch, ciqual: 4090, taxon: potato, shop: wheat-flour, density: 0.6}
+  - {id: potato-starch, names: [potato starch, maka ziemniaczana, amidon, amidon de cartofi], ro: amidon de cartofi, en: potato starch, ciqual: 4090, taxon: potato, shop: potato-starch, density: 0.6}
   - {id: wheat-flour, names: [maka pszenna, flour, white flour, wheat flour, plain flour, all purpose flour, general purpose flour, faina, faina alba, faina de grau, maka, maka pszenna], ro: făină albă, en: wheat flour, ciqual: 9436, taxon: wheat-flour, shop: wheat-flour, density: 0.53}
   - {id: pasta, names: [pasta, spaghetti, italian spaghetti, elbow macaroni, macaroni, penne, paste, spaghete, makaron, makaron spaghetti], ro: paste, en: pasta, ciqual: 9810, taxon: dried-pasta, shop: dried-pasta, density: 0.44}
   - {id: oats, names: [oats, rolled oats, oat flakes, large flake oats, fulgi de ovaz, ovaz, platki owsiane], ro: fulgi de ovăz, en: rolled oats, ciqual: 32140, taxon: oats, shop: oats, density: 0.38}

@@ -27,7 +27,7 @@ ingredients:
   - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 40, measure: {value: 40, unit: g}, name: {ro: "chimion boabe", en: "cumin seeds"}, optional: false}
   - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 30, measure: {value: 6, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 44, measure: {value: 40, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
-  - {food: ciqual:4090, taxon: potato, shop: wheat-flour, g: 20, measure: {value: 20, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
+  - {food: ciqual:4090, taxon: potato, shop: potato-starch, g: 20, measure: {value: 20, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 27.6, measure: {value: 30, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 40, measure: {value: 2, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}

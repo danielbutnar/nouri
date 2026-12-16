@@ -27,7 +27,7 @@ ingredients:
   - {food: ciqual:28480, taxon: pork-loin, shop: pork-loin, g: 400, measure: {value: 400, unit: g}, name: {ro: "mușchiuleț de porc", en: "pork loin"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 400, measure: {value: 400, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 40, measure: {value: 40, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
-  - {food: ciqual:4090, taxon: potato, shop: wheat-flour, g: 10, measure: {value: 10, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
+  - {food: ciqual:4090, taxon: potato, shop: potato-starch, g: 10, measure: {value: 10, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 26.4, measure: {value: 24, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 23, measure: {value: 25, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}

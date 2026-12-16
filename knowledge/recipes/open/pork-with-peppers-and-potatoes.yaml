@@ -32,7 +32,7 @@ ingredients:
   - {food: ciqual:11017, taxon: null, shop: salt, g: 7, measure: {value: 7, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 8.8, measure: {value: 8, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 11, measure: {value: 12, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:4090, taxon: potato, shop: wheat-flour, g: 5, measure: {value: 5, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
+  - {food: ciqual:4090, taxon: potato, shop: potato-starch, g: 5, measure: {value: 5, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 15, measure: {value: 15, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
 steps:
   - ro: "Taie ardeii bucăți, cartofii felii de 2 mm, carnea felii de 4 mm și ceapa verde bucățele; toacă ghimbirul și usturoiul. Amestecă amidonul cu 15 ml de apă."
