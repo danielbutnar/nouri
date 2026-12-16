@@ -6,6 +6,7 @@ import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/design/design.dart';
+import 'package:nouri/features/shop/shop_copy.dart';
 import 'package:nouri/features/shop/widgets/shop_line.dart';
 import 'package:nouri/features/shop/widgets/totals_bar.dart';
 import 'package:nouri/router.dart';
@@ -56,6 +57,9 @@ void main() {
     await pumpRoute(tester, Routes.shop);
     expect(find.text('DAYS 1 TO 3 · WED 16 TO FRI 18'), findsOneWidget);
     expect(find.text('Shopping'), findsOneWidget);
+    // The list and its prices are examples, and say so first (no real list yet).
+    expect(find.text(exampleListNote), findsOneWidget);
+    expect(exampleListNote, startsWith('Example list'));
     expect(
       find.text('Example prices from 14 Dec at Lidl. Amounts rounded up to the packs on the shelf.'),
       findsOneWidget,

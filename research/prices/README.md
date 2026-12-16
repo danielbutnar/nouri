@@ -137,9 +137,11 @@ What Nouri actually needs: **a cost estimate per recipe and plan**, not live she
 | — | INS CPI / Eurostat HICP to *index* basket prices between checks | National, by food group | Monthly | Low | Free with citation. Supporting tool, not a source of prices. |
 | **Do not** | Scrape retailer sites/apps/leaflets, call the Monitor's undocumented backend (XML web service per gov2-ro README) in bulk, copy comparison apps' data | — | — | — | Breaches terms (Carrefour, Mega Image, Profi, Lidl excerpts) and likely the EU database right (Art. 7(1), 7(5)). |
 
-**Practical plan:** start option 2 now (it is enough for decision 0002's estimates), add option 3 in the app, send the option 1 request, and swap in Monitor data if CC agrees. Show every price as an **estimate** with a date and source ("estimare, prețuri verificate manual 2026-12-14; INS"), never as a retailer's offer.
+**Practical plan:** start option 2 now (it is enough for decision 0002's estimates), add option 3 in the app, ~~send the option 1 request, and swap in Monitor data if CC agrees~~ *(superseded 2026-12-16 by Daniel's override, 0006: no request is sent; the weekly baseline is collected politely from the monitor)*. Show every price as an **estimate** with a date and source ("estimare, prețuri verificate manual 2026-12-14; INS"), never as a retailer's offer.
 
 ### Draft permission request (to Consiliul Concurenței; send from Daniel's own address)
+
+*Not to be sent: Daniel decided against it (0006 "Prices: Daniel's override", repeated 2026-12-16). Kept only for a possible future publication.*
 
 > Subiect: Cerere de acord privind reutilizarea datelor din Monitorul Prețurilor
 >

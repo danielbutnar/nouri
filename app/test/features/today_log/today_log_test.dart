@@ -213,9 +213,15 @@ void main() {
       await tapText(tester, 'Take a photo');
       expect(find.byType(CameraScreen), findsOneWidget);
       expect(find.byType(AddSheet), findsNothing);
+      // The camera and the guess are examples until recognition is built.
+      expect(find.text('Example photo: the camera comes later'), findsOneWidget);
 
       await tapLabel(tester, 'Take photo');
       expect(find.byType(GuessScreen), findsOneWidget);
+      expect(
+        find.text('An example: photo recognition comes later, so Nouri shows how a photo is logged.'),
+        findsOneWidget,
+      );
       expect(find.text('Fairly sure'), findsOneWidget);
       expect(find.text('1 large bowl, with bread and hot pepper'), findsOneWidget);
 
