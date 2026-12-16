@@ -322,3 +322,11 @@ Proposed design (for Daniel to confirm):
 2. **One-time calibration of your own dishware** replaces the 20-dish kitchen work. Once, you photograph your usual bowls and plates and enter how much each holds. A measuring jug and water take about 2 minutes per item. After that, Nouri only judges "which of my bowls, and how full", which is far easier than absolute volume. At restaurants, it falls back to the menu's grams (ANPC Order 201/2022) or to typical sizes.
 3. **A one-tap correction** ("less / about right / more") follows the photo estimate, only when the size matters (the one-question budget).
 4. **Validation still needed:** a small check against weighed portions at home, about 10 meals, before trusting the estimates. The design was synthesised from the evidence; no study has tested dishware calibration.
+
+### Daniel's decision (2026-12-16): propose, confirm, learn
+Daniel prefers a simpler flow, with no bowl calibration and no weighing required:
+1. **The user takes a photo** (optionally saying what it is). **Nouri shows its guess**: the dish, the version and the size.
+2. **The user accepts or corrects it** (a different dish, or more or less), in one or two taps.
+3. **Nouri learns from every confirmation and correction** and gets better for that person over time: their usual dishes, versions, portion sizes and their correction pattern (for example "this person always says *more* on soups"). This is per-user adaptation, stored on the device and in their own synced data, with deterministic rules owned by the engine (0005). It is **not** training an AI model on the user's data.
+
+Kept from the evidence, as options and not requirements: dishware setup and a few weighed meals stay available as an optional "improve accuracy" step. Known limit (recorded, not hidden): corrections teach Nouri the person's own *perception* of size, and people also underestimate big portions (l1 §1.1). So ranges stay wide for big portions, and the optional weigh-in is the only way to correct that bias.
