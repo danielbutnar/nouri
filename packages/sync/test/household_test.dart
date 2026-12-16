@@ -1,0 +1,114 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:nouri_sync/nouri_sync.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('codes', () {
+    test('base32 matches RFC 4648 test vectors (no padding)', () {
+      const vectors = {
+        '': '',
+        'f': 'MY',
+        'fo': 'MZXQ',
+        'foo': 'MZXW6',
+        'foob': 'MZXW6YQ',
+        'fooba': 'MZXW6YTB',
+        'foobar': 'MZXW6YTBOI',
+      };
+      for (final MapEntry(:key, :value) in vectors.entries) {
+        expect(base32(utf8.encode(key)), value, reason: key);
+      }
+    });
+
+    test('an invite code is 128 random bits: 26 base32 characters, different each time', () {
+      final codes = {for (var i = 0; i < 200; i++) newInviteCode()};
+      expect(codes, hasLength(200));
+      for (final c in codes) {
+        expect(c, matches(RegExp(r'^[A-Z2-7]{26}$')));
+      }
+      // 16 bytes = 128 bits; the last character carries the remaining 3 bits and 2 zero bits.
+      expect(base32(List.filled(16, 0xff)), '${'7' * 25}4');
+    });
+
+    test('codes are read back from what people type or paste', () {
+      final code = newInviteCode(Random(1));
+      expect(normalizeInviteCode(code), code);
+      expect(normalizeInviteCode(groupedInviteCode(code).toLowerCase()), code);
+      expect(normalizeInviteCode('  ${groupedInviteCode(code)} '), code);
+      expect(normalizeInviteCode('https://example.org/nouri/#/join/$code'), code);
+      expect(normalizeInviteCode('ABC'), isNull);
+      expect(normalizeInviteCode('${code}A'), isNull);
+      expect(normalizeInviteCode(code.replaceFirst(RegExp('.'), '1')), isNull);
+      expect(groupedInviteCode('ABCDEFGHIJ'), 'ABCD-EFGH-IJ');
+    });
+
+    test('links sit under the app address', () {
+      final invite = HouseholdInvite(code: 'X' * 26, householdId: 'h', createdBy: 'u', expiresAt: DateTime.utc(2027));
+      expect(invite.link('https://example.org/nouri/'), 'https://example.org/nouri/#/join/${'X' * 26}');
+      expect(invite.link('https://example.org/nouri'), 'https://example.org/nouri/#/join/${'X' * 26}');
+      expect(invite.link('https://example.org/nouri/#/household'), 'https://example.org/nouri/#/join/${'X' * 26}');
+    });
+
+    test('household ids are the creator uid and 20 random characters', () {
+      expect(newHouseholdId('abc123'), matches(RegExp(r'^abc123_[A-Za-z0-9]{20}$')));
+    });
+
+    test('member profiles are clipped to the rules\' limits', () {
+      final f = MemberProfile(name: 'A' * 50, initials: 'ABCD', labels: List.generate(20, (i) => 'l$i')).fields();
+      expect((f['name'] as String).length, 40);
+      expect(f['initials'], 'ABC');
+      expect(f['labels'] as List, hasLength(12));
+    });
+  });
+
+  group('MemoryHouseholdServer follows the rules', () {
+    late MemoryHouseholdServer server;
+    late HouseholdService a, b, c;
+    setUp(() {
+      server = MemoryHouseholdServer();
+      a = server.as('a');
+      b = server.as('b');
+      c = server.as('c');
+    });
+    const me = MemberProfile(name: 'X', initials: 'X');
+
+    test('join, list, tick, leave', () async {
+      final hid = await a.create(name: 'Home', me: me);
+      await expectLater(b.listItems(hid), throwsA(isA<HouseholdException>()));
+      final invite = await a.invite(hid);
+      expect(await b.join(invite.code, me: me), hid);
+      await a.putListItem(hid, const SharedListItem(id: 'x', name: 'X', category: 'Y'));
+      await b.setTicked(hid, 'x', true);
+      expect((await a.listItems(hid)).single.ticked, isTrue);
+      await b.leave(hid);
+      expect(await b.currentHouseholdId(), isNull);
+      await expectLater(b.listItems(hid), throwsA(isA<HouseholdException>()));
+    });
+
+    test('expired invites and invites of someone who left do not work', () async {
+      var now = DateTime.utc(2026, 12, 1);
+      server.now = () => now;
+      final hid = await a.create(name: 'Home', me: me);
+      final invite = await a.invite(hid);
+      now = now.add(const Duration(days: 8));
+      await expectLater(b.join(invite.code, me: me), throwsA(isA<HouseholdException>()));
+      final fresh = await a.invite(hid);
+      await b.join(fresh.code, me: me);
+      final fromB = await b.invite(hid);
+      await b.leave(hid);
+      await expectLater(c.join(fromB.code, me: me), throwsA(isA<HouseholdException>()));
+    });
+
+    test('only the owner removes; removal revokes invites', () async {
+      final hid = await a.create(name: 'Home', me: me);
+      await b.join((await a.invite(hid)).code, me: me);
+      await c.join((await a.invite(hid)).code, me: me);
+      await b.invite(hid);
+      await expectLater(b.remove(hid, 'c'), throwsA(isA<HouseholdException>()));
+      await a.remove(hid, 'c');
+      expect(server.invites, isEmpty);
+      expect(await c.currentHouseholdId(), isNull);
+    });
+  });
+}

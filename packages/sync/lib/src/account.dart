@@ -7,6 +7,7 @@
 library;
 
 import 'firestore.dart';
+import 'household.dart';
 import 'memory_remote.dart';
 import 'policy.dart';
 import 'remote.dart';
@@ -81,16 +82,14 @@ class FirestoreSyncAccount implements SyncAccount {
     if (user != null) await client.commit([FirestoreWrite.delete(_user)]);
   }
 
-  /// Removes this person's member document; the last member out also deletes the household document (rules: a member
-  /// may delete it once the creator's member document is gone, or the owner may).
+  /// Leaves the household ([HouseholdClient.leave]: the last member out also deletes everything under it, then the
+  /// household document). A person the owner already removed is no longer a member and has nothing left to delete.
   Future<void> _leaveHousehold(String hid) async {
-    final members = await client.listDocuments('households/$hid/members');
-    final self = 'households/$hid/members/$uid';
-    final others = members.where((m) => m.path != self);
-    await client.commit([
-      if (others.isEmpty) FirestoreWrite.delete('households/$hid'),
-      if (members.any((m) => m.path == self)) FirestoreWrite.delete(self),
-    ]);
+    try {
+      await HouseholdClient(client, uid: uid).leave(hid);
+    } on HouseholdException catch (e) {
+      if (e.kind != HouseholdErrorKind.refused && e.kind != HouseholdErrorKind.notMember) rethrow;
+    }
   }
 }
 

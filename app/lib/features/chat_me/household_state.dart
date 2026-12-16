@@ -11,11 +11,13 @@ import 'dart:async';
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nouri_sync/nouri_sync.dart' show EaterCardData;
 
 import '../../common/format.dart';
 import '../../data/demo_mode.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../household/household_sync.dart';
 import '../onboarding/profile_state.dart';
 
 /// What the person changed per member: their pot share and whether they
@@ -47,6 +49,11 @@ class HouseholdController extends Notifier<List<Member>> {
   List<Member> build() {
     // The owner is the person who set Nouri up: their name from setup.
     final name = ref.watch(profileProvider.select((p) => p.name)).trim();
+    // A real household (phase 5; a signed-in person in a build with a
+    // backend): its members and eater cards, with this person's pot choices
+    // on top. Never in the default or demo build.
+    final synced = ref.watch(householdSyncProvider);
+    if (synced.inHousehold) return _syncedMembers(synced, ref.watch(localEatersProvider));
     if (!ref.watch(demoContentProvider)) {
       return name.isEmpty
           ? soloHousehold()
@@ -55,6 +62,33 @@ class HouseholdController extends Notifier<List<Member>> {
     final choices = ref.watch(userRecordsProvider).load(householdRecord) ?? const {};
     return [
       for (final seed in ref.watch(repositoryProvider).members) _withChoice(_named(seed, name), choices[seed.id]),
+    ];
+  }
+
+  /// This person first (the engine's owner: who plans and shops on this
+  /// phone), then the other adults, then the eater cards (shared ones and
+  /// those kept on this phone).
+  List<Member> _syncedMembers(HouseholdView view, List<EaterCardData> local) {
+    final choices = ref.watch(userRecordsProvider).load(householdRecord) ?? const {};
+    final me = view.me;
+    final eaters = {for (final c in view.eaters) c.id: c, for (final c in local) c.id: c};
+    final members = [
+      if (me != null)
+        Member(id: me.uid, name: me.name, initials: me.initials, role: MemberRole.owner, portions: 1, seesPlan: true),
+      for (final m in view.members)
+        if (m.uid != view.uid)
+          Member(id: m.uid, name: m.name, initials: m.initials, role: MemberRole.adult, portions: 1, seesPlan: true),
+      for (final c in eaters.values)
+        Member(
+          id: 'eater-${c.id}',
+          name: c.nickname,
+          initials: c.nickname.isEmpty ? '?' : String.fromCharCode(c.nickname.runes.first).toUpperCase(),
+          role: MemberRole.eaterCard,
+          portions: 1,
+        ),
+    ];
+    return [
+      for (final m in members) choices[m.id] == null ? m : m.copyWith(portions: stepShare(choices[m.id]!.portions, 0)),
     ];
   }
 

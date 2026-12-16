@@ -84,6 +84,11 @@ const Map<String, KeyRule> nouriKeyRules = {
   'reminders': KeyRule.everyday(
     'Reminder choices and history: the 0012 budget is per person, so devices share it (spec: everyday data).',
   ),
+  'eaterCards': KeyRule.deviceOnly(
+    'Eater cards (nickname, age band, allergies, foods skipped, fasting) of children and people who do not use Nouri: '
+    'Art. 9 data about someone else, kept only on the cook\'s phone; a card reaches the household only when the cook '
+    'confirms the person or their parent agreed (phase 5 spec "Eater cards"; 0014 premise correction).',
+  ),
   'household': KeyRule.everyday('Pot shares and plan visibility per member: food logistics, no health answers.'),
   'profile': KeyRule.everyday(
     'Name, place, goals and consent sync as everyday data; the health answers stay on the device unless the '

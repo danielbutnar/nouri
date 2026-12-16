@@ -17,6 +17,7 @@ import 'features/chat_me/safe_screen.dart';
 import 'features/chat_me/safety_state.dart';
 import 'features/food_prefs/food_screens.dart';
 import 'features/habits/habit_screen.dart';
+import 'features/household/join_screen.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
 import 'features/onboarding/answers_screen.dart';
 import 'features/onboarding/profile_state.dart';
@@ -71,6 +72,9 @@ abstract final class Routes {
   static const emergency = '/emergency';
   static const safe = '/safe';
   static const household = '/household';
+
+  /// Joining a household from an invite link (`…/#/join/{code}`, phase 5).
+  static String join(String code) => '/join/$code';
 
   // Me › Stores (also from Shop) and Today › Water.
   static const stores = '/stores';
@@ -201,6 +205,7 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
     ),
     _page(Routes.safe, (_) => const SafeScreen()),
     _page(Routes.household, (_) => const HouseholdScreen()),
+    _page('/join/:code', (state) => JoinScreen(code: state.pathParameters['code']!)),
     _page(Routes.stores, (_) => const StoresScreen()),
     _page(Routes.water, (_) => const WaterScreen()),
     _page(Routes.reminders, (_) => const RemindersScreen()),

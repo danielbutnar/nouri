@@ -13,6 +13,7 @@ import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
 import '../plan_recipe/plan_state.dart';
+import 'shared_list.dart';
 
 @immutable
 class ShopChoices {
@@ -94,6 +95,8 @@ final shoppingSummaryProvider = Provider<ShoppingSummary>((ref) {
     lines,
     ref.watch(settingsProvider.select((s) => s.store)),
     ranOut: choices.ranOut,
-    inBasket: choices.inBasket,
+    // In a household, a shared line's tick is the household's (anyone may
+    // tick it, 0013 Q11); empty, so unchanged, everywhere else.
+    inBasket: basketWithShared(choices.inBasket, ref.watch(sharedTicksProvider)),
   );
 });

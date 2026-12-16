@@ -10,6 +10,7 @@ import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
+import 'shared_list.dart';
 import 'shop_state.dart';
 import 'stores_screen.dart';
 import 'widgets/covered_section.dart';
@@ -25,9 +26,13 @@ class ShopScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(shoppingSummaryProvider);
     final controller = ref.read(shopChoicesProvider.notifier);
+    // Lines on the household's shared list show there (shared_list.dart);
+    // outside a household this is empty and the list is as before.
+    final shared = ref.watch(sharedTicksProvider);
     // Lines to buy by aisle, in shop order; empty aisles are left out.
     final byAisle = {
-      for (final aisle in aisles) aisle: [...summary.toBuy.where((e) => e.line.aisle == aisle)],
+      for (final aisle in aisles)
+        aisle: [...summary.toBuy.where((e) => e.line.aisle == aisle && !shared.containsKey(e.line.id))],
     }..removeWhere((_, entries) => entries.isEmpty);
 
     void toast(String text) => ref.read(toastProvider.notifier).show(text, bottom: ToastOffset.shop);
@@ -78,6 +83,11 @@ class ShopScreen extends ConsumerWidget {
               top: NouriSpace.x16,
               child: _BasketProgress(summary: summary),
             ),
+            if (ref.watch(householdInProvider))
+              _Section(
+                top: NouriSpace.x24,
+                child: SharedListSection(ownEntries: summary.toBuy),
+              ),
             if (toCheck.isNotEmpty)
               _Section(
                 top: NouriSpace.x16,

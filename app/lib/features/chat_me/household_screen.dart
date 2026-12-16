@@ -7,6 +7,8 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../household/household_panel.dart';
+import '../household/household_sync.dart';
 import '../today_log/today_log_state.dart';
 import 'household_state.dart';
 import 'widgets/member_avatar.dart';
@@ -21,6 +23,9 @@ class HouseholdScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(householdProvider);
     final eaters = members.where((m) => m.role == MemberRole.eaterCard);
+    // Signed in to a build with a backend: the real household (phase 5). The
+    // default and demo builds keep the view below unchanged.
+    final synced = ref.watch(householdSyncProvider.select((v) => (v.available, v.info?.name)));
     return Scaffold(
       backgroundColor: NouriColors.paper,
       body: SingleChildScrollView(
@@ -51,7 +56,11 @@ class HouseholdScreen extends ConsumerWidget {
                   spacing: NouriSpace.x4,
                   children: [
                     Eyebrow(
-                      cooksForOthers(members) ? '${members.length} people · shared plan and list' : 'Just you for now',
+                      synced.$1 && synced.$2 != null
+                          ? '${synced.$2} · ${members.length} ${members.length == 1 ? 'person' : 'people'}'
+                          : cooksForOthers(members)
+                          ? '${members.length} people · shared plan and list'
+                          : 'Just you for now',
                     ),
                     Text('Household', style: NouriText.display),
                   ],
@@ -59,7 +68,9 @@ class HouseholdScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: NouriSpace.x24),
-            if (!cooksForOthers(members))
+            if (synced.$1)
+              const SyncedHouseholdBody(potCard: _PotCard())
+            else if (!cooksForOthers(members))
               const _JustYou()
             else ...[
               const _PotCard(),

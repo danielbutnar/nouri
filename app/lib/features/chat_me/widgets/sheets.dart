@@ -63,8 +63,8 @@ class DeleteSheet extends ConsumerWidget {
       children: [
         Text(
           syncing
-              ? "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone, from your account and from your other devices when they next sync. Nouri then starts setup again. This can't be undone."
-              : "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
+              ? "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, eater cards, account notes and safety notes are removed from this phone, from your account and from your other devices when they next sync. Nouri then starts setup again. This can't be undone."
+              : "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, eater cards, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         Row(

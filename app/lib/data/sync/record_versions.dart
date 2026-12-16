@@ -11,6 +11,7 @@ import '../../features/chat_me/me_state.dart';
 import '../../features/chat_me/safety_state.dart';
 import '../../features/food_prefs/food_prefs_state.dart';
 import '../../features/habits/habit_state.dart';
+import '../../features/household/household_sync.dart';
 import '../../features/onboarding/profile_state.dart';
 import '../../features/plan_recipe/plan_state.dart';
 import '../../features/reminders/reminders_state.dart';
@@ -27,6 +28,7 @@ final List<RecordType<Object?>> appRecordTypes = [
   accountInterestRecord,
   chatRecord,
   householdRecord,
+  eaterCardsRecord,
   settingsRecord,
   safetyRecord,
   foodPreferencesRecord,

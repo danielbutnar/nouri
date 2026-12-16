@@ -1,0 +1,821 @@
+/// Households (phase 5 spec, "Household"; decisions 0014 and 0013 Q11): create, invite, join with consent, leave,
+/// remove a member, the members' chosen rule labels, eater cards, and the shared list and pantry.
+///
+/// Every document shape here is the one firebase/firestore.rules allow-lists, and nothing more: no intake number,
+/// no "added by" or "ticked by" field ever reaches a household document (0013 Q11; 0014 decisions 3 and 8). Server
+/// times (`createdAt`, `joinedAt`, `consentAt`, `updatedAt`) are always the REQUEST_TIME transform; no device clock
+/// decides order (0009).
+///
+/// Rules this client follows because the security rules cannot enforce them (phase 5 spec, B1 and its review):
+/// - household ids are `{creator uid}_{20 random [A-Za-z0-9]}`;
+/// - invite codes are 128-bit random, RFC 4648 base32, upper case, no padding (26 characters), valid 7 days;
+/// - removing a member revokes every open invite of the household (a removed member could otherwise rejoin);
+/// - the last member out deletes the subcollections before the household document (Firestore keeps
+///   subcollections of a deleted document);
+/// - one household per person: `users/{uid}.householdId` names it.
+library;
+
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'firestore.dart';
+
+/// What went wrong with a household action, in the terms the app explains.
+enum HouseholdErrorKind {
+  /// The invite code is wrong, expired, revoked, or its maker is no longer in the household. The rules answer all of
+  /// these the same way, so nobody can probe codes.
+  inviteInvalid,
+
+  /// The person is already a member of that household.
+  alreadyMember,
+
+  /// The person is not (or no longer) a member: removed by the owner, or the household was deleted.
+  notMember,
+
+  /// The rules refused (e.g. a non-owner removing someone).
+  refused,
+
+  /// No connection; try again later.
+  offline,
+
+  failed,
+}
+
+class HouseholdException implements Exception {
+  final HouseholdErrorKind kind;
+  final Object? cause;
+  const HouseholdException(this.kind, [this.cause]);
+
+  @override
+  String toString() => 'HouseholdException(${kind.name}${cause == null ? '' : ': $cause'})';
+}
+
+/// `owner` (created the household) or `adult` (joined with an invite).
+enum HouseholdRole { owner, adult }
+
+/// The household document: `{name, createdBy, createdAt, hidePrices}`.
+class HouseholdInfo {
+  final String id;
+  final String name;
+  final String createdBy;
+
+  /// "Hide prices on the shared list" (0013 Q11; any adult may switch it).
+  final bool hidePrices;
+
+  const HouseholdInfo({required this.id, required this.name, required this.createdBy, this.hidePrices = false});
+
+  @override
+  bool operator ==(Object other) =>
+      other is HouseholdInfo &&
+      other.id == id &&
+      other.name == name &&
+      other.createdBy == createdBy &&
+      other.hidePrices == hidePrices;
+
+  @override
+  int get hashCode => Object.hash(id, name, createdBy, hidePrices);
+}
+
+/// A member as other members see them: name, initials, role and the rule labels they chose to share (0014 decision
+/// 3; research/household §3.5). Never reasons, numbers, logs, weight or screening.
+class HouseholdMember {
+  final String uid;
+  final String name;
+  final String initials;
+  final HouseholdRole role;
+  final List<String> labels;
+
+  const HouseholdMember({
+    required this.uid,
+    required this.name,
+    required this.initials,
+    required this.role,
+    this.labels = const [],
+  });
+
+  static HouseholdMember fromFields(String uid, Map<String, Object?> f) => HouseholdMember(
+    uid: uid,
+    name: '${f['name'] ?? ''}',
+    initials: '${f['initials'] ?? ''}',
+    role: f['role'] == 'owner' ? HouseholdRole.owner : HouseholdRole.adult,
+    labels: [for (final l in (f['labels'] as List? ?? const [])) '$l'],
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is HouseholdMember &&
+      other.uid == uid &&
+      other.name == name &&
+      other.initials == initials &&
+      other.role == role &&
+      _sameList(other.labels, labels);
+
+  @override
+  int get hashCode => Object.hash(uid, name, initials, role, Object.hashAll(labels));
+
+  @override
+  String toString() => 'HouseholdMember($uid, $name, ${role.name}, $labels)';
+}
+
+/// How the person presents themself to the household when creating or joining.
+class MemberProfile {
+  /// 1..40 characters.
+  final String name;
+
+  /// 1..3 characters.
+  final String initials;
+
+  /// At most [maxLabels], chosen by the person (research §3.5 R7).
+  final List<String> labels;
+
+  const MemberProfile({required this.name, required this.initials, this.labels = const []});
+
+  static const maxLabels = 12;
+
+  Map<String, Object?> fields() => {
+    'name': _clip(name.trim(), 40),
+    'initials': _clip(initials.trim(), 3),
+    'labels': [for (final l in labels.take(maxLabels)) l],
+  };
+}
+
+/// An invite: the code is the secret (128-bit random), valid until [expiresAt] (7 days).
+class HouseholdInvite {
+  final String code;
+  final String householdId;
+  final String createdBy;
+  final DateTime expiresAt;
+
+  const HouseholdInvite({
+    required this.code,
+    required this.householdId,
+    required this.createdBy,
+    required this.expiresAt,
+  });
+
+  /// The join link under the app's address [appBase] (e.g. `https://example.org/nouri/`): `…/nouri/#/join/{code}`.
+  String link(String appBase) {
+    final base = appBase.contains('#') ? appBase.substring(0, appBase.indexOf('#')) : appBase;
+    return '${base.endsWith('/') ? base : '$base/'}#/join/$code';
+  }
+}
+
+/// An eater card (0014 decisions 1 and 2): food facts only, for under-16s and people who don't use Nouri. It reaches
+/// the household only with the writer's confirmation that the person or their parent agreed (consentBy, consentAt
+/// are written by [HouseholdService.shareEater]).
+class EaterCardData {
+  final String id;
+
+  /// 1..40 characters.
+  final String nickname;
+
+  /// For example "5-9" (1..16 characters).
+  final String ageBand;
+  final List<String> allergies;
+  final List<String> avoid;
+  final bool fasting;
+
+  const EaterCardData({
+    required this.id,
+    required this.nickname,
+    required this.ageBand,
+    this.allergies = const [],
+    this.avoid = const [],
+    this.fasting = false,
+  });
+
+  static EaterCardData fromFields(String id, Map<String, Object?> f) => EaterCardData(
+    id: id,
+    nickname: '${f['nickname'] ?? ''}',
+    ageBand: '${f['ageBand'] ?? ''}',
+    allergies: [for (final a in (f['allergies'] as List? ?? const [])) '$a'],
+    avoid: [for (final a in (f['avoid'] as List? ?? const [])) '$a'],
+    fasting: f['fasting'] == true,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'nickname': nickname,
+    'ageBand': ageBand,
+    'allergies': allergies,
+    'avoid': avoid,
+    'fasting': fasting,
+  };
+
+  static EaterCardData fromJson(Map<String, Object?> json) => fromFields('${json['id']}', json);
+
+  @override
+  bool operator ==(Object other) =>
+      other is EaterCardData &&
+      other.id == id &&
+      other.nickname == nickname &&
+      other.ageBand == ageBand &&
+      _sameList(other.allergies, allergies) &&
+      _sameList(other.avoid, avoid) &&
+      other.fasting == fasting;
+
+  @override
+  int get hashCode => Object.hash(id, nickname, ageBand, Object.hashAll(allergies), Object.hashAll(avoid), fasting);
+}
+
+/// A shared shopping-list item. No who-added or who-ticked field exists (0013 Q11). [deleted] is a tombstone, so a
+/// device that cached the item learns it is gone.
+class SharedListItem {
+  final String id;
+  final String name;
+  final String amount;
+  final String category;
+  final bool ticked;
+
+  /// Pack price in bani, or null.
+  final int? price;
+  final bool deleted;
+
+  const SharedListItem({
+    required this.id,
+    required this.name,
+    this.amount = '',
+    required this.category,
+    this.ticked = false,
+    this.price,
+    this.deleted = false,
+  });
+
+  static SharedListItem fromFields(String id, Map<String, Object?> f) => SharedListItem(
+    id: id,
+    name: '${f['name'] ?? ''}',
+    amount: '${f['amount'] ?? ''}',
+    category: '${f['category'] ?? ''}',
+    ticked: f['ticked'] == true,
+    price: f['price'] is int ? f['price'] as int : null,
+    deleted: f['deleted'] == true,
+  );
+
+  Map<String, Object?> fields() => {
+    'name': _clip(name, 80),
+    'amount': _clip(amount, 40),
+    'category': _clip(category, 40),
+    'ticked': ticked,
+    'price': price,
+    'deleted': deleted,
+  };
+
+  SharedListItem copyWith({bool? ticked, bool? deleted}) => SharedListItem(
+    id: id,
+    name: name,
+    amount: amount,
+    category: category,
+    ticked: ticked ?? this.ticked,
+    price: price,
+    deleted: deleted ?? this.deleted,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is SharedListItem &&
+      other.id == id &&
+      other.name == name &&
+      other.amount == amount &&
+      other.category == category &&
+      other.ticked == ticked &&
+      other.price == price &&
+      other.deleted == deleted;
+
+  @override
+  int get hashCode => Object.hash(id, name, amount, category, ticked, price, deleted);
+
+  @override
+  String toString() => 'SharedListItem($id, $name, ticked: $ticked${deleted ? ', deleted' : ''})';
+}
+
+enum PantryState { have, low, out }
+
+/// A shared pantry item: what the household has, never who used what (0013 Q11).
+class SharedPantryItem {
+  final String id;
+  final String name;
+  final String category;
+  final PantryState state;
+  final bool deleted;
+
+  const SharedPantryItem({
+    required this.id,
+    required this.name,
+    required this.category,
+    this.state = PantryState.have,
+    this.deleted = false,
+  });
+
+  static SharedPantryItem fromFields(String id, Map<String, Object?> f) => SharedPantryItem(
+    id: id,
+    name: '${f['name'] ?? ''}',
+    category: '${f['category'] ?? ''}',
+    state: PantryState.values.asNameMap()[f['state']] ?? PantryState.have,
+    deleted: f['deleted'] == true,
+  );
+
+  Map<String, Object?> fields() => {
+    'name': _clip(name, 80),
+    'category': _clip(category, 40),
+    'state': state.name,
+    'deleted': deleted,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SharedPantryItem &&
+      other.id == id &&
+      other.name == name &&
+      other.category == category &&
+      other.state == state &&
+      other.deleted == deleted;
+
+  @override
+  int get hashCode => Object.hash(id, name, category, state, deleted);
+}
+
+/// The household actions of one signed-in person ([uid]). [HouseholdClient] over Firestore; app tests use
+/// `MemoryHouseholdServer.as(uid)` with the same rules.
+abstract interface class HouseholdService {
+  String get uid;
+
+  /// The household the person belongs to (from `users/{uid}.householdId`), or null. A stale id (removed by the owner,
+  /// or the household is gone) answers null.
+  Future<String?> currentHouseholdId();
+
+  /// Creates a household with the person as owner; returns its id.
+  Future<String> create({required String name, required MemberProfile me});
+
+  Future<HouseholdInfo> household(String hid);
+  Future<List<HouseholdMember>> members(String hid);
+
+  /// A new invite for [hid], valid [validFor] (at most 7 days).
+  Future<HouseholdInvite> invite(String hid, {Duration validFor = inviteLifetime});
+
+  /// The household's open invites (members only).
+  Future<List<HouseholdInvite>> invites(String hid);
+
+  /// Reads an invite by its code; null when it is wrong or expired (the rules answer both alike).
+  Future<HouseholdInvite?> lookupInvite(String code);
+
+  Future<void> revokeInvite(String code);
+
+  /// Joins with [code] after the person's own consent (0014 decision 7): `consentAt` is stamped by the server.
+  /// Returns the household id. Throws [HouseholdException] ([HouseholdErrorKind.inviteInvalid],
+  /// [HouseholdErrorKind.alreadyMember]).
+  Future<String> join(String code, {required MemberProfile me});
+
+  /// Leaves [hid]: deletes the person's member document; nobody is told why (research H6). The last one out
+  /// deletes the household with everything in it.
+  Future<void> leave(String hid);
+
+  /// The owner removes [memberUid] and revokes the household's open invites.
+  Future<void> remove(String hid, String memberUid);
+
+  /// Changes the person's own name, initials and labels (role, joinedAt, consentAt and invite stay).
+  Future<void> updateMe(String hid, MemberProfile me);
+
+  Future<void> setHidePrices(String hid, bool hide);
+
+  Future<List<EaterCardData>> eaters(String hid);
+
+  /// Puts an eater card on the household, confirming (as this person, now) that the person or their parent agreed.
+  Future<void> shareEater(String hid, EaterCardData card);
+  Future<void> unshareEater(String hid, String id);
+
+  /// Every list item, tombstones included.
+  Future<List<SharedListItem>> listItems(String hid);
+  Future<void> putListItem(String hid, SharedListItem item);
+
+  /// Sets the tick of [itemId] to [ticked]: idempotent (ticking twice is ticking once), no name stored.
+  Future<void> setTicked(String hid, String itemId, bool ticked);
+
+  /// Takes [itemId] off the shared list (a tombstone).
+  Future<void> removeListItem(String hid, String itemId);
+
+  Future<List<SharedPantryItem>> pantryItems(String hid);
+  Future<void> putPantryItem(String hid, SharedPantryItem item);
+  Future<void> setPantryState(String hid, String itemId, PantryState state);
+  Future<void> removePantryItem(String hid, String itemId);
+}
+
+/// Seven days (0014; phase 5 spec "Invite … 7-day expiry").
+const inviteLifetime = Duration(days: 7);
+
+/// A new invite code: 128 random bits as RFC 4648 base32, upper case, no padding (26 characters).
+String newInviteCode([Random? random]) {
+  final r = random ?? Random.secure();
+  return base32(Uint8List.fromList(List.generate(16, (_) => r.nextInt(256))));
+}
+
+const _base32Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+/// RFC 4648 base32 without padding.
+String base32(List<int> bytes) {
+  final out = StringBuffer();
+  var buffer = 0;
+  var bits = 0;
+  for (final b in bytes) {
+    buffer = (buffer << 8) | (b & 0xff);
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      out.write(_base32Alphabet[(buffer >> bits) & 31]);
+    }
+    buffer &= (1 << bits) - 1;
+  }
+  if (bits > 0) out.write(_base32Alphabet[(buffer << (5 - bits)) & 31]);
+  return out.toString();
+}
+
+/// An invite code as typed or pasted (spaces, dashes, lower case, a whole link): the 26-character code, or null.
+String? normalizeInviteCode(String input) {
+  var text = input.trim();
+  final join = text.lastIndexOf('/join/');
+  if (join >= 0) text = text.substring(join + 6);
+  final cleaned = text.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+  return RegExp(r'^[A-Z2-7]{26}$').hasMatch(cleaned) ? cleaned : null;
+}
+
+/// The code in groups for reading aloud or typing: `ABCD-EFGH-…`.
+String groupedInviteCode(String code) {
+  final parts = <String>[];
+  for (var i = 0; i < code.length; i += 4) {
+    parts.add(code.substring(i, i + 4 > code.length ? code.length : i + 4));
+  }
+  return parts.join('-');
+}
+
+/// A household id for [uid]: `{uid}_{20 random [A-Za-z0-9]}` (rules: only the creator can create at such an id).
+String newHouseholdId(String uid, [Random? random]) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  final r = random ?? Random.secure();
+  return '${uid}_${List.generate(20, (_) => chars[r.nextInt(chars.length)]).join()}';
+}
+
+/// [HouseholdService] over Firestore, as the person whose id token [client] sends.
+class HouseholdClient implements HouseholdService {
+  final FirestoreClient client;
+  @override
+  final String uid;
+  final Random _random;
+  final DateTime Function() _now;
+
+  HouseholdClient(this.client, {required this.uid, Random? random, DateTime Function()? clock})
+    : _random = random ?? Random.secure(),
+      _now = clock ?? DateTime.now;
+
+  String get _user => 'users/$uid';
+  static String _hh(String hid) => 'households/$hid';
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on FirestoreException catch (e) {
+      throw HouseholdException(switch (e.kind) {
+        FirestoreErrorKind.permissionDenied => HouseholdErrorKind.refused,
+        FirestoreErrorKind.network => HouseholdErrorKind.offline,
+        FirestoreErrorKind.notFound => HouseholdErrorKind.notMember,
+        _ => HouseholdErrorKind.failed,
+      }, e);
+    }
+  }
+
+  /// Sets `users/{uid}.householdId` (creating the account document if needed; rules allow-list this field).
+  Future<void> _setUserHousehold(String? hid) async {
+    final existing = await client.get(_user);
+    if (existing == null && hid == null) return;
+    await client.commit([
+      FirestoreWrite.merge(
+        _user,
+        {'householdId': hid},
+        serverTimestamps: [if (existing == null) 'createdAt'],
+        precondition: Precondition.exists(existing != null),
+      ),
+    ]);
+  }
+
+  @override
+  Future<String?> currentHouseholdId() => _guard(() async {
+    final user = await client.get(_user);
+    final hid = user?.fields['householdId'];
+    if (hid is! String || hid.isEmpty) return null;
+    try {
+      // Reading the household needs membership: a removed member or a deleted household reads as refused or absent.
+      final doc = await client.get(_hh(hid));
+      if (doc == null) return null;
+      return hid;
+    } on FirestoreException catch (e) {
+      if (e.kind == FirestoreErrorKind.permissionDenied) return null;
+      rethrow;
+    }
+  });
+
+  @override
+  Future<String> create({required String name, required MemberProfile me}) => _guard(() async {
+    final hid = newHouseholdId(uid, _random);
+    await client.commit([
+      FirestoreWrite.set(
+        _hh(hid),
+        {'name': _clip(name.trim().isEmpty ? 'Home' : name.trim(), 60), 'createdBy': uid, 'hidePrices': false},
+        serverTimestamps: const ['createdAt'],
+        precondition: const Precondition.exists(false),
+      ),
+      FirestoreWrite.set(
+        '${_hh(hid)}/members/$uid',
+        {...me.fields(), 'role': 'owner'},
+        serverTimestamps: const ['joinedAt', 'consentAt'],
+        precondition: const Precondition.exists(false),
+      ),
+    ]);
+    await _setUserHousehold(hid);
+    return hid;
+  });
+
+  @override
+  Future<HouseholdInfo> household(String hid) => _guard(() async {
+    final doc = await client.get(_hh(hid));
+    if (doc == null) throw const HouseholdException(HouseholdErrorKind.notMember);
+    final f = doc.fields;
+    return HouseholdInfo(
+      id: hid,
+      name: '${f['name'] ?? ''}',
+      createdBy: '${f['createdBy'] ?? ''}',
+      hidePrices: f['hidePrices'] == true,
+    );
+  });
+
+  @override
+  Future<List<HouseholdMember>> members(String hid) => _guard(() async {
+    final docs = await client.listDocuments('${_hh(hid)}/members');
+    final members = [for (final d in docs) HouseholdMember.fromFields(d.id, d.fields)];
+    // Owner first, then by name: a stable order with no ranking in it.
+    members.sort((a, b) => a.role != b.role ? a.role.index - b.role.index : a.name.compareTo(b.name));
+    return members;
+  });
+
+  @override
+  Future<HouseholdInvite> invite(String hid, {Duration validFor = inviteLifetime}) => _guard(() async {
+    final lifetime = validFor > inviteLifetime ? inviteLifetime : validFor;
+    final invite = HouseholdInvite(
+      code: newInviteCode(_random),
+      householdId: hid,
+      createdBy: uid,
+      expiresAt: _now().toUtc().add(lifetime),
+    );
+    await client.commit([
+      FirestoreWrite.set('invites/${invite.code}', {
+        'householdId': hid,
+        'createdBy': uid,
+        'expiresAt': invite.expiresAt,
+      }, precondition: const Precondition.exists(false)),
+    ]);
+    return invite;
+  });
+
+  static HouseholdInvite _inviteOf(FirestoreDocument d) => HouseholdInvite(
+    code: d.id,
+    householdId: '${d.fields['householdId']}',
+    createdBy: '${d.fields['createdBy']}',
+    expiresAt: d.fields['expiresAt'] is DateTime ? d.fields['expiresAt'] as DateTime : DateTime.utc(1970),
+  );
+
+  Future<List<FirestoreDocument>> _inviteDocs(String hid) =>
+      client.runQuery(collection: 'invites', where: FieldFilter('householdId', FilterOp.equal, hid));
+
+  @override
+  Future<List<HouseholdInvite>> invites(String hid) => _guard(() async {
+    final now = _now().toUtc();
+    return [
+      for (final d in await _inviteDocs(hid))
+        if (_inviteOf(d).expiresAt.isAfter(now)) _inviteOf(d),
+    ];
+  });
+
+  @override
+  Future<HouseholdInvite?> lookupInvite(String code) => _guard(() async {
+    final normal = normalizeInviteCode(code);
+    if (normal == null) return null;
+    try {
+      final doc = await client.get('invites/$normal');
+      return doc == null ? null : _inviteOf(doc);
+    } on FirestoreException catch (e) {
+      // An expired invite reads as refused to non-members, like a wrong code (no oracle).
+      if (e.kind == FirestoreErrorKind.permissionDenied) return null;
+      rethrow;
+    }
+  });
+
+  @override
+  Future<void> revokeInvite(String code) => _guard(() async {
+    await client.commit([FirestoreWrite.delete('invites/$code')]);
+  });
+
+  @override
+  Future<String> join(String code, {required MemberProfile me}) => _guard(() async {
+    final invite = await lookupInvite(code);
+    if (invite == null) throw const HouseholdException(HouseholdErrorKind.inviteInvalid);
+    final hid = invite.householdId;
+    try {
+      await client.commit([
+        FirestoreWrite.set(
+          '${_hh(hid)}/members/$uid',
+          {...me.fields(), 'role': 'adult', 'invite': invite.code},
+          serverTimestamps: const ['joinedAt', 'consentAt'],
+          precondition: const Precondition.exists(false),
+        ),
+      ]);
+    } on FirestoreException catch (e) {
+      if (e.kind == FirestoreErrorKind.conflict) throw HouseholdException(HouseholdErrorKind.alreadyMember, e);
+      // Expired between the read and the write, revoked, or its maker left.
+      if (e.kind == FirestoreErrorKind.permissionDenied) throw HouseholdException(HouseholdErrorKind.inviteInvalid, e);
+      rethrow;
+    }
+    await _setUserHousehold(hid);
+    return hid;
+  });
+
+  @override
+  Future<void> leave(String hid) => _guard(() async {
+    final self = '${_hh(hid)}/members/$uid';
+    final List<FirestoreDocument> members;
+    try {
+      members = await client.listDocuments('${_hh(hid)}/members');
+    } on FirestoreException catch (e) {
+      // Already out (removed by the owner): only the account document is left to tidy.
+      if (e.kind != FirestoreErrorKind.permissionDenied) rethrow;
+      await _setUserHousehold(null);
+      return;
+    }
+    final others = members.where((m) => m.path != self).toList();
+    final invites = await _inviteDocs(hid);
+    if (others.isEmpty) {
+      // The last one out: everything under the household first (subcollections outlive their parent), while this
+      // person is still a member and may delete them; then the household and the member document together.
+      final deletes = <FirestoreWrite>[
+        for (final d in invites) FirestoreWrite.delete(d.path),
+        for (final c in const ['list', 'pantry', 'eaters', 'plan'])
+          for (final d in await client.listDocuments('${_hh(hid)}/$c')) FirestoreWrite.delete(d.path),
+      ];
+      await _commitAll(deletes);
+      await client.commit([FirestoreWrite.delete(_hh(hid)), FirestoreWrite.delete(self)]);
+    } else {
+      // This person's own open invites stop working anyway once they leave (rules); remove them too.
+      await _commitAll([
+        for (final d in invites)
+          if (d.fields['createdBy'] == uid) FirestoreWrite.delete(d.path),
+        FirestoreWrite.delete(self),
+      ]);
+    }
+    await _setUserHousehold(null);
+  });
+
+  Future<void> _commitAll(List<FirestoreWrite> writes) async {
+    for (var i = 0; i < writes.length; i += 400) {
+      await client.commit(writes.sublist(i, min(i + 400, writes.length)));
+    }
+  }
+
+  @override
+  Future<void> remove(String hid, String memberUid) => _guard(() async {
+    if (memberUid == uid) return leave(hid);
+    // Revoke every open invite of the household (review of B1): the removed member may hold one made by someone who
+    // is still in, and could otherwise come straight back.
+    final invites = await _inviteDocs(hid);
+    await _commitAll([
+      for (final d in invites) FirestoreWrite.delete(d.path),
+      FirestoreWrite.delete('${_hh(hid)}/members/$memberUid'),
+    ]);
+  });
+
+  @override
+  Future<void> updateMe(String hid, MemberProfile me) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge('${_hh(hid)}/members/$uid', me.fields(), precondition: const Precondition.exists(true)),
+    ]);
+  });
+
+  @override
+  Future<void> setHidePrices(String hid, bool hide) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge(_hh(hid), {'hidePrices': hide}, precondition: const Precondition.exists(true)),
+    ]);
+  });
+
+  @override
+  Future<List<EaterCardData>> eaters(String hid) => _guard(() async {
+    return [for (final d in await client.listDocuments('${_hh(hid)}/eaters')) EaterCardData.fromFields(d.id, d.fields)];
+  });
+
+  @override
+  Future<void> shareEater(String hid, EaterCardData card) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.set(
+        '${_hh(hid)}/eaters/${card.id}',
+        {
+          'nickname': _clip(card.nickname.trim(), 40),
+          'ageBand': _clip(card.ageBand, 16),
+          'allergies': [for (final a in card.allergies.take(30)) a],
+          'avoid': [for (final a in card.avoid.take(30)) a],
+          'fasting': card.fasting,
+          'consentBy': uid,
+        },
+        serverTimestamps: const ['consentAt'],
+      ),
+    ]);
+  });
+
+  @override
+  Future<void> unshareEater(String hid, String id) => _guard(() async {
+    await client.commit([FirestoreWrite.delete('${_hh(hid)}/eaters/$id')]);
+  });
+
+  @override
+  Future<List<SharedListItem>> listItems(String hid) => _guard(() async {
+    return [for (final d in await client.listDocuments('${_hh(hid)}/list')) SharedListItem.fromFields(d.id, d.fields)];
+  });
+
+  @override
+  Future<void> putListItem(String hid, SharedListItem item) => _guard(() async {
+    final fields = item.fields();
+    if (fields['price'] == null) fields.remove('price');
+    await client.commit([
+      FirestoreWrite.set('${_hh(hid)}/list/${item.id}', fields, serverTimestamps: const ['updatedAt']),
+    ]);
+  });
+
+  @override
+  Future<void> setTicked(String hid, String itemId, bool ticked) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge(
+        '${_hh(hid)}/list/$itemId',
+        {'ticked': ticked},
+        serverTimestamps: const ['updatedAt'],
+        precondition: const Precondition.exists(true),
+      ),
+    ]);
+  });
+
+  @override
+  Future<void> removeListItem(String hid, String itemId) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge(
+        '${_hh(hid)}/list/$itemId',
+        {'deleted': true, 'ticked': false},
+        serverTimestamps: const ['updatedAt'],
+        precondition: const Precondition.exists(true),
+      ),
+    ]);
+  });
+
+  @override
+  Future<List<SharedPantryItem>> pantryItems(String hid) => _guard(() async {
+    return [
+      for (final d in await client.listDocuments('${_hh(hid)}/pantry')) SharedPantryItem.fromFields(d.id, d.fields),
+    ];
+  });
+
+  @override
+  Future<void> putPantryItem(String hid, SharedPantryItem item) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.set('${_hh(hid)}/pantry/${item.id}', item.fields(), serverTimestamps: const ['updatedAt']),
+    ]);
+  });
+
+  @override
+  Future<void> setPantryState(String hid, String itemId, PantryState state) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge(
+        '${_hh(hid)}/pantry/$itemId',
+        {'state': state.name},
+        serverTimestamps: const ['updatedAt'],
+        precondition: const Precondition.exists(true),
+      ),
+    ]);
+  });
+
+  @override
+  Future<void> removePantryItem(String hid, String itemId) => _guard(() async {
+    await client.commit([
+      FirestoreWrite.merge(
+        '${_hh(hid)}/pantry/$itemId',
+        {'deleted': true},
+        serverTimestamps: const ['updatedAt'],
+        precondition: const Precondition.exists(true),
+      ),
+    ]);
+  });
+}
+
+String _clip(String s, int max) {
+  final runes = s.runes.toList();
+  return runes.length <= max ? s : String.fromCharCodes(runes.take(max));
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

@@ -6,6 +6,8 @@ export 'src/auth.dart';
 export 'src/config.dart';
 export 'src/engine.dart';
 export 'src/firestore.dart';
+export 'src/household.dart';
+export 'src/memory_household.dart';
 export 'src/memory_remote.dart';
 export 'src/merge.dart';
 export 'src/policy.dart';
