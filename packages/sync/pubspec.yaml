@@ -1,0 +1,16 @@
+name: nouri_sync
+description: >-
+  Nouri's accounts and sync clients: Firebase Auth and Firestore over their public REST APIs, in pure Dart
+  (phase 5 spec, docs/phases/phase-5-sync.md; decision 0009). No Flutter imports.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  http: ^1.2.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

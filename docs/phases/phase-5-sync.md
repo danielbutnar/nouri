@@ -82,6 +82,14 @@ Own module `workers/push/` (phase 4 owns the model Worker; this is a separate Wo
 ## Slices and reviews
 (filled in as they finish)
 
+### A1: `packages/sync` REST clients (built 2026-12-16)
+`FirebaseConfig` (off/emulator/live; unknown mode or a live build missing project or key falls back to off), `AuthClient` (Identity Toolkit + Secure Token REST), `FirestoreClient` (REST v1) with typed errors. Emulators: `tool/firebase/emulators.sh [start|test|exec CMD]` with `firebase/firebase.json` (auth 9099, Firestore 8080, rules `firebase/firestore.rules` from lane B). No deviation from the spec. Facts the next slices must build on, found against the emulators:
+- **`updateTime` is kept as the server's exact string** (`FirestoreDocument.updateTime`, `Precondition.updateTime(String)`): a `DateTime` rounds to milliseconds on the web, and an `updateTime` precondition must match to the nanosecond.
+- **Account deleted elsewhere:** a live project answers a refresh with `USER_NOT_FOUND` (`accountGone`); the Auth emulator answers `INVALID_REFRESH_TOKEN` (`sessionExpired`). Both clear the session. The sync engine treats both as "signed out here"; only `accountGone` proves the account is gone, so in the emulator build the "account deleted" message needs another signal (e.g. a failed sign-in) or must accept `sessionExpired`.
+- The emulators do not enforce recent login for deletion and accept expired or malformed-but-decodable id tokens; a malformed token is `400 invalid jwt` (`invalid`) there, `401` (`unauthenticated`) live. Those paths are unit-tested with mocks only.
+- The Auth emulator reveals unknown emails on password reset (`EMAIL_NOT_FOUND` → `wrongCredentials`); a live project with email enumeration protection answers success. The app must word both the same ("if an account exists, we sent an email").
+- Google in the emulator: `AuthClient.fakeGoogleIdToken(email:, sub:)` makes an unsigned token the emulator accepts (same `sub` → same account).
+
 ## Shared files touched
 (filled in at the end)
 

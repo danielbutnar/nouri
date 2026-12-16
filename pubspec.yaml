@@ -8,6 +8,7 @@ environment:
 workspace:
   - app
   - packages/engine
+  - packages/sync
 
 dev_dependencies:
   lints: ^6.0.0

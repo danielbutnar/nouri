@@ -1,0 +1,6 @@
+# Tests tagged `emulator` talk to the Firebase Local Emulator Suite (project demo-nouri).
+# They skip themselves with a message when the emulators are not reachable, so a plain
+# `dart test` passes anywhere. Run them for real with tool/firebase/emulators.sh test.
+tags:
+  emulator:
+    timeout: 2x

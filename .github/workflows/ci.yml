@@ -21,7 +21,7 @@ jobs:
         run: flutter pub get
 
       - name: Format
-        run: dart format --set-exit-if-changed app/lib app/test packages/engine
+        run: dart format --set-exit-if-changed app/lib app/test packages/engine packages/sync
 
       - name: Analyze
         run: flutter analyze --fatal-infos
@@ -34,6 +34,15 @@ jobs:
       - name: Engine tests
         run: dart test
         working-directory: packages/engine
+
+      - name: Analyze sync
+        run: dart analyze --fatal-infos
+        working-directory: packages/sync
+
+      # Unit tests; the emulator-tagged tests skip here (no emulators in CI yet).
+      - name: Sync tests
+        run: dart test
+        working-directory: packages/sync
 
       - name: App tests (widgets and goldens)
         run: flutter test
