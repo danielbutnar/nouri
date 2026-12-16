@@ -25,8 +25,6 @@ How a person's profile, logs and the knowledge become targets, suggestions, warn
 
 *Review note (2026-12-16):* the output filter, the red-flag method and release gate, the portion contract and the explicit date/time inputs above were added from the audit (knowledge-engine.md 0005 fixes 1–4) to make part 1's accepted rules enforceable. They specify *how*, not *whether*, but Daniel has not confirmed them yet.
 
-*Review note (2026-12-16):* the output filter, the red-flag method and release gate, the portion contract and the explicit date/time inputs above were added from the audit (knowledge-engine.md 0005 fixes 1–4) to make part 1's accepted rules enforceable. They specify *how*, not *whether*, but Daniel has not confirmed them yet.
-
 **Why:** the behaviour-change goals (0012) are expected to benefit from natural conversation (research grade B short-term, C long-term; whether it beats fixed templates is itself to be tested, research/behaviour/05 MRT; wording corrected 2026-12-16 from "need ... that fixed rules can't provide"). Medical safety needs numbers and warnings that are exact, sourced and testable, which a model alone can't guarantee.
 
 ### Premises (part 1)
