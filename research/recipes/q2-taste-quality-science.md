@@ -182,3 +182,39 @@ No study measures this directly; the figures are reasoned from sections 1-3, not
 
 ## Check log
 - 2026-12-16: PubMed metadata/abstracts checked for all A-graded papers; burger paper full text read (methods, selection rule, chef-written steps, n = 101, scores). arXiv, T&F, USU, ACL Anthology, Semantic Scholar, OpenAlex blocked (proxy 403/DNS), so the arXiv rows stay B. No personal data was sent in any query.
+
+## Verification (independent adversarial check, 2026-12-16)
+
+Method: re-opened every grade-A source through PubMed (metadata/abstracts for all; **full text** for Tac 2026 npj Sci Food, Torrico 2025, Hayabuchi 2020); re-searched the key B/C claims; re-did all arithmetic; compared licence statements with file A and README. arxiv.org, ar5iv, and americastestkitchen.com were blocked here too (DNS outside the session's allowed network), so arXiv and ATK items stay at excerpt level. No personal data was sent in any query.
+
+**Checked and correct**
+- Tac, Gardner, Kuhl 2026 ([doi:10.1038/s41538-026-00953-x](https://doi.org/10.1038/s41538-026-00953-x), PMID 42362594): diffusion model, 2,216 Food.com burgers, 146 ingredients, 1M samples, executive chef wrote the protocols, n = 101 blind restaurant tasting, 7-point scale; overall 5.7 vs 5.3 (Delicious 2), flavour 5.8 vs 5.4; mushroom 4.8; nutritious bean burger 3.8 vs 5.3, bland 43% (Big Mac 21%), dry 51%, grainy 42%; "we propose to use popularity as a proxy for palatability"; the "cannot guarantee reproducibility" quote; no multiple-comparison correction; SDS definition (present/absent or quantity ratio ≥ 2). All match the full text. Extra caveat not in the file: within-subject ratings were compared with unpaired Welch t-tests, and there was no a priori power calculation.
+- Tac, Koosis, Kuhl 2026 ([doi:10.3390/foods15112026](https://doi.org/10.3390/foods15112026), PMID 42279812): the 0.28 quote and "dry, brittle, and crumbly" match the abstract.
+- Torrico 2025 ([doi:10.3390/foods14030464](https://doi.org/10.3390/foods14030464)): ChatGPT 3.5, 15 formulas, 8.5-9.5 range, both quotes match.
+- Walker & Dando 2023 ([doi:10.3390/foods12102063](https://doi.org/10.3390/foods12102063)): 18% cut scored higher in liking. Lee 2015 ([doi:10.1111/1750-3841.13098](https://doi.org/10.1111/1750-3841.13098)): below the consumer rejection threshold, KCl alone did not recover acceptability. Drake 2011 ([doi:10.3168/jds.2010-3509](https://doi.org/10.3168/jds.2010-3509)): reductions under 20% noticed. Zhang 2024 ([doi:10.1002/jsfa.13438](https://doi.org/10.1002/jsfa.13438)): oil raises saltiness in bone broth (0.36% NaCl + 2.29% oil = 20% cut with better acceptability).
+- Ahn 2011, Jain 2015, Spence 2020: abstracts match. Spence's exact wording: "the now-discredited food-pairing hypothesis" and "an ultimately unsuccessful attempt to predict matches based on perceived similarity".
+- Hanley & Lippman-Hand, JAMA 1983;249(13):1743-5 (PMID 6827763) exists with that title. Rule-of-three numbers (30 → ≤ 10%, 100 → ≤ 3%) and n ≈ 138 for ±5% around 10% are correct.
+- Cost arithmetic: 15,000 × 3 × (3k in + 1k out) = 135M in + 45M out → $1,440 on Opus 5.5 ($4/$20), $720 on Sonnet 5.5 ($2/$10), half that with batch. Prices match the claude-api skill table (cached 2026-11-03).
+- Szymanski et al. 68% / 64% re-confirmed by a second search excerpt. ATK's 80% "make again" threshold re-confirmed by several ATK page excerpts. Teng et al.: abstract excerpt confirms accuracy .792 and 84% from networks. A blog repost by Adamic describes predicting "given a pair of related recipes, which one will be better rated", which supports the pairwise reading, but the link to 0.792 is still not confirmed.
+- Licence position: consistent with file A and README (nothing research-only, NC or scraped in the repo; 0010 confirms the repo is public). 0002's private-first relief is correctly said not to apply to anything committed to a public repo.
+
+**Fixed in place**
+1. Hayabuchi 2020: the file presented it as a soup trial. The full text shows **NaCl in distilled water**, 88% women, MSG supplied by Ajinomoto with Ajinomoto co-authors, and without MSG 0.6% was preferred over 0.9% and 0.3%. Row rewritten. The band itself is still reasonable: the paper cites soup optima of 0.7-0.85% NaCl.
+2. Brownie study: "mealworm flour" changed to the paper's "worm meal". Added that the formula with citric acid replacing all the sugar scored 9.5, the strongest evidence for the positivity bias. Noted that the scores were given to ChatGPT's own description.
+3. Dietitian inter-rater ~75%: the source is an AI-generated review site, not the paper. Now marked unverified in the Summary and in §3.4.
+4. Summary 3: "ATK's make-again practice" was listed as evidence for typicality, which it is not. The claim is softened to "a proxy with thin direct evidence".
+5. Row 2.6: "outside their terms" was asserted for Food.com, but file A lists its licence as not verified / "Doubtful". The row now quotes RecipeNLG and Recipe1M scope exactly and marks Food.com as unverified.
+6. Variant arithmetic: 300-500 bases × ≤ 10 variants (Stage 3 cap) is 3,000-5,000, not "up to ~10k". The text now says what reaching 10-15k actually needs.
+7. Salt-reduction row: added Drake's finding that cuts under 20% are noticed, so compensation is required, not optional.
+8. Hu/Pavlou/Zhang: the MISQ 2017 paper is a separate paper with a different title. Citation split.
+9. Added the Haiku 5.5 cost point and that it does not satisfy the "different family" judge rule.
+
+**Still unverified (unchanged or newly flagged)**
+- All arXiv-only numbers (DishCOVER 82%/4.326, PoLL "7×", Culinary Class Wars, Artificial Hivemind, Sous Chefs 62.5%, "Losses that Cook" 24.0%→7.8%, 2608.07243), Califano 2024, Kraus 2025, EPJ Data Sci 2018, Chef Watson items: excerpts only; hosts blocked.
+- ATK "tens of thousands" testers and the "$10,000 / 40 versions" figure: ATK excerpts only.
+- USDA FSIS temperatures (values match the well-known chart but the page was not fetched); FSA kidney-bean guidance; King Arthur, Ruhlman, mămăligă ratios; ASTM E2943-15 scope.
+- All quality-rate estimates in §4 remain the author's judgement (C). No study measures failure rates of LLM-written recipes when actually cooked.
+
+**Do the recommendations follow from the evidence?** Mostly yes. "LLM judges as defect detectors, not tasters" follows directly from Torrico and the judge-bias literature. "Cook-testing is the only taste measure" follows from the absence of any cooked-LLM-recipe study. "Anchor to typical dishes" rests on a single dish type (burgers), where popularity was an *assumed* proxy. That is reasonable but weakly evidenced, and the file now says so. The 10-15k target cannot be met with tested quality under the file's own cap without more bases or more variants per base; the file now states this plainly. All paid items (other-vendor judges, a paid cook) are correctly left for Daniel's approval, with no sign-up.
+
+**Verdict: sound-after-fixes.**
