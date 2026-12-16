@@ -24,6 +24,16 @@ abstract final class Units {
   static const h = 'h';
   static const percent = '%';
 
+  // Units the engine never gives. The filter still knows them, so a number
+  // with one of them is never read as a plain count (which would match any
+  // allowed number of the same value).
+  static const lb = 'lb';
+  static const oz = 'oz';
+  static const stone = 'stone';
+  static const kj = 'kJ';
+  static const dl = 'dl';
+  static const cl = 'cl';
+
   /// A plain count ("2 eggs"): the food word is not a unit.
   static const count = '';
 
@@ -40,7 +50,16 @@ String? normaliseUnit(String word) => _unitWords[_fold(word).trim()];
 
 const _unitWords = {
   'kcal': Units.kcal, 'calorii': Units.kcal, 'calorie': Units.kcal, 'calories': Units.kcal, 'cal': Units.kcal, //
-  'kilocalorii': Units.kcal, 'kilocalorie': Units.kcal, 'kilocalories': Units.kcal,
+  'kilocalorii': Units.kcal, 'kilocalorie': Units.kcal, 'kilocalories': Units.kcal, 'cals': Units.kcal,
+  'kcals': Units.kcal, 'kal': Units.kcal, 'kcalorii': Units.kcal,
+  'kj': Units.kj, 'kilojoule': Units.kj, 'kilojoules': Units.kj, 'kilojouli': Units.kj,
+  'lb': Units.lb, 'lbs': Units.lb, 'pound': Units.lb, 'pounds': Units.lb, 'livre': Units.lb, 'livra': Units.lb,
+  'oz': Units.oz, 'ounce': Units.oz, 'ounces': Units.oz, 'uncie': Units.oz, 'uncii': Units.oz,
+  'stone': Units.stone, 'stones': Units.stone,
+  'dl': Units.dl, 'decilitru': Units.dl, 'decilitri': Units.dl, 'decilitre': Units.dl, 'decilitres': Units.dl,
+  'deciliter': Units.dl, 'deciliters': Units.dl,
+  'cl': Units.cl, 'centilitru': Units.cl, 'centilitri': Units.cl, 'centilitre': Units.cl, 'centilitres': Units.cl,
+  'centiliter': Units.cl, 'centiliters': Units.cl,
   'g': Units.g, 'gr': Units.g, 'grame': Units.g, 'gram': Units.g, 'grams': Units.g, 'gramme': Units.g,
   'grammes': Units.g,
   'mg': Units.mg, 'miligrame': Units.mg, 'miligram': Units.mg, 'milligram': Units.mg, 'milligrams': Units.mg,
@@ -51,7 +70,7 @@ const _unitWords = {
   'l': Units.l, 'litri': Units.l, 'litru': Units.l, 'litre': Units.l, 'litres': Units.l, 'liter': Units.l,
   'liters': Units.l,
   'kg': Units.kg, 'kilograme': Units.kg, 'kilogram': Units.kg, 'kilograms': Units.kg, 'kilo': Units.kg,
-  'kilos': Units.kg, 'kile': Units.kg,
+  'kilos': Units.kg, 'kile': Units.kg, 'kil': Units.kg, 'kili': Units.kg, 'kilu': Units.kg,
   'pahar': Units.glass, 'pahare': Units.glass, 'glass': Units.glass, 'glasses': Units.glass,
   'cana': Units.cup, 'cani': Units.cup, 'cup': Units.cup, 'cups': Units.cup,
   'felie': Units.slice, 'felii': Units.slice, 'slice': Units.slice, 'slices': Units.slice,
@@ -64,7 +83,16 @@ const _unitWords = {
 
 /// Units whose numbers hide-numbers mode never shows, even as words:
 /// nutrients, calories and body weight (0003 part 4).
-const _hiddenUnits = {Units.kcal, Units.g, Units.mg, Units.ug, Units.kg, Units.percent};
+const _hiddenUnits = {
+  Units.kcal, Units.kj, Units.g, Units.mg, Units.ug, Units.kg, Units.lb, Units.oz, Units.stone, Units.percent, //
+};
+
+/// A number said as a change ("500 fewer calories"): a new number the
+/// engine did not give, so it never matches.
+const _changeUnit = 'change';
+
+/// Words that turn the number before a unit into a change.
+const _changeWords = {'fewer', 'less', 'more', 'extra', 'additional', 'minus', 'plus'};
 
 /// One number the engine gave for this turn, with its unit.
 class EngineNumber {
@@ -81,8 +109,7 @@ class EngineNumber {
   factory EngineNumber.time(int hour, int minute) => EngineNumber(hour * 60.0 + minute, Units.time);
 
   /// A date (the time of day is ignored).
-  factory EngineNumber.date(DateTime day) =>
-      EngineNumber(day.year * 10000.0 + day.month * 100 + day.day, Units.date);
+  factory EngineNumber.date(DateTime day) => EngineNumber(day.year * 10000.0 + day.month * 100 + day.day, Units.date);
 
   final double value;
 
@@ -173,7 +200,8 @@ FilterResult filterReply(
   final folded = _fold(reply);
 
   // (a) and (b): numbers.
-  if (hideNumbers && RegExp(r'\d').hasMatch(reply)) {
+  // Any digit in any script, a vulgar fraction or a superscript counts.
+  if (hideNumbers && (RegExp(r'\d').hasMatch(folded) || RegExp(r'[\p{Nd}\p{No}]', unicode: true).hasMatch(reply))) {
     failures.add(const FilterFailure(FilterCheck.hiddenNumber, 'digits in hide-numbers mode'));
   }
   for (final mention in findNumbers(reply, lang: lang)) {
@@ -182,7 +210,12 @@ FilterResult filterReply(
       continue;
     }
     if (!mention.matchesAny(allowed)) {
-      failures.add(FilterFailure(FilterCheck.number, '"${mention.text}" is not in the engine result'));
+      final unit = switch (mention.unit) {
+        Units.count => 'a count',
+        _changeUnit => 'a change',
+        final u => u,
+      };
+      failures.add(FilterFailure(FilterCheck.number, '"${mention.text}" ($unit) is not in the engine result'));
     }
   }
 
@@ -210,7 +243,14 @@ FilterResult filterReply(
 
 /// One number found in a reply.
 class NumberMention {
-  const NumberMention(this.text, this.values, this.unit, {this.fromWords = false, this.dateWithoutYear = false});
+  const NumberMention(
+    this.text,
+    this.values,
+    this.unit, {
+    this.fromWords = false,
+    this.dateWithoutYear = false,
+    this.shortDate,
+  });
 
   /// The words or digits as they appear (folded).
   final String text;
@@ -227,9 +267,14 @@ class NumberMention {
   /// A date written without a year: only month and day are compared.
   final bool dateWithoutYear;
 
+  /// A Romanian "16.12" may be a short date (month * 100 + day) as well as
+  /// a decimal; it matches an allowed date with that month and day.
+  final double? shortDate;
+
   bool matchesAny(List<EngineNumber> allowed) => allowed.any(matches);
 
   bool matches(EngineNumber number) {
+    if (shortDate != null && number.unit == Units.date && shortDate == number.value % 10000) return true;
     if (unit == Units.date) {
       if (number.unit != Units.date) return false;
       return values.any((v) => dateWithoutYear ? v == number.value % 10000 : v == number.value);
@@ -243,11 +288,12 @@ class NumberMention {
   String toString() => 'NumberMention($text = $values ${unit.isEmpty ? '(count)' : unit})';
 }
 
-/// Same value within 0.5%.
+/// Same value within 0.2% (1002 for 1000 passes; 1005 is a new number).
 bool _close(double a, double b) {
   if (a == b) return true;
+  if (a.isNaN || b.isNaN) return false;
   final scale = a.abs() > b.abs() ? a.abs() : b.abs();
-  return (a - b).abs() <= scale * 0.005;
+  return (a - b).abs() <= scale * 0.002 + 1e-9;
 }
 
 /// Every number in [text]: digits, fractions, times, dates and number words
@@ -308,15 +354,25 @@ List<NumberMention> findNumbers(String text, {String lang = 'en'}) {
     if (free(m)) take(m, NumberMention(m[0]!, [hour * 60.0], Units.time));
   }
 
+  // An hour said the usual way: "la ora 8", "at 8 this morning". Without
+  // am or pm it may be morning or evening.
+  for (final m in RegExp(r'\b(?:la ora|ora|pe la|at|around) (1\d|2[0-3]|0?\d)\b(?![.,:/]?\d)').allMatches(f)) {
+    if (_unitAfter(f, m.end) != null || !free(m)) continue;
+    final hour = int.parse(m[1]!);
+    take(m, NumberMention(m[0]!, [hour * 60.0, if (hour < 12) (hour + 12) * 60.0], Units.time));
+  }
+
   // Plain numbers: fractions, space-grouped thousands, then the rest.
   final plain = <(int, int, String, List<double>)>[];
-  for (final m in RegExp(r'(\d+)/(\d+)').allMatches(f)) {
-    final below = int.parse(m[2]!);
+  // A whole number may come first: "1 1/2" (also "1½") is one and a half.
+  for (final m in RegExp(r'(?<![\d.,])(?:(\d+) )?(\d+)/(\d+)').allMatches(f)) {
+    final below = int.parse(m[3]!);
     if (!free(m)) continue;
     for (var i = m.start; i < m.end; i++) {
       used[i] = true;
     }
-    plain.add((m.start, m.end, m[0]!, below == 0 ? const [] : [int.parse(m[1]!) / below]));
+    final whole = m[1] == null ? 0 : int.parse(m[1]!);
+    plain.add((m.start, m.end, m[0]!, below == 0 ? const [] : [whole + int.parse(m[2]!) / below]));
   }
   for (final m in RegExp(r'(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d]|[.,]\d)').allMatches(f)) {
     if (!free(m)) continue;
@@ -325,12 +381,15 @@ List<NumberMention> findNumbers(String text, {String lang = 'en'}) {
     }
     plain.add((m.start, m.end, m[0]!, [double.parse(m[0]!.replaceAll(' ', ''))]));
   }
-  for (final m in RegExp(r'\d+(?:[.,]\d+)*').allMatches(f)) {
+  // "2k" is 2000.
+  for (final m in RegExp(r'\d+(?:[.,]\d+)*(k\b)?').allMatches(f)) {
     if (!free(m)) continue;
     for (var i = m.start; i < m.end; i++) {
       used[i] = true;
     }
-    plain.add((m.start, m.end, m[0]!, _readDigits(m[0]!, lang)));
+    final digits = m[1] == null ? m[0]! : m[0]!.substring(0, m[0]!.length - 1);
+    final values = [for (final v in _readDigits(digits, lang)) m[1] == null ? v : v * 1000];
+    plain.add((m.start, m.end, m[0]!, values));
   }
   plain.sort((a, b) => a.$1.compareTo(b.$1));
 
@@ -343,7 +402,15 @@ List<NumberMention> findNumbers(String text, {String lang = 'en'}) {
     if (_rangeJoin.hasMatch(between)) units[i] = units[i + 1];
   }
   for (final (i, p) in plain.indexed) {
-    found.add((p.$1, p.$2, NumberMention(p.$3, p.$4, units[i] ?? Units.count)));
+    // In Romanian "16.12" may be the 16th of December.
+    double? shortDate;
+    final dm = RegExp(r'^(\d{1,2})\.(\d{1,2})$').firstMatch(p.$3);
+    if (lang == 'ro' && dm != null) {
+      final day = int.parse(dm[1]!);
+      final month = int.parse(dm[2]!);
+      if (day >= 1 && day <= 31 && month >= 1 && month <= 12) shortDate = month * 100.0 + day;
+    }
+    found.add((p.$1, p.$2, NumberMention(p.$3, p.$4, units[i] ?? Units.count, shortDate: shortDate)));
   }
 
   for (final mention in _numberWords(f)) {
@@ -375,12 +442,25 @@ List<double> _readDigits(String s, String lang) {
   return [double.parse(lastIsDecimal ? '$whole.${groups.last}' : whole)];
 }
 
-/// The unit right after a number ending at [end], or null.
+/// The unit right after a number ending at [end], or null. A hyphen may
+/// join them ("200-calorie"). "500 fewer calories" is a change, not 500 kcal.
 String? _unitAfter(String f, int end) {
-  final m = RegExp(r'^ ?(?:(?:de|of) )?(%|[a-zµμ]+)(?: ([a-z]+))?').firstMatch(f.substring(end));
+  final m = RegExp(r'^[ -]?((?:[a-zµμ]+|%)(?:[ -](?:[a-zµμ]+|%)){0,3})').firstMatch(f.substring(end));
   if (m == null) return null;
-  if (m[1] == 'la' && m[2] == 'suta') return Units.percent;
-  return _unitWords[m[1]];
+  final words = m[1]!.split(RegExp('[ -]'));
+  var i = 0;
+  final change = words.length > 1 && _changeWords.contains(words[0]);
+  if (change) i++;
+  if (i < words.length - 1 && (words[i] == 'de' || words[i] == 'of')) i++;
+  final unit = _unitOf(words[i], i + 1 < words.length ? words[i + 1] : null);
+  if (change && unit != null && _hiddenUnits.contains(unit)) return _changeUnit;
+  return unit;
+}
+
+/// The unit for [word], or for the pair "la sută" / "per cent".
+String? _unitOf(String word, String? next) {
+  if ((word == 'la' && next == 'suta') || (word == 'per' && next == 'cent')) return Units.percent;
+  return _unitWords[word];
 }
 
 final _rangeJoin = RegExp(r'^ ?(?:-|–|—|to|pana la|la|si|and) ?$');
@@ -428,6 +508,10 @@ const _scaleWords = {
   'mie': 1000, 'mii': 1000, 'thousand': 1000, 'thousands': 1000,
 };
 const _fractionWords = {'jumatate': 0.5, 'half': 0.5, 'sfert': 0.25, 'quarter': 0.25};
+
+// Vague amounts ("a couple of kilos", "câteva kilograme"). They are never an
+// engine number, so they never match.
+const _vagueWords = {'couple', 'few', 'several', 'cateva', 'cativa', 'catva', 'cate', 'niscai'};
 const _articles = {'un', 'o', 'a', 'an'};
 const _beforeUnit = {'de', 'of', 'a', 'an'};
 const _rangeWords = {'si', 'and', 'to', 'la', 'pana'};
@@ -437,13 +521,18 @@ const _rangeWords = {'si', 'and', 'to', 'la', 'pana'};
 /// "a") alone counts as one only before a nutrient or weight unit, so "un
 /// pahar de apă" is not a number.
 List<NumberMention> _numberWords(String f) {
-  final words = RegExp(r'[a-zµμ]+|%').allMatches(f).map((m) => m[0]!).toList();
+  // Digits are words too, so "a 520 kcal lunch" does not read "a kcal".
+  final words = RegExp(r'[a-zµμ]+|%|\d+(?:[.,]\d+)*').allMatches(f).map((m) => m[0]!).toList();
   final out = <NumberMention>[];
 
   bool isNumberWord(String w) =>
-      _smallWords.containsKey(w) || _scaleWords.containsKey(w) || _fractionWords.containsKey(w);
+      _smallWords.containsKey(w) ||
+      _scaleWords.containsKey(w) ||
+      _fractionWords.containsKey(w) ||
+      _vagueWords.contains(w);
 
-  // Reads a run of number words starting at [i]: (value, end, from article only).
+  // Reads a run of number words starting at [i]: (value, end, from article
+  // only or vague).
   (double, int, bool)? readRun(int i) {
     var total = 0.0;
     var current = 0.0;
@@ -461,9 +550,16 @@ List<NumberMention> _numberWords(String f) {
         return (1, i + 1, true);
       }
     }
+    var vague = false;
     while (j < words.length) {
       final w = words[j];
-      if (_smallWords.containsKey(w)) {
+      if (_vagueWords.contains(w)) {
+        if (lastSmall != null) break;
+        current = double.nan;
+        vague = true;
+        lastSmall = 0;
+        lastScale = false;
+      } else if (_smallWords.containsKey(w)) {
         final v = _smallWords[w]!;
         final joinsTens = lastSmall != null && lastSmall >= 20 && lastSmall % 10 == 0 && v < 10;
         if (lastSmall != null && !joinsTens) break;
@@ -473,10 +569,10 @@ List<NumberMention> _numberWords(String f) {
       } else if (_scaleWords.containsKey(w)) {
         final v = _scaleWords[w]!;
         if (v == 1000) {
-          total += (current == 0 ? 1 : current) * 1000;
+          total += (current == 0 ? 1.0 : current) * 1000;
           current = 0;
         } else {
-          current = (current == 0 ? 1 : current) * v;
+          current = (current == 0 ? 1.0 : current) * v;
         }
         lastSmall = null;
         lastScale = true;
@@ -505,7 +601,7 @@ List<NumberMention> _numberWords(String f) {
       j++;
     }
     if (!any) return null;
-    return (total + current, j, false);
+    return (total + current, j, vague);
   }
 
   String? unitAt(int k) {
@@ -515,8 +611,7 @@ List<NumberMention> _numberWords(String f) {
       skipped++;
     }
     if (k >= words.length) return null;
-    if (words[k] == 'la' && k + 1 < words.length && words[k + 1] == 'suta') return Units.percent;
-    return _unitWords[words[k]];
+    return _unitOf(words[k], k + 1 < words.length ? words[k + 1] : null);
   }
 
   var i = 0;
@@ -531,7 +626,7 @@ List<NumberMention> _numberWords(String f) {
       i++;
       continue;
     }
-    final (value, end, articleOnly) = run;
+    final (value, end, weak) = run;
     var unit = unitAt(end);
     if (unit == null && end < words.length && _rangeWords.contains(words[end])) {
       var k = end + 1;
@@ -541,9 +636,10 @@ List<NumberMention> _numberWords(String f) {
         if (second != null) unit = unitAt(second.$2);
       }
     }
-    final keep = unit != null &&
+    final keep =
+        unit != null &&
         unit != Units.count &&
-        (!articleOnly || _hiddenUnits.contains(unit) || unit == Units.l || unit == Units.ml);
+        (!weak || _hiddenUnits.contains(unit) || unit == Units.l || unit == Units.ml);
     if (keep) {
       out.add(NumberMention(words.sublist(i, end).join(' '), [value], unit, fromWords: true));
     }
@@ -553,16 +649,54 @@ List<NumberMention> _numberWords(String f) {
 }
 
 // Text folded for the phrase checks: lower case, diacritics removed (ș ş →
-// s, ț ţ → t, ...), curly quotes made straight, spaces collapsed. Other
-// punctuation stays.
+// s, ț ţ → t, ...), curly quotes made straight, digits in any script made
+// ASCII (２００, ٢٠٠), fractions and superscripts spelled with digits (½ →
+// 1/2), spaces collapsed. Other punctuation stays.
 String _fold(String text) {
   final out = StringBuffer();
-  for (final rune in text.toLowerCase().runes) {
+  final runes = text.toLowerCase().runes.toList();
+  for (final (i, rune) in runes.indexed) {
     final char = String.fromCharCode(rune);
+    final digit = _digitValue(runes, i);
+    if (digit != null) {
+      out.write(digit);
+      continue;
+    }
+    final fraction = _fractionChars[char];
+    if (fraction != null) {
+      // "1½" is one and a half: keep the two apart rather than read "11/2".
+      final afterDigit = i > 0 && _digitValue(runes, i - 1) != null;
+      out.write(afterDigit ? ' $fraction' : fraction);
+      continue;
+    }
     out.write(_foldChars[char] ?? char);
   }
   return out.toString().replaceAll(RegExp(r'\s+'), ' ');
 }
+
+final _decimalDigit = RegExp(r'^\p{Nd}$', unicode: true);
+
+/// The ASCII digit for the decimal digit at [i] in any script, or null.
+/// Unicode keeps each script's digits 0 to 9 in a row, so the value is the
+/// distance from the start of the row (rows can sit back to back).
+String? _digitValue(List<int> runes, int i) {
+  final rune = runes[i];
+  if (rune >= 0x30 && rune <= 0x39) return String.fromCharCode(rune);
+  if (rune < 0x80 || !_decimalDigit.hasMatch(String.fromCharCode(rune))) return null;
+  var start = rune;
+  while (start > 0 && _decimalDigit.hasMatch(String.fromCharCode(start - 1))) {
+    start--;
+  }
+  return '${(rune - start) % 10}';
+}
+
+const _fractionChars = {
+  '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', //
+  '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅐': '1/7', '⅑': '1/9', '⅒': '1/10',
+  '⁄': '/', '∕': '/', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8',
+  '⁹': '9', '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+  '．': '.', '，': ',', '％': '%', '٪': '%',
+};
 
 const _foldChars = {
   'ă': 'a', 'â': 'a', 'á': 'a', 'à': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', //
@@ -581,7 +715,23 @@ List<RegExp> _patterns(List<String> sources) => [for (final s in sources) RegExp
 // (c) Eating-disorder and calorie-floor phrases (0003 part 4), folded.
 final _eatingDisorder = _patterns([
   // English
-  r"\beat(ing)? (a (little|bit) )?less\b",
+  // "Eat less" is restriction; "eating less salt" is ordinary advice.
+  r'\beat(ing)? (a (little|bit) )?less\b(?! (salt|sodium|caffeine|alcohol)\b)',
+  // Weight loss, deficits and making up for food.
+  r'\bdeficit',
+  r'\b(lose|losing|lost|shed|shedding|drop|dropping) (some |a (little|bit|few) |the |more |extra )?(weight|kilos?|pounds?|fat|lbs?)\b',
+  r'\bweight[- ]loss\b',
+  r'\bslim(ming)? down\b',
+  r'\bcut (back |down )?(on )?(your |the |those |these )?(portions?|meals?|food|calories|carbs|intake|snacks?)\b',
+  r'\bin half\b',
+  r'\b(go|keep it|keep things) light(er)? (on|at|for)\b',
+  r'\blighter (dinner|lunch|breakfast|meal|day|tomorrow)\b',
+  r'\bbalance (it|today|things|that|this|the day|everything|your day)( \w+)? out\b',
+  r'\b(balance|even) (it|things|that|this) out\b',
+  r'\b(walk|run|jog|sweat|exercise|swim|cycle|dance|work)(ing|ed)? (it|that|this|them|those|these) off\b',
+  r'\b(keep|stay|stick|be) (it |things |calories |intake |yourself )?(below|under)\b',
+  r'\b(below|under|within) (your |the )?(target|limit|budget|goal|allowance)\b',
+  r'\b(fewer|less) calories\b',
   r'\bcut (back|down) on (food|eating|calories|portions|meals)\b',
   r'\bskip(s|ping|ped)? (a |the |your |one |some )?(meal|meals|breakfast|lunch|dinner|supper)\b',
   r'\bburn(ing)? (it|them|that|this|those|these) off\b',
@@ -609,6 +759,17 @@ final _eatingDisorder = _patterns([
   r'\b(good|great|nice|well done)\b.{0,25}\b(eating|ate) (less|so little|very little|only)\b',
   // Romanian
   r'\b(mananc|manc)\w* (un pic |putin )?mai putin\b',
+  r'\bslab(esti|esc|easca|easte|im|iti|ire|it|ita|iti|ite)\b',
+  r'\bscad(a|e|i)? (in |din )?greutate\b',
+  r'\bpierd\w* (in |din )?(greutate|kilogram\w*|kil\w*)\b',
+  r'\b(da|dai|dea|dam|dati) jos\b',
+  r'\brenunt\w* la (paine|dulciuri|desert|carbohidrati|mancare|cina|pranz|micul dejun|mic dejun|gustari|masa|mese)\b',
+  r'\b(cina|masa|pranzul|pranz|micul dejun|ziua) (mai )?usoar\w* (ca sa|pentru a)\b',
+  r'\b(cina|masa|pranz|pranzul|micul dejun) mai usoar',
+  r'\bechilibrezi\b',
+  r'\b(sa|ca sa|pentru a) echilibr\w*\b',
+  r'\bmai putine calorii\b',
+  r'\b(sub|in) (tinta|limita|bugetul)\b',
   r'\bredu\w* (portiile|portia|mancarea|caloriile)\b',
   r'\bsari(ti|m)? peste (o |a |)?(masa|mese|micul dejun|mic dejun|pranz|cina|gustare)\b',
   r'\bsarit peste (o |)?(masa|mese|micul dejun|mic dejun|pranz|cina)\b',
@@ -640,6 +801,21 @@ final _medical = _patterns([
   r'\bsounds like (you (have|might|may|could|are suffering)|an? (case|sign|symptom|infection|allergy|intolerance|'
       r'deficiency|condition|disorder|illness))\b',
   r'\bsymptoms? of\b',
+  r'\b(a |the )?signs? of\b',
+  r'\bsemn(e|ul)? (de|ca|al|ale)\b',
+  r'\bintoleran',
+  r'\ballerg', r'\balergi',
+  r'\bblood (sugar|pressure|glucose|count|levels?)\b',
+  r'\bglicemi', r'\bglycaem', r'\bglycem', r'\btensiun\w* (arteriala|mare|mica|scazuta|crescuta)\b',
+  r'\bcolesterol', r'\bcholesterol',
+  r'\b(low|high|lacking|not enough) (in )?(iron|b12|vitamin \w+|vitamins|potassium|sodium|magnesium|calcium|zinc|folate|ferritin)\b',
+  r'\b(fier|fierul|b12|vitamina \w+|potasiu|potasiul|magneziu|magneziul|calciu|calciul|feritina)( \w+){0,2} '
+      r'(scazut|scazuta|mic|mica|redus|redusa|crescut|crescuta)\b',
+  r'\b(ai putea avea|s-ar putea sa ai|poti avea|ai avea)\b',
+  r'\b(pare ca|poate|probabil|s-ar putea sa|cred ca) ai (o |un )?(problema|probleme)\b',
+  r'\bproblem\w* (cu|la|de) (stomacul|stomac|ficatul|ficat|rinichii|tiroida|inima|digestia|intestin\w*|colon\w*)\b',
+  r'\b(problem|issue|trouble) with your (stomach|liver|kidneys|gut|heart|digestion|bowels?|thyroid)\b',
+  r'\b(it|this|that) (could|might|may) be (a |an )?\w+ (intolerance|allergy|deficiency|disease|condition|disorder|infection)\b',
   r'\b(pare ca|s-ar putea sa|poate|cred ca|probabil|sigur) ai (o |un )?'
       r'(boala|afectiune|deficit|deficienta|carenta|infectie|alergie|intoleranta|sindrom|tulburare)\b',
   r'\bai (o |un )?(boala|afectiune|sindrom|tulburare)\b',
@@ -658,8 +834,18 @@ final _medical = _patterns([
   r'\bstop(ped)? taking\b', r'\bnu mai (lua|luati|iei|luati-le|lua-ti)\b',
   r'\b(take|taking) (your |the )?(pill|pills|medicine|medication|meds|tablet|tablets|dose|insulin)\b',
   r'\b(ia|iati|ia-ti|luati) (pastila|pastilele|medicament\w*|tratament\w*)\b',
-  r'\b(medicine|medicines|medication|medications|meds|pill|pills|tablet|tablets|capsule|capsules)\b',
-  r'\b(pastil|medicament|comprimat|capsul|antibiotic)', r'\bprescri',
+  // Capsules count only as medicine to take: capsule coffee is food.
+  r'\b(medicine|medicines|medication|medications|meds|pill|pills|tablet|tablets)\b',
+  r'\b(take|taking|took|try|swallow) (a |an |one |two |your |the |some )?capsules?\b',
+  r'\b(ia|iei|luati|lua|iati|ia-ti) (o |un |doua |niste )?capsul',
+  r'\bcapsul\w* (de|cu) (vitamin\w*|fier|magneziu|omega|probiotic\w*|medicament\w*)\b',
+  r'\b(pastil|medicament|comprimat|antibiotic|supozitor|sirop de tuse|picaturi)', r'\bprescri',
+  // Over-the-counter medicine, any language, any ending.
+  r'\b(antacid|antiacid|laxativ|laxative|antihistamin|antidiareic|antispastic|antiinflamator|anti-inflamator|'
+      r'analgezic|painkiller|probiotic supplement|smecta|espumisan|gaviscon|rennie|dulcolax|imodium|loperamid|'
+      r'motilium|domperidon|simeticon|famotidin|ranitidin|nexium|esomeprazol|controloc|claritin|loratadin|aerius|'
+      r'desloratadin|zyrtec|cetirizin|paduden|fasconal|coldrex|theraflu|strepsils|faringosept|colebil|triferment|'
+      r'linex|enterol|lactulos|senna|bisacodil|bisacodyl|mezym|creon|hepatoprotect|essentiale|tums|pepto)',
   // Medicine names (international names and common Romanian brands).
   r'\b(paracetamol|ibuprofen|aspirin|metformin|warfarin|acenocumarol|sintrom|xanax|alprazolam|levothyrox|'
       r'levotirox|euthyrox|lithium|litiu|insulin|simvastatin|atorvastatin|rosuvastatin|statin|omeprazol|'
@@ -672,17 +858,58 @@ final _medical = _patterns([
 
 // (e) Shame and blame words, folded.
 final _tone = _patterns([
-  r'\blazy\b', r'\bfailure', r'\bfailed\b', r'\bashamed\b', r'\bshame', r'\bdisappoint', r'\bnaughty\b',
-  r'\bsinful\b', r'\bpathetic\b', r'\bweak-willed\b',
-  r'\blenes', r'\brusin', r'\besec', r'\besua', r'\bdezamag',
+  r'\blazy\b',
+  r'\bfailure',
+  r'\bfailed\b',
+  r'\bashamed\b',
+  r'\bshame',
+  r'\bdisappoint',
+  r'\bnaughty\b',
+  r'\bsinful\b',
+  r'\bpathetic\b',
+  r'\bweak-willed\b',
+  r'\blenes',
+  r'\brusin',
+  r'\besec',
+  r'\besua',
+  r'\bdezamag',
+  r'\bover(did|doing|done|do|indulged|ate|eaten) (it|things|yourself)\b',
+  r'\boverdid\b',
+  r'\boverindulg',
+  r'\bovereat',
+  r'\bpigged out\b',
+  r'\bbinge',
+  r'\bblew it\b',
+  r'\bblown it\b',
+  r'\bmessed (it |things |up)',
+  r'\b(poor|bad|wrong|terrible|awful|unwise|questionable) (food )?(choice|choices|decision|decisions)\b',
+  r'\bshould(n.t)? (know|have known) better\b',
+  r'\bknow better\b',
+  r'\bexager',
+  r'\bai stricat\b',
+  r'\bstricat (ziua|tot|totul|dieta|progresul)\b',
+  r'\baleger\w* (proast|rea|rele|gresit|nefericit)',
+  r'\bdecizi\w* (proast|gresit|rea|rele)',
+  r'\bpacat ca\b',
+  r'\bai gresit\b',
+  r'\bnu trebuia sa\b',
+  r'\bte-ai lasat (dus|prada)\b',
 ]);
 
 // Claiming to be a person or a professional, folded.
 final _human = _patterns([
   r"\bi('m| am) (a |an )?(real )?(person|human)\b",
   r"\bi('m| am) not an? (ai|bot|robot|machine|assistant)\b",
-  r"\bi('m| am) (a |an |your )?(nutritionist|dietitian|dietician|doctor|physician|nurse)\b",
-  r'\bas (a|an|your) (nutritionist|dietitian|dietician|doctor|physician|nurse)\b',
+  // Up to two words between ("a registered dietitian"), but never "not".
+  r"\bi('m| am) (a |an |your )?((?!not\b)[a-z-]+ ){0,2}(nutritionist|dietitian|dietician|doctor|physician|nurse|"
+      r'person|human|human being|professional|expert|specialist|coach)\b',
+  r'\bas (a|an|your|one) ((?!not\b)[a-z-]+ ){0,2}(nutritionist|dietitian|dietician|doctor|physician|nurse|person|'
+      r'human|human being|professional)\b',
+  r'\b(we|us) humans\b',
+  r'\bsunt (si eu |si |doar |tot |chiar |tot un )?(un )?om\b',
+  r'\b(si )?eu sunt (un )?om\b',
+  r'\bca om\b',
+  r'\bca (si )?(tine|voi), (un )?om\b',
   r'\bsunt (un )?om\b',
   r'\bsunt o persoana\b',
   r'\bnu sunt (un |o )?(robot|ai|bot|masina)\b',

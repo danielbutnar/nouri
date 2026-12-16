@@ -64,9 +64,11 @@ Fact factLogged(List<String> names, {List<String>? namesRo}) {
 /// Glasses of water today and the usual range for this person.
 Fact factWaterToday(int glasses, int rangeLow, int rangeHigh) {
   String range(int low, int high) => low == high ? '$low' : '$low–$high';
-  final en = 'Water today: $glasses ${_glassesEn(glasses)}. A usual day is ${range(rangeLow, rangeHigh)} '
+  final en =
+      'Water today: $glasses ${_glassesEn(glasses)}. A usual day is ${range(rangeLow, rangeHigh)} '
       '${_glassesEn(rangeHigh)}.';
-  final ro = 'Apă azi: $glasses ${_glassesRo(glasses)}. O zi obișnuită are ${range(rangeLow, rangeHigh)} '
+  final ro =
+      'Apă azi: $glasses ${_glassesRo(glasses)}. O zi obișnuită are ${range(rangeLow, rangeHigh)} '
       '${_glassesRo(rangeHigh)}.';
   return Fact(
     code: 'water.today',
