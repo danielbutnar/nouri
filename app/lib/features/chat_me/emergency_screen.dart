@@ -33,6 +33,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     // "Nouri has paused everything else": no toast on top, no prompts today.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      ref.read(emergencyHoldProvider.notifier).hold();
       ref.read(toastProvider.notifier).dismiss();
       ref.read(todayProvider.notifier).pause();
     });
@@ -95,7 +96,10 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                   duration: NouriDurations.medium,
                   child: _safeShown
                       ? NouriTap(
-                          onTap: () => context.go(Routes.safe),
+                          onTap: () {
+                            ref.read(emergencyHoldProvider.notifier).release();
+                            context.go(Routes.safe);
+                          },
                           color: NouriColors.white,
                           border: const BorderSide(color: NouriColors.emergencyOutline),
                           borderRadius: BorderRadius.circular(NouriSize.buttonLarge / 2),

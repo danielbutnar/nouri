@@ -208,16 +208,34 @@ Build the Flutter app to match the accepted design (0011, mockup A). Daniel can 
 No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them.
 
 ## Done criteria (verifiable)
-- [ ] `flutter analyze` is clean and `dart test` / `flutter test` pass in CI on GitHub.
-- [ ] Every screen in mockup A exists in Flutter, and golden screenshots at 390×844 are compared side by side with the mockup by a reviewer that did not build them.
-- [ ] Every control does something (an automated tap-through test per screen).
-- [ ] Engine unit tests cover portions, scaling, ranges, whole-pack rounding and totals.
-- [ ] The web build loads in a phone-sized headless Chromium with no console errors.
+- [x] `flutter analyze` is clean and `dart test` / `flutter test` pass in CI on GitHub. (CI run 49793641287 green on 7ff543e; the integration fixes of 2026-12-16 are not yet pushed, so CI must pass again on the next push.)
+- [x] Every screen in mockup A exists in Flutter, and golden screenshots at 390×844 are compared side by side with the mockup by a reviewer that did not build them. (16 boards plus the camera have goldens in app/test/goldens; four independent reviews, one per feature, matched them to the boards within 1–2 px.)
+- [x] Every control does something (an automated tap-through test per screen). (Flow tests per feature; the whole-app walk below taps the main path in the real web build.)
+- [x] Engine unit tests cover portions, scaling, ranges, whole-pack rounding and totals. (108 engine tests.)
+- [x] The web build loads in a phone-sized headless Chromium with no console errors. (Local `tool/web_walk.mjs`, 29 steps, 0 console errors; not yet run in CI.)
 - [ ] Daniel opens it on his iPhone. (This is the blind spot until he does: nothing here can run real iOS Safari.)
 
 ## Status
 - [x] 0011 accepted with direction A (2026-12-16)
-- [ ] Foundation
+- [x] Foundation, spike screens and remaining screens (order steps 1–3), built and reviewed per feature (today_log, plan_recipe, shop, chat_me).
+- [x] Whole-app integration check (2026-12-16):
+  - `flutter analyze --fatal-infos`: 0 issues (app and engine); `dart format` clean.
+  - Tests: engine 108 passed, app 189 passed (goldens included).
+  - `flutter build web --release --no-web-resources-cdn` builds.
+  - Walk in the web build at 390×844 (`node tool/web_walk.mjs`): Today → Add → photo → guess → portion → learned → Today shows the lunch; Plan → Change → 14 days → Apply; Swap; Recipe → 5 servings → Start cooking; Shop → Kaufland → 3 ticks (left to buy 162,27 → 138,20 lei); Me → Română; Tell Nouri → Chat → red flag → Emergency → browser back (refused) → I'm safe now → Safe → Today. 29 steps, every screen's text checked, 0 console errors. Screenshots and contact sheet in docs/design/build-screens/.
+  - Fixed while integrating:
+    - The shopping list now follows the plan's fixed days (engine `linesForPlan`): a swap on days 1–3 changes the list and its total. Before, the list was fixed and the swap toast "Added to this week's list" was not true.
+    - The browser back button left the emergency screen; it is now refused until "I'm safe now" (go_router `onExit`, 0003).
+    - Buttons inside headers ("Not today", "7 days · Change") were merged into the header for screen readers and could not be reached; every button is now its own accessibility node.
+    - The Today dinner picture now tells screen readers the dish ("Tonight: Tocăniță de fasole, ..."), not only "Open tonight's recipe".
+  - Still missing or weak:
+    - Shopping amounts and prices are the mockup's demo lines: the list follows which dishes are planned, but the amounts are not summed from the recipes, and many ingredients have no pack or price yet (for example sausage, zucchini, carrots, cabbage). This needs the data step (0006, 0008, prices).
+    - Nothing is stored yet (0009): a reload resets the log, plan and list.
+    - Pushed screens (camera, guess, chat, emergency, recipe) do not show in the browser address, so a reload falls back to the tab.
+    - Română changes only the tab bar (the app says so in a toast); full translation is not built.
+    - The web walk and the console check run locally, not in CI.
+    - Not yet seen on a real iPhone (iOS Safari).
+    - The dislikes picker, more stores, the water screen and the Account section (Daniel's notes below) come after this pass.
 - Daniel (2026-12-16):
   - Open product choices (the planning defaults and the pending confirmations) are decided from the research, behaviour science first, not by him. Done 2026-12-16, each answer checked by an independent reviewer:
     - [x] 0013 Accepted: Q1–Q14 recorded in "Decisions from the evidence" (rolling week with 3 fixed days, one main meal a day, 3 cooking sessions, light pantry, 11 staples, one shop with an ≈ total, leftovers 2 days / rice 1 day, deterministic planner).

@@ -10,3 +10,7 @@ The first mockup was rated 1/10 by Daniel, so it was rebuilt from scratch in two
 - **B · Fresh and vivid**: https://claude.ai/artifact/NQD5LwRyC6PrirWqhJzTMs (files in `v2/B/`)
 
 Pictures are drawn SVG illustrations, because the open photo libraries (Wikimedia Commons, Openverse) refused this connection with "too many requests". Daniel prefers real photos.
+
+## Build screenshots
+
+`build-screens/` holds the whole-app walk through the Flutter web build at 390 x 844 (`node tool/web_walk.mjs`, after `flutter build web --release --no-web-resources-cdn`), one PNG per step, and `contact.png` with all of them. The walk taps through the accessibility tree, checks each screen's text and fails on any console error.

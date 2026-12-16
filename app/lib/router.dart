@@ -4,6 +4,7 @@
 //   full-screen pages:     context.push(Routes.recipe('fasole'))
 // Full-screen pages and sheets sit on the root navigator, above the tab bar.
 import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import 'features/chat_me/emergency_screen.dart';
 import 'features/chat_me/household_screen.dart';
 import 'features/chat_me/me_screen.dart';
 import 'features/chat_me/safe_screen.dart';
+import 'features/chat_me/safety_state.dart';
 import 'features/plan_recipe/cook_screen.dart';
 import 'features/plan_recipe/plan_length_sheet.dart';
 import 'features/plan_recipe/plan_screen.dart';
@@ -139,7 +141,13 @@ GoRouter createRouter({String initialLocation = Routes.today}) => GoRouter(
       ],
     ),
     _page(Routes.chat, (_) => const ChatScreen()),
-    _page(Routes.emergency, (_) => const EmergencyScreen()),
+    GoRoute(
+      path: Routes.emergency,
+      parentNavigatorKey: _rootKey,
+      builder: (_, _) => const EmergencyScreen(),
+      // PopScope stops the system back; this also stops the browser's.
+      onExit: (context, _) => !ProviderScope.containerOf(context).read(emergencyHoldProvider),
+    ),
     _page(Routes.safe, (_) => const SafeScreen()),
     _page(Routes.household, (_) => const HouseholdScreen()),
   ],

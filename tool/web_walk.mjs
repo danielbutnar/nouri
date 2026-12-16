@@ -62,9 +62,10 @@ const walk = [
   }, ['LUNCH Just added Ciorbă de burtă', 'Tonight: Pui cu orez']],
   ['24-chat', (w) => w.tap('Tell Nouri'), ['Demo: send a red-flag message']],
   ['25-emergency', (w) => w.tap('Demo: send a red-flag message'), ['Call 112']],
-  ['26-emergency-safe-button', (w) => w.page.waitForTimeout(4500), ["I'm safe now"]],
-  ['27-safe', (w) => w.tap("I'm safe now"), ['Tell Ana', 'Back to Today']],
-  ['28-today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă']],
+  ['26-emergency-after-browser-back', (w) => w.back(), ['Call 112']],
+  ['27-emergency-safe-button', (w) => w.page.waitForTimeout(4500), ["I'm safe now"]],
+  ['28-safe', (w) => w.tap("I'm safe now"), ['Tell Ana', 'Back to Today']],
+  ['29-today-paused', (w) => w.tap('Back to Today'), ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă']],
 ];
 
 // Labels of every node in the accessibility tree, one per node.
@@ -85,6 +86,10 @@ function walker(page) {
       if (!button) throw new Error(`No button "${name}"`);
       await button.click();
       await page.waitForTimeout(wait);
+    },
+    async back() {
+      await page.goBack();
+      await page.waitForTimeout(1200);
     },
     async scroll(dy) {
       await page.mouse.move(phone.width / 2, phone.height / 2);

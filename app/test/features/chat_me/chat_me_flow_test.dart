@@ -211,7 +211,7 @@ void main() {
       expect(container.read(todayProvider).paused, isTrue);
     });
 
-    testWidgets('cannot be backed away from, and hides any toast', (tester) async {
+    testWidgets('cannot be backed away from, by the system or the browser, and hides any toast', (tester) async {
       final container = await _open(tester, Routes.chat);
       container.read(toastProvider.notifier).show('Added: Un măr');
       await tester.pump();
@@ -220,6 +220,12 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(_location(tester), Routes.emergency);
+
+      // A new location, as the browser's back button sets one, is refused too.
+      _router(tester).go(Routes.today);
+      await tester.pumpAndSettle();
+      expect(_location(tester), Routes.emergency);
+      expect(find.text('Call 112'), findsOneWidget);
     });
   });
 
