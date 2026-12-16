@@ -54,7 +54,7 @@ Health data is a special category under GDPR (Art. 9).
 - **One-tap deletion** of everything, on the device and on the server, and **export** of all your data in a readable format. Google removes deleted sign-in data from its backups within 180 days (firebase.google.com/support/privacy), so the deletion text must not promise instant erasure everywhere.
 - Data minimisation: only what a feature needs is collected; optional profile depth stays optional.
 - *Consequence:* Google acts as a data processor. For Firestore, Authentication and App Check the terms are the **Google Cloud Platform Terms and the Cloud Data Processing Addendum**; the Firebase Data Processing and Security Terms cover Hosting and Cloud Messaging (firebase.google.com/terms, opened 2026-12-16; corrected from "the Firebase data processing terms"). Any server-side model use must also be EU-compliant; decided in 0005. *Fact:* the Gemini Developer API through Firebase AI Logic has no location choice ("always global").
-- **Open after audit (2026-12-16):** which Firestore location: eur3 (Belgium/Netherlands), Frankfurt (europe-west3) or Warsaw (europe-central2)? It can never change; London and Zürich are outside the EU (audit README, fix D; decided in 0009).
+- *Audit question D (Firestore location) was answered on 2026-12-16: `europe-central2` (Warsaw), see 0009. It can never change.*
 
 ## Part 7. When rules clash: **Accepted (2026-12-15)**
 **Order, strongest first:**

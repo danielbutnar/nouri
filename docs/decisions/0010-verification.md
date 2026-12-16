@@ -46,4 +46,5 @@ Back-filled 2026-12-16 from research/decision-audit/platform-verification.md (V1
 - **Open after audit (2026-12-16):** should a 3–5 day Flutter-web test on the iPhone gate screen work, and which device is daily? (audit README, fix A; see 0001)
 - **Open after audit (2026-12-16):** who sends iPhone notifications: a free sender now (e.g. a Cloudflare Worker), or in-app only for the first months? (fix B; decided in 0005)
 - **Open after audit (2026-12-16):** the public repo is publication. Keep it public with restricted data and real messages fetched privately at build time, or make it private (ends free macOS minutes; iOS builds weekly or by hand)? (fix C)
-- **Open after audit (2026-12-16):** Strava and Garmin: drop from the first version if unused (fix E). And where the web app is hosted: Firebase Hosting fits (same project, custom headers); GitHub Pages can't set the headers (audit README M; Spark Hosting limits unchecked).
+- *Audit question E answered 2026-12-16 (0002): Daniel uses Garmin and Strava, so both stay; both need a server for OAuth or push.*
+- **Open after audit (2026-12-16):** where the web app is hosted: Firebase Hosting fits (same project, custom headers); GitHub Pages can't set the headers (audit README M; Spark Hosting limits unchecked).

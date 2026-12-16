@@ -54,7 +54,7 @@ How Nouri uses behavioural science and behaviour therapy so that it works in rea
 **Delivery (added 2026-12-16).** On Android, reminders are local (inexact alarms; Android 13+ notification permission). On the iPhone web app (0010), a reminder needs installation to the Home Screen, a permission tap on a button, and a **server** that decides whether to send *before* sending, because Safari forbids silent pushes and a web app can't schedule local notifications (Apple docs, opened 2026-12-16). The Spark plan has no server code (0009). **Until a sender exists, the daily prompt and all welcome-back messages are in-app only on the iPhone** (a named blind spot, 0010).
 
 **Open after audit (2026-12-16):**
-- First welcome-back message on **day 2 or day 3**? The research files disagree (01 S5: day 3; gaps S4 and README §5: day 2). (audit README, fix L)
+- *Welcome-back day (audit fix L): answered 2026-12-16, day 3; see "Welcome-back day" at the end.*
 - Should the ring's "enough" be **3 of 7** with 5 of 7 an optional stretch, as the research resolved (gaps P2), instead of "5 of 7"? Related: the research's contact policy lets the user set 0–3 prompts a day (default 1 in weeks 1–2, then fewer), where this record says "at most 1". (fix L)
 - Who sends iPhone reminders: a free sender now (e.g. a Cloudflare Worker) or in-app only for the first months? (fix B; decided in 0005)
 - The repo is public: Daniel's real test messages must not be committed there unless the repo becomes private or they are kept elsewhere. Which? (fix C)
@@ -76,7 +76,7 @@ Back-filled 2026-12-16 from research/decision-audit/behaviour.md (B1–B10, D1�
 | 5 of 7 days as the ring | gaps P2; 02 S1 | grade C; research resolved 3/7 as "enough", 5/7 as stretch |
 | At most 1 prompt a day | Bell 2023, PMID 37294612; gaps S4 | verified (effect on opens); the cap is a choice |
 | A dinner prompt "only if not logged" can reach the iPhone | Apple web push docs (opened 2026-12-16) | wrong today: needs a server sender |
-| Welcome-back days 3/7/14/30 | 01 S5 vs gaps S4 | grade C; files disagree (day 2 or 3) |
+| Welcome-back days 3/7/14/30 | 01 S5 vs gaps S4 | grade C; files disagreed (day 2 or 3); day 3 chosen 2026-12-16 |
 | Fresh-start messages work | Beshears 2021, PMID 34366557 (savings, not food) | verified (abstract); grade C for nutrition |
 | Humour off by default | 05 [15], [16] | verified (one study; grade C) |
 | Self-experiments give per-user results | Liao 2016, PMID 26707831 | unresearched for 1–5 users: MRTs estimate averages; wording effects are tiny |
