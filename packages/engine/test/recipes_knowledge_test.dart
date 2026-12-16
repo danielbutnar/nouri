@@ -47,6 +47,27 @@ void main() {
       expect(recipes.where((r) => r.fast == FastType.strict), isNotEmpty);
     });
 
+    test('no near-duplicates: no shared title and no ingredient overlap at the import filter\'s 0.8', () {
+      // The filter's rule 6 (README "The import filter"), applied to the whole committed set, not only within one
+      // import run: batches drafted by hand or in parallel never went through one shared run.
+      final recipes = [for (final f in files) CatalogRecipe.fromMap(f.map)];
+      final found = <String>[];
+      for (var i = 0; i < recipes.length; i++) {
+        for (var j = i + 1; j < recipes.length; j++) {
+          final a = recipes[i], b = recipes[j];
+          final sim = jaccard(
+            {for (final g in a.ingredients) '${g.food}'},
+            {for (final g in b.ingredients) '${g.food}'},
+          );
+          final sameTitle =
+              normaliseName(a.name.en) == normaliseName(b.name.en) ||
+              normaliseName(a.name.ro) == normaliseName(b.name.ro);
+          if (sameTitle || sim >= 0.8) found.add('${a.id} ~ ${b.id} (${sim.toStringAsFixed(2)})');
+        }
+      }
+      expect(found, isEmpty);
+    });
+
     test('every recipe is credited in open/NOTICE.md', () {
       final notice = File('$_repo/knowledge/recipes/open/NOTICE.md').readAsStringSync();
       for (final f in files) {

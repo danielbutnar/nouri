@@ -59,7 +59,6 @@ domain dedication; LICENSE.md in the repository, read 2026-12-16). No attributio
 | Garlic and olive oil tomato sauce for pasta (`spaghetti-sauce`) | https://based.cooking/spaghetti-sauce/ | based.cooking, recipe by Jimmy B (public domain, Unlicense) |
 | Stoemp: potato and carrot mash with bacon (`stoemp`) | https://based.cooking/stoemp/ | based.cooking, recipe by alpo (public domain, Unlicense) |
 | Stracciatella soup (`stracciatella-soup`) | https://based.cooking/stracciatella-soup/ | based.cooking, recipe by pestanzul (public domain, Unlicense) |
-| Swedish pancakes (`swedish-pancakes`) | https://based.cooking/swedish-pancakes/ | based.cooking, recipe by Matt Bogenhagen (public domain, Unlicense) |
 | Taco meat (`taco-meat`) | https://based.cooking/taco-meat/ | based.cooking, recipe by elias-howell (public domain, Unlicense) |
 | Tiroler Gröstl: fried potatoes with pork, bacon and egg (`tiroler-groestl`) | https://based.cooking/tiroler-groestl/ | based.cooking, recipe by peter-wilbrink (public domain, Unlicense) |
 | Turmeric flatbread (`turmeric-flatbread`) | https://based.cooking/turmeric-flatbread/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |

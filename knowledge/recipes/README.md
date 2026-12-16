@@ -114,7 +114,7 @@ batch. Polish "bulion" means stock, but the map's "bulion" is the Romanian tomat
 
 ## Batch b (2026-12-16): weeknight dinners
 
-50 more permissive recipes in `open/`: **21 from based.cooking** and **29 from HowToCook**, mostly dinners ready in 40
+49 more permissive recipes in `open/`: **20 from based.cooking** and **29 from HowToCook**, mostly dinners ready in 40
 minutes or less (stir-fries, egg dishes, pasta, soups), plus a few breakfasts, a Lenten tomato sauce and a flatbread.
 HowToCook was read at commit d9766cb; only dishes whose ingredients are sold everywhere in Romania were taken, and
 every swap is recorded in `source.changes` (ordinary soy sauce for Chinese light and dark soy, wine vinegar for black
@@ -133,6 +133,11 @@ New map entries: broccoli, cauliflower, canned mushrooms, pork loin, pork chop, 
 chicken. New shopping classes: `broccoli`, `cauliflower`, `pork-loin`, `ham` (with monitor mappings and test
 examples). Every recipe here is "checked, not yet cooked"; the translations are an LLM's, not yet read by a native
 speaker.
+
+**Review of batches b and d (2026-12-16).** Swedish pancakes (based.cooking) were removed: their foods overlap
+kaiserschmarrn's at 0.86, above the filter's 0.8, and the dish is a second thin pancake beside the French crêpes. A test
+now applies the near-duplicate rule to the whole committed set (`recipes_knowledge_test.dart`), not only within one
+import run. The marinated pork steaks now boil the leftover marinade that was on the uncooked meat in the pan (0003).
 
 ## Batch c (2026-12-16): vegetables, pulses, fish and whole grains (share-alike, private store)
 

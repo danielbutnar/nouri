@@ -24,7 +24,7 @@ ingredients:
   - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 384, measure: {value: 2, unit: cup}, name: {ro: "linte", en: "lentils"}, optional: false}
   - {food: ciqual:28900, taxon: ham, shop: ham, g: 227, measure: {value: 227, unit: g}, name: {ro: "șuncă fiartă", en: "cooked ham"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
-  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foaie de dafin", en: "bay leaf"}, optional: false}
   - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 1900, measure: {value: 1.9, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
