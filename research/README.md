@@ -425,7 +425,7 @@ Licences below are as reported by the area files. Several were not re-checked by
 | Open Food Facts | Barcode, ingredients, nutrients, Nutri-Score, NOVA, allergens; many Romanian products | Database ODbL (share-alike), contents DbCL, images CC BY-SA; API about 100 requests/min for product reads and 10/min per IP for searches (v6) | **Primary source for packaged food.** Plan for share-alike if Nouri adapts and redistributes the database. Crowd data: quality varies | 07 [55]; 09 [68] |
 | ANSES CIQUAL (France) | About 3,000 generic foods | Free open access; source citation mandatory; licence name not found (Etalab unconfirmed, v6). Current version: Ciqual 2025 (published 19 Nov 2025) | **Primary source for generic EU foods** | 07 [57] |
 | USDA FoodData Central | Full nutrient profiles incl. water and phylloquinone (vitamin K) | Public domain / CC0; API key, about 1,000 requests/hour per IP (confirmed, v6) | **Fallback for nutrients missing in CIQUAL** (e.g. vitamin K for VKA users). Beware: US grains are folic-acid fortified | 07 [56]; gaps §5 |
-| EFSA EU food composition database | 16+ harmonised national databases | Open access planned mid-2026; release not confirmed | Watch for release | 07 [62] |
+| EFSA EU food composition database | 16+ harmonised national databases | EFSA page (last reviewed 7 July 2026) describes it as developed (~28,000 foods) with a "Food composition data 2026" dashboard (verification/p-efsa-eu-law); download format, Romanian coverage and licence not checked | Check format and licence before use | 07 [62] |
 | EuroFIR FoodEXplorer | About 40 national databases | Membership needed | Not first choice | 07 [61] |
 | Frida (Denmark) | Danish table | Licence not confirmed | Check before use | 07 [60] |
 | Romanian national table | — | No modern open table found | **Gap.** Build Romanian dishes (sarmale, mămăligă, ciorbă, zacuscă) from ingredients | 07 data sources |
@@ -561,7 +561,7 @@ Six checkers re-opened the web-only sources behind hard rules ([verification/](v
   5. Levothyroxine: ≥4 h from calcium, iron and antacids (UK SmPC 4-5 h; was 3-4 h); "at least half an hour" before breakfast (06 A12, Summary 5; section 5.5).
   6. VKAs: avoid cranberry (was "warn"); "avoid sudden diet changes" wording; acenocoumarol + semaglutide INR note; Trombostop excerpt says no alcohol (06 A1, A4; section 5.4).
   7. SGLT2 inhibitors: ketogenic block raised to B; fasting, dehydration and alcohol warnings at A (EU SmPC extract); new 06 A27/Rule 31 (05 F4, Rule 3; section 5.4).
-  8. Oral semaglutide: ≥8 h fast added; new EU strengths 1.5/4/9 mg; also Wegovy tablets (06 A24, Rule 12). Tirzepatide-pill rule A→B (06 A23).
+  8. Oral semaglutide: ≥8 h fast added; new EU strengths 1.5/4/9 mg; also Wegovy tablets (06 A24, Rule 12). Tirzepatide-pill rule A→B (06 A23); after the primary pass, C in the EU (EU SmPC 4.5 needs no pill adjustment; 4-week advice is UK/Australian).
   9. EFSA iron: 11 mg (boys 12-17), 13 mg (girls 12-17), 16 mg in pregnancy and lactation (04 Rule 1; section 5.2).
   10. Iodised salt: 30 mg/kg (25-40 tolerance), law still in force (04, 07).
   11. KDIGO: Nouri's "no protein raise in any CKD" is now labelled an app choice, stricter than KDIGO PP 3.3.1.5; VLPD numbers added; CKD sodium graded B/C (05 C1-C2; section 2.2, 5.2).

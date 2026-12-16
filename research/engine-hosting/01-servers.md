@@ -146,7 +146,7 @@ To finish verification, the session network would need to allow these hosts: dev
 ## Unverified
 
 - Every Cloudflare figure was seen only via search snippets of the official pages; nothing was opened. The same applies to all non-Google providers.
-- Cloudflare: Free-plan availability of Regional Services, Rate Limiting binding, Durable Objects (and the `jurisdiction("eu")` option on Free), the DPA and log retention.
+- Cloudflare: the DPA (www.cloudflare.com not allowed) and log retention. (Resolved 2026-12-16: Regional Services is an Enterprise add-on; the Rate Limiting binding and Durable Object jurisdictions exist [V].)
 - Whether RS256 verification of two JWTs plus streaming fits in 10 ms CPU. This needs a measurement.
 - Deno Deploy free and paid limits (third-party only).
 - Vercel Hobby function limits; Netlify credit cost per function-second.
@@ -158,7 +158,7 @@ To finish verification, the session network would need to allow these hosts: dev
 - Fly.io free trial and card requirements; Railway free tier ($1 vs $5); Render free in Frankfurt.
 - Koyeb signup status after the Mistral AI move (official posts conflict).
 - Cloudflare DPA version/coverage of Free accounts (search only).
-- The JWK-format URL for Firebase ID token keys.
+- (Resolved 2026-12-16) The docs give only the X.509 endpoint for Firebase ID token keys; use it.
 
 ## Sources
 
@@ -220,6 +220,6 @@ Independent check, 2026-12-15. Network: only cloud.google.com and www.oracle.com
 - Cloudflare Workers limits/pricing: still not openable. Search snippets of the official pages **re-confirm** every figure. **Added** a missed risk: Cloudflare says authentication workloads "typically use 10-20 ms", above the 10 ms Free cap. **Added** DPA status (search only).
 - Firebase spend caps: page not openable. **Added** the "not hard caps" details from search snippets.
 - Koyeb: **added** Koyeb's official statement that new users can only sign up for paid plans (search only, and a Koyeb post conflicts).
-- Hetzner: **flagged** a price conflict (€5.49 vs €5.99 for CX23) from an official-page search snippet.
+- Hetzner: **flagged** a price conflict (€5.49 vs €5.99 for CX23) from an official-page search snippet. (Resolved 2026-12-16: €5.99 is the IPv4-inclusive price, €5.49 + €0.50.)
 - Deno, Vercel, Netlify, Supabase, Render, Fly.io, Railway, Scaleway: could not be re-opened or re-checked beyond what the author recorded. Labels left as they were; still unverified.
 - No figure in the draft was found to be wrong apart from the Starter Tier quote attribution. Overall, most non-Google figures still rest on search snippets.

@@ -6,6 +6,9 @@
 ## What we are deciding
 What Nouri does first, for whom, and how deep it goes. The research synthesis lists 17 questions only Daniel can answer. Each is recorded here when answered.
 
+## Principle: private first (Daniel, 2026-12-16)
+Nouri is a **private application** for now. Licence or legal restrictions that only apply on publication (non-commercial or research-only datasets, share-alike, reuse permission, MDR) **do not block** the private build. Each one is still recorded in its decision under "before publishing", so a later publication starts from a clean list.
+
 ## Already settled by earlier decisions
 | # (research §8) | Question | Answer | Where |
 |---|---|---|---|

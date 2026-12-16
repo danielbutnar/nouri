@@ -84,7 +84,7 @@ Scope: all nine files in `research/areas/`, read in full.
 ### 1.9 Levothyroxine timing (05 vs 06)
 - 06 states take 30-60 minutes before food, and separate from calcium or iron by about 4 hours.
 - 05 marks the same gaps as unverified.
-- v3 check (search excerpts of UK eMC SmPCs; full text still not opened): EU label says before breakfast / "at least half an hour before breakfast"; calcium, iron, antacids separated by 4-5 h. Keep one statement in 06 using these. Grade B.
+- v3 check (search excerpts of UK eMC SmPCs; full text still not opened): EU label says before breakfast / "at least half an hour before breakfast"; calcium, iron, antacids separated by 4-5 h. Primary pass (verification/p-medicines.md): the Romanian Euthyrox RCP 4.5 says at least 2 h before aluminium, iron and calcium products and 4-5 h for cholestyramine/colestipol; soy is listed. Nouri keeps the stricter 4 h. Keep one statement in 06 using these. Grade B.
 
 ### 1.10 Vitamin D for Romanians in winter (07 vs 04)
 - 07 rule 1 auto-suggests 800-1000 IU vitamin D from October to April. 07 R6 grades this B on expert consensus.
@@ -160,14 +160,14 @@ These are users with two or more conditions at once. No single file handles them
 | 07 | R6 vitamin D winter dose | Expert consensus only. Conflicts with Endocrine Society 2024. | C |
 | 05 | A9 hypoglycaemia levels | Level definitions verified in the ISPAD 2022 and ADA/EASD T1D consensus 2026 full texts; Level 3 has no glucose threshold, so 05 Rule 6 was rewritten. Dose CORRECTED to about 15 g (5–10 g on automated insulin delivery), repeated every 15 min until >70 mg/dL (ADA/EASD T1D 2026, PMID 42747450; verification/p-diabetes.md); ADA Standards 2027 Section 6 still not opened. | A for levels; B for dose |
 | 05 | C1 KDIGO protein | Confirmed in the primary KDIGO 2024 PDF, p. S157 (verification/p-kidney-who.md). | B/C (KDIGO 2C; practice points C) |
-| 06 | A11, A14, A15, A23, A24 | Re-checked by search extracts of EMC/EMA SmPCs (verification/v3, v4); no SmPC opened in full. A14 ibandronate corrected to 60 min; A23 lowered to B (EU 4.5 wording not found). v4 kept A for A11, A15 and A24 because extracts from several labels agree; v3 caps label-only items at B. | B until a primary SmPC is opened (A where several label extracts agree) |
+| 06 | A11, A14, A15, A23, A24 | Re-checked by search extracts of EMC/EMA SmPCs (verification/v3, v4). Primary pass (verification/p-medicines.md): Verospiron (A11), Bonviva and Fosavance (A14), Rybelsus (A24) and Mounjaro (A23) opened in full; A23 lowered to C in the EU because the EU SmPC 4.5 needs no pill adjustment; A15 lithium Romanian label still not found. A14 ibandronate corrected to 60 min. v4 kept A for A11, A15 and A24 because extracts from several labels agree; v3 caps label-only items at B. | B until a primary SmPC is opened (A where several label extracts agree) |
 | 06 | Vitamin K "more than 50% swing" threshold | Unverified number used as a trigger. | C |
 | 06 | Creatine and eGFR under 60 | Unverified. | C |
 | 08 | R16 EAU kidney-stone fluid targets | Intake 2.5-3.0 L and urine >2.5 L/24 h (Strong) confirmed on uroweb.org, EAU 2026 edition (verification/p-kidney-who.md); water reduces recurrence, LE 1a. | A for effect; B for exact numbers |
 | 01 | R20 caffeine 8.8 h | Real source, but the decimal oversells precision. Small lab studies. | B, show as range |
 | 02 | A1 training-load energy bands | Expert-derived bands graded A. | B |
 | 04 | V15 DHA in pregnancy | Taken from secondary text. | B |
-| 09 | Legal items from web | Core wording confirmed via verbatim secondaries (verification/v6: Rule 11 in full, Recital 19, AI Act Art. 50(1), GDPR Art. 8/9, claims articles); EUR-Lex not opened. MDCG diet example not found. | B (secondary verbatim) |
+| 09 | Legal items from web | Core wording confirmed via verbatim secondaries (verification/v6: Rule 11 in full, Recital 19, AI Act Art. 50(1), GDPR Art. 8/9, claims articles); EUR-Lex not opened. Primary pass (verification/p-efsa-eu-law.md): MDCG 2019-11 Rev.1 opened, Rule 11 confirmed verbatim, no MDCG diet example exists; MDCG 2025-6 settles AI Act high-risk scope. | B (secondary verbatim; MDCG primary) |
 
 ---
 
@@ -175,10 +175,10 @@ These are users with two or more conditions at once. No single file handles them
 
 1. Refeeding risk. Now covered in 10 (section C, Rules 12-17). NICE CG32 high risk = one or more of BMI <16, unintentional weight loss >15% in 3-6 months, little or no intake >10 days, low K/PO4/Mg before feeding; or two or more of BMI <18.5, weight loss >10% in 3-6 months, little or no intake >5 days, alcohol misuse or insulin/chemotherapy/antacids/diuretics (via Mehanna 2009, PMID 19284691, and Ponzo 2021, PMID 33074463; NICE text itself not opened). ASPEN 2020 adds eating disorders and hyperemesis as higher-risk comorbidities. App: freeze targets and refer; never generate a refeeding plan. Grade C.
 2. Supplement liver injury. Green tea extract and some "fat burner" and bodybuilding products are linked to liver injury. Not in 06. Rule: warn against concentrated green tea extract and "fat burners"; red flag for yellow skin or eyes, dark urine. Source not retrieved. Unverified.
-3. Isotretinoin + vitamin A supplements. Now researched in 11 section G (label sources M2, M3 not opened). Rule: block vitamin A supplement suggestions for isotretinoin users. Grade C until the SmPC is opened.
+3. Isotretinoin + vitamin A supplements. Now researched in 11 section G. Rule: block vitamin A supplement suggestions for isotretinoin users. Grade B: the Romanian Sotret RCP 4.5 (rev. Sept 2024, opened in verification/p-medicines.md) says patients must not use vitamin A concomitantly.
 4. Enzyme-inducing antiepileptics and vitamin D. Now researched in 11 section H (carbamazepine: 25OHD about 4 ng/mL lower, meta-analysis of 12 studies). Rule: "ask your doctor about vitamin D". Grade B.
 5. Long-term corticosteroids. Bone, glucose and appetite effects. Now researched in 11 section I (ACR 2017 calcium and vitamin D doses still unverified; SmPC not opened).
-6. ADHD stimulants. Appetite loss in young adults (Daniel's own peer group). Now researched in 11 section J. Rule: watch for low intake. EMA and label sources not opened.
+6. ADHD stimulants. Appetite loss in young adults (Daniel's own peer group). Now researched in 11 section J. Rule: watch for low intake. Height, weight and appetite "at least 6 monthly" confirmed from the CHMP 2009 wording and the Romanian Concerta RCP (verification/p-medicines.md).
 7. Antipsychotic weight gain. Now researched in 11 section K (Pillinger 2020 network meta-analysis: olanzapine and clozapine worst). Rule: no restrictive targets without the prescriber's input. Grade A for the ranking; labels not opened.
 8. Alcohol and drug interactions. Only partly covered (metronidazole, sedatives, metformin, VKA, SGLT2 inhibitors). Verification/v3: the metformin SmPC says "Alcohol intoxication is associated with an increased risk of lactic acidosis, particularly in case of fasting, malnutrition or hepatic impairment"; a Trombostop RCP excerpt says no alcohol at all (not opened). EU SGLT2 SmPC 4.4 names alcohol abuse (v4). No single list yet.
 9. Kidney stones beyond fluid. Now covered in 10 section D: normal calcium 1,000-1,200 mg/day unless a urologist has diagnosed absorptive hypercalciuria (Borghi 2002 RCT RR 0.49, men only, combined diet; grade B), salt 4-6 g/day, avoid animal protein >1 g/kg/day, limit oxalate-rich foods, no vitamin C supplements ≥1 g/day (men HR 1.19). EAU general measures (2026 edition, opened; verification/p-kidney-who.md) agree: balanced diet rich in vegetables and fibre; normal calcium 1-1.2 g/day (do not restrict); NaCl 4-5 g/day (stricter than 10's 4-6 g); animal protein 0.8-1.0 g/kg/day; "retain a normal BMI level" (no number); avoid excessive vitamin supplements. Oxalate: EAU §4.2.2 tells all stone formers to limit or avoid excessive oxalate-rich foods (unrated); strict oxalate restriction is rated Weak and is for hyperoxaluria only. So 10 Rule 21's "limit oxalate-rich foods" matches EAU if it says "limit excess", not "avoid". Citrate is a prescription treatment, not an app rule. AUA 2026 primary text not opened.
@@ -220,15 +220,15 @@ The app needs data, not only rules. None of these were set up in the area files.
 
 1. KDIGO 2024 CKD protein targets (needed for 1.3). Resolved: confirmed in the full KDIGO PDF (verification/p-kidney-who.md).
 2. ADA hypoglycaemia levels and exercise guidance for diabetes. Levels and exercise framework verified via ISPAD 2022 full texts (verification/v2); levels, the ~15 g dose and the AID-exercise numbers (7–10 mmol/L target, 10–20 g pre-exercise, ketone check >15 mmol/L) verified in the ADA/EASD T1D 2026 and EASD/ISPAD 2025 full texts (verification/p-diabetes.md). ADA Standards 2027 Sections 5, 6, 9 and 15 and Riddell 2017 full texts still not opened.
-3. SmPCs for levothyroxine, bisphosphonates, VKAs, metformin, SGLT2i. Checked by search extracts (verification/v3, v4); no SmPC opened in full; Trombostop RCP 14886 still unread.
+3. SmPCs for levothyroxine, bisphosphonates, VKAs, metformin, SGLT2i. Resolved for most: Romanian Euthyrox, Trombostop (RCP 14886, rev. Feb 2023) and Sintrom RCPs and EU Bonviva, Fosavance, Xigduo/Forxiga/Jardiance and Mounjaro SmPCs opened in full (verification/p-medicines.md). Still open: any Trombostop text newer than Feb 2023; the Romanian lithium label.
 4. EAU urolithiasis guideline numbers. Resolved: confirmed on uroweb.org, 2026 edition (verification/p-kidney-who.md); urine target >2.5 L/24 h (Strong); no numeric BMI range; full EAU update due 2028.
 5. WHO 2025 salt-substitute guideline. Wording and hyperkalaemia and health-system conditions confirmed on WHO fact sheets (verification/p-kidney-who.md); population scope (adults; no recommendation for pregnancy and children; kidney impairment excluded) still extract-only because the PDF on iris.who.int is blocked; 01 [81] is the single citation.
 6. NICE refeeding criteria. NICE page itself not opened; criteria confirmed via two peer-reviewed reproductions (10 R10, R12).
 7. Pregnancy in vegans: Academy 2016 and a 2024 systematic review now in 10 section B; DGE 2024 and BDA 2017 still web-summary only.
-8. Gestational diabetes nutrition guidance. Now in 10 section A; NICE NG3 (draft update reported June 2026), ADA 2026 Section 15 and FIGO 2015 not opened.
-9. Isotretinoin, antiepileptic, corticosteroid, stimulant, antipsychotic nutrition notes. Now in 11 (PubMed sources verified; all SmPC/label sources not opened).
+8. Gestational diabetes nutrition guidance. Now in 10 section A; NICE NG3 (draft update reported June 2026), ADA Standards Section 15 (2027 edition now supersedes 2026; diabetesjournals.org blocked) and FIGO 2015 not opened.
+9. Isotretinoin, antiepileptic, corticosteroid, stimulant, antipsychotic nutrition notes. Now in 11 (PubMed sources verified; Romanian Sotret, Depakine, carbamazepine, Concerta and Leponex RCPs and the EU Zyprexa SmPC opened in verification/p-medicines.md; corticosteroid labels not opened).
 10. Romanian food table, helplines, drug brand mapping. Helplines listed in 11 section M (not verified at source). ANMDMR offers no bulk export or API that could be found (verification/v4). Romanian food table not researched.
-11. Romanian and EU legal items in 09 (MDR Rule 11 text, GDPR age, AI Act Art. 50). Confirmed via verbatim secondaries (verification/v6); EUR-Lex not opened.
+11. Romanian and EU legal items in 09 (MDR Rule 11 text, GDPR age, AI Act Art. 50). Confirmed via verbatim secondaries (verification/v6); Rule 11 also confirmed verbatim in MDCG 2019-11 Rev.1 (verification/p-efsa-eu-law.md); EUR-Lex still not opened (bot challenge).
 12. Whether Orthodox fasting changes INR at all. No data found. Ramadan data used as proxy.
 
 ## Unverified
@@ -236,12 +236,12 @@ The app needs data, not only rules. None of these were set up in the area files.
 Everything in this list is stated without a source opened in this session. Do not ship these as facts.
 
 - Riddell 2017 exercise-diabetes numbers (framework now confirmed via ISPAD 2022, verification/v2; Riddell itself not opened).
-- SGLT2 inhibitor euglycaemic DKA risk: now sourced for low-carb/ketogenic eating, fasting, dehydration and alcohol (ADA 2026/2027 Section 9 by snippet; EU SmPC 4.4 and US label by extract; verification/v2, v4). Exercise and heat are not named by ADA.
+- SGLT2 inhibitor euglycaemic DKA risk: now sourced for low-carb/ketogenic eating, fasting, dehydration and alcohol (hyperglycaemic-crises consensus 2024 and ADA/EASD 2026, full texts; ADA Standards 2027 Section 9 by snippet; EU SmPC 4.4 opened, verification/p-medicines.md, though the EU text does not name ketogenic diets; US label by extract; verification/v2, v4, p-diabetes). Exercise and heat are not named by ADA.
 - (Resolved) Metformin alone has low hypoglycaemia risk: ADA/EASD T2D consensus 2026 Table 1 (hypoglycaemia "No" for metformin; "Yes" for sulfonylureas and insulin), PMID 42825923, full text. Exercise dose changes for insulin/SU remain grade C (not stated verbatim).
 - DOACs are not affected by dietary vitamin K (not retrieved here).
 - Lent about 7 weeks, Nativity fast about 6 weeks (not retrieved here).
 - Romanian iodine deficiency history (not retrieved here).
-- Green tea extract liver injury (not retrieved). Isotretinoin, antiepileptic, steroid, stimulant and antipsychotic effects: now in 11 (labels not opened).
+- Green tea extract liver injury (not retrieved). Isotretinoin, antiepileptic, steroid, stimulant and antipsychotic effects: now in 11 (most labels opened in verification/p-medicines.md; corticosteroid labels not).
 - USDA FoodData Central phylloquinone data (not retrieved here).
 - 112 as the EU emergency number (consistent search summaries in 11 [M40]; not opened at source).
 - All other items in sections 4 and 5 marked "Unverified".

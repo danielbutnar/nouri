@@ -25,7 +25,7 @@ How to read this file (same conventions as areas/05):
 5. **Bone protection with long-term corticosteroids.** ACR 2017 recommends calcium and vitamin D for adults on long-term (≥3 months) glucocorticoids, with extra drugs by fracture risk [M15]. ACR 2022 applies to people on ≥2.5 mg/day for >3 months [M16]. The exact calcium and vitamin D doses were **not** in the abstracts opened (see Unverified).
 6. **Carbamazepine lowers vitamin D.** A meta-analysis of 12 studies found 25OHD levels were 4.00 ng/mL lower on carbamazepine (mean 21.8 vs 28.0 ng/mL in controls). The authors say vitamin D supplementation "should be strongly considered" [M8].
 7. **Folic acid in women of child-bearing potential on antiseizure drugs.** International guidelines (as reported in a 2025 study) advise **5 mg/day folic acid** for women at high risk of a neural-tube defect, starting at least 3 months before conception [M11]. A large Nordic cohort linked high-dose folic acid (≥1 mg/day; mean 4.3 mg) in mothers with epilepsy to more childhood cancer (adjusted HR 2.7; absolute risk 1.4% vs 0.6%) [M12]. **The dose is a prescriber decision.** Nouri should prompt "discuss folic acid with your neurologist before pregnancy". It should not pick the dose.
-8. **Isotretinoin:** the label contraindicates it with hypervitaminosis A and "excessively elevated blood lipid values" (search summary) [M2]. Patients are told to tell the doctor about vitamin A supplements (NHS, search summary) [M3]. A meta-analysis of 26 studies (1,574 patients) found lab changes were usually small and did not support monthly testing in standard patients [M1]. Nouri rule: block vitamin A / high-dose cod-liver-oil suggestions while on isotretinoin, and do not give "fat-loss" or pregnancy-related nutrition advice without noting the pregnancy-prevention programme (grade C for vitamin A; label not opened).
+8. **Isotretinoin:** the label contraindicates it with hypervitaminosis A and "excessively elevated blood lipid values" (Romanian Sotret RCP 4.3, opened in verification/p-medicines) [M2]. Patients are told to tell the doctor about vitamin A supplements (NHS, search summary) [M3]. A meta-analysis of 26 studies (1,574 patients) found lab changes were usually small and did not support monthly testing in standard patients [M1]. Nouri rule: block vitamin A / high-dose cod-liver-oil suggestions while on isotretinoin, and do not give "fat-loss" or pregnancy-related nutrition advice without noting the pregnancy-prevention programme (grade B for vitamin A: the Romanian Sotret RCP 4.5 says patients must not use vitamin A concomitantly; verification/p-medicines).
 9. **Romanian contacts (none opened directly; all from search summaries).** 112 is the single emergency number. TelVerde Antisuicid **0800 801 200** (Alianța Română de Prevenție a Suicidului), hours **unresolved** (sources disagree). DepreHUB 0374 456 420 (stated 24/7). Telefonul Copilului **116 111** (stated 08:00–20:00 daily). 116 123 is the EU emotional-support number, run in Romania by the Bucharest social-assistance directorate, and national coverage is unclear. **No dedicated, verified Romanian eating-disorder helpline was found.** APTTA is the most-cited eating-disorder association, but its contact details were not found. Nouri must not ship these numbers until a person has called or checked each one.
 
 ---
@@ -139,7 +139,7 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 |---|---|---|---|
 | Weight (opt-in, hide-numbers mode available) | Monthly on antipsychotics, valproate, long-term steroids, antidepressants; never mandatory | Adults | [M25][M9][M19][M33] (frequency is Nouri's choice, grade C) |
 | Appetite and meal regularity | Weekly check-in on stimulants | Stimulant users | [M22][M23] |
-| Height and weight (display only; clinician measures) | Remind at 6-month intervals | <18 on stimulants | [M23] (search summary) |
+| Height and weight (display only; clinician measures) | Remind at 6-month intervals | <18 on stimulants | [M23] (opened: CHMP 2009 wording "at least 6 monthly"; Romanian Concerta RCP) |
 | Smoking status changes | On any change | Clozapine/olanzapine | [M28][M29] |
 | Caffeine intake trend | Weekly | Clozapine | [M27] |
 
@@ -179,7 +179,7 @@ Format: Recommendation | Value / range | Applies to | Grade + reason | Sources
 | Source | Use | Notes |
 |---|---|---|
 | ANMDMR Nomenclator (RCP = Romanian SmPC) | Section 4.5 food/drink interactions per product | Not opened this session; see areas/06 |
-| EMA EPAR product information | Centrally authorised products (e.g. Zyprexa) | Search found the EPAR PDFs; not opened |
+| EMA EPAR product information | Centrally authorised products (e.g. Zyprexa) | EU Zyprexa product information (Feb 2026) opened in verification/p-medicines; other EPARs not opened |
 | WHO ATC/DDD index (atcddd.fhi.no) | Code mapping | Not opened; codes in this file unverified [M35] |
 | Find A Helpline (findahelpline.com/ro) | Romanian helpline directory | Search summaries only; useful as a maintained directory, but still verify each line |
 

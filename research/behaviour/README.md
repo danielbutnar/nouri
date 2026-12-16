@@ -266,7 +266,7 @@ Daniel wants people "almost addicted". The evidence supports "habitual and value
 | Public diet feeds | Little to no effect on diet; body-image risk | 01 [45] |
 | Humour by default | Backfired for confident users; caution with vulnerable groups | 05 [16], [15] |
 
-**The law points the same way.** The AI Act bans manipulative AI techniques that cause significant harm (05 [W4]). The Commission adopted a Digital Fairness Act proposal on 11 Nov 2026; press coverage says users could switch off features such as streaks (01 [72], web; not law yet; text not read). Chat must disclose AI (09 R22).
+**The law points the same way.** The AI Act bans manipulative AI techniques that cause significant harm (05 [W4]). The Commission adopted a Digital Fairness Act proposal on 11 Nov 2026; press coverage says users could switch off features such as streaks (01 [72], web; reported as COM(2026) 1100, procedure 2026/0356(COD), from search snippets; not law yet; text not read because EUR-Lex is behind a bot check, verification/p-efsa-eu-law). Chat must disclose AI (09 R22).
 
 **How this fits the eating-disorder protections.** Everything above sits behind the gates already decided (SCOFF, calorie floors, hide-numbers, rapid-loss alerts; 09 R14–R16). The critic's review found eight places where good features become restriction tools (gaps P4). The fixes:
 1. Add a binge-eating screen and a defined BED pathway: regular-eating mode, CBT-based self-help links, a GP letter, weight-loss mode only with a clinician (gaps S1). CBT and CBT self-help work for BED (gaps [G3], A, low-quality trials).

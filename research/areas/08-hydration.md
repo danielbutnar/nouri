@@ -92,7 +92,7 @@ Evidence was retrieved in this session (December 2026) from PubMed and official 
 
 **Medications**
 - Raise dehydration or heat risk: diuretics (especially combined with ACEi/ARB), anticholinergics, psychotropics/antipsychotics [25][26]. SGLT2 inhibitors cause osmotic diuresis. Empagliflozin raised plasma sodium in SIAD patients [29], which shows a real effect on water balance.
-- Raise hyponatraemia risk with high intake: thiazides [27]. SSRIs and other drugs are also known to (unverified here; see Unverified).
+- Raise hyponatraemia risk with high intake: thiazides [27]. SSRIs and tricyclics are listed by KDIGO 2025 ADPKD Table 11 as reasons not to push extra water (risk of hyponatraemia; verification/p-kidney-who.md); the wider drug list is unverified here (see Unverified).
 
 **Region and climate**
 - Romanian summers: heat stress raises natural mortality in Bucharest, Cluj-Napoca, Constanța, Iași and Timișoara. The first day of a heat event is the deadliest [24].
@@ -366,7 +366,7 @@ Independent fact-check, December 2026. Method: every PMID was re-retrieved from 
 - Gout (R30): case-crossover data, borderline CI, and the 2006 study found no rise for 1-2 drinks. Downgraded B to B/C.
 - SSB (R9): added that artificially sweetened drinks were also linked with T2D in the same meta-analysis, so diet drinks should not be suggested as the swap.
 - Sweat rate range (R12): verified in Baker full text. Added population (about 500 athletes, Gatorade-run testing) and that over 3 L/h is rare (about 2%).
-- "EFSA male P95 of 4.0 L": no source found; moved to Unverified.
+- "EFSA male P95 of 4.0 L": no source found; moved to Unverified. (Later resolved: confirmed in the EFSA 2017 DRV summary report, verification/p-efsa-eu-law.)
 
 **Checked and confirmed (no change).** Wittbrodt ES -0.28 above 2% [14]; Armstrong 1.36% [15]; Goulet up to 4% and drink-to-thirst [12][13]; O'Brien symptoms and 2 qt/h [18]; Hooton 1.7 vs 3.2 episodes [47]; Cheungpasitporn RR 0.40 [44]; Wang RR 0.39 [45]; Borghi 12/99 vs 27/100 [43]; Anti 2.1 vs 1.1 L [48]; Wegh no benefit of water in children [49]; Spigt [52]; Dennis 2 kg / 44% [55]; Dmitrieva Na above 142 [56]; Meng +27% / +9% [57]; Schorr, Mansouri, Santos [58-60]; urine colour accuracy 72-80% [63][64]; Sekiguchi r 0.93 [65]; Mentes r 0.3-0.7 [66]; CKD WIT [41]; Hecking [40]; Refardt below 1000 mL [29]; Herrmann 4 RCTs, 682 patients [33]; FRESH-UP 284 mL [35]; HFA 1.5-2 L in selected patients [32]; Westaway and Tews drug classes [25][26]; Hix thiazides [27]; Cochrane signs review [5]; Kenney thirst [6].
 

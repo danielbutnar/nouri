@@ -3,8 +3,8 @@
 Research date: 2026-12-15. This is the summary for Daniel. It combines four research files:
 
 - [01-servers.md](01-servers.md): where a small server could run. Verdict: sound after fixes.
-- [02-model-providers.md](02-model-providers.md): hosted model APIs. Verdict: **weak**. Only the Anthropic pages were opened. Every Google, Mistral, OpenAI and AWS fact comes from search summaries.
-- [03-open-weight-self-host.md](03-open-weight-self-host.md): running an open model on our own server. Verdict: **weak**. No official page was opened.
+- [02-model-providers.md](02-model-providers.md): hosted model APIs. Verdict: **weak**, improved by the 2026-12-16 primary pass: Anthropic, Firebase AI Logic and Mistral docs pages are now opened; the Gemini API terms, prices and rate limits, OpenAI and AWS facts still come from search summaries.
+- [03-open-weight-self-host.md](03-open-weight-self-host.md): running an open model on our own server. Verdict: **fair** after the 2026-12-16 primary pass: Hetzner product and docs pages and the Hugging Face model cards were opened; Gemma docs (now on gemma.ai) were not.
 - [04-on-device.md](04-on-device.md): running a model on the phone. Verdict: sound after fixes.
 
 It also follows the decisions in [0005-engine.md](../../docs/decisions/0005-engine.md) (rule engine on the phone; the model only talks and calls the engine; numbers come only from the engine) and [0009-storage-sync.md](../../docs/decisions/0009-storage-sync.md) (local-first, Firebase on the Spark plan with no billing account).
@@ -12,10 +12,11 @@ It also follows the decisions in [0005-engine.md](../../docs/decisions/0005-engi
 ## Read this first: how sure are we?
 
 - **Well checked:** Anthropic prices and data terms, Google Cloud Run pricing, Google's Starter Tier terms, the Oracle Free FAQ, Apple's on-device model docs, Android's Gemini Nano docs, and the Flutter packages on pub.dev.
-- **Not well checked:** Gemini API terms and prices, Firebase AI Logic, Mistral, Cloudflare Workers, Hetzner, and open-model facts. Our sandbox could not open `ai.google.dev`, `firebase.google.com`, `mistral.ai`, `developers.cloudflare.com` or `hetzner.com`. The figures come from search-engine summaries of the official pages.
-- In this pass I tried `ai.google.dev/gemini-api/terms` and `firebase.google.com/docs/ai-logic/pricing` again. Both failed (DNS, host not allowed). A new web search did return the official Gemini terms page with the key EEA sentences and the date "effective March 23, 2026" (see the notes below). That fits what file 02 found. It is still a search summary, not a page I opened.
+- **Now checked (primary-source pass, 2026-12-16, [verification/p-ai-hosting.md](../verification/p-ai-hosting.md): 40 confirmed, 19 corrected, 16 still cannot open):** Firebase AI Logic (Spark free tier, Vertex needs Blaze, App Check auto-enforced since 2026-11-02 and permanently from 2027-01-21, per-user quota 100 RPM by default, model lifecycle, spend caps), Cloudflare Workers limits and pricing (all figures verbatim) and Regional Services (Enterprise only), Hetzner Cloud and GPU prices and the Hetzner Inference API (prices, data use, spending limit, model list), Mistral plans, prices and regional endpoints, and the Gemma 4, Qwen and Ministral model cards on Hugging Face.
+- **Biggest corrections:** Mistral has **no free API** any more ("Free mode includes a monthly allowance for trying Vibe and Studio, but no API usage"), so there is no €0 fallback; Mistral's global endpoint makes no EU location commitment (EU endpoint +10%); Hetzner GEX44 is withdrawn (GEX45 €214/month + €209 setup, Helsinki); CX23 is €5.99 incl. IPv4 and all cost-optimized plans were shown "not available" on 2026-12-16; Gemini 2.5 Flash-Lite shut down on Vertex on 2026-10-20 (Developer API: marked for replacement by 3.5 Flash-Lite); Firebase AI Logic does have a per-user limit.
+- **Still not checked:** the Gemini API terms (including the EEA "Paid Services only" clause the "now" recommendation depends on and the "effective March 23, 2026" date), Gemini prices and free-tier rate limits. `ai.google.dev` now redirects to `aistudio.google.com`, and Gemma docs and terms to `gemma.ai`; neither host is allowed. Also unopened: the Cloudflare DPA, Mistral help-center training wording, Hetzner "no SLA", Gemma release dates and terms, and whether Romanian is in Gemma 4's 35 languages.
 - Labels used below: **[V]** = an official page was opened and quoted in the cited file. **[S]** = an official page seen only in search summaries. **[E]** = our own estimate or arithmetic.
-- **Before any spending decision,** someone must open the [S] pages. The hosts to allow are listed under "Unverified".
+- **Before any spending decision,** someone must open the remaining [S] pages, above all the Gemini terms. The hosts to allow are listed under "Unverified".
 
 ## Usage assumptions behind the costs
 
@@ -30,14 +31,14 @@ It also follows the decisions in [0005-engine.md](../../docs/decisions/0005-engi
 
 | Option | Free tier limits | Paid price | EU region / data residency | Trains on data? (free vs paid) | DPA / GDPR terms | Needs card / billing? | Flutter/Dart fit | Verifies Firebase Auth how? | Main risks |
 |---|---|---|---|---|---|---|---|---|---|
-| **Firebase AI Logic + Gemini Developer API** (no own server) | Free tier works on Spark ("not linked to a Cloud Billing account") [S]. Rate limits not found | Needs Blaze. Gemini 3.5 Flash-Lite ~$0.30 in / $2.50 out per 1M tokens (third-party trackers only) | Global, not EU-pinned. The EU-region version (Vertex) "always requires Blaze" [S] | Unpaid tiers normally train and allow human review. **But in the EEA, the paid-tier data terms apply to all use, including free quota** [S] | Google Cloud data terms for paid use [S, not opened] | Free: no. Paid: Cloud Billing (Blaze) | **Best.** Official `firebase_ai` plugin; tool calls come back to the phone, where the Dart engine runs [S] | It does not use Auth. **App Check** protects it; auto-enforced since 2026-11-02 and permanently from 2027-01-21 [V] | "API Clients made available to users in the EEA ... may use only Paid Services" [S, terms page now at aistudio.google.com, still not opened]. So publishing needs Blaze. Per-user limit: Firebase AI Logic API quota, default 100 RPM per user [V] |
-| **Cloudflare Workers** (small proxy server) | 100,000 requests/day; **10 ms CPU** per request; waiting on the model does not count [S] | $5/month minimum, includes 10M requests [S] | Runs at the nearest edge. EU-only processing not guaranteed on Free [S] | Not a model provider | Cloudflare DPA v6.4, part of self-serve terms [S] | No for Free [S] | App calls HTTPS. Server code is TypeScript, not Dart | `jose` + Google's public keys; App Check keys the same way [S] | Cloudflare says auth-heavy Workers "typically use 10-20 ms", above the free 10 ms cap. Must be measured |
+| **Firebase AI Logic + Gemini Developer API** (no own server) | Free tier works on Spark ("you do not link your project to a Cloud Billing account") [V]. Rate limits not found (page now on aistudio.google.com) | Needs Blaze. Gemini 3.5 Flash-Lite ~$0.30 in / $2.50 out per 1M tokens (third-party trackers only) | Global, not EU-pinned. The EU-region version (Vertex) "always requires" Blaze [V] | Unpaid tiers normally train and allow human review. **But in the EEA, the paid-tier data terms apply to all use, including free quota** [S] | Google Cloud data terms for paid use [S, not opened] | Free: no. Paid: Cloud Billing (Blaze) | **Best.** Official `firebase_ai` plugin; tool calls come back to the phone, where the Dart engine runs [S] | It does not use Auth. **App Check** protects it; auto-enforced since 2026-11-02 and permanently from 2027-01-21 [V] | "API Clients made available to users in the EEA ... may use only Paid Services" [S, terms page now at aistudio.google.com, still not opened]. So publishing needs Blaze. Per-user limit: Firebase AI Logic API quota, default 100 RPM per user [V] |
+| **Cloudflare Workers** (small proxy server) | 100,000 requests/day; **10 ms CPU** per request; waiting on the model does not count [V] | $5/month minimum, includes 10M requests [V] | Runs at the nearest edge. EU-only processing (Regional Services) is an Enterprise add-on, not on Free or Paid [V] | Not a model provider | Cloudflare DPA v6.4, part of self-serve terms [S] | No for Free [S] | App calls HTTPS. Server code is TypeScript, not Dart | `jose` + Google's public keys; App Check keys the same way [S] | Cloudflare says auth-heavy Workers "typically use 10-20 ms", above the free 10 ms cap. Must be measured |
 | **Hetzner Cloud VM** (small server) | None | CX23 €5.99/month incl. IPv4 (= €5.49 + €0.50), excl. VAT [V]; all cost-optimized plans shown "not available" on 2026-12-16 [V] | Germany, Finland. EU company | Not a model provider | Hetzner DPA (not opened) | Yes | **Dart server** (`shelf`, `dart compile exe`) | Any JWT library + Google's public keys | Daniel runs and patches it. Prices rose twice in 2026; new-customer availability limited [S] |
 | **Google Cloud Run** | 2M requests/month etc. [V] | Pay as you go | EU regions [V] | Not a model provider | Google Cloud DPA | **Yes, billing account** [V] | Dart container works | Same Google project | Breaks the "cannot charge" rule |
 | **Anthropic Claude API** (Haiku 5.5) | **No free tier** [V] | $0.10 in / $0.50 out per 1M tokens [V]; $5 minimum prepaid credit [V] | **No EU processing.** Only "us" and "global" [V] | No: "never used for model training without your express permission" [V] | DPA with SCCs reportedly part of Commercial Terms [S] | Yes (prepaid credits) | Via our server (no Dart SDK) | Our server | US/global processing of Art. 9 data needs SCCs and a stronger consent text |
 | **Claude via AWS Bedrock EU** | Not in AWS free tier [unverified] | About list price +10% [V] | EU-only routing profile [S] | AWS says no training [unverified] | AWS DPA [unverified] | Yes, AWS card, no hard cap by default | Via our server (SigV4) | Our server | Complex setup |
 | **Mistral La Plateforme** (French) | **No free API** ("Free mode ... no API usage") [V] | Ministral 3 3B $0.10 / $0.10; Mistral Small 4 $0.15 / $0.60 per 1M tokens [V] | Global endpoint has no location commitment; EU endpoint +10% [V] | **Free: trains unless you opt out by hand.** Paid "Scale": "not used to train" [S] | Mistral DPA [unverified] | Free: no. Paid: card | Via our server | Our server | Free-plan production limits unknown. Mistral docs conflict on training [S] |
-| **Hetzner Inference API** (new, 1 Dec 2026) | None; free experiment ended 8 Dec 2026 [S] | GLM 5.3 Flash €0.10 in / €0.40 out per 1M tokens [S] | Germany / EU [S] | "do not use them to train or improve models" [S] | Hetzner DPA (not opened) | Yes. **Spending limit, default €10/month** [S] | Via our server | Our server | New, "no SLA", few models; Romanian quality unknown |
+| **Hetzner Inference API** (new, 1 Dec 2026) | None; free experiment ended 8 Dec 2026 [S] | GLM 5.3 Flash €0.10 in / €0.40 out per 1M tokens; Qwen4 35B €0.055 / €0.33 [V] | Germany / EU [S] | "do not use them to train or improve models" [S] | Hetzner DPA (not opened) | Yes. **Spending limit, default €10/month** [S] | Via our server | Our server | New, "no SLA", few models; Romanian quality unknown |
 | **Open model on our own server** (Gemma 4, Qwen 3.5, Ministral 3; Apache 2.0) | Oracle Always Free ARM VM (maybe cut to 2 OCPU / 12 GB in 2026) [S] | Hetzner CAX41 €41.49/month incl. IPv4 (CPU, slow; shown "not available"); GEX45 GPU €214/month + €209 setup (GEX44 withdrawn) [V] | Our choice (EU) | No model company involved | Only the host's DPA | Yes (Oracle verifies a card [V]; Hetzner) | Dart server possible | Our server | Free CPU: **1-2 minutes per message** [E]. Weaker Romanian. We own all security. Avoid Llama 4 (EU exclusion) [S] |
 | **On-device open model** (Gemma 4 E2B or ~1B via `flutter_edge_ai` / `llamadart`) | Free | None | Never leaves the phone | No | None needed | No | Good: Dart packages from verified publishers [V] | Not needed | 0.6-2.6 GB download; slow on older phones; Romanian unknown; tool picking errors |
 | **Apple Foundation Models / Gemini Nano** (built into the phone) | Free | None | Never leaves the phone | No | None needed | No | Community wrappers or `flutter_edge_ai` [V] | Not needed | **Not on Daniel's iPhone 14 Pro** [V]. Romanian not supported by Apple [S]. Nano only on flagships; its tool calling is alpha [V] |
@@ -70,13 +71,13 @@ How it works: the phone sends the message to a small server. The server checks t
 
 ### B. App → our own EU server running an open model
 
-- **Monthly cost** [S prices, E capacity, file 03]: (a) €0 on Oracle Always Free, but about **1-2 minutes per message**, or €41 (CPU, still 20-40 s) to €184-232 (GPU). (b) €184-232 + €79-159 one-time setup. (c) €184-464 (one or two GPU servers).
+- **Monthly cost** [V Hetzner prices 2026-12-16, E capacity, file 03]: (a) €0 on Oracle Always Free, but about **1-2 minutes per message**, or €41.49 (CPU, still 20-40 s) to €214 (GPU, GEX45). (b) €214 + €209 one-time setup. (c) €214-428 (one or two GEX45 GPU servers).
 - **Privacy / GDPR:** best on paper. No model company sees the data. The host (Oracle, Hetzner) is still a processor. We take full responsibility for security (GDPR Art. 32).
 - **Quality:** clearly lower than hosted models, especially in Romanian, at the 4-9B size cheap servers can run [E].
 - **Latency:** unusable on free hardware; fine on a GPU.
 - **Maintenance:** highest. OS, model server, security, uptime. Oracle may reclaim idle free servers [S].
 - **Lock-in:** none.
-- **Risks:** fixed cost even with zero users; Oracle needs a card [V] and may have halved its free allowance [S]; Hetzner GPU prices conflict.
+- **Risks:** fixed cost even with zero users; Oracle needs a card [V] and may have halved its free allowance [S]; Hetzner GEX44 is withdrawn and its replacement GEX45 costs €214/month + €209 setup [V].
 - **Verdict:** good for **free experiments on Daniel's laptop** (Ollama or llama.cpp). Not for production now.
 
 ### C. On-device model only
@@ -101,15 +102,15 @@ How it works: the phone sends the message to a small server. The server checks t
 
 ### E. Firebase AI Logic directly (Gemini, no own server)
 
-- **Monthly cost:** (a) **$0** on Spark, free tier [S]. (b) and (c) need Blaze (a billing account). With Gemini 3.5 Flash-Lite at unofficial prices: about $36-72 (b) and $360-720 (c) [S, third-party prices]. Cheaper Gemini models may exist; prices were not opened.
-- **Privacy / GDPR:** Google processes the data, globally, not EU-pinned. Because Daniel is in the EEA, the paid-tier data terms apply even to the free quota, so Google says it does not use the content to improve its products [S]. EU-region processing needs Vertex, which needs Blaze [S].
+- **Monthly cost:** (a) **$0** on Spark, free tier [V, Firebase pricing page]. (b) and (c) need Blaze (a billing account). With Gemini 3.5 Flash-Lite at unofficial prices: about $36-72 (b) and $360-720 (c) [S, third-party prices]. Cheaper Gemini models may exist; prices were not opened.
+- **Privacy / GDPR:** Google processes the data, globally, not EU-pinned. Because Daniel is in the EEA, the paid-tier data terms apply even to the free quota, so Google says it does not use the content to improve its products [S]. EU-region processing needs Vertex, which needs Blaze [V].
 - **Quality:** strong hosted model. Romanian untested.
 - **Latency:** good. No hop through our own server.
 - **Maintenance:** lowest. No server. App Check must be set up (Play Integrity, App Attest, debug provider).
 - **Lock-in:** **highest.** Firebase plus Gemini only. Keep the model behind one interface in the code so it can move to A later.
 - **Risks:**
   - The terms say apps "made available to users in the EEA" may use only paid services [S]. So **E is free only while Daniel is the only user.** Using it for himself as the developer is our reading of the terms, not a legal opinion.
-  - Publishing means Blaze, which ends the "cannot charge" rule. Firebase spend caps exist but are **not hard caps**: "overages incurred during this delay will be billed as normal" [S].
+  - Publishing means Blaze, which ends the "cannot charge" rule. Firebase spend caps exist but are **not hard caps**: "overages incurred during this delay will be billed as normal" [V].
   - Gemini models are retired often: 2.5 Flash-Lite shut down on Vertex on 2026-10-20 and is marked for replacement by 3.5 Flash-Lite on the Developer API; 2.5 Flash and 2.5 Pro requests are routed to newer models from 2026-12-01 [V, firebase.google.com/docs/ai-logic/models].
 
 ---
@@ -119,7 +120,7 @@ How it works: the phone sends the message to a small server. The server checks t
 ### For now (Daniel alone, free): **E, Firebase AI Logic with the Gemini free tier, on Spark.**
 **Main reason:** it is the only option that costs €0, needs no card and no server, keeps the Spark plan, and runs tool calls on the phone where the Dart engine already lives.
 - Put all model calls behind one Dart interface (a "model gateway"), like the sync repository in 0009. Then moving to A later is a swap, not a rewrite.
-- Turn on App Check from day one (required since 2026-11-02 [S]).
+- Turn on App Check from day one (auto-enforced since 2026-11-02 and permanently from 2027-01-21 [V]). Lower the Firebase AI Logic per-user quota from its 100 RPM default [V].
 - **Condition:** first open the Gemini terms page and confirm the two EEA sentences quoted below. If they do not hold (for example, if Google could train on Daniel's free-tier data), there is no longer a €0 fallback (Mistral's free mode has no API usage, verified 2026-12-16). The cheapest fallback is **A with Cloudflare Workers Free + a paid EU model with a hard cap** (Hetzner Inference API, €1-€10 cap, or Mistral pay-as-you-go prepaid credits with a monthly spending cap).
 - Daniel leaned towards a separate server. For personal use, a server adds work and no benefit, because E needs none. The server becomes the right choice when Nouri is published (next point).
 
@@ -135,13 +136,13 @@ How it works: the phone sends the message to a small server. The server checks t
 
 **Spending (nothing is needed for the "now" plan):**
 1. Approve or reject €0 personal use of the Gemini free tier, after the terms are confirmed.
-2. Later: approve a paid model provider and a monthly cap (suggested: start with a €10 limit or a $5 prepaid credit). Anthropic's minimum purchase is $5 [V]; Hetzner's default limit is €10 [S].
+2. Later: approve a paid model provider and a monthly cap (suggested: start with a €10 limit or a $5 prepaid credit). Anthropic's minimum purchase is $5 [V]; Hetzner's default limit is €10 [V].
 3. Later, only if needed: Cloudflare Workers Paid ($5/month) or a Hetzner VM (~€7/month incl. VAT).
 4. Do **not** move the Firebase project to Blaze unless you decide so on purpose. Spend caps are not hard caps.
 
 **Accounts to create:**
 1. Now: enable Firebase AI Logic (Gemini Developer API) and App Check in the existing Firebase project (Spark). Register Play Integrity (Android) and App Attest (iOS).
-2. For the free fallback or later: a Cloudflare account (no card), and one model account (Mistral, Hetzner or AWS).
+2. For the fallback or later: a Cloudflare account (no card), and one paid model account (Mistral pay-as-you-go, Hetzner or AWS); there is no free model API fallback any more.
 3. Optional: Ollama on your laptop for the free Romanian test of open models.
 
 **Consents and texts:**
@@ -182,7 +183,7 @@ Quotes come from the research files. The label shows whether the official page w
 
 **Google Cloud Run** (https://cloud.google.com/run/pricing) [V, file 01]: free tier "is aggregated across projects by billing account".
 
-**Mistral** (https://help.mistral.ai/en/articles/455207) [S, file 02]: free Experiment users have "the right to opt out of this program at any time"; "Scale Plan data (input and output) is not used to train our artificial intelligence models."
+**Mistral** (https://help.mistral.ai/en/articles/455207) [S, file 02; the Experiment plan no longer exists, free mode has no API usage, verified 2026-12-16]: free Experiment users had "the right to opt out of this program at any time"; "Scale Plan data (input and output) is not used to train our artificial intelligence models."
 
 **Hetzner Inference API** (https://www.hetzner.com/ai/inference-api, https://docs.hetzner.com/ai/inference-api/billing) [S, file 03]: "hosted in Europe, with transparent pricing and zero data retention"; "We do not store them and do not use them to train or improve models"; GLM 5.3 Flash "€ 0.1000 excl. VAT /mio. tokens" input, "€ 0.4000" output; spending limit €1-€20,000, default €10.
 
@@ -201,11 +202,11 @@ Quotes come from the research files. The label shows whether the official page w
 
 ## 6. Unverified
 
-- **Everything about Gemini and Firebase AI Logic:** the EEA terms, free-tier limits, Spark support, App Check enforcement date, prices, model retirements. This is the base of the "now" recommendation, so check it first.
+- **Gemini API terms, prices and free-tier limits:** the EEA terms, free-tier rate limits, prices, terms effective date (pages now on aistudio.google.com, not allowed). Firebase AI Logic facts (Spark support, App Check enforcement, per-user quota, model retirements) were verified on 2026-12-16. This is the base of the "now" recommendation, so check it first.
 - Whether a developer using his own app counts as "making API Clients available to users in the EEA". This is our reading, not legal advice.
-- Mistral: free-plan terms, production limits, prices, EU hosting, and the conflict between its help pages and docs on training.
-- Cloudflare: all limits, whether token checks fit in 10 ms, the DPA, EU processing on Free.
-- Hetzner: VM and GPU prices (conflicting figures), orderability, Inference API contract terms and DPA.
+- Mistral: the help-center training wording for paid plans and the conflict between its help pages and docs on training. (Resolved 2026-12-16: there is no free API; prices; the global endpoint makes no location commitment and the EU endpoint costs +10%.)
+- Cloudflare: whether token checks fit in 10 ms (must be measured) and the DPA. (Limits and pricing verified 2026-12-16; EU-only processing is Enterprise-only.)
+- Hetzner: when cost-optimized VM plans can be ordered again (shown "not available" on 2026-12-16), whether the Inference API has an SLA, its contract terms and DPA. (VM and GPU prices verified 2026-12-16.)
 - Oracle: the 2026 halving of the free ARM allowance; idle-reclaim rules.
 - Romanian quality of **every** model, hosted, self-hosted or on-device. No current benchmark exists. It must be tested.
 - Whether Romanian is in Gemma 4's "35+ languages"; whether Apple has added Romanian.
