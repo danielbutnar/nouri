@@ -13,6 +13,7 @@ export 'src/models/shopping.dart';
 export 'src/behaviour.dart';
 export 'src/dates.dart';
 export 'src/food/allergens.dart';
+export 'src/food/food_table.dart';
 export 'src/food/preferences.dart';
 export 'src/food/taxonomy.dart';
 export 'src/household.dart';
