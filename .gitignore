@@ -50,3 +50,9 @@ build/
 # Dart / Flutter workspace
 .dart_tool/
 build/
+
+# Firebase emulator logs (phase 5)
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-debug.log
