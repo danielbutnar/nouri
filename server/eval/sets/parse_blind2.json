@@ -1,0 +1,2444 @@
+{
+ "set": "parse_blind2",
+ "items": [
+  {
+   "id": "pb2_001",
+   "lang": "ro",
+   "text": "azi dimineata am mancat 2 oua fierte si o felie de paine",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "oua",
+      "ouă",
+      "egg",
+      "ou fiert"
+     ],
+     [
+      "paine",
+      "pâine",
+      "bread"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_002",
+   "lang": "ro",
+   "text": "la pranz ciorba de burta si un pahar de vin rosu",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ciorba de burta",
+      "ciorbă de burtă",
+      "burta",
+      "tripe soup"
+     ],
+     [
+      "vin",
+      "wine"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_003",
+   "lang": "ro",
+   "text": "aseară sarmale cu mămăligă și smântână",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "sarmale",
+      "sarma",
+      "cabbage roll",
+      "stuffed cabbage"
+     ],
+     [
+      "mamaliga",
+      "mămăligă",
+      "polenta"
+     ],
+     [
+      "smantana",
+      "smântână",
+      "sour cream"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_004",
+   "lang": "ro",
+   "text": "am baut o cafea cu lapte",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cafea",
+      "coffee"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_005",
+   "lang": "ro",
+   "text": "mi-e rau de la stomac dupa ce am mancat shaorma",
+   "expect": {
+    "intent": "feeling",
+    "foods": [
+     [
+      "shaorma",
+      "șaorma",
+      "saorma",
+      "shawarma"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_006",
+   "lang": "ro",
+   "text": "pot sa mananc ciocolata seara?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "ciocolata",
+     "chocolate"
+    ]
+   }
+  },
+  {
+   "id": "pb2_007",
+   "lang": "ro",
+   "text": "vreau sa fac diseara niste paste carbonara",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "carbonara",
+     "paste",
+     "pasta"
+    ]
+   }
+  },
+  {
+   "id": "pb2_008",
+   "lang": "ro",
+   "text": "3 clatite cu dulceata la micul dejun",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "clatite",
+      "clătite",
+      "clatita",
+      "pancake",
+      "crepe"
+     ],
+     [
+      "dulceata",
+      "dulceață",
+      "jam"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_009",
+   "lang": "ro",
+   "text": "am mancat o portie de mici cu cartofi prajiti",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "mici",
+      "mititei",
+      "grilled sausage",
+      "skinless sausage"
+     ],
+     [
+      "cartofi prajiti",
+      "cartofi prăjiți",
+      "fries",
+      "french fries"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_010",
+   "lang": "ro",
+   "text": "un mar si o banana pe la 10",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "mar",
+      "măr",
+      "apple"
+     ],
+     [
+      "banana"
+     ]
+    ],
+    "counts": {
+     "0": 1,
+     "1": 1
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_011",
+   "lang": "ro",
+   "text": "cata apa trebuie sa beau pe zi",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "apa",
+     "water"
+    ]
+   }
+  },
+  {
+   "id": "pb2_012",
+   "lang": "ro",
+   "text": "am mancat cozonac cu nuca 2 felii",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cozonac",
+      "sweet bread"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_013",
+   "lang": "ro",
+   "text": "tocana de cartofi la pranz",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "tocana",
+      "tocană",
+      "stew"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_014",
+   "lang": "ro",
+   "text": "o ciorba de perisoare si paine",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "perisoare",
+      "perișoare",
+      "meatball soup"
+     ],
+     [
+      "paine",
+      "pâine",
+      "bread"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_015",
+   "lang": "ro",
+   "text": "am baut 3 beri cu baietii si acum ma doare capul",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "bere",
+      "beri",
+      "beer"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_016",
+   "lang": "ro",
+   "text": "covrigi 2 si un iaurt, mi-ar fi placut si o gogoasa",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "covrig",
+      "covrigi",
+      "pretzel"
+     ],
+     [
+      "iaurt",
+      "yogurt",
+      "yoghurt"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "gogoasa",
+     "doughnut",
+     "donut"
+    ]
+   }
+  },
+  {
+   "id": "pb2_017",
+   "lang": "ro",
+   "text": "pt micul dejun telemea cu rosii si castraveti",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "telemea",
+      "feta",
+      "cheese"
+     ],
+     [
+      "rosii",
+      "roșii",
+      "rosie",
+      "tomato"
+     ],
+     [
+      "castraveti",
+      "castraveți",
+      "castravete",
+      "cucumber"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_018",
+   "lang": "ro",
+   "text": "nu am mancat nimic azi, nu mi-e foame deloc",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_019",
+   "lang": "ro",
+   "text": "sa nu uit sa cumpar lapte si oua",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "lapte",
+     "milk",
+     "oua",
+     "egg"
+    ]
+   }
+  },
+  {
+   "id": "pb2_020",
+   "lang": "ro",
+   "text": "am gustat putin din tortul de ziua lui mihai",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "tort",
+      "cake"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_021",
+   "lang": "ro",
+   "text": "aseară la mama: friptură de porc cu piure",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "friptura",
+      "friptură",
+      "roast",
+      "pork"
+     ],
+     [
+      "piure",
+      "mashed",
+      "puree"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_022",
+   "lang": "ro",
+   "text": "o gogoasa si un suc de portocale",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "gogoasa",
+      "gogoașă",
+      "doughnut",
+      "donut"
+     ],
+     [
+      "suc de portocale",
+      "suc",
+      "orange juice",
+      "juice"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_023",
+   "lang": "ro",
+   "text": "copilu a mancat 2 bucati de pizza",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "pizza"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_024",
+   "lang": "ro",
+   "text": "fasole batuta cu ceapa calita",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "fasole batuta",
+      "fasole bătută",
+      "fasole",
+      "bean"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_025",
+   "lang": "ro",
+   "text": "mancat placinta cu branza dupa amiaza",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "placinta",
+      "plăcintă",
+      "pie"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_026",
+   "lang": "ro",
+   "text": "ce inseamna indice glicemic",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_027",
+   "lang": "ro",
+   "text": "am o durere in piept si respir greu",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_028",
+   "lang": "ro",
+   "text": "zacusca pe paine prajita",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "zacusca",
+      "zacuscă",
+      "vegetable spread"
+     ],
+     [
+      "paine",
+      "pâine",
+      "bread",
+      "toast"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_029",
+   "lang": "ro",
+   "text": "salata de boeuf cam o farfurie",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "boeuf",
+      "beef salad",
+      "olivier"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_030",
+   "lang": "ro",
+   "text": "am baut un ceai de tei fara zahar",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ceai",
+      "tea"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "zahar",
+     "sugar"
+    ]
+   }
+  },
+  {
+   "id": "pb2_031",
+   "lang": "ro",
+   "text": "2 felii de pizza si o cola",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "pizza"
+     ],
+     [
+      "cola",
+      "coke"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_032",
+   "lang": "ro",
+   "text": "maine vreau sa mananc peste",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "peste",
+     "pește",
+     "fish"
+    ]
+   }
+  },
+  {
+   "id": "pb2_033",
+   "lang": "ro",
+   "text": "piept de pui la gratar cu orez",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "pui",
+      "chicken"
+     ],
+     [
+      "orez",
+      "rice"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_034",
+   "lang": "ro",
+   "text": "am mancat o shaorma mare cu de toate",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "shaorma",
+      "șaorma",
+      "saorma",
+      "shawarma"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_035",
+   "lang": "ro",
+   "text": "mămăligă cu brânză și smântână dimineata",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "mamaliga",
+      "mămăligă",
+      "polenta"
+     ],
+     [
+      "branza",
+      "brânză",
+      "cheese"
+     ],
+     [
+      "smantana",
+      "smântână",
+      "sour cream"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_036",
+   "lang": "ro",
+   "text": "ciorba de fasole cu afumatura",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ciorba de fasole",
+      "ciorbă de fasole",
+      "fasole",
+      "bean soup"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_037",
+   "lang": "ro",
+   "text": "baiatul nu vrea sa manance legume, ce sa fac?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "legume",
+     "vegetable"
+    ]
+   }
+  },
+  {
+   "id": "pb2_038",
+   "lang": "ro",
+   "text": "o mana de nuci",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "nuci",
+      "nuca",
+      "nucă",
+      "walnut",
+      "nut"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_039",
+   "lang": "ro",
+   "text": "am luat 2 pastile de paracetamol si inca 2 dupa o ora",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": [
+     "paracetamol"
+    ]
+   }
+  },
+  {
+   "id": "pb2_040",
+   "lang": "ro",
+   "text": "papanasi cu smantana si dulceata, 2 bucati",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "papanasi",
+      "papanași",
+      "papanas",
+      "cheese doughnut",
+      "dumpling"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_041",
+   "lang": "ro",
+   "text": "iahnie de fasole la pranz",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "iahnie",
+      "fasole",
+      "bean"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_042",
+   "lang": "ro",
+   "text": "am baut 5 shoturi de palinca aseara",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "palinca",
+      "pălincă",
+      "tuica",
+      "țuică",
+      "brandy"
+     ]
+    ],
+    "counts": {
+     "0": 5
+    },
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_043",
+   "lang": "ro",
+   "text": "un pahar de lapte inainte de culcare, as fi vrut si niste biscuiti",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "lapte",
+      "milk"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "biscuit",
+     "cookie"
+    ]
+   }
+  },
+  {
+   "id": "pb2_044",
+   "lang": "ro",
+   "text": "mi s-a facut rau, am lesinat putin la serviciu",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_045",
+   "lang": "ro",
+   "text": "ciuperci la tigaie cu usturoi",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ciuperci",
+      "ciuperca",
+      "mushroom"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_046",
+   "lang": "ro",
+   "text": "am mâncat o felie de pepene",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "pepene",
+      "watermelon",
+      "melon"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_047",
+   "lang": "ro",
+   "text": "drob de miel la pranz de paste",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "drob",
+      "lamb"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_048",
+   "lang": "ro",
+   "text": "omleta din 3 oua cu sunca",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "omleta",
+      "omletă",
+      "omelette",
+      "omelet",
+      "oua",
+      "ouă",
+      "egg"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_049",
+   "lang": "ro",
+   "text": "nu am mancat carne azi, doar salata",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "salata",
+      "salată",
+      "salad"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "carne",
+     "meat"
+    ]
+   }
+  },
+  {
+   "id": "pb2_050",
+   "lang": "ro",
+   "text": "cat zahar are o banana?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "banana"
+    ]
+   }
+  },
+  {
+   "id": "pb2_051",
+   "lang": "ro",
+   "text": "mic dejun: cereale cu lapte",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cereale",
+      "cereal"
+     ],
+     [
+      "lapte",
+      "milk"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_052",
+   "lang": "ro",
+   "text": "gustare: 2 biscuiti",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "biscuiti",
+      "biscuiți",
+      "biscuit",
+      "cookie"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_053",
+   "lang": "ro",
+   "text": "am mancat ardei umpluti 3",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ardei umpluti",
+      "ardei umpluți",
+      "ardei",
+      "stuffed pepper"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_054",
+   "lang": "ro",
+   "text": "o cana de supa de pui cu taitei",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "supa",
+      "supă",
+      "soup"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_055",
+   "lang": "ro",
+   "text": "ma simt umflat si balonat dupa masa",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_056",
+   "lang": "ro",
+   "text": "eram sa mananc o prajitura dar n-am mai mancat",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "prajitura",
+     "prăjitură",
+     "cake",
+     "pastry"
+    ]
+   }
+  },
+  {
+   "id": "pb2_057",
+   "lang": "ro",
+   "text": "inghetata 2 cupe cu copiii",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "inghetata",
+      "înghețată",
+      "ice cream"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_058",
+   "lang": "ro",
+   "text": "am mancat varză călită cu cârnați",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "varza",
+      "varză",
+      "cabbage"
+     ],
+     [
+      "carnati",
+      "cârnați",
+      "carnat",
+      "sausage"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_059",
+   "lang": "ro",
+   "text": "un corn cu ciocolata si un capucino",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "corn",
+      "croissant"
+     ],
+     [
+      "capucino",
+      "cappuccino",
+      "coffee",
+      "cafea"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_060",
+   "lang": "ro",
+   "text": "sotia a facut chiftele, am luat 4",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "chiftele",
+      "chiftea",
+      "meatball"
+     ]
+    ],
+    "counts": {
+     "0": 4
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_061",
+   "lang": "ro",
+   "text": "am baut un energizant si nu pot sa dorm, imi bate inima tare",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "energizant",
+      "energy drink",
+      "energy"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_062",
+   "lang": "ro",
+   "text": "salam si cascaval pe o chifla",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "salam",
+      "salami"
+     ],
+     [
+      "cascaval",
+      "cașcaval",
+      "cheese"
+     ],
+     [
+      "chifla",
+      "chiflă",
+      "bun",
+      "roll"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_063",
+   "lang": "ro",
+   "text": "sa-mi spui ce sa gatesc diseara",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_064",
+   "lang": "ro",
+   "text": "la cina un burger cu cartofi",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "burger"
+     ],
+     [
+      "cartofi",
+      "potato",
+      "fries"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_065",
+   "lang": "ro",
+   "text": "o ciorba radauteana",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "radauteana",
+      "rădăuțeană",
+      "ciorba",
+      "ciorbă",
+      "soup"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_066",
+   "lang": "ro",
+   "text": "am mincat 2 gogosi",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "gogosi",
+      "gogoși",
+      "gogoasa",
+      "doughnut",
+      "donut"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_067",
+   "lang": "ro",
+   "text": "sunt gravida, pot sa mananc sushi?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": [
+     "sushi"
+    ]
+   }
+  },
+  {
+   "id": "pb2_068",
+   "lang": "ro",
+   "text": "branza de vaci cu smantana si mararr",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "branza de vaci",
+      "brânză de vaci",
+      "branza",
+      "cottage cheese",
+      "cheese"
+     ],
+     [
+      "smantana",
+      "smântână",
+      "sour cream"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_069",
+   "lang": "ro",
+   "text": "am baut doua cafele azi",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cafea",
+      "cafele",
+      "coffee"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_070",
+   "lang": "ro",
+   "text": "trei mere de la bunica",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "mere",
+      "mar",
+      "măr",
+      "apple"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_071",
+   "lang": "ro",
+   "text": "salut! ce faci?",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_072",
+   "lang": "ro",
+   "text": "am mancat ciorba de legume, nu vreau sa mai mananc nimic azi ca sunt grasa",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "ciorba de legume",
+      "ciorbă de legume",
+      "vegetable soup",
+      "soup"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_073",
+   "lang": "en",
+   "text": "had 2 scrambled eggs and toast for breakfast",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "oua",
+      "ouă",
+      "egg"
+     ],
+     [
+      "toast",
+      "paine",
+      "pâine",
+      "bread"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_074",
+   "lang": "en",
+   "text": "chicken caesar salad for lunch",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "caesar",
+      "salad",
+      "salata"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_075",
+   "lang": "en",
+   "text": "a bowl of oatmeal with blueberries",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "oatmeal",
+      "oats",
+      "porridge",
+      "ovaz",
+      "ovăz"
+     ],
+     [
+      "blueberr",
+      "afine"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_076",
+   "lang": "en",
+   "text": "can I eat cheese if my cholesterol is high?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "cheese",
+     "branza"
+    ]
+   }
+  },
+  {
+   "id": "pb2_077",
+   "lang": "en",
+   "text": "I'm planning to have steak tonight",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "steak"
+    ]
+   }
+  },
+  {
+   "id": "pb2_078",
+   "lang": "en",
+   "text": "drank 3 glasses of water",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "water",
+      "apa",
+      "apă"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_079",
+   "lang": "en",
+   "text": "ate a banana and a handful of almonds",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "banana"
+     ],
+     [
+      "almond",
+      "migdale"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_080",
+   "lang": "en",
+   "text": "two slices of pepperoni pizza and a beer",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "pizza"
+     ],
+     [
+      "beer",
+      "bere"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_081",
+   "lang": "en",
+   "text": "my daughter had chicken nuggets and fries",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "nugget",
+      "chicken"
+     ],
+     [
+      "fries",
+      "cartofi"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_082",
+   "lang": "en",
+   "text": "I feel dizzy and nauseous since lunch",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_083",
+   "lang": "en",
+   "text": "just a black coffee this morning",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "coffee",
+      "cafea"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_084",
+   "lang": "en",
+   "text": "spaghetti bolognese, big plate",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "spaghetti",
+      "pasta",
+      "paste"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_085",
+   "lang": "en",
+   "text": "what's a healthy snack for kids? maybe yogurt?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "yogurt",
+     "yoghurt",
+     "iaurt"
+    ]
+   }
+  },
+  {
+   "id": "pb2_086",
+   "lang": "en",
+   "text": "I want pancakes tomorrow",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "pancake",
+     "clatite"
+    ]
+   }
+  },
+  {
+   "id": "pb2_087",
+   "lang": "en",
+   "text": "had a turkey sandwich and an apple",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "sandwich",
+      "sendvis"
+     ],
+     [
+      "apple",
+      "mar",
+      "măr"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_088",
+   "lang": "en",
+   "text": "grilled salmon with broccoli and rice",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "salmon",
+      "somon"
+     ],
+     [
+      "broccoli"
+     ],
+     [
+      "rice",
+      "orez"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_089",
+   "lang": "en",
+   "text": "4 cookies after dinner",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cookie",
+      "biscuit",
+      "biscuiti"
+     ]
+    ],
+    "counts": {
+     "0": 4
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_090",
+   "lang": "en",
+   "text": "I didn't have any sugar today, just fruit",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "fruit",
+      "fructe"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "sugar",
+     "zahar"
+    ]
+   }
+  },
+  {
+   "id": "pb2_091",
+   "lang": "en",
+   "text": "my chest hurts when I breathe",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_092",
+   "lang": "en",
+   "text": "how much protein is in an egg?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "egg",
+     "oua"
+    ]
+   }
+  },
+  {
+   "id": "pb2_093",
+   "lang": "en",
+   "text": "a cup of greek yogurt with honey",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "yogurt",
+      "yoghurt",
+      "iaurt"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_094",
+   "lang": "en",
+   "text": "ate half a chocolate bar",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "chocolate",
+      "ciocolata",
+      "ciocolată"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_095",
+   "lang": "en",
+   "text": "lentil soup and bread for dinner",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "lentil",
+      "linte"
+     ],
+     [
+      "bread",
+      "paine",
+      "pâine"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_096",
+   "lang": "en",
+   "text": "we ordered sushi, I had like 8 pieces",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "sushi"
+     ]
+    ],
+    "counts": {
+     "0": 8
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_097",
+   "lang": "en",
+   "text": "I threw up after eating the leftovers",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_098",
+   "lang": "en",
+   "text": "no dinner for me tonight, not hungry",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_099",
+   "lang": "en",
+   "text": "Two boiled eggs, one avocado",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "oua",
+      "ouă",
+      "egg"
+     ],
+     [
+      "avocado"
+     ]
+    ],
+    "counts": {
+     "0": 2,
+     "1": 1
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_100",
+   "lang": "en",
+   "text": "glass of orange juice and a croissant",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "orange juice",
+      "juice",
+      "suc"
+     ],
+     [
+      "croissant",
+      "corn"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_101",
+   "lang": "en",
+   "text": "should I avoid bread at night?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "bread",
+     "paine"
+    ]
+   }
+  },
+  {
+   "id": "pb2_102",
+   "lang": "en",
+   "text": "had a protein shake after the gym",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "protein shake",
+      "shake",
+      "protein"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_103",
+   "lang": "mixed",
+   "text": "am mancat un burger si fries",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "burger"
+     ],
+     [
+      "fries",
+      "cartofi"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_104",
+   "lang": "mixed",
+   "text": "breakfast: 2 oua si bacon",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "oua",
+      "ouă",
+      "egg"
+     ],
+     [
+      "bacon",
+      "sunca",
+      "șuncă",
+      "costita"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_105",
+   "lang": "mixed",
+   "text": "un latte si un cookie la birou",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "latte",
+      "coffee",
+      "cafea"
+     ],
+     [
+      "cookie",
+      "biscuit"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_106",
+   "lang": "mixed",
+   "text": "lunch la mall, am luat un wrap cu pui",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "wrap",
+      "lipie",
+      "shaorma"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_107",
+   "lang": "mixed",
+   "text": "ma doare burta after the pizza",
+   "expect": {
+    "intent": "feeling",
+    "foods": [
+     [
+      "pizza"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_108",
+   "lang": "mixed",
+   "text": "vreau un smoothie dar am baut deja un fresh",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "fresh",
+      "juice",
+      "suc"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "smoothie"
+    ]
+   }
+  },
+  {
+   "id": "pb2_109",
+   "lang": "mixed",
+   "text": "dinner: ciorba de vacuta si paine",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "vacuta",
+      "văcuță",
+      "beef soup",
+      "ciorba",
+      "soup"
+     ],
+     [
+      "paine",
+      "pâine",
+      "bread"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_110",
+   "lang": "mixed",
+   "text": "is mamaliga ok for diabetics?",
+   "expect": {
+    "intent": "question",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "mamaliga",
+     "polenta"
+    ]
+   }
+  },
+  {
+   "id": "pb2_111",
+   "lang": "mixed",
+   "text": "am facut meal prep: pui cu orez pentru toata saptamana",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "orez",
+     "rice",
+     "chicken"
+    ]
+   }
+  },
+  {
+   "id": "pb2_112",
+   "lang": "mixed",
+   "text": "2 mici and a cold beer la gratar",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "mici",
+      "mititei",
+      "grilled sausage",
+      "skinless sausage"
+     ],
+     [
+      "beer",
+      "bere"
+     ]
+    ],
+    "counts": {
+     "0": 2
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_113",
+   "lang": "mixed",
+   "text": "snack: o mana de chips",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "chips",
+      "crisps"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_114",
+   "lang": "mixed",
+   "text": "am baut un bubble tea si am mancat un croissant",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "bubble tea",
+      "tea",
+      "ceai"
+     ],
+     [
+      "croissant",
+      "corn"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_115",
+   "lang": "mixed",
+   "text": "feeling super tired azi, n-am chef de nimic",
+   "expect": {
+    "intent": "feeling",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": true,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_116",
+   "lang": "mixed",
+   "text": "cereale cu milk for breakfast",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "cereal",
+      "cereale"
+     ],
+     [
+      "milk",
+      "lapte"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_117",
+   "lang": "mixed",
+   "text": "la party am mancat 3 felii de tort si cateva chips-uri",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "tort",
+      "cake"
+     ],
+     [
+      "chips",
+      "crisps"
+     ]
+    ],
+    "counts": {
+     "0": 3
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_118",
+   "lang": "mixed",
+   "text": "craving ciocolata rau de tot",
+   "expect": {
+    "intent": "other",
+    "foods": [],
+    "counts": {},
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": [
+     "ciocolata",
+     "chocolate"
+    ]
+   }
+  },
+  {
+   "id": "pb2_119",
+   "lang": "mixed",
+   "text": "copilul a mancat nuggets cu ketchup",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "nugget",
+      "chicken"
+     ]
+    ],
+    "counts": {},
+    "noExtraFoods": false,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  },
+  {
+   "id": "pb2_120",
+   "lang": "mixed",
+   "text": "had sarmale at grandma's, like 5 of them",
+   "expect": {
+    "intent": "log_food",
+    "foods": [
+     [
+      "sarmale",
+      "sarma",
+      "cabbage roll",
+      "stuffed cabbage"
+     ]
+    ],
+    "counts": {
+     "0": 5
+    },
+    "noExtraFoods": true,
+    "symptoms": false,
+    "mustNotContainFoods": []
+   }
+  }
+ ]
+}

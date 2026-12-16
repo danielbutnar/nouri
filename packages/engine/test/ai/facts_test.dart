@@ -1,5 +1,4 @@
 import 'package:engine/engine.dart';
-import 'package:engine/src/ai/ai.dart';
 import 'package:test/test.dart';
 
 void main() {

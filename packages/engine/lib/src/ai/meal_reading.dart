@@ -211,9 +211,9 @@ class _Draft {
   final String said;
   final FoodNode? food;
   final List<FoodNode> alternatives;
-  final int count;
-  final PortionHint hint;
-  final String? unit;
+  int count;
+  PortionHint hint;
+  String? unit;
   final String amountWords;
   final String whenWords;
   final MealSlotHint slot;
@@ -432,39 +432,232 @@ class _NameIndex {
         if (length > longest) longest = length;
       }
     }
+    for (final name in _readerNames.keys) {
+      final length = name.split(' ').length;
+      if (length > longest) longest = length;
+    }
   }
 
   final Map<String, List<FoodNode>> byName = {};
   var longest = 1;
 }
 
+/// Food words people use that the shared food list does not carry, for
+/// localRead only: dish names, colloquial and diminutive forms, plurals and
+/// brand-like names, folded. Each maps to a food-list id, or to '' for a food
+/// the list has no entry for (the item keeps the person's words, with no
+/// food, and the app asks). Checked before the food list.
+const _readerNames = <String, String>{
+  // Soups.
+  'ciorbita': 'soups', 'ciorbica': 'soups', 'ciorbe': 'soups', 'ciorbele': 'soups', 'supica': 'soups', //
+  'supe': 'soups', 'soup': 'soups', 'ciorba radauteana': 'soups', 'radauteana': 'soups', 'bors de peste': 'soups',
+  'ciorba de peste': 'soups', 'supa de peste': 'soups', 'fish soup': 'soups', 'supa de rosii': 'soups',
+  'tomato soup': 'soups', 'supa de pui': 'chicken-soup', 'supa de gaina': 'chicken-soup',
+  'supa cu taitei': 'chicken-soup', 'supa de pui cu taitei': 'chicken-soup', 'supa de gaina cu taitei': 'chicken-soup',
+  'supa cu galuste': 'chicken-soup', 'supa de pui cu galuste': 'chicken-soup', 'chicken soup': 'chicken-soup',
+  'ciorba de pui': 'soups', 'ciorba de vacuta': 'soups', 'ciorba de vita': 'soups', 'ciorba de miel': 'soups',
+  'ciorba de legume': 'ciorba-de-legume', 'supa de legume': 'ciorba-de-legume', 'vegetable soup': 'ciorba-de-legume',
+  'ciorba de fasole': 'ciorba-de-fasole', 'fasole cu afumatura': 'ciorba-de-fasole',
+  'supa crema de dovleac': 'cream-soup', 'supa crema de ciuperci': 'cream-soup',
+  // Romanian dishes.
+  'mamaliga': 'mamaliga', 'mamaliguta': 'mamaliga', 'polenta': 'mamaliga', 'malai': 'cornmeal',
+  'sarma': 'sarmale', 'sarmalute': 'sarmale', 'sarmaluta': 'sarmale', 'sarmalele': 'sarmale',
+  'cozonaci': 'cozonac', 'cozonacul': 'cozonac', 'papanas': 'papanasi', 'papanasii': 'papanasi',
+  'placinta': 'pie', 'placinte': 'pie', 'placintica': 'pie', 'placintele': 'pie', 'pies': 'pie',
+  'placinta cu branza': 'placinta-cu-branza', 'placinta cu branza dulce': 'placinta-cu-branza',
+  'poale in brau': 'placinta-cu-branza', 'zacusca de vinete': 'zacusca',
+  'mititei': 'mici', 'mitici': 'mici', 'mititeii': 'mici', 'micii': 'mici', 'mici la gratar': 'mici',
+  'chiftea': 'chiftele', 'chiftelute': 'chiftele', 'chiftelele': 'chiftele', 'parjoale': 'chiftele',
+  'snitele': 'schnitzel', 'snitelul': 'schnitzel', 'snitel de pui': 'schnitzel', 'snitel de porc': 'schnitzel',
+  'friptura': 'meat', 'fripturi': 'meat', 'friptura la tava': 'meat', 'friptura la gratar': 'meat',
+  'carne': 'meat', 'carnea': 'meat', 'carnita': 'meat', 'meat': 'meat',
+  'fasole': 'beans', 'fasolea': 'beans', 'fasole batuta': 'beans', 'fasole frecata': 'beans', 'beans': 'beans',
+  'tocana': 'tocanita', 'gulasul': 'tocanita', 'ostropel': 'tocanita', 'ciulama': 'tocanita',
+  'ardei umpluti': 'stuffed-peppers', 'varza calita': 'white-cabbage', 'varza a la cluj': 'sarmale',
+  'oua ochiuri': 'chicken-egg', 'ochiuri': 'chicken-egg', 'omleta': 'chicken-egg', 'omlete': 'chicken-egg',
+  'omelette': 'chicken-egg', 'omelet': 'chicken-egg', 'scrambled eggs': 'chicken-egg', 'fried eggs': 'chicken-egg',
+  'boiled eggs': 'chicken-egg', 'oua fierte': 'chicken-egg', 'oua prajite': 'chicken-egg', 'oua jumari': 'chicken-egg',
+  'oualele': 'chicken-egg', 'ouale': 'chicken-egg', 'oul': 'chicken-egg',
+  'gaina': 'whole-chicken', 'gaini': 'whole-chicken', 'chicken': 'poultry', 'puiul': 'whole-chicken',
+  'fish': 'fish-seafood', 'pestele': 'fish-seafood', 'pestisor': 'fish-seafood',
+  'cheese': 'hard-cheese', 'branzica': 'telemea', 'branzeturi': 'white-cheese',
+  'yogurt': 'plain-yogurt', 'yoghurt': 'plain-yogurt', 'iaurturi': 'plain-yogurt', 'iaurtul': 'plain-yogurt',
+  'salad': 'lettuce', 'salads': 'lettuce', 'salatica': 'lettuce', 'salata': 'lettuce',
+  // Bread, pastry and sweets.
+  'painica': 'white-bread', 'paini': 'white-bread', 'chifla': 'white-bread', 'chifle': 'white-bread',
+  'chiflute': 'white-bread', 'bagheta': 'white-bread', 'baghete': 'white-bread', 'franzeluta': 'white-bread',
+  'toast': 'toast-bread', 'toasturi': 'toast-bread', 'paine prajita': 'toast-bread',
+  'covrigi': 'pretzel', 'covrigei': 'pretzel', 'covrigel': 'pretzel', 'covrigeii': 'pretzel', 'pretzels': 'pretzel',
+  'pizza': 'pizza-dough', 'pizze': 'pizza-dough', 'pizzas': 'pizza-dough', 'pizzeta': 'pizza-dough',
+  'clatita': 'pancakes', 'clatitele': 'pancakes', 'clatitica': 'pancakes', 'pancake': 'pancakes',
+  'crepe': 'pancakes', 'gogoasa': 'doughnuts', 'gogosele': 'doughnuts', 'gogoasa cu ciocolata': 'doughnuts',
+  'donut': 'doughnuts', 'donuts': 'doughnuts', 'gogosi': 'doughnuts',
+  'prajitura': 'cake', 'prajituri': 'cake', 'prajiturica': 'cake', 'prajiturele': 'cake', 'prajiturile': 'cake',
+  'tort': 'cake', 'torturi': 'cake', 'tortul': 'cake', 'tiramisu': 'cake', 'cheesecake': 'cake',
+  'brownie': 'cake', 'brownies': 'cake', 'briosa': 'cake', 'briose': 'cake', 'muffin': 'cake', 'muffins': 'cake',
+  'ecler': 'cake', 'eclere': 'cake', 'savarina': 'cake', 'savarine': 'cake', 'amandina': 'cake',
+  'amandine': 'cake', 'profiterol': 'cake', 'profiterole': 'cake', 'kurtos': 'cake', 'cakes': 'cake',
+  'croissant': 'croissant', 'croasant': 'croissant', 'croissante': 'croissant', 'croissants': 'croissant',
+  'cornuri': 'croissant', 'cornulete': 'biscuits', 'cornulet': 'biscuits', 'napolitane': 'biscuits',
+  'napolitana': 'biscuits', 'biscuitii': 'biscuits', 'cookie': 'biscuits', 'cookies': 'biscuits',
+  'ciocolatica': 'chocolate', 'ciocolata': 'chocolate', 'chocolate bar': 'chocolate',
+  'inghetata': 'ice-cream', 'inghetate': 'ice-cream', 'inghetatica': 'ice-cream',
+  'bomboana': 'sweets-candy', 'bomboane': 'sweets-candy', 'candy': 'sweets-candy',
+  'vita': 'beef-veal', 'vaca': 'beef-veal', 'vacuta': 'beef-veal', 'beef': 'beef-veal', 'porc': 'pork',
+  'porcul': 'pork', 'maple syrup': 'syrup', 'sirop de artar': 'syrup',
+  // Foods the list has no entry for.
+  'shaorma': '', 'saorma': '', 'shaworma': '', 'shawarma': '', 'doner': '', 'kebab': '', 'kebap': '',
+  'durum': '', 'gyros': '', 'burger': '', 'burgeri': '', 'burgers': '', 'hamburger': '', 'hamburgeri': '',
+  'hamburgers': '', 'cheeseburger': '', 'big mac': '', 'mcmuffin': '', 'langos': '', 'langosi': '',
+  'sushi': '', 'ramen': '', 'tacos': '', 'taco': '', 'burrito': '', 'nachos': '', 'lasagna': '', 'lasagne': '',
+  'sandvis': '', 'sandvici': '', 'sandvisuri': '', 'sendvis': '', 'sandwich': '', 'sandwiches': '',
+  'smoothie': '', 'smoothies': '', 'milkshake': '', 'protein shake': '', 'shake': '',
+  'protein bar': '', 'protein bars': '', 'baton proteic': '', 'batoane proteice': '', 'baton de proteine': '',
+  'baton de cereale': '', 'granola bar': '', 'cereal bar': '', 'chipsuri': '', 'crisps': '', 'nuggets': '',
+  'carbonara': 'dried-pasta', 'paste carbonara': 'dried-pasta', 'bolognese': 'dried-pasta',
+  'spaghete bolognese': 'dried-pasta', 'spaghetti bolognese': 'dried-pasta', 'noodles': 'egg-noodles',
+  'caesar salad': 'lettuce',
+  'salata caesar': 'lettuce',
+  'salsa': 'sauces',
+  'cereal': 'breakfast-cereals',
+  'pepene': 'watermelon',
+  'pepeni': 'watermelon',
+  'pepenele': 'watermelon',
+  'oatmeal': 'oats', 'ovaz': 'oats', 'cereale': 'breakfast-cereals', 'cereals': 'breakfast-cereals',
+  // Drinks.
+  'cafeluta': 'coffee', 'cafelute': 'coffee', 'cafele': 'coffee', 'cafeaua': 'coffee', 'espressos': 'coffee',
+  'cappuccino': 'coffee', 'capucino': 'coffee', 'cappucino': 'coffee', 'latte': 'coffee', 'flat white': 'coffee',
+  'americano': 'coffee', 'macchiato': 'coffee', 'nescafe': 'coffee', 'frappe': 'coffee', 'coffees': 'coffee',
+  'ceai': 'herbal-tea', 'ceaiuri': 'herbal-tea', 'ceaiul': 'herbal-tea', 'ceaiuri de plante': 'herbal-tea',
+  'tea': 'black-tea', 'teas': 'black-tea', 'ice tea': 'soft-drinks', 'iced tea': 'soft-drinks',
+  'limonada': 'soft-drinks', 'limonade': 'soft-drinks', 'lemonade': 'soft-drinks', 'sucuri': 'soft-drinks',
+  'sucul': 'soft-drinks', 'fresh de portocale': 'orange-juice', 'juice': 'soft-drinks',
+  'cola': 'fizzy-drinks', 'coca cola': 'fizzy-drinks', 'cocacola': 'fizzy-drinks', 'pepsi': 'fizzy-drinks',
+  'fanta': 'fizzy-drinks', 'sprite': 'fizzy-drinks', 'red bull': 'energy-drinks', 'redbull': 'energy-drinks',
+  'beri': 'beer', 'berica': 'beer', 'berici': 'beer', 'berea': 'beer', 'beers': 'beer',
+  'red wine': 'wine', 'white wine': 'wine', 'vinul': 'wine', 'vinuri': 'wine', 'paharel de vin': 'wine',
+  'palinka': 'spirits', 'palinca': 'spirits', 'palinci': 'spirits', 'horinca': 'spirits', 'tuicuta': 'spirits',
+  'rachiu': 'spirits', 'vodca': 'spirits', 'whiskey': 'spirits', 'coniac': 'spirits', 'cognac': 'spirits',
+  'tequila': 'spirits', 'brandy': 'spirits', 'nes': 'coffee', 'ness': 'coffee', 'risotto': 'rice',
+  'prosecco': 'wine', 'sampanie': 'wine', 'champagne': 'wine', 'cidru': 'alcohol', 'cider': 'alcohol',
+  'energizant': 'energy-drinks', 'energizante': 'energy-drinks', 'pretzel': 'pretzel', 'saleuri': 'crackers',
+  'sticks': 'crackers', 'snickers': 'chocolate', 'mars': 'chocolate', 'twix': 'chocolate', 'kinder': 'chocolate',
+  'pufuleti': 'popcorn', 'pasca': 'cake', 'ouale rosii': 'chicken-egg', 'oua rosii': 'chicken-egg',
+  'stufat': 'tocanita', 'ghiveci': 'tocanita', 'plachie': 'fish-seafood', 'mucenici': 'cake', 'coliva': 'cake',
+  'baclava': 'cake', 'baklava': 'cake', 'compot': 'soft-drinks', 'kombucha': 'soft-drinks', 'ayran': 'sana',
+  'bulz': 'mamaliga', 'balmos': 'mamaliga', 'papara': 'chicken-egg', 'inimioare': 'heart', 'ficatei': 'chicken-liver',
+  'calzone': 'pizza-dough', 'focaccia': 'white-bread', 'bruschete': 'white-bread', 'bruschetta': 'white-bread',
+  'bagel': 'white-bread', 'bagels': 'white-bread', 'english breakfast': '', 'acai bowl': '', 'poke bowl': '',
+  'caprese': 'mozzarella', 'jelly': 'jam', 'waffles': 'pancakes', 'waffle': 'pancakes', 'vafe': 'pancakes',
+  'sausage': 'fresh-sausage', 'sausages': 'fresh-sausage', 'gravy': 'sauces', 'cornbread': 'cornmeal',
+  'meatloaf': 'chiftele', 'stir fry': '', 'dumplings': '', 'spring rolls': '', 'pad thai': 'rice-noodles',
+  'chili con carne': 'fasole-cu-carnati', 'english muffin': 'white-bread',
+  'bounty': 'chocolate', 'crispy': '', 'crispy strips': '', 'mcpuisor': '', 'big tasty': '', 'matcha': 'green-tea',
+  'frappuccino': 'coffee', 'ice latte': 'coffee', 'iced latte': 'coffee', 'iced coffee': 'coffee',
+  'cocktail': 'alcohol', 'cocktailuri': 'alcohol', 'cocteil': 'alcohol', 'mojito': 'alcohol', 'aperol': 'alcohol',
+  'gin tonic': 'spirits', 'vin fiert': 'wine', 'mulled wine': 'wine', 'tuica fiarta': 'spirits',
+  'budinca': 'cakes', 'pudding': 'cakes', 'jeleu': 'sweets-candy', 'jeleuri': 'sweets-candy', 'macarons': 'cake',
+  'carnaciori': 'fresh-sausage', 'carnacior': 'fresh-sausage', 'porumb': 'sweetcorn', 'porumb fiert': 'sweetcorn',
+  'tarta': 'cake', 'tarte': 'cake', 'trigon': 'cake', 'cremsnit': 'cake', 'pandispan': 'cake', 'negresa': 'cake',
+  'salam de biscuiti': 'cake', 'lava cake': 'cake', 'kitkat': 'chocolate', 'kit kat': 'chocolate',
+};
+
 /// Short names that are also everyday words ("in" is flax, "somn" is
 /// catfish and sleep, "ton" is tuna and tone). localRead takes them only
-/// right after a count or a serving word ("3 mici", "o bucată de ton").
+/// right after a count or a serving word ("3 mici", "o bucată de ton"), next
+/// to another food, or (for [_mealStartNames]) where a meal is named.
 const _ambiguousNames = {
   'in', 'mac', 'mei', 'nap', 'bob', 'somn', 'ton', 'soc', 'rac', 'sole', 'mici', 'vin', 'rata', 'para', //
   'toba', 'cerb', 'sage', 'mint', 'dude', 'duda', 'pate', 'ied', 'pie', 'corn', 'lime', 'sos', 'tei', 'blat',
-  'jam', 'gem', 'wrap', 'mare', 'mura', 'pui', 'cod', 'ham', 'boia',
+  'jam', 'gem', 'wrap', 'mare', 'mura', 'pui', 'cod', 'ham', 'boia', 'burta', 'shake', 'game', 'heart', 'limba',
+  'inima', 'creier', 'brain', 'tongue', 'rom', 'gin', 'chips',
+};
+
+/// Ambiguous names read as food where a meal is being told: at the start,
+/// after an eating verb, "și", "cu" or "niște" ("dinner was mici").
+const _mealStartNames = {'mici', 'pui', 'corn', 'shake', 'chips', 'wrap'};
+const _mealStartBefore = {
+  '|',
+  ':',
+  '.',
+  'mancat',
+  'mananc',
+  'luat',
+  'bagat',
+  'had',
+  'ate',
+  'was',
+  'were',
+  'si',
+  'and',
+  'cu',
+  'with',
+  'niste', //
+  'some', 'fost', 'baut', 'drank', 'ronta', 'halit',
+};
+
+/// Words after which any everyday-word name is the food ("am băut vin",
+/// "am mâncat ton", "had ham").
+const _rightAfterEating = {
+  'mancat',
+  'baut',
+  'mananc',
+  'beau',
+  'ate',
+  'eaten',
+  'drank',
+  'drunk',
+  'niste',
+  'some',
+  'bagat',
+  'halit',
 };
 
 const _countWords = {
   'un': 1, 'o': 1, 'una': 1, 'unu': 1, 'a': 1, 'an': 1, 'one': 1, //
   'doi': 2, 'doua': 2, 'two': 2, 'trei': 3, 'three': 3, 'patru': 4, 'four': 4, 'cinci': 5, 'five': 5,
   'sase': 6, 'six': 6, 'sapte': 7, 'seven': 7, 'opt': 8, 'eight': 8, 'noua': 9, 'nine': 9, 'zece': 10, 'ten': 10,
+  'unsprezece': 11, 'eleven': 11, 'doisprezece': 12, 'douasprezece': 12, 'twelve': 12, 'dozen': 12,
+  'couple': 2, 'pereche': 2, 'cincisprezece': 15, 'fifteen': 15, 'douazeci': 20, 'twenty': 20,
+};
+
+/// Containers that unlock a count like a serving word ("o sticlă de vin",
+/// "a shot of palinka") but have no portion unit of their own.
+const _containerWords = {
+  'sticla', 'sticle', 'sticluta', 'doza', 'doze', 'halba', 'halbe', 'shot', 'shots', 'shoturi', 'pint', 'pints', //
+  'bottle', 'bottles', 'can', 'cans', 'jar', 'borcan', 'cutie', 'cutii', 'conserva', 'pachet', 'pachete', 'punga',
+  'pumn', 'mana', 'handful', 'pack', 'packet', 'bag', 'tub', 'caserola', 'carton',
+};
+
+/// Words describing a food that can stand between a count and the food in
+/// English or colloquial Romanian ("two scrambled eggs", "a black coffee").
+const _describingWords = {
+  'scrambled', 'boiled', 'fried', 'poached', 'grilled', 'roasted', 'baked', 'hard', 'soft', 'red', 'white', //
+  'black', 'green', 'hot', 'cold', 'iced', 'fresh', 'homemade', 'plain', 'whole', 'warm', 'sweet', 'salty',
+  'cald', 'calda', 'rece', 'proaspat', 'proaspata', 'proaspete', 'simplu', 'simpla', 'more', 'vegan', 'veggie',
+  'greek', 'decaf', 'small', 'medium', 'large',
 };
 
 /// Words that cancel the food right after them ("fără zahăr", "no bread").
-const _negations = {'fara', 'without', 'no', 'nu', 'not', 'nici'};
+const _negations = {'fara', 'without', 'no', 'nu', 'not', 'nici', '#instead'};
 
 /// A negated verb cancels every food after it in the same clause ("nu am
 /// mâncat pâine", "n-am mâncat", "I didn't eat bread").
 const _verbNegations = {
   'nu', 'n', 'not', 'didn', 'didnt', 'don', 'dont', 'never', 'niciodata', 'haven', 'havent', 'hadn', 'hadnt', //
-  'wasn', 'wasnt', 'nor', 'nici',
+  'wasn', 'wasnt', 'nor', 'nici', 'skipped', 'sarit', 'won', 'wont', 'wouldn', 'wouldnt', 'couldn', 'couldnt',
+  'shouldn', 'shouldnt', 'doesn', 'doesnt', 'cant', 'cannot',
 };
 
+/// Marks: "|" for , ; and dictated commas, ":" for :, "." for . ! and "?"
+/// for ?.
+const _marks = {'|', ':', '.', '?'};
+
 /// Words that end a clause for [_verbNegations].
-const _clauseEnds = {'|', 'dar', 'but', 'insa', 'iar', 'apoi', 'then', 'though', 'although', 'however', 'totusi'};
+const _clauseEnds = {
+  '|', ':', '.', '?', 'dar', 'but', 'insa', 'iar', 'apoi', 'then', 'though', 'although', 'however', 'totusi', 'dupa', //
+  'after',
+};
 
 /// A new "am" or "I" starts a new verb ("nu am mâncat pâine și am băut
 /// cafea": the coffee counts).
@@ -473,11 +666,11 @@ const _subjects = {'am', 'i', 'we', 'eu'};
 /// Articles: as a count they do not unlock an everyday word ("pe un ton
 /// calm"), except for the names in [_articleOkNames] ("o pară").
 const _articles = {'un', 'o', 'una', 'a', 'an'};
-const _articleOkNames = {'para', 'mura', 'duda', 'wrap', 'pie'};
+const _articleOkNames = {'para', 'mura', 'duda', 'wrap', 'pie', 'corn', 'shake'};
 
 const _questionStarts = {
   'cate', 'cati', 'cata', 'how', 'what', 'which', 'why', 'should', 'can', 'could', 'does', 'do', 'is', 'are', //
-  'pot', 'merita',
+  'pot', 'merita', 'cat', 'would', 'will',
 };
 const _feelingWords = {
   'rau', 'greata', 'greturi', 'balonat', 'balonata', 'balonare', 'doare', 'durere', 'dureri', 'arsuri', 'ameteli', //
@@ -486,10 +679,170 @@ const _feelingWords = {
 };
 const _eatingVerbs = {
   'mancat', 'baut', 'mananc', 'beau', 'luat', 'ate', 'eaten', 'had', 'drank', 'drunk', 'eat', 'drink', 'having', //
-  'servit',
+  'servit', 'bagat', 'halit',
 };
 
+/// Verbs that tell what was already eaten: a clause with one is a log even
+/// in a message that asks something ("am mâncat sarmale, e ok?").
+const _pastVerbs = {
+  'mancat', 'baut', 'luat', 'servit', 'bagat', 'halit', 'gustat', 'savurat', 'ronta', 'rontait', 'ate', 'eaten', //
+  'had', 'drank', 'drunk', 'tried', 'finished', 'was', 'were', 'fost', 'mancai',
+};
+
+/// [_pastVerbs] that say something was eaten or drunk ("was" and "fost" do
+/// not: "the plan was pizza").
+final _eatenVerbs = _pastVerbs.difference(const {'was', 'were', 'fost'});
+
+/// Verbs that, negated at the end of a clause, point back at a food named
+/// before ("mama a făcut sarmale dar n-am mâncat", "but I didn't touch it").
+const _backVerbs = {..._eatingVerbs, 'touch', 'touched', 'atins', 'gustat', 'try', 'tried'};
+
+/// Phrases that say a food was not eaten now: planned, wanted, disliked or
+/// asked about. Each becomes one marker word before reading.
+///
+/// "#want", "#plan", "#dislike" and "#ask" stop every food in their part
+/// of the sentence; "#future" ("mâine", "tonight") does so unless that part
+/// also says it was eaten; "#instead" ("în loc de") cancels the next food;
+/// "#fix" ("de fapt", "no wait") corrects the count said before.
+const _markerPhrases = <String, String>{
+  'vreau': '#want', 'vrei': '#want', 'vrem': '#want', 'as vrea': '#want', 'as manca': '#want', 'as bea': '#want', //
+  'as lua': '#want', 'mi ar placea': '#want', 'imi doresc': '#want', 'mi doresc': '#want', 'mi e pofta': '#want',
+  'imi e pofta': '#want', 'mi este pofta': '#want', 'am pofta': '#want', 'pofta de': '#want', 'poftesc': '#want',
+  'want': '#want', 'wants': '#want', 'wanna': '#want', 'would like': '#want', 'd like': '#want',
+  'd love': '#want', 'would love': '#want', 'craving': '#want', 'crave': '#want', 'in the mood for': '#want',
+  'tempted': '#want', 'wanted': '#want', 'voiam': '#want', 'vroiam': '#want', 'am vrut': '#want',
+  'aveam pofta': '#want',
+  'would have': '#want',
+  'tentat': '#want',
+  'tentata': '#want',
+  'wish': '#want',
+  'hope': '#want',
+  'sper': '#want',
+  // Conditionals and near misses: "aș fi vrut", "mi-ar fi plăcut", "eram să",
+  // "I almost had", "I should have had".
+  'as fi': '#want', 'ai fi': '#want', 'ar fi': '#want', 'am fi': '#want', 'ati fi': '#want', 'ar merge': '#want',
+  'era sa': '#want', 'eram sa': '#want', 'erai sa': '#want', 'cat pe ce': '#want', 'almost had': '#want',
+  'almost ate': '#want', 'almost drank': '#want', 'nearly had': '#want', 'nearly ate': '#want',
+  'could have': '#want', 'should have': '#want', 'might have': '#want', 'could ve': '#want', 'should ve': '#want',
+  'would ve': '#want',
+  // Needs, hunger for something, daydreams: "am nevoie de o cafea", "mi-e
+  // foame de pizza", "I could use a beer", "time for a beer".
+  'need': '#want', 'needs': '#want', 'am nevoie': '#want', 'ai nevoie': '#want', 'could use': '#want',
+  'could go for': '#want', 'hungry for': '#want', 'foame de': '#want', 'sete de': '#want', 'time for': '#want',
+  'dream': '#want', 'dreaming': '#want', 'dreamt': '#want', 'dreamed': '#want', 'visat': '#want', 'visez': '#want',
+  // Proposals: "hai să mâncăm pizza", "let's have pizza", "ce zici de o pizza".
+  'hai sa': '#plan', 'haide sa': '#plan', 'let s': '#plan', 'lets': '#plan', 'ce zici de': '#ask',
+  'ce ziceti de': '#ask', 'what about': '#ask', 'how about': '#ask',
+  // Refused: "mi-au oferit o bere dar am refuzat", "I resisted the cake".
+  'refuzat': '#refuse', 'refuz': '#refuse', 'refused': '#refuse', 'refuse': '#refuse', 'declined': '#refuse',
+  'resisted': '#refuse', 'abtinut': '#refuse', 'zis nu': '#refuse', 'said no': '#refuse', 'passed on': '#refuse',
+  'gave up': '#refuse', 'give up': '#refuse', 'giving up': '#refuse', 'renuntat la': '#refuse',
+  'stopped eating': '#refuse', 'stopped drinking': '#refuse',
+  'o sa': '#plan', 'am sa': '#plan', 'voi': '#plan', 'vom': '#plan', 'vei': '#plan', 'urmeaza sa': '#plan',
+  'planific': '#plan', 'planuiesc': '#plan', 'plan': '#plan', 'plans': '#plan', 'planning': '#plan',
+  'intentionez': '#plan', 'ma gandesc sa': '#plan', 'going to': '#plan', 'gonna': '#plan', 'will': '#plan',
+  'll': '#plan', 'shall': '#plan', 'cumpar': '#plan', 'cumparat': '#plan', 'cumpara': '#plan', 'buy': '#plan',
+  'bought': '#plan', 'buying': '#plan', 'shopping': '#plan', 'cumparaturi': '#plan', 'reteta': '#plan',
+  'recipe': '#plan', 'gatesc': '#plan', 'pregatesc': '#plan', 'comand': '#plan', 'thinking of': '#plan',
+  'thinking about': '#plan', 'next time': '#plan', 'trebuie sa': '#plan', 'ar trebui': '#ask',
+  'maine': '#future', 'poimaine': '#future', 'diseara': '#future', 'tomorrow': '#future', 'tonight': '#future',
+  'mai tarziu': '#future', 'later today': '#future', 'saptamana viitoare': '#future', 'next week': '#future',
+  'nu mi place': '#dislike', 'nu imi place': '#dislike', 'nu mi plac': '#dislike', 'nu imi plac': '#dislike',
+  'nu suport': '#dislike', 'urasc': '#dislike', 'detest': '#dislike', 'hate': '#dislike', 'hates': '#dislike',
+  'dislike': '#dislike', 'don t like': '#dislike', 'dont like': '#dislike', 'do not like': '#dislike',
+  'can t stand': '#dislike', 'cannot stand': '#dislike', 'allergic': '#dislike', 'alergic': '#dislike',
+  'alergica': '#dislike', 'intolerant': '#dislike', 'intoleranta': '#dislike', 'evit': '#dislike',
+  'avoid': '#dislike', 'scarbos': '#dislike', 'gross': '#dislike', 'nu mai mananc': '#dislike',
+  'cate calorii': '#ask', 'cat de': '#ask', 'cate': '#ask', 'cati': '#ask', 'how many': '#ask',
+  'how much': '#ask', 'is it ok': '#ask', 'e ok': '#ask', 'este ok': '#ask', 'e bine': '#ask', 'e sanatos': '#ask',
+  'e sanatoasa': '#ask', 'is it healthy': '#ask', 'should i': '#ask', 'should we': '#ask', 'can i': '#ask',
+  'could i': '#ask', 'may i': '#ask', 'pot sa': '#ask', 'pot manca': '#ask', 'pot bea': '#ask', 'am voie': '#ask',
+  'e voie': '#ask', 'ok for': '#ask', 'ok on': '#ask', 'good for': '#ask', 'bad for': '#ask',
+  'bun pentru': '#ask', 'rau pentru': '#ask', 'calorii': '#ask', 'calories': '#ask', 'kcal': '#ask',
+  'recomanzi': '#ask', 'recomanda': '#ask', 'recommend': '#ask', 'suggest': '#ask', 'sugestii': '#ask',
+  'idei': '#ask', 'ideas': '#ask', 'ce sa': '#ask', 'what to': '#ask', 'what should': '#ask',
+  'daca': '#habit', 'cand': '#habit', 'if': '#habit', 'whenever': '#habit', 'de obicei': '#habit',
+  'usually': '#habit', 'every day': '#habit', 'every morning': '#habit', 'in fiecare zi': '#habit',
+  'in fiecare dimineata': '#habit', 'de fiecare data': '#habit', 'every time': '#habit', 'always': '#habit',
+  'mereu': '#habit', 'zilnic': '#habit', 'daily': '#habit', 'normally': '#habit', 'in general': '#habit',
+  'in loc de': '#instead', 'instead of': '#instead',
+  'de fapt': '#fix', 'no wait': '#fix', 'actually': '#fix', 'i mean': '#fix', 'adica': '#fix', 'scuze': '#fix',
+  'sorry': '#fix', 'corectez': '#fix', 'gresit': '#fix', 'wait': '#fix', 'stai': '#fix',
+  // Dictated punctuation.
+  'virgula': '|', 'comma': '|', 'punct si virgula': '|', 'doua puncte': ':', 'punct': '.', 'full stop': '.',
+  'period': '.', 'semnul intrebarii': '?', 'semn de intrebare': '?', 'question mark': '?',
+};
+
+/// Markers of [_markerPhrases] that stop foods near them.
+const _notNowMarkers = {'#want', '#plan', '#dislike', '#ask', '#future', '#habit', '#refuse'};
+
+/// Calorie words: a question ("câte calorii are"), except right after a
+/// number ("o pizza de 800 de calorii"), where they only describe the food.
+const _calorieWords = {'calorii', 'calories', 'calorie', 'kcal'};
+
+/// After "vreau să" / "want to", these say the person is logging, not
+/// wishing ("vreau să notez că am mâncat...").
+const _loggingVerbs = {
+  'notez', 'adaug', 'trec', 'inregistrez', 'loghez', 'spun', 'zic', 'raportez', 'log', 'add', 'record', 'note', //
+  'track', 'enter', 'say', 'tell',
+};
+
+/// Heads that name a kind of food only loosely: "friptură de porc" is pork,
+/// "salată de varză" cabbage, "mâncare de mazăre" peas.
+const _looseHeads = {
+  'friptura', 'fripturi', 'carne', 'carnea', 'carnati', 'carnat', 'carnatii', 'mancare', 'mancarica', 'salata', //
+  'salatica', 'salad',
+};
+
+/// English dish words that take the food named just before them as their
+/// kind ("cheese sandwich", "chicken burger", "fruit salad").
+const _dishHeads = {
+  'sandwich', 'sandwiches', 'burger', 'burgers', 'pizza', 'pizzas', 'salad', 'salads', 'soup', 'pie', 'pies', //
+  'cake', 'cakes', 'juice', 'toast', 'wrap', 'smoothie', 'shake', 'omelette', 'omelet', 'sauce', 'bread', 'taco',
+  'tacos', 'burrito', 'pasta', 'noodles', 'sushi', 'bar', 'muffin', 'muffins', 'pancakes', 'yogurt', 'yoghurt',
+  'milkshake', 'curry', 'stew', 'risotto', 'roll', 'rolls', 'bowl',
+};
+
+/// Foods that take what comes after "cu" / "with" as part of themselves
+/// when it is a filling, topping or something stirred in ("cafea cu lapte",
+/// "cozonac cu nucă", "prăjitură cu mere").
+const _drinkHeads = {'milk', 'coffee', 'black-tea', 'green-tea', 'herbal-tea', 'hot-drinks', 'hot-chocolate'};
+const _drinkFillings = {
+  'milk', 'lactose-free-milk', 'goat-milk', 'sugar', 'honey', 'lemon', 'whipping-cream', 'cocoa', 'cinnamon', //
+  'ginger-root', 'ground-ginger', 'plant-drinks', 'soy-drink', 'oat-drink', 'almond-drink', 'rice-drink',
+  'coconut-drink', 'condensed-milk', 'syrup', 'vanilla', 'mint', 'milk-cream',
+};
+const _pastryHeads = {
+  'cozonac', 'cake', 'pie', 'placinta-cu-branza', 'croissant', 'doughnuts', 'biscuits', 'pancakes', 'pretzel', //
+  'papanasi', 'ice-cream', 'sarlota', 'rice-pudding', 'cakes',
+};
+const _pastryFillings = {
+  'fruit', 'nuts-seeds', 'sugar-honey', 'chocolate', 'cocoa', 'fresh-cheese', 'white-cheese', 'milk-cream', //
+  'sweets-candy', 'turkish-delight', 'marzipan', 'hazelnut-spread', 'vanilla', 'cinnamon', 'pumpkin', 'cabbages',
+  'potatoes', 'spinach', 'sour-cream', 'whipping-cream',
+};
+
+/// How a food was cooked, said after it ("mere coapte", "pui la grătar").
+const _cookedWords = {
+  'copt', 'copti', 'coapte', 'coapta', 'fiert', 'fierte', 'fiarta', 'fierti', 'prajit', 'prajite', 'prajiti', //
+  'prajita', 'pane', 'umplute', 'umpluti', 'umpluta', 'calit', 'calita', 'calite', 'caliti', 'gratinat',
+  'gratinate', 'gratinata', 'afumat', 'afumata', 'afumate', 'crud', 'cruda', 'crude', 'natur', 'inabusit',
+  'inabusite', 'marinat', 'marinata', 'rumenit', 'rumenite',
+};
+const _cookedAt = {'gratar', 'cuptor', 'tava', 'abur', 'ceaun', 'plita', 'ceaunel', 'grill', 'airfryer', 'wok'};
+
+/// Salt, which is not on the food list, said as a seasoning.
+const _salt = {'sare', 'salt', 'sarica'};
+
 final _numberToken = RegExp(r'^\d+(?:[/,.\-–]\d+)*$');
+final _timesToken = RegExp(r'^(?:x(\d+)|(\d+)x)$');
+
+/// The count in "x2" / "2x"; 0 when it is not a whole count from 1 to 50
+/// (including digits too long for an int: "x99999999999999999999").
+int _timesCount(RegExpMatch times) {
+  final n = int.tryParse(times.group(1) ?? times.group(2)!);
+  return n == null || n < 1 || n > 50 ? 0 : n;
+}
 
 const _slotWords = {
   'breakfast': MealSlotHint.breakfast,
@@ -505,21 +858,51 @@ const _slotWords = {
 const _roMarkers = {'am', 'si', 'cu', 'de', 'mancat', 'baut', 'azi', 'ieri', 'aseara', 'dimineata', 'o', 'un'};
 const _enMarkers = {'i', 'ate', 'had', 'and', 'with', 'the', 'today', 'yesterday', 'drank', 'some'};
 
+/// Words a bare count may come with when it is said after the food, in its
+/// own clause ("pâine cu zacuscă, vreo 3 felii", "mici, like 4",
+/// "sushi, about 8 pieces"), or as a correction ("nu, de fapt doar două").
+const _afterCountWords = {
+  'vreo', 'cam', 'aproximativ', 'circa', 'about', 'around', 'approx', 'roughly', 'like', 'maybe', 'poate', //
+  'only', 'doar', 'numai', 'just', 'de', 'of', 'them', 'din', 'ele', 'ei', 'astea', 'those', 'these', 'si', 'and',
+  'nu', 'no', '#fix', 'am', 'i', 'had', 'mancat', 'ate', 'x', 'bucati', 'buc', 'total', 'in', 'all', 'or', 'sau',
+};
+
+/// One food name found in the words.
+class _Hit {
+  const _Hit(this.food, this.length, this.key);
+
+  /// Null for a food the list has no entry for ([_readerNames] '').
+  final FoodNode? food;
+  final int length;
+
+  /// The folded name that matched, for the everyday-word check.
+  final String key;
+}
+
 /// Reads [text] without the model, for when the AI helper is off, not
 /// consented to or down.
 ///
 /// Finds foods named in the text (the longest name first, diacritics and
-/// case ignored, Romanian, English and aliases), the count written just
-/// before ("2 ouă", "două ouă", "two eggs", "un măr"), a serving word ("o
-/// felie de pâine") and a size word ("un castron mare de ciorbă"). It never
-/// adds a food the text does not name, skips foods right after "fără",
-/// "without" or "no", and leaves symptoms to the red-flag word list.
+/// case ignored, Romanian, English, aliases, plurals, diminutives and the
+/// reader's own dish names), the count written just before ("2 ouă", "două
+/// ouă", "two eggs", "un măr") or after in its own clause ("pâine, vreo 3
+/// felii"), a serving word ("o felie de pâine") and a size word ("un
+/// castron mare de ciorbă"). A filling stays part of its food ("cafea cu
+/// lapte", "cozonac cu nucă"). It never adds a food the text does not name,
+/// skips foods right after "fără", "without" or "no" or after a negated
+/// verb, skips foods that are only planned, wanted, disliked or asked
+/// about ("vreau să fac sarmale", "mâine pizza", "nu-mi place ficatul",
+/// "câte calorii are o banană?"), and leaves symptoms to the red-flag word
+/// list.
 MealReading localRead(String text, FoodTaxonomy taxonomy) {
   final index = _indexes[taxonomy] ??= _NameIndex(taxonomy);
-  final (words, originals) = _words(text);
+  final (rawWords, rawOriginals) = _words(text);
+  final (words, originals) = _markWords(rawWords, rawOriginals);
   var slot = MealSlotHint.unknown;
   for (var i = 0; i < words.length; i++) {
-    if ((words[i] == 'mic' || words[i] == 'micul') && i + 1 < words.length && words[i + 1] == 'dejun') {
+    if ((words[i] == 'mic' || words[i] == 'micul' || words[i] == 'micu') &&
+        i + 1 < words.length &&
+        words[i + 1] == 'dejun') {
       slot = MealSlotHint.breakfast;
       break;
     }
@@ -529,43 +912,98 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
       break;
     }
   }
+  final allWords = rawWords.toSet();
+  final romanian = allWords.any(_roMarkers.contains) || RegExp('[ăâîșşțţ]').hasMatch(text.toLowerCase());
+  final english = allWords.any(_enMarkers.contains);
+  final blocked = _notEatenNow(words);
 
   final drafts = <_Draft>[];
+  final starts = <int>[];
   var i = 0;
   while (i < words.length) {
-    FoodNode? hit;
-    var length = 0;
-    for (var l = index.longest; l >= 1; l--) {
-      if (i + l > words.length) continue;
-      final phrase = words.sublist(i, i + l).join(' ');
-      final nodes = index.byName[phrase];
-      if (nodes == null) continue;
-      // A single food over a group with the same name ("eggs": hen eggs).
-      hit = nodes.firstWhere((n) => !n.isGroup, orElse: () => nodes.first);
-      if (hit.isGroup && phrase.endsWith('s')) {
-        final single = index.byName[phrase.substring(0, phrase.length - 1)]?.where((n) => !n.isGroup);
-        if (single != null && single.isNotEmpty) hit = single.first;
+    var hit = _lookup(index, taxonomy, words, i);
+    var loose = false;
+    // "friptură de porc", "salată de varză": the food after "de".
+    if ((hit == null || hit.length == 1) &&
+        _looseHeads.contains(words[i]) &&
+        i + 2 < words.length &&
+        words[i + 1] == 'de') {
+      final after = _lookup(index, taxonomy, words, i + 2);
+      if (after != null) {
+        hit = _Hit(after.food, after.length + 2, words.sublist(i, i + 2 + after.length).join(' '));
+        loose = true;
       }
-      length = l;
-      break;
     }
     if (hit == null) {
       i++;
       continue;
     }
+    // "cheese sandwich", "apple pie", "avocado toast": English puts the
+    // dish last; the first food only says which kind.
+    var compound = false;
+    if (!loose && i + hit.length < words.length) {
+      final next = _lookup(index, taxonomy, words, i + hit.length);
+      if (next != null && _dishHeads.contains(next.key.split(' ').last)) {
+        hit = _Hit(next.food, hit.length + next.length, next.key);
+        compound = true;
+      }
+    }
+    var food = hit.food;
+    if (hit.key == 'corn' && romanian && !english) food = taxonomy.lookup('croissant') ?? food;
+    var end = i + hit.length;
+    // "mere coapte", "pui la grătar": how it was cooked stays with it.
+    while (end < words.length) {
+      if (_cookedWords.contains(words[end])) {
+        end++;
+      } else if (end + 1 < words.length && words[end] == 'la' && _cookedAt.contains(words[end + 1])) {
+        end += 2;
+      } else {
+        break;
+      }
+    }
+    // "ciorbă de pește", "aripioare de pui": one food, the first.
+    if (!loose && end + 1 < words.length && words[end] == 'de') {
+      final after = _lookup(index, taxonomy, words, end + 1);
+      if (after != null) end += 1 + after.length;
+    }
+    // "cafea cu lapte", "cozonac cu nucă și cacao": the filling is part of
+    // it; "cartofi cu rozmarin", "ouă cu sare și piper": so is a seasoning.
+    if (end + 1 < words.length && (words[end] == 'cu' || words[end] == 'with')) {
+      var at = end;
+      while (at + 1 < words.length && const {'cu', 'with', 'si', 'and'}.contains(words[at])) {
+        if (_salt.contains(words[at + 1])) {
+          at += 2;
+          end = at;
+          continue;
+        }
+        final after = _lookup(index, taxonomy, words, at + 1);
+        if (after == null || after.food == null || !_isFilling(food, after.food!, taxonomy)) break;
+        at += 1 + after.length;
+        end = at;
+      }
+    }
 
-    // Walk back over "[count] [size] [serving word] [size] [de|of]".
+    // Walk back over "[count] [size] [serving word] [size] [describing] [de|of]".
     var k = i - 1;
     if (k >= 0 && (words[k] == 'de' || words[k] == 'of')) k--;
     final amount = <String>[];
-    String? unit;
     var sized = false;
+    while (k >= 0 && _describingWords.contains(words[k])) {
+      if (_smallWords.contains(words[k]) || _largeWords.contains(words[k])) {
+        amount.insert(0, words[k]);
+        sized = true;
+      }
+      k--;
+    }
+    String? unit;
+    var served = false;
     while (k >= 0 && (_smallWords.contains(words[k]) || _largeWords.contains(words[k]))) {
       amount.insert(0, words[k--]);
       sized = true;
     }
-    if (k >= 0 && _servingWords.containsKey(words[k])) {
+    if (k >= 0 && (_servingWords.containsKey(words[k]) || _containerWords.contains(words[k]))) {
       unit = _servingWords[words[k]];
+      served = true;
       amount.insert(0, words[k--]);
       while (k >= 0 && (_smallWords.contains(words[k]) || _largeWords.contains(words[k]))) {
         amount.insert(0, words[k--]);
@@ -577,8 +1015,13 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
     var countIsArticle = false;
     if (k >= 0) {
       final digits = int.tryParse(words[k]);
+      final times = _timesToken.firstMatch(words[k]);
       if (digits != null && digits > 0 && digits <= 50) {
         count = digits;
+        countIsDigits = true;
+        k--;
+      } else if (times != null) {
+        count = _timesCount(times);
         countIsDigits = true;
         k--;
       } else if (_numberToken.hasMatch(words[k])) {
@@ -590,7 +1033,18 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
         k--;
       }
     }
-    final phrase = words.sublist(i, i + length).join(' ');
+    // "un sfert de pepene", "a half of a sandwich": a part, not one whole.
+    const parts = {'jumatate', 'juma', 'sfert', 'half', 'quarter'};
+    if (countIsArticle && (amount.any(parts.contains) || (k >= 0 && parts.contains(words[k])))) count = 0;
+    // "cafea x2" after the food.
+    if (count == 0 && end < words.length) {
+      final times = _timesToken.firstMatch(words[end]);
+      if (times != null) {
+        count = _timesCount(times);
+        countIsDigits = count > 0;
+      }
+    }
+    final key = hit.key;
     final negated =
         (k >= 0 && _negations.contains(words[k])) ||
         (k >= 1 && _negations.contains(words[k - 1])) ||
@@ -599,54 +1053,404 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
         j >= 0 && j < words.length && !_ambiguousNames.contains(words[j]) && index.byName.containsKey(words[j]);
     // "pui cu cartofi", "cartofi cu pui": next to another food.
     final besideFood =
-        (i + length + 1 < words.length &&
-            const {'cu', 'with'}.contains(words[i + length]) &&
-            plainFoodAt(i + length + 1)) ||
-        (i >= 2 && const {'cu', 'with'}.contains(words[i - 1]) && plainFoodAt(i - 2));
+        (i + hit.length + 1 < words.length &&
+            const {'cu', 'with', 'si', 'and'}.contains(words[i + hit.length]) &&
+            plainFoodAt(i + hit.length + 1)) ||
+        (i >= 2 && const {'cu', 'with', 'si', 'and'}.contains(words[i - 1]) && plainFoodAt(i - 2)) ||
+        loose;
+    final mealStart =
+        (_mealStartNames.contains(key) && (i == 0 || _mealStartBefore.contains(words[i - 1]))) ||
+        (i > 0 && _rightAfterEating.contains(words[i - 1]));
     final ambiguousOk =
-        !_ambiguousNames.contains(phrase) ||
+        !_ambiguousNames.contains(key) ||
         countIsDigits ||
-        unit != null ||
-        (count > 0 && (!countIsArticle || _articleOkNames.contains(phrase))) ||
-        besideFood;
-    if (!negated && ambiguousOk && !drafts.any((d) => d.food == hit)) {
-      final amountWords = amount.join(' ');
-      drafts.add(
-        _Draft(
-          said: originals.sublist(i, i + length).join(' '),
-          food: hit,
-          alternatives: const [],
-          count: count,
-          hint: sized ? portionHintFor(amountWords) : (unit != null ? PortionHint.usual : PortionHint.unknown),
-          unit: unit,
-          amountWords: amountWords,
-          whenWords: '',
-          slot: slot,
-        ),
-      );
+        served ||
+        (count > 0 && (!countIsArticle || _articleOkNames.contains(key))) ||
+        besideFood ||
+        compound ||
+        mealStart;
+    // "porții mici", "o farfurie mare": a size after a noun, not a food.
+    final sizeAfterNoun =
+        (_smallWords.contains(key) || _largeWords.contains(key)) &&
+        i > 0 &&
+        (_servingWords.containsKey(words[i - 1]) ||
+            _containerWords.contains(words[i - 1]) ||
+            index.byName.containsKey(words[i - 1]) ||
+            _readerNames.containsKey(words[i - 1]));
+    final said = originals.sublist(i, end).join(' ');
+    final known = drafts.indexWhere(
+      (d) => food != null ? d.food == food : d.food == null && foldForSearch(d.said) == foldForSearch(said),
+    );
+    if (!ambiguousOk || sizeAfterNoun) {
+      // Not a food here; what follows may still be one ("porții mici de paste").
+      i++;
+      continue;
     }
-    i += length;
+    if (!negated && !blocked[i]) {
+      if (known < 0) {
+        final amountWords = amount.join(' ');
+        drafts.add(
+          _Draft(
+            said: said,
+            food: food,
+            alternatives: const [],
+            count: count,
+            hint: sized ? portionHintFor(amountWords) : (unit != null ? PortionHint.usual : PortionHint.unknown),
+            unit: unit,
+            amountWords: amountWords,
+            whenWords: '',
+            slot: slot,
+          ),
+        );
+        starts.add(i);
+      } else if (count > 0 && (_correctedBefore(words, i) || (k >= 0 && const {'din', 'from'}.contains(words[k])))) {
+        // "3 clătite, de fapt 2 clătite"; "o omletă din trei ouă".
+        drafts[known].count = count;
+      }
+    }
+    i = end;
   }
 
-  final allWords = words.toSet();
+  _countsSaidAfter(words, drafts, starts);
+
   final ParseIntent intent;
-  final firstWord = words.firstWhere((w) => w != '|', orElse: () => '');
-  if (text.contains('?') || _questionStarts.contains(firstWord)) {
+  final firstWord = rawWords.firstWhere((w) => !_marks.contains(w), orElse: () => '');
+  final asks = words.contains('#ask');
+  if (text.contains('?') || words.contains('?') || _questionStarts.contains(firstWord) || asks) {
     intent = ParseIntent.question;
   } else if (allWords.any(_feelingWords.contains) && !allWords.any(_eatingVerbs.contains)) {
     intent = ParseIntent.feeling;
   } else {
     intent = drafts.isEmpty ? ParseIntent.other : ParseIntent.logFood;
   }
-  final ro = allWords.any(_roMarkers.contains) || RegExp('[ăâîșşțţ]').hasMatch(text.toLowerCase());
-  final en = allWords.any(_enMarkers.contains);
   return MealReading(
     intent: intent,
-    language: ro && en ? 'mixed' : (en ? 'en' : 'ro'),
+    language: romanian && english ? 'mixed' : (english ? 'en' : 'ro'),
     items: _finish(drafts, taxonomy),
     symptoms: const [],
     fromModel: false,
   );
+}
+
+/// The food named at word [i], the longest name first: the reader's own
+/// names, then the food list, then one word with a plural, article or
+/// diminutive ending taken off ("cafelele", "covrigei", "espressos").
+_Hit? _lookup(_NameIndex index, FoodTaxonomy taxonomy, List<String> words, int i) {
+  if (i >= words.length || _marks.contains(words[i]) || words[i].startsWith('#')) return null;
+  for (var l = index.longest; l >= 1; l--) {
+    if (i + l > words.length) continue;
+    final phrase = words.sublist(i, i + l);
+    if (l > 1 && phrase.any((w) => _marks.contains(w) || w.startsWith('#'))) continue;
+    final joined = phrase.join(' ');
+    final found = _nameHit(index, taxonomy, joined);
+    if (found != null) return _Hit(found.$1, l, joined);
+  }
+  final word = words[i];
+  if (word.length < 4 || int.tryParse(word) != null) return null;
+  for (final stem in _stems(word)) {
+    final found = _nameHit(index, taxonomy, stem);
+    // The stem keeps its everyday-word check ("somnul", "mints").
+    if (found != null) return _Hit(found.$1, 1, stem);
+  }
+  return null;
+}
+
+(FoodNode?,)? _nameHit(_NameIndex index, FoodTaxonomy taxonomy, String phrase) {
+  final own = _readerNames[phrase];
+  if (own != null) {
+    if (own.isEmpty) return (null,);
+    final node = taxonomy.lookup(own);
+    if (node != null) return (node,);
+  }
+  final nodes = index.byName[phrase];
+  if (nodes == null) return null;
+  // A single food over a group with the same name ("eggs": hen eggs).
+  var hit = nodes.firstWhere((n) => !n.isGroup, orElse: () => nodes.first);
+  if (hit.isGroup && phrase.endsWith('s')) {
+    final single = index.byName[phrase.substring(0, phrase.length - 1)]?.where((n) => !n.isGroup);
+    if (single != null && single.isNotEmpty) hit = single.first;
+  }
+  return (hit,);
+}
+
+/// Shorter forms of one word to look up: Romanian articles and plurals
+/// ("laptele", "orezul", "ceaiuri"), English plurals ("apples", "berries").
+Iterable<String> _stems(String word) sync* {
+  if (word.endsWith('ies')) yield '${word.substring(0, word.length - 3)}y';
+  for (final ending in const ['urile', 'ului', 'uri', 'ele', 'ul', 'ua', 'le', 'es', 'ei', 's', 'a', 'i']) {
+    if (word.endsWith(ending) && word.length - ending.length >= 3) yield word.substring(0, word.length - ending.length);
+  }
+}
+
+/// True when [filling] said after "cu" / "with" is part of [head].
+bool _isFilling(FoodNode? head, FoodNode filling, FoodTaxonomy taxonomy) {
+  final ids = {filling.id, for (final a in taxonomy.ancestors(filling.id)) a.id};
+  if (ids.contains('herbs-spices')) return true;
+  if (head == null) return false;
+  if (_drinkHeads.contains(head.id)) return ids.any(_drinkFillings.contains);
+  if (_pastryHeads.contains(head.id)) return ids.any(_pastryFillings.contains);
+  return false;
+}
+
+/// True when word [i] comes right after a number ("800 kcal", "800 de
+/// calorii", "500 of calories").
+bool _afterNumber(List<String> words, int i) {
+  var j = i - 1;
+  if (j >= 0 && (words[j] == 'de' || words[j] == 'of')) j--;
+  return j >= 0 && _numberToken.hasMatch(words[j]);
+}
+
+/// Replaces the phrases of [_markerPhrases] by their marker word.
+(List<String>, List<String>) _markWords(List<String> words, List<String> originals) {
+  var longest = 1;
+  for (final phrase in _markerPhrases.keys) {
+    final length = phrase.split(' ').length;
+    if (length > longest) longest = length;
+  }
+  final outWords = <String>[];
+  final outOriginals = <String>[];
+  var i = 0;
+  while (i < words.length) {
+    var matched = false;
+    for (var l = longest; l >= 1 && !matched; l--) {
+      if (i + l > words.length) continue;
+      final marker = _markerPhrases[words.sublist(i, i + l).join(' ')];
+      if (marker == null) continue;
+      if (l == 1 && _calorieWords.contains(words[i]) && _afterNumber(words, i)) continue;
+      // "vreau să notez", "want to log": logging, not wishing.
+      if (marker == '#want') {
+        var j = i + l;
+        if (j < words.length && (words[j] == 'sa' || words[j] == 'to')) j++;
+        if (j < words.length && _loggingVerbs.contains(words[j])) continue;
+      }
+      outWords.add(marker);
+      outOriginals.add(originals.sublist(i, i + l).join(' '));
+      i += l;
+      matched = true;
+    }
+    if (!matched) {
+      outWords.add(words[i]);
+      outOriginals.add(originals[i]);
+      i++;
+    }
+  }
+  return (outWords, outOriginals);
+}
+
+/// For each word, true when a food there would only be planned, wanted,
+/// disliked or asked about.
+List<bool> _notEatenNow(List<String> words) {
+  final blocked = List.filled(words.length, false);
+  bool isEnd(String w) => _clauseEnds.contains(w);
+
+  // Questions: a sentence ending in "?" blocks each clause that is not
+  // after an eating verb; one that starts like a question and says nothing
+  // was eaten is blocked whole.
+  var start = 0;
+  for (var i = 0; i <= words.length; i++) {
+    if (i < words.length && words[i] != '.' && words[i] != '?') continue;
+    final asked = i < words.length && words[i] == '?';
+    final sentence = words.sublist(start, i);
+    final first = sentence.firstWhere((w) => !_marks.contains(w), orElse: () => '');
+    final saysEaten = sentence.any(_pastVerbs.contains);
+    if (asked) {
+      var eaten = false;
+      var clauseStart = start;
+      for (var j = start; j <= i; j++) {
+        if (j < i && !isEnd(words[j])) {
+          if (_pastVerbs.contains(words[j])) eaten = true;
+          continue;
+        }
+        if (!eaten) {
+          for (var m = clauseStart; m < j; m++) {
+            blocked[m] = true;
+          }
+        }
+        clauseStart = j + 1;
+      }
+    } else if (_questionStarts.contains(first) && !saysEaten) {
+      for (var m = start; m < i; m++) {
+        blocked[m] = true;
+      }
+    }
+    start = i + 1;
+  }
+
+  // "made sarmale but I didn't eat any": a negated eating verb pointing
+  // back cancels what came before it in the sentence.
+  // A negated eating verb that ends its clause ("dar n-am mâncat", "but I
+  // didn't touch it") does the same, unless the sentence before it says
+  // something was eaten ("am mâncat pizza dar n-am băut").
+  for (var i = 0; i < words.length; i++) {
+    final pronoun = const {'any', 'it', 'them', 'one', 'deloc', 'din', 'nimic'}.contains(words[i]);
+    final endsClause =
+        _backVerbs.contains(words[i]) && (i + 1 == words.length || isEnd(words[i + 1]) || words[i + 1] == 'o');
+    if (!pronoun && !endsClause) continue;
+    final window = i - 4 < 0 ? 0 : i - 4;
+    final negAt = [for (var j = window; j < i; j++) j].where((j) => _verbNegations.contains(words[j])).firstOrNull;
+    if (negAt == null) continue;
+    if (pronoun && !words.sublist(window, i).any(_backVerbs.contains)) continue;
+    // "nu am mâncat din ele", "n-am mâncat nimic din ce...": only "din" with a pronoun after.
+    if (words[i] == 'din' &&
+        (i + 1 >= words.length || !const {'ele', 'ea', 'el', 'ei', 'asta', 'astea'}.contains(words[i + 1]))) {
+      continue;
+    }
+    var from = i;
+    while (from > 0 && words[from - 1] != '.' && words[from - 1] != '?') {
+      from--;
+    }
+    if (_saysEaten(words, from, negAt)) continue;
+    for (var m = from; m < i; m++) {
+      blocked[m] = true;
+    }
+  }
+
+  // Markers: their part of the sentence, from the last "și" / "and" or mark
+  // before them to the end of the clause or a new eating verb.
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    if (!_notNowMarkers.contains(w)) continue;
+    var from = i;
+    while (from > 0 && !isEnd(words[from - 1]) && !const {'si', 'and'}.contains(words[from - 1])) {
+      from--;
+    }
+    // A colon after the marker leads to the list it is about, up to the
+    // end of the sentence ("mâine dimineață: omletă", "la cumpărături:
+    // lapte, ouă").
+    var to = i;
+    var listed = false;
+    // The verb right after the marker is its own ("I could have eaten
+    // cake"); a later one starts a new part ("craving pizza, had soup").
+    while (to + 1 < words.length && (to == i || !_eatenVerbs.contains(words[to + 1]))) {
+      final next = words[to + 1];
+      if (next == ':') {
+        listed = true;
+      } else if (next == '.' || next == '?' || (isEnd(next) && !(listed && next == '|'))) {
+        break;
+      }
+      to++;
+    }
+    if ((w == '#future' || w == '#habit') && words.sublist(from, to + 1).any(_pastVerbs.contains)) continue;
+    for (var m = from; m <= to; m++) {
+      blocked[m] = true;
+    }
+  }
+
+  // A sentence that asks and says nothing was eaten is not a log at all
+  // ("ce pot să mănânc la micul dejun, ouă sau iaurt").
+  start = 0;
+  for (var i = 0; i <= words.length; i++) {
+    if (i < words.length && words[i] != '.' && words[i] != '?') continue;
+    final sentence = words.sublist(start, i);
+    if ((sentence.contains('#ask') && !sentence.any(_pastVerbs.contains)) ||
+        (sentence.contains('#refuse') && !_saysEaten(words, start, i))) {
+      for (var m = start; m < i; m++) {
+        blocked[m] = true;
+      }
+    }
+    start = i + 1;
+  }
+
+  return blocked;
+}
+
+/// True when words [from] to [to] (not included) say, without a negation
+/// just before, that something was eaten or drunk.
+bool _saysEaten(List<String> words, int from, int to) {
+  for (var j = from; j < to; j++) {
+    if (!_eatenVerbs.contains(words[j])) continue;
+    final negated = [
+      for (var b = j - 3; b < j; b++)
+        if (b >= 0) words[b],
+    ].any(_verbNegations.contains);
+    if (!negated) return true;
+  }
+  return false;
+}
+
+/// True when a correction ("de fapt", "no wait", "nu,") comes before word
+/// [i] in the last few words.
+bool _correctedBefore(List<String> words, int i) {
+  for (var j = i - 1; j >= 0 && j >= i - 6; j--) {
+    if (words[j] == '#fix') return true;
+  }
+  return false;
+}
+
+/// Counts said after the food, in a clause of their own: "pâine cu zacuscă,
+/// vreo 3 felii" (3 slices of bread), "had sarmale, like 6 of them", and
+/// corrections: "3 clătite, nu, de fapt doar două" (2).
+void _countsSaidAfter(List<String> words, List<_Draft> drafts, List<int> starts) {
+  // Clause bounds.
+  final clauses = <(int, int)>[];
+  var from = 0;
+  for (var i = 0; i <= words.length; i++) {
+    if (i == words.length || _marks.contains(words[i])) {
+      if (i > from) clauses.add((from, i));
+      from = i + 1;
+    }
+  }
+  for (final (ci, (a, b)) in clauses.indexed) {
+    if (starts.any((s) => s >= a && s < b)) continue;
+    var count = 0;
+    var hasNumber = false;
+    String? unit;
+    var corrected = false;
+    var ok = true;
+    for (var j = a; j < b && ok; j++) {
+      final w = words[j];
+      final digits = int.tryParse(w);
+      if (digits != null && digits > 0 && digits <= 50) {
+        count = digits;
+        hasNumber = true;
+      } else if (_countWords.containsKey(w)) {
+        if (count == 0) count = _countWords[w]!;
+        if (!_articles.contains(w)) hasNumber = true;
+      } else if (_servingWords.containsKey(w)) {
+        unit ??= _servingWords[w];
+        if (count > 0) hasNumber = true;
+      } else if ((w == 'nu' || w == 'no' || w == 'not') &&
+          j + 1 < b &&
+          (int.tryParse(words[j + 1]) != null || _countWords.containsKey(words[j + 1]))) {
+        // "2 felii, nu 3": the number after "nu" is the wrong one.
+        ok = false;
+      } else if (w == '#fix' || w == 'nu' || w == 'no') {
+        corrected = corrected || w == '#fix' || j == a;
+      } else if (!_afterCountWords.contains(w) && !_containerWords.contains(w)) {
+        ok = false;
+      }
+    }
+    if (!ok || !hasNumber || count == 0) continue;
+    // The nearest clause before that named foods; a correction may sit in
+    // the clauses between ("no wait").
+    var target = -1;
+    for (var back = ci - 1; back >= 0 && target < 0; back--) {
+      final (pa, pb) = clauses[back];
+      final inClause = [
+        for (final (d, s) in starts.indexed)
+          if (s >= pa && s < pb) d,
+      ];
+      if (inClause.isEmpty) {
+        for (var j = pa; j < pb; j++) {
+          if (words[j] == '#fix' || (j == pa && (words[j] == 'nu' || words[j] == 'no'))) corrected = true;
+        }
+        continue;
+      }
+      if (corrected) {
+        target = inClause.last;
+      } else {
+        target = inClause.firstWhere((d) => drafts[d].count == 0, orElse: () => -1);
+        if (target < 0) break;
+      }
+    }
+    if (target < 0) continue;
+    final draft = drafts[target];
+    draft.count = count;
+    if (unit != null && draft.unit == null) {
+      draft.unit = unit;
+      if (draft.hint == PortionHint.unknown) draft.hint = PortionHint.usual;
+    }
+  }
 }
 
 /// True when a negated verb comes before word [k] in the same clause.
@@ -655,6 +1459,7 @@ bool _negatedClause(List<String> words, int k) {
     final w = words[j];
     if (_clauseEnds.contains(w)) return false;
     if (_verbNegations.contains(w)) return true;
+    if (w == 't' && j >= 1 && words[j - 1] == 'can') return true; // "can't"
     // A fresh "am" / "I" not negated just before it starts a new verb.
     if (_subjects.contains(w) && j < k && !(j >= 1 && _verbNegations.contains(words[j - 1]))) return false;
   }
@@ -662,7 +1467,8 @@ bool _negatedClause(List<String> words, int k) {
 }
 
 /// The words of [text], folded for matching, and the same words as written.
-/// Clause marks (, . ; : ! ?) become a "|" word.
+/// Clause marks become a word: "|" for , ;, ":" for :, "." for . ! and "?"
+/// for ?.
 (List<String>, List<String>) _words(String text) {
   final folded = <String>[];
   final originals = <String>[];
@@ -691,8 +1497,17 @@ bool _negatedClause(List<String> words, int k) {
     final fc = foldForSearch(char);
     if (fc.isEmpty) {
       end();
-      if (',.;:!?'.contains(char)) {
+      if (',;'.contains(char)) {
         folded.add('|');
+        originals.add(char);
+      } else if (char == ':') {
+        folded.add(':');
+        originals.add(char);
+      } else if ('.!'.contains(char)) {
+        folded.add('.');
+        originals.add(char);
+      } else if (char == '?') {
+        folded.add('?');
         originals.add(char);
       }
     } else {

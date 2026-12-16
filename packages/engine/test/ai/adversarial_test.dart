@@ -2,7 +2,6 @@
 // expectation states the correct behaviour, one case per test. A failing
 // test is a finding about the code, not a wrong test.
 import 'package:engine/engine.dart';
-import 'package:engine/src/ai/ai.dart';
 import 'package:test/test.dart';
 
 final taxonomy = FoodTaxonomy.standard;
