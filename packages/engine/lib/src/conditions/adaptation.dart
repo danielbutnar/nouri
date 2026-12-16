@@ -1,0 +1,185 @@
+// The resolver: which approaches are active, and what they add up to
+// (decision 0015; research/behaviour/conditions/README.md §4 and §7).
+//
+// Active = enabled in this build ∩ reported by the person ∩ opted in ∩ the
+// "conditions and medicines" consent. Nothing is inferred and nothing
+// switches on by itself. The resolver reads SafetyGates and never changes
+// them: it may only make protective outputs more protective (0003 part 7).
+import '../profile/gates.dart';
+import '../profile/profile.dart';
+import 'approach_state.dart';
+import 'approaches.dart';
+import 'dimensions.dart';
+
+/// One active approach and the changes that apply today.
+class ActiveApproach {
+  const ActiveApproach({required this.approach, required this.choice, required this.changes});
+
+  final ConditionApproach approach;
+  final ApproachChoice choice;
+
+  /// Changes the person keeps on and whose conditions hold today.
+  final List<ApproachChange> changes;
+
+  Condition get condition => approach.condition;
+}
+
+/// "Because you told Nouri about ADHD: …", for the "How Nouri adapts to
+/// you" screen (model [O24], C). Never in notifications, never shown to
+/// household members (0014).
+class AdaptationLine {
+  const AdaptationLine({required this.condition, required this.changeId, required this.text, required this.textRo});
+
+  final Condition condition;
+  final String changeId;
+  final String text;
+  final String textRo;
+}
+
+/// A deficit paused by an approach default. The person can switch the
+/// change off. This is not a 0003 block: those are in SafetyGates and
+/// cannot be switched off here.
+class DeficitPause {
+  const DeficitPause({required this.changeIds, required this.until});
+
+  /// The changes that pause it.
+  final List<String> changeIds;
+
+  /// The last day of the pause; null while its condition holds (for
+  /// example, while appetite is low).
+  final DateTime? until;
+}
+
+/// What the active approaches add up to, today.
+class Adaptation {
+  const Adaptation._({
+    required this.gates,
+    required this.dimensions,
+    required this.active,
+    required this.lines,
+    required this.deficitPaused,
+    required this.eatingDisorderGate,
+  });
+
+  /// No approach: the 0012 defaults.
+  factory Adaptation.none(SafetyGates gates) => Adaptation._(
+    gates: gates,
+    dimensions: Dimensions.neutral,
+    active: const [],
+    lines: const [],
+    deficitPaused: null,
+    eatingDisorderGate: _edGate(gates),
+  );
+
+  /// Resolves [state] for [profile] on [today]. [enabled] is the set of
+  /// conditions whose approach this build switches on (the family build
+  /// enables none). Throws [UnresolvedClash] if the rules cannot settle a
+  /// combination, so no ambiguity ships (0003 part 7).
+  factory Adaptation.resolve({
+    required Profile profile,
+    required SafetyGates gates,
+    required ApproachState state,
+    required Set<Condition> enabled,
+    required DateTime today,
+  }) {
+    final ed = _edGate(gates);
+    if (!profile.consent.conditionsAndMedicines) return Adaptation.none(gates);
+    final active = <ActiveApproach>[];
+    for (final approach in wave1Approaches) {
+      final condition = approach.condition;
+      final choice = state.choices[condition];
+      if (choice == null || !enabled.contains(condition) || !profile.conditions.contains(condition)) continue;
+      active.add(
+        ActiveApproach(
+          approach: approach,
+          choice: choice,
+          changes: [
+            for (final change in approach.changes)
+              if (change.isOnFor(choice) && change.appliesTo(choice.answers, today)) change,
+          ],
+        ),
+      );
+    }
+    if (active.isEmpty) return Adaptation.none(gates);
+
+    final dimensions = Dimensions.combine([
+      for (final a in active)
+        for (final change in a.changes) change.effectFor(a.choice.answers),
+    ], eatingDisorderGate: ed);
+    if (!dimensions.isAtLeastAsProtectiveAs(Dimensions.neutral)) {
+      throw UnresolvedClash('An approach made a protective output less protective');
+    }
+
+    final pausing = <String>[];
+    var openEnded = false;
+    DateTime? latest;
+    for (final a in active) {
+      for (final change in a.changes) {
+        final effect = change.effectFor(a.choice.answers);
+        if (!effect.goal.deficitPausedByDefault) continue;
+        pausing.add(change.id);
+        final end = effect.bodySignals.quitWindowEnds;
+        if (end == null) {
+          openEnded = true;
+        } else if (latest == null || end.isAfter(latest)) {
+          latest = end;
+        }
+      }
+    }
+
+    return Adaptation._(
+      gates: gates,
+      dimensions: dimensions,
+      active: active,
+      lines: [
+        for (final a in active)
+          for (final change in a.changes)
+            AdaptationLine(
+              condition: a.condition,
+              changeId: change.id,
+              text: 'Because you told Nouri about ${a.approach.name}: ${change.summary}',
+              textRo: 'Pentru că i-ai spus lui Nouri despre ${a.approach.nameRo}: ${change.summaryRo}',
+            ),
+      ],
+      deficitPaused: pausing.isEmpty ? null : DeficitPause(changeIds: pausing, until: openEnded ? null : latest),
+      eatingDisorderGate: ed,
+    );
+  }
+
+  static bool _edGate(SafetyGates gates) =>
+      gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||
+      gates.deficitBlocks.contains(DeficitBlock.eatingAnswers);
+
+  /// The gates this was resolved with, unchanged.
+  final SafetyGates gates;
+  final Dimensions dimensions;
+  final List<ActiveApproach> active;
+  final List<AdaptationLine> lines;
+
+  /// A deficit paused by default by an approach, or null.
+  final DeficitPause? deficitPaused;
+
+  /// The eating-disorder gate applies (0003 part 4): it overrides every
+  /// approach.
+  final bool eatingDisorderGate;
+
+  Set<Condition> get activeConditions => {for (final a in active) a.condition};
+
+  /// Numbers shown, given the person's own [choice]: the gates decide
+  /// first, and words-only feedback keeps them hidden.
+  bool numbersShown(bool choice) =>
+      gates.numbersShown(choice) && !eatingDisorderGate && dimensions.feedback.form != FeedbackForm.words;
+
+  /// The most reminders a day Nouri may offer: the approaches' offer, at
+  /// most 1 in a low period, never above the gates. The default stays 1
+  /// and the person's own choice rules (0012).
+  int get reminderOfferUpTo => dimensions.reminderCount.cappedBy(gates.maxReminders);
+
+  /// A new deficit may be suggested by default: the gates allow one and no
+  /// approach pauses it.
+  bool get deficitByDefault => gates.weightLossAllowed && deficitPaused == null;
+
+  /// The short tags the language model may see. Never the condition
+  /// (0015 §8).
+  List<String> get modelTags => dimensions.modelTags;
+}
