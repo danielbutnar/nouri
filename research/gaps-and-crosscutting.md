@@ -29,7 +29,7 @@ Scope: all nine files in `research/areas/`, read in full.
 
 ### 1.3 Protein and kidney disease (01/04 vs 03/05)
 - 01 and 04 follow PROT-AGE: raise protein for older adults except when eGFR is below 30.
-- 03 rule 17 and 05 say any CKD, or CKD G3-G5, means 0.8 g/kg. The KDIGO 2024 numbers (Rec 3.3.1.1: 0.8 g/kg in G3-G5, 2C; PP 3.3.1.1: avoid >1.3 g/kg) are now confirmed via search-index extracts of the KDIGO PDF (verification/v1); the primary page is still unopened.
+- 03 rule 17 and 05 say any CKD, or CKD G3-G5, means 0.8 g/kg. The KDIGO 2024 numbers (Rec 3.3.1.1: 0.8 g/kg in G3-G5, 2C; PP 3.3.1.1: avoid >1.3 g/kg) are confirmed against the primary KDIGO PDF, p. S157 (verification/p-kidney-who.md).
 - These conflict for an older adult with eGFR 30-59 (CKD G3).
 - Resolution: the app must not raise protein above 0.8 g/kg in anyone who reports CKD of any stage. The target is set by their clinician. This is an app safety choice, stricter than KDIGO (see next point). Grade B/C (KDIGO 2C for G3-G5; the extension to all stages is an app choice, C).
 - Partly resolved (verification/v1-kidney-stones.md): KDIGO 2024 PP 3.3.1.5 says to consider higher protein and calorie targets in older adults with frailty or sarcopenia (no number given). Nouri should send these users to their clinician and not raise protein itself.
@@ -44,7 +44,7 @@ Scope: all nine files in `research/areas/`, read in full.
   - ACE inhibitor or ARB without CKD: do not suggest. Say "ask your doctor first".
   - Everyone else: may mention it.
 - Grade C for the merged rule (conservative merge, not a single source).
-- Note: 01 [81] holds the WHO 2025 citation; 06 should point to it. Verification/v5 (WHO PDF still not opened; extracts consistent): the conditional recommendation covers adults in the general population; WHO makes no recommendation for pregnant women or children (it does not recommend against) and excludes kidney impairment and other conditions that limit potassium excretion; do not use salt substitutes for family meals if a household member is at risk of high potassium. Nouri's pregnancy and child block is an app choice (C).
+- Note: 01 [81] holds the WHO 2025 citation; 06 should point to it. Verification/v5 and p-kidney-who (WHO guideline PDF on iris.who.int still blocked; the WHO fact sheets confirm the "suggests" wording and add the condition that health systems can detect and manage kidney disease): the conditional recommendation covers adults in the general population; WHO makes no recommendation for pregnant women or children (it does not recommend against) and excludes kidney impairment and other conditions that limit potassium excretion; do not use salt substitutes for family meals if a household member is at risk of high potassium. Nouri's pregnancy and child block is an app choice (C).
 
 ### 1.5 Unintentional weight-loss red flag (01, 04, 05)
 - 01: more than 5% in 6 months (unverified).
@@ -111,7 +111,7 @@ These are users with two or more conditions at once. No single file handles them
 - Covered: 02 defers diabetes to 05. 05 covers diabetes but not training.
 - Missing:
   - Metformin alone has low hypoglycaemia risk. Insulin and sulfonylureas need dose and carbohydrate changes around exercise. The app must not give carbohydrate-periodisation advice ("train low") to users on insulin or sulfonylureas.
-  - SGLT2 inhibitors plus very low-carb/ketogenic eating, prolonged fasting, dehydration, excess alcohol or large insulin reductions can cause (often euglycaemic) DKA (ADA Standards 2027 Section 9, by snippet). Long exercise and heat are not named by ADA; they count through dehydration (grade C). Low-carb or "train low" plans must be blocked for SGLT2i users. Hydration warnings in heat should mention it.
+  - SGLT2 inhibitors plus very low-carb/ketogenic eating, prolonged fasting, dehydration, excess alcohol or large insulin reductions can cause (often euglycaemic) DKA (hyperglycaemic-crises consensus 2024 and ADA/EASD 2026, full texts; ADA Standards 2027 Section 9 by snippet). Long exercise and heat are not named by ADA; they count through dehydration (grade C). Low-carb or "train low" plans must be blocked for SGLT2i users. Hydration warnings in heat should mention it.
   - GLP-1 RA users who train: low appetite plus high training can cause low energy availability.
 - Grade C for these app rules. The numeric exercise-glucose targets (for example the Riddell 2017 consensus) were not retrieved. See "Unverified".
 - Rule: any glucose-lowering drug other than metformin alone means sport-fuelling advice is general only, with "your diabetes team sets carb and insulin changes".
@@ -158,12 +158,12 @@ These are users with two or more conditions at once. No single file handles them
 | File | Item | Problem | Suggested grade |
 |---|---|---|---|
 | 07 | R6 vitamin D winter dose | Expert consensus only. Conflicts with Endocrine Society 2024. | C |
-| 05 | A9 hypoglycaemia levels | Level definitions verified in the ISPAD 2022 full text (aligned with ADA); Level 3 has no glucose threshold, so 05 Rule 6 was rewritten. The 15-20 g dose is not verbatim in ADA 2026/2027 (verification/v2). | A for levels; B for dose |
-| 05 | C1 KDIGO protein | Confirmed via search-index extracts of the KDIGO PDF (verification/v1); primary not opened. | B/C (KDIGO 2C; practice points C) |
+| 05 | A9 hypoglycaemia levels | Level definitions verified in the ISPAD 2022 and ADA/EASD T1D consensus 2026 full texts; Level 3 has no glucose threshold, so 05 Rule 6 was rewritten. Dose CORRECTED to about 15 g (5–10 g on automated insulin delivery), repeated every 15 min until >70 mg/dL (ADA/EASD T1D 2026, PMID 42747450; verification/p-diabetes.md); ADA Standards 2027 Section 6 still not opened. | A for levels; B for dose |
+| 05 | C1 KDIGO protein | Confirmed in the primary KDIGO 2024 PDF, p. S157 (verification/p-kidney-who.md). | B/C (KDIGO 2C; practice points C) |
 | 06 | A11, A14, A15, A23, A24 | Re-checked by search extracts of EMC/EMA SmPCs (verification/v3, v4); no SmPC opened in full. A14 ibandronate corrected to 60 min; A23 lowered to B (EU 4.5 wording not found). v4 kept A for A11, A15 and A24 because extracts from several labels agree; v3 caps label-only items at B. | B until a primary SmPC is opened (A where several label extracts agree) |
 | 06 | Vitamin K "more than 50% swing" threshold | Unverified number used as a trigger. | C |
 | 06 | Creatine and eGFR under 60 | Unverified. | C |
-| 08 | R16 EAU kidney-stone fluid targets | Intake 2.5-3.0 L confirmed via index extracts; urine target corrected to >2.5 L/24 h (Strong). Primary page not opened. | A for effect; B for exact numbers |
+| 08 | R16 EAU kidney-stone fluid targets | Intake 2.5-3.0 L and urine >2.5 L/24 h (Strong) confirmed on uroweb.org, EAU 2026 edition (verification/p-kidney-who.md); water reduces recurrence, LE 1a. | A for effect; B for exact numbers |
 | 01 | R20 caffeine 8.8 h | Real source, but the decimal oversells precision. Small lab studies. | B, show as range |
 | 02 | A1 training-load energy bands | Expert-derived bands graded A. | B |
 | 04 | V15 DHA in pregnancy | Taken from secondary text. | B |
@@ -181,7 +181,7 @@ These are users with two or more conditions at once. No single file handles them
 6. ADHD stimulants. Appetite loss in young adults (Daniel's own peer group). Now researched in 11 section J. Rule: watch for low intake. EMA and label sources not opened.
 7. Antipsychotic weight gain. Now researched in 11 section K (Pillinger 2020 network meta-analysis: olanzapine and clozapine worst). Rule: no restrictive targets without the prescriber's input. Grade A for the ranking; labels not opened.
 8. Alcohol and drug interactions. Only partly covered (metronidazole, sedatives, metformin, VKA, SGLT2 inhibitors). Verification/v3: the metformin SmPC says "Alcohol intoxication is associated with an increased risk of lactic acidosis, particularly in case of fasting, malnutrition or hepatic impairment"; a Trombostop RCP excerpt says no alcohol at all (not opened). EU SGLT2 SmPC 4.4 names alcohol abuse (v4). No single list yet.
-9. Kidney stones beyond fluid. Now covered in 10 section D: normal calcium 1,000-1,200 mg/day unless a urologist has diagnosed absorptive hypercalciuria (Borghi 2002 RCT RR 0.49, men only, combined diet; grade B), salt 4-6 g/day, avoid animal protein >1 g/kg/day, limit oxalate-rich foods, no vitamin C supplements ≥1 g/day (men HR 1.19). EAU general measures (index extracts, verification/v1-kidney-stones.md) agree: balanced diet rich in vegetables and fibre; normal calcium 1-1.2 g/day (do not restrict); NaCl 4-5 g/day; animal protein 0.8-1.0 g/kg/day; normal BMI. Note: EAU puts oxalate restriction only under hyperoxaluria (Weak), so 10 Rule 21's oxalate "limit" list for all calcium-oxalate formers is stricter than EAU (grade C). Citrate is a prescription treatment, not an app rule. EAU and AUA 2026 primary texts not opened.
+9. Kidney stones beyond fluid. Now covered in 10 section D: normal calcium 1,000-1,200 mg/day unless a urologist has diagnosed absorptive hypercalciuria (Borghi 2002 RCT RR 0.49, men only, combined diet; grade B), salt 4-6 g/day, avoid animal protein >1 g/kg/day, limit oxalate-rich foods, no vitamin C supplements ≥1 g/day (men HR 1.19). EAU general measures (2026 edition, opened; verification/p-kidney-who.md) agree: balanced diet rich in vegetables and fibre; normal calcium 1-1.2 g/day (do not restrict); NaCl 4-5 g/day (stricter than 10's 4-6 g); animal protein 0.8-1.0 g/kg/day; "retain a normal BMI level" (no number); avoid excessive vitamin supplements. Oxalate: EAU §4.2.2 tells all stone formers to limit or avoid excessive oxalate-rich foods (unrated); strict oxalate restriction is rated Weak and is for hyperoxaluria only. So 10 Rule 21's "limit oxalate-rich foods" matches EAU if it says "limit excess", not "avoid". Citrate is a prescription treatment, not an app rule. AUA 2026 primary text not opened.
 10. Romanian crisis and eating-disorder contacts. Now listed in 11 section M. 112 is the EU emergency number (consistent search summaries). No Romanian helpline was opened at source, and no dedicated eating-disorder helpline was verified; a person must call and check each one before release.
 11. Pregnancy plus fasting. Orthodox and Ramadan fasting in pregnancy is not linked to pregnancy rules. Rule: pregnancy turns off fasting-day calorie cuts. Grade C.
 12. Under-18 users. 09 sets GDPR age 16. Nutrition rules for 16-17 year olds (growth, no deficits) are not stated. Rule: no calorie deficit under 18. Grade C.
@@ -218,11 +218,11 @@ The app needs data, not only rules. None of these were set up in the area files.
 
 ## 7. Unresolved items
 
-1. KDIGO 2024 CKD protein targets (needed for 1.3). Confirmed via search-index extracts (verification/v1); full text still not opened.
-2. ADA hypoglycaemia levels and exercise guidance for diabetes. Levels and exercise framework verified via ISPAD 2022 full texts (verification/v2); ADA 2026/2027 Sections 6 and 9 and Riddell 2017 full texts still not opened.
+1. KDIGO 2024 CKD protein targets (needed for 1.3). Resolved: confirmed in the full KDIGO PDF (verification/p-kidney-who.md).
+2. ADA hypoglycaemia levels and exercise guidance for diabetes. Levels and exercise framework verified via ISPAD 2022 full texts (verification/v2); levels, the ~15 g dose and the AID-exercise numbers (7–10 mmol/L target, 10–20 g pre-exercise, ketone check >15 mmol/L) verified in the ADA/EASD T1D 2026 and EASD/ISPAD 2025 full texts (verification/p-diabetes.md). ADA Standards 2027 Sections 5, 6, 9 and 15 and Riddell 2017 full texts still not opened.
 3. SmPCs for levothyroxine, bisphosphonates, VKAs, metformin, SGLT2i. Checked by search extracts (verification/v3, v4); no SmPC opened in full; Trombostop RCP 14886 still unread.
-4. EAU urolithiasis guideline numbers. Confirmed via search-index extracts (verification/v1; urine target corrected to >2.5 L/24 h); uroweb.org not opened.
-5. WHO 2025 salt-substitute guideline. Scope confirmed via extracts (verification/v5); 01 [81] is the single citation; PDF not opened.
+4. EAU urolithiasis guideline numbers. Resolved: confirmed on uroweb.org, 2026 edition (verification/p-kidney-who.md); urine target >2.5 L/24 h (Strong); no numeric BMI range; full EAU update due 2028.
+5. WHO 2025 salt-substitute guideline. Wording and hyperkalaemia and health-system conditions confirmed on WHO fact sheets (verification/p-kidney-who.md); population scope (adults; no recommendation for pregnancy and children; kidney impairment excluded) still extract-only because the PDF on iris.who.int is blocked; 01 [81] is the single citation.
 6. NICE refeeding criteria. NICE page itself not opened; criteria confirmed via two peer-reviewed reproductions (10 R10, R12).
 7. Pregnancy in vegans: Academy 2016 and a 2024 systematic review now in 10 section B; DGE 2024 and BDA 2017 still web-summary only.
 8. Gestational diabetes nutrition guidance. Now in 10 section A; NICE NG3 (draft update reported June 2026), ADA 2026 Section 15 and FIGO 2015 not opened.
@@ -237,7 +237,7 @@ Everything in this list is stated without a source opened in this session. Do no
 
 - Riddell 2017 exercise-diabetes numbers (framework now confirmed via ISPAD 2022, verification/v2; Riddell itself not opened).
 - SGLT2 inhibitor euglycaemic DKA risk: now sourced for low-carb/ketogenic eating, fasting, dehydration and alcohol (ADA 2026/2027 Section 9 by snippet; EU SmPC 4.4 and US label by extract; verification/v2, v4). Exercise and heat are not named by ADA.
-- Metformin alone has low hypoglycaemia risk (not retrieved here).
+- (Resolved) Metformin alone has low hypoglycaemia risk: ADA/EASD T2D consensus 2026 Table 1 (hypoglycaemia "No" for metformin; "Yes" for sulfonylureas and insulin), PMID 42825923, full text. Exercise dose changes for insulin/SU remain grade C (not stated verbatim).
 - DOACs are not affected by dietary vitamin K (not retrieved here).
 - Lent about 7 weeks, Nativity fast about 6 weeks (not retrieved here).
 - Romanian iodine deficiency history (not retrieved here).

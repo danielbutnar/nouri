@@ -106,7 +106,7 @@ Abbreviations: RMR/REE = resting metabolic/energy expenditure. TDEE = total dail
 
 **Conditions**
 - Type 2 diabetes: in Look AHEAD, 50.3% of the intensive lifestyle group had lost ≥5% at 8 years (vs 35.7% with usual care) [48]. (Diabetes-specific dosing and fibre targets are in the medical-conditions area file.)
-- Chronic kidney disease: high protein targets do not apply. PROT-AGE excludes eGFR <30 not on dialysis [24]. In healthy adults, higher protein did not change GFR [25]. KDIGO 2024 is the current CKD guideline [79]; its protein values were not read this session (see Unverified). People on dialysis have different needs and must be managed by their renal team.
+- Chronic kidney disease: high protein targets do not apply. PROT-AGE excludes eGFR <30 not on dialysis [24]. In healthy adults, higher protein did not change GFR [25]. KDIGO 2024 is the current CKD guideline [79]; its protein values (Rec 3.3.1.1: 0.8 g/kg/day in G3–G5, 2C; PP 3.3.1.1: avoid >1.3 g/kg/day) were confirmed in the primary PDF (verification/p-kidney-who.md). People on dialysis have different needs and must be managed by their renal team.
 - Gallstone risk: rapid loss and VLCDs raise gallstone risk. About 10 g fat per meal is needed for good gallbladder emptying [71]. One participant on rapid loss needed a cholecystectomy in Purcell [15].
 - Eating disorder history: no deficit and no calorie numbers by default (see Red flags).
 - Sleep restriction: less fat and more lean lost per kg [52].
@@ -285,7 +285,7 @@ These items were not confirmed from a source retrieved in this session. Do not b
 - (Moved here by fact-check) Delphi GLP-1 consensus [63] numeric statements that sit in its consensus tables, which were not retrievable this session: fibre ≥25 g/day (women), ≥30 g/day (men), ≥35 g/day (diabetes); healthy fat 25–60 g/day on 1,200–1,500 kcal; protein ≥0.8 g/kg/day in the maintenance phase; ">2 L" fluid wording. The running text was read and gives fluids as 2–4 L/day or ~35 mL/kg.
 - (Moved here by fact-check) Zinc and vitamins E, K and C as named at-risk nutrients on GLP-1 therapy (not found in [62] or [63] text).
 - (Resolved in verification/v5) EFSA adequate intake for fibre: 25 g/day for adults, set for normal laxation (EFSA extracts).
-- KDIGO 2024 protein targets: 0.8 g/kg/day in CKD G3–G5 (Rec 3.3.1.1, 2C) and avoid >1.3 g/kg/day in CKD at risk of progression (PP 3.3.1.1), confirmed via search-index extracts in verification/v1 (primary not opened). Dialysis: 1.0–1.2 g/kg/day is a KDIGO 2022 (diabetes and CKD) practice point; Nouri leaves dialysis protein to the clinician.
+- KDIGO 2024 protein targets: 0.8 g/kg/day in CKD G3–G5 (Rec 3.3.1.1, 2C) and avoid >1.3 g/kg/day in CKD at risk of progression (PP 3.3.1.1), confirmed in the KDIGO 2024 PDF p. S157 (verification/p-kidney-who.md); dialysis 1.0–1.2 g/kg/day confirmed as KDIGO 2022 PP 3.1.2 (p. S24). Dialysis: 1.0–1.2 g/kg/day is a KDIGO 2022 (diabetes and CKD) practice point; Nouri leaves dialysis protein to the clinician.
 - Whether Regulation (EU) 2017/1798 Annex I adopted EFSA's 600 kcal / 75 g protein minimum exactly.
 
 ---

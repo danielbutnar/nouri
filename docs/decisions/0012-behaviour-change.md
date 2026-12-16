@@ -1,6 +1,6 @@
 # 0012. Behaviour change: keeping people engaged and moving towards their goal
 
-- **Status:** In progress. Research done (research/behaviour/README.md, all files 'sound after fixes'). First answers recorded 2026-12-15.
+- **Status:** Accepted (2026-12-16). Research: research/behaviour/README.md (all files 'sound after fixes').
 - **Depends on:** 0003 (eating-disorder protections), research/areas/09, research/behaviour/
 
 ## What we are deciding
@@ -38,5 +38,12 @@ How Nouri uses behavioural science and behaviour therapy so that it works in rea
 | 13. Social features | **Optional one-to-one buddy or share-with-a-friend, later**, after the core works. No public feeds. |
 | 3. Clinical sign-off | AI review now; a human clinician before any publication (0002). |
 
-## Still open
-2. Human tier (a dietitian for at-risk users?) · 4. Weight in maintenance (behaviour band by default, weight band opt-in?) · 5. Business model vs "needing Nouri less" · 11. LLM quality in Romanian and the 200-dialogue safety test set (with 0005) · 12. Commitment devices (phase 2 at best)
+## Answered 2026-12-16
+| Research §7 question | Answer |
+|---|---|
+| 4. Weight in maintenance | **Behaviour band by default** (logged days, key foods, regular meals); a weight zone (e.g. ±1.5 kg with a gentle reset plan) only if the person opts in and has numbers on. |
+| 2. Human tier | **Not now, but designed for it:** Nouri can export a clear summary for a dietitian or doctor visit; room is left for a human tier later. |
+| 5. Business model | **Decided later**, before any publication. Principle recorded now: **Nouri never earns money from compulsive use or hard-to-cancel plans.** |
+| 11. Romanian conversation test set | **Claude drafts about 200 realistic messages** (slang, diacritics, mixed RO/EN, bad days, red flags) with expected behaviour; **Daniel adds 20–30 real ones over time.** Used in CI (0010). The model choice itself is in 0005. |
+| 12. Commitment devices | Not in version 1 (phase 2 at best; legality in Romania unchecked). |
+| 10. Receipt photos | Not in version 1. |

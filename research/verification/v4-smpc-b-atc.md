@@ -278,12 +278,12 @@ Not given 5th-level codes because 06 names only classes: insulin (A10A), ACE inh
 | 3 | Spironolactone K warning | CONFIRMED (">5" is heart-failure context) | A |
 | 4 | Eplerenone K | CORRECTED (source and thresholds added) | A supplements / B salt substitutes |
 | 5 | Lithium sodium/fluid | CONFIRMED (contraindication) | A |
-| 6 | Tirzepatide + pill | CORRECTED (TGA/MHRA source; EU SmPC not seen) | B |
+| 6 | Tirzepatide + pill | CORRECTED again in p-medicines: EU SmPC 4.5 says "No dose adjustment of oral contraceptives is required"; 4-week advice is UK/AU only | C (EU) |
 | 7 | SGLT2i DKA | CORRECTED (EU SmPC: restricted food intake/dehydration/alcohol; US label: ketogenic diet) | B (keto block) / A (fasting warning) |
 | 8 | B01AA codes | CONFIRMED | A |
 | 9 | ATC list (52 codes) | CONFIRMED; aliskiren NOT FOUND | A |
 | 10 | WHO ATC licence | CORRECTED (partly verified) | n/a |
-| 11 | ANMDMR Nomenclator | NOT FOUND (format/terms) | n/a |
+| 11 | ANMDMR Nomenclator | CORRECTED in p-medicines: xlsx download linked from anm.ro; columns/terms not read | n/a |
 | 12 | EMA PMS/ePI | CORRECTED | n/a |
 | 13 | RxNorm | CONFIRMED | n/a |
 | 14 | openFDA | CONFIRMED | n/a |

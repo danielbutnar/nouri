@@ -157,7 +157,7 @@ Evidence retrieved in this session (PubMed MCP and WebSearch, 15 Dec 2026). Dire
 | ANSES CIQUAL (France) | ~3,000 generic foods, EU-relevant | Free open access; "must not be reproduced … without clear indication of the source"; licence name not found (Etalab unconfirmed, v6); Ciqual 2025 (19 Nov 2025) supersedes 2020 [57] | Good EU proxy for Romanian generic foods |
 | Frida (DTU, Denmark) | Danish food composition, v5.5 | Downloadable; licence not confirmed [60] | Check terms before redistribution |
 | EuroFIR FoodEXplorer | Search of ~40 national databases | Membership required for most use [61] | Romania inclusion not confirmed |
-| EFSA EU food composition database | ≥16 national databases harmonised | Open access planned mid-2026; release not confirmed [62] | Watch for release |
+| EFSA EU food composition database | ≥16 national databases harmonised | EFSA page (last reviewed 7 July 2026) describes the Open Access EU FCDB as developed (~28,000 foods, ≥16 national databases) and links a "Food composition data 2026" dashboard; download format, Romanian coverage and licence not checked [62] | Check download format and licence before use |
 | Romanian national tables | — | No modern open table found [62] | Gap: Romanian traditional dishes (sarmale, mămăligă, ciorbă, zacuscă) need recipes built from ingredients |
 | INS Romania CPI (IPC) | Monthly food price indices | Public statistics releases [63] | Indices, not item prices |
 | Monitorul Prețurilor (Consiliul Concurenței, run by GS1) | Retail food prices from major chains, updated ≥ weekly | Public website and app; no open-data licence found [64] | Ask for permission or a data agreement before reuse |
@@ -179,14 +179,14 @@ Evidence retrieved in this session (PubMed MCP and WebSearch, 15 Dec 2026). Dire
 - Romanian Ministry of Health official folic acid recommendation (found only via Romanian Society of Obstetrics and Gynecology methodology, search extract) — Unverified.
 - Whether Romania adopted the notified voluntary Nutri-Score decision (TRIS 26971) — Unverified.
 - Romania sugar-sweetened beverage excise rates for 2026 (48.4/72.6 lei/hl, single news source) — Unverified.
-- Calcium threshold of 700 mg/day in Rule 11 is a Nouri working number, not an EFSA value retrieved here — Unverified (EFSA calcium PRI 1,000 mg/day at 18–24 y and 950 mg/day from 25 y, UL 2,500 mg; PRI via EFSA search extracts, UL via the EFSA abstract, verification/v5).
+- Calcium threshold of 700 mg/day in Rule 11 is a Nouri working number, not an EFSA value retrieved here — Unverified (EFSA calcium PRI 1,000 mg/day at 18–24 y and 950 mg/day from 25 y, UL 2,500 mg; PRI confirmed in EFSA 2017 DRV summary report §4.1, UL via the EFSA abstract; verification/v5 and p-efsa-eu-law).
 - BDA wording "suitable at all ages" comes from secondary summaries — partially verified.
 - Kosher and halal: no nutrition-specific evidence retrieved. Practical note only: these are food-permission systems (e.g., no pork; halal slaughter; kosher separation of meat and dairy) with no inherent nutrient risk — Unverified (no source retrieved).
 - Romanian seasonal produce month-by-month list — Unverified; only a Bucharest market guide (March greens: sorrel, lovage, wild garlic, nettles, dill) was found [67].
 - Frida licence terms — Unverified. CIQUAL: licence name not found (Etalab unconfirmed); free open access with mandatory source citation; Ciqual 2025 is current (verification/v6).
 - Not re-verified in the fact-check (web search was unavailable to the fact-checker): all web-only references [1], [2], [6] (WHO pages), [7], [7a], [8], [16], [20] (Federal Register/CDC pages), [23], [27] (basilica.ro, OCA), [35] (DGE), [53] (BDA), [55]–[58], [60]–[69]. Numbers that rest only on these: diet-related deaths 25% Romania vs 17% EU (2019); < 40% eating vegetables daily; alcohol above the EU average of 10.0 L (2022) and the 12 L vs 17.1 L comparison; UK flour fortification at 250 µg/100 g from 13 Dec 2026; DGE and BDA positions; all data-licence statements. Treat these as provisional until re-checked.
 - Folic acid "start at least 1 month before conception": not supported by the retrieved abstracts (they say "before pregnancy"); removed from R9 pending a retrieved guideline.
-- EFSA vitamin D AI 15 µg/day (2016) and EPA+DHA AI 250 mg/day (2010): consistent with the retrieved 2012/2023 EFSA opinions, but the original DRV opinions were not re-retrieved in fact-check.
+- (Resolved in verification/p-efsa-eu-law) EFSA vitamin D AI 15 µg/day (target 25(OH)D near or above 50 nmol/L; "In the presence of cutaneous vitamin D synthesis, the requirement for dietary vitamin D is lower or may even be zero") and EPA+DHA AI 250 mg/day (+100–200 mg DHA in pregnancy/lactation): confirmed in the EFSA 2017 DRV summary report (doi 10.2903/sp.efsa.2017.e15121).
 - Whether potassium salt substitutes sold in Romania are iodised — Unverified.
 
 ---

@@ -23,4 +23,4 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0009](0009-storage-sync.md) | Storage, accounts and sync: local-first + Firebase | 0001, 0003 | Accepted |
 | [0010](0010-verification.md) | Verification: personas + full CI; iPhone via web app for now | 0001, 0005 | Accepted |
 | [0011](0011-design.md) | Design system and screens | 0002, 0005, 0012 | Proposed |
-| [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | In progress |
+| [0012](0012-behaviour-change.md) | Behaviour change: engagement, logging, habits, relapse | 0003, research/behaviour | Accepted |

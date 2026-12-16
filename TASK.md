@@ -24,7 +24,8 @@ Rebuild Nouri from scratch as a high-quality native app: a personal nutritionist
 - [x] Behavioural science research (`research/behaviour/`), LLM hosting research (`research/engine-hosting/`)
 - [x] Decision records (`docs/decisions/`): accepted 0000, 0001 Flutter, 0002 scope, 0003 safety, 0004 knowledge, 0006 food data, 0009 storage/sync; in progress 0005 engine (hybrid accepted; model/hosting open), 0012 behaviour (first answers in)
 - [x] 0006 food data, 0007 medicine data, 0008 recipes, 0010 verification accepted (2026-12-16)
-- [ ] Remaining decisions: 0005 model + hosting, 0012 rest (dietitian tier, weight in maintenance, business model, Romanian test set), 0011 design
+- [x] 0012 behaviour change accepted (2026-12-16)
+- [ ] Remaining decisions: 0005 model + hosting (waits for the primary check of AI-provider terms), 0011 design
 - [x] Devices: iPhone (web app for now; no Mac), Android and desktop native (0010)
 - [ ] Daniel later: create the Firebase project; decide on Apple Developer ($99/yr) for native iPhone
 - [ ] Build

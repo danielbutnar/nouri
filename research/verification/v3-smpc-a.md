@@ -148,11 +148,11 @@ Not in scope of SmPC check. Not verified here.
 | 1a | Levothyroxine before breakfast (≥30 min) | Partly confirmed (excerpt); "30-60 min" is US wording | B |
 | 1b | Levothyroxine vs calcium/iron/antacids | CORRECTED: "3-4 h" → "≥4 h (UK SmPC 4-5 h)" | B |
 | 1c | Levothyroxine vs coffee / soy / PPI | NOT FOUND in EU SmPC excerpts (coffee: none; soy, PPI: US/Canada labels) | C (coffee), B- (soy/PPI) |
-| 1d | Romanian Euthyrox RCP | CANNOT OPEN | – |
+| 1d | Romanian Euthyrox RCP | Opened in p-medicines: ≥30 min before breakfast; Fe/Ca/Al ≥2 h; resins 4-5 h; soy listed | B |
 | 2a | Alendronate water/30 min/upright + Gertz numbers | CONFIRMED | A (PK) / B (label) |
 | 2b | Risedronate 30 min, ≥120 ml water, upright | CONFIRMED (excerpt) | B |
 | 2c | Ibandronate grouped under "≥30 min" | CORRECTED: 60 min, ≥6 h fast, upright 60 min | B |
-| 3a | Trombostop RCP 14886 | CANNOT OPEN; excerpts suggest cranberry "interzis", alcohol "nu trebuie să consume" | C until opened |
+| 3a | Trombostop RCP 14886 | CONFIRMED in p-medicines (RCP rev. Feb 2023): cranberry "interzis", alcohol "nu trebuie să consume" | B |
 | 3b | Spain SmPC "alcohol, blackcurrant juice, vitamin E, glucosamine" | CORRECTED: vitamin E and glucosamine not found in Spanish FT excerpt | B |
 | 3c | Warfarin UK SmPC cranberry / diet / alcohol | CONFIRMED (excerpt) | B |
 | 3d | "Keep greens steady, do not avoid them" | Wording CORRECTED to match labels | B / C |
