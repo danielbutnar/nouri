@@ -42,6 +42,8 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       title: 'Nouri',
       debugShowCheckedModeBanner: false,
       theme: _theme,
+      // The mockup hides scrollbars on every scroll area (`scrollbar-width: none`).
+      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
       routerConfig: _router,
       builder: (context, child) => Stack(children: [?child, const ToastLayer()]),
     );

@@ -126,17 +126,21 @@ class _IngredientsHeader extends ConsumerWidget {
     final controller = ref.read(servingsProvider(dishId).notifier);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: NouriSpace.x12,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: NouriSpace.x2,
-          children: [
-            Semantics(header: true, child: Text('Ingredients', style: NouriText.title)),
-            Text(
-              '${ingredientsAtHome(recipe)} of ${recipe.ingredients.length} already at home',
-              style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-            ),
-          ],
+        // Flexible so the count wraps, not overflows, on a narrow phone.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: NouriSpace.x2,
+            children: [
+              Semantics(header: true, child: Text('Ingredients', style: NouriText.title)),
+              Text(
+                '${ingredientsAtHome(recipe)} of ${recipe.ingredients.length} already at home',
+                style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+              ),
+            ],
+          ),
         ),
         NouriStepper(
           style: StepperStyle.pill,

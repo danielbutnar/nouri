@@ -10,6 +10,7 @@ import '../../router.dart';
 import 'plan_state.dart';
 import 'widgets/day_strip.dart';
 import 'widgets/meal_cards.dart';
+import 'widgets/shopping_card.dart';
 
 /// The Plan tab: the plan's dates, a day strip and the selected day's meals.
 class PlanScreen extends ConsumerWidget {
@@ -72,7 +73,8 @@ class _LengthButton extends StatelessWidget {
   }
 }
 
-/// One day: its date and status, the main meal large, then the others.
+/// One day: its date and status, the main meal large, then the others, and
+/// the shopping card.
 class _DaySection extends ConsumerWidget {
   const _DaySection({required this.plan, required this.index});
 
@@ -106,6 +108,10 @@ class _DaySection extends ConsumerWidget {
             FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
           else
             MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item)),
+        const Padding(
+          padding: EdgeInsets.only(top: NouriSpace.x12),
+          child: ShoppingCard(),
+        ),
       ],
     );
   }

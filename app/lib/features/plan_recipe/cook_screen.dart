@@ -50,32 +50,44 @@ class CookScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
             child: StepProgress(total: steps.length, current: cook.step),
           ),
-          Container(
-            height: 216,
-            margin: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
-            child: Illustration.id(dish.picture, borderRadius: BorderRadius.circular(NouriRadius.card)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: NouriSpace.x16,
+          // The step, its timer and what comes next scroll on short phones;
+          // Back and Next always stay in reach.
+          Expanded(
+            child: _FillOrScroll(
               children: [
-                Eyebrow('${dish.name} · ${servingsLabel(servings)}'),
-                Semantics(liveRegion: true, child: Text(step.text, style: NouriText.displayStep)),
-                if (step.hasTimer)
-                  StepTimerButton(minutes: step.timerMinutes, left: cook.timerLeft, onPressed: controller.toggleTimer),
+                Container(
+                  height: 216,
+                  margin: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
+                  child: Illustration.id(dish.picture, borderRadius: BorderRadius.circular(NouriRadius.card)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: NouriSpace.x16,
+                    children: [
+                      Eyebrow('${dish.name} · ${servingsLabel(servings)}'),
+                      Semantics(liveRegion: true, child: Text(step.text, style: NouriText.displayStep)),
+                      if (step.hasTimer)
+                        StepTimerButton(
+                          minutes: step.timerMinutes,
+                          left: cook.timerLeft,
+                          onPressed: controller.toggleTimer,
+                        ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, 0, NouriSpace.gutter, NouriSpace.x16),
+                  child: UpNextCard(
+                    label: isLast ? 'Last step' : 'Up next · step ${cook.step + 2}',
+                    text: isLast
+                        ? "Serve it. Nouri puts dinner on today's card when you tap Done."
+                        : steps[cook.step + 1].text,
+                  ),
+                ),
               ],
-            ),
-          ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, 0, NouriSpace.gutter, NouriSpace.x16),
-            child: UpNextCard(
-              label: isLast ? 'Last step' : 'Up next · step ${cook.step + 2}',
-              text: isLast
-                  ? "Serve it. Nouri puts dinner on today's card when you tap Done."
-                  : steps[cook.step + 1].text,
             ),
           ),
           Padding(
@@ -112,6 +124,28 @@ class CookScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// [children] in a column at least as tall as the space given, so a
+/// [Spacer] among them pushes the rest down; it scrolls when they need more.
+class _FillOrScroll extends StatelessWidget {
+  const _FillOrScroll({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+          ),
+        ),
       ),
     );
   }

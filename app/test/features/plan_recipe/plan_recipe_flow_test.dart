@@ -126,6 +126,15 @@ void main() {
       expect(find.text('Swap dinner, Thu 17 Dec'), findsOneWidget);
       expect(_section('Thu 17 Dec'), findsOneWidget);
     });
+
+    testWidgets('the shopping card prices days 1 to 3 and opens the Shop tab', (tester) async {
+      await pumpRoute(tester, Routes.plan);
+      expect(find.text('SHOPPING FOR DAYS 1 TO 3'), findsOneWidget);
+      expect(find.text('12 items · 152,67 lei'), findsOneWidget);
+
+      await _tap(tester, find.text('12 items · 152,67 lei'));
+      expect(_location(tester), Routes.shop);
+    });
   });
 
   group('Plan length', () {
