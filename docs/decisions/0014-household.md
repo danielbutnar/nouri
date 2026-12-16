@@ -20,6 +20,7 @@ How Nouri handles meals cooked for, or by, other people: shared dishes, split po
 6. Rule conflicts: base dish plus add-ons first, then two related dishes, then a separate plate. Hard rules are never relaxed.
 7. GDPR applies from the first other member: each adult gives their own explicit consent, with withdrawal, export and deletion.
 8. Shared screens are number-free. Numbers appear only in each person's private views.
+   - *Interpretation for Daniel to confirm (added 2026-12-16, from 0013 Q11):* the shared shopping list shows pack prices and the till total, as Daniel's 0013 rule 4 requires, reading "number-free" as "no intake numbers (kcal, grams, nutrients, weight); money is shown". Any adult can switch "hide prices on the shared list" on for the household. Until Daniel confirms, prices show by default.
 9. For people who don't use Nouri, the cook records only servings, for scaling and shopping. No diet record is kept.
 10. Sign-in: email and password with verification, plus Google.
 
