@@ -183,3 +183,36 @@ Verified at 375 px (EN/RO) and desktop: vegan receiver got 20 meat meals swapped
 - Recipes: "Ideas", "Meal" (new label) and "Sort" sit in a fixed label column, so all three chip rows start at the same line; on phones the labels no longer fade at the screen edge or scroll away, and on desktop each label lines up with the first line of its wrapped chips.
 - Plan: the day's score ring is 66 px and the "fit / potrivire" label fits inside it.
 - Verified at 393x852 and 1024x700 in RO, with and without a search; no sideways scroll. Offline cache v17.
+
+---
+
+# Goal 2: build Nouri v2 (started 2026-12-16)
+
+## Goal
+Build the Flutter app to match the accepted design (0011, mockup A). Daniel can use it daily on his iPhone as a web app (PWA). The engine is a pure Dart package and owns every number. Storage is local-first.
+
+## Order
+1. **Foundation:**
+   - Flutter 3.50.3 workspace with `app/` (Flutter) and `packages/engine/` (pure Dart);
+   - design tokens from mockup A;
+   - the illustration library as assets;
+   - the router and tab shell;
+   - CI (analyze and tests).
+2. **Spike screens:** Today, Add → photo guess → portion → learned, and the 112 emergency screen. Build for web and check it in a phone-sized browser. Then Daniel tries it on his iPhone (hosting to be decided: needs his OK).
+3. **Remaining screens:** Plan (length sheet, swap), Recipe and Cook, Shop (packs, prices, total, store), Chat (tap paths only until 0005 picks a model), Me, Household.
+4. **Data:** CIQUAL base and the recipe pipeline (0006, 0008), local storage (0009). Firebase waits for Daniel to create the project.
+
+## Budget
+No paid services. Claude usage is free to spend. The model choice (0005) and Firebase setup are outside this goal until Daniel unblocks them.
+
+## Done criteria (verifiable)
+- [ ] `flutter analyze` is clean and `dart test` / `flutter test` pass in CI on GitHub.
+- [ ] Every screen in mockup A exists in Flutter, and golden screenshots at 390×844 are compared side by side with the mockup by a reviewer that did not build them.
+- [ ] Every control does something (an automated tap-through test per screen).
+- [ ] Engine unit tests cover portions, scaling, ranges, whole-pack rounding and totals.
+- [ ] The web build loads in a phone-sized headless Chromium with no console errors.
+- [ ] Daniel opens it on his iPhone. (This is the blind spot until he does: nothing here can run real iOS Safari.)
+
+## Status
+- [x] 0011 accepted with direction A (2026-12-16)
+- [ ] Foundation

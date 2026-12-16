@@ -1,6 +1,6 @@
 # 0011. Design
 
-- **Status:** Proposed. Research done and fact-checked (research/design/01–05, synthesis in research/design/README.md, 2026-12-16); waiting for Daniel's answers.
+- **Status:** Accepted (2026-12-16). Daniel chose mockup v2 direction **A · Warm editorial** after seeing two clickable directions. Research: research/design/01–05, synthesis in research/design/README.md.
 - **Depends on:** 0002, 0003, 0005, 0012; also 0009, 0010, 0013, 0014 (screens for planning, pantry and household are provisional)
 
 ## What we are deciding
@@ -65,3 +65,38 @@ Full synthesis, with evidence and trade-offs: **[research/design/README.md](../.
 
 ## Decision
 Pending.
+
+## Decision (Daniel, 2026-12-16)
+
+Daniel rated mockup v1 1/10 and saw two rebuilt directions. He chose **A · Warm editorial**: "i like A, the drawings are fine, so we can implement it".
+
+The reference is the mockup itself: https://claude.ai/artifact/Cn2TVCUvhrGjZpGfchK2M7, with its files in `docs/design/v2/A/`. It settles:
+
+1. **Look.**
+   - Background: warm cream paper.
+   - Type: Newsreader (serif) for display and titles, Instrument Sans for text. This replaces the research's suggestion of Atkinson Hyperlegible Next or Noto Sans. Legibility at small sizes must still pass the WCAG checks in 0010.
+   - Colours: a paprika accent, with an olive green for "done" and "fixed".
+   - Large dish pictures on Today, Plan, Recipe and Shop.
+2. **Pictures.**
+   - Drawn editorial dish illustrations seen from above, in the style of the v2 library (`docs/design/v2/A/img/`). Daniel: "the drawings are fine".
+   - Each recipe needs one picture in that style. Making them is part of the recipe pipeline (0008).
+3. **Navigation.**
+   - Four tabs, Today · Plan · Shop · Me, plus a central Add button.
+   - Chat opens from the "Tell Nouri" bar. It is not a tab.
+   - This differs from the research's tab set (Today · Plan · Chat · Me), because shopping is daily-weekly and required (0013).
+4. **Home.** Cards first: tonight's dinner as the hero, earlier meals, and the "Tell Nouri" bar.
+5. **Numbers.** One tap down, shown as ranges.
+6. **Photo logging.** Propose, confirm, learn: Nouri guesses, the user chooses the bowl size, and Nouri remembers it.
+7. **Plan.** Length 3 / 5 / 7 / 14 days with a start day; the first 3 days are fixed and the rest stay drafts; swaps come with pictures.
+8. **Shopping list.** Whole packs, a dated price per line, minus what is at home, a "left to buy" amount and a till total, and a store switch.
+9. **Register.** Romanian or English, and tu or dumneavoastră, asked once at setup and changeable in Me. This adds the register question to the Tier 0 list in 0002.
+10. **Emergency.** The full-screen 112 screen, "I'm safe now" after a delay, and a calm follow-up screen.
+
+Taken from the research recommendations without a separate answer from Daniel (they are low-stakes and reversible; he can change any of them):
+- Material 3 with Nouri tokens (04 R1).
+- Follow the system dark mode, with a light fallback. A dark version of A still has to be designed.
+- Dynamic colour off.
+- Red reserved for safety. In A the paprika accent is used for actions, so it must never be the only signal for an error or a warning.
+- Prompt budget 0–3 a day, default 1 (audit answer B).
+
+**Build order:** the iPhone web-app spike comes first (Today, photo logging and the 112 screen in Flutter web on Daniel's iPhone), then the remaining screens.
