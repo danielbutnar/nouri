@@ -4,7 +4,6 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../plan_recipe/plan_state.dart';
 import 'log_demo.dart';
@@ -27,23 +26,17 @@ final tonightProvider = Provider<Meal>((ref) {
   return day.meal(MealSlot.dinner)!;
 });
 
-/// A range as cards show it: "430–520 kcal", "26–32 g protein".
-String rangeText(NumberRange range, String unit) => '${formatDecimal(range.min)}–${formatDecimal(range.max)} $unit';
-
 /// Which meal card on Today shows its ranges.
 enum TodayMeal { breakfast, lunch }
 
 /// A meal logged from a photo: the dish card it is scored on, the name the
-/// user confirmed, its bowl and the sides on the tray.
+/// user confirmed and its bowl.
 class LoggedMeal {
-  const LoggedMeal({required this.dishId, required this.name, required this.portion, required this.sides});
+  const LoggedMeal({required this.dishId, required this.name, required this.portion});
 
   final String dishId;
   final String name;
   final Portion portion;
-
-  /// Side names in tray order ("bread", "hot pepper").
-  final List<String> sides;
 }
 
 class TodayState {
@@ -165,6 +158,5 @@ class PhotoLogController extends Notifier<PhotoLog> {
   void pickPortion(Portion portion) => state = state.copyWith(portion: portion);
 
   /// The confirmed photo as a meal for today's card.
-  LoggedMeal toMeal() =>
-      LoggedMeal(dishId: LogDemo.photoDishId, name: state.name, portion: state.portion, sides: state.sideNames);
+  LoggedMeal toMeal() => LoggedMeal(dishId: LogDemo.photoDishId, name: state.name, portion: state.portion);
 }

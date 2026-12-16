@@ -149,7 +149,7 @@ class _Breakfast extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(repositoryProvider);
     final dish = repository.dish(LogDemo.breakfastDishId);
-    final ranges = rangesForPortion(dish, repository.bowls.firstWhere((b) => b.id == 'usual'));
+    final usualBowl = repository.bowls.firstWhere((bowl) => bowl.id == 'usual');
     return MealCard(
       picture: dish.picture,
       eyebrow: 'Breakfast · ${LogDemo.breakfastTime}',
@@ -158,8 +158,7 @@ class _Breakfast extends ConsumerWidget {
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.breakfast)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.breakfast),
       details: RangeDetails(
-        kcal: rangeText(ranges.kcal, 'kcal'),
-        protein: rangeText(ranges.proteinGrams, 'g protein'),
+        ranges: rangesForPortion(dish, usualBowl),
         note: 'Ranges from your meal card. Bowls vary, so Nouri never pretends to be exact.',
       ),
     );
@@ -176,7 +175,6 @@ class _Lunch extends ConsumerWidget {
       return EmptyMealCard(eyebrow: 'Lunch', onAdd: () => context.go(Routes.add(Routes.today)));
     }
     final dish = ref.watch(repositoryProvider).dish(lunch.dishId);
-    final ranges = rangesForPortion(dish, lunch.portion);
     return MealCard(
       picture: dish.picture,
       eyebrow: 'Lunch',
@@ -186,8 +184,7 @@ class _Lunch extends ConsumerWidget {
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.lunch)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.lunch),
       details: RangeDetails(
-        kcal: rangeText(ranges.kcal, 'kcal'),
-        protein: rangeText(ranges.proteinGrams, 'g protein'),
+        ranges: rangesForPortion(dish, lunch.portion),
         note: 'From the ciorbă card, scaled to your bowl.',
       ),
     );

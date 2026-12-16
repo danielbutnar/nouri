@@ -1,0 +1,281 @@
+// Taps every control of Today and the logging flow and checks what it does.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/features/chat_me/chat_screen.dart';
+import 'package:nouri/features/plan_recipe/recipe_screen.dart';
+import 'package:nouri/features/today_log/add_sheet.dart';
+import 'package:nouri/features/today_log/camera_screen.dart';
+import 'package:nouri/features/today_log/guess_screen.dart';
+import 'package:nouri/features/today_log/learned_screen.dart';
+import 'package:nouri/features/today_log/portion_screen.dart';
+import 'package:nouri/features/today_log/today_screen.dart';
+
+import '../../support/pump.dart';
+
+/// Scrolls [finder] into view only when it is off screen, then taps it.
+Future<void> tapOn(WidgetTester tester, Finder finder) async {
+  final target = finder.first;
+  if (!(Offset.zero & phone).contains(tester.getCenter(target))) {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapText(WidgetTester tester, String text) => tapOn(tester, find.text(text));
+
+Future<void> tapLabel(WidgetTester tester, String label) => tapOn(tester, find.bySemanticsLabel(label));
+
+/// The number on the water card.
+String water(WidgetTester tester) {
+  final number = find.descendant(
+    of: find.ancestor(of: find.text('of 8 glasses'), matching: find.byType(Row)).first,
+    matching: find.byType(Text),
+  );
+  return (tester.widget<Text>(number.first)).data!;
+}
+
+void main() {
+  group('Today', () {
+    testWidgets('Not today pauses prompts with a toast, and Undo brings the button back', (tester) async {
+      await pumpRoute(tester, '/today');
+      await tapText(tester, 'Not today');
+      expect(find.text('No prompts today. Nouri is back tomorrow morning.'), findsOneWidget);
+      expect(find.text('Prompts paused until tomorrow. Nouri stays quiet, nothing is lost.'), findsOneWidget);
+      expect(find.text('Not today'), findsNothing);
+
+      await tapText(tester, 'Undo');
+      expect(find.text('Not today'), findsOneWidget);
+      expect(find.textContaining('Prompts paused'), findsNothing);
+    });
+
+    testWidgets("the hero shows tonight's dinner from the plan and opens its recipe", (tester) async {
+      await pumpRoute(tester, '/today');
+      expect(find.text('Tocăniță de fasole'), findsOneWidget);
+      expect(find.text('45 min · Easy · pot for 3'), findsOneWidget);
+      await tapLabel(tester, "Open tonight's recipe");
+      expect(find.byType(RecipeScreen), findsOneWidget);
+    });
+
+    testWidgets('a meal opens its ranges one tap down and closes again', (tester) async {
+      await pumpRoute(tester, '/today');
+      expect(find.text('380–450 kcal'), findsNothing);
+      await tapText(tester, 'Ovăz cu iaurt și fructe');
+      expect(find.text('380–450 kcal'), findsOneWidget);
+      expect(find.text('16–20 g protein'), findsOneWidget);
+      await tapText(tester, 'Ovăz cu iaurt și fructe');
+      expect(find.text('380–450 kcal'), findsNothing);
+    });
+
+    testWidgets('water goes up and down by a glass and stays within 0 and 8', (tester) async {
+      await pumpRoute(tester, '/today');
+      expect(water(tester), '5');
+      await tapLabel(tester, 'One more glass');
+      expect(water(tester), '6');
+      for (var i = 0; i < 4; i++) {
+        await tapLabel(tester, 'One more glass');
+      }
+      expect(water(tester), '8');
+      await tapLabel(tester, 'One glass less');
+      expect(water(tester), '7');
+      for (var i = 0; i < 9; i++) {
+        await tapLabel(tester, 'One glass less');
+      }
+      expect(water(tester), '0');
+    });
+
+    testWidgets('Add on the empty lunch opens the Add sheet', (tester) async {
+      await pumpRoute(tester, '/today');
+      await tapText(tester, 'Add');
+      expect(find.byType(AddSheet), findsOneWidget);
+    });
+
+    testWidgets('the Tell Nouri bar opens the chat', (tester) async {
+      await pumpRoute(tester, '/today');
+      await tapText(tester, 'Tell Nouri what you ate…');
+      expect(find.byType(ChatScreen), findsOneWidget);
+    });
+  });
+
+  group('Add sheet', () {
+    testWidgets('a usual adds a snack to Today with one tap', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Un măr');
+      expect(find.byType(AddSheet), findsNothing);
+      expect(find.text('Added: Un măr'), findsOneWidget);
+      expect(find.text('Snack · 13:40'), findsOneWidget);
+    });
+
+    testWidgets('Say it shows what Nouri heard and adds both items', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Say it');
+      expect(find.text('HEARD YOU SAY'), findsOneWidget);
+      expect(find.text('Un iaurt și un măr'), findsOneWidget);
+      expect(find.text('YOUR USUALS · ONE TAP'), findsNothing);
+      await tapText(tester, 'Add to today');
+      expect(find.text('Iaurt'), findsOneWidget);
+      expect(find.text('Un măr'), findsOneWidget);
+      expect(find.text('Snack · 13:40'), findsNWidgets(2));
+      expect(find.text('Added: Un măr'), findsOneWidget);
+    });
+
+    testWidgets('Barcode shows the label match and adds it', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Barcode');
+      expect(find.text('From the label, so this one is exact.'), findsOneWidget);
+      await tapText(tester, 'Add to today');
+      expect(find.text('Iaurt grecesc, 150 g'), findsOneWidget);
+    });
+
+    testWidgets('Type it shows a text field and the best match; tapping the mode again closes it', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Type it');
+      expect(find.text('WHAT DID YOU EAT?'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'omletă');
+      expect(find.text('omletă'), findsOneWidget);
+      expect(find.text('Omletă cu legume, 2 eggs'), findsOneWidget);
+
+      await tapText(tester, 'Type it');
+      expect(find.text('WHAT DID YOU EAT?'), findsNothing);
+      expect(find.text('YOUR USUALS · ONE TAP'), findsOneWidget);
+
+      await tapText(tester, 'Type it');
+      await tapText(tester, 'Add to today');
+      expect(find.text('Omletă, 2 eggs'), findsOneWidget);
+    });
+
+    testWidgets('from another tab, adding lands on Today', (tester) async {
+      await pumpRoute(tester, '/plan/add');
+      await tapText(tester, 'Zacuscă pe pâine');
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.text('Added: Zacuscă pe pâine'), findsOneWidget);
+    });
+
+    testWidgets('Close dismisses the sheet', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapLabel(tester, 'Close');
+      expect(find.byType(AddSheet), findsNothing);
+    });
+  });
+
+  group('Photo flow', () {
+    testWidgets('photo, guess, portion and learned put lunch on Today', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Take a photo');
+      expect(find.byType(CameraScreen), findsOneWidget);
+      expect(find.byType(AddSheet), findsNothing);
+
+      await tapLabel(tester, 'Take photo');
+      expect(find.byType(GuessScreen), findsOneWidget);
+      expect(find.text('Fairly sure'), findsOneWidget);
+      expect(find.text('1 large bowl, with bread and hot pepper'), findsOneWidget);
+
+      // An alternative becomes the dish, and Nouri says it is the user's pick.
+      await tapText(tester, 'Ciorbă rădăuțeană');
+      expect(find.text('Your pick'), findsOneWidget);
+      expect(find.text('Ciorbă rădăuțeană'), findsNWidgets(2));
+
+      // Sides tick on and off.
+      await tapText(tester, 'Hot pepper');
+      expect(find.text('1 large bowl, with bread'), findsOneWidget);
+      await tapText(tester, 'Extra smântână');
+      expect(find.text('1 large bowl, with bread and extra smântână'), findsOneWidget);
+
+      await tapText(tester, "That's right");
+      expect(find.byType(PortionScreen), findsOneWidget);
+      expect(find.text('Confirm: large bowl'), findsOneWidget);
+      await tapText(tester, 'Small bowl');
+      expect(find.text('Confirm: small bowl'), findsOneWidget);
+      await tapText(tester, 'Confirm: small bowl');
+
+      expect(find.byType(LearnedScreen), findsOneWidget);
+      expect(find.textContaining('a small bowl is about 250 ml'), findsOneWidget);
+      expect(find.text('Small bowl · bread, extra smântână'), findsOneWidget);
+
+      // Not right? goes back to the sizes, keeping the choice.
+      await tapText(tester, 'Not right? Change the size');
+      expect(find.byType(PortionScreen), findsOneWidget);
+      await tapText(tester, 'Usual bowl');
+      await tapText(tester, 'Confirm: usual bowl');
+      await tapText(tester, 'Back to Today');
+
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.text('Lunch added: Ciorbă rădăuțeană'), findsOneWidget);
+      expect(find.text('Just added'), findsOneWidget);
+      expect(find.text('Usual bowl · from your photo · 13:20'), findsOneWidget);
+      expect(find.text('Not logged yet'), findsNothing);
+
+      // The new lunch opens its ranges, scaled to the bowl by the engine.
+      await tapText(tester, 'Ciorbă rădăuțeană');
+      expect(find.text('430–520 kcal'), findsOneWidget);
+      expect(find.text('26–32 g protein'), findsOneWidget);
+    });
+
+    testWidgets('a large bowl shows the engine ranges for a large bowl', (tester) async {
+      await pumpRoute(tester, '/log/learned');
+      await tapText(tester, 'Back to Today');
+      await tapText(tester, 'Ciorbă de burtă');
+      expect(find.text('560–680 kcal'), findsOneWidget);
+      expect(find.text('34–42 g protein'), findsOneWidget);
+    });
+
+    testWidgets('Close on the camera goes back to Today', (tester) async {
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Take a photo');
+      await tapLabel(tester, 'Close camera');
+      expect(find.byType(CameraScreen), findsNothing);
+      expect(find.byType(TodayScreen), findsOneWidget);
+    });
+
+    testWidgets('Retake and the back button on the guess return to the camera', (tester) async {
+      await pumpRoute(tester, '/log/camera');
+      await tapLabel(tester, 'Take photo');
+      await tapText(tester, 'Retake');
+      expect(find.byType(CameraScreen), findsOneWidget);
+      await tapLabel(tester, 'Take photo');
+      await tapLabel(tester, 'Retake photo');
+      expect(find.byType(CameraScreen), findsOneWidget);
+    });
+
+    testWidgets('a new photo starts from Nouri’s own guess again', (tester) async {
+      await pumpRoute(tester, '/log/camera');
+      await tapLabel(tester, 'Take photo');
+      await tapText(tester, 'Ciorbă de perișoare');
+      await tapText(tester, 'Retake');
+      await tapLabel(tester, 'Take photo');
+      expect(find.text('Fairly sure'), findsOneWidget);
+    });
+
+    testWidgets('Back on the portion step returns to the guess', (tester) async {
+      await pumpRoute(tester, '/log/guess');
+      await tapText(tester, "That's right");
+      await tapLabel(tester, 'Back');
+      expect(find.byType(GuessScreen), findsOneWidget);
+    });
+
+    testWidgets('pages opened by link fall back to the step before', (tester) async {
+      await pumpRoute(tester, '/log/learned');
+      await tapText(tester, 'Not right? Change the size');
+      expect(find.byType(PortionScreen), findsOneWidget);
+      await tapLabel(tester, 'Back');
+      expect(find.byType(GuessScreen), findsOneWidget);
+      await tapText(tester, 'Retake');
+      expect(find.byType(CameraScreen), findsOneWidget);
+      await tapLabel(tester, 'Close camera');
+      expect(find.byType(TodayScreen), findsOneWidget);
+    });
+  });
+
+  group('Accessibility', () {
+    for (final route in ['/today', '/today/add', '/log/camera', '/log/guess', '/log/portion', '/log/learned']) {
+      testWidgets('$route meets the 44 px tap target and label guidelines', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpRoute(tester, route);
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        handle.dispose();
+      });
+    }
+  });
+}

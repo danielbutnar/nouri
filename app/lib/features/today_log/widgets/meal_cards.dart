@@ -1,5 +1,7 @@
+import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/format.dart';
 import '../../../design/design.dart';
 import '../log_demo.dart';
 
@@ -120,11 +122,14 @@ class _InlineTag extends StatelessWidget {
 
 /// Energy and protein as two range pills, with a note under them.
 class RangeDetails extends StatelessWidget {
-  const RangeDetails({super.key, required this.kcal, required this.protein, required this.note});
+  const RangeDetails({super.key, required this.ranges, required this.note});
 
-  final String kcal;
-  final String protein;
+  /// Already rounded by the engine.
+  final NutrientRanges ranges;
   final String note;
+
+  static String _range(NumberRange range, String unit) =>
+      '${formatDecimal(range.min)}–${formatDecimal(range.max)} $unit';
 
   @override
   Widget build(BuildContext context) {
@@ -135,8 +140,8 @@ class RangeDetails extends StatelessWidget {
         Row(
           spacing: NouriSpace.x8,
           children: [
-            NouriTag(kcal, style: TagStyle.value),
-            NouriTag(protein, style: TagStyle.value),
+            NouriTag(_range(ranges.kcal, 'kcal'), style: TagStyle.value),
+            NouriTag(_range(ranges.proteinGrams, 'g protein'), style: TagStyle.value),
           ],
         ),
         Text(note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),

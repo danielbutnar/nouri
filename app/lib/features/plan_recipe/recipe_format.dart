@@ -41,26 +41,21 @@ String dayAndDate(DateTime date) => formatShortDate(date).split(' ').take(2).joi
 String weekdayTag(DateTime date) => formatShortDate(date).split(' ').first.toUpperCase();
 
 /// An amount already rounded by the engine (kitchenAmount), as a cook reads
-/// it: "600 g", "1,2 kg", "30 ml", "2" (pieces), "1½", "2 tbsp", "1 clove".
+/// it: "600 g", "1,2 kg", "30 ml", "2" (pieces), "1,5", "2 tbsp", "1 clove".
+/// Halves use a decimal comma: Instrument Sans has no "½".
 String kitchenQuantity(Amount amount) {
   final value = amount.value;
+  final number = formatDecimal(value);
   switch (amount.unit) {
     case Unit.g || Unit.ml:
       final large = amount.unit == Unit.g ? 'kg' : 'l';
-      return value >= 1000 ? '${formatDecimal(value / 1000)} $large' : '${value.round()} ${amount.unit.name}';
+      return value >= 1000 ? '${formatDecimal(value / 1000)} $large' : '$number ${amount.unit.name}';
     case Unit.piece:
-      return _halves(value);
+      return number;
     case Unit.tbsp:
-      return '${_halves(value)} tbsp';
+      return '$number tbsp';
     case Unit.clove || Unit.slice || Unit.sprig || Unit.jar:
       final name = amount.unit.name;
-      return '${_halves(value)} ${value > 1 ? '${name}s' : name}';
+      return '$number ${value > 1 ? '${name}s' : name}';
   }
-}
-
-/// 1.5 -> "1½", 0.5 -> "½", 2 -> "2".
-String _halves(double value) {
-  final whole = value.floor();
-  final half = value - whole >= 0.5;
-  return '${whole == 0 && half ? '' : whole}${half ? '½' : ''}';
 }

@@ -1,6 +1,7 @@
 // Taps every control on the plan, plan length, swap, recipe and cooking
 // screens and checks what each one changes.
 import 'package:engine/engine.dart';
+
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/widgets.dart';
@@ -172,9 +173,7 @@ void main() {
       await _tap(tester, find.bySemanticsLabel('14 days'));
       await _tap(tester, find.text('Mon 21'));
       expect(
-        find.text(
-          '14 days, Mon 21 Dec to Sun 3 Jan. Days 1 to 3 are fixed; days 4 to 14 stay drafts you can change.',
-        ),
+        find.text('14 days, Mon 21 Dec to Sun 3 Jan. Days 1 to 3 are fixed; days 4 to 14 stay drafts you can change.'),
         findsOneWidget,
       );
       await _tap(tester, find.text('Apply to plan'));
@@ -243,7 +242,7 @@ void main() {
       }
       expect(find.text('1 serving'), findsOneWidget);
       expect(find.text('200 g'), findsOneWidget);
-      expect(find.text('½'), findsOneWidget); // 2 onions / 3.
+      expect(find.text('0,5'), findsOneWidget); // 2 onions / 3, to the nearest half.
       expect(find.text('10 ml'), findsOneWidget);
       await _tap(tester, find.bySemanticsLabel('Fewer servings'));
       expect(find.text('1 serving'), findsOneWidget);

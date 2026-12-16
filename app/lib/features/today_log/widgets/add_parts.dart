@@ -228,8 +228,9 @@ class TypedInput extends StatelessWidget {
       spacing: NouriSpace.x4,
       children: [
         const Eyebrow('What did you eat?'),
+        // CSS: a 44 px content box plus its 1 px border.
         SizedBox(
-          height: NouriSize.touch,
+          height: NouriSize.touch + 2,
           child: TextField(
             controller: controller,
             style: NouriText.body,
@@ -238,7 +239,9 @@ class TypedInput extends StatelessWidget {
               filled: true,
               fillColor: NouriColors.paperRaised,
               isCollapsed: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12, vertical: 11),
+              // The outline already insets the text by 4 px; with 9 more the text
+              // starts 13 px in, like the mockup's 1 px border plus 12 px padding.
+              contentPadding: const EdgeInsets.fromLTRB(9, 12, 9, 12),
               border: border,
               enabledBorder: border,
               focusedBorder: border.copyWith(borderSide: const BorderSide(color: NouriColors.ink)),

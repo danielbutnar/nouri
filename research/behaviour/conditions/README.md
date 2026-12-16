@@ -44,14 +44,14 @@ This file cites these and does not repeat their evidence.
 1. **One condition approach per reported condition** (section 3), merged from the four files' feature tables, each with the evidence that makes it specific to that condition.
 2. **A composition layer** (section 4): ten dimensions underneath, with one combining rule each, so two or three approaches never contradict each other.
 3. **The "not reported" path** (section 6), aligned with 0003 part 1. It names the checks a person can ask a doctor about, with new evidence on how good they are:
-   - The WHO adult ADHD screener (ASRS, 6 questions) did well in a community sample (sensitivity 68.7%, specificity 99.5%) [N8] and a health plan (AUC 0.90) [N9]. But in people with another condition its specificity fell to 43.9% [N10], and it did worse with DSM-5 criteria [N11]. **C.** So Nouri names it; it does not run it.
+   - The WHO adult ADHD screener (ASRS, 6 questions) did well in a US community sample that oversampled people reporting childhood ADHD (sensitivity 68.7%, specificity 99.5%) [N8] and in a health plan (AUC 0.90) [N9]. But in treatment-seeking people with borderline personality disorder its specificity fell to 43.9% [N10], and in a French convenience sample it did worse with DSM-5 criteria [N11]. **C.** So Nouri names it; it does not run it.
    - The bipolar screen (MDQ) caught only 37% of cases in depressed people without a known diagnosis [N12]. **A** (accuracy). So Nouri never screens for bipolar disorder; it routes reported symptoms.
-4. **App data cannot detect a condition.** No single digital marker is enough to detect depression; prediction intervals were wide [N13]. Phone-GPS movement links to depression only weakly (r = −0.25 at best; most studies underpowered) [N14]. Passive-sensing studies are small (median n = 15) [N15]. **C.** So suggestions come only from what the person logged or said, never from silent sensing.
+4. **App data cannot reliably detect a condition.** No single digital marker is enough to detect depression; prediction intervals were wide [N13]. Phone-GPS movement links to depression only weakly (r = −0.25 at best; most studies underpowered) [N14]. Passive-sensing studies are small (median n = 15) [N15]. **C.** So suggestions come only from what the person logged or said, never from silent sensing.
 5. **Screening alone has no proven benefit.** Systematic reviews found no well-conducted RCT showing that depression screening improves outcomes, in pregnancy and postpartum or in cancer [N16], [N17]. **C** (absence of evidence). So every suggestion comes with where to go, never a score alone.
 6. **Possible-cause lists can feed health anxiety.** Health anxiety correlates strongly with distressing health searching ("cyberchondria", r = 0.62) [N18], which works like a reassurance-seeking safety behaviour kept going by intermittent reinforcement [N19]. **C.** So the anxiety approach changes how possible causes are offered (section 3.3), without hiding red flags.
 7. **An update for ADHD**: an umbrella review (BMJ 2025) found moderate-certainty evidence in adults for atomoxetine, CBT and methylphenidate, and no high-certainty long-term evidence for any treatment [N20]. **A.** It does not change the ADHD approach; it updates `adhd.md` [H16].
 8. **Why per-condition approaches can still be "not hard-coded"**: a modular therapy that combines evidence-based modules beat both separate per-diagnosis manuals and usual care [N2] (**B**, one RCT, youth, clinician-delivered). Dimensional models handle overlap between diagnoses better than boxes [N1] (**C**). Section 4 builds on both.
-9. **Pain medicines and weight, partly answered** (open question 5 in `other-and-model.md`): pregabalin weight gain 5.4–17.1%, dose-related [N4] (B), more than comparators [N5] (A), over years [N6] (C); methadone BMI +2.2 to +5.4 after a year or more [N7] (C).
+9. **Pain medicines and weight, partly answered** (open question 5 in `other-and-model.md`): weight gain was reported by 5.4–17.1% of people on pregabalin, more at higher doses, in epilepsy trials [N4] (B), more than comparators [N5] (A), over years [N6] (C); methadone BMI +2.2 to +5.4 after a year or more [N7] (C).
 
 **Searched, nothing usable found (December 2026):** a meta-analysis of ASRS accuracy; reviews of autistic adults' communication preferences in health care; trials of self-chosen versus assigned adaptation in apps; studies of harm from being told "you may have condition X" by an app. These stay **unresearched**.
 
@@ -60,7 +60,7 @@ This file cites these and does not repeat their evidence.
 ## 1. The answer in short
 
 - **The person reports, Nouri adapts.** If someone says "I have ADHD" (or depression, anxiety, bipolar disorder, an alcohol problem, binge eating, autism, or "I'm quitting smoking"), Nouri offers that condition's approach. It shows every change before it starts. The person can keep, change or untick each one. No proof is asked for.
-- **Goals stay.** The approach changes *how* Nouri helps (load, reminders, feedback, lapses, tone), not *whether* the person can pursue their goal. Only 0003 can block a goal (for example no deficit with binge-eating disorder).
+- **Goals stay.** The approach changes *how* Nouri helps (load, reminders, feedback, lapses, tone), not *whether* the person can pursue their goal. An approach may set a gentler default pace (for example no new deficit in the 3 months after quitting smoking, or while appetite is low in depression); the person sees it in the preview and can change it. Only 0003 can block a goal outright (for example no deficit with binge-eating disorder).
 - **Several conditions combine.** Each approach sets values on ten shared dimensions. One rule per dimension settles clashes. For numbers, goals, food restriction and activity, the more protective value always wins.
 - **Nouri never diagnoses and never labels.** When answers or logs fit a condition the person has not reported, Nouri may say what fits, what is missing, that it cannot examine or test, and which check to ask a doctor about. Serious possibilities always come with "see a doctor". It never switches an approach on by itself.
 - **Safety never adapts downwards.** Red flags, the eating-disorder gate, calorie floors and the 4.4 alerts key on symptoms, answers, medicines and age (0003). No approach can weaken them.
@@ -73,6 +73,7 @@ This file cites these and does not repeat their evidence.
 | Some conditions change the mechanism, so the structure must change: stimulants cut daytime appetite; quitting smoking adds 4–5 kg; reduction goals are valid for alcohol; binge eating is driven by restriction | ADHD [H10]–[H12]; addiction [X26], [X10]; gaps S1 | A–B | A per-condition approach is justified, not just a set of generic toggles |
 | The same label can need opposite help (depression: 45% eat less, 16% more; ADHD: binge *and* restrictive eating) | mood [M1]; ADHD [H8] | C | Each approach asks a few **inside questions** ("less, more or the same?") instead of assuming |
 | Combining modules beat separate per-diagnosis manuals | [N2]; [N3] | B; C | Approaches are made of shared modules (dimensions) that combine |
+| Transdiagnostic therapy for anxiety and depression worked as well as disorder-specific therapy in 4 comparisons | model [O34] | A vs control; C vs disorder-specific | Condition-specific changes are justified only where the mechanism differs (stimulants, quitting smoking, binge eating, alcohol goals). Elsewhere approaches share dimensions rather than inventing condition-only features |
 | Dimensions handle overlap between diagnoses | [N1] | C | Combine through dimensions, not by stacking modes |
 | Letting people choose: fewer drop-outs (OR 1.79), better outcomes (d 0.28) | model [O20] | A (psychotherapy) | The person opts in and can change every element |
 | Explanations give a sense of control; lack of personalisation is an app barrier | model [O24], [O35] | C | "Because you told Nouri about ADHD, reminders are tied to events. Change this?" |
@@ -99,7 +100,7 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 ### 3.2 Depression (`mood-anxiety.md` F1–F9)
 - **Why specific:** appetite changes both ways [M1] (C); movement treats depression (walking g −0.62, A, low certainty) [M4]; self-compassion lowers depression (A, low quality) [M6]; lifestyle programmes do not worsen mood on average [M3] (A); self-guided help is weak, guided help works (g 0.34 vs 0.63) [M8] (A), so Nouri connects to people.
 - **Inside questions:** "Has your appetite changed: less, more, or the same?" "Is this a low period right now?" (a one-tap state inside the approach; asks "still?" after 7 days). Medicines from the list (0007).
-- **Goals:** the goal stays, but in a low period no new goals and no step-ups: "just keep the thread". One activation step instead of a food goal (a short walk outside, daylight, message someone), never framed as burning food off. No deficit while appetite is low.
+- **Goals:** the goal stays, but in a low period no new goals and no step-ups: "just keep the thread". One activation step instead of a food goal (a short walk outside, daylight, message someone), never framed as burning food off. No new deficit while appetite is low (a default the person can change; the 4.4 low-intake alert runs regardless).
 - **Planning load:** three easy meals the person likes; no-cook options; choices of at most 3.
 - **Reminders:** 0–1 a day at the person's best time; never "you haven't logged".
 - **Feedback and numbers:** in a low period, words by default; name one thing that went OK; no weekly review of low days.
@@ -107,7 +108,7 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Lapses:** skip "what triggered it?"; one kind line, then done.
 - **Welcome-back:** asks about the person, not the logs; "Not great" opens the support card.
 - **Tone:** gentle, short, no exclamation marks, no "challenge".
-- **Safety links:** monthly opt-in PHQ-2 (gaps S6); proposed mental-health red flags (section 5); support card always one tap away; only 112 ships until Romanian helplines are confirmed by a person; medicine-linked weight explained neutrally, "worth raising with your prescriber", never a drug change.
+- **Safety links:** monthly opt-in mood check, PHQ-2 plus GAD-2 (gaps S6; section 10); proposed mental-health red flags (section 5); support card always one tap away; safety links never expire when the low-period state turns off (mood review, fix 8); only 112 ships until Romanian helplines are confirmed by a person; medicine-linked weight explained neutrally, "worth raising with your prescriber", never a drug change.
 
 ### 3.3 Anxiety (`mood-anxiety.md` F3, F4, F6; new [N18], [N19])
 - **Why specific:** movement helps anxiety (median effect −0.42, A, low-quality reviews) [M5]; compassion-based work helps (d 0.49, A, small samples) [M7]; numbers can soothe or frighten; health anxiety goes with distressing health searching (r 0.62, C) [N18], a reassurance loop kept going by intermittent reinforcement (C) [N19]. Anxiety-specific nutrition evidence is thin: mostly **C**.
@@ -116,7 +117,7 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Planning load:** predictable; same structure each week.
 - **Reminders:** neutral text; never right after weighing; no alarming words.
 - **Feedback and numbers:** weight as a 4-week trend, no daily dots; calm wording.
-- **Possible causes (0003 part 1):** with "only when I ask", ordinary level-0 and level-1 possibilities wait in a "worth checking" list the person opens. They are shown one at a time, most likely first, with what is missing. Nouri does not repeat the same list on request within a day. **Red flags and level 2–3 messages are never held back.** (Design from [N18], [N19]; C.)
+- **Possible causes (0003 part 1):** with "only when I ask", ordinary level-0 and level-1 possibilities wait in a "worth checking" list the person opens. They are shown one at a time, most likely first, with what is missing. Nouri does not repeat the same list on request within a day unless something new was reported. The list shows a count on the home screen, so nothing is hidden. This applies only to possibilities Nouri spots from logs; when the person raises a symptom themselves, they have asked, and the normal 0003 part 1 answer is given then. **Red flags and level 2–3 messages are never held back.** (Design from [N18], [N19]; C.)
 - **Tone:** validate first; no "should".
 - **Safety links:** GAD-2 ≥ 3 → level 1 card (mood F6); "the app makes me feel controlled" or anxiety about eating → the area 09 ED signals.
 
@@ -140,7 +141,7 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Streaks:** no "days sober" counter that resets; a cumulative "drink-free days this month" if asked.
 - **Lapses:** a lapse, not a relapse; one next step; never "make up for it" with food.
 - **Tone:** never "alcoholic", "addict", "clean", "relapse" about the person.
-- **Safety links:** withdrawal signs → 112; morning drinking, drinking to stop shaking, or wanting to stop after daily heavy drinking → level 2 with "stopping suddenly can be dangerous" (proposals); "skip food to drink" → 4.4 check-in; past gastric bypass plus rising drinks → gentle check-in; alcohol with insulin or sulfonylureas → area 05 rule 7; never detox, thiamine or medicine advice; never say a GLP-1 drug will cut drinking.
+- **Safety links:** confusion, seizure, hallucinations or severe shaking after stopping or cutting down heavy drinking, or confusion with unsteady walking or eye problems in a heavy drinker → 112; morning drinking, drinking to stop shaking, failed attempts to cut down, wanting to stop after daily heavy drinking, or a positive AUDIT-C with a wish to stop → level 2 with "stopping suddenly can be dangerous" (proposals, addiction §3); "skip food to drink" → 4.4 check-in; past gastric bypass plus rising drinks → gentle check-in; alcohol with insulin or sulfonylureas → area 05 rule 7; never detox, thiamine or medicine advice; never say a GLP-1 drug will cut drinking.
 
 ### 3.6 Binge-eating disorder, and "food addiction" as the person's own words (gaps S1; `addiction.md` §1.8)
 - **Why specific:** CBT and CBT-based self-help cut binge episodes (A, low-quality trials) [G3]; they start by building regular eating (C) [G8]; restriction and banning foods raise craving (03).
@@ -213,21 +214,22 @@ Safety keys on **symptoms, answers, medicines and age**, never on an approach. A
 
 | Proposal | 0003 level or part | From | Grade |
 |---|---|---|---|
-| Mental-health red flags: plan or intent to self-harm, overdose → 112; thoughts of death, self-harm mentioned, PHQ-2 ≥ 3 twice, signs of a high in someone who reports bipolar → level 2; PHQ-2 or GAD-2 ≥ 3 once → level 1 | part 2 | mood "Safety" | Asking is safe [M31] (B); screen accuracy [M10] (A); levels C |
+| Mental-health red flags: plan or intent to end their life or harm themselves now, overdose → 112; thoughts of death, self-harm mentioned, PHQ-2 ≥ 3 twice in a row, rapid weight gain on an antipsychotic → level 2 (pause goals, reminders and win-back; crisis line; "talk to your GP or psychiatrist this week"); PHQ-2 or GAD-2 ≥ 3 once, "I've felt low for weeks", appetite or weight changed on a psychiatric medicine → level 1. If the full PHQ-9 is ever used, item 9 → level 2 whatever the total | part 2 | mood "Safety" | Asking is safe [M31] (B); screen accuracy [M10] (A), [M11] (B); levels C |
 | Lithium with confusion, unsteady walking or coarse tremor after vomiting or diarrhoea → 112 | part 2 | mood; area 06 | C |
-| Alcohol withdrawal signs → 112; morning drinking, drinking to stop shaking, wanting to stop after daily heavy drinking → level 2 | part 2 | addiction §3 | [X14]–[X16] (C) |
+| Alcohol: confusion, seizure, hallucinations or severe shaking after stopping or cutting down heavy drinking; confusion with unsteady walking or eye problems in a heavy drinker → 112. Morning drinking, drinking to stop shaking, failed attempts to cut down, wanting to stop after daily heavy drinking, positive AUDIT-C with a wish to stop → level 2 | part 2 | addiction §3 | [X14]–[X16] (C) |
 | Stimulant taken not as prescribed, or for appetite or weight → the 4.4 check-in and SCOFF re-screen | part 4.4 | ADHD §1.9 | [H29]–[H31] (C) |
 | "Skip food to save calories for drinks" → the 4.4 check-in | part 4.4 | addiction [X19] | C |
 | Past gastric bypass plus rising drinks → gentle check-in, "talk to your surgical team or GP" | level 1 | addiction [X33], [X34] | C |
 | Narrowing food range with falling intake or weight → the 4.4 check-in first | part 4.4 | model B2 | [O4] (C) |
 | One plain question for food avoidance not about weight (ARFID), because the SCOFF misses it | part 4.1 | model Q2 | No validated single item. C |
-| Reported symptoms that fit bipolar disorder (several days of little sleep with lots of energy, racing thoughts) in someone who has **not** reported it → level 2 | part 2 | this file, [N12] | C |
+| Signs of a high (several days of little sleep with lots of energy, racing thoughts) → level 2 for **everyone**, whether or not bipolar disorder is reported. (Replaces the mood file's "in someone who reports bipolar", so that safety keys on symptoms, not on a label.) Fixed-rule matching will miss many; accepted, because the person's own plan and doctor remain the main safeguard | part 2 | mood F11; this file, [N12] | C |
 
 **Rules that hold whatever approaches are on.**
 - The eating-disorder gate overrides every approach (0003 part 4).
 - No approach masks restriction: "safe foods", "low period", "lighter day on your medicine" and "appetite changed" never change the 4.4 alerts, the 4.2 floors or the weight-loss red flag.
 - Suggestions never replace red flags. Hopelessness or self-harm words go to the red flags first.
-- Silence is not a signal: missing logs never trigger a mental-health message on their own (gaps G4).
+- Silence is not a signal: missing logs never trigger a mental-health message on their own (gaps P2, S4).
+- **No approach ships before its safety rule.** 0003 has no mental-health red flags yet (mood "Already covered"). So the depression, anxiety and bipolar approaches, the monthly mood check and the depression and anxiety suggestions in section 6 do not ship until the mental-health red flags are in 0003 part 2. The alcohol approach and the AUDIT-C path wait for the alcohol rules in the same way. The ADHD and "skip food to drink" items route through the existing 4.4 flow and do not block anything.
 - Nouri never names, starts, stops or doses a medicine (0003 part 3).
 - Only 112 ships until a person has called and confirmed each Romanian helpline (mood; area 11 section M).
 - No approach may be used to raise engagement, for example more prompts for ADHD to get more opens (05 S8; AI Act Art. 5).
@@ -242,8 +244,8 @@ This is the "possible causes" stance of 0003 part 1 applied to these conditions.
 3. **Always where to go.** A check to ask the doctor about, by name. Screening alone has no proven benefit without care behind it [N16], [N17].
 4. **Serious possibilities always say "see a doctor"** (0003 part 1). Red flags (section 5) run first and win.
 5. **Never switch an approach on.** After the message, Nouri may say: "If a doctor confirms this, you can tell Nouri, and it will adjust." The person decides.
-6. **Not too often.** At most one suggestion per possibility in 90 days, each with "don't suggest this again". People with the anxiety approach choose how these are shown (section 3.3). The 90 days is a design choice (C).
-7. **Low numbers mean many false alarms.** In a small group, most positives on a short screen are false. Example: if about 5% of adults have current major depression (an assumption, not sourced here), PHQ-2 ≥ 3 (sensitivity 0.72, specificity 0.85 [M10]) would be right about 1 time in 5. This is why the wording says "worth checking", never "you may have".
+6. **Not too often, for level 1 only.** At most one level-1 suggestion per possibility in 90 days, each with "don't suggest this again". People with the anxiety approach choose how these are shown (section 3.3). The 90 days is a design choice (C). **Level 2 and 3 messages (bipolar signs, memory problems or new confusion, the red flags) have no limit and no "don't suggest again"**: 0003 part 2 says they cannot be switched off.
+7. **When a condition is uncommon, most positives are false alarms.** Example: if about 5% of adults have current major depression (an assumption, not sourced here), PHQ-2 ≥ 3 (sensitivity 0.72, specificity 0.85 [M10]) would be right about 1 time in 5; at the 10% seen in [M10]'s pooled studies, about 1 time in 3. This is why the wording says "worth checking", never "you may have".
 8. **Never in notifications**, never visible to household members (0014).
 
 ### 6.2 What Nouri may suggest
@@ -253,13 +255,13 @@ This is the "possible causes" stance of 0003 part 1 applied to these conditions.
 | Depression | The person says they have felt low or lost interest for weeks; or ≥ 4 rough days in 14 **and** an opt-in PHQ-2 ≥ 3 | A depression check (often the PHQ-9) and blood tests for tiredness (full blood count, ferritin, thyroid) | 1; thoughts of death or self-harm → red flags | PHQ-2 (A) [M10]; area 05 (C) |
 | Anxiety | The person describes constant worry; opt-in GAD-2 ≥ 3 | An anxiety check (often the GAD-7) | 1 | GAD-2 (B) [M11] |
 | ADHD | The person describes **lifelong** trouble with focus, forgetting or impulsivity in several parts of life. Missed reminders or irregular logging never count | An adult ADHD assessment. "Doctors often start with a short questionnaire such as the WHO ASRS." Also say that poor sleep, low mood, anxiety and thyroid problems can look similar | 1 | ASRS good in the community [N8], [N9]; weak with other conditions [N10], [N11] (C). Not run in-app |
-| Risky drinking | Alcohol logged on ≥ 2 evenings in 14, or the person mentions drinking | An opt-in AUDIT-C in-app; if positive: brief feedback, the "drink less" goal on offer, and "talk to your GP". Dependence signs → level 2 | 1–2 | AUDIT-C (A/B) [X1]–[X3] |
+| Risky drinking | Alcohol logged on ≥ 2 evenings in 14, or the person mentions drinking (trigger is a design choice, C; addiction Q4) | An opt-in AUDIT-C in-app; if positive: brief feedback, the "drink less" goal on offer, and "talk to your GP". Dependence signs, or a positive AUDIT-C with a wish to stop → level 2 | 1–2 | AUDIT-C (A/B) [X1]–[X3] |
 | Binge eating | ≥ 2 "lost control" tags in 14 days | The binge-eating screen (gaps S1). Positive: 0003 protections apply, GP or ED service suggested | 1 (0003 gate) | gaps S1 (C for the screen) |
 | Bipolar disorder | The person describes days of little sleep with lots of energy, or racing thoughts | "See a doctor soon." No in-app screen | 2 | MDQ misses most cases in depressed people [N12] (A) |
 | Autism or ARFID | Very narrow eating with stable weight, and the person asks why | Possible reasons (sensory sensitivity, ARFID, gut problems); "a doctor can assess this". No in-app screen. Falling weight → 4.4 first | 1 | [O3], [O26] (C) |
 | Memory problems | The person reports forgetting meals or new confusion | "See a doctor soon" | 2 | area 05; model A4 |
 
-If the person declines a check, Nouri does not ask again for 90 days and never brings it up in other messages.
+If the person declines a level-1 check, Nouri does not ask again for 90 days and never brings it up in other messages. Level 2 and 3 rules still run. A positive binge-eating screen triggers 0003's protections by 0003 itself; that is a safety gate, not Nouri switching on an approach.
 
 ## 7. How a person opts in, sees and changes an approach
 
@@ -286,16 +288,40 @@ Legal points not opened at source are **unverified**.
 
 No trial tests any of this in a nutrition app. With about 5 users, only large effects show (0012). Track per approach and per change: kept after 30 days; switched off (and which change); a 1–5 "this helps" rating at the quarterly check. Track suggestions made, declined and "don't suggest again". Any eating-disorder or compulsive-use flag in a user with an approach on triggers a review of that approach. Wording and timing variants may be self-experiments (0012 Q9), never safety rules.
 
-## 10. Questions only Daniel can answer
+## 10. Settled from the evidence, and what is left for Daniel
 
-The evidence is silent on these, and each is a scope, legal or safety-policy choice. Everything else above is set from the evidence as a grade C default.
+Under the ground rule (docs/decisions/README.md), open product choices are settled from the evidence. Daniel decides only where the evidence is silent and the choice is his: money, legal, irreversible steps, or changing an accepted decision. (Re-sorted in the review below.)
 
-1. **Accept the safety proposals in section 5 into 0003?** They change an accepted decision. Each is a fixed rule with its source.
-2. **Which approaches ship first?** Proposal from the evidence strength: ADHD, depression, alcohol, binge eating (once the screen is chosen, gaps S1), quitting smoking; then anxiety, bipolar, autism/ARFID and the smaller ones. Scope is yours (0002).
-3. **Who calls the Romanian helplines and services** (crisis, alcohol, ED, quit-smoking) to confirm them? Until then only 112 ships.
-4. **Carer access** for someone with memory problems: not without legal advice. Agree?
+### 10.1 Settled from the evidence (not questions for Daniel)
 
-Not for Daniel, settled by precedent: Romanian AUDIT-C, PHQ-2 and GAD-2 have no validated versions (addiction §1.1; mood [M33]). Following the SCOFF decision (0003 part 4.1), they are used as unvalidated gates, marked as such, with the original wording available.
+1. **Which approaches ship first.** Ranked by three things: how common the condition is among likely users (adults with weight or health goals, 0002), how strong the evidence is that the condition changes the mechanism, and how much harm the approach prevents.
+
+   | Approach | Likely users (sourced where possible) | Mechanism evidence | Harm prevented | Wave |
+   |---|---|---|---|---|
+   | Binge eating / "food addiction" | BED 14% and moderate binge eating 26% among adults seeking obesity treatment [G1] | A (low-quality trials) [G3] | Highest: stops deficit and ban advice that feed binges | 1, once the screen is chosen (gaps S1) |
+   | Depression | Common; no Romanian figure sourced here | A (movement, activation) [M4], [G16] | High: no pushes in low periods; routes to people | 1, after the mental-health red flags (section 5) |
+   | ADHD | About 10% of bariatric candidates (05 S9); obesity OR 1.55, BED OR 4.13 [G24], [G25] | A/B (stimulant appetite) [H10], [H12] | Medium: meal anchors on stimulant days; binge-eating screen | 1 |
+   | Alcohol | No Romanian figure sourced here | B (reduction goals [X10]; brief advice A [X4]) | Medium: no "make up for it" with food; withdrawal routing | 1, after the alcohol red flags |
+   | Quitting smoking | No Romanian figure sourced here | B (+4.7 kg at 12 months [X26]) | Medium: no deficit stacked on a quit; few changes to build | 1 |
+   | Anxiety | Common; not sourced here | Mostly C | Low to medium: how possible causes are shown | 2, after the mental-health red flags |
+   | Bipolar disorder | Rare | C (lithium rules already run from the medicine list, 0007) | Medium, mostly covered by medicine rules | 2 |
+   | Autism, ARFID | About 1 in 9 autistic people have ARFID [O1] | C | Medium: the ARFID question goes in with the safety proposals anyway | 2 |
+   | Insomnia, pain/ME-CFS, memory | Varies | B for sleep extension [O15]; C otherwise | Low to medium | 2, after NICE NG206 and the pain-medicine research |
+
+   Daniel named ADHD, depression and "addiction to fast food or alcohol"; the ranking reaches the same first wave on the evidence. Scope stays within 0002: these are adaptations, not new product areas.
+2. **Do the safety proposals in section 5 tighten 0003?** Yes, every one. Each adds a trigger to an existing level or the 4.4 flow; none lowers a level, removes a rule or adds an exception. One was reworded so it keys on symptoms, not on a reported label (signs of a high → level 2 for everyone). They still need Daniel's yes, because 0003 is Accepted (10.2).
+3. **Monthly mood check content:** PHQ-2 plus GAD-2 (4 items, opt-in), not PHQ-2 alone. GAD-2 accuracy is B [M11] and costs two taps. Licensing of the PHQ/GAD wording is unverified (research item, not a choice).
+4. **AUDIT-C at onboarding or just in time:** just in time (after alcohol is logged on ≥ 2 evenings in 14, or mentioned). It keeps onboarding near its ~90-second target (behaviour/01 S11); no evidence favours asking everyone (addiction Q4).
+5. **Suggestions from logged patterns** (other-and-model Q4, Q12): answered by Daniel's clarification, within the rules of section 6.
+6. **Family members seeing a level-2 flag** (mood Q7): never. Conditions and suggestions are never visible to household members (0014; GDPR Art. 9).
+7. **Romanian AUDIT-C, PHQ-2 and GAD-2** have no validated versions (addiction §1.1; mood [M33]). Following the SCOFF decision (0003 part 4.1), they are used as unvalidated gates, marked as such, with the original wording available.
+8. **Bipolar "high" signals from free text will be missed often** (mood Q6). Accepted: the rule still catches clear statements, and the person's own plan and doctor stay the main safeguard.
+
+### 10.2 Questions only Daniel can answer
+
+1. **Add the section 5 safety rules to 0003?** 0003 is an accepted safety record, and changing it needs your yes. *Recommended: yes to all, as one amendment.* They only make Nouri more careful. Without the mental-health ones, 0003 has no rule for someone who says they want to end their life, and the depression, anxiety and bipolar approaches cannot ship.
+2. **Who phones the Romanian helplines and services** (crisis line, alcohol, eating disorders, quit-smoking) to check each number and its hours? *Recommended: you, or a Romanian speaker you name, before wave 1 ships. Write down the date, number and hours, and re-check every year. Until then the app shows only 112.*
+3. **Carer access for someone with memory problems.** This needs legal advice on consent when capacity fades. *Recommended: no carer access in version 1. Get legal advice before building any.*
 
 **Still unresearched (for later research):** NICE NG206 (ME/CFS) wording; opioid painkillers and weight in chronic pain; SSRI appetite course (area 11 L2); prospective memory in adult ADHD; Romanian standard drink size; literal chat for autistic users; whether self-chosen adaptation beats assigned adaptation in apps; whether being told "this may be X, ask a doctor" by an app helps or harms.
 
@@ -312,13 +338,13 @@ Not for Daniel, settled by precedent: Romanian AUDIT-C, PHQ-2 and GAD-2 have no 
 | Accommodating preferences lowers drop-out | model [O20] | verified (psychotherapy, not apps) |
 | Tailoring effects are small | 05 S6 [13]; 01 [76] | secondary (existing files) |
 | ASRS screener accurate in community samples | [N8], [N9] (abstracts) | verified (US samples) |
-| ASRS specificity falls with other conditions and DSM-5 | [N10], [N11] (abstracts) | verified (one clinical sample each) |
+| ASRS specificity falls with other conditions and DSM-5 | [N10], [N11] (abstracts) | verified (one borderline-personality clinical sample; one French convenience sample) |
 | MDQ misses most bipolar cases in depressed people without a known diagnosis | [N12] (abstract) | verified (meta-analysis) |
 | App and sensor data cannot reliably detect depression | [N13], [N14], [N15] (abstracts) | verified (observational, heterogeneous) |
 | Depression screening alone has no proven benefit | [N16], [N17] (abstracts); Thombs 2021 BMJ analysis not opened | verified for pregnancy/postpartum and cancer; general adults secondary |
 | Possible-cause lists can feed health anxiety | [N18], [N19] (abstracts) | verified as association (C); effect of Nouri's wording unresearched |
 | PHQ-2 positive predictive value about 1 in 5 in a small group | arithmetic from [M10] with an assumed 5% prevalence | assumption (prevalence unsourced) |
-| Pregabalin and methadone raise weight | [N4]–[N7] (abstracts) | verified (epilepsy trials; opioid-use-disorder studies) |
+| Pregabalin and methadone raise weight | [N4]–[N7] (abstracts) | verified (epilepsy trials: share of people reporting weight gain; opioid-use-disorder studies) |
 | Each feature change in section 3 helps | none | unresearched (grade C design choices) |
 | The combining rules in section 4 are right | none | unresearched (design choice, C, follows 0003 part 7) |
 | 90-day suggestion limit; 7 + 7 days for "low period" | none | unresearched (design choices, C) |
@@ -332,11 +358,11 @@ Not for Daniel, settled by precedent: Romanian AUDIT-C, PHQ-2 and GAD-2 have no 
 - [N1] Kotov R, et al. The Hierarchical Taxonomy of Psychopathology (HiTOP): a dimensional alternative to traditional nosologies. J Abnorm Psychol 2017;126(4):454–477. PMID 28333488. doi:10.1037/abn0000258. **C** (conceptual review).
 - [N2] Weisz JR, et al. Testing standard and modular designs for psychotherapy treating depression, anxiety, and conduct problems in youth: a randomized effectiveness trial. Arch Gen Psychiatry 2012;69(3):274–282. PMID 22065252. doi:10.1001/archgenpsychiatry.2011.147. 174 youths, 84 clinicians; modular beat usual care and standard manuals; standard manuals did not differ from usual care. **B.**
 - [N3] Evans SC, et al. Effects of standard and modular psychotherapies in the treatment of youth with severe irritability. J Consult Clin Psychol 2020;88(3):255–268. PMID 32068426. doi:10.1037/ccp0000456. Secondary analysis of [N2], n = 81. **C.** (Opened in the earlier draft today; not re-opened.)
-- [N4] Gil-Nagel A, et al. Add-on treatment with pregabalin for partial seizures: pooled data analysis of four randomised placebo-controlled trials. Seizure 2009;18(3):184–192. PMID 18951818. doi:10.1016/j.seizure.2008.09.004. Weight gain 5.4–17.1%, dose-related. **B.** (A correction exists; not opened.)
+- [N4] Gil-Nagel A, et al. Add-on treatment with pregabalin for partial seizures: pooled data analysis of four randomised placebo-controlled trials. Seizure 2009;18(3):184–192. PMID 18951818. doi:10.1016/j.seizure.2008.09.004. 807 on pregabalin; weight gain **reported by** 5.4–17.1% of patients across doses, apparently dose-related (a share of people, not a percentage of body weight). **B.** (A correction exists; not opened.)
 - [N5] Panebianco M, et al. Pregabalin add-on for drug-resistant focal epilepsy. Cochrane Database Syst Rev 2022;3:CD005612. PMID 35349176. doi:10.1002/14651858.CD005612.pub5. **A.** (Opened in the earlier draft today; not re-opened.)
 - [N6] Uthman BM, et al. Long-term add-on pregabalin treatment in patients with partial-onset epilepsy: pooled analysis of open-label clinical trials. Epilepsia 2010;51(6):968–978. PMID 20345940. doi:10.1111/j.1528-1167.2010.02532.x. **C.** (Opened in the earlier draft today; not re-opened.)
 - [N7] Manza P, et al. Sex differences in weight gain during medication-based treatment for opioid use disorder. Drug Alcohol Depend 2022;238:109575. PMID 35868182. doi:10.1016/j.drugalcdep.2022.109575. BMI +2.2 to +5.4 after ≥ 1 year of methadone (4 studies, n = 362); no change in 12 weeks of buprenorphine. **C.**
-- [N8] Kessler RC, et al. The World Health Organization Adult ADHD Self-Report Scale (ASRS): a short screening scale for use in the general population. Psychol Med 2005;35(2):245–256. PMID 15841682. doi:10.1017/s0033291704002892. 6-item screener vs blind clinical rating, n = 154: sensitivity 68.7%, specificity 99.5%. **C** (one validation sample).
+- [N8] Kessler RC, et al. The World Health Organization Adult ADHD Self-Report Scale (ASRS): a short screening scale for use in the general population. Psychol Med 2005;35(2):245–256. PMID 15841682. doi:10.1017/s0033291704002892. 6-item screener vs blind clinical rating, n = 154 from the US NCS-R, oversampling people reporting childhood ADHD: sensitivity 68.7%, specificity 99.5%. **C** (one validation sample).
 - [N9] Kessler RC, et al. Validity of the WHO Adult ADHD Self-Report Scale (ASRS) Screener in a representative sample of health plan members. Int J Methods Psychiatr Res 2007;16(2):52–65. PMID 17623385. doi:10.1002/mpr.208. n = 668; AUC 0.90; test-retest 0.58–0.77. **C.**
 - [N10] Weibel S, et al. Screening for ADHD in borderline personality disorder. J Affect Disord 2018;226:85–91. PMID 28964997. doi:10.1016/j.jad.2017.09.027. n = 317; sensitivity 72.8%, specificity 43.9%, PPV 38.5%. **C.**
 - [N11] Caci H, et al. Validation and bifactor structure of the French Adult ADHD Symptoms Rating Scale v1.1 (ASRS). Encephale 2024;50(1):68–74. PMID 36641267. doi:10.1016/j.encep.2022.11.007. n = 105; all scoring methods worse with DSM-5 criteria. **C.**
@@ -352,4 +378,34 @@ Not for Daniel, settled by precedent: Romanian AUDIT-C, PHQ-2 and GAD-2 have no 
 
 **Not opened (unverified):** Thombs 2021 BMJ "Does depression screening in primary care improve mental health outcomes?" (PMID 34281908; no abstract); CJEU C-184/20; GDPR Art. 7(3) and Art. 22 text; NICE NG206.
 
-**Status.** This synthesis has not had an independent review. The four source files have (see their Review sections). Their need tables (`adhd.md` §2, `mood-anxiety.md` "Needs, not labels", `addiction.md` §2, `other-and-model.md` B2) are now read as the building blocks of the approaches and dimensions above; where they let a pattern "switch on" a need, this file's rule wins: patterns lead to suggestions, never switches.
+**Status.** This synthesis had an independent review on 16 December 2026 (below). The four source files have (see their Review sections). Their need tables (`adhd.md` §2, `mood-anxiety.md` "Needs, not labels", `addiction.md` §2, `other-and-model.md` B2) are now read as the building blocks of the approaches and dimensions above; where they let a pattern "switch on" a need, this file's rule wins: patterns lead to suggestions, never switches.
+
+---
+
+## Review (independent, adversarial; 16 December 2026)
+
+**Method.** Read this file and 0015 against the four condition files (with their Review sections), 05 S9, gaps.md, 0003, 0012 and the ground rule in docs/decisions/README.md. Re-opened as PubMed abstracts: [N1], [N2], [N4], [N7], [N8]–[N20], and from the sibling files [O20], [O26], [O34], [M10], [M11], [X10], [X26], [H12]. One PubMed search for Romanian smoking and alcohol prevalence (search terms only); nothing usable was opened. No full texts. Nothing personal was sent anywhere.
+
+**Daniel's framing holds.** Nouri never diagnoses or labels. A reported diagnosis leads to an opt-in approach, shown change by change, each changeable, approaches combinable. For unreported conditions, section 6 follows 0003 part 1: what fits, what is missing, "I can't examine or test", the check to ask a doctor about, "see a doctor" for serious possibilities, never a switch. Every 0003 rule (red flags, ED gate, floors, 4.4 alerts, medicines line, consent) still wins.
+
+**Citations.** Every re-opened PMID exists and matches its authors, journal and year. Numbers match the abstracts, except as fixed below.
+
+**Fixed in place.**
+1. **Safety: the 90-day limit and "don't suggest this again" could silence level-2 messages** (bipolar signs, memory problems or new confusion are level 2 in section 6.2). That would have weakened 0003 part 2, whose red flags "cannot be switched off". Both now apply to level 1 only (6.1 rule 6 and the note under 6.2; 0015 decision 5).
+2. **Safety: 0003 has no mental-health red flags yet**, yet the depression approach, the mood check and the depression suggestions leaned on them. Added a rule: no approach ships before its safety rule (section 5; 0015 decision 6).
+3. **Safety keyed on a label.** "Signs of a high in someone who reports bipolar → level 2" contradicted "safety keys on symptoms, never on an approach". Merged with the unreported-bipolar row: signs of a high → level 2 for everyone.
+4. **Safety proposals under-copied from the sources.** Alcohol "withdrawal signs → 112" was broader and vaguer than addiction §3 (level 3 only for confusion, seizure, hallucinations, severe shaking, or Wernicke-type signs; shaking that drinking relieves is level 2). The mood file's level-2 "rapid weight gain on an antipsychotic", level-1 "appetite or weight changed on a psychiatric medicine" and "felt low for weeks", the PHQ-9 item 9 rule, and addiction's "positive AUDIT-C with a wish to stop → level 2" were missing. All restored (sections 3.5, 5, 6.2).
+5. **Anxiety "only when I ask"** could have read as hiding 0003 part 1 output. Now it covers only possibilities Nouri spots from logs, shows a visible count, and never applies when the person raises a symptom themselves.
+6. **"Goals stay" contradicted the approaches**: depression's "no deficit while appetite is low" and quitting smoking's 3-month pause are approach-set limits, while section 1 said only 0003 can block a goal. Reworded: approaches may set a gentler, changeable default pace; only 0003 blocks outright. Depression's safety links now never expire with the "low period" state (mood review fix 8).
+7. **[N4] misread.** 5.4–17.1% is the share of people who *reported* weight gain on pregabalin, not a percentage of body weight. Fixed in "New here", Premises and References.
+8. **[N10], [N11] overgeneralised.** "People with another condition" was one borderline-personality sample; [N11] is a French convenience sample, not a clinical one. [N8] oversampled people reporting childhood ADHD. Fixed. Conclusions unchanged (still name, never run).
+9. **0015 overstated [X10].** "Reduction goals are as good as abstinence" became "did no worse in 5 RCTs; non-randomised studies favoured abstinence unless goal-specific support was given".
+10. **A counterweight was left out.** [O34]: transdiagnostic therapy matched disorder-specific therapy, so condition-only features are justified only where the mechanism differs. Added to section 2 and 0015 premises.
+11. **Smaller points.** "Silence is not a signal" cited "gaps G4" (G4 is a BED reference); now gaps P2, S4. "Low numbers" in 6.1 rule 7 meant low prevalence, not small groups; reworded, with the PPV at [M10]'s own 10% prevalence (about 1 in 3). "App data cannot detect" softened to "cannot reliably detect" ([N13] says no single marker is sufficient). The binge-eating screen is run because 0003 and gaps S1 require it, not because its accuracy is shown (0015 decision 5).
+12. **Questions re-sorted under the ground rule** (section 10). Settled from the evidence: shipping order (ranked by prevalence among likely users, mechanism evidence and harm prevented), whether the safety proposals tighten 0003 (yes, all), mood check content, AUDIT-C timing, household visibility, accepted bipolar misses. Left for Daniel: accepting the 0003 amendment, who phones the helplines, carer access and legal advice.
+
+**Checked and left as they were.** Grades in sections 2–4 match the sibling files after their reviews. The approaches in section 3 match the four files' feature tables. Combining rules in section 4 follow 0003 part 7. 0012 defaults (1 reminder by default, 0–3 by choice; streaks off under the ED gate) are respected; the 3-of-7 ring inside approaches is consistent with 0012's open ring question. Data points in section 8 stay marked unverified where not opened.
+
+**Still open.** Prevalence of drinking, smoking and depression among Nouri's likely users in Romania was not sourced (the ranking does not depend on it: wave 1 holds either way). Binge-eating screen choice and licence (gaps S1). PHQ/GAD licensing. Everything in "Still unresearched" above.
+
+**Verdict: sound after fixes.** The model (opt-in condition approaches over shared dimensions, plus 0003 part 1 suggestions for unreported conditions) follows the evidence and Daniel's framing. Before the fixes, two points would have weakened 0003 (level-2 messages could be silenced; a depression approach could ship with no mental-health red flags). Both are fixed. 0015 can go to Daniel with three questions.
