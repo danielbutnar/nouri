@@ -13,10 +13,13 @@ void main() {
     expect(reminderMessage(Reminder.capture(day, 19 * 60 + 30, CaptureSlot.dinner)), '10-second check-in?');
   });
 
-  test('its note uses none of the banned words', () {
-    final note = nextReminderNote(Reminder.cue(day, 15 * 60), gated: true).toLowerCase();
-    for (final word in ['should', 'must', 'missed', 'streak']) {
-      expect(RegExp('\\b$word\\b').hasMatch(note), isFalse, reason: word);
+  test('its words use none of the banned ones (0012 section 5)', () {
+    final cue = Reminder.cue(day, 15 * 60);
+    for (final gated in [true, false]) {
+      final text = '${reminderMessage(cue)} ${nextReminderNote(cue, gated: gated)}'.toLowerCase();
+      for (final word in ['should', 'must', 'failed', 'missed', 'we miss you', "i'm sad", 'streak']) {
+        expect(RegExp('\\b$word\\b').hasMatch(text), isFalse, reason: word);
+      }
     }
   });
 }
