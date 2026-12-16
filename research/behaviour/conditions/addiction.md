@@ -6,8 +6,8 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 - Nouri never diagnoses and never labels a person "an addict" (0003 part 1; TASK.md, Daniel 2026-12-16). It adapts only when the person *says* something (a diagnosis, a goal such as "drink less", "quitting smoking") or switches a need on directly. Adaptations are opt-in and can be changed.
 - Safety comes first. Nothing here loosens 0003: red flags, the SCOFF gate, the binge-eating screen, calorie floors, numbers forced off, never touching medicines.
 - Grades as in `research/behaviour/README.md`: **A** = meta-analyses of RCTs; **B** = RCTs or strong, consistent studies; **C** = observational, lab, expert opinion or design inference.
-- Citations: "03 [47]" = reference 47 in `03-habit-change-pathway.md`; "gaps [G54]" = reference G54 in `gaps.md`; "area 01 R17" = row R17 in `research/areas/01-longevity-everyday-health.md`. New references in this file are **[X1]–[X32]**.
-- Every new source was read **as a PubMed abstract only** (December 2026). No full text was opened. Where an abstract held no number, none is given. [X21] has a one-line abstract: only its stance is used.
+- Citations: "03 [47]" = reference 47 in `03-habit-change-pathway.md`; "gaps [G54]" = reference G54 in `gaps.md`; "area 01 R17" = row R17 in `research/areas/01-longevity-everyday-health.md`. New references in this file are **[X1]–[X39]** ([X33]–[X39] added in the review, 2026-12-16).
+- Every new source was read **as a PubMed abstract only** (December 2026). No full text was opened. Where an abstract held no number, none is given. [X21] has a one-line abstract: only its stance is used. All [X1]–[X32] abstracts were re-opened in the independent review (see "Review" at the end).
 
 ---
 
@@ -42,12 +42,14 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 1. **Alcohol screening and brief advice, with numbers**: AUDIT-C accuracy, what brief advice and digital tools achieve, which behaviour-change techniques carry the effect, and the best recent app RCT (Drink Less) [X1]–[X9].
 2. **Reduction goals are legitimate**: controlled drinking is not worse than abstinence goals in RCTs, and dropping one WHO risk level lowers later dependence [X10], [X11]. This is the evidence base for harm-reduction framing.
 3. **Alcohol and eating**: alcohol raises short-term food intake more than sleep loss or TV (d = 1.03) [X12]; heavy drinking lowers carbohydrate intake [X13]; "food and alcohol disturbance" (skipping food to drink) is common in some groups [X19]. Withdrawal and Wernicke risk named with sources [X14]–[X16].
-4. **When to refer**, as fixed rules, and the new GLP-1 signal for alcohol (one small RCT) [X17].
+4. **When to refer**, as fixed rules, and the GLP-1 evidence for alcohol, which is small and mixed [X17], [X36], [X37].
 5. **Substance use inside eating disorders**: 21.9% lifetime [X18].
 6. **Food addiction is contested**: "eating addiction" vs "food addiction" [X20]; the evidence on treating it is thin [X22]–[X25].
 7. **Smoking cessation and weight**: 4–5 kg mean gain at 12 months, wide spread [X26]; quitters' heart risk falls even with weight gain [X30]; diet programmes during quitting mostly do not hold weight down, and generic weight education may *lower* quit rates [X27], [X31]; weight worry is higher in women [X29].
 8. **Gambling-like mechanics**: loot boxes (paid random rewards) go with problem gambling and hit lower-income people harder [X32]. Adds a second domain to 05 P4.
-9. A **needs-based map**, feature-by-feature changes, a "must not" list, open questions and premises.
+9. **Bariatric surgery and alcohol** (added in review): new alcohol problems rise from about year 3 after gastric bypass [X33]–[X35].
+10. **Quit-smoking apps** (added in review): Nouri should signpost, not build, a quit programme [X38], [X39].
+11. A **needs-based map**, feature-by-feature changes, a "must not" list, open questions and premises.
 
 ---
 
@@ -56,18 +58,18 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 ### 1.1 Screening: AUDIT-C is short and good enough as a gate
 - AUDIT-C (3 consumption questions) detected heavy drinking as well as the full 10-item AUDIT (AUROC 0.891 vs 0.881) in US veterans [X2]. Men only in that study. **B** (accuracy).
 - Across 35 adult studies (n = 114,182), brief screens commonly had sensitivity and specificity of 0.70–0.85 [X1]. **A** (test accuracy, USPSTF review).
-- Cut-offs differ by sex. In older Belgian adults, AUDIT-C ≥5 (men) and ≥4 (women) worked best [X3]. **C** (one population).
+- Cut-offs differ by sex. In 1,577 older Belgian adults (hazardous = more than 10 units a week), AUDIT-C ≥5 (men) and ≥4 (women) worked best: sensitivity 76.5% and specificity 85.3% in men, 100% and 74.1% in women [X3]. **C** (one population).
 - No Romanian validation of AUDIT or AUDIT-C was found on PubMed (searched 2026-12-16). Same situation as the SCOFF (0003 part 4). **Unresearched.**
 
 ### 1.2 Brief advice works a little, for a long time
-- Primary-care brief interventions: −20 g/week at 1 year (about 2.5 EU standard drinks; 34 RCTs, n = 15,197; moderate quality). Little effect on binges per week (−0.08). Longer ("extended") advice added nothing [X4]. **A.**
+- Primary-care brief interventions: −20 g/week at 1 year (about 2.5 UK units of 8 g, or 2 drinks of 10 g; 34 RCTs, n = 15,197; moderate quality). Little effect on binges per week (−0.08). Longer ("extended") advice added nothing over brief advice (3 studies, low quality) [X4]. **A.** Adverse effects were rarely reported; one study found more binge drinking in women after the intervention [X4].
 - Counselling also cut "exceeding limits" (OR 0.60) and heavy-use episodes (OR 0.67); no evidence of harm [X1]. **A.**
 - Digital interventions: −23 g/week vs none (41 studies, n = 19,241; moderate quality); about one fewer binge a month [X5]. **A.**
 - Practitioner advice beats digital at 1 and 6 months, but not at 12 months [X6] (network meta-analysis, 201 trials). **A.**
 - **The active ingredients** in digital tools were *behaviour substitution* (do something else instead), *problem solving* and *credible source*; goal setting and "information about antecedents" (what sets off drinking) also helped in simpler models [X5]. **B** (meta-regression; association, not proof).
 
 ### 1.3 The best alcohol-app trial is only modestly positive
-- Drink Less RCT (n = 5,602, AUDIT ≥8, motivated to cut down): −0.98 units/week vs the NHS web page in the main analysis (not significant); −2.00 units/week with multiple imputation [X7]. **B** (large RCT; effect small and analysis-dependent).
+- Drink Less RCT (n = 5,602, AUDIT ≥8, motivated to cut down): −0.98 units/week vs the NHS web page in the main analysis (not significant); −2.00 units/week with multiple imputation [X7]. Adverse events linked to the trial were under 0.1%. **B** (large RCT; effect small and analysis-dependent).
 - Users liked tracking and feedback most. **Negative feelings when missing a goal, and boredom, led to disengagement** [X8]. **C** (qualitative, n = 26).
 - In the earlier factorial trial (n = 672), no single module worked alone. Self-monitoring plus feedback was used most and rated most helpful [X9]. **B** (null main effects).
 - *Meaning for Nouri*: alcohol tracking inside a food app can help a little. The same lesson as 01 and 04 holds: a missed goal must not feel like failure.
@@ -80,13 +82,15 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 ### 1.5 Alcohol changes eating
 - In lab studies, alcohol raised food intake at the next meal more than sleep loss or TV (Cohen's d = 1.03 vs 0.49 and 0.2) [X12]. **B/C** (lab meta-analysis, healthy people).
 - Across 30 studies, light and moderate drinking went with more fat and protein intake; frequent heavy drinking went with **less carbohydrate** (food replaced by alcohol) [X13]. **C.**
-- "Food and alcohol disturbance": restricting food to save calories for alcohol, or to feel it more. Prevalence varied from about 5% to 89% by sample and definition; it goes with disordered eating and alcohol harm [X19]. **C** (mostly students, cross-sectional).
+- "Food and alcohol disturbance": restricting food to save calories for alcohol, or to feel it more. Two motives: to feel the alcohol more, or to make up for its calories. Prevalence varied from about 5% to 89% by sample and definition; it goes with disordered eating and alcohol harm [X19]. **C** (81 publications, n = 38,536; mostly cross-sectional; the abstract does not say who the samples were).
 - *Meaning*: (a) an evening with drinks is a predictable high-risk situation for eating, so if-then plans fit there (03 S2, 04 S2); (b) "skip dinner to save calories for drinks" is an eating-disorder signal, not a tip.
 
 ### 1.6 When to refer, and what must never happen
 - Alcohol withdrawal follows an abrupt stop of heavy or constant drinking. It can include seizures and delirium; diagnosis is often late [X14]. **C** (clinical review). This sources area 01's "never suggest abrupt stopping" rule.
-- Wernicke encephalopathy comes from thiamine (B1) deficiency. Autopsy prevalence 0.4–2.8%; about half of cases have alcohol use disorder; the classic triad appears in only 16–33% of patients [X15], [X16]. **C.** Nouri must not dose thiamine (0003 part 3); it can say "heavy drinking can deplete vitamin B1; ask your doctor".
-- Semaglutide (low dose, 9 weeks, n = 48) reduced lab drinking, drinks per drinking day and craving vs placebo [X17]. **B** (one small phase-2 RCT). Nouri never suggests a medicine (0003 part 3), but a user on a GLP-1 drug who reports less wish to drink is not imagining it.
+- Wernicke encephalopathy comes from thiamine (B1) deficiency. Autopsy prevalence 0.4–2.8%; about half of cases have alcohol use disorder; the classic triad appears in only 16–33% of patients [X15], [X16]. **C.** Nouri must not dose thiamine (a conservative reading of 0003 part 3, which checks supplements like medicines); it can say "heavy drinking can deplete vitamin B1; ask your doctor".
+- Semaglutide (low dose, 9 weeks, n = 48) reduced lab drinking, drinks per drinking day and craving vs placebo. It did **not** change drinks per day or the number of drinking days [X17]. **B** (one small phase-2 RCT).
+- Exenatide (26 weeks, n = 127, with CBT) did **not** reduce heavy drinking days; a benefit appeared only in an exploratory subgroup with BMI > 30 [X36]. A 2025 review of three RCTs (n = 48–151) calls the picture mixed and asks for large trials [X37]. **B** (few, small, mixed RCTs).
+- Nouri never suggests a medicine (0003 part 3). A user on a GLP-1 drug who reports less wish to drink may be right, but Nouri must not promise it.
 
 ### 1.7 Substance use is common inside eating disorders
 - Lifetime substance use disorder in people with an eating disorder: 21.9% (current 7.7%). Tobacco, caffeine and alcohol lead. Higher in binge–purge presentations [X18]. **C** (43 prevalence studies).
@@ -95,16 +99,16 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 ### 1.8 "Food addiction" is useful language for some people, contested science for all
 - The term is disputed. A European group argued that the evidence for a *substance* addiction to food is poor and that "eating addiction" (a behaviour) fits better [X20]. **C** (expert review).
 - Advocates argue ultra-processed foods high in carbohydrate and fat should be treated as addictive substances [X21]. **C** (opinion; abstract is one line).
-- The brief scale (mYFAS 2.0) measures the same thing across sexes and US racial groups [X24]. **C.** It is a research self-report, not a diagnosis.
+- The brief scale (mYFAS 2.0) showed full measurement invariance across three US racial/ethnic groups and partial invariance across sex (n = 923) [X24]. **C.** It is a research self-report, not a diagnosis.
 - Treatments: only 9 studies used YFAS as an outcome, all as a secondary outcome; evidence insufficient for recommendations [X22]. A 2024 meta-analysis of 15 adult studies found pre–post improvement (SMD 0.72), largest after bariatric surgery [X23]. **C** (pre–post, no control).
 - After bariatric surgery, food-addiction symptoms went with less weight loss at 12–15 years [X25]. **C.**
 - *Meaning*: "food addiction" is a phrase people use about themselves. Nouri can reflect it ("it feels hard to stop once you start") without confirming a diagnosis, and must route the behaviour (loss of control) to the binge-eating screen, which has a treatment path (gaps S1).
 
 ### 1.9 Quitting smoking: expect weight gain, protect the quit
-- Untreated quitters gained 1.1 kg at 1 month, 2.9 kg at 3 months and 4.7 kg at 12 months; most of it in the first 3 months. 16% lost weight; 13% gained over 10 kg. Weight concern did not change the gain [X26]. **A** (62 trials).
-- Quitters had lower cardiovascular risk than smokers *with* weight gain (RR 0.74) and without it (RR 0.86) [X30]. **C** (9 cohorts). Quitting is worth far more than the kilos.
-- Weight programmes during quitting: personalised weight support reduced gain at the end of treatment (−1.1 kg; very low certainty) but not at 12 months. **Detailed weight education without personalised planning may have lowered quit rates (RR 0.66)**. Interventions aimed at *accepting* some gain raised 6-month quitting (RR 1.42) [X27]. **A** (low to very low certainty).
-- Combining weight and smoking treatment raised end-of-treatment quitting (RR 1.28) but did not change weight [X31]. **A** (28 studies).
+- Untreated quitters gained 1.1 kg at 1 month, 2.9 kg at 3 months and 4.7 kg at 12 months; most of it in the first 3 months. 16% lost weight; 13% gained over 10 kg. Weight concern did not change the gain [X26]. **B** (62 trials, but weight comes from abstainers within trial arms, not from a randomised contrast).
+- Quitters had lower cardiovascular risk than smokers *with* weight gain (RR 0.74) and without it (RR 0.86) [X30]. The drop was not smaller with weight gain; if anything it was larger. **C** (9 cohorts). Quitting is worth far more than the kilos.
+- Weight programmes during quitting: personalised weight support reduced gain at the end of treatment (−1.1 kg; very low certainty) but not at 12 months. **Detailed weight education without personalised planning may have lowered quit rates (RR 0.66)**. Interventions aimed at *accepting* some gain raised 6-month quitting (RR 1.42), but not clearly at 12 months (RR 1.25, CI 0.76–2.06) [X27]. Overall the review found no moderate- or high-certainty evidence that weight interventions harm quitting, and none with a clearly useful long-term effect on weight [X27]. **A** (low to very low certainty).
+- Combining weight and smoking treatment raised end-of-treatment quitting (RR 1.28), not at later follow-ups, and did not change weight [X31]. **A** (28 RCTs).
 - Exercise added to quit support did not clearly raise quitting (RR 1.08; low certainty) [X28]. **A.**
 - Women and less motivated quitters were more likely to smoke for weight control and to fear relapse through weight gain [X29]. **C.**
 - *Meaning*: when someone says they are quitting, Nouri's job is to protect the quit. No deficit in the first months, no weight alerts framed as failure, and a calm "some gain is common and much safer than smoking".
@@ -112,6 +116,17 @@ For Daniel. Part of the condition-adaptation research (TASK.md, 2026-12-16; sibl
 ### 1.10 Gambling-like reward mechanics
 - Loot boxes (paid random rewards in games) share structure with gambling. Systematic reviews link them to problem gambling and problem gaming. In 16,196 UK gamers, buyers gambled more (46% vs 24–28%), and lower earners spent a higher share of income [X32]. **C** (cross-sectional). Nouri has no purchases, but the *random reward* structure is the same one 05 P4 [49] and S8 already ban.
 - No PubMed study was found that tests streaks or variable rewards in people with an addiction history. The ban rests on mechanism and other domains. **Unresearched** for this group.
+
+### 1.11 Bariatric surgery and alcohol (added in review)
+- Alcohol use disorder did not rise in the first 2 years after bariatric surgery, but did at 3 years (OR 1.83), mainly after gastric bypass, not banding [X33]. **C** (10 observational studies).
+- A 2026 meta-analysis (54 studies, n = 934,824) found new alcohol use disorder or high-risk drinking in 2.49% after surgery. Odds rose after gastric bypass (OR 1.81); differences between procedures were not clear in direct comparisons [X34]. **C** (mostly retrospective).
+- An umbrella review lists alcohol use disorder with suicide and self-harm as harmful associations after surgery [X35]. **C.**
+- *Meaning*: someone who reports a past bariatric operation (especially gastric bypass) gets the alcohol questions gently, even years later, and no "one drink is fine" copy. Food-addiction symptoms also go with less long-term weight loss after surgery [X25]. This group is handled by the person's surgical team; Nouri only signposts.
+
+### 1.12 Quit-smoking apps (added in review)
+- 31 RCTs (n = 12,802): apps alone may raise 6-month abstinence vs no or minimal support (RR 2.85; low certainty). Apps built on behaviour-change theory beat basic apps (RR 1.36 at 6 months; high certainty) [X38]. **A** (low certainty for the main effect).
+- An earlier meta-analysis (9 RCTs, n = 12,967) found no clear benefit of apps alone vs active comparators (OR 1.25, CI 0.99–1.56); apps added to medicines did better (OR 1.79) [X39]. **A** (heterogeneous).
+- *Meaning*: Nouri is not a quit app. For "I'm quitting smoking", it protects the quit on the food side (section 1.9) and points to a doctor, a pharmacist or a proven quit service. Romanian services are unresearched (open question 2).
 
 ---
 
@@ -125,7 +140,7 @@ Nouri stores **needs and goals**, not diagnoses. A reported condition (alcohol u
 | "I don't drink at all" (abstinence held) | Choice is the person's [X10]; reinstatement after re-exposure (04 [4]) | User says so (recovery, religion, health) | Alcohol never appears in recipes, plans, swaps or chat suggestions; no "one glass is fine" copy |
 | "Plan for evenings out" | Alcohol raises next-meal intake [X12]; alcohol predicts lapses (04 [9]) | Drink logged ≥2 evenings in 14 days; or self-chosen | One if-then plan for drinking evenings (eat first, water between drinks, a pre-chosen late-night food); no compensation advice |
 | "I'm quitting smoking" | Gain 4–5 kg, mostly in 3 months [X26]; weight education can hurt quitting [X27] | User reports quit date | 3-month weight-neutral window (section 3); craving-time food plans; prescriber prompt if on clozapine/olanzapine (area 11 K4) |
-| "Some foods are hard to stop" | Craving is learned (03); food addiction overlaps BED (gaps [G54]) | User wording; or self-chosen | Binge-eating screen offered first; then regular-eating anchors, distance from one self-chosen trigger food, urge-surfing (03 S5). Never a forbidden list |
+| "Some foods are hard to stop" | Craving is learned (03); food addiction overlaps BED (gaps [G54]) | User wording; or self-chosen | Binge-eating screen offered first. **If positive:** the BED pathway (gaps S1; 0003 part 4) wins: no deficit, no food distance, numbers rules as 0003. **If negative:** regular-eating anchors, distance from one self-chosen trigger food (03 S1), urge-surfing (03 S5). Never a forbidden list |
 | "No game stuff" (low reward pressure) | Random rewards and loss-framing drive compulsive use (05 P4, [X32]) | Any of the above bundles; self-chosen | Streak option hidden; insights on a fixed schedule; no badges |
 | "Gentle with gaps" | Missing a goal led to disengagement [X8]; AVE (04) | Everyone already (0012); stronger in bundles | No counts of missed days or drinks in welcome-back |
 
@@ -180,7 +195,7 @@ All grades **C** (design inference from section 1) unless stated.
 - **Level 3, emergency (112):** confusion, seizure, hallucinations, or severe shaking after stopping or cutting down heavy drinking [X14]; confusion with unsteady walking or eye problems in someone who drinks heavily [X15], [X16].
 - **Level 2, see a doctor soon:** the user reports morning drinking, drinking to stop shaking, failed attempts to cut down, or wants to stop after daily heavy drinking ("Stopping suddenly after heavy daily drinking can be dangerous. A doctor can help you do it safely.") [X14]; positive AUDIT-C with a stated wish to stop.
 - **Level 1:** positive AUDIT-C without the above: brief feedback plus offer of the "drink less" need; mention the GP and Romanian support services (names and numbers unresearched; see open questions).
-- **Cross-links:** a positive SCOFF or BED screen plus alcohol → no calorie talk about drinks; any "skip food to drink" statement → 0003 check-in. Quitting smoking on clozapine/olanzapine → prescriber prompt (area 11 K4). Alcohol with insulin or sulfonylureas → area 05 rule 7.
+- **Cross-links:** a positive SCOFF or BED screen plus alcohol → no calorie talk about drinks; any "skip food to drink" statement → 0003 check-in. Quitting smoking on clozapine/olanzapine → prescriber prompt (area 11 K4). Alcohol with insulin or sulfonylureas → area 05 rule 7. Past gastric bypass plus rising drinks → gentle check-in and "talk to your surgical team or GP" [X33], [X34].
 
 ---
 
@@ -200,6 +215,7 @@ All grades **C** (design inference from section 1) unless stated.
 | Normative shaming ("you drink more than most people") | No main effect [X9]; shame and AVE (04) |
 | Recipes, plans or chat that include alcohol for someone who said "not at all" | Reinstatement after re-exposure (04 [4]); user's stated goal |
 | Use the AUDIT-C or mYFAS result as a label or show it as a score | Same gate-only rule as SCOFF (0003 part 4); YFAS is a research self-report [X24] |
+| Tell a user a GLP-1 drug will help them drink less | Mixed, small RCTs [X17], [X36], [X37]; 0003 part 3 |
 
 ---
 
@@ -236,14 +252,17 @@ All grades **C** (design inference from section 1) unless stated.
 | Skipping food to drink is common and linked to harm | [X19] (abstract) | verified (prevalence range very wide) |
 | Abrupt stop after heavy drinking can cause seizures and delirium | [X14] (abstract) | verified (review) |
 | Wernicke: thiamine deficiency; ~half alcohol-related; triad in 16–33% | [X15], [X16] (abstracts) | verified (reviews) |
-| Semaglutide reduces drinks per drinking day and craving | [X17] (abstract) | verified (n = 48, phase 2) |
+| Semaglutide reduces drinks per drinking day and craving | [X17] (abstract) | verified (n = 48, phase 2; not drinks per day) |
+| GLP-1 evidence for alcohol is mixed | [X36], [X37] (abstracts) | verified (exenatide null on primary outcome) |
+| Alcohol problems rise after gastric bypass from year 3 | [X33], [X34], [X35] (abstracts) | verified (observational) |
+| Theory-based quit apps beat basic apps; apps alone uncertain | [X38], [X39] (abstracts) | verified |
 | Lifetime SUD in ED 21.9% | [X18] (abstract) | verified |
 | "Food addiction" is contested; "eating addiction" proposed | [X20] (abstract) | verified (opinion) |
 | Ultra-processed food is addictive (Gearhardt 2023) | [X21] (one-line abstract) | secondary (stance only; content not read) |
 | Food addiction treatments: too few studies; pre–post improvement | [X22], [X23] (abstracts) | verified (weak designs) |
 | mYFAS 2.0 is invariant across sex and US racial groups | [X24] (abstract) | verified |
 | Food addiction ~ BED (OR 5.72 vs obesity) | gaps [G54] | secondary (existing file) |
-| Quitters gain 4.7 kg at 12 months, mostly by 3 months | [X26] (abstract) | verified |
+| Quitters gain 4.7 kg at 12 months, mostly by 3 months | [X26] (abstract) | verified (regraded A→B in review) |
 | Quitting lowers CVD risk even with weight gain | [X30] (abstract) | verified (cohorts) |
 | Weight education without personalisation may lower quitting | [X27] (abstract) | verified (low/very low certainty, 2 studies) |
 | Exercise does not clearly raise quitting | [X28] (abstract) | verified (low certainty) |
@@ -264,7 +283,7 @@ All grades **C** (design inference from section 1) unless stated.
 - [X3] van Gils Y, et al. Validation of the AUDIT and AUDIT-C for hazardous drinking in community-dwelling older adults. Int J Environ Res Public Health 2021;18(17):9266. PMID 34501856. doi:10.3390/ijerph18179266
 - [X4] Kaner EF, et al. Effectiveness of brief alcohol interventions in primary care populations. Cochrane Database Syst Rev 2018. PMID 29476653. doi:10.1002/14651858.CD004148.pub4
 - [X5] Kaner EF, et al. Personalised digital interventions for reducing hazardous and harmful alcohol consumption in community-dwelling populations. Cochrane Database Syst Rev 2017. PMID 28944453. doi:10.1002/14651858.CD011479.pub2
-- [X6] Practitioner and digitally delivered interventions for reducing hazardous and harmful alcohol consumption in people not seeking alcohol treatment: a systematic review and network meta-analysis. Addiction 2023;118(1). PMID 35815387. doi:10.1111/add.15999 (author list not recorded)
+- [X6] Beyer FR, Kenny RPW, et al. Practitioner and digitally delivered interventions for reducing hazardous and harmful alcohol consumption in people not seeking alcohol treatment: a systematic review and network meta-analysis. Addiction 2023;118(1). PMID 35815387. doi:10.1111/add.15999
 - [X7] Oldham M, et al. Effectiveness of a smartphone app (Drink Less) versus usual digital care for reducing alcohol consumption among increasing-and-higher-risk adult drinkers in the UK: RCT. EClinicalMedicine 2024;70:102534. PMID 38685934. doi:10.1016/j.eclinm.2024.102534
 - [X8] Oldham M, et al. Evaluating the acceptability of the Drink Less app and the NHS alcohol advice web page: qualitative interview process evaluation. J Med Internet Res 2024;26:e42319. PMID 39024575. doi:10.2196/42319
 - [X9] Crane D, et al. A smartphone app to reduce excessive alcohol consumption: identifying the effectiveness of intervention components in a factorial randomised control trial. Sci Rep 2018;8:4384. PMID 29531280. doi:10.1038/s41598-018-22420-8
@@ -288,8 +307,46 @@ All grades **C** (design inference from section 1) unless stated.
 - [X27] Hartmann-Boyce J, et al. Interventions for preventing weight gain after smoking cessation. Cochrane Database Syst Rev 2021. PMID 34611902. doi:10.1002/14651858.CD006219.pub4
 - [X28] Ussher MH, et al. Exercise interventions for smoking cessation. Cochrane Database Syst Rev 2019. PMID 31684691. doi:10.1002/14651858.CD002295.pub6
 - [X29] Kilmurray C, et al. Determinants of smoking related weight-concern in smokers participating in a community-based cessation program. Eat Behav 2023;51:101809. PMID 37699309. doi:10.1016/j.eatbeh.2023.101809
-- [X30] Smoking cessation, weight gain, cardiovascular risk, and all-cause mortality: a meta-analysis. Nicotine Tob Res 2021. PMID 33876246. doi:10.1093/ntr/ntab076 (author list not recorded)
-- [X31] Effectiveness of including weight management in smoking cessation treatments: a meta-analysis of behavioral interventions. Addict Behav 2023;140:107606. PMID 36642013. doi:10.1016/j.addbeh.2023.107606 (author list not recorded; volume number not checked)
+- [X30] Wang X, Qin LQ, et al. Smoking cessation, weight gain, cardiovascular risk, and all-cause mortality: a meta-analysis. Nicotine Tob Res 2021;23(12):1987–94. PMID 33876246. doi:10.1093/ntr/ntab076
+- [X31] García-Fernández G, Krotter A, et al. Effectiveness of including weight management in smoking cessation treatments: a meta-analysis of behavioral interventions. Addict Behav 2023;140:107606. PMID 36642013. doi:10.1016/j.addbeh.2023.107606
 - [X32] Close J, et al. Loot box engagement: relationships with educational attainment, employment status and earnings in a cohort of 16 000 UK gamers. Addiction 2022;117(8):2338–45. PMID 35129238. doi:10.1111/add.15837
+- [X33] Azam H, et al. Alcohol use disorders before and after bariatric surgery: a systematic review and meta-analysis. Ann Transl Med 2018;6(8):148. PMID 29862237. doi:10.21037/atm.2018.03.16
+- [X34] Cheloff AZ, et al. Rates of de novo alcohol use disorder and de novo high-risk alcohol use after bariatric surgery: a systematic review and meta-analysis. Surg Obes Relat Dis 2026;22(8):920–9. PMID 42191444. doi:10.1016/j.soard.2026.03.030
+- [X35] Law S, et al. Bariatric surgery and mental health outcomes: an umbrella review. Front Endocrinol 2023;14:1283621. PMID 38027159. doi:10.3389/fendo.2023.1283621
+- [X36] Klausen MK, et al. Exenatide once weekly for alcohol use disorder investigated in a randomized, placebo-controlled clinical trial. JCI Insight 2022;7(19):e159863. PMID 36066977. doi:10.1172/jci.insight.159863
+- [X37] Patel S, et al. GLP-1 receptor agonists and alcohol use disorder: a systematic review. Alcohol Alcohol 2025;61(1). PMID 41273789. doi:10.1093/alcalc/agaf069 (one-paragraph abstract)
+- [X38] Chu S, et al. Efficacy of smartphone apps used alone or with traditional interventions for smoking cessation: a systematic review and meta-analysis. BMJ Evid Based Med 2026;31(4):242–53. PMID 41529951. doi:10.1136/bmjebm-2025-113971
+- [X39] Guo YQ, et al. The effectiveness of smartphone app-based interventions for assisting smoking cessation: systematic review and meta-analysis. J Med Internet Res 2023;25:e43242. PMID 37079352. doi:10.2196/43242
 
 **Unverified (named, not opened):** the systematic reviews linking loot boxes to problem gambling that [X32] cites; NICE and WHO alcohol guidance texts; Romanian AUDIT translations; Romanian helplines.
+
+---
+
+## Review (independent verification, 2026-12-16)
+
+**Method.** All 33 PMIDs in this file ([X1]–[X32] and gaps [G54]) were re-opened on PubMed as abstracts. No full texts were opened. Each claim was checked against its abstract and its grade against `research/behaviour/README.md`. Gaps were searched on PubMed (bariatric surgery and alcohol; GLP-1 drugs and alcohol; quit-smoking apps). Only search terms went to PubMed; no personal data.
+
+**Verdict: sound, with minor corrections.** Every PMID exists and matches its title, authors and journal. Most numbers match the abstracts exactly. Nothing in the file loosens 0003; the ED screen still comes first, numbers-off and floors stand, red flags are fixed rules, and medicines are never suggested.
+
+**Corrected in place**
+1. [X4]: "2.5 EU standard drinks" was wrong. 20 g is about 2.5 UK units (8 g), or 2 drinks of 10 g. "Extended advice added nothing" now says it was low-quality evidence from 3 studies. Added the one study that found more binge drinking in women.
+2. [X17]: semaglutide did not change drinks per day or drinking days. Added the null exenatide RCT [X36] and a 2025 review [X37], so the GLP-1 signal is no longer one-sided. New "must not" row: never tell a user a GLP-1 drug will cut their drinking.
+3. [X24]: invariance is full across race but only *partial* across sex; "the same across sexes" overstated it.
+4. [X19]: "mostly students" is not in the abstract; removed. Added the two motives and the size of the review.
+5. [X26]: regraded **A → B**. The weight figures come from abstainers within trial arms, not from a randomised comparison.
+6. [X27]: the "accept some gain" effect held at 6 months but not at 12 months. Added the review's overall conclusion: no moderate- or high-certainty evidence that weight interventions harm quitting.
+7. [X30]: heart-risk reduction was, if anything, *larger* in quitters who gained weight; wording updated.
+8. [X31]: the quit benefit was at end of treatment only.
+9. [X3]: added sensitivity, specificity and the hazardous-drinking definition.
+10. Section 2, "Some foods are hard to stop": made the safety branch explicit. A positive binge-eating screen sends the person to the BED pathway (gaps S1, 0003 part 4) with no food-distance step. Before, the order was implied but the positive branch was not written.
+11. Thiamine: the link to 0003 part 3 is now marked as a conservative reading, since part 3 is about medicines and checks supplements against them.
+12. Missing authors and volumes filled in for [X6], [X30], [X31].
+
+**Important evidence the file missed (added)**
+- **Bariatric surgery and alcohol** [X33]–[X35], section 1.11. New alcohol problems rise from about year 3 after gastric bypass. This matters for a nutrition app, because people who have had weight-loss surgery are likely users. Added a cross-link in the safety rules.
+- **Quit-smoking apps** [X38], [X39], section 1.12. Theory-based apps beat basic apps, but apps alone are of uncertain benefit. This supports signposting over building a quit module.
+
+**Checked and left as they were**: [X1], [X2], [X5] (the BCT B-values match), [X6], [X7], [X8], [X9], [X10], [X11], [X12], [X13], [X14], [X15], [X16], [X18], [X20], [X21] (stance only), [X22], [X23], [X25], [X28], [X29], [X32], gaps [G54] (OR 5.72). Spot-checked the citations to existing files 04 [9], 04 [19] and 03 [38], [39]; they match.
+
+**Still open (not resolved here)**: a Romanian AUDIT-C validation, Romanian helplines and quit services, and the Romanian standard drink size (open questions 1–3). No study tests streaks or random rewards in people with an addiction history. The 3-month "protect the quit" window is still a design choice (C).
+

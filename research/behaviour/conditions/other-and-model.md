@@ -10,7 +10,7 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 
 **Method.** The existing files were read first and listed below. PubMed was then searched only for what was missing. Every new source was opened **as a PubMed abstract only** (December 2026). No full text was read. Legal points not opened at source are marked **unverified**. Nothing personal was sent to any outside service.
 
-**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs. **B** = RCTs or strong, consistent studies. **C** = observational, lab, qualitative, expert opinion or a Nouri design choice. New references are **[O1]–[O31]** (list at the end). Existing ones use the house style: "05 S9" = file 05, solution 9; "gaps [G18]"; "0003 part 6"; "ADHD [H5]" and "mood [M1]" = the sibling files' references.
+**Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs. **B** = RCTs or strong, consistent studies. **C** = observational, lab, qualitative, expert opinion or a Nouri design choice. New references are **[O1]–[O35]** (list at the end; [O32]–[O35] added in review). Existing ones use the house style: "05 S9" = file 05, solution 9; "gaps [G18]"; "0003 part 6"; "ADHD [H5]" and "mood [M1]" = the sibling files' references.
 
 ---
 
@@ -28,6 +28,7 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 | LLM tailoring | 01 [76] | LLM linguistic tailoring added no behaviour benefit over plain messages (RCT, n = 587 adolescents). **B.** |
 | JITAI | 02 S7; 03 S11; 04 S6 [74], [85]–[87]; 0012 §2 | Mental-health JITAI g = 0.15 (best-controlled); diet JITAI evidence C; risk-window JITAIs **off** in version 1, later opt-in only. |
 | Older adults | 0003 part 5; area 04 L14–L17 | Protein 1.0–1.2 g/kg; drinks ≥ 1.6/2.0 L; appetite loss flagged; **no restrictive diets** unless obese with problems (ESPEN, A). |
+| Dysphagia and unintentional weight loss as red flags | area 05 [R41], [R24]; research README item 24 | Level-2 "see a doctor" triggers (NICE NG12, ACG; GLIM thresholds). Added to this table in review. |
 | Diet and dementia prevention | area 01 R29 | MIND observational benefit, RCT null. Never claim a food prevents dementia. |
 | GDPR basics | 0003 part 6; area 09 R21, §3 | Health data = Art. 9 special category; explicit, granular, revocable consent with separate switches; data minimisation; Romania's age of digital consent 16. |
 | Manipulation limits | 05 S8 | AI Act Art. 5 bans exploiting vulnerabilities due to age or disability; no variable rewards, no streak threats. |
@@ -37,12 +38,12 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 
 1. **Autism and ARFID:** about 1 in 9 autistic people have ARFID, and 1 in 6 people with ARFID are autistic [O1]. ARFID is not about weight or shape, so the SCOFF gate is the wrong tool for it (inference). A popular ARFID screen flags **1 in 4** adults in the general population [O3], so screens overcall.
 2. **Chronic pain:** weight loss eases osteoarthritis pain a little, but no more than exercise alone in knee OA, and pain relief did not track kilos lost [O9, O10]. Do not sell weight loss as a pain cure.
-3. **Fatigue (ME/CFS):** pacing helps fatigue (g −0.52) [O11]; graded exercise evidence is contested and low certainty [O12]. Nouri must never push activity up for someone who reports crashes after effort.
+3. **Fatigue (ME/CFS):** pacing programmes helped fatigue (g −0.52), most when they built activity up gradually [O11]. Cochrane found exercise probably helps fatigue short term, with harms uncertain; the review's update was dropped and it stays contested [O12]. So the trials do **not** show that any increase is harmful. Nouri's "never push activity up after crashes" rule is a cautious design choice (C), not a trial finding (corrected in review).
 4. **Insomnia:** the active parts of CBT-I are sleep restriction and stimulus control [O13]. These are clinician-delivered; Nouri should not run them. Sleep extension cut intake by about 270 kcal/day in short sleepers (RCT) [O15], so "more sleep" is a fair opt-in goal.
-5. **Cognitive decline:** swallowing problems are very common in dementia (pooled 72%, very wide CI) [O16]. Electronic reminders help everyday functioning after brain injury (practice-guideline level) [O18]; dementia reminder tools need autonomy and personalisation [O17].
-6. **Labels predict less than needs or states.** In depression, baseline *severity* decided who needed guided help, not the label [O19]. Executive function predicted weight loss only weakly [O21]. Self-reported food impulsivity did not predict bariatric outcome [O22].
-7. **Self-report screens are much weaker in real settings.** The AQ-10 looked excellent in a research sample (sensitivity 0.88) [O25] but much worse in real referrals, with only about half of non-autistic people correctly identified [O26]. Self-diagnosis of ADHD and autism is rising [O27, O28]. So Nouri should not screen for neurodevelopmental conditions, and should not need to.
-8. **Letting people choose works.** Accommodating preferences in therapy: fewer drop-outs (OR 1.79) and better outcomes (d = 0.28) (53 studies) [O20]. JITAIs did best with simple rules, user input and options matched to preferences [O23]. Explanations gave users a sense of control [O24].
+5. **Cognitive decline:** swallowing problems are very common in dementia (pooled 72%, very wide CI) [O16]. Dysphagia is already a "see a doctor" red flag in area 05 (NICE NG12 [R41], ACG [R24]). Electronic reminders help everyday functioning after brain injury (practice-guideline level) [O18]; dementia reminder tools need autonomy and personalisation [O17].
+6. **Labels predict less than needs or states.** In depression, baseline *severity* decided who needed guided help, not the label [O19]. Transdiagnostic therapies (one approach across anxiety and depression) beat controls, and matched disorder-specific ones in a few direct comparisons [O34]. Executive function predicted weight loss only weakly [O21]. Self-reported food impulsivity did not predict bariatric outcome [O22].
+7. **Self-report screens are much weaker in real settings.** The AQ-10 looked excellent in a research sample (sensitivity 0.88) [O25] but much worse in real referrals, with only about half of non-autistic people correctly identified [O26]. Clinicians report more self-diagnosis of ADHD and autism [O27, O28] (perceptions, not measured rates). So Nouri should not screen for neurodevelopmental conditions, and should not need to.
+8. **Letting people choose works.** Accommodating preferences in therapy: fewer drop-outs (OR 1.79) and better outcomes (d = 0.28) (53 studies) [O20]. JITAIs did best with simple rules, user input and options matched to preferences [O23]. Explanations gave users a sense of control [O24]. In digital mental-health apps, lack of personalisation was a common barrier and feeling in control a common facilitator [O35].
 9. **One model for all conditions** (section B): safety layer, a short list of plain-language needs, and preferences. Diagnoses only *suggest* needs.
 10. **Consent and data rules for the model** (section B4), including the point that need flags are themselves health data.
 
@@ -56,9 +57,9 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 - **Overlap.** Autism prevalence in people with ARFID: 16.3% (95% CI 8.6–28.5). ARFID in autistic groups: 11.4% (2.9–35.8). 21 studies, n = 7,442 [O1]. **C** (meta-analysis of prevalence; wide CIs).
 - **Children with ARFID:** anxiety 44%, autism 19%, ADHD 15%; nutritional deficiencies 32%; GI disorders 30% (84 studies; very low to low certainty) [O2]. **C.**
 - **Adults, general population.** 26.0% screened positive on the Nine-Item ARFID Screen (NIAS) in a UK/US online survey (n = 4,002). Rates were higher in women and younger adults. Positive screens went with underweight, gut-brain disorders, low mood and poorer quality of life [O3]. **C.** This is a *screen* rate, not a diagnosis rate; it shows how easily a screen overcalls. The NIAS works the same in food-secure and food-insecure people [O30] (C).
-- **Gut and allergy conditions.** ARFID-like eating in adults with IBD: 10–51%, depending on tool and cut-off [O7]. Disordered eating in adults with GI disorders: 13–55% [O8]. ED rates in food allergy vary from 0.8% to 63% [O31]. **C.** Many people with ARFID had a medical condition with pain or malaise before the avoidance started (cited as up to 81.5% in children) [O6].
+- **Gut and allergy conditions.** ARFID-like eating in adults with IBD: 10–51%, depending on tool and cut-off [O7]. Disordered eating in adults with GI disorders: 13–55% [O8]. ED rates in food allergy vary from 0.8% to 63% [O31]. **C.** Many people with ARFID had a medical condition with pain, fatigue or malaise before the avoidance started (up to 81.5% in children, as stated in the introduction of a rodent-model review [O6]; secondary).
 - **Autism and anorexia.** People with anorexia score higher on autistic traits (g = 0.88); 29% scored above an autism cut-off [O4]. **C.**
-- **Treatment.** ARFID treatment is repeated, gradual exposure to feared foods with clinical support [O6] (narrative). Low-intensity (self-help) interventions work for eating disorders in general, but evidence for ARFID specifically is missing [O5]. **C** for ARFID.
+- **Treatment.** ARFID treatment is exposure-based CBT (CBT-AR): repeated, gradual exposure to feared or new foods, delivered by a clinician over about 8–15 sessions. In the CBT-AR arm of an RCT (25 non-underweight youth), food neophobia, sensory sensitivity and low interest all improved, mostly late in treatment [O32]. A brief 8-session CBT in adults with gut disorders plus ARFID (n = 14, uncontrolled) met feasibility goals, cut ARFID fear (g 1.5) and reached 94–103% of weight-gain goals [O33]. **C** (small or uncontrolled). *(Review: this line earlier cited [O6], a rodent pharmacology review, as the treatment source.)* Low-intensity (self-help) interventions work for eating disorders in general, but evidence for ARFID specifically is missing [O5]. **C** for ARFID.
 - **Gap in Nouri's gate (inference, C).** SCOFF asks about weight, shape and control. ARFID is avoidance *without* weight or shape concern. So a negative SCOFF says nothing about ARFID. No study of SCOFF in ARFID was found.
 
 ### What it means for Nouri
@@ -72,19 +73,19 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 ### Key findings
 - **Pain and weight loss.** In adults with overweight and chronic musculoskeletal pain (14 RCTs), interventions gave 4.9 kg more weight loss and 7.3/100 points less pain than control. **Pain relief did not track weight lost** (meta-regression slope not significant). Qualitative data: people want professionals to understand how pain limits weight control [O9]. **B/C.**
 - In knee and hip OA, weight-loss programmes cut pain moderately (SMD −0.54, very low credibility) and disability a little versus minimal care. In knee OA, **weight loss plus exercise was no better than exercise alone** (SMD −0.13, not significant). Spinal pain: inconclusive [O10]. **A** (low-credibility trials).
-- **Fatigue (ME/CFS).** Activity pacing reduced fatigue (g −0.52) and distress (g −0.37) versus usual care (14 RCTs) [O11]. **A** (small trials). The Cochrane review of exercise therapy found a probable short-term fatigue benefit, but its update was discontinued and harms are uncertain [O12]. **Contested.** The 2021 NICE guideline for ME/CFS advises against graded exercise therapy (**unverified**: not opened).
+- **Fatigue (ME/CFS).** Activity pacing reduced fatigue (g −0.52) and distress (g −0.37) versus no treatment or usual care (14 RCTs) [O11]. **A** (small trials). **Caveat (review):** the benefit was *larger* in programmes that encouraged a graded increase of physical and cognitive activity. So [O11] supports structured, self-paced build-up, not "never increase". The Cochrane review of exercise therapy (8 RCTs, searches to 2014) found exercise probably reduces fatigue at end of treatment versus passive control (SMD −0.66, moderate certainty), may slightly beat adaptive pacing (low certainty), and has uncertain harms (very low certainty). Its update was discontinued [O12]. **Contested.** The 2021 NICE guideline for ME/CFS advises against graded exercise therapy (**unverified**: not opened).
 - Disordered eating is common in gut disorders and in IBD (above) [O7, O8], and pain can start food avoidance [O6]. **C.**
 
 ### What it means for Nouri
 - Treat **energy** and **pain** as daily states that shrink capacity. Low-effort cooking (no-cook, batch, frozen, shop-ready) is the default on low days.
 - Never frame weight loss as a pain cure [O9, O10]. If the person has OA and wants less pain, say that movement helps as much as weight loss, and both together are reasonable.
-- Never raise activity targets for someone who reports crashes after effort. "Pace, don't push" is the rule. The rapid-loss and low-intake alerts (0003 part 4.4) stay.
+- Never raise activity targets *on Nouri's initiative* for someone who reports crashes after effort. "Pace, don't push" is the rule. This is a cautious design choice (C): the trials do not show harm from graded build-up [O11, O12], but Nouri cannot watch for post-exertional crashes the way a clinician can. If the person, or their clinician, sets a gradual build-up, Nouri follows it (0003 part 7, clinician level). The rapid-loss and low-intake alerts (0003 part 4.4) stay.
 - Pain medicines and weight (opioids, gabapentinoids) were not researched here (see open questions).
 
 ## A3. Insomnia and shift work
 
 Shift work, sleep loss and intake are covered (gaps S5). New here:
-- **CBT-I.** In a component network meta-analysis (80 studies, n = 15,351), **sleep restriction** (d −0.45 on insomnia severity) and **stimulus control** were the active parts. Psychoeducation, relaxation and cognitive therapy added no significant effect [O13]. **A** (no blinding; mostly self-report). CBT-I improves quality of life (SMD 0.47), digital about as well as face-to-face [O14]. **A** (high heterogeneity).
+- **CBT-I.** In a component network meta-analysis (80 studies, n = 15,351), **sleep restriction** (d −0.45 on insomnia severity) and **stimulus control** (total sleep time) were the active parts. Psychoeducation, relaxation and cognitive therapy added no significant effect [O13]. **A** (no blinding; mostly self-report; a correction was published, PMID 39577024, not opened). CBT-I improves quality of life (SMD 0.47), digital about as well as face-to-face [O14]. **A** (high heterogeneity).
 - **Sleep extension.** In adults with overweight who slept under 6.5 h, one tailored sleep-hygiene session added about 1.2 h of sleep and **cut energy intake by about 270 kcal/day** (measured by doubly labelled water), with weight loss, over 2 weeks (RCT, n = 80) [O15]. **B.**
 
 ### What it means for Nouri
@@ -103,9 +104,9 @@ Shift work, sleep loss and intake are covered (gaps S5). New here:
 
 ### What it means for Nouri
 - Weight loss and low intake in someone with memory problems is a **safety** signal (0003 part 5 "appetite loss is flagged"), never a success.
-- Coughing or choking when eating, or food "going down the wrong way", is a level-2 "see a doctor" sign (proposal; needs a guideline source before shipping).
+- Coughing or choking when eating, food sticking, or painful swallowing is a level-2 "see a doctor" sign. **Already sourced** (review): dysphagia is in the area 05 red flags (NICE NG12 [R41]; ACG [R24]) and research README item 24. Unintentional weight loss uses the GLIM thresholds there too.
 - Reminders: few, fixed, plainly worded, with a one-tap "done" so they do not repeat a meal already eaten. A trusted person may be added later (household, 0014), only with the person's own consent.
-- Nouri never assesses cognition or hints at dementia (0003 part 1 stance; no screen here).
+- Nouri does not screen or test cognition. **Correction (review):** 0003 part 1 does *not* forbid naming possible causes; it allows a differential plus tests plus "see a doctor". So if a person reports memory problems, confusion or new forgetting of meals, Nouri must not stay silent: it says this is worth checking with a doctor (level 2). What it never does is infer cognitive decline from missed reminders or logging gaps. That narrower "no inference from behaviour logs" rule is stricter than 0003 part 1 and needs Daniel's confirmation (open question 12).
 
 ---
 
@@ -116,12 +117,14 @@ Shift work, sleep loss and intake are covered (gaps S5). New here:
 | Finding | Source | Grade | Design consequence |
 |---|---|---|---|
 | The same diagnosis needs opposite help: depression can cut or raise appetite; ADHD goes with binge **and** restrictive eating | mood [M1]; ADHD [H8] | C | Adapt to what the person reports, not to the label |
-| What moderated benefit in depression was **severity** (a state), not the label: guided iCBT beat unguided only when PHQ-9 > 9 (39 RCTs, individual data, n = 8,107) | [O19] | A | Needs can be states that come and go |
-| Trait tests predict weakly: executive function predicted weight loss with small effects (11.0% vs 8.7%, n = 320); self-reported food impulsivity did **not** predict bariatric outcome (40 studies) | [O21]; [O22] | B; C | Do not profile people with trait questionnaires. Ask what helps |
+| What moderated benefit in depression was **severity** (a state), not the label: guided iCBT clearly beat unguided when PHQ-9 > 9; at PHQ-9 5–9 the difference was small (39 RCTs, individual data, n = 8,107) | [O19] | A | Needs can be states that come and go |
+| One transdiagnostic approach worked across anxiety and depression (24 RCTs: g 0.65 anxiety, 0.80 depression vs control); in 4 direct comparisons it matched disorder-specific therapy | [O34] | A vs control; C vs disorder-specific (4 comparisons, poor RCT quality) | Shared mechanisms can be served by one shared tool set |
+| Trait tests predict weakly: executive function predicted weight loss with small effects (11.0% vs 8.7%, n = 320); self-reported food impulsivity did **not** predict bariatric outcome (40 studies) | [O21]; [O22] | C; C (review: [O21] is one prospective cohort in a treatment programme, so C, not B) | Do not profile people with trait questionnaires. Ask what helps |
 | Self-report autism screen: sensitivity 0.88 / specificity 0.91 in research volunteers, but in 210 real referrals only about half of non-autistic people were correctly identified; "insufficient validity" | [O25]; [O26] | C | Never screen for autism or ADHD in-app |
 | ARFID screen positive in 26% of adults | [O3] | C | Screens overcall; a "positive" must not become a label |
-| Self- and desired diagnoses of ADHD and autism are rising, tied to identity and relief from guilt | [O27], [O28] | C | Accept a self-reported condition without gatekeeping, because the adaptations are low-risk. Safety rules key on **symptoms and medicines**, not on labels |
-| Accommodating preferences: drop-out OR 1.79, outcome d = 0.28 (53 studies, > 16,000 clients) | [O20] | A (psychotherapy) | Letting people pick their adaptations is itself evidence-based |
+| Clinicians report more self- and desired diagnoses of ADHD and autism, tied to identity and relief from guilt (survey of 93 psychologists; conceptual review) | [O27], [O28] | C | Accept a self-reported condition without gatekeeping, because the adaptations are low-risk. Safety rules key on **symptoms and medicines**, not on labels |
+| Accommodating preferences: drop-out OR 1.79, outcome d = 0.28 (53 studies, > 16,000 clients). The effect varied by client diagnosis, so labels are not irrelevant | [O20] | A (psychotherapy) | Letting people pick their adaptations is itself evidence-based |
+| Digital mental-health apps (208 studies): lack of personalisation was a common barrier; feeling in control of one's health a facilitator; severe symptoms hampered engagement | [O35] | C | Personalise by choice; severe states need people, not app tweaks (safety layer) |
 | Tailoring adds small effects (r = 0.074); LLM style-tailoring added nothing | 05 S6 [13]; 01 [76] | A; B | Keep the model small: a few needs that change concrete things |
 | JITAIs did best with simple if-then rules, device data plus user input, and options matched to preferences | [O23] | C (weak studies) | Simple, visible rules; no black-box model |
 | Explaining a recommendation raised understanding and a sense of control | [O24] | C | Every adaptation says "because you chose X" |
@@ -143,11 +146,11 @@ Shift work, sleep loss and intake are covered (gaps S5). New here:
 | **Show me results now** | trait | ADHD | Same-day feedback after each log | ADHD [H1]–[H4] (B lab) |
 | **Remind me by events, not hours** | trait | ADHD; shift work; insomnia | Event or fixed-alarm reminders; no "in 2 hours" | ADHD [H5], [H6]; gaps S5 (C) |
 | **Low energy today** | state (expires after 7 days unless renewed) | "Rough day" taps; pain or fatigue days; depression | Smaller asks, no new goals, low-effort meals | mood; gaps S6; [O11] (C) |
-| **Pace, don't push** | trait | ME/CFS; chronic pain; long illness | No activity step-ups; no "do more" goals; rest days are normal | [O11], [O12] (A/contested) |
+| **Pace, don't push** | trait | ME/CFS; chronic pain; long illness | No activity step-ups started by Nouri; no "do more" goals; rest days are normal; a person- or clinician-set gradual build-up is followed | C (design caution; [O11] favoured graded build-up, [O12] contested) |
 | **Gentle with gaps** (shame-sensitive) | trait | Everyone by default; stronger if chosen | No day counts, no reviews of "bad" days, self-compassion first | 04 S3; [O29] (B/C) |
 | **Numbers make me anxious** | trait | Anxiety; ED history (forced, 0003) | Hide-numbers mode; trends only | mood; 0003 part 4.3 |
-| **Keep my safe foods** | trait | Autism; ARFID; GI disorders; allergies | Plans built from safe foods; no "try new foods" unless asked; texture and "no mixing" respected | [O1]–[O3], [O6] (C) |
-| **Help me widen my foods** | opt-in, only after "Keep my safe foods" | Person asks | One tiny exposure step a week, person-chosen; stop any time | [O6] (C, clinical practice) |
+| **Keep my safe foods** | trait | Autism; ARFID; GI disorders; allergies | Plans built from safe foods; no "try new foods" unless asked; texture and "no mixing" respected | [O1]–[O3], [O32] (C) |
+| **Help me widen my foods** | opt-in, only after "Keep my safe foods" | Person asks | One tiny exposure step a week, person-chosen; stop any time; suggests CBT-AR with a clinician if avoidance is broad or weight is low | [O32], [O33] (C; CBT-AR is clinician-delivered, self-guided exposure is untested) |
 | **Help me notice hunger** | trait | ADHD; binge-eating pathway | Optional 1-tap hunger check at anchors | ADHD [H8] (C) |
 | **My appetite has changed** | state | Mood; medicines (0007) | Ask which way; never praise low intake | mood [M1] (C) |
 | **Steady rhythm** | trait | Bipolar; insomnia; shift work | Fixed meal and reminder times; no late prompts | mood [M26]; [O13] (C) |
@@ -158,6 +161,8 @@ Shift work, sleep loss and intake are covered (gaps S5). New here:
 - **Opposing needs:** the more protective one wins for anything that touches numbers, goals or food restriction. Example: "show me results now" plus "numbers make me anxious" → instant feedback in words, no numbers.
 - **The ED gate overrides** (0003 part 4): "help in tricky moments", "help me widen my foods" and any food-cap feature stay off while it applies.
 - **Safety links** (support card, red flags) are never behind a need.
+- **No need masks restriction (added in review).** "Keep my safe foods", "My appetite has changed" and "Low energy today" never change the 0003 part 4.4 alerts, the calorie floors (4.2) or the GLIM weight-loss red flag. A narrowing food range with falling intake or weight routes to the 4.4 check-in **first**; it is never answered with an offer of "keep my safe foods". Restriction can look like "safe foods" (autistic traits are raised in anorexia [O4]).
+- **Pattern offers never replace red flags (added in review).** "You've marked 4 rough days" is a need offer. Persistent low mood, hopelessness or self-harm words go to the mental-health red flags proposed in the mood file, which run first.
 - **At most about 14 needs.** Small effects of tailoring (05 S6) do not justify more.
 
 ## B3. How a need gets switched on, seen and changed
@@ -200,18 +205,18 @@ All **C** (design inference), unless stated. Where the ADHD or mood file already
 
 | Don't | Why | Grade |
 |---|---|---|
-| Infer or hint at a diagnosis (ADHD, autism, ARFID, dementia, depression) from logs, chat or missed reminders | 0003 part 1 forbids confirmed diagnoses; screens perform poorly in real settings [O26]; labelling harms | C |
+| Infer or hint at a diagnosis (ADHD, autism, ARFID, dementia, depression) from logs, missed reminders or app use | Screens perform poorly in real settings [O26]; labelling harms. **Note (review):** 0003 part 1 allows naming possible causes from *reported symptoms* with tests and "see a doctor". This row is narrower: no inference from *behaviour logs*. Reported symptoms still get the 0003 part 1–2 answer. Needs Daniel's confirmation (open question 12) | C |
 | Run in-app screens for autism or ADHD | Weak real-world validity [O26]; no benefit to the adaptations, which anyone can switch on | C |
 | Hard-code behaviour by diagnosis (e.g. "autism → no reminders") | Same label, opposite needs (mood [M1]; ADHD [H8]); severity matters more than label [O19] | A/C |
 | Switch a need on, or off, silently | Preference accommodation and control matter [O20], [O24]; GDPR transparency | A/C |
 | Let any need loosen a safety rule (alerts, floors, numbers-off, red flags) | 0003 parts 2, 4, 5, 7 | — |
-| Push new foods, "food exposure" or "challenge foods" on someone with narrow eating | ARFID treatment is clinician-supported exposure [O6]; pushing can shrink intake | C |
+| Push new foods, "food exposure" or "challenge foods" on someone with narrow eating | ARFID treatment is clinician-delivered exposure CBT [O32], [O33]; pushing can shrink intake | C |
 | Treat narrow eating with low weight, or weight loss in cognitive decline, as progress | Safety signal (0003 parts 4.4, 5) | C |
 | Promise weight loss will fix pain | Pain relief did not track kilos lost; exercise alone matched weight loss plus exercise in knee OA [O9, O10] | A/B |
-| Raise activity targets for people reporting crashes after effort | Graded exercise is contested in ME/CFS [O12]; pacing helps [O11] | A/C |
+| Raise activity targets on Nouri's initiative for people reporting crashes after effort | Graded exercise is contested in ME/CFS [O12]; Nouri cannot monitor post-exertional crashes. Note: [O11] found pacing worked best *with* graded build-up, so this is caution, not a trial finding | C |
 | Deliver sleep-restriction therapy or sleep medicine advice | Clinician-guided component [O13]; 0003 part 3 | A |
 | Send reminders in the sleep window, or repeat a reminder after a meal is logged | 0012 quiet hours; memory support [O17] | C |
-| Profile people with trait tests (impulsivity, executive function) to set their plan | Weak prediction [O21], [O22]; burden | B/C |
+| Profile people with trait tests (impulsivity, executive function) to set their plan | Weak prediction [O21], [O22]; burden | C |
 | Show conditions or needs in notifications, or share them with household members by default | 0003 part 6; 0012 §5 | — |
 | Use "food addiction / detox / abstinence" framing | gaps [G54]; BED overlap | C |
 | Exploit a disclosed vulnerability to raise engagement (e.g. more prompts for ADHD to boost opens) | AI Act Art. 5 (05 S8); 05 charter | — |
@@ -226,11 +231,13 @@ All **C** (design inference), unless stated. Where the ADHD or mood file already
 4. **Pattern-based offers.** Should Nouri offer needs from patterns at all, or only on request? Offers help people who do not know the option exists; they also feel like being watched (03 S11 ethics).
 5. **Pain medicines and weight** (opioids, gabapentin, pregabalin, steroids): not researched. Needed before "pain" shortcuts ship.
 6. **ME/CFS guidance:** the NICE 2021 position against graded exercise was not opened. Check before shipping "pace, don't push" wording.
-7. **Dysphagia red flag:** needs a guideline source (e.g. ESPEN geriatrics or ESSD) before it becomes a level-2 rule.
+7. ~~**Dysphagia red flag:** needs a guideline source.~~ **Answered in review:** already a red flag in area 05 (NICE NG12 [R41], ACG [R24]). No new rule needed; only make sure the free-text phrases ("food goes down the wrong way", "I choke when I eat") reach it (0005 part 1).
 8. **Carer involvement for cognitive decline:** household (0014) has no consent model for a carer acting for someone with fading capacity. Legal advice needed before any such feature.
 9. **Autistic communication style** (literal, concrete chat): no evidence opened. Worth a co-design check with an autistic user if one is in the group.
 10. **GDPR points** (C-184/20, Art. 22, Art. 7(3)) were not opened at source; area 09 already notes EUR-Lex was blocked. Verify before any publication.
 11. **Measuring the model.** With about 5 users, Nouri can only see large effects (0012, Liao 2016). Track per need: kept on after 30 days, switched off, and a 1–5 "this helps" rating.
+12. **No inference from behaviour logs (added in review).** 0003 part 1 lets Nouri name possible causes from *reported symptoms*. This file proposes a narrower rule: never infer a mental-health, neurodevelopmental or cognitive condition from logs, gaps or missed reminders. Reported symptoms still get the normal 0003 answer (possible causes, tests, see a doctor). Confirm this exception?
+13. **ME/CFS build-up (added in review).** Pacing trials favoured a gradual build-up [O11]. Should "pace, don't push" allow a person-set, very slow build-up with an easy "too much" button, or stay at "no step-ups"? Check NICE NG206 first.
 
 ---
 
@@ -242,24 +249,28 @@ All **C** (design inference), unless stated. Where the ADHD or mood file already
 | ARFID screen positive in 26% of UK/US adults | [O3] (abstract) | verified (screen rate, not diagnosis) |
 | Paediatric ARFID has high anxiety, autism and nutrient-deficiency rates | [O2] (abstract) | verified (low certainty) |
 | ARFID-like eating is common in IBD and GI disorders | [O7], [O8] (abstracts) | verified (wide ranges) |
-| ARFID treatment is gradual exposure with clinical support | [O6] (abstract, narrative) | secondary |
+| ARFID treatment is gradual exposure with clinical support (CBT-AR) | [O32], [O33] (abstracts; small, partly uncontrolled) | verified (low certainty). [O6] is a rodent review and only supports the "prior medical condition" figure, secondary |
 | SCOFF misses ARFID | inference from SCOFF content | unresearched |
 | Autistic traits are raised in anorexia | [O4] (abstract) | verified |
 | Weight loss eases MSK pain a little, not in proportion to kilos lost | [O9], [O10] (abstracts) | verified (low credibility) |
 | In knee OA, weight loss + exercise ≈ exercise alone for pain | [O10] (abstract) | verified |
-| Pacing reduces fatigue in ME/CFS | [O11] (abstract) | verified (small trials) |
+| Pacing reduces fatigue in ME/CFS | [O11] (abstract) | verified (small trials; effect larger with graded build-up) |
+| "No step-ups" protects people with ME/CFS | none | unresearched (design caution, C) |
 | Graded exercise in ME/CFS is contested; NICE advises against | [O12] (abstract); NICE 2021 not opened | verified (Cochrane status); NICE unverified |
 | Sleep restriction and stimulus control are the active CBT-I parts | [O13] (abstract) | verified |
 | Digital CBT-I improves quality of life about as well as face-to-face | [O14] (abstract) | verified (high heterogeneity) |
 | Sleep extension cuts intake by ~270 kcal/day in short sleepers | [O15] (abstract) | verified (one RCT, 2 weeks) |
 | Dysphagia is common in dementia (~72%) | [O16] (abstract) | verified (very wide CI) |
+| Dysphagia is a "see a doctor" red flag | area 05 [R41], [R24] | secondary (existing file) |
+| Transdiagnostic therapy works across anxiety and depression | [O34] (abstract) | verified (vs disorder-specific: preliminary, 4 comparisons) |
+| Lack of personalisation is an engagement barrier in mental-health apps | [O35] (abstract) | verified (mixed-methods review) |
 | Electronic reminders support everyday function after brain injury | [O18] (abstract) | verified (practice-guideline level) |
 | Dementia reminder tools need autonomy and personalisation | [O17] (abstract) | verified (qualitative synthesis) |
 | Severity, not label, moderated guided vs unguided iCBT benefit | [O19] (abstract) | verified (depression only) |
-| Executive function weakly predicts weight loss | [O21] (abstract) | verified (one cohort) |
+| Executive function weakly predicts weight loss | [O21] (abstract) | verified (one cohort; grade C) |
 | Self-reported food impulsivity does not predict bariatric outcome | [O22] (abstract) | verified (surgery only) |
 | Self-report autism screens perform poorly in real referrals | [O25], [O26] (abstracts) | verified (one clinical sample) |
-| Self-diagnosis of ADHD/autism is rising | [O27], [O28] (abstracts) | verified (survey of 93 psychologists; integrative review) |
+| Clinicians perceive more self-diagnosis of ADHD/autism | [O27], [O28] (abstracts) | verified as a perception (survey of 93 psychologists; conceptual review). Actual rates not measured |
 | Accommodating preferences reduces drop-out and improves outcome | [O20] (abstract) | verified (psychotherapy, not apps) |
 | Simple JITAI rules with user input work best | [O23] (abstract) | verified (weak studies) |
 | Explanations give users a sense of control | [O24] (abstract) | verified (one design study, 77% drop-out) |
@@ -283,7 +294,7 @@ All **C** (design inference), unless stated. Where the ADHD or mood file already
 - [O3] Brownlow G, et al. The prevalence and burden of ARFID symptoms in the adult general population of the UK and USA. Int J Eat Disord 2026;59(2):362–370. PMID 41159250. doi:10.1002/eat.24588
 - [O4] Inal-Kaleli I, et al. Autistic traits and ASD symptoms in anorexia nervosa: a systematic review and meta-analysis. Int J Eat Disord 2025;58(1):66–90. PMID 39530423. doi:10.1002/eat.24307
 - [O5] Davey E, et al. Low intensity psychological interventions for the treatment of feeding and eating disorders: a systematic review and meta-analysis. J Eat Disord 2023;11(1):56. PMID 37016447. doi:10.1186/s40337-023-00775-2
-- [O6] Parent MB, et al. Systematic review of pharmacological treatments that reduce conditioned taste aversions in rodents: a potential animal model of pediatric feeding disorder and ARFID. Appetite 2024;194:107172. PMID 38135183. doi:10.1016/j.appet.2023.107172
+- [O6] (rodent-model review; used only for the "prior medical condition" figure from its introduction) Parent MB, et al. Systematic review of pharmacological treatments that reduce conditioned taste aversions in rodents: a potential animal model of pediatric feeding disorder and ARFID. Appetite 2024;194:107172. PMID 38135183. doi:10.1016/j.appet.2023.107172
 - [O7] Caruso A, et al. Prevalence and clinical correlates of ARFID among patients with inflammatory bowel disease: a systematic review. J Clin Psychol Med Settings 2026;33(4):688–697. PMID 42321472. doi:10.1007/s10880-026-10155-y
 - [O8] Peters JE, et al. Prevalence of disordered eating in adults with gastrointestinal disorders: a systematic review. Neurogastroenterol Motil 2022;34(8):e14278. PMID 34618988. doi:10.1111/nmo.14278
 - [O9] Cooper L, et al. Weight loss interventions for adults with overweight/obesity and chronic musculoskeletal pain: a mixed methods systematic review. Obes Rev 2018;19(7):989–1007. PMID 29781096. doi:10.1111/obr.12686
@@ -310,4 +321,38 @@ All **C** (design inference), unless stated. Where the ADHD or mood file already
 - [O30] Ban KF, et al. Examining measurement invariance of appetitive trait and ARFID symptom measures by food security status. Appetite 2024;197:107304. PMID 38467192. doi:10.1016/j.appet.2024.107304
 - [O31] Ciciulla D, et al. Systematic review of the incidence and/or prevalence of eating disorders in individuals with food allergies. J Allergy Clin Immunol Pract 2023;11(7):2196–2207. PMID 37088367. doi:10.1016/j.jaip.2023.04.010
 
+- [O32] Kambanis PE, et al. Early response and end-of-treatment outcomes in cognitive-behavioral therapy for avoidant/restrictive food intake disorder. Int J Eat Disord 2026 (Nov 19, online). PMID 43058413. doi:10.1002/eat.70270 (added in review)
+- [O33] Burton Murray H, et al. Development of a brief cognitive-behavioral treatment for ARFID in the context of disorders of gut-brain interaction: initial feasibility, acceptability, and clinical outcomes. Int J Eat Disord 2023. PMID 36550697. doi:10.1002/eat.23874 (added in review)
+- [O34] Newby JM, et al. Systematic review and meta-analysis of transdiagnostic psychological treatments for anxiety and depressive disorders in adulthood. Clin Psychol Rev 2015;40:91–110. PMID 26094079. doi:10.1016/j.cpr.2015.06.002 (added in review)
+- [O35] Borghouts J, et al. Barriers to and facilitators of user engagement with digital mental health interventions: systematic review. J Med Internet Res 2021;23(3):e24387. PMID 33759801. doi:10.2196/24387 (added in review)
+
 **Not opened (unverified):** NICE NG206 (2021) ME/CFS guideline; CJEU judgment C-184/20 (OT v Vyriausioji tarnybinės etikos komisija, 1 August 2022); GDPR Art. 7(3) and Art. 22 text; ESPEN/ESSD dysphagia guidance.
+
+---
+
+## Review (independent check, 16 December 2026)
+
+**Method.** All 31 cited PMIDs were re-opened as PubMed abstracts (no full texts). Each claim was checked against its abstract and grade. 0003 parts 1–7, research README and area 05 were re-read for safety conflicts. Four new sources were added ([O32]–[O35]). Nothing personal was sent to any outside service.
+
+**Verdict: sound, with corrections. Usable after the fixes below.** All 31 PMIDs exist and match their titles, authors and journals. Most numbers match the abstracts exactly. The needs-not-labels model is well argued, and its safety layer is correct in direction.
+
+**What was wrong, and is now fixed in place.**
+1. **[O6] was misused.** It is a review of rodent drug studies (conditioned taste aversion). It was the only source for "ARFID treatment is gradual exposure". Replaced by CBT-AR evidence [O32], [O33] (C). [O6] now supports only the "prior medical condition" figure, marked secondary.
+2. **[O11] was read one-sidedly.** The pacing meta-analysis found the *largest* benefit when programmes encouraged a graded increase of activity. Cochrane [O12] rates exercise as probably helpful short term (moderate certainty), harms uncertain. So "never push activity up" is a cautious design choice (C), not a trial finding. Wording, grades and the B6 row changed; open question 13 added.
+3. **Dysphagia was already covered.** Area 05 lists it as a red flag (NICE NG12 [R41], ACG [R24]); research README item 24 too. Open question 7 is answered.
+4. **0003 part 1 was misquoted.** It does not forbid hinting at a condition; it allows possible causes with tests and "see a doctor". The file's "never infer a diagnosis" rule is now scoped to *behaviour logs*. Reported symptoms (memory problems, confusion) still get the normal 0003 answer. Open question 12 asks Daniel to confirm this exception.
+5. **Grades.** [O21] is one prospective cohort: B → C. [O27]/[O28] show clinicians' *perceptions* of more self-diagnosis, not measured rates. [O19] "only when PHQ-9 > 9" softened to match the abstract. [O13] has a published correction (not opened).
+
+**Safety gaps closed (0003).**
+- Added: no need ("keep my safe foods", "appetite changed", "low energy") can change the 4.4 alerts, the 4.2 floors or the GLIM weight-loss flag. A narrowing diet with falling intake or weight goes to the 4.4 check-in first, never to a "keep my safe foods" offer. Restriction can look like "safe foods" ([O4]: raised autistic traits in anorexia).
+- Added: pattern-based "rough days" offers never replace the mental-health red flags proposed in the mood file.
+- Checked and consistent: needs only make Nouri more protective; ED gate overrides JITAI and food-widening; numbers-off forced by 0003 4.1/4.3 is untouched; clinician overrides (0003 part 7, 1b) are respected (now explicit for activity build-up).
+
+**Important evidence added.**
+- [O32], [O33]: CBT-AR, the real ARFID treatment base (small, C).
+- [O34]: transdiagnostic therapy works across anxiety and depression and matched disorder-specific therapy in 4 comparisons (A vs control; C vs disorder-specific). Supports one shared need set over per-label modes.
+- [O35]: lack of personalisation is a common barrier and a sense of control a facilitator in digital mental-health apps (C).
+
+**Still unverified or open.** NICE NG206 (ME/CFS), CJEU C-184/20, GDPR Art. 7(3) and Art. 22 wording (not on PubMed; not opened). Pain medicines and weight (open question 5). Literal chat style for autistic users (no evidence). All table B5 feature changes stay C design choices. The 14-need list size and 7-day state expiry are untested.
+
+**Overlap with existing research.** No redundant re-research found. The "Already covered" table correctly cites 05 S9, gaps S1/S5/P5, 0012, 0003 and the sibling files. One miss: area 05's dysphagia red flag (now cited).
