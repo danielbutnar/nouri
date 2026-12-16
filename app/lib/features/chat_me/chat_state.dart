@@ -10,6 +10,7 @@ import '../../data/demo_mode.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
+import '../ai/release.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/log_feedback.dart';
 import '../today_log/today_log_state.dart';
@@ -20,7 +21,12 @@ import '../today_log/water_state.dart';
 /// fixed rules on free Romanian and English text, and 0005's release gate
 /// before the box is offered to the family). Until then the family chat
 /// keeps its fixed, safe content and the "Call 112" line.
-final chatTypingProvider = Provider<bool>((ref) => ref.watch(demoContentProvider));
+///
+/// Phase 4 (docs/safety/red-flags.md): typed words are now checked by fixed
+/// rules first. The box reaches the family only while [typedChatReleased]
+/// is on, which is set only once the 0005 release gate passes; the Pages
+/// deploy runs the gate again before every build.
+final chatTypingProvider = Provider<bool>((ref) => ref.watch(demoContentProvider) || typedChatReleased);
 
 /// Answers to "bread with the soup?".
 enum BreadAnswer {
@@ -95,6 +101,9 @@ abstract final class ChatCopy {
       'To log food, use Add on Today. If you feel unwell or unsafe, call 112 with '
       'the line at the top. It is always there.';
   static const typingFooter = 'Typing to Nouri arrives later.';
+  static const typingNow =
+      'Tell me what you ate or drank, in Romanian or English. I\'ll show what I understood before anything is '
+      'added. If you feel unwell or unsafe, say so, or call 112 with the line at the top.';
 }
 
 /// The demo messages the composer offers, one after the other.

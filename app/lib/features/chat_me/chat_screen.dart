@@ -14,6 +14,8 @@ import '../today_log/water_copy.dart';
 import '../today_log/water_state.dart';
 import '../voice/dictation.dart';
 import '../today_log/widgets/day_parts.dart';
+import '../ai/typed_chat_state.dart';
+import '../ai/typed_chat_view.dart';
 import 'chat_state.dart';
 import 'emergency_screen.dart';
 import 'safety_state.dart';
@@ -49,8 +51,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// Sends what was typed or dictated, then clears the field.
   void _send() {
-    if (_message.text.trim().isEmpty) return;
-    ref.read(chatProvider.notifier).sendTyped(_message.text);
+    if (_message.text.trim().isEmpty || ref.read(typedChatProvider).busy) return;
+    ref.read(typedChatProvider.notifier).send(_message.text);
     ref.read(dictationHintSeenProvider.notifier).seen();
     _message.clear();
   }
@@ -64,6 +66,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(chatProvider, (_, _) => _scrollToEnd());
+    ref.listen(typedChatProvider, (_, _) => _scrollToEnd());
+    // A level-3 red flag holds the emergency screen (0003 part 2): open it.
+    ref.listen(emergencyHoldProvider, (was, holds) {
+      if (holds && was != true) context.push(Routes.emergency);
+    });
     final chat = ref.watch(chatProvider);
     final controller = ref.read(chatProvider.notifier);
     final typing = ref.watch(chatTypingProvider);
@@ -79,7 +86,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: SingleChildScrollView(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, NouriSpace.x24),
-              child: typing ? const _Conversation() : const _FixedConversation(),
+              child: !typing
+                  ? const _FixedConversation()
+                  : ref.watch(demoContentProvider)
+                  ? const _Conversation()
+                  : const _FamilyConversation(),
             ),
           ),
           if (!typing)
@@ -115,10 +126,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       _SendButton(controller: _message, onSend: _send),
                     ],
                   ),
-                  if (!chat.sentCoffee)
-                    SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
-                  else if (!chat.sentWater)
-                    SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
+                  if (ref.watch(demoContentProvider))
+                    if (!chat.sentCoffee)
+                      SuggestedMessage(text: ChatDemo.coffee, onSend: controller.sendCoffee)
+                    else if (!chat.sentWater)
+                      SuggestedMessage(text: ChatDemo.water, onSend: controller.sendWater),
                   const _RedFlagDemo(),
                 ],
               ),
@@ -151,6 +163,35 @@ class _FixedConversation extends StatelessWidget {
       ),
       const ChatBubble(ChatCopy.typingLater, from: Sender.nouri),
       const ChatBubble(ChatCopy.meanwhile, from: Sender.nouri),
+      // The lapse flow, started by the person (audit X3; gaps S2).
+      ReplyChips(replies: [('More than planned?', () => showNouriSheet(context, const LapseSheet()))]),
+    ],
+  );
+}
+
+/// The family chat with typing (phase 4): what Nouri can do, then the
+/// typed conversation. Every message is checked for red flags on the phone
+/// first (0003 part 2; 0005 release gate, docs/safety/red-flags.md).
+class _FamilyConversation extends StatelessWidget {
+  const _FamilyConversation();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: NouriSpace.x12,
+    children: [
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 300),
+          child: Text(
+            'Nouri asks short questions. Every number comes from your meal cards, never from the AI.',
+            textAlign: TextAlign.center,
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          ),
+        ),
+      ),
+      const ChatBubble(ChatCopy.typingNow, from: Sender.nouri),
+      const TypedChatTurns(),
       // The lapse flow, started by the person (audit X3; gaps S2).
       ReplyChips(replies: [('More than planned?', () => showNouriSheet(context, const LapseSheet()))]),
     ],
@@ -304,10 +345,8 @@ class _Conversation extends ConsumerWidget {
           const ChatBubble(ChatDemo.water, from: Sender.you),
           ChatBubble(chatWaterReply(fluid, waterMl, waterSize), from: Sender.nouri),
         ],
-        for (final text in chat.typed) ...[
-          ChatBubble(text, from: Sender.you),
-          const ChatBubble(ChatDemo.typedReply, from: Sender.nouri),
-        ],
+        // Typed and dictated messages: red flags first, then reading (phase 4).
+        const TypedChatTurns(),
         // The lapse flow, started by the person (audit X3; gaps S2).
         ReplyChips(replies: [('More than planned?', () => showNouriSheet(context, const LapseSheet()))]),
       ],

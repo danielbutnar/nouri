@@ -6,6 +6,7 @@
 // All of it is stored on the device, so a reload cannot skip the emergency
 // screen: while the hold is on, the router opens the emergency screen
 // whatever the address says, until "I'm safe now".
+import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -143,10 +144,22 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
 final emergencyHoldProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.hold)));
 
 /// The rule whose screen shows: the latest emergency's, else chest pain.
+/// Rules from the engine's red-flag list (phase 4) get their own words.
 final redFlagStopProvider = Provider<RedFlagStop>((ref) {
   final events = ref.watch(safetyProvider.select((s) => s.events));
-  return events.isEmpty ? chestPainStop : redFlagStops[events.last.rule] ?? chestPainStop;
+  if (events.isEmpty) return chestPainStop;
+  final last = events.last;
+  return redFlagStops[last.rule] ?? stopForRule(last.rule, message: last.message);
 });
+
+/// The emergency screen's words for an engine red-flag rule (0003 parts 2
+/// and 2.1: each rule its own headline and steps). [message] is what the
+/// person wrote, kept with the time on this phone only.
+RedFlagStop stopForRule(String ruleId, {required String message}) {
+  final rule = redFlagRules[ruleId];
+  if (rule == null) return RedFlagStop(id: chestPainStop.id, message: message, headline: chestPainStop.headline, steps: chestPainStop.steps);
+  return RedFlagStop(id: rule.id, message: message, headline: rule.headlineEn, steps: rule.stepsEn);
+}
 
 /// The note the person can send the household's other adult after an
 /// emergency, in their own message app (audit S2: Nouri never says a note
