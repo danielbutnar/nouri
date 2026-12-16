@@ -17,7 +17,7 @@ Decisions are taken top to bottom, because each one depends on the ones above it
 | [0003](0003-safety-boundary.md) | Safety and regulation boundary | 0002, research area 09 | Accepted |
 | [0004](0004-knowledge-format.md) | Knowledge format: sourced YAML in the repo, CI-checked, bundled per build | 0002 | Accepted |
 | [0005](0005-engine.md) | Engine: rule engine + language model (hybrid) | 0001, 0004 | In progress (part 1 accepted) |
-| [0006](0006-food-data.md) | Food composition and product data sources | 0002 | Proposed |
+| [0006](0006-food-data.md) | Food data: CIQUAL + USDA gaps (in app), Open Food Facts live | 0002 | Accepted |
 | [0007](0007-medicine-data.md) | Medicine identity data (INN / ATC / brand names by country) | 0002 | Proposed |
 | [0008](0008-recipes.md) | Where recipes come from | 0002, 0006 | Proposed |
 | [0009](0009-storage-sync.md) | Storage, accounts and sync: local-first + Firebase | 0001, 0003 | Accepted |
