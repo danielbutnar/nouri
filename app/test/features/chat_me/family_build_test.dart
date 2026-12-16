@@ -265,4 +265,18 @@ void main() {
     await _open(tester, Routes.today);
     expect(find.byType(TodayScreen), findsOneWidget);
   });
+
+  group('goldens at 390 x 844', () {
+    for (final (name, location) in [
+      ('family_chat', Routes.chat),
+      ('family_household', Routes.household),
+      ('family_safe', Routes.safe),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _open(tester, location);
+        await precacheImages(tester);
+        await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
+      }, tags: ['golden']);
+    }
+  });
 }

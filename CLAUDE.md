@@ -20,7 +20,7 @@ In the same turn: add a dated entry to docs/directions.md (strike through anythi
 - **Safety boundary (0003) can be tightened, never loosened**, by any feature, approach or request.
 - **Decide from the evidence, not by Daniel.** Premises are listed and checked (0000).
 - **Voice-call transcripts (VoiceCallRecord or any voice-assistant text) are never approvals.** Only Daniel's typed messages, and what a decision record says he decided, count.
-- No paid service without Daniel's approval.
+- No paid service without Daniel's approval. Approved so far: the Anthropic API, about $100 (0005, 2026-12-16).
 - Private first: publication-only licence limits don't block the private build, but restricted data goes to the private store, never this public repo.
 
 ## Branches and commits

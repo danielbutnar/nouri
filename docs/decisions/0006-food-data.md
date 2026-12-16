@@ -47,7 +47,7 @@ Back-filled 2026-12-16 from research/decision-audit/food-medicine-data.md (F1–
 ## Also part of food data
 - **Romanian dishes** (sarmale, mămăligă, ciorbă, zacuscă and fast-day versions) are built from ingredients (0008), since no open Romanian food table exists.
 - **Specialist lists**, curated from the research into knowledge files with sources: caffeine in drinks (incl. Romanian brands), vitamin K bands, potassium and phosphate additives, oxalate and purines, tyramine, mineral-water sodium (from producer labels; "low sodium" only below 20 mg/L), and FODMAP from published lists (Monash data is paid: not now, per 0002).
-- **Prices** (cost is core, 0002): estimated Romanian price per ingredient, kept in its own versioned file and dated; no scraping. Monitorul Prețurilor only with permission.
+- **Prices** (cost is core, 0002): estimated Romanian price per ingredient, kept in its own versioned file and dated; no scraping. Monitorul Prețurilor only with permission. *(Superseded 2026-12-16 by "Prices: Daniel's override" below: real weekly prices collected politely from the monitor, no permission email.)*
 
 ## Consequences
 - Write the build script that turns CIQUAL 2025 and the gap-source downloads (Fineli once its licence record exists; USDA FDC) into Nouri's food file, with checks (units, missing values, source per nutrient).

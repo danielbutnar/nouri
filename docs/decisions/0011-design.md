@@ -64,7 +64,7 @@ Full synthesis, with evidence and trade-offs: **[research/design/README.md](../.
 | Pantry, household and planning screens | research/planning, research/household (running) | unresearched |
 
 ## Decision
-Pending.
+~~Pending.~~ Decided: see the next section.
 
 ## Decision (Daniel, 2026-12-16)
 
