@@ -120,12 +120,7 @@ void main() {
     container
         .read(todayProvider.notifier)
         .logLunch(
-          LoggedMeal(
-            dishId: breakfast.dishId,
-            name: breakfast.name,
-            portion: breakfast.portion,
-            time: '13:00',
-          ),
+          LoggedMeal(dishId: breakfast.dishId, name: breakfast.name, portion: breakfast.portion, time: '13:00'),
         );
     await settle(container);
     expect(device.cancelled, contains(dinner16));
