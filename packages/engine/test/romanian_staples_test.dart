@@ -22,6 +22,10 @@ const _staples = {
   'cabbage-with-rice': 'Jewish Cookery', // varză cu orez (1874)
 };
 
+/// Staples whose salt is only a floor (`salt_floor` stand-ins): sides, never
+/// a main meal (0003: an unknown amount is never under a limit).
+const _saltFloorSides = {'sarma-sour-cabbage-rolls', 'bean-ciorba-with-smoked-ribs', 'potato-ciorba-with-smoked-ribs'};
+
 /// Staples that fit a fast day (strict or oil).
 const _fastStaples = {'corn-polenta', 'fasole-batuta', 'cabbage-with-rice'};
 
@@ -53,11 +57,15 @@ void main() {
   bool isDinner(String id) => library.plannerRecipe(id).meals.contains(MealSlot.dinner);
   String fast(String id) => raw[id]!['fast'] as String;
 
-  test('8 Romanian staples are in the public set (1 before batch r), each planned as a dinner', () {
+  test('8 Romanian staples are in the public set (1 before batch r); 5 are planned as a dinner', () {
     expect(_staples.length, 8);
     for (final id in _staples.keys) {
       expect(raw, contains(id), reason: id);
-      expect(isDinner(id), isTrue, reason: '$id must be planned as a dinner');
+      // Completeness critic (2026-12-17): a salt floor is never taken as the
+      // value under the main-meal limit, so the three whose salt is only a
+      // floor (sour cabbage brine, smoked ribs) are sides until a reviewed
+      // upper bound exists.
+      expect(isDinner(id), !_saltFloorSides.contains(id), reason: '$id planned as a dinner?');
       expect((raw[id]!['source'] as Map)['name'], contains(_staples[id]), reason: id);
     }
     expect(_staples.keys.where((id) => !_batchR.contains(id)), ['corn-polenta']);
@@ -113,11 +121,16 @@ void main() {
     }
   });
 
-  test('every batch r main meal passes the main-meal limits (250 kcal or more, 3 g salt or less)', () {
-    for (final id in _batchR) {
+  test('every batch r main meal passes the main-meal limits (250 kcal or more, 3 g salt or less, shown)', () {
+    for (final id in _batchR.difference(_saltFloorSides)) {
       final per = library.perServing(id);
       expect(per['energy_kcal']!.amount, greaterThanOrEqualTo(250), reason: id);
       expect(per['salt_g']!.amount, lessThanOrEqualTo(3), reason: id);
+      expect(library.saltAllows(id), isTrue, reason: id);
+    }
+    for (final id in _saltFloorSides) {
+      expect(library.saltAllows(id), isFalse, reason: id);
+      expect((raw[id]!['meals'] as List), ['side'], reason: id);
     }
   });
 

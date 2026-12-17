@@ -16,6 +16,9 @@ import 'log_feedback.dart';
 
 /// The slot of today's main meal: dinner, or lunch when the person chose
 /// "Main meal at lunch" on real data (0013 Q2). The demo plans dinner.
+/// Behaviour evidence: none of its own; following the person's main-meal
+/// slot is 0013 Q2's decision, and a free day is not a failure (0013 Q3,
+/// research/planning/03).
 final mainSlotProvider = Provider<MealSlot>((ref) {
   if (ref.watch(repositoryProvider).library == null) return MealSlot.dinner;
   return ref.watch(planMealsProvider.select((m) => m.mainAtLunch)) ? MealSlot.lunch : MealSlot.dinner;

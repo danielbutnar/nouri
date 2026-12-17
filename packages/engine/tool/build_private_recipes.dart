@@ -13,8 +13,9 @@
 /// permissive recipe (those belong in `knowledge/recipes/open/`).
 ///
 /// The public build's main-meal rules apply here too (phase 3, "Meal
-/// rules"): a recipe tagged dinner or lunch with under 250 kcal or more than
-/// 3 g salt a serving is retagged as a side in the pack (never planned as a
+/// rules"): a recipe tagged dinner or lunch with under 250 kcal, more than
+/// 3 g salt a serving, or a salt floor that cannot be shown under 3 g
+/// ([mainMealSaltRefusal]) is retagged as a side in the pack (never planned as a
 /// main meal), with the reason added to its `source.changes`, and each one is
 /// reported. The private store's files are not changed.
 library;
@@ -80,7 +81,8 @@ int buildPrivatePack({required String repo, required String source, required Str
 }
 
 /// Applies the public build's main-meal limits ([launchSetErrors]: at least
-/// [mainMealMinKcal] kcal and at most [mainMealMaxSalt] g salt a serving) to
+/// [mainMealMinKcal] kcal and at most [mainMealMaxSalt] g salt a serving,
+/// shown by [mainMealSaltRefusal]) to
 /// the share-alike recipes in [files], in memory: a recipe tagged dinner or
 /// lunch that breaks one loses those tags and becomes a side, and its
 /// `source.changes` says why. Returns one report line per retagged recipe.
@@ -94,11 +96,10 @@ List<String> retagMainMeals(List<RecipeFile> files, FoodTable table) {
     if (mains.isEmpty) continue;
     final per = nutrientsPerServing(recipe, table);
     final energy = per['energy_kcal']?.amount;
-    final salt = per['salt_g']?.amount;
+    final salt = mainMealSaltRefusal(recipe, table);
     final reasons = [
       if (energy != null && energy < mainMealMinKcal) '${energy.round()} kcal a serving, under $mainMealMinKcal',
-      if (salt != null && salt > mainMealMaxSalt)
-        '${salt.toStringAsFixed(1)} g salt a serving, above $mainMealMaxSalt g',
+      ?salt,
     ];
     if (reasons.isEmpty) continue;
     final meals = [

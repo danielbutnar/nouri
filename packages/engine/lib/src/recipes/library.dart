@@ -311,24 +311,21 @@ class RecipeLibrary {
     return rules.medicine?.call(r, date) ?? true;
   }
 
-  /// Whether one serving of [id] is within [mainMealMaxSalt] g of salt. A
-  /// floor (a line without a salt value, or a `salt_floor` stand-in) above
-  /// the limit is surely above it and is refused; a floor below it cannot be
-  /// told apart and is allowed (the recipe screen shows it as a floor).
+  /// Whether one serving of [id] is shown to be within [mainMealMaxSalt] g
+  /// of salt ([mainMealSaltRefusal]). A floor (a line without a salt value,
+  /// a `salt_floor` stand-in, a discarded line) is never taken as the value:
+  /// the most the serving can hold ([saltUpperBound]) must be under the
+  /// limit, and a floor without an upper bound is refused (0003: an unknown
+  /// amount cannot be shown to be under a limit).
   ///
   /// With [overrides] (one person's own values, 0006 point 1) the stricter
   /// of the two decides: the dish must pass on the food tables and on the
   /// person's values, so their value can tighten the limit, never loosen it
   /// (0003).
   bool saltAllows(String id, {Map<int, Map<String, double>> overrides = const {}}) {
-    bool within(Map<String, ServingNutrient> per) {
-      final salt = per['salt_g']?.amount;
-      return salt == null || salt <= mainMealMaxSalt;
-    }
-
-    if (!within(perServing(id))) return false;
+    if (mainMealSaltRefusal(_recipe(id), foods) != null) return false;
     final own = ownValuesFor(id, overrides);
-    return own.isEmpty || within(perServing(id, overrides: own));
+    return own.isEmpty || mainMealSaltRefusal(_recipe(id), foods, overrides: own) == null;
   }
 
   /// Pregnancy-safe: hand-set and checked against the computed hazards
@@ -619,6 +616,10 @@ LibraryPlanRun startLibraryPlan(
     }
     cookingDays = cooking;
   }
+  // A day's intake only when breakfast, lunch and dinner are all planned;
+  // the app plans one main meal (and breakfasts when added), so the person's
+  // own meals fill the day.
+  final wholeDay = meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner});
   final run = PlannerRun(
     PlannerInput(
       days: length,
@@ -626,9 +627,7 @@ LibraryPlanRun startLibraryPlan(
       meals: meals,
       cookingSessionsPerWeek: cookingSessionsPerWeek,
       cookingDays: cookingDays,
-      // A day's intake only when breakfast, lunch and dinner are all planned;
-      // the app plans dinner only, so the person's own meals fill the day.
-      wholeDay: meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner}),
+      wholeDay: wholeDay,
       recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id, prices: prices, store: store)],
       eaters: [
         EaterRules(
@@ -637,6 +636,15 @@ LibraryPlanRun startLibraryPlan(
           allergens: {for (final a in rules.allAllergens) a.name},
           fastDays: {for (var d = 0; d < length; d++) d: ?rules.fastFor(addDays(start, d))},
           minQuarters: 4,
+          // [PlanDay] and [Meal] carry no portion, and the recipe, Today and
+          // Shop show and buy the standard serving (Shop: the household's
+          // [potQuarters]). So outside a whole day the planner keeps every
+          // portion at 4/4 and never chooses a dish for a portion nobody
+          // sees (completeness critic, 2026-12-17). No `mainMealEnergy` is
+          // passed either. A whole day may raise portions toward the 0003
+          // floor; whole days are not offered in the app (0013 Q2), and
+          // their portions must reach [PlanDay] before they are.
+          maxQuarters: wholeDay ? 6 : 4,
           dailyEnergyFloor: dailyEnergyFloor,
           extra: (r, day, slot) => fits(r.id, slot, day),
         ),
@@ -693,8 +701,10 @@ LibraryPlanRun startLibraryPlan(
 /// 6), at least a quarter: what the shopping list buys for (0013 Q1).
 List<int> potQuarters(Iterable<Member> members) => [for (final m in members) (m.portions * 4).round().clamp(1, 40)];
 
-/// The cookings to shop for now: the main meals of the plan's fixed days,
-/// each for the whole pot. Ids missing from [library] add nothing.
+/// The cookings to shop for now: every planned meal of the plan's fixed
+/// days (the main meal, and the breakfasts when the person added them; free
+/// slots plan nothing), each for the whole pot. Ids missing from [library]
+/// add nothing.
 List<PlannedCooking> fixedDayCookings(List<PlanDay> days, RecipeLibrary library, List<int> quarters) => [
   for (final day in days.take(fixedDays))
     for (final meal in day.meals)

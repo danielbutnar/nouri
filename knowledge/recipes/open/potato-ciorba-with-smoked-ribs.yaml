@@ -16,11 +16,12 @@ source:
     - "Smoked ribs counted as raw pork ribs (CIQUAL has no smoked ribs): the cure's salt is not counted, so salt is shown as a floor."
     - "Lovage counted as parsley (CIQUAL has no lovage)."
     - "The kefir or Greek yogurt the source serves it with (1 kg) is an optional line, not in the numbers."
+    - "Tagged as a side, not a main meal (2026-12-17): the cure salt of the smoked ribs is not counted, because CIQUAL has no smoked ribs, so its salt a serving is only a floor and cannot be shown to be under the 3 g main-meal limit (0003: an unknown amount is never taken as under a limit). It stays in Nouri for when a reviewed upper bound for that salt exists."
 quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-27 as a lighter take on the traditional Romanian ciorbă (fat skimmed off); names no outside source. No ratings."}
 servings: 14
 minutes: 120
 level: weekend
-meals: [dinner, lunch]
+meals: [side]
 fast: none
 pregnancy_safe: true
 equipment: [pot]

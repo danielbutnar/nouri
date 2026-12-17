@@ -16,11 +16,12 @@ source:
     - "The bread the source serves it with is a line of the recipe (50 g a serving), so the numbers and the shopping list include it."
     - "The smoked meat (\"optional\", 200 g) is an optional line, not in the numbers; the book's \"vegan\" badge on this page is not used (the dish has meat)."
     - "Mixed pork and beef mince counted as raw pork shoulder, unseasoned (CIQUAL has no mixed mince). Sour cabbage counted as raw white cabbage (CIQUAL has no sauerkraut): the brine's salt is not counted, so salt is shown as a floor."
+    - "Tagged as a side, not a main meal (2026-12-17): the brine salt of 1.5 kg of sour cabbage (375 g a serving) is not counted, because CIQUAL has no sauerkraut, so its salt a serving is only a floor and cannot be shown to be under the 3 g main-meal limit (0003: an unknown amount is never taken as under a limit). It stays in Nouri for when a reviewed upper bound for that salt exists."
 quality: {signal: editor-curated, note: "A traditional Serbian family dish (\"no winter passes without it\"), contributed by a member of the FOODITY community and curated by the FOODITY partners (EU Horizon project) for their 2025 recipe book. No ratings."}
 servings: 4
 minutes: 230
 level: weekend
-meals: [dinner, lunch]
+meals: [side]
 fast: none
 pregnancy_safe: true
 equipment: [pot, pan]

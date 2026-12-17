@@ -37,6 +37,10 @@ const _neverShown = {
   'garlic-celery-stir-fry', 'hamburger-patties-all-beef', 'lentejas', 'perfect-potato-salad', 'pumpkin-soup',
   'red-lentil-dahl', 'roast-aubergine-with-garlic', 'spaghetti-sauce', 'stracciatella-soup', 'tabouleh',
   'tomato-and-egg-stir-fry', 'turkish-red-lentil-soup', 'ukrainian-borscht',
+  // Sides because their salt is only a floor (`salt_floor` stand-ins: sour
+  // cabbage brine, smoked ribs), so it cannot be shown under the 3 g
+  // main-meal limit (completeness critic, 2026-12-17).
+  'sarma-sour-cabbage-rolls', 'bean-ciorba-with-smoked-ribs', 'potato-ciorba-with-smoked-ribs',
   // Snacks and sweets only (two are also sides): snacks are never planned.
   'apple-crumble', 'beer-bread', 'carrot-cake', 'hummus-with-yogurt-and-lemon', 'plesniak', 'quarkbaellchen',
   'sernik', 'turmeric-flatbread',
@@ -64,7 +68,7 @@ void main() {
     expect(noSlot, _neverShown);
     expect(library.recipes.length, 111);
     expect(_breakfastOnly.length, 11, reason: '11 breakfasts are shown once the person adds breakfasts');
-    expect(_neverShown.length, 29, reason: '29 of 111 public recipes are never shown in the app yet');
+    expect(_neverShown.length, 32, reason: '32 of 111 public recipes are never shown in the app yet');
   });
 
   test('a side dish is never planned for any slot', () {

@@ -7,6 +7,7 @@ import '../../common/format.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
+import 'plan_copy.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 
@@ -53,16 +54,16 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
         // example week is fixed.
         if (ref.watch(repositoryProvider).library != null)
           _Group(
-            label: 'Meals',
+            label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).label,
             children: [
               _StartChip(
-                label: 'Add breakfasts',
+                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).breakfasts,
                 selected: _meals.breakfasts,
                 onTap: () =>
                     setState(() => _meals = PlanMeals(breakfasts: !_meals.breakfasts, mainAtLunch: _meals.mainAtLunch)),
               ),
               _StartChip(
-                label: 'Main meal at lunch',
+                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).lunch,
                 selected: _meals.mainAtLunch,
                 onTap: () =>
                     setState(() => _meals = PlanMeals(breakfasts: _meals.breakfasts, mainAtLunch: !_meals.mainAtLunch)),
@@ -81,11 +82,7 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
         ? 'Days 1 to $fixedDays are fixed; days ${fixedDays + 1} to $_length stay drafts you can change.'
         : 'All $_length days are fixed.';
     if (ref.read(repositoryProvider).library == null) return '$dates $split';
-    final main = _meals.mainAtLunch ? 'lunch' : 'dinner';
-    final meals = _meals.breakfasts
-        ? 'Nouri plans the main meal ($main) and a breakfast each day.'
-        : 'Nouri plans the main meal ($main); breakfasts and snacks stay yours, never shown as gaps.';
-    return '$dates $split $meals';
+    return '$dates $split ${plannedMealsSummary(_meals, romanian: ref.read(romanianProvider))}';
   }
 
   void _apply(DateTime start) {

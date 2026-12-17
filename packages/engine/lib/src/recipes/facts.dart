@@ -392,8 +392,77 @@ List<String> launchSetErrors(CatalogRecipe recipe, FoodTable table) {
   final salt = per['salt_g']?.amount;
   if (salt != null && salt > mainMealMaxSalt) {
     errors.add('salt: ${salt.toStringAsFixed(2)} g a serving is above $mainMealMaxSalt g');
+  } else if (main.isNotEmpty) {
+    final reason = mainMealSaltRefusal(recipe, table);
+    if (reason != null) errors.add('meals: ${main.map((m) => m.name).join(', ')}: $reason (tag it side)');
   }
   return errors;
+}
+
+/// The most salt one serving of [recipe] can hold, in g, or null when it
+/// cannot be bounded (0003: an unknown amount is never shown to be under a
+/// limit). When every line gives a salt value this is the salt per serving.
+/// Otherwise each line that leaves salt a floor adds the most it can bring:
+/// a discarded line (drained soaking salt) all of its salt, as if none were
+/// drained; a line whose food has no salt value but a sodium value, that
+/// sodium as salt (salt = sodium × 2.5, Regulation (EU) 1169/2011 Annex I;
+/// baking powder's sodium is counted in full). A `salt_floor` stand-in
+/// (sauerkraut brine, a smoked cure) has no reviewed upper bound, so it gives
+/// null, as does a line with neither value. [overrides] are one person's own
+/// values per 100 g (0006 point 1).
+double? saltUpperBound(CatalogRecipe recipe, FoodTable table, {Map<int, Map<String, double>> overrides = const {}}) {
+  final salt = nutrientsPerServing(recipe, table, overrides: overrides)['salt_g'];
+  if (salt == null) return null;
+  var bound = salt.amount ?? 0;
+  for (final i in salt.missingFrom) {
+    final ing = recipe.ingredients[i];
+    if (ing.saltFloor) return null;
+    final values = table.nutrientsFor(
+      ing.food,
+      ing.edibleGrams / recipe.servings,
+      overrides: overrides[ing.food] ?? const {},
+    );
+    final lineSalt = values['salt_g'];
+    final sodium = values['sodium_mg'];
+    if (lineSalt != null && lineSalt.kind == NutrientValueKind.value) {
+      // Only a discarded line reaches here with a salt value: count it all.
+      bound += lineSalt.amount!;
+    } else if (sodium != null && sodium.kind == NutrientValueKind.value) {
+      bound += sodium.amount! * 2.5 / 1000;
+    } else {
+      return null;
+    }
+  }
+  return bound;
+}
+
+/// Why one serving of [recipe] cannot be planned as a main meal for its salt,
+/// or null when it can: its salt is above [mainMealMaxSalt], or only a floor
+/// is known and the most it can hold ([saltUpperBound]) is above the limit or
+/// not known. A floor below the limit is never taken as the value: a
+/// stand-in can undercount by grams (sour cabbage leaves in brine).
+String? mainMealSaltRefusal(
+  CatalogRecipe recipe,
+  FoodTable table, {
+  Map<int, Map<String, double>> overrides = const {},
+}) {
+  final salt = nutrientsPerServing(recipe, table, overrides: overrides)['salt_g'];
+  final amount = salt?.amount;
+  if (salt != null && salt.isComplete) {
+    if (amount != null && amount > mainMealMaxSalt) {
+      return '${amount.toStringAsFixed(1)} g salt a serving, above $mainMealMaxSalt g';
+    }
+    return null;
+  }
+  final bound = saltUpperBound(recipe, table, overrides: overrides);
+  final floor = amount == null ? '' : 'at least ${amount.toStringAsFixed(1)} g, ';
+  if (bound == null) {
+    return 'salt a serving not known (${floor}no upper bound), so not shown under $mainMealMaxSalt g';
+  }
+  if (bound > mainMealMaxSalt) {
+    return 'up to ${bound.toStringAsFixed(1)} g salt a serving (${floor}not shown under $mainMealMaxSalt g)';
+  }
+  return null;
 }
 
 /// Every consistency error of [recipe] against the food table, the food

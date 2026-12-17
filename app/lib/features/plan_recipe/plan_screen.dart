@@ -9,11 +9,14 @@ import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../onboarding/profile_state.dart';
+import 'plan_copy.dart';
 import 'plan_state.dart';
-import 'recipe_format.dart';
 import 'widgets/day_strip.dart';
 import 'widgets/meal_cards.dart';
 import 'widgets/shopping_card.dart';
+
+export 'plan_copy.dart'
+    show breakfastLimitNote, breakfastLimitNoteRo, planMedicinesNote, planMedicinesNoteRo, realPlanNote;
 
 /// The Plan tab: the plan's dates, a day strip and the selected day's meals.
 class PlanScreen extends ConsumerWidget {
@@ -42,23 +45,29 @@ class PlanScreen extends ConsumerWidget {
         if (ref.watch(repositoryProvider).library != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-            child: NouriNote(text: realPlanNote(ref.watch(planMealsProvider))),
+            child: NouriNote(text: realPlanNote(ref.watch(planMealsProvider), romanian: ref.watch(romanianProvider))),
           ),
         // Few breakfasts fit a fast day or a vegan pattern yet: say so,
         // rather than repeat one or leave breakfasts empty without a word.
         if (ref.watch(repositoryProvider).library != null && ref.watch(breakfastsLimitedProvider))
-          const Padding(
-            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-            child: NouriNote(key: ValueKey('plan-breakfast-limit'), text: breakfastLimitNote),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(
+              key: const ValueKey('plan-breakfast-limit'),
+              text: ref.watch(romanianProvider) ? breakfastLimitNoteRo : breakfastLimitNote,
+            ),
           ),
         // Medicines typed at setup are not yet planner rules (the 0007
         // medicine list is not in), so the plan says so to anyone who typed
         // one, instead of looking as if it had checked them (0003).
         if (ref.watch(repositoryProvider).library != null &&
             ref.watch(profileProvider.select((p) => p.medicines.isNotEmpty)))
-          const Padding(
-            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-            child: NouriNote(key: ValueKey('plan-medicines-note'), text: planMedicinesNote),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(
+              key: const ValueKey('plan-medicines-note'),
+              text: ref.watch(romanianProvider) ? planMedicinesNoteRo : planMedicinesNote,
+            ),
           ),
         // In the demo every dish is an example.
         if (ref.watch(repositoryProvider).dishes.values.any((d) => d.isExample))
@@ -79,29 +88,6 @@ class PlanScreen extends ConsumerWidget {
     );
   }
 }
-
-/// The plan's note on real data: what is planned (0013 Q2, Q3) and that no
-/// recipe has been cooked for Nouri yet.
-String realPlanNote(PlanMeals meals) {
-  final main = meals.mainAtLunch
-      ? 'Three cooking days a week, the main meal at lunch, from checked recipes of open collections; the other '
-            'days stay free.'
-      : 'Three cooking evenings a week from checked recipes of open collections; the other evenings stay free.';
-  final breakfasts = meals.breakfasts ? ' A breakfast is planned each day, as you asked.' : '';
-  return '$main$breakfasts Nobody has cooked these recipes for Nouri yet: each one says where it comes from.';
-}
-
-/// The plan's note when breakfasts are on but few of Nouri's breakfasts fit
-/// the person's rules on the plan's days ([breakfastsLimitedProvider]).
-const breakfastLimitNote =
-    "Few of Nouri's breakfasts fit your food rules on these days yet (most have egg or milk, so few suit a fast "
-    'day or a vegan pattern). Breakfasts repeat or stay yours until more are in; an empty breakfast is not a gap.';
-
-/// The plan's note for anyone who added medicines: no medicine is checked
-/// against the recipes yet.
-const planMedicinesNote =
-    'You added medicines. Nouri does not check recipes against medicines yet, so this plan does not take yours '
-    'into account. Your doctor or pharmacist can tell you about any food to watch with them.';
 
 /// "7 days · Change": opens the plan length sheet.
 class _LengthButton extends StatelessWidget {
@@ -175,6 +161,7 @@ class _DaySection extends ConsumerWidget {
             _FreeSlot(
               slot: slot,
               today: day.date == ref.watch(currentDateProvider),
+              romanian: ref.watch(romanianProvider),
               onPick: () => context.go(Routes.swap(index, slot)),
             ),
         // A breakfast with nothing that fits is never shown as a gap (0013
@@ -184,7 +171,7 @@ class _DaySection extends ConsumerWidget {
                 if (slot != MealSlot.breakfast && day.meal(slot) == null && !day.free.contains(slot)) slot,
             ]
             case final open when open.isNotEmpty)
-          _OpenSlots(slots: open),
+          _OpenSlots(slots: open, romanian: ref.watch(romanianProvider)),
         const Padding(
           padding: EdgeInsets.only(top: NouriSpace.x12),
           child: ShoppingCard(),
@@ -199,9 +186,10 @@ class _DaySection extends ConsumerWidget {
 /// it is and offers a dish for those who want to cook. The wording follows
 /// the main meal's slot: an evening for dinner, a day for lunch (0013 Q2).
 class _FreeSlot extends StatelessWidget {
-  const _FreeSlot({required this.slot, required this.today, required this.onPick});
+  const _FreeSlot({required this.slot, required this.today, required this.romanian, required this.onPick});
 
   final MealSlot slot;
+  final bool romanian;
 
   /// The free slot is today's: "tonight" (or "today") only then, never for a
   /// later day.
@@ -210,18 +198,18 @@ class _FreeSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (eyebrow, text) = freeSlotCopy(slot, today: today);
+    final copy = freeSlotCopy(slot, today: today, romanian: romanian);
     return NouriDashedCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          Eyebrow(eyebrow),
-          Text('Something easy, leftovers or eating out', style: NouriText.title),
-          Text(text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
+          Eyebrow(copy.eyebrow),
+          Text(copy.title, style: NouriText.title),
+          Text(copy.text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
           NouriButton(
-            label: 'Pick a ${slotLabel(slot).toLowerCase()}',
+            label: copy.button,
             variant: NouriButtonVariant.secondary,
             size: NouriButtonSize.small,
             onPressed: onPick,
@@ -232,48 +220,28 @@ class _FreeSlot extends StatelessWidget {
   }
 }
 
-/// The free main meal's eyebrow and line: an evening when the main meal is
-/// dinner, a day when it is lunch.
-(String, String) freeSlotCopy(MealSlot slot, {required bool today}) => slot == MealSlot.lunch
-    ? (
-        '${slotLabel(slot)} · free day',
-        'Nouri plans three cooking days a week, the main meal at lunch, so the others stay light. '
-            '${today ? 'Want to cook today?' : 'Want to cook that day?'}',
-      )
-    : (
-        '${slotLabel(slot)} · free evening',
-        'Nouri plans three cooking evenings a week, so the others stay light. '
-            '${today ? 'Want to cook tonight?' : 'Want to cook that evening?'}',
-      );
-
 /// Slots of a day that food preferences left empty (no dish Nouri knows
 /// fits): say so plainly, never show a refused dish, and offer the way to
 /// the preferences (as Today's "Dinner is still open").
 class _OpenSlots extends StatelessWidget {
-  const _OpenSlots({required this.slots});
+  const _OpenSlots({required this.slots, required this.romanian});
 
   final List<MealSlot> slots;
+  final bool romanian;
 
   @override
   Widget build(BuildContext context) {
-    final names = slots.map((s) => slotLabel(s).toLowerCase()).toList();
-    final listed = names.length == 1
-        ? names.single
-        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
-    final title = '${listed[0].toUpperCase()}${listed.substring(1)} ${names.length == 1 ? 'is' : 'are'} still open';
+    final copy = openSlotsCopy(slots, romanian: romanian);
     return NouriDashedCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          Text(title, style: NouriText.title),
-          Text(
-            "None of Nouri's dishes fit your food preferences yet. More recipes are coming.",
-            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
-          ),
+          Text(copy.title, style: NouriText.title),
+          Text(copy.text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
           NouriButton(
-            label: 'Food preferences',
+            label: copy.button,
             variant: NouriButtonVariant.secondary,
             size: NouriButtonSize.small,
             onPressed: () => context.push(Routes.food),
