@@ -4,12 +4,13 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:nouri_sync/nouri_sync.dart' show SyncOutcome;
+import 'package:nouri_sync/nouri_sync.dart' show SyncOutcome, SyncReport;
 
 import '../../../common/clipboard.dart';
 import '../../../data/storage/records.dart';
 import '../../../data/sync/sync_controller.dart';
 import '../../../design/design.dart';
+import '../../household/household_sync.dart';
 import '../../reminders/reminders_state.dart';
 import '../export/data_export.dart';
 
@@ -123,8 +124,10 @@ Future<void> deleteAllUserData(WidgetRef ref) async {
 /// (export/data_export.dart) to the phone's downloads; "Copy all as text"
 /// puts the same text on the clipboard. While sync is on, it first gets the
 /// latest from the account, so the file covers every device (phase 5 spec,
-/// "Export"). Nothing else is sent anywhere, and no success is claimed that
-/// did not happen.
+/// "Export"). Signed in to a build with a backend, it also reads the
+/// household's shared documents fresh for the file's `household` section.
+/// Nothing else is sent anywhere, and no success is claimed that did not
+/// happen.
 class ExportSheet extends ConsumerStatefulWidget {
   const ExportSheet({super.key});
 
@@ -139,10 +142,13 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   /// The pull before the export did not finish (offline or an error).
   bool _pullFailed = false;
 
+  /// The file's `household` section (data_export.dart), read fresh; null without a household service.
+  Map<String, Object?>? _household;
+
   @override
   void initState() {
     super.initState();
-    if (ref.read(syncControllerProvider).active) {
+    if (ref.read(syncControllerProvider).active || ref.read(householdServiceProvider) != null) {
       _pulling = true;
       // After this frame: the pull changes sync's state, which may not change while the tree builds.
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_pull()));
@@ -150,11 +156,19 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   }
 
   Future<void> _pull() async {
-    final report = await ref.read(syncControllerProvider.notifier).syncNow();
+    final households = ref.read(householdServiceProvider);
+    final now = ref.read(clockProvider);
+    final (report, household) = await (
+      ref.read(syncControllerProvider).active
+          ? ref.read(syncControllerProvider.notifier).syncNow()
+          : Future<SyncReport?>.value(),
+      households == null ? Future<Map<String, Object?>?>.value() : householdExport(households, now()),
+    ).wait;
     if (!mounted) return;
     setState(() {
       _pulling = false;
-      _pullFailed = report == null || report.outcome != SyncOutcome.ok;
+      _pullFailed = ref.read(syncControllerProvider).active && (report == null || report.outcome != SyncOutcome.ok);
+      _household = household;
     });
   }
 
@@ -163,7 +177,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     final records = ref.watch(userRecordsProvider);
     final syncing = ref.watch(syncControllerProvider).active;
     final now = ref.read(clockProvider)();
-    final text = exportText(records.repository, now);
+    final text = exportText(records.repository, now, household: _household);
     final name = exportFileName(now);
     final count = records.repository.keys.length;
     final kb = (utf8.encode(text).length / 1024).ceil();
@@ -189,6 +203,10 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
             text:
                 "Couldn't reach your account, so the file has what this phone has. Changes made on your other "
                 'devices since the last sync may be missing.',
+          ),
+        if (_household?['readFailed'] == true)
+          const NouriNote(
+            text: "Couldn't read your household, so the file has no copy of what it shares. Try again when you're online.",
           ),
         NouriButton(
           label: 'Download the file',

@@ -9,10 +9,12 @@
 //   prices" switch, each member's name, initials and the rule labels they
 //   chose, eater cards the cook confirmed may be shared, the shared list.
 // - On this phone only: eater cards not (yet) shared ([localEatersProvider],
-//   record `eaterCards`, device-only in the sync policy), and the private
+//   record `eaterCards`, device-only in the sync policy), the private
 //   shelf: every line of the person's own list stays private until they
 //   share it (0013 Q11: "items from a member's private plan default to
-//   private").
+//   private"), and changes to the shared list made without a connection
+//   (record `householdOutbox`, device-only), sent when Nouri is next open
+//   and online.
 //
 // Nouri has no realtime listener (REST, phase 5 spec "Why REST"): the
 // household is read when a household screen or the shop opens, when the app
@@ -52,10 +54,15 @@ final householdServiceProvider = Provider<HouseholdService?>((ref) {
 /// 1,200 reads, against Spark's 50,000 a day.
 final householdPollInterval = Provider<Duration?>((ref) => const Duration(seconds: 30));
 
-/// While ticks wait for a connection, how soon the phone tries to send them again (null: only at the next read;
+/// While changes wait for a connection, how soon the phone tries to send them again (null: only at the next read;
 /// tests). Without it a tick made offline waited for the next 30 s poll, or for none at all on a tab that stayed
-/// open (review of A4). Offline tries cost no reads; the first one that gets through sends the ticks and reads once.
+/// open (review of A4). Offline tries cost no reads; the first one that gets through sends the changes and reads
+/// once.
 final householdRetryInterval = Provider<Duration?>((ref) => const Duration(seconds: 5));
+
+/// Coming back to a screen that shows the household (the Shop tab) reads it again only when the last good read is
+/// older than this: switching tabs back and forth costs no reads (Spark: 50,000 a day; F3).
+final householdReturnReadGap = Provider<Duration>((ref) => const Duration(seconds: 15));
 
 /// What this phone knows of the household.
 @immutable
@@ -69,7 +76,7 @@ class HouseholdView {
     this.members = const [],
     this.eaters = const [],
     this.list = const [],
-    this.ticksWaiting = 0,
+    this.waiting = 0,
     this.problem,
   });
 
@@ -88,11 +95,13 @@ class HouseholdView {
   /// Eater cards shared with the household.
   final List<EaterCardData> eaters;
 
-  /// The shared list, tombstones left out (ticks made on this phone and not yet sent are shown as made).
+  /// The shared list, tombstones left out (changes made on this phone and not yet sent are shown as made).
   final List<SharedListItem> list;
 
-  /// Ticks made on this phone without a connection, sent at the next read (0013 Q11: ticks work offline).
-  final int ticksWaiting;
+  /// Changes to the shared list (ticks, shares, "stop sharing") made on this phone without a connection. They are
+  /// kept on the phone, also when Nouri is closed, and sent at the next read that gets through (0013 Q11: every
+  /// adult can tick and add offline).
+  final int waiting;
 
   /// The last read or write that failed, in words.
   final String? problem;
@@ -113,7 +122,7 @@ class HouseholdView {
     List<HouseholdMember>? members,
     List<EaterCardData>? eaters,
     List<SharedListItem>? list,
-    int? ticksWaiting,
+    int? waiting,
     String? problem,
     bool clearProblem = false,
   }) => HouseholdView(
@@ -125,7 +134,7 @@ class HouseholdView {
     members: clearId ? const [] : (members ?? this.members),
     eaters: clearId ? const [] : (eaters ?? this.eaters),
     list: clearId ? const [] : (list ?? this.list),
-    ticksWaiting: clearId ? 0 : (ticksWaiting ?? this.ticksWaiting),
+    waiting: clearId ? 0 : (waiting ?? this.waiting),
     problem: clearProblem ? null : (problem ?? this.problem),
   );
 }
@@ -148,10 +157,98 @@ String householdProblem(Object error) {
 /// A read of the household without a connection.
 const householdReadOffline = "No connection. The household may have changed since; it's read again when you're online.";
 
-/// Ticks made on this phone that wait for a connection.
-String ticksWaitingText(int n) =>
-    '${n == 1 ? '1 tick waits' : '$n ticks wait'} for a connection. Keep Nouri open; '
-    '${n == 1 ? 'it reaches' : 'they reach'} the household when you are back online.';
+/// Changes to the shared list made on this phone that wait for a connection. They are stored on the phone, so
+/// closing Nouri does not lose them (F3; the A4 review's "Keep Nouri open" is no longer needed).
+String waitingText(int n) =>
+    '${n == 1 ? '1 change waits' : '$n changes wait'} for a connection. '
+    '${n == 1 ? 'It is' : 'They are'} kept on this phone and ${n == 1 ? 'reaches' : 'reach'} the household the '
+    'next time Nouri is open and online.';
+
+/// One change to a shared-list item made on this phone and not yet sent. Each one sets a value rather than flipping
+/// one, so sending it twice is the same as sending it once (0013 Q11: ticks idempotent per item); per item only the
+/// last change waits.
+@immutable
+sealed class ListChange {
+  const ListChange();
+
+  Json toJson(String id);
+
+  static ListChange? fromJson(Json json) => switch (json['op']) {
+    'tick' => TickChange(json['ticked'] == true),
+    'share' when json['item'] is Map => ShareChange(
+      SharedListItem.fromFields('${json['id']}', (json['item'] as Map).cast<String, Object?>()),
+    ),
+    'unshare' => const UnshareChange(),
+    _ => null,
+  };
+}
+
+/// Sets the tick of an item already on the shared list.
+final class TickChange extends ListChange {
+  const TickChange(this.ticked);
+  final bool ticked;
+
+  @override
+  Json toJson(String id) => {'id': id, 'op': 'tick', 'ticked': ticked};
+}
+
+/// Puts one of the person's own lines on the shared list (the whole item: name, pack, aisle, price, tick).
+final class ShareChange extends ListChange {
+  const ShareChange(this.item);
+  final SharedListItem item;
+
+  @override
+  Json toJson(String id) => {'id': id, 'op': 'share', 'item': item.fields()};
+}
+
+/// Takes an item off the shared list.
+final class UnshareChange extends ListChange {
+  const UnshareChange();
+
+  @override
+  Json toJson(String id) => {'id': id, 'op': 'unshare'};
+}
+
+/// The change that waits after [next] follows [before] for the same item: a tick of an item whose share has not
+/// gone out yet goes out with the share; otherwise the last change wins.
+ListChange mergeListChange(ListChange? before, ListChange next) => switch ((before, next)) {
+  (ShareChange(:final item), TickChange(:final ticked)) => ShareChange(item.copyWith(ticked: ticked)),
+  _ => next,
+};
+
+/// Changes to the shared list waiting on this phone, for one person ([uid]) in one household ([hid]): another
+/// account or another household on this phone never sends them.
+@immutable
+class HouseholdOutbox {
+  const HouseholdOutbox({required this.uid, required this.hid, this.changes = const {}});
+
+  final String uid;
+  final String hid;
+
+  /// By item id.
+  final Map<String, ListChange> changes;
+}
+
+/// The waiting changes, version 1: `{"uid", "hid", "changes": [{"id", "op": "tick"|"share"|"unshare", "ticked"?,
+/// "item"?}]}`. Device-only in the sync policy: it is this phone's queue for the household's own server copy, and
+/// another device replaying it would send stale changes twice.
+final householdOutboxRecord = RecordType<HouseholdOutbox>(
+  key: 'householdOutbox',
+  version: 1,
+  encode: (o) => {
+    'uid': o.uid,
+    'hid': o.hid,
+    'changes': [for (final e in o.changes.entries) e.value.toJson(e.key)],
+  },
+  decode: (data) => HouseholdOutbox(
+    uid: '${data['uid']}',
+    hid: '${data['hid']}',
+    changes: {
+      for (final c in (data['changes'] as List<Object?>).whereType<Map<Object?, Object?>>())
+        '${c['id']}': ?ListChange.fromJson(c.cast<String, Object?>()),
+    },
+  ),
+);
 
 final householdSyncProvider = NotifierProvider<HouseholdSync, HouseholdView>(HouseholdSync.new);
 
@@ -159,18 +256,34 @@ class HouseholdSync extends Notifier<HouseholdView> {
   HouseholdService? _service;
   Future<void>? _refreshing;
 
-  /// Ticks on their way to the household, or waiting for a connection, by item id (last value wins; a tick sets a
-  /// value, so sending it twice is sending it once). They are shown as made over every read until they are sent, so
-  /// a read that was already under way cannot flick a tick back. Kept in memory: closing Nouri offline loses them.
-  final Map<String, bool> _ticks = {};
+  /// Changes to the shared list on their way to the household, or waiting for a connection, by item id (last change
+  /// wins, [mergeListChange]). They are shown as made over every read until they are sent, so a read that was already
+  /// under way cannot flick a tick back, and they are stored on the phone ([householdOutboxRecord]) so closing Nouri
+  /// offline does not lose them.
+  final Map<String, ListChange> _waiting = {};
 
-  /// The next try at sending waiting ticks ([householdRetryInterval]).
+  /// The household [_waiting] belongs to.
+  String? _waitingHid;
+
+  /// The next try at sending waiting changes ([householdRetryInterval]).
   Timer? _retry;
+
+  /// When the household was last read without a problem ([refreshIfStale]).
+  DateTime? _lastRead;
 
   @override
   HouseholdView build() {
     final service = _service = ref.watch(householdServiceProvider);
+    _waiting.clear();
+    _waitingHid = null;
+    _lastRead = null;
     if (service == null) return const HouseholdView();
+    // Changes left waiting when Nouri was closed, for this account only.
+    final stored = ref.watch(userRecordsProvider).load(householdOutboxRecord);
+    if (stored != null && stored.uid == service.uid && stored.changes.isNotEmpty) {
+      _waiting.addAll(stored.changes);
+      _waitingHid = stored.hid;
+    }
     final lifecycle = AppLifecycleListener(onResume: _poke, onShow: _poke);
     ref.onDispose(lifecycle.dispose);
     ref.onDispose(() {
@@ -178,14 +291,41 @@ class HouseholdSync extends Notifier<HouseholdView> {
       _retry = null;
     });
     scheduleMicrotask(_poke);
-    return HouseholdView(available: true, uid: service.uid);
+    // With changes waiting, the person was in that household when Nouri closed: the shop shows it (and what waits)
+    // even when the first read finds no connection; the first good read corrects it.
+    return HouseholdView(available: true, uid: service.uid, id: _waitingHid, waiting: _waiting.length);
   }
 
   void _poke() => unawaited(refresh());
 
-  /// Tries again soon while ticks wait for a connection (one try pending at a time).
-  void _retryTicksLater() {
-    if (_ticks.isEmpty || _retry != null) return;
+  /// Stores [_waiting] on the phone (or removes the stored copy when nothing waits).
+  void _saveWaiting() {
+    final service = _service;
+    final hid = _waitingHid;
+    final records = ref.read(userRecordsProvider);
+    final Future<void> write = _waiting.isEmpty || service == null || hid == null
+        ? records.repository.delete(householdOutboxRecord.key)
+        : records.save(householdOutboxRecord, HouseholdOutbox(uid: service.uid, hid: hid, changes: {..._waiting}));
+    unawaited(write.catchError((Object e) => debugPrint('Nouri: could not store the waiting household changes ($e).')));
+  }
+
+  void _clearWaiting() {
+    if (_waiting.isEmpty && _waitingHid == null) return;
+    _waiting.clear();
+    _waitingHid = null;
+    _saveWaiting();
+  }
+
+  /// Removes [change] for [id] once sent, unless a newer change for the item came meanwhile.
+  void _sent(String id, ListChange change) {
+    if (!identical(_waiting[id], change)) return;
+    _waiting.remove(id);
+    _saveWaiting();
+  }
+
+  /// Tries again soon while changes wait for a connection (one try pending at a time).
+  void _retryLater() {
+    if (_waiting.isEmpty || _retry != null) return;
     final delay = ref.read(householdRetryInterval);
     if (delay == null) return;
     _retry = Timer(delay, () {
@@ -202,6 +342,14 @@ class HouseholdSync extends Notifier<HouseholdView> {
     return _refreshing = future;
   }
 
+  /// Reads the household again unless the last good read is newer than [householdReturnReadGap]: for coming back to
+  /// a screen, so switching tabs costs no reads.
+  Future<void> refreshIfStale() {
+    final last = _lastRead;
+    if (last != null && DateTime.now().difference(last) < ref.read(householdReturnReadGap)) return Future.value();
+    return refresh();
+  }
+
   /// A read that starts after now (a read under way may predate a change just made).
   Future<void> _refreshAfterChange() async {
     final running = _refreshing;
@@ -216,11 +364,14 @@ class HouseholdSync extends Notifier<HouseholdView> {
       final hid = await service.currentHouseholdId();
       if (_service != service) return;
       if (hid == null) {
-        _ticks.clear();
+        _clearWaiting();
         state = state.copyWith(loaded: true, clearId: true, clearProblem: true);
+        _lastRead = DateTime.now();
         return;
       }
-      if (_ticks.isNotEmpty) await _sendTicks(service, hid);
+      // Changes made in another household (left or removed since) never go to this one.
+      if (_waitingHid != null && _waitingHid != hid) _clearWaiting();
+      if (_waiting.isNotEmpty) await _sendWaiting(service, hid);
       final results = await Future.wait<Object>([
         service.household(hid),
         service.members(hid),
@@ -238,50 +389,67 @@ class HouseholdSync extends Notifier<HouseholdView> {
         info: info,
         members: members,
         eaters: eaters,
-        list: _withTicks(_live(list)),
-        ticksWaiting: _ticks.length,
+        list: _withWaiting(_live(list)),
+        waiting: _waiting.length,
         clearProblem: true,
       );
+      _lastRead = DateTime.now();
     } on Object catch (e) {
       _failed(e);
     }
   }
 
-  /// Sends the ticks made on this phone. One that no longer has an item to land on is dropped; without a connection
-  /// they all wait for the next read.
-  Future<void> _sendTicks(HouseholdService service, String hid) async {
-    for (final (id, ticked) in [for (final e in _ticks.entries) (e.key, e.value)]) {
+  /// Sends the changes made on this phone, in the order they were made. One that no longer has an item to land on
+  /// (a tick of an item someone took off the list) is dropped; without a connection they all wait for the next read.
+  Future<void> _sendWaiting(HouseholdService service, String hid) async {
+    for (final (id, change) in [for (final e in _waiting.entries) (e.key, e.value)]) {
       try {
-        await service.setTicked(hid, id, ticked);
+        await _send(service, hid, id, change);
       } on HouseholdException catch (e) {
         if (e.kind == HouseholdErrorKind.offline) rethrow;
         if (e.kind == HouseholdErrorKind.refused) rethrow;
       }
-      if (_ticks[id] == ticked) _ticks.remove(id);
+      _sent(id, change);
     }
   }
 
-  List<SharedListItem> _withTicks(List<SharedListItem> items) => _ticks.isEmpty
-      ? items
-      : [
-          for (final i in items)
-            if (_ticks[i.id] case final t? when t != i.ticked) i.copyWith(ticked: t) else i,
-        ];
+  static Future<void> _send(HouseholdService service, String hid, String id, ListChange change) => switch (change) {
+    TickChange(:final ticked) => service.setTicked(hid, id, ticked),
+    ShareChange(:final item) => service.putListItem(hid, item),
+    UnshareChange() => service.removeListItem(hid, id),
+  };
+
+  /// [items] with the waiting changes shown as made.
+  List<SharedListItem> _withWaiting(List<SharedListItem> items) {
+    if (_waiting.isEmpty) return items;
+    final byId = {for (final i in items) i.id: i};
+    for (final MapEntry(key: id, value: change) in _waiting.entries) {
+      switch (change) {
+        case TickChange(:final ticked):
+          if (byId[id] case final item?) byId[id] = item.copyWith(ticked: ticked);
+        case ShareChange(:final item):
+          byId[id] = item;
+        case UnshareChange():
+          byId.remove(id);
+      }
+    }
+    return _live([...byId.values]);
+  }
 
   void _failed(Object error) {
     final kind = error is HouseholdException ? error.kind : null;
     if (kind == HouseholdErrorKind.refused || kind == HouseholdErrorKind.notMember) {
-      _ticks.clear();
+      _clearWaiting();
       // Removed, or the household is gone: nothing of it stays on screen.
       state = state.copyWith(loaded: true, clearId: true, problem: householdProblem(error));
       return;
     }
     if (error is! HouseholdException) debugPrint('Nouri: household read failed ($error).');
-    if (kind == HouseholdErrorKind.offline) _retryTicksLater();
+    if (kind == HouseholdErrorKind.offline) _retryLater();
     state = state.copyWith(
       loaded: true,
-      list: _withTicks(state.list),
-      ticksWaiting: _ticks.length,
+      list: _withWaiting(state.list),
+      waiting: _waiting.length,
       // A read changes nothing, so it does not say "nothing changed".
       problem: kind == HouseholdErrorKind.offline ? householdReadOffline : householdProblem(error),
     );
@@ -387,50 +555,54 @@ class HouseholdSync extends Notifier<HouseholdView> {
     return _act((s) => s.unshareEater(hid, id));
   }
 
-  /// Puts one of the person's own lines on the shared list (off the private shelf).
-  Future<String?> share(SharedListItem item) async {
-    final hid = _hid;
-    if (hid == null) return null;
-    final before = state.list;
-    state = state.copyWith(list: _live([...state.list.where((i) => i.id != item.id), item]));
-    return _act((s) => s.putListItem(hid, item), undo: () => state = state.copyWith(list: before));
-  }
+  /// Puts one of the person's own lines on the shared list (off the private shelf). Without a connection the share
+  /// waits on this phone like a tick ([change]).
+  Future<String?> share(SharedListItem item) => change(item.id, ShareChange(item));
 
-  /// Takes a line off the shared list: back to the private shelf for whoever has it in their own list.
-  Future<String?> unshare(String id) async {
-    final hid = _hid;
-    if (hid == null) return null;
-    final before = state.list;
-    state = state.copyWith(list: [...state.list.where((i) => i.id != id)]);
-    return _act((s) => s.removeListItem(hid, id), undo: () => state = state.copyWith(list: before));
-  }
+  /// Takes a line off the shared list: back to the private shelf for whoever has it in their own list. Without a
+  /// connection it waits on this phone ([change]).
+  Future<String?> unshare(String id) => change(id, const UnshareChange());
 
   /// Ticks [id] on the shared list (idempotent: it sets the tick, it does not flip a stored value). Nothing says
-  /// who ticked (0013 Q11). Without a connection the tick stays on this phone and goes out at the next read
-  /// (0013 Q11: every adult can tick offline); null then too, and [HouseholdView.ticksWaiting] says so.
-  Future<String?> tick(String id, bool ticked) async {
+  /// who ticked (0013 Q11).
+  Future<String?> tick(String id, bool ticked) => change(id, TickChange(ticked));
+
+  /// Makes [next] to the shared item [id]: shown at once, stored on the phone, then sent. Without a connection it
+  /// stays on this phone (also when Nouri is closed) and goes out at the next read that gets through (0013 Q11:
+  /// every adult can tick and add offline); null then too, and [HouseholdView.waiting] says so. Any other failure
+  /// takes the change back at once and returns the problem, which stays on screen until a good read.
+  Future<String?> change(String id, ListChange next) async {
     final hid = _hid;
     final service = _service;
     if (hid == null || service == null) return null;
-    _ticks[id] = ticked;
-    state = state.copyWith(list: _withTicks(state.list));
+    if (_waitingHid != hid) {
+      _waiting.clear();
+      _waitingHid = hid;
+    }
+    final before = state.list;
+    final queued = _waiting[id] = mergeListChange(_waiting[id], next);
+    _saveWaiting();
+    state = state.copyWith(list: _withWaiting(state.list));
     try {
-      await service.setTicked(hid, id, ticked);
-    } on HouseholdException catch (e) {
-      if (e.kind == HouseholdErrorKind.offline) {
+      await _send(service, hid, id, queued);
+    } on Object catch (e) {
+      final kind = e is HouseholdException ? e.kind : HouseholdErrorKind.failed;
+      if (kind == HouseholdErrorKind.offline) {
         if (_service == service) {
-          state = state.copyWith(ticksWaiting: _ticks.length);
-          _retryTicksLater();
+          state = state.copyWith(waiting: _waiting.length);
+          _retryLater();
         }
         return null;
       }
-      if (_ticks[id] == ticked) _ticks.remove(id);
+      if (e is! HouseholdException) debugPrint('Nouri: household change failed ($e).');
+      _sent(id, queued);
+      if (_service == service) state = state.copyWith(list: before);
       await _refreshAfterChange();
       final problem = householdProblem(e);
       if (_service == service) state = state.copyWith(problem: problem);
       return problem;
     }
-    if (_ticks[id] == ticked) _ticks.remove(id);
+    _sent(id, queued);
     await _refreshAfterChange();
     return null;
   }
@@ -442,7 +614,8 @@ final householdLiveProvider = Provider.autoDispose<void>((ref) {
   final view = ref.watch(householdSyncProvider.select((v) => v.available));
   if (!view) return;
   final sync = ref.read(householdSyncProvider.notifier);
-  unawaited(sync.refresh());
+  // A screen coming back (the Shop tab stays built, F3) reads only when the last read is not recent.
+  unawaited(sync.refreshIfStale());
   final interval = ref.watch(householdPollInterval);
   if (interval == null) return;
   final timer = Timer.periodic(interval, (_) => unawaited(sync.refresh()));

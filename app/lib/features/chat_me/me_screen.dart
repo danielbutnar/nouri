@@ -13,6 +13,7 @@ import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
 import '../food_prefs/food_prefs_state.dart';
+import '../household/pending_invite.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
 import '../onboarding/setup_flow.dart';
@@ -49,6 +50,8 @@ class MeScreen extends StatelessWidget {
             const _FoodCard(),
             const GroupLabel('Account'),
             const AccountCard(),
+            // A household invite opened before setup or sign-in (household/pending_invite.dart).
+            const PendingInviteNote(),
             const GroupLabel('Data'),
             const _DataCard(),
             Padding(

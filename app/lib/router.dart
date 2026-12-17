@@ -18,6 +18,7 @@ import 'features/chat_me/safety_state.dart';
 import 'features/food_prefs/food_screens.dart';
 import 'features/habits/habit_screen.dart';
 import 'features/household/join_screen.dart';
+import 'features/household/pending_invite.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
 import 'features/onboarding/answers_screen.dart';
 import 'features/onboarding/profile_state.dart';
@@ -234,14 +235,17 @@ bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
 /// - Until setup is finished, every address leads to setup (the food pages
 ///   it opens stay reachable), so the app never runs on someone else's
 ///   defaults. Once it is finished, setup opens only to change an answer.
+///   A join link opened before then is kept and opened when setup ends.
 String? _redirect(ProviderContainer container, GoRouterState state) {
   final location = state.matchedLocation;
   if (container.read(emergencyHoldProvider)) return location == Routes.emergency ? null : Routes.emergency;
   final inSetup = location.startsWith('/setup/');
   if (!container.read(profileProvider).isComplete) {
+    // A household join link is kept through setup and opened once it is finished (F3).
+    keepInviteFromLocation(container, location);
     return inSetup || location.startsWith('/food') ? null : setupStart;
   }
-  if (inSetup && !_editing(state)) return Routes.today;
+  if (inSetup && !_editing(state)) return pendingJoinLocation(container) ?? Routes.today;
   // No hold, no emergency: a typed address, a bookmark or the browser's
   // history after "I'm safe now" must not make one up.
   if (location == Routes.emergency) return Routes.today;

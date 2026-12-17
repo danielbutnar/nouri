@@ -89,6 +89,15 @@ const Map<String, KeyRule> nouriKeyRules = {
     'Art. 9 data about someone else, kept only on the cook\'s phone; a card reaches the household only when the cook '
     'confirms the person or their parent agreed (phase 5 spec "Eater cards"; 0014 premise correction).',
   ),
+  'householdOutbox': KeyRule.deviceOnly(
+    'Changes to the household\'s shared list made on this device without a connection (F3): this device\'s queue '
+    'for the household\'s own server copy, bound to one account and household; another device replaying it would '
+    'send stale ticks and shares again.',
+  ),
+  'pendingInvite': KeyRule.deviceOnly(
+    'A household invite code opened on this device before setup or sign-in was done (F3): a secret for one '
+    'household, meant for the person on this device; it is forgotten once used or set aside.',
+  ),
   'household': KeyRule.everyday('Pot shares and plan visibility per member: food logistics, no health answers.'),
   'profile': KeyRule.everyday(
     'Name, place, goals and consent sync as everyday data; the health answers stay on the device unless the '

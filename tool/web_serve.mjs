@@ -21,8 +21,8 @@ const TYPES = {
 // under, as GitHub Pages serves it under /nouri/: build with the same
 // `--base-href`. Requests outside [base] get 404, so an asset the build
 // fetches from the site root, not from under [base], shows as a failed
-// request.
-export async function serve({ dir = webRoot, base = '/' } = {}) {
+// request. [port] fixes the port (default: any free one).
+export async function serve({ dir = webRoot, base = '/', port = 0 } = {}) {
   await stat(path.join(dir, 'index.html')).catch(() => {
     throw new Error(`No web build in ${dir}; run \`flutter build web --release --no-web-resources-cdn\``);
   });
@@ -45,7 +45,7 @@ export async function serve({ dir = webRoot, base = '/' } = {}) {
       res.writeHead(404).end();
     }
   });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
 // The server's base URL.

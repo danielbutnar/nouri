@@ -603,7 +603,8 @@ class _LeaveSheetState extends ConsumerState<LeaveSheet> {
   }
 }
 
-/// The owner removes a member. Open invites are cancelled too, so nobody comes back with an old code.
+/// The owner removes a member. The server keeps them out from then on, whatever invite they hold (F1: a removed
+/// marker the rules check at every join); the invites they made stop working and are deleted.
 class RemoveSheet extends ConsumerStatefulWidget {
   const RemoveSheet({super.key, required this.member});
   final HouseholdMember member;
@@ -636,8 +637,8 @@ class _RemoveSheetState extends ConsumerState<RemoveSheet> {
     showClose: false,
     children: [
       Text(
-        '${widget.member.name} stops seeing the shared list and plan. Open invites are cancelled as well; make a new '
-        'one when you need it.',
+        '${widget.member.name} stops seeing the shared list and plan, and cannot join again, not even with an '
+        'invite. The invites ${widget.member.name} made stop working.',
         style: NouriText.body.copyWith(color: NouriColors.textSecondary),
       ),
       if (_error case final e?) Text(e, style: NouriText.caption.copyWith(color: NouriColors.paprikaText)),
@@ -772,7 +773,7 @@ class _EaterTile extends ConsumerWidget {
               label: 'Delete from this phone',
               size: NouriButtonSize.small,
               variant: NouriButtonVariant.secondary,
-              onPressed: () => ref.read(localEatersProvider.notifier).remove(card.id),
+              onPressed: () => showNouriSheet(context, DeleteEaterSheet(card: card)),
             ),
           ] else if (shared)
             NouriButton(
@@ -783,6 +784,54 @@ class _EaterTile extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// "Delete {name}'s card from this phone?": keep or delete, like every other destructive step in Nouri ("Delete all
+/// my data?", "Leave the household?", "Delete your account?"): a card cannot be got back once deleted (F3).
+class DeleteEaterSheet extends ConsumerWidget {
+  const DeleteEaterSheet({super.key, required this.card});
+
+  final EaterCardData card;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final navigator = Navigator.of(context);
+    return NouriSheet(
+      title: 'Delete ${card.nickname}\'s card?',
+      showClose: false,
+      children: [
+        Text(
+          'The card, with its allergies, foods skipped and fasting days, is removed from this phone. It is not '
+          'shared with the household, so this is its only copy. This can\'t be undone.',
+          style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+        ),
+        Row(
+          spacing: NouriSpace.x12,
+          children: [
+            Expanded(
+              child: NouriButton(
+                label: 'Keep it',
+                variant: NouriButtonVariant.secondary,
+                expand: true,
+                onPressed: navigator.pop,
+              ),
+            ),
+            Expanded(
+              child: NouriButton(
+                label: 'Delete',
+                variant: NouriButtonVariant.destructive,
+                expand: true,
+                onPressed: () {
+                  ref.read(localEatersProvider.notifier).remove(card.id);
+                  navigator.pop();
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

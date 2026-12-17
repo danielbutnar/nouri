@@ -504,7 +504,7 @@ function walker(page) {
       if (download.suggestedFilename() !== file) throw new Error(`downloaded "${download.suggestedFilename()}", not "${file}"`);
       const text = await readFile(await download.path(), 'utf8');
       const json = JSON.parse(text);
-      if (json.format !== 'nouri-export' || json.formatVersion !== 1) throw new Error('the download is not a Nouri export');
+      if (json.format !== 'nouri-export' || json.formatVersion !== 2) throw new Error('the download is not a Nouri export');
       const keys = Object.keys(json.records);
       if (!keys.length || !keys.every((k) => k.startsWith('nouri.'))) throw new Error(`unexpected record keys: ${keys}`);
       for (const key of ['nouri.profile', 'nouri.today', 'nouri.water']) {

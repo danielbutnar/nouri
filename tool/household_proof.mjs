@@ -35,12 +35,18 @@ import { baseUrl, root, serve } from './web_serve.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const outDir = path.join(root, 'docs/design/build-screens/phase5');
-const buildDir = path.join(root, 'app/build/web-emulator');
+const outDir = path.resolve(root, process.env.NOURI_PROOF_OUT ?? 'docs/design/build-screens/phase5');
+const buildDir = path.resolve(root, process.env.NOURI_PROOF_BUILD ?? 'app/build/web-emulator');
 const base = '/nouri/';
 const viewport = { width: 390, height: 844 };
-const auth = 'http://127.0.0.1:9099';
-const firestore = 'http://127.0.0.1:8080';
+// The build calls 9099 / 8080 (fixed at build time). NOURI_PROOF_AUTH_PORT / NOURI_PROOF_FIRESTORE_PORT point the
+// proof at emulators on other ports: each browser context then forwards the build's requests there (F3).
+const authPort = Number(process.env.NOURI_PROOF_AUTH_PORT ?? 9099);
+const firestorePort = Number(process.env.NOURI_PROOF_FIRESTORE_PORT ?? 8080);
+const builtAuth = 'http://127.0.0.1:9099';
+const builtFirestore = 'http://127.0.0.1:8080';
+const auth = `http://127.0.0.1:${authPort}`;
+const firestore = `http://127.0.0.1:${firestorePort}`;
 const project = 'demo-nouri';
 const docs = `${firestore}/v1/projects/${project}/databases/(default)/documents`;
 
@@ -277,7 +283,7 @@ async function openHousehold(d) {
   await d.page.waitForTimeout(2000);
 }
 
-const server = await serve({ dir: buildDir, base });
+const server = await serve({ dir: buildDir, base, port: Number(process.env.NOURI_PROOF_PORT ?? 0) });
 const browser = await chromium.launch();
 try {
   await mkdir(outDir, { recursive: true });
@@ -286,6 +292,16 @@ try {
 
   const open = async (name) => {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    if (authPort !== 9099 || firestorePort !== 8080) {
+      await context.route(/^http:\/\/127\.0\.0\.1:(9099|8080)\//, async (route) => {
+        const url = route.request().url().replace(builtAuth, auth).replace(builtFirestore, firestore);
+        try {
+          await route.fulfill({ response: await route.fetch({ url }) });
+        } catch {
+          await route.abort('connectionrefused');
+        }
+      });
+    }
     const page = await context.newPage();
     // Error answers from the emulators are expected here (a 404 for a document that does not exist yet, and the
     // permission-denied reads this proof makes on purpose); the browser logs each as "Failed to load resource".
@@ -295,13 +311,13 @@ try {
     });
     page.on('pageerror', (err) => failures.push(`${name} page error: ${err}`));
     page.on('requestfailed', (r) => {
-      if (offlinePages.has(name) && r.url().startsWith(firestore)) return;
+      if (offlinePages.has(name) && (r.url().startsWith(builtFirestore) || r.url().startsWith(firestore))) return;
       failures.push(`${name} request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`);
     });
     page.on('response', async (r) => {
       if (r.status() < 400) return;
       const url = r.url();
-      if (url.startsWith(auth) || url.startsWith(firestore)) {
+      if ([auth, firestore, builtAuth, builtFirestore].some((u) => url.startsWith(u))) {
         console.log(`     (${name}: emulator answered ${r.status()} to ${r.request().method()} ${url.replace(/\?.*/, '').split('/').slice(-3).join('/')})`);
       } else {
         failures.push(`${name} HTTP ${r.status()}: ${url}`);
@@ -349,6 +365,8 @@ try {
   check(await a.waitFor('Only on this phone', 5000), 'A: the eater card is kept on this phone');
   check(((await owner(`households/${hid}/eaters`))?.documents ?? []).length === 0, 'server: no eater card before sharing');
   await a.tap('Delete from this phone', { exact: true });
+  check(await a.waitFor("Delete Mia's card?", 5000), 'A: deleting the card asks first (F3)');
+  await a.tap('Delete', { exact: true });
   check(!(await a.sees('Mia, 5-9')), 'A: the card is deleted from the phone');
   await a.top();
 
@@ -444,14 +462,14 @@ try {
   await b.goto('/shop');
   check(await b.waitFor(`Bought (shared): ${shared[1]}`), 'B: back on Shop');
   offlinePages.add('B');
-  await b.page.route(`${firestore}/**`, (r) => r.abort('internetdisconnected'));
+  await b.page.route(`${builtFirestore}/**`, (r) => r.abort('internetdisconnected'));
   await b.tap(`Bought (shared): ${shared[1]}`, { wait: 2500 });
   check(await b.isOn(`Bought (shared): ${shared[1]}`), 'B offline: the tick shows');
-  check(await b.waitFor('1 tick waits for a connection', 5000), 'B offline: and says it waits for a connection');
+  check(await b.waitFor('1 change waits for a connection', 5000), 'B offline: and says it waits for a connection');
   const unsent = await owner(`households/${hid}/list/${secondId}`);
   check(unsent.fields.ticked.booleanValue === false, 'server: the offline tick has not arrived');
   await b.shot('offline-tick');
-  await b.page.unroute(`${firestore}/**`);
+  await b.page.unroute(`${builtFirestore}/**`);
   offlinePages.delete('B');
   // No tap, no screen change: the phone tries again by itself every few seconds while ticks wait (a tab that stays
   // open is not read again on return, and the 30 s poll is too slow for this).

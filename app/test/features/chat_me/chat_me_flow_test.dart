@@ -528,7 +528,9 @@ void main() {
       expect(name, 'nouri-export-2026-12-16.json');
       final json = jsonDecode(text) as Map<String, Object?>;
       expect(json['format'], 'nouri-export');
-      expect(json['formatVersion'], 1);
+      expect(json['formatVersion'], 2);
+      // No account in this build, so no household section (phase 5 spec, "Export").
+      expect(json.containsKey('household'), isFalse);
       final records = json['records']! as Map<String, Object?>;
       expect(records.keys, everyElement(startsWith('nouri.')));
       expect(records.keys, containsAll(['nouri.profile', 'nouri.settings', 'nouri.today']));

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../household/pending_invite.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -285,7 +286,9 @@ class DoneStep extends ConsumerWidget {
       continueLabel: 'Start using Nouri',
       onContinue: () {
         ref.read(profileProvider.notifier).complete();
-        context.go(Routes.today);
+        // A household join link opened before setup opens now, with its consent screen (F3).
+        final invite = ref.read(pendingInviteProvider);
+        context.go(invite == null ? Routes.today : Routes.join(invite));
       },
       children: [
         NouriCard(

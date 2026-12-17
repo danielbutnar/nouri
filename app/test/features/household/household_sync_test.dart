@@ -3,6 +3,8 @@
 // (same access rules as firebase/firestore.rules): start, invite, join with
 // consent, labels, leave, remove, eater cards, the shared list on Shop, and
 // the default and demo builds left exactly as they were.
+import 'dart:convert';
+
 import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,9 +14,14 @@ import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/design/design.dart';
+import 'package:nouri/features/chat_me/export/data_export.dart';
 import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/household/household_panel.dart';
 import 'package:nouri/features/household/household_sync.dart';
+import 'package:nouri/features/household/pending_invite.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/setup_flow.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/shop/shared_list.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/router.dart';
@@ -24,12 +31,25 @@ import '../../support/pump.dart';
 import '../../support/seed.dart';
 import '../../support/sync_fakes.dart';
 
-/// One person's phone in a family build with a backend, signed in as [uid].
-List<Override> _phone(FakeFirebase firebase, MemoryHouseholdServer households, String uid) => [
-  ...FakeDevice(firebase, demo: false, store: setUpStore()).overrides(),
+/// One person's phone in a family build with a backend, signed in as [uid] ([store]: this phone's storage, to open
+/// the same phone again as after closing Nouri).
+List<Override> _phone(
+  FakeFirebase firebase,
+  MemoryHouseholdServer households,
+  String uid, {
+  MemoryUserDataRepository? store,
+}) => [
+  ...FakeDevice(firebase, demo: false, store: store ?? setUpStore()).overrides(),
   householdServiceProvider.overrideWithValue(households.as(uid)),
   householdPollInterval.overrideWithValue(null),
 ];
+
+/// Closes the app (as closing Nouri): the widget tree and the container go; the storage stays.
+Future<void> _close(WidgetTester tester, ProviderContainer container) async {
+  await tester.pumpWidget(const SizedBox());
+  container.dispose();
+  await tester.pump();
+}
 
 Future<ProviderContainer> _open(WidgetTester tester, List<Override> overrides, String location) async {
   tester.view
@@ -320,7 +340,7 @@ void main() {
     await _tap(tester, find.bySemanticsLabel('Bought (shared): Lapte'));
     // Shown as ticked, and honestly as not yet sent (0013 Q11: ticks work offline).
     expect(b.read(householdSyncProvider).list.single.ticked, isTrue);
-    expect(find.text(ticksWaitingText(1)), findsOneWidget);
+    expect(find.text(waitingText(1)), findsOneWidget);
     expect(households.listOf(hid)['x']!.ticked, isFalse);
     // A read while still offline keeps the tick on screen.
     await b.read(householdSyncProvider.notifier).refresh();
@@ -334,16 +354,17 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(households.listOf(hid)['x']!.ticked, isTrue);
-    expect(find.text(ticksWaitingText(1)), findsNothing);
-    expect(b.read(householdSyncProvider).ticksWaiting, 0);
+    expect(find.text(waitingText(1)), findsNothing);
+    expect(b.read(householdSyncProvider).waiting, 0);
   });
 
-  testWidgets('a share that did not reach the household is taken back and the problem stays on screen', (tester) async {
+  testWidgets('a share the household refused is taken back and the problem stays on screen', (tester) async {
     final hid = await anaHousehold();
     final a = await _open(tester, _phone(firebase, households, 'a'), Routes.shop);
     final first = a.read(shoppingSummaryProvider).toBuy.first;
     await _tap(tester, find.text('Choose what to share'));
-    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    // Not a lost connection (that waits, below): the server answered with an error.
+    households.failWith = const HouseholdException(HouseholdErrorKind.failed);
     await tester.tap(find.bySemanticsLabel('Share ${first.line.name} with the household'));
     await tester.pumpAndSettle();
     expect(households.listOf(hid), isEmpty);
@@ -353,7 +374,9 @@ void main() {
     // The section under the sheet says it too.
     Navigator.of(tester.element(find.text('What to share'))).pop();
     await tester.pumpAndSettle();
-    expect(find.textContaining('No connection'), findsOneWidget);
+    expect(find.text(householdProblem(households.failWith!)), findsOneWidget);
+    expect(a.read(householdSyncProvider).waiting, 0);
+    expect(a.read(userRecordsProvider).load(householdOutboxRecord), isNull);
   });
 
   testWidgets('a "Stop sharing" that fails says so in the household', (tester) async {
@@ -374,9 +397,312 @@ void main() {
     await _type(tester, 'Name or nickname', 'Mia');
     await _tap(tester, find.text('Save on this phone'));
     expect(find.text('Mia, 5-9'), findsOneWidget);
+    // Deleting asks first, like every other destructive step (F3); "Keep it" keeps the card.
     await _tap(tester, find.text('Delete from this phone'));
+    expect(find.text("Delete Mia's card?"), findsOneWidget);
+    expect(find.textContaining('this is its only copy'), findsOneWidget);
+    await _tap(tester, find.text('Keep it'));
+    expect(find.text('Mia, 5-9'), findsOneWidget);
+    expect(a.read(userRecordsProvider).load(eaterCardsRecord), hasLength(1));
+    await _tap(tester, find.text('Delete from this phone'));
+    await _tap(tester, find.widgetWithText(NouriButton, 'Delete'));
+    expect(find.text("Delete Mia's card?"), findsNothing);
     expect(find.text('Mia, 5-9'), findsNothing);
     expect(a.read(userRecordsProvider).load(eaterCardsRecord), isEmpty);
+  });
+
+  testWidgets('a tick made offline survives closing Nouri and goes out when it is next open and online (F3)', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final store = setUpStore();
+    final b = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await _tap(tester, find.bySemanticsLabel('Bought (shared): Lapte'));
+    expect(find.text(waitingText(1)), findsOneWidget);
+    expect(waitingText(1), isNot(contains('Keep Nouri open')));
+    // Stored on the phone, for this account and household only, as a value (not a flip).
+    final stored = b.read(userRecordsProvider).load(householdOutboxRecord)!;
+    expect((stored.uid, stored.hid), ('b', hid));
+    expect((stored.changes['x']! as TickChange).ticked, isTrue);
+    await _close(tester, b);
+
+    // Opened again, still offline: the tick is shown and still waits.
+    final again = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    expect(again.read(householdSyncProvider).waiting, 1);
+    expect(find.text(waitingText(1)), findsOneWidget);
+    expect(find.textContaining("hasn't been read yet"), findsOneWidget);
+    expect(households.listOf(hid)['x']!.ticked, isFalse);
+    await _close(tester, again);
+
+    // Opened online: sent at the first read, and the stored copy is gone.
+    households.failWith = null;
+    final online = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    expect(households.listOf(hid)['x']!.ticked, isTrue);
+    expect(online.read(householdSyncProvider).waiting, 0);
+    expect(online.read(householdSyncProvider).list.single.ticked, isTrue);
+    expect(find.textContaining('for a connection'), findsNothing);
+    expect(online.read(userRecordsProvider).load(householdOutboxRecord), isNull);
+  });
+
+  testWidgets('a share made offline waits on the phone, keeps a tick made on it, and goes out after a restart', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    final store = setUpStore();
+    final a = await _open(tester, _phone(firebase, households, 'a', store: store), Routes.shop);
+    final first = a.read(shoppingSummaryProvider).toBuy.first;
+    await _tap(tester, find.text('Choose what to share'));
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await tester.tap(find.bySemanticsLabel('Share ${first.line.name} with the household'));
+    await tester.pumpAndSettle();
+    // Shown as shared, and honestly as waiting.
+    expect(a.read(householdSyncProvider).sharedIds, {first.line.id});
+    expect(households.listOf(hid), isEmpty);
+    Navigator.of(tester.element(find.text('What to share'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text(waitingText(1)), findsOneWidget);
+    // Ticking the waiting item folds into the share: one change per item.
+    await _tap(tester, find.bySemanticsLabel('Bought (shared): ${first.line.name}'));
+    final stored = a.read(userRecordsProvider).load(householdOutboxRecord)!;
+    expect(stored.changes.keys, [first.line.id]);
+    expect((stored.changes[first.line.id]! as ShareChange).item.ticked, isTrue);
+    await _close(tester, a);
+
+    households.failWith = null;
+    final again = await _open(tester, _phone(firebase, households, 'a', store: store), Routes.shop);
+    final sent = households.listOf(hid)[first.line.id]!;
+    expect((sent.name, sent.ticked, sent.price), (first.line.name, true, first.priceBani));
+    expect(again.read(householdSyncProvider).waiting, 0);
+    expect(find.text('Shared with Acasă'), findsOneWidget);
+  });
+
+  testWidgets('"Stop sharing" made offline waits too, and waiting changes never go out as another account', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final store = setUpStore();
+    final a = await _open(tester, _phone(firebase, households, 'a', store: store), Routes.shop);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await a.read(householdSyncProvider.notifier).unshare('x');
+    await tester.pumpAndSettle();
+    expect(a.read(householdSyncProvider).list, isEmpty);
+    expect(a.read(householdSyncProvider).waiting, 1);
+    await _close(tester, a);
+
+    // Another account on this phone: A's waiting change is not sent as B.
+    households.failWith = null;
+    await bJoins(hid);
+    final b = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    expect(b.read(householdSyncProvider).waiting, 0);
+    expect(households.listOf(hid)['x']!.deleted, isFalse);
+    expect(find.text('Lapte'), findsOneWidget);
+    await _close(tester, b);
+
+    // A again: still waiting, sent now.
+    final a2 = await _open(tester, _phone(firebase, households, 'a', store: store), Routes.shop);
+    expect(households.listOf(hid)['x']!.deleted, isTrue);
+    expect(a2.read(householdSyncProvider).list, isEmpty);
+    expect(a2.read(householdSyncProvider).waiting, 0);
+  });
+
+  testWidgets('changes waiting for a household the person has left are dropped, not sent to the new one', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final store = setUpStore();
+    final b = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await b.read(householdSyncProvider.notifier).tick('x', true);
+    await _close(tester, b);
+    households.failWith = null;
+    await households.as('b').leave(hid);
+    final other = await households
+        .as('b')
+        .create(
+          name: 'Alta',
+          me: const MemberProfile(name: 'Bogdan', initials: 'B'),
+        );
+    await households.as('b').putListItem(other, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final again = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.shop);
+    expect(households.listOf(other)['x']!.ticked, isFalse);
+    expect(households.listOf(hid)['x']!.ticked, isFalse);
+    expect(again.read(householdSyncProvider).waiting, 0);
+    expect(again.read(userRecordsProvider).load(householdOutboxRecord), isNull);
+  });
+
+  testWidgets('coming back to the Shop tab reads the household again', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await _open(tester, [
+      ..._phone(firebase, households, 'b'),
+      householdReturnReadGap.overrideWithValue(Duration.zero),
+    ], Routes.shop);
+    expect(find.textContaining('Nothing shared yet'), findsOneWidget);
+    // Another member shares an item while B looks at Me (no poll in tests, no app resume).
+    _router(tester).go(Routes.me);
+    await tester.pumpAndSettle();
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final calls = households.calls;
+    _router(tester).go(Routes.shop);
+    await tester.pumpAndSettle();
+    expect(households.calls, greaterThan(calls));
+    expect(find.text('Lapte'), findsOneWidget);
+  });
+
+  testWidgets('switching tabs back and forth quickly costs no reads (Spark quota)', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await _open(tester, [
+      ..._phone(firebase, households, 'b'),
+      householdReturnReadGap.overrideWithValue(const Duration(hours: 1)),
+    ], Routes.shop);
+    final calls = households.calls;
+    for (var i = 0; i < 3; i++) {
+      _router(tester).go(Routes.me);
+      await tester.pumpAndSettle();
+      _router(tester).go(Routes.shop);
+      await tester.pumpAndSettle();
+    }
+    expect(households.calls, calls);
+  });
+
+  testWidgets('a join link opened before setup is kept, and the consent screen opens when setup is done (F3)', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    final invite = await households.as('a').invite(hid);
+    final c = await _open(tester, [
+      ...FakeDevice(firebase, demo: false, store: MemoryUserDataRepository()).overrides(),
+      householdServiceProvider.overrideWithValue(households.as('b')),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.join(invite.code));
+    // Setup comes first; the invite is kept on the phone meanwhile.
+    expect(_router(tester).routerDelegate.currentConfiguration.uri.path, startsWith('/setup/'));
+    expect(c.read(pendingInviteProvider), invite.code);
+    expect(c.read(userRecordsProvider).load(pendingInviteRecord), invite.code);
+    // Setup reaches its last step and the person taps "Start using Nouri".
+    c.read(profileProvider.notifier).save(Profile.fromJson({...demoProfile().toJson(), 'completedOn': null}));
+    _router(tester).go(Routes.setup(SetupStep.done));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Start using Nouri'));
+    expect(_router(tester).routerDelegate.currentConfiguration.uri.path, Routes.join(invite.code));
+    expect(find.text('Join a household'), findsOneWidget);
+    expect(find.text(householdShares), findsOneWidget);
+    expect(_enabled(tester, 'Join the household'), isFalse);
+    expect(await households.as('a').members(hid), hasLength(1));
+    await _type(tester, 'Your name in the household', 'Bogdan');
+    await _tap(tester, find.text('I agree to share this with the household'));
+    await _tap(tester, find.text('Join the household'));
+    expect((await households.as('a').members(hid)).map((m) => m.name), ['Ana', 'Bogdan']);
+    // Used: forgotten.
+    expect(c.read(pendingInviteProvider), isNull);
+    expect(c.read(userRecordsProvider).load(pendingInviteRecord), isNull);
+  });
+
+  testWidgets('a kept invite waits on Me until the person signs in; "Not now" forgets it', (tester) async {
+    final hid = await anaHousehold();
+    final invite = await households.as('a').invite(hid);
+    var signedIn = false;
+    final c = await _open(tester, [
+      ...FakeDevice(firebase, demo: false, store: MemoryUserDataRepository()).overrides(),
+      householdServiceProvider.overrideWith((ref) => signedIn ? households.as('b') : null),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.join(invite.code));
+    c.read(profileProvider.notifier).save(demoProfile());
+    await tester.pumpAndSettle();
+    // Not signed in: the join screen says so and keeps the invite.
+    expect(find.textContaining('Nouri keeps this invite on this phone'), findsOneWidget);
+    expect(c.read(pendingInviteProvider), invite.code);
+    _router(tester).go(Routes.me);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the invite'));
+    expect(find.textContaining('Sign in above to use it'), findsOneWidget);
+    // Signs in: the invite opens with its consent screen.
+    signedIn = true;
+    c.invalidate(householdServiceProvider);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nothing is shared until you agree on the next screen'), findsOneWidget);
+    await _tap(tester, find.text('Open the invite'));
+    expect(find.text(householdShares), findsOneWidget);
+    await _tap(tester, find.text('Not now'));
+    expect(c.read(pendingInviteProvider), isNull);
+    expect(await households.as('a').members(hid), hasLength(1));
+    _router(tester).go(Routes.me);
+    await tester.pumpAndSettle();
+    expect(find.text('Open the invite'), findsNothing);
+  });
+
+  testWidgets('export: signed in, the file gets a household section read fresh from the household', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    String? saved;
+    await _open(tester, [
+      ..._phone(firebase, households, 'b'),
+      fileSaverProvider.overrideWithValue((name, text) async {
+        saved = text;
+        return true;
+      }),
+    ], Routes.me);
+    // Changed on the server after B's phone last read it: the export reads again.
+    await households.as('a').setTicked(hid, 'x', true);
+    await _tap(tester, find.text('Export my data'));
+    await _tap(tester, find.text('Download the file'));
+    final file = jsonDecode(saved!) as Map<String, Object?>;
+    expect(file['formatVersion'], exportFormatVersion);
+    final section = file['household']! as Map<String, Object?>;
+    expect((section['household']! as Map)['name'], 'Acasă');
+    expect([for (final m in section['members']! as List) (m as Map)['name']], ['Ana', 'Bogdan']);
+    expect(((section['list']! as List).single as Map)['ticked'], isTrue);
+    expect(section['pantry'], isEmpty);
+    expect(section['eaterCards'], isEmpty);
+  });
+
+  testWidgets('export offline: the file says the household could not be read, and the sheet says so', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    String? saved;
+    await _open(tester, [
+      ..._phone(firebase, households, 'b'),
+      fileSaverProvider.overrideWithValue((name, text) async {
+        saved = text;
+        return true;
+      }),
+    ], Routes.me);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await _tap(tester, find.text('Export my data'));
+    expect(find.textContaining("Couldn't read your household"), findsOneWidget);
+    await _tap(tester, find.text('Download the file'));
+    final section = (jsonDecode(saved!) as Map)['household'] as Map;
+    expect(section['readFailed'], isTrue);
+  });
+
+  test('waiting changes: a tick folds into a waiting share; otherwise the last change wins; the record reads back', () {
+    const item = SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate', price: 699);
+    expect((mergeListChange(const ShareChange(item), const TickChange(true)) as ShareChange).item.ticked, isTrue);
+    expect(mergeListChange(const TickChange(true), const UnshareChange()), isA<UnshareChange>());
+    expect(mergeListChange(const UnshareChange(), const ShareChange(item)), isA<ShareChange>());
+    const outbox = HouseholdOutbox(
+      uid: 'b',
+      hid: 'h',
+      changes: {'x': ShareChange(item), 'y': TickChange(false), 'z': UnshareChange()},
+    );
+    final back = householdOutboxRecord.decode(householdOutboxRecord.encode(outbox));
+    expect((back.uid, back.hid), ('b', 'h'));
+    expect((back.changes['x']! as ShareChange).item, item);
+    expect((back.changes['y']! as TickChange).ticked, isFalse);
+    expect(back.changes['z'], isA<UnshareChange>());
+  });
+
+  test('the waiting changes and a kept invite never sync: device-only in the policy', () {
+    expect(nouriKeyRules['householdOutbox']!.syncClass, SyncClass.deviceOnly);
+    expect(nouriKeyRules['pendingInvite']!.syncClass, SyncClass.deviceOnly);
   });
 
   test('basketWithShared: the household\'s ticks replace the person\'s own for shared lines only', () {

@@ -18,6 +18,7 @@ import '../onboarding/profile_state.dart';
 import '../onboarding/widgets/setup_page.dart';
 import 'household_panel.dart';
 import 'household_sync.dart';
+import 'pending_invite.dart';
 
 class JoinScreen extends ConsumerStatefulWidget {
   const JoinScreen({super.key, required this.code});
@@ -44,7 +45,8 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   void initState() {
     super.initState();
     _name.text = ref.read(profileProvider).name.trim();
-    unawaited(_check());
+    // After this frame: the check keeps or forgets the invite on this phone (pending_invite.dart).
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
   }
 
   @override
@@ -54,13 +56,31 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   }
 
   Future<void> _check() async {
+    if (!mounted) return;
     final code = _code;
+    final pending = ref.read(pendingInviteProvider.notifier);
     if (code == null) {
+      pending.forget(widget.code);
       setState(() => _stage = _Stage.invalid);
       return;
     }
+    if (!ref.read(firebaseConfigProvider).enabled) {
+      // No accounts in this build: nothing to keep the invite for.
+      pending.forget();
+      return;
+    }
+    if (!ref.read(householdSyncProvider).available) {
+      // Not signed in: the invite is kept, and Me offers it again after sign-in (F3).
+      pending.keep(code);
+      return;
+    }
     // Wait for the first read of the household (is the person already in one?).
-    if (ref.read(householdSyncProvider).available) await ref.read(householdSyncProvider.notifier).refresh();
+    await ref.read(householdSyncProvider.notifier).refresh();
+    if (!mounted) return;
+    if (ref.read(householdSyncProvider).inHousehold) {
+      pending.forget(code);
+      return;
+    }
     HouseholdInvite? invite;
     String? problem;
     try {
@@ -69,6 +89,8 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       problem = householdProblem(e);
     }
     if (!mounted) return;
+    // A code that does not work is not offered again; one that failed to load (offline) is.
+    if (invite == null && problem == null) pending.forget(code);
     setState(() {
       _invite = invite;
       _error = problem;
@@ -94,6 +116,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
         );
     if (!mounted) return;
     if (problem == null) {
+      ref.read(pendingInviteProvider.notifier).forget();
       context.go(Routes.household);
     } else {
       setState(() {
@@ -122,8 +145,8 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       body = [
         const NouriNote(
           text:
-              'To join a household, sign in first (Me › Account), then open the link again. Households need an '
-              'account because the shared list is kept there.',
+              'To join a household, sign in first (Me › Account). Households need an account because the shared list '
+              'is kept there. Nouri keeps this invite on this phone: after you sign in, open it from Me.',
         ),
         NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.me)),
       ];
@@ -168,7 +191,10 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
             label: 'Not now',
             variant: NouriButtonVariant.secondary,
             expand: true,
-            onPressed: () => context.go(Routes.today),
+            onPressed: () {
+              ref.read(pendingInviteProvider.notifier).forget();
+              context.go(Routes.today);
+            },
           ),
         ],
       };

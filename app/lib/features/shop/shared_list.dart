@@ -9,6 +9,8 @@
 // Only for a signed-in person in a household (a build with a backend). In
 // the default and demo builds [sharedTicksProvider] is empty and nothing here
 // is shown, so the Shop tab is exactly as before.
+import 'dart:async';
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,15 +57,37 @@ SharedListItem sharedItemFor(ShoppingEntry entry, {bool ticked = false}) => Shar
 );
 
 /// The shared list: every item on it with its tick, and "Choose what to share".
-class SharedListSection extends ConsumerWidget {
+///
+/// The Shop tab stays built while another tab or a pushed page is in front (go_router's indexed stack mutes it with
+/// [TickerMode]). So the section polls only while it is on screen, and coming back to it reads the household again
+/// unless the last read is very recent ([HouseholdSync.refreshIfStale]): fresh ticks from the others without paying
+/// reads for a tab nobody looks at (Spark: 50,000 reads a day; F3).
+class SharedListSection extends ConsumerStatefulWidget {
   const SharedListSection({super.key, required this.ownEntries});
 
   /// The person's own lines to buy (for the private shelf sheet).
   final List<ShoppingEntry> ownEntries;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(householdLiveProvider);
+  ConsumerState<SharedListSection> createState() => _SharedListSectionState();
+}
+
+class _SharedListSectionState extends ConsumerState<SharedListSection> {
+  bool? _onScreen;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onScreen = TickerMode.valuesOf(context).enabled;
+    // Back on screen after another tab or page: read again (the first build reads through [householdLiveProvider]).
+    if (_onScreen == false && onScreen) unawaited(ref.read(householdSyncProvider.notifier).refreshIfStale());
+    _onScreen = onScreen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ownEntries = widget.ownEntries;
+    if (_onScreen ?? true) ref.watch(householdLiveProvider);
     final view = ref.watch(householdSyncProvider);
     if (!view.inHousehold) return const SizedBox.shrink();
     final sync = ref.read(householdSyncProvider.notifier);
@@ -73,8 +97,8 @@ class SharedListSection extends ConsumerWidget {
       children: [
         SectionHeader('Shared with ${view.info?.name ?? 'the household'}', note: itemCount(view.list.length)),
         // A tick or share that did not reach the household is never shown as made without saying so.
-        if (view.ticksWaiting > 0)
-          NouriNote(text: ticksWaitingText(view.ticksWaiting))
+        if (view.waiting > 0)
+          NouriNote(text: waitingText(view.waiting))
         else if (view.problem case final p?)
           NouriNote(text: p),
         NouriCard(
@@ -82,7 +106,17 @@ class SharedListSection extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (view.list.isEmpty)
+              // Never read yet (Nouri opened without a connection, with changes waiting): only those show, and the
+              // section says the rest is not known yet.
+              if (view.info == null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: NouriSpace.x16),
+                  child: Text(
+                    "The shared list hasn't been read yet. It shows when you're online.",
+                    style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                  ),
+                )
+              else if (view.list.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: NouriSpace.x16),
                   child: Text(
@@ -93,7 +127,7 @@ class SharedListSection extends ConsumerWidget {
               for (final (i, item) in view.list.indexed)
                 _SharedLine(
                   item: item,
-                  first: i == 0,
+                  first: i == 0 && view.info != null,
                   hidePrice: view.hidePrices,
                   onTick: () => sync.tick(item.id, !item.ticked),
                 ),
