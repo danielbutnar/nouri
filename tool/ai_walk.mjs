@@ -208,7 +208,7 @@ const setup = [
   ['setup-limits', (w) => w.tap('I take no medicines'), ['Has a doctor or dietitian set you a limit?']],
   ['setup-eating-questions', (w) => w.tap('No limits'), ['A few questions about eating']],
   ['setup-goals', async (w) => {
-    await w.tapAll('No', 7);
+    await w.tapAll('No', 8);
     await w.tap('Continue', { exact: true });
   }, ['What do you want from Nouri?']],
   ['setup-numbers', async (w) => {

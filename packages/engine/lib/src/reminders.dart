@@ -334,6 +334,7 @@ class ReminderContext {
     this.safetyPause = false,
     this.eatingFlagsRose = false,
     this.offerCap,
+    this.extraQuiet = const [],
   });
 
   /// The day reminders start (setup finished). Null: no reminders yet.
@@ -361,6 +362,24 @@ class ReminderContext {
   /// it: 1 a day (as a capped offer leaves it) with a cue set plans the cue
   /// alone (phase 6 D4; phase 8 "Plug-in to phase 6").
   final int? offerCap;
+
+  /// More quiet windows, as (start, end) minutes after midnight, consulted
+  /// with the settings' quiet hours: a prompt inside one is dropped, not
+  /// moved. The start is inside a window and the end is not; a window may
+  /// wrap past midnight; one whose start equals its end covers nothing.
+  /// Plain time windows only (the person's own sleep window, phase 6b
+  /// `sleep-window-quiet`); empty in the family build.
+  final List<(int, int)> extraQuiet;
+
+  /// Whether [minute] (taken modulo a day) is inside an [extraQuiet] window.
+  bool extraQuietCovers(int minute) {
+    final m = minute % (24 * 60);
+    for (final (start, end) in extraQuiet) {
+      if (start == end) continue;
+      if (start < end ? m >= start && m < end : m >= start || m < end) return true;
+    }
+    return false;
+  }
 }
 
 /// One reminder: when, and what for. A capture prompt has a [slot], a
@@ -724,7 +743,7 @@ class ReminderSchedule {
   Reminder? _cueOn(DateTime date) {
     final cue = settings.cue;
     if (cue == null || !cue.runsOn(date) || state.cue.pausedOn(date)) return null;
-    if (settings.isQuiet(cue.minute % (24 * 60))) return null;
+    if (_quiet(cue.minute)) return null;
     return Reminder.cue(date, cue.minute);
   }
 
@@ -743,7 +762,7 @@ class ReminderSchedule {
     if (silent >= silenceDays) {
       final step = winBackStepOn(date);
       final minute = settings.promptMinute(CaptureSlot.dinner);
-      if (step == null || !settings.winBack || settings.isQuiet(minute % (24 * 60))) return const [];
+      if (step == null || !settings.winBack || _quiet(minute)) return const [];
       return [Reminder.winBack(date, minute, step)];
     }
     if (context.eatingFlagsRose) return const [];
@@ -752,12 +771,15 @@ class ReminderSchedule {
         ? const <Reminder>[]
         : [
             for (final slot in slotsOn(date).skip(cue == null ? 0 : 1))
-              if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
+              if (!state.slot(slot).pausedOn(date) && !_quiet(settings.promptMinute(slot)))
                 Reminder.capture(date, settings.promptMinute(slot), slot),
           ];
     if (cue == null) return captures;
     return [...captures, cue]..sort((a, b) => a.minute.compareTo(b.minute));
   }
+
+  /// The settings' quiet hours or a [ReminderContext.extraQuiet] window.
+  bool _quiet(int minute) => settings.isQuiet(minute % (24 * 60)) || context.extraQuietCovers(minute);
 
   bool _wasShown(Reminder reminder) => state.shown.any((p) => p.reminder.sameAs(reminder));
 

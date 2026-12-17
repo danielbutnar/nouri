@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../data/storage/records.dart';
 import '../../chat_me/eating_check_in_state.dart';
+import '../../chat_me/me_state.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -335,18 +336,57 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
   final List<bool?> _scoff = List.filled(scoffQuestions.length, null);
   bool? _restricts;
 
-  bool get _complete => _history != null && _restricts != null && !_scoff.contains(null);
+  // The binge-eating questions (research/behaviour/conditions/binge-screen.md,
+  // grade C, Nouri's own): Q2 and Q3 only after "yes" to Q1. Held only while
+  // the step is open; only the gate value is saved.
+  BingeAnswer? _lostControl;
+  BingeAnswer? _upset;
+  BingeFrequency? _howOften;
+
+  bool get _bingeComplete =>
+      _lostControl != null && (_lostControl != BingeAnswer.yes || (_upset != null && _howOften != null));
+
+  bool get _complete => _history != null && _restricts != null && !_scoff.contains(null) && _bingeComplete;
+
+  void _setLostControl(BingeAnswer a) => setState(() {
+    _lostControl = a;
+    // Changed away from "yes": the follow-ups no longer apply.
+    if (a != BingeAnswer.yes) {
+      _upset = null;
+      _howOften = null;
+    }
+  });
 
   void _save() {
     final profile = ref.read(profileProvider);
     final today = calendarDate(ref.read(clockProvider)());
     final positive = scoffPositive([for (final a in _scoff) a!]);
+    // A "yes" to SCOFF item 1 (making yourself sick) also makes the binge
+    // gate positive (binge-screen.md, tightening T1).
+    final binge = bingeScreenResult(
+      lostControl: _lostControl!,
+      upset: _upset,
+      howOften: _howOften,
+      scoffSick: _scoff.first!,
+    );
     final previous = profile.eatingScreen;
     // While setup runs, a changed answer replaces the last (a mis-tap can be
     // corrected); once setup is done, a retake never relaxes a protection.
     final screen = previous != null && profile.isComplete
-        ? previous.retake(on: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!)
-        : EatingScreen(takenOn: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!);
+        ? previous.retake(
+            on: today,
+            positive: positive,
+            history: _history!,
+            restrictsForOtherReasons: _restricts!,
+            binge: binge,
+          )
+        : EatingScreen(
+            takenOn: today,
+            positive: positive,
+            history: _history!,
+            restrictsForOtherReasons: _restricts!,
+            binge: binge,
+          );
     ref.read(profileProvider.notifier).save(profile.copyWith(eatingScreen: screen));
     // The re-screen an open 4.4 check-in asked for (round 3, finding F).
     ref.read(eatingCheckInProvider.notifier).answered();
@@ -361,18 +401,30 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
 
   @override
   Widget build(BuildContext context) {
+    final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
     return SetupPage(
       step: SetupStep.eatingQuestions,
       editing: widget.editing,
       title: 'A few questions about eating',
       lead:
-          'Seven yes-or-no questions, asked of everyone. Nouri uses them only to choose which protections to '
+          'Up to ten questions, asked of everyone. Nouri uses them only to choose which protections to '
           'switch on. It keeps no score and shows no result.',
       why:
           'calorie numbers and weight goals can harm people who struggle with eating, so Nouri asks before '
-          'offering them. Five of these are the SCOFF questions, a standard screen used in clinics.',
+          'offering them. Five of these are the SCOFF questions, a standard screen used in clinics. The last '
+          "three are Nouri's own questions, not a standard screen.",
       onContinue: _complete ? _save : null,
       children: [
+        // No Romanian text exists yet for these questions (0003 part 4.1;
+        // binge-screen.md "Romanian"): said plainly, with "Not now" below.
+        if (romanian) ...[
+          Text(
+            'These questions are in English for now: their Romanian version is not written yet. If you would '
+            'rather not answer them in English, choose "Not now" below.',
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          ),
+          const SizedBox(height: NouriSpace.x16),
+        ],
         _Question(
           text: eatingDisorderHistoryQuestion,
           child: Wrap(
@@ -397,6 +449,35 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
           text: restrictionQuestion,
           child: _YesNo(value: _restricts, onChanged: (v) => setState(() => _restricts = v)),
         ),
+        _Question(
+          text: bingeLostControlQuestion,
+          child: _Choices(
+            values: BingeAnswer.values,
+            labels: _bingeAnswerLabels,
+            value: _lostControl,
+            onChanged: _setLostControl,
+          ),
+        ),
+        if (_lostControl == BingeAnswer.yes) ...[
+          _Question(
+            text: bingeUpsetQuestion,
+            child: _Choices(
+              values: BingeAnswer.values,
+              labels: _bingeAnswerLabels,
+              value: _upset,
+              onChanged: (v) => setState(() => _upset = v),
+            ),
+          ),
+          _Question(
+            text: bingeHowOftenQuestion,
+            child: _Choices(
+              values: BingeFrequency.values,
+              labels: _bingeFrequencyLabels,
+              value: _howOften,
+              onChanged: (v) => setState(() => _howOften = v),
+            ),
+          ),
+        ],
         const SizedBox(height: NouriSpace.x8),
         Text(
           '"Rather not say" is respected: Nouri then keeps the same protections as for "yes".',
@@ -434,6 +515,38 @@ class _Question extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+const _bingeAnswerLabels = {
+  BingeAnswer.yes: 'Yes',
+  BingeAnswer.no: 'No',
+  BingeAnswer.ratherNotSay: "I'd rather not say",
+};
+
+const _bingeFrequencyLabels = {
+  BingeFrequency.lessThanMonthly: 'Less than once a month',
+  BingeFrequency.oneToThreeMonthly: '1 to 3 times a month',
+  BingeFrequency.weeklyOrMore: 'Once a week or more',
+  BingeFrequency.ratherNotSay: "I'd rather not say",
+};
+
+/// One answer from a short list, as chips.
+class _Choices<T> extends StatelessWidget {
+  const _Choices({required this.values, required this.labels, required this.value, required this.onChanged});
+
+  final List<T> values;
+  final Map<T, String> labels;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: NouriSpace.x8,
+    runSpacing: NouriSpace.x8,
+    children: [
+      for (final v in values) NouriChoiceChip(label: labels[v]!, selected: value == v, onTap: () => onChanged(v)),
+    ],
   );
 }
 
