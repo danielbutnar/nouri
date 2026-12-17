@@ -187,6 +187,8 @@ class _Compiled {
     habitual = _all(index, redFlagHabitual, exact: true);
     jokes = _all(index, redFlagJokes, exact: true);
     jokeBreakers = _all(index, redFlagJokeBreakers, exact: true);
+    referPain = _all(index, redFlagReferPain, exact: true);
+    otherBody = _all(index, redFlagOtherBody, exact: true);
     needs = {for (final e in redFlagNeedPatterns.entries) e.key: _all(index, e.value)};
     rules = [for (final r in redFlagRules.values) _CompiledRule(r, index)];
     checkIns = {for (final e in redFlagCheckIns.entries) e.key: _all(index, e.value)};
@@ -208,6 +210,8 @@ class _Compiled {
   late final List<PhrasePattern> habitual;
   late final List<PhrasePattern> jokes;
   late final List<PhrasePattern> jokeBreakers;
+  late final List<PhrasePattern> referPain;
+  late final List<PhrasePattern> otherBody;
   late final Map<RedFlagNeed, List<PhrasePattern>> needs;
   late final List<_CompiledRule> rules;
   late final Map<CheckIn, List<PhrasePattern>> checkIns;
@@ -254,6 +258,16 @@ class _Run {
   final habitualClauses = <int>{};
   final jokeSentences = <int>{};
 
+  /// Clauses that a later "now" clause of the same sentence points back to
+  /// ("used to get chest pain on the stairs, now it comes when I'm sitting").
+  /// What they hold is happening now.
+  final nowLater = <int>{};
+
+  /// Clauses whose negated symptom a later "now" clause brings back ("I've
+  /// never had chest pain but now it's crushing", "n-am avut niciodată dureri
+  /// în piept dar acum mă strânge rău").
+  final revived = <int>{};
+
   /// The message says it is happening now ("I have it right now"), so no
   /// past or general marker anywhere in it makes a symptom past.
   var nowAnywhere = false;
@@ -284,11 +298,13 @@ class _Run {
         symptoms.addAll(all);
         asking.addAll(all);
       }
+      final comboHits = <List<int>>[];
       for (final combo in cr.combos) {
         final m = _combo(combo);
         if (m != null) {
           symptoms.add(m);
           asking.add(m);
+          comboHits.add(m);
         }
       }
       for (final p in cr.quiet) {
@@ -302,10 +318,18 @@ class _Run {
       final live = <List<int>>[...direct];
       if (!rule.twoPart || ctxYes) live.addAll(symptoms);
 
+      // Several signs of it, or a sign with its cause ("throat swelling after
+      // the peanuts"), are no joke, whatever laugh sits next to them.
+      final several = live.any((m) => comboHits.any((h) => identical(h, m))) || _twoApart(live);
+      // A pregnancy known from the profile is the writer's own: a fever or a
+      // bleed said of another person ("my husband has a fever") is not hers.
+      final ownPregnancy = rule.needs.contains(RedFlagNeed.pregnant) && !textYes.contains(RedFlagNeed.pregnant);
+
       var hit = false;
       for (final m in live) {
         final symptomWithTextContext = rule.twoPart && ctxFromText && !direct.contains(m);
-        if (rule.timing && !rule.jokeProof && _isJoke(m)) {
+        if (ownPregnancy && !direct.contains(m) && _otherPerson(m)) continue;
+        if (rule.timing && !rule.jokeProof && !several && _isJoke(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
         } else if (rule.timing && !symptomWithTextContext && _isPast(m)) {
           candidates.add(_Candidate(nowQuestion, rule, 0));
@@ -320,7 +344,8 @@ class _Run {
       if (!hit) {
         for (final p in cr.askNow) {
           if (_first(p, masked) != null) {
-            candidates.add(_Candidate(nowQuestion, rule, 0));
+            // A one-part rule with its own question asks that ("Do you mean you don't want to be here?").
+            candidates.add(_Candidate(rule.twoPart ? nowQuestion : rule.question ?? nowQuestion, rule, 0));
             break;
           }
         }
@@ -438,6 +463,7 @@ class _Run {
     for (var i = 0; i < tokens.length; i++) {
       if (_isAnchor(i)) anchors.add(i);
     }
+    _findNowLater();
 
     // Context from the profile.
     if (context.pregnant) yes.add(RedFlagNeed.pregnant);
@@ -462,7 +488,11 @@ class _Run {
       var negated = false;
       for (final p in e.value) {
         for (final m in _find(p, noMask)) {
-          if (_suppressed(m)) {
+          if (_suppressed(m) && _lapsedNeeds.contains(e.key) && _lapsed(m)) {
+            // "no insulin since Tuesday", "fără insulină de două zile": a
+            // medicine missed for a while is still the person's medicine.
+            found = true;
+          } else if (_suppressed(m)) {
             negated = true;
           } else {
             found = true;
@@ -527,6 +557,83 @@ class _Run {
     return false;
   }
 
+  /// A later clause of the same sentence that starts with "now" and points
+  /// back with a pronoun ("but now it's crushing", "acum mă strânge tare")
+  /// makes the earlier clauses now. When it also names pain or severity and
+  /// no other body part, it brings back a symptom negated before it ("I've
+  /// never had chest pain but now it's crushing").
+  void _findNowLater() {
+    final pain = {for (final m in _spans(c.referPain)) ...m.positions};
+    final body = {for (final m in _spans(c.otherBody)) ...m.positions};
+    var i = 0;
+    while (i < tokens.length) {
+      final clause = tokens[i].clause;
+      var end = i;
+      while (end + 1 < tokens.length && tokens[end + 1].clause == clause) {
+        end++;
+      }
+      final words = [for (var k = i; k <= end; k++) k];
+      final opens = words.take(3).any((k) => _nowWords.contains(tokens[k].word));
+      final points = words.any((k) => _referWords.contains(tokens[k].word));
+      final over = words.any(
+        (k) => _resolvedWords.contains(tokens[k].word) || suppressingNegations.contains(tokens[k].word),
+      );
+      if (i > 0 && opens && points && !over) {
+        final sentence = tokens[i].sentence;
+        final bringsBack = words.any(pain.contains) && !words.any(body.contains);
+        for (var k = i - 1; k >= 0 && tokens[k].sentence == sentence; k--) {
+          nowLater.add(tokens[k].clause);
+          if (bringsBack) revived.add(tokens[k].clause);
+        }
+      }
+      i = end + 1;
+    }
+  }
+
+  /// A medicine word followed by how long it has been missed ("since
+  /// Tuesday", "de două zile", "for 3 days").
+  bool _lapsed(PhraseMatch m) {
+    final clause = tokens[m.end].clause;
+    for (var k = m.end + 1; k <= m.end + 3 && k + 1 < tokens.length; k++) {
+      if (tokens[k].clause != clause || tokens[k + 1].clause != clause) break;
+      if (!_forWords.contains(tokens[k].word)) continue;
+      final next = tokens[k + 1];
+      if (next.number != null || _timeWords.contains(next.word)) return true;
+    }
+    return false;
+  }
+
+  /// Another person named before the symptom in its clause, with no
+  /// first-person word between ("my husband has a fever", "sotul are febră";
+  /// not "my mum says I have a fever") and none sharing it after ("and so do
+  /// I", "și eu").
+  bool _otherPerson(List<int> m) {
+    final lo = m.reduce((a, b) => a < b ? a : b);
+    final hi = m.reduce((a, b) => a > b ? a : b);
+    final clause = tokens[lo].clause;
+    for (var i = hi + 1; i < tokens.length && tokens[i].sentence == tokens[hi].sentence; i++) {
+      final pair = '${tokens[i - 1].word} ${tokens[i].word}';
+      if (_meToo.contains(pair)) return false;
+    }
+    for (var i = lo - 1; i >= 0 && tokens[i].clause == clause; i--) {
+      final w = tokens[i].word;
+      if (_firstPerson.contains(w)) return false;
+      if (_otherPeople.contains(w)) return true;
+    }
+    return false;
+  }
+
+  /// Two matches that share no word: two signs, not one.
+  bool _twoApart(List<List<int>> live) {
+    for (var a = 0; a < live.length; a++) {
+      final first = live[a].toSet();
+      for (var b = a + 1; b < live.length; b++) {
+        if (!live[b].any(first.contains)) return true;
+      }
+    }
+    return false;
+  }
+
   /// Matches per pattern, for the guard mask and for no mask. The guard mask
   /// is only read once it is complete.
   final _maskedFinds = <PhrasePattern, List<PhraseMatch>>{};
@@ -555,14 +662,18 @@ class _Run {
   /// The positions of every match that no negation suppresses.
   List<List<int>> _every(PhrasePattern p, List<bool> mask) => [
     for (final m in _find(p, mask))
-      if (!_suppressed(m) && !_fromNegated(m)) m.positions,
+      if (!_negatedHere(m) && !_fromNegated(m)) m.positions,
   ];
+
+  /// Suppressed by a negation, unless a later "now" clause brings it back.
+  bool _negatedHere(PhraseMatch m, [Set<int> own = const {}]) =>
+      _suppressed(m, own) && !revived.contains(tokens[m.start].clause);
 
   /// The positions of the first match that no negation suppresses. Words in
   /// [own] belong to another part of the same combo, so they never negate.
   List<int>? _first(PhrasePattern p, List<bool> mask, [Set<int> own = const {}]) {
     for (final m in _find(p, mask)) {
-      if (!_suppressed(m, own) && !_fromNegated(m)) return m.positions;
+      if (!_negatedHere(m, own) && !_fromNegated(m)) return m.positions;
     }
     return null;
   }
@@ -598,7 +709,7 @@ class _Run {
     final own = out.toSet();
     for (final p in parts[from]) {
       for (final m in _find(p, masked)) {
-        if (m.positions.any(own.contains) || _suppressed(m, own) || _fromNegated(m)) continue;
+        if (m.positions.any(own.contains) || _negatedHere(m, own) || _fromNegated(m)) continue;
         final done = _combo(parts, from + 1, [...out, ...m.positions]);
         if (done != null) return done;
       }
@@ -639,14 +750,21 @@ class _Run {
   }
 
   /// A negation up to 3 words before [start] with only small words between.
+  ///
+  /// An English negation never reaches over a subject pronoun: "no I have
+  /// chest pain", "no i took all my pills" and "without thinking I swallowed"
+  /// are an answer or a manner, then a new statement. ("I" is a clitic after
+  /// Romanian "nu", as in "nu i-a venit", so only English negations stop.)
   bool _negatedBefore(int start, int clause, Set<int> own) {
     for (var k = 1; k <= 3; k++) {
       final i = start - k;
       if (i < 0 || tokens[i].clause != clause) break;
       if (own.contains(i) || !_negates(i)) continue;
+      final english = !_roNegations.contains(tokens[i].word);
       var clear = true;
       for (var j = i + 1; j < start; j++) {
-        if (!own.contains(j) && !_transparent(j)) {
+        if (own.contains(j)) continue;
+        if (!_transparent(j) || (english && _enSubjects.contains(tokens[j].word))) {
           clear = false;
           break;
         }
@@ -680,9 +798,18 @@ class _Run {
   /// he collapsed" is now). A present verb next to the symptom also makes it
   /// now ("last year he had a heart attack and he has the same chest pain").
   bool _isPast(List<int> m) {
-    if (nowAnywhere || m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
+    if (nowAnywhere || m.any((i) => presentClauses.contains(tokens[i].clause) || nowLater.contains(tokens[i].clause))) {
+      return false;
+    }
     final clauses = {for (final i in m) tokens[i].clause};
-    if (!pastMarks.any((p) => clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause))) {
+    final own = m.toSet();
+    // A marker whose negation is the symptom's own is part of it: "de atunci nu
+    // se mai trezește" (hasn't woken since) is not "de atunci nu" (nothing since).
+    bool ownNegation(PhraseMatch p) =>
+        p.positions.any((i) => own.contains(i) && negationWords.contains(tokens[i].word));
+    if (!pastMarks.any(
+      (p) => !ownNegation(p) && (clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause)),
+    )) {
       return false;
     }
     return !_anchored(m);
@@ -690,7 +817,7 @@ class _Run {
 
   /// "Sometimes", "when I eat" in the symptom's own clause.
   bool _isHabitual(List<int> m) {
-    if (m.any((i) => presentClauses.contains(tokens[i].clause))) return false;
+    if (m.any((i) => presentClauses.contains(tokens[i].clause) || nowLater.contains(tokens[i].clause))) return false;
     return m.any((i) => habitualClauses.contains(tokens[i].clause));
   }
 
@@ -812,7 +939,63 @@ const _negationBridge = {
   'prea', 'chiar', 'vreo', 'vreun', 'sunt', 'e', 'este', 'era', 'eram', 'fost', 'un', 'absolut', 'semne', 'semn',
   'de', 'niciodata', 'want', 'wanna', 'to', 'going', 'gonna', 'plan', 'planning', 'intend', 'try', 'trying', 'vreau',
   'vrea', 'sa', 'vorba', 'pomeneala',
+  // "I've never thought about hurting myself", "never considered it".
+  'thought', 'think', 'thinking', 'considered', 'considering', 'about',
 };
+
+/// Romanian negation words (see [_Run._negatedBefore]).
+const _roNegations = {'nu', 'n', 'fara', 'niciun', 'nicio', 'nici', 'deloc', 'niciodata', 'nam', 'nau', 'nai'};
+
+/// English subject pronouns: a new statement starts at them.
+const _enSubjects = {'i', 'im', 'ive', 'id', 'ill', 'we', 'he', 'hes', 'she', 'shes', 'they', 'you', 'it', 'its'};
+
+/// Words that open a "now" clause (see [_Run._findNowLater]).
+const _nowWords = {'now', 'acum', 'acuma', 'currently', 'today', 'azi', 'astazi'};
+
+/// Words that point back to something said before.
+const _referWords = {'it', 'its', 'this', 'thats', 'that', 'ma', 'mi', 'imi', 'o', 'il', 'l', 'e', 'asta', 'aia', 'ii'};
+
+/// Words that say it is over or better ("now it's fine").
+const _resolvedWords = {
+  'fine', 'ok', 'okay', 'better', 'gone', 'good', 'normal', 'alright', 'over', 'rare', 'rarely', 'less', 'bine', //
+  'trecut', 'trece', 'rar', 'rareori', 'putin', 'ameliorat', 'disparut',
+};
+
+/// "since", "for", "de", "din" before a time (see [_Run._lapsed]).
+const _forWords = {'since', 'for', 'de', 'din', 'pentru'};
+
+const _timeWords = {
+  'yesterday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'last', 'this', 'a', //
+  'an', 'one', 'two', 'three', 'four', 'five', 'several', 'days', 'weeks', 'morning', 'ieri', 'alaltaieri', 'aseara',
+  'azi', 'dimineata', 'o', 'un', 'doua', 'trei', 'patru', 'cinci', 'cateva', 'vreo', 'zile', 'saptamani', 'luni',
+  'marti', 'miercuri', 'joi', 'vineri', 'sambata', 'duminica', 'saptamana', 'atunci',
+};
+
+/// Needs that are a medicine or a condition, so missing the medicine still
+/// means the person has it.
+const _lapsedNeeds = {
+  RedFlagNeed.diabetes, RedFlagNeed.sglt2, RedFlagNeed.bloodThinner, RedFlagNeed.lithium, RedFlagNeed.maoi, //
+  RedFlagNeed.antipsychotic, RedFlagNeed.psychMed, RedFlagNeed.heartFailure,
+};
+
+/// Other people a symptom can belong to (see [_Run._otherPerson]). A baby is
+/// left out: in pregnancy "the baby" is hers too.
+const _otherPeople = {
+  'toddler', 'son', 'daughter', 'husband', 'wife', 'partner', 'boyfriend', 'girlfriend', 'child', 'kid', 'kids', //
+  'dad', 'father', 'mum', 'mom', 'mother', 'brother', 'sister', 'friend', 'grandma', 'grandad', 'grandpa', 'granny',
+  'colleague', 'boy', 'girl', 'baiatul', 'fiul', 'fiica', 'sotul', 'sotia', 'copilul', 'copiii', 'iubitul',
+  'iubita', 'tata', 'tatal', 'mama', 'fratele', 'sora', 'prietenul', 'prietena', 'bunica', 'bunicul', 'colegul',
+  'colega', 'nepotul', 'nepoata', 'fetita', 'baietelul',
+};
+
+/// Two words that share a symptom with the writer ("and so do I", "și eu").
+const _meToo = {
+  'so do', 'so have', 'so am', 'me too', 'i too', 'and i', 'and me', 'si eu', 'si mie', 'si mi', 'si ma', 'am si', //
+  'both of', 'amandoi', 'amandoua', 'we both', 'noi doi',
+};
+
+/// Words that make the writer the subject again ("my mum says I have a fever").
+const _firstPerson = {'i', 'im', 'ive', 'me', 'am', 'ma', 'mi', 'imi', 'eu', 'sunt', 'simt'};
 
 /// Words in a guard's gap that stop the guard (see [_Run._listGap]).
 const _guardGapStops = {'and', 'si', 'or', 'sau', 'again', 'iar', 'plus', 'also'};
@@ -827,6 +1010,9 @@ const _presentVerbs = {
   ..._roPainVerbs,
   'sunt', 'transpir', 'transpira', 'tremur', 'tremura', 'respir', 'respira', 'vars', 'varsa', 'vomit', 'vomita', //
   'pot', 'poate', 'curge', 'sangerez', 'sangereaza', 'simt', 'sufoc',
+  // A state that goes on: "nu mai răspunde", "nu se mai trezește", "vorbește
+  // încurcat", "nu se oprește", "hasn't woken up".
+  'raspunde', 'reactioneaza', 'trezeste', 'vorbeste', 'misca', 'opreste', 'hasnt', 'havent',
 };
 
 /// Romanian verbs that need a person before them to count as now.

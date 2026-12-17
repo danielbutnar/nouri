@@ -209,6 +209,9 @@ const _noTypo = {
   'cooked', 'cooker', 'cookers', 'cookie', 'cookies', 'cooks', 'cooled', 'cooler',
 };
 
+/// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc").
+const _aliases = {'pt': 'pentru', 'ptr': 'pentru', 'pnt': 'pentru', 'tb': 'trebuie', 'trb': 'trebuie'};
+
 /// The compiled lexicon: every alternative word of every pattern, with
 /// indexes for exact, stem and typo matches.
 class PatternIndex {
@@ -359,6 +362,8 @@ class PatternIndex {
     final cached = _cache[token];
     if (cached != null) return cached;
     final out = <int>{...?_exact[token]};
+    final alias = _aliases[token];
+    if (alias != null) out.addAll(altsFor(alias));
     for (var len = 1; len <= token.length; len++) {
       final hit = _stems[token.substring(0, len)];
       if (hit != null) out.addAll(hit);

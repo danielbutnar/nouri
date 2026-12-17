@@ -39,7 +39,8 @@ String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.wo
 ///   number. A "+" before a number is the word "plus" ("+3 kg").
 /// - A clause ends at , ; : and at "but", "dar", "însă", "though",
 ///   "although", "however", "totuși", "and now" and "acum" (when "acum" is
-///   not "ago", as in "acum 2 ani").
+///   not "ago", as in "acum 2 ani"). An "acum" that ends a clause ("... așa de
+///   tare acum și ...") stays in it, and the clause breaks after it.
 /// - A sentence (and a clause) ends at . ? ! … and a new line.
 List<RedFlagToken> tokenizeRedFlagText(String text) {
   text = _joinSplitContractions(text);
@@ -110,8 +111,14 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
     if (_breakWords.contains(w) && breaks[i] == 0) breaks[i] = 1;
     if (w == 'and' && i + 1 < words.length && words[i + 1] == 'now' && breaks[i] == 0) breaks[i] = 1;
     if (w == 'acum' && !_isAgo(words, i)) {
+      final last = i + 1 == words.length || breaks[i + 1] > 0;
+      final nextSi = i + 1 < words.length && words[i + 1] == 'si';
       if (i > 0 && words[i - 1] == 'si' && breaks[i - 1] == 0) {
         breaks[i - 1] = 1;
+      } else if (last || nextSi) {
+        // "mă doare pieptul așa de tare acum și ...": "acum" closes the clause
+        // it ends, so the break goes after it.
+        if (nextSi && breaks[i + 1] == 0) breaks[i + 1] = 1;
       } else if (breaks[i] == 0) {
         breaks[i] = 1;
       }
