@@ -253,12 +253,100 @@ void main() {
       expect(keepsFoodRules(tags(), {RecipeFoodRule.limitPotassium}), isFalse);
     });
 
+    test('a vitamin K1 floor below very high is refused: the missing lines could carry it over', () {
+      RecipeTags k1(double amount, {List<int> missing = const []}) => recipeTags(library.recipes.values.first, {
+        'potassium_mg': _n('potassium_mg', 10),
+        'vit_k1_ug': _n('vit_k1_ug', amount, missing: missing),
+      });
+      final floor = k1(30, missing: [0]);
+      expect(floor.vitaminK1.band, NutrientBand.high);
+      expect(floor.vitaminK1.isExact, isFalse);
+      expect(keepsFoodRules(floor, {RecipeFoodRule.noVeryHighVitaminK}), isFalse);
+      // Complete and high: kept; a floor already very high: exact, refused.
+      expect(keepsFoodRules(k1(30), {RecipeFoodRule.noVeryHighVitaminK}), isTrue);
+      expect(k1(200, missing: [0]).vitaminK1.isExact, isTrue);
+      expect(keepsFoodRules(k1(200, missing: [0]), {RecipeFoodRule.noVeryHighVitaminK}), isFalse);
+      // Potassium has no band above high: a high floor is exact.
+      expect(
+        bandTag({
+          'potassium_mg': _n('potassium_mg', 700, missing: [1]),
+        }, potassiumLimits).isExact,
+        isTrue,
+      );
+    });
+
     test('a rule through DietRules removes the flagged dishes from what the library keeps', () {
       final rules = DietRules(medicine: (r, _) => keepsFoodRules(library.tags(r.id), {RecipeFoodRule.avoidTyramine}));
       final date = DateTime.utc(2026, 12, 16);
       for (final id in library.recipes.keys) {
         if (library.tags(id).hasTyramine) expect(library.keeps(id, rules, date), isFalse, reason: id);
       }
+    });
+  });
+
+  group("the person's own values (0006 point 1)", () {
+    // A recipe with potassium known on every line.
+    final id = library.recipes.keys.firstWhere((id) => library.perServing(id)['potassium_mg']!.isComplete);
+    final recipe = library.recipes[id]!;
+    final line = recipe.ingredients.firstWhere((i) => !i.optional && i.edibleGrams > 0);
+
+    test('a value for a food of the recipe changes its numbers and is summed as the person\'s', () {
+      final table = library.perServing(id)['potassium_mg']!.amount!;
+      final own = {
+        line.food: {'potassium_mg': 5000.0},
+      };
+      final mine = library.perServing(id, overrides: own)['potassium_mg']!;
+      expect(mine.amount, greaterThan(table));
+      expect(mine.sources, contains(userSource));
+      expect(library.tags(id, overrides: own).potassium.band, NutrientBand.high);
+      // The cached numbers (plan, other people) stay the table's.
+      expect(library.perServing(id)['potassium_mg']!.amount, table);
+      expect(library.perServing(id)['potassium_mg']!.sources, isNot(contains(userSource)));
+    });
+
+    test('energy values move the dish range and name the source', () {
+      final ranged = library.recipes.keys.firstWhere((i) => library.dish(i).nutrientSource != null);
+      final food = library.recipes[ranged]!.ingredients.firstWhere((i) => !i.optional && i.edibleGrams > 0).food;
+      final own = {
+        food: {'energy_kcal': 900.0, 'protein_g': 100.0},
+      };
+      final plain = library.dish(ranged);
+      final mine = library.dishFor(ranged, own);
+      expect(mine.perPortion.kcal.max, greaterThan(plain.perPortion.kcal.max));
+      expect(mine.nutrientSource, contains('your own values'));
+      expect(plain.nutrientSource, isNot(contains('your own values')));
+      expect(identical(library.dish(ranged), plain), isTrue);
+    });
+
+    test('values for other foods or unknown nutrients are left out, never an error', () {
+      final other = foods.foods.firstWhere((f) => recipe.ingredients.every((i) => i.food != f.code)).code;
+      expect(
+        library.ownValuesFor(id, {
+          other: {'potassium_mg': 1.0},
+          line.food: {'no_such_nutrient': 3.0, 'potassium_mg': double.nan},
+        }),
+        isEmpty,
+      );
+      expect(
+        identical(
+          library.dishFor(id, {
+            other: {'energy_kcal': 1.0},
+          }),
+          library.dish(id),
+        ),
+        isTrue,
+      );
+      expect(
+        library
+            .perServing(
+              id,
+              overrides: {
+                line.food: {'no_such_nutrient': 3.0},
+              },
+            )['potassium_mg']!
+            .amount,
+        library.perServing(id)['potassium_mg']!.amount,
+      );
     });
   });
 }

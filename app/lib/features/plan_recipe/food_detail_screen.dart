@@ -19,6 +19,7 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../onboarding/profile_state.dart';
 import 'food_detail_state.dart';
 
 class FoodDetailScreen extends ConsumerWidget {
@@ -48,7 +49,15 @@ class FoodDetailScreen extends ConsumerWidget {
         ],
       );
     }
-    final own = ref.watch(foodOverridesProvider.select((o) => o[code] ?? const <String, double>{}));
+    final stored = ref.watch(foodOverridesProvider.select((o) => o[code] ?? const <String, double>{}));
+    // A stored value for a nutrient the table no longer has is left out
+    // (the engine refuses unknown nutrients), never a crash.
+    final own = {
+      for (final MapEntry(:key, :value) in stored.entries)
+        if (food.cells.containsKey(key)) key: value,
+    };
+    // Numbers off (0003 part 4, 0002 Q3): sources in words, no amounts.
+    final numbers = ref.watch(numbersShownProvider);
     final values = table.nutrientsFor(code, 100, overrides: own);
     final tableValues = table.nutrientsFor(code, 100);
     final usesUsda = food.cells.values.any((c) => c.source?.startsWith('usda:') ?? false);
@@ -66,13 +75,15 @@ class FoodDetailScreen extends ConsumerWidget {
             children: [
               Text('In CIQUAL: ${food.nameFr} (code ${food.code})', style: muted),
               NouriNote(
-                text: own.isEmpty
+                text: !numbers
+                    ? 'Numbers are off, so no amounts are shown. Each nutrient says where its value comes from.'
+                    : own.isEmpty
                     ? 'Each value shows where it comes from. "Not known" is never counted as 0. '
                           'If a pack label gives another number, tap the nutrient to use your own value: '
                           'it is yours only, kept on this phone.'
                     : 'Your values are in use for ${own.length} '
                           '${own.length == 1 ? 'nutrient' : 'nutrients'} of this food, on this phone only. '
-                          "The recipe's numbers still come from the food tables.",
+                          "The recipe's numbers use them too; your plan still uses the food tables.",
               ),
             ],
           ),
@@ -88,6 +99,7 @@ class FoodDetailScreen extends ConsumerWidget {
                   value: values[n.id]!,
                   table: tableValues[n.id]!,
                   overridden: own.containsKey(n.id),
+                  numbers: numbers,
                 ),
             ],
           ),
@@ -123,6 +135,7 @@ class NutrientRow extends ConsumerStatefulWidget {
     required this.value,
     required this.table,
     required this.overridden,
+    this.numbers = true,
   });
 
   final int code;
@@ -133,6 +146,9 @@ class NutrientRow extends ConsumerStatefulWidget {
   /// The food table's value, shown under the person's own.
   final NutrientValue table;
   final bool overridden;
+
+  /// False when numbers are off: no amount and no entry, the source only.
+  final bool numbers;
 
   @override
   ConsumerState<NutrientRow> createState() => _NutrientRowState();
@@ -197,11 +213,12 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
             children: [
               Expanded(child: Text(_name, style: NouriText.bodyStrong)),
               if (widget.overridden) const NouriTag('Your value', style: TagStyle.small),
-              Text(valueLabel(v), style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures)),
+              if (widget.numbers)
+                Text(valueLabel(v), style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures)),
             ],
           ),
           Text(sourceLabel(v, overridden: widget.overridden), style: muted),
-          if (widget.overridden)
+          if (widget.overridden && widget.numbers)
             Text(
               'Food table: ${valueLabel(widget.table)} (${sourceLabel(widget.table, overridden: false)})',
               style: muted,
@@ -212,7 +229,7 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
               child: Wrap(
                 spacing: NouriSpace.x8,
                 children: [
-                  NouriPill(label: const Text('Change your value'), onPressed: _edit),
+                  if (widget.numbers) NouriPill(label: const Text('Change your value'), onPressed: _edit),
                   NouriPill(
                     label: const Text('Use the food table'),
                     onPressed: () => ref.read(foodOverridesProvider.notifier).clear(widget.code, v.nutrient),
@@ -252,7 +269,7 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
         ],
       ),
     );
-    if (editing != null || widget.overridden) return row;
+    if (editing != null || widget.overridden || !widget.numbers) return row;
     return NouriTap(
       onTap: _edit,
       semanticLabel: '$_name, ${valueLabel(v)}, ${sourceLabel(v, overridden: false)}. Enter your own value',

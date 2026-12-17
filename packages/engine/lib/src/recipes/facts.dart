@@ -48,8 +48,16 @@ class ServingNutrient {
 const saltNutrients = ['salt_g', 'sodium_mg'];
 
 /// Nutrients for one serving of [recipe], keyed by nutrient id. Optional
-/// lines are left out unless [withOptional].
-Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable table, {bool withOptional = false}) {
+/// lines are left out unless [withOptional]. [overrides] holds one person's
+/// own values per 100 g (food code -> nutrient id -> value, 0006 point 1):
+/// each wins over the table for that person only and is summed with the
+/// source [userSource].
+Map<String, ServingNutrient> nutrientsPerServing(
+  CatalogRecipe recipe,
+  FoodTable table, {
+  bool withOptional = false,
+  Map<int, Map<String, double>> overrides = const {},
+}) {
   final sums = <String, double?>{};
   final missing = <String, List<int>>{};
   final trace = <String, List<int>>{};
@@ -64,7 +72,11 @@ Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable
   }
   for (final (i, ing) in recipe.ingredients.indexed) {
     if (ing.optional && !withOptional) continue;
-    final values = table.nutrientsFor(ing.food, ing.edibleGrams / recipe.servings);
+    final values = table.nutrientsFor(
+      ing.food,
+      ing.edibleGrams / recipe.servings,
+      overrides: overrides[ing.food] ?? const {},
+    );
     // A stand-in without the real food's salt: its value is summed, and the
     // line counts as missing for salt and sodium, so the sum is a floor.
     if (ing.saltFloor) {

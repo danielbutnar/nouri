@@ -104,10 +104,12 @@ String formatNutrientAmount(double value, String unit) {
   return '${formatDecimal(rounded)} ${unitLabel(unit)}';
 }
 
-/// The most a value per 100 g can be: 100 g of anything in grams, 900 kcal
-/// (pure fat). Others have no plausible upper bound this simple.
+/// The most a value per 100 g can be: 100 g of anything (100 g, 100,000 mg,
+/// 100,000,000 mcg), 900 kcal (pure fat).
 double? maxPer100g(String unit) => switch (unit) {
   'g' => 100,
+  'mg' => 100000,
+  'ug' => 100000000,
   'kcal' => 900,
   _ => null,
 };

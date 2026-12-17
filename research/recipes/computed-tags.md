@@ -12,7 +12,7 @@ Written 2026-12-17 for phase 3 (0008 point 3 "computed from ingredients: … pot
 | Potassium per serving | 300 mg | 600 mg | (none) | EU NRV 2,000 mg × 15 % / 30 % (C) |
 | Vitamin K1 per serving | 11.25 µg | 22.5 µg | 150 µg | EU NRV 75 µg × 15 % / 30 %; 150 µg = the daily intake above which an INR effect was seen (areas/06 A1, [1]) (C) |
 
-- **Unknown is never low.** A sum with a line that has no value is a floor: it gets a band only if the floor already reaches "high" (it can only be higher); otherwise the band is "not known". On the 111 public recipes (2026-12-17): vitamin K1 low 30, moderate 8, high 30, very high 6, not known 37; potassium low 18, moderate 23, high 68, not known 2.
+- **Unknown is never low.** A sum with a line that has no value is a floor: it gets a band only if the floor already reaches "high" (it can only be higher); otherwise the band is "not known". A vitamin K1 floor that is high but not very high is shown as "high or more" and is refused by the "no very high vitamin K1" rule: the lines with no value could carry it over 150 µg (review 2026-12-17). On the 111 public recipes (2026-12-17): vitamin K1 low 30, moderate 8, high 30, very high 6, not known 37; potassium low 18, moderate 23, high 68, not known 2.
 - **Vitamin K2 is not in the band.** CIQUAL 2025 + USDA give K2 for 175 of 3,484 foods (K1: 1,580), so a K2 sum would almost always be a floor. The band is named "vitamin K1" and the app says K2 is not counted. The research's vitamin K rule is about dietary intake from greens (K1) and about K2 supplements, which are not food (areas/06 A1, A2).
 
 ## Tyramine flag

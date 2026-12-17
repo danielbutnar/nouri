@@ -166,28 +166,59 @@ class RecipeLibrary {
   final _tags = <String, RecipeTags>{};
 
   /// The computed tags of one serving of [id] as written: potassium and
-  /// vitamin K1 bands, the tyramine flag (`computed_tags.dart`).
-  RecipeTags tags(String id) => _tags[id] ??= recipeTags(_recipe(id), perServing(id), taxonomy: taxonomy);
+  /// vitamin K1 bands, the tyramine flag (`computed_tags.dart`). With
+  /// [overrides] (one person's own values, 0006 point 1) the bands use them.
+  RecipeTags tags(String id, {Map<int, Map<String, double>> overrides = const {}}) {
+    final own = ownValuesFor(id, overrides);
+    if (own.isNotEmpty) return recipeTags(_recipe(id), perServing(id, overrides: own), taxonomy: taxonomy);
+    return _tags[id] ??= recipeTags(_recipe(id), perServing(id), taxonomy: taxonomy);
+  }
+
+  /// The part of [overrides] (food code -> nutrient id -> the person's value
+  /// per 100 g) that [id] uses: foods of its lines, nutrients the table has.
+  /// A stored value for a nutrient the table no longer has is left out, never
+  /// an error.
+  Map<int, Map<String, double>> ownValuesFor(String id, Map<int, Map<String, double>> overrides) {
+    if (overrides.isEmpty) return const {};
+    final known = {for (final n in foods.nutrients) n.id};
+    final own = <int, Map<String, double>>{};
+    for (final ing in _recipe(id).ingredients) {
+      final values = overrides[ing.food];
+      if (values == null) continue;
+      final kept = {
+        for (final MapEntry(:key, :value) in values.entries)
+          if (known.contains(key) && value.isFinite && value >= 0) key: value,
+      };
+      if (kept.isNotEmpty) own[ing.food] = kept;
+    }
+    return own;
+  }
 
   /// The cost of one serving of [id] from [prices] (at [store], or the
   /// median of the chains); null when no price pack is loaded.
   ServingCost? costPerServing(String id, PricePack? prices, {Store? store}) =>
       computeCostPerServing(_recipe(id), shop, prices, store: store);
 
-  /// Nutrients of one serving as written (optional lines left out).
-  Map<String, ServingNutrient> perServing(String id) => _perServing[id] ??= nutrientsPerServing(_recipe(id), foods);
+  /// Nutrients of one serving as written (optional lines left out); with
+  /// [overrides] (one person's own values) those win for that person.
+  Map<String, ServingNutrient> perServing(String id, {Map<int, Map<String, double>> overrides = const {}}) {
+    final own = ownValuesFor(id, overrides);
+    if (own.isNotEmpty) return nutrientsPerServing(_recipe(id), foods, overrides: own);
+    return _perServing[id] ??= nutrientsPerServing(_recipe(id), foods);
+  }
 
   CatalogRecipe _recipe(String id) => recipes[id] ?? (throw ArgumentError.value(id, 'id', 'No such recipe'));
 
   /// Where the energy and protein numbers of [id] come from: the food tables
   /// whose values were summed, by name. Null when there is no range to show.
-  String? nutrientSource(String id) {
-    final per = perServing(id);
+  String? nutrientSource(String id, {Map<int, Map<String, double>> overrides = const {}}) {
+    final per = perServing(id, overrides: overrides);
     if (servingRanges(per) == null) return null;
     final sources = {...per['energy_kcal']!.sources, ...per['protein_g']!.sources};
     final names = [
       if (sources.contains('ciqual')) 'CIQUAL 2025',
       if (sources.any((s) => s.startsWith('usda:'))) 'USDA FoodData Central',
+      if (sources.contains(userSource)) 'your own values',
     ];
     return 'Computed by Nouri from ${names.join(' and ')}';
   }
@@ -195,9 +226,18 @@ class RecipeLibrary {
   /// The dish card for [id]: Romanian name, English subtitle, no picture yet
   /// (an empty id: the app draws a neutral placeholder, never another dish's
   /// picture), and the per-serving ranges with their source.
-  Dish dish(String id) => _dishes[id] ??= () {
+  Dish dish(String id) => _dishes[id] ??= _dish(id, const {});
+
+  /// [dish] with one person's own values (0006 point 1) in its ranges and
+  /// source; the plain [dish] when none of them is used by [id].
+  Dish dishFor(String id, Map<int, Map<String, double>> overrides) {
+    final own = ownValuesFor(id, overrides);
+    return own.isEmpty ? dish(id) : _dish(id, own);
+  }
+
+  Dish _dish(String id, Map<int, Map<String, double>> own) {
     final r = _recipe(id);
-    final ranges = servingRanges(perServing(id));
+    final ranges = servingRanges(perServing(id, overrides: own));
     return Dish(
       id: r.id,
       name: r.name.ro,
@@ -206,10 +246,10 @@ class RecipeLibrary {
       minutes: r.minutes,
       level: r.level,
       perPortion: ranges ?? const NutrientRanges(kcal: NumberRange(0, 0), proteinGrams: NumberRange(0, 0)),
-      nutrientSource: nutrientSource(id),
+      nutrientSource: nutrientSource(id, overrides: own),
       checked: true,
     );
-  }();
+  }
 
   /// The recipe as the recipe and cooking screens show it, steps in
   /// Romanian when [romanian], else in English. Ingredient names are

@@ -16,9 +16,11 @@ import 'package:nouri/data/private_data/private_data.dart';
 import 'package:nouri/data/repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/food_detail_screen.dart';
 import 'package:nouri/features/plan_recipe/food_detail_state.dart';
 import 'package:nouri/features/plan_recipe/recipe_screen.dart';
+import 'package:nouri/features/plan_recipe/widgets/recipe_tags.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart' show phone;
@@ -27,14 +29,22 @@ import '../../support/seed.dart';
 const _sarma = 'sarma-sour-cabbage-rolls';
 const _onion = 20034;
 
-Future<ProviderContainer> _pump(WidgetTester tester, String location, MemoryUserDataRepository store) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  String location,
+  MemoryUserDataRepository store, {
+  bool numbers = true,
+}) async {
   tester.view
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(store: store, demo: false),
+      overrides: [
+        ...testOverrides(store: store, demo: false),
+        if (!numbers) numbersShownProvider.overrideWithValue(false),
+      ],
       child: NouriApp(initialLocation: location),
     ),
   );
@@ -61,6 +71,11 @@ void main() {
       expect(parseOwnValue('101', 'g'), isNull);
       expect(parseOwnValue('901', 'kcal'), isNull);
       expect(parseOwnValue('5000', 'mg'), 5000);
+      // More than 100 g in 100 g, whatever the unit, is a typing slip.
+      expect(parseOwnValue('100001', 'mg'), isNull);
+      expect(parseOwnValue('100000001', 'ug'), isNull);
+      expect(parseOwnValue('Infinity', 'ug'), isNull);
+      expect(parseOwnValue('NaN', 'kcal'), isNull);
     });
 
     test('amounts: mcg, decimal comma, fewer digits for bigger numbers', () {
@@ -166,7 +181,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('own-potassium_mg')), '-3');
     await tester.tap(find.text('Save my value'));
     await _settle(tester);
-    expect(find.textContaining('0 or more'), findsOneWidget);
+    expect(find.textContaining('Type a number from 0 to'), findsOneWidget);
     expect(app.read(foodOverridesProvider), isEmpty);
 
     await tester.enterText(find.byKey(const ValueKey('own-potassium_mg')), '250,5');
@@ -191,7 +206,7 @@ void main() {
     GoRouter.of(tester.element(find.byType(FoodDetailScreen))).pop();
     await _settle(tester);
     await _scrollTo(tester, find.byKey(const ValueKey('recipe-own-values')));
-    expect(find.textContaining('You have your own values for onion'), findsOneWidget);
+    expect(find.textContaining('Your own values for onion are used'), findsOneWidget);
 
     // Going back to the table removes it.
     unawaited(GoRouter.of(tester.element(find.byType(RecipeScreen))).push(Routes.recipeFood(_sarma, _onion)));
@@ -207,5 +222,90 @@ void main() {
     await _pump(tester, Routes.recipeFood(_sarma, 999999999), setUpStore());
     expect(find.text('Nouri has no data for this food'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets("your value changes the recipe's numbers, and only for you", (tester) async {
+    final store = setUpStore();
+    final app = await _pump(tester, Routes.recipe(_sarma), store);
+    final library = app.read(repositoryProvider).library!;
+    String potassiumLine() => tester.widget<Text>(find.byKey(const ValueKey('recipe-potassium'))).data!;
+    await _scrollTo(tester, find.byKey(const ValueKey('recipe-potassium')));
+    final before = potassiumLine();
+    final tableAmount = library.perServing(_sarma)['potassium_mg']!.amount!;
+    app.read(foodOverridesProvider.notifier).set(_onion, 'potassium_mg', 90000);
+    await _settle(tester);
+    final after = potassiumLine();
+    expect(after, isNot(before));
+    expect(after, contains('Potassium: high'));
+    final mine = library.perServing(_sarma, overrides: app.read(foodOverridesProvider))['potassium_mg']!.amount!;
+    expect(mine, greaterThan(tableAmount));
+    // The shared numbers (the plan's) stay the table's.
+    expect(library.perServing(_sarma)['potassium_mg']!.amount, tableAmount);
+    expect(library.dish(_sarma).nutrientSource, isNot(contains('your own values')));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a stored value for a nutrient the table does not have is left out, not a crash', (tester) async {
+    final store = setUpStore();
+    await UserRecords(store, clock: () => DateTime.utc(2026, 12, 17)).save(foodOverridesRecord, {
+      _onion: {'no_such_nutrient': 3.0, 'potassium_mg': 10.0},
+    });
+    await _pump(tester, Routes.recipeFood(_sarma, _onion), store);
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Your values are in use for 1 nutrient'), findsOneWidget);
+    // Back on the recipe, its numbers use the known one.
+    GoRouter.of(tester.element(find.byType(FoodDetailScreen))).go(Routes.recipe(_sarma));
+    await _settle(tester);
+    await _scrollTo(tester, find.byKey(const ValueKey('recipe-own-values')));
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Your own values for onion are used'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('numbers off (0003 part 4): no amounts on the food view or in the bands, sources still shown', (
+    tester,
+  ) async {
+    final store = setUpStore();
+    await UserRecords(store, clock: () => DateTime.utc(2026, 12, 17)).save(foodOverridesRecord, {
+      _onion: {'potassium_mg': 250.0},
+    });
+    await _pump(tester, Routes.recipeFood(_sarma, _onion), store, numbers: false);
+    expect(find.textContaining('Numbers are off'), findsOneWidget);
+    expect(find.textContaining(' kcal'), findsNothing);
+    expect(find.textContaining(RegExp(r'\d (mg|g|mcg)\b')), findsNothing);
+    expect(find.text('Your value · on this phone only'), findsOneWidget);
+    expect(find.text('Change your value'), findsNothing);
+    // Tapping a nutrient opens no number field.
+    final row = find.byKey(const ValueKey('nutrient-energy_kcal'));
+    await tester.tap(find.descendant(of: row, matching: find.text('Energy')));
+    await _settle(tester);
+    expect(find.byType(EditableText), findsNothing);
+
+    GoRouter.of(tester.element(find.byType(FoodDetailScreen))).go(Routes.recipe(_sarma));
+    await _settle(tester);
+    await _scrollTo(tester, find.byKey(const ValueKey('recipe-tyramine')));
+    for (final line in find.textContaining(RegExp(r'^(Potassium|Vitamin K1): ')).evaluate()) {
+      final text = (line.widget as Text).data!;
+      expect(text, isNot(contains(RegExp(r'\d ?(mg|mcg)'))), reason: text);
+    }
+    expect(find.textContaining('mcg'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  test('a band line: a floor below the top band says "or more"; numbers off has no amount', () {
+    BandTag tag(double amount, List<int> missing) =>
+        BandTag(limits: vitaminK1Limits, band: vitaminK1Limits.bandOf(amount), amount: amount, missingFrom: missing);
+    expect(bandLine('Vitamin K1', tag(30, [0])), 'Vitamin K1: high or more (at least 30 mcg a serving).');
+    expect(bandLine('Vitamin K1', tag(30, [])), 'Vitamin K1: high (≈ 30 mcg a serving).');
+    expect(bandLine('Vitamin K1', tag(200, [0])), 'Vitamin K1: very high (at least 200 mcg a serving).');
+    expect(bandLine('Vitamin K1', tag(30, [0]), numbers: false), 'Vitamin K1: high or more.');
+    expect(
+      bandLine(
+        'Potassium',
+        const BandTag(limits: potassiumLimits, band: null, amount: 120, missingFrom: [1]),
+        numbers: false,
+      ),
+      isNot(contains('120')),
+    );
   });
 }

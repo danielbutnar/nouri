@@ -196,7 +196,11 @@ const walk = [
   ], { back: true, demo: false }],
   // The engine's computed tags per serving (0008 point 3): no price without
   // a price pack, the potassium and vitamin K1 bands, the tyramine line.
-  ['recipe-tags', (w) => w.scrollToText('Per serving', -400), [
+  ['recipe-tags', async (w) => {
+    await w.scrollToText('Per serving', -400);
+    await w.scrollToText('Potassium:', -400);
+    w.potassium = (await labels(w.page)).join('\n').match(/Potassium: [^\n]*?a serving\)|Potassium: not known[^\n]*?\./)?.[0];
+  }, [
     'Per serving', 'Cost: no price.', 'Potassium:', 'Vitamin K1:', 'Aged, cured or fermented foods:',
     'Nouri has no medicine rules yet',
   ], { back: true, demo: false }],
@@ -209,9 +213,11 @@ const walk = [
     if (!row) throw new Error('No ingredient opens its food');
     await w.tap(row, { exact: true });
   }, ['FOOD · PER 100 G EDIBLE PART', 'In CIQUAL:', 'Each value shows where it comes from.', 'Energy', 'CIQUAL 2025'], { back: true, demo: false }],
+  // A potassium value from a "pack label" (made up, very high): the
+  // recipe's own numbers must then use it (0006: "their value wins").
   ['food-own-value', async (w) => {
-    await w.tap('Energy, ');
-    await w.type(0, '123');
+    await w.tap('Potassium, ');
+    await w.type(0, '90000');
     await w.tap('Save my value', { exact: true });
   }, ['Your value · on this phone only', 'Your values are in use for 1 nutrient', 'Food table:'], { back: true, demo: false }],
   ['food-own-value-after-reload', async (w) => {
@@ -224,8 +230,12 @@ const walk = [
     await w.scrollToText('More servings', -400);
     await w.tap('More servings');
     await w.tap('More servings');
-    await w.scrollToText('You have your own values for', 400);
-  }, ['You have your own values for', 'The numbers of this recipe still use the food tables'], { back: true, demo: false }],
+    await w.scrollToText('Your own values for', 400);
+    const now = (await labels(w.page)).join('\n').match(/Potassium: [^\n]*?a serving\)|Potassium: not known[^\n]*?\./)?.[0];
+    if (!w.potassium || !now || now === w.potassium || !now.startsWith('Potassium: high')) {
+      throw new Error(`The recipe's potassium did not take the person's value: "${w.potassium}" → "${now}"`);
+    }
+  }, ['Your own values for', "are used in this recipe's numbers", 'Your plan still picks dishes from the food tables'], { back: true, demo: false }],
   ['cook', (w) => w.tap('Start cooking'), (w) => [`${w.dish.toUpperCase()} · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {

@@ -39,6 +39,9 @@ class BandLimits {
   /// nutrient has no such band.
   final double? veryHigh;
 
+  /// The highest band this nutrient has.
+  NutrientBand get topBand => veryHigh == null ? NutrientBand.high : NutrientBand.veryHigh;
+
   NutrientBand bandOf(double amount) {
     final top = veryHigh;
     if (top != null && amount >= top) return NutrientBand.veryHigh;
@@ -84,6 +87,14 @@ class BandTag {
   bool get isFloor => missingFrom.isNotEmpty;
 
   bool get isKnown => band != null;
+
+  /// True when the band is known and the true amount cannot be in a higher
+  /// band: a complete sum, or a floor already in the top band.
+  bool get isExact => band != null && (!isFloor || band == limits.topBand);
+
+  /// True when the dish is known to be below the top band (very high when
+  /// the nutrient has one): a complete sum below it. A floor never is.
+  bool get isBelowTopBand => band != null && !isFloor && band != limits.topBand;
 }
 
 /// The band of [limits] for one serving. A floor is given a band only when
@@ -322,7 +333,9 @@ bool keepsFoodRules(RecipeTags tags, Set<RecipeFoodRule> rules) {
         if (tags.hasTyramine) return false;
       case RecipeFoodRule.noVeryHighVitaminK:
         final band = tags.vitaminK1.band;
-        if (band == null || band == NutrientBand.veryHigh) return false;
+        // A floor below very high is not known to stay below it: the lines
+        // with no value could carry it over (unknown is never low).
+        if (band == null || band == NutrientBand.veryHigh || !tags.vitaminK1.isBelowTopBand) return false;
       case RecipeFoodRule.limitPotassium:
         final band = tags.potassium.band;
         if (band == null || band == NutrientBand.high || band == NutrientBand.veryHigh) return false;
