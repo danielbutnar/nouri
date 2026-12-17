@@ -179,7 +179,7 @@ class ShopScreen extends ConsumerWidget {
 
 /// The toast after a line moves between the list and home.
 String _homeToast(String name, {required bool covered, required bool romanian}) => romanian
-    ? (covered ? '$name: e deja acasă' : '$name: pus pe listă')
+    ? (covered ? 'Deja acasă: $name' : 'Pe listă: $name')
     : (covered ? '$name covered at home' : '$name added to the list');
 
 /// A block of the list with the screen's side margins.

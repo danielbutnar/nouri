@@ -61,14 +61,14 @@ String costLine(ServingCost? cost, {bool romanian = false}) {
 String _costLineRo(ServingCost? cost) {
   if (cost == null) {
     return 'Cost: fără preț. Pe acest telefon nu există date de preț '
-        '(un pachet de prețuri se poate încărca în Eu › Date private).';
+        '(un fișier de prețuri se poate încărca în Eu › Date private).';
   }
-  final where = cost.store == null ? 'prețul de mijloc al lanțurilor' : storeName(cost.store!);
+  final where = cost.store == null ? 'prețul median al lanțurilor' : storeName(cost.store!);
   final when = 'prețuri din ${formatFullDate(cost.collectedOn, romanian: true)} · ${cost.source}';
   final bani = cost.bani;
   if (bani == null) {
     final n = cost.missingFrom.length;
-    return 'Cost: necunoscut. ${n == 1 ? 'Un ingredient nu are' : '$n ingrediente nu au'} preț la $where ($when).';
+    return 'Cost: necunoscut. ${n == 1 ? 'Un ingredient nu are' : '${romanianCount(n, 'ingrediente')} nu au'} preț la $where ($when).';
   }
   return 'Cost: ≈ ${formatLei(bani)} pe porție la $where, pentru cantitățile din rețetă, '
       'nu pentru pachete întregi ($when). O estimare, nu ce plătești.';

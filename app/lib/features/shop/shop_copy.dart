@@ -238,17 +238,42 @@ String _weekdayAndDayRo(DateTime date) => '${_weekdaysRo[date.weekday - 1]} ${da
 String shopRangeRo(DateTime planStart) =>
     'Zilele 1–$fixedDays · ${_weekdayAndDayRo(planStart)} – ${_weekdayAndDayRo(addDays(planStart, fixedDays - 1))}';
 
-/// [formatAmount] in Romanian: "un praf", "750 g", "1,5 kg", "3 bucăți".
+/// Romanian names of the kitchen units after a number (singular, plural).
+const _unitWordsRo = {
+  Unit.piece: ('bucată', 'bucăți'),
+  Unit.tbsp: ('lingură', 'linguri'),
+  Unit.tsp: ('linguriță', 'lingurițe'),
+  Unit.clove: ('cățel', 'căței'),
+  Unit.slice: ('felie', 'felii'),
+  Unit.sprig: ('fir', 'fire'),
+  Unit.jar: ('borcan', 'borcane'),
+  Unit.cup: ('cană', 'căni'),
+  Unit.pinch: ('praf', 'prafuri'),
+  Unit.can: ('conservă', 'conserve'),
+  Unit.leaf: ('frunză', 'frunze'),
+  Unit.bunch: ('legătură', 'legături'),
+};
+
+/// "1 bucată", "3 bucăți", "21 de bucăți", "1,5 linguri": a count of a
+/// kitchen unit in Romanian (the plural from more than 1, as in English;
+/// "de" from 20 on, whole numbers only).
+String romanianUnitCount(double value, Unit unit) {
+  final (one, many) = _unitWordsRo[unit] ?? (unit.name, unit.name);
+  if (value == 1) return '1 $one';
+  if (value == value.roundToDouble()) return romanianCount(value.round(), many);
+  return '${formatDecimal(value)} ${value > 1 ? many : one}';
+}
+
+/// [formatAmount] in Romanian: "un praf", "750 g", "1,5 kg", "3 bucăți",
+/// "2 linguri".
 String formatAmountRo(Amount amount) {
   final shown = listAmount(amount);
   switch (amount.unit) {
     case Unit.g || Unit.ml:
       if (shown.isPinch) return amount.unit == Unit.g ? 'un praf' : 'câteva picături';
       return formatAmount(amount);
-    case Unit.piece:
-      return '${formatDecimal(shown.value)} ${shown.value == 1 ? 'bucată' : 'bucăți'}';
     default:
-      return formatAmount(amount);
+      return romanianUnitCount(shown.value, amount.unit);
   }
 }
 
@@ -327,8 +352,12 @@ String packLabelRo(String label) {
     final base = label.substring(0, label.length - _typicalSuffix.length);
     return '${packWordsRo[base] ?? base} (mărime obișnuită)';
   }
-  if (_loosePiece.firstMatch(label) case final m?) return '${m[1]} (vrac, la bucată ≈ ${m[2]} g)';
-  if (_looseStep.firstMatch(label) case final m?) return '${m[1]} (vrac, câte ${m[2]} g)';
+  // The engine writes the grams with a decimal point ("62.5"); Romanian
+  // uses a comma.
+  if (_loosePiece.firstMatch(label) case final m?) {
+    return '${m[1]} (vrac, la bucată ≈ ${m[2]!.replaceAll('.', ',')} g)';
+  }
+  if (_looseStep.firstMatch(label) case final m?) return '${m[1]} (vrac, câte ${m[2]!.replaceAll('.', ',')} g)';
   return packWordsRo[label] ?? label;
 }
 
@@ -339,7 +368,10 @@ String packTextRo(ShoppingEntry entry) {
   if (choice.count == 1) return label;
   if (entry.line.id == 'ceapa') {
     final pieces = choice.amount.value;
-    return '${formatDecimal(pieces)} cepe la bucată, cam ${formatAmountRo(Amount.grams(pieces * 150))}';
+    final count = pieces == pieces.roundToDouble()
+        ? romanianCount(pieces.round(), 'cepe')
+        : '${formatDecimal(pieces)} cepe';
+    return '$count vrac, cam ${formatAmountRo(Amount.grams(pieces * 150))}';
   }
   return '${choice.count} × $label';
 }
@@ -363,15 +395,19 @@ String realListNoteRo(int cookings, {required int lines, required int typical}) 
     return 'În zilele 1–$fixedDays ale planului tău nu e nicio masă de gătit, așa că deocamdată nu e nimic de '
         'cumpărat.';
   }
-  const summed = 'Lista e adunată de Nouri din rețetele planificate pentru zilele 1–$fixedDays, pentru toată oala ta.';
+  const summed =
+      'Lista e alcătuită de Nouri din rețetele planificate pentru zilele 1–$fixedDays, pentru fiecare persoană pentru '
+      'care gătești.';
   if (lines == 0) return summed;
   if (typical == 0) {
     return '$summed Pachetele sunt produsele din fișierul tău de prețuri, așa cum au fost citite la magazin.';
   }
   if (typical == lines) return '$summed Mărimile pachetelor sunt mărimi obișnuite, necitite la magazin.';
-  return '$summed Pachetele sunt produsele din fișierul tău de prețuri; '
-      '${typical == 1 ? 'un produs nu are' : '${romanianCount(typical, 'produse')} nu au'} un produs acolo și '
-      '${typical == 1 ? 'arată o mărime obișnuită' : 'arată mărimi obișnuite'}, necitite la magazin.';
+  final which = typical == 1
+      ? 'un produs de pe listă nu se găsește acolo, așa că arată o mărime obișnuită, necitită'
+      : '${romanianCount(typical, 'produse')} de pe listă nu se găsesc acolo, așa că arată mărimi obișnuite, '
+            'necitite';
+  return '$summed Pachetele sunt produsele din fișierul tău de prețuri; $which la magazin.';
 }
 
 /// [totalsDateNote] in Romanian.
@@ -387,18 +423,18 @@ String realPriceNoteRo(ShoppingSummary summary, PricePack? pack) {
   final store = storeName(summary.store);
   if (summary.itemCount == 0) return 'Nimic de cumpărat pentru aceste zile.';
   if (pack == null) {
-    return 'Fără prețuri: niciunul nu e încărcat pe acest telefon. Nouri arată prețuri doar dintr-un fișier de '
-        'prețuri pe care îl încarci în Eu › Date private (de la Monitorul Prețurilor) și nu ghicește niciodată '
-        'unul.';
+    return 'Fără prețuri: pe acest telefon nu e încărcat niciun fișier de prețuri. Nouri arată prețuri doar dintr-un '
+        'fișier de prețuri pe care îl încarci în Eu › Date private (de la Monitorul Prețurilor) și nu ghicește '
+        'niciodată un preț.';
   }
   final source = pack.source.split(' (').first;
   final collected = formatDayMonthRo(pack.collectedOn);
   if (summary.hasNoPrices) {
-    return 'Fișierul tău de prețuri ($source, adunat pe $collected) nu are prețuri de la $store pentru această '
+    return 'Fișierul tău de prețuri ($source, prețuri culese pe $collected) nu are prețuri de la $store pentru această '
         'listă, așa că nu există un total.';
   }
   final dated =
-      'Prețuri de la $source, adunate pe $collected, la $store'
+      'Prețuri de la $source, culese pe $collected, la $store'
       '${summary.pricesFrom == null ? '' : ' (văzute pe ${formatDayMonthRo(summary.pricesFrom!)})'}.';
   if (!summary.isFullyPriced) {
     final missing = summary.unpricedCount;
@@ -412,5 +448,5 @@ String realPriceNoteRo(ShoppingSummary summary, PricePack? pack) {
 String realStoreToastRo(ShoppingSummary summary, PricePack? pack) {
   final store = storeName(summary.store);
   if (pack == null || summary.hasNoPrices) return 'Fără prețuri de la $store';
-  return 'Prețuri de la $store, adunate pe ${formatDayMonthRo(pack.collectedOn)}';
+  return 'Prețuri de la $store, culese pe ${formatDayMonthRo(pack.collectedOn)}';
 }

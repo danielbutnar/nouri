@@ -442,7 +442,7 @@ const walk = [
   ['shop-romana', async (w) => {
     await w.closeSheet();
     await w.tap('Listă', { exact: true });
-  }, ['Cumpărături', 'Prețuri de la Walk test pack, adunate pe 14 decembrie, la Kaufland', 'Totalul e o estimare, nu ce plătești'], {
+  }, ['Cumpărături', 'Prețuri de la Walk test pack, culese pe 14 decembrie, la Kaufland', 'Totalul e o estimare, nu ce plătești'], {
     demo: false, absent: ['Shopping', 'Prices from Walk test pack', 'Estimated total', 'ESTIMATED TOTAL', 'Left to buy'],
   }],
   ['today-romana', (w) => w.tap('Azi', { exact: true }), ['AZI · PRÂNZ'], {

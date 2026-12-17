@@ -34,7 +34,7 @@ class RecipeScreen extends ConsumerWidget {
     final recipe = ref.watch(scaledRecipeProvider(dishId));
     final ro = ref.watch(romanianProvider);
     final eyebrow = dish.isExample
-        ? (ro ? 'Rețetă exemplu · din planul tău' : 'Example recipe · from your plan')
+        ? (ro ? 'Rețetă de exemplu · din planul tău' : 'Example recipe · from your plan')
         : (library?.isPrivate(dishId) ?? false)
         ? (ro ? 'Rețetă privată · doar pe acest telefon' : 'Private recipe · on this phone only')
         : (ro ? 'Rețetă · din planul tău' : 'Recipe · from your plan');

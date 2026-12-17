@@ -41,7 +41,7 @@ const licenceNamesRo = {
 /// "Checked, not yet cooked" or "Cook-tested" (knowledge/recipes/README.md,
 /// the quality ladder).
 String qualityLabel(RecipeQuality quality, {bool romanian = false}) => romanian
-    ? (quality.ladder == 'cook-tested' ? 'Gătită și încercată de un om' : 'Verificată, încă negătită')
+    ? (quality.ladder == 'cook-tested' ? 'Gătită și testată de o persoană' : 'Verificată, încă negătită')
     : quality.ladder == 'cook-tested'
     ? 'Cook-tested by a person'
     : 'Checked, not yet cooked';

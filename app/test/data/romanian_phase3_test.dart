@@ -216,13 +216,13 @@ void main() {
       // Typing your own value: the field and the buttons in Romanian.
       await tester.tap(find.byKey(const ValueKey('nutrient-potassium_mg')));
       await tester.pump();
-      expect(find.text('Păstrează valoarea mea'), findsOneWidget);
+      expect(find.text('Salvează valoarea mea'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('own-potassium_mg')), 'abc');
-      await tester.tap(find.text('Păstrează valoarea mea'));
+      await tester.tap(find.text('Salvează valoarea mea'));
       await tester.pump();
       expect(find.textContaining('Scrie un număr de la 0 la 100000 mg la 100 g'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('own-potassium_mg')), '250,5');
-      await tester.tap(find.text('Păstrează valoarea mea'));
+      await tester.tap(find.text('Salvează valoarea mea'));
       await _settle(tester);
       expect(find.text('Valoarea ta'), findsOneWidget);
       expect(find.text('250,5 mg'), findsOneWidget);
@@ -296,7 +296,10 @@ void main() {
     testWidgets('Shop without prices: the notes and the totals', (tester) async {
       await _pump(tester, Routes.shop, _romanian());
       expect(find.text('Cumpărături'), findsOneWidget);
-      expect(find.textContaining('Fără prețuri: niciunul nu e încărcat pe acest telefon'), findsOneWidget);
+      expect(
+        find.textContaining('Fără prețuri: pe acest telefon nu e încărcat niciun fișier de prețuri'),
+        findsOneWidget,
+      );
       expect(find.text('Total estimat'.toUpperCase()), findsOneWidget);
       expect(_englishLeft(_texts(tester)), isEmpty);
     });
@@ -324,10 +327,7 @@ void main() {
           );
       await _settle(tester);
       expect(find.textContaining('Aceste prețuri sunt din 1 decembrie, de acum 15 zile'), findsOneWidget);
-      expect(
-        find.textContaining('Prețuri de la Monitorul Prețurilor, adunate pe 1 decembrie, la Lidl'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Prețuri de la Monitorul Prețurilor, culese pe 1 decembrie, la Lidl'), findsOneWidget);
       expect(find.textContaining('Totalul e o estimare, nu ce plătești'), findsOneWidget);
       expect(find.text('Prețuri din 1 decembrie'), findsOneWidget);
       final products = [for (final id in library.shop.ids) 'Produs $id 1 kg'];
@@ -396,7 +396,7 @@ void main() {
         extra: [privateFilePickerProvider.overrideWithValue(() async => file)],
       );
       expect(find.text('Date private'), findsOneWidget);
-      expect(find.text('Niciunul încărcat · fără un fișier nu se arată prețuri'), findsOneWidget);
+      expect(find.text('Niciun fișier încărcat · fără unul nu se arată prețuri'), findsOneWidget);
       await tester.tap(find.text('Date private'));
       await tester.pumpAndSettle();
       final sheet = find.byType(PrivateDataSheet);

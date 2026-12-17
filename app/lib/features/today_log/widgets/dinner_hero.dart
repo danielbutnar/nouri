@@ -45,7 +45,7 @@ class DinnerHero extends StatelessWidget {
         onTap: onTap,
         color: NouriColors.imageWell,
         semanticLabel: romanian
-            ? '${lunch ? 'Prânzul de azi' : 'Diseară'}${example ? ', un fel exemplu' : ''}: $name, $meta. '
+            ? '${lunch ? 'Prânzul de azi' : 'Diseară'}${example ? ', un fel de exemplu' : ''}: $name, $meta. '
                   'Deschide rețeta'
             : '${lunch ? 'Lunch today' : 'Tonight'}${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
         child: Stack(
@@ -85,7 +85,7 @@ class DinnerHero extends StatelessWidget {
 extension on DinnerHero {
   String get _eyebrow {
     if (romanian) {
-      final meal = '${lunch ? 'prânz' : 'cină'}${example ? ' exemplu' : ''}${time.isEmpty ? '' : ' la $time'}';
+      final meal = '${lunch ? 'prânz' : 'cină'}${example ? ' de exemplu' : ''}${time.isEmpty ? '' : ' la $time'}';
       return '${lunch ? 'Azi' : 'Diseară'} · $meal';
     }
     final meal = '${example ? 'example ' : ''}${lunch ? 'lunch' : 'dinner'}${time.isEmpty ? '' : ' at $time'}';

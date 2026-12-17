@@ -166,7 +166,7 @@ String sourceLabel(NutrientValue v, {required bool overridden, bool romanian = f
     return switch (v.kind) {
       NutrientValueKind.missing =>
         v.guarded
-            ? 'Necunoscut: valoarea americană a fost lăsată deoparte (fortificat în SUA, nu și în România)'
+            ? 'Necunoscut: valoarea americană a fost lăsată deoparte (îmbogățit în SUA, nu și în România)'
             : 'Necunoscut: niciun tabel nu are o valoare',
       NutrientValueKind.trace => 'Urme: prea puțin ca să se poată măsura ($from)',
       NutrientValueKind.lessThan => 'Sub limita de detecție ($from)',

@@ -268,7 +268,7 @@ extension on _OpenDinner {
       ),
       TonightOpen.laterPlan => (
         lunch ? 'Niciun plan pentru azi' : 'Niciun plan pentru diseară',
-        'Planul tău începe într-o zi mai târzie.',
+        'Planul tău începe mai târziu.',
         'Vezi planul',
         Routes.plan,
       ),

@@ -27,7 +27,7 @@ final privateFilePickerProvider = Provider<Future<({String name, String text})?>
 String privateDataSummary(PrivateData data, {bool romanian = false}) {
   if (data.isEmpty) {
     return romanian
-        ? 'Niciunul încărcat · fără un fișier nu se arată prețuri'
+        ? 'Niciun fișier încărcat · fără unul nu se arată prețuri'
         : 'None loaded · no prices are shown without one';
   }
   return [

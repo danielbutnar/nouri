@@ -145,7 +145,7 @@ class FoodDetailScreen extends ConsumerWidget {
               Text(
                 ro
                     ? 'Valorile USDA completează un gol doar printr-o potrivire verificată a aceluiași aliment. '
-                          'Codurile de încredere sunt ale CIQUAL (A cel mai sigur, D cel mai puțin).'
+                          'Codurile de încredere sunt cele ale CIQUAL (A: cel mai sigur, D: cel mai puțin sigur).'
                     : 'USDA values fill a gap only through a reviewed match of the same food. '
                           'Confidence codes are CIQUAL\'s own (A best, D least).',
                 style: muted,
@@ -373,7 +373,7 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
             Row(
               spacing: NouriSpace.x8,
               children: [
-                NouriPill(label: Text(_ro ? 'Păstrează valoarea mea' : 'Save my value'), onPressed: _save),
+                NouriPill(label: Text(_ro ? 'Salvează valoarea mea' : 'Save my value'), onPressed: _save),
                 NouriPill(label: Text(_ro ? 'Renunță' : 'Cancel'), onPressed: _close),
               ],
             ),
