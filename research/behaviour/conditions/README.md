@@ -224,7 +224,7 @@ People often have more than one condition (ADHD goes with depression, moderate c
 
 ## 5. Safety: links to 0003
 
-Safety keys on **symptoms, answers, medicines and age**, never on an approach. Approaches can add care, never remove it. All items below are **proposals** from the four files; 0003 is unchanged until Daniel accepts them. *Superseded 2026-12-16:* Daniel accepted them ("Accept all three"); they are in 0003 parts 2.1–2.3, 4.1 and 4.4. The wave-2 rows at the end of the table (2026-12-17) are tightenings added to 0003 under its ground rule that safety may be tightened, never loosened.
+Safety keys on **symptoms, answers, medicines and age**, never on an approach. Approaches can add care, never remove it. ~~All items below are **proposals** from the four files; 0003 is unchanged until Daniel accepts them.~~ *Superseded 2026-12-16:* Daniel accepted them ("Accept all three"); they are in 0003 parts 2.1–2.3, 4.1 and 4.4. The wave-2 rows at the end of the table (2026-12-17) are tightenings added to 0003 under its ground rule that safety may be tightened, never loosened.
 
 | Proposal | 0003 level or part | From | Grade |
 |---|---|---|---|
