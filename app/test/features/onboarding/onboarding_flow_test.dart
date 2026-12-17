@@ -73,7 +73,8 @@ Future<void> type(WidgetTester tester, String label, String text) async {
 NouriButton button(WidgetTester tester, String label) =>
     tester.widget<NouriButton>(find.widgetWithText(NouriButton, label));
 
-/// Answers the eating questions: [yes] of the five SCOFF items "Yes".
+/// Answers the eating questions: [yes] of the five SCOFF items "Yes", and
+/// "No" to losing control (the binge-eating questions' Q1).
 Future<void> answerEatingQuestions(
   WidgetTester tester, {
   int yes = 0,
@@ -88,6 +89,7 @@ Future<void> answerEatingQuestions(
     await tap(tester, (i < yes ? yesChips : noChips).at(i + 1));
   }
   await tap(tester, (restricts ? yesChips : noChips).at(6));
+  await tap(tester, noChips.at(7));
 }
 
 /// Taps from the first step to the birth date: English, a name.
@@ -166,11 +168,12 @@ void main() {
       await answerEatingQuestions(tester);
       await next(tester);
 
-      // A screened adult with a height and weight is still not offered weight
-      // loss: the binge-eating screen 0003 part 4.1 asks for weight goals is
-      // not built yet (audit prepass BC-1).
-      expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
+      // A screened adult with a height and weight whose binge-eating answers
+      // clear the gate (0003 part 4.1; audit prepass BC-1) is offered weight
+      // loss; the "no" path of the last question is what answerEatingQuestions
+      // taps.
+      expect(find.text('Lose body fat'), findsOneWidget);
+      expect(find.textContaining('Weight-loss goals are off'), findsNothing);
       await tapText(tester, 'Strength');
       await tapText(tester, 'Energy');
       await next(tester);
@@ -223,7 +226,7 @@ void main() {
       final stored = storedJson(store, 'profile')!['data']! as Map<String, Object?>;
       expect(
         (stored['eatingScreen']! as Map).keys,
-        unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons']),
+        unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons', 'binge']),
       );
 
       // Me shows the person, their medicine and their answers.
@@ -271,10 +274,10 @@ void main() {
       expect(find.text('Skip'), findsNothing);
       await answerEatingQuestions(tester);
       await next(tester);
-      // No height and weight, and no binge-eating screen yet (prepass BC-1):
-      // not offered, and the reason is the one height and weight would not fix.
+      // No height and weight: not offered even though the binge-eating
+      // answers clear the gate, and the reason is the missing body size.
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
+      expect(find.textContaining('without your height and weight'), findsOneWidget);
       await tapText(tester, 'Skip');
       expect(find.text('Skip'), findsNothing, reason: 'numbers need an answer');
       await tapText(tester, 'No numbers');
@@ -418,7 +421,10 @@ void main() {
       expect(find.text('Lose body fat'), findsNothing);
       // The binge-eating screen is not built, so answering the eating
       // questions would not bring the goal back: the reason says "for now".
-      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
+      expect(
+        find.textContaining('Weight-loss goals are off until the last questions about eating are answered'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Weight-loss goals are off until the eating questions are answered'), findsNothing);
       await tapText(tester, 'Skip');
       expect(find.text('Numbers stay off until the eating questions are answered.'), findsOneWidget);
@@ -542,6 +548,21 @@ void main() {
       await tapText(tester, 'Your answers');
       return c;
     }
+
+    testWidgets('eating answers without the binge-eating questions are prompted, and answering clears it', (
+      tester,
+    ) async {
+      // demoProfile: saved before the binge-eating questions existed.
+      final c = await openAnswers(tester, profile: demoProfile());
+      expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.notAvailable);
+      expect(find.textContaining('the last three are not answered yet'), findsOneWidget);
+      await tapText(tester, 'Questions about eating');
+      await answerEatingQuestions(tester);
+      await tapText(tester, 'Save');
+      expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.negative);
+      expect(find.textContaining('the last three are not answered yet'), findsNothing);
+      expect(find.textContaining('take them again'), findsOneWidget);
+    });
 
     testWidgets('a changed name shows on Me and the household; Back leaves without saving', (tester) async {
       final c = await openAnswers(tester);
@@ -673,8 +694,59 @@ void main() {
       await tapText(tester, 'Save');
       gates = c.read(gatesProvider);
       expect(gates.numbersAllowed, isTrue);
-      // Only the binge-eating screen, not built yet, still holds weight loss (prepass BC-1).
-      expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
+      // Answered again with the binge-eating questions clearing the gate:
+      // nothing holds weight loss any more (prepass BC-1).
+      expect(gates.deficitBlocks, isEmpty);
+    });
+
+    testWidgets('a "rather not say" to the binge-eating questions is kept on letting go, and the sheet says so', (
+      tester,
+    ) async {
+      final c = await openAnswers(
+        tester,
+        profile: reportedBingeEating().copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 1),
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+            binge: BingeScreen.declined,
+          ),
+        ),
+      );
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsOneWidget);
+      expect(find.textContaining('Your "Rather not say" answer still keeps numbers off'), findsOneWidget);
+      expect(find.textContaining('Your earlier eating answers are cleared too'), findsNothing);
+      await tapText(tester, 'Let them go');
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingScreen?.binge, BingeScreen.declined);
+    });
+
+    testWidgets('a positive binge-eating screen already keeps the protections: nothing is asked', (tester) async {
+      final c = await openAnswers(
+        tester,
+        profile: reportedBingeEating().copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 1),
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+            binge: BingeScreen.positive,
+          ),
+        ),
+      );
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsNothing);
+      expect(find.text('Your eating answers keep the eating protections on.'), findsOneWidget);
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingScreen?.binge, BingeScreen.positive);
     });
 
     testWidgets('a positive screen already keeps the protections: nothing is asked, and the toast says why', (

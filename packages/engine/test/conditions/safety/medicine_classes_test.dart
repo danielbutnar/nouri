@@ -15,7 +15,11 @@ void main() {
     expect(classesOf('Concerta 36 mg'), {MedicineClass.stimulant});
     expect(classesOf('Elvanse'), {MedicineClass.stimulant});
     expect(classesOf('dexamfetamine'), {MedicineClass.stimulant});
-    expect(classesOf('Mirtazapină'), {MedicineClass.antidepressant, MedicineClass.psychiatric});
+    expect(classesOf('Mirtazapină'), {
+      MedicineClass.mirtazapine,
+      MedicineClass.antidepressant,
+      MedicineClass.psychiatric,
+    });
     expect(classesOf('Sertralina'), contains(MedicineClass.psychiatric));
     expect(classesOf('escitalopram'), contains(MedicineClass.antidepressant));
   });
@@ -51,5 +55,46 @@ void main() {
     expect(quitSmokingPrescriberNote(quitting: false, medicines: ['olanzapine']), isNull);
     expect(quitSmokingPrescriberNote(quitting: true, medicines: ['quetiapine']), isNull);
     expect(quitSmokingPrescriberNote(quitting: true, medicines: const []), isNull);
+  });
+
+  test(
+    'wave-2 classes: gabapentinoids, opioids, tricyclics, SSRIs, mirtazapine, duloxetine, steroids, antiseizure',
+    () {
+      expect(classesOf('Pregabalină 75 mg'), {MedicineClass.gabapentinoid});
+      expect(classesOf('Lyrica'), {MedicineClass.gabapentinoid});
+      expect(classesOf('Neurontin'), {MedicineClass.gabapentinoid});
+      expect(classesOf('Tramadol'), {MedicineClass.opioidPainkiller});
+      expect(classesOf('Oxycontin'), {MedicineClass.opioidPainkiller});
+      expect(classesOf('morfină'), {MedicineClass.opioidPainkiller});
+      expect(classesOf('Metadonă'), {MedicineClass.opioidDependenceTreatment});
+      expect(classesOf('Suboxone'), {MedicineClass.opioidDependenceTreatment});
+      expect(isMethadone('methadone'), isTrue);
+      expect(isMethadone('buprenorphine'), isFalse);
+      expect(classesOf('Amitriptilină'), containsAll([MedicineClass.tricyclic, MedicineClass.antidepressant]));
+      expect(classesOf('dosulepin'), {
+        MedicineClass.tricyclic,
+        MedicineClass.antidepressant,
+        MedicineClass.psychiatric,
+      });
+      expect(classesOf('Sertralina'), containsAll([MedicineClass.ssri, MedicineClass.antidepressant]));
+      expect(classesOf('Remeron'), containsAll([MedicineClass.mirtazapine, MedicineClass.psychiatric]));
+      expect(classesOf('Cymbalta'), containsAll([MedicineClass.duloxetine, MedicineClass.antidepressant]));
+      expect(classesOf('Prednison'), {MedicineClass.oralSteroid});
+      expect(classesOf('Medrol 16 mg'), {MedicineClass.oralSteroid});
+      expect(classesOf('Depakine Chrono'), {MedicineClass.valproate});
+      expect(classesOf('acid valproic'), {MedicineClass.valproate});
+      expect(classesOf('Lamictal'), {MedicineClass.lamotrigine});
+    },
+  );
+
+  test('wave-2 classes leave the psychiatric row as it was', () {
+    for (final name in ['pregabalin', 'tramadol', 'methadone', 'prednisone', 'valproate', 'lamotrigine']) {
+      expect(classesOf(name), isNot(contains(MedicineClass.psychiatric)), reason: name);
+    }
+    // Inhaled and skin steroids are not oral steroids.
+    expect(classesOf('budesonide inhaler'), isEmpty);
+    expect(classesOf('hydrocortisone cream'), isEmpty);
+    expect(weightChangingClasses, isNot(contains(MedicineClass.psychiatric)));
+    expect(weightChangingClasses, hasLength(10));
   });
 }

@@ -23,21 +23,34 @@ import '../../support/pump.dart';
 import '../../support/seed.dart';
 import 'conditions_support.dart';
 
-/// Every wave-1 condition, reported, under consent, with every approach
-/// chosen and a low period on: the most there is to leak.
+/// Every condition with an approach (both waves), reported, under consent,
+/// with every approach chosen, every wave-2 answer given, the opt-in
+/// changes on and a low period on: the most there is to leak.
 MemoryUserDataRepository everythingOn() => storeFor(
-  reporting(allWave1),
+  reporting(allEleven),
   approaches: ApproachState({
-    for (final c in allWave1)
+    for (final c in allEleven)
       c: ApproachChoice(
         startedOn: today,
-        answers: InsideAnswers(
+        onChanges: const {'autism.widening', 'insomnia.more-sleep-goal'},
+        answers: InsideAnswers.limited(
           lowPeriodSince: today,
           takesStimulant: true,
           doseMinute: 8 * 60,
           wantsUpToThree: true,
           alcoholGoal: AlcoholGoal.notAtAll,
           quitDate: today,
+          numbersFeel: NumbersFeel.makeWorried,
+          possibleCausesWhen: PossibleCausesWhen.whenIAsk,
+          wantsFixedMealTimes: true,
+          safeFoods: const ['tuna'],
+          sensoryAvoid: const {SensoryAvoid.textures},
+          wantsWidening: true,
+          sleepStartMinute: 23 * 60,
+          sleepEndMinute: 7 * 60,
+          painOrFatigue: PainOrFatigue.both,
+          ownActivityLevel: 'two short walks',
+          activityLevelByClinician: true,
         ),
       ),
   }),
@@ -45,8 +58,24 @@ MemoryUserDataRepository everythingOn() => storeFor(
 
 /// Words that would tell someone a condition, in English and Romanian.
 final conditionWords = <String>{
-  for (final a in wave1Approaches) ...[a.name, a.nameRo],
-  for (final c in allWave1) conditionLabels[c]!,
+  for (final a in allApproaches) ...[a.name, a.nameRo],
+  for (final c in allEleven) conditionLabels[c]!,
+  // Wave 2 (phase 6b): the answers and states only an approach knows.
+  'low energy',
+  'energie puțină',
+  'safe food',
+  'alimentele tale sigure',
+  'activity level',
+  'two short walks',
+  'clinician',
+  'ME/CFS',
+  'ARFID',
+  'anxi',
+  'bipolar',
+  'insomn',
+  'memory',
+  'worth checking',
+  'CBT',
   'adapts to you',
   'adaptează',
   'approach',
@@ -91,7 +120,7 @@ void main() {
       expect(allTexts(tester).where((t) => t.toLowerCase().contains('adapt')), isEmpty);
 
       // Typed addresses lead back to Me.
-      for (final address in ['/adapts', for (final c in allWave1) Routes.adaptsPreview(c)]) {
+      for (final address in ['/adapts', for (final c in allEleven) Routes.adaptsPreview(c)]) {
         await openApp(tester, address, store: everythingOn());
         expect(location(tester), Routes.me, reason: address);
       }
@@ -109,15 +138,15 @@ void main() {
 
   group('never shown to household members or in reminders', () {
     testWidgets('Household shows no condition word, with every approach on', (tester) async {
-      final app = await openApp(tester, Routes.household, store: everythingOn(), enabled: allWave1);
-      expect(app.read(adaptationProvider).activeConditions, allWave1);
+      final app = await openApp(tester, Routes.household, store: everythingOn(), enabled: allEleven);
+      expect(app.read(adaptationProvider).activeConditions, allEleven);
       expect(location(tester), Routes.household);
       expect(leaks(allTexts(tester)), isEmpty);
     });
 
     testWidgets('Reminders and Today show no condition word, with every approach on', (tester) async {
       for (final route in [Routes.reminders, Routes.today]) {
-        await openApp(tester, route, store: everythingOn(), enabled: allWave1);
+        await openApp(tester, route, store: everythingOn(), enabled: allEleven);
         expect(leaks(allTexts(tester)), isEmpty, reason: route);
       }
     });
@@ -133,7 +162,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...testOverrides(store: store, demo: false, now: DateTime(2026, 12, 16, 20, 30)),
-            enabledConditionsProvider.overrideWithValue(allWave1),
+            enabledConditionsProvider.overrideWithValue(allEleven),
           ],
           child: const NouriApp(initialLocation: Routes.today),
         ),
@@ -168,8 +197,8 @@ void main() {
   group('helplines: only 112', () {
     testWidgets('the approach screens show no number but 112', (tester) async {
       final numbers = <String>{};
-      for (final route in ['/adapts', for (final c in allWave1) Routes.adaptsPreview(c)]) {
-        await openApp(tester, route, store: everythingOn(), enabled: allWave1);
+      for (final route in ['/adapts', for (final c in allEleven) Routes.adaptsPreview(c)]) {
+        await openApp(tester, route, store: everythingOn(), enabled: allEleven);
         for (final text in allTexts(tester)) {
           numbers.addAll(RegExp(r'\d{3,}').allMatches(text.replaceAll(RegExp(r'[\s.-]'), '')).map((m) => m[0]!));
         }
@@ -211,13 +240,32 @@ void main() {
   });
 
   testWidgets('the model would see tags, never a condition (0015 decision 7)', (tester) async {
-    final app = await openApp(tester, Routes.adapts, store: everythingOn(), enabled: allWave1);
+    final app = await openApp(tester, Routes.adapts, store: everythingOn(), enabled: allEleven);
     final tags = app.read(adaptationProvider).modelTags;
     expect(tags, isNotEmpty);
     // "no_alcohol" is the README §8 example of an allowed tag: it names what
     // to leave out, not the person's condition.
     for (final tag in tags) {
-      for (final word in ['adhd', 'depress', 'binge', 'smok', 'fumat', 'recovery', 'disorder']) {
+      for (final word in [
+        'adhd',
+        'depress',
+        'binge',
+        'smok',
+        'fumat',
+        'recovery',
+        'disorder',
+        // Wave 2 (phase 6b).
+        'anxi',
+        'bipolar',
+        'autis',
+        'arfid',
+        'insomn',
+        'memory',
+        'pain',
+        'mecfs',
+        'me_cfs',
+        'fatigue',
+      ]) {
         expect(tag.toLowerCase(), isNot(contains(word)));
       }
     }

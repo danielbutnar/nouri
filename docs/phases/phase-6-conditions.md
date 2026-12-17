@@ -28,6 +28,7 @@ The engine has an approach framework for the five wave-1 conditions: binge eatin
   - `helplines.dart`: only 112 ships until a line has been phoned and verified.
   - `readiness.dart`: each rule's readiness and what is missing, in plain words.
   - `free_text.dart` (not exported from `package:engine`; tests import it by its src path), `fold.dart`: see "Free text" below.
+    - 2026-12-17 (audit BPS-14): `free_text.dart` is deleted; `fold.dart` stays (`medicine_classes.dart` uses it).
 - Engine files outside the module: see "Shared files touched".
 
 **App** (`app/lib/features/conditions/`, behind `--dart-define=NOURI_CONDITIONS=<names>`)
@@ -79,6 +80,8 @@ Screenshots are in [docs/design/build-screens/phase6/](../design/build-screens/p
 ## Free text
 
 `free_text.dart` is a word-list red-flag matcher that only the engine's tests use. **No screen and no chat uses it**, and it is **not exported** from `package:engine` (2026-12-17); `free_text_guard_test.dart` fails if `engine.dart` exports it or `app/lib` imports it. As agreed with phase 4, it is to be deleted at merge in favour of phase 4's `checkRedFlags`. Its cases were exported in phase 4's format to `packages/engine/test/safety/phase6_2_1.json`: 869 items (L3 306 English and 194 Romanian, L2 122, decoys 247). Commit 78b72c1 is final and phase 4 has it.
+
+**Update 2026-12-17 (audit BPS-14):** `free_text.dart` and its own tests (`free_text_test.dart`, `red_flag_cases.dart`, `red_flag_review_cases_test.dart`, `phase6_export_test.dart`, `free_text_guard_test.dart`) are deleted. `phase6_2_1.json` stays and phase 4's `red_flag_gate_test.dart` scores it (it loads every `test/safety/*.json`). Readiness now names phase 4's release gate: blocker `typedChatNotReleased` (`typedChatReleased` in `app/lib/features/ai/release.dart`), so the mental-health and alcohol rules stay not ready.
 
 The lesson, which phase 4 agrees with: **a word list never runs dry.**
 - Each of 7 adversarial rounds found 16–29 new misses or false alarms on unseen text, and fixes kept creating new false alarms.

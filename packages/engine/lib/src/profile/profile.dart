@@ -8,6 +8,8 @@
 // was positive, and when it was taken, are kept, because those are what the
 // protections need. Nothing here is ever shown back as a score or a label.
 import '../dates.dart';
+import 'binge_questions.dart';
+import 'binge_screen.dart';
 
 /// Sex at birth, asked inclusively (research/README.md §3.2): reference
 /// values (EFSA) are set by sex, so "other" also picks which values to use.
@@ -125,6 +127,7 @@ class EatingScreen {
     required this.positive,
     required this.history,
     required this.restrictsForOtherReasons,
+    this.binge = BingeScreen.notAvailable,
   });
 
   /// When the SCOFF was last answered (re-screen every 3 months while
@@ -139,10 +142,20 @@ class EatingScreen {
   /// weight leads to the 4.4 check-in.
   final bool restrictsForOtherReasons;
 
+  /// The binge-eating questions' gate value ([bingeScreenResult];
+  /// research/behaviour/conditions/binge-screen.md). Only the value is kept,
+  /// never the three answers. [BingeScreen.notAvailable] when they were not
+  /// answered ("Not now", or a profile saved before they existed): not
+  /// cleared. Read only by the safety gates, never shown.
+  final BingeScreen binge;
+
   /// These answers alone switch on every protection a reported binge-eating
   /// disorder does (gates.dart): numbers off, no deficit, one reminder a day
-  /// and the GP note. "Rather not say" keeps all but the GP note.
-  bool get keepsAllEatingProtections => positive || history == EatingDisorderHistory.yes;
+  /// and the GP note, as does a positive binge-eating screen
+  /// (binge-screen.md, engine contract). "Rather not say", to the history
+  /// question or the binge-eating questions, keeps all but the GP note.
+  bool get keepsAllEatingProtections =>
+      positive || history == EatingDisorderHistory.yes || binge == BingeScreen.positive;
 
   /// The screen taken again on [on]. Protections never relax through a
   /// retake: a positive screen stays positive and an eating-disorder answer
@@ -156,11 +169,14 @@ class EatingScreen {
     required bool positive,
     required EatingDisorderHistory history,
     required bool restrictsForOtherReasons,
+    BingeScreen binge = BingeScreen.notAvailable,
   }) => EatingScreen(
     takenOn: on,
     positive: this.positive || positive,
     history: history.index > this.history.index ? history : this.history,
     restrictsForOtherReasons: this.restrictsForOtherReasons || restrictsForOtherReasons,
+    // The more protective binge value; "Not now" keeps the old one.
+    binge: bingeRetake(this.binge, binge),
   );
 
   @override
@@ -169,10 +185,11 @@ class EatingScreen {
       other.takenOn == takenOn &&
       other.positive == positive &&
       other.history == history &&
-      other.restrictsForOtherReasons == restrictsForOtherReasons;
+      other.restrictsForOtherReasons == restrictsForOtherReasons &&
+      other.binge == binge;
 
   @override
-  int get hashCode => Object.hash(takenOn, positive, history, restrictsForOtherReasons);
+  int get hashCode => Object.hash(takenOn, positive, history, restrictsForOtherReasons, binge);
 }
 
 /// Health-data consent, per kind (0003 part 6). Without a switch on, that
@@ -358,10 +375,17 @@ class Profile {
           positive: screen?.positive ?? false,
           history: EatingDisorderHistory.yes,
           restrictsForOtherReasons: screen?.restrictsForOtherReasons ?? false,
+          binge: screen?.binge ?? BingeScreen.notAvailable,
         ),
       ),
-      // "Rather not say" or a positive screen still protects: kept.
-      BingeEatingRemoval.letGo when screen != null && (screen.positive || screen.history != EatingDisorderHistory.no) =>
+      // "Rather not say" or a positive screen still protects: kept. So does
+      // a positive or declined binge-eating screen (binge-screen.md §1.6).
+      BingeEatingRemoval.letGo
+          when screen != null &&
+              (screen.positive ||
+                  screen.history != EatingDisorderHistory.no ||
+                  screen.binge == BingeScreen.positive ||
+                  screen.binge == BingeScreen.declined) =>
         this,
       BingeEatingRemoval.letGo => _rebuild(eatingScreen: null),
     };
@@ -455,6 +479,7 @@ class Profile {
         'positive': s.positive,
         'history': s.history.name,
         'restrictsForOtherReasons': s.restrictsForOtherReasons,
+        'binge': s.binge.name,
       },
     'goals': [for (final g in goals) g.name],
     'whys': [for (final w in whys) w.name],
@@ -506,6 +531,9 @@ class Profile {
               // Unknown history: the protective reading.
               history: one(EatingDisorderHistory.values, screen['history']) ?? EatingDisorderHistory.ratherNotSay,
               restrictsForOtherReasons: screen['restrictsForOtherReasons'] as bool? ?? false,
+              // Missing (saved before the questions existed) or unknown:
+              // not answered, so not cleared.
+              binge: one(BingeScreen.values, screen['binge']) ?? BingeScreen.notAvailable,
             ),
       goals: many(Goal.values, json['goals']),
       whys: many(Why.values, json['whys']),

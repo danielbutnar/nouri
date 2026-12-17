@@ -13,12 +13,6 @@ const five = [
   Condition.quittingSmoking,
 ];
 
-/// The conditions in [mask] (bit i = five[i]).
-Set<Condition> subset(int mask) => {
-  for (var i = 0; i < five.length; i++)
-    if (mask & (1 << i) != 0) five[i],
-};
-
 /// A screened adult, 180 cm and 80 kg, with [conditions] reported under
 /// consent. [edGate]: a positive eating screen (0003 part 4.1).
 Profile person({Set<Condition> conditions = const {}, bool consent = true, bool edGate = false}) => Profile(
@@ -33,8 +27,14 @@ Profile person({Set<Condition> conditions = const {}, bool consent = true, bool 
     positive: edGate,
     history: EatingDisorderHistory.no,
     restrictsForOtherReasons: false,
+    binge: BingeScreen.negative,
   ),
 );
+
+/// The gates as the app computes them: the stored binge-eating answer is
+/// the screen phase 8's weight-loss block reads (binge-screen.md; BC-1).
+SafetyGates gatesOf(Profile p) =>
+    SafetyGates.of(p, today, bingeScreen: p.eatingScreen?.binge ?? BingeScreen.notAvailable);
 
 /// One combination of representative inside answers.
 class Variant {
@@ -96,191 +96,17 @@ Adaptation resolve(Set<Condition> conditions, Variant v, {Set<Condition>? enable
   final profile = person(conditions: reported ?? conditions, edGate: v.edGate);
   return Adaptation.resolve(
     profile: profile,
-    gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
+    gates: gatesOf(profile),
     state: v.stateFor(conditions),
     enabled: enabled ?? conditions,
     today: today,
   );
 }
 
-/// [a]'s dimensions with a 0003 deficit block counted as the deficit pause
-/// it replaces: a blocked deficit holds more than a paused one, so the
-/// quit-window pause is not offered under a block (settledBySafety).
-Dimensions withGateBlocks(Adaptation a) => a.gates.weightLossAllowed
-    ? a.dimensions
-    : Dimensions.combine([
-        a.dimensions,
-        const Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
-      ], eatingDisorderGate: a.eatingDisorderGate);
-
-/// Every protective output of [more] is at least as protective as [fewer].
-void expectAtLeastAsProtective(Adaptation more, Adaptation fewer, String reason) {
-  final m = withGateBlocks(more);
-  final f = fewer.dimensions;
-  expect(m.goal.pace.index, greaterThanOrEqualTo(f.goal.pace.index), reason: '$reason: goal pace');
-  expect(m.feedback.form.index, greaterThanOrEqualTo(f.feedback.form.index), reason: '$reason: feedback form');
-  // A 0003 deficit block replaces the approach pause: it holds more.
-  if (fewer.deficitPaused != null) {
-    expect(more.deficitPaused != null || !more.gates.weightLossAllowed, isTrue, reason: '$reason: deficit paused');
-  }
-  if (!fewer.deficitByDefault) expect(more.deficitByDefault, isFalse, reason: '$reason: deficit by default');
-  if (more.numbersShown(true)) expect(fewer.numbersShown(true), isTrue, reason: '$reason: numbers shown');
-  if (f.foodRange.alcoholAbsent) expect(m.foodRange.alcoholAbsent, isTrue, reason: '$reason: alcohol absent');
-  if (f.reward.streaksHidden) expect(m.reward.streaksHidden, isTrue, reason: '$reason: streaks hidden');
-  expect(m.reward.ringEnoughDays ?? 7, lessThanOrEqualTo(f.reward.ringEnoughDays ?? 7), reason: '$reason: ring');
-  expect(m.planning.horizonDays, lessThanOrEqualTo(f.planning.horizonDays), reason: '$reason: horizon');
-  expect(m.isAtLeastAsProtectiveAs(f), isTrue, reason: reason);
-}
+// The exhaustive groups (every subset of the approaches x answer variants)
+// live in exhaustive_test.dart since phase 6b.
 
 void main() {
-  group('exhaustive: every subset of the five approaches x every answer variant', () {
-    test('no throw; never less protective with more approaches; gates untouched; offers capped', () {
-      var checked = 0;
-      for (final v in Variant.all) {
-        final results = <int, Adaptation>{};
-        for (var mask = 0; mask < 32; mask++) {
-          final conditions = subset(mask);
-          final profile = person(conditions: conditions, edGate: v.edGate);
-          final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
-          final locks = {...gates.numbersLocks};
-          final blocks = {...gates.deficitBlocks};
-          final maxReminders = gates.maxReminders;
-          late Adaptation a;
-          expect(
-            () {
-              a = Adaptation.resolve(
-                profile: profile,
-                gates: gates,
-                state: v.stateFor(conditions),
-                enabled: conditions,
-                today: today,
-              );
-            },
-            returnsNormally,
-            reason: '$conditions $v',
-          );
-          results[mask] = a;
-          final reason = '$conditions $v';
-
-          // Active is exactly what was reported, opted in and enabled.
-          expect(a.activeConditions, conditions, reason: reason);
-
-          // Gates are never changed.
-          expect(a.gates, same(gates));
-          expect(gates.numbersLocks, locks, reason: reason);
-          expect(gates.deficitBlocks, blocks, reason: reason);
-          expect(gates.maxReminders, maxReminders, reason: reason);
-          final fresh = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
-          expect(fresh.numbersLocks, gates.numbersLocks);
-          expect(fresh.deficitBlocks, gates.deficitBlocks);
-          if (!gates.numbersShown(true)) expect(a.numbersShown(true), isFalse, reason: reason);
-          if (!gates.weightLossAllowed) expect(a.deficitByDefault, isFalse, reason: reason);
-
-          // Never less protective than no approach.
-          expect(a.dimensions.isAtLeastAsProtectiveAs(Dimensions.neutral), isTrue, reason: reason);
-
-          // Reminder offers never exceed the gates; 1 in a low period.
-          expect(a.reminderOfferUpTo, lessThanOrEqualTo(gates.maxReminders), reason: reason);
-          expect(a.reminderOfferUpTo, greaterThanOrEqualTo(0), reason: reason);
-          if (v.lowPeriod && conditions.contains(Condition.depression)) {
-            expect(a.reminderOfferUpTo, lessThanOrEqualTo(1), reason: reason);
-          }
-
-          // The eating-disorder gate overrides every approach.
-          // The gate comes from SafetyGates only (a positive screen here;
-          // also a reported binge-eating disorder once gates.dart counts it).
-          final ed =
-              gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||
-              gates.deficitBlocks.contains(DeficitBlock.eatingAnswers);
-          expect(a.eatingDisorderGate, ed, reason: reason);
-          if (v.edGate) expect(ed, isTrue, reason: reason);
-          if (a.eatingDisorderGate) {
-            expect(a.dimensions.foodRange.triggerFoodDistance, isFalse, reason: reason);
-            expect(a.numbersShown(true), isFalse, reason: reason);
-            expect(a.deficitByDefault, isFalse, reason: reason);
-          } else {
-            expect(
-              a.dimensions.foodRange.triggerFoodDistance,
-              conditions.contains(Condition.bingeEating),
-              reason: reason,
-            );
-          }
-
-          // Alcohol out of everything only on "not at all".
-          expect(
-            a.dimensions.foodRange.alcoholAbsent,
-            v.notAtAll && conditions.contains(Condition.alcohol),
-            reason: reason,
-          );
-
-          // Lines only for active approaches; the model never sees a condition.
-          expect({for (final l in a.lines) l.condition}, everyElement(isIn(conditions)));
-          for (final tag in a.modelTags) {
-            for (final word in ['adhd', 'depress', 'binge', 'smok', 'alcoholic', 'addict']) {
-              expect(tag, isNot(contains(word)), reason: reason);
-            }
-          }
-          checked++;
-        }
-
-        // Monotonicity: adding one approach never makes anything less protective.
-        for (var mask = 0; mask < 32; mask++) {
-          for (var i = 0; i < five.length; i++) {
-            if (mask & (1 << i) != 0) continue;
-            expectAtLeastAsProtective(results[mask | (1 << i)]!, results[mask]!, '${subset(mask)} + ${five[i]} $v');
-          }
-        }
-      }
-      expect(checked, 32 * 32);
-    });
-
-    test('nothing is active without consent, a report, an opt-in or the flag', () {
-      for (final v in Variant.all) {
-        for (var mask = 1; mask < 32; mask++) {
-          final conditions = subset(mask);
-          final reason = '$conditions $v';
-          final everything = five.toSet();
-
-          // Consent off.
-          final noConsent = person(conditions: everything, consent: false, edGate: v.edGate);
-          final a = Adaptation.resolve(
-            profile: noConsent,
-            gates: SafetyGates.of(noConsent, today, bingeScreen: BingeScreen.negative),
-            state: v.stateFor(everything),
-            enabled: everything,
-            today: today,
-          );
-          expect(a.active, isEmpty, reason: reason);
-          expect(a.dimensions, Dimensions.neutral, reason: reason);
-          expect(a.lines, isEmpty, reason: reason);
-
-          // Only the reported ones.
-          expect(
-            resolve(everything, v, enabled: everything, reported: conditions).activeConditions,
-            conditions,
-            reason: reason,
-          );
-          // Only the opted-in ones.
-          expect(
-            resolve(conditions, v, enabled: everything, reported: everything).activeConditions,
-            conditions,
-            reason: reason,
-          );
-          // Only the enabled ones.
-          expect(
-            resolve(everything, v, enabled: conditions, reported: everything).activeConditions,
-            conditions,
-            reason: reason,
-          );
-        }
-        // The family build enables nothing.
-        final none = resolve(five.toSet(), v, enabled: const {});
-        expect(none.active, isEmpty);
-        expect(none.dimensions, Dimensions.neutral);
-      }
-    });
-  });
-
   group('worked examples (README §4)', () {
     test('ADHD + depression, in a low period', () {
       final a = resolve({Condition.adhd, Condition.depression}, const Variant(1 | 2));
@@ -374,7 +200,7 @@ void main() {
           );
       final a = Adaptation.resolve(
         profile: profile,
-        gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
+        gates: gatesOf(profile),
         state: state,
         enabled: {Condition.quittingSmoking},
         today: today,
@@ -396,7 +222,7 @@ void main() {
       });
       final a = Adaptation.resolve(
         profile: profile,
-        gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
+        gates: gatesOf(profile),
         state: state,
         enabled: {Condition.bingeEating, Condition.adhd},
         today: today,
@@ -422,7 +248,7 @@ void main() {
 
     test('with numbers locked off, no line promises ranges (verify round 4)', () {
       final profile = person(conditions: {Condition.adhd}, edGate: true);
-      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
+      final gates = gatesOf(profile);
       expect(gates.numbersAllowed, isFalse);
       final a = Adaptation.resolve(
         profile: profile,
@@ -444,7 +270,7 @@ void main() {
   group('none', () {
     test('no approach: neutral, gates decide numbers and reminders', () {
       final profile = person();
-      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
+      final gates = gatesOf(profile);
       final a = Adaptation.none(gates);
       expect(a.dimensions, Dimensions.neutral);
       expect(a.numbersShown(true), isTrue);
@@ -455,7 +281,7 @@ void main() {
 
     test('a minor keeps the age locks whatever the approach', () {
       final profile = person(conditions: {Condition.adhd}).copyWith(birthDate: DateTime.utc(2009, 6, 1));
-      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
+      final gates = gatesOf(profile);
       final a = Adaptation.resolve(
         profile: profile,
         gates: gates,
@@ -472,27 +298,43 @@ void main() {
   group('0003 rules settle changes first (0003 parts 5 and 7)', () {
     Adaptation resolveFor(Profile profile, ApproachState state) => Adaptation.resolve(
       profile: profile,
-      gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
+      gates: gatesOf(profile),
       state: state,
       enabled: five.toSet(),
       today: today,
     );
 
     final alcohol = person(conditions: {Condition.alcohol});
-    final zeroAlcohol = <String, Profile>{
-      'pregnant': alcohol.copyWith(pregnancy: Pregnancy.pregnant),
-      'breastfeeding': alcohol.copyWith(pregnancy: Pregnancy.breastfeeding),
-      'aged 17': alcohol.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
-      'liver disease': alcohol.copyWith(conditions: {Condition.alcohol, Condition.liverDisease}),
+    final noBirthDate = Profile(
+      sex: alcohol.sex,
+      heightCm: alcohol.heightCm,
+      weightKg: alcohol.weightKg,
+      consent: alcohol.consent,
+      conditions: alcohol.conditions,
+      eatingScreen: alcohol.eatingScreen,
+    );
+    final zeroAlcohol = <String, (Profile, ZeroAlcohol)>{
+      'pregnant': (alcohol.copyWith(pregnancy: Pregnancy.pregnant), ZeroAlcohol.pregnancy),
+      'breastfeeding': (alcohol.copyWith(pregnancy: Pregnancy.breastfeeding), ZeroAlcohol.breastfeeding),
+      // Area 04 L3 and rule 6, grade A; 0003 part 5 (2026-12-17).
+      'trying to conceive': (alcohol.copyWith(pregnancy: Pregnancy.tryingToConceive), ZeroAlcohol.tryingToConceive),
+      'aged 17': (alcohol.copyWith(birthDate: DateTime.utc(2009, 6, 1)), ZeroAlcohol.age),
+      // Unknown age fails closed as under 18 (design choice, C).
+      'no birth date': (noBirthDate, ZeroAlcohol.unknownAge),
+      'liver disease': (
+        alcohol.copyWith(conditions: {Condition.alcohol, Condition.liverDisease}),
+        ZeroAlcohol.liverDisease,
+      ),
     };
 
     test('zero alcohol: "drink less" never applies, alcohol stays out, whatever the goal or switches', () {
-      for (final MapEntry(key: who, value: profile) in zeroAlcohol.entries) {
-        expect(
-          zeroAlcoholFor(profile, SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative)),
-          isNotNull,
-          reason: who,
-        );
+      for (final MapEntry(key: who, value: (profile, why)) in zeroAlcohol.entries) {
+        final gates = gatesOf(profile);
+        expect(zeroAlcoholFor(profile, gates), why, reason: who);
+        final settled = settledBySafety(profile, gates);
+        expect(settled, containsPair('alcohol.not-at-all', SafetySettles.keptOn), reason: who);
+        expect(settled, containsPair('alcohol.drink-less-goal', SafetySettles.keptOff), reason: who);
+        expect(settled, containsPair('alcohol.food-before-drinks', SafetySettles.keptOff), reason: who);
         for (final goal in [AlcoholGoal.drinkLess, AlcoholGoal.notAtAll, null]) {
           for (final off in [
             const <String>{},
@@ -521,7 +363,11 @@ void main() {
     });
 
     test('an adult without those reasons keeps "drink less"', () {
-      expect(zeroAlcoholFor(alcohol, SafetyGates.of(alcohol, today, bingeScreen: BingeScreen.negative)), isNull);
+      expect(zeroAlcoholFor(alcohol, gatesOf(alcohol)), isNull);
+      expect(settledBySafety(alcohol, gatesOf(alcohol)), isEmpty);
+      // Pregnancy is not asked of men, so a stored answer does not count.
+      final man = alcohol.copyWith(sex: Sex.male, pregnancy: Pregnancy.tryingToConceive);
+      expect(zeroAlcoholFor(man, gatesOf(man)), isNull);
       final a = resolveFor(
         alcohol,
         ApproachState({
@@ -553,7 +399,7 @@ void main() {
         'BMI under 18.5': base.copyWith(weightKg: 55),
       };
       for (final MapEntry(key: who, value: profile) in blocked.entries) {
-        final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
+        final gates = gatesOf(profile);
         final a = resolveFor(profile, smoking);
         final ids = [for (final l in a.lines) l.changeId];
         expect(gates.weightLossAllowed, isFalse, reason: who);
@@ -567,9 +413,17 @@ void main() {
       expect(settledBySafety(base, SafetyGates.of(base, today, bingeScreen: BingeScreen.negative)), isEmpty);
     });
 
-    test('with no binge-eating screen (every build today), quitting smoking claims no deficit (prepass BC-1)', () {
-      final base = person(conditions: {Condition.quittingSmoking});
-      final gates = SafetyGates.of(base, today);
+    test('with the binge-eating questions not answered, quitting smoking claims no deficit (prepass BC-1)', () {
+      final screened = person(conditions: {Condition.quittingSmoking});
+      final base = screened.copyWith(
+        eatingScreen: EatingScreen(
+          takenOn: today,
+          positive: false,
+          history: EatingDisorderHistory.no,
+          restrictsForOtherReasons: false,
+        ),
+      );
+      final gates = gatesOf(base);
       expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
       expect(settledBySafety(base, gates)['smoking.protect-the-quit'], SafetySettles.keptOff);
       expect(Adaptation.none(gates).deficitByDefault, isFalse);
@@ -581,6 +435,149 @@ void main() {
       expect(change.appliesTo(const InsideAnswers(takesStimulant: true, doseMinute: 8 * 60), today), isTrue);
       expect(change.appliesTo(const InsideAnswers(takesStimulant: true, wearOffMinute: 16 * 60), today), isTrue);
       expect(change.appliesTo(const InsideAnswers(takesStimulant: false, doseMinute: 8 * 60), today), isFalse);
+    });
+  });
+  group('wave 2: changes settled by safety (phase 6b, new-dimension cases)', () {
+    final adult = person();
+    final adultGates = gatesOf(adult);
+
+    Profile withoutBody(Profile p) =>
+        Profile(birthDate: p.birthDate, sex: p.sex, consent: p.consent, eatingScreen: p.eatingScreen);
+
+    Profile withoutAge(Profile p) => Profile(
+      sex: p.sex,
+      heightCm: p.heightCm,
+      weightKg: p.weightKg,
+      consent: p.consent,
+      eatingScreen: p.eatingScreen,
+    );
+
+    test('a screened adult with a known body size: nothing settled, widening allowed', () {
+      expect(settledBySafety(adult, adultGates), isEmpty);
+      expect(wideningKeptOff(adultGates), isFalse);
+    });
+
+    test(
+      'food widening is kept off under the eating-disorder gate, under 18, a low adult BMI, or unknown age or size',
+      () {
+        final blocked = <String, Profile>{
+          'positive screen': person(edGate: true),
+          'reported binge eating': person(conditions: {Condition.bingeEating}),
+          'aged 17': adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+          'aged 15': adult.copyWith(birthDate: DateTime.utc(2011, 6, 1)),
+          'BMI under 18.5': adult.copyWith(weightKg: 55),
+          'no body size': withoutBody(adult),
+          'no birth date': withoutAge(adult),
+        };
+        for (final MapEntry(key: who, value: profile) in blocked.entries) {
+          final gates = gatesOf(profile);
+          expect(wideningKeptOff(gates), isTrue, reason: who);
+          expect(settledBySafety(profile, gates)['autism.widening'], SafetySettles.keptOff, reason: who);
+        }
+        // A BMI of 18.5 or more in an adult does not block it.
+        expect(wideningKeptOff(gatesOf(adult.copyWith(weightKg: 60))), isFalse);
+      },
+    );
+
+    test('food widening is kept off while the eating questions are unanswered (review fix)', () {
+      final unscreened = Profile(
+        birthDate: adult.birthDate,
+        sex: adult.sex,
+        heightCm: adult.heightCm,
+        weightKg: adult.weightKg,
+        consent: adult.consent,
+      );
+      final gates = gatesOf(unscreened);
+      expect(gates.ageGroup, AgeGroup.adult);
+      expect(gates.deficitBlocks.contains(DeficitBlock.noBodySize), isFalse);
+      expect(wideningKeptOff(gates), isTrue);
+      expect(settledBySafety(unscreened, gates)['autism.widening'], SafetySettles.keptOff);
+    });
+
+    test('a change is removed by what it does, not only by its id (review fix)', () {
+      const widen = Dimensions(foodRange: FoodRangeDimension(widening: true));
+      const distance = Dimensions(foodRange: FoodRangeDimension(triggerFoodDistance: true));
+      const other = Dimensions(foodRange: FoodRangeDimension(safeFoodsFirst: true));
+      final cases = <String, (Profile, bool widenOff, bool distanceOff)>{
+        'screened adult': (adult, false, false),
+        'positive screen': (person(edGate: true), true, true),
+        'aged 17': (adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)), true, false),
+        'BMI under 18.5': (adult.copyWith(weightKg: 55), true, false),
+        'no body size': (withoutBody(adult), true, false),
+      };
+      for (final MapEntry(key: who, value: (profile, widenOff, distanceOff)) in cases.entries) {
+        final gates = gatesOf(profile);
+        expect(removedBySafety(widen, gates), widenOff, reason: who);
+        expect(removedBySafety(distance, gates), distanceOff, reason: who);
+        expect(removedBySafety(other, gates), isFalse, reason: who);
+      }
+    });
+
+    test('numbers locked: the anxiety weight trend and numbers-worry mode are kept off (the lock holds more)', () {
+      final locked = <String, Profile>{
+        'positive screen': person(edGate: true),
+        'aged 17': adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+        'not screened': Profile(
+          birthDate: adult.birthDate,
+          heightCm: adult.heightCm,
+          weightKg: adult.weightKg,
+          consent: adult.consent,
+        ),
+      };
+      for (final MapEntry(key: who, value: profile) in locked.entries) {
+        final gates = gatesOf(profile);
+        expect(gates.numbersAllowed, isFalse, reason: who);
+        final settled = settledBySafety(profile, gates);
+        expect(settled['anxiety.weight-trend'], SafetySettles.keptOff, reason: who);
+        expect(settled['anxiety.numbers-worry'], SafetySettles.keptOff, reason: who);
+      }
+    });
+
+    test('no deficit allowed: the memory "no new deficit" default is kept off (the 0003 block holds more)', () {
+      final blocked = <String, Profile>{
+        'pregnant': adult.copyWith(pregnancy: Pregnancy.pregnant),
+        'BMI under 18.5': adult.copyWith(weightKg: 55),
+        'positive screen': person(edGate: true),
+      };
+      for (final MapEntry(key: who, value: profile) in blocked.entries) {
+        final gates = gatesOf(profile);
+        expect(gates.weightLossAllowed, isFalse, reason: who);
+        expect(settledBySafety(profile, gates)['memory.no-new-deficit'], SafetySettles.keptOff, reason: who);
+      }
+    });
+
+    test('a safety rule only ever keeps a wave-2 change off; none is forced on', () {
+      for (final profile in [
+        adult,
+        person(edGate: true),
+        adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+        adult.copyWith(weightKg: 55),
+        withoutBody(adult),
+      ]) {
+        final settled = settledBySafety(profile, gatesOf(profile));
+        for (final MapEntry(key: id, value: how) in settled.entries) {
+          if (id.startsWith('anxiety.') || id.startsWith('memory.') || id.startsWith('autism.')) {
+            expect(how, SafetySettles.keptOff, reason: id);
+          }
+        }
+      }
+    });
+
+    test('the resolver reads the whole registry, and resolving never changes the gates', () {
+      expect(allApproaches, containsAll(wave1Approaches));
+      expect({for (final a in allApproaches) a.condition}, hasLength(allApproaches.length));
+      for (final v in Variant.all) {
+        final a = resolve(five.toSet(), v);
+        final profile = person(conditions: five.toSet(), edGate: v.edGate);
+        final fresh = gatesOf(profile);
+        expect(a.gates.numbersLocks, fresh.numbersLocks, reason: '$v');
+        expect(a.gates.deficitBlocks, fresh.deficitBlocks, reason: '$v');
+        // No wave-1 approach sets a wave-2 value.
+        expect(a.dimensions.goal.activity, ActivityStance.normal, reason: '$v');
+        expect(a.dimensions.reminderStyle.quietWindows, isEmpty, reason: '$v');
+        expect(a.dimensions.foodRange.widening, isFalse, reason: '$v');
+        expect(a.dimensions.feedback.minTrendWeeks, isNull, reason: '$v');
+      }
     });
   });
 }

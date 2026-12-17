@@ -7,7 +7,8 @@ EatingScreen screen({
   bool positive = false,
   EatingDisorderHistory history = EatingDisorderHistory.no,
   bool arfid = false,
-}) => EatingScreen(takenOn: today, positive: positive, history: history, restrictsForOtherReasons: arfid);
+  BingeScreen binge = BingeScreen.notAvailable,
+}) => EatingScreen(takenOn: today, positive: positive, history: history, restrictsForOtherReasons: arfid, binge: binge);
 
 /// An adult man, 180 cm and 80 kg, screened negative.
 Profile adult({
@@ -310,6 +311,35 @@ void main() {
       expect(positive.eatingScreen!.positive, isTrue);
     });
 
+    // binge-screen.md engine contract and §1.6: a positive or declined
+    // binge-eating screen is an eating answer that still protects.
+    test('a positive binge-eating screen keeps every protection, so nothing is asked', () {
+      expect(screen(binge: BingeScreen.positive).keepsAllEatingProtections, isTrue);
+      expect(screen(binge: BingeScreen.declined).keepsAllEatingProtections, isFalse);
+      expect(screen(binge: BingeScreen.negative).keepsAllEatingProtections, isFalse);
+      final kept = bed(eating: screen(binge: BingeScreen.positive)).copyWith(completedOn: today);
+      expect(kept.copyWith(consent: const Consent()).asksAboutEatingProtections(kept), isFalse);
+      expect(kept.copyWith(conditions: const {}).asksAboutEatingProtections(kept), isFalse);
+      final declined = bed(eating: screen(binge: BingeScreen.declined)).copyWith(completedOn: today);
+      expect(declined.copyWith(consent: const Consent()).asksAboutEatingProtections(declined), isTrue);
+    });
+
+    test('let go keeps a positive or declined binge-eating screen, on withdrawal and on untick', () {
+      for (final binge in [BingeScreen.positive, BingeScreen.declined]) {
+        final p = bed(eating: screen(binge: binge)).copyWith(completedOn: today);
+        final withdrawn = withdraw(p, BingeEatingRemoval.letGo);
+        expect(withdrawn.conditions, isEmpty);
+        expect(withdrawn.eatingScreen?.binge, binge);
+        final unticked = p.copyWith(conditions: const {}).resolvingBingeEatingRemoval(BingeEatingRemoval.letGo, today);
+        expect(unticked.conditions, isEmpty);
+        expect(unticked.eatingScreen?.binge, binge);
+      }
+      // A negative or unanswered binge screen does not protect: cleared as before.
+      for (final binge in [BingeScreen.negative, BingeScreen.notAvailable]) {
+        expect(withdraw(bed(eating: screen(binge: binge)), BingeEatingRemoval.letGo).eatingScreen, isNull);
+      }
+    });
+
     test('unticking after setup, then withdrawing consent: one choice, kept through both', () {
       final done = bed().copyWith(completedOn: today);
       final unticked = done
@@ -473,9 +503,9 @@ void main() {
       expect(back.eatingScreen, full.eatingScreen);
     });
 
-    test('never stores the SCOFF answers, only the gate', () {
+    test('never stores the SCOFF or binge-eating answers, only the gates', () {
       final screenJson = full.toJson()['eatingScreen']! as Map<String, Object?>;
-      expect(screenJson.keys, unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons']));
+      expect(screenJson.keys, unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons', 'binge']));
     });
 
     test('drops names it does not know and reads an empty record', () {

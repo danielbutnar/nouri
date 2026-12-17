@@ -112,7 +112,7 @@ const walk = [
   ['setup-limits', (w) => w.tap('I take no medicines'), ['Has a doctor or dietitian set you a limit?'], { back: true }],
   ['setup-eating-questions', (w) => w.tap('No limits'), ['A few questions about eating'], { back: true }],
   ['setup-goals', async (w) => {
-    await w.tapAll('No', 7);
+    await w.tapAll('No', 8);
     await w.tap('Continue', { exact: true });
   }, ['What do you want from Nouri?', 'Lose body fat'], { back: true }],
   ['setup-numbers', async (w) => {
