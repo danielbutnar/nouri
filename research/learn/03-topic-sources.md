@@ -1,6 +1,6 @@
 # 03. Learn topics: sources, grades and checks
 
-For reviewers. The topic texts live in `packages/engine/lib/src/learn/topics.dart` (the source from now on); this file records, per topic, what each grade rests on, its links and how each link was checked on 2026-12-17. Written by phase 9: one writer per batch of 7 topics, then an independent reviewer per batch (pass 1); a harmonisation pass (certainty wording from 02 Q3, key messages, the formal Romanian register, link years) and a second independent reviewer per batch (pass 2); a whole-catalogue critic; and the lead's final fixes (lithium caution in salt and high blood pressure; an alcohol link that printed a UK helpline replaced). No fluent Romanian reader or clinician has read the texts yet (docs/phases/phase-9-learn.md, blind spots).
+For reviewers. The topic texts live in `packages/engine/lib/src/learn/topics.dart` (the source from now on); this file records, per topic, what each grade rests on, its links and how each link was checked on 2026-12-17. Written by phase 9: one writer per batch of 7 topics, then an independent reviewer per batch (pass 1); a harmonisation pass (certainty wording from 02 Q3, key messages, the formal Romanian register, link years) and a second independent reviewer per batch (pass 2); a whole-catalogue critic; the lead's fixes after the critic (lithium caution in salt and high blood pressure; an alcohol link that printed a UK helpline replaced); and a final independent review of code and content, whose findings the lead fixed (alcohol: no alcohol while breastfeeding or with liver disease; fasting: eating-problem line; high blood pressure: DASH figure population, "one of the main levers"; gender-neutral Romanian; one certainty heading). The lead's last edits were checked by the tests only. No fluent Romanian reader or clinician has read the texts yet (docs/phases/phase-9-learn.md, blind spots).
 
 Links to PubMed and some PMC pages show a browser check to scripted fetches; those records were confirmed through the PubMed API instead, as each line says.
 
@@ -138,13 +138,14 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - [Population-level risks of alcohol consumption by amount, geography, age, sex, and year: GBD 2020 (Lancet 2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9289789/), PubMed Central, 2022; study, en, free to read
   - [Foods to avoid in pregnancy](https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/), NHS; public, en, free to read
 - **Safety notes:**
-  - Library: adults 18+; under-18s see only the plain "not for under 18" line (0003 part 5). Not a substitute for the alcohol-less condition topic (Condition.alcohol, 0015).
+  - Library: adults only. Hidden for 16–17-year-olds and when the age is unknown (adultsOnly in topics.dart, tested); the young-people topic covers them (0003 part 5).
   - Summary has no numbers (no units, grams or drink counts); the single figures sentence is shown only when numbers are allowed (0003 part 4).
   - Withdrawal safety: never advise abrupt stopping after heavy daily drinking without a doctor (conditions README §3.5; 0003 part 2.1). In an emergency 112 is the only number Nouri names (0003 part 2.2); no helpline links.
   - No calorie framing of alcohol (avoids "skip food to save calories for drinks", a 0003 4.4 trigger).
   - Pregnancy lines are conditional ("If you are..."), never imply the reader is pregnant; "for you" only when pregnancy status was reported.
   - Diabetes medicines: interaction mentioned only as "ask"; hypo detail belongs to the diabetes topic (0003 part 3).
   - The NHS 'Drinking alcohol while pregnant' page was replaced (lead review 2026-12-17) because it prints a UK helpline number (0003 part 2.2 spirit); the 'risk likely low if you drank before you knew' line it alone supported was removed. The NHS 'Foods to avoid in pregnancy' page supports 'no alcohol in pregnancy' and prints no helpline.
+  - Zero alcohol while breastfeeding and with liver disease, matching zeroAlcoholFor in conditions/adaptation.dart (0003 part 5; area 01 rule 12). Added in the final review 2026-12-17.
 - **Checks:**
   - https://www.who.int/europe/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health: live, title "No level of alcohol consumption is safe for our health", WHO/Europe 4 January 2023 (page notes a correction on 17 September 2026 that does not change the conclusion) (2026-12-17)
   - https://pmc.ncbi.nlm.nih.gov/articles/PMC6148333/: PMC served a reCAPTCHA browser check to curl; PubMed metadata PMID 30146330, PMC6148333, doi 10.1016/S0140-6736(18)31310-2, "Alcohol use and burden for 195 countries and territories, 1990-2016: a systematic analysis for the Global Burden of Disease Study 2016", Lancet 2018 (2026-12-17)
@@ -249,6 +250,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - Diabetes on insulin or sulfonylureas, kidney disease, pregnancy or breastfeeding: medical advice before fasting (research/areas/07 rules 12 and the safety list; IDF-DAR 2021). Nouri never changes medicine timing or doses (0003 part 3); it only suggests asking.
   - Shaking, sweating, confusion or faintness during a fast: break the fast and get medical help (research/areas/07 safety list). Severe symptoms go to the 0003 part 2 red flags; only 112 may be named.
   - Never says the faith requires or forbids anything beyond 'most faiths allow exemptions for health'.
+  - Enforced in code (final review 2026-12-17): hidden during a safety pause or 4.4 check-in, and not picked "for you" while an eating answer locks numbers (still in the library).
 - **Checks:**
   - https://pmc.ncbi.nlm.nih.gov/articles/PMC156653/: HTTP 200, title 'Effects of Greek orthodox christian church fasting on serum lipids and obesity - PMC'; prospective, 120 adults in Crete; lower total and LDL cholesterol at end of fasts, small BMI change, higher fibre (2026-12-17)
   - https://pmc.ncbi.nlm.nih.gov/articles/PMC2995774/: HTTP 200, title 'The impact of religious fasting on human health - PMC'; Ramadan findings 'mixed', Orthodox fasts 'a variant of vegetarianism' (2026-12-17)
@@ -509,7 +511,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - [Effect of sleep extension on objectively assessed energy intake among adults with overweight in real-life settings: a randomized clinical trial (Tasali et al., 2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8822469/), PubMed Central, 2022; study, en, free to read
   - [Insomnia](https://www.nhs.uk/conditions/insomnia/), NHS, 2024; public, en, free to read
 - **Safety notes:**
-  - Condition topic: shown only when the person reported insomnia, gave the 'conditions and medicines' consent and the approach is on (0015); replaces the general 'sleep' topic for these people; never browsable by others.
+  - While this topic is shown, the general sleep topic is not picked "for you" (it stays in the library); enforced in learn.dart and tested.
   - Never suggests sleep-restriction therapy or cutting sleep (README §3.9, [O13]); that part of CBT-I is left to a professional.
   - The sleep-extension calorie result is deliberately not given as a number (removed in review: weight-adjacent, and the trial excluded people with insomnia); the summary mentions it only in words and must never be framed as a weight-loss tool (0003 part 4).
   - No sleeping-pill advice (0003 part 3); possible sleep apnoea is a gentle 'mention it to your GP' (level 1), not a diagnosis (0003 part 1).
@@ -549,7 +551,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - [Effect of longer-term modest salt reduction on blood pressure (Cochrane review, He, Li and MacGregor, 2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11537250/), PubMed Central, 2013; study, en, free to read
   - [Hypertension (fact sheet)](https://www.who.int/news-room/fact-sheets/detail/hypertension), WHO, 2025; public, en, free to read
 - **Safety notes:**
-  - Condition topic: shown only when the person reported high blood pressure, gave the 'conditions and medicines' consent and the approach is on (0015); never browsable by others (the general 'salt' topic stays browsable).
+  - Condition topic: shown only when the person reported high blood pressure, gave the 'conditions and medicines' consent (no 0015 approach exists for it: report and consent suffice); never browsable by others (the general 'salt' topic stays browsable).
   - Potassium caution is a 0003 part 3 interaction rule: salt substitutes and potassium supplements with kidney disease, ACE inhibitors, sartans or potassium-sparing diuretics → 'ask your doctor or pharmacist'. Nouri's plans must respect it.
   - Never stop or change a blood pressure medicine (0003 part 3). No weight-loss suggestion in the summary.
   - Salt grams, sodium and mmHg only in 'figures' (0003 part 4). Swaps, not bans; no forbidden-food list.
@@ -570,7 +572,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - [Safety of adding oats to a gluten-free diet for patients with celiac disease: systematic review and meta-analysis (Pinto-Sánchez et al., 2017)](https://pubmed.ncbi.nlm.nih.gov/28431885/), PubMed, 2017; study, en, not marked free
   - [Coeliac disease](https://www.nhs.uk/conditions/coeliac-disease/), NHS, 2023; public, en, free to read
 - **Safety notes:**
-  - Condition topic: shown only when the person reported coeliac disease (Condition.coeliacDisease), gave the 'conditions and medicines' consent and the approach is on (0015); never browsable by others.
+  - Condition topic: shown only when the person reported coeliac disease (Condition.coeliacDisease), gave the 'conditions and medicines' consent (no 0015 approach exists for it: report and consent suffice); never browsable by others.
   - Never diagnoses: the relatives paragraph tells others to get tested before stopping gluten and never implies the reader or anyone else has it (0003 part 1).
   - Gluten avoidance here is a medical need, not food morality; the text never calls gluten 'bad' or frames gluten-free as healthier for others. A strict medical diet can overlap with restrictive eating: the 4.4 alerts and the eating-disorder gate still apply (0003 2.3, part 4).
   - Oats are never advised outright: 'check with your doctor or dietitian'. Nutrient checks are a level-1 'ask your doctor' (0003 part 1); no supplement doses.

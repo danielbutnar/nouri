@@ -34,6 +34,7 @@ LearnShelf shelf(
   bool numbersOn = true,
   bool safetyPause = false,
   bool checkInOpen = false,
+  bool deficitPaused = false,
 }) => learnShelf(
   LearnContext(
     profile: p,
@@ -42,6 +43,7 @@ LearnShelf shelf(
     numbersOn: numbersOn,
     safetyPause: safetyPause,
     checkInOpen: checkInOpen,
+    deficitPaused: deficitPaused,
   ),
   learnTopics,
 );
@@ -77,6 +79,7 @@ Iterable<LearnAudience> leaves(LearnAudience a) => a is AnyOf ? a.audiences.expa
     active: const {},
   ),
   ConditionOn(:final condition) => (profile: person(conditions: {condition}), active: {condition}),
+  ConditionReported(:final condition) => (profile: person(conditions: {condition}), active: const {}),
   SaidEatingDisorderHistory() => (
     profile: person(eating: screen(history: EatingDisorderHistory.yes)),
     active: const {},
@@ -118,7 +121,7 @@ void main() {
             expect(b.roFormal!.trim(), isNotEmpty);
           }
           expect(t.summary.roFormal, isNot(t.summary.ro));
-          expect(words(t.summary.roFormal!), inInclusiveRange(150, 320));
+          expect(words(t.summary.roFormal!), inInclusiveRange(150, 300));
           expect(t.summary.of('ro', formal: true), t.summary.roFormal);
           expect(t.summary.of('ro'), t.summary.ro);
           expect(t.summary.of('en', formal: true), t.summary.en);
@@ -343,6 +346,137 @@ void main() {
       final s = shelf(person(birthDate: DateTime.utc(2012, 1, 1)));
       expect(s.forYou, isEmpty);
       expect(s.library, isEmpty);
+      expect(s.showFigures, isFalse);
+      expect(s.linkAccess, LinkAccess.publisherOnly);
+    });
+
+    test('a baseline adult with no answers is picked eating basics only', () {
+      expect(shelf(person()).forYou.map((t) => t.id).toList(), ['eating-basics']);
+    });
+
+    test('near-miss answers pick nothing extra', () {
+      final base = shelf(person()).forYou.toSet();
+      final nearMisses = <Profile>[
+        person(pregnancy: Pregnancy.none),
+        Profile(
+          birthDate: DateTime.utc(1990, 1, 1),
+          sex: Sex.male,
+          pregnancy: Pregnancy.breastfeeding,
+          eatingScreen: screen(),
+        ),
+        person().copyWith(fasting: Fasting.none),
+        person().copyWith(eatingPattern: EatingPattern.omnivore),
+        person().copyWith(activity: Activity.veryActive),
+        person().copyWith(trains: false),
+        person().copyWith(whys: {Why.other}),
+        person(eating: screen(positive: true)),
+        person(eating: screen(history: EatingDisorderHistory.ratherNotSay)),
+        person(conditions: {Condition.adhd, Condition.depression}),
+      ];
+      for (final p in nearMisses) {
+        final extra = shelf(p).forYou.toSet().difference(base).map((t) => t.id).toSet();
+        // veryActive rightly picks protein; nothing else may appear.
+        expect(extra.difference({'protein'}), isEmpty, reason: '$extra');
+      }
+    });
+
+    test('alcohol is for adults only: hidden at 16–17 and with no birth date', () {
+      expect(shelf(person(birthDate: DateTime.utc(2009, 6, 1))).shows(topic('alcohol')), isFalse);
+      expect(shelf(Profile(sex: Sex.female, eatingScreen: screen())).shows(topic('alcohol')), isFalse);
+      expect(shelf(person()).library, contains(topic('alcohol')));
+      expect(shelf(person(birthDate: DateTime.utc(1950, 1, 1))).library, contains(topic('alcohol')));
+    });
+
+    test('an unknown age keeps figures and study links locked', () {
+      final s = shelf(Profile(sex: Sex.female, eatingScreen: screen()));
+      expect(s.showFigures, isFalse);
+      expect(s.linkAccess, LinkAccess.publisherOnly);
+    });
+
+    test('fasting hides in a pause or check-in and is not pushed under an eating answer', () {
+      final faster = person().copyWith(fasting: Fasting.orthodoxStrict);
+      expect(shelf(faster).forYou, contains(topic('fasting')));
+      expect(shelf(faster, safetyPause: true).shows(topic('fasting')), isFalse);
+      expect(shelf(faster, checkInOpen: true).shows(topic('fasting')), isFalse);
+      final ed = shelf(
+        person(eating: screen(history: EatingDisorderHistory.yes)).copyWith(fasting: Fasting.orthodoxStrict),
+      );
+      expect(ed.forYou, isNot(contains(topic('fasting'))));
+      expect(ed.library, contains(topic('fasting')));
+    });
+
+    test('salt hides in a pause too', () {
+      final p = person(conditions: {Condition.highBloodPressure});
+      expect(shelf(p).forYou, contains(topic('salt')));
+      expect(shelf(p, safetyPause: true).shows(topic('salt')), isFalse);
+      expect(shelf(p, checkInOpen: true).shows(topic('salt')), isFalse);
+    });
+
+    test('diabetes and high blood pressure stay in a pause: they carry medicine and 112 safety lines', () {
+      final p = person(conditions: {Condition.diabetes, Condition.highBloodPressure});
+      for (final s in [shelf(p, safetyPause: true), shelf(p, checkInOpen: true)]) {
+        expect(s.forYou, containsAll([topic('diabetes'), topic('high-blood-pressure')]));
+        expect(s.showFigures, isFalse);
+      }
+    });
+
+    test('the weight topic is never in the library and hides under every block or pause', () {
+      final goal = {Goal.loseWeight};
+      expect(shelf(person(goals: goal)).library, isNot(contains(topic('weight'))));
+      final blocked = <LearnShelf>[
+        shelf(Profile(birthDate: DateTime.utc(1990, 1, 1), sex: Sex.female, heightCm: 168, weightKg: 65, goals: goal)),
+        shelf(person(goals: goal, weight: null)),
+        shelf(
+          person(
+            goals: goal,
+            eating: screen(history: EatingDisorderHistory.ratherNotSay),
+          ),
+        ),
+        shelf(person(goals: goal, conditions: {Condition.bingeEating})),
+        shelf(person(goals: goal, pregnancy: Pregnancy.breastfeeding)),
+        shelf(person(goals: goal), deficitPaused: true),
+      ];
+      for (final s in blocked) {
+        expect(s.shows(topic('weight')), isFalse);
+      }
+    });
+
+    test('binge-eating follows its approach; a reported binge-eating disorder still picks the support topic', () {
+      final p = person(conditions: {Condition.bingeEating});
+      expect(shelf(p).shows(topic('binge-eating')), isFalse);
+      expect(shelf(p, active: {Condition.bingeEating}).forYou, contains(topic('binge-eating')));
+      expect(shelf(p).forYou, contains(topic('eating-problems')));
+      expect(
+        shelf(person(conditions: {Condition.bingeEating}, consent: false)).forYou,
+        isNot(contains(topic('eating-problems'))),
+      );
+    });
+
+    test('condition-picked general topics need the consent too', () {
+      final s = shelf(person(conditions: {Condition.diabetes, Condition.highBloodPressure}, consent: false));
+      for (final id in ['salt', 'sugar', 'fibre', 'diabetes', 'high-blood-pressure']) {
+        expect(s.forYou, isNot(contains(topic(id))), reason: id);
+      }
+    });
+
+    test('pregnancy answers never pick alcohol or caffeine for a man', () {
+      final man = Profile(
+        birthDate: DateTime.utc(1990, 1, 1),
+        sex: Sex.male,
+        pregnancy: Pregnancy.pregnant,
+        eatingScreen: screen(),
+      );
+      expect(shelf(man).forYou, isNot(contains(topic('alcohol'))));
+      expect(shelf(man).forYou, isNot(contains(topic('caffeine'))));
+    });
+
+    test('insomnia replaces sleep in "for you"; sleep stays in the library', () {
+      final p = person(conditions: {Condition.insomnia}).copyWith(whys: {Why.energy});
+      expect(shelf(p).forYou, contains(topic('sleep')), reason: 'approach not active: no insomnia topic');
+      final s = shelf(p, active: {Condition.insomnia});
+      expect(s.forYou, contains(topic('insomnia')));
+      expect(s.forYou, isNot(contains(topic('sleep'))));
+      expect(s.library, contains(topic('sleep')));
     });
   });
 }

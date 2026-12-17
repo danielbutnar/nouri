@@ -190,6 +190,15 @@ class ConditionOn extends LearnAudience {
   final Condition condition;
 }
 
+/// A condition the person reported under consent, whether or not an
+/// approach is on. Only for support topics (eating problems): self-report,
+/// never inferred.
+class ConditionReported extends LearnAudience {
+  const ConditionReported(this.condition);
+
+  final Condition condition;
+}
+
 /// The person answered "yes" to "Have you ever had an eating disorder?".
 /// Never a positive screen and never "rather not say" (0003 part 4.1).
 class SaidEatingDisorderHistory extends LearnAudience {
@@ -236,6 +245,10 @@ class LearnTopic {
     this.condition,
     this.restrictionAdjacent = false,
     this.weightTopic = false,
+    this.adultsOnly = false,
+    this.hiddenWhilePaused = false,
+    this.quietUnderEatingAnswers = false,
+    this.yieldsTo,
   });
 
   final String id;
@@ -274,6 +287,23 @@ class LearnTopic {
   /// 0003 rule blocks from a deficit; never browsable.
   final bool weightTopic;
 
+  /// Only for adults: hidden for 16–17-year-olds and when the age is unknown
+  /// (alcohol; 0003 part 5).
+  final bool adultsOnly;
+
+  /// Hidden during a safety pause or 4.4 check-in, though not about eating
+  /// less (fasting: 0003 part 4.4 counts fasting beyond the stated pattern
+  /// as a check-in trigger).
+  final bool hiddenWhilePaused;
+
+  /// Not picked "for you" while an eating answer locks numbers; still in the
+  /// library (fasting).
+  final bool quietUnderEatingAnswers;
+
+  /// A more specific topic that replaces this one in "for you" when it is
+  /// shown (sleep yields to insomnia).
+  final String? yieldsTo;
+
   /// For the app and reviewers: what must not be shown, and the rule.
   final List<String> safetyNotes;
 
@@ -289,6 +319,7 @@ class LearnContext {
     this.numbersOn = false,
     this.safetyPause = false,
     this.checkInOpen = false,
+    this.deficitPaused = false,
   });
 
   final Profile profile;
@@ -305,6 +336,10 @@ class LearnContext {
 
   /// The 0003 part 4.4 alert fired and its check-in is not resolved.
   final bool checkInOpen;
+
+  /// An active approach pauses a deficit (Adaptation's DeficitPause, for
+  /// example the 3 months after quitting smoking).
+  final bool deficitPaused;
 
   bool get paused => safetyPause || checkInOpen;
 }
@@ -352,6 +387,7 @@ bool audienceMatches(LearnAudience audience, LearnContext context) {
     PregnancyIn(:final states) => p.asksPregnancy && states.contains(p.pregnancy),
     AgeGroupIn(:final groups) => groups.contains(context.gates.ageGroup),
     ConditionOn(:final condition) => conditionOn(condition, context),
+    ConditionReported(:final condition) => p.consent.conditionsAndMedicines && p.conditions.contains(condition),
     SaidEatingDisorderHistory() => p.eatingScreen?.history == EatingDisorderHistory.yes,
     AnyOf(:final audiences) => audiences.any((a) => audienceMatches(a, context)),
   };
@@ -363,12 +399,17 @@ bool _visible(LearnTopic topic, LearnContext context) {
     final condition = topic.condition;
     if (condition == null || !conditionOn(condition, context)) return false;
   }
-  if (context.paused && (topic.restrictionAdjacent || topic.weightTopic)) return false;
+  if (context.paused && (topic.restrictionAdjacent || topic.weightTopic || topic.hiddenWhilePaused)) return false;
+  if (topic.adultsOnly && context.gates.ageGroup != AgeGroup.adult && context.gates.ageGroup != AgeGroup.older) {
+    return false;
+  }
   // An eating answer (0003 part 4.1) hides "eat less of" topics entirely:
   // they talk about cutting down, and some mention body weight.
   if (topic.restrictionAdjacent && context.gates.numbersLocks.contains(NumbersLock.eatingAnswers)) return false;
   if (topic.weightTopic) {
-    return context.profile.goals.contains(Goal.loseWeight) && context.gates.deficitBlocks.isEmpty;
+    return context.profile.goals.contains(Goal.loseWeight) &&
+        context.gates.deficitBlocks.isEmpty &&
+        !context.deficitPaused;
   }
   return true;
 }
@@ -380,7 +421,9 @@ LearnShelf learnShelf(LearnContext context, List<LearnTopic> topics) {
   if (!gates.mayUse) {
     return const LearnShelf(forYou: [], library: [], showFigures: false, linkAccess: LinkAccess.publisherOnly);
   }
-  final forced = gates.numbersLocks.isNotEmpty || context.paused;
+  // An unknown age counts as locked: under-18 rules cannot be ruled out.
+  final forced = gates.numbersLocks.isNotEmpty || context.paused || gates.ageGroup == null;
+  final eatingLock = gates.numbersLocks.contains(NumbersLock.eatingAnswers);
   final visible = [
     for (final t in topics)
       if (_visible(t, context)) t,
@@ -388,7 +431,10 @@ LearnShelf learnShelf(LearnContext context, List<LearnTopic> topics) {
   return LearnShelf(
     forYou: [
       for (final t in visible)
-        if (audienceMatches(t.forYou, context)) t,
+        if (audienceMatches(t.forYou, context) &&
+            !(eatingLock && t.quietUnderEatingAnswers) &&
+            !visible.any((v) => v.id == t.yieldsTo))
+          t,
     ],
     library: [
       for (final t in visible)

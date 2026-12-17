@@ -29,11 +29,11 @@ Daniel (2026-12-17): "an educational portal in which based on your profile you a
 | Where an education section should sit in an app | searched 2026-12-17, none found (02 "What is not known") | unresearched: no evidence exists |
 | Whether a just-in-time "Why?" beats a library | none found (02 Q7) | unresearched |
 | Learn changes understanding, trust or healthy use in Nouri | none | unresearched: Nouri tests it on itself (02 P20, 01 L13) |
-| Each topic summary is accurate and its links live (2026-12-17) | phase 9 writers plus an independent reviewer per batch; docs/phases/phase-9-learn.md | verified as reviewed; not yet read by a clinician or a Romanian-only reader |
+| Each topic summary is accurate and its links live (2026-12-17) | phase 9 writers plus independent reviewers per batch, a catalogue critic and a final code-and-content review; docs/phases/phase-9-learn.md | verified as reviewed, except the lead's last edits to salt, high blood pressure, alcohol, fasting, diabetes and sleep (made from the final review's findings, checked by the tests only); not yet read by a clinician or a Romanian-only reader |
 
 ## Options
 ### A. A fifth tab, "Learn"
-For: easy to find. Against: 0011 chose four tabs plus Add; a tab costs prime space for something few will use (02 [P27], [P28]); a tab invites "time in Learn" as a goal, which 05 S8 and 01 L13 reject. No evidence that a tab helps understanding. Rejected.
+For: easy to find. Against: 0011 chose four tabs plus Add; a tab costs prime space for something we judge few will use (02 summary item 9, a judgement: [P27] and [P28] are correlational outcome data, not usage rates); a tab invites "time in Learn" as a goal, which 05 S8 and 01 L13 reject. No evidence that a tab helps understanding. Rejected.
 
 ### B. A row in Me ("Learn" / „Învață”) with "For you" and "All topics", plus "Why?" links where advice is given
 For: matches 0011's structure and platform guidance (02 Q9, P16); keeps Learn a pull, never a push (02 P14); "Why?" links put the explanation next to the advice it explains (02 P15; 04 [87]). Against: less visible; the just-in-time benefit is unproven (C). **Proposed.**
@@ -52,8 +52,9 @@ For: answers the question the person actually asked. Against: the model speaks a
    - "For you" reads only profile answers that already exist: goals, reasons ("why"), activity, sport, eating pattern, fasting, pregnancy (only if asked), age group, conditions (under consent), and the eating-disorder history answer "yes". Never logs, chat or a screen result (01 L1; 0015).
    - A positive screen and "rather not say" never pick a topic: picking "eating problems" from them would show the result back (0003 part 4.1). The eating-problems topic is in everyone's library, so finding help needs no label.
    - **Condition topics follow the condition switch** exactly: reported, consent on, and the approach active where 0015 gives one; medical conditions without an approach (diabetes, high blood pressure, coeliac disease) need report and consent. Never in anyone else's library.
-   - Food-restriction-adjacent topics (sugar, fast food) are never picked "for you" while an eating answer locks numbers, and they hide during a safety pause or a 4.4 check-in. The weight topic needs the goal and no 0003 deficit block, and is never browsable.
-   - Under 16: nothing (0002 #4).
+   - Food-restriction-adjacent topics (sugar, fast food, salt) hide entirely, library included, while an eating answer locks numbers, and during a safety pause or a 4.4 check-in. Fasting hides during a pause or check-in and is not picked "for you" under an eating answer. The weight topic needs the goal, no 0003 deficit block and no approach deficit pause, and is never browsable. Diabetes and high blood pressure stay during a pause (they carry medicine and 112 safety lines), with figures off.
+   - Alcohol is for adults only (hidden at 16–17 and with an unknown age); an unknown age also locks figures and links. Under 16: nothing (0002 #4).
+   - A reported binge-eating disorder (under consent) also picks the eating-problems support topic, even with its approach off; insomnia replaces sleep in "For you" when shown.
 4. **One card** (02 P2): title → key message → summary (150–300 words, certainty in fixed words, ends with one optional "if-then" step, 01 L2) → "How sure are we?" badge with a "what this means" tap (02 P3, P4) → figures (only when allowed) → sources with publisher, year, language and "free to read" (02 P9). Both Romanian forms of address are written; "dumneavoastră" is not generated on the fly.
 5. **Numbers.** Summaries and key messages carry no nutrient, calorie, weight, BMI, mg, serving or effect-size numbers (tested: no digit but 112). Figures show only with numbers on, no 0003 numbers lock, and no pause or check-in (0003 part 4; 02 P6, P7).
 6. **Study links** (02 P11, a tightening): open normally; behind a "These pages use numbers" note when numbers are off by choice; publisher names only while numbers are forced off or a pause or check-in is open.
