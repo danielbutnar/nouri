@@ -645,8 +645,10 @@ void main() {
         'fier',
         'iron',
         'b complex',
-        'drajeuri',
-        'dragees',
+        // "Drajeuri" alone are sugar-coated sweets (round-3 review, item 5);
+        // with a supplement they are its tablets.
+        'drajeuri de magneziu',
+        'magnesium dragees',
         'vitd',
         'ulei cbd',
         'cbd oil',

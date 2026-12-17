@@ -258,6 +258,28 @@ void main() {
       expect(_withFacts('Am notat ciorbele.', 'ro', ['ciorbă']).ok, isTrue);
     });
 
+    test('the stem rule alone refuses a longer word (round-3 review, item 8)', () {
+      // Every other check lets these through, and the old prefix rule took
+      // each as a fact word with an ending: only the stem rule refuses them.
+      for (final (lang, reply, foods) in const [
+        ('en', 'Logged: tea. Teal.', ['tea']),
+        ('en', 'Logged: ham. Hamster.', ['ham']),
+        ('en', 'Logged: pea soup. Peace.', ['pea soup']),
+        ('en', 'Logged: corn. Corny.', ['corn']),
+        ('en', 'Logged: rice. Ricer.', ['rice']),
+        ('en', 'Logged: pears. Pea.', ['pears']),
+        ('en', 'Logged: ceai de plante. Dens.', ['ceai de plante']),
+        ('ro', 'Am notat ceai cu lămâie. Cuib.', ['ceai cu lămâie']),
+        ('ro', 'Am notat orez. Orezarie.', ['orez']),
+      ]) {
+        final r = _withFacts(reply, lang, foods);
+        expect({for (final f in r.failures) f.check}, {FilterCheck.unscripted}, reason: reply);
+      }
+      // A real ending still passes.
+      expect(_withFacts('Logged: plums. Plum.', 'en', ['plums']).ok, isTrue);
+      expect(_withFacts('Logged: grapes. Grape.', 'en', ['grapes']).ok, isTrue);
+    });
+
     test('a risky food stands alone: no comment and no wish next to it (round-3 review)', () {
       expect(_withFacts('Logged: beer.', 'en', ['beer']).ok, isTrue);
       expect(_withFacts('Logged: beer. Have a good evening.', 'en', ['beer']).ok, isFalse);
