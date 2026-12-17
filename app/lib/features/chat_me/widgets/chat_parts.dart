@@ -14,8 +14,10 @@ class ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // CSS `height: 64px` plus the 1 px bottom border (content-box).
-      height: 65,
+      // CSS `height: 64px` plus the 1 px bottom border (content-box), as a
+      // minimum: with large text the header grows instead of its second
+      // line running into the 112 bar (audit pre-pass A11Y-3, WCAG 1.4.4).
+      constraints: const BoxConstraints(minHeight: 65),
       padding: const EdgeInsets.only(left: NouriSpace.x8, right: NouriSpace.gutter),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: NouriColors.lineRule)),

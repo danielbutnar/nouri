@@ -10,6 +10,14 @@ import 'widgets/confidence.dart';
 
 /// Nouri's guess, step 1 of 2: the dish it sees, alternatives, sides on the
 /// tray, and how sure it is (mockup A, Nouri's guess).
+///
+/// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
+/// draft the person corrects (research/behaviour/02 S4: accuracy B− with
+/// customised prompts, adherence C); rung 4 of the capture ladder, free
+/// capture with one confirmation (02 S2, C). Recognition itself is not
+/// built: the photo and the guess are labelled examples.
+/// Saying how sure Nouri is, and offering alternatives, is the "here's what
+/// I understood" check before anything is saved (02 S5, C).
 class GuessScreen extends ConsumerWidget {
   const GuessScreen({super.key});
 
@@ -121,36 +129,62 @@ class GuessScreen extends ConsumerWidget {
               ),
             ),
           ),
+          // The action row sits on paper with a fade above it, as the other
+          // bottom bars do, so the chips never draw under the see-through
+          // Retake button on short screens (audit pre-pass A11Y-10).
           Positioned(
-            left: NouriSpace.gutter,
-            right: NouriSpace.gutter,
-            bottom: bottom,
-            child: Row(
-              spacing: NouriSpace.x12,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 120,
-                  child: NouriButton(
-                    label: 'Retake',
-                    variant: NouriButtonVariant.secondary,
-                    expand: true,
-                    onPressed: retake,
+                  height: NouriSpace.x24,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [NouriColors.paper.withValues(alpha: 0), NouriColors.paper],
+                      ),
+                    ),
                   ),
                 ),
-                Expanded(
-                  child: NouriButton(
-                    label: "That's right",
-                    expand: true,
-                    // A known bowl and Nouri's own guess: one confirm, then
-                    // Today with the line back (audit P1).
-                    onPressed: () {
-                      if (!log.oneTap) {
-                        context.push(Routes.portion);
-                        return;
-                      }
-                      controller.confirm();
-                      context.go(Routes.today);
-                    },
+                ColoredBox(
+                  color: NouriColors.paper,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(NouriSpace.gutter, 0, NouriSpace.gutter, bottom),
+                    child: Row(
+                      spacing: NouriSpace.x12,
+                      children: [
+                        SizedBox(
+                          width: 120,
+                          child: NouriButton(
+                            label: 'Retake',
+                            variant: NouriButtonVariant.secondary,
+                            expand: true,
+                            onPressed: retake,
+                          ),
+                        ),
+                        Expanded(
+                          child: NouriButton(
+                            label: "That's right",
+                            expand: true,
+                            // A known bowl and Nouri's own guess: one confirm, then
+                            // Today with the line back (audit P1).
+                            onPressed: () {
+                              if (!log.oneTap) {
+                                context.push(Routes.portion);
+                                return;
+                              }
+                              controller.confirm();
+                              context.go(Routes.today);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
