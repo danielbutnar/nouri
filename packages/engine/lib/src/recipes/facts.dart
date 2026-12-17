@@ -299,15 +299,28 @@ bool _isShellfish(String taxon, FoodTaxonomy tax) =>
 /// which hold for "pregnancy and breastfeeding": no alcohol, no raw or
 /// undercooked meat or fish, fish limited to low-mercury kinds).
 ///
-/// [fishNotKnownLowMercury]: 0003 part 5 limits fish to low-mercury kinds,
-/// and its own gap says the low-mercury list is unsourced (EFSA names shark,
-/// swordfish, bigeye and bluefin tuna from search summaries only; Romanian
-/// ANSVSA advice not found; research/decision-audit/scope-safety.md S24).
-/// Until a sourced list fills [lowMercuryFishTaxa], every fish and seafood
-/// line is this hazard (fails closed: independent review of phase 3,
-/// finding 7). Named gap: no fish dish is planned in pregnancy or while
-/// breastfeeding, though EFSA advises 1–4 fish servings a week
-/// (research/areas/04 L5).
+/// [fishNotKnownLowMercury]: 0003 part 5 limits fish to low-mercury kinds.
+/// The list is sourced in research/verification/v6-low-mercury-fish.md
+/// (2026-12-17): a fish is low only when it is on the FDA/EPA 2017 "Best
+/// choices" (as reproduced in Taylor et al., Public Health Nutr 2018,
+/// PMC6033312) or the EU 0.3 mg/kg maximum-level group (0.5 for
+/// crustaceans; EFSA Journal 2026;24(2):e9865, PMC12895293, Appendix A),
+/// and on no EU, EFSA or FDA limit or avoid list. A fish or seafood line is
+/// this hazard unless its food-list id is in [lowMercuryFishTaxa] and, when
+/// its CIQUAL food is a fish or seafood food, that food is in
+/// [lowMercuryFishFoods] too (both must hold: a tuna food under a salmon id
+/// stays refused). Everything else (tuna, cod, hake, herring, pike, carp,
+/// generic and mixed-species ids, fish with no food-list id) stays refused,
+/// failing closed (independent review of phase 3, finding 7). How much: the
+/// FDA/EPA advise 2–3 servings a week from "Best choices" in pregnancy and
+/// breastfeeding, EFSA 1–2 up to 3–4; the planner has no weekly cap on fish
+/// meals yet (docs/phases/phase-3-food-data.md, named gap).
+///
+/// [coldSmokedFish]: the listeria rule of 0003 part 5 ("cold smoked fish"),
+/// by food-list id (smoked salmon; smoked mackerel, whose smoking method the
+/// id does not say, is taken as cold-smoked) and by a fish or seafood CIQUAL
+/// food named smoked. A raw-cured fish food (carpaccio, marinated, tartare)
+/// is [undercookedMeatOrFish] whatever the steps say.
 enum PregnancyHazard {
   liver,
   unpasteurisedCheese,
@@ -318,10 +331,179 @@ enum PregnancyHazard {
   fishNotKnownLowMercury,
 }
 
-/// Food-list ids of fish shown by a sourced list to be low in mercury, for
-/// [PregnancyHazard.fishNotKnownLowMercury]. Empty: no sourced list exists
-/// yet (0003 part 5 gap). A fish id goes here only with its source cited.
-const lowMercuryFishTaxa = <String>{};
+/// Food-list ids of fish and seafood shown by a sourced list to be low in
+/// mercury, for [PregnancyHazard.fishNotKnownLowMercury]. Each is LOW in
+/// research/verification/v6-low-mercury-fish.md (read 2026-12-17): (A) is
+/// the FDA/EPA 2017 "Best choices" list as reproduced in Taylor et al. 2018
+/// (PMC6033312), (B) the EU maximum-level groups in EFSA Journal 2026
+/// e9865 (PMC12895293), Appendix A. An id goes here only with its source
+/// line; mercury only (the listeria and raw rules still apply).
+const lowMercuryFishTaxa = {
+  'trout', // (A) "trout (freshwater)"; (B) 0.3 "Trout"
+  'salmon', // (A) "salmon"; (B) 0.3 "Salmon"
+  'smoked-salmon', // as salmon; refused anyway as cold-smoked fish (listeria)
+  'pollock', // (A) "pollock"; (B) 0.3 "Pollock", "Saithe, Coalfish"
+  'mackerel', // (A) "Atlantic mackerel", "Pacific chub mackerel"; (B) 0.3 "Mackerel"
+  'smoked-mackerel', // as mackerel; refused anyway as smoked fish (listeria)
+  'sardines', // (A) "sardine"; (B) 0.3 "Sardine or Pilchard"
+  'anchovies', // (A) "anchovy"; (B) 0.3 "Anchovy"
+  'shrimp', // (A) "shrimp"; (B) 0.5 "Crustaceans (prawns, shrimps, lobsters etc.)"
+  'crab', // (A) "crab"; (B) 0.5 crustaceans
+  'lobster', // (A) "lobster (American and spiny)"; (B) 0.5 crustaceans
+  'crayfish', // (A) "crawfish"; (B) 0.5 crustaceans
+  'mussels', // (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
+  'squid', // (A) "squid"; (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
+  'octopus', // (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
+};
+
+/// CIQUAL fish and seafood foods (subgroups 0405–0409, 0904) that are LOW in
+/// the appendix of research/verification/v6-low-mercury-fish.md, by the
+/// same rule as [lowMercuryFishTaxa]. A line whose CIQUAL food is a fish or
+/// seafood food must have its food here as well as its id in
+/// [lowMercuryFishTaxa]: every other fish food (tuna, cod, hake, herring,
+/// oysters, clams, fish oils, mixed or unnamed species) stays refused.
+const lowMercuryFishFoods = {
+  10000, // Winkle, cooked (marine gastropod)
+  10001, // Squid, raw (cephalopod)
+  10003, // Scallop, with coral, raw (scallop)
+  10004, // Scallop, with coral, cooked (scallop)
+  10005, // Flaked crab and/or decorticated crab leg, canned, drained (crab)
+  10006, // Grey shrimp, boiled (shrimp)
+  10007, // Shrimp or prawn, boiled (shrimp)
+  10009, // Lobster, boiled/cooked in water (lobster)
+  10010, // Lobster, raw (lobster)
+  10013, // Mussel, boiled/cooked in water (mussel/cockle)
+  10014, // Mussel, common, raw (mussel/cockle)
+  10015, // Spiny lobster, raw (lobster)
+  10016, // Cuttlefish, raw (cephalopod)
+  10018, // Octopus, common, raw (cephalopod)
+  10019, // Whelk, raw (marine gastropod)
+  10020, // Whelk, cooked (marine gastropod)
+  10021, // Shrimp or prawn, raw (shrimp)
+  10022, // Spiny lobster, boiled/cooked in water (lobster)
+  10025, // Crab, boiled/cooked in water (crab)
+  10026, // Mediterranean mussel, raw (mussel/cockle)
+  10028, // Mussel, canned in brine, drained (mussel/cockle)
+  10030, // Crayfish, raw (crayfish)
+  10031, // Crayfish, cooked (crayfish)
+  10033, // Prawn, "bouquet", wild, boiled (shrimp)
+  10034, // Cockle, cooked (mussel/cockle)
+  10037, // Squid, boiled/cooked in water (cephalopod)
+  10038, // Shrimp or prawn, frozen, raw (shrimp)
+  10039, // Crab, raw (crab)
+  10041, // Abalone or ormer or sea ear, raw (marine gastropod)
+  10045, // Scallop, without coral, raw (scallop)
+  10048, // American or Canadian sea scallop, without coral, raw (scallop)
+  10049, // Peru sea scallop, without coral, raw (scallop)
+  10057, // Spinous spider crab, boiled/cooked in water (crab)
+  10061, // White shrimp or tropical shrimp (rose), boiled (shrimp)
+  10062, // Tropical tiger prawn, boiled (shrimp)
+  10064, // Pinkspotted shrimp, boiled (shrimp)
+  10074, // Winkle, raw (marine gastropod)
+  10079, // Octopus, common, cooked (cephalopod)
+  10081, // Mussels, in Catalan-style sauce or marinade (tomatoes), canned, drained (mussel/cockle)
+  10084, // Squid, fried or pan-fried, with fat (cephalopod)
+  10086, // Shrimp or prawn, peeled, boiled, refrigerated, prepacked (shrimp)
+  10088, // Crayfish, peeled, cooked, refrigerated, prepacked (crayfish)
+  10089, // Grey shrimp, peeled, boiled, refrigerated, prepacked (shrimp)
+  10100, // Shrimp or prawn, wild, boiled (shrimp)
+  10101, // Shrimp or prawn, farmed, boiled (average) (shrimp)
+  25537, // Salmon carpaccio, with marinade, home-made (salmon)
+  25992, // Salmon, smoked, with spices (salmon)
+  25993, // Salmon, smoked, marinated with dill and lemon (salmon)
+  25994, // Mackerel, grilled filet, canned in sauce, drained (mackerel)
+  25996, // Salmon, cooked (average) (salmon)
+  25999, // Anchovy, fillets, rolled with capers, salted, in oil, semi-preserved, drained (anchovy)
+  26000, // Anchovy, fillets, marinated in oil, semi-preserved, drained (anchovy)
+  26003, // European plaice, steamed (plaice/sole)
+  26006, // Alaska pollock, raw (pollock)
+  26008, // Haddock, steamed (haddock)
+  26015, // Saithe, cooked (saithe)
+  26019, // Mackerel, roasted/baked (mackerel)
+  26020, // Mackerel, fried (mackerel)
+  26027, // Pilchard, in tomato sauce, canned, drained (sardine)
+  26034, // European pilchard or sardine, in oil, canned, drained (sardine)
+  26035, // European pilchard or sardine, in tomato sauce, canned, drained (sardine)
+  26036, // Salmon, raw, farmed (salmon)
+  26037, // Salmon, smoked (salmon)
+  26038, // Salmon, steamed (salmon)
+  26040, // European pilchard or sardine, in olive oil, canned, drained (sardine)
+  26047, // Saithe, frozen, raw (saithe)
+  26051, // Mackerel, raw (mackerel)
+  26055, // European plaice, raw (plaice/sole)
+  26058, // Common sole, raw (plaice/sole)
+  26059, // Common sole, steamed (plaice/sole)
+  26060, // Common sole, roasted/baked (plaice/sole)
+  26061, // Common sole, boiled/cooked in water (plaice/sole)
+  26062, // Common sole, fried (plaice/sole)
+  26065, // European pilchard or sardine, raw (sardine)
+  26079, // Anchovy, raw (anchovy)
+  26083, // Pond smelt, raw (smelt)
+  26086, // Mackerel, fillet, in tomato sauce, canned, drained (mackerel)
+  26087, // Mackerel, smoked (mackerel)
+  26090, // Haddock, smoked (haddock)
+  26096, // Mackerel, fillet, in mustard sauce, canned, drained (mackerel)
+  26097, // Mackerel, fillet in white wine, canned, drained (mackerel)
+  26102, // Atlantic chub mackerel, raw (mackerel)
+  26119, // Salmon, canned, drained (salmon)
+  26122, // Haddock, raw (haddock)
+  26123, // Mackerel, fillet (grilled or not grilled), canned in brine, drained (mackerel)
+  26126, // Haddock, grilled/pan-fried without added fat (haddock)
+  26134, // Saithe, raw (saithe)
+  26136, // European pilchard or sardine, grilled/pan-fried without added fat (sardine)
+  26152, // Alaska pollock, smoked (pollock)
+  26161, // Salmon, wild, raw (salmon)
+  26173, // European sprat, raw (sprat)
+  26175, // European whitefish, raw (whitefish)
+  26177, // Anchovy, fillets, salted, in oil, semi-preserved, drained (anchovy)
+  26186, // Mackerel, marinated (mackerel)
+  26192, // Pollock, cooked (pollock)
+  26211, // Salmon, microwaved, farmed (salmon)
+  26217, // Salmon, boiled/cooked in water, farmed (salmon)
+  26223, // Coho salmon, raw (salmon)
+  26229, // Salmon, grilled/pan-fried without added fat (salmon)
+  26230, // Salmon, farmed, roasted/baked (salmon)
+  26231, // European pilchard or sardine, fillets without fishbone, in olive oil, canned, drained (sardine)
+  26248, // Common sole, grilled/pan-fried without added fat (plaice/sole)
+  26692, // Anchovy, fillets, marinated in oriental style (oil,chili pepper…), semi-preserved, drained (anchovy)
+  26693, // Anchovy, fillets, salted, in sunflower oil, semi-preserved, drained (anchovy)
+  26694, // Anchovy, fillets, salted, in olive oil, semi-preserved, drained (anchovy)
+  26695, // Salmon, wild, smoked (salmon)
+  26696, // Salmon, smoked, farmed (salmon)
+  26697, // European pilchard or sardine, in sunflower oil, canned, drained (sardine)
+  26698, // European pilchard or sardine, in peanut oil, canned, drained (sardine)
+  26700, // Anchovy, marinated, semi-preserved, drained (average) (anchovy)
+  27006, // Trout, roasted/baked (trout)
+  27007, // Trout, steamed (trout)
+  27008, // Trout, raw, farmed (trout)
+  27009, // Rainbow trout, raw, farmed (trout)
+  27014, // Rainbow trout, farmed, roasted/baked (trout)
+  27015, // Rainbow trout, farmed, steamed (trout)
+  27019, // Tilapia, raw (tilapia)
+  27029, // Trout, smoked, farmed (trout)
+};
+
+/// Words in a fish or seafood CIQUAL food name that mean it is smoked
+/// (0003 part 5 listeria rule: cold smoked fish; hot or cold is not said).
+final _smokedWords = RegExp(r'\bsmoked\b|\bfum[ée]', caseSensitive: false);
+
+/// Words in a fish or seafood CIQUAL food name that mean it is eaten raw or
+/// raw-cured (0003 part 5: no raw or undercooked fish).
+final _rawCuredWords = RegExp(
+  r'\b(carpaccio|tartare|sushi|sashimi|ceviche|gravlax|marinated)\b|\bmarin[ée]',
+  caseSensitive: false,
+);
+
+/// CIQUAL subgroups of fish and seafood foods (fish oils included).
+const _fishSubgroups = {'0405', '0406', '0407', '0408', '0409', '0904'};
+
+/// Whether [ing]'s fish or seafood is known to be low in mercury: its
+/// food-list id is in [lowMercuryFishTaxa] and its CIQUAL food, when a fish
+/// or seafood food, is in [lowMercuryFishFoods].
+bool isLowMercuryFishLine(CatalogIngredient ing, Food? food) {
+  if (!lowMercuryFishTaxa.contains(ing.taxon)) return false;
+  return food == null || !_fishSubgroups.contains(food.subgroupCode) || lowMercuryFishFoods.contains(food.code);
+}
 
 /// Food-list ids that carry a pregnancy hazard whatever the method.
 const _hazardTaxa = {
@@ -331,6 +513,10 @@ const _hazardTaxa = {
   'drob': PregnancyHazard.liver,
   'burduf': PregnancyHazard.unpasteurisedCheese,
   'smoked-salmon': PregnancyHazard.coldSmokedFish,
+  // The id does not say hot or cold smoked: taken as cold-smoked (0003 part
+  // 5 listeria rule, failing closed; v6-low-mercury-fish.md leaves the
+  // smoking method to this rule).
+  'smoked-mackerel': PregnancyHazard.coldSmokedFish,
 };
 
 final _liverWords = RegExp(r'\bliver\b|\bfoie\b|pâté|\bpate\b', caseSensitive: false);
@@ -355,7 +541,8 @@ final _rawEggWords = RegExp(
 /// The hazards found in [recipe]: from the food list, the CIQUAL names of
 /// the foods (liver, raw milk), the alcohol value of the foods (wine, beer),
 /// any fish or seafood line (fish, CIQUAL fish groups, fish allergens;
-/// [lowMercuryFishTaxa] excepted) and the step texts (raw or runny egg, rare or raw meat or fish). A raw
+/// low-mercury lines excepted, [isLowMercuryFishLine]), smoked or raw-cured
+/// fish foods by their CIQUAL name, and the step texts (raw or runny egg, rare or raw meat or fish). A raw
 /// egg inside a cooked dish cannot be seen in the data, so the step words
 /// are the only computed guard for it; the reviewer checks the rest.
 Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
@@ -373,7 +560,20 @@ Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
     if (food.groupCode == '05' && _rawMilkWords.hasMatch(name)) out.add(PregnancyHazard.unpasteurisedCheese);
     if (food.subgroupCode == '0410' || ing.taxon == 'chicken-egg') hasEgg = true;
     if (isAlcoholLine(ing, table)) out.add(PregnancyHazard.alcohol);
-    if (fastContents(ing, table).contains(FastContent.fish) && !lowMercuryFishTaxa.contains(ing.taxon)) {
+    if (_fishSubgroups.contains(food.subgroupCode)) {
+      if (_smokedWords.hasMatch(name)) out.add(PregnancyHazard.coldSmokedFish);
+      if (_rawCuredWords.hasMatch(name)) out.add(PregnancyHazard.undercookedMeatOrFish);
+    }
+  }
+  // Every line, also one whose CIQUAL food is not in the table (its fish is
+  // then known from the food-list id alone).
+  final tax = FoodTaxonomy.standard;
+  for (final ing in recipe.ingredients) {
+    final taxon = ing.taxon;
+    final fish =
+        fastContents(ing, table).contains(FastContent.fish) ||
+        (taxon != null && tax.contains(taxon) && _taxonContents(taxon, tax, {}).contains(FastContent.fish));
+    if (fish && !isLowMercuryFishLine(ing, table.food(ing.food))) {
       out.add(PregnancyHazard.fishNotKnownLowMercury);
     }
   }

@@ -132,10 +132,15 @@ void main() {
     });
   });
 
+  // Updated when the sourced low-mercury list arrived
+  // (research/verification/v6-low-mercury-fish.md): the list is no longer
+  // empty, and the two public fish dishes (farmed salmon, anchovies) are
+  // pregnancy-safe again. Tuna and every fish off the list stay refused.
   group('finding 7: fish is limited to low-mercury kinds, failing closed', () {
-    test('tuna, pike and every other fish line are a pregnancy hazard while no sourced list exists', () {
-      expect(lowMercuryFishTaxa, isEmpty);
-      for (final (food, taxon) in [(26039, 'canned-tuna'), (26053, 'tuna')]) {
+    test('tuna, pike and every fish line off the sourced list are a pregnancy hazard', () {
+      expect(lowMercuryFishTaxa, isNot(contains('tuna')));
+      expect(lowMercuryFishTaxa, isNot(contains('canned-tuna')));
+      for (final (food, taxon) in [(26039, 'canned-tuna'), (26053, 'tuna'), (27011, 'pike')]) {
         final raw = copy('plain-oats', 'x-$taxon')..['pregnancy_safe'] = false;
         (raw['ingredients'] as List).add(line(food, taxon, 'canned-tuna', 80));
         expect(
@@ -145,15 +150,18 @@ void main() {
         );
       }
       for (final id in ['finnish-salmon-soup', 'spaghetti-alla-puttanesca']) {
-        expect(pregnancyHazards(library.recipes[id]!, foods), contains(PregnancyHazard.fishNotKnownLowMercury));
-        expect(library.pregnancySafe(id), isFalse, reason: id);
+        expect(pregnancyHazards(library.recipes[id]!, foods), isEmpty, reason: id);
+        expect(library.pregnancySafe(id), isTrue, reason: id);
       }
     });
 
-    test('no public recipe with a fish line is pregnancy-safe', () {
+    test('every pregnancy-safe public recipe with a fish line has only low-mercury fish lines', () {
       for (final r in library.recipes.values) {
-        final fish = r.ingredients.any((i) => fastContents(i, foods).contains(FastContent.fish));
-        if (fish) expect(library.pregnancySafe(r.id), isFalse, reason: r.id);
+        if (!library.pregnancySafe(r.id)) continue;
+        for (final i in r.ingredients) {
+          if (!fastContents(i, foods).contains(FastContent.fish)) continue;
+          expect(isLowMercuryFishLine(i, foods.food(i.food)), isTrue, reason: '${r.id} ${i.taxon}');
+        }
       }
     });
   });

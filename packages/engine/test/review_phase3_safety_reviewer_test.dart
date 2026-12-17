@@ -104,13 +104,19 @@ void main() {
   });
 
   group('finding 7: every fish in the food list and in the food table', () {
-    test('every food-list id under fish and seafood is a hazard, even on a food row that is not fish', () {
+    // Updated when the sourced low-mercury list arrived
+    // (research/verification/v6-low-mercury-fish.md): the ids in
+    // lowMercuryFishTaxa are now allowed on mercury; every other one stays a
+    // hazard, as before.
+    test('every food-list id under fish and seafood but the low-mercury ones is a hazard, even on a food row '
+        'that is not fish', () {
       final fishIds = [
         for (final n in tax.nodes)
           if (tax.ancestors(n.id).any((a) => a.id == 'fish-seafood') || n.id == 'fish-seafood') n.id,
       ];
       expect(fishIds, containsAll(['tuna', 'pike', 'salmon', 'canned-tuna', 'shrimp', 'mussels', 'sturgeon']));
-      for (final id in fishIds) {
+      expect(fishIds, containsAll(lowMercuryFishTaxa));
+      for (final id in fishIds.where((id) => !lowMercuryFishTaxa.contains(id))) {
         // ciqual:20009 is a carrot: only the food-list id says fish.
         expect(
           pregnancyHazards(oatsWith([line(20009, id, 50)]), foods),
