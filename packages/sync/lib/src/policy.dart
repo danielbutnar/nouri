@@ -122,7 +122,10 @@ const Map<String, KeyRule> nouriKeyRules = {
     'kept everyday, field by field: name, birth date, country and city (identity and place, not an Art. 9 '
     'category), the two consent flags (which answers the person agreed to give, not the answers), goals and whys '
     '(what the person wants from Nouri, not a health state), activity and trains (how active, a lifestyle answer '
-    'the energy estimate uses, not a diagnosis), completedOn (a date).',
+    'the energy estimate uses, not a diagnosis), completedOn (a date). eatingAnswered (review round 1) says only '
+    'that the eating questions were answered on some device, never how: without it a device that does not hold '
+    'the screen read its absence as "not screened" and lifted the reminder cap, and a fresh answer there could '
+    'unlock numbers the other device keeps off (0003 parts 4 and 5: tightened, never loosened).',
     healthFields: {
       'sex',
       'referenceSex',

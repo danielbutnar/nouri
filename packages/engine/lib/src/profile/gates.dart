@@ -31,6 +31,12 @@ enum NumbersLock {
   /// The eating questions have not been answered yet: screening comes
   /// before any calorie, macro or weight feature.
   notScreened,
+
+  /// The eating questions were answered on another device and the answers
+  /// are not on this one (Health answers not synced): every protection of a
+  /// positive answer stays on here, since this device cannot know (review
+  /// round 1; 0003: tightened, never loosened).
+  answersElsewhere,
 }
 
 /// Why weight-loss goals (a calorie deficit) are off (0003 parts 4.1, 4.2, 5).
@@ -43,6 +49,9 @@ enum DeficitBlock {
   lowBodyWeight,
   eatingAnswers,
   notScreened,
+
+  /// See [NumbersLock.answersElsewhere].
+  answersElsewhere,
 
   /// Height or weight not given: the BMI check cannot be made.
   noBodySize,
@@ -106,7 +115,8 @@ class SafetyGates {
       numbersLocks: {
         if (young) NumbersLock.age,
         if (eatingAnswers) NumbersLock.eatingAnswers,
-        if (screen == null) NumbersLock.notScreened,
+        if (screen == null && !profile.eatingAnswered) NumbersLock.notScreened,
+        if (profile.answersElsewhere) NumbersLock.answersElsewhere,
       },
       deficitBlocks: {
         if (young || age == null) DeficitBlock.age,
@@ -117,7 +127,8 @@ class SafetyGates {
         else if (bodyMassIndex(height, weight) < lowBmi)
           DeficitBlock.lowBodyWeight,
         if (eatingAnswers) DeficitBlock.eatingAnswers,
-        if (screen == null) DeficitBlock.notScreened,
+        if (screen == null && !profile.eatingAnswered) DeficitBlock.notScreened,
+        if (profile.answersElsewhere) DeficitBlock.answersElsewhere,
       },
       checkInOnFallingIntake: screen?.restrictsForOtherReasons ?? false,
       suggestGp: screen != null && (screen.positive || screen.history == EatingDisorderHistory.yes),
@@ -151,9 +162,15 @@ class SafetyGates {
   final bool suggestGp;
 
   /// Non-safety reminders a day the person may choose (0012 "Reminders":
-  /// at most 1 under 18 or with the eating-disorder gate, else 0–3).
+  /// at most 1 under 18 or with the eating-disorder gate, else 0–3). Answers
+  /// given on another device and not held here count as the gate (review
+  /// round 1).
   int get maxReminders =>
-      numbersLocks.contains(NumbersLock.age) || numbersLocks.contains(NumbersLock.eatingAnswers) ? 1 : 3;
+      numbersLocks.contains(NumbersLock.age) ||
+          numbersLocks.contains(NumbersLock.eatingAnswers) ||
+          numbersLocks.contains(NumbersLock.answersElsewhere)
+      ? 1
+      : 3;
 
   /// [goals] without the ones these gates switch off.
   Set<Goal> allowedGoals(Set<Goal> goals) => {

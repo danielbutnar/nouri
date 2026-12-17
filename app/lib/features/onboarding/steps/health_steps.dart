@@ -324,8 +324,20 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
     final previous = profile.eatingScreen;
     // While setup runs, a changed answer replaces the last (a mis-tap can be
     // corrected); once setup is done, a retake never relaxes a protection.
-    final screen = previous != null && profile.isComplete
-        ? previous.retake(on: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!)
+    // Answers given on another device and not held here count as the most
+    // protective previous answers (review round 1: a fresh screen here could
+    // unlock what that device keeps off; Me › Your answers does not offer the
+    // questions then, this is the guard behind it).
+    final base = profile.answersElsewhere
+        ? EatingScreen(
+            takenOn: today,
+            positive: true,
+            history: EatingDisorderHistory.ratherNotSay,
+            restrictsForOtherReasons: false,
+          )
+        : (profile.isComplete ? previous : null);
+    final screen = base != null
+        ? base.retake(on: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!)
         : EatingScreen(takenOn: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!);
     ref.read(profileProvider.notifier).save(profile.copyWith(eatingScreen: screen));
     continueFrom(context, ref, SetupStep.eatingQuestions, editing: widget.editing);

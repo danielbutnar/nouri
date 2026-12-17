@@ -102,6 +102,22 @@ void main() {
       expect(gates.maxReminders, 3);
     });
 
+    test('answered on another device, answers not here: every protection of a positive answer (review round 1)', () {
+      final p = Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80, eatingAnswered: true);
+      expect(p.answersElsewhere, isTrue);
+      final gates = SafetyGates.of(p, today);
+      expect(gates.numbersLocks, {NumbersLock.answersElsewhere});
+      expect(gates.deficitBlocks, {DeficitBlock.answersElsewhere});
+      expect(gates.maxReminders, 1);
+      expect(gates.suggestGp, isFalse);
+      // Stored and read back with the flag; a profile holding the screen says it was answered.
+      expect(Profile.fromJson(p.toJson()).eatingAnswered, isTrue);
+      expect(adult().toJson()['eatingAnswered'], isTrue);
+      expect(Profile(birthDate: DateTime.utc(1990)).toJson().containsKey('eatingAnswered'), isFalse);
+      // Once the screen is here, it decides as usual.
+      expect(SafetyGates.of(adult().copyWith(eatingAnswered: true), today).numbersAllowed, isTrue);
+    });
+
     test('the restriction (ARFID) question is a gate for the check-in, nothing else', () {
       final gates = SafetyGates.of(adult(eating: screen(arfid: true)), today);
       expect(gates.checkInOnFallingIntake, isTrue);

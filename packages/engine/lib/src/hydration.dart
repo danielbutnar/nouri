@@ -145,7 +145,8 @@ FluidTarget fluidTarget(Profile profile, DateTime now) {
     return const FluidTarget._(basis: [FluidBasis.askClinician]);
   }
   // Rule 22: neutral logging only.
-  if (gates.numbersLocks.contains(NumbersLock.eatingAnswers)) {
+  if (gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||
+      gates.numbersLocks.contains(NumbersLock.answersElsewhere)) {
     return const FluidTarget._(basis: [FluidBasis.neutralLogging]);
   }
 

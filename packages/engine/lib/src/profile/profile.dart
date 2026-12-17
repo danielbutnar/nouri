@@ -191,6 +191,7 @@ class Profile {
     this.limits = const [],
     this.noLimits = false,
     this.eatingScreen,
+    this.eatingAnswered = false,
     this.goals = const {},
     this.whys = const {},
     this.activity,
@@ -233,6 +234,19 @@ class Profile {
   final List<ClinicianLimit> limits;
   final bool noLimits;
   final EatingScreen? eatingScreen;
+
+  /// The eating questions were answered on some device of this person's ([eatingScreen] is set there), whatever the
+  /// answers were. It syncs as everyday data (it says the questions were answered, never how), so a device that does
+  /// not hold the screen itself (Health answers not synced) keeps every protection instead of reading the absence as
+  /// "not screened" (review round 1: such a device lifted the reminder cap, and a fresh answer there could unlock
+  /// numbers that the other device keeps off). [answersElsewhere] is that case.
+  final bool eatingAnswered;
+
+  /// Whether the eating questions were answered, here or on another device.
+  bool get answeredAnywhere => eatingScreen != null || eatingAnswered;
+
+  /// The eating questions were answered on another device and their answers are not on this one.
+  bool get answersElsewhere => eatingScreen == null && eatingAnswered;
   final Set<Goal> goals;
   final Set<Why> whys;
   final Activity? activity;
@@ -270,6 +284,7 @@ class Profile {
     List<ClinicianLimit>? limits,
     bool? noLimits,
     EatingScreen? eatingScreen,
+    bool? eatingAnswered,
     Set<Goal>? goals,
     Set<Why>? whys,
     Activity? activity,
@@ -295,6 +310,7 @@ class Profile {
     limits: limits ?? this.limits,
     noLimits: noLimits ?? this.noLimits,
     eatingScreen: eatingScreen ?? this.eatingScreen,
+    eatingAnswered: eatingAnswered ?? this.eatingAnswered,
     goals: goals ?? this.goals,
     whys: whys ?? this.whys,
     activity: activity ?? this.activity,
@@ -349,6 +365,7 @@ class Profile {
     limits: limits ?? this.limits,
     noLimits: noLimits ?? this.noLimits,
     eatingScreen: eatingScreen,
+    eatingAnswered: eatingAnswered,
     goals: goals,
     whys: whys,
     activity: activity,
@@ -387,6 +404,7 @@ class Profile {
         'history': s.history.name,
         'restrictsForOtherReasons': s.restrictsForOtherReasons,
       },
+    if (answeredAnywhere) 'eatingAnswered': true,
     'goals': [for (final g in goals) g.name],
     'whys': [for (final w in whys) w.name],
     'activity': ?activity?.name,
@@ -438,6 +456,7 @@ class Profile {
               history: one(EatingDisorderHistory.values, screen['history']) ?? EatingDisorderHistory.ratherNotSay,
               restrictsForOtherReasons: screen['restrictsForOtherReasons'] as bool? ?? false,
             ),
+      eatingAnswered: json['eatingAnswered'] == true,
       goals: many(Goal.values, json['goals']),
       whys: many(Why.values, json['whys']),
       activity: one(Activity.values, json['activity']),

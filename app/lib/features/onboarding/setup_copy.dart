@@ -145,8 +145,15 @@ String numbersLockReason(Set<NumbersLock> locks) {
   if (locks.contains(NumbersLock.age)) {
     return 'Numbers stay off under 18. Nouri focuses on energy, growth and sport, never weight.';
   }
+  if (locks.contains(NumbersLock.answersElsewhere)) return answersElsewhereNote;
   return 'Numbers stay off until the eating questions are answered.';
 }
+
+/// The eating questions were answered on another device and the answers are
+/// not on this one (review round 1): every protection stays on here.
+const answersElsewhereNote =
+    'You answered the eating questions on another device, and those answers stay there. Until they are here too '
+    '(Health answers in sync), Nouri keeps the same care on this device: numbers off and at most 1 reminder a day.';
 
 /// Why a weight-loss goal is not offered.
 String weightLossBlockReason(Set<DeficitBlock> blocks) {
@@ -156,6 +163,7 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.breastfeeding)) return 'while breastfeeding';
   if (blocks.contains(DeficitBlock.lowBodyWeight)) return 'at your current height and weight';
   if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';
+  if (blocks.contains(DeficitBlock.answersElsewhere)) return 'while your eating answers are on another device';
   return 'without your height and weight, which Nouri needs to keep it safe';
 }
 

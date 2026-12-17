@@ -66,7 +66,13 @@ class AnswersScreen extends ConsumerWidget {
                       title: _titles[step]!,
                       subtitle: _summary(step, profile, gates),
                       trailing: const RowChevron(),
-                      onTap: () => context.push(Routes.setup(step, editing: true)),
+                      // Answered on another device, answers not here (review round 1): taking them here could
+                      // relax what that device keeps on, so this says where they are instead.
+                      onTap: step == SetupStep.eatingQuestions && profile.answersElsewhere
+                          ? () => ref
+                                .read(toastProvider.notifier)
+                                .show(answersElsewhereNote, bottom: ToastOffset.page, duration: _noticeDuration)
+                          : () => context.push(Routes.setup(step, editing: true)),
                     ),
               ],
             ),
@@ -111,6 +117,9 @@ const _titles = {
 
 const _notGiven = 'Not given';
 
+/// Long enough to read [answersElsewhereNote].
+const _noticeDuration = Duration(seconds: 8);
+
 String _summary(SetupStep step, Profile p, SafetyGates gates) => switch (step) {
   SetupStep.welcome => p.name.trim().isEmpty ? _notGiven : p.name.trim(),
   SetupStep.birthDate => p.birthDate == null ? _notGiven : formatFullDate(p.birthDate!),
@@ -145,7 +154,9 @@ String _summary(SetupStep step, Profile p, SafetyGates gates) => switch (step) {
   SetupStep.limits =>
     p.noLimits ? 'None' : (p.limits.isEmpty ? _notGiven : joinAnd([for (final l in p.limits) limitLabels[l.kind]!])),
   SetupStep.eatingQuestions =>
-    p.eatingScreen == null
+    p.answersElsewhere
+        ? 'Answered on another device'
+        : p.eatingScreen == null
         ? 'Not answered yet'
         : 'Answered ${formatFullDate(p.eatingScreen!.takenOn)} · take them again',
   SetupStep.goals =>
