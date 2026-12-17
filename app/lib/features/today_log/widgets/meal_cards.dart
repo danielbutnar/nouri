@@ -153,12 +153,28 @@ class MealDetails extends StatelessWidget {
 
 /// Energy and protein as two range pills, with a note under them. Without
 /// pills when numbers are off (0002 #3) or when the dish's numbers have no
-/// source yet (example dishes): then the note says so plainly.
+/// source: then the note says so plainly, and says why. An example dish
+/// (mockup numbers) is labelled as one; a checked recipe whose numbers are
+/// not known (an ingredient without a value in the food table), or a dish
+/// that has left the catalogue, is "Not known yet", as on the recipe screen.
 class RangeDetails extends StatelessWidget {
-  const RangeDetails({super.key, required this.ranges, required this.note, this.numbersShown = true});
+  const RangeDetails({
+    super.key,
+    required this.ranges,
+    required this.example,
+    required this.note,
+    this.numbersShown = true,
+    this.romanian = false,
+  });
+
+  /// The app's language is Romanian (the phase-3 "Not known yet" line).
+  final bool romanian;
 
   /// Already rounded by the engine; null when they have no source.
   final NutrientRanges? ranges;
+
+  /// The dish is an example dish ([Dish.isExample]), not a checked recipe.
+  final bool example;
   final String note;
   final bool numbersShown;
 
@@ -173,7 +189,14 @@ class RangeDetails extends StatelessWidget {
       return Text('Numbers are off. Nouri will describe meals in words once its recipes are checked.', style: style);
     }
     if (ranges == null) {
-      return Text("Example dish: its numbers have no checked source yet, so Nouri doesn't show them.", style: style);
+      return Text(
+        example
+            ? "Example dish: its numbers have no checked source yet, so Nouri doesn't show them."
+            : romanian
+            ? 'Necunoscut încă: Nouri nu are cifre complete pentru acest fel, așa că nu arată un interval.'
+            : "Not known yet: Nouri has no complete numbers for this dish, so it doesn't show a range.",
+        style: style,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

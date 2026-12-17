@@ -1,0 +1,51 @@
+# From based.cooking (egyptian-lentils), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: egyptian-lentils
+name: {ro: "Koshari: linte cu orez și macaroane", en: "Koshari: lentils with rice and macaroni"}
+subtitle: {ro: "Linte, orez și paste cu sos de roșii și ceapă rumenită", en: "Lentils, rice and pasta with a tomato sauce and browned onions"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/egyptian-lentils/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Lime juice given as lemon juice (either works; lemons are sold everywhere)."
+    - "The two \"chili or bell peppers\" given as bell peppers; 1 teaspoon of salt added (the source lists none)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-09-10. No ratings."}
+servings: 5
+minutes: 60
+level: medium
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 190, measure: {value: 190, unit: g}, name: {ro: "linte", en: "lentils"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 280, measure: {value: 280, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 840, measure: {value: 840, unit: ml}, name: {ro: "apă (pentru orez și sos)", en: "water (for the rice and the sauce)"}, optional: false}
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 105, measure: {value: 105, unit: g}, name: {ro: "macaroane", en: "elbow macaroni"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 41, measure: {value: 3, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei", en: "bell pepper"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 240, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Pune lintea într-o cratiță, acoper-o cu apă cu 2-3 cm, adu la fiert și fierbe acoperit la foc mic 35 de minute, până e moale. Scurge-o și pune-o într-un bol mare."
+    en: "Put the lentils in a saucepan, cover them with 2-3 cm of water, bring to the boil and simmer covered for 35 minutes, until tender. Drain and put them in a large bowl."
+    timer_min: 35
+  - ro: "Adu la fiert 720 ml de apă cu sarea, pune orezul și fierbe la foc mic 20 de minute. Afânează-l cu furculița și adaugă-l peste linte."
+    en: "Bring 720 ml of the water to the boil with the salt, add the rice and simmer for 20 minutes. Fluff it with a fork and add it to the lentils."
+    timer_min: 20
+  - ro: "Fierbe macaroanele în apă cu sare până sunt gata, scurge-le și adaugă-le în bol."
+    en: "Boil the macaroni in salted water until tender, drain and add them to the bowl."
+    timer_min: 8
+  - ro: "Într-o tigaie mică, călește ardeii tocați într-o lingură de ulei 2 minute. Adaugă roșiile tocate și restul de 120 ml de apă și fierbe 5 minute. Pune zeama de lămâie și amestecă sosul în linte."
+    en: "In a small pan, fry the chopped peppers in a tablespoon of the oil for 2 minutes. Add the chopped tomatoes and the remaining 120 ml of water and simmer for 5 minutes. Add the lemon juice and fold the sauce into the lentils."
+    timer_min: 7
+  - ro: "În altă tigaie, rumenește ceapa tăiată felii în restul de ulei și pune-o deasupra."
+    en: "In another pan, brown the sliced onion in the rest of the oil and scatter it on top."
+    timer_min: 10
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

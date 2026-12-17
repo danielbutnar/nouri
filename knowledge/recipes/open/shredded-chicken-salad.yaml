@@ -1,0 +1,49 @@
+# From HowToCook (meat_dish/凉拌鸡丝/凉拌鸡丝.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: shredded-chicken-salad
+name: {ro: "Salată rece de pui tras în fire", en: "Cold shredded chicken salad"}
+subtitle: {ro: "Piept de pui fiert cu ghimbir, tras în fire și amestecat cu un dressing dulce-acrișor", en: "Chicken breast poached with ginger, shredded and tossed in a sweet-sour dressing"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Sesame oil replaced by sunflower oil: sesame oil is not sold in every Romanian shop."
+    - "Chinese black vinegar replaced by wine vinegar, which is sold everywhere in Romania."
+    - "Chinese cooking wine left out: it is not sold in ordinary Romanian shops, and leaving it out keeps the dish free of alcohol."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 1
+minutes: 25
+level: easy
+meals: [lunch, dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 200, measure: {value: 200, unit: g}, name: {ro: "piept de pui", en: "chicken breast"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 4.6, measure: {value: 5, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 4.4, measure: {value: 4, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 4, measure: {value: 4, unit: ml}, name: {ro: "oțet", en: "vinegar"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 3, measure: {value: 3, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 2, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 20, measure: {value: 20, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+steps:
+  - ro: "Taie ghimbirul felii. Pune 4 litri de apă într-o oală mare cu pieptul de pui și ghimbirul."
+    en: "Slice the ginger. Put 4 litres of water in a large pot with the chicken breast and the ginger."
+    timer_min: 0
+  - ro: "Adu la fierbere la foc mare, fără capac, apoi dă focul mediu și ia spuma."
+    en: "Bring to the boil over high heat, uncovered, then turn the heat to medium and skim off the foam."
+    timer_min: 8
+  - ro: "Fierbe încă 5-7 minute (7 pentru carne decongelată). Dacă bețișorul nu intră ușor, mai fierbe; carnea trebuie să fie albă până la mijloc."
+    en: "Simmer for 5 to 7 minutes more (7 for meat that was frozen). If a chopstick does not go in easily, keep simmering; the meat must be white right through."
+    timer_min: 7
+  - ro: "Răcește puiul în apă fiartă și răcită, apoi trage-l în fire subțiri, de-a lungul fibrei."
+    en: "Cool the chicken in boiled, cooled water, then pull it into thin shreds along the grain."
+    timer_min: 5
+  - ro: "Amestecă într-un bol uleiul, sosul de soia, oțetul, zahărul și sarea până se topesc, toarnă peste pui și amestecă."
+    en: "In a bowl mix the oil, soy sauce, vinegar, sugar and salt until dissolved, pour over the chicken and toss."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

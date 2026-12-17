@@ -17,6 +17,7 @@ import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
@@ -89,7 +90,9 @@ void main() {
       expect(household.single.role, MemberRole.owner);
       expect(potPortions(household), 1);
       expect(app.read(emergencyHoldProvider), isFalse);
-      expect(store.documents, isEmpty);
+      // Before setup is finished nothing is stored, not even the plan Nouri
+      // made (the same holds right after "Delete all my data").
+      expect(store.keys, isEmpty);
 
       _addGlasses(app, 1);
       expect(store.keys, ['water']);
@@ -167,8 +170,10 @@ void main() {
       expect(app.read(todayProvider).lunch, isNotNull);
     });
 
+    // The demo's rotation plan; the planner's plan on real data is in
+    // real_data_test.dart.
     test('plan: length, start and swaps', () {
-      reload().read(planSettingsProvider.notifier)
+      reload(demo: true).read(planSettingsProvider.notifier)
         ..apply(length: 14, startOffset: 1)
         ..swap(day: 2, slot: MealSlot.dinner, dishId: 'pui')
         ..select(4);
@@ -179,7 +184,7 @@ void main() {
           '2': {'dinner': 'pui'},
         },
       });
-      final app = reload();
+      final app = reload(demo: true);
       final plan = app.read(planSettingsProvider);
       expect(plan.length, 14);
       expect(plan.startOffset, 1);
@@ -312,12 +317,12 @@ void main() {
     });
 
     test('a plan from an earlier day rolls forward and keeps each swap on its date', () {
-      reload().read(planSettingsProvider.notifier)
+      reload(demo: true).read(planSettingsProvider.notifier)
         ..apply(length: 7, startOffset: 0)
         ..swap(day: 1, slot: MealSlot.dinner, dishId: 'pui')
         ..swap(day: 4, slot: MealSlot.lunch, dishId: 'vinete');
       clock.now = DateTime(2026, 12, 18, 9);
-      final app = reload();
+      final app = reload(demo: true);
       final plan = app.read(planSettingsProvider);
       expect(app.read(planStartProvider), DateTime.utc(2026, 12, 18));
       expect(plan.length, 7);
@@ -331,7 +336,14 @@ void main() {
     });
 
     test('the dishes of a date do not change from one day to the next', () {
+      // Once setup is finished, the plan Nouri made is kept, so the same
+      // dinners show tomorrow and the list stays what was shopped.
+      final setUp = reload();
+      setUp
+          .read(profileProvider.notifier)
+          .save(setUp.read(profileProvider).copyWith(completedOn: DateTime.utc(2026, 12, 1)));
       final first = reload().read(planProvider);
+      expect(store.keys, contains('plan'));
       clock.now = DateTime(2026, 12, 17, 9);
       final next = reload().read(planProvider);
       expect(next.first.date, first[1].date);

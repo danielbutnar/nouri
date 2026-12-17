@@ -1,0 +1,44 @@
+# From based.cooking (oats), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: plain-oats
+name: {ro: "Terci de ovăz cu apă", en: "Oats cooked in water"}
+subtitle: {ro: "Fulgi de ovăz fierți în apă cu un praf de sare; banană, scorțișoară sau unt de arahide după gust", en: "Rolled oats boiled in water with a pinch of salt; banana, cinnamon or peanut butter if you like"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/oats/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by martin-chrzanowski (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams from the author's own standard serving: 1/2 cup rolled oats (45 g) and 1 cup water (240 ml); the pinch of salt is 0.4 g."
+    - "Rolled oats only; the steel-cut variant (1/3 cup, 3:1 water) left out."
+    - "Of the author's suggested additions, chopped banana (half a banana), cinnamon (a pinch) and peanut butter (a spoonful, 16 g) are kept as optional lines, not in the numbers or the list; 'any berries' left out, as no kind or amount is given."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); tagged breakfast and fasting there; in the collection since 2021-03-10. No ratings."}
+servings: 1
+minutes: 10
+level: easy
+meals: [breakfast]
+fast: strict
+pregnancy_safe: true
+equipment: []
+ingredients:
+  - {food: ciqual:18066, taxon: null, shop: null, g: 240, measure: {value: 240, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:32140, taxon: oats, shop: oats, g: 45, measure: {value: 0.5, unit: cup}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
+  - {food: ciqual:13005, taxon: banana, shop: banana, g: 60, measure: {value: 0.5, unit: piece}, name: {ro: "banană tăiată", en: "chopped banana"}, optional: true}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: true}
+  - {food: ciqual:15202, taxon: peanut-butter, shop: peanut-butter, g: 16, measure: {value: 1, unit: tbsp}, name: {ro: "unt de arahide", en: "peanut butter"}, optional: true}
+steps:
+  - ro: "Adu apa la fiert cu praful de sare."
+    en: "Bring the water to the boil with the pinch of salt."
+    timer_min: 0
+  - ro: "Pune fulgii de ovăz și fierbe-i la foc mediu până când apa e aproape toată absorbită sau evaporată."
+    en: "Add the oats and boil on medium heat until most of the water is absorbed or has evaporated."
+    timer_min: 5
+  - ro: "Dacă pui banană, pune-o în bol și toarnă ovăzul peste ea. Presară scorțișoara, dacă vrei, și amestecă."
+    en: "If you use banana, put it in the bowl and pour the oats over it. Sprinkle the cinnamon if you like, and stir."
+    timer_min: 0
+  - ro: "Dacă vrei, pune deasupra o lingură de unt de arahide."
+    en: "Top with a spoonful of peanut butter if you like."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

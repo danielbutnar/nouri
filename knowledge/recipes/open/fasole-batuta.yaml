@@ -1,0 +1,44 @@
+# From The International Jewish Cook Book (1918), "Slaitta (Roumanian)", public domain; text via Open Recipe Archive (Unlicense). Rewritten for Nouri; see source.changes.
+id: fasole-batuta
+name: {ro: "Fasole bătută cu ceapă călită", en: "Fasole bătută: mashed white beans with fried onions"}
+subtitle: {ro: "Fasole albă fiartă și pisată cu usturoi, cu multă ceapă rumenită în ulei deasupra", en: "White beans boiled and mashed with garlic, topped with plenty of onions browned in oil"}
+source:
+  name: "The International Jewish Cook Book (1918), via Open Recipe Archive"
+  url: "https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/slaitta-roumanian.md"
+  licence: public-domain
+  credit: "Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), \"Slaitta (Roumanian)\", public domain (archive.org/details/cu31924003580952); text from Open Recipe Archive (Unlicense)"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words and translated into Romanian; the 1918 book's Romanian \"slaitta\" is fasole bătută with fried onions."
+    - "Historic measures converted to grams: 1 pound = 454 g (beans and onions)."
+    - "Amounts the source leaves open are given and counted: oil for browning the onions 3 tablespoons (42 g), garlic 3 cloves, sugar 1½ teaspoons (the source says one or two), salt 1 teaspoon."
+    - "Servings (not given) set at 6, about 75 g of dried beans each."
+quality: {signal: editor-curated, note: "Printed in The International Jewish Cook Book (1918), a 1,600-recipe collection of favourite recipes from Romania, Austria, Germany, Russia and elsewhere, as the Romanian Jewish way with beans; a historic published cookbook, no ratings."}
+servings: 6
+minutes: 120
+level: weekend
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20501, taxon: white-beans, shop: white-beans, g: 454, measure: {value: 454, unit: g}, name: {ro: "fasole albă uscată, bob mijlociu", en: "dried white beans, medium"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 6, measure: {value: 1.5, unit: tsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 454, measure: {value: 4, unit: piece}, name: {ro: "ceapă", en: "onions"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 42, measure: {value: 3, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+steps:
+  - ro: "Pune fasolea la înmuiat peste noapte. A doua zi scurge-o, acoperă-o cu apă rece și fierbe-o până se face moale de tot, cam 1½ ore."
+    en: "Soak the beans overnight. The next day drain them, cover with cold water and boil until completely soft, about 1½ hours."
+    timer_min: 90
+  - ro: "Scurge fasolea și pisează-o, adăugând puțină apă caldă cât să iasă un piure moale. Amestecă sarea, usturoiul pisat și zahărul."
+    en: "Drain the beans and mash them, adding a little warm water for a soft purée. Mix in the salt, crushed garlic and sugar."
+    timer_min: 0
+  - ro: "Taie ceapa felii și rumenește-o în ulei la foc mediu; adaugă câte puțină apă, ca să nu se ardă și să nu fie prea grasă, cam 20 de minute."
+    en: "Slice the onions and brown them in the oil on medium heat, adding a splash of water now and then so they neither burn nor turn greasy, about 20 minutes."
+    timer_min: 20
+  - ro: "Întinde fasolea pe un platou și toarnă ceapa rumenită deasupra. Se mănâncă și caldă, și rece."
+    en: "Spread the beans on a platter and pour the browned onions over them. Good hot or cold."
+    timer_min: 0
+romania: {available: true, note: "Dried white beans, onions and sunflower oil are sold everywhere; fasole bătută is a classic Romanian fast-day dish."}

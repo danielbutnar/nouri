@@ -1,0 +1,64 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: varza-calita
+name: {ro: "Varză călită", en: "Romanian braised cabbage (varză călită)"}
+subtitle: {ro: "Varză albă proaspătă înăbușită încet în ulei, cu ceapă, ardei gras, roșie, morcov și mărar; merge și în post", en: "Fresh white cabbage braised slowly in oil with onion, bell pepper, tomato, carrot and dill; fine for fast days"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#varza-calita"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 10 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 10 established versions; amounts in grams; no source text copied."
+    - "Made as the plain oil version, the meatless fast-day form: 8 of the 10 versions have no meat (Sanda Marin allows lard or oil); the meat two versions add (chicken, sausages and marrow in one, smoked duck in the other) is left out, so the dish is a side to eat with meat, fish, beans or potatoes."
+    - "Salt stated as 8 g for the pot (about 1.3 g a serving); most versions say 'to taste', and the two that give an amount use about 1-3 teaspoons."
+    - "Oil set at 60 ml for 1.5 kg of cabbage, inside the 3-5 tablespoons a pot the versions use."
+    - "Water set at about 100 ml, only to loosen the tomato paste: most versions let the cabbage braise in its own juice under a lid, adding none or a spoonful at a time (one adds about 50 ml, one a cup it then cooks away)."
+    - "Carrot kept at 100 g (one carrot), as 3 of the 10 versions do; pepper and tomato, which 6 and 7 of the 10 use, are in."
+    - "Thyme and bay leaf (in 5 and 4 of the 10 versions) are left out so the dill leads; sugar, vinegar, wine, savory, coriander and yogurt, each in only one version, are left out too."
+    - "The cabbage is not rubbed with salt first (4 of the 10 do it, mostly for older, tougher cabbage); it softens under the lid."
+    - "Leftovers: cooled within 2 hours, kept covered in the fridge and eaten within 3 days, as for Nouri's other cooked dishes, and reheated until piping hot (a safety step)."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, made all year and on fast days. The versions read in full include Sanda Marin's Carte de bucate (the classic Romanian cookbook, recipe 474), Radu Anton Roman's cookbook recipe (reproduced by Adevărul), LaLena (rated 5 from 15 votes, 33 comments), Where Is My Spoon (4.67 from 12 votes) and Jamila Cuisine (4.73 from 36 votes), with gustos.ro and four much-viewed bucataras.ro home recipes in support. The method matches the read versions: onion first, cabbage in batches, lid on, herbs at the end."}
+servings: 6
+minutes: 80
+level: easy
+meals: [side]
+fast: oil
+pregnancy_safe: true
+equipment: [hob, pot]
+ingredients:
+  - {food: ciqual:20116, taxon: white-cabbage, shop: white-cabbage, g: 1500, measure: {value: 1.5, unit: kg}, name: {ro: "varză albă", en: "white cabbage"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 60, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 200, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 100, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 150, measure: {value: 150, unit: g}, name: {ro: "roșie", en: "tomato"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 100, measure: {value: 100, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "boia dulce", en: "sweet paprika"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 8, measure: {value: 8, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "mărar", en: "dill"}, optional: false}
+steps:
+  - ro: "Scoate foile exterioare și cotorul varzei, apoi taie varza în fâșii subțiri (fideluță). Toacă mărunt ceapa și ardeiul, dă morcovul pe răzătoarea mare și taie roșia cubulețe."
+    en: "Take off the outer leaves and the core of the cabbage, then slice it into thin strips. Finely chop the onion and the pepper, coarsely grate the carrot and dice the tomato."
+    timer_min: 0
+  - ro: "Încinge uleiul într-o oală largă cu fundul gros și pune ceapa și ardeiul la foc mic, până se înmoaie și ceapa devine sticloasă, fără să se rumenească."
+    en: "Warm the oil in a wide, heavy pot and cook the onion and pepper on low heat until soft and the onion is see-through, without browning."
+    timer_min: 8
+  - ro: "Adaugă morcovul și roșia și mai ține-le câteva minute pe foc, amestecând."
+    en: "Add the carrot and the tomato and give them a few more minutes, stirring."
+    timer_min: 4
+  - ro: "Dă focul la mediu și pune varza treptat, câte o parte: amestec-o și așteaptă să scadă înainte s-o adaugi pe următoarea. Presară cele 8 g de sare peste prima parte."
+    en: "Turn the heat to medium and add the cabbage a part at a time: stir and let each part wilt down before adding the next. Sprinkle the 8 g of salt over the first part."
+    timer_min: 10
+  - ro: "Desfă pasta de tomate în cei 100 ml de apă și toarn-o peste varză, cu boiaua și piperul. Pune capacul și las-o să se înăbușe la foc mic 35 de minute; amestec-o de câteva ori, până e moale."
+    en: "Loosen the tomato paste in the 100 ml of water and pour it over the cabbage with the paprika and pepper. Cover and let it braise on low heat for 35 minutes, stirring a few times, until soft."
+    timer_min: 35
+  - ro: "Ia capacul și mai las-o câteva minute pe foc, ca să scadă zeama rămasă. Dacă se prinde de fund, adaugă un strop de apă."
+    en: "Take the lid off and leave it on the heat a few more minutes so the remaining liquid cooks down. If it starts to catch, add a splash of water."
+    timer_min: 5
+  - ro: "Amestecă mărarul tocat și servește varza caldă. Ce rămâne, odată răcit (în cel mult 2 ore), pune-l la frigider într-un vas acoperit; ține 3 zile. Reîncălzește-l până e fierbinte peste tot."
+    en: "Stir in the chopped dill and serve the cabbage warm. Once cool (within 2 hours), put leftovers in the fridge in a covered dish; they keep 3 days. Reheat until piping hot all through."
+    timer_min: 0
+romania: {available: true, note: "White cabbage, onion, bell peppers, tomatoes, carrots, tomato paste and dill are sold everywhere; new summer cabbage cooks faster."}

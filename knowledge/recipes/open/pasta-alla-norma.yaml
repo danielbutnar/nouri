@@ -1,0 +1,54 @@
+# From based.cooking (pasta-alla-norma), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pasta-alla-norma
+name: {ro: "Paste alla Norma cu vinete", en: "Pasta alla Norma"}
+subtitle: {ro: "Spaghete cu vinete coapte și sos de roșii cu usturoi", en: "Spaghetti with roasted aubergine and a garlic tomato sauce"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/pasta-alla-norma/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by james-kent (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt and pepper given as amounts; fresh basil set at 10 g."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-22. No ratings."}
+servings: 4
+minutes: 55
+level: medium
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [oven, pot, pan]
+ingredients:
+  - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 900, measure: {value: 3, unit: piece}, name: {ro: "vinete", en: "aubergine"}, optional: false}
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 300, measure: {value: 300, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 92, measure: {value: 100, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 25, measure: {value: 5, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 15, measure: {value: 1, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 800, measure: {value: 2, unit: can}, name: {ro: "roșii din conservă", en: "canned tomatoes"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 1, measure: {value: 1, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 4, measure: {value: 1, unit: tsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11033, taxon: basil, shop: basil, g: 10, measure: {value: 10, unit: g}, name: {ro: "busuioc", en: "basil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 220 °C (200 °C cu ventilație)."
+    en: "Heat the oven to 220 °C (200 °C fan, gas 7)."
+    timer_min: 0
+  - ro: "Curăță vinetele în dungi, din loc în loc, apoi taie-le felii de 1 cm. Amestecă-le într-un bol cu 75 ml de ulei, un praf bun de sare și piper, întinde-le pe tăvi cu hârtie de copt și coace-le 30-35 de minute, până se rumenesc bine."
+    en: "Peel the aubergines in stripes, then cut them into 1 cm slices. Toss them in a bowl with 75 ml of the oil and a good pinch of salt and pepper, spread them on lined trays and roast for 30-35 minutes, until dark brown."
+    timer_min: 32
+  - ro: "Între timp încinge restul uleiului într-o tigaie la foc mediu-mare, adaugă usturoiul și ardeiul iute și prăjește un minut, fără să le arzi. Adaugă roșiile, oregano, zahărul și un praf de sare și piper, dă focul la mediu-mic și fierbe până se îngroașă sosul."
+    en: "Meanwhile heat the rest of the oil in a pan over medium-high heat, add the garlic and chilli and fry for a minute without burning them. Add the tomatoes, oregano, sugar and a pinch of salt and pepper, turn the heat to medium-low and cook until the sauce thickens."
+    timer_min: 15
+  - ro: "Fierbe pastele după instrucțiunile de pe pachet, al dente, și păstrează puțină apă de la fiert."
+    en: "Cook the pasta as the packet says until al dente, keeping some of the cooking water."
+    timer_min: 10
+  - ro: "Amestecă vinetele în sos, apoi adaugă spaghetele și întoarce-le până se îmbracă în sos. Pune puțină apă de la paste dacă e prea gros și presară busuiocul."
+    en: "Stir the aubergine into the sauce, then add the spaghetti and toss until coated. Loosen with a little pasta water if needed and top with the basil."
+    timer_min: 0
+  - ro: "Gustă de sare și servește imediat."
+    en: "Check the seasoning and serve at once."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

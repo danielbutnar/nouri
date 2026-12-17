@@ -1,0 +1,43 @@
+# From ReteteFit (content/recipes/ro/brunch/quiche.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: flatbread-quiche
+name: {ro: "Quiche pe lipie", en: "Flatbread quiche"}
+subtitle: {ro: "Ouă bătute cu brânză de vaci, ardei, ceapă, roșii și spanac, coapte pe o lipie", en: "Eggs beaten with curd cheese, pepper, onion, tomato and spinach, baked on a flatbread"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/brunch/quiche.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian page."
+    - "The flatbread (\"1 lipie\") counted at the ingredient map's 60 g a piece."
+    - "The mozzarella is in the source's list but not in its steps: it is scattered over the top before baking."
+    - "Baked until the eggs are fully set in the middle (0003); the source bakes 17 minutes at 180 °C in an air fryer or a preheated oven."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-13, a breakfast he makes for his wife; names no outside source. No ratings."}
+servings: 2
+minutes: 30
+level: easy
+meals: [breakfast, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [oven]
+ingredients:
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:19646, taxon: cottage-cheese, shop: cottage-cheese, g: 150, measure: {value: 150, unit: g}, name: {ro: "brânză de vaci (4 % grăsime)", en: "curd cheese (4 % fat)"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 100, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 100, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 100, measure: {value: 100, unit: g}, name: {ro: "roșii", en: "tomato"}, optional: false}
+  - {food: ciqual:20059, taxon: spinach, shop: spinach, g: 50, measure: {value: 50, unit: g}, name: {ro: "spanac proaspăt", en: "fresh spinach"}, optional: false}
+  - {food: ciqual:19590, taxon: mozzarella, shop: mozzarella, g: 50, measure: {value: 50, unit: g}, name: {ro: "mozzarella", en: "mozzarella"}, optional: false}
+  - {food: ciqual:7180, taxon: white-bread, shop: white-bread, g: 60, measure: {value: 1, unit: piece}, name: {ro: "lipie", en: "flatbread"}, optional: false}
+steps:
+  - ro: "Încălzește cuptorul la 180 °C. Tapetează o tavă rotundă (sau coșul friteuzei cu aer cald) cu hârtie de copt și așază lipia deasupra."
+    en: "Heat the oven to 180 °C. Line a round tin (or the air fryer basket) with baking paper and lay the flatbread on it."
+    timer_min: 0
+  - ro: "Toacă ceapa, ardeiul, roșiile și spanacul. Bate ouăle într-un bol, adaugă brânza și amestecă până se omogenizează, apoi amestecă ușor legumele."
+    en: "Chop the onion, pepper, tomato and spinach. Beat the eggs in a bowl, add the curd cheese and mix until smooth, then fold in the vegetables."
+    timer_min: 0
+  - ro: "Toarnă compoziția peste lipie, nivelează și presară mozzarella. Coace cam 17 minute, până ouăle sunt complet întărite la mijloc."
+    en: "Pour the mixture over the flatbread, level it and scatter over the mozzarella. Bake for about 17 minutes, until the eggs are fully set in the middle."
+    timer_min: 17
+romania: {available: true, note: "Eggs, curd cheese, mozzarella, flatbreads and the vegetables are sold everywhere."}

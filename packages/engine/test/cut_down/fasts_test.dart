@@ -26,8 +26,8 @@ void main() {
       for (var year = 1900; year <= 2099; year++) {
         expect(orthodoxEaster(year).weekday, DateTime.sunday, reason: '$year');
       }
-      expect(() => orthodoxEaster(1899), throwsRangeError);
-      expect(() => orthodoxEaster(2100), throwsRangeError);
+      expect(() => orthodoxEaster(1899), throwsArgumentError);
+      expect(() => orthodoxEaster(2100), throwsArgumentError);
     });
   });
 

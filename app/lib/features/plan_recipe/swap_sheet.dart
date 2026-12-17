@@ -7,6 +7,8 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../food_prefs/food_prefs_state.dart';
+import 'food_detail_state.dart';
+import 'plan_copy.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 import 'swap_ideas.dart';
@@ -39,10 +41,20 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final index = widget.day.clamp(0, plan.length - 1);
     final day = plan[index];
     final current = day.meal(widget.slot)?.dishId ?? '';
-    // Never a dish with something the person avoids or dislikes; dishes
-    // with foods they like first.
+    final library = repository.library;
+    // Never a dish with something the person avoids or dislikes (nor, in
+    // pregnancy, one that is not pregnancy-safe); dishes with foods they
+    // like first.
     final ideas = swapOptions(
-      pool: swapPool(widget.slot),
+      pool: library == null
+          ? swapPool(widget.slot)
+          : catalogSwapPool(
+              library,
+              widget.slot,
+              day.date,
+              eaters: ref.watch(planEatersProvider),
+              overrides: ref.watch(foodOverridesProvider),
+            ),
       current: current,
       allows: ref.watch(dishAllowedProvider),
       score: ref.watch(dishLikesProvider),
@@ -52,7 +64,12 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
       subtitle: ideas.length == 3 ? 'Three ideas that fit your week' : 'Ideas that fit your food preferences',
       gap: NouriSpace.x12,
       children: [
-        for (final dish in ideas) _SwapIdea(dish: dish, onTap: () => _pick(index, dish, day.fixed)),
+        for (final dish in ideas)
+          _SwapIdea(
+            dish: dish,
+            reason: library == null ? swapReasons[dish.id] : dish.subtitleFor(romanian: ref.watch(romanianProvider)),
+            onTap: () => _pick(index, dish, day.fixed),
+          ),
         if (ideas.isEmpty)
           Text(
             'No other dish fits your food preferences yet. Nouri is adding more recipes; your choices stay as they are.',
@@ -76,9 +93,12 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
 }
 
 class _SwapIdea extends StatelessWidget {
-  const _SwapIdea({required this.dish, required this.onTap});
+  const _SwapIdea({required this.dish, required this.reason, required this.onTap});
 
   final Dish dish;
+
+  /// The line under the dish: why it fits (demo) or what it is (catalogue).
+  final String? reason;
   final VoidCallback onTap;
 
   @override
@@ -104,8 +124,13 @@ class _SwapIdea extends StatelessWidget {
                 children: [
                   Text(dish.name, style: NouriText.bodyStrong.inButton),
                   Text(dishMeta(dish), style: NouriText.caption.inButton.copyWith(color: NouriColors.textMuted)),
-                  if (swapReasons[dish.id] case final reason?)
-                    Text(reason, style: NouriText.caption.inButton.copyWith(color: NouriColors.oliveText)),
+                  if (reason case final reason?)
+                    Text(
+                      reason,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: NouriText.caption.inButton.copyWith(color: NouriColors.oliveText),
+                    ),
                 ],
               ),
             ),

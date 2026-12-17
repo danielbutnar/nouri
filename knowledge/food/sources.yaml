@@ -1,0 +1,79 @@
+# Licence records for every food composition source the build may use (0006).
+# A source is used only when its record here says `usable: true`.
+# The build (packages/engine/tool/build_foods.dart) refuses to run a fill step
+# for a source whose record is missing or not usable.
+
+ciqual:
+  name: Table de composition nutritionnelle des aliments Ciqual 2025
+  publisher: Anses (Agence nationale de sécurité sanitaire de l'alimentation, de l'environnement et du travail)
+  authors:
+    - Du Chaffaut, Laure
+    - Oseredczuk, Marine
+    - Gauvreau-Béziat, Julie
+  version: '2025 (XML files dated 2025-11-03, published 2025-11-19)'
+  doi: 10.57745/RDMHWY
+  url: https://doi.org/10.57745/RDMHWY
+  licence: Etalab Licence Ouverte 2.0
+  licence_spdx: etalab-2.0
+  licence_url: https://spdx.org/licenses/etalab-2.0.html
+  licence_read:
+    on: '2026-12-16'
+    where: entrepot.recherche.data.gouv.fr (Dataverse API record for doi:10.57745/RDMHWY, saved as dataverse_meta.json next to the download)
+    by: the phase 3 build session (AI agent); not yet re-checked by a person
+    quote: 'license: {name: "etalab 2.0", uri: "https://spdx.org/licenses/etalab-2.0.html"}'
+  citation_required: >-
+    Anses. 2025. Table de composition nutritionnelle des aliments Ciqual 2025. https://doi.org/10.57745/RDMHWY
+  citation_quote: >-
+    "Elles peuvent être reproduites, obligatoirement avec la référence explicite à la source : "Anses. 2025.
+    Table de composition nutritionnelle des aliments Ciqual" ou, en version plus détaillée [...] "Anses. 2025. Table de
+    composition nutritionnelle des aliments Ciqual 2025. https://doi.org/10.57745/RDMHWY"" (dataset description, same record)
+  files_md5:
+    alim_2025_11_03.xml: 8e1171d63cee4b6010cfce25dd29243d
+    alim_grp_2025_11_03.xml: c31aeea90349c3aab86f98ef5f4f10da
+    compo_2025_11_03.xml: 2da725585946434df320d8041631998b
+    const_2025_11_03.xml: d8f2f25fdacb887bc993a6eeaf80f203
+  files_md5_note: The local downloads matched these checksums from the record on 2026-12-16 (md5sum).
+  usable: true
+
+usda:
+  name: USDA FoodData Central (SR Legacy 2018-04 and Foundation Foods 2025-04-24)
+  publisher: U.S. Department of Agriculture, Agricultural Research Service
+  url: https://fdc.nal.usda.gov/
+  datasets:
+    - FoodData_Central_sr_legacy_food_csv_2018-04
+    - FoodData_Central_foundation_food_csv_2025-04-24
+  licence: CC0 1.0 (public domain)
+  licence_spdx: CC0-1.0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  licence_status: read at source on 2026-12-17 (fdc.nal.usda.gov home page, "Licensing" section); see licence_read.
+  licence_read:
+    on: '2026-12-17'
+    where: https://fdc.nal.usda.gov/ (home page, section "Licensing"; HTTP 200, read with curl from the build environment)
+    by: the phase 3 completeness-fix session (AI agent); not yet re-checked by a person
+    quote: >-
+      "USDA FoodData Central data are in the public domain and they are not copyrighted. They are published under CC0
+      1.0 Universal (CC0 1.0) No permission is needed for their use, but we request that users list FoodData Central
+      as the source of the data, and when possible, notify us of the product that uses the data so we may better track
+      how FDC is being used in the public domain."
+  citation_source_suggests: >-
+    U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center.
+    FoodData Central. [Internet]. [cited (enter date)]. Available from https://fdc.nal.usda.gov/.
+  # The request to "notify us of the product" is a courtesy, not a condition; Nouri is private (family and friends),
+  # so no notice is sent (CLAUDE.md: no personal data to outside services).
+  citation_suggested: >-
+    U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. fdc.nal.usda.gov
+  usable: true
+
+fineli:
+  # Absent on purpose: the licence gate in 0006 stays closed until the licence is recorded from fineli.fi itself.
+  name: Fineli (Finnish Institute for Health and Welfare, THL)
+  url: https://fineli.fi/
+  licence: null
+  licence_read: null
+  absent_reason: >-
+    fineli.fi answered HTTP 403 to the build environment on 2026-12-16, so no licence record could be made
+  to_open_the_gate: >-
+    Any session that can reach fineli.fi or thl.fi reads the licence there and fills in licence, licence_url,
+    licence_read (on, where, by, quote). This is not Daniel's job. The licence must be CC BY 4.0 or an equally open,
+    attribution-only licence, read on the Fineli/THL site itself. Then set usable: true.
+  usable: false

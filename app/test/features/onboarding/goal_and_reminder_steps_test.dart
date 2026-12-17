@@ -32,7 +32,10 @@ class _NativeNotifications implements ReminderNotifications {
   final bool schedulesAhead;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {}
+  Future<void> initialize({required void Function(NotificationAnswer) onAnswer, VoidCallback? onStoredAnswers}) async {}
+
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() async => const [];
 
   @override
   Future<bool> requestPermission() async => true;

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/private_data/private_data_row.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
@@ -181,7 +182,9 @@ class _TalkCard extends ConsumerWidget {
                   .read(toastProvider.notifier)
                   .show(
                     language == Language.romanian
-                        ? 'Română: the tab bar switches now. The rest of the app is still in English.'
+                        // Phase 3: the tab bar and part of the screens switch.
+                        ? 'Română: bara de jos și o parte din ecrane trec acum în română; restul aplicației e încă '
+                              'în engleză.'
                         : 'English',
                   );
             },
@@ -400,6 +403,7 @@ class _DataCard extends ConsumerWidget {
             ],
           ),
         ),
+        const PrivateDataRow(),
         SettingsTapRow(
           title: 'Export my data',
           subtitle: 'A file you can read and keep, your backup',

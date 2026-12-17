@@ -51,12 +51,27 @@ enum Picture {
 
   /// The picture for an id such as `fasole-tocanita`.
   static Picture byId(String id) => _byId[id] ?? (throw ArgumentError.value(id, 'id', 'No such picture'));
+
+  /// The picture for [id], or null when the library has none (a recipe
+  /// whose illustration is not drawn yet, 0011 point 2).
+  static Picture? tryById(String id) => _byId[id];
 }
 
 /// A library picture filling its box (`object-fit: cover`) around its focal
 /// point. Decorative: pictures carry no semantics; the text next to them does.
 class Illustration extends StatelessWidget {
   const Illustration(
+    Picture this.picture, {
+    super.key,
+    this.fit = BoxFit.cover,
+    this.alignment,
+    this.zoom = 1,
+    this.zoomOrigin = Alignment.center,
+    this.borderRadius = BorderRadius.zero,
+    this.background = NouriColors.imageWell,
+  });
+
+  const Illustration._(
     this.picture, {
     super.key,
     this.fit = BoxFit.cover,
@@ -67,7 +82,10 @@ class Illustration extends StatelessWidget {
     this.background = NouriColors.imageWell,
   });
 
-  /// The picture for a dish or grocery id such as `fasole-tocanita`.
+  /// The picture for a dish or grocery id such as `fasole-tocanita`. An id
+  /// the library has no picture for (most recipes until their drawings are
+  /// made, 0011 point 2) gets the neutral placeholder: an empty plate in the
+  /// library's ink, never another dish's picture.
   Illustration.id(
     String id, {
     Key? key,
@@ -77,8 +95,8 @@ class Illustration extends StatelessWidget {
     Alignment zoomOrigin = Alignment.center,
     BorderRadius borderRadius = BorderRadius.zero,
     Color background = NouriColors.imageWell,
-  }) : this(
-         Picture.byId(id),
+  }) : this._(
+         Picture.tryById(id),
          key: key,
          fit: fit,
          alignment: alignment,
@@ -88,7 +106,8 @@ class Illustration extends StatelessWidget {
          background: background,
        );
 
-  final Picture picture;
+  /// Null draws the placeholder.
+  final Picture? picture;
   final BoxFit fit;
 
   /// Overrides the focal point; the mockup centres some thumbnails.
@@ -102,6 +121,16 @@ class Illustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final picture = this.picture;
+    if (picture == null) {
+      return ClipRRect(
+        borderRadius: borderRadius,
+        child: const ColoredBox(
+          color: NouriColors.imageWell,
+          child: CustomPaint(painter: _PlatePainter(), child: SizedBox.expand()),
+        ),
+      );
+    }
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return ClipRRect(
       borderRadius: borderRadius,
@@ -130,4 +159,30 @@ class Illustration extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The placeholder for a dish without its drawing: an empty plate seen from
+/// above, rim and well in thin lines of the library's warm outline colour,
+/// sized to the box. Neutral on purpose: it shows that a picture is missing
+/// and never suggests a dish.
+class _PlatePainter extends CustomPainter {
+  const _PlatePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final radius = size.shortestSide * 0.3;
+    if (radius <= 0) return;
+    final stroke = (size.shortestSide / 120).clamp(1.0, 2.5);
+    canvas.drawCircle(centre, radius, Paint()..color = NouriColors.fillThumb);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = NouriColors.outline;
+    canvas.drawCircle(centre, radius, line);
+    canvas.drawCircle(centre, radius * 0.66, line);
+  }
+
+  @override
+  bool shouldRepaint(_PlatePainter oldDelegate) => false;
 }

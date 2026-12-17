@@ -1,0 +1,1 @@
+<UATs xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.datacontract.org/2004/07/pmonsvc.Models.Protos"><Items><UAT><Id>999</Id><Name>TESTOPOLIS</Name><RouteId>1</RouteId><Wkt></Wkt></UAT><UAT><Id>998</Id><Name>TESTOPOLIS NORD</Name><RouteId>2</RouteId><Wkt></Wkt></UAT></Items></UATs>

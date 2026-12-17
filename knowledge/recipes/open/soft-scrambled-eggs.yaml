@@ -1,0 +1,41 @@
+# From HowToCook (breakfast/美式炒蛋.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: soft-scrambled-eggs
+name: {ro: "Omletă jumări moale, cu unt", en: "Soft buttery scrambled eggs"}
+subtitle: {ro: "Ouă bătute spumă, amestecate încet în unt și terminate cu puțin lapte", en: "Eggs beaten until frothy, stirred slowly in butter and finished with a little milk"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%BE%8E%E5%BC%8F%E7%82%92%E8%9B%8B.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Marked not safe in pregnancy: the eggs are taken off the heat before they fully set (safety rule 0003)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 1
+minutes: 20
+level: easy
+meals: [breakfast]
+fast: none
+pregnancy_safe: false
+equipment: [pan, whisk]
+ingredients:
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 10.3, measure: {value: 10, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 5, measure: {value: 5, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 1, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Bate ouăle cu sarea într-un bol mare până fac spumă și lasă-le 15 minute."
+    en: "Beat the eggs with the salt in a large bowl until frothy and leave them for 15 minutes."
+    timer_min: 15
+  - ro: "Pune untul tăiat bucățele în tigaie, toarnă ouăle și amestecă continuu la foc mic."
+    en: "Put the butter, in small pieces, in the pan, pour in the eggs and stir constantly over low heat."
+    timer_min: 0
+  - ro: "Când s-a topit untul, amestecă repede ca ouăle să se facă bucățele fine, și stinge focul înainte să se întărească de tot."
+    en: "Once the butter has melted, stir quickly so the eggs form fine curds, and turn off the heat before they are fully set."
+    timer_min: 2
+  - ro: "Adaugă laptele, amestecă 15 secunde până ouăle sunt cremoase și servește."
+    en: "Add the milk, stir for 15 seconds until creamy and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

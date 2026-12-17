@@ -1,0 +1,55 @@
+# From based.cooking (winter-risotto), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: winter-risotto
+name: {ro: "Risotto de iarnă cu ciuperci, spanac și roșii coapte", en: "Winter risotto with mushrooms, spinach and roasted tomatoes"}
+subtitle: {ro: "Risotto cremos cu praz și parmezan, cu roșii cherry coapte și nuci", en: "Creamy risotto with leek and Parmesan, roasted cherry tomatoes and walnuts"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/winter-risotto/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The steps mention onions that the list does not have; they are left out."
+    - "Oven temperature for the tomatoes (not given) set at 200 °C; the tablespoon of oil from the steps counted as olive oil; salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-09. No ratings."}
+servings: 4
+minutes: 55
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan, oven]
+ingredients:
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 144, measure: {value: 0.75, unit: cup}, name: {ro: "orez pentru risotto (arborio)", en: "risotto rice (Arborio)"}, optional: false}
+  - {food: ciqual:20059, taxon: spinach, shop: spinach, g: 30, measure: {value: 1, unit: cup}, name: {ro: "spanac", en: "spinach"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 1080, measure: {value: 4.5, unit: cup}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
+  - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 21, measure: {value: 0.25, unit: cup}, name: {ro: "parmezan", en: "Parmesan"}, optional: false}
+  - {food: ciqual:20172, taxon: tomato, shop: tomato, g: 227, measure: {value: 227, unit: g}, name: {ro: "roșii cherry", en: "cherry tomatoes"}, optional: false}
+  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 15.2, measure: {value: 1, unit: tbsp}, name: {ro: "oțet de vin alb", en: "white wine vinegar"}, optional: false}
+  - {food: ciqual:15005, taxon: walnuts, shop: walnuts, g: 30, measure: {value: 0.25, unit: cup}, name: {ro: "miez de nucă", en: "walnuts"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 44.4, measure: {value: 0.5, unit: cup}, name: {ro: "praz", en: "leek"}, optional: false}
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 70, measure: {value: 1, unit: cup}, name: {ro: "ciuperci", en: "mushrooms"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 43.2, measure: {value: 3, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 13.8, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Adu supa de legume la fierbere ușoară într-o oală acoperită. Între timp, rade usturoiul, toacă grosier spanacul și taie ciupercile felii subțiri. Încinge cuptorul la 200 °C."
+    en: "Bring the vegetable stock to a gentle boil in a covered pot. Meanwhile, grate the garlic, roughly chop the spinach and thinly slice the mushrooms. Heat the oven to 200 °C."
+    timer_min: 5
+  - ro: "Încinge o tigaie mare la foc mediu, pune untul, prazul și ciupercile, sărează și călește 2-3 minute, până se înmoaie. Adaugă orezul, usturoiul și oțetul și amestecă continuu 1-2 minute."
+    en: "Heat a large pan over medium heat, add the butter, leek and mushrooms, season with salt and soften for 2 to 3 minutes. Add the rice, garlic and vinegar and stir constantly for 1 to 2 minutes."
+    timer_min: 5
+  - ro: "Adaugă o cană de supă și amestecă până o absoarbe orezul. Continuă tot așa, câte o cană, amestecând des, până orezul e moale și cremos (28-30 de minute)."
+    en: "Add a cup of stock and stir until the rice absorbs it. Keep going one cup at a time, stirring often, until the rice is tender and creamy (28 to 30 minutes)."
+    timer_min: 30
+  - ro: "Între timp, pune roșiile pe o tavă cu hârtie de copt, stropește-le cu uleiul, sare și piper și coace-le 10-11 minute, până încep să crape."
+    en: "Meanwhile, put the tomatoes on a tray lined with baking paper, toss them with the oil, salt and pepper and roast for 10 to 11 minutes, until they start to burst."
+    timer_min: 11
+  - ro: "La final amestecă parmezanul și spanacul în risotto până se moleșește spanacul (3-4 minute), apoi adaugă roșiile. Împarte în boluri și presară nucile tocate."
+    en: "Finally stir the Parmesan and spinach into the risotto until the spinach wilts (3 to 4 minutes), then add the tomatoes. Divide into bowls and scatter the chopped walnuts on top."
+    timer_min: 4
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

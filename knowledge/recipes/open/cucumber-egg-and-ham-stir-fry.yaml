@@ -1,0 +1,53 @@
+# From HowToCook (vegetable_dish/鸡蛋火腿炒黄瓜.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: cucumber-egg-and-ham-stir-fry
+name: {ro: "Castraveți călăi cu ou și șuncă", en: "Cucumber, egg and ham stir-fry"}
+subtitle: {ro: "Felii de castravete călite iute cu ou și șuncă", en: "Cucumber slices stir-fried with egg and ham"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%B8%A1%E8%9B%8B%E7%81%AB%E8%85%BF%E7%82%92%E9%BB%84%E7%93%9C.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Written for 2 servings (the source gives one)."
+    - "Chinese ham sausage replaced by cooked ham (șuncă), which is sold everywhere in Romania."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
+    - "Salt lowered from 4 g to 0.5 g, so a serving has about 1.8 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+    - "Minutes raised from 15 to 20 for boiling the rice."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 20
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20019, taxon: cucumber, shop: cucumber, g: 400, measure: {value: 400, unit: g}, name: {ro: "castravete", en: "cucumber"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 200, measure: {value: 4, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:28900, taxon: ham, shop: ham, g: 80, measure: {value: 80, unit: g}, name: {ro: "șuncă fiartă", en: "cooked ham"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 30, measure: {value: 2, unit: piece}, name: {ro: "ardei iute roșu", en: "red chilli"}, optional: true}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 6.6, measure: {value: 6, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 150, measure: {value: 150, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
+steps:
+  - ro: "Spală castraveții și taie-i semirondele. Taie la fel șunca și toacă ardeiul iute, dacă îl folosești."
+    en: "Wash the cucumbers and cut them into half-moons. Cut the ham the same way and chop the chilli, if using."
+    timer_min: 0
+  - ro: "Bate ouăle într-un bol."
+    en: "Beat the eggs in a bowl."
+    timer_min: 0
+  - ro: "Încinge jumătate din ulei, dă focul mic, toarnă ouăle și amestecă până se întăresc complet și se rumenesc ușor. Scoate-le."
+    en: "Heat half the oil, turn the heat to low, pour in the eggs and stir until completely set and lightly golden. Take them out."
+    timer_min: 2
+  - ro: "Fără să speli tigaia, pune restul de ulei și călește castraveții la foc mare un minut."
+    en: "Without washing the pan, add the rest of the oil and stir-fry the cucumber over high heat for a minute."
+    timer_min: 1
+  - ro: "Pune ouăle înapoi, adaugă sarea și sosul de soia, apoi imediat șunca și ardeiul iute și amestecă. Servește cu orez fiert (cât scrie pe pachet)."
+    en: "Return the eggs, add the salt and soy sauce, then straight away the ham and chilli, and toss. Serve with boiled rice (cooked as the packet says)."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

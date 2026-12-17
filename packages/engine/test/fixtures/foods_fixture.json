@@ -1,0 +1,11 @@
+{
+"format":"nouri-foods/1",
+"sources":{"ciqual":{"name":"CIQUAL fixture","citation":"Anses. 2025. Ciqual fixture."},"usda":{"name":"USDA fixture","citation":"USDA fixture"}},
+"nutrients":[{"id":"energy_kcal","unit":"kcal"},{"id":"protein_g","unit":"g"},{"id":"iodine_ug","unit":"µg"},{"id":"vit_d_ug","unit":"µg"},{"id":"vit_k1_ug","unit":"µg"}],
+"groups":{"02":{"fr":"fruits, légumes","en":"fruits, vegetables"},"0201":{"fr":"légumes","en":"vegetables"},"05":{"fr":"lait","en":"milk"},"0501":{"fr":"laits","en":"milk"}},
+"foods":[
+{"c":20009,"fr":"Carotte, crue","en":"Carrot, raw","g":["02","0201","020101"],"v":[30.2,0.78,"<20","tr",6.5],"q":"DAB-A"},
+{"c":20385,"fr":"Tomate, crue","en":"Tomato, raw (average)","g":["02","0201","020101"],"v":[19.3,0.86,null,0,7.9],"q":"AA---","s":{"vit_d_ug":"usda:170457","vit_k1_ug":"usda:170457"}},
+{"c":19024,"fr":"Lait entier pasteurisé","en":null,"g":["05","0501","000000"],"v":[64,3.2,null,null,0.3],"q":"AA--C","gd":["iodine_ug","vit_d_ug"]}
+]
+}

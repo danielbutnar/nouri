@@ -311,7 +311,7 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 
 | Phase | Branch | Session |
 |---|---|---|
-| 3 Real food data | claude/phase-3-food-data | session_01Ug2BDh3gBbeZkprzAS2mXt |
+| 3 Real food data | claude/phase-3-food-data | session_01Ug2BDh3gBbeZkprzAS2mXt | **merged 2026-12-17 (908ee9c), with phase 3b's 11 staples; next pass: audit MUSTs, verification findings (alcohol-free promise, under-18 alcohol, fish cap history), audit should items** |
 | 4 AI (Anthropic API, ~$100 approved) and red-flag safety | claude/phase-4-ai | session_01Ug2BDemBwS8sEn8AMTP2gj | **rounds 1–2 merged 2026-12-17 (5ef2892, dd4d01b), live; typed chat hidden and the helper never called (aiHealthDataCleared=false); Worker live (Daniel, 6a done); round 3 fixes the round-2 verification findings, then Daniel redeploys once and the rules-plus-model blind-set evaluation runs** |
 | 5 Accounts, sync, household (Firebase emulator) | claude/phase-5-sync | session_01Ug2BDff6LqEZFyxnBUEzUv |
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **done and merged 2026-12-17 (7ef88c1 + consent fix), live** |
@@ -323,4 +323,4 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 6b Condition approaches wave 2 (0015) | claude/phase-6b-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **started 2026-12-17, flagged off** |
 | Audit pre-pass over merged work | claude/audit-prepass | session_01Ug2BDfg7d51uoF1bU2EwSE | **done 2026-12-17: 49 verified findings (11 must) in docs/audit/prepass.md, routed to the owning phases; checklist in docs/audit/checklist.md** |
 
-**Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line and every `Claude-Session:` line (Daniel, 2026-12-16: the session link stays until then for coordination), then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor.
+**Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line and every `Claude-Session:` line (Daniel, 2026-12-16: the session link stays until then for coordination), then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor. In the same rewrite, remove every apiardeal.ro link (an unlicensed scan of a cookbook still in copyright; links were in phase 3b commits 5c1ce19, b063718, fcef6ba and removed from the tree in fcef6ba).

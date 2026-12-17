@@ -11,20 +11,10 @@
 // Dates are calendar dates at UTC midnight (dates.dart).
 import '../plan.dart' show addDays, daysBetween;
 import '../profile/profile.dart';
+import '../recipes/fasting.dart' show orthodoxEaster;
 
-/// Orthodox Easter Sunday in [year], as a Gregorian date: the Julian
-/// computus (Meeus) plus 13 days, which holds for 1900–2099.
-DateTime orthodoxEaster(int year) {
-  if (year < 1900 || year > 2099) throw RangeError.range(year, 1900, 2099, 'year');
-  final a = year % 4;
-  final b = year % 7;
-  final c = year % 19;
-  final d = (19 * c + 15) % 30;
-  final e = (2 * a + 4 * b - d + 34) % 7;
-  final month = (d + e + 114) ~/ 31;
-  final day = (d + e + 114) % 31 + 1;
-  return DateTime.utc(year, month, day + 13);
-}
+// orthodoxEaster comes from phase 3's recipes/fasting.dart (same Meeus
+// computus; one definition after the phase 3 merge).
 
 /// The four long fasts.
 enum LongFast {

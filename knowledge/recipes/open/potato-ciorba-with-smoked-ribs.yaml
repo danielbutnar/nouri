@@ -1,0 +1,60 @@
+# From ReteteFit (content/recipes/ro/main/potatoes-and-ribs-soup.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: potato-ciorba-with-smoked-ribs
+name: {ro: "Ciorbă de cartofi cu scăriță afumată", en: "Romanian potato ciorbă with smoked pork ribs"}
+subtitle: {ro: "Cartofi, conopidă și coaste afumate fierte cu legume și verdeață; grăsimea se ia de deasupra", en: "Potatoes, cauliflower and smoked ribs simmered with vegetables and herbs; the fat is skimmed off"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/potatoes-and-ribs-soup.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian and English pages."
+    - "Cooked in an ordinary covered pot: the source cooks in a pressure cooker and says (on its bean ciorbă page) that without one the covered cooking time doubles; the pressure-cooker times are kept in the steps."
+    - "Vegeta (vegetable stock powder) counted as dehydrated vegetable stock, 1 tablespoon = 15 g."
+    - "Bone counted out of the nutrients: the ribs are weighed as bought, and 70 % of that weight is edible (USDA SR28 10088, pork spareribs, refuse 30 % bone). The fat the source skims off is still counted, so fat and energy are an upper bound."
+    - "Smoked ribs counted as raw pork ribs (CIQUAL has no smoked ribs): the cure's salt is not counted, so salt is shown as a floor."
+    - "Lovage counted as parsley (CIQUAL has no lovage)."
+    - "The kefir or Greek yogurt the source serves it with (1 kg) is an optional line, not in the numbers."
+    - "Tagged as a side, not a main meal (2026-12-17): the cure salt of the smoked ribs is not counted, because CIQUAL has no smoked ribs, so its salt a serving is only a floor and cannot be shown to be under the 3 g main-meal limit (0003: an unknown amount is never taken as under a limit). It stays in Nouri for when a reviewed upper bound for that salt exists."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-27 as a lighter take on the traditional Romanian ciorbă (fat skimmed off); names no outside source. No ratings."}
+servings: 14
+minutes: 120
+level: weekend
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:28400, taxon: pork-ribs, shop: pork-ribs, g: 1800, measure: {value: 1.8, unit: kg}, name: {ro: "scăriță (coaste) de porc afumată", en: "smoked pork ribs"}, optional: false, salt_floor: true, edible: 0.7}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 4000, measure: {value: 4, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 2000, measure: {value: 2, unit: kg}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20016, taxon: cauliflower, shop: cauliflower, g: 500, measure: {value: 500, unit: g}, name: {ro: "conopidă", en: "cauliflower"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 600, measure: {value: 600, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 400, measure: {value: 400, unit: g}, name: {ro: "păstârnac", en: "parsnip"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 300, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 300, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 100, measure: {value: 2, unit: bunch}, name: {ro: "pătrunjel proaspăt", en: "fresh parsley"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 80, measure: {value: 2, unit: bunch}, name: {ro: "mărar proaspăt", en: "fresh dill"}, optional: false}
+  - {food: ciqual:11014, taxon: lovage, shop: lovage, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "leuștean proaspăt", en: "fresh lovage"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "Vegeta (supă de legume deshidratată)", en: "Vegeta (vegetable stock powder)"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia de ardei", en: "paprika"}, optional: false}
+  - {food: ciqual:19865, taxon: kefir, shop: kefir, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "chefir sau iaurt grecesc slab, la servire", en: "low-fat kefir or Greek yogurt, to serve"}, optional: true}
+steps:
+  - ro: "Taie coastele în bucăți mai mici și pune-le într-o oală mare cu cei 4 litri de apă."
+    en: "Cut the ribs into smaller pieces and put them in a big pot with the 4 litres of water."
+    timer_min: 0
+  - ro: "Fierbe acoperit, la foc mic, până se înmoaie carnea, cam o oră (30 de minute la oala sub presiune). Ia cu polonicul grăsimea strânsă deasupra."
+    en: "Simmer covered on low heat until the meat is tender, about an hour (30 minutes in a pressure cooker). Ladle off the fat that collects on top."
+    timer_min: 60
+  - ro: "Toacă mărunt morcovii, păstârnacul, ceapa și ardeiul; taie cartofii cuburi mici și conopida în buchețele; toacă verdeața."
+    en: "Finely chop the carrots, parsnip, onion and pepper; dice the potatoes small and cut the cauliflower into florets; chop the herbs."
+    timer_min: 0
+  - ro: "Pune în oală legumele tocate, cartofii, verdeața, Vegeta, piperul și boiaua. Fierbe acoperit 20 de minute (10 minute la oala sub presiune)."
+    en: "Add the chopped vegetables, potatoes, herbs, Vegeta, pepper and paprika to the pot. Simmer covered for 20 minutes (10 minutes in a pressure cooker)."
+    timer_min: 20
+  - ro: "Adaugă conopida și mai fierbe 10 minute (5 minute la oala sub presiune), până se înmoaie. Servește, după gust, cu chefir sau iaurt grecesc în farfurie."
+    en: "Add the cauliflower and simmer 10 minutes more (5 minutes in a pressure cooker), until tender. Serve with kefir or Greek yogurt in the bowl if you like."
+    timer_min: 10
+romania: {available: true, note: "Smoked pork ribs (scăriță afumată), lovage and Vegeta are sold everywhere; lovage is seasonal fresh, dried or frozen out of season."}

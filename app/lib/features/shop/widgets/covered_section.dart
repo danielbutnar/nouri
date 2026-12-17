@@ -9,9 +9,10 @@ import 'grocery_thumb.dart';
 /// "Covered at home": lines home covers completely, subtracted from the
 /// list, each with "Ran out" to put it back on.
 class CoveredSection extends StatelessWidget {
-  const CoveredSection({super.key, required this.entries, required this.onRanOut});
+  const CoveredSection({super.key, required this.entries, required this.onRanOut, this.romanian = false});
 
   final List<ShoppingEntry> entries;
+  final bool romanian;
   final ValueChanged<ShoppingEntry> onRanOut;
 
   @override
@@ -20,7 +21,9 @@ class CoveredSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x8,
       children: [
-        const SectionHeader('Covered at home', note: 'Subtracted from the list'),
+        romanian
+            ? const SectionHeader('Deja acasă', note: 'Scăzute din listă')
+            : const SectionHeader('Covered at home', note: 'Subtracted from the list'),
         NouriDashedCard(
           padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
           child: Column(
@@ -28,7 +31,7 @@ class CoveredSection extends StatelessWidget {
             children: [
               for (final (index, entry) in entries.indexed) ...[
                 if (index > 0) const CardDivider(),
-                _CoveredRow(line: entry.line, onRanOut: () => onRanOut(entry)),
+                _CoveredRow(line: entry.line, onRanOut: () => onRanOut(entry), romanian: romanian),
               ],
             ],
           ),
@@ -39,9 +42,10 @@ class CoveredSection extends StatelessWidget {
 }
 
 class _CoveredRow extends StatelessWidget {
-  const _CoveredRow({required this.line, required this.onRanOut});
+  const _CoveredRow({required this.line, required this.onRanOut, this.romanian = false});
 
   final ShoppingLine line;
+  final bool romanian;
   final VoidCallback onRanOut;
 
   @override
@@ -58,7 +62,10 @@ class _CoveredRow extends StatelessWidget {
               spacing: NouriSpace.x2,
               children: [
                 Text(line.name, style: NouriText.bodyStrong),
-                Text(coveredNote(line), style: NouriText.caption.copyWith(color: NouriColors.oliveText)),
+                Text(
+                  romanian ? coveredNoteRo(line) : coveredNote(line),
+                  style: NouriText.caption.copyWith(color: NouriColors.oliveText),
+                ),
               ],
             ),
           ),
@@ -68,13 +75,16 @@ class _CoveredRow extends StatelessWidget {
               height: NouriSize.touch,
               child: NouriTap(
                 onTap: onRanOut,
-                semanticLabel: 'Ran out: ${line.name}',
+                semanticLabel: '${romanian ? 'S-a terminat' : 'Ran out'}: ${line.name}',
                 color: NouriColors.surface,
                 border: const BorderSide(color: NouriColors.outline),
                 borderRadius: BorderRadius.circular(22),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x12),
-                  child: Center(widthFactor: 1, child: Text('Ran out', maxLines: 1, style: NouriText.captionStrong)),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(romanian ? 'S-a terminat' : 'Ran out', maxLines: 1, style: NouriText.captionStrong),
+                  ),
                 ),
               ),
             ),
@@ -94,9 +104,11 @@ class CheckAtHomeSection extends StatefulWidget {
     required this.upToBani,
     required this.onNeed,
     required this.onHave,
+    this.romanian = false,
   });
 
   final List<ShoppingEntry> entries;
+  final bool romanian;
 
   /// What they would add if none were at home; null without prices.
   final int? upToBani;
@@ -133,7 +145,8 @@ class _CheckAtHomeSectionState extends State<CheckAtHomeSection> with AutomaticK
                   children: [
                     Expanded(
                       child: Text(
-                        'Check at home (${widget.entries.length})${upTo == null || upTo == 0 ? '' : ' · up to +${formatLei(upTo)}'}',
+                        '${widget.romanian ? 'Verifică acasă' : 'Check at home'} (${widget.entries.length})'
+                        '${upTo == null || upTo == 0 ? '' : ' · ${widget.romanian ? 'până la' : 'up to'} +${formatLei(upTo)}'}',
                         style: NouriText.bodyStrong.inButton,
                       ),
                     ),
@@ -162,21 +175,21 @@ class _CheckAtHomeSectionState extends State<CheckAtHomeSection> with AutomaticK
                         children: [
                           Text(entry.line.name, style: NouriText.bodyStrong),
                           Text(
-                            coveredNote(entry.line),
+                            widget.romanian ? coveredNoteRo(entry.line) : coveredNote(entry.line),
                             style: NouriText.caption.copyWith(color: NouriColors.textMuted),
                           ),
                         ],
                       ),
                     ),
                     NouriButton(
-                      label: 'Need it',
+                      label: widget.romanian ? 'Îmi trebuie' : 'Need it',
                       variant: NouriButtonVariant.secondary,
                       size: NouriButtonSize.small,
                       horizontalPadding: 12,
                       onPressed: () => widget.onNeed(entry),
                     ),
                     NouriButton(
-                      label: 'Have it',
+                      label: widget.romanian ? 'Am' : 'Have it',
                       size: NouriButtonSize.small,
                       horizontalPadding: 12,
                       onPressed: () => widget.onHave(entry),

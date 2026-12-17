@@ -11,6 +11,7 @@ import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/emergency_screen.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/router.dart';
+import 'package:nouri/shell/app_shell.dart';
 import 'package:nouri/shell/responsive_frame.dart';
 
 import '../support/pump.dart';
@@ -135,6 +136,140 @@ void main() {
     }
     expect(reachedNavigation, isTrue);
     expect(backOnPage, isTrue);
+  });
+
+  // WCAG 2.4.3: focus follows the reading order, the navigation on the left
+  // first (Add, then the four tabs), then the page, then round again.
+  for (final (name, size, navigationType) in [('desktop', desktop, NouriSidebar), ('tablet', tablet, NouriRail)]) {
+    testWidgets('Tab starts in the navigation, then the page, then round again ($name)', (tester) async {
+      await openAt(tester, Routes.today, size);
+      bool inNavigation(FocusNode node) =>
+          node.context?.findAncestorWidgetOfExactType<NouriSidebar>() != null ||
+          node.context?.findAncestorWidgetOfExactType<NouriRail>() != null;
+      // Each stop's rect and whether it is in the navigation, read as it
+      // is reached (the page's list builds lazily and drops what scrolls away).
+      final stops = <({Rect rect, bool navigation})>[];
+      FocusNode? first;
+      for (var i = 0; i < 60; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final focused = FocusManager.instance.primaryFocus!;
+        if (focused == first) break;
+        first ??= focused;
+        stops.add((rect: focused.rect, navigation: inNavigation(focused)));
+      }
+      expect(stops.length, lessThan(60), reason: 'Tab comes back round to Add');
+      expect(find.byType(navigationType), findsOneWidget);
+      // Add and the four tabs, top to bottom, before anything on the page.
+      final navigation = stops.take(1 + shellTabs.length).toList();
+      expect(navigation.every((stop) => stop.navigation), isTrue);
+      for (var i = 1; i < navigation.length; i++) {
+        expect(navigation[i].rect.top, greaterThan(navigation[i - 1].rect.top));
+      }
+      // The first is Add.
+      final plus = find.descendant(
+        of: find.byType(navigationType),
+        matching: find.byWidgetPredicate((w) => w is NouriIcon && w.icon == NouriIcons.plus),
+      );
+      final addButton = find.ancestor(of: plus, matching: find.byType(NouriTap)).first;
+      expect(tester.getRect(addButton).contains(navigation.first.rect.center), isTrue);
+      // Then the page, all of it, and then round to Add again.
+      final page = stops.skip(navigation.length).toList();
+      expect(page, isNotEmpty);
+      expect(page.any((stop) => stop.navigation), isFalse);
+      expect(page.length, greaterThan(5));
+    });
+  }
+
+  testWidgets('Shift+Tab from the start goes to the end of the page, then the navigation', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    bool inSidebar() =>
+        FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<NouriSidebar>() != null;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus is FocusScopeNode, isFalse);
+    expect(inSidebar(), isFalse);
+    // Back through the page, then the navigation's last tab.
+    var reached = false;
+    for (var i = 0; i < 40 && !reached; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      reached = inSidebar();
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(reached, isTrue);
+    expect(FocusManager.instance.primaryFocus!.rect.top, greaterThan(300), reason: 'Me, the last tab, comes first');
+  });
+
+  bool focusInSidebar() =>
+      FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<NouriSidebar>() != null;
+
+  testWidgets('a sheet opened from the sidebar keeps Tab in a loop, never behind it', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    await tester.tap(find.descendant(of: find.byType(NouriSidebar), matching: find.text('Add a meal')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NouriSheet), findsOneWidget);
+    final seen = <FocusNode>{};
+    for (var i = 0; i < 25; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(focusInSidebar(), isFalse, reason: 'Tab ${i + 1}');
+      expect(FocusManager.instance.primaryFocus!.context!.findAncestorWidgetOfExactType<NouriSheet>(), isNotNull);
+      seen.add(FocusManager.instance.primaryFocus!);
+    }
+    expect(seen.length, lessThan(25), reason: 'it comes round');
+    // Shift+Tab too.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    for (var i = 0; i < 25; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(focusInSidebar(), isFalse, reason: 'Shift+Tab ${i + 1}');
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  });
+
+  for (final route in [Routes.add(Routes.today), Routes.planLength]) {
+    testWidgets('a sheet opened by its address ($route, as on a reload): Tab goes into it and stays', (tester) async {
+      await openAt(tester, route, desktop);
+      expect(find.byType(NouriSheet), findsOneWidget);
+      for (var i = 0; i < 20; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final focused = FocusManager.instance.primaryFocus!.context!;
+        expect(focused.findAncestorWidgetOfExactType<NouriSheet>(), isNotNull, reason: 'Tab ${i + 1}');
+      }
+    });
+  }
+
+  testWidgets('a page chosen in the sidebar by keyboard: Tab goes on into that page', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    final plan = find.descendant(of: find.byType(NouriSidebar), matching: find.text('Plan'));
+    Focus.of(tester.element(plan)).requestFocus();
+    await tester.pumpAndSettle();
+    expect(focusInSidebar(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.widget<NouriSidebar>(find.byType(NouriSidebar)).currentIndex, Routes.tabs.indexOf(Routes.plan));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(focusInSidebar(), isFalse);
+    expect(FocusManager.instance.primaryFocus is FocusScopeNode, isFalse);
+  });
+
+  testWidgets('a page chosen with the mouse right after one chosen by keyboard starts at the top', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    final plan = find.descendant(of: find.byType(NouriSidebar), matching: find.text('Plan'));
+    Focus.of(tester.element(plan)).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(NouriSidebar), matching: find.text('Shop')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<NouriSidebar>(find.byType(NouriSidebar)).currentIndex, Routes.tabs.indexOf(Routes.shop));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(focusInSidebar(), isTrue);
   });
 
   testWidgets('the rail and the sidebar fit a short window (a phone on its side)', (tester) async {

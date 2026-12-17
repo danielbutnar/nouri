@@ -32,6 +32,7 @@ import 'features/onboarding/setup_flow.dart';
 import 'features/onboarding/setup_screen.dart';
 import 'features/onboarding/steps/about_steps.dart';
 import 'features/plan_recipe/cook_screen.dart';
+import 'features/plan_recipe/food_detail_screen.dart';
 import 'features/plan_recipe/plan_length_sheet.dart';
 import 'features/plan_recipe/plan_screen.dart';
 import 'features/plan_recipe/recipe_screen.dart';
@@ -73,6 +74,9 @@ abstract final class Routes {
   // Recipes.
   static String recipe(String dishId) => '/recipe/$dishId';
   static String cook(String dishId) => '/recipe/$dishId/cook';
+
+  /// A recipe ingredient's food: nutrients per 100 g and their sources (0006).
+  static String recipeFood(String dishId, int code) => '/recipe/$dishId/food/$code';
 
   // Chat, safety and household.
   static const chat = '/chat';
@@ -209,6 +213,14 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
           path: 'cook',
           parentNavigatorKey: _rootKey,
           builder: (_, state) => CookScreen(dishId: state.pathParameters['dishId']!),
+        ),
+        GoRoute(
+          path: 'food/:code',
+          parentNavigatorKey: _rootKey,
+          builder: (_, state) => FoodDetailScreen(
+            dishId: state.pathParameters['dishId']!,
+            code: int.tryParse(state.pathParameters['code']!) ?? -1,
+          ),
         ),
       ],
     ),

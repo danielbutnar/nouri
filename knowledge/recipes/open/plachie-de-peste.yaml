@@ -1,0 +1,60 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: plachie-de-peste
+name: {ro: "Plachie de crap", en: "Romanian carp baked on onions (plachie de crap)"}
+subtitle: {ro: "Crap copt la cuptor pe un pat gros de ceapă înăbușită cu ardei, roșii, usturoi și vin alb", en: "Carp baked on a thick bed of slow-cooked onion with pepper, tomatoes, garlic and white wine"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#plachie-de-peste"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions; amounts in grams; no source text copied."
+    - "Skin-on carp fillets (800 g, about 1.2 kg of carp pieces on the bone) instead of bone-in carp pieces, so the nutrients are counted on what is eaten; bone-in pieces cook the same way."
+    - "Salt set at 4 g added for the dish (1 g a serving; about 1.3 g a serving with the salt already in the fish and canned tomatoes) where the versions say salt to taste."
+    - "Food-safety step added: the fish is baked until the thickest piece reaches 63 °C; a dish meant to be eaten cold cools for no more than 2 hours before it goes in the fridge, and leftovers are eaten within 2 days."
+    - "The fish is not fried first. Three of six versions bake it raw in or on the sauce; two fry it first and finish it in the pan on the hob, and the cookbook version fries it, braises it in the oven and says it can also go in unfried. Baking it raw follows the three baked versions and the cookbook note, and keeps the oil at 60 ml."
+    - "The wine stays, as in five versions of six (four white, the cookbook red), so the dish is not marked safe in pregnancy: alcohol is not all cooked off in 35 minutes."
+    - "Tomato kept below the onion (300 g canned tomatoes and 15 g paste against 500 g onion), as in the onion-led versions; parsley at 35 g, nearer the bunch the versions use."
+    - "Paprika, sugar, lemon slices, allspice and a splash of vinegar each appear in only one version and are left out; thyme, also in only one version, stays as a small pinch with the bay."
+    - "A line on bones added: carp fillets still hold small bones, so they are checked before serving to children."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking from the Danube and Dobrogea fishing kitchens, eaten across the country with mămăligă. All six versions were read in full: Gustos.ro (2016) is rated 5 from 6 votes; e-Retete.ro (2015) is rated 5.00 from 46 votes; the Bucătaraș.ro version (2014) was cooked from a 1938 family cookbook, its author says it matches Radu Anton Roman's plachie dobrogeană, and it has 31 comments and about 18.9k views; Sanda Marin's Carte de bucate, the standard Romanian cookbook, gives it as recipe 176. A second Gustos.ro version (2010) and ByLena.com (2015) show no rating. Three bake raw carp on an onion and tomato sauce, two fry it and finish it in the pan, and Sanda Marin fries it then braises it in the oven. A Romanian newspaper recipe (BZI.ro, seen only through a search summary) uses the same base."}
+servings: 4
+minutes: 80
+level: easy
+meals: [dinner, lunch]
+fast: fish
+pregnancy_safe: false
+equipment: [hob, pan, oven, baking-dish]
+ingredients:
+  - {food: ciqual:27003, taxon: carp, shop: carp, g: 800, measure: {value: 800, unit: g}, name: {ro: "file de crap cu piele", en: "carp (skin-on fillets)"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 500, measure: {value: 500, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 60, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 300, measure: {value: 300, unit: g}, name: {ro: "roșii din conservă", en: "canned chopped tomatoes"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 15, measure: {value: 15, unit: g}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 99, measure: {value: 100, unit: ml}, name: {ro: "vin alb", en: "dry white wine"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 100, measure: {value: 100, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "cimbru", en: "dried thyme"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 35, measure: {value: 35, unit: g}, name: {ro: "pătrunjel verde", en: "parsley"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Încălzește cuptorul la 190 °C. Șterge peștele cu un prosop de hârtie, taie-l în bucăți late de 5-6 cm și presară pe el 1,5 g de sare și jumătate din piper. Lasă-l deoparte cât pregătești sosul."
+    en: "Heat the oven to 190 °C. Pat the fish dry with kitchen paper, cut it into pieces 5-6 cm wide and season with 1.5 g of the salt and half the pepper. Set it aside while you make the sauce."
+    timer_min: 0
+  - ro: "Taie ceapa în jumătăți de rondele subțiri și ardeiul fâșii. Pune ceapa în tigaie cu uleiul și las-o la foc mic-mediu 10 minute, până se înmoaie și devine sticloasă, fără să se rumenească. Adaugă ardeiul și mai lasă 5 minute."
+    en: "Slice the onion into thin half-rings and the pepper into strips. Cook the onion in the oil in a pan over low to medium heat for 10 minutes, until soft and glassy but not browned. Add the pepper and cook 5 minutes more."
+    timer_min: 15
+  - ro: "Pune usturoiul feliat și pasta de tomate și amestecă un minut. Adaugă roșiile, vinul, apa, foile de dafin, cimbrul, restul de sare și de piper. Fierbe încet, fără capac, 10 minute, până se leagă puțin sosul."
+    en: "Add the sliced garlic and the tomato paste and stir for a minute. Add the tomatoes, wine, water, bay leaves, thyme and the rest of the salt and pepper. Simmer uncovered for 10 minutes, until the sauce thickens a little."
+    timer_min: 10
+  - ro: "Întinde jumătate din sos într-o tavă, așază peștele deasupra, cu pielea în sus, și acoperă-l cu restul de sos. Coace 35 de minute, stropind o dată peștele cu sos la jumătatea timpului, până se desface ușor în fulgi și bucata cea mai groasă ajunge la 63 °C în mijloc."
+    en: "Spread half the sauce in a baking dish, lay the fish on top skin side up and cover it with the rest of the sauce. Bake for 35 minutes, spooning sauce over the fish once halfway, until it flakes easily and the thickest piece reaches 63 °C in the middle."
+    timer_min: 35
+  - ro: "Scoate foile de dafin, lasă tava să stea 10 minute și presară pătrunjelul tocat. Se mănâncă cald sau rece. Dacă o vrei rece, las-o să se răcească cel mult 2 ore, apoi pune-o la frigider, acoperită. Ce rămâne se mănâncă în cel mult 2 zile. Crapul are oase mici și în file; caută-le înainte să-l dai copiilor."
+    en: "Take out the bay leaves, let the dish rest for 10 minutes and scatter over the chopped parsley. Eat it warm or cold. To eat it cold, let it cool for no more than 2 hours, then chill it covered in the fridge. Eat leftovers within 2 days. Carp fillets still have small bones; check for them before serving children."
+    timer_min: 10
+romania: {available: true, note: "Carp is sold fresh or frozen in most supermarkets and fish shops, as fillets or in pieces; onions, peppers and canned tomatoes are everywhere."}

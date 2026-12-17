@@ -203,7 +203,29 @@ class ShoppingSummary {
   int get progressPercent => itemCount == 0 ? 0 : (inBasketCount * 100 / itemCount).round();
 
   bool isInBasket(ShoppingEntry entry) => inBasket.contains(entry.line.id);
+
+  /// Whole calendar days from the oldest shelf date used ([pricesFrom]) to
+  /// [today], or null when no price is used. Never below 0.
+  int? priceAgeDays(DateTime today) {
+    final from = pricesFrom;
+    if (from == null) return null;
+    final days = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+    return days < 0 ? 0 : days;
+  }
+
+  /// The prices used are older than [staleAfterDays] on [today], so the
+  /// list shows their date prominently (0013 Q8).
+  bool pricesAreStale(DateTime today) => (priceAgeDays(today) ?? 0) > staleAfterDays;
 }
+
+/// Prices older than this many days get their date shown prominently on the
+/// list (0013 Q8: "If the data are older than 7 days, the date is shown
+/// prominently").
+const staleAfterDays = 7;
 
 /// The lines the planned dishes call for, in the order of [lines]: the list
 /// follows the plan (0013 Q1: the fixed days are shopped now).

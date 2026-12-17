@@ -1,0 +1,51 @@
+# From based.cooking (shepherds-pie), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: shepherds-pie
+name: {ro: "Plăcintă ciobănească cu miel și piure", en: "Shepherd's pie"}
+subtitle: {ro: "Carne tocată de miel cu legume, sub un strat de piure, la cuptor", en: "Minced lamb with vegetables under a layer of mashed potato, baked"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/shepherds-pie/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by lázaro-blanc (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-30. No ratings."}
+servings: 8
+minutes: 90
+level: weekend
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan, oven, baking-dish]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 600, measure: {value: 600, unit: g}, name: {ro: "cartofi făinoși", en: "floury potatoes"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 140, measure: {value: 2, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:21504, taxon: lamb, shop: lamb, g: 800, measure: {value: 800, unit: g}, name: {ro: "carne tocată de miel", en: "minced lamb"}, optional: false}
+  - {food: ciqual:20084, taxon: peas, shop: peas, g: 100, measure: {value: 100, unit: g}, name: {ro: "mazăre verde", en: "peas"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:25930, taxon: beef-stock, shop: stock-cube, g: 300, measure: {value: 300, unit: ml}, name: {ro: "supă de vită", en: "beef stock"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 30, measure: {value: 30, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 206, measure: {value: 200, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11048, taxon: nutmeg, shop: nutmeg, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "nucșoară", en: "nutmeg"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 8, measure: {value: 1.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Curăță cartofii, taie-i cuburi și fierbe-i în apă cu sare 20 de minute. Curăță ceapa și morcovii și taie-i cubulețe."
+    en: "Peel the potatoes, dice them and boil them in salted water for 20 minutes. Peel the onions and carrots and dice them small."
+    timer_min: 20
+  - ro: "Încinge uleiul într-o tigaie și prăjește carnea tocată până se sfărâmă. Adaugă ceapa, morcovii și mazărea, apoi pasta de tomate și supa. Amestecă bine și potrivește cu boia, sare și piper."
+    en: "Heat the oil in a pan and fry the mince until crumbly. Add the onions, carrots and peas, then the tomato paste and stock. Stir well and season with paprika, salt and pepper."
+    timer_min: 15
+  - ro: "Scurge cartofii și pasează-i cu untul. Adaugă laptele și nucșoara și amestecă până devine un piure cremos."
+    en: "Drain the potatoes and mash them with the butter. Add the milk and nutmeg and stir until creamy."
+    timer_min: 0
+  - ro: "Încinge cuptorul la 200 °C. Unge un vas termorezistent cu unt, pune carnea și întinde piureul deasupra. Coace 30-40 de minute, până se rumenește."
+    en: "Heat the oven to 200 °C. Butter a baking dish, spread the meat in it and cover with the mashed potato. Bake for 30-40 minutes, until browned."
+    timer_min: 35
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

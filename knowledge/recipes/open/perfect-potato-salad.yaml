@@ -1,0 +1,45 @@
+# From based.cooking (perfect-potato-salad), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: perfect-potato-salad
+name: {ro: "Salată de cartofi cu iaurt, ridichi și mărar", en: "Potato salad with yogurt, radish and dill"}
+subtitle: {ro: "Cartofi fierți în sos de iaurt cu maioneză și hrean, cu verdețuri", en: "Boiled potatoes in a yogurt, mayonnaise and horseradish dressing with herbs"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/perfect-potato-salad/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-09. No ratings."}
+servings: 8
+minutes: 80
+level: easy
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 907, measure: {value: 907, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 247.2, measure: {value: 1, unit: cup}, name: {ro: "iaurt", en: "plain yogurt"}, optional: false}
+  - {food: ciqual:11054, taxon: mayonnaise, shop: mayonnaise, g: 114, measure: {value: 0.5, unit: cup}, name: {ro: "maioneză", en: "mayonnaise"}, optional: false}
+  - {food: ciqual:11016, taxon: horseradish, shop: horseradish, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "hrean", en: "horseradish"}, optional: false}
+  - {food: ciqual:20045, taxon: radish, shop: radish, g: 48, measure: {value: 4, unit: piece}, name: {ro: "ridichi", en: "radish"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 30, measure: {value: 2, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 15, measure: {value: 0.25, unit: cup}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 12, measure: {value: 0.25, unit: cup}, name: {ro: "mărar", en: "dill"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Curăță cartofii și taie-i bucăți cât o îmbucătură. Pune-i într-o oală, acoperă-i cu apă și adu la fierbere cu capacul întredeschis. Redu focul și fierbe-i doar până sunt moi (5 minute); nu-i fierbe prea mult. Scurge-i bine."
+    en: "Peel the potatoes and cut them into bite-size pieces. Put them in a pot, just cover with water and bring to the boil with the lid partly on. Lower the heat and simmer just until tender (5 minutes); do not overcook. Drain well."
+    timer_min: 5
+  - ro: "Între timp, într-un bol mare, amestecă iaurtul cu maioneza, hreanul, sarea și piperul. Adaugă ridichile feliate, țelina, ceapa verde, pătrunjelul și mărarul tocate."
+    en: "Meanwhile, in a large bowl, stir the yogurt with the mayonnaise, horseradish, salt and pepper. Stir in the sliced radishes, diced celery, sliced spring onions, parsley and dill."
+    timer_min: 0
+  - ro: "Adaugă cartofii calzi și amestecă. Ține salata la frigider cel puțin o oră înainte de servire; gustă și potrivește de sare."
+    en: "Add the warm potatoes and stir to combine. Chill for at least an hour before serving; taste and adjust the seasoning."
+    timer_min: 60
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

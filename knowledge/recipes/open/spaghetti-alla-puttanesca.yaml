@@ -1,0 +1,55 @@
+# From based.cooking (spaghetti-alla-puttanesca), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: spaghetti-alla-puttanesca
+name: {ro: "Spaghete puttanesca", en: "Spaghetti alla puttanesca"}
+subtitle: {ro: "Spaghete cu sos de roșii, anșoa, capere și măsline", en: "Spaghetti with a tomato, anchovy, caper and olive sauce"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/spaghetti-alla-puttanesca/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by postbellum (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Olive oil (used in the method, not listed) added at 3 tablespoons."
+    - "Gaeta olives given as black olives in brine, the kind sold in Romania."
+    - "The source's salted capers given as capers in vinegar, drained and rinsed: the kind sold in Romanian supermarkets and the one CIQUAL has (\"Capers, pickled in vinegar\"); CIQUAL has no salted capers, so their salt could not be counted."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-21. No ratings."}
+servings: 4
+minutes: 25
+level: easy
+meals: [dinner, lunch]
+fast: fish
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 320, measure: {value: 320, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 41, measure: {value: 3, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11040, taxon: capers, shop: capers, g: 10, measure: {value: 10, unit: g}, name: {ro: "capere în oțet", en: "capers in vinegar"}, optional: false}
+  - {food: ciqual:26694, taxon: anchovies, shop: anchovies, g: 25, measure: {value: 25, unit: g}, name: {ro: "file de anșoa în ulei", en: "anchovies in oil"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 800, measure: {value: 2, unit: can}, name: {ro: "roșii decojite din conservă", en: "canned peeled tomatoes"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:13032, taxon: black-olives, shop: black-olives, g: 100, measure: {value: 100, unit: g}, name: {ro: "măsline negre", en: "black olives"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 30, measure: {value: 2, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Scurge și clătește caperele și toacă-le. Scoate sâmburii din măsline și strivește-le. Spală și toacă pătrunjelul."
+    en: "Drain and rinse the capers and chop them. Pit and crush the olives. Wash and chop the parsley."
+    timer_min: 0
+  - ro: "Pune pastele la fiert până sunt al dente."
+    en: "Start cooking the pasta until al dente."
+    timer_min: 10
+  - ro: "Într-o tigaie mare pune uleiul, cățeii de usturoi întregi și ardeii iuți tocați, apoi anșoa și caperele. Rumenește la foc mediu 5 minute, amestecând des, până se topesc anșoa."
+    en: "In a large pan put the oil, the whole peeled garlic cloves and the chopped chillies, then the anchovies and capers. Fry over medium heat for 5 minutes, stirring often, until the anchovies melt."
+    timer_min: 5
+  - ro: "Adaugă roșiile, amestecă și fierbe încă 10 minute la foc mediu."
+    en: "Add the tomatoes, stir and cook for another 10 minutes over medium heat."
+    timer_min: 10
+  - ro: "Scoate cățeii de usturoi și adaugă măslinele și pătrunjelul."
+    en: "Remove the garlic cloves and add the olives and parsley."
+    timer_min: 0
+  - ro: "Scurge spaghetele direct în tigaie, amestecă jumătate de minut în sos și servește."
+    en: "Drain the spaghetti straight into the pan, toss in the sauce for half a minute and serve."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
