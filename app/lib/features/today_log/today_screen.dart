@@ -102,7 +102,10 @@ class TodayScreen extends ConsumerWidget {
             if (ref.watch(weeklyReviewProvider) case final review?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-                child: WeeklyReviewCard(review: review),
+                // With the spine screens (phase 10) the review moves the step.
+                child: ref.watch(spineScreensProvider)
+                    ? SpineReviewCard(review: review)
+                    : WeeklyReviewCard(review: review),
               ),
             // Phase 10, behind NOURI_SPINE: nothing shows when it is off.
             const SpineTodayCards(),
@@ -156,7 +159,8 @@ class TodayScreen extends ConsumerWidget {
               children: [
                 WeekCard(week: ref.watch(weekMarksProvider), gated: ref.watch(completenessGateProvider)),
                 const _Water(),
-                const HabitCard(),
+                // With the spine screens the step card above holds the plan.
+                if (!ref.watch(spineScreensProvider)) const HabitCard(),
                 // Only with a goal, so Today is unchanged without one.
                 if (ref.watch(hasCutDownGoalProvider)) const CutDownCard(),
               ],

@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'features/habits/habit_state.dart';
+import 'features/spine/path_cards.dart' show spineScreensProvider;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,6 +94,11 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     // The eating log keeps what Today's card holds, so a day is not lost at
     // midnight (phase 10, spine gap SG-1; features/spine/spine_state.dart).
     ref.listen(todayProvider, (_, day) => ref.read(eatingLogProvider.notifier).mirrorToday(day));
+    // With the spine screens, the if-then plan is the active step's plan.
+    ref.listen(habitProvider, (_, habit) {
+      if (habit == null || !ref.read(spineScreensProvider)) return;
+      ref.read(pathwayProvider.notifier).planWritten(cue: habit.cue, action: habit.action);
+    });
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;

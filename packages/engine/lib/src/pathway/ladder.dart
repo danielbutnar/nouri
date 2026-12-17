@@ -185,6 +185,21 @@ enum PlanStep {
 /// The regular-meals step's id.
 const regularMealsId = 'habit:regularMeals';
 
+/// The person's own if-then plan as a step (03 S1, A for diet behaviour):
+/// what the habit screen writes when no ladder step is active. An early
+/// if-then plan is allowed while observing (01 line 210).
+const ifThenId = 'habit:ifThen';
+
+/// [ifThenId] as a candidate: an add step with an open goal.
+const ifThenCandidate = StepCandidate(
+  id: ifThenId,
+  source: StepSource.habit,
+  kind: 'ifThen',
+  direction: StepDirection.add,
+  impact: .6,
+  ease: .8,
+);
+
 /// The most rungs a ladder shows (03 S3: 5–8).
 const ladderMaxRungs = 8;
 

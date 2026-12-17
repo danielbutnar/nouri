@@ -271,6 +271,25 @@ class PathwayController extends Notifier<Pathway> with PersistedNotifier<Pathway
   void set(Pathway next) {
     if (next != state) state = next;
   }
+
+  /// The habit screen saved "When I [cue], I will [action]" (03 S1): it is
+  /// the plan of the active step, or, with none, the person's own if-then
+  /// step ([ifThenCandidate]) when the gates let a step start.
+  void planWritten({required String cue, required String action}) {
+    final path = state;
+    if (path.active != null) {
+      set(path.withPlan(cue: cue, action: action));
+      return;
+    }
+    final outcome = path.start(
+      ifThenCandidate,
+      gates: ref.read(pathGatesProvider),
+      today: ref.read(currentDateProvider),
+      cue: cue,
+      action: action,
+    );
+    if (outcome case Started(:final pathway)) set(pathway);
+  }
 }
 
 /// The merged protections for the path (engine PathGates): 0003, the

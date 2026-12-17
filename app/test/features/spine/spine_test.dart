@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
@@ -17,6 +18,7 @@ import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/features/spine/path_cards.dart';
 import 'package:nouri/features/spine/spine_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
+import 'package:nouri/features/today_log/day_notes_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
 
@@ -365,6 +367,70 @@ void main() {
     expect(gates.weightLossAllowed, isFalse);
     // The family build shows no flagged kind: none may be a path step.
     expect(gates.cutDownAllowed!('sweets'), isFalse);
+  });
+
+  group('the step on Today (flag on)', () {
+    Future<ProviderContainer> pumpOn(WidgetTester tester, UserDataRepository store) async {
+      tester.view
+        ..physicalSize = const Size(390, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: store),
+            spineScreensProvider.overrideWithValue(true),
+          ],
+          child: const NouriApp(initialLocation: Routes.today),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+    }
+
+    test('a plan written with no step starts the person\'s own if-then step; with a step it is that step\'s plan', () {
+      final container = ProviderContainer(overrides: testOverrides(store: setUpStore()));
+      addTearDown(container.dispose);
+      final notifier = container.read(pathwayProvider.notifier);
+      notifier.planWritten(cue: 'sit down for lunch', action: 'have a piece of fruit');
+      final path = container.read(pathwayProvider);
+      expect(path.active!.step.id, ifThenId);
+      expect(path.active!.cue, 'sit down for lunch');
+      notifier.planWritten(cue: 'get home', action: 'drink water');
+      expect(container.read(pathwayProvider).active!.step.id, ifThenId);
+      expect(container.read(pathwayProvider).active!.action, 'drink water');
+    });
+
+    testWidgets('the step card replaces the habit card; a tick is saved; "Make it easier" makes it smaller', (
+      tester,
+    ) async {
+      final store = setUpStore();
+      final container = await pumpOn(tester, store);
+      const fruit = StepCandidate(
+        id: 'habit:fruitDaily',
+        source: StepSource.habit,
+        kind: 'fruitDaily',
+        direction: StepDirection.add,
+        impact: .7,
+        ease: .9,
+        targetDays: 3,
+      );
+      final outcome = container
+          .read(pathwayProvider)
+          .start(fruit, gates: container.read(pathGatesProvider), today: _today);
+      container.read(pathwayProvider.notifier).set((outcome as Started).pathway);
+      await tester.pumpAndSettle();
+      expect(find.byType(ActiveStepCard), findsOneWidget);
+      expect(find.text('On 3 days this week'), findsOneWidget);
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      expect(container.read(dayNotesProvider).on(_today).habit, HabitTick.yes);
+      await tester.tap(find.text('Make it easier'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it a bit smaller'));
+      await tester.pumpAndSettle();
+      expect(container.read(pathwayProvider).active!.goal, const ProcessGoal.days(2));
+    });
   });
 
   test('the demo repository is unaffected (sanity: no spine data in demo content)', () {
