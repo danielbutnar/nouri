@@ -195,6 +195,24 @@ List<Helpline> helplinesForFinding(SafetyFinding finding, DateTime today) {
   return helplinesFor({if (crisis) HelplinePurpose.crisis}, today);
 }
 
+/// The typed-words rules (packages/engine/lib/src/safety/red_flag_rules.dart)
+/// that are the 0003 part 2.1 level-2 mental-health row: passing thoughts of
+/// death, self-harm mentioned, rapid weight gain on an antipsychotic. The
+/// same row as [crisisLineTriggers], so the same crisis line (review
+/// 2026-12-17: the typed chat's level-2 notice showed only 112). Signs of a
+/// high (`L2.mania`) is its own row and stays 112 only.
+const crisisLineRedFlagRules = {'L2.suicidalThoughts', 'L2.selfHarm', 'L2.antipsychoticWeight'};
+
+/// The lines shown with a typed-words red flag [ruleId] at [level] (1, 2
+/// or 3). Level 3 is the hard stop, 112 only (0003 part 2). A level-2 rule
+/// of the part 2.1 mental-health row adds the crisis line. Anything else:
+/// 112.
+List<Helpline> helplinesForRedFlag(String? ruleId, int level, DateTime today) {
+  if (level >= 3) return [emergency112];
+  final crisis = level == 2 && crisisLineRedFlagRules.contains(ruleId);
+  return helplinesFor({if (crisis) HelplinePurpose.crisis}, today);
+}
+
 /// The words shown for one line, English and Romanian. Every line other
 /// than 112 says "check hours" and ends with 112. Names no condition.
 ({String en, String ro}) helplineWords(Helpline line) {

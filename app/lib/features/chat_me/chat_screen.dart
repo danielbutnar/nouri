@@ -395,8 +395,9 @@ String _count(int n) =>
     const ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].elementAtOrNull(n) ??
     '$n';
 
-/// A fixed, quiet line under the header (audit C2; 0003 part 2.2: only
-/// 112 until the helplines are checked). Always there, one tap to call.
+/// A fixed, quiet line under the header (audit C2; 0003 part 2.2: 112 is
+/// always first; the verified crisis line shows on level-2 mental-health
+/// notices, not here). Always there, one tap to call.
 class _HelpLine extends ConsumerWidget {
   const _HelpLine();
 

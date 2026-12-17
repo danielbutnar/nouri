@@ -1,10 +1,14 @@
 // The typed chat's turns: the person's messages, Nouri's replies (an "AI"
 // mark on words the helper wrote), proposals to confirm, the engine's tap
 // questions and red-flag notices. Level 3 never shows here: it is the
-// emergency screen (0003 part 2).
+// emergency screen (0003 part 2). A level-2 mental-health notice (0003
+// part 2.1) shows the verified crisis line after 112 (part 2.2;
+// helplines.dart; research/behaviour/conditions/helplines-ro.md).
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/current_date.dart';
 import '../../design/design.dart';
 import '../chat_me/chat_state.dart';
 import '../chat_me/eating_check_in_state.dart';
@@ -274,6 +278,11 @@ class _NoticeCard extends ConsumerWidget {
                 expand: true,
                 onPressed: () => ref.read(dialerProvider)(EmergencyScreen.emergencyCall),
               ),
+            // 112 above, first; then, for the part 2.1 level-2 mental-health
+            // row only, the verified crisis line with its hours (0003 part
+            // 2.2). Never on level 3, which is the emergency screen.
+            for (final line in helplinesForRedFlag(turn.rule, turn.level, ref.watch(currentDateProvider)).skip(1))
+              NouriNote(text: ro ? helplineWords(line).ro : helplineWords(line).en),
             if (checkIn) EatingCheckInActions(lang: turn.lang),
           ],
         ),
