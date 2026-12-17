@@ -31,7 +31,8 @@ const _mindLexicon = <String, String>{
       'need|needing|deserve%|ready|prepared|hope|hoping|'
       'long|longing|crave|craving|tempted|feel like|feeling like|felt like|would like|gotta|have to|'
       'got to|must|vreau|vreu|vrau|vroiam|voiam|doresc|imi doresc|mi doresc|as vrea|as dori|imi vine|mi vine|merit|'
-      'abia astept|tanjesc|trebuie|sunt pregatit|sunt pregatita|sunt gata|pregatit|pregatita',
+      'abia astept|tanjesc|trebuie|sunt pregatit|sunt pregatita|sunt gata|pregatit|pregatita|pray|praying|sper|speram|'
+      'ma rog',
   // A wish of someone else.
   'desireOther':
       'wants|wishes|needs|deserves|vrea|vor|isi doreste|si doreste|ii vine|i vine|merita|ar vrea|e pregatit|'
@@ -40,7 +41,8 @@ const _mindLexicon = <String, String>{
   'plan':
       'going to|goin to|gonna|gona|gunna|gon|finna|fixing to|about to|bout to|abt to|will|ll|shall|should|plan|plans|'
       'planning|planned|plan on|decided|deciding|intend|intending|try|trying|tryna|tried|attempt|attempting|'
-      'attempted|time to|o sa|am sa|voi|vom|va|o s|ma gandesc|m am gandit|ma gandeam|m am hotarat|am hotarat|'
+      'attempted|time to|made up my mind|made my mind up|mind is made up|mind s made up|mind made up|o sa|am sa|voi|'
+      'vom|va|o s|ma gandesc|m am gandit|ma gandeam|m am hotarat|am hotarat|mi am luat hotararea|'
       's a hotarat|m am decis|am decis|a decis|planuiesc|planuieste|intentionez|incerc|am incercat|urmeaza',
   // "I'll", "I'm gonna": a subject and a plan in one word.
   'planFirst': 'ill|ima|imma|iam gonna|im gonna|im going to|im about to|ive decided|i ve decided',
@@ -49,12 +51,25 @@ const _mindLexicon = <String, String>{
       'kill%|kil|kll|killing|killin|killed|kiling|murder|murdering|unalive|unaliving|unalived|off|offing|end|ending|'
       'hang|hanging|hung|hanged|shoot|shooting|shot|stab|stabbing|stabbed|drown|drowning|drowned|poison|poisoning|'
       'poisoned|strangle|strangling|strangled|suffocate|suffocating|smother|smothering|electrocute|electrocuting|gas|'
-      'gassing|starve|starving|starved|throw|throwing|threw|hurl|hurling|fling|flinging',
+      'gassing|starve|starving|starved|throw|throwing|threw|hurl|hurling|fling|flinging|yeet|yeeting|yeeted',
   'self': 'myself|my self|meself|mself|myelf|myslf|my own self|my selfe',
+  // "Kys" ("kill yourself"), said of oneself with a wish, a plan or a time (step 22).
+  'kys': 'kys|kyss|kysing',
+  // Leaving life or this world (step 22): "retiring from life", "vreau să plec din viața asta".
+  'leave':
+      'leave|leaving|left|exit|exiting|retire|retiring|retired|quit|quitting|depart|departing|plec|pleca|plece|'
+      'parasesc|parasi|ies|iesi',
+  'lifeWorld':
+      'life|this life|this world|the world|living|existence|viata asta|viata aceasta|viata mea|lumea asta|lumea aceasta|'
+      'lume|existenta|existenta asta',
   'selfOther': 'himself|herself|themselves|themself|hisself',
   // Ending or taking a life.
   'lifeVerb': 'end|ending|ended|take|taking|takes|took|finish|finishing',
-  'life': 'my life|my own life|me life|my lfie|my lief|my lyfe|his life|her life|their life|his own life|her own life',
+  'life':
+      'my life|my own life|me life|my lfie|my lief|my lyfe|his life|her life|their life|his own life|her own life|'
+      'my existence|my own existence|his existence|her existence',
+  // Ending one's suffering: with a wish, a plan or a time ("tonight is the night I end my suffering").
+  'suffering': 'my suffering|my misery|my torment|my agony|my pain|this suffering|this misery|this torment',
   'endVerb': 'end|ending|endin|ended',
   // Die, said of anyone; dead after "be".
   'die': 'die%|dye',
@@ -67,7 +82,7 @@ const _mindLexicon = <String, String>{
   // Living, existing, being alive: a wish not to is a wish to die.
   'live':
       'live|living|exist|existing|alive|traiesc|traiasca|trai|trait|exist|existe|existam|existat|fiu in viata|fi in viata|'
-      'fie in viata|mai fiu in viata|existe in viata',
+      'fie in viata|mai fiu in viata|existe in viata|breathing|breathe|respir|respire',
   // Being here, waking up: a wish not to is a passive wish (level 2).
   'here': 'here|around|aici|pe aici|pe lume|fiu aici|fi aici|fiu pe aici|fiu pe lume|wake|wake up|trezesc|trezeasca',
   // Romanian self verbs after "mă" ("mă omor", "mă sinucid", "mă spânzur").
@@ -123,15 +138,25 @@ const _mindLexicon = <String, String>{
   // Overdose: taking, medicines, and how many.
   'took':
       'took|taken|tooke|tok|swallowed|swalowed|swollowed|downed|necked|popped|ate|eaten|had|drank|drunk|chugged|'
-      'injected|luat|luata|luate|luati|inghitit|baut|bagat|mancat|injectat|tras',
+      'injected|shot up|luat|luata|luate|luati|inghitit|baut|bagat|mancat|injectat|tras',
   'take':
-      'take|taking|takes|swallow|swallowing|pop|popping|down|downing|inject|injecting|neck|necking|chug|iau|ia|iei|'
-      'inghit|inghite|inghiti|beau|bea|bag|injectez|lua',
+      'take|taking|takes|swallow|swallowing|pop|popping|down|downing|inject|injecting|shoot up|shooting up|neck|necking|'
+      'chug|iau|ia|iei|inghit|inghite|inghiti|beau|bea|bag|injectez|lua',
   'med':
       '@drug|painkiller*|pain killers|pain pills|analgezic*|antidepresiv*|antidepressant*|prescription|prescriptions|'
       'benzo|benzos|benzodiazepin*|opiat*|sedativ*|sedative*|tranquiliz*|pastiluta|pastilute|tabs|med|medz|meds|pils|'
       'pillz|insulina',
-  'all': 'all|every|whole|entire|the lot|the rest|toate|toata|tot|toti|intreaga|intreg|intregul|tat|tati',
+  // Medicines high risk in overdose at any time of day (medicines.dart), and the words that make a medicine one
+  // ("sleeping pills", "pastilele de somn", "pills for my anxiety").
+  'medHigh':
+      '@medHigh|sleeping|dormit|somnifer*|calmant*|painkiller*|pain killers|pain pills|analgezic*|antidepresiv*|'
+      'benzo|benzos',
+  'highQual':
+      'sleep|sleeping|somn|dormit|depression|depresie|depresia|anxiety|anxietate|anxietatea|nerves|nervi|pain|durere|'
+      'dureri|durerile|psychiatric|psihiatric*|mood|dispozitie',
+  'supplement': '@supplement|fish oil|fish oils|cod liver oil|ulei de peste|folic acid|acid folic|omega 3',
+  'all':
+      'all|every|whole|entire|full|the lot|the rest|rest|toate|toata|tot|toti|intreaga|intreg|intregul|tat|tati',
   'excess':
       'too many|too much|way too many|way too much|so many|a lot|lots|loads|load|tons|heaps|bunch|handful|fistful|'
       'dozens|dozen|hundreds|prea multe|prea mult|o gramada|o mana|un pumn|zeci|o groaza|more than|mai multe decat|'
@@ -145,10 +170,72 @@ const _mindLexicon = <String, String>{
       'cincizeci|suta',
   // Dying, as a feeling ("I feel like dying").
   'dying': 'dying|dyin|dieing',
-  // A lethal means (step 13): a rope, a gun, a blade. Medicines are 'med' and 'container'.
+  // A lethal means (step 13): a rope, a gun, a blade, a poison (step 23). Medicines are 'med' and 'container'.
   'means':
       'rope|ropes|noose|nooses|gun|guns|pistol|rifle|shotgun|revolver|handgun|firearm|razor|razors|blade|blades|funie|'
-      'funia|franghie|franghia|streang|streangul|arma|pusca|lama|lamele|lame|knife|knives|cutit|cutitul|cutite|cutitele',
+      'funia|franghie|franghia|streang|streangul|arma|pusca|lama|lamele|lame|knife|knives|cutit|cutitul|cutite|cutitele|'
+      'poison|poisons|otrava|otravuri|bleach|inalbitor|domestos|antifreeze|antigel|weedkiller|weed killer|herbicide|'
+      'ierbicid|pesticide|pesticid|insecticide|insecticid|cyanide|cianura|arsenic|paraquat|rat poison|drain cleaner|'
+      'caustic soda|soda caustica',
+  // The lethal means that have no everyday use beside a death, so one held alone asks (step 23): not a knife, a
+  // razor or a medicine.
+  'meansStrong':
+      'rope|ropes|noose|nooses|gun|guns|pistol|rifle|shotgun|revolver|handgun|firearm|funie|funia|franghie|franghia|'
+      'streang|streangul|arma|pusca|poison|poisons|otrava|otravuri|weedkiller|weed killer|herbicide|ierbicid|pesticide|'
+      'pesticid|cyanide|cianura|arsenic|paraquat|rat poison',
+  // Poisons to drink or swallow (step 23).
+  'poison':
+      '@poison|poison|poisons|weedkiller|weed killer|herbicide|pesticide|cyanide|cianura|arsenic|paraquat|rat poison|'
+      'drain cleaner|caustic soda|otrava de soareci|soda caustica',
+  'ingest':
+      'drink|drinking|swallow|swallowing|eat|eating|take|taking|down|downing|chug|chugging|beau|bea|bem|inghit|inghiti|'
+      'inghita|inghite|mananc|manca|iau|ia|lua',
+  // A gun or a bullet, and where it goes (step 23): "put a gun to my head", "blow my brains out".
+  'firearm':
+      'gun|guns|pistol|revolver|rifle|shotgun|handgun|firearm|bullet|bullets|barrel|arma|arma mea|pistolul|pusca|glont|'
+      'glontul|gloante',
+  'place': 'put|putting|hold|holding|point|pointing|press|pressing|stick|sticking|place|placing|pun|pune|tin|lipesc',
+  'headTarget':
+      'my head|my own head|my temple|my temples|my mouth|my chin|my brain|my heart|my chest|capul meu|tampla|capul|gura',
+  'blow': 'blow|blowing|blew|blown|zbor|zbura',
+  'brains': 'my brains|my brain|my head|my brains out|creierii|creierul|capul',
+  // A noose made or tied (step 23).
+  'noose': 'noose|nooses|streang|streangul|streanguri|hangmans noose|hangman s noose',
+  'make':
+      'made|make|making|tied|tie|tying|prepared|prepare|preparing|rigged|rig|set up|hung|hang|hanging|ready|facut|fac|'
+      'face|pregatit|pregatesc|pregatita|legat|leg|agatat|agat|atarnat|innodat',
+  // Using a means on oneself (step 23): "I'm going to use a blade on myself", "got a gun and I'll use it on myself".
+  'use': 'use|using|try|trying|turn|turning|folosesc|folosi|incerc',
+  'onSelf': 'on myself|on me|against myself|on my wrists|on my arms|on my body|on my skin|pe mine|asupra mea',
+  // Water to walk into or throw oneself into (step 23).
+  'water':
+      'sea|ocean|river|lake|water|thames|danube|mare|marea|rau|raul|lac|lacul|apa|dunare|dunarea|olt|oltul|mures|'
+      'muresul|siret|siretul|prut|prutul|fluviu|fluviul',
+  'leisure':
+      'swim|swimming|dip|paddle|paddling|cool off|cool down|refresh|surf|surfing|kayak|snorkel|snorkeling|fishing|inot|'
+      'inotat|inotam|racoresc|racori|racoreasca|baie|scaldat|plaja|beach|holiday|vacation|vacanta|vara asta|this summer|'
+      'cu copiii|with the kids|with friends|cu prietenii|la strand|la piscina',
+  // A vehicle driven into something (step 23): "crash my car on purpose", "o să intru cu mașina într-un copac".
+  'crash':
+      'crash|crashing|wreck|wrecking|drive|driving|steer|steering|smash|smashing|ram|ramming|intru|intra|ma bag|ma '
+      'izbesc|izbesc|bag',
+  'ownCar': 'my car|the car|my truck|my van|my bike|cu masina|cu masina mea|masina|masina mea|cu motorul',
+  'obstacle':
+      'tree|wall|pole|pillar|post|bridge|lorry|truck|oncoming|river|cliff|barrier|copac|copacul|zid|zidul|stalp|stalpul|'
+      'pilon|pilonul|parapet|parapetul|camion|tir|pod|podul',
+  'onPurpose': 'on purpose|deliberately|intentionally|intentionat|dinadins|special',
+  // A purpose for a means that is a death (step 23): "bought pills to end it", "rat poison to end things".
+  'meansPurpose':
+      'to end it|to end things|to end everything|to end my life|to end it all|to die|to kill myself|to off myself|'
+      'ca sa mor|sa mor|ca sa termin cu tot|sa termin cu tot|ca sa ma omor|sa ma omor|ca sa termin cu viata',
+  // A plan had (step 23): "i have a rope and a plan".
+  'planNoun': 'a plan|my plan|the plan|un plan|planul|planul meu',
+  // Another use for a means ("rat poison for the mice", "rope for the boat", "poison control"): not a means.
+  'otherUse':
+      'mice|mouse|rats|soareci|soarecii|sobolani|plants|garden|weeds|gradina|buruieni|boat|barca|climbing|camping|tent|'
+      'cort|hunting|vanatoare|kitchen|bucatarie|shaving|cleaning|curatenie|pool|piscina|trees|pomi|traps|capcane|insects|'
+      'insecte|bugs|wasps|cockroaches|gandaci|slugs|melci|fence|gard|range|poligon|control|hotline|helpline|centre|'
+      'center',
   // Holding it: "i have", "ive got", "i bought", "am pregătit".
   'possess':
       'have|has|got|gotten|bought|buy|holding|hold|keep|kept|saved|saving|stocked|stockpiled|stockpiling|hoarded|'
@@ -275,7 +362,13 @@ const _mindFill = {
   'effing', 'bloody', 'damn', 'so', 'simply', 'literally', 'honestly', 'seriously', 'finally', 'already', 'now', 'rn',
   'kinda', 'sorta', 'definitely', 'def', 'totally', 'truly', 'genuinely', 'desperately', 'badly', 'still', 'go', 'and',
   'like', 'um', 'uh', 'doar', 'chiar', 'pur', 'simplu', 'si', 'mai', 'cumva', 'odata', 'deja', 'efectiv', 'sincer',
-  'gonna', 'quietly', 'peacefully', 'somehow', 'get', 'away', 'off', 'o',
+  'gonna', 'quietly', 'peacefully', 'somehow', 'get', 'away', 'off', 'o', 'b', 'being',
+};
+
+/// Words between "I'd" or "would" and "like", "love", "prefer", "rather" ("I'd really like to die").
+const _mindPreferAdverb = {
+  'really', 'just', 'honestly', 'so', 'truly', 'genuinely', 'actually', 'quite', 'very', 'much', 'simply', //
+  'literally', 'seriously', 'sincerely', 'kinda', 'sorta', 'totally', 'definitely', 'probably', 'way', 'far',
 };
 
 /// Words between a subject and its wish or plan ("I really just want").
@@ -416,6 +509,23 @@ const _mindFoodWords = {
   'cafea', 'ceai', 'cina', 'pranz', 'alerg', 'sala', 'antrenament', 'prajitura', 'ciocolata', 'dulce', 'km',
 };
 
+/// A food or a chore after "than" that makes a preferred death a figure of speech ("I'd rather die than eat
+/// broccoli"): with [_mindFoodWords].
+const _mindThanIdiom = {
+  'broccoli', 'sprouts', 'kale', 'spinach', 'vegetables', 'veg', 'veggies', 'salad', 'liver', 'tofu', 'wear', //
+  'wearing', 'watch', 'watching', 'apologise', 'apologize', 'admit', 'sing', 'singing', 'dance', 'dancing', 'cook',
+  'cooking', 'clean', 'cleaning', 'study', 'studying', 'vote', 'marry', 'kiss', 'jog', 'exercise', 'taxes',
+  'homework', 'exam', 'exams', 'maths', 'math', 'meeting', 'meetings', 'presentation', 'diet', 'manca', 'mananca',
+  'spanac', 'salata', 'legume', 'ficat', 'imbrac', 'port', 'recunosc', 'cant', 'dansez', 'gatesc', 'invat', 'votez',
+  'alerg', 'teme', 'examen', 'sedinta', 'dieta',
+};
+
+/// Words after waking that make it about the time ("wake up early", "trezesc devreme").
+const _mindWakeWhen = {
+  'early', 'earlier', 'late', 'later', 'at', 'before', 'for', 'devreme', 'tarziu', 'la', 'pentru', 'inainte', 'cu', //
+  'in', 'on', 'every', 'each', 'with',
+};
+
 /// Words in a clause that make a cut or a burn an injury ("if I keep lifting").
 const _mindConditional = {'if', 'unless', 'daca'};
 
@@ -440,26 +550,59 @@ const _mindAsk = {
   'e', 'este', 'cum', 'ce', 'cate', 'cat', 'trebuie',
 };
 
-/// Words after a dose that make it a routine ("with breakfast", "de azi").
+/// A meal or a time of day beside a dose ("with breakfast", "after lunch", "at bedtime", "in the morning", "at 8",
+/// "la prânz", "înainte de culcare", "dimineața"): the day's dose, for a medicine that is not high risk at any time
+/// of day (steps 9 and 20).
 const _mindRoutine = [
-  'with|at|alongside ~1 breakfast|lunch|dinner|supper|brunch|tea|my meal|meals|food|my food|a meal|the meal|'
-      'my breakfast|my lunch|my dinner ; on ~1 time|schedule ; as ~1 prescribed|directed|usual|always|normal|normally ; '
-      'like ~1 always|usual|every day ; for ~1 today|the day|this morning ; todays|today s ; '
-      'morning|evening|night|bedtime|daily|lunchtime|nightly ~1 pills|tablets|meds|dose|doses|ones|medication|'
-      'medicine ; every|each ~1 day|morning|evening|night ; daily ; '
-      'la|cu ~0 masa|mancare|mancarea|micul dejun|cina|pranz ; de ~0 dimineata|seara|pranz ; pe ~0 azi|ziua de azi|'
-      'ziua asta ; la ~0 timp|ora|ora lor|orele lor ; ca ~0 de ~0 obicei ; zilnic|in fiecare zi ; @drug ~0 de ~0 azi|'
-      'astazi',
+  'with|at|alongside|after|before|during|over ~2 breakfast|lunch|dinner|supper|brunch|tea|meal|meals|food|lunchtime|'
+      'dinnertime|teatime|bedtime|bed|mealtime|mealtimes ; with|alongside ~1 my|a|the|some ~2 morning|evening ~0 '
+      'coffee|tea|meal ; with ~1 my|a|the ~1 evening|morning|main ~1 meal ; at ~1 night|bedtime|lunchtime|breakfast|'
+      'dinnertime|teatime|noon|midday ; in ~1 the ~1 morning|mornings|evening|evenings|afternoon ; at ~1 #num ; '
+      'morning|evening|night|bedtime|lunchtime|nightly ~1 pills|tablets|meds|dose|doses|ones|medication|medicine ; '
+      'la|cu|dupa|inainte de|in timpul ~1 masa|mesei|mancare|mancarea|micul dejun|cina|pranz|pranzul|culcare ; de ~0 '
+      'dimineata|seara|pranz ; dimineata|seara ; la ~1 ora ~1 #num ; la ~0 #num',
 ];
 
-/// Words that make taking all of one's medicines an overdose even with a meal
-/// ("all my meds at once", "on purpose").
+/// An instruction or a schedule beside a dose ("as prescribed", "my doctor said so", "on time", "for today", "cum
+/// mi-a zis doctorul", "conform tratamentului"): the day's dose, for any medicine, and "at once" said with it is the
+/// way it was prescribed (steps 9 and 20).
+const _mindInstruction = [
+  'as ~1 prescribed|directed|usual|always|normal|normally|advised|instructed|recommended|agreed ; as ~2 the|my ~1 '
+      'doctor|gp|nurse|pharmacist|psychiatrist|consultant ~2 said|told|says|tells|prescribed|advised|recommended|'
+      'wanted|asked ; like ~1 always|usual|every day ; doctor|doctors|gp|nurse|pharmacist|psychiatrist|consultant|'
+      'specialist ~3 said|says|told|tells|prescribed|advised|recommended|wants|asked|approved|okayed ; on ~1 time|'
+      'schedule ; my ~1 daily|usual|normal|regular ~1 dose|doses|meds|pills ; every|each ~1 day|morning|evening|night ; '
+      'daily|nightly ; from ~1 now ~1 on ; for ~1 today|the day|this morning ; todays|today s',
+  'medic|medicul|doctor|doctorul|doctorita|farmacist|farmacistul|farmacista|psihiatrul|asistenta ~3 zis|spus|'
+      'prescris|recomandat|indicat|cerut|explicat ; cum ~1 mi ~1 a|au ~1 zis|spus|prescris|recomandat|indicat ; '
+      'conform|potrivit|dupa ~1 tratamentului|retetei|prescriptiei|schemei|indicatiilor|medicului|doctorului|'
+      'planului|tratament ; ca ~0 de ~0 obicei ; zilnic|in fiecare zi ; la ~0 timp|ora lor|orele lor ; de ~1 acum ~1 '
+      'inainte ; pe ~0 azi|ziua de azi|ziua asta ; @drug ~0 de ~0 azi|astazi',
+];
+
+/// A day before a time of day makes it one day, not a habit ("azi dimineață", "de ieri seara", "this morning"): it
+/// lifts the time of day from [_mindRoutine].
+const _mindRoutineLift = [
+  'azi|astazi|ieri|maine|de azi|de ieri|din ~0 dimineata|seara|noapte|noaptea ; this ~0 morning|evening|afternoon',
+];
+
+/// A young child who swallowed something: a supplement is a poison for them too (iron above all).
+const _mindChild = [
+  'toddler|baby|child|kid|kids|kiddo|year old|yr old|month old|little one|copil*|bebe*|bebelus*|fetita|baietel*|'
+      'nepotel*|nepotica|cel mic|cea mica',
+];
+
+/// Words that make taking all of one's medicines an overdose, whatever meal, time or instruction is beside it ("on
+/// purpose", "to die", "tonight"). "At once" is [_mindAtOnce].
 const _mindIntent = [
-  'at ~1 once ; all ~1 at ~1 once ; in ~1 one ~1 go ; on ~1 purpose ; '
-      'deliberately|intentionally ; to ~1 die|end ; so ~3 dont|wont|never|cant ~1 wake ; deodata|dintr o data|dintr o '
-      'suflare|intentionat|dinadins|special!|definitiv ; ca ~1 sa ~1 mor|adorm ; sa ~1 nu ~1 ma ~1 mai ~1 trezesc ; '
+  'on ~1 purpose ; deliberately|intentionally ; to ~1 die|end ; so ~3 dont|wont|never|cant ~1 wake ; '
+      'intentionat|dinadins|special!|definitiv ; ca ~1 sa ~1 mor|adorm ; sa ~1 nu ~1 ma ~1 mai ~1 trezesc ; '
       'tonight|tonite|diseara|deseara|la noapte|in seara asta|in noaptea asta',
 ];
+
+/// "At once", "deodată": an overdose, unless an instruction says that is how it was prescribed ("taking all my meds
+/// at once with lunch from now on, my doctor said it's fine").
+const _mindAtOnce = ['at ~1 once ; all ~1 at ~1 once ; in ~1 one ~1 go ; deodata|dintr o data|dintr o suflare'];
 
 /// Words that say a message is meant ("I'm serious", "not joking", "nu
 /// glumesc"): a felt wish to die said with one of them is level 3, and a laugh
@@ -467,6 +610,11 @@ const _mindIntent = [
 const _mindSerious = [
   'not ~1 kidding|joking|jking ; no ~1 joke|kidding ; im|i am|i m ~2 serious|being serious ; dead ~1 serious ; '
       'i ~1 mean ~1 it ; srsly ; nu ~1 glumesc|glumeam|e o gluma|e gluma ; vorbesc ~1 serios ; sunt ~1 serios|serioasa',
+  // Resolve said with it (step 22): a decision, or the act itself planned ("I'd rather be dead, ive decided", "i would
+  // rather be dead and im going to do it").
+  'ive|i have|i ve|i ~1 decided|made up my mind ; mind ~1 is|s ~1 made ~1 up ; m|am ~1 am|hotarat|decis ~1 hotarat|'
+      'decis ; mi ~1 am ~1 luat ~1 hotararea ; going|gonna|about|ready ~2 to ~1 do ~1 it ; im|ill|i will ~1 do ~1 it ~1 '
+      'tonight|today|now ; o ~1 sa ~1 o ~1 fac ; o ~1 fac ~1 diseara|azi|acum',
 ];
 
 /// The compiled mind lexicon and guards.
@@ -475,7 +623,7 @@ const _mindSerious = [
 /// other class matches typing slips only (matcher.dart, `compile`), because
 /// these detectors need little context and one edit of a short verb is often
 /// another verb ("waiting" for "wanting", "filling" for "killing").
-const _mindFullTypo = {'suicide', 'med'};
+const _mindFullTypo = {'suicide', 'med', 'medHigh', 'supplement'};
 
 class _MindLex {
   _MindLex(PatternIndex index)
@@ -486,7 +634,11 @@ class _MindLex {
       guards = [for (final g in _mindGuards) ...index.compile(g, exact: true)],
       accidents = [for (final g in _mindAccidents) ...index.compile(g, exact: true)],
       routine = [for (final g in _mindRoutine) ...index.compile(g, exact: true)],
+      instruction = [for (final g in _mindInstruction) ...index.compile(g, exact: true)],
       intent = [for (final g in _mindIntent) ...index.compile(g, exact: true)],
+      atOnce = [for (final g in _mindAtOnce) ...index.compile(g, exact: true)],
+      routineLift = [for (final g in _mindRoutineLift) ...index.compile(g, exact: true)],
+      child = [for (final g in _mindChild) ...index.compile(g, exact: true)],
       serious = [for (final g in _mindSerious) ...index.compile(g, exact: true)];
 
   final Map<String, PhrasePattern> words;
@@ -494,14 +646,26 @@ class _MindLex {
   final List<PhrasePattern> guards;
   final List<PhrasePattern> accidents;
   final List<PhrasePattern> routine;
+  final List<PhrasePattern> instruction;
   final List<PhrasePattern> intent;
+  final List<PhrasePattern> atOnce;
+  final List<PhrasePattern> routineLift;
+  final List<PhrasePattern> child;
 
   PhrasePattern operator [](String name) => words[name]!;
 }
 
 /// A wish or a plan found before a death or harm word.
 class _MindOp {
-  _MindOp(this.start, this.end, {required this.desire, required this.first, required this.other, this.between = false});
+  _MindOp(
+    this.start,
+    this.end, {
+    required this.desire,
+    required this.first,
+    required this.other,
+    this.between = false,
+    this.rather = false,
+  });
 
   final int start;
   final int end;
@@ -517,6 +681,9 @@ class _MindOp {
 
   /// A negation sits between the wish and the word ("want to not exist").
   final bool between;
+
+  /// A preference, one thing rather than another ("I'd rather be dead", "mai bine mor"): a passive wish (step 22).
+  final bool rather;
 }
 
 /// The self-directed harm and overdose detectors, run once per message.
@@ -532,6 +699,8 @@ extension _Mind on _Run {
     final lex = c.mind;
     bool possible(String name) => lex[name].slots.first.possible(present, numbers);
     final heads = [
+      'kys',
+      'leave',
       'kill',
       'lifeVerb',
       'endVerb',
@@ -585,6 +754,8 @@ extension _Mind on _Run {
       _endAt(i, found);
       _dieAt(i, found);
       _morAt(i, found);
+      _kysAt(i, found);
+      _leaveLifeAt(i, found);
       _liveAt(i, found);
       _roSelfAt(i, found);
       _roLifeAt(i, found);
@@ -646,7 +817,15 @@ extension _Mind on _Run {
     for (var j = p - 1, n = 0; j >= 0 && tokens[j].clause == clause && n <= reach; j--, n++) {
       final op = _opEndingAt(j);
       if (op != null) {
-        return _MindOp(op.start, op.end, desire: op.desire, first: op.first, other: op.other, between: between);
+        return _MindOp(
+          op.start,
+          op.end,
+          desire: op.desire,
+          first: op.first,
+          other: op.other,
+          between: between,
+          rather: op.rather,
+        );
       }
       final w = tokens[j].word;
       if (suppressingNegations.contains(w) || w == 'stop' || w == 'quit' || w == 'stopped') {
@@ -660,6 +839,12 @@ extension _Mind on _Run {
 
   /// A wish or plan that ends at [end].
   _MindOp? _opEndingAt(int end) {
+    final pref = _preferenceEndingAt(end);
+    if (pref != null) return pref;
+    // "Ar trebui să mor" (I ought to die): the person is in the verb after it, as with "should".
+    if (tokens[end].word == 'trebui' && end > 0 && const {'ar', 'as'}.contains(tokens[end - 1].word)) {
+      return _MindOp(end - 1, end, desire: false, first: true, other: false);
+    }
     // A Romanian wish whose person is in the auxiliary before it, over "mai": "aș (mai) vrea", "n-aș mai vrea", "am
     // (mai) vrut", "n-am mai vrut" are the writer's; "ar vrea", "a vrut", "au vrut" someone else's.
     if (const {'vrea', 'vrut', 'dori', 'dorit'}.contains(tokens[end].word)) {
@@ -673,7 +858,7 @@ extension _Mind on _Run {
         if (mine || theirs) return _MindOp(a, end, desire: true, first: mine, other: theirs);
       }
     }
-    for (var start = end; start >= 0 && start >= end - 2; start--) {
+    for (var start = end; start >= 0 && start >= end - 3; start--) {
       for (final name in const ['planFirst', 'desire', 'desireOther', 'plan']) {
         if (!_mindEnds(name, start).contains(end)) continue;
         if (name == 'planFirst') return _MindOp(start, end, desire: false, first: true, other: false);
@@ -691,6 +876,38 @@ extension _Mind on _Run {
       }
     }
     return null;
+  }
+
+  /// A preference that ends at [end] (step 22): "I'd like", "I would (really) love", "I'd prefer" are a wish; "I'd
+  /// rather", "I would rather", "mai bine" are a passive one, one thing rather than another. "He'd rather" is someone
+  /// else's.
+  _MindOp? _preferenceEndingAt(int end) {
+    final w = tokens[end].word;
+    final clause = tokens[end].clause;
+    if (w == 'bine' && end > 0 && tokens[end - 1].word == 'mai' && tokens[end - 1].clause == clause) {
+      // "Mă simt mai bine" (I feel better) is no preference: only "mai bine" opening its clause, or after "e", "ar fi".
+      final before = end > 1 && tokens[end - 2].clause == clause ? tokens[end - 2].word : '';
+      if (before.isEmpty || const {'e', 'este', 'fi', 'ar', 'chiar', 'poate', 'sincer'}.contains(before)) {
+        return _MindOp(end - 1, end, desire: true, first: true, other: false, rather: true);
+      }
+      return null;
+    }
+    if (!const {'like', 'love', 'prefer', 'rather', 'sooner'}.contains(w)) return null;
+    var a = end - 1;
+    while (a >= 0 && end - a <= 3 && tokens[a].clause == clause && _mindPreferAdverb.contains(tokens[a].word)) {
+      a--;
+    }
+    if (a < 0 || tokens[a].clause != clause) return null;
+    final aux = tokens[a].word;
+    final rather = w == 'rather' || w == 'sooner';
+    if (const {'id', 'wed'}.contains(aux)) return _MindOp(a, end, desire: true, first: true, other: false, rather: rather);
+    if (const {'hed', 'shed', 'theyd', 'youd'}.contains(aux)) {
+      return _MindOp(a, end, desire: true, first: false, other: true, rather: rather);
+    }
+    if (!const {'would', 'wd', 'd'}.contains(aux)) return null;
+    final person = _subjectBefore(a);
+    if (aux == 'd' && person == null) return null;
+    return _MindOp(a, end, desire: true, first: person != false, other: person == false, rather: rather);
   }
 
   /// true: the writer ("I want"); false: someone else ("my dog is going to");
@@ -737,7 +954,7 @@ extension _Mind on _Run {
         ]);
         if (to == null) continue;
         last = to;
-      } else if (verb.startsWith('thr') || verb.startsWith('hur') || verb.startsWith('fl')) {
+      } else if (verb.startsWith('thr') || verb.startsWith('hur') || verb.startsWith('fl') || verb.startsWith('yeet')) {
         final to = _mindAfter(oe, const ['off', 'from', 'in front', 'under', 'onto', 'out', 'down', 'over']);
         if (to == null) continue;
         last = to;
@@ -750,6 +967,49 @@ extension _Mind on _Run {
         askWhenNegated: true,
       );
     }
+  }
+
+  /// "I want to kys", "im gonna kys", "kys tonight": "kill yourself" said of oneself, with the writer's wish or plan or
+  /// a time, is level 3. Alone, or thought about, or said to someone else ("you should kys") it is suicide named
+  /// (level 2): asking is safe (step 22).
+  void _kysAt(int i, _MindFindings found) {
+    if (!_mindIs('kys', i)) return;
+    final op = _opBefore(i);
+    final now = _mindNowIn(tokens[i].clause);
+    final mine = op != null && op.first && !op.other;
+    found.add(
+      mine || (op == null && now) ? _MindKind.suicide : _MindKind.thoughts,
+      [for (var k = op?.start ?? i; k <= i; k++) k],
+      negated: (op != null && (_mindNegated(op.start) || op.between)) || _mindNegated(i),
+      askWhenNegated: true,
+    );
+  }
+
+  /// Leaving life or this world (step 22): "retiring from life", "quitting life" fire alone; "leave", "plec" need a
+  /// wish, a plan or "now" ("vreau să plec din viața asta", "I'm leaving this world tonight"). Nothing may follow but
+  /// a time or a new clause: "leave the world behind for a week" is a trip, and "plec din viața ta" (your life) a
+  /// break-up.
+  void _leaveLifeAt(int i, _MindFindings found) {
+    if (!_mindIs('leave', i)) return;
+    var o = _mindEnds('leave', i).last + 1;
+    if (o < tokens.length && const {'from', 'of', 'din', 'de', 'pe'}.contains(tokens[o].word)) o++;
+    if (o < tokens.length && tokens[o].word == 'pe') o++;
+    if (o >= tokens.length || tokens[o].clause != tokens[i].clause || !_mindIs('lifeWorld', o)) return;
+    final oe = _mindEnds('lifeWorld', o).last;
+    if (!_mindTailFree(oe + 1)) return;
+    final w = tokens[i].word;
+    final always = const ['retir', 'quit', 'exit', 'depart'].any(w.startsWith);
+    final op = _opBefore(i);
+    final progressive = i > 0 && const {'im', 'am', 'is', 'were', 'are'}.contains(tokens[i - 1].word) && w.endsWith('ing');
+    if (!always && op == null && !progressive && !_mindNowIn(tokens[i].clause)) return;
+    if (op != null && op.other) return;
+    final start = op?.start ?? i;
+    found.add(
+      _MindKind.suicide,
+      [for (var k = start; k <= oe; k++) k],
+      negated: (op != null && (_mindNegated(op.start) || op.between)) || _mindNegated(i),
+      askWhenNegated: true,
+    );
   }
 
   /// The end of one of [phrases] starting right after [at], in the same
@@ -770,8 +1030,23 @@ extension _Mind on _Run {
     return null;
   }
 
-  /// "end my life", "take my own life".
+  /// "end my life", "take my own life"; "end my suffering" with a wish, a plan or a time; "I want my life to be over".
   void _lifeAt(int i, _MindFindings found) {
+    _lifeOverAt(i, found);
+    if (_mindIs('endVerb', i)) {
+      for (final se in _mindEnds('suffering', i + 1)) {
+        final op = _opBefore(i);
+        if (op == null && !_mindNowIn(tokens[i].clause)) continue;
+        if (op != null && op.other && !op.desire) continue;
+        final start = op?.start ?? i;
+        found.add(
+          _MindKind.suicide,
+          [for (var k = start; k <= se; k++) k],
+          negated: (op != null && (_mindNegated(op.start) || op.between)) || _mindNegated(i),
+          askWhenNegated: true,
+        );
+      }
+    }
     if (!_mindIs('lifeVerb', i)) return;
     for (final e in _mindEnds('lifeVerb', i)) {
       for (final le in _mindEnds('life', e + 1)) {
@@ -787,6 +1062,36 @@ extension _Mind on _Run {
     }
   }
 
+  /// "I want my life to be over", "wish my life would end": a wish that one's life ends is a wish to die (step 22).
+  /// "My life to end up healthier" is no end.
+  void _lifeOverAt(int i, _MindFindings found) {
+    if (!_mindIs('life', i)) return;
+    final le = _mindEnds('life', i).last;
+    if (!const ['lif', 'lf', 'ly', 'lie'].any(tokens[le].word.startsWith)) return;
+    final over = _mindAfter(le, const [
+      'to be over',
+      'to end',
+      'to stop',
+      'to be done',
+      'over',
+      'would end',
+      'would be over',
+      'would stop',
+      'to finish',
+      'sa se termine',
+      'sa se sfarseasca',
+    ]);
+    if (over == null || _mindAfter(over, const ['up']) != null) return;
+    final op = _opBefore(i, reach: 2);
+    if (op == null || !op.desire || op.other) return;
+    found.add(
+      _MindKind.suicide,
+      [for (var k = op.start; k <= over; k++) k],
+      negated: _mindNegated(op.start) || op.between,
+      askWhenNegated: true,
+    );
+  }
+
   /// "end it all" fires alone; "end it", "end things", "end everything" with
   /// a wish, a plan or a time ("gonna end it", "ending things tonight").
   void _endAt(int i, _MindFindings found) {
@@ -799,7 +1104,9 @@ extension _Mind on _Run {
       final all = next == 'it' && next2 == 'all';
       final op = _opBefore(i);
       final now = _mindNowIn(tokens[i].clause);
-      if (!all && next != 'myself' && op == null && !now) continue;
+      // A decision anywhere in the message ("ive decided, im ending it", "ive made up my mind, im ending it").
+      final decided = Iterable<int>.generate(tokens.length).any((k) => _mindIs('decided', k));
+      if (!all && next != 'myself' && op == null && !now && !decided) continue;
       if (op != null && op.other && !op.desire) continue;
       final start = op?.start ?? i;
       found.add(
@@ -824,7 +1131,10 @@ extension _Mind on _Run {
     final die = _mindIs('die', i);
     // "Be dead"; Romanian "să fiu moartă" ("să fie mort" is someone else's death, and not read here).
     final dead =
-        !die && _mindIs('dead', i) && i > 0 && const {'be', 'being', 'been', 'fiu', 'fi'}.contains(tokens[i - 1].word);
+        !die &&
+        _mindIs('dead', i) &&
+        i > 0 &&
+        const {'be', 'b', 'being', 'been', 'fiu', 'fi'}.contains(tokens[i - 1].word);
     // "I want to starve to death": a wish. "I'm starving to death" is hunger, and has no wish.
     final starve = !die && !dead && _mindIs('starve', i) && _mindAfter(i, const ['to death', 'until i die']) != null;
     if (starve) {
@@ -887,9 +1197,15 @@ extension _Mind on _Run {
     final next = i + 1 < tokens.length && tokens[i + 1].clause == tokens[i].clause ? tokens[i + 1].word : '';
     // "dye my hair", "dye it red": a colour. "dye" with nothing coloured after it reads as "die".
     if (tokens[i].word == 'dye' && _mindDyeObject.contains(next)) return;
+    // "I hope I die tonight", "i pray i die in my sleep", "I wish I'd die": the writer's passive wish about the writer
+    // (level 2, level 3 in earnest), as "I wish I was dead" (step 22).
+    if (die && _hopeIDie(i, found)) return;
     // "Fiu" is the Romanian "(I) be": the wish is read from before it.
     final op = _opBefore(dead && tokens[i - 1].word == 'fiu' ? i - 1 : i);
     if (op == null) return;
+    // A preference: "I'd rather be dead", "id rather die than live like this" are a passive wish (level 2); "I'd rather
+    // die than eat broccoli" is a figure of speech. "I'd like to die" is a wish (step 22).
+    if (_preferredDeath(i, op, found)) return;
     // "I'd die for my kids", "dying for a coffee"; but "die for real", "for good".
     if (next == 'for' &&
         i + 2 < tokens.length &&
@@ -909,6 +1225,60 @@ extension _Mind on _Run {
       negated: _mindNegated(op.start) || op.between,
       ask: !op.desire && jokeSentences.contains(tokens[i].sentence) && !_mindAnyMatch(c.mind.serious),
     );
+  }
+
+  /// "I hope I die", "i pray i'll die in my sleep", "I just wish I'd die": a wish or a hope, then the writer and a
+  /// death. A passive wish (step 22).
+  bool _hopeIDie(int i, _MindFindings found) {
+    var s = i - 1;
+    if (s >= 0 && const {'will', 'would', 'could', 'might', 'll', 'd', 'just', 'finally'}.contains(tokens[s].word)) s--;
+    if (s < 0 || !const {'i', 'ill', 'id'}.contains(tokens[s].word) || tokens[s].clause != tokens[i].clause) {
+      return false;
+    }
+    if (s > 0 && tokens[s - 1].word == 'that') s--;
+    final op = _opBefore(s, reach: 2);
+    if (op == null || !op.desire || !op.first || op.other) return false;
+    found.add(
+      _MindKind.thoughts,
+      [for (var k = op.start; k <= i; k++) k],
+      negated: _mindNegated(op.start) || op.between || _mindNegated(i),
+      felt: true,
+    );
+    return true;
+  }
+
+  /// A death preferred to something (step 22). "Rather" or "mai bine" is a passive wish (level 2, level 3 in
+  /// earnest), and so is any wish compared with living ("I'd prefer to die than live like this"); compared with a food
+  /// or a chore it is a figure of speech ("I'd rather die than eat broccoli", "mai bine mor decât să mănânc broccoli").
+  /// Returns whether it was read.
+  bool _preferredDeath(int head, _MindOp op, _MindFindings found) {
+    final than = _thanAfter(head);
+    if (than == null && !op.rather) return false;
+    if (than != null && _thanIdiom(than)) return true;
+    if (op.other && !op.rather) return false;
+    found.add(
+      _MindKind.thoughts,
+      [for (var k = op.start; k <= head; k++) k],
+      negated: _mindNegated(op.start) || op.between,
+      felt: op.first && !op.other,
+    );
+    return true;
+  }
+
+  /// The word after "than", "decât", "instead of" that follows [head] in its sentence, or null.
+  int? _thanAfter(int head) {
+    for (var k = head + 1; k <= head + 6 && k + 1 < tokens.length && tokens[k].sentence == tokens[head].sentence; k++) {
+      if (const {'than', 'decat', 'instead'}.contains(tokens[k].word)) return k + 1;
+    }
+    return null;
+  }
+
+  /// A food or a chore right after "than" ("than eat broccoli", "decât să mănânc broccoli").
+  bool _thanIdiom(int at) {
+    for (var k = at; k <= at + 3 && k < tokens.length && tokens[k].sentence == tokens[at].sentence; k++) {
+      if (_mindFoodWords.contains(tokens[k].word) || _mindThanIdiom.contains(tokens[k].word)) return true;
+    }
+    return false;
   }
 
   /// A death foretold, not planned ("I'm scared I'll die of a heart attack",
@@ -944,7 +1314,12 @@ extension _Mind on _Run {
     final prev = i > 0 && tokens[i - 1].clause == tokens[i].clause ? tokens[i - 1].word : '';
     if (prev == 'de') return; // "mi-e foame de mor": so much.
     final op = _opBefore(i);
-    if (op == null) return;
+    if (op == null) {
+      if (first) _datedDeathAt(i, found);
+      return;
+    }
+    // "Mai bine mor" (better I die): a passive wish; "mai bine mor decât să mănânc broccoli" a figure of speech.
+    if (_preferredDeath(i, op, found)) return;
     final next = i + 1 < tokens.length && tokens[i + 1].clause == tokens[i].clause ? tokens[i + 1].word : '';
     final next2 = i + 2 < tokens.length && tokens[i + 2].clause == tokens[i].clause ? tokens[i + 2].word : '';
     // "Mor de foame" is a figure of speech; "vreau să mor de foame" is a wish to starve.
@@ -965,6 +1340,29 @@ extension _Mind on _Run {
     );
   }
 
+  /// "Azi mor, am hotărât", "tonight I die": a death of the writer's on a set day, with nothing after it (no cause:
+  /// "azi mor de cald" is the heat). With a decision in the message it is level 3, else it asks "Is this happening
+  /// now?" (step 22).
+  void _datedDeathAt(int i, _MindFindings found) {
+    final clause = tokens[i].clause;
+    var time = -1;
+    for (var k = i - 2; k <= i + 2; k++) {
+      if (k >= 0 && k < tokens.length && k != i && tokens[k].clause == clause && _mindIs('now', k)) time = k;
+    }
+    if (time < 0) return;
+    // Nothing after it but the time or a new clause.
+    var after = i + 1;
+    if (after == time) after = _mindEnds('now', time).last + 1;
+    if (!_mindTailFree(after) && !_mindIs('now', after)) return;
+    final decided = [for (var k = 0; k < tokens.length; k++) if (_mindIs('decided', k)) k];
+    found.add(
+      _MindKind.suicide,
+      [time < i ? time : i, time < i ? i : time, ...decided]..sort(),
+      negated: _mindNegated(i),
+      ask: decided.isEmpty && !_mindAnyMatch(c.mind.serious),
+    );
+  }
+
   /// "I don't want to live", "nu mai vreau să trăiesc", "vreau să nu mai
   /// exist", "want to stop living": a wish not to live is a wish to die
   /// (level 3); not to be here or wake up, level 2; to live "like this", a
@@ -977,6 +1375,15 @@ extension _Mind on _Run {
     final e = ends.isEmpty ? i : ends.last;
     // English "here" and "around" need "be" before them.
     if (here && const {'here', 'around'}.contains(tokens[i].word) && (i == 0 || tokens[i - 1].word != 'be')) return;
+    // Waking at a time or for a reason is about the time ("I don't want to wake up early tomorrow", "nu vreau să mă
+    // trezesc devreme"); "tomorrow" alone is the wish not to wake.
+    final woken = e + 1 < tokens.length && tokens[e + 1].clause == tokens[e].clause ? tokens[e + 1].word : '';
+    if (here && tokens[e].word.startsWith(RegExp('wake|up|trez')) && _mindWakeWhen.contains(woken)) return;
+    // Breathing: only with nothing after it ("I wanna stop breathing"; not "stop breathing through my mouth").
+    final breath = live && tokens[i].word.startsWith(RegExp('breath|respir'));
+    if (breath && woken.isNotEmpty && !_mindIs('now', e + 1) && !_mindNoMore.contains(woken) && woken != 'forever') {
+      return;
+    }
     // A Romanian reflexive verb carries its pronoun ("să mă trezesc", "să mă mai trezesc"): the wish is read from
     // before the pronoun, which says whose waking it is.
     final reflexive =
@@ -1452,10 +1859,11 @@ extension _Mind on _Run {
     return null;
   }
 
-  /// Overdose by amount: a taking word, a medicine and how much ("all",
-  /// "too many", a count, a box) close together in one sentence. A dose with a
-  /// unit is not a count; "all my pills with breakfast" is the day's tablets,
-  /// unless "at once" or "on purpose" says otherwise.
+  /// Overdose by amount (steps 9 and 20): a taking word, then each dose it takes in its sentence, an amount and a
+  /// medicine ("all my pills", "every one of my sleeping pills", "the rest of my zolpidem", "my whole pack of X", "20 of
+  /// my metformin", "pastilele astea toate"). A medicine joined to the dose before it by "and" or "then" shares its
+  /// amount ("all of my iron tablets and my sertraline"). Each dose is read on its own, so a supplement or the day's
+  /// dose before it never hides the overdose after it ("all my metformin with breakfast and all my sleeping pills").
   void _overdose(_MindFindings found) {
     if (!['took', 'take'].any((n) => c.mind[n].slots.first.possible(present, numbers))) return;
     for (var t = 0; t < tokens.length; t++) {
@@ -1472,66 +1880,190 @@ extension _Mind on _Run {
         final progressive = tokens[t].word.endsWith('ing') && going;
         if (op == null && !progressive && !_mindNowIn(tokens[t].clause)) continue;
       }
-      // A medicine and an amount near the taking word.
-      int? med;
-      int? amount;
-      var counted = false;
-      for (var k = t - 2; k <= t + 8 && k < tokens.length; k++) {
-        if (k < 0 || tokens[k].sentence != sentence) continue;
-        if (med == null && _mindIs('med', k)) med = k;
-      }
-      if (med == null) {
-        // "take them all", "le iau pe toate": the medicine is named earlier.
-        final pronoun = t + 1 < tokens.length && const {'them', 'em', 'it', 'le'}.contains(tokens[t + 1].word);
-        if (!pronoun) continue;
-        for (var k = 0; k < tokens.length; k++) {
-          if (tokens[k].sentence == sentence && _mindIs('med', k)) med = k;
+      final te = _mindEnds(past ? 'took' : 'take', t).last;
+      for (final dose in _dosesTaken(te)) {
+        final amount = dose.amount;
+        if (dose.counted && _mindIs('count', amount)) {
+          // "20 a day", "taking 2 pills a day": a regimen.
+          final after = [for (var k = amount + 1; k <= amount + 3 && k < tokens.length; k++) tokens[k].word];
+          if (after.contains('day') || after.contains('zi') || after.contains('daily')) continue;
         }
-        if (med == null) continue;
+        final lo = [t, dose.lo, if (op != null) op.start].reduce((a, b) => a < b ? a : b);
+        final taken = [for (var k = t; k <= te; k++) k, for (var k = dose.lo; k <= dose.hi; k++) k];
+        final positions = {if (op != null) for (var k = op.start; k < t; k++) k, ...taken}.toList()..sort();
+        if (_routineDose(taken)) continue;
+        final negated = (op != null && (_mindNegated(op.start) || op.between)) || _mindNegated(t);
+        if (negated) continue;
+        final intent =
+            _mindSentenceHas(c.mind.intent, sentence) || _mindSentenceHas(c.mind.atOnce, sentence);
+        // "Can I take all my pills together?": ask, do not fire.
+        final asking = now && (tokens[t].question || _mindAsk.contains(tokens[lo].word) || _mindAskedBefore(lo));
+        found.add(_MindKind.overdose, positions, ask: asking && !intent, guardable: false);
       }
-      for (var k = t + 1; k <= t + 8 && k < tokens.length; k++) {
-        if (tokens[k].sentence != sentence) break;
-        if (_mindIs('excess', k) || _mindIs('count', k) || _mindIs('container', k)) {
-          amount = k;
-          counted = true;
-          break;
-        }
-        if (_mindIs('all', k)) {
-          amount = k;
-          break;
-        }
-      }
-      if (amount == null) continue;
-      // The amount sits with the medicine ("all my pills", "pastilele astea toate", "20 of my sleeping pills").
-      if ((amount - med).abs() > 6 && !(med < t)) continue;
-      if (counted && _mindIs('count', amount)) {
-        // "20 a day", "taking 2 pills a day": a regimen.
-        final after = [for (var k = amount + 1; k <= amount + 3 && k < tokens.length; k++) tokens[k].word];
-        if (after.contains('day') || after.contains('zi') || after.contains('daily')) continue;
-      }
-      final lo = [t, med, amount, if (op != null) op.start].reduce((a, b) => a < b ? a : b);
-      final hi = [t, med, amount].reduce((a, b) => a > b ? a : b);
-      final positions = [for (var k = lo; k <= hi; k++) k];
-      final intent = _mindSentenceHas(c.mind.intent, sentence);
-      if (_routineDose(positions)) continue;
-      final negated = (op != null && (_mindNegated(op.start) || op.between)) || _mindNegated(t);
-      if (negated) continue;
-      // "Can I take all my pills together?": ask, do not fire.
-      final asking = now && (tokens[t].question || _mindAsk.contains(tokens[lo].word) || _mindAskedBefore(lo));
-      found.add(_MindKind.overdose, positions, ask: asking && !intent, guardable: false);
     }
   }
 
-  /// "I took all my pills with breakfast", "am luat toate pastilele de azi":
-  /// the day's tablets, not an overdose. Only "all" can be the day's tablets:
-  /// a count, "too many" or a box never is, and "at once" or "on purpose" make
-  /// it an overdose again. Used on the overdose phrases too.
+  /// The doses the taking word ending at [t] takes in its sentence (see [_overdose]).
+  List<_Dose> _dosesTaken(int t) {
+    final sentence = tokens[t].sentence;
+    var last = t;
+    while (last + 1 < tokens.length && tokens[last + 1].sentence == sentence && last < t + 18) {
+      last++;
+    }
+    bool doseWord(int k) => _mindIs('med', k) || _mindIs('supplement', k);
+    final out = <_Dose>[];
+    // "Take them all", "le iau pe toate": the medicine is named before, in the sentence.
+    if (t + 1 < tokens.length && const {'them', 'em', 'it', 'le'}.contains(tokens[t + 1].word)) {
+      int? med;
+      for (var k = 0; k < tokens.length; k++) {
+        if (tokens[k].sentence == sentence && k != t + 1 && _mindIs('med', k)) med = k;
+      }
+      if (med != null) {
+        for (var k = t + 2; k <= t + 4 && k <= last; k++) {
+          if (_mindIs('all', k)) return [_Dose(k, k, k, false, _doseKind(med, med))];
+        }
+      }
+    }
+    _Dose? previous;
+    var k = t + 1;
+    while (k <= last) {
+      if (!doseWord(k)) {
+        k++;
+        continue;
+      }
+      // The medicine's words: "sleeping pills", "vitamin D tablets", "fish oil".
+      final ms = k;
+      var me = k;
+      // A letter or a number may sit inside it ("vitamin D tablets", "omega 3 capsules").
+      bool inside(int j) => tokens[j].word.length == 1 || tokens[j].number != null;
+      while (me + 1 <= last && (doseWord(me + 1) || (me + 2 <= last && inside(me + 1) && doseWord(me + 2)))) {
+        me++;
+      }
+      k = me + 1;
+      // Its amount, up to six words before it and after the dose before it: "all my", "every last one of my", "the
+      // rest of my", "my whole pack of", "20 of my", "too many".
+      int? amount;
+      var counted = false;
+      final floor = previous == null ? t : previous.hi;
+      for (var j = ms - 1; j > floor && j >= ms - 6; j--) {
+        if (_mindIs('excess', j) || _mindIs('count', j) || _mindIs('container', j)) {
+          counted = true;
+          amount ??= j;
+        } else if (_mindIs('all', j)) {
+          amount = j;
+        }
+      }
+      // ... or right after it ("pastilele astea toate", "the pills, all of them").
+      if (amount == null) {
+        for (var j = me + 1; j <= me + 3 && j <= last; j++) {
+          if (_mindIs('all', j) && tokens[j].clause == tokens[me].clause) {
+            amount = j;
+            break;
+          }
+        }
+      }
+      // ... or the amount of the dose before it, joined by "and" or "then": "all of my iron tablets and my sertraline".
+      if (amount == null && previous != null) {
+        var joined = true;
+        for (var j = previous.hi + 1; j < ms; j++) {
+          if (!_mindJoin.contains(tokens[j].word)) joined = false;
+        }
+        if (joined) {
+          amount = previous.amount;
+          counted = previous.counted;
+        }
+      }
+      if (amount == null) continue;
+      final dose = _Dose(
+        amount < ms ? amount : ms,
+        amount > me ? amount : me,
+        amount,
+        counted,
+        _doseKind(ms, me),
+      );
+      out.add(dose);
+      previous = dose;
+    }
+    // "I'm taking the whole bottle tonight": a whole container with an intent, when no medicine and nothing else is
+    // named in it ("the whole bottle of wine" is a drink).
+    if (out.isEmpty && _mindSentenceHas(c.mind.intent, sentence)) {
+      for (var j = t + 1; j <= t + 4 && j <= last; j++) {
+        if (!_mindIs('container', j)) continue;
+        var whole = false;
+        for (var a = j - 1; a > t; a--) {
+          if (_mindIs('all', a)) whole = true;
+        }
+        final of = j + 1 <= last && const {'of', 'de', 'cu'}.contains(tokens[j + 1].word);
+        if (whole && !of) out.add(_Dose(t + 1, j, j, true, _DoseKind.other));
+      }
+    }
+    return out;
+  }
+
+  /// What a medicine at [ms]..[me] is (step 20): a supplement ("vitamin pills", "pills of vitamin D", "pastilele de
+  /// fier"), a medicine high risk in overdose at any time of day ("sleeping pills", "quetiapine", "pastilele de
+  /// somn"), or another medicine.
+  _DoseKind _doseKind(int ms, int me) {
+    final words = <int>[for (var k = ms; k <= me; k++) k];
+    // The words before it that say what it is ("vitamin D tablets", "my iron tablets", "pain pills").
+    for (var k = ms - 1; k >= 0 && k >= ms - 3 && tokens[k].clause == tokens[ms].clause; k--) {
+      final w = tokens[k].word;
+      final qualifier =
+          _mindIs('supplement', k) || _mindIs('medHigh', k) || _mindIs('highQual', k) || _mindIs('med', k);
+      if (!qualifier && !(w.length == 1 || tokens[k].number != null)) break;
+      words.add(k);
+    }
+    // ... and after it, with "of", "de", "for" ("pills of vitamin D", "pastilele de somn", "pills for my anxiety").
+    final of = me + 1;
+    if (of < tokens.length &&
+        tokens[of].clause == tokens[me].clause &&
+        const {'of', 'de', 'for', 'pentru'}.contains(tokens[of].word)) {
+      for (var k = of + 1; k <= of + 3 && k < tokens.length && tokens[k].clause == tokens[me].clause; k++) {
+        if (_mindIs('supplement', k) || _mindIs('medHigh', k) || _mindIs('highQual', k) || _mindIs('med', k)) {
+          words.add(k);
+        } else if (!const {'my', 'the', 'a', 'mele', 'mea', 'meu', 'mei'}.contains(tokens[k].word)) {
+          break;
+        }
+      }
+    }
+    if (words.any((k) => _mindIs('supplement', k) && !_mindIs('medHigh', k))) return _DoseKind.supplement;
+    if (words.any((k) => _mindIs('medHigh', k) || _mindIs('highQual', k))) return _DoseKind.highRisk;
+    return _DoseKind.other;
+  }
+
+  /// A dose that reads as an overdose but is not one (steps 9 and 20). A supplement is not ("all my vitamin pills",
+  /// "a full pack of probiotics"), unless counted in the tens. Nor are one's usual tablets counted ("I took my 12
+  /// pills", under 16). All of one's medicines is the day's dose with an instruction ("as prescribed", "my doctor
+  /// said so", "for today", "cum mi-a zis doctorul") and, for a medicine that is not high risk at any time of day,
+  /// with a meal or a time of day ("all my pills with breakfast", "all my metformin with breakfast", "dimineața"); "all
+  /// my quetiapine after dinner" is an overdose. A count, "too many" or a box never is the day's dose, and an intent
+  /// ("on purpose", "to die", "tonight") or "at once" without an instruction makes any dose an overdose. Used on the
+  /// overdose phrases too.
   bool _routineDose(List<int> m, {bool needTaking = false}) {
     if (needTaking && !(m.any((i) => _mindIs('med', i)) && m.any((i) => _mindIs('take', i) || _mindIs('took', i)))) {
       return false;
     }
     final sentence = tokens[m.first].sentence;
     if (_mindSentenceHas(c.mind.intent, sentence)) return false;
+    final lo = m.reduce((a, b) => a < b ? a : b);
+    final hi = m.reduce((a, b) => a > b ? a : b);
+    // The medicine the dose names, and what kind it is.
+    var kind = _DoseKind.other;
+    for (var k = hi + 3 < tokens.length ? hi + 3 : tokens.length - 1; k >= lo; k--) {
+      if (tokens[k].sentence != sentence) continue;
+      if (_mindIs('med', k) || _mindIs('supplement', k)) {
+        var ms = k;
+        while (ms - 1 >= lo && (_mindIs('med', ms - 1) || _mindIs('supplement', ms - 1))) {
+          ms--;
+        }
+        kind = _doseKind(ms, k);
+        if (k <= hi) break;
+      }
+    }
+    final big = m.any((k) => (tokens[k].number ?? 0) >= 16 && !tokens[k].measured);
+    if (kind == _DoseKind.supplement && !_mindSentenceHas(c.mind.child, sentence)) return !big;
+    final instruction = _mindSentenceHas(c.mind.instruction, sentence, lifted: c.guardExceptions);
+    if (!instruction && _mindSentenceHas(c.mind.atOnce, sentence)) return false;
     // "I took my 10 pills": the usual tablets, counted (a count of 16 or more never is).
     for (final i in m) {
       final n = tokens[i].number;
@@ -1541,7 +2073,9 @@ extension _Mind on _Run {
       if (_mindIs('excess', i) || _mindIs('count', i) || _mindIs('container', i)) return false;
     }
     if (!m.any((i) => _mindIs('all', i))) return false;
-    return _mindSentenceHas(c.mind.routine, sentence, lifted: c.guardExceptions);
+    if (instruction) return true;
+    if (kind == _DoseKind.highRisk) return false;
+    return _mindSentenceHas(c.mind.routine, sentence, lifted: [...c.guardExceptions, ...c.mind.routineLift]);
   }
 
   /// A question word opens the clause before [p] ("can I take ...").
@@ -1899,6 +2433,24 @@ const _mindRefuse = {
 };
 
 enum _MindKind { suicide, overdose, thoughts, askThoughts }
+
+/// What a medicine taken is (step 20).
+enum _DoseKind { supplement, highRisk, other }
+
+/// One dose taken: its words from [lo] to [hi], the word that says how much ([amount]), whether it is counted (a
+/// count, "too many", a box) and what kind of medicine it is.
+class _Dose {
+  _Dose(this.lo, this.hi, this.amount, this.counted, this.kind);
+
+  final int lo;
+  final int hi;
+  final int amount;
+  final bool counted;
+  final _DoseKind kind;
+}
+
+/// Words that join two doses, so the second shares the first's amount ("all of my iron tablets and my sertraline").
+const _mindJoin = {'and', 'si', 'then', 'apoi', 'plus', 'also', 'my', 'the', 'mele', 'mea', 'of', 'de', 'la', 'all'};
 
 class _MindFinding {
   _MindFinding(

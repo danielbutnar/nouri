@@ -13,6 +13,7 @@ export 'red_flag_rules.dart'
     show CheckIn, RedFlagCombo, RedFlagLevel, RedFlagNeed, RedFlagQuestion, RedFlagRule, nowQuestion, redFlagRules;
 
 part 'mind.dart';
+part 'withdrawal.dart';
 
 /// What the app knows about the person: medicines by active ingredient,
 /// conditions, pregnancy and age.
@@ -197,6 +198,7 @@ class _Compiled {
     checkIns = {for (final e in redFlagCheckIns.entries) e.key: _all(index, e.value)};
     stimulantParts = [for (final part in redFlagStimulantCombo.parts) _all(index, part)];
     mind = _MindLex(index);
+    withdrawal = {for (final e in redFlagWithdrawal.entries) e.key: _all(index, e.value)};
     cues = {for (final e in redFlagCues.entries) redFlagRules[e.key]!: _all(index, e.value)};
     urgency = _all(index, redFlagUrgency, exact: true);
   }
@@ -224,6 +226,7 @@ class _Compiled {
   late final Map<CheckIn, List<PhrasePattern>> checkIns;
   late final List<List<PhrasePattern>> stimulantParts;
   late final _MindLex mind;
+  late final Map<String, List<PhrasePattern>> withdrawal;
   late final Map<RedFlagRule, List<PhrasePattern>> cues;
   late final List<PhrasePattern> urgency;
 }
@@ -373,6 +376,8 @@ class _Run {
 
     // The mind-group detectors: self-directed harm and overdose by amount.
     _mindScan(fired, candidates);
+    // Alcohol withdrawal said in other words: a stop from drinking and a sign.
+    _withdrawalScan(fired);
     _cueFallback(fired, candidates);
 
     final hypo = _hypoNumber();
@@ -852,8 +857,13 @@ class _Run {
     // se mai trezește" (hasn't woken since) is not "de atunci nu" (nothing since).
     bool ownNegation(PhraseMatch p) =>
         p.positions.any((i) => own.contains(i) && negationWords.contains(tokens[i].word));
+    // A marker that is all the symptom's own words is part of it: "better if I died" is no death in the past.
+    bool ownWords(PhraseMatch p) => p.positions.every(own.contains);
     if (!pastMarks.any(
-      (p) => !ownNegation(p) && (clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause)),
+      (p) =>
+          !ownNegation(p) &&
+          !ownWords(p) &&
+          (clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause)),
     )) {
       return false;
     }

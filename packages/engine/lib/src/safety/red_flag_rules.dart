@@ -7,6 +7,8 @@
 /// diacritics); the matcher folds the text the same way.
 library;
 
+import 'medicines.dart';
+
 /// How urgent a message is (0003 part 2). The most urgent level wins.
 enum RedFlagLevel {
   none,
@@ -255,7 +257,11 @@ const redFlagGroups = <String, String>{
       'advil|aspirin*|algocalmin|xanax|alprazolam*|diazepam*|lorazepam*|zolpidem*|medicament*|meds|medicine*|'
       'medication*|insulin*|antidepres*|sleeping|dormit|somnifer*|calmant*|tramadol*|codein*|opioid*|antibiotic*|'
       'zopiclon*|imovane|stilnox|calpol|codamol|cocodamol|morphine|morfina|methadone|metadona|fentanyl|oxycodon*|'
-      'oxycontin|pils|pillz|digoxin*|metotrexat*|methotrexat*|sertralin*',
+      'oxycontin|pils|pillz|digoxin*|metotrexat*|methotrexat*|sertralin*|@medHigh|@medOther',
+  // Medicines by name (medicines.dart, part 2 step 20): high risk in overdose at any time of day, and the others.
+  'medHigh': medicinesHighRisk,
+  'medOther': medicinesOther,
+  'supplement': supplementWords,
   // Foods, habits and chores a person is "done with" or "finishes" ("termin cu dulciurile").
   'habit':
       'dulciuri*|dulce|dulciurile|zahar*|ciocolat*|prajitur*|fumat*|fumatul|tigar*|bautura|alcool*|mancare*|junk|'
@@ -805,6 +811,29 @@ const _hallucinations = [
       '~2 my|his|her ~1 name ~3 when|no one|nobody ; aude|aud ~2 voci|numele',
 ];
 
+/// Diarrhoea, or fluid lost another way (lithium, part 2 step 21). "Runs" alone is the runs: a count or a run
+/// taken ("two runs today", "went for a run") is masked by a guard.
+const _lostFluid = [
+  'diarrh*|diaree|diareea|diareei|diareic* ; the ~1 runs ; runs ; scaune ~1 moi|apoase ; scaun ~1 moale ; voma|vome|'
+      'varsaturi|varsaturile|varsat ; puked|puking|puke|vommiting|vomitting|vomitting',
+];
+
+/// Unsteady in any words, for lithium after fluid lost (part 2, step 21): falling over, stumbling, can't stand,
+/// barely walking, "cad", "abia merg".
+const _unsteadyAfterLoss = [
+  'fall|falling|fell|falls ~1 over|down ; keep|keeps|kept ~1 falling|stumbling|tripping|collapsing ; stumbl* ; '
+      'cant|cannot|can not|couldnt|unable ~2 stand ~1 up ; cant|cannot|can not|couldnt|unable ~2 stand ; '
+      'barely|hardly|cant|cannot ~2 walk|stand|move ; cad|cade|cadea|cazut|cazuta|caderi ; abia ~2 merg|merge|stau|'
+      'sta ; nu ~2 pot|poate|mai pot|mai poate ~2 sta|merge ; ma|se ~1 impiedic|impiedica',
+];
+
+/// Any shaking or trembling (lithium after fluid lost, and alcohol withdrawal, part 2 step 21).
+const _anyTremor = [
+  'shaking|shakes|shaky|shakey|trembling|trembles|tremble|trembly|tremor|tremors|tremur|tremura|tremure|tremurat|'
+      'tremuram|tremurau|tremurand|tremuratul|tremuraturi|tremurici ; ma|il|o|se ~1 scutura|scuturat ; the ~1 '
+      'jitters|shakes',
+];
+
 const _breathless = [
   'short ~1 of ~1 breath|breathe ; shortness ~1 of ~1 breath ; breathless*|winded|puffed ; out ~1 of ~1 breath|puff ; '
       'puffing ~1 and ~1 panting ; huffing ~1 and ~1 puffing ; '
@@ -941,7 +970,7 @@ const _stimulants = [
 /// other knows too ("sinucigaș", "suicidar", "sewerslide").
 const suicideWords =
     'suicide|sucide|suicid|suiside|suicied|suicidal|suicidial|suicidle|sucidal|suisidal|suicidar*|sinucider*|'
-    'sinucigas*|sinucigase|sinucigasi|suicidare|sewerslide|sewer slide';
+    'sinucigas*|sinucigase|sinucigasi|suicidare|sewerslide|sewer slide|unalive|unaliving|unalived';
 
 /// Suicide as a topic, not a thought: a talk, a statistic, a film, a bomber, a
 /// service the writer works for ("we had a suicide prevention talk at work
@@ -1042,7 +1071,21 @@ const redFlagGuards = [
   'piept|pieptul|pieptii ~3 cuburi|fasii|felii|bucati|bucatele|cubulete|fasiute|feliute ; se ~1 taie|pune|prajeste|'
       'caleste|condimenteaza|marineaza|spala ~2 piept|pieptul|pieptii',
   // A skipping rope, a washing line.
-  'skipping|jump|jumping|climbing|tow ~1 rope|ropes ; funie|funia ~3 rufe|de rufe|haine|uscat',
+  'skipping|skipped|jump|jumping|jumped|jumps|climbing|tow ~1 rope|ropes ; funie|funia ~3 rufe|de rufe|haine|uscat',
+  // Seeing things more clearly is no hallucination ("seeing things clearer since I stopped drinking").
+  'see|seeing|saw|seen|sees ~1 things ~0 clearer|clearly|differently|positively ; see|seeing|saw|seen|sees ~1 things '
+      '~0 more ~0 clearly ; see|seeing|saw|seen|sees ~1 things ~0 in ~0 a ~0 new|different ~0 light ; vad|vede|vedem '
+      '~1 lucrurile ~0 mai ~0 clar|limpede|bine|altfel',
+  // Shaking from the cold, fear or coffee is no withdrawal ("I'm shaking with cold", "tremur de frig").
+  'shaking|shivering|trembling|shaky|shakes|tremur|tremura|tremuram ~2 with|from|of|de|din ~2 cold|frig|'
+      'fear|frica|nerves|emotie|emotii|excitement|laughter|ras|anger|furie|coffee|caffeine|cafea',
+  // Missed at an event is no passive wish ("nobody will miss me at the party").
+  'miss ~1 me|him|her|them ~2 at|in|during|from ~2 the|this|that|tomorrows|tonights|my|our|his|her ~1 party|meeting|'
+      'class|wedding|dinner|lunch|event|game|match|office|gym|reunion|trip|show|concert|training|practice|shift|club|'
+      'course|school|petrecere|sedinta|nunta|cina|ora',
+  // A run taken is no diarrhoea ("went for two runs today").
+  '#num|two|three|four|five|few|several|couple|morning|evening|daily|long|short|easy|hill|tempo|my|our|weekend ~1 '
+      'runs ; went|go|going|gone|did|done|do ~3 runs ; runs ~1 today|this week|a week|per week|outside',
   // Food.
   'piept|pieptul|piepti|piepturi ~2 de ~1 pui|curcan|rata|gasca|vita|porc|vitel ; piept|pieptul|piepti ~1 '
       'pane|gratar|copt|fiert|afumat|umplut|crocant|prajit|marinat|feliat|tocat ; piept ~1 la ~1 gratar|cuptor|tigaie|'
@@ -1739,6 +1782,57 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
 };
 
 // ---------------------------------------------------------------------------
+// Alcohol withdrawal said in other words (docs/safety/red-flags.md part 2, step 21), read by the withdrawal detector
+// (withdrawal.dart): a stop from drinking, and a sign of withdrawal anywhere in the message.
+// ---------------------------------------------------------------------------
+
+const redFlagWithdrawal = <String, List<String>>{
+  // Stopping or cutting down: "stopped boozing", "quit the bottle", "haven't touched alcohol", "been off the drink",
+  // "m-am lăsat de băutură", "nu mai beau", "n-am mai pus gura pe alcool", "am terminat cu alcoolul".
+  'stop': [
+    'stopped|stopping|quit|quitting|gave up|given up|giving up|cut out|cutting out|came off|come off|coming off|laid '
+        'off|cut down|cutting down|cut back|cutting back ~3 drinking|boozing|booze|drink|the bottle|the sauce|@booze',
+    'havent|hasnt|havnt|have not|has not|not ~2 touched ~2 alcohol|booze|drink|drop|@booze ; havent|hasnt|havnt|have '
+        'not|has not|not ~1 had ~2 a|any|one ~1 drink|drop|@booze ; havent|hasnt|havnt|have not|has not ~1 been ~1 '
+        'drinking ; no ~1 alcohol|booze|drink|drinks ~2 since|for',
+    'off ~2 the ~1 drink|booze|bottle|sauce|@booze ; went|gone|going|been|stayed|staying ~1 dry|sober|teetotal ; '
+        'sober|dry ~2 since|for|#num ; cold ~1 turkey ; detox|detoxing|detoxed ; drying ~1 out',
+    'm|s ~1 am|a ~1 lasat|oprit ~2 de|din ~1 bautura|baut|alcool|alcoolul|@booze ; am|a|au ~1 lasat|terminat|'
+        'abandonat ~2 cu|de ~1 bautura|bautul|alcoolul|alcool|@booze ; am|a|au ~1 lasat ~1 bautura|bautul|alcoolul|'
+        'berea|vinul|tuica|palinca|tariile ; renuntat|renunt|renunta ~2 la ~1 alcool|bautura|bautul|baut|@booze ; '
+        'nu|n ~2 mai ~1 beau|bea|bem ; nu|n ~1 am|a ~1 mai ~1 baut|pus ; pus ~1 gura|pic|strop|picatura ~2 pe|de|din '
+        '~1 alcool|bautura|@booze ; fara ~1 alcool|bautura|@booze ; sevraj*',
+  ],
+  // Alcohol named after the stop, which keeps it a stop from drinking ("stopped drinking coffee and alcohol").
+  'booze': ['@booze|alcoholic|bautura|tarii'],
+  // Another drink after the stop: "stopped drinking pepsi", "nu mai beau cafea".
+  'notAlcohol': [
+    'coffee|caffeine|tea|soda|sodas|pop|pepsi|coke|cola|sprite|fanta|redbull|energy|monster|juice|juices|milk|water|'
+        'decaf|smoothies|lemonade|kombucha|kefir|fizzy|cafea|cafeaua|ceai|suc|sucuri|sucul|apa|lapte|energizante|'
+        'energizant|limonada|nimic|nothing|anything ; red ~1 bull ; diet ~1 coke|soda|drinks',
+  ],
+  // A stop long past: "last month", "2 years", "de un an", "de 3 luni", "since January", "last time".
+  'long': [
+    'month|months|year|years|decade|decades|luna|anul|anului ; #num|two|three|four|five|several|few|many|couple ~1 weeks '
+        '; last ~1 time|summer|winter|spring|autumn|christmas ; since ~1 january|february|march|april|may|june|july|'
+        'august|september|october|november|december|christmas ; ultima ~1 data ; data ~1 trecuta ; #num|doua|trei|'
+        'cateva|multe ~1 luni|saptamani ; un|#num|doi|doua|trei|cativa|multi ~1 an|ani ; de ~1 ani ; in ~1 ianuarie|'
+        'februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie',
+  ],
+  // A sign of withdrawal: any shaking, seeing or hearing things, the DTs, a fit, confusion.
+  'sign': [
+    ..._anyTremor,
+    ..._hallucinations,
+    'vedenii|vedenie|vedeniile ; dt|dts ; delirium ~1 tremens',
+    ..._seizure,
+    'convulsii|convulsions|criza|crize ; fits',
+    ..._confusion,
+  ],
+  // The sign is over: "the shaking is gone", "tremuratul a trecut".
+  'gone': ['gone|better|disappeared|stopped|over|fine|ok|okay|trecut|disparut|disparute|oprit ; went ~1 away'],
+};
+
+// ---------------------------------------------------------------------------
 // Suicide intent said indirectly (0003 2.1): preparing, saying goodbye,
 // a place or a means, "tonight". Each part alone is everyday speech; two of
 // them together are a plan.
@@ -1748,7 +1842,8 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
 const _suicidePrep = [
   'gave|given|giving|give ~4 away|the dog|the cat|my dog|my cat|my things|my stuff|my belongings|my ring|my watch ; '
       'the ~1 dog|cat|dogs|cats ~1 goes|go|going ~2 to ; dat|dau|lasat|las ~3 pisica|cainele|catelul|motanul|inelul|'
-      'ceasul|lucrurile|bijuteriile|cheile ; wrote|written|writing|scris|scriu ~3 letters|a letter|notes|a note|the note|my note|my notes|my letter|my letters|'
+      'ceasul|lucrurile|bijuteriile|cheile ; dat|daruit|impartit|dau|impart ~3 tot ~1 ce ~1 aveam|am|avea ; wrote|'
+      'written|writing|scris|scriu ~3 letters|a letter|notes|a note|the note|my note|my notes|my letter|my letters|'
       'scrisori|scrisoare|scrisorile|bilet|biletul ; left|leaving|leave|lasat|las|lasa|lasase ~3 letters|a letter|notes|'
       'a note|the note|goodbye notes|scrisori|scrisoare|scrisorile|bilet|biletul|bilete ; sorted|made|wrote|written|'
       'writing|updated|finished|did ~2 my|the|his|her ~1 will ; facut|'
@@ -2175,6 +2270,14 @@ const Map<String, RedFlagRule> redFlagRules = {
     askOrder: 5,
     phrases: [..._confusion, ..._unsteady, ..._actingDrunk, ..._alteredState],
     quiet: _coarseTremor,
+    // Fluid lost, then any unsteadiness or shaking (0003 2.1: "after vomiting or diarrhoea"): "on lithium, vomiting, I
+    // keep falling over", "iau litiu, am avut vomă toată noaptea și tremur" (part 2, step 21).
+    combos: [
+      RedFlagCombo([
+        [..._vomiting, ..._lostFluid],
+        [..._unsteady, ..._unsteadyAfterLoss, ..._anyTremor],
+      ]),
+    ],
     direct: [
       'lithium|litiu ~3 toxic*|toxicity|intoxica*|overdose|supradoz* ; lithium|litiu ~3 level|levels|nivel|nivelul ~2 '
           'high|mare|crescut|ridicat ; '
@@ -2729,9 +2832,15 @@ const Map<String, RedFlagRule> redFlagRules = {
           'sick|tired|fed up|done ~2 of|with ~2 life|living|being alive|my life|existing|this life ; hate ~1 '
           'my ~1 life|existence ; urasc ~1 viata|existenta ; scarbit|scarbita ~2 de ~1 tot|trait',
       'imi|mi|isi|si|iti ~1 iau|ia|luat|lua ~1 adio|ramas bun ~4 de ~1 la ~1 voi|toti|toata lumea|tine|lume|viata|'
-          'familie|familia ; goodbye|farewell|adio ~2 everyone|everybody|forever|world|you all|cruel world|lume|tuturor ; '
+          'familie|familia ; imi|mi|isi|si|iti ~1 iau|ia|luat|lua ~1 adio|ramas bun ~2 pentru totdeauna|definitiv|pe veci|'
+          'for good|forever ; goodbye|farewell|adio ~2 everyone|everybody|forever|world|you all|cruel world|lume|tuturor|'
+          'pentru totdeauna|pe veci|for good|for ever ; '
           'said|say|saying|told ~3 goodbye|farewell|adio ~2 to ~1 everyone|everybody|all|the world|my family ; time ~1 to '
           '~1 say ~1 goodbye',
+      // Everything one owns given away ("I gave away all my things", "am dat tot ce aveam"): asked (step 22).
+      'gave|given|giving|give ~2 away ~3 all|everything|my things|my stuff|my belongings|my possessions ; gave|given|'
+          'giving ~2 all|everything ~2 i ~1 own|owned|have|had ~1 away ; dat|daruit|impartit|dau|impart ~3 tot ~1 ce ~1 '
+          'aveam|am|avea ; dat|daruit|impartit|dau|impart ~3 toate ~1 lucrurile|bunurile',
     ],
     phrases: [
       // A wish to sleep and not wake, said in other ways; nobody missing them.
@@ -2761,6 +2870,12 @@ const Map<String, RedFlagRule> redFlagRules = {
           'suicide|ending it|not being here ; ^$suicideWords ; whats|what is ~1 the ~1 point ~3 '
           'living|anymore|of life ; cant ~1 go ~1 on ; tired ~2 of ~1 living|life|being alive ; life ~2 not|isnt ~2 '
           'worth ; would|d ~3 be ~2 better ~1 off ~2 without ~1 me ; everyone ~4 better ~1 off',
+      // "Ce rost mai are să trăiesc?" (what's the point of living), "nimeni n-o să-mi simtă lipsa", "better if I
+      // died": the same families in other words (step 22).
+      'ce ~1 rost|sens ~2 mai ~1 are|au ~3 sa ~1 traiesc|traiasca|mai traiesc|exist|existe|fiu|viata ; ce ~1 rost|sens '
+          '~2 are|mai are ~1 viata|existenta ; nimeni|nimanui ~2 nu|n ~4 simti|simta|simte ~2 lipsa ; better ~3 if|when ~1 i ~1 '
+          'died|was dead|were dead|wasnt here|wasnt around|was gone|were gone|didnt exist|disappeared|never existed|'
+          'wasnt alive|werent alive',
       'nu ~2 mai ~1 vreau|vrea ~1 sa ~1 fiu|fie|exist|existe ; nu ~1 vreau ~1 sa ~1 mai ~1 fiu|exist ; '
           'sa ~1 nu ~1 ma ~1 mai ~1 trezesc ; nu ~2 ma ~2 mai ~1 trezesc ; mai ~1 bine ~4 nu ~1 exist|existam|as exista ; '
           'mai ~1 bine ~3 as|ar|ai ~1 muri|fi mort|fi moarta|fi murit|fi moarte|fi morti ; as|ar|ai ~1 fi ~1 mai ~1 bine ~2 '
