@@ -282,19 +282,46 @@ class PhotoLogController extends Notifier<PhotoLog> {
 
   /// Puts the confirmed photo on lunch, with Nouri's line back, and learns
   /// the bowl the first time (audit P2: the setting is really written).
-  void confirm() {
+  /// With [announce] false (the first bowl, before the Learned screen says
+  /// "Saved") the meal is saved at once and its line waits for
+  /// [announcePending], so the toast does not cover the Learned screen
+  /// (audit pre-pass FSD-2).
+  void confirm({bool announce = true}) {
     final meal = toMeal();
     final feedback = ref.read(logFeedbackProvider);
-    feedback.log(
+    final line = feedback.log(
       log: () => ref.read(todayProvider.notifier).logLunch(meal),
       added: 'Lunch added: ${meal.name}',
       groups: feedback.dishGroups(LogDemo.photoDishId),
+      show: announce,
     );
+    // A second confirm (after "Not right? Change the size") keeps the first
+    // line: it was worked out against the day before this photo.
+    if (!announce && !_pending) {
+      _pending = true;
+      _pendingLine = line;
+    }
     ref.read(settingsProvider.notifier).learnBowl(state.portion.id);
   }
 
+  bool _pending = false;
+  String? _pendingLine;
+
+  /// Shows the line a silent [confirm] held back, once.
+  void announcePending() {
+    if (!_pending) return;
+    final added = 'Lunch added: ${state.name}';
+    ref.read(toastProvider.notifier).show(_pendingLine == null ? added : '$added. $_pendingLine');
+    _pending = false;
+    _pendingLine = null;
+  }
+
   /// A new photo: start again from Nouri's reading of it.
-  void reset() => ref.invalidateSelf();
+  void reset() {
+    _pending = false;
+    _pendingLine = null;
+    ref.invalidateSelf();
+  }
 
   void pickGuess(int index) => state = state.copyWith(guess: index);
 

@@ -1,0 +1,12 @@
+import { start, setup, labels } from './lib.mjs';
+const build = process.argv[2] ?? 'conditions';
+const w = await start(build);
+const step = async (name, fn) => { try { await fn(); } catch (e) { console.log(`ERR ${name}: ${e.message}`); await w.dump(`err-${name}`); await w.shot(`${build}-c2-err-${name}`); } };
+const url = () => w.page.url().split('#')[1];
+w.afterConditions = async (w) => { await w.dump('after-conditions'); await w.shot(`${build}-after-cond`); };
+await step('setup', () => setup(w, { conditions: ['ADHD', 'Depression', 'Drinking less, or in recovery', 'Quitting smoking'] }));
+await step('today', async () => { await w.dump('today'); await w.shot(`${build}-c2-today`); });
+await step('me', async () => { await w.tap('Me', { exact: true }); for (let i = 0; i < 4; i++) { await w.dump(`me-${i}`); await w.scroll(600); } });
+await step('adapts', async () => { await w.load('/adapts'); console.log('url', url()); await w.dump('adapts'); await w.shot(`${build}-c2-adapts`); await w.scroll(600); await w.dump('adapts-2'); await w.shot(`${build}-c2-adapts-2`); });
+console.log('errors', w.errors.filter((e) => !e.includes('GL Driver')), 'ext', w.requests);
+await w.close();

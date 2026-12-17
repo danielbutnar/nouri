@@ -32,7 +32,7 @@ Run the walk in both builds first; it already covers the main path with screensh
 - [ ] `node tool/web_walk.mjs --dir <family build> --no-demo --out-dir <dir>`
 - [ ] `node tool/web_check.mjs` (load check) and, with the Worker reachable, `tool/ai_walk.mjs` (phase 4).
 
-Then the journeys the walk does not cover (extend the walk where a check is stable):
+Then the journeys the walk does not cover. Extend the walk where a check is stable. The pre-pass probes in `tool/audit/probes/` (README there) re-run each journey below in a few minutes, and each prints whether its finding in [prepass.md](prepass.md) is still open:
 
 | Journey | Check | How |
 |---|---|---|
@@ -44,6 +44,8 @@ Then the journeys the walk does not cover (extend the walk where a check is stab
 | Plan and shopping | Plan length, swap, recipe, cook, list, stores, ticks, household prices and the hide switch, real food data (phase 3) and staples (3b) | walk + extra steps |
 | Cutting down (phase 8) | Each habit goal from setup and from Me, its copy and its lapse flow | new steps |
 | Emergency and safety | Every red-flag entry point in **each** build; 112 reachable from the family build; "I'm safe now"; no helpline other than 112 until 0003 part 2.2's phoning is recorded | `grep -rn "112\|helpline\|tel:" app/lib packages/engine/lib` + walk |
+| Learn (phase 9) | The topic shelf shows only topics for what the person reported (0003, 0015: never inferred); study links open; RO and EN | new steps once the screens exist |
+| Eating check-in (phase 4 round 3) | A typed signal opens the 4.4 check-in, numbers hide, and they come back only after the re-screen and one tap | demo build, typed chat |
 | Conditions | Nothing condition-related in the family build; in the conditions build, consent gating, self-report only, every approach screen | build without the flag and search the semantics tree for condition words |
 | Export | The downloaded JSON contains every stored key (compare with localStorage / IndexedDB dump) | walk download + `page.evaluate(() => ({...localStorage}))` |
 | Delete all | Storage really empty afterwards and setup starts again | walk + storage dump after delete |
@@ -53,6 +55,8 @@ For each journey note: dead ends, broken back-navigation, lost state after reloa
 
 ## 3. Accessibility and layout
 
+- [ ] Run `tool/audit/probes/a11y-layout/audit_walk.mjs` at 390×844, 320×568, 1440×900 and 2× text (`--width/--height`, `--audit out.json`); it is the walk with a per-step accessibility audit.
+- [ ] The emergency screen after a **live** red flag (not a direct `/emergency` load) at 320×568, 360×640, 844×390, 1440×900 and 2× text: "I'm safe now" is reachable and no navigation is shown (pre-pass A11Y-1, A11Y-2).
 - [ ] Labels: every control and meaningful image has a label in the semantics tree (`WALK_DEBUG=1` prints each screen's labels).
 - [ ] Tap targets ≥ 48×48 logical px: measure `flt-semantics` node bounding boxes of tappable nodes on each screen; app tests with `meetsGuideline(androidTapTargetGuideline)` where they exist.
 - [ ] Contrast: compute WCAG ratios for every text/background token pair in `app/lib/design/` (body ≥ 4.5:1, large text and UI ≥ 3:1), light and dark.
@@ -68,6 +72,8 @@ For every screen and every behaviour decision (list them from `app/lib/features/
 - [ ] The cited evidence says what the code does: open the research file at the reference; check direction, population and grade; flag overstated grades.
 - [ ] Copy in English **and** Romanian has no guilt, shame, streak threat, "missed", "failed", "cheat", "compensate", "burn it off", red-X language (`grep -rniE "streak|miss|fail|cheat|compens|burn|should have|ai ratat|ai uitat" app/lib packages/engine/lib`).
 - [ ] 0003 holds: the numbers gate (under 18, positive SCOFF, eating-disorder history) hides numbers everywhere, including new phases' screens; no diagnosis or condition inferred; never change medicines; red flags route to the emergency screen; only 112 until helplines are phoned; condition approaches only with consent and self-report.
+- [ ] Every promise in copy has code behind it: "In use now", "still runs", "until tomorrow", "this week", "Saved", "Heard you say". Follow each one to the state it claims (pre-pass B4, BPS-2, BPS-3, BC-5, FSD-2, FSD-3).
+- [ ] The setup flow cannot be completed with a required safety answer missing (birth date, eating questions, pregnancy when asked), including through browser history and typed addresses (pre-pass FSD-1).
 - [ ] The earlier audits' open items (docs/audits/behaviour-v2.md, docs/audit/prepass.md): re-check each still-open id; close or carry forward.
 
 ## 5. Report
