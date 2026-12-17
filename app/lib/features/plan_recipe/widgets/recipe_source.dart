@@ -83,8 +83,13 @@ class RecipeSourceSection extends ConsumerWidget {
           ),
         ),
         Text(
-          'Energy and protein per portion are computed by Nouri from the ingredients, using '
-          '${citations.join('; ')}.',
+          // No range is shown when an ingredient has no value (recipe_parts):
+          // then the note says so instead of claiming a computed number.
+          library.nutrientSource(recipeId) == null
+              ? 'Energy and protein per portion are not shown yet: at least one ingredient has no value in '
+                    'the food table (${citations.join('; ')}).'
+              : 'Energy and protein per portion are computed by Nouri from the ingredients, using '
+                    '${citations.join('; ')}.',
           style: NouriText.caption.copyWith(color: NouriColors.textMuted),
         ),
       ],

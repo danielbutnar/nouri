@@ -285,6 +285,24 @@ const mainMealGoals = [
   NutrientGoal(id: 'protein_g', min: 20, max: 60, weight: 10),
 ];
 
+/// Whether day [day] is a cooking day that keeps [sessionsPerWeek] cooking
+/// days in every 7 days, given the cooking days already decided before it
+/// ([cooking], days from the plan start). It looks at the 6 days before
+/// [day]: a day cooks when they hold fewer than [sessionsPerWeek] cooking
+/// days. Days of that window before the plan start (already gone, so
+/// unknown) count as their even share, rounded half up. On a plan that
+/// rolls forward one day at a time this repeats the week exactly: the new
+/// day cooks when the day 7 days earlier did.
+bool keepsCookingRhythm(int day, Set<int> cooking, int sessionsPerWeek) {
+  final from = day - 6;
+  final unknown = from < 0 ? -from : 0;
+  var count = (2 * sessionsPerWeek * unknown + 7) ~/ 14;
+  for (var d = from < 0 ? 0 : from; d < day; d++) {
+    if (cooking.contains(d)) count++;
+  }
+  return count < sessionsPerWeek;
+}
+
 /// A [length]-day plan from [start], made by the planner (0013 Q14) from
 /// [library] for the [meals] (the first is the main meal; 0013 Q2: dinner).
 ///
@@ -333,12 +351,23 @@ LibraryPlan planFromLibrary(
   Set<int>? cookingDays;
   if (planned.isNotEmpty || locked.isNotEmpty) {
     final spread = defaultCookingDays(length, cookingSessionsPerWeek);
-    cookingDays = {
-      for (var d = 0; d < length; d++)
-        if (locked[d]?[main] != null ||
-            (planned[d]?.containsKey(main) ?? false ? planned[d]![main]!.isNotEmpty : spread.contains(d)))
-          d,
-    };
+    // A day the last plan did not cover (the new last day after the plan
+    // rolled forward, or a day whose slot came out empty) keeps the weekly
+    // rhythm of the days before it; without a last plan, the even spread.
+    final rhythm = planned.values.any((slots) => slots.containsKey(main));
+    final cooking = <int>{};
+    for (var d = 0; d < length; d++) {
+      final kept = planned[d]?[main];
+      final cook = locked[d]?[main] != null
+          ? true
+          : kept != null
+          ? kept.isNotEmpty
+          : rhythm
+          ? keepsCookingRhythm(d, cooking, cookingSessionsPerWeek)
+          : spread.contains(d);
+      if (cook) cooking.add(d);
+    }
+    cookingDays = cooking;
   }
   final result = planMeals(
     PlannerInput(

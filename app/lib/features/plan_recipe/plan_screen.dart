@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
@@ -133,7 +134,12 @@ class _DaySection extends ConsumerWidget {
           else
             MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item)),
         for (final slot in slots)
-          if (day.free.contains(slot)) _FreeSlot(slot: slot, onPick: () => context.go(Routes.swap(index, slot))),
+          if (day.free.contains(slot))
+            _FreeSlot(
+              slot: slot,
+              today: day.date == ref.watch(currentDateProvider),
+              onPick: () => context.go(Routes.swap(index, slot)),
+            ),
         if ([
               for (final slot in slots)
                 if (day.meal(slot) == null && !day.free.contains(slot)) slot,
@@ -153,9 +159,12 @@ class _DaySection extends ConsumerWidget {
 /// week, the others easy or eaten out). Not a gap and not a failure: it
 /// says what it is and offers a dish for those who want to cook.
 class _FreeSlot extends StatelessWidget {
-  const _FreeSlot({required this.slot, required this.onPick});
+  const _FreeSlot({required this.slot, required this.today, required this.onPick});
 
   final MealSlot slot;
+
+  /// The free evening is today's: "tonight" only then, never for a later day.
+  final bool today;
   final VoidCallback onPick;
 
   @override
@@ -169,7 +178,8 @@ class _FreeSlot extends StatelessWidget {
           Eyebrow('${slotLabel(slot)} · free evening'),
           Text('Something easy, leftovers or eating out', style: NouriText.title),
           Text(
-            'Nouri plans three cooking evenings a week, so the others stay light. Want to cook tonight?',
+            'Nouri plans three cooking evenings a week, so the others stay light. '
+            '${today ? 'Want to cook tonight?' : 'Want to cook that evening?'}',
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
           NouriButton(
