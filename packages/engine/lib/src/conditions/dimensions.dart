@@ -989,9 +989,12 @@ class Dimensions {
       if (tone.oneIdeaPerMessage) 'one_idea',
       if (bodySignals.hungerCheckWithLastMeal) 'ask_last_meal',
       if (foodRange.alcoholAbsent) 'no_alcohol',
-      if (goal.activity == ActivityStance.noMoreIsBetter) 'no_more_is_better',
-      if (goal.activity == ActivityStance.noEscalation) 'no_activity_escalation',
-      if (goal.activity == ActivityStance.noActivityNudges) 'no_activity_nudges',
+      // Cumulative, as the stances are: a stronger stance keeps every
+      // weaker ban, so the model never loses one (bipolar's "more is better"
+      // ban survives chronic pain's no-escalation; spec review fix 1).
+      if (goal.activity.bansMoreIsBetter) 'no_more_is_better',
+      if (goal.activity.bansEscalation) 'no_activity_escalation',
+      if (goal.activity.bansActivityNudges) 'no_activity_nudges',
       if (planning.noFastingPlans) 'no_fasting_plans',
       if (tone.noCureClaims) 'no_cure_claims',
       if (foodRange.safeFoodsFirst) 'safe_foods_first',

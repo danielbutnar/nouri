@@ -327,6 +327,27 @@ void main() {
       expect(InsideAnswers.fromJson({'ownActivityLevel': long}).ownActivityLevel, hasLength(200));
       expect(InsideAnswers.none.copyWith(ownActivityLevel: '   ').ownActivityLevel, isNull);
       expect(InsideAnswers.none.copyWith(ownActivityLevel: '  walk  ').ownActivityLevel, 'walk');
+      // Review fix: the cut never splits a surrogate pair (an emoji at 200).
+      final emoji = '${'a' * 199}\u{1F6B6}more';
+      final cut = InsideAnswers.none.copyWith(ownActivityLevel: emoji).ownActivityLevel!;
+      expect(cut, 'a' * 199);
+      expect(utf8.decode(utf8.encode(jsonEncode(cut)), allowMalformed: false), isNot(contains('\uFFFD')));
+    });
+
+    test('the stored limits hold even for a value made with the plain constructor (review fix)', () {
+      final raw = InsideAnswers(
+        safeFoods: [for (var i = 0; i < 60; i++) 'food-$i', 'food-0', ' '],
+        sleepStartMinute: 23 * 60,
+        ownActivityLevel: 'a' * 300,
+        sensoryAvoid: const {},
+      );
+      final stored = roundTrip(raw.toJson());
+      expect(stored['safeFoods'], hasLength(maxSafeFoods));
+      expect(stored.containsKey('sleepStartMinute'), isFalse);
+      expect(stored.containsKey('sleepEndMinute'), isFalse);
+      expect(stored['ownActivityLevel'], hasLength(maxOwnActivityLevelChars));
+      expect(stored.containsKey('sensoryAvoid'), isFalse);
+      expect(const InsideAnswers(sleepEndMinute: 2000, safeFoods: []).toJson(), isEmpty);
     });
 
     test('empty sensory answers store nothing', () {

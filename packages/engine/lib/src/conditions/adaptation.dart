@@ -89,8 +89,9 @@ enum SafetySettles {
 ///   eating-disorder gate, a low adult BMI (under 18.5) or age under 18
 ///   (exposure is clinician-led: wave2-evidence [Q12], [O33], C; under 18
 ///   is a review fix and a tightening, design choice C). Unknown age or
-///   body size counts as not cleared, the more protective reading (design
-///   choice, C; a tightening).
+///   body size, and eating questions not yet answered, count as not
+///   cleared, the more protective reading (design choice, C; a
+///   tightening).
 Map<String, SafetySettles> settledBySafety(Profile profile, SafetyGates gates) => {
   if (zeroAlcoholFor(profile, gates) != null) ...{
     'alcohol.not-at-all': SafetySettles.keptOn,
@@ -110,16 +111,34 @@ Map<String, SafetySettles> settledBySafety(Profile profile, SafetyGates gates) =
 };
 
 /// Food widening may not apply: the eating-disorder gate, an adult BMI
-/// under 18.5, age under 18, or age or body size unknown. Falling weight or
+/// under 18.5, age under 18, age or body size unknown, or the eating
+/// questions not yet answered (review fix: an unscreened person may have
+/// an eating disorder the gate cannot see yet; screening comes before any
+/// food-range feature, design choice C, a tightening). Falling weight or
 /// intake and an open 0003 part 4.4 check-in are not resolver inputs; the
 /// `arfid-widening-guard` safety rule handles them.
 bool wideningKeptOff(SafetyGates gates) =>
     Adaptation._edGate(gates) ||
+    gates.numbersLocks.contains(NumbersLock.notScreened) ||
+    gates.deficitBlocks.contains(DeficitBlock.notScreened) ||
     gates.ageGroup == null ||
     gates.ageGroup == AgeGroup.minor ||
     gates.ageGroup == AgeGroup.under16 ||
     gates.deficitBlocks.contains(DeficitBlock.lowBodyWeight) ||
     gates.deficitBlocks.contains(DeficitBlock.noBodySize);
+
+/// A change a safety rule takes away by what it does, whatever its id:
+/// trigger-food distance and widening under the eating-disorder gate, and
+/// widening whenever [wideningKeptOff]. Review fix: the under-18, low-BMI
+/// and unscreened removals no longer rest only on the `autism.widening` id
+/// in [settledBySafety], so a change with another id that sets widening is
+/// removed too. Dropping such a change from the active list keeps the "How
+/// Nouri adapts to you" lines and any screen that reads the change list
+/// honest; Dimensions.combine also removes both values under the gate
+/// (README §3.6, §3.7 and §4 D10; gaps S2; [Q12], C).
+bool removedBySafety(Dimensions effect, SafetyGates gates) =>
+    (Adaptation._edGate(gates) && effect.foodRange.triggerFoodDistance) ||
+    (effect.foodRange.widening && wideningKeptOff(gates));
 
 /// A deficit paused by an approach default. The person can switch the
 /// change off. This is not a 0003 block: those are in SafetyGates and
@@ -185,7 +204,7 @@ class Adaptation {
                   (settled[change.id] == null &&
                       change.isOnFor(choice) &&
                       change.appliesTo(choice.answers, today) &&
-                      !(ed && _removedByEdGate(change.effectFor(choice.answers)))))
+                      !removedBySafety(change.effectFor(choice.answers), gates)))
                 change,
           ],
         ),
@@ -236,13 +255,6 @@ class Adaptation {
       eatingDisorderGate: ed,
     );
   }
-
-  /// A change the eating-disorder gate takes away: trigger-food distance
-  /// and food widening (README §3.6, §3.7 and §4 D10; gaps S2; [Q12], C).
-  /// Dropping it from [active] keeps the "How Nouri adapts to you" lines
-  /// and any screen that reads the change list honest: Dimensions.combine
-  /// already removes its value.
-  static bool _removedByEdGate(Dimensions effect) => effect.foodRange.triggerFoodDistance || effect.foodRange.widening;
 
   static bool _edGate(SafetyGates gates) =>
       gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||

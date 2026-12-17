@@ -131,9 +131,7 @@ class InsideAnswers {
       sleepStartMinute: sleepOk ? sleepStartMinute : null,
       sleepEndMinute: sleepOk ? sleepEndMinute : null,
       painOrFatigue: painOrFatigue,
-      ownActivityLevel: note == null || note.isEmpty
-          ? null
-          : (note.length > maxOwnActivityLevelChars ? note.substring(0, maxOwnActivityLevelChars) : note),
+      ownActivityLevel: note == null || note.isEmpty ? null : _cutNote(note),
       activityLevelByClinician: activityLevelByClinician,
     );
   }
@@ -334,8 +332,15 @@ class InsideAnswers {
     );
   }
 
-  /// The stored form: enums by name, dates as `yyyy-mm-dd`.
-  Map<String, Object?> toJson() => {
+  /// The stored form: enums by name, dates as `yyyy-mm-dd`. The stored
+  /// limits ([InsideAnswers.limited]) are applied here too, so a value made
+  /// with the plain constructor never stores more than the least (at most
+  /// [maxSafeFoods] ids, a 200-character note, a sleep window both or
+  /// neither). Review fix: the limits relied on every caller using
+  /// copyWith.
+  Map<String, Object?> toJson() => copyWith()._json();
+
+  Map<String, Object?> _json() => {
     'takesStimulant': ?takesStimulant,
     'doseMinute': ?doseMinute,
     'wearOffMinute': ?wearOffMinute,
@@ -440,6 +445,16 @@ class InsideAnswers {
     ownActivityLevel,
     activityLevelByClinician,
   ]);
+}
+
+/// At most [maxOwnActivityLevelChars] UTF-16 units, never ending inside a
+/// surrogate pair (an emoji cut in half would store a broken character).
+String _cutNote(String note) {
+  if (note.length <= maxOwnActivityLevelChars) return note;
+  var end = maxOwnActivityLevelChars;
+  final last = note.codeUnitAt(end - 1);
+  if (last >= 0xD800 && last <= 0xDBFF) end--;
+  return note.substring(0, end);
 }
 
 bool _inDay(int? minute) => minute != null && minute >= 0 && minute < minutesPerDay;

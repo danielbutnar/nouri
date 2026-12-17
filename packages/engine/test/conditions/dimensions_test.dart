@@ -629,11 +629,29 @@ void main() {
         'hold_possible_causes': const Dimensions(feedback: FeedbackDimension(possibleCausesOnRequest: true)),
         'sleep_goal': const Dimensions(goal: GoalDimension(sleepGoalOffered: true)),
       };
+      const cumulative = {
+        'no_activity_escalation': ['no_activity_escalation', 'no_more_is_better'],
+        'no_activity_nudges': ['no_activity_escalation', 'no_activity_nudges', 'no_more_is_better'],
+      };
       for (final MapEntry(key: tag, value: d) in expected.entries) {
-        expect(d.modelTags, [tag]);
+        expect(d.modelTags, cumulative[tag] ?? [tag]);
         for (final word in [...diagnosisWords, 'pain', 'fatigue', 'cfs', 'insomnia', 'memory', 'arfid', 'lithium']) {
           expect(tag, isNot(contains(word)));
         }
+      }
+      // Review fix: the activity tags are cumulative, like the stances. With
+      // bipolar's "more is better" ban and chronic pain's no-escalation, the
+      // model still sees the bipolar ban.
+      final both = Dimensions.combine(const [
+        Dimensions(goal: GoalDimension(activity: ActivityStance.noMoreIsBetter)),
+        Dimensions(goal: GoalDimension(activity: ActivityStance.noEscalation)),
+      ]);
+      expect(both.modelTags, containsAll(['no_more_is_better', 'no_activity_escalation']));
+      for (final stance in ActivityStance.values) {
+        final tags = Dimensions(goal: GoalDimension(activity: stance)).modelTags;
+        expect(tags.contains('no_more_is_better'), stance.bansMoreIsBetter, reason: '$stance');
+        expect(tags.contains('no_activity_escalation'), stance.bansEscalation, reason: '$stance');
+        expect(tags.contains('no_activity_nudges'), stance.bansActivityNudges, reason: '$stance');
       }
       // Sensory needs, quiet windows and widening never reach the model.
       expect(

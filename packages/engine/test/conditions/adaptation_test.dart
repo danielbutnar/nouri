@@ -613,6 +613,40 @@ void main() {
       },
     );
 
+    test('food widening is kept off while the eating questions are unanswered (review fix)', () {
+      final unscreened = Profile(
+        birthDate: adult.birthDate,
+        sex: adult.sex,
+        heightCm: adult.heightCm,
+        weightKg: adult.weightKg,
+        consent: adult.consent,
+      );
+      final gates = SafetyGates.of(unscreened, today);
+      expect(gates.ageGroup, AgeGroup.adult);
+      expect(gates.deficitBlocks.contains(DeficitBlock.noBodySize), isFalse);
+      expect(wideningKeptOff(gates), isTrue);
+      expect(settledBySafety(unscreened, gates)['autism.widening'], SafetySettles.keptOff);
+    });
+
+    test('a change is removed by what it does, not only by its id (review fix)', () {
+      const widen = Dimensions(foodRange: FoodRangeDimension(widening: true));
+      const distance = Dimensions(foodRange: FoodRangeDimension(triggerFoodDistance: true));
+      const other = Dimensions(foodRange: FoodRangeDimension(safeFoodsFirst: true));
+      final cases = <String, (Profile, bool widenOff, bool distanceOff)>{
+        'screened adult': (adult, false, false),
+        'positive screen': (person(edGate: true), true, true),
+        'aged 17': (adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)), true, false),
+        'BMI under 18.5': (adult.copyWith(weightKg: 55), true, false),
+        'no body size': (withoutBody(adult), true, false),
+      };
+      for (final MapEntry(key: who, value: (profile, widenOff, distanceOff)) in cases.entries) {
+        final gates = SafetyGates.of(profile, today);
+        expect(removedBySafety(widen, gates), widenOff, reason: who);
+        expect(removedBySafety(distance, gates), distanceOff, reason: who);
+        expect(removedBySafety(other, gates), isFalse, reason: who);
+      }
+    });
+
     test('numbers locked: the anxiety weight trend and numbers-worry mode are kept off (the lock holds more)', () {
       final locked = <String, Profile>{
         'positive screen': person(edGate: true),
