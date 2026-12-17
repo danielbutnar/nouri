@@ -4,8 +4,10 @@ import 'dart:async';
 import 'dart:ui' show IsolateNameServer, VoidCallback;
 
 import 'package:engine/engine.dart';
+import 'package:flutter/widgets.dart' show Navigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
@@ -14,7 +16,9 @@ import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/reminders/reminder_copy.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
+import 'package:nouri/features/today_log/camera_screen.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/water_screen.dart';
 import 'package:nouri/platform/notifications/reminder_delivery.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:nouri/platform/notifications/reminder_notifications.dart';
@@ -28,8 +32,13 @@ import '../support/seed.dart';
 
 /// Records what the app asks of the device.
 class FakeNotifications implements ReminderNotifications {
-  FakeNotifications({this.schedulesAhead = true, this.allow = true, this.launchedByTap = false, this.failOn})
-    : allowedNow = allow;
+  FakeNotifications({
+    this.schedulesAhead = true,
+    this.allow = true,
+    this.launchedByTap = false,
+    this.launchedWith,
+    this.failOn,
+  }) : allowedNow = allow;
 
   @override
   final bool schedulesAhead;
@@ -43,6 +52,10 @@ class FakeNotifications implements ReminderNotifications {
 
   /// The app was opened by a tap on a notification.
   final bool launchedByTap;
+
+  /// The app was opened by a notification's button (one that opens it:
+  /// "Photo"), reported as the launch details are.
+  final NotificationAnswer? launchedWith;
 
   /// A reminder the device refuses to schedule (its time just passed).
   final Reminder? failOn;
@@ -78,6 +91,7 @@ class FakeNotifications implements ReminderNotifications {
     this.onAnswer = onAnswer;
     this.onStoredAnswers = onStoredAnswers;
     if (launchedByTap) onAnswer(NotificationAnswer(at: DateTime.now()));
+    if (launchedWith case final answer?) onAnswer(answer);
   }
 
   @override
@@ -465,6 +479,91 @@ void main() {
     expect(find.textContaining('notification at their time'), findsOneWidget);
   });
 
+  testWidgets('Photo on a check-in notification opens the photo log flow in the app', (tester) async {
+    tester.view
+      ..physicalSize = phone
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeNotifications();
+    final container = ProviderContainer(
+      overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const NouriApp()));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).settled);
+    expect(find.byType(CameraScreen), findsNothing);
+    fake.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: DateTime.now()));
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).sync());
+    await tester.pumpAndSettle();
+    expect(container.read(notificationPhotoProvider), 1);
+    expect(find.byType(CameraScreen), findsOneWidget);
+  });
+
+  // A cold start from a "Photo" press, both ways the press can reach the
+  // app, ends on the camera (the routing, not only the request). The press
+  // is stamped with the app's clock (demoNow), inside photoActionWindow.
+  for (final (name, make) in <(String, FakeNotifications Function())>[
+    (
+      'launch details',
+      () => FakeNotifications(
+        launchedWith: NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: demoNow),
+      ),
+    ),
+    (
+      'takeBackgroundAnswers',
+      () =>
+          FakeNotifications()
+            ..background.add(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: demoNow)),
+    ),
+  ]) {
+    testWidgets('Photo that started Nouri ($name) opens the photo log flow', (tester) async {
+      tester.view
+        ..physicalSize = phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fake = make();
+      final container = ProviderContainer(
+        overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const NouriApp()));
+      // pumpAndSettle before runAsync: with a single pump() the test hangs.
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).settled);
+      await tester.pumpAndSettle();
+      expect(container.read(notificationPhotoProvider), 1);
+      expect(find.byType(CameraScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('Photo while Nouri shows another page opens the camera over it; closing returns there', (tester) async {
+    tester.view
+      ..physicalSize = phone
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeNotifications();
+    final container = ProviderContainer(
+      overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const NouriApp()));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).settled);
+    GoRouter router() => GoRouter.of(tester.element(find.byType(Navigator).first));
+    unawaited(router().push(Routes.water));
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterScreen), findsOneWidget);
+    fake.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: DateTime.now()));
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).sync());
+    await tester.pumpAndSettle();
+    expect(find.byType(CameraScreen), findsOneWidget);
+    router().pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(CameraScreen), findsNothing);
+    expect(find.byType(WaterScreen), findsOneWidget);
+  });
+
   test('nothing is asked or scheduled with reminders off', () async {
     final store = demoStore();
     final container = open(with_: store);
@@ -558,12 +657,142 @@ void main() {
 
   test('the demo repository has a breakfast to copy', () => expect(DemoRepository().bowls, isNotEmpty));
   group('buttons on a notification (audit BC-9, 0012 section 5)', () {
-    test('a check-in has Later and Not today; a welcome-back message has none', () {
+    test('a check-in has Photo, Later and Not today; a welcome-back message has none', () {
       expect(notificationButtons(dinner16), [
+        (notificationActionPhoto, 'Photo'),
         (notificationActionLater, 'Later'),
         (notificationActionNotToday, 'Not today'),
       ]);
       expect(notificationButtons(Reminder.winBack(DateTime.utc(2026, 12, 19), 1170, WinBackStep.day3)), isEmpty);
+    });
+
+    test('Photo is on capture check-ins only: never on welcome-back messages or the plan cue', () {
+      final date = DateTime.utc(2026, 12, 19);
+      for (final slot in CaptureSlot.values) {
+        expect(notificationButtons(Reminder.capture(date, 600, slot)).first, (notificationActionPhoto, 'Photo'));
+      }
+      for (final step in WinBackStep.values) {
+        expect(notificationButtons(Reminder.winBack(date, 1170, step)), isEmpty);
+      }
+      // The plan cue keeps phase 7's two buttons, unchanged.
+      expect(notificationButtons(Reminder.cue(date, 600)), [
+        (notificationActionLater, 'Later'),
+        (notificationActionNotToday, 'Not today'),
+      ]);
+      // The lock-screen text stays the generic line; the button adds nothing to it.
+      expect(notificationMessage(dinner16), '10-second check-in?');
+    });
+
+    test('only Photo opens Nouri on Android; each kind gets its own Apple category', () {
+      final date = DateTime.utc(2026, 12, 19);
+      // "Later" and "Not today" stay background actions (phase 7).
+      expect(notificationDetailsFor(dinner16).android!.actions!.map((a) => (a.id, a.showsUserInterface)), [
+        (notificationActionPhoto, true),
+        (notificationActionLater, false),
+        (notificationActionNotToday, false),
+      ]);
+      expect(darwinCategoryFor(dinner16), 'capture');
+      expect(darwinCategoryFor(Reminder.cue(date, 600)), 'cue');
+      expect(darwinCategoryFor(Reminder.winBack(date, 1170, WinBackStep.values.first)), isNull);
+      expect(notificationDetailsFor(dinner16).iOS!.categoryIdentifier, 'capture');
+      expect(notificationDetailsFor(Reminder.cue(date, 600)).macOS!.categoryIdentifier, 'cue');
+    });
+
+    test('Photo during a safety pause answers its check-in but never opens the camera (0003 part 2.1)', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final container = open(with_: saved);
+      await settle(container);
+      container.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+      device.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: now));
+      await settle(container);
+      expect(container.read(notificationPhotoProvider), 0);
+      expect(container.read(notificationTapsProvider), 0);
+    });
+
+    test('Photo reads the same from every platform', () {
+      final at = DateTime(2026, 12, 16, 19, 40);
+      final payload = notificationPayload(dinner16);
+      final apart = notificationAnswerFrom(actionId: notificationActionPhoto, payload: payload, at: at);
+      expect((apart.action, apart.reminder), (notificationActionPhoto, dinner16));
+      final windows = notificationAnswerFrom(actionId: 'photo:$payload', payload: 'photo:$payload', at: at);
+      expect((windows.action, windows.reminder), (notificationActionPhoto, dinner16));
+      final back = NotificationAnswer.fromJson(windows.toJson())!;
+      expect((back.action, back.reminder, back.at), (notificationActionPhoto, dinner16, at));
+    });
+
+    test('Photo pressed while Nouri runs answers the check-in and opens the photo flow, not Today', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final container = open(with_: saved);
+      await settle(container);
+      device.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: now));
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.single;
+      expect((prompt.reminder, prompt.outcome), (dinner16, PromptOutcome.answered));
+      expect(container.read(notificationPhotoProvider), 1);
+      expect(container.read(notificationTapsProvider), 0);
+      // Photo is no rest day.
+      expect(container.read(reminderRecordProvider).state.notToday, isEmpty);
+    });
+
+    test('Photo that started Nouri (cold start, launch details) answers and opens the photo flow', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final launched = FakeNotifications(
+        launchedWith: NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: now),
+      );
+      final container = open(notifications: launched, with_: saved);
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.single;
+      expect((prompt.reminder, prompt.outcome), (dinner16, PromptOutcome.answered));
+      expect(container.read(notificationPhotoProvider), 1);
+      expect(container.read(notificationTapsProvider), 0);
+    });
+
+    test('Photo written down for takeBackgroundAnswers is applied after a cold start', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      // Pressed at 19:44, read as Nouri starts a minute later: answered, and the camera opens.
+      now = DateTime(2026, 12, 16, 19, 45);
+      final closed = FakeNotifications()
+        ..background.add(
+          NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: DateTime(2026, 12, 16, 19, 44)),
+        );
+      final container = open(notifications: closed, with_: saved);
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.firstWhere((p) => p.reminder == dinner16);
+      expect(prompt.outcome, PromptOutcome.answered);
+      expect(closed.backgroundReads, greaterThan(0));
+      expect(container.read(notificationPhotoProvider), 1);
+    });
+
+    test('a Photo press read hours later answers its check-in but does not open the camera', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 17, 8);
+      final closed = FakeNotifications()
+        ..background.add(
+          NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: DateTime(2026, 12, 16, 19, 50)),
+        );
+      final container = open(notifications: closed, with_: saved);
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.firstWhere((p) => p.reminder == dinner16);
+      expect(prompt.outcome, PromptOutcome.answered);
+      expect(container.read(notificationPhotoProvider), 0);
     });
 
     test("each platform's way of reporting a button reads the same", () {
@@ -820,6 +1049,20 @@ void main() {
       await container.read(reminderDeliveryProvider.notifier).sync();
       expect(prompt().outcome, PromptOutcome.answered);
       expect(container.read(reminderRecordProvider).state.slots[CaptureSlot.dinner]?.ignoredInRow ?? 0, 0);
+    });
+
+    test('check-ins scheduled before Photo existed are set again once, with it', () async {
+      final saved = demoStore();
+      unawaited(
+        UserRecords(saved).save(
+          deliveryRecord,
+          DeliveryRecord(scheduled: [dinner16], askedPermission: true, allowed: true, detailsVersion: 2),
+        ),
+      );
+      final container = open(with_: saved);
+      await settle(container);
+      expect(device.scheduled.keys, contains(dinner16));
+      expect(container.read(reminderDeliveryProvider).detailsVersion, notificationDetailsVersion);
     });
 
     test('check-ins scheduled before the buttons existed are set again once, with them', () async {

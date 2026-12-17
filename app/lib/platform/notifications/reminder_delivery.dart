@@ -34,6 +34,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
+import '../../features/chat_me/safety_state.dart';
 import '../../features/reminders/reminders_state.dart';
 import 'reminder_notifications.dart';
 
@@ -99,9 +100,11 @@ class DeliveryRecord {
 }
 
 /// How notifications are built: 1 before they had buttons and carried the
-/// reminder, 2 since (audit BC-9). Ones set with an older version are set
-/// again once, so a reminder scheduled before an update gets its buttons.
-const notificationDetailsVersion = 2;
+/// reminder, 2 with "Later" and "Not today" (audit BC-9), 3 with "Photo" on
+/// capture check-ins and the plan cue in its own Apple category. Ones set
+/// with an older version are set again once, so a reminder scheduled before
+/// an update gets its buttons.
+const notificationDetailsVersion = 3;
 
 /// Notifications, version 1:
 /// `{"scheduled": [<reminder>...], "askedPermission": bool, "allowed": bool?,
@@ -137,6 +140,17 @@ class NotificationTaps extends Notifier<int> {
   void tapped() => state++;
 }
 
+/// Counts "Photo" presses on a check-in notification; the app opens the photo
+/// log flow on each (app.dart), as the banner's "Photo" does.
+final notificationPhotoProvider = NotifierProvider<NotificationPhotos, int>(NotificationPhotos.new);
+
+class NotificationPhotos extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void requested() => state++;
+}
+
 /// What outlives one [ReminderDelivery]: the notifier is rebuilt (and, in
 /// Riverpod 3, recreated) when the stored records are replaced ("Delete all
 /// my data"), but syncs must still run one at a time, the plugin is set up
@@ -163,8 +177,9 @@ class _DeliverySession {
           answers.add(
             NotificationAnswer(action: answer.action, reminder: answer.reminder, at: _ref.read(clockProvider)()),
           );
-          // A tap on the notification opens Today (app.dart); its buttons
-          // do their work without moving the app.
+          // A tap on the notification opens Today (app.dart); "Later" and
+          // "Not today" do their work without moving the app; "Photo" opens
+          // the photo log flow once the sync has applied it.
           if (answer.action == null) _ref.read(notificationTapsProvider.notifier).tapped();
           requestSync?.call();
         },
@@ -316,13 +331,23 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     // quiets that day, as the banner's does, and step 3 then withdraws the
     // rest of the day's notifications. One that names its reminder answers
     // that prompt even if it was read late (engine answeredPrompt).
+    // "Photo" answers its prompt like "Later" and then opens the photo log
+    // flow, once, if it was pressed just now (see [photoActionWindow]) and
+    // no safety pause is on.
+    var openPhoto = false;
     for (final answer in answers) {
       if (answer.action == notificationActionNotToday) {
         reminders.notTodayAt(answer.quietDay, answer.at, reminder: answer.reminder);
       } else {
         reminders.answerAt(answer.at, reminder: answer.reminder);
       }
+      if (answer.action == notificationActionPhoto && now.difference(answer.at).abs() < photoActionWindow) {
+        openPhoto = true;
+      }
     }
+    // Never while a safety pause is on (0003 parts 2 and 2.1: prompts stop),
+    // even for a press that reached the app late; the press still answers.
+    if (openPhoto && !ref.read(safetyPauseProvider)) ref.read(notificationPhotoProvider.notifier).requested();
     // Only now are prompts whose 2 hours passed settled (ignored), so an
     // answer pressed in time is never counted as ignored.
     reminders.refresh();
