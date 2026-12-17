@@ -47,6 +47,9 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File tool/new-android-key.ps1 -Test -OutDir "$env:RUNNER_TEMP\key"
           if ($LASTEXITCODE -eq 0) { Write-Error 'A second run made a new key over the first'; exit 1 }
           'Refused, as it should'
+          # GitHub ends a PowerShell step with the last program's exit code,
+          # which here is the refusal we wanted.
+          exit 0
       - name: Java reads the key file; its fingerprint is the one the script printed
         shell: powershell
         run: |
