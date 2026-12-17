@@ -1,0 +1,71 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: ghiveci-de-legume
+name: {ro: "Ghiveci de legume", en: "Romanian vegetable stew (ghiveci)"}
+subtitle: {ro: "Multe legume de sezon înăbușite în ulei și roșii, apoi lăsate la cuptor; merge și în post", en: "Plenty of seasonal vegetables sweated in oil and tomato, then finished in the oven; fine for fast days"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#ghiveci-de-legume"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
+    - "Oil set at 120 ml for 8 servings (about 15 ml a serving), the middle of the versions read (45-150 ml for 8)."
+    - "Salt stated as 8 g for the pot (about 1 g a serving) instead of 'to taste'; the aubergine is not salted or scalded first (one version salts it, the cookbook scalds it), so all the salt is counted."
+    - "Vegetables follow the counts in the five versions: onion, peppers, courgette, aubergine and tomato in all five, potato, carrot and garlic in four; cabbage and cauliflower, in only two (one of them as a choice), are kept small and optional; green beans, in two, are kept small; okra, peas, beets, parsley root, chilli and mushrooms are left out."
+    - "Thyme, in three versions, is added (optional); bay leaf, in one, is optional."
+    - "The white wine one version adds at the end is left out, so the dish stays fine in pregnancy."
+    - "Leftovers: a safety step the versions do not give: cool in smaller containers and refrigerate within 2 hours, keep 3 days, as for Nouri's other cooked dishes (or freeze up to 3 months), reheat until boiling."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking and the standard fast-day (post) vegetable dish; the versions read in full are Sanda Marin's Carte de bucate no. 509 (the standard Romanian cookbook), Laura Laurențiu (5 stars from 21 reviews), Jamila Cuisine (4.62 from 85 votes), Gina Bradea on pofta-buna (5.0 from 6 reviews) and Bucătăraș (26 likes, 36 comments)."}
+servings: 8
+minutes: 125
+level: medium
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [hob, pot, oven]
+ingredients:
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 110, measure: {value: 120, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 300, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 250, measure: {value: 250, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:20055, taxon: celeriac, shop: celeriac, g: 150, measure: {value: 150, unit: g}, name: {ro: "țelină rădăcină", en: "celeriac"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 700, measure: {value: 700, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras verde", en: "green bell pepper"}, optional: false}
+  - {food: ciqual:20061, taxon: green-beans, shop: green-beans, g: 150, measure: {value: 150, unit: g}, name: {ro: "fasole verde", en: "green beans"}, optional: false}
+  - {food: ciqual:20016, taxon: cauliflower, shop: cauliflower, g: 250, measure: {value: 250, unit: g}, name: {ro: "conopidă", en: "cauliflower"}, optional: true}
+  - {food: ciqual:20116, taxon: white-cabbage, shop: white-cabbage, g: 150, measure: {value: 150, unit: g}, name: {ro: "varză albă", en: "white cabbage"}, optional: true}
+  - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 450, measure: {value: 450, unit: g}, name: {ro: "vinete", en: "aubergine"}, optional: false}
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 550, measure: {value: 550, unit: g}, name: {ro: "dovlecei", en: "courgettes"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 900, measure: {value: 900, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 250, measure: {value: 250, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 30, measure: {value: 6, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: true}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 1.5, measure: {value: 1, unit: tsp}, name: {ro: "cimbru", en: "dried thyme"}, optional: true}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 8, measure: {value: 8, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 50, measure: {value: 1, unit: bunch}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+steps:
+  - ro: "Spală și curăță legumele. Taie ceapa și varza fâșii subțiri, morcovii și țelina rondele sau cuburi mici, iar cartofii, ardeii, vinetele și dovleceii cuburi de 2-3 cm. Desparte conopida în buchețele mici și rupe fasolea în bucăți de 3-4 cm. Toacă roșiile și usturoiul."
+    en: "Wash and peel the vegetables. Slice the onion and cabbage thinly, cut the carrots and celeriac into rounds or small dice, and the potatoes, peppers, aubergine and courgettes into 2-3 cm cubes. Break the cauliflower into small florets and snap the beans into 3-4 cm pieces. Chop the tomatoes and garlic."
+    timer_min: 25
+  - ro: "Încălzește cuptorul la 180 °C. Pune uleiul într-o oală mare care merge și la cuptor și călește ceapa la foc mic până se înmoaie, fără să se rumenească."
+    en: "Heat the oven to 180 °C. Put the oil in a large pot that can also go in the oven and soften the onion on low heat, without letting it brown."
+    timer_min: 8
+  - ro: "Adaugă morcovii și țelina și lasă-le la foc mic, amestecând din când în când."
+    en: "Add the carrots and celeriac and leave them on low heat, stirring now and then."
+    timer_min: 10
+  - ro: "Pune cartofii, ardeii, fasolea verde și, dacă le folosești, varza și conopida. Amestecă și lasă-le să se înmoaie puțin în ulei, tot la foc mic."
+    en: "Add the potatoes, peppers, green beans and, if using, the cabbage and cauliflower. Stir and let them soften a little in the oil, still on low heat."
+    timer_min: 10
+  - ro: "Adaugă vinetele, dovleceii, roșiile și usturoiul. Desfă pasta de tomate în cei 250 ml de apă și toarn-o peste legume. Pune cimbrul, foile de dafin, piperul și cele 8 g de sare și amestecă ușor."
+    en: "Add the aubergine, courgettes, tomatoes and garlic. Stir the tomato paste into the 250 ml of water and pour it over the vegetables. Add the thyme, bay leaves, pepper and the 8 g of salt and stir gently."
+    timer_min: 0
+  - ro: "Acoperă oala și dă-o la cuptor. Coace până când cartofii și morcovii se pătrund de tot; în ultimele 15 minute ia capacul, ca sosul să scadă. Fără cuptor, las-o la foc mic pe aragaz, acoperită, cam tot atât, mișcând oala din când în când ca să nu se prindă."
+    en: "Cover the pot and put it in the oven. Bake until the potatoes and carrots are soft all the way through; take the lid off for the last 15 minutes so the sauce thickens. Without an oven, leave it covered on low heat on the hob for about as long, shaking the pot now and then so it does not catch."
+    timer_min: 60
+  - ro: "Scoate foile de dafin, dacă le-ai pus, presară pătrunjelul tocat și lasă ghiveciul să se odihnească puțin. Se mănâncă cald sau rece; a doua zi e și mai bun. Răcește ce rămâne în vase mai mici și pune-l la frigider în cel mult 2 ore; ține 3 zile la frigider sau până la 3 luni la congelator. Reîncălzește-l până dă în clocot."
+    en: "Take out the bay leaves, if used, scatter over the chopped parsley and let the stew rest a little. Eat it warm or cold; it is even better the next day. Cool leftovers in smaller containers and put them in the fridge within 2 hours; they keep 3 days in the fridge or up to 3 months in the freezer. Reheat until boiling."
+    timer_min: 10
+romania: {available: true, note: "Every vegetable here is sold in any Romanian market or supermarket; in summer use more courgette and aubergine, in winter more cabbage and root vegetables."}

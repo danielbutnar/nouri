@@ -16,7 +16,21 @@ const recipeFormat = 'nouri-recipes/1';
 
 /// Licences whose recipes may be committed and deployed (Daniel, 0002 audit
 /// answer C): public domain, CC0, Unlicense, MIT, CC BY. SPDX ids.
-const permissiveLicences = {'public-domain', 'CC0-1.0', 'Unlicense', 'MIT', 'CC-BY-3.0', 'CC-BY-4.0'};
+///
+/// `LicenseRef-nouri-own`: Nouri's own text of a classic dish (Daniel,
+/// 2026-12-17, the exception for classic Romanian staples with no permissive
+/// source; 0008). The dish and method are traditional and free; the wording
+/// is Nouri's, written as the consensus of several established versions that
+/// were read, never copied. It may be committed and deployed.
+const permissiveLicences = {
+  'public-domain',
+  'CC0-1.0',
+  'Unlicense',
+  'MIT',
+  'CC-BY-3.0',
+  'CC-BY-4.0',
+  'LicenseRef-nouri-own',
+};
 
 /// Share-alike licences: their recipes go to the private store only and are
 /// never committed or deployed.
@@ -46,6 +60,13 @@ enum QualitySignal {
 
   /// A long-lived community wiki page, edited by several people.
   communityWiki,
+
+  /// A classic dish written by Nouri as the consensus of several well-rated
+  /// established versions, listed as references (0008, the exception for
+  /// classic Romanian staples, 2026-12-17): "classic recipe, Nouri's
+  /// version". The taste evidence is the dish's long use and the ratings of
+  /// those versions, not of Nouri's text.
+  classicConsensus,
 }
 
 /// The fast-day types of the Romanian Orthodox calendar (0002), from the
@@ -436,6 +457,7 @@ const _signalIds = {
   QualitySignal.authorIterated: 'author-iterated',
   QualitySignal.editorCurated: 'editor-curated',
   QualitySignal.communityWiki: 'community-wiki',
+  QualitySignal.classicConsensus: 'classic-consensus',
 };
 final _signalFromId = {for (final e in _signalIds.entries) e.value: e.key};
 

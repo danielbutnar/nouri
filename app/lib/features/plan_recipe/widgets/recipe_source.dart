@@ -23,6 +23,7 @@ const licenceNames = {
   'CC-BY-SA-3.0': 'CC BY-SA 3.0',
   'CC-BY-SA-4.0': 'CC BY-SA 4.0',
   'LicenseRef-none-private-use': 'no licence: kept for private use only',
+  'LicenseRef-nouri-own': "Nouri's own text of a classic dish (the dish and method are traditional)",
 };
 
 /// [licenceNames] in Romanian.
@@ -36,6 +37,7 @@ const licenceNamesRo = {
   'CC-BY-SA-3.0': 'CC BY-SA 3.0',
   'CC-BY-SA-4.0': 'CC BY-SA 4.0',
   'LicenseRef-none-private-use': 'fără licență: păstrată doar pentru uz privat',
+  'LicenseRef-nouri-own': 'textul propriu al lui Nouri pentru un fel clasic (felul și metoda sunt tradiționale)',
 };
 
 /// "Checked, not yet cooked" or "Cook-tested" (knowledge/recipes/README.md,
