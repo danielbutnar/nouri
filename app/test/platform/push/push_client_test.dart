@@ -127,6 +127,35 @@ void main() {
     expect(client.deviceFor('u1'), isNull);
   });
 
+  test('a hold takes this device off the Worker and nothing else is sent; it comes back when the hold ends '
+      '(review round 1)', () async {
+    await enable();
+    expect(await client.refresh(uid: 'u1', settings: changed, skips: {'dinner'}, today: day, held: true), isTrue);
+    expect(worker.on('/push/unsubscribe').single.body, {'endpoint': FakePushBrowser.endpoint});
+    expect(worker.on('/push/settings'), isEmpty);
+    expect(worker.on('/push/skip'), isEmpty);
+    expect(browser.unsubscribes, 0, reason: 'the browser subscription and the choice stay');
+    expect(client.deviceFor('u1')?.held, isTrue);
+    // Still held the next day: nothing at all (another device refreshing cannot reach this one: it is not there).
+    await client.refresh(uid: 'u1', settings: changed, skips: const {}, today: nextDay, held: true);
+    expect(worker.calls.where((c) => c.path != '/push/subscribe'), hasLength(1));
+    // The hold ends: subscribed again with the current settings.
+    await client.refresh(uid: 'u1', settings: changed, skips: const {}, today: nextDay);
+    expect(worker.on('/push/subscribe'), hasLength(2));
+    expect(worker.on('/push/subscribe').last.body['settings'], changed);
+    expect(client.deviceFor('u1')?.held, isFalse);
+  });
+
+  test('a hold that cannot reach the Worker is tried again on the next refresh', () async {
+    await enable();
+    worker.offline = true;
+    await client.refresh(uid: 'u1', settings: settings, skips: const {}, today: day, held: true);
+    expect(client.deviceFor('u1')?.held, isFalse);
+    worker.offline = false;
+    await client.refresh(uid: 'u1', settings: settings, skips: const {}, today: day, held: true);
+    expect(client.deviceFor('u1')?.held, isTrue);
+  });
+
   test('turning off unsubscribes this device at the Worker, then in the browser', () async {
     await enable();
     worker.offline = true;

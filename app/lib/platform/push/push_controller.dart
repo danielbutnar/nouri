@@ -218,7 +218,13 @@ class PushController extends Notifier<PushState> {
     final client = _client;
     final uid = _uid;
     if (client == null || uid == null || !state.on) return;
-    final still = await client.refresh(uid: uid, settings: _settings(), skips: _skips(), today: isoDate(_today));
+    final still = await client.refresh(
+      uid: uid,
+      settings: _settings(),
+      skips: _skips(),
+      today: isoDate(_today),
+      held: pushHeld(ref.read(reminderScheduleProvider)),
+    );
     if (!still && ref.mounted) state = state.copyWith(on: false);
   }
 

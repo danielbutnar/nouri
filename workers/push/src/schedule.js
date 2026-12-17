@@ -7,8 +7,10 @@
 // What the app decides before it sends settings (the Worker never learns
 // why): the safety gate's cap of 1 (0003 parts 4 and 5; the app sends
 // budget 1), the start weeks' cap of 1, slots paused after 5 ignored
-// prompts (sent as a slot's pausedUntil), and every safety pause or a rise
-// in eating-disorder flags (sent as pausedUntil, with no reason). The
+// prompts (sent as a slot's pausedUntil), a pause the person chose (sent as
+// pausedUntil, with no reason); during a safety hold or a rise in
+// eating-disorder flags the device unsubscribes itself, so the Worker sees
+// only what a person turning reminders off sends (design section 8). The
 // Worker holds no health data, so it cannot apply those rules itself; it
 // can only obey the settings and caps below, which only ever lower what is
 // sent.

@@ -10,11 +10,12 @@ import 'dart:convert';
 
 import 'package:engine/engine.dart';
 
-/// While the emergency hold (0003 part 2) or a rise in eating-disorder flags is on, every reminder pauses until this
-/// many days ahead: past the whole win-back ladder (day 30), so nothing arrives before the app is opened again and
-/// clears the pause. The native build schedules nothing during the hold either; a shorter date could only let a
-/// reminder through (0003: tightened, never loosened).
-const safetyPauseDays = 31;
+/// Whether [schedule] is under the emergency hold (0003 part 2) or a rise in eating-disorder flags: nothing may be
+/// sent to this device. The device then takes its subscription off the Worker (`PushClient.refresh` with `held`), so
+/// no other device's settings can bring reminders back to it (review round 1), and any settings it still sends say
+/// only "0 a day", the same as a person who chose 0 (never a pause date the Worker could tell apart from a chosen
+/// one: review round 1).
+bool pushHeld(ReminderSchedule schedule) => schedule.context.safetyPause || schedule.context.eatingFlagsRose;
 
 /// The skip slot sent when the day is counted (two eating occasions; 0012 section 2).
 const skipCounted = 'capture';
@@ -27,10 +28,11 @@ String _date(DateTime d) => isoDate(d);
 /// The Worker's `settings` for [schedule] on [today] in [timeZone] (an IANA name, from the browser).
 ///
 /// - `budget`: the capture slots in force today ([ReminderSchedule.slotsOn]: the gate's cap of 1 and the start weeks'
-///   cap applied), 0 before setup is finished or when the person chose 0. Nouri never raises it by itself: if the
-///   app is not opened when the start weeks end, the Worker stays at 1 (design section 8).
+///   cap applied), 0 before setup is finished, when the person chose 0, or under a hold ([pushHeld]; exactly what a
+///   person who chose 0 sends, so the Worker cannot tell a hold from a choice). Nouri never raises it by itself: if
+///   the app is not opened when the start weeks end, the Worker stays at 1 (design section 8).
 /// - `slots`: those slots with their prompt minute and, for a slot paused after ignored prompts, its pause date.
-/// - `pausedUntil`: the later of a pause the person chose and the safety pause ([safetyPauseDays]).
+/// - `pausedUntil`: a pause the person chose (a hold never changes it).
 /// - `lastLog`: the last day with a log, or the start day ([ReminderSchedule.lastLogOnOrBefore]), so the Worker counts
 ///   silence as the engine does.
 /// - `scheduled`: empty; the app has no user-scheduled reminders (review, plan, shop, cue) yet.
@@ -38,12 +40,8 @@ Map<String, Object?> pushSettingsFor(ReminderSchedule schedule, {required DateTi
   final day = calendarDate(today);
   final settings = schedule.settings;
   final started = schedule.context.startedOn != null && !day.isBefore(schedule.context.startedOn!);
-  final slots = started && settings.perDay > 0 ? schedule.slotsOn(day) : const <CaptureSlot>[];
-  DateTime? pausedUntil = schedule.state.pausedUntil;
-  if (schedule.context.safetyPause || schedule.context.eatingFlagsRose) {
-    final safety = addDays(day, safetyPauseDays);
-    if (pausedUntil == null || safety.isAfter(pausedUntil)) pausedUntil = safety;
-  }
+  final slots = started && settings.perDay > 0 && !pushHeld(schedule) ? schedule.slotsOn(day) : const <CaptureSlot>[];
+  final pausedUntil = schedule.state.pausedUntil;
   final lastLog = schedule.lastLogOnOrBefore(day);
   return {
     'timeZone': timeZone,

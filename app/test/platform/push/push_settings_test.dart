@@ -140,17 +140,38 @@ void main() {
     expect(later['budget'], 2);
   });
 
-  test('the emergency hold and a rise in eating flags pause everything past the win-back ladder (0003)', () {
-    expect(cases()['safety-pause']!['pausedUntil'], '2027-01-17');
-    final flags = pushSettingsFor(schedule(eatingFlagsRose: true), today: today, timeZone: zone);
-    expect(flags['pausedUntil'], '2027-01-17');
-    // A longer pause the person chose is kept: the later date wins.
-    final longer = pushSettingsFor(
-      schedule(safetyPause: true, state: ReminderState(pausedUntil: DateTime(2027, 3, 1))),
-      today: today,
-      timeZone: zone,
-    );
-    expect(longer['pausedUntil'], '2027-03-01');
+  test('the emergency hold and a rise in eating flags send exactly what a person who chose 0 a day sends (0003; '
+      'review round 1: no pause date that tells a hold apart)', () {
+    final state = ReminderState(occasions: {DateTime(2026, 12, 16): 2}, pausedUntil: DateTime(2027, 3, 1));
+    for (final day in [today, DateTime(2026, 12, 18), DateTime(2026, 12, 25)]) {
+      final chosenZero = pushSettingsFor(
+        schedule(
+          settings: ReminderSettings(slots: ReminderSettings.slotsFor(0)),
+          state: state,
+        ),
+        today: day,
+        timeZone: zone,
+      );
+      for (final held in [
+        schedule(safetyPause: true, state: state),
+        schedule(eatingFlagsRose: true, state: state),
+        schedule(
+          safetyPause: true,
+          settings: ReminderSettings(slots: ReminderSettings.slotsFor(3)),
+          state: state,
+        ),
+      ]) {
+        expect(pushHeld(held), isTrue);
+        expect(
+          pushSettingsFor(held, today: day, timeZone: zone),
+          chosenZero,
+          reason: '$day',
+        );
+      }
+    }
+    expect(cases()['safety-pause'], cases()['zero-a-day']);
+    expect(cases()['safety-pause']!['pausedUntil'], isNull);
+    expect(pushHeld(schedule()), isFalse);
   });
 
   test('0 a day or setup not finished: budget 0, no slots', () {

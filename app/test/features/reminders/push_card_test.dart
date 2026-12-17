@@ -10,10 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/features/account/account_state.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/reminders/push_card.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/platform/push/push_browser.dart';
+import 'package:nouri/platform/push/push_client.dart';
 import 'package:nouri/platform/push/push_config.dart';
 import 'package:nouri/platform/push/push_controller.dart';
 import 'package:nouri/router.dart';
@@ -44,12 +46,23 @@ class _Phone {
   ];
 }
 
-Future<ProviderContainer> _open(WidgetTester tester, _Phone p, {bool push = true, String at = Routes.reminders}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  _Phone p, {
+  bool push = true,
+  String at = Routes.reminders,
+  List<Override> extra = const [],
+}) async {
   tester.view
     ..physicalSize = phone
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: p.overrides(push: push));
+  final container = ProviderContainer(
+    overrides: [
+      ...p.overrides(push: push),
+      ...extra,
+    ],
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -168,6 +181,24 @@ void main() {
     expect(slots, isNotEmpty);
     await container.read(pushControllerProvider.notifier).refresh();
     expect(p.worker.on('/push/skip'), hasLength(skips.length), reason: 'sent once');
+  });
+
+  testWidgets('under the emergency hold this phone takes itself off the Worker: no pause date, no skips '
+      '(review round 1)', (tester) async {
+    final p = _Phone();
+    await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
+    final container = await _open(tester, p, extra: [emergencyHoldProvider.overrideWithValue(true)]);
+    // The Reminders screen offers nothing during the hold; reminders turned on before it are the case here.
+    expect(await container.read(pushControllerProvider.notifier).enable(), PushEnableResult.on);
+    await container.read(pushControllerProvider.notifier).refresh();
+    expect(p.worker.on('/push/unsubscribe').single.body, {'endpoint': FakePushBrowser.endpoint});
+    expect(p.worker.on('/push/skip'), isEmpty);
+    expect(p.worker.on('/push/settings'), isEmpty);
+    // What reached the Worker before (the subscribe on the tap) says only "0 a day", never a pause date.
+    final sent = p.worker.on('/push/subscribe').single.body['settings']! as Map;
+    expect(sent['budget'], 0);
+    expect(sent['pausedUntil'], isNull);
+    expect(container.read(pushControllerProvider).on, isTrue, reason: "the person's choice stands");
   });
 
   testWidgets('a denied permission says how to allow it; nothing is sent', (tester) async {

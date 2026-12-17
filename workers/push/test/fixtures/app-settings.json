@@ -85,19 +85,14 @@
   },
   "safety-pause": {
     "timeZone": "Europe/Bucharest",
-    "budget": 1,
-    "slots": {
-      "dinner": {
-        "minute": 1170,
-        "pausedUntil": null
-      }
-    },
+    "budget": 0,
+    "slots": {},
     "scheduled": [],
     "quiet": {
       "start": 1320,
       "end": 420
     },
-    "pausedUntil": "2027-01-17",
+    "pausedUntil": null,
     "winBack": true,
     "fewerDays": false,
     "lastLog": "2026-11-01"

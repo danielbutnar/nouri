@@ -45,6 +45,7 @@ class PushDeviceRecord {
     this.sentOn,
     this.skipsOn,
     this.skips = const {},
+    this.held = false,
   });
 
   /// Whose account the subscription was sent under.
@@ -59,7 +60,11 @@ class PushDeviceRecord {
   final String? skipsOn;
   final Set<String> skips;
 
-  PushDeviceRecord copyWith({String? fingerprint, String? sentOn, String? skipsOn, Set<String>? skips}) =>
+  /// This device took its subscription off the Worker for a hold (`pushHeld`: the emergency hold or a rise in
+  /// eating-disorder flags) and puts it back when the hold ends. The person's choice ("reminders on here") stands.
+  final bool held;
+
+  PushDeviceRecord copyWith({String? fingerprint, String? sentOn, String? skipsOn, Set<String>? skips, bool? held}) =>
       PushDeviceRecord(
         uid: uid,
         endpoint: endpoint,
@@ -67,6 +72,7 @@ class PushDeviceRecord {
         sentOn: sentOn ?? this.sentOn,
         skipsOn: skipsOn ?? this.skipsOn,
         skips: skips ?? this.skips,
+        held: held ?? this.held,
       );
 
   Map<String, Object?> toJson() => {
@@ -76,6 +82,7 @@ class PushDeviceRecord {
     'sentOn': sentOn,
     'skipsOn': skipsOn,
     'skips': skips.toList()..sort(),
+    if (held) 'held': true,
   };
 
   static PushDeviceRecord? fromJson(Map<String, Object?>? json) {
@@ -87,6 +94,7 @@ class PushDeviceRecord {
       sentOn: json['sentOn'] as String?,
       skipsOn: json['skipsOn'] as String?,
       skips: {for (final s in (json['skips'] as List<Object?>? ?? const [])) '$s'},
+      held: json['held'] == true,
     );
   }
 }
@@ -168,15 +176,47 @@ class PushClient {
   /// they were last sent before [today] (so `seenAt` stays fresh: at most one call a day otherwise), and each of
   /// [skips] for [today] once. A failed call is tried again on the next refresh (offline: on reconnect or reopen).
   /// Returns false when the Worker no longer knows this device and the browser has no subscription to resend.
+  ///
+  /// While [held] (`pushHeld`: the emergency hold, or a rise in eating-disorder flags; 0003), this device takes its
+  /// subscription off the Worker (`/push/unsubscribe {endpoint}`, exactly what turning reminders off here sends) and
+  /// sends nothing else, so another device's settings cannot bring reminders back to it (review round 1: the
+  /// Worker keeps one settings row per person, and the last device to refresh won). The browser's subscription and
+  /// the person's choice stay; when the hold ends the subscription goes back with the current settings.
   Future<bool> refresh({
     required String uid,
     required Map<String, Object?> settings,
     required Set<String> skips,
     required String today,
+    bool held = false,
   }) => _serial(() async {
     var record = deviceFor(uid);
     if (record == null) return false;
     final fingerprint = settingsFingerprint(settings);
+    if (held) {
+      if (record.held) return true;
+      try {
+        await api.unsubscribe(record.endpoint);
+      } on PushException catch (e) {
+        // Offline or failing: tried again on the next refresh.
+        if (e.kind != PushErrorKind.notSubscribed) return true;
+      }
+      await store.write(record.copyWith(held: true).toJson());
+      return true;
+    }
+    if (record.held) {
+      final subscription = await _currentOrNull();
+      if (subscription == null) {
+        await store.write(null);
+        return false;
+      }
+      try {
+        await api.subscribe(subscription, settings);
+      } on PushException {
+        return true;
+      }
+      record = PushDeviceRecord(uid: uid, endpoint: subscription.endpoint, fingerprint: fingerprint, sentOn: today);
+      await store.write(record.toJson());
+    }
     if (record.fingerprint != fingerprint || record.sentOn != today) {
       try {
         await api.settings(settings);

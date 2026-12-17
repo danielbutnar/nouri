@@ -269,6 +269,19 @@ test('a transient failure is retried on the next tick inside the window, then dr
   assert.equal((await tick(DINNER + 2 * 3600_000)).sent, 0);
 });
 
+test('review round 1: a device in a hold takes itself off; another device\'s refresh cannot reach it', async () => {
+  // Phone A is in the emergency hold (0003): the app takes A's subscription off (push_client.dart refresh, held),
+  // exactly what turning reminders off on A sends. Phone B (same person, no hold: the hold is device-bound) does its
+  // daily settings refresh. The dinner prompt reaches B only, never A.
+  const a = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/held');
+  await subscribe('uid-a', 'https://web.push.apple.com/other');
+  assert.equal((await call('/push/unsubscribe', { endpoint: a.json.endpoint })).status, 200);
+  const settings = { ...defaultSettings('Europe/Bucharest'), pausedUntil: null };
+  assert.equal((await call('/push/settings', { settings })).status, 200);
+  await tick(DINNER);
+  assert.deepEqual(push.received.map((r) => new URL(r.url).host), ['web.push.apple.com']);
+});
+
 test('unsubscribe one device keeps the other; the last device deletes everything', async () => {
   const a = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
   const b = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/two');
