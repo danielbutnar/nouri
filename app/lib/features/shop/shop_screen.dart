@@ -9,6 +9,7 @@ import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
+import '../plan_recipe/plan_copy.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
 import 'shop_state.dart';
@@ -29,6 +30,9 @@ class ShopScreen extends ConsumerWidget {
     final real = ref.watch(repositoryProvider).library != null;
     final pack = ref.watch(listPricePackProvider);
     final today = ref.watch(currentDateProvider);
+    // The real-data Shop follows the app's language; the demo's example
+    // list stays English (it is for tests and screenshots).
+    final ro = real && ref.watch(romanianProvider);
     // Prices older than a week show their date prominently (0013 Q8); only
     // a loaded pack's, as the demo's example prices are not dated data.
     final stale = real && pack != null && summary.pricesAreStale(today);
@@ -43,7 +47,13 @@ class ShopScreen extends ConsumerWidget {
     void pickStore(Store store) {
       ref.read(settingsProvider.notifier).setStore(store);
       final next = ref.read(shoppingSummaryProvider);
-      toast(real ? realStoreToast(next, pack) : storeToast(next));
+      toast(
+        ro
+            ? realStoreToastRo(next, pack)
+            : real
+            ? realStoreToast(next, pack)
+            : storeToast(next),
+      );
     }
 
     final haveIt = ref.watch(shopChoicesProvider.select((c) => c.haveIt));
@@ -61,7 +71,7 @@ class ShopScreen extends ConsumerWidget {
 
     void toggleHome(ShoppingEntry entry) {
       controller.toggleRanOut(entry.line.id);
-      toast(entry.ranOut ? '${entry.line.name} covered at home' : '${entry.line.name} added to the list');
+      toast(_homeToast(entry.line.name, covered: entry.ranOut, romanian: ro));
     }
 
     return Stack(
@@ -69,11 +79,20 @@ class ShopScreen extends ConsumerWidget {
         ListView(
           padding: EdgeInsets.zero,
           children: [
-            ScreenHeader(eyebrow: shopRange(ref.watch(planStartProvider)), title: 'Shopping'),
+            ScreenHeader(
+              eyebrow: ro ? shopRangeRo(ref.watch(planStartProvider)) : shopRange(ref.watch(planStartProvider)),
+              title: ro ? 'Cumpărături' : 'Shopping',
+            ),
             _Section(
               top: NouriSpace.x16,
               child: NouriNote(
-                text: real
+                text: ro
+                    ? realListNoteRo(
+                        ref.watch(planProvider).take(fixedDays).fold(0, (n, day) => n + day.meals.length),
+                        lines: summary.itemCount,
+                        typical: summary.toBuy.where((e) => !e.line.packsSeenAtShop).length,
+                      )
+                    : real
                     ? realListNote(
                         ref.watch(planProvider).take(fixedDays).fold(0, (n, day) => n + day.meals.length),
                         lines: summary.itemCount,
@@ -85,13 +104,22 @@ class ShopScreen extends ConsumerWidget {
             if (stale)
               _Section(
                 top: NouriSpace.x16,
-                child: _StaleNote(text: stalePriceNote(summary.pricesFrom!, summary.priceAgeDays(today)!)),
+                child: _StaleNote(
+                  text: ro
+                      ? stalePriceNoteRo(summary.pricesFrom!, summary.priceAgeDays(today)!)
+                      : stalePriceNote(summary.pricesFrom!, summary.priceAgeDays(today)!),
+                ),
               ),
             _Section(
               top: NouriSpace.x16,
               child: _StoreSwitch(
                 summary: summary,
-                note: real ? realPriceNote(summary, pack) : priceNote(summary),
+                note: ro
+                    ? realPriceNoteRo(summary, pack)
+                    : real
+                    ? realPriceNote(summary, pack)
+                    : priceNote(summary),
+                romanian: ro,
                 stores: ref.watch(settingsProvider.select((s) => s.stores)),
                 onPick: pickStore,
                 onEditStores: () => context.push(Routes.stores),
@@ -99,7 +127,7 @@ class ShopScreen extends ConsumerWidget {
             ),
             _Section(
               top: NouriSpace.x16,
-              child: _BasketProgress(summary: summary),
+              child: _BasketProgress(summary: summary, romanian: ro),
             ),
             if (toCheck.isNotEmpty)
               _Section(
@@ -107,13 +135,14 @@ class ShopScreen extends ConsumerWidget {
                 child: CheckAtHomeSection(
                   entries: toCheck,
                   upToBani: upTo,
+                  romanian: ro,
                   onNeed: (entry) {
                     controller.needIt(entry.line.id);
-                    toast('${entry.line.name} added to the list');
+                    toast(_homeToast(entry.line.name, covered: false, romanian: ro));
                   },
                   onHave: (entry) {
                     controller.confirmHave(entry.line.id);
-                    toast('${entry.line.name} covered at home');
+                    toast(_homeToast(entry.line.name, covered: true, romanian: ro));
                   },
                 ),
               ),
@@ -126,12 +155,13 @@ class ShopScreen extends ConsumerWidget {
                   isInBasket: summary.isInBasket,
                   onTick: (entry) => controller.toggleBasket(entry.line.id),
                   onToggleHome: toggleHome,
+                  romanian: ro,
                 ),
               ),
             if (checked.isNotEmpty)
               _Section(
                 top: NouriSpace.x24,
-                child: CoveredSection(entries: checked, onRanOut: toggleHome),
+                child: CoveredSection(entries: checked, onRanOut: toggleHome, romanian: ro),
               ),
             const SizedBox(height: 112),
           ],
@@ -140,12 +170,17 @@ class ShopScreen extends ConsumerWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          child: TotalsBar(summary: summary, stale: stale),
+          child: TotalsBar(summary: summary, stale: stale, romanian: ro),
         ),
       ],
     );
   }
 }
+
+/// The toast after a line moves between the list and home.
+String _homeToast(String name, {required bool covered, required bool romanian}) => romanian
+    ? (covered ? '$name: e deja acasă' : '$name: pus pe listă')
+    : (covered ? '$name covered at home' : '$name added to the list');
 
 /// A block of the list with the screen's side margins.
 class _Section extends StatelessWidget {
@@ -195,9 +230,11 @@ class _StoreSwitch extends StatelessWidget {
     required this.stores,
     required this.onPick,
     required this.onEditStores,
+    this.romanian = false,
   });
 
   final ShoppingSummary summary;
+  final bool romanian;
 
   /// The dated price note under the switch.
   final String note;
@@ -214,7 +251,7 @@ class _StoreSwitch extends StatelessWidget {
         textBaseline: TextBaseline.alphabetic,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('Prices at'),
+          Eyebrow(romanian ? 'Prețuri la' : 'Prices at'),
           Text(storeName(summary.store), style: NouriText.title),
         ],
       );
@@ -229,6 +266,7 @@ class _StoreSwitch extends StatelessWidget {
       picker = _PickerButton(
         store: summary.store,
         count: stores.length,
+        romanian: romanian,
         onTap: () => showNouriSheet(context, StorePickerSheet(onPick: onPick, onEditStores: onEditStores)),
       );
     }
@@ -254,7 +292,10 @@ class _StoreSwitch extends StatelessWidget {
                 height: NouriSize.touch,
                 child: Center(
                   widthFactor: 1,
-                  child: Text('Add a store', style: NouriText.label.copyWith(color: NouriColors.paprikaText)),
+                  child: Text(
+                    romanian ? 'Adaugă un magazin' : 'Add a store',
+                    style: NouriText.label.copyWith(color: NouriColors.paprikaText),
+                  ),
                 ),
               ),
             ),
@@ -267,9 +308,10 @@ class _StoreSwitch extends StatelessWidget {
 
 /// The store in use, as one wide button: "Prices at Kaufland · 5 stores".
 class _PickerButton extends StatelessWidget {
-  const _PickerButton({required this.store, required this.count, required this.onTap});
+  const _PickerButton({required this.store, required this.count, required this.onTap, this.romanian = false});
 
   final Store store;
+  final bool romanian;
   final int count;
   final VoidCallback onTap;
 
@@ -281,7 +323,9 @@ class _PickerButton extends StatelessWidget {
         onTap: onTap,
         color: NouriColors.fillMuted,
         borderRadius: BorderRadius.circular(NouriRadius.thumb),
-        semanticLabel: 'Prices at ${storeName(store)}. Change store, $count stores',
+        semanticLabel: romanian
+            ? 'Prețuri la ${storeName(store)}. Schimbă magazinul, ${storeCountRo(count)}'
+            : 'Prices at ${storeName(store)}. Change store, $count stores',
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
           child: Row(
@@ -292,7 +336,7 @@ class _PickerButton extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Prices at ',
+                        text: romanian ? 'Prețuri la ' : 'Prices at ',
                         style: NouriText.label.copyWith(color: NouriColors.textSecondary),
                       ),
                       TextSpan(text: storeName(store), style: NouriText.bodyStrong),
@@ -301,7 +345,10 @@ class _PickerButton extends StatelessWidget {
                   maxLines: 1,
                 ),
               ),
-              Text('$count stores', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+              Text(
+                romanian ? storeCountRo(count) : '$count stores',
+                style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+              ),
               const NouriIcon(NouriIcons.chevronDown, size: 16, strokeWidth: 1.8),
             ],
           ),
@@ -313,9 +360,10 @@ class _PickerButton extends StatelessWidget {
 
 /// "2 of 12 in the basket", "3 covered at home" and the olive bar.
 class _BasketProgress extends StatelessWidget {
-  const _BasketProgress({required this.summary});
+  const _BasketProgress({required this.summary, this.romanian = false});
 
   final ShoppingSummary summary;
+  final bool romanian;
 
   @override
   Widget build(BuildContext context) {
@@ -327,8 +375,16 @@ class _BasketProgress extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${summary.inBasketCount} of ${summary.itemCount} in the basket', style: style),
-            Text('${summary.coveredCount} covered at home', style: style),
+            Text(
+              romanian
+                  ? '${summary.inBasketCount} din ${summary.itemCount} în coș'
+                  : '${summary.inBasketCount} of ${summary.itemCount} in the basket',
+              style: style,
+            ),
+            Text(
+              romanian ? '${summary.coveredCount} deja acasă' : '${summary.coveredCount} covered at home',
+              style: style,
+            ),
           ],
         ),
         ClipRRect(

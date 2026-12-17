@@ -29,6 +29,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/format.dart';
 import '../storage/records.dart';
 
 /// Where a loaded pack came from.
@@ -243,8 +244,17 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 /// "14 Dec 2026".
 String packDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
-/// One line about a pack: its source and date.
-String describePack(PrivatePack pack) {
+/// One line about a pack: its source and date (in Romanian with
+/// [romanian]: "Prețuri · Monitorul Prețurilor · 14 decembrie 2026").
+String describePack(PrivatePack pack, {bool romanian = false}) {
+  if (romanian) {
+    if (pack.prices case final p?) {
+      return 'Prețuri · ${p.source.split(' (').first} · ${formatFullDate(p.collectedOn, romanian: true)}';
+    }
+    final count = pack.recipes!.recipes.length;
+    final when = pack.loadedAt == null ? '' : ' · încărcate pe ${formatFullDate(pack.loadedAt!, romanian: true)}';
+    return 'Rețete private · ${count == 1 ? '1 rețetă' : romanianCount(count, 'rețete')}$when';
+  }
   if (pack.prices case final p?) {
     final source = p.source.split(' (').first;
     return 'Prices · $source · ${packDate(p.collectedOn)}';
@@ -252,4 +262,29 @@ String describePack(PrivatePack pack) {
   final count = pack.recipes!.recipes.length;
   final when = pack.loadedAt == null ? '' : ' · loaded ${packDate(pack.loadedAt!)}';
   return 'Private recipes · $count ${count == 1 ? 'recipe' : 'recipes'}$when';
+}
+
+/// The app's own sentences about a file that cannot be loaded, in Romanian.
+const _privateErrorsRo = {
+  'This is the public recipe file, not a private pack. Nothing to load.':
+      'Acesta e fișierul public de rețete, nu un fișier privat. Nu e nimic de încărcat.',
+  'This is not a Nouri private data file (prices or private recipes).':
+      'Acesta nu e un fișier de date private Nouri (prețuri sau rețete private).',
+  'This file is too big to keep on the phone (over 3 MB).':
+      'Acest fișier e prea mare ca să fie păstrat pe telefon (peste 3 MB).',
+  'This file is not JSON, so it is not a Nouri private data file.':
+      'Acest fișier nu e JSON, deci nu e un fișier de date private Nouri.',
+  'This file could not be kept on this phone (its storage may be full). Nothing was changed.':
+      'Acest fișier nu a putut fi păstrat pe acest telefon (spațiul poate fi plin). Nu s-a schimbat nimic.',
+};
+
+/// A load error as the sheet shows it. In Romanian, the app's own sentences
+/// are translated; a check the engine reports (a missing date, an unknown
+/// field) keeps its technical detail in English, said as such.
+String privateErrorText(String message, {bool romanian = false}) {
+  if (!romanian) return message;
+  if (_privateErrorsRo[message] case final ro?) return ro;
+  const prefix = 'This file could not be read: ';
+  final detail = message.startsWith(prefix) ? message.substring(prefix.length) : message;
+  return 'Acest fișier nu a putut fi citit (detaliu tehnic, în engleză: $detail).';
 }

@@ -149,7 +149,8 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r', (fixed|draft)$')), findsNWidgets(14));
     expect(find.text('Azi'), findsOneWidget, reason: 'the tab bar is in Romanian');
     await _load(tester, store, Routes.shop);
-    expect(find.text(progress), findsOneWidget);
+    // The Shop is in Romanian too now (phase 3, Romanian copy): the same tick, in its words.
+    expect(find.text(progress.replaceFirst(' of ', ' din ').replaceFirst(' in the basket', ' în coș')), findsOneWidget);
   });
 
   testWidgets('an open app turns to the new day at midnight', (tester) async {

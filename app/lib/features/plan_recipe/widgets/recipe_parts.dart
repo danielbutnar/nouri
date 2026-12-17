@@ -8,6 +8,7 @@ import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/household_state.dart';
 import '../../onboarding/profile_state.dart';
+import '../plan_copy.dart';
 import '../recipe_format.dart';
 
 /// Time, level and the per-portion energy range in three ruled columns.
@@ -71,7 +72,7 @@ class _RecipeFactsState extends ConsumerState<RecipeFacts> {
     if (widget.dish.nutrientSource == null) {
       return _Fact(
         label: 'Per portion',
-        value: Text('Not known yet', style: muted),
+        value: Text(ref.watch(romanianProvider) ? 'Necunoscut încă' : 'Not known yet', style: muted),
       );
     }
     return NouriTap(
@@ -155,9 +156,12 @@ class HouseholdPotButton extends ConsumerWidget {
 
 /// One ingredient: name, English gloss, an "At home" tag and the amount.
 class IngredientRow extends StatelessWidget {
-  const IngredientRow({super.key, required this.ingredient, this.onOpenFood});
+  const IngredientRow({super.key, required this.ingredient, this.onOpenFood, this.romanian = false});
 
   final Ingredient ingredient;
+
+  /// The app's language is Romanian: the English gloss is left out.
+  final bool romanian;
 
   /// Opens the food's detail view (0006); null when Nouri has no food data
   /// for the line (example recipes).
@@ -168,7 +172,11 @@ class IngredientRow extends StatelessWidget {
     final row = _row();
     final open = onOpenFood;
     if (open == null) return row;
-    return NouriTap(onTap: open, semanticLabel: '${ingredient.name}: nutrients and sources', child: row);
+    return NouriTap(
+      onTap: open,
+      semanticLabel: romanian ? '${ingredient.name}: nutrienți și surse' : '${ingredient.name}: nutrients and sources',
+      child: row,
+    );
   }
 
   Widget _row() {
@@ -183,7 +191,7 @@ class IngredientRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(ingredient.name, style: NouriText.bodyStrong),
-                if (ingredient.nameEn.isNotEmpty)
+                if (ingredient.nameEn.isNotEmpty && !romanian)
                   Text(ingredient.nameEn, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
               ],
             ),

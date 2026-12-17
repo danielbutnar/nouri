@@ -10,9 +10,12 @@ import '../shop_copy.dart';
 /// says what the person pays). The date of the prices sits under the total,
 /// in paprika when they are older than a week ([stale]).
 class TotalsBar extends StatelessWidget {
-  const TotalsBar({super.key, required this.summary, this.stale = false});
+  const TotalsBar({super.key, required this.summary, this.stale = false, this.romanian = false});
 
   final ShoppingSummary summary;
+
+  /// The app's language is Romanian (real data only).
+  final bool romanian;
 
   /// The prices are older than [staleAfterDays] days.
   final bool stale;
@@ -33,6 +36,7 @@ class TotalsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final from = summary.pricesFrom;
+    final ro = romanian;
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
@@ -45,8 +49,8 @@ class TotalsBar extends StatelessWidget {
         spacing: NouriSpace.x16,
         children: [
           _Figure(
-            label: 'Left to buy · ${summary.leftCount}',
-            value: summary.hasNoPrices ? 'No prices' : '≈ ${formatLei(summary.leftBani)}',
+            label: '${ro ? 'De cumpărat' : 'Left to buy'} · ${summary.leftCount}',
+            value: summary.hasNoPrices ? (ro ? 'Fără prețuri' : 'No prices') : '≈ ${formatLei(summary.leftBani)}',
             style: summary.hasNoPrices ? _noPrice : _amount,
           ),
           const SizedBox(width: 1, height: 40, child: ColoredBox(color: NouriColors.lineRule)),
@@ -54,11 +58,17 @@ class TotalsBar extends StatelessWidget {
             // An estimate, never "what you pay"; one that leaves lines out
             // says how many it covers.
             label: summary.isFullyPriced || summary.hasNoPrices
-                ? 'Estimated total'
+                ? (ro ? 'Total estimat' : 'Estimated total')
+                : ro
+                ? 'Estimare, ${summary.pricedCount} din ${summary.itemCount}'
                 : 'Estimate, ${summary.pricedCount} of ${summary.itemCount}',
-            value: summary.hasNoPrices ? 'Not yet' : '≈ ${formatLei(summary.totalBani)}',
+            value: summary.hasNoPrices ? (ro ? 'Încă nu' : 'Not yet') : '≈ ${formatLei(summary.totalBani)}',
             style: summary.hasNoPrices ? _noPrice : _total,
-            note: summary.hasNoPrices || from == null ? null : totalsDateNote(from),
+            note: summary.hasNoPrices || from == null
+                ? null
+                : ro
+                ? totalsDateNoteRo(from)
+                : totalsDateNote(from),
             noteStyle: stale
                 ? NouriText.captionStrong.copyWith(color: NouriColors.paprikaText)
                 : NouriText.caption.copyWith(color: NouriColors.textMuted),

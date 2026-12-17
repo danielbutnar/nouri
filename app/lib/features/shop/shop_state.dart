@@ -119,7 +119,11 @@ final listPricePackProvider = Provider<PricePack?>((ref) {
 final shopAislesProvider = Provider<List<({String id, String name})>>((ref) {
   final library = ref.watch(repositoryProvider).library;
   if (library == null) return [for (final a in aisles) (id: a, name: a)];
-  return [for (final a in library.shop.aisles) (id: a, name: library.shop.aisleNames[a]?.en ?? a)];
+  final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
+  return [
+    for (final a in library.shop.aisles)
+      (id: a, name: (romanian ? library.shop.aisleNames[a]?.ro : library.shop.aisleNames[a]?.en) ?? a),
+  ];
 });
 
 /// The list for the plan's fixed days, priced for the chosen shop, with

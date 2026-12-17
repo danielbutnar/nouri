@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/format.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
+import '../../shop/shop_copy.dart';
 import '../../shop/shop_state.dart';
+import '../plan_copy.dart';
 import 'button_eyebrow.dart';
 
 /// The dark card that closes a plan day: what the fixed days need from the
@@ -17,6 +19,7 @@ class ShoppingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(shoppingSummaryProvider);
+    final ro = ref.watch(romanianProvider);
     return NouriTap(
       onTap: () => context.go(Routes.shop),
       color: NouriColors.ink,
@@ -31,9 +34,18 @@ class ShoppingCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: NouriSpace.x2,
                 children: [
-                  const ButtonEyebrow('Shopping for days 1 to $fixedDays', color: NouriColors.onInkMuted),
+                  ButtonEyebrow(
+                    ro ? 'Cumpărături pentru zilele 1–$fixedDays' : 'Shopping for days 1 to $fixedDays',
+                    color: NouriColors.onInkMuted,
+                  ),
                   Text(
-                    summary.itemCount == 0
+                    ro
+                        ? (summary.itemCount == 0
+                              ? 'Încă nimic de cumpărat'
+                              : summary.hasNoPrices
+                              ? '${itemCountRo(summary.itemCount)} · fără prețuri'
+                              : '${itemCountRo(summary.itemCount)} · ${formatLei(summary.totalBani)}')
+                        : summary.itemCount == 0
                         ? 'Nothing to buy yet'
                         : summary.hasNoPrices
                         ? '${summary.itemCount} ${summary.itemCount == 1 ? 'item' : 'items'} · no prices'

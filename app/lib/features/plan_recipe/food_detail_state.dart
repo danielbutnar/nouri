@@ -90,6 +90,39 @@ const nutrientNames = {
   'alcohol_g': 'Alcohol',
 };
 
+/// [nutrientNames] in Romanian.
+const nutrientNamesRo = {
+  'energy_kcal': 'Energie',
+  'protein_g': 'Proteine',
+  'fat_g': 'Grăsimi',
+  'sat_fat_g': 'Grăsimi saturate',
+  'carb_g': 'Glucide',
+  'sugars_g': 'Zaharuri',
+  'fibre_g': 'Fibre',
+  'salt_g': 'Sare',
+  'sodium_mg': 'Sodiu',
+  'potassium_mg': 'Potasiu',
+  'calcium_mg': 'Calciu',
+  'iron_mg': 'Fier',
+  'magnesium_mg': 'Magneziu',
+  'phosphorus_mg': 'Fosfor',
+  'zinc_mg': 'Zinc',
+  'iodine_ug': 'Iod',
+  'vit_a_ug': 'Vitamina A',
+  'vit_d_ug': 'Vitamina D',
+  'vit_e_mg': 'Vitamina E',
+  'vit_k1_ug': 'Vitamina K1',
+  'vit_k2_ug': 'Vitamina K2',
+  'vit_c_mg': 'Vitamina C',
+  'vit_b12_ug': 'Vitamina B12',
+  'folate_ug': 'Folat',
+  'water_g': 'Apă',
+  'alcohol_g': 'Alcool',
+};
+
+/// A nutrient's plain name in the app's language.
+String nutrientName(String id, {bool romanian = false}) => (romanian ? nutrientNamesRo : nutrientNames)[id] ?? id;
+
 /// The unit as written: `ug` → mcg (the app's fonts have no µ sign).
 String unitLabel(String unit) => unit == 'ug' ? 'mcg' : unit;
 
@@ -126,38 +159,52 @@ double? parseOwnValue(String text, String unit) {
 }
 
 /// Where a value comes from, in words, for the food view.
-String sourceLabel(NutrientValue v, {required bool overridden}) {
-  if (overridden) return 'Your value · on this phone only';
+String sourceLabel(NutrientValue v, {required bool overridden, bool romanian = false}) {
+  if (overridden) return romanian ? 'Valoarea ta · doar pe acest telefon' : 'Your value · on this phone only';
+  final from = _sourceName(v.source, romanian: romanian);
+  if (romanian) {
+    return switch (v.kind) {
+      NutrientValueKind.missing =>
+        v.guarded
+            ? 'Necunoscut: valoarea americană a fost lăsată deoparte (fortificat în SUA, nu și în România)'
+            : 'Necunoscut: niciun tabel nu are o valoare',
+      NutrientValueKind.trace => 'Urme: prea puțin ca să se poată măsura ($from)',
+      NutrientValueKind.lessThan => 'Sub limita de detecție ($from)',
+      NutrientValueKind.value => [from, if (v.confidence != null) 'încredere ${v.confidence}'].join(' · '),
+    };
+  }
   return switch (v.kind) {
     NutrientValueKind.missing =>
       v.guarded
           ? 'Not known: the US value was kept out (fortified in the US, not in Romania)'
           : 'Not known: no food table has a value',
-    NutrientValueKind.trace => 'Traces: too little to measure (${_sourceName(v.source)})',
-    NutrientValueKind.lessThan => 'Below the detection limit (${_sourceName(v.source)})',
-    NutrientValueKind.value => [
-      _sourceName(v.source),
-      if (v.confidence != null) 'confidence ${v.confidence}',
-    ].join(' · '),
+    NutrientValueKind.trace => 'Traces: too little to measure ($from)',
+    NutrientValueKind.lessThan => 'Below the detection limit ($from)',
+    NutrientValueKind.value => [from, if (v.confidence != null) 'confidence ${v.confidence}'].join(' · '),
   };
 }
 
 /// Where a value comes from when the person picked the other available
 /// source on the food view (0006 point 1).
-String pickedSourceLabel(NutrientValue other) => 'Your pick: ${_sourceName(other.source)} · on this phone only';
+String pickedSourceLabel(NutrientValue other, {bool romanian = false}) => romanian
+    ? 'Alegerea ta: ${_sourceName(other.source, romanian: true)} · doar pe acest telefon'
+    : 'Your pick: ${_sourceName(other.source)} · on this phone only';
 
-String _sourceName(String? source) => switch (source) {
+String _sourceName(String? source, {bool romanian = false}) => switch (source) {
   'ciqual' => 'CIQUAL 2025',
-  final s? when s.startsWith('usda:') => 'USDA FoodData Central (FDC ${s.substring(5)}), reviewed pair',
-  _ => source ?? 'unknown source',
+  final s? when s.startsWith('usda:') =>
+    romanian
+        ? 'USDA FoodData Central (FDC ${s.substring(5)}), pereche verificată'
+        : 'USDA FoodData Central (FDC ${s.substring(5)}), reviewed pair',
+  _ => source ?? (romanian ? 'sursă necunoscută' : 'unknown source'),
 };
 
 /// A value as text: the amount, "traces", "< limit" or "Not known".
-String valueLabel(NutrientValue v) => switch (v.kind) {
+String valueLabel(NutrientValue v, {bool romanian = false}) => switch (v.kind) {
   // The person's own value is shown as they typed it.
   NutrientValueKind.value when v.isUserValue => '${formatDecimal(v.amount!)} ${unitLabel(v.unit)}',
   NutrientValueKind.value => formatNutrientAmount(v.amount!, v.unit),
-  NutrientValueKind.trace => 'Traces',
+  NutrientValueKind.trace => romanian ? 'Urme' : 'Traces',
   NutrientValueKind.lessThan => formatNutrientAmount(v.amount!, v.unit, lessThan: true),
-  NutrientValueKind.missing => 'Not known',
+  NutrientValueKind.missing => romanian ? 'Necunoscut' : 'Not known',
 };

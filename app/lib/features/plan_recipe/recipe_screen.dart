@@ -8,6 +8,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../food_prefs/food_copy.dart';
 import '../food_prefs/food_prefs_state.dart';
+import 'plan_copy.dart';
 import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/recipe_parts.dart';
@@ -31,11 +32,12 @@ class RecipeScreen extends ConsumerWidget {
     final library = repository.library;
     final dish = repository.dish(dishId);
     final recipe = ref.watch(scaledRecipeProvider(dishId));
+    final ro = ref.watch(romanianProvider);
     final eyebrow = dish.isExample
-        ? 'Example recipe · from your plan'
+        ? (ro ? 'Rețetă exemplu · din planul tău' : 'Example recipe · from your plan')
         : (library?.isPrivate(dishId) ?? false)
-        ? 'Private recipe · on this phone only'
-        : 'Recipe · from your plan';
+        ? (ro ? 'Rețetă privată · doar pe acest telefon' : 'Private recipe · on this phone only')
+        : (ro ? 'Rețetă · din planul tău' : 'Recipe · from your plan');
     return Scaffold(
       body: Stack(
         children: [
@@ -53,10 +55,17 @@ class RecipeScreen extends ConsumerWidget {
                     children: [
                       Eyebrow(eyebrow),
                       Semantics(header: true, child: Text(dish.name, style: NouriText.display)),
-                      Text(dish.subtitle, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+                      // The recipe's own Romanian subtitle in Romanian (the
+                      // dish card carries the English one).
+                      Text(
+                        ro ? library?.recipes[dishId]?.subtitle.ro ?? dish.subtitle : dish.subtitle,
+                        style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+                      ),
                       if (library?.recipes[dishId] case final catalogued?)
                         Text(
-                          '${qualityLabel(catalogued.quality)} · from ${catalogued.source.name}',
+                          ro
+                              ? '${qualityLabel(catalogued.quality, romanian: true)} · din ${catalogued.source.name}'
+                              : '${qualityLabel(catalogued.quality)} · from ${catalogued.source.name}',
                           style: NouriText.caption.copyWith(color: NouriColors.textMuted),
                         ),
                     ],
@@ -84,6 +93,7 @@ class RecipeScreen extends ConsumerWidget {
                       for (final (index, i) in recipe.ingredients.indexed)
                         IngredientRow(
                           ingredient: i,
+                          romanian: ro,
                           onOpenFood: switch (library?.recipes[dishId]?.ingredients) {
                             final lines? when index < lines.length => () => context.push(
                               Routes.recipeFood(dishId, lines[index].food),
@@ -99,7 +109,7 @@ class RecipeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Semantics(header: true, child: Text('Method', style: NouriText.title)),
+                      Semantics(header: true, child: Text(ro ? 'Mod de preparare' : 'Method', style: NouriText.title)),
                       const SizedBox(height: NouriSpace.x8),
                       for (final (index, step) in recipe.steps.indexed) MethodStep(number: index + 1, step: step),
                     ],
@@ -142,7 +152,7 @@ class RecipeScreen extends ConsumerWidget {
               ),
               alignment: Alignment.topCenter,
               child: NouriButton(
-                label: 'Start cooking',
+                label: ro ? 'Începe să gătești' : 'Start cooking',
                 size: NouriButtonSize.medium,
                 trailingIcon: NouriIcons.arrowRight,
                 expand: true,
@@ -166,6 +176,7 @@ class _IngredientsHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final servings = ref.watch(servingsProvider(dishId));
+    final ro = ref.watch(romanianProvider);
     final controller = ref.read(servingsProvider(dishId).notifier);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -177,9 +188,11 @@ class _IngredientsHeader extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: NouriSpace.x2,
             children: [
-              Semantics(header: true, child: Text('Ingredients', style: NouriText.title)),
+              Semantics(header: true, child: Text(ro ? 'Ingrediente' : 'Ingredients', style: NouriText.title)),
               Text(
-                '${ingredientsAtHome(recipe)} of ${recipe.ingredients.length} already at home',
+                ro
+                    ? '${ingredientsAtHome(recipe)} din ${recipe.ingredients.length} sunt deja acasă'
+                    : '${ingredientsAtHome(recipe)} of ${recipe.ingredients.length} already at home',
                 style: NouriText.caption.copyWith(color: NouriColors.textMuted),
               ),
             ],
@@ -255,21 +268,25 @@ class _PreferenceNote extends ConsumerWidget {
 
 /// A recipe link or stored id that names a recipe Nouri no longer has: say
 /// so, with the way back, instead of failing.
-class MissingRecipePage extends StatelessWidget {
+class MissingRecipePage extends ConsumerWidget {
   const MissingRecipePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ro = ref.watch(romanianProvider);
     return NouriBackPage(
-      eyebrow: 'Recipe',
-      title: 'This recipe is no longer in Nouri',
+      eyebrow: ro ? 'Rețetă' : 'Recipe',
+      title: ro ? 'Această rețetă nu mai e în Nouri' : 'This recipe is no longer in Nouri',
       onBack: () => context.canPop() ? context.pop() : context.go(Routes.plan),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x12, NouriSpace.gutter, 0),
           child: Text(
-            'It may have left the catalogue, or it was a private recipe that is no longer on this phone. '
-            'Your plan picks another dish.',
+            ro
+                ? 'Poate a ieșit din catalog sau era o rețetă privată care nu mai e pe acest telefon. '
+                      'Planul tău alege alt fel.'
+                : 'It may have left the catalogue, or it was a private recipe that is no longer on this phone. '
+                      'Your plan picks another dish.',
             style: NouriText.body.copyWith(color: NouriColors.textSecondary),
           ),
         ),

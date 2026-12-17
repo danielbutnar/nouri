@@ -21,6 +21,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../onboarding/profile_state.dart';
 import 'food_detail_state.dart';
+import 'plan_copy.dart';
 
 class FoodDetailScreen extends ConsumerWidget {
   const FoodDetailScreen({super.key, required this.dishId, required this.code});
@@ -31,18 +32,23 @@ class FoodDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void back() => context.canPop() ? context.pop() : context.go(Routes.recipe(dishId));
+    // Every word of this view follows the app's language (directions
+    // 2026-12-15: both languages from day one).
+    final ro = ref.watch(romanianProvider);
     final table = ref.watch(repositoryProvider).library?.foods;
     final food = table?.food(code);
     if (table == null || food == null) {
       return NouriBackPage(
-        eyebrow: 'Food',
-        title: 'Nouri has no data for this food',
+        eyebrow: ro ? 'Aliment' : 'Food',
+        title: ro ? 'Nouri nu are date pentru acest aliment' : 'Nouri has no data for this food',
         onBack: back,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x12, NouriSpace.gutter, 0),
             child: Text(
-              'It is not in the food table this app was built with.',
+              ro
+                  ? 'Nu e în tabelul de alimente cu care a fost construită aplicația.'
+                  : 'It is not in the food table this app was built with.',
               style: NouriText.body.copyWith(color: NouriColors.textSecondary),
             ),
           ),
@@ -73,7 +79,7 @@ class FoodDetailScreen extends ConsumerWidget {
         .where((i) => i.food == code)
         .firstOrNull;
     return NouriBackPage(
-      eyebrow: 'Food · per 100 g edible part',
+      eyebrow: ro ? 'Aliment · la 100 g parte comestibilă' : 'Food · per 100 g edible part',
       title: line?.name.ro ?? food.nameEn ?? food.nameFr,
       onBack: back,
       children: [
@@ -83,10 +89,19 @@ class FoodDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: NouriSpace.x8,
             children: [
-              if (line != null) Text(line.name.en, style: NouriText.body.copyWith(color: NouriColors.textMuted)),
-              Text('In CIQUAL: ${[?food.nameEn, food.nameFr].join(' · ')} (code ${food.code})', style: muted),
+              // The English gloss under the Romanian name is for English
+              // readers only.
+              if (line != null && !ro) Text(line.name.en, style: NouriText.body.copyWith(color: NouriColors.textMuted)),
+              Text(
+                ro
+                    ? 'În CIQUAL: ${[?food.nameEn, food.nameFr].join(' · ')} (cod ${food.code})'
+                    : 'In CIQUAL: ${[?food.nameEn, food.nameFr].join(' · ')} (code ${food.code})',
+                style: muted,
+              ),
               NouriNote(
-                text: !numbers
+                text: ro
+                    ? _noteRo(numbers: numbers, own: own.length)
+                    : !numbers
                     ? 'Numbers are off, so no amounts are shown. Each nutrient says where its value comes from.'
                     : own.isEmpty
                     ? 'Each value shows where it comes from. "Not known" is never counted as 0. '
@@ -113,6 +128,7 @@ class FoodDetailScreen extends ConsumerWidget {
                   overridden: own.containsKey(n.id),
                   alternative: food.alternatives[n.id],
                   numbers: numbers,
+                  romanian: ro,
                 ),
             ],
           ),
@@ -123,12 +139,15 @@ class FoodDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: NouriSpace.x8,
             children: [
-              Semantics(header: true, child: Text('Sources', style: NouriText.title)),
+              Semantics(header: true, child: Text(ro ? 'Surse' : 'Sources', style: NouriText.title)),
               Text(table.sources['ciqual']!, style: muted),
               if (usesUsda && table.sources['usda'] != null) Text(table.sources['usda']!, style: muted),
               Text(
-                'USDA values fill a gap only through a reviewed match of the same food. '
-                'Confidence codes are CIQUAL\'s own (A best, D least).',
+                ro
+                    ? 'Valorile USDA completează un gol doar printr-o potrivire verificată a aceluiași aliment. '
+                          'Codurile de încredere sunt ale CIQUAL (A cel mai sigur, D cel mai puțin).'
+                    : 'USDA values fill a gap only through a reviewed match of the same food. '
+                          'Confidence codes are CIQUAL\'s own (A best, D least).',
                 style: muted,
               ),
             ],
@@ -137,6 +156,23 @@ class FoodDetailScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The note at the top of the view in Romanian.
+String _noteRo({required bool numbers, required int own}) {
+  if (!numbers) {
+    return 'Numerele sunt oprite, așa că nu se arată cantități. '
+        'Fiecare nutrient spune de unde vine valoarea lui.';
+  }
+  if (own == 0) {
+    return 'Fiecare valoare arată de unde vine. „Necunoscut” nu e socotit niciodată 0. '
+        'Dacă eticheta unui ambalaj dă alt număr, atinge nutrientul ca să folosești valoarea ta: '
+        'e doar a ta și rămâne pe acest telefon.';
+  }
+  return 'Valorile tale sunt folosite pentru ${own == 1 ? 'un nutrient al' : '${romanianCount(own, 'nutrienți')} ai'} acestui aliment, '
+      'doar pe acest telefon. Le folosesc și cifrele fiecărui fel de mâncare. Limita de sare a planului ia '
+      'valoarea mai strictă dintre tabelele de alimente și valoarea ta; țintele de energie și proteine '
+      'folosesc tabelele de alimente.';
 }
 
 /// One nutrient: its value per 100 g, where it comes from, and "Your value"
@@ -150,9 +186,13 @@ class NutrientRow extends ConsumerStatefulWidget {
     required this.overridden,
     this.alternative,
     this.numbers = true,
+    this.romanian = false,
   });
 
   final int code;
+
+  /// The app's language is Romanian.
+  final bool romanian;
 
   /// The other available source's value per 100 g (a reviewed USDA pair
   /// beside CIQUAL's), which the person may pick (0006 point 1).
@@ -182,7 +222,9 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
     super.dispose();
   }
 
-  String get _name => nutrientNames[widget.value.nutrient] ?? widget.value.nutrient;
+  bool get _ro => widget.romanian;
+
+  String get _name => nutrientName(widget.value.nutrient, romanian: _ro);
 
   void _save() {
     final unit = widget.value.unit;
@@ -190,7 +232,11 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
     if (value == null) {
       final max = maxPer100g(unit);
       setState(
-        () => _error = max == null
+        () => _error = _ro
+            ? (max == null
+                  ? 'Scrie un număr de ${unitLabel(unit)} la 100 g, 0 sau mai mult.'
+                  : 'Scrie un număr de la 0 la ${max.round()} ${unitLabel(unit)} la 100 g.')
+            : max == null
             ? 'Type a number of ${unitLabel(unit)} per 100 g, 0 or more.'
             : 'Type a number from 0 to ${max.round()} ${unitLabel(unit)} per 100 g.',
       );
@@ -249,24 +295,41 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
             spacing: NouriSpace.x12,
             children: [
               Expanded(child: Text(_name, style: NouriText.bodyStrong)),
-              if (widget.overridden) NouriTag(picked ? 'Your pick' : 'Your value', style: TagStyle.small),
+              if (widget.overridden)
+                NouriTag(
+                  _ro ? (picked ? 'Alegerea ta' : 'Valoarea ta') : (picked ? 'Your pick' : 'Your value'),
+                  style: TagStyle.small,
+                ),
               if (widget.numbers)
-                Text(valueLabel(v), style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures)),
+                Text(
+                  valueLabel(v, romanian: _ro),
+                  style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures),
+                ),
             ],
           ),
-          Text(picked ? pickedSourceLabel(other) : sourceLabel(v, overridden: widget.overridden), style: muted),
+          Text(
+            picked
+                ? pickedSourceLabel(other, romanian: _ro)
+                : sourceLabel(v, overridden: widget.overridden, romanian: _ro),
+            style: muted,
+          ),
           if (widget.overridden && widget.numbers)
             Text(
-              'Food table: ${valueLabel(widget.table)} (${sourceLabel(widget.table, overridden: false)})',
+              '${_ro ? 'Tabelul de alimente' : 'Food table'}: ${valueLabel(widget.table, romanian: _ro)} '
+              '(${sourceLabel(widget.table, overridden: false, romanian: _ro)})',
               style: muted,
             ),
           if (!widget.overridden && widget.numbers && other != null && editing == null) ...[
-            Text('Also: ${valueLabel(other)} (${sourceLabel(other, overridden: false)})', style: muted),
+            Text(
+              '${_ro ? 'Și' : 'Also'}: ${valueLabel(other, romanian: _ro)} '
+              '(${sourceLabel(other, overridden: false, romanian: _ro)})',
+              style: muted,
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: NouriPill(
                 key: ValueKey('pick-${v.nutrient}'),
-                label: const Text('Use this source'),
+                label: Text(_ro ? 'Folosește această sursă' : 'Use this source'),
                 onPressed: _pickOther,
               ),
             ),
@@ -277,9 +340,10 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
               child: Wrap(
                 spacing: NouriSpace.x8,
                 children: [
-                  if (widget.numbers) NouriPill(label: const Text('Change your value'), onPressed: _edit),
+                  if (widget.numbers)
+                    NouriPill(label: Text(_ro ? 'Schimbă valoarea ta' : 'Change your value'), onPressed: _edit),
                   NouriPill(
-                    label: const Text('Use the food table'),
+                    label: Text(_ro ? 'Folosește tabelul de alimente' : 'Use the food table'),
                     onPressed: () => ref.read(foodOverridesProvider.notifier).clear(widget.code, v.nutrient),
                   ),
                 ],
@@ -294,8 +358,8 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
               style: NouriText.body,
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: '$_name, ${unitLabel(v.unit)} per 100 g',
-                hintText: 'From the pack label, for example',
+                labelText: '$_name, ${unitLabel(v.unit)} ${_ro ? 'la' : 'per'} 100 g',
+                hintText: _ro ? 'De pe eticheta ambalajului, de exemplu' : 'From the pack label, for example',
                 errorText: _error,
                 filled: true,
                 fillColor: NouriColors.paperRaised,
@@ -309,8 +373,8 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
             Row(
               spacing: NouriSpace.x8,
               children: [
-                NouriPill(label: const Text('Save my value'), onPressed: _save),
-                NouriPill(label: const Text('Cancel'), onPressed: _close),
+                NouriPill(label: Text(_ro ? 'Păstrează valoarea mea' : 'Save my value'), onPressed: _save),
+                NouriPill(label: Text(_ro ? 'Renunță' : 'Cancel'), onPressed: _close),
               ],
             ),
           ],
@@ -320,7 +384,10 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
     if (editing != null || widget.overridden || !widget.numbers) return row;
     return NouriTap(
       onTap: _edit,
-      semanticLabel: '$_name, ${valueLabel(v)}, ${sourceLabel(v, overridden: false)}. Enter your own value',
+      semanticLabel: _ro
+          ? '$_name, ${valueLabel(v, romanian: true)}, ${sourceLabel(v, overridden: false, romanian: true)}. '
+                'Scrie valoarea ta'
+          : '$_name, ${valueLabel(v)}, ${sourceLabel(v, overridden: false)}. Enter your own value',
       child: row,
     );
   }

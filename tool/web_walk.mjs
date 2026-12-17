@@ -425,6 +425,38 @@ const walk = [
     demo: false, absent: ['Dinner is still open', 'Tonight · dinner', 'TONIGHT'],
   }],
 
+  // The phase-3 screens in Romanian (family build only): Shop's dated
+  // price note and totals, Today's lunch card, the Plan's note and shopping
+  // card, Me › Private data; then back to English for the rest of the walk.
+  ['me-romana-phase3', async (w) => {
+    await w.tap('Me', { exact: true });
+    await w.scroll(-3000);
+    await w.tap('Română', { exact: true });
+  }, ['Azi', 'Listă', 'Eu'], { demo: false }],
+  ['private-data-romana', async (w) => {
+    await w.scroll(2000);
+    await w.tap('Date private');
+  }, ['Păstrate doar pe acest telefon; niciodată în aplicația publică', 'Prețuri · Walk test pack · 14 decembrie 2026'], {
+    back: true, demo: false, absent: ['Private data', 'Load private data file', '14 Dec 2026'],
+  }],
+  ['shop-romana', async (w) => {
+    await w.closeSheet();
+    await w.tap('Listă', { exact: true });
+  }, ['Cumpărături', 'Prețuri de la Walk test pack, adunate pe 14 decembrie, la Kaufland', 'Totalul e o estimare, nu ce plătești'], {
+    demo: false, absent: ['Shopping', 'Prices from Walk test pack', 'Estimated total', 'ESTIMATED TOTAL', 'Left to buy'],
+  }],
+  ['today-romana', (w) => w.tap('Azi', { exact: true }), ['AZI · PRÂNZ'], {
+    demo: false, absent: ['TODAY · LUNCH', 'A free day', 'Pick a lunch'],
+  }],
+  ['plan-romana', (w) => w.tap('Plan', { exact: true }), ['Trei zile de gătit pe săptămână, cu masa principală la prânz'], {
+    demo: false, absent: ['Three cooking days a week', 'no prices', 'Shopping for days'],
+  }],
+  ['me-english-again', async (w) => {
+    await w.tap('Eu', { exact: true });
+    await w.scroll(-3000);
+    await w.tap('English', { exact: true });
+  }, ['Today', 'Shop', 'Me'], { demo: false }],
+
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
     await w.tap('Me', { exact: true });

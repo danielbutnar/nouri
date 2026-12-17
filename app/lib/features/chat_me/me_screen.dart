@@ -162,7 +162,9 @@ class _TalkCard extends ConsumerWidget {
                   .read(toastProvider.notifier)
                   .show(
                     language == Language.romanian
-                        ? 'Română: the tab bar switches now. The rest of the app is still in English.'
+                        // Phase 3: the tab bar and part of the screens switch.
+                        ? 'Română: bara de jos și o parte din ecrane trec acum în română; restul aplicației e încă '
+                              'în engleză.'
                         : 'English',
                   );
             },

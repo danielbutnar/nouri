@@ -9,6 +9,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../onboarding/profile_state.dart';
+import '../plan_recipe/plan_copy.dart';
 import '../plan_recipe/recipe_format.dart';
 import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
@@ -86,6 +87,7 @@ class TodayScreen extends ConsumerWidget {
               _OpenDinner(
                 why: ref.watch(tonightOpenProvider) ?? TonightOpen.nothingFits,
                 slot: ref.watch(mainSlotProvider),
+                romanian: ref.watch(romanianProvider),
               )
             else
               DinnerHero(
@@ -95,6 +97,7 @@ class TodayScreen extends ConsumerWidget {
                 example: dinner.isExample,
                 lunch: tonight!.slot == MealSlot.lunch,
                 time: tonight.time,
+                romanian: ref.watch(romanianProvider),
                 onTap: () => context.push(Routes.recipe(dinner.id)),
               ),
             if (dinner?.isExample ?? false)
@@ -184,9 +187,10 @@ class _Section extends StatelessWidget {
 /// that rule out every main meal Nouri knows. Says which kindly and offers
 /// the way on, never a refused dish.
 class _OpenDinner extends StatelessWidget {
-  const _OpenDinner({required this.why, required this.slot});
+  const _OpenDinner({required this.why, required this.slot, this.romanian = false});
 
   final TonightOpen why;
+  final bool romanian;
 
   /// The main meal's slot: dinner or lunch.
   final MealSlot slot;
@@ -195,30 +199,32 @@ class _OpenDinner extends StatelessWidget {
   Widget build(BuildContext context) {
     final lunch = slot == MealSlot.lunch;
     final meal = slotLabel(slot).toLowerCase();
-    final (title, text, button, route) = switch (why) {
-      TonightOpen.free => (
-        lunch ? 'A free day' : 'A free evening',
-        lunch
-            ? 'Nouri plans three cooking days a week, the main meal at lunch; today is an easy one: leftovers, '
-                  'something simple or eating out. Want to cook? Pick a lunch.'
-            : 'Nouri plans three cooking evenings a week; tonight is an easy one: leftovers, something simple or '
-                  'eating out. Want to cook? Pick a dinner.',
-        'Pick a $meal',
-        Routes.swap(0, slot),
-      ),
-      TonightOpen.laterPlan => (
-        lunch ? 'No plan for today' : 'No plan for tonight',
-        'Your plan starts on a later day.',
-        'See your plan',
-        Routes.plan,
-      ),
-      TonightOpen.nothingFits => (
-        '${slotLabel(slot)} is still open',
-        "None of Nouri's ${meal}s fit your food preferences yet. More recipes are coming.",
-        'Food preferences',
-        Routes.food,
-      ),
-    };
+    final (title, text, button, route) = romanian
+        ? _romanian(lunch)
+        : switch (why) {
+            TonightOpen.free => (
+              lunch ? 'A free day' : 'A free evening',
+              lunch
+                  ? 'Nouri plans three cooking days a week, the main meal at lunch; today is an easy one: leftovers, '
+                        'something simple or eating out. Want to cook? Pick a lunch.'
+                  : 'Nouri plans three cooking evenings a week; tonight is an easy one: leftovers, something simple or '
+                        'eating out. Want to cook? Pick a dinner.',
+              'Pick a $meal',
+              Routes.swap(0, slot),
+            ),
+            TonightOpen.laterPlan => (
+              lunch ? 'No plan for today' : 'No plan for tonight',
+              'Your plan starts on a later day.',
+              'See your plan',
+              Routes.plan,
+            ),
+            TonightOpen.nothingFits => (
+              '${slotLabel(slot)} is still open',
+              "None of Nouri's ${meal}s fit your food preferences yet. More recipes are coming.",
+              'Food preferences',
+              Routes.food,
+            ),
+          };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
       child: NouriDashedCard(
@@ -227,7 +233,9 @@ class _OpenDinner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: NouriSpace.x8,
           children: [
-            Eyebrow(lunch ? 'Today · lunch' : 'Tonight · dinner'),
+            Eyebrow(
+              romanian ? (lunch ? 'Azi · prânz' : 'Diseară · cină') : (lunch ? 'Today · lunch' : 'Tonight · dinner'),
+            ),
             Text(title, style: NouriText.title),
             Text(text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
             NouriButton(
@@ -240,6 +248,38 @@ class _OpenDinner extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension on _OpenDinner {
+  /// The card's title, line, button and route in Romanian.
+  (String, String, String, String) _romanian(bool lunch) {
+    final name = slotName(slot, romanian: true);
+    return switch (why) {
+      TonightOpen.free => (
+        lunch ? 'O zi liberă' : 'O seară liberă',
+        lunch
+            ? 'Nouri planifică trei zile de gătit pe săptămână, cu masa principală la prânz; azi e una ușoară: '
+                  'resturi, ceva simplu sau o masă în oraș. Vrei să gătești? Alege un prânz.'
+            : 'Nouri planifică trei seri de gătit pe săptămână; diseară e una ușoară: resturi, ceva simplu sau o '
+                  'masă în oraș. Vrei să gătești? Alege o cină.',
+        lunch ? 'Alege un prânz' : 'Alege o cină',
+        Routes.swap(0, slot),
+      ),
+      TonightOpen.laterPlan => (
+        lunch ? 'Niciun plan pentru azi' : 'Niciun plan pentru diseară',
+        'Planul tău începe într-o zi mai târzie.',
+        'Vezi planul',
+        Routes.plan,
+      ),
+      TonightOpen.nothingFits => (
+        '$name ${lunch ? 'e încă liber' : 'e încă liberă'}',
+        '${lunch ? 'Niciunul dintre prânzurile' : 'Niciuna dintre cinele'} lui Nouri nu se potrivește încă '
+            'preferințelor tale. Vin rețete noi.',
+        'Preferințe alimentare',
+        Routes.food,
+      ),
+    };
   }
 }
 
@@ -286,6 +326,7 @@ class _Breakfast extends ConsumerWidget {
           ranges: sourcedRangesForPortion(dish, breakfast.portion),
           example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
+          romanian: ref.watch(romanianProvider),
           note: 'Ranges from your meal card. Bowls vary, so Nouri never pretends to be exact.',
         ),
       ),
@@ -325,6 +366,7 @@ class _Lunch extends ConsumerWidget {
           ranges: sourcedRangesForPortion(dish, lunch.portion),
           example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
+          romanian: ref.watch(romanianProvider),
           note: 'From the ciorbă card, scaled to your bowl.',
         ),
       ),
@@ -354,6 +396,7 @@ class _Dinner extends ConsumerWidget {
           ranges: sourcedRangesForPortion(dish, dinner.portion),
           example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
+          romanian: ref.watch(romanianProvider),
           note: cooksForOthers(ref.watch(householdProvider))
               ? 'Your usual share of the pot. Bowls vary, so Nouri never pretends to be exact.'
               : 'Your usual portion. Bowls vary, so Nouri never pretends to be exact.',

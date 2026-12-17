@@ -14,7 +14,11 @@ class DinnerHero extends StatelessWidget {
     this.example = false,
     this.lunch = false,
     this.time = '19:00',
+    this.romanian = false,
   });
+
+  /// The app's language is Romanian.
+  final bool romanian;
 
   /// The main meal is at lunch: "Today · lunch at 13:00", not "Tonight".
   final bool lunch;
@@ -40,14 +44,20 @@ class DinnerHero extends StatelessWidget {
       child: NouriTap(
         onTap: onTap,
         color: NouriColors.imageWell,
-        semanticLabel:
-            '${lunch ? 'Lunch today' : 'Tonight'}${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
+        semanticLabel: romanian
+            ? '${lunch ? 'Prânzul de azi' : 'Diseară'}${example ? ', un fel exemplu' : ''}: $name, $meta. '
+                  'Deschide rețeta'
+            : '${lunch ? 'Lunch today' : 'Tonight'}${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
         child: Stack(
           fit: StackFit.expand,
           children: [
             Illustration.id(picture),
             const DecoratedBox(decoration: BoxDecoration(gradient: NouriColors.heroShade)),
-            const Positioned(top: 16, right: NouriSpace.gutter, child: _RecipeTag()),
+            Positioned(
+              top: 16,
+              right: NouriSpace.gutter,
+              child: _RecipeTag(romanian: romanian),
+            ),
             Positioned(
               left: NouriSpace.gutter,
               right: NouriSpace.gutter,
@@ -74,13 +84,19 @@ class DinnerHero extends StatelessWidget {
 
 extension on DinnerHero {
   String get _eyebrow {
+    if (romanian) {
+      final meal = '${lunch ? 'prânz' : 'cină'}${example ? ' exemplu' : ''}${time.isEmpty ? '' : ' la $time'}';
+      return '${lunch ? 'Azi' : 'Diseară'} · $meal';
+    }
     final meal = '${example ? 'example ' : ''}${lunch ? 'lunch' : 'dinner'}${time.isEmpty ? '' : ' at $time'}';
     return '${lunch ? 'Today' : 'Tonight'} · $meal';
   }
 }
 
 class _RecipeTag extends StatelessWidget {
-  const _RecipeTag();
+  const _RecipeTag({this.romanian = false});
+
+  final bool romanian;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +108,7 @@ class _RecipeTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: NouriSpace.x6,
         children: [
-          Text('Recipe', style: NouriText.captionStrong),
+          Text(romanian ? 'Rețetă' : 'Recipe', style: NouriText.captionStrong),
           const NouriIcon(NouriIcons.chevronRight, size: 14),
         ],
       ),

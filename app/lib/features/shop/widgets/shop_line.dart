@@ -14,9 +14,11 @@ class AisleSection extends StatelessWidget {
     required this.isInBasket,
     required this.onTick,
     required this.onToggleHome,
+    this.romanian = false,
   });
 
   final String name;
+  final bool romanian;
   final List<ShoppingEntry> entries;
   final bool Function(ShoppingEntry entry) isInBasket;
   final ValueChanged<ShoppingEntry> onTick;
@@ -28,7 +30,7 @@ class AisleSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x8,
       children: [
-        SectionHeader(name, note: itemCount(entries.length)),
+        SectionHeader(name, note: romanian ? itemCountRo(entries.length) : itemCount(entries.length)),
         NouriCard(
           padding: const EdgeInsets.only(left: NouriSpace.x4, right: NouriSpace.x16),
           child: Column(
@@ -40,6 +42,7 @@ class AisleSection extends StatelessWidget {
                   inBasket: isInBasket(entry),
                   onTick: () => onTick(entry),
                   onToggleHome: () => onToggleHome(entry),
+                  romanian: romanian,
                 ),
             ],
           ),
@@ -59,9 +62,11 @@ class ShopLine extends StatelessWidget {
     required this.inBasket,
     required this.onTick,
     required this.onToggleHome,
+    this.romanian = false,
   });
 
   final ShoppingEntry entry;
+  final bool romanian;
 
   /// The first line of its card has no divider above it.
   final bool first;
@@ -94,7 +99,7 @@ class ShopLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: NouriSpace.x8,
                 children: [
-                  _TickButton(name: line.name, ticked: inBasket, onTap: onTick),
+                  _TickButton(name: line.name, ticked: inBasket, onTap: onTick, romanian: romanian),
                   GroceryThumb(line: line, size: 56, background: NouriColors.fillThumb),
                   Expanded(
                     child: Padding(
@@ -118,7 +123,7 @@ class ShopLine extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                linePrice(entry),
+                                romanian ? linePriceRo(entry) : linePrice(entry),
                                 style: entry.isPriced
                                     ? nameStyle.copyWith(fontFeatures: tabularFigures)
                                     : NouriText.caption.copyWith(color: NouriColors.textMuted),
@@ -127,10 +132,13 @@ class ShopLine extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            packText(entry),
+                            romanian ? packTextRo(entry) : packText(entry),
                             style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary),
                           ),
-                          Text(needText(line), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                          Text(
+                            romanian ? needTextRo(line) : needText(line),
+                            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                          ),
                         ],
                       ),
                     ),
@@ -140,7 +148,7 @@ class ShopLine extends StatelessWidget {
               if (line.atHome != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 56),
-                  child: _HomeNote(entry: entry, onToggle: onToggleHome),
+                  child: _HomeNote(entry: entry, onToggle: onToggleHome, romanian: romanian),
                 ),
             ],
           ),
@@ -152,9 +160,10 @@ class ShopLine extends StatelessWidget {
 
 /// The 24 px box in a 44 x 56 button: olive with a tick when in the basket.
 class _TickButton extends StatelessWidget {
-  const _TickButton({required this.name, required this.ticked, required this.onTap});
+  const _TickButton({required this.name, required this.ticked, required this.onTap, this.romanian = false});
 
   final String name;
+  final bool romanian;
   final bool ticked;
   final VoidCallback onTap;
 
@@ -168,7 +177,7 @@ class _TickButton extends StatelessWidget {
         height: 56,
         child: NouriTap(
           onTap: onTap,
-          semanticLabel: 'In the basket: $name',
+          semanticLabel: romanian ? 'În coș: $name' : 'In the basket: $name',
           selected: ticked,
           borderRadius: BorderRadius.circular(NouriRadius.small),
           child: Center(
@@ -197,9 +206,10 @@ class _TickButton extends StatelessWidget {
 /// "You have 2 onions at home, subtracted" with "Ran out", or, once it ran out,
 /// "Not at home, so the full amount is listed" with "I have it".
 class _HomeNote extends StatelessWidget {
-  const _HomeNote({required this.entry, required this.onToggle});
+  const _HomeNote({required this.entry, required this.onToggle, this.romanian = false});
 
   final ShoppingEntry entry;
+  final bool romanian;
   final VoidCallback onToggle;
 
   @override
@@ -217,12 +227,16 @@ class _HomeNote extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: NouriSpace.x4),
               child: Text(
-                homeNote(entry),
+                romanian ? homeNoteRo(entry) : homeNote(entry),
                 style: NouriText.caption.copyWith(height: 1.3, color: NouriColors.oliveDeep),
               ),
             ),
           ),
-          _HomeButton(label: entry.ranOut ? 'I have it' : 'Ran out', name: entry.line.name, onTap: onToggle),
+          _HomeButton(
+            label: romanian ? (entry.ranOut ? 'Am' : 'S-a terminat') : (entry.ranOut ? 'I have it' : 'Ran out'),
+            name: entry.line.name,
+            onTap: onToggle,
+          ),
         ],
       ),
     );

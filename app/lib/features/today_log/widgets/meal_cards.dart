@@ -164,7 +164,11 @@ class RangeDetails extends StatelessWidget {
     required this.example,
     required this.note,
     this.numbersShown = true,
+    this.romanian = false,
   });
+
+  /// The app's language is Romanian (the phase-3 "Not known yet" line).
+  final bool romanian;
 
   /// Already rounded by the engine; null when they have no source.
   final NutrientRanges? ranges;
@@ -188,6 +192,8 @@ class RangeDetails extends StatelessWidget {
       return Text(
         example
             ? "Example dish: its numbers have no checked source yet, so Nouri doesn't show them."
+            : romanian
+            ? 'Necunoscut încă: Nouri nu are cifre complete pentru acest fel, așa că nu arată un interval.'
             : "Not known yet: Nouri has no complete numbers for this dish, so it doesn't show a range.",
         style: style,
       );
