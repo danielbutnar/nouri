@@ -109,7 +109,7 @@ class _FollowUpCard extends ConsumerWidget {
           const _FollowUpRow(
             icon: NouriIcons.document,
             padding: NouriSpace.x16,
-            child: Text('Your message and the time are kept on this phone, so you can show your doctor.'),
+            child: Text('What happened and the time are kept on this phone, so you can show your doctor.'),
           ),
         ],
       ),
