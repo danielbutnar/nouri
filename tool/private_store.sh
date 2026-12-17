@@ -18,8 +18,9 @@
 #
 # Every push first checks that the remote is private (gh repo view; a local folder or file:// remote counts as
 # private only if it is a bare repository without remotes of its own) and never the public nouri repository; it
-# checks every URL git would push to, and refuses a remote.origin.pushurl or an insteadOf/pushInsteadOf rule that
-# rewrites the remote. A remote URL with a user name, password or token in it is refused and never printed.
+# checks every URL git would push to, and refuses a remote.origin.pushurl, receivepack or vcs, or an
+# insteadOf/pushInsteadOf rule that rewrites the remote. A remote URL with a user name, password or token in it is
+# refused and never printed.
 # Environment: NOURI_HOME (default ~/.nouri).
 set -euo pipefail
 
@@ -34,7 +35,8 @@ die() { echo "private_store: $*" >&2; exit 1; }
 g() { git --git-dir="$gitdir" --work-tree="$store" "$@"; }
 
 # The URL with any user name or password removed, for messages: a token in a URL is never printed (review finding 9).
-mask() { printf '%s' "$1" | sed -E 's#^([A-Za-z][A-Za-z0-9+.-]*://)[^/@]*@#\1***@#'; }
+# Everything up to the last @ before the path goes (a password may hold an @ itself); an scp-like user@host: too.
+mask() { printf '%s' "$1" | sed -E 's#^([A-Za-z][A-Za-z0-9+.-]*://)[^/]*@#\1***@#; t; s#^[^/]*@#***@#'; }
 
 # Fails if the URL carries user information (https://user:password@ or https://token@): the store never takes a
 # credential in a URL, never prints it and never writes it to the marker (review finding 9). ssh://git@ and
@@ -44,6 +46,14 @@ check_no_userinfo() {
     ssh://git@*) ;;
     [A-Za-z]*://*@*)
       if printf '%s' "$1" | grep -qE '^[A-Za-z][A-Za-z0-9+.-]*://[^/]*@'; then
+        die "refusing $(mask "$1"): the remote URL carries a user name, password or token; give it without one (https://github.com/OWNER/REPO.git) and let git log in with gh auth setup-git"
+      fi
+      ;;
+    git@*:*) ;;
+    /* | *://*) ;;
+    *@*)
+      # scp-like user[:password]@host:path with a user other than git (independent review).
+      if printf '%s' "$1" | grep -qE '^[^/]*@'; then
         die "refusing $(mask "$1"): the remote URL carries a user name, password or token; give it without one (https://github.com/OWNER/REPO.git) and let git log in with gh auth setup-git"
       fi
       ;;
@@ -85,21 +95,31 @@ check_local_private() {
 # global or system config), so checking the fetch URL alone let a push go elsewhere. A pushurl, or any such rule that
 # applies to the remote, is refused outright; then each push URL git reports is checked.
 check_push_urls() {
-  local url line prefix urls
+  local url entry prefix urls key
   [ -z "$(g config --get-all remote.origin.pushurl || true)" ] ||
     die "refusing to push: remote.origin.pushurl is set, so pushes would not go to the checked remote; remove it (git --git-dir=$gitdir config --unset-all remote.origin.pushurl)"
+  # receivepack runs a command of the config's choosing in place of git receive-pack, which can write to any
+  # repository; vcs hands the push to a remote helper (independent review: a receivepack pushed the store to a
+  # mirror of the public repository, exit 0).
+  for key in receivepack vcs; do
+    [ -z "$(g config --get-all "remote.origin.$key" || true)" ] ||
+      die "refusing to push: remote.origin.$key is set, so the push would not be made by git to the checked remote; remove it (git config --show-origin --get-all remote.origin.$key)"
+  done
   urls="$(g config --get-all remote.origin.url || true)"
   [ -n "$urls" ] || die "this store has no remote; run tool/private_store.sh init first"
   while IFS= read -r url; do
-    while IFS= read -r line; do
-      [ -n "$line" ] || continue
-      prefix="${line#* }"
+    # -z: key, newline, value, NUL; a base URL with a space in it is read whole (independent review).
+    while IFS= read -r -d '' entry; do
+      case "$entry" in
+        *$'\n'*) prefix="${entry#*$'\n'}" ;;
+        *) continue ;; # no value: git refuses such a rule itself
+      esac
       case "$url" in
         "$prefix"*)
           die "refusing to push: a git config rule (url.<base>.insteadOf or pushInsteadOf, for $(mask "$prefix")) rewrites $(mask "$url"), so pushes would not go to the checked remote; remove the rule (git config --show-origin --get-regexp insteadof) or give the remote URL it rewrites to"
           ;;
       esac
-    done < <(g config --get-regexp '^url\..*\.(push)?insteadof$' || true)
+    done < <(g config -z --get-regexp '^url\..*\.(push)?insteadof$' || true)
   done <<<"$urls"
   while IFS= read -r url; do
     check_private "$url"
@@ -199,7 +219,8 @@ cmd_status() {
 
 cmd_pull() {
   need_store
-  check_no_userinfo "$(g config --get remote.origin.url)"
+  local url
+  while IFS= read -r url; do check_no_userinfo "$url"; done < <(g config --get-all remote.origin.url || true)
   g fetch -q origin main
   g merge -q --ff-only origin/main || die "the store has local commits the remote lacks; save, then pull"
 }
@@ -236,5 +257,5 @@ case "${1:-}" in
   pull) cmd_pull ;;
   save) shift; cmd_save "${1:-save}" ;;
   weekly) shift; cmd_weekly "$@" ;;
-  *) sed -n '2,25p' "$0"; exit 2 ;;
+  *) sed -n '2,24p' "$0"; exit 2 ;;
 esac

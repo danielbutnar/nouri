@@ -249,6 +249,36 @@ void main() {
       final ok = store('b', ['init', remote], env: {'GIT_CONFIG_GLOBAL': global.path});
       expect(ok.exitCode, 0, reason: '${ok.stdout}${ok.stderr}');
     });
+
+    // Independent review: remote.origin.receivepack runs any command in place
+    // of git receive-pack, so a push "to" the checked remote wrote a mirror of
+    // the public repository and save exited 0.
+    test('a remote.origin.receivepack that writes elsewhere is refused, and nothing reaches it', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final mirror = publicMirror();
+      config('a', ['remote.origin.receivepack', 'git receive-pack $mirror #']);
+      changeSomething('a');
+      final r = store('a', ['save']);
+      expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+      expect(r.stderr, contains('receivepack'));
+      expect(received(mirror), isFalse);
+    });
+
+    // Independent review: the rules were read one per line and split at the
+    // first space, so a base URL with a space in it was misread and its rule let
+    // through; the push then went to that other repository.
+    test('an insteadOf rule whose base has a space in it is refused too', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final other = '${tmp.path}/other place/o.git';
+      Directory('${tmp.path}/other place').createSync();
+      Process.runSync('git', ['init', '-q', '--bare', other]);
+      config('a', ['url.$other.insteadOf', remote]);
+      changeSomething('a');
+      final r = store('a', ['save']);
+      expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+      expect(r.stderr, contains('insteadOf'));
+      expect(received(other), isFalse);
+    });
   });
 
   // Review finding 9: a token in a remote URL was printed and would be stored.
@@ -308,6 +338,48 @@ void main() {
       expect(rewritten.exitCode, isNot(0));
       expect(rewritten.stderr, contains('insteadOf'));
       expect('${rewritten.stdout}${rewritten.stderr}', isNot(contains(secret)));
+    });
+
+    // Independent review: a password with an @ in it left its tail in the
+    // messages, and an scp-like user:password@host: was printed whole.
+    test('a password with an @ in it, or an scp-like user, is refused and never printed', () {
+      for (final url in ['https://u:p@ss$secret@github.com/o/r.git', 'bob:$secret@github.com:o/r.git']) {
+        final r = store('a', ['init', url]);
+        expect(r.exitCode, isNot(0), reason: url);
+        expect(r.stderr, contains('gh auth setup-git'), reason: url);
+        expect('${r.stdout}${r.stderr}', isNot(contains(secret)), reason: url);
+        expect(Directory('${tmp.path}/a').existsSync(), isFalse, reason: 'refused before anything is written');
+      }
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final gitdir = '${tmp.path}/a/private.git';
+      Process.runSync('git', [
+        '--git-dir=$gitdir',
+        'remote',
+        'set-url',
+        'origin',
+        'https://u:p@ss$secret@github.com/o/r.git',
+      ]);
+      final status = store('a', ['status']);
+      expect(status.stdout, contains('saved to:  https://***@github.com/o/r.git'));
+      expect('${status.stdout}${status.stderr}', isNot(contains(secret)));
+    });
+
+    // Independent review: pull checked only the last origin URL; git fetches
+    // from the first.
+    test('pull refuses a token in any origin URL, not only the last', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final gitdir = '${tmp.path}/a/private.git';
+      Process.runSync('git', [
+        '--git-dir=$gitdir',
+        'config',
+        'remote.origin.url',
+        'https://$secret@github.com/o/r.git',
+      ]);
+      Process.runSync('git', ['--git-dir=$gitdir', 'config', '--add', 'remote.origin.url', remote]);
+      final pull = store('a', ['pull']);
+      expect(pull.exitCode, isNot(0));
+      expect(pull.stderr, contains('gh auth setup-git'));
+      expect('${pull.stdout}${pull.stderr}', isNot(contains(secret)));
     });
   });
 }
