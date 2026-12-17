@@ -211,6 +211,18 @@ How it works:
 - The logic is in `tool/ci/publish-native-release.sh`, tested here with a stand-in `gh` in five cases: macOS never ran, two platforms failed with one having nothing to carry over, a "successful" job missing a file, a tag with a failed platform, and all four succeeded.
 - It runs for real only on `main`.
 
+**native-latest lost and restored (2026-12-17):**
+- What went wrong: the old publish step deleted `native-latest` and its tag, then re-created them. In run 50032821843 (3366ad1) GitHub refused the re-create with HTTP 403. The evidence fits the workflow token not being allowed to create a ref to a commit whose workflow files changed: 3366ad1 changed four, while abf084a, which published fine, changed none. That left no release.
+- Fix (8c2bebd): CI never creates, moves or deletes a tag and never deletes a release.
+  - It uploads with `--clobber`, then removes files this build doesn't have, then rewrites the notes.
+  - A missing release is created only on an existing tag (`--verify-tag`).
+- Half an Android setup (one secret without the other) now fails the build (925a156).
+- Restored: Daniel re-created the release in the GitHub UI (tag on b9678c6), and the orchestrator re-ran the failed jobs of run 50036410017.
+  - That re-run updated the release in place with the workflow token: 8 files, notes from commit b9678c6.
+  - The orchestrator independently checked SHA256SUMS and the APK's v2 signature: certificate SHA-256 `b23a3b148fd47fdb1134c8932bb9cb8616c630090be69b334441a632e0a4e105`.
+- **Daniel's key:** this is the first APK signed with his key, made on his PC with `tool/new-android-key.ps1` (alias `te-d0b97a58-…`). It matches his `ANDROID_CERT_SHA256`.
+- Still to watch: the first update triggered by an ordinary push to `main`. It uses the same token and steps as the successful re-run.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
@@ -286,7 +298,7 @@ How it works:
 11. **Romanian notification text:** the notification title and body, the channel name and the delivery notes are English only, like the rest of the reminder copy (localisation owner).
 12. **An iOS compile check:** `flutter build ios --no-codesign` on the macOS runner is free and would catch iOS project errors before the Apple Developer decision. Not added, because the brief lists only Android, Windows, Linux and macOS (Native builds owner).
 13. **Daniel, only when he wants it:** a native iPhone app still waits on the Apple Developer decision (directions.md "Waiting on Daniel" #5). Nothing else in this phase needs him.
-14. **Daniel (needs his GitHub account and PC; about 10 minutes):** create the `android-release` environment, run `tool/new-android-key.ps1`, and save its three values in his password manager and in the environment. The exact combined steps went to the orchestrator for "Waiting on Daniel". Until then every APK is debug-signed and cannot update the one before it.
+14. **Done 2026-12-17.** ~~**Daniel (needs his GitHub account and PC; about 10 minutes):** create the `android-release` environment, run `tool/new-android-key.ps1`, and save its three values in his password manager and in the environment. The exact combined steps went to the orchestrator for "Waiting on Daniel". Until then every APK is debug-signed and cannot update the one before it.~~ His key signs every APK since run 50036410017.
 15. **Data import:** Me › Export my data writes a backup, but nothing reads one back. The one-time key switch, or any reinstall on Android, loses the phone's data. An import is the fix (data and privacy owner, 0003 part 6).
 16. **Android developer verification:** Google is rolling out a rule that sideloaded apps on certified Android phones must come from a verified developer, enforced in some countries from 2026 and everywhere from 2027 (from a reviewer's memory, not checked). It would need a free registration tied to this key's certificate, which is a Daniel account item. Check before 2027.
 17. **Smart App Control:** Windows 11 PCs with Smart App Control on (clean installs) block unsigned programs with no "Run anyway". Daniel's PC is not in that state, but family PCs may be. The only fixes are code signing, which is paid, or turning Smart App Control off.
