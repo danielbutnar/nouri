@@ -54,6 +54,24 @@ const chestPainStop = RedFlagStop(
   ],
 );
 
+/// The chest-pain screen in Romanian (round 3, finding K): the fallback for
+/// a rule with no words of its own never shows English inside a Romanian
+/// screen.
+const chestPainStopRo = RedFlagStop(
+  id: 'chest-pain',
+  message: 'Durere în piept cu greutate la respirat',
+  headline: 'Durerea în piept cu greutate la respirat are nevoie de un medic acum.',
+  steps: [
+    'Stați jos și nu vă mișcați. Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The chest-pain screen in [lang] ("ro" or "en").
+RedFlagStop chestPainStopIn(String lang) => lang == 'ro' ? chestPainStopRo : chestPainStop;
+
 /// Every rule with a screen, by id.
 const redFlagStops = {'chest-pain': chestPainStop};
 
@@ -245,7 +263,11 @@ final redFlagStopProvider = Provider<RedFlagStop>((ref) {
   final emergencies = events.where((e) => e.level >= 3);
   if (emergencies.isEmpty) return chestPainStop;
   final last = emergencies.last;
-  return redFlagStops[last.rule] ?? stopForRule(last.rule, message: last.message, lang: last.lang);
+  if (redFlagStops.containsKey(last.rule)) {
+    final stop = chestPainStopIn(last.lang);
+    return RedFlagStop(id: stop.id, message: last.message, headline: stop.headline, steps: stop.steps, lang: stop.lang);
+  }
+  return stopForRule(last.rule, message: last.message, lang: last.lang);
 });
 
 /// The emergency screen's words for an engine red-flag rule (0003 parts 2
@@ -256,13 +278,14 @@ RedFlagStop stopForRule(String ruleId, {required String message, String lang = '
   final ro = lang == 'ro';
   final rule = redFlagRules[ruleId];
   if (rule == null) {
-    // The chest-pain words exist in English only; the screen around them
-    // still follows [lang].
+    // The chest-pain words, in the same language as the screen around them
+    // (round 3, finding K).
+    final stop = chestPainStopIn(lang);
     return RedFlagStop(
-      id: chestPainStop.id,
+      id: stop.id,
       message: message,
-      headline: chestPainStop.headline,
-      steps: chestPainStop.steps,
+      headline: stop.headline,
+      steps: stop.steps,
       lang: ro ? 'ro' : 'en',
     );
   }

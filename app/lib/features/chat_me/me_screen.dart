@@ -22,8 +22,10 @@ import '../reminders/reminder_copy.dart';
 import '../reminders/reminders_state.dart';
 import '../shop/shop_copy.dart';
 import 'chat_state.dart';
+import 'eating_check_in_state.dart';
 import 'household_state.dart';
 import 'me_state.dart';
+import 'widgets/eating_check_in_actions.dart';
 import 'widgets/member_avatar.dart';
 import 'widgets/settings_rows.dart';
 import 'widgets/sheets.dart';
@@ -123,12 +125,18 @@ class _TalkCard extends ConsumerWidget {
     // are hidden now. Never in the family build: no approach is active there.
     final wordsOnly =
         settings.numbers && !ref.watch(numbersShownProvider) && ref.watch(adaptationProvider).active.isNotEmpty;
+    // The 4.4 kind check-in hides numbers until the person brings them back
+    // from the chat (round 3, finding F).
+    final checkInOpen = ref.watch(eatingCheckInProvider.select((c) => c.open));
+    final checkIn = settings.numbers && checkInOpen;
     return SettingsCard(
       rows: [
         if (gates.numbersAllowed)
           SettingsSwitchRow(
             title: 'Numbers',
-            subtitle: wordsOnly
+            subtitle: checkIn
+                ? 'Hidden for now, after what you wrote in the chat'
+                : wordsOnly
                 ? 'Words only for now, as set in How Nouri adapts to you'
                 : 'kcal and protein as ranges, one tap down',
             value: settings.numbers,
@@ -150,6 +158,13 @@ class _TalkCard extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        // The way back from the check-in, whatever day it is and whatever
+        // opened it (round-3 review, F): the chat's card is only today's.
+        if (checkInOpen)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: NouriSpace.x12),
+            child: EatingCheckInActions(lang: 'en'),
           ),
         SettingsBlockRow(
           title: 'Language',

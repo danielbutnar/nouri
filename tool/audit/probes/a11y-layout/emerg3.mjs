@@ -1,0 +1,23 @@
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { serve, baseUrl } from '../../../web_serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const storage = JSON.parse(await readFile('family-storage.json', 'utf8'));
+const server = await serve({ dir: process.argv[2], base: '/' });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await ctx.addInitScript((s) => { if (!localStorage.getItem('nouri.profile')) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, storage);
+const page = await ctx.newPage();
+const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+const ready = async () => { await page.waitForSelector('flutter-view'); await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click()); await page.waitForTimeout(800); };
+const btns = () => page.evaluate(() => [...document.querySelectorAll('flt-semantics[role=button]')].map(e => { const r = e.getBoundingClientRect(); return { l: (e.getAttribute('aria-label')||e.textContent||'').trim(), x: r.x + r.width/2, y: r.y + Math.min(r.height/2, 20) }; }));
+await page.goto(`${baseUrl(server)}/#/chat`, { waitUntil: 'networkidle' }); await page.reload({ waitUntil: 'networkidle' }); await ready();
+const d = (await btns()).find(b => b.l.includes('Demo: send')); await page.mouse.click(d.x, d.y); await page.waitForTimeout(3000);
+console.log('after red flag:', page.url().split('#')[1], (await btns()).map(b => b.l).join(' | '));
+await page.screenshot({ path: 'e1440-direct.png' });
+for (const n of ['Shop', 'Add a meal']) { const b = (await btns()).find(x => x.l === n); await page.mouse.click(b.x, b.y); await page.waitForTimeout(1200); console.log('clicked', n, '->', page.url().split('#')[1]); }
+await page.reload({ waitUntil: 'networkidle' }); await ready(); await page.waitForTimeout(1000);
+console.log('after reload:', page.url().split('#')[1], (await btns()).map(b => b.l).join(' | '));
+await page.screenshot({ path: 'e1440-reload.png' });
+console.log('errors', errs);
+await browser.close(); server.close();
