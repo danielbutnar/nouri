@@ -180,6 +180,24 @@ void main() {
       expect(c.read(numbersShownProvider), isTrue);
     });
 
+    test('a new signal after a negative re-screen needs a new re-screen (0003 4.4, round-3 review #1)', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('I made myself throw up after dinner');
+      final openedAt = c.read(eatingCheckInProvider).openedAt;
+      _retake(c, positive: false);
+      expect(c.read(eatingCheckInProvider).rescreened, isTrue);
+      // Not closed yet; a new signal days later.
+      await c.read(typedChatProvider.notifier).send('I made myself throw up again');
+      final now = c.read(eatingCheckInProvider);
+      expect(now.open, isTrue);
+      expect(now.rescreened, isFalse, reason: 'the earlier answer no longer counts');
+      expect(now.openedAt, openedAt, reason: 'the date the check-in opened stays');
+      expect(c.read(eatingCheckInProvider.notifier).close(gates: c.read(gatesProvider)), isFalse);
+      expect(c.read(numbersShownProvider), isFalse);
+      _retake(c, positive: false);
+      expect(c.read(eatingCheckInProvider.notifier).close(gates: c.read(gatesProvider)), isTrue);
+    });
+
     test('a positive re-screen keeps numbers off', () async {
       final c = _container();
       await c.read(typedChatProvider.notifier).send('I made myself throw up after dinner');

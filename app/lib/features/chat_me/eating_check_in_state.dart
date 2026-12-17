@@ -82,10 +82,15 @@ class EatingCheckInController extends Notifier<EatingCheckIn> with PersistedNoti
   @override
   EatingCheckIn build() => loadStored() ?? const EatingCheckIn();
 
-  /// Opens the check-in for [trigger]. One already open stays as it is, so
-  /// a later signal never moves the date the re-screen is counted from.
+  /// Opens the check-in for [trigger]. A new signal while one is open keeps
+  /// its date but asks for the re-screen again (0003 4.4: every signal opens
+  /// the kind check-in and a SCOFF re-screen), so an earlier answer never
+  /// brings numbers back after a later signal.
   void open(String trigger) {
-    if (state.open) return;
+    if (state.open) {
+      if (state.rescreened) state = EatingCheckIn(openedAt: state.openedAt, trigger: trigger);
+      return;
+    }
     state = EatingCheckIn(openedAt: ref.read(clockProvider)(), trigger: trigger);
   }
 
