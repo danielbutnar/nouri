@@ -2,6 +2,13 @@ name: Deploy to GitHub Pages
 
 # Builds the Flutter web app and publishes it at https://danielbutnar.github.io/nouri/
 # Needs: repository Settings > Pages > Source = "GitHub Actions".
+#
+# Next to it, at /nouri/preview/, the preview build (app/lib/data/preview_build.dart):
+# the same family build with the features still being checked switched on by
+# their own flags, so Daniel can try them. It carries a banner on every
+# screen and keeps its records apart from the family app's. Flags only:
+# every 0003 safety gate is the family build's. The family build's command
+# below is unchanged.
 on:
   push:
     branches: [main]
@@ -47,10 +54,31 @@ jobs:
             echo "Cannot read typedChatReleased in app/lib/features/ai/release.dart" >&2
             exit 1
           fi
+      # The preview first, into a folder of its own, so the family build below
+      # is made exactly as before. Each flag takes the names its file lists:
+      # app/lib/features/conditions/conditions_flags.dart and
+      # app/lib/features/cut_down/cut_down_flags.dart (caffeine already ships).
+      - name: Build the preview
+        run: >-
+          flutter build web --release --no-web-resources-cdn --base-href /nouri/preview/
+          --output "$RUNNER_TEMP/preview"
+          --dart-define=NOURI_PREVIEW=true
+          --dart-define=NOURI_CONDITIONS=adhd,depression,alcohol,bingeEating,quittingSmoking
+          --dart-define=NOURI_CUT_DOWN=sweets,sweetDrinks,fastFood
+        working-directory: app
+      - name: Mark the preview's page and home-screen name
+        run: tool/ci/mark-preview-web.sh "$RUNNER_TEMP/preview"
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/
         working-directory: app
-      - name: Privacy check (nothing collected or private in git or the web build)
+      - name: Privacy check of the preview on its own
+        run: dart run tool/check_private.dart --web "$RUNNER_TEMP/preview"
+        working-directory: packages/engine
+      - name: Put the preview under /nouri/preview/
+        run: |
+          test ! -e app/build/web/preview
+          cp -R "$RUNNER_TEMP/preview" app/build/web/preview
+      - name: Privacy check (nothing collected or private in git or the web build, preview included)
         run: dart run tool/check_private.dart --web ../../app/build/web
         working-directory: packages/engine
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1

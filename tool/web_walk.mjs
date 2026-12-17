@@ -57,7 +57,7 @@
 // Screenshots go to the git-ignored build/web-walk/ by default, so a check run
 // never touches the committed screens. To record a phase's screens on purpose,
 // pass --out-dir docs/design/build-screens/<phase> (a folder of its own).
-//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--contact contact.png]
+//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--key-prefix nouriPreview.] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
 // WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
@@ -82,6 +82,9 @@ const base = arg('--base', '/');
 const deviceName = arg('--device', null);
 const demo = !process.argv.includes('--no-demo');
 const cutDown = process.argv.includes('--cut-down');
+// The records' key prefix: `nouri.`, or the preview build's `nouriPreview.`
+// (app/lib/data/preview_build.dart).
+const keyPrefix = arg('--key-prefix', 'nouri.');
 // What only a build with NOURI_CUT_DOWN shows (caffeine ships in every build).
 const CUT_DOWN_NAMES = ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food'];
 
@@ -377,12 +380,12 @@ const walk = [
     await w.back();
     await w.page.waitForTimeout(1200);
     if ((await labels(w.page)).join('\n').includes('THIS NEEDS HELP NOW')) throw new Error('the emergency screen came back from the history');
-    const events = await w.page.evaluate(() => {
+    const events = await w.page.evaluate((prefix) => {
       // Flutter's web storage keeps each record as a JSON string.
-      let record = JSON.parse(localStorage.getItem('nouri.safety'));
+      let record = JSON.parse(localStorage.getItem(prefix + 'safety'));
       if (typeof record === 'string') record = JSON.parse(record);
       return record.data.events.length;
-    });
+    }, keyPrefix);
     if (events !== 1) throw new Error(`${events} emergencies recorded, not 1`);
   }, ['Prompts paused until tomorrow', 'LUNCH Just added Ciorbă de burtă'], { demo: true }],
   ['today-from-chat', (w) => w.tap('Back', { exact: true }), ['LUNCH Just added Ciorbă de burtă'], { demo: false }],
@@ -595,7 +598,7 @@ const walk = [
 
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
-    if (!(await w.stored('nouri.cutDown'))) throw new Error('no cutDown record before "Delete all"');
+    if (!(await w.stored(`${keyPrefix}cutDown`))) throw new Error('no cutDown record before "Delete all"');
     await w.tap('Me', { exact: true });
     await w.scroll(3000);
     await w.tap('Delete all my data on this phone');
@@ -603,7 +606,7 @@ const walk = [
   ['me-deleted', (w) => w.tap('Delete', { exact: true }), ['Deleted. Nothing of yours is left on this phone.']],
   ['setup-after-delete', async (w) => {
     await w.reload();
-    if (await w.stored('nouri.cutDown')) throw new Error('the cutDown record is left after "Delete all"');
+    if (await w.stored(`${keyPrefix}cutDown`)) throw new Error('the cutDown record is left after "Delete all"');
   }, ['Language', '1 of 15']],
 ].filter(([, , , opts = {}]) => (opts.demo === undefined || opts.demo === demo) &&
   (opts.cutDown === undefined || opts.cutDown === cutDown));
@@ -927,13 +930,13 @@ function walker(page) {
       const json = JSON.parse(text);
       if (json.format !== 'nouri-export' || json.formatVersion !== 1) throw new Error('the download is not a Nouri export');
       const keys = Object.keys(json.records);
-      if (!keys.length || !keys.every((k) => k.startsWith('nouri.'))) throw new Error(`unexpected record keys: ${keys}`);
-      for (const key of ['nouri.profile', 'nouri.today', 'nouri.water']) {
+      if (!keys.length || !keys.every((k) => k.startsWith(keyPrefix))) throw new Error(`unexpected record keys: ${keys}`);
+      for (const key of ['profile', 'today', 'water'].map((k) => keyPrefix + k)) {
         if (!keys.includes(key)) throw new Error(`the export has no ${key}`);
       }
-      const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('nouri.')).length);
+      const stored = await page.evaluate((p) => Object.keys(localStorage).filter((k) => k.startsWith(p)).length, keyPrefix);
       if (stored !== keys.length) throw new Error(`the export has ${keys.length} records, the device ${stored}`);
-      if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
+      if (json.records[`${keyPrefix}profile`].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
     },
     // Whether the device keeps the record stored under [key].

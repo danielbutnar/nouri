@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/catalog.dart';
+import 'data/preview_build.dart';
 import 'data/timing/start_marks.dart';
 import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
@@ -12,6 +13,7 @@ import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
 import 'shell/data_loading.dart';
+import 'shell/preview_banner.dart';
 import 'shell/responsive_frame.dart';
 
 /// The app. State lives in Riverpod providers (see data/demo_repository.dart
@@ -88,7 +90,7 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
-    return MaterialApp.router(
+    final app = MaterialApp.router(
       title: 'Nouri',
       debugShowCheckedModeBanner: false,
       theme: _theme,
@@ -123,6 +125,11 @@ class _NouriAppState extends ConsumerState<NouriApp> {
         );
       },
     );
+    // The preview build marks every screen (data/preview_build.dart). In the
+    // family build [previewBuild] is a false constant and the banner is
+    // compiled away: its main.dart.js holds no preview code or words.
+    if (!previewBuild) return app;
+    return PreviewBanner(romanian: romanian, child: app);
   }
 }
 

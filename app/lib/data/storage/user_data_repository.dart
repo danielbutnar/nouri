@@ -5,6 +5,8 @@
 // would also load everything into memory first, so reads stay synchronous.
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../preview_build.dart';
+
 /// Keys whose documents never leave this device (review finding 25; 0006
 /// prices override; 0002 audit answer C): the private packs the person
 /// loaded (collected prices, share-alike recipes). A synced store (0009,
@@ -69,8 +71,10 @@ class LocalUserDataRepository implements UserDataRepository {
   LocalUserDataRepository._(this._preferences);
 
   /// Every key Nouri writes starts with this, so "delete all" never touches
-  /// anything else stored for the same web origin.
-  static const prefix = 'nouri.';
+  /// anything else stored for the same web origin. The preview build
+  /// (data/preview_build.dart) has its own, so the two sites on one origin
+  /// never mix their records.
+  static const prefix = previewBuild ? previewKeyPrefix : 'nouri.';
 
   final SharedPreferencesWithCache _preferences;
 
