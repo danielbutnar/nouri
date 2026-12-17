@@ -25,6 +25,7 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/preview_build.dart';
 import '../onboarding/profile_state.dart';
 
 /// The raw flag: a comma list of [Condition] names. Empty in the family
@@ -45,9 +46,20 @@ Set<Condition> parseConditionsFlag(String raw) {
   };
 }
 
+/// The approaches [raw] switches on in a build: in the preview build only
+/// those the engine's [inPreview] allows, whatever the flag names (Daniel's
+/// conditions for the preview, 2026-12-17), so no workflow edit can put an
+/// approach whose safety rule is not written into it.
+Set<Condition> conditionsForBuild(String raw, {required bool preview}) => {
+  for (final c in parseConditionsFlag(raw))
+    if (!preview || inPreview(c)) c,
+};
+
 /// The approaches this build switches on. Tests override it; the app reads
 /// [conditionsDefine].
-final enabledConditionsProvider = Provider<Set<Condition>>((ref) => parseConditionsFlag(conditionsDefine));
+final enabledConditionsProvider = Provider<Set<Condition>>(
+  (ref) => conditionsForBuild(conditionsDefine, preview: previewBuild),
+);
 
 /// The approaches the person may see and choose: switched on in this build
 /// and reported by the person, with the "conditions and medicines" consent

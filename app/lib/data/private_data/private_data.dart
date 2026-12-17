@@ -142,6 +142,8 @@ final privateAssetBundleProvider = Provider<AssetBundle>((ref) => rootBundle);
 /// person's own machine; none in the public build. A file that is not a
 /// valid pack is skipped (and logged), never half-used.
 final bundledPrivatePacksProvider = FutureProvider<List<PrivatePack>>((ref) async {
+  // The preview build keeps no private packs (data/preview_build.dart).
+  if (previewBuild) return const [];
   final bundle = ref.watch(privateAssetBundleProvider);
   final List<String> assets;
   try {

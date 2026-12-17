@@ -105,6 +105,49 @@ void main() {
       ], hasLength(1));
     });
 
+    // Text checks alone can be dodged (review of the preview): an expression
+    // or a variable can spell a define, a file can carry one, and a copy can
+    // put the preview over the family app. So the family command is one
+    // exact string, build steps take no expression, variable or define file,
+    // and only the preview's copy step writes into the family output.
+    test('the family build command is exactly the one it always was', () {
+      expect(builds.where((b) => !b.contains('/nouri/preview/')), [
+        'flutter build web --release --no-web-resources-cdn --base-href /nouri/',
+      ]);
+    });
+
+    test('no build step takes a define from an expression, a variable, a file or its environment', () {
+      for (final step in _steps(workflow)) {
+        final run = (step['run'] as String?) ?? '';
+        if (!run.contains('flutter build')) continue;
+        expect(step['env'], isNull, reason: run);
+        expect(run, isNot(contains(r'${{')), reason: run);
+        expect(run, isNot(contains('define-from-file')), reason: run);
+        expect(run.replaceAll(r'"$RUNNER_TEMP/preview"', ''), isNot(contains(r'$')), reason: run);
+      }
+      expect(workflow['env'], isNull, reason: 'no workflow-wide variables');
+      for (final job in (workflow['jobs'] as YamlMap).values) {
+        expect((job as YamlMap)['env'], isNull, reason: 'no job-wide variables');
+      }
+    });
+
+    test('only the preview copy step writes into the family output', () {
+      const allowed = {
+        'flutter build web --release --no-web-resources-cdn --base-href /nouri/',
+        'dart run tool/check_private.dart --web ../../app/build/web',
+        'test ! -e app/build/web/preview\ncp -R "\$RUNNER_TEMP/preview" app/build/web/preview',
+      };
+      for (final run in runs) {
+        if (!run.contains('build/web') && !run.contains('build\\web')) continue;
+        expect(allowed, contains(run.trim()), reason: run);
+      }
+    });
+
+    test('the mark script really sets noindex', () {
+      final script = File('$_root/tool/ci/mark-preview-web.sh').readAsStringSync();
+      expect(script, contains('<meta name="robots" content="noindex, nofollow">'));
+    });
+
     test('the preview is marked (title, home-screen name, noindex) and checked for private data', () {
       expect(runs.any((r) => r.contains('tool/ci/mark-preview-web.sh')), isTrue);
       expect(runs.where((r) => r.contains('check_private.dart --web')), hasLength(2));

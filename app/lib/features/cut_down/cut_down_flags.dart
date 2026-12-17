@@ -18,6 +18,8 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/preview_build.dart';
+
 /// The kinds named in a build made with `--dart-define=NOURI_CUT_DOWN=...`.
 const cutDownFlag = String.fromEnvironment('NOURI_CUT_DOWN');
 
@@ -30,7 +32,15 @@ Set<CutDownKind> parseCutDownFlag(String flag) => {
 
 /// The flagged kinds. Tests choose them through their overrides (as
 /// `demoContentProvider`); the app reads [cutDownFlag].
-final cutDownFlagProvider = Provider<Set<CutDownKind>>((ref) => parseCutDownFlag(cutDownFlag));
+final cutDownFlagProvider = Provider<Set<CutDownKind>>((ref) => cutDownForBuild(cutDownFlag, preview: previewBuild));
+
+/// The kinds [flag] switches on in a build: in the preview build only those
+/// the engine's [cutDownInPreview] allows (none today), whatever the flag
+/// names (Daniel's conditions for the preview, 2026-12-17).
+Set<CutDownKind> cutDownForBuild(String flag, {required bool preview}) => {
+  for (final kind in parseCutDownFlag(flag))
+    if (!preview || cutDownInPreview(kind)) kind,
+};
 
 /// The binge-eating screen does not exist yet (H "The binge-eating screen
 /// does not exist yet"), so the engine is passed `BingeScreen.notAvailable`.

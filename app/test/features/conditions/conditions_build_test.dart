@@ -15,6 +15,7 @@ import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/conditions/approaches_state.dart';
 import 'package:nouri/features/conditions/conditions_flags.dart';
+import 'package:nouri/features/cut_down/cut_down_flags.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/onboarding/setup_copy.dart';
 import 'package:nouri/router.dart';
@@ -138,6 +139,22 @@ void main() {
         for (final k in CutDownKind.values)
           if (cutDownInPreview(k)) k,
       ], isEmpty);
+    });
+
+    test('in the preview build, the flag is cut down to what the engine allows, whatever it names', () {
+      const all =
+          'adhd,depression,alcohol,bingeEating,quittingSmoking,anxiety,bipolarDisorder,autism,insomnia,'
+          'memoryProblems,chronicPainOrMeCfs';
+      expect(conditionsForBuild(all, preview: true), {
+        for (final c in Condition.values)
+          if (inPreview(c)) c,
+      });
+      expect(conditionsForBuild(all, preview: true), isNot(contains(Condition.alcohol)));
+      // A local test build (no NOURI_PREVIEW) keeps every flagged approach, as before.
+      expect(conditionsForBuild(all, preview: false), parseConditionsFlag(all));
+      expect(conditionsForBuild('', preview: true), isEmpty);
+      expect(cutDownForBuild('sweets,sweetDrinks,fastFood', preview: true), isEmpty);
+      expect(cutDownForBuild('sweets', preview: false), {CutDownKind.sweets});
     });
 
     test('no other workflow passes NOURI_CONDITIONS', () {
