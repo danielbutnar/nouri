@@ -29,8 +29,10 @@ const swapReasons = {
 /// with [date] (the engine's seed hash), so each day offers other ideas:
 /// recipes for that meal, pregnancy-safe ones only when [pregnant] (0003),
 /// only those that keep the person's [rules] on [date] (eating pattern, the
-/// fast that day, allergens, conditions) and, for a main meal, the salt limit
-/// (on the tables and on the person's own values, [overrides]: the stricter).
+/// fast that day, allergens, conditions) and, at every meal, the per-meal
+/// salt limit (on the tables and on the person's own values, [overrides]: the
+/// stricter), as the planner keeps it at every planned meal (0003; 0013 Q2):
+/// an idea the planner would refuse is never offered.
 /// With [eaters] (everyone at the table, `planEatersProvider`) every
 /// eater's own rules and daily limits apply instead of [pregnant] and
 /// [rules] (engine `RecipeLibrary.eaterAllows`, 0013 Q14, 0014).
@@ -54,7 +56,7 @@ List<String> catalogSwapPool(
           (eaters == null
               ? (!pregnant || library.pregnancySafe(id)) && library.keeps(id, rules, date)
               : eaters.every((e) => library.eaterAllows(e, id, date, overrides: overrides))) &&
-          (slot != MealSlot.dinner && slot != MealSlot.lunch || library.saltAllows(id, overrides: overrides)))
+          library.saltAllows(id, overrides: overrides))
         id,
   ];
   int band(String id) => weeknight && library.recipes[id]!.minutes > defaultPlannerTuning.weeknightMaxMinutes ? 1 : 0;

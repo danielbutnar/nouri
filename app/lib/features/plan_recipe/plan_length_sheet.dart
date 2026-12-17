@@ -3,13 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/format.dart';
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import 'plan_copy.dart';
 import 'plan_state.dart';
-import 'recipe_format.dart';
 import 'widgets/what_to_plan.dart';
 
 /// Plan settings: how many days to plan, the first day and, on real data,
@@ -31,22 +29,30 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
   Widget build(BuildContext context) {
     final today = ref.watch(currentDateProvider);
     final start = addDays(today, _startOffset);
+    final romanian = ref.watch(romanianProvider);
+    final copy = planSettingsCopy(romanian: romanian);
     return NouriSheet(
-      title: ref.watch(romanianProvider) ? 'Setările planului' : 'Plan settings',
+      title: romanian ? 'Setările planului' : 'Plan settings',
       children: [
         _Group(
-          label: 'How many days',
+          label: copy.howManyDays,
           children: [
             for (final length in planLengths)
-              _LengthOption(length: length, selected: length == _length, onTap: () => setState(() => _length = length)),
+              _LengthOption(
+                length: length,
+                unit: copy.days,
+                semanticLabel: copy.lengthLabel(length),
+                selected: length == _length,
+                onTap: () => setState(() => _length = length),
+              ),
           ],
         ),
         _Group(
-          label: 'Starting',
+          label: copy.starting,
           children: [
             for (final offset in planStartOffsets)
               _StartChip(
-                label: offset == 0 ? 'Today' : dayAndDate(addDays(today, offset)),
+                label: offset == 0 ? copy.today : copy.startLabel(addDays(today, offset)),
                 selected: offset == _startOffset,
                 onTap: () => setState(() => _startOffset = offset),
               ),
@@ -56,30 +62,25 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
         // controls, applied with the rest of the sheet. The demo's example
         // week is fixed.
         if (ref.watch(repositoryProvider).library != null)
-          WhatToPlanControls(
-            meals: _meals,
-            romanian: ref.watch(romanianProvider),
-            onChanged: (meals) => setState(() => _meals = meals),
-          ),
-        NouriNote(text: _summary(start)),
-        NouriButton(label: 'Apply to plan', expand: true, onPressed: () => _apply(start)),
+          WhatToPlanControls(meals: _meals, romanian: romanian, onChanged: (meals) => setState(() => _meals = meals)),
+        NouriNote(text: _summary(start, copy, romanian: romanian)),
+        NouriButton(label: copy.apply, expand: true, onPressed: () => _apply(start, copy)),
       ],
     );
   }
 
-  String _summary(DateTime start) {
-    final dates = '$_length days, ${formatShortDate(start)} to ${formatShortDate(planEnd(start, _length))}.';
-    final split = _length > fixedDays
-        ? 'Days 1 to $fixedDays are fixed; days ${fixedDays + 1} to $_length stay drafts you can change.'
-        : 'All $_length days are fixed.';
-    if (ref.read(repositoryProvider).library == null) return '$dates $split';
-    return '$dates $split ${plannedMealsSummary(_meals, romanian: ref.read(romanianProvider))}';
+  /// The dates, the fixed and draft days and, on real data, what is
+  /// planned: all in the app's language (one sentence never mixes two).
+  String _summary(DateTime start, PlanSettingsCopy copy, {required bool romanian}) {
+    final text = '${copy.dates(_length, start, planEnd(start, _length))} ${copy.split(_length)}';
+    if (ref.read(repositoryProvider).library == null) return text;
+    return '$text ${plannedMealsSummary(_meals, romanian: romanian)}';
   }
 
-  void _apply(DateTime start) {
+  void _apply(DateTime start, PlanSettingsCopy copy) {
     if (ref.read(repositoryProvider).library != null) ref.read(planMealsProvider.notifier).set(_meals);
     ref.read(planSettingsProvider.notifier).apply(length: _length, startOffset: _startOffset);
-    ref.read(toastProvider.notifier).show('Plan set to $_length days from ${formatShortDate(start)}');
+    ref.read(toastProvider.notifier).show(copy.applied(_length, start));
     context.pop();
   }
 }
@@ -109,9 +110,17 @@ class _Group extends StatelessWidget {
 
 /// A 72 px tile: the number of days in large serif, "days" under it.
 class _LengthOption extends StatelessWidget {
-  const _LengthOption({required this.length, required this.selected, required this.onTap});
+  const _LengthOption({
+    required this.length,
+    required this.unit,
+    required this.semanticLabel,
+    required this.selected,
+    required this.onTap,
+  });
 
   final int length;
+  final String unit;
+  final String semanticLabel;
   final bool selected;
   final VoidCallback onTap;
 
@@ -123,7 +132,7 @@ class _LengthOption extends StatelessWidget {
       child: NouriTap(
         onTap: onTap,
         selected: selected,
-        semanticLabel: '$length days',
+        semanticLabel: semanticLabel,
         color: selected ? NouriColors.ink : NouriColors.surface,
         border: const BorderSide(color: NouriColors.outline),
         borderRadius: BorderRadius.circular(NouriRadius.medium),
@@ -131,7 +140,7 @@ class _LengthOption extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text('$length', style: NouriText.numeral.copyWith(color: foreground)),
-            Text('days', style: NouriText.caption.inButton.copyWith(color: foreground)),
+            Text(unit, style: NouriText.caption.inButton.copyWith(color: foreground)),
           ],
         ),
       ),

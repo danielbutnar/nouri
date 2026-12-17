@@ -21,6 +21,7 @@ import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_screen.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
+import 'package:nouri/features/plan_recipe/swap_ideas.dart';
 import 'package:nouri/features/plan_recipe/widgets/what_to_plan.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
@@ -134,6 +135,55 @@ void main() {
       }
       // A reload opens the same choice.
       expect(_open(store).read(planMealsProvider), const PlanMeals(second: true));
+    });
+
+    // Review of the What-to-plan build (2026-12-17): the planner now keeps
+    // the per-meal salt limit at every planned meal, but Swap still offered
+    // a breakfast over it (the limit was checked for lunch and dinner only),
+    // so a picked idea was silently dropped from the plan.
+    test('Swap never offers a breakfast over the per-meal salt limit (the planner would refuse it)', () {
+      final app = _open(_with(const PlanMeals(breakfasts: true)));
+      final library = app.read(repositoryProvider).library!;
+      final date = app.read(planProvider).first.date;
+      final eaters = app.read(planEatersProvider);
+      // A breakfast and the person's own salt value for one of its foods
+      // that put one serving over the per-meal limit (3 g) and still within
+      // every eater's daily limit (5 g), so only the per-meal limit acts.
+      String? breakfast;
+      Map<int, Map<String, double>> overrides = const {};
+      search:
+      for (final id in catalogSwapPool(library, MealSlot.breakfast, date, eaters: eaters)) {
+        for (final line in library.recipes[id]!.ingredients) {
+          for (var salt = 0.5; salt <= 40; salt += 0.5) {
+            final own = {
+              line.food: {'salt_g': salt},
+            };
+            if (!library.saltAllows(id, overrides: own) &&
+                eaters.every((e) => library.eaterAllows(e, id, date, overrides: own))) {
+              (breakfast, overrides) = (id, own);
+              break search;
+            }
+          }
+        }
+      }
+      expect(breakfast, isNotNull, reason: 'a breakfast between the per-meal and the daily limit');
+      expect(
+        catalogSwapPool(library, MealSlot.breakfast, date, eaters: eaters, overrides: overrides),
+        isNot(contains(breakfast)),
+      );
+      // The same filter as the planner: a swap to it is not kept there.
+      final plan = planFromLibrary(
+        library,
+        start: date,
+        length: 3,
+        swaps: {
+          0: {MealSlot.breakfast: breakfast!},
+        },
+        eaters: eaters,
+        overrides: overrides,
+        meals: const [MealSlot.dinner, MealSlot.breakfast],
+      );
+      expect(plan.days.first.meal(MealSlot.breakfast)?.dishId, isNot(breakfast));
     });
 
     test('whole days: breakfast, lunch and dinner, each from its own recipes; off again removes both', () {

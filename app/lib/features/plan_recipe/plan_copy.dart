@@ -20,6 +20,7 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/format.dart';
 import '../chat_me/me_state.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
@@ -271,3 +272,53 @@ String plannedMealsSummary(PlanMeals meals, {bool romanian = false}) {
   final rest = meals.breakfasts ? 'snacks stay yours' : 'breakfasts and snacks stay yours';
   return 'Nouri plans the main meal ($main) and ${also.join(' and ')} each day; $rest.';
 }
+
+/// Plan settings' own words besides What to plan (the plan length sheet),
+/// in the app's language, so a Romanian sheet is not half English.
+typedef PlanSettingsCopy = ({
+  String howManyDays,
+  String starting,
+  String today,
+  String days,
+  String apply,
+  String Function(int length) lengthLabel,
+  String Function(DateTime date) startLabel,
+  String Function(int length, DateTime start, DateTime end) dates,
+  String Function(int length) split,
+  String Function(int length, DateTime start) applied,
+});
+
+const _roWeekdaysShort = ['lun.', 'mar.', 'mie.', 'joi', 'vin.', 'sâm.', 'dum.'];
+
+/// [PlanSettingsCopy] in English or Romanian.
+PlanSettingsCopy planSettingsCopy({bool romanian = false}) => romanian
+    ? (
+        howManyDays: 'Câte zile',
+        starting: 'Începe',
+        today: 'Azi',
+        days: 'zile',
+        apply: 'Actualizează planul',
+        lengthLabel: (length) => romanianCount(length, 'zile'),
+        startLabel: (date) => '${_roWeekdaysShort[date.weekday - 1]} ${date.day}',
+        dates: (length, start, end) =>
+            '${romanianCount(length, 'zile')}, ${formatDayMonthRo(start)} – ${formatDayMonthRo(end)}.',
+        split: (length) => length > fixedDays
+            ? 'Zilele 1–$fixedDays sunt fixe; zilele ${fixedDays + 1}–$length rămân ciorne pe care le poți schimba.'
+            : 'Toate cele ${romanianCount(length, 'zile')} sunt fixe.',
+        applied: (length, start) =>
+            'Planul are acum ${romanianCount(length, 'zile')}, de la ${formatDayMonthRo(start)}.',
+      )
+    : (
+        howManyDays: 'How many days',
+        starting: 'Starting',
+        today: 'Today',
+        days: 'days',
+        apply: 'Apply to plan',
+        lengthLabel: (length) => '$length days',
+        startLabel: dayAndDate,
+        dates: (length, start, end) => '$length days, ${formatShortDate(start)} to ${formatShortDate(end)}.',
+        split: (length) => length > fixedDays
+            ? 'Days 1 to $fixedDays are fixed; days ${fixedDays + 1} to $length stay drafts you can change.'
+            : 'All $length days are fixed.',
+        applied: (length, start) => 'Plan set to $length days from ${formatShortDate(start)}',
+      );

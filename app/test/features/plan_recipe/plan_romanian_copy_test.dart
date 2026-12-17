@@ -177,5 +177,31 @@ void main() {
       expect(find.text('Add lunch'), findsNothing);
       expect(inSheet(find.textContaining(plannedMealsSummary(const PlanMeals(), romanian: true))), findsOneWidget);
     });
+
+    // Review of the What-to-plan build (2026-12-17): the sheet's own words
+    // (the length, the start, the summary, the button and its toast) stayed
+    // English around the Romanian controls, so one note mixed two languages.
+    testWidgets('Plan settings in Romanian: every word of the sheet, its summary and its toast', (tester) async {
+      await _pump(tester, Routes.planLength, _store(Language.romanian));
+      Finder inSheet(Finder f) => find.descendant(of: find.byType(NouriSheet), matching: f);
+      // Eyebrows are upper case.
+      expect(inSheet(find.text('CÂTE ZILE')), findsOneWidget);
+      expect(inSheet(find.text('ÎNCEPE')), findsOneWidget);
+      expect(inSheet(find.text('Azi')), findsOneWidget);
+      expect(inSheet(find.text('zile')), findsNWidgets(planLengths.length));
+      expect(inSheet(find.textContaining('Zilele 1–3 sunt fixe; zilele 4–7 rămân ciorne')), findsOneWidget);
+      for (final english in ['HOW MANY DAYS', 'STARTING', 'Today', 'days', 'Apply to plan']) {
+        expect(inSheet(find.text(english)), findsNothing, reason: english);
+      }
+      expect(inSheet(find.textContaining('Days 1 to')), findsNothing);
+      final apply = inSheet(find.text('Actualizează planul'));
+      await tester.ensureVisible(apply);
+      await tester.tap(apply);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining('Planul are acum 7 zile, de la '), findsOneWidget);
+      expect(find.textContaining('Plan set to'), findsNothing);
+    });
   });
 }
