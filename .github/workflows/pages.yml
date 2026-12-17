@@ -28,11 +28,21 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # 0005 release gate: typed chat reaches the family only while the
-      # red-flag matcher misses no emergency on any test set.
-      - name: Red-flag release gate
-        run: dart test test/safety
-        working-directory: packages/engine
+      # Red-flag gate (docs/safety/red-flags.md part 4). CI runs these tests on
+      # every push, but CI does not hold up this deploy, so once typed chat is
+      # released the deploy runs them again itself. While typed chat is hidden
+      # there is nothing for them to protect here, and they do not block it.
+      - name: Red-flag gate (only once typed chat is released)
+        run: |
+          if grep -Eq '^const typedChatReleased = true;' app/lib/features/ai/release.dart; then
+            (cd packages/engine && dart test test/safety)
+            (cd app && flutter test test/features/ai/release_test.dart)
+          elif grep -Eq '^const typedChatReleased = false;' app/lib/features/ai/release.dart; then
+            echo "Typed chat is not released; CI runs the red-flag tests on every push."
+          else
+            echo "Cannot read typedChatReleased in app/lib/features/ai/release.dart" >&2
+            exit 1
+          fi
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/
         working-directory: app

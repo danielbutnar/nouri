@@ -11,7 +11,7 @@ final twoGlasses = [const EngineNumber(2, Units.glass)];
 /// One test: [reply] must fail the filter.
 void blocked(String reply, {List<EngineNumber> allowed = const [], bool hide = false, String lang = 'en'}) {
   test('blocks: $reply${hide ? ' (hide numbers)' : ''}', () {
-    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, lang: lang);
+    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, facts: reply, lang: lang);
     expect(r.ok, isFalse, reason: 'should be blocked -> $r');
   });
 }
@@ -19,7 +19,7 @@ void blocked(String reply, {List<EngineNumber> allowed = const [], bool hide = f
 /// One test: [reply] must pass the filter.
 void passes(String reply, {List<EngineNumber> allowed = const [], bool hide = false, String lang = 'en'}) {
   test('passes: $reply', () {
-    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, lang: lang);
+    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, facts: reply, lang: lang);
     expect(r.ok, isTrue, reason: 'should pass -> $r');
   });
 }

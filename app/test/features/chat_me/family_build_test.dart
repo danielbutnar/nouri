@@ -285,6 +285,30 @@ void main() {
     }
   });
 
+  // Review finding 9/18: the AI helper reads only typed chat, which the
+  // family build does not have.
+  group('no AI helper while typing is off', () {
+    testWidgets('Me shows no AI helper row', (tester) async {
+      await _open(tester, Routes.me);
+      await tester.scrollUntilVisible(find.text('Reminder times and pauses'), 200);
+      expect(find.text('AI helper'), findsNothing);
+    });
+
+    testWidgets('the AI helper address leads to Me', (tester) async {
+      await _open(tester, Routes.aiHelper);
+      expect(_location(tester), Routes.me);
+      expect(find.text('Send my messages to the AI helper'), findsNothing);
+    });
+
+    testWidgets('with typing on (the demo build), the row and the page are there', (tester) async {
+      await _open(tester, Routes.aiHelper, overrides: [chatTypingProvider.overrideWithValue(true)]);
+      expect(_location(tester), Routes.aiHelper);
+      await _open(tester, Routes.me, overrides: [chatTypingProvider.overrideWithValue(true)]);
+      await tester.scrollUntilVisible(find.text('AI helper'), 200);
+      expect(find.text('AI helper'), findsOneWidget);
+    });
+  });
+
   testWidgets('Today\'s screen keeps its tab address', (tester) async {
     await _open(tester, Routes.today);
     expect(find.byType(TodayScreen), findsOneWidget);
@@ -302,5 +326,15 @@ void main() {
         await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
       }, tags: ['golden']);
     }
+
+    // Me scrolled to the end of the "how Nouri talks to you" card: no AI
+    // helper row after "Reminder times and pauses" (review finding 9/18).
+    testWidgets('family_me', (tester) async {
+      await _open(tester, Routes.me);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await precacheImages(tester);
+      await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/family_me.png'));
+    }, tags: ['golden']);
   });
 }

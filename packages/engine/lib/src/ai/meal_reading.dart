@@ -127,6 +127,76 @@ RedFlagResult concernsResult(List<ModelConcern> concerns) {
   return RedFlagResult(level: top.level, rule: top.id, hits: hits);
 }
 
+/// The red-flag parts of the Worker's parse JSON, read leniently: the
+/// model's concerns and symptom phrases.
+class ParsedFlags {
+  const ParsedFlags({this.concerns = const [], this.symptoms = const []});
+
+  static const none = ParsedFlags();
+
+  final List<ModelConcern> concerns;
+  final List<String> symptoms;
+
+  bool get isEmpty => concerns.isEmpty && symptoms.isEmpty;
+
+  /// [base] (the word list's result on the person's own text) raised by the
+  /// concerns and by the red-flag rules run on the symptom phrases. Never
+  /// lower than [base] (0005 part 1).
+  RedFlagResult raise(RedFlagResult base, {RedFlagContext context = const RedFlagContext()}) {
+    var raised = raiseOnly(base, concernsResult(concerns));
+    if (symptoms.isNotEmpty) raised = raiseOnly(raised, checkRedFlags(symptoms.join('. '), context: context));
+    return raised;
+  }
+
+  @override
+  String toString() => 'ParsedFlags($concerns, $symptoms)';
+}
+
+/// Most entries [readFlagsLeniently] looks at in one list.
+const _maxLenientEntries = 200;
+
+/// Reads only the concerns and symptoms of the Worker's parse JSON, and
+/// never throws, so a raised flag still counts when the rest of the reply is
+/// off the schema and [readParsed] refuses it (findings round 2, item 4).
+///
+/// Anything it cannot read is skipped: a concern with an unknown rule id or
+/// no rule, a symptom that is not text, a list that is not a list. Over-long
+/// words are cut to [maxSymptomChars]; at most [maxParsedEntries] symptoms
+/// are kept. Call it before [readParsed] and apply [ParsedFlags.raise]
+/// before rejecting the items.
+ParsedFlags readFlagsLeniently(Object? json) {
+  try {
+    if (json is! Map) return ParsedFlags.none;
+    String cut(String s) => s.length > maxSymptomChars ? s.substring(0, maxSymptomChars) : s;
+
+    final concerns = <ModelConcern>[];
+    final rawConcerns = json['concerns'];
+    if (rawConcerns is List) {
+      for (final c in rawConcerns.take(_maxLenientEntries)) {
+        if (c is! Map) continue;
+        final rule = c['rule'];
+        if (rule is! String || !redFlagRules.containsKey(rule.trim())) continue;
+        final id = rule.trim();
+        if (concerns.any((k) => k.rule == id)) continue;
+        final words = c['words'];
+        concerns.add(ModelConcern(id, words is String ? cut(words) : ''));
+      }
+    }
+
+    final symptoms = <String>[];
+    final rawSymptoms = json['symptoms'];
+    final symptomList = rawSymptoms is List ? rawSymptoms : (rawSymptoms is String ? [rawSymptoms] : const []);
+    for (final s in symptomList.take(_maxLenientEntries)) {
+      if (symptoms.length >= maxParsedEntries) break;
+      if (s is String && s.trim().isNotEmpty) symptoms.add(cut(s));
+    }
+    return ParsedFlags(concerns: concerns, symptoms: symptoms);
+  } on Object {
+    // A map whose lookups throw: nothing readable.
+    return ParsedFlags.none;
+  }
+}
+
 const _topKeys = {'intent', 'language', 'items', 'symptoms'};
 
 /// Keys the Worker may add; older replies without them still read.

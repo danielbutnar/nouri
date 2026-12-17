@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/design.dart';
 import 'features/chat_me/chat_screen.dart';
+import 'features/chat_me/chat_state.dart';
 import 'features/ai/ai_helper_screen.dart';
 import 'features/chat_me/emergency_screen.dart';
 import 'features/chat_me/household_screen.dart';
@@ -272,6 +273,9 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
   // history after "I'm safe now" must not make one up.
   if (location == Routes.emergency) return Routes.today;
   if (location == Routes.adapts || location.startsWith('${Routes.adapts}/')) return _adaptsRedirect(container, state);
+  // The AI helper only reads typed chat, so its page opens only where
+  // typing exists (review finding 9/18): in the family build it leads to Me.
+  if (location == Routes.aiHelper && !container.read(chatTypingProvider)) return Routes.me;
   return null;
 }
 

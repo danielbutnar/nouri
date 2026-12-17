@@ -12,12 +12,14 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/reminders/reminders_screen.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/add_sheet.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/widgets/day_parts.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
@@ -82,6 +84,35 @@ void main() {
       await open(tester, Routes.me, store: store);
       expect(find.text('Off'), findsOneWidget);
     });
+  });
+
+  // Review finding 5 (0003 part 2.1): a level-2 mental-health flag pauses
+  // reminders and win-back until the person says they are OK.
+  testWidgets('a safety pause stops reminders, says so, and only "I\'m OK now" ends it', (tester) async {
+    final c = await open(tester, Routes.reminders, now: dinnerTime);
+    expect(c.read(reminderScheduleProvider).plannedFor(calendarDate(dinnerTime)), isNotEmpty);
+    c.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+    await tester.pumpAndSettle();
+    expect(c.read(reminderScheduleProvider).plannedFor(calendarDate(dinnerTime)), isEmpty);
+    expect(find.textContaining('paused after what you told Nouri'), findsOneWidget);
+    await tap(tester, find.text("I'm OK now"));
+    expect(c.read(safetyPauseProvider), isFalse);
+    expect(find.textContaining('paused after what you told Nouri'), findsNothing);
+    expect(c.read(reminderScheduleProvider).plannedFor(calendarDate(dinnerTime)), isNotEmpty);
+  });
+
+  // 0003 part 2.1 pauses goals too: the habit card on Today asks nothing
+  // and offers nothing while the pause is on (review round 2).
+  testWidgets('a safety pause pauses the habit card on Today', (tester) async {
+    final c = await open(tester, Routes.today, now: dinnerTime);
+    c.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(HabitCard.pausedText), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Did it happen today?'), findsNothing);
+    expect(find.text('Make a plan'), findsNothing);
+    c.read(safetyProvider.notifier).endPause();
+    await tester.pumpAndSettle();
+    expect(find.text(HabitCard.pausedText), findsNothing);
   });
 
   group('Reminders page', () {
