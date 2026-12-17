@@ -1,5 +1,86 @@
 # Binge-eating screen: the choice, the gate rule and the evidence
 
+## Reconciled decision (17 December 2026)
+
+Two sessions chose different screens for the same gate (0003 part 4.1; gaps S1; 0015 wave 1 binge eating; phase 8's withheld "Lose body fat" and counted sweets, sweet-drink and fast-food goals). The options were (A) phase 8's **BEDS-7**, with its item text in the private store ([phase 8's file](https://github.com/danielbutnar/nouri/blob/claude/phase-8-habits/research/behaviour/binge-screen.md)); (B) phase 6b's **own three DSM-5-based questions**, unvalidated (this file, §1 below, with its review); (C) the **BED-Q** (Linnet 2026; 9 items; "freely available"). Three independent judges compared them on accuracy for a gate, grade, burden, Romanian, licence, consistency and what can ship now. Two picked B and one picked B with three tightenings from phase 8. This section is the one decision. It replaces phase 8's "Decision: BEDS-7" and amends §1 and §2 below where they differ (the amended lines are struck through and marked). Decided from the evidence (0000), not by Daniel.
+
+### The screen
+**Nouri's own three questions** (§1.3: `binge.lostControl`, `binge.upset`, `binge.howOften`), unchanged in wording and in rule, used as **the one binge-eating gate for both phases**: phase 6b's deficit block ("Lose body fat") and phase 8's counted sweets, sweet-drink and fast-food goals. Phase 8's BEDS-7 choice is superseded. The BED-Q is not used now. Grade of the choice: **C** (a protective Nouri rule among options that are all weak in evidence). It is a gate, never a score, never a diagnosis.
+
+### Why
+1. **Accuracy for a gate (sensitivity first).** All three options are weak in evidence. The BEDS-7 has the only interview-tested accuracy: 16 of 16 people with BED caught (lower 95% limit about 79%), specificity 38.7%, one industry-led study ([BQ5]; graded C here, B by phase 8). The BED-Q has one study in Danish adults with type 2 diabetes (mean age 58), a summed score that misses about 1 in 11 at its cut-off, and published figures that do not reconcile (42 cases in 364 people with sensitivity 0.91 and specificity 0.81 give a PPV near 0.38, not the 0.77 reported; phase 8 "Unverified"). The BEDS-7's published positive needs excessive overeating, distress and "felt no control" at least "sometimes"; anyone who answers that way and reads Nouri's questions the same way answers Q1 yes and Q2 yes, so B is positive. B also needs no amount (subjective binges count), is positive on monthly frequency without distress, and has no vomiting rule that can turn it negative. So B's positives should include the BEDS-7's, apart from wording differences. That is inference, not measurement (C), but on the one property that matters for a gate B is at least as protective, and it costs specificity, which 0003 accepts.
+2. **Burden.** B is 1 to 3 taps (about 10 to 20 seconds) inside the existing eating step, within the ~90-second setup (behaviour/01 S11). The BEDS-7 is 7 items; the BED-Q is 9, seven on 0 to 5 scales.
+3. **Romanian.** No candidate has a Romanian validation. B can be translated now under the 0003 part 4.1 method with no one's permission. The BEDS-7 probably needs written permission to translate (Part B).
+4. **Licence and the public build.** [pages.yml](../../../.github/workflows/pages.yml) builds `main` with `flutter build web` straight from the public repo and fetches no private store (no step, no secret). Even if it did, any item text the app shows is compiled into the JavaScript served openly at danielbutnar.github.io/nouri: the private store ([0002](../../../docs/decisions/0002-product-scope.md) audit answer C, directions 2026-12-16 "fetched at build time") keeps text out of the repo, not out of a publicly served bundle. And 0002 already settles the rest: "sharing with friends counts as distribution for the share-alike and permission terms. Nothing restricted is shipped to friends without checking." The BEDS-7 form is © 2014 Shire US Inc. (now Takeda), no terms were found and the journal's PDFs say posting them is illegal, so it cannot reach the family build without written permission. B has no third-party rights; both languages may live in the public repo and the public bundle. The BED-Q's licence is not its problem (reported CC BY, not read first-hand here); its evidence is.
+5. **Consistency.** One stored result feeds both gates, so the two phases cannot diverge, and the two `BingeScreen` enums (phase 8's `cut_down/kinds.dart` and §2 below) become one type.
+
+### How items are stored
+**Public repo, both languages.** The three questions are Nouri's own wording; they go in `packages/engine/lib/src/profile/binge_screen.dart` (English now, Romanian once translated) and in the app copy. No third-party item text is added anywhere: **no BEDS-7, BES or QEWP-5 wording in the repo, the private store or the Pages bundle**. ~~"If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the private store"~~ (§1.8; superseded by this section: the private store does not keep text out of the public Pages bundle, so permission-bound item text needs written permission before it reaches any build friends use). Q1 paraphrases the DSM-5 description of loss of control; low risk, not legal advice, rewordable if ever questioned (§1.8).
+
+### Gate rule
+Stored value, one per profile, `BingeScreen` (engine contract below). Only **negative** clears.
+
+| Stored value | When | Cleared? | What it does |
+|---|---|---|---|
+| `positive` | §1.4 positive rows (lost control, and upset or at least monthly); **or SCOFF item 1 answered "yes"** (tightening T1 below) | No | Numbers lock and deficit block for eating answers (`NumbersLock.eatingAnswers`, `DeficitBlock.eatingAnswers`), GP note, reminders cap, streaks off, words-only feedback (§1.5); phase 8: the binge pathway (add-and-swap form, no counted reduction, no "stop one item", no food distance) |
+| `declined` | §1.4 "rather not say" rows (was `ratherNotSay`) | No | Everything `positive` does except the GP note (0003 asks no reason); phase 8: its declined route (swap first) |
+| `notAvailable` | Not answered: "Not now", a profile saved before the questions shipped, a Romanian-language user who declines the English questions, or no profile screen at all (was `null`) | No | **Unanswered = not cleared**: `NumbersLock.notScreened` and `DeficitBlock.notScreened` (numbers, calorie targets and weight-loss goals off, as for a declined SCOFF); phase 8: counted goals not offered. Nothing else is blocked; the questions can be answered from Me › Your answers |
+| `negative` | §1.4 negative rows, and SCOFF item 1 not "yes" | **Yes** (this gate only; the SCOFF, history, ARFID and every other gate still apply) | Nothing switched on by this gate. Never reassurance: the 0003 part 4.4 alerts, the lost-control re-offer and the re-screens keep running |
+
+Strictest wins (0003 part 7): where phase 6b's and phase 8's branches differ for the same value, both apply.
+
+**Three tightenings adopted from phase 8** (each only adds protections, 0003 part 7):
+- **T1. Purging.** A "yes" to SCOFF item 1 (making yourself sick) stores the binge gate as `positive` whatever Q1 to Q3 say. The SCOFF's own score and threshold are unchanged (the validated tool is not altered; this is a separate Nouri gate rule, grade C). Phase 8's R3 made the same point for the BEDS-7's vomiting item. To be recorded in 0003 part 4.1 when it ships.
+- **T2. When the questions are asked or re-asked** (union of both phases): always in setup's eating step; again on choosing a sweets, sweet-drink or fast-food goal, or a weight goal, while the stored value is `notAvailable`; on 2 "lost control" tags in 14 days; on loss-of-control words or "food addiction" said in chat or notes; on reporting ADHD or a stimulant medicine; on a drinking lapse logged with a binge; at every 0003 part 4.4 check-in; and every 3 months while numbers are on. A re-screen can only add protections.
+- **T3. Phase 8's R2 stands:** the positive branch is never relaxed because specificity is low.
+
+### Romanian
+None yet. Method as for the SCOFF (0003 part 4.1): forward translation by one bilingual person, blind back-translation by a second, reconciliation against the English, both recorded in `knowledge/`, marked **unvalidated**, same rule in both languages; no permission needed. Who translates follows the SCOFF precedent. Until it exists a Romanian-language user is offered the English questions (with the note the SCOFF uses for an untranslated screen) or "Not now", which stores `notAvailable` (not cleared). Phase 8 keeps its own stricter rule that counted sweets, sweet-drink and fast-food goals ship only once the screen exists **in both languages** (`cutDownShippable`).
+
+### What ships now, what later
+- **Now (no blocker):** the engine type and rule, the three English questions in the eating step, the gates reading the stored value, T1 to T3. "Lose body fat" can then be offered in English to anyone whose gates clear (`SafetyGates.weightLossAllowed`).
+- **Next:** the Romanian translation pair; then phase 8's counted goals once its other conditions hold (the 0003 part 4.4 check-in).
+- **Later, only ever alongside, never a swap:** a validated screen may be **added** to B, both having to clear (a person is cleared only if every screen in use is negative). Candidates: the BED-Q if replicated in general adults, its figures clarified and its supplement wording and licence read first-hand; the BEDS-7 only with written permission. B is never replaced or narrowed: that would loosen 0003. Revisit triggers as in §1.10.
+- **Records to update when it ships:** 0003 part 4.1 (name these questions; add T1), gaps S1 "Nouri implementation" (BEDS-7 → these three questions), README §3.6, habits.md [100] and "The binge-eating screen does not exist yet", phase 8's `binge-screen.md` (mark "Decision: BEDS-7" superseded by this section), phase 8's `bingeScreenExists`.
+
+### What is Daniel's
+**Nothing for this decision.** It needs no money, no permission and no irreversible step, so nothing goes on [Waiting on Daniel](../../../docs/directions.md#waiting-on-daniel). Only a later choice to add the BEDS-7 would need his call (asking Takeda for written permission to use, translate and store the items is a legal step); it is not recommended, so it is not put on him. Helplines stay his item #3 for 0015 wave 1, unchanged.
+
+**Noted, not reopened:** the SCOFF English wording already sits in the public repo (`scoff.dart`) and in the public Pages bundle. By 0002's own line (sharing with friends is distribution; nothing restricted is shipped to friends without checking), its reuse terms should be checked now rather than at publication. That check is research, not Daniel's; only a resulting permission request would be his.
+
+### Engine contract (both phases build against this)
+New file `packages/engine/lib/src/profile/binge_screen.dart`, exported from `engine.dart`; phase 8's `BingeScreen` in `cut_down/kinds.dart` is deleted and imports this one.
+
+```dart
+/// The binge-eating gate (research/behaviour/conditions/binge-screen.md,
+/// "Reconciled decision"). Nouri's own questions from the DSM-5 criteria,
+/// unvalidated in both languages; a gate, never a score or a diagnosis;
+/// the answers are never stored, only this value.
+enum BingeScreen { notAvailable, declined, negative, positive }
+
+/// Only a negative result clears the gate. Unanswered is not cleared.
+bool bingeScreenCleared(BingeScreen s) => s == BingeScreen.negative;
+```
+
+Also in that file:
+- `const bingeLostControlQuestion`, `bingeUpsetQuestion`, `bingeHowOftenQuestion` (English, §1.3); Romanian constants only after the translation.
+- `enum BingeAnswer { yes, no, ratherNotSay }` and `enum BingeFrequency { lessThanMonthly, oneToThreeMonthly, weeklyOrMore, ratherNotSay }`.
+- `BingeScreen bingeScreenResult({required BingeAnswer lostControl, BingeAnswer? upset, BingeFrequency? howOften, required bool scoffSick})`: §1.4 exactly, with "rather not say" rows returning `declined`; `scoffSick == true` returns `positive` (T1). Throws `ArgumentError` if `lostControl == yes` and `upset` or `howOften` is null. It never returns `notAvailable` (that is the absence of answers).
+- `BingeScreen bingeRetake(BingeScreen old, BingeScreen next)`: keeps the more protective by rank `negative < declined < positive`; `notAvailable` old takes `next`; `notAvailable` next keeps `old` (a "Not now" on retake never erases an answer). **Not** by enum index: the contract order is not a protection order.
+
+Elsewhere in the engine:
+- `EatingScreen.binge` is `BingeScreen` (non-null), default `notAvailable`; `toJson` writes the name; `fromJson` maps a missing or unknown name to `notAvailable` (every profile saved before this ships). `retake` uses `bingeRetake`. `keepsAllEatingProtections` is also true for `positive`.
+- `SafetyGates.of`: `eatingAnswers` also when binge is `positive` or `declined`; `suggestGp` also when `positive`; `NumbersLock.notScreened` and `DeficitBlock.notScreened` when the screen is null or binge is `notAvailable`.
+- `Profile.resolvingBingeEatingRemoval`: `letGo` keeps the screen when binge is `positive` or `declined`.
+- Phase 8: `cutDownShippable(bingeScreenExists: ...)` becomes true once the questions ship in both languages; per-person eligibility for counted sweets, sweet-drink and fast-food goals requires `bingeScreenCleared(profile.screen?.binge ?? BingeScreen.notAvailable)`; `declined` routes to swap-first and `positive` to the binge pathway, with the `notScreened` locks above also applying.
+- Tests: every §1.4 row (rather-not-say rows → `declined`), the `ArgumentError` case, T1 (`scoffSick` with Q1 "no" → `positive`), `bingeScreenCleared` true only for `negative`, every `bingeRetake` pair, old JSON → `notAvailable`, round trip, `notAvailable` → `notScreened` and no "Lose body fat" even with a negative SCOFF, `positive` → locks + GP note + `maxReminders == 1`, `declined` → the same without the GP note, `letGo` keeps `positive` and `declined`.
+
+---
+
+*History below: phase 6b's analysis and its review, kept as written except where struck through. Phase 8's analysis (BEDS-7) stays on its branch at `research/behaviour/binge-screen.md`; its summary is recorded here:* ~~"Decision: Nouri uses the BEDS-7, asked and scored exactly as published … item text lives in the private store, never in the public repo … Nothing waits on Daniel."~~ *Superseded by the reconciled decision above: the private store does not keep item text out of the public Pages bundle (and the Pages build fetches no store), 0002 counts sharing with friends as distribution, and B is at least as sensitive by construction. Kept from phase 8: R2 (T3), R3 (as T1), its trigger list (T2), its 3-month re-screen, and its "both languages" rule for counted goals.*
+
+---
+
 For Daniel and for whoever builds it. Date: 17 December 2026. This file merges the two earlier parts (validity, licence) and adds the decision. It answers what [0003](../../../docs/decisions/0003-safety-boundary.md) part 4.1 and [gaps S1](../gaps.md) require before the "Lose body fat" goal can be offered (phase 8 withholds the goal in every build until a screen exists; [0015](../../../docs/decisions/0015-adaptation-by-need.md) item 9 ships binge eating in wave 1 "once the screen is chosen"). Behaviour and condition evidence: gaps S1 [G1]–[G8], [README](README.md) §3.6, [addiction.md](addiction.md) §1.8.
 
 **How any screen is used here (0003 part 4.1, unchanged):** a **gate**. A positive result switches protections on and offers the GP note. It is never shown as a score or a result, never named as a diagnosis, and a negative result is never reassurance. So the property that matters most is **sensitivity**; a false positive costs a withheld goal and a kind GP suggestion, which 0003 already accepts for the SCOFF.
@@ -54,6 +135,8 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 | Yes | Rather not say | Less than once a month or Rather not say | **rather not say** |
 | Yes | No | Rather not say | **rather not say** |
 
+*Names amended by the reconciled decision: "rather not say" is stored as `declined`, unanswered as `notAvailable`, and a SCOFF item 1 "yes" makes the result `positive` (T1).*
+
 - **Positive** = the same protections as a positive SCOFF.
 - **Rather not say** = every protection except the GP note (as for "rather not say" on the history question: a choice not to answer, and 0003 asks no reason).
 - **Unanswered = not cleared.** If the binge questions have not been answered (declined with "Not now", or a profile saved before this screen existed), numbers, calorie targets and weight-loss goals stay off (`notScreened`), as for a declined SCOFF. Nothing else is blocked; the questions can be answered later from Me › Your answers.
@@ -70,7 +153,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 ### 1.6 Setup, retakes and re-screens
 - **Where:** the existing eating-questions step (`EatingQuestionsStep`), always asked, same "Not now" option, same rule that answers are not stored. The step lead changes from "Seven yes-or-no questions" to say there are up to ten, and the "why" line adds that the last three are **Nouri's own questions, not a standard screen** (the unvalidated marking, in plain words). About 10–20 seconds more.
 - **During setup** a changed answer replaces the last (a mis-tap corrected), as for the SCOFF.
-- **After setup, a retake never relaxes a protection:** the stored result keeps its most protective value (positive > rather not say > negative), exactly as `EatingScreen.retake` does for the SCOFF and the history answer. Only a clinician-set value may lift the deficit block (0003 part 7).
+- **After setup, a retake never relaxes a protection:** the stored result keeps its most protective value (positive > rather not say > negative; by explicit rank in `bingeRetake`, per the reconciled decision), as `EatingScreen.retake` does for the SCOFF and the history answer. Only a clinician-set value may lift the deficit block (0003 part 7).
 - **Re-screen** together with the SCOFF: every 3 months while numbers are on; at every 0003 4.4 check-in (the SCOFF re-screen there includes these three questions); and, once a "lost control" log tag exists, after 2 such tags in 14 days (gaps S1). A re-screen can only add protections.
 - **Consent withdrawal and unticking binge eating** (0003 part 6, 2026-12-17): unchanged. A positive or rather-not-say binge result is an eating answer that still protects, so `letGo` keeps it, as it keeps a positive SCOFF.
 
@@ -82,7 +165,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 
 ### 1.8 Items policy and the public repo
 - **Nouri's own questions:** both languages may be committed to this public repo (no third-party rights). Q1's "could not stop eating, or could not control what or how much you ate" paraphrases the DSM-5 description of loss of control (APA text, also used in the QEWP and EDE); a short description of a clinical concept, not a reproduced instrument, so no permission is needed (not legal advice; the wording can be changed if ever questioned).
-- **Published screens are not used**, so no third-party item wording is added to the repo. If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the **private store**; the repo holds only ids, the scoring rule and the citation (CLAUDE.md "restricted data goes to the private store").
+- **Published screens are not used**, so no third-party item wording is added to the repo. ~~If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the **private store**; the repo holds only ids, the scoring rule and the citation (CLAUDE.md "restricted data goes to the private store").~~ Superseded by the reconciled decision ("How items are stored"): the private store does not keep text out of the public Pages bundle, so such text needs written permission before any build friends use.
 - **Open, not changed here:** the SCOFF English wording is already in this public repo (`packages/engine/lib/src/profile/scoff.dart`) under 0003's "for the private build, reuse needs no permission". Whether that covers a public repo is still open (Part B §B2 item 2); 0003 already says to confirm the SCOFF terms before any publication.
 
 ### 1.9 What Daniel needs to do
@@ -107,16 +190,16 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
    - `const bingeLostControlQuestion`, `bingeUpsetQuestion`, `bingeHowOftenQuestion` (English text from §1.3). Romanian constants only after the translation in §1.7.
    - `enum BingeAnswer { yes, no, ratherNotSay }`
    - `enum BingeFrequency { lessThanMonthly, oneToThreeMonthly, weeklyOrMore, ratherNotSay }`
-   - `enum BingeScreen { negative, ratherNotSay, positive }`, **ordered least to most protective** (the order `retake` relies on).
-   - `BingeScreen bingeScreenResult({required BingeAnswer lostControl, BingeAnswer? upset, BingeFrequency? howOften})` implementing §1.4 exactly. Throws `ArgumentError` if `lostControl == yes` and `upset` or `howOften` is null.
-2. **`EatingScreen`** (`profile.dart`): add `final BingeScreen? binge;` (null = not answered, including every profile saved before this ships).
+   - ~~`enum BingeScreen { negative, ratherNotSay, positive }`, **ordered least to most protective** (the order `retake` relies on).~~ Superseded by the reconciled decision's engine contract: `enum BingeScreen { notAvailable, declined, negative, positive }`, `bingeScreenCleared`, and `bingeRetake` by explicit rank.
+   - `BingeScreen bingeScreenResult({required BingeAnswer lostControl, BingeAnswer? upset, BingeFrequency? howOften})` implementing §1.4 exactly (amended: plus `required bool scoffSick`, T1). Throws `ArgumentError` if `lostControl == yes` and `upset` or `howOften` is null.
+2. **`EatingScreen`** (`profile.dart`): ~~add `final BingeScreen? binge;` (null = not answered, including every profile saved before this ships).~~ Superseded: `final BingeScreen binge` defaulting to `notAvailable`; missing or unknown JSON → `notAvailable`.
    - `retake(...)` takes `required BingeScreen binge` and keeps the more protective of old and new (`index` max; a null old value takes the new one).
    - `keepsAllEatingProtections` also true for `binge == BingeScreen.positive`.
    - `==`, `hashCode`, `toJson` (enum name only) and `fromJson` (missing or unknown name → null).
 3. **`SafetyGates.of`** (`gates.dart`):
-   - `eatingAnswers` also true when `screen.binge` is `positive` or `ratherNotSay`.
+   - `eatingAnswers` also true when `screen.binge` is `positive` or ~~`ratherNotSay`~~ `declined`.
    - `suggestGp` also true when `screen.binge == positive`.
-   - `NumbersLock.notScreened` and `DeficitBlock.notScreened` when `screen == null || screen.binge == null`.
+   - `NumbersLock.notScreened` and `DeficitBlock.notScreened` when `screen == null || ~~screen.binge == null~~` (superseded: `screen.binge == BingeScreen.notAvailable`).
    - `maxReminders` and `allowedGoals` need no change (they read the locks).
 4. **`Profile.resolvingBingeEatingRemoval`**: `keepAsEatingAnswer` with no earlier screen leaves `binge: null`; `letGo` also keeps the screen when `binge` is `positive` or `ratherNotSay`.
 5. **`approaches.dart`**: `ApproachRuleIds.bingeEatingScreen` doc comment becomes "the binge-eating questions (research/behaviour/conditions/binge-screen.md)"; mark the rule built once the step ships.
