@@ -154,10 +154,12 @@ String numbersLockReason(Set<NumbersLock> locks) {
 }
 
 /// The eating questions were answered on another device and the answers are
-/// not on this one (review round 1): every protection stays on here.
+/// not on this one (review round 1): every protection stays on here. Names
+/// the health kind that carries them (S5.9 R13; S5.5).
 const answersElsewhereNote =
     'You answered the eating questions on another device, and those answers stay there. Until they are here too '
-    '(Health answers in sync), Nouri keeps the same care on this device: numbers off and at most 1 reminder a day.';
+    '("Conditions, medicines and eating answers" in sync), Nouri keeps the same care on this device: numbers off and '
+    'at most 1 reminder a day.';
 
 /// Why reminders are held to one a day (SafetyGates.maxReminders; 0012
 /// "Reminders": at most 1 under 18 or with the eating-disorder gate). A

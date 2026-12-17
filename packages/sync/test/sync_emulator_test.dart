@@ -23,7 +23,17 @@ final _auth = _hostPort(Platform.environment['FIREBASE_AUTH_EMULATOR_HOST'], 909
 final _fs = _hostPort(Platform.environment['FIRESTORE_EMULATOR_HOST'], 8080);
 final FirebaseConfig _config = FirebaseConfig.emulator(host: _auth.$1, authPort: _auth.$2, firestorePort: _fs.$2);
 
-const _versions = {'profile': 1, 'today': 1, 'plan': 1, 'settings': 3, 'chat': 3, 'safety': 1};
+const _versions = {
+  'profile': 1,
+  'today': 1,
+  'plan': 1,
+  'settings': 3,
+  'chat': 3,
+  'safety': 1,
+  'days': 1,
+  'foodPreferences': 1,
+  'approaches': 1,
+};
 const _everyday = SyncConsent(everyday: true);
 
 /// Counts what reaches Firestore: commit requests and the writes they carry.
@@ -346,7 +356,7 @@ void main() {
   });
 
   test('health consent withdrawn: the server copy loses health data, devices keep theirs', () async {
-    if (!await fresh(consent: const SyncConsent(everyday: true, health: true))) return;
+    if (!await fresh(consent: const SyncConsent(everyday: true, health: HealthKind.all))) return;
     final [a, b] = devices;
     await a.save('profile', {'name': 'Ana', 'weightKg': 61.5});
     await a.save('chat', {
@@ -367,7 +377,7 @@ void main() {
   });
 
   test('review of A2: a device not yet told of a health withdrawal keeps its health answers', () async {
-    if (!await fresh(consent: const SyncConsent(everyday: true, health: true))) return;
+    if (!await fresh(consent: const SyncConsent(everyday: true, health: HealthKind.all))) return;
     final [a, b] = devices;
     await a.save('profile', {'name': 'Ana', 'weightKg': 61.5});
     await a.save('days', {'d1': 'good'});
@@ -453,7 +463,7 @@ void main() {
   test(
     'review round 3: health switched off on B while A is between pull and push: no health data comes back',
     () async {
-      const both = SyncConsent(everyday: true, health: true);
+      const both = SyncConsent(everyday: true, health: HealthKind.all);
       if (!await fresh(consent: both)) return;
       final [a, b] = devices;
       await a.save('profile', {'name': 'Ana', 'weightKg': 70});
@@ -535,5 +545,113 @@ void main() {
     await engine.forgetSyncedData();
     expect(b.store.readRecord('plan'), isNull);
     expect(b.store.readRecord('safety'), isNotNull, reason: 'device-only data stays');
+  });
+
+  group('health consent per kind (S5a, S5.7 E1-E3)', () {
+    const body = SyncConsent(everyday: true, health: {HealthKind.body});
+    const food = SyncConsent(everyday: true, health: {HealthKind.food});
+    const bodyFood = SyncConsent(everyday: true, health: {HealthKind.body, HealthKind.food});
+    const profile = {
+      'name': 'Ana',
+      'heightCm': 168.0,
+      'weightKg': 61.5,
+      'conditions': ['bingeEating'],
+      'eatingScreen': {'a': 1},
+      'fasting': 'orthodox',
+    };
+
+    test('E1: two devices with different kinds push alternately and never delete each other\'s fields', () async {
+      if (!await fresh(consent: bodyFood)) return;
+      final [a, b] = devices;
+      a.engine.consent = body;
+      b.engine.consent = food;
+      await a.save('profile', profile);
+      await b.save('profile', {...profile, 'heightCm': 170.0, 'fasting': 'none'});
+      for (var i = 0; i < 2; i++) {
+        await a.save('profile', {...a.data('profile')!, 'name': 'A$i'});
+        await a.sync();
+        await b.save('profile', {...b.data('profile')!, 'city': 'B$i'});
+        await b.sync();
+      }
+      await a.sync();
+      expect(a.data('profile')!['city'], 'B1');
+      expect(b.data('profile')!['name'], 'A1');
+      expect(a.data('profile')!['heightCm'], 168.0);
+      expect(b.data('profile')!['heightCm'], 170.0);
+      expect(a.data('profile')!['fasting'], 'orthodox');
+      expect(b.data('profile')!['fasting'], 'none');
+      for (final d in [a, b]) {
+        expect(d.data('profile')!['conditions'], ['bingeEating']);
+        expect(d.data('profile')!['eatingScreen'], {'a': 1});
+      }
+      // The server holds only the account's kinds, never conditions.
+      final remote = (await serverData('profile'))!;
+      expect(remote.containsKey('conditions'), isFalse);
+      expect(remote.containsKey('eatingScreen'), isFalse);
+      expect(remote.keys.last, healthSentField);
+    });
+
+    test('E2: with kinds {food}, a days write is refused and a foodPreferences write accepted', () async {
+      if (!await fresh(consent: food, count: 1)) return;
+      final [a] = devices;
+      await a.save('foodPreferences', {
+        'liked': ['soup'],
+      });
+      await a.sync();
+      expect(await serverData('foodPreferences'), {
+        'liked': ['soup'],
+      });
+      // A device that still thinks notes is on is refused by the rules and keeps its data.
+      a.engine.consent = const SyncConsent(everyday: true, health: {HealthKind.food, HealthKind.notes});
+      await a.save('days', {'d1': 'good'});
+      final r = await a.engine.sync();
+      expect(r.outcome, SyncOutcome.failed, reason: '$r');
+      expect(await serverDoc('days'), isNull);
+      expect(a.data('days'), {'d1': 'good'});
+    });
+
+    test('E3: a profile whose @healthSent names a kind the account lacks is refused', () async {
+      if (!await fresh(consent: body, count: 1)) return;
+      final [a] = devices;
+      a.engine.consent = bodyFood;
+      await a.save('profile', profile);
+      final r = await a.engine.sync();
+      expect(r.outcome, SyncOutcome.failed, reason: '$r');
+      expect(await serverDoc('profile'), isNull);
+      a.engine.consent = body;
+      await a.sync();
+      final remote = (await serverData('profile'))!;
+      expect(remote[healthSentField], ['body']);
+      expect(remote.containsKey('fasting'), isFalse);
+    });
+
+    test('U4 on the emulator: withdrawing {conditions} removes approaches and the conditions fields only', () async {
+      const all = SyncConsent.all;
+      if (!await fresh(consent: all)) return;
+      final [a, b] = devices;
+      await a.save('profile', profile);
+      await a.save('approaches', {
+        'choices': {'diabetes2': true},
+      });
+      await a.sync();
+      await b.sync();
+      final account = FirestoreSyncAccount(a.firestore, uid: uid, device: 'a');
+      final left = all.without({HealthKind.conditions});
+      await account.writeConsent(left);
+      expect(await account.readConsent(), left);
+      final r = await a.engine.withdrawHealthConsent({HealthKind.conditions});
+      expect(r.outcome, SyncOutcome.ok, reason: '$r');
+      expect(await serverDoc('approaches'), isNull);
+      final remote = (await serverData('profile'))!;
+      expect(remote.containsKey('conditions'), isFalse);
+      expect(remote.containsKey('eatingScreen'), isFalse);
+      expect(remote['weightKg'], 61.5);
+      expect(remote['fasting'], 'orthodox');
+      expect(remote[healthSentField], ['body', 'food']);
+      b.engine.consent = left;
+      await b.sync();
+      expect(b.data('profile'), profile);
+      expect(b.data('approaches'), isNotNull);
+    });
   });
 }

@@ -54,6 +54,9 @@ class _GatedAccount implements SyncAccount {
   }
 
   @override
+  bool get healthFromSingleSwitch => inner.healthFromSingleSwitch;
+
+  @override
   Future<SyncConsent> readConsent() async {
     final consent = await inner.readConsent();
     if (!holdPull) await _hold();
@@ -106,7 +109,7 @@ class _GatedRemote implements SyncRemote {
   int get maxBatch => inner.maxBatch;
 }
 
-const _all = SyncConsent(everyday: true, health: true);
+const _all = SyncConsent(everyday: true, health: HealthKind.all);
 
 class _Phone {
   _Phone(this.device) : app = device.container() {
@@ -276,17 +279,100 @@ void main() {
     expect(a.device.pending.single.duration, const Duration(seconds: 3));
   });
 
+  group('health consent per kind (S5a)', () {
+    test('the stored state of before S5 maps "Health answers" on to every kind and off to none (D6)', () {
+      expect(savedConsent({'everyday': true, 'health': true}), (_all, true));
+      expect(savedConsent({'everyday': true, 'health': false}), (_everyday, false));
+      expect(savedConsent({'everyday': true}), (_everyday, false));
+      expect(savedConsent({'everyday': false, 'health': true}), (const SyncConsent(health: HealthKind.all), false));
+      expect(
+        savedConsent({
+          'everyday': true,
+          'kinds': ['body', 'x'],
+        }),
+        (const SyncConsent(everyday: true, health: {HealthKind.body}), false),
+      );
+    });
+
+    test('a phone updated from before S5: every kind until the account says otherwise, never more', () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_all);
+      await settle();
+      // The phone's stored state and the account document as a version from before S5 left them.
+      await a.device.storage.writeAccount('sync', jsonEncode({'deviceOn': true, 'everyday': true, 'health': true}));
+      final account = server.account(uid());
+      account.doc = {
+        'createdAt': DateTime.utc(2026, 12, 1),
+        'syncConsentAt': account.doc!['syncConsentAt'],
+        'healthSyncConsent': true,
+      };
+      final updated = _Phone(a.device);
+      expect(updated.state.consent, _all);
+      expect(updated.state.kindsNoticeDue, isTrue);
+      await updated.sync.ready();
+      await updated.syncNow();
+      expect(updated.state.consent, _all);
+      expect(updated.state.showKindsNotice, isTrue);
+      // The person (on any device) keeps only body: this phone follows the account, and the notice goes.
+      await account.writeConsent(const SyncConsent(everyday: true, health: {HealthKind.body}));
+      await updated.syncNow();
+      expect(updated.state.consent, const SyncConsent(everyday: true, health: {HealthKind.body}));
+      expect(updated.state.showKindsNotice, isFalse);
+      final saved = jsonDecode(updated.device.storage.readAccount('sync')!) as Map;
+      expect(saved['kinds'], ['body']);
+      expect(saved.containsKey('health'), isFalse);
+    });
+
+    test('the stored "Health answers" on never widens an account whose switch is off', () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      await settle();
+      await a.device.storage.writeAccount('sync', jsonEncode({'deviceOn': true, 'everyday': true, 'health': true}));
+      final updated = _Phone(a.device);
+      await updated.sync.ready();
+      await updated.syncNow();
+      expect(updated.state.consent, _everyday);
+      expect(remote('profile')!.keys, isNot(contains('eatingScreen')));
+      expect(server.records(uid()).keys, isNot(contains('foodPreferences')));
+    });
+
+    test('kinds switched on and off one by one: only that kind leaves the account; turnOn withdraws the kinds it '
+        'drops', () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(const SyncConsent(everyday: true, health: {HealthKind.food, HealthKind.notes}));
+      await settle();
+      expect(server.records(uid()).keys, contains('foodPreferences'));
+      expect(await a.sync.setHealthKind(HealthKind.notes, false), SyncActionResult.done);
+      await settle();
+      expect(server.account(uid()).stored, const SyncConsent(everyday: true, health: {HealthKind.food}));
+      expect(server.records(uid()).keys, contains('foodPreferences'));
+      expect(remote('profile')![healthSentField], ['food']);
+      expect(await a.sync.setHealthKind(HealthKind.body, true), SyncActionResult.done);
+      await settle();
+      expect(remote('profile')![healthSentField], ['body', 'food']);
+      // Turning on again with fewer kinds (a consent sheet) removes the dropped one from the account.
+      await a.sync.turnOn(const SyncConsent(everyday: true, health: {HealthKind.body}));
+      await settle();
+      expect(server.records(uid()).keys, isNot(contains('foodPreferences')));
+      expect(remote('profile')![healthSentField], ['body']);
+      expect(a.data('foodPreferences'), isNotNull);
+    });
+  });
+
   test('health answers: on syncs them, off deletes them from the account and keeps them on the phone', () async {
     final a = _Phone(FakeDevice(server));
     await a.signUp();
     await a.sync.turnOn(_everyday);
-    expect(await a.sync.setHealth(true), SyncActionResult.done);
+    expect(await a.sync.setHealthKinds(HealthKind.all), SyncActionResult.done);
     await settle();
     expect(server.account(uid()).stored, _all);
     expect(remote('profile')!.keys, contains('eatingScreen'));
     expect(server.records(uid()).keys, contains('foodPreferences'));
 
-    expect(await a.sync.setHealth(false), SyncActionResult.done);
+    expect(await a.sync.setHealthKinds(const {}), SyncActionResult.done);
     await settle();
     expect(server.account(uid()).stored, _everyday);
     expect(remote('profile')!.keys, isNot(contains('eatingScreen')));

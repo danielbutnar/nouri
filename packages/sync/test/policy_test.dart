@@ -8,11 +8,15 @@ void main() {
     versions: {'profile': 1, 'plan': 1, 'chat': 3, 'safety': 1, 'dictationHint': 1, 'mystery': 1},
   );
   const everyday = SyncConsent(everyday: true);
-  const all = SyncConsent(everyday: true, health: true);
+  const all = SyncConsent(everyday: true, health: HealthKind.all);
 
   test('which keys sync under which consent', () {
     expect(policy.syncs('plan', SyncConsent.off), isFalse);
-    expect(policy.syncs('plan', const SyncConsent(health: true)), isFalse, reason: 'health needs everyday too');
+    expect(
+      policy.syncs('plan', const SyncConsent(health: HealthKind.all)),
+      isFalse,
+      reason: 'health needs everyday too',
+    );
     expect(policy.syncs('plan', everyday), isTrue);
     expect(policy.syncs('profile', everyday), isTrue);
     expect(policy.syncs('chat', everyday), isFalse);
@@ -33,13 +37,13 @@ void main() {
     expect(nouriKeyRules['safety']!.syncClass, SyncClass.deviceOnly);
     expect(nouriKeyRules['dictationHint']!.syncClass, SyncClass.deviceOnly);
     expect(
-      nouriKeyRules['profile']!.healthFields,
+      nouriKeyRules['profile']!.healthFields.keys,
       containsAll(['heightCm', 'weightKg', 'conditions', 'otherCondition', 'medicines', 'limits', 'eatingScreen']),
     );
   });
 
   test('profile fields that can reveal an Art. 9 category are health fields (F1, review of A3)', () {
-    final health = nouriKeyRules['profile']!.healthFields;
+    final health = nouriKeyRules['profile']!.healthFields.keys;
     // Gender identity or an intersex condition (sex "other" and its reference sex); belief (eating pattern, fasting).
     expect(health, containsAll(['sex', 'referenceSex', 'eatingPattern', 'fasting', 'pregnancy']));
     // Kept everyday on purpose, each with its reason in policy.dart.

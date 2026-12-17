@@ -31,7 +31,7 @@ void main() {
 
   test('safety, the dictation hint and the sign-in interest never leave the device', () {
     final policy = SyncPolicy.nouri(versions: appRecordVersions);
-    const all = SyncConsent(everyday: true, health: true);
+    const all = SyncConsent(everyday: true, health: HealthKind.all);
     for (final key in ['safety', 'dictationHint', 'account']) {
       expect(policy.syncs(key, all), isFalse, reason: key);
     }

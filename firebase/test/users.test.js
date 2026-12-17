@@ -179,12 +179,12 @@ describe('users/{uid}/records/{key}', () => {
     await assertSucceeds(setDoc(at('profile'), record({ data: '{"@healthOmitted":true}' })));
     // Everyday keys are unaffected.
     await assertSucceeds(setDoc(at('plan'), record({ data: '{"week":["soup"]}' })));
-    // With health on, all of it.
+    // With health on (a document from before S5: the single switch is all four kinds), all of it.
     await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { healthSyncConsent: true }));
     await assertSucceeds(setDoc(at('chat'), record({ data: '{"messages":["hi"]}' })));
     await assertSucceeds(setDoc(at('profile'), record({ data: '{"name":"Ana","weightKg":70}' })));
   });
-  test('the rules name the same health keys as policy.dart (review round 3)', () => {
+  test('the rules name the same health keys and kinds as policy.dart (review round 3, S5a)', () => {
     const dart = readFileSync(join(here, '..', '..', 'packages', 'sync', 'lib', 'src', 'policy.dart'), 'utf8');
     const rules = readFileSync(join(here, '..', 'firestore.rules'), 'utf8');
     const list = (fn) => {
@@ -192,12 +192,23 @@ describe('users/{uid}/records/{key}', () => {
       assert.ok(m, `${fn} not found`);
       return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
     };
-    const health = [...dart.matchAll(/'([A-Za-z]+)': KeyRule\.health\(/g)].map((x) => x[1]).sort();
+    // Each health key with its kind (S5a): `'days': KeyRule.health(... kind: HealthKind.notes, ...)`.
+    const health = Object.fromEntries(
+      [...dart.matchAll(/'([A-Za-z]+)': KeyRule\.health\((?:(?!\n  '[A-Za-z]+': KeyRule)[\s\S])*?kind: HealthKind\.([a-z]+)/g)]
+        .map((x) => [x[1], x[2]]),
+    );
     const withFields = [...dart.matchAll(/'([A-Za-z]+)': KeyRule\.everyday\((?:(?!\n  '[A-Za-z]+': KeyRule)[\s\S])*?healthFields:/g)]
       .map((x) => x[1])
       .sort();
-    assert.deepEqual(list('healthRecordKeys'), health);
+    const kindsMap = rules.match(/function healthRecordKinds\(\) \{\s*return \{([^}]*)\}/);
+    assert.ok(kindsMap, 'healthRecordKinds not found');
+    const ruleKinds = Object.fromEntries([...kindsMap[1].matchAll(/'([^']+)': '([^']+)'/g)].map((x) => [x[1], x[2]]));
+    assert.equal([...dart.matchAll(/KeyRule\.health\(/g)].length - 1, Object.keys(health).length, 'every health key has a kind');
+    assert.deepEqual(ruleKinds, health);
     assert.deepEqual(list('healthFieldKeys'), withFields);
+    // The four kinds, as the enum declares them.
+    const kinds = dart.match(/enum HealthKind \{([\s\S]*?);\n/)[1].replace(/\/\/\/.*\n/g, '').match(/[a-z]+/g);
+    assert.deepEqual(list('allHealthKinds'), [...kinds].sort());
   });
   test('serverTimestamp helper is what clients must use', async () => {
     // Documents the contract: the REQUEST_TIME transform satisfies `== request.time`.

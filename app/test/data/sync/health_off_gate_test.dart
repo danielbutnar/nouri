@@ -64,8 +64,42 @@ void main() {
 
   test('with Health answers on, the screen arrives and B is the same as A', () {
     final a = withScreen(positive: false);
-    final b = Profile.fromJson(policy.payload('profile', a.toJson(), const SyncConsent(everyday: true, health: true)));
+    final b = Profile.fromJson(
+      policy.payload('profile', a.toJson(), const SyncConsent(everyday: true, health: HealthKind.all)),
+    );
     expect(b.answersElsewhere, isFalse);
     expect(SafetyGates.of(b, today).maxReminders, 3);
+  });
+
+  test('S5.7 U8: for every kind set, a device restoring a profile with binge eating and a negative screen keeps '
+      'numbers locked and no weight-loss goal', () {
+    final a = Profile(
+      name: 'P',
+      birthDate: DateTime(1990, 1, 1),
+      consent: const Consent(body: true, conditionsAndMedicines: true),
+      conditions: const {Condition.bingeEating},
+      eatingScreen: EatingScreen(
+        takenOn: today,
+        positive: false,
+        history: EatingDisorderHistory.no,
+        restrictsForOtherReasons: false,
+      ),
+      completedOn: today,
+    );
+    expect(SafetyGates.of(a, today).weightLossAllowed, isFalse, reason: 'the reported disorder locks A itself');
+    for (var mask = 0; mask < 16; mask++) {
+      final kinds = {
+        for (final (i, k) in HealthKind.values.indexed)
+          if (mask & (1 << i) != 0) k,
+      };
+      // What a new device gets: the payload under these kinds, markers removed (it holds nothing of its own).
+      final b = Profile.fromJson(
+        withoutHealthMarkers(policy.payload('profile', a.toJson(), SyncConsent(everyday: true, health: kinds))),
+      );
+      final gb = SafetyGates.of(b, today);
+      expect(gb.numbersLocks, isNotEmpty, reason: '$kinds');
+      expect(gb.weightLossAllowed, isFalse, reason: '$kinds');
+      expect(gb.maxReminders, 1, reason: '$kinds');
+    }
   });
 }

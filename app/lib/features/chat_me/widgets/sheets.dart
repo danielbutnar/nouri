@@ -271,6 +271,14 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
                     'Keep it somewhere safe: it is your backup. Nouri sends nothing anywhere.',
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
+        // S5a: a health kind that does not sync stays on the device where it was given; this file has this phone's
+        // copy of it, so the person exports there too for that device's answers (0003 part 6: export of all data).
+        if (syncing && !ref.watch(syncControllerProvider.select((s) => s.consent.allHealth)))
+          const NouriNote(
+            text:
+                'Health answers of a kind that does not sync are not brought from your other devices: this file has '
+                "this phone's. Export on each device to keep theirs.",
+          ),
         if (_pullFailed)
           const NouriNote(
             text:

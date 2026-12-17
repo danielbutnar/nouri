@@ -232,7 +232,7 @@ void main() {
     if (!await fresh()) return;
     final (a, b, hid) = await twoPeople();
     final aAccount = FirestoreSyncAccount(a.client, uid: a.uid, device: 'a');
-    await aAccount.writeConsent(const SyncConsent(everyday: true, health: true));
+    await aAccount.writeConsent(const SyncConsent(everyday: true, health: HealthKind.all));
     await aAccount.records.commit([
       const RemoteWrite.put('profile', version: 1, savedAt: '', data: '{"weightKg":70}', ifAbsent: true),
     ]);

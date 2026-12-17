@@ -85,8 +85,8 @@ void main() {
     expect(epoch, isNotNull);
 
     // Review round 2: the consent time is the epoch other devices compare; the health switch alone keeps it.
-    await account.writeConsent(const SyncConsent(everyday: true, health: true));
-    expect(await account.readConsent(), const SyncConsent(everyday: true, health: true));
+    await account.writeConsent(const SyncConsent(everyday: true, health: HealthKind.all));
+    expect(await account.readConsent(), const SyncConsent(everyday: true, health: HealthKind.all));
     expect(account.consentEpoch, epoch);
 
     await account.writeConsent(SyncConsent.off);
@@ -104,13 +104,13 @@ void main() {
 
   test('health is never stored on without everyday', () async {
     if (!await fresh()) return;
-    await account.writeConsent(const SyncConsent(health: true));
+    await account.writeConsent(const SyncConsent(health: HealthKind.all));
     expect(await account.readConsent(), SyncConsent.off);
     // No account document before: none is written (X1, nothing stored before consent).
     expect(await server('users/${auth.session!.uid}'), isNull);
     // With one (sync was on): health is stored off with sync.
     await account.writeConsent(const SyncConsent(everyday: true));
-    await account.writeConsent(const SyncConsent(health: true));
+    await account.writeConsent(const SyncConsent(health: HealthKind.all));
     expect(await account.readConsent(), SyncConsent.off);
     expect((await server('users/${auth.session!.uid}'))!.fields['healthSyncConsent'], false);
   });
@@ -135,7 +135,7 @@ void main() {
       '(review round 4)', () async {
     if (!await fresh()) return;
     final uid = auth.session!.uid;
-    await account.writeConsent(const SyncConsent(everyday: true, health: true));
+    await account.writeConsent(const SyncConsent(everyday: true, health: HealthKind.all));
     final epochBefore = (await server('users/$uid'))!.fields['syncConsentAt'];
     await account.records.commit([
       const RemoteWrite.put('plan', version: 1, savedAt: '', data: '{"a":1}', ifAbsent: true),
@@ -155,7 +155,7 @@ void main() {
     expect(doc.fields['healthSyncConsent'], isTrue);
     expect(doc.fields['syncConsentAt'], isA<DateTime>());
     expect(doc.fields['syncConsentAt'], isNot(epochBefore), reason: 'a new epoch: devices write their records back');
-    expect(await account.readConsent(), const SyncConsent(everyday: true, health: true));
+    expect(await account.readConsent(), const SyncConsent(everyday: true, health: HealthKind.all));
     expect(account.deleting, isFalse);
 
     // Everything after "sync off" fails, the undo too: the mark stays, and every device reads it.
@@ -199,6 +199,101 @@ void main() {
     expect(await server('households/$hid'), isNull);
     expect(await server('households/$hid/members/$uid'), isNull);
     expect(await server('users/$uid'), isNull);
+  });
+
+  group('health consent per kind and the migration (S5a, S5.7 E4-E5, U6)', () {
+    /// What a client from before S5 writes: only its two switches.
+    Future<void> oldClient({required bool everyday, required bool health}) async {
+      final uid = auth.session!.uid;
+      final existing = await server('users/$uid');
+      final wasOn = existing?.fields['syncConsentAt'] != null;
+      await client.commit([
+        FirestoreWrite.merge(
+          'users/$uid',
+          {'healthSyncConsent': everyday && health, if (!everyday) 'syncConsentAt': null},
+          serverTimestamps: [if (everyday && !wasOn) 'syncConsentAt', if (existing == null) 'createdAt'],
+        ),
+      ]);
+    }
+
+    test('kinds are written with the server time; the single switch is true exactly with all four', () async {
+      if (!await fresh()) return;
+      final uid = auth.session!.uid;
+      const some = SyncConsent(everyday: true, health: {HealthKind.body, HealthKind.notes});
+      await account.writeConsent(some);
+      var doc = (await server('users/$uid'))!;
+      expect(doc.fields['healthKinds'], ['body', 'notes']);
+      expect(doc.fields['healthSyncConsent'], isFalse);
+      expect(doc.fields['healthKindsAt'], doc.fields['syncConsentAt'], reason: 'one request, one server time');
+      expect(await account.readConsent(), some);
+      expect(account.healthFromSingleSwitch, isFalse);
+      final epoch = account.consentEpoch;
+      await account.writeConsent(SyncConsent.all);
+      doc = (await server('users/$uid'))!;
+      expect(doc.fields['healthSyncConsent'], isTrue);
+      expect(await account.readConsent(), SyncConsent.all);
+      expect(account.consentEpoch, epoch, reason: 'changing kinds keeps the epoch');
+    });
+
+    test('E4: an account document from before S5 reads as all four with the switch on, none with it off', () async {
+      if (!await fresh()) return;
+      await oldClient(everyday: true, health: false);
+      expect(await account.readConsent(), const SyncConsent(everyday: true));
+      await oldClient(everyday: true, health: true);
+      expect(await account.readConsent(), SyncConsent.all);
+      expect(account.healthFromSingleSwitch, isTrue);
+      // And it syncs every kind and nothing more: a days record and an unmarked profile are accepted.
+      await account.records.commit([
+        const RemoteWrite.put('days', version: 1, savedAt: '', data: '{"x":1}', ifAbsent: true),
+        const RemoteWrite.put('profile', version: 1, savedAt: '', data: '{"weightKg":61}', ifAbsent: true),
+      ]);
+    });
+
+    test('E5: an old client cannot switch health on over fewer kinds, and its switch-off stops every kind', () async {
+      if (!await fresh()) return;
+      await account.writeConsent(const SyncConsent(everyday: true, health: {HealthKind.body}));
+      await expectLater(oldClient(everyday: true, health: true), throwsA(isA<FirestoreException>()));
+      expect(await account.readConsent(), const SyncConsent(everyday: true, health: {HealthKind.body}));
+      // All four, then the old client switches "Health answers" off: none, and the rules agree.
+      await account.writeConsent(SyncConsent.all);
+      await oldClient(everyday: true, health: false);
+      expect(await account.readConsent(), const SyncConsent(everyday: true));
+      await expectLater(
+        account.records.commit([const RemoteWrite.put('days', version: 1, savedAt: '', data: '{"x":1}')]),
+        throwsA(isA<FirestoreException>()),
+      );
+      // Its stripped profile (plain marker) is accepted.
+      await account.records.commit([
+        const RemoteWrite.put('profile', version: 1, savedAt: '', data: '{"name":"Ana","@healthOmitted":true}'),
+      ]);
+    });
+
+    test('S5a: kinds from before an old client switched sync off and on again do not count', () async {
+      if (!await fresh()) return;
+      await account.writeConsent(const SyncConsent(everyday: true, health: {HealthKind.notes}));
+      await oldClient(everyday: false, health: false);
+      await oldClient(everyday: true, health: false);
+      expect(await account.readConsent(), const SyncConsent(everyday: true));
+      await expectLater(
+        account.records.commit([const RemoteWrite.put('days', version: 1, savedAt: '', data: '{"x":1}')]),
+        throwsA(isA<FirestoreException>()),
+      );
+    });
+
+    test('a deletion that fails half-way puts the kinds back, current', () async {
+      if (!await fresh()) return;
+      final uid = auth.session!.uid;
+      const some = SyncConsent(everyday: true, health: {HealthKind.food});
+      await account.writeConsent(some);
+      final flaky = _FailingClient((r) => r.method == 'GET' && r.url.path.endsWith('/records'));
+      final failing = FirestoreSyncAccount(
+        FirestoreClient(_config, idToken: () => auth.idToken(), httpClient: flaky),
+        uid: uid,
+        device: 'test',
+      );
+      await expectLater(failing.deleteEverything(), throwsA(isA<FirestoreException>()));
+      expect(await account.readConsent(), some);
+    });
   });
 }
 

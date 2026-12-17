@@ -247,7 +247,7 @@ class SyncEngine {
       final local = text == null ? null : _parseLocal(text);
       if (local == null) continue;
       final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
-      final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
+      final mergeConsent = _mergeConsent(consent, rawRemote);
       final l = policy.redact(d.key, local.data, mergeConsent);
       final r = policy.redact(d.key, _withoutMarker(rawRemote), mergeConsent);
       if (local.version != d.version || !jsonEquals(l, r)) differing.add(d.key);
@@ -286,7 +286,7 @@ class SyncEngine {
       if (text != null && local == null) continue; // Unreadable here: leave both copies alone, as _apply does.
       if (local != null && local.version > known) continue;
       final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
-      final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
+      final mergeConsent = _mergeConsent(consent, rawRemote);
       final result = policy.keepLocalHealth(
         d.key,
         _withoutMarker(rawRemote),
@@ -394,29 +394,35 @@ class SyncEngine {
     return run.report(SyncOutcome.ok);
   });
 
-  /// "Health answers" withdrawn, everyday sync kept: health records are removed from the server, health fields are
-  /// stripped from the server's copies of the other records. This device keeps everything.
-  Future<SyncReport> withdrawHealthConsent() => _serial((run) async {
-    consent = SyncConsent(everyday: consent.everyday);
+  /// Health kinds withdrawn ([removed]; every kind by default), everyday sync and the other kinds kept (S5.5): the
+  /// records of those kinds are removed from the server, and their fields are stripped from the server's copies of the
+  /// other records. Every device keeps what it holds. The app writes the account's new consent first, so other devices
+  /// stop pushing the kinds before they are removed (the rules refuse them from then on).
+  Future<SyncReport> withdrawHealthConsent([Set<HealthKind> removed = HealthKind.all]) => _serial((run) async {
+    consent = consent.without(removed);
     final docs = await remote.all();
     run.reads += _readCost(docs.length);
     final writes = <RemoteWrite>[];
     for (final d in docs) {
       if (d.deleted) continue;
-      if (policy.ruleFor(d.key).syncClass == SyncClass.health) {
-        writes.add(RemoteWrite.remove(d.key));
-      } else if (_hasHealthFields(d)) {
+      final rule = policy.ruleFor(d.key);
+      if (rule.syncClass == SyncClass.health) {
+        if (!consent.has(rule.kind!)) writes.add(RemoteWrite.remove(d.key));
+      } else if (_hasHealthFieldsBeyond(d, consent)) {
         if (consent.everyday && policy.syncs(d.key, consent) && store.readRecord(d.key) != null) {
           // Merged here (keeping this device's health fields); the push below sends the stripped record.
           await _apply(run, d);
         } else {
-          // Not on this device, or everyday sync is off: strip the server copy without touching this device.
+          // Not on this device, or everyday sync is off: strip the server copy without touching this device. Its
+          // markers name only the kinds it still carries (what it sent before, less those withdrawn), never a kind it
+          // did not hold, which another device would read as deleted.
+          final raw = _decodeData(d.data)!;
           writes.add(
             RemoteWrite.put(
               d.key,
               version: d.version,
               savedAt: d.savedAt,
-              data: jsonEncode(policy.payload(d.key, _withoutMarker(_decodeData(d.data)!), consent)),
+              data: jsonEncode(policy.payload(d.key, _withoutMarker(raw), _mergeConsent(consent, raw))),
               ifUpdateTime: d.updateTime,
             ),
           );
@@ -460,8 +466,9 @@ class SyncEngine {
     for (final key in store.metaKeys) {
       final meta = store.readMeta(key);
       if (meta == null || !meta.hasLiveBase) continue;
-      final cls = policy.ruleFor(key).syncClass;
-      final retract = cls == SyncClass.deviceOnly || (cls == SyncClass.health && !consent.health);
+      final rule = policy.ruleFor(key);
+      final retract =
+          rule.syncClass == SyncClass.deviceOnly || (rule.syncClass == SyncClass.health && !consent.has(rule.kind!));
       if (retract) removes.add(RemoteWrite.remove(key));
     }
     if (removes.isEmpty) return;
@@ -481,8 +488,8 @@ class SyncEngine {
       await _apply(run, d);
       final t = d.serverUpdatedAt;
       if (t != null && (newest == null || t.isAfter(newest))) newest = t;
-      // A record left out only because the health switch is off here: the cursor stays before it, so it arrives
-      // once the switch is on (review of A2: it was never pulled again). With consistent switches the server holds
+      // A record left out only because its health kind is off here: the cursor stays before it, so it arrives once
+      // the kind is on (review of A2: it was never pulled again). With consistent switches the server holds
       // no health records while the switch is off, so this costs nothing in the steady state.
       if (t != null && !d.deleted && !policy.syncs(d.key, consent) && policy.syncs(d.key, _allConsent)) {
         if (skipped == null || t.isBefore(skipped)) skipped = t;
@@ -572,9 +579,9 @@ class SyncEngine {
 
     final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
     final remoteData = _withoutMarker(rawRemote);
-    // The remote's health fields count only when this device may hold them and the remote did not leave them out
-    // (a device without health consent pushed it); otherwise this device's own health fields are kept as they are.
-    final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
+    // The remote's health fields of a kind count only when this device syncs that kind and the remote sent it (a
+    // device without that kind pushed a marked record); otherwise this device's own fields of the kind stay as they are.
+    final mergeConsent = _mergeConsent(consent, rawRemote);
     final Map<String, Object?> result;
     final int version;
     String savedAt = d.savedAt;
@@ -790,18 +797,25 @@ class SyncEngine {
 
   // ---- helpers ----
 
-  static const _allConsent = SyncConsent(everyday: true, health: true);
+  static const _allConsent = SyncConsent.all;
 
-  static Map<String, Object?> _withoutMarker(Map<String, Object?> data) =>
-      data.containsKey(healthOmittedField) ? ({...data}..remove(healthOmittedField)) : data;
+  static Map<String, Object?> _withoutMarker(Map<String, Object?> data) => withoutHealthMarkers(data);
+
+  /// The consent a merge of [rawRemote] uses: [consent] narrowed to the kinds the remote sent ([healthKindsSent]).
+  static SyncConsent _mergeConsent(SyncConsent consent, Map<String, Object?> rawRemote) {
+    final sent = healthKindsSent(rawRemote);
+    if (sent.length == HealthKind.all.length) return consent;
+    return SyncConsent(everyday: consent.everyday, health: consent.health.intersection(sent));
+  }
 
   static int _readCost(int docs) => docs == 0 ? 1 : docs;
 
-  bool _hasHealthFields(RemoteRecord d) {
+  /// The server copy [d] holds a health field of a kind that [consent] does not sync.
+  bool _hasHealthFieldsBeyond(RemoteRecord d, SyncConsent consent) {
     final fields = policy.ruleFor(d.key).healthFields;
     if (fields.isEmpty) return false;
     final data = _decodeData(d.data);
-    return data != null && data.keys.any(fields.contains);
+    return data != null && data.keys.any((f) => fields.containsKey(f) && !consent.has(fields[f]!));
   }
 
   static _Local? _parseLocal(String text) {

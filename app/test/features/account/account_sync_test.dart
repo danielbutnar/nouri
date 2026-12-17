@@ -16,6 +16,7 @@ import 'package:nouri/features/account/account_sheets.dart';
 import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/features/account/google_sign_in.dart';
 import 'package:nouri/features/chat_me/export/data_export.dart';
+import 'package:nouri/features/chat_me/widgets/settings_rows.dart';
 import 'package:nouri/features/chat_me/widgets/sheets.dart';
 import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri/router.dart';
@@ -68,28 +69,61 @@ Future<void> _signedUpSyncing(ProviderContainer app, FakeDevice device, {SyncCon
 }
 
 void main() {
-  test('the switch summaries name every kind of data the policy puts behind each switch (review of A3)', () {
-    final health = healthSummary.toLowerCase();
-    // Profile health fields (packages/sync policy.dart) and the health records.
-    for (final word in ['height', 'weight', 'pregnancy', 'conditions', 'medicines', 'limits', 'eating answers']) {
-      expect(health, contains(word));
+  test('each kind\'s words name every field and record the policy puts in that kind (review of A3, S5.5)', () {
+    // The word a person would look for, per health field and record of packages/sync policy.dart.
+    const words = {
+      'sex': 'sex',
+      'referenceSex': 'sex',
+      'heightCm': 'height',
+      'weightKg': 'weight',
+      'pregnancy': 'pregnancy',
+      'conditions': 'conditions',
+      'otherCondition': 'conditions',
+      'medicines': 'medicines',
+      'noMedicines': 'medicines',
+      'limits': 'limits',
+      'noLimits': 'limits',
+      'eatingScreen': 'eating questions',
+      'eatingPattern': 'eating pattern',
+      'fasting': 'fasting',
+      'approaches': 'approaches',
+      'foodPreferences': 'food preferences',
+      'days': 'days',
+      'chat': 'typed',
+      'typedChat': 'typed',
+    };
+    const rules = nouriKeyRules;
+    final covered = <String>{};
+    for (final e in rules['profile']!.healthFields.entries) {
+      expect(healthKindLine(e.value).en.toLowerCase(), contains(words[e.key]), reason: e.key);
+      covered.add(e.key);
     }
-    for (final word in ['fasting', 'food preferences', 'allergies', 'day notes', 'chat']) {
-      expect(health, contains(word));
+    for (final e in rules.entries.where((e) => e.value.kind != null)) {
+      expect(healthKindLine(e.value.kind!).en.toLowerCase(), contains(words[e.key]), reason: e.key);
+      covered.add(e.key);
     }
-    // F1: sex (and the reference sex) and the eating pattern are health fields now; they are named there, not in
-    // the everyday summary.
-    for (final word in ['sex', 'eating pattern']) {
-      expect(health, contains(word));
+    expect(covered, words.keys.toSet(), reason: 'every health field and record has its word');
+    expect(healthKindLine(HealthKind.food).en.toLowerCase(), contains('allergies'));
+    // F1: sex and the eating pattern are health fields; they are not in the everyday summary.
+    for (final word in ['sex', 'eating pattern', 'weight', 'conditions', 'medicines']) {
       expect(everydaySummary.toLowerCase(), isNot(contains(word)));
     }
     final everyday = everydaySummary.toLowerCase();
-    // The profile's everyday part goes to the account too.
-    for (final word in ['name', 'birth date', 'place', 'goals', 'meals', 'plan', 'shopping', 'household']) {
+    // The profile's everyday part goes to the account too; S5.9 R8 adds activity, the consent flags and whether the
+    // eating questions were answered.
+    for (final word in ['name', 'birth date', 'place', 'goals', 'activity', 'which answers you agreed to keep']) {
       expect(everyday, contains(word));
     }
-    for (final word in ['settings', 'water', 'habits', 'reminders']) {
+    for (final word in ['whether you answered the eating questions (never the answers)', 'meals', 'plan']) {
       expect(everyday, contains(word));
+    }
+    for (final word in ['shopping', 'household', 'settings', 'water', 'habits', 'reminders']) {
+      expect(everyday, contains(word));
+    }
+    // Both languages for every kind (setup uses the Romanian in S5b).
+    for (final k in HealthKind.values) {
+      expect(healthKindTitle(k).ro, isNotEmpty);
+      expect(healthKindLine(k).ro, isNotEmpty);
     }
   });
 
@@ -134,14 +168,18 @@ void main() {
     await _type(tester, 'Password', 'secret12');
     await _tap(tester, find.text('Create the account'));
 
-    // The consent step is its own sheet, with both switches and the plain facts.
+    // The consent step is its own sheet, with everyday data, one switch per health kind (all off), and the facts.
     expect(find.byType(SyncConsentSheet), findsOneWidget);
+    final kindRows = find.descendant(of: find.byType(HealthKindSwitches), matching: find.byType(SettingsSwitchRow));
+    expect(kindRows, findsNWidgets(4));
+    expect(tester.widgetList<SettingsSwitchRow>(kindRows).map((r) => r.value), everyElement(isFalse));
+    expect(find.textContaining('share all'), findsNothing);
     expect(find.text('Sync between your devices?'), findsOneWidget);
     expect(find.textContaining('stored in the EU, in Warsaw'), findsOneWidget);
     expect(find.textContaining('processed in the US by Google'), findsOneWidget);
     expect(find.textContaining('keeps no backups'), findsOneWidget);
     expect(find.textContaining('Your export file'), findsOneWidget);
-    expect(find.textContaining('That deletes the copy in your account'), findsOneWidget);
+    expect(find.textContaining('That deletes it from your account'), findsOneWidget);
     expect(server.account(uid()).stored, isNull, reason: 'nothing stored before the person says yes');
     await _tap(tester, find.text('Turn on sync'));
 
@@ -235,10 +273,13 @@ void main() {
     await tester.ensureVisible(find.text('Sync is off'));
     await _tap(tester, find.text('Sync is off'));
     expect(find.byType(SyncConsentSheet), findsOneWidget);
-    // Health needs everyday on: switching everyday off switches both off and disables the button.
-    await _tap(tester, find.text('Health answers'));
+    // A kind needs everyday on: switching everyday off switches every kind off and disables the button.
+    await _tap(tester, find.text('Body'));
+    expect(find.byType(AddHealthKindSheet), findsOneWidget, reason: 'a kind is added only with its own words');
+    await _tap(tester, find.text('Sync it'));
+    expect(find.byType(AddHealthKindSheet), findsNothing);
     await _tap(tester, find.text('Everyday data'));
-    expect(find.text('Needs everyday data on'), findsOneWidget);
+    expect(find.text('Needs everyday data on'), findsNWidgets(4));
     await _tap(tester, find.text('Turn on sync'));
     expect(find.byType(SyncConsentSheet), findsOneWidget, reason: 'nothing to turn on');
     expect(server.account(uid()).stored, isNull);
@@ -289,24 +330,90 @@ void main() {
     expect(find.textContaining('Synced at'), findsOneWidget);
   });
 
-  testWidgets('health answers: switching on asks first; switching off removes them from the account', (tester) async {
+  testWidgets('W8: each health kind on asks first and syncs only that kind; off deletes only that kind', (
+    tester,
+  ) async {
     final device = FakeDevice(server);
     final app = await _open(tester, device);
     await _signedUpSyncing(app, device);
     await tester.pumpAndSettle();
-    await _tap(tester, find.text('Health answers'));
-    expect(find.text('Sync health answers too?'), findsOneWidget);
-    expect(find.textContaining('They are health data'), findsOneWidget);
-    await _tap(tester, find.text('Sync health answers'));
-    expect(server.account(uid()).stored, const SyncConsent(everyday: true, health: true));
-    expect(server.records(uid()).keys, contains('foodPreferences'));
-    await _tap(tester, find.text('Health answers'));
-    expect(
-      find.text('Health answers no longer sync. They are deleted from your account and kept on your devices.'),
-      findsOneWidget,
-    );
+    for (final k in HealthKind.values) {
+      expect(find.text(healthKindTitle(k).en), findsOneWidget, reason: k.name);
+    }
+    // Nothing health is on by default.
     expect(server.records(uid()).keys, isNot(contains('foodPreferences')));
+    expect(jsonDecode(server.records(uid())['profile']!), isNot(contains('fasting')));
+
+    await _tap(tester, find.text('Food, allergies and beliefs'));
+    expect(find.text('Sync food, allergies and beliefs too?'), findsOneWidget);
+    expect(find.textContaining(healthKindConsentLine), findsOneWidget);
+    // "Not now" changes nothing.
+    await _tap(tester, find.text('Not now'));
+    expect(server.account(uid()).stored, _everyday);
+    await _tap(tester, find.text('Food, allergies and beliefs'));
+    await _tap(tester, find.text('Sync it'));
+    expect(find.text('Food, allergies and beliefs syncs too now.'), findsOneWidget);
+    expect(server.account(uid()).stored, const SyncConsent(everyday: true, health: {HealthKind.food}));
+    expect(server.records(uid()).keys, contains('foodPreferences'));
+    var profile = jsonDecode(server.records(uid())['profile']!) as Map<String, Object?>;
+    expect(profile[healthSentField], ['food']);
+    expect(profile.keys, isNot(contains('eatingScreen')), reason: 'conditions is off');
+    // The toast goes before the next sheet's button is tapped.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+
+    await _tap(tester, find.text('Conditions, medicines and eating answers'));
+    await _tap(tester, find.text('Sync it'));
+    profile = jsonDecode(server.records(uid())['profile']!) as Map<String, Object?>;
+    expect(profile[healthSentField], ['conditions', 'food']);
+    expect(profile.keys, contains('eatingScreen'));
+    // Not kept on this phone (local consent off in the seed): the line says so; the eating answers still sync.
+    expect(find.textContaining(healthKindNotKeptWhere), findsNWidgets(2));
+    expect(find.textContaining('eating answers are.'), findsOneWidget);
+
+    // Food off: only food leaves the account; conditions stays; the phone keeps everything.
+    await _tap(tester, find.text('Food, allergies and beliefs'));
+    expect(find.text(healthKindOffToast(HealthKind.food)), findsOneWidget);
+    expect(server.account(uid()).stored, const SyncConsent(everyday: true, health: {HealthKind.conditions}));
+    expect(server.records(uid()).keys, isNot(contains('foodPreferences')));
+    profile = jsonDecode(server.records(uid())['profile']!) as Map<String, Object?>;
+    expect(profile.keys, contains('eatingScreen'));
+    expect(profile[healthSentField], ['conditions']);
     expect(device.store.read('foodPreferences'), isNotNull);
+  });
+
+  testWidgets('W8: the migration notice shows once, only while every kind is on from the single switch', (
+    tester,
+  ) async {
+    final device = FakeDevice(server);
+    final app = await _open(tester, device);
+    await _signedUpSyncing(app, device);
+    // An account document from before S5: the single switch on, no kinds.
+    server.account(uid()).doc = {
+      'createdAt': DateTime.utc(2026, 12, 1),
+      'syncConsentAt': server.account(uid()).doc!['syncConsentAt'],
+      'healthSyncConsent': true,
+    };
+    await app.read(syncControllerProvider.notifier).syncNow();
+    await tester.pumpAndSettle();
+    expect(app.read(syncControllerProvider).consent, SyncConsent.all);
+    await tester.ensureVisible(find.text(healthKindsNotice));
+    expect(find.text(healthKindsNotice), findsOneWidget);
+    await _tap(tester, find.text('Check'));
+    expect(find.byType(HealthKindsSheet), findsOneWidget);
+    // Every kind shows on.
+    final switches = find.descendant(of: find.byType(HealthKindsSheet), matching: find.byType(SettingsSwitchRow));
+    expect(switches, findsNWidgets(4));
+    for (final row in tester.widgetList<SettingsSwitchRow>(switches)) {
+      expect(row.value, isTrue, reason: row.title);
+    }
+    await _tap(tester, find.text('Done'));
+    expect(find.text(healthKindsNotice), findsNothing);
+    // Not again on this phone, even after the next read of the account.
+    await app.read(syncControllerProvider.notifier).syncNow();
+    await tester.pumpAndSettle();
+    expect(find.text(healthKindsNotice), findsNothing);
+    expect(jsonDecode(device.storage.readAccount('sync')!)['kindsNotice'], 'seen');
   });
 
   testWidgets('switching everyday data off confirms, then deletes the account copy', (tester) async {
@@ -496,10 +603,22 @@ void main() {
     await _tap(tester, find.text('Export my data'));
     expect(find.byType(ExportSheet), findsOneWidget);
     expect(find.textContaining('with the latest from your other devices'), findsOneWidget);
+    // S5a: with fewer than every health kind syncing, the file says those kinds are this phone's only.
+    expect(find.textContaining('Health answers of a kind that does not sync'), findsOneWidget);
     await _tap(tester, find.text('Download the file'));
     final records = (jsonDecode(saved!) as Map)['records'] as Map;
     expect(((records['nouri.water'] as Map)['data'] as Map)['days'], containsPair('2026-12-16', expected));
     expect(records.keys.where((k) => !(k as String).startsWith('nouri.')), isEmpty);
+  });
+
+  testWidgets('export with every health kind syncing has no per-kind note (S5a)', (tester) async {
+    final device = FakeDevice(server);
+    final app = await _open(tester, device);
+    await _signedUpSyncing(app, device, consent: SyncConsent.all);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Export my data'));
+    expect(find.textContaining('with the latest from your other devices'), findsOneWidget);
+    expect(find.textContaining('Health answers of a kind that does not sync'), findsNothing);
   });
 
   testWidgets('export offline still works and says the other devices may be missing', (tester) async {
@@ -510,6 +629,7 @@ void main() {
     server.offline = true;
     await _tap(tester, find.text('Export my data'));
     expect(find.textContaining("Couldn't reach your account"), findsOneWidget);
+    expect(find.textContaining('Health answers of a kind that does not sync'), findsOneWidget);
     expect(find.text('Download the file'), findsOneWidget);
   });
 

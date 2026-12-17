@@ -1,7 +1,8 @@
 // The sheets of Me › Account in a build with a backend (phase 5): sign in
 // (Google; email and password with create account and forgot password),
-// confirm the email, the sync consent step with its two switches, switching
-// sync or health answers off, signing out and deleting the account.
+// confirm the email, the sync consent step with everyday data and one switch
+// per health kind (slice S5a; phase 5 spec S5.5), switching sync or a kind
+// off, signing out and deleting the account.
 //
 // The consent copy says plainly where data goes and what it costs to stop
 // (0003 part 6; phase 5 spec, "Consent"): health data in the EU (Warsaw),
@@ -10,6 +11,7 @@
 // account.
 import 'dart:async';
 
+import 'package:engine/engine.dart' show Consent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,23 +23,79 @@ import '../../router.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../household/household_sync.dart';
+import '../onboarding/profile_state.dart';
 import '../onboarding/widgets/setup_page.dart';
 import 'account_state.dart';
 import 'google_sign_in.dart';
 
 /// What "Everyday data" covers (packages/sync policy.dart, everyday keys, and the profile fields that are not health
-/// answers: name, birth date, place, goals, activity). Review of A3: the profile's everyday part was not named, so the
-/// consent did not say that the name and birth date go to the account.
+/// answers). Review of A3: the profile's everyday part was not named, so the consent did not say that the name and
+/// birth date go to the account. S5.9 R8: activity, the two consent flags and `eatingAnswered` sync as everyday data
+/// too and are named (never the answers themselves).
 const everydaySummary =
-    'Your name, birth date, place and goals; meals, plan, shopping list, household choices, settings, water, '
+    'Your name, birth date, place, goals and activity; which answers you agreed to keep, and whether you answered '
+    'the eating questions (never the answers); meals, plan, shopping list, household choices, settings, water, '
     'habits and reminders';
 
-/// What "Health answers" covers (policy.dart: health records and the profile's health fields). Review of A3: pregnancy,
-/// limits and fasting are health fields too and are named. F1: sex (with the reference sex) and the eating pattern
-/// moved here, since they can reveal gender identity or belief (GDPR Art. 9).
-const healthSummary =
-    'Sex, height and weight, pregnancy, conditions, medicines and limits, eating answers, eating pattern and fasting, '
-    'food preferences and allergies, day notes, chat';
+/// One piece of copy in English and Romanian (the Romanian is Claude's draft, not yet reviewed by a native speaker;
+/// setup's account screens use it in S5b, Me › Account is in English like the rest of the account card).
+typedef KindWords = ({String en, String ro});
+
+/// The name of a health kind (S5.5 table). Behaviour evidence for one switch per kind: 0003 part 6 ("separate switches
+/// per kind", binding) and research/behaviour/account-and-consent-timing.md K7-K9 (people want per-kind choices and
+/// their willingness differs by kind; grade C, US clinical pilots).
+KindWords healthKindTitle(HealthKind kind) => switch (kind) {
+  HealthKind.body => (en: 'Body', ro: 'Corpul'),
+  HealthKind.conditions => (
+    en: 'Conditions, medicines and eating answers',
+    ro: 'Afecțiuni, medicamente și răspunsuri despre alimentație',
+  ),
+  HealthKind.food => (en: 'Food, allergies and beliefs', ro: 'Mâncare, alergii și convingeri'),
+  HealthKind.notes => (en: 'Day notes and chat', ro: 'Notițele zilei și chatul'),
+};
+
+/// What a health kind covers, in plain words (policy.dart maps every health field and record to one kind;
+/// account_sync_test.dart pins these words to the policy).
+KindWords healthKindLine(HealthKind kind) => switch (kind) {
+  HealthKind.body => (en: 'Sex, height, weight, pregnancy', ro: 'Sexul, înălțimea, greutatea, sarcina'),
+  HealthKind.conditions => (
+    en:
+        "Conditions, medicines, your clinician's limits, the approaches you chose, and your answers to the eating "
+        'questions (never a score)',
+    ro:
+        'Afecțiuni, medicamente, limitele date de medic, abordările alese și răspunsurile la întrebările despre '
+        'alimentație (niciodată un scor)',
+  ),
+  HealthKind.food => (
+    en: 'Food preferences and allergies, eating pattern, fasting',
+    ro: 'Preferințe și alergii, tipul de alimentație, postul',
+  ),
+  HealthKind.notes => (en: 'How your days went and what you typed', ro: 'Cum ți-au mers zilele și ce ai scris'),
+};
+
+/// Said with every kind being switched on (S5.5: no kind is added without its own consent words on screen).
+const healthKindConsentLine = 'They are health data, so they sync only if you say yes here.';
+
+/// Where the person changes what this phone keeps (the local consent in Your answers).
+const healthKindNotKeptWhere = 'Change it in Your answers › What may Nouri keep.';
+
+/// Said under a kind part of whose answers this phone does not keep (the local consent is off; S5.5): the switch then
+/// only says the kind may sync when there is something to sync. Nothing is kept because of a sync switch. The local
+/// "body" consent covers height and weight only; "conditions and medicines" does not cover the eating answers, which
+/// are safety answers kept whatever it says (0003 part 4.1). Null when everything of the kind is kept.
+String? healthKindNotKept(HealthKind kind, Consent local) => switch (kind) {
+  HealthKind.body when !local.body => 'Height and weight are not kept on this phone. $healthKindNotKeptWhere',
+  HealthKind.conditions when !local.conditionsAndMedicines =>
+    'Conditions and medicines are not kept on this phone; eating answers are. $healthKindNotKeptWhere',
+  _ => null,
+};
+
+/// The toast after a kind was switched off.
+String healthKindOffToast(HealthKind kind) =>
+    '${healthKindTitle(kind).en} no longer syncs. Deleted from your account, kept on your devices.';
+
+/// The one-time notice after the migration from the single switch (S5.2, D6).
+const healthKindsNotice = 'Health answers are now chosen kind by kind. Yours are all still on, as before. Check them';
 
 /// The toast after "Delete your account?" succeeded. When Nouri's reminder server could not be reached, the person
 /// hears what happens to what it holds (review round 4; docs/design/push-worker.md section 5, retention).
@@ -131,7 +189,7 @@ Future<void> offerSync(BuildContext context, WidgetRef ref) async {
   if (ref.read(syncControllerProvider).active) return;
   final consent = await controller.fetchConsent();
   if (!context.mounted) return;
-  await showNouriSheet(context, SyncConsentSheet(everyday: true, health: consent?.health ?? false));
+  await showNouriSheet(context, SyncConsentSheet(everyday: true, kinds: consent?.kinds ?? const {}));
 }
 
 /// What to do with another account's records on this phone (F2).
@@ -155,7 +213,7 @@ Future<void> resolveForeignData(BuildContext context, WidgetRef ref) async {
   if (context.mounted) {
     await showNouriSheet(
       context,
-      SyncConsentSheet(everyday: true, health: consent?.health ?? false, replacingPhoneData: true),
+      SyncConsentSheet(everyday: true, kinds: consent?.kinds ?? const {}, replacingPhoneData: true),
     );
   }
   if (container.read(syncControllerProvider).foreignData) {
@@ -491,23 +549,124 @@ class _SheetSwitches extends StatelessWidget {
   );
 }
 
-/// The sync consent step (0003 part 6; phase 5 spec, "Consent"): separate from sign-in, off until switched on, two
-/// switches, and the plain facts. [addingHealth]: only the health switch is being added to sync that is already on.
+/// The four health kinds as switches (S5.5): the same widget in the consent sheet, Me › Account and the migration
+/// sheet, so the words are the same everywhere. [onTap] gets the kind and whether it is to be switched on. A kind
+/// whose answers this phone does not keep says so (it still shows: the choice is the account's).
+/// Behaviour evidence: 0003 part 6 (separate switches per kind) and research/behaviour/account-and-consent-timing.md
+/// K4-K9 (defaults stick, so every kind starts off unless the account already has it; no "share all": a pre-selected
+/// "all" raises sharing and regret; willingness differs by kind). Grade C; none tested in a nutrition app.
+class HealthKindSwitches extends ConsumerWidget {
+  const HealthKindSwitches({super.key, required this.kinds, required this.onTap, this.enabled = true});
+
+  final Set<HealthKind> kinds;
+  final void Function(HealthKind kind, bool on) onTap;
+
+  /// False while everyday data is off: a kind needs it.
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final local = ref.watch(profileProvider.select((p) => p.consent));
+    return Column(
+      children: [
+        for (final (i, kind) in HealthKind.values.indexed) ...[
+          if (i > 0) const CardDivider(),
+          SettingsSwitchRow(
+            title: healthKindTitle(kind).en,
+            subtitle: !enabled
+                ? 'Needs everyday data on'
+                : [healthKindLine(kind).en, ?healthKindNotKept(kind, local)].join('. '),
+            value: enabled && kinds.contains(kind),
+            onTap: () => onTap(kind, !kinds.contains(kind)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Sync {kind} too?": the one-kind confirm before a kind is switched on (S5.5; like A3's adding health). With
+/// [apply], the kind is switched on for the account here (Me › Account); otherwise the sheet only answers (pops true)
+/// for the consent sheet that asked.
+/// Behaviour evidence: 05 S1 (autonomy support: a real choice with its rationale); the explicit consent per kind is a
+/// legal requirement (0003 part 6, GDPR Art. 9).
+class AddHealthKindSheet extends ConsumerStatefulWidget {
+  const AddHealthKindSheet({super.key, required this.kind, this.apply = true});
+
+  final HealthKind kind;
+  final bool apply;
+
+  @override
+  ConsumerState<AddHealthKindSheet> createState() => _AddHealthKindSheetState();
+}
+
+class _AddHealthKindSheetState extends ConsumerState<AddHealthKindSheet> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _yes() async {
+    final navigator = Navigator.of(context);
+    if (!widget.apply) {
+      navigator.pop(true);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final toast = ref.read(toastProvider.notifier);
+    final result = await ref.read(syncControllerProvider.notifier).setHealthKind(widget.kind, true);
+    if (!mounted) return;
+    if (result != SyncActionResult.done) {
+      setState(() {
+        _busy = false;
+        _error = _actionMessage(result);
+      });
+      return;
+    }
+    navigator.pop(true);
+    toast.show('${healthKindTitle(widget.kind).en} syncs too now.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = healthKindTitle(widget.kind).en;
+    return SheetScroll(
+      child: NouriSheet(
+        title: 'Sync ${title[0].toLowerCase()}${title.substring(1)} too?',
+        subtitle: 'Only if you want them on your other devices.',
+        children: [
+          _Paragraph('${healthKindLine(widget.kind).en}. $healthKindConsentLine'),
+          const _Paragraph(
+            'Where it is kept: in the EU, in Warsaw. Switching it off later deletes it from your account; each device '
+            'keeps its own.',
+          ),
+          if (_error case final text?) _ErrorText(text),
+          NouriButton(label: _busy ? 'One moment…' : 'Sync it', expand: true, onPressed: _busy ? null : _yes),
+          NouriButton(
+            label: 'Not now',
+            variant: NouriButtonVariant.secondary,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The sync consent step (0003 part 6; phase 5 spec, "Consent" and S5.5): separate from sign-in, off until switched
+/// on, everyday data and one switch per health kind, and the plain facts. [kinds] pre-sets the health kinds from the
+/// account's own earlier choice (a second device, as A3 did); on a new account every kind starts off.
 /// Behaviour evidence: research/behaviour/05 S1 (autonomy support: a real choice with its rationale, nothing
-/// pre-ticked) and research area 09 decision rule 16 ("keep on device unless the user opts into sync"); the consent
-/// itself is a legal requirement (0003 part 6, GDPR Art. 9).
+/// pre-ticked by Nouri), research area 09 decision rule 16 ("keep on device unless the user opts into sync"), and
+/// research/behaviour/account-and-consent-timing.md K4-K9 (per kind, no "share all"); the consent itself is a legal
+/// requirement (0003 part 6, GDPR Art. 9).
 class SyncConsentSheet extends ConsumerStatefulWidget {
-  const SyncConsentSheet({
-    super.key,
-    this.everyday = true,
-    this.health = false,
-    this.addingHealth = false,
-    this.replacingPhoneData = false,
-  });
+  const SyncConsentSheet({super.key, this.everyday = true, this.kinds = const {}, this.replacingPhoneData = false});
 
   final bool everyday;
-  final bool health;
-  final bool addingHealth;
+  final Set<HealthKind> kinds;
 
   /// The person chose to remove another account's records from this phone (F2): they go once sync is on.
   final bool replacingPhoneData;
@@ -518,9 +677,20 @@ class SyncConsentSheet extends ConsumerStatefulWidget {
 
 class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
   late bool _everyday = widget.everyday;
-  late bool _health = widget.health;
+  late Set<HealthKind> _kinds = {...widget.kinds};
   bool _busy = false;
   String? _error;
+
+  Future<void> _tapKind(HealthKind kind, bool on) async {
+    if (!_everyday) return;
+    if (!on) {
+      setState(() => _kinds = {..._kinds}..remove(kind));
+      return;
+    }
+    // A kind is added only with its own consent words on screen (S5.5).
+    final yes = await showNouriSheet<bool>(context, AddHealthKindSheet(kind: kind, apply: false));
+    if (yes == true && mounted) setState(() => _kinds = {..._kinds, kind});
+  }
 
   Future<void> _turnOn() async {
     setState(() {
@@ -529,10 +699,8 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
     });
     final controller = ref.read(syncControllerProvider.notifier);
     final toast = ref.read(toastProvider.notifier);
-    final consent = SyncConsent(everyday: true, health: _health);
-    var result = widget.addingHealth
-        ? await controller.setHealth(true)
-        : await controller.turnOn(consent, removeForeignData: widget.replacingPhoneData);
+    final consent = SyncConsent(everyday: true, health: _kinds);
+    var result = await controller.turnOn(consent, removeForeignData: widget.replacingPhoneData);
     if (result == SyncActionResult.needsChoice && mounted) {
       // F2: this phone has never synced with the account and both have answers that differ.
       final choice = await showNouriSheet<FirstSyncChoice>(context, const FirstSyncSheet());
@@ -563,9 +731,7 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
     }
     Navigator.of(context).pop();
     toast.show(
-      widget.addingHealth
-          ? 'Health answers sync too now.'
-          : widget.replacingPhoneData
+      widget.replacingPhoneData
           ? 'Sync is on. Your data is coming from your account.'
           : 'Sync is on. Your other devices get it next.',
     );
@@ -576,10 +742,8 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
     final navigator = Navigator.of(context);
     return SheetScroll(
       child: NouriSheet(
-        title: widget.addingHealth ? 'Sync health answers too?' : 'Sync between your devices?',
-        subtitle: widget.addingHealth
-            ? 'Only if you want them on your other devices.'
-            : 'Off until you switch it on. You choose what goes to your account.',
+        title: 'Sync between your devices?',
+        subtitle: 'Off until you switch it on. You choose what goes to your account.',
         children: [
           if (widget.replacingPhoneData)
             const NouriNote(
@@ -587,56 +751,92 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
                   "This phone's data is removed first, whatever you choose here. With sync on, your account's data "
                   'comes in its place.',
             ),
-          if (!widget.addingHealth)
-            _SheetSwitches(
-              rows: [
-                SettingsSwitchRow(
-                  title: 'Everyday data',
-                  subtitle: everydaySummary,
-                  value: _everyday,
-                  onTap: () => setState(() {
-                    _everyday = !_everyday;
-                    if (!_everyday) _health = false;
-                  }),
-                ),
-                SettingsSwitchRow(
-                  title: 'Health answers',
-                  subtitle: _everyday ? healthSummary : 'Needs everyday data on',
-                  value: _health,
-                  onTap: () => setState(() => _health = _everyday && !_health),
-                ),
-              ],
-            ),
-          if (widget.addingHealth)
-            const _Paragraph('$healthSummary. They are health data, so they sync only if you say yes here.'),
+          _SheetSwitches(
+            rows: [
+              SettingsSwitchRow(
+                title: 'Everyday data',
+                subtitle: everydaySummary,
+                value: _everyday,
+                onTap: () => setState(() {
+                  _everyday = !_everyday;
+                  // A kind needs everyday data: switching it off clears every kind.
+                  if (!_everyday) _kinds = {};
+                }),
+              ),
+            ],
+          ),
+          Text('Health answers, kind by kind', style: NouriText.bodyStrong),
+          const _Paragraph('Each stays on this phone unless you switch it on. Off by default.'),
+          NouriCard(
+            padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+            child: HealthKindSwitches(kinds: _kinds, enabled: _everyday, onTap: _tapKind),
+          ),
           const _Paragraph(
-            'Where it is kept: your data, health answers included, is stored in the EU, in Warsaw. Your sign-in '
-            '(your email, or your Google account) is processed in the US by Google.',
+            'Where it is kept: what you sync is stored in the EU, in Warsaw. Your sign-in (your email, or your Google '
+            'account) is processed in the US by Google.',
           ),
           const _Paragraph(
             'No backups: Nouri uses the free plan, which keeps no backups. Your export file (Me › Export my data) '
             'is your backup.',
           ),
-          if (!widget.addingHealth)
-            const _Paragraph(
-              'These choices are for your account: they apply on every device where you switch sync on. Changing '
-              'them here changes them there too.',
-            ),
           const _Paragraph(
-            'You can switch sync off any time here. That deletes the copy in your account; each device keeps its '
-            'own. Safety notes never leave this phone.',
+            'These choices are for your account: they apply on every device where you switch sync on. Changing '
+            'them here changes them there too.',
+          ),
+          const _Paragraph(
+            'You can switch sync, or any kind, off any time here. That deletes it from your account; each device '
+            'keeps its own. Safety notes never leave this phone.',
           ),
           if (_error case final text?) _ErrorText(text),
           NouriButton(
-            label: _busy ? 'One moment…' : (widget.addingHealth ? 'Sync health answers' : 'Turn on sync'),
+            label: _busy ? 'One moment…' : 'Turn on sync',
             expand: true,
-            onPressed: _busy || !(_everyday || widget.addingHealth) ? null : _turnOn,
+            onPressed: _busy || !_everyday ? null : _turnOn,
           ),
           NouriButton(label: 'Not now', variant: NouriButtonVariant.secondary, expand: true, onPressed: navigator.pop),
         ],
       ),
     );
   }
+}
+
+/// Health answers kind by kind, after the migration notice's "Check" (S5.2, D6): the same switches as Me › Account,
+/// acting at once.
+class HealthKindsSheet extends ConsumerWidget {
+  const HealthKindsSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(syncControllerProvider);
+    return SheetScroll(
+      child: NouriSheet(
+        title: 'Health answers, kind by kind',
+        subtitle: 'Each kind syncs only if it is on. Switching one off deletes it from your account.',
+        children: [
+          NouriCard(
+            padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
+            child: HealthKindSwitches(
+              kinds: sync.consent.kinds,
+              onTap: (kind, on) => toggleHealthKind(context, ref, kind, on),
+            ),
+          ),
+          NouriButton(label: 'Done', expand: true, onPressed: () => Navigator.of(context).pop()),
+        ],
+      ),
+    );
+  }
+}
+
+/// A kind's switch in Me › Account: on asks first ([AddHealthKindSheet]); off removes it from the account at once
+/// (withdrawing is as easy as giving: GDPR Art. 7(3)), kept on every device.
+Future<void> toggleHealthKind(BuildContext context, WidgetRef ref, HealthKind kind, bool on) async {
+  if (on) {
+    await showNouriSheet<bool>(context, AddHealthKindSheet(kind: kind));
+    return;
+  }
+  final toast = ref.read(toastProvider.notifier);
+  final result = await ref.read(syncControllerProvider.notifier).setHealthKind(kind, false);
+  toast.show(result == SyncActionResult.done ? healthKindOffToast(kind) : _actionMessage(result));
 }
 
 /// Switching sync off: the copy in the account is deleted; every device keeps its own.
@@ -706,17 +906,6 @@ class _SyncOffSheetState extends ConsumerState<SyncOffSheet> {
   }
 }
 
-/// Health answers off: removed from the account, kept on every device.
-Future<void> switchHealthOff(BuildContext context, WidgetRef ref) async {
-  final toast = ref.read(toastProvider.notifier);
-  final result = await ref.read(syncControllerProvider.notifier).setHealth(false);
-  toast.show(
-    result == SyncActionResult.done
-        ? 'Health answers no longer sync. They are deleted from your account and kept on your devices.'
-        : _actionMessage(result),
-  );
-}
-
 /// "Sign out?": keep this phone's data, or remove it.
 /// Behaviour evidence: none; data control (0003 part 6). Two explicit options, neither preselected
 /// (research/behaviour/05 S1 autonomy).
@@ -775,7 +964,7 @@ class _SignOutSheetState extends ConsumerState<SignOutSheet> {
         _Paragraph(
           syncing
               ? 'Removing deletes everything Nouri keeps on this phone. What was synced stays in your account; what '
-                    'was not (health answers while that switch is off, safety notes) is lost unless you export it '
+                    'was not (health answers of a kind that is off, safety notes) is lost unless you export it '
                     'first.'
               : 'Removing deletes everything Nouri keeps on this phone. Sync is off, so it is lost unless you export '
                     'it first.',

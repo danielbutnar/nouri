@@ -6,7 +6,8 @@ rules_version = '2';
 // client write is checked here and nowhere else. Proven by the emulator tests in firebase/test/.
 //
 // Layout
-//   users/{uid}                     private: {createdAt, syncConsentAt, healthSyncConsent, householdId?, deleting?}
+//   users/{uid}                     private: {createdAt, syncConsentAt, healthSyncConsent, healthKinds?, healthKindsAt?,
+//                                   householdId?, deleting?}
 //                                   householdId is also the one-household index the rules check (below)
 //   users/{uid}/records/{key}       private: {version, savedAt, data, deleted, serverUpdatedAt, device}
 //   households/{hid}                {name, createdBy, createdAt, hidePrices}
@@ -78,6 +79,27 @@ service cloud.firestore {
     // `users/{uid}.householdId` of a user doc's data, null when absent or empty.
     function householdOf(data) {
       return data.get('householdId', null) == '' ? null : data.get('householdId', null);
+    }
+
+    // The four health kinds (packages/sync policy.dart HealthKind; S5.5).
+    function allHealthKinds() {
+      return ['body', 'conditions', 'food', 'notes'];
+    }
+
+    // `healthKinds` was written at or after sync was last switched on (S5a): a list kept from before a switch-on by a
+    // client from before S5 does not count.
+    function kindsCurrent(u) {
+      return ('healthKinds' in u) && u.get('healthKindsAt', null) is timestamp
+        && u.get('syncConsentAt', null) is timestamp && u.healthKindsAt >= u.syncConsentAt;
+    }
+
+    // The kinds an account document has switched on (S5.5 "Migration", the same reading as packages/sync
+    // account.dart consentOfFields): the current list, except all four with the single switch off, which a client
+    // from before S5 switched off since (S5.9 R3); otherwise the single switch, true as all four.
+    function healthKindsOf(u) {
+      return kindsCurrent(u)
+        ? (u.healthKinds.hasAll(allHealthKinds()) && u.get('healthSyncConsent', false) != true ? [] : u.healthKinds)
+        : (u.get('healthSyncConsent', false) == true ? allHealthKinds() : []);
     }
 
     // One household per person, enforced here (F1; the A4 review found it enforced by the client only).
@@ -186,24 +208,37 @@ service cloud.firestore {
       allow read: if isSelf(uid);
       // A new user doc may name a household only together with the member doc there (a join or a
       // create in the same batch).
-      allow create: if isSelf(uid) && validUser() && claimedAfter(householdOf(incoming()), uid);
+      allow create: if isSelf(uid) && validUser({}) && claimedAfter(householdOf(incoming()), uid);
       // householdId moves only from a household the person is out of (after this write) to one they are
       // in (after this write): never two at once, never a member doc without the index pointing at it.
-      allow update: if isSelf(uid) && validUser()
+      allow update: if isSelf(uid) && validUser(resource.data)
         && (householdOf(incoming()) == householdOf(resource.data)
           || (releasedAfter(householdOf(resource.data), uid) && claimedAfter(householdOf(incoming()), uid)));
       // Deleting the doc would drop the index: only once the person is out of their household.
       allow delete: if isSelf(uid) && releasedAfter(householdOf(resource.data), uid);
 
-      function validUser() {
+      // Health consent per kind (slice S5a; docs/phases/phase-5-sync.md S5.5): `healthKinds` lists the kinds switched
+      // on, a closed vocabulary; `healthKindsAt` is the server's time of that list, stamped with every write of it, so
+      // a list from before sync was last switched on (by a client from before S5, which never showed the kinds) does
+      // not count (healthKindsOf). `healthSyncConsent` is the single switch of clients from before S5: new clients
+      // write it true exactly with all four kinds, and nobody may set it true over a current choice of fewer (S5.9 R3),
+      // so such a client never syncs a kind the person did not choose.
+      function validUser(before) {
         let d = incoming();
-        return hasShape(['createdAt'], ['syncConsentAt', 'healthSyncConsent', 'householdId', 'deleting'])
+        let kindsChanged = d.diff(before).affectedKeys().hasAny(['healthKinds', 'healthKindsAt']);
+        return hasShape(['createdAt'],
+            ['syncConsentAt', 'healthSyncConsent', 'healthKinds', 'healthKindsAt', 'householdId', 'deleting'])
           && d.createdAt is timestamp
           // The account's deletion has started (review round 4): other devices keep their bases, so they can
           // remove the synced copy once the account is gone, instead of taking it for sync switched off.
           && (!('deleting' in d) || d.deleting is bool)
           && (!('syncConsentAt' in d) || d.syncConsentAt == null || d.syncConsentAt is timestamp)
           && (!('healthSyncConsent' in d) || d.healthSyncConsent is bool)
+          && (!('healthKinds' in d)
+            || (d.healthKinds is list && d.healthKinds.size() <= 4 && d.healthKinds.hasOnly(allHealthKinds())))
+          && (!('healthKindsAt' in d) || d.healthKindsAt is timestamp)
+          && (!kindsChanged || d.get('healthKindsAt', null) == request.time)
+          && (d.get('healthSyncConsent', false) != true || !kindsCurrent(d) || d.healthKinds.hasAll(allHealthKinds()))
           // Household ids are `{uid}_{random}` alphanumerics; the pattern also keeps a value from adding
           // path segments where the rules build a path from it.
           && (!('householdId' in d) || d.householdId == null || d.householdId.matches('^[A-Za-z0-9_]{1,128}$'));
@@ -220,24 +255,46 @@ service cloud.firestore {
         allow create, update: if isSelf(uid) && key.matches('^[A-Za-z0-9._-]{1,100}$') && validRecord()
           && (key in syncedKeys() || incoming().deleted == true)
           && get(userPath(uid)).data.get('syncConsentAt', null) != null
-          && healthAllowed(get(userPath(uid)).data.get('healthSyncConsent', false) == true);
+          && healthAllowed(healthKindsOf(get(userPath(uid)).data));
 
-        // Health answers only while the account's "Health answers" switch is on (review round 3; 0003 part 6): a
-        // phone whose run read the consent before another phone switched health off cannot put health data back
-        // after the withdrawal removed it. Same order as switching sync off: the account doc is written first, then
-        // the server copy is cleaned. The keys are packages/sync/lib/src/policy.dart nouriKeyRules: the health keys
-        // (whole record), and the keys with health fields, whose pushes without health consent end with the
-        // '@healthOmitted' marker the engine adds as the last top-level field (a quote inside a JSON string value is
-        // escaped, so the value of a field cannot end the text this way). firebase/test/users.test.js checks both lists
-        // against policy.dart. A tombstone (data '') is always allowed: it carries nothing.
-        function healthAllowed(healthOn) {
-          return healthOn || incoming().deleted == true
-            || (!(key in healthRecordKeys())
-              && (!(key in healthFieldKeys()) || incoming().data.matches('^[{](.*,)?"@healthOmitted":true[}]$')));
+        // Health answers only of the kinds the account has switched on (review round 3; slice S5a, S5.5; 0003 part
+        // 6): a phone whose run read the consent before another phone switched a kind off cannot put that kind back
+        // after the withdrawal removed it. Same order as switching sync off: the account doc is written first, then the
+        // server copy is cleaned. The keys are packages/sync/lib/src/policy.dart nouriKeyRules: the health keys (whole
+        // record, one kind each), and the keys with health fields, whose pushes without every kind end with the
+        // '@healthOmitted' marker the engine adds, followed, when the push carries some kinds, by '@healthSent' and
+        // their names as the very last field (a quote inside a JSON string value is escaped, so the value of a field
+        // cannot end the text this way). firebase/test/users.test.js checks the lists against policy.dart. A tombstone
+        // (data '') is always allowed: it carries nothing.
+        function healthAllowed(kinds) {
+          return incoming().deleted == true
+            || (key in healthRecordKinds() && healthRecordKinds()[key] in kinds)
+            || (!(key in healthRecordKinds()) && (!(key in healthFieldKeys()) || fieldsAllowed(incoming().data, kinds)));
         }
 
-        function healthRecordKeys() {
-          return ['foodPreferences', 'days', 'chat', 'approaches', 'typedChat'];
+        // An unmarked record carries every kind; the plain marker none; the marker with '@healthSent' the kinds named
+        // (only the four names: any other is refused).
+        function fieldsAllowed(data, kinds) {
+          return kinds.hasAll(allHealthKinds())
+            || data.matches('^[{](.*,)?"@healthOmitted":true[}]$')
+            || (data.matches('^[{](.*,)?"@healthOmitted":true,"@healthSent":\\[' + kindName() + '(,' + kindName()
+                + ')*\\][}]$')
+              && sentKindOk(data, kinds, 'body') && sentKindOk(data, kinds, 'conditions')
+              && sentKindOk(data, kinds, 'food') && sentKindOk(data, kinds, 'notes'));
+        }
+
+        function kindName() {
+          return '"(body|conditions|food|notes)"';
+        }
+
+        // The kind is not named in the trailing '@healthSent' list, or the account has it.
+        function sentKindOk(data, kinds, kind) {
+          return kind in kinds || !data.matches('.*,"@healthSent":\\[[^\\]]*"' + kind + '"[^\\]]*\\][}]$');
+        }
+
+        function healthRecordKinds() {
+          return {'foodPreferences': 'food', 'days': 'notes', 'chat': 'notes', 'typedChat': 'notes',
+            'approaches': 'conditions'};
         }
 
         function healthFieldKeys() {

@@ -18,7 +18,7 @@ const versions = {
 };
 
 const everyday = SyncConsent(everyday: true);
-const everything = SyncConsent(everyday: true, health: true);
+const everything = SyncConsent(everyday: true, health: HealthKind.all);
 
 class Device {
   final String name;
@@ -532,7 +532,7 @@ void main() {
       expect(a.engine.consent, everyday);
       expect(server.docs.keys, ['profile']);
       final remote = serverData(server, 'profile')!;
-      for (final f in nouriKeyRules['profile']!.healthFields) {
+      for (final f in nouriKeyRules['profile']!.healthFields.keys) {
         expect(remote.containsKey(f), isFalse, reason: f);
       }
       expect(a.data('profile'), profile);
@@ -564,7 +564,7 @@ void main() {
       await a.save('profile', profile);
       await a.sync();
       await b.sync();
-      for (final f in nouriKeyRules['profile']!.healthFields) {
+      for (final f in nouriKeyRules['profile']!.healthFields.keys) {
         expect(b.data('profile')!.containsKey(f), isFalse, reason: f);
       }
       expect(b.data('profile')!['city'], 'Cluj');

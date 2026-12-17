@@ -3,7 +3,8 @@
 // says so plainly, lets the person carry on with Nouri on this phone, and can
 // note that they would like sign-in when it arrives. In a build with a
 // backend (`NOURI_FIREBASE`), the same rows sign in for real; sync then asks
-// for consent separately (phase 5 spec, "Consent") and shows its status here.
+// for consent separately (phase 5 spec, "Consent") and shows its status here,
+// with one switch per health kind (slice S5a, spec S5.5).
 //
 // Behaviour evidence: none specific to an account screen; sign-in and sync follow decisions 0009 and 0014 and the
 // legal rules of 0003 part 6. Sync is opt-in and off by default (research area 09 decision rule 16, "keep on device
@@ -189,13 +190,40 @@ class AccountCard extends ConsumerWidget {
               value: true,
               onTap: () => showNouriSheet(context, const SyncOffSheet()),
             ),
-            SettingsSwitchRow(
-              title: 'Health answers',
-              subtitle: healthSummary,
-              value: sync.consent.health,
-              onTap: () => sync.consent.health
-                  ? switchHealthOff(context, ref)
-                  : showNouriSheet(context, const SyncConsentSheet(health: true, addingHealth: true)),
+            // S5.5: one switch per health kind, each off unless the person switched it on (0003 part 6).
+            if (sync.showKindsNotice)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: NouriSpace.x8,
+                  children: [
+                    const NouriNote(text: healthKindsNotice),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: NouriButton(
+                        label: 'Check',
+                        variant: NouriButtonVariant.secondary,
+                        size: NouriButtonSize.small,
+                        onPressed: () async {
+                          await ref.read(syncControllerProvider.notifier).dismissKindsNotice();
+                          if (context.mounted) await showNouriSheet(context, const HealthKindsSheet());
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: NouriSpace.x12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Health answers, kind by kind', style: NouriText.bodyStrong),
+              ),
+            ),
+            HealthKindSwitches(
+              kinds: sync.consent.kinds,
+              onTap: (kind, on) => toggleHealthKind(context, ref, kind, on),
             ),
           ],
           SettingsTapRow(

@@ -79,6 +79,16 @@ enum FirstSyncChoice {
   phone,
 }
 
+/// The consent this phone stored with its sync state, and whether it came from the single "Health answers" flag of
+/// before S5 (S5.5 "Migration"): `health: true` maps to every kind, which is exactly what it covered; anything else
+/// to none. Nobody shares more than before (D6).
+(SyncConsent, bool) savedConsent(Map<String, Object?> saved) {
+  final everyday = saved['everyday'] == true;
+  if (saved['kinds'] is List) return (SyncConsent(everyday: everyday, health: HealthKind.parse(saved['kinds'])), false);
+  final single = saved['health'] == true;
+  return (SyncConsent(everyday: everyday, health: single ? HealthKind.all : const {}), single && everyday);
+}
+
 @immutable
 class SyncState {
   const SyncState({
@@ -91,6 +101,7 @@ class SyncState {
     this.problem,
     this.notice,
     this.foreignData = false,
+    this.kindsNoticeDue = false,
   });
 
   /// The build has a backend (`NOURI_FIREBASE` set).
@@ -113,6 +124,13 @@ class SyncState {
   /// until the person removes them ([SyncController.removeForeignData]) or the owner signs in again.
   final bool foreignData;
 
+  /// The health choice reached this phone as the single "Health answers" switch of before S5, mapped to every kind
+  /// (S5.5 "Migration", D6), and the person has not yet looked at the kinds on this phone. Persisted per device.
+  final bool kindsNoticeDue;
+
+  /// The one-time notice "Health answers are now chosen kind by kind" shows (S5.2): only while every kind is on.
+  bool get showKindsNotice => kindsNoticeDue && active && consent.allHealth;
+
   /// This phone syncs.
   bool get active => deviceOn && consent.everyday && !foreignData;
 
@@ -127,6 +145,7 @@ class SyncState {
     AccountNotice? notice,
     bool clearNotice = false,
     bool? foreignData,
+    bool? kindsNoticeDue,
   }) => SyncState(
     configured: configured,
     consent: consent ?? this.consent,
@@ -137,6 +156,7 @@ class SyncState {
     problem: clearProblem ? null : (problem ?? this.problem),
     notice: clearNotice ? null : (notice ?? this.notice),
     foreignData: foreignData ?? this.foreignData,
+    kindsNoticeDue: kindsNoticeDue ?? this.kindsNoticeDue,
   );
 
   @override
@@ -150,11 +170,22 @@ class SyncState {
       other.lastSynced == lastSynced &&
       other.problem == problem &&
       other.notice == notice &&
-      other.foreignData == foreignData;
+      other.foreignData == foreignData &&
+      other.kindsNoticeDue == kindsNoticeDue;
 
   @override
-  int get hashCode =>
-      Object.hash(configured, consent, deviceOn, consentKnown, phase, lastSynced, problem, notice, foreignData);
+  int get hashCode => Object.hash(
+    configured,
+    consent,
+    deviceOn,
+    consentKnown,
+    phase,
+    lastSynced,
+    problem,
+    notice,
+    foreignData,
+    kindsNoticeDue,
+  );
 
   @override
   String toString() =>
@@ -266,12 +297,15 @@ class SyncController extends Notifier<SyncState> {
       _close();
     });
     final saved = storage.readAccountJson('sync') ?? const {};
+    final (consent, migrated) = savedConsent(saved);
     final initial = SyncState(
       configured: true,
-      consent: SyncConsent(everyday: saved['everyday'] == true, health: saved['health'] == true),
+      consent: consent,
       deviceOn: saved['deviceOn'] == true,
       lastSynced: DateTime.tryParse('${saved['lastSynced']}'),
+      kindsNoticeDue: saved['kindsNotice'] == 'due' || (migrated && saved['kindsNotice'] != 'seen'),
     );
+    _kindsNoticeSeen = saved['kindsNotice'] == 'seen';
     _startFromAccount = saved['startFromAccount'] == true;
     final status = auth.status;
     if (status is SignedIn) {
@@ -434,7 +468,7 @@ class SyncController extends Notifier<SyncState> {
     }
     if (_deleting || _uid != uid) return const SyncReport(SyncOutcome.signedOut);
     final wasActive = state.active;
-    var next = state.copyWith(consent: consent, consentKnown: true);
+    var next = state.copyWith(consent: consent, consentKnown: true, kindsNoticeDue: _kindsDue(account));
     if (!consent.everyday && account.deleting) {
       // The account is being deleted (on this phone or another), or a deletion stopped half-way. Not "switched off
       // elsewhere": the bases stay, so when the account is gone this phone can still tell its synced copy and remove
@@ -575,7 +609,9 @@ class SyncController extends Notifier<SyncState> {
       jsonEncode({
         'deviceOn': state.deviceOn,
         'everyday': state.consent.everyday,
-        'health': state.consent.health,
+        // S5.5: the kinds, by name. The single 'health' flag of before S5 is read once (savedConsent) and not written.
+        'kinds': HealthKind.names(state.consent.kinds),
+        if (state.kindsNoticeDue) 'kindsNotice': 'due' else if (_kindsNoticeSeen) 'kindsNotice': 'seen',
         'lastSynced': ?state.lastSynced?.toIso8601String(),
         if (_startFromAccount) 'startFromAccount': true,
       }),
@@ -649,7 +685,7 @@ class SyncController extends Notifier<SyncState> {
     if (account == null) return null;
     try {
       final consent = await account.readConsent();
-      _set(state.copyWith(consent: consent, consentKnown: true));
+      _set(state.copyWith(consent: consent, consentKnown: true, kindsNoticeDue: _kindsDue(account)));
       return consent;
     } on Object {
       return null;
@@ -671,6 +707,7 @@ class SyncController extends Notifier<SyncState> {
     if (state.foreignData && !removeForeignData) return SyncActionResult.failed;
     await _afterRun();
     final wanted = SyncConsent(everyday: true, health: consent.health);
+    final before = state.consentKnown ? state.consent.kinds : const <HealthKind>{};
     if (start == null && !state.foreignData && engine.neverSynced && _storage!.records.keys.isNotEmpty) {
       final check = await engine.firstSyncDifferences(wanted);
       if (check.outcome != SyncOutcome.ok) return _outcomeFailure(check.outcome);
@@ -682,44 +719,53 @@ class SyncController extends Notifier<SyncState> {
       return _actionFailure(e);
     }
     if (state.foreignData) await this.removeForeignData();
-    // Switching health off here (the account had it on) also removes health data from the server.
-    final healthWithdrawn = state.consentKnown && state.consent.health && !wanted.health;
+    // Switching a kind off here (the account had it on) also removes that kind from the server.
+    final withdrawn = before.difference(wanted.kinds);
     _startFromAccount = start == FirstSyncChoice.account && engine.neverSynced;
     _set(state.copyWith(consent: wanted, consentKnown: true, deviceOn: true, clearNotice: true));
     engine.consent = wanted;
     await _save();
     // The account's records come first, before anything of this phone's is pushed (withdrawing health pushes too).
     if (_startFromAccount) await syncNow();
-    if (healthWithdrawn) _afterEngine(await engine.withdrawHealthConsent());
+    if (withdrawn.isNotEmpty) _afterEngine(await engine.withdrawHealthConsent(withdrawn));
     _scheduler?.start();
     await syncNow();
     return SyncActionResult.done;
   }
 
-  /// "Health answers" on or off (everyday stays on). Off removes health data from the server copy.
-  Future<SyncActionResult> setHealth(bool on) async {
+  /// The health kinds that sync, with everyday sync on (S5.5). Kinds switched off are removed from the account (their
+  /// records deleted, their fields stripped from the others); every device keeps its own. The account's consent is
+  /// written first, so other devices stop pushing those kinds before they are removed (the rules refuse them then).
+  Future<SyncActionResult> setHealthKinds(Set<HealthKind> kinds) async {
     final account = _account;
     final engine = _engine;
     if (account == null || engine == null || !state.active) return SyncActionResult.failed;
     await _afterRun();
-    final wanted = SyncConsent(everyday: true, health: on);
+    final wanted = SyncConsent(everyday: true, health: kinds);
+    final removed = state.consent.kinds.difference(kinds);
     try {
-      // The account first, so other devices stop pushing health data before it is removed.
       await account.writeConsent(wanted);
     } on Object catch (e) {
       return _actionFailure(e);
     }
-    _set(state.copyWith(consent: wanted));
+    // Looking at the kinds and choosing is what the migration notice asked for.
+    _kindsNoticeSeen = _kindsNoticeSeen || state.kindsNoticeDue;
+    _set(state.copyWith(consent: wanted, kindsNoticeDue: false));
     await _save();
-    if (on) {
+    if (removed.isEmpty) {
       engine.consent = wanted;
       await syncNow();
       return SyncActionResult.done;
     }
-    final report = await engine.withdrawHealthConsent();
+    engine.consent = SyncConsent(everyday: true, health: {...kinds, ...removed});
+    final report = await engine.withdrawHealthConsent(removed);
     _afterEngine(report);
     return report.outcome == SyncOutcome.ok ? SyncActionResult.done : _outcomeFailure(report.outcome);
   }
+
+  /// One health kind on or off ([setHealthKinds]).
+  Future<SyncActionResult> setHealthKind(HealthKind kind, bool on) =>
+      setHealthKinds({...state.consent.kinds.where((k) => k != kind), if (on) kind});
 
   /// Switches sync off for the account: the server copy is deleted, every device keeps its own.
   Future<SyncActionResult> turnOff() async {
@@ -895,6 +941,21 @@ class SyncController extends Notifier<SyncState> {
   void _report(Object e) => debugPrint('Nouri: sync could not start ($e)');
 
   void dismissNotice() => _set(state.copyWith(clearNotice: true));
+
+  /// The person saw the kinds after the migration notice (S5.2 "Check", or "Got it"): it does not show again on this
+  /// phone.
+  Future<void> dismissKindsNotice() async {
+    _kindsNoticeSeen = true;
+    _set(state.copyWith(kindsNoticeDue: false));
+    await _save();
+  }
+
+  /// The migration notice has been seen on this phone (stored with the sync state).
+  bool _kindsNoticeSeen = false;
+
+  /// Whether the notice is due after reading [account]'s consent: the account still holds only the single switch
+  /// (mapped to every kind), or it was already due, and this phone has not shown it yet.
+  bool _kindsDue(SyncAccount account) => !_kindsNoticeSeen && (state.kindsNoticeDue || account.healthFromSingleSwitch);
 
   SyncActionResult _actionFailure(Object e) {
     final offline =

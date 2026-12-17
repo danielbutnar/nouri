@@ -1,9 +1,14 @@
 /// The person's account document and the "delete my account everywhere" clean-up (phase 5 spec, "Firestore layout",
 /// "Consent" and "Account deletion").
 ///
-/// `users/{uid}` holds `{createdAt, syncConsentAt, healthSyncConsent, householdId?}` (firebase/firestore.rules
-/// allow-lists exactly these). Sync consent is the person's, not a device's: every device reads it before each sync,
-/// so the switches agree on every device (review of A2: devices whose health switches disagree push alternately).
+/// `users/{uid}` holds `{createdAt, syncConsentAt, healthSyncConsent, healthKinds, healthKindsAt, householdId?,
+/// deleting?}` (firebase/firestore.rules allow-lists exactly these). Sync consent is the person's, not a device's: every
+/// device reads it before each sync, so the switches agree on every device (review of A2: devices whose health
+/// switches disagree push alternately).
+///
+/// Health consent per kind (S5.5): `healthKinds` lists the kinds switched on; `healthSyncConsent` (the single switch of
+/// clients from before S5) is written `true` exactly when all four are on, so such a client syncs health only when the
+/// person agreed to every kind. [consentOfFields] reads both, so nobody shares more than before (D6).
 library;
 
 import 'firestore.dart';
@@ -32,6 +37,11 @@ abstract interface class SyncAccount {
   /// their bases, so that once the account is gone they can still remove its synced copy (review round 4).
   bool get deleting;
 
+  /// Whether the last [readConsent] found the health choice only in the single switch of a client from before S5
+  /// (`healthSyncConsent: true` with no current `healthKinds`), so every kind reads as on (S5.5 "Migration"). The app
+  /// then asks the person once to check the kinds.
+  bool get healthFromSingleSwitch;
+
   /// Stores [consent] for the account (creating the account document on first use). [SyncConsent.off] clears
   /// `syncConsentAt`; the caller removes the server copy of the records ([SyncEngine.withdrawConsent]).
   Future<void> writeConsent(SyncConsent consent);
@@ -47,6 +57,45 @@ abstract interface class SyncAccount {
   /// not be deleted then either.
   Future<void> deleteEverything({Future<void> Function()? beforeDelete});
 }
+
+/// The consent the fields of an account document say (S5.5 "Migration"; D6: nobody shares more than before):
+/// - no document, or `syncConsentAt` unset: [SyncConsent.off];
+/// - `healthKinds` stamped (`healthKindsAt`) at or after the latest switch-on (`syncConsentAt`): those kinds; but all
+///   four with `healthSyncConsent` false means a client from before S5 switched "Health answers" off since (new clients
+///   write it true exactly with all four): none (S5.9 R3);
+/// - otherwise (a document from before S5, or kinds from before sync was switched off and on again by such a client,
+///   which never showed them): the single switch, `healthSyncConsent` true as all four kinds, anything else as none.
+SyncConsent consentOfFields(Map<String, Object?>? fields) {
+  if (fields == null || fields['syncConsentAt'] == null) return SyncConsent.off;
+  final single = fields['healthSyncConsent'] == true;
+  if (_kindsCurrent(fields)) {
+    final kinds = HealthKind.parse(fields['healthKinds']);
+    if (kinds.length == HealthKind.all.length && !single) return const SyncConsent(everyday: true);
+    return SyncConsent(everyday: true, health: kinds);
+  }
+  return single ? SyncConsent.all : const SyncConsent(everyday: true);
+}
+
+/// Whether [fields] give every kind only through the single switch of a client from before S5 ([consentOfFields]'s
+/// last case with `healthSyncConsent` true).
+bool readsSingleSwitch(Map<String, Object?>? fields) =>
+    fields != null && fields['syncConsentAt'] != null && fields['healthSyncConsent'] == true && !_kindsCurrent(fields);
+
+/// `healthKinds` was written at or after sync was last switched on (`healthKindsAt` >= `syncConsentAt`). Kinds from
+/// before a switch-on made by a client from before S5 (which keeps `healthKinds` as it was and never showed them) do
+/// not count: that client asked only about the single switch (S5a; a tightening the design did not have).
+bool _kindsCurrent(Map<String, Object?> fields) {
+  final at = fields['healthKindsAt'];
+  final on = fields['syncConsentAt'];
+  return fields['healthKinds'] is List && at is DateTime && on is DateTime && !at.isBefore(on);
+}
+
+/// The consent fields a client from S5 on writes for [consent] (with `healthKindsAt` stamped by the server):
+/// `healthKinds` and `healthSyncConsent`, true exactly when every kind is on.
+Map<String, Object?> consentFields(SyncConsent consent) => {
+  'healthSyncConsent': consent.allHealth,
+  'healthKinds': HealthKind.names(consent.kinds),
+};
 
 /// [SyncAccount] over Firestore.
 class FirestoreSyncAccount implements SyncAccount {
@@ -71,16 +120,17 @@ class FirestoreSyncAccount implements SyncAccount {
   Future<SyncConsent> readConsent() async {
     final doc = await client.get(_user);
     deleting = doc?.fields['deleting'] == true;
+    healthFromSingleSwitch = readsSingleSwitch(doc?.fields);
     final at = doc?.fields['syncConsentAt'];
     consentEpoch = at is DateTime ? at.toUtc().toIso8601String() : at?.toString();
     return consentOf(doc);
   }
 
+  @override
+  bool healthFromSingleSwitch = false;
+
   /// The consent an account document says (exposed for tests).
-  static SyncConsent consentOf(FirestoreDocument? doc) {
-    if (doc == null || doc.fields['syncConsentAt'] == null) return SyncConsent.off;
-    return SyncConsent(everyday: true, health: doc.fields['healthSyncConsent'] == true);
-  }
+  static SyncConsent consentOf(FirestoreDocument? doc) => consentOfFields(doc?.fields);
 
   @override
   Future<void> writeConsent(SyncConsent consent) async {
@@ -92,19 +142,20 @@ class FirestoreSyncAccount implements SyncAccount {
     final on = consent.everyday;
     // Switching sync on ends an unfinished deletion's pause (the person chose to keep the account).
     final fields = <String, Object?>{
-      'healthSyncConsent': on && consent.health,
+      ...consentFields(consent),
       if (!on) 'syncConsentAt': null,
       if (on && existing?.fields['deleting'] == true) 'deleting': false,
     };
     // The consent time is the server's (REQUEST_TIME), never the device clock (0009); createdAt only on creation. It
     // is stamped only when sync goes from off to on (it is the epoch other devices compare, [consentEpoch]): changing
-    // the health switch while sync stays on keeps it.
+    // a health kind while sync stays on keeps it. `healthKindsAt` is stamped with every write of the kinds, so it is
+    // never before `syncConsentAt` while they hold ([consentOfFields]).
     final wasOn = existing?.fields['syncConsentAt'] != null;
     await client.commit([
       FirestoreWrite.merge(
         _user,
         fields,
-        serverTimestamps: [if (on && !wasOn) 'syncConsentAt', if (existing == null) 'createdAt'],
+        serverTimestamps: ['healthKindsAt', if (on && !wasOn) 'syncConsentAt', if (existing == null) 'createdAt'],
         precondition: Precondition.exists(existing != null),
       ),
     ]);
@@ -119,7 +170,7 @@ class FirestoreSyncAccount implements SyncAccount {
     // other devices this is the account going away, not sync switched off: they keep their bases, so they can remove
     // the synced copy once the account is gone (review round 4).
     final wasOn = user != null && user.fields['syncConsentAt'] != null;
-    final hadHealth = user?.fields['healthSyncConsent'] == true;
+    final had = consentOfFields(user?.fields);
     if (user != null) {
       await client.commit([
         FirestoreWrite.merge(_user, const {
@@ -138,11 +189,15 @@ class FirestoreSyncAccount implements SyncAccount {
       // `deleting` mark stays and every device shows the deletion as unfinished until it is tried again.
       if (user != null) {
         try {
+          // The kinds are written again with the new consent time, so they still count (S5.5: kinds stamped before
+          // the latest switch-on are not read).
           await client.commit([
             FirestoreWrite.merge(
               _user,
-              {'healthSyncConsent': wasOn && hadHealth, 'deleting': false},
-              serverTimestamps: [if (wasOn) 'syncConsentAt'],
+              {if (wasOn) ...consentFields(had), 'deleting': false},
+              serverTimestamps: [
+                if (wasOn) ...['syncConsentAt', 'healthKindsAt'],
+              ],
               precondition: const Precondition.exists(true),
             ),
           ]);
@@ -195,13 +250,15 @@ class FirestoreSyncAccount implements SyncAccount {
   }
 }
 
-/// An in-memory [SyncAccount] over a [MemorySyncRemote] (tests, the app's included).
+/// An in-memory [SyncAccount] over a [MemorySyncRemote] (tests, the app's included). The account document is kept as
+/// its fields ([doc]), read with the same [consentOfFields] as Firestore's, so a client from before S5 can be
+/// simulated ([writeSingleSwitch]).
 class MemorySyncAccount implements SyncAccount {
   @override
   final MemorySyncRemote records;
 
-  /// The account document; null when there is none.
-  SyncConsent? stored;
+  /// The account document's fields; null when there is none. Times are [DateTime]s from a test clock.
+  Map<String, Object?>? doc;
 
   /// Set by [deleteEverything].
   bool deleted = false;
@@ -212,25 +269,44 @@ class MemorySyncAccount implements SyncAccount {
   MemorySyncAccount([MemorySyncRemote? records]) : records = records ?? MemorySyncRemote() {
     // As the rules: records are written only while the account's sync is on (review round 2).
     this.records.writesAllowed ??= () => stored?.everyday ?? false;
-    // And health answers only while its "Health answers" switch is on (review round 3).
-    this.records.healthWritesAllowed ??= () => stored?.health ?? false;
+    // And health answers only of the kinds switched on (review round 3; S5.5).
+    this.records.healthKindsAllowed ??= () => stored?.kinds ?? const {};
   }
 
   void _check() {
     if (failWith != null) throw failWith!;
   }
 
-  /// How many times sync went from off to on (the stand-in for `syncConsentAt`).
-  int _epoch = 0;
+  int _clock = 0;
+
+  /// The server's request time of one write (strictly increasing).
+  DateTime _now() => DateTime.utc(2026, 12, 17).add(Duration(microseconds: ++_clock));
+
+  /// The consent the account document says; null when there is none.
+  SyncConsent? get stored => doc == null ? null : consentOfFields(doc);
+
+  /// Writes [consent] as a client from S5 on does (tests set the account up with it).
+  set stored(SyncConsent? consent) {
+    if (consent == null) {
+      doc = null;
+      return;
+    }
+    _writeConsent(consent);
+  }
 
   @override
   String? consentEpoch;
 
   @override
+  bool healthFromSingleSwitch = false;
+
+  @override
   Future<SyncConsent> readConsent() async {
     _check();
     deleting = deletingStored;
-    consentEpoch = (stored?.everyday ?? false) ? 'epoch-$_epoch' : null;
+    final at = doc?['syncConsentAt'];
+    consentEpoch = at is DateTime ? at.toIso8601String() : null;
+    healthFromSingleSwitch = readsSingleSwitch(doc);
     return stored ?? SyncConsent.off;
   }
 
@@ -239,9 +315,41 @@ class MemorySyncAccount implements SyncAccount {
     _check();
     // As over Firestore: off for an account with no document writes nothing (X1).
     if (!consent.everyday && stored == null) return;
-    if (consent.everyday && !(stored?.everyday ?? false)) _epoch++;
-    if (consent.everyday) deletingStored = false;
-    stored = SyncConsent(everyday: consent.everyday, health: consent.everyday && consent.health);
+    _writeConsent(consent);
+  }
+
+  void _writeConsent(SyncConsent consent) {
+    final now = _now();
+    final d = doc ??= {'createdAt': now};
+    final wasOn = d['syncConsentAt'] != null;
+    d.addAll({...consentFields(consent), 'healthKindsAt': now});
+    if (!consent.everyday) d['syncConsentAt'] = null;
+    if (consent.everyday && !wasOn) d['syncConsentAt'] = now;
+    if (consent.everyday) {
+      d.remove('deleting');
+      deletingStored = false;
+    }
+  }
+
+  /// What a client from before S5 writes: its two switches as `healthSyncConsent` and `syncConsentAt`, leaving
+  /// `healthKinds` as it is. Refused as the rules refuse it (S5.9 R3): `healthSyncConsent: true` over a current choice
+  /// of fewer than four kinds.
+  void writeSingleSwitch({required bool everyday, required bool health}) {
+    _check();
+    final now = _now();
+    final d = doc ??= {'createdAt': now};
+    final next = {
+      ...d,
+      'healthSyncConsent': everyday && health,
+      'syncConsentAt': everyday ? (d['syncConsentAt'] ?? now) : null,
+    };
+    if (next['healthSyncConsent'] == true &&
+        next['healthKinds'] != null &&
+        !readsSingleSwitch(next) &&
+        HealthKind.parse(next['healthKinds']).length < HealthKind.all.length) {
+      throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'partial kinds');
+    }
+    doc = next;
   }
 
   /// Set by [deleteEverything] when its `beforeDelete` ran (and before anything was deleted).
@@ -268,20 +376,20 @@ class MemorySyncAccount implements SyncAccount {
     }
     final before = stored;
     if (before != null) {
-      stored = SyncConsent.off;
+      doc!.addAll({'syncConsentAt': null, 'healthSyncConsent': false});
       deletingStored = true;
     }
     try {
       await midDelete?.call();
     } on Object {
       if (before != null) {
-        await writeConsent(before);
+        if (before.everyday) _writeConsent(before);
         deletingStored = false;
       }
       rethrow;
     }
     records.docs.clear();
-    stored = null;
+    doc = null;
     deletingStored = false;
     deleted = true;
   }

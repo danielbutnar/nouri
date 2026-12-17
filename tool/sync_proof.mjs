@@ -20,6 +20,9 @@
 // Mara's into Daniel's account (also after "Keep it on this phone only"),
 // and "Remove this phone's data" then sync brings Daniel's data in its place.
 //
+// S5a (health consent per kind): A switches the Body kind on with its one-kind confirm and off again; the server
+// holds body only while it is on, marked as sent, and both browsers keep their own answers.
+//
 // Final round (DC3; 0003 part 6): "Export my data" on A, after B added a glass of water that A has not pulled (A is
 // not brought to the front and does not press "Sync now"), downloads a file whose water record is the account's,
 // with B's glass: the export's own pull brought it. Then Google sign-in through the emulator build's test account
@@ -410,6 +413,8 @@ try {
   const user = await serverUser(uid);
   check(user?.syncConsentAt?.timestampValue && user?.healthSyncConsent?.booleanValue === false,
     'server: consent stored for the account (everyday on, health off), server time');
+  check((user?.healthKinds?.arrayValue?.values ?? []).length === 0 && user?.healthKindsAt?.timestampValue === user?.syncConsentAt?.timestampValue,
+    'server: no health kind on (S5a), the kinds stamped with the same server time as the consent');
   let records = await serverRecords(uid);
   check('profile' in records && 'settings' in records, `server: A's everyday records arrived (${Object.keys(records).join(', ')})`);
   const profile = JSON.parse(records.profile?.data?.stringValue ?? '{}');
@@ -492,6 +497,49 @@ try {
   await a.scroll(-3000);
   check(await a.waitFor('„Ce ați mâncat astăzi?”'), "A: B's form of address arrived");
   await a.shot('address-arrived');
+
+  // ---- S5a: health consent per kind. A switches Body on (a one-kind confirm), then off again: only that kind goes to
+  // the account and leaves it, and both browsers keep their own (docs/phases/phase-5-sync.md S5.5, S5.7). The
+  // screenshots have their own names, so the numbered ones of the other steps keep theirs. ----
+  const kindShot = (d, label) => d.page.screenshot({ path: path.join(outDir, `${d.name.toLowerCase()}-kinds-${label}.png`) });
+  await openAccount(a);
+  check(await a.waitFor('Health answers, kind by kind'), 'A: Me › Account lists the health kinds');
+  for (const kind of ['Body', 'Conditions, medicines and eating answers', 'Food, allergies and beliefs', 'Day notes and chat']) {
+    await a.expect(kind, `A: the kind "${kind}" has its own switch`);
+  }
+  await a.tap('Body', { exact: false });
+  check(await a.waitFor('Sync body too?'), 'A: switching Body on asks first, for that kind alone');
+  await a.expect('They are health data, so they sync only if you say yes here.');
+  await kindShot(a, 'confirm-body');
+  // The toast shows for 2.6 s (NouriDurations.toast): looked for right after the tap.
+  await a.tap('Sync it', { exact: true, wait: 200 });
+  check(await a.waitFor('Body syncs too now.', 8000), 'A: Body syncs');
+  let kindUser = await serverUser(uid);
+  check(JSON.stringify((kindUser?.healthKinds?.arrayValue?.values ?? []).map((v) => v.stringValue)) === '["body"]'
+    && kindUser?.healthSyncConsent?.booleanValue === false, 'server: the account has the kind body only, the single switch off');
+  let kindProfile = JSON.parse((await serverRecords(uid)).profile?.data?.stringValue ?? '{}');
+  const kindKeys = Object.keys(kindProfile);
+  check(kindProfile.heightCm === 180 && JSON.stringify(kindProfile['@healthSent']) === '["body"]' && kindKeys.at(-1) === '@healthSent'
+    && kindKeys.at(-2) === '@healthOmitted', `server: the profile carries body, marked as sent last (${kindKeys.slice(-3).join(', ')})`);
+  check(!('eatingScreen' in kindProfile) && !('conditions' in kindProfile) && !('fasting' in kindProfile),
+    'server: no field of a kind that is off (conditions, eating answers, fasting)');
+  await kindShot(a, 'body-on');
+  await b.page.bringToFront();
+  await openAccount(b);
+  await b.tap('Sync now…', { wait: 3000 });
+  check(await b.waitFor('Synced at'), 'B: synced with the account\'s kinds');
+  await a.page.bringToFront();
+  await a.page.waitForTimeout(500);
+  await a.tap('Body', { exact: false, wait: 200 });
+  check(await a.waitFor('Body no longer syncs. Deleted from your account, kept on your devices.', 8000), 'A: Body off says it is deleted from the account, kept on the devices');
+  kindUser = await serverUser(uid);
+  check((kindUser?.healthKinds?.arrayValue?.values ?? []).length === 0, 'server: no kind left on the account');
+  kindProfile = JSON.parse((await serverRecords(uid)).profile?.data?.stringValue ?? '{}');
+  check(!('heightCm' in kindProfile) && !('weightKg' in kindProfile) && kindProfile['@healthOmitted'] === true && !('@healthSent' in kindProfile),
+    'server: body deleted from the account copy (plain marker)');
+  check((await storedData(a.page, 'nouri.profile'))?.heightCm === 180, 'A: keeps its height');
+  check((await storedData(b.page, 'nouri.profile'))?.heightCm === 180, 'B: keeps its height');
+  await kindShot(a, 'body-off');
 
   // ---- F2: a shared phone (C). Mara syncs her own account there, signs out keeping her data; Daniel signs in ----
   const mara = 'mara.sync@example.org';

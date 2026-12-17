@@ -23,9 +23,9 @@ class MemorySyncRemote implements SyncRemote {
   /// it while the account's sync is off (review round 2). [MemorySyncAccount] sets it from its consent.
   bool Function()? writesAllowed;
 
-  /// When set and it answers false, a commit with a health write ([writeNeedsHealthConsent]) is refused as the rules
-  /// refuse it while the account's "Health answers" switch is off (review round 3). [MemorySyncAccount] sets it.
-  bool Function()? healthWritesAllowed;
+  /// When set, a commit with a write that needs a health kind this answers without ([healthKindsNeeded]) is refused
+  /// as the rules refuse it (review round 3; S5.5). [MemorySyncAccount] sets it from the account's kinds.
+  Set<HealthKind> Function()? healthKindsAllowed;
 
   int _clock = 0;
 
@@ -73,9 +73,11 @@ class MemorySyncRemote implements SyncRemote {
     if (writes.any((w) => !w.remove) && !(writesAllowed?.call() ?? true)) {
       throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'sync is off');
     }
-    if (!(healthWritesAllowed?.call() ?? true) &&
-        writes.any((w) => !w.remove && writeNeedsHealthConsent(w.key, w.data, deleted: w.deleted))) {
-      throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'health sync is off');
+    if (healthKindsAllowed?.call() case final allowed?
+        when writes.any(
+          (w) => !w.remove && !allowed.containsAll(healthKindsNeeded(w.key, w.data, deleted: w.deleted)),
+        )) {
+      throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'health kind is off');
     }
     for (final w in writes) {
       final current = docs[w.key];
