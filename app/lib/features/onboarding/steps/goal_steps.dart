@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../reminders/reminders_screen.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -29,7 +30,15 @@ class _GoalsStepState extends ConsumerState<GoalsStep> {
   late final Set<Why> _whys = {...ref.read(profileProvider).whys};
 
   void _save() {
-    ref.read(profileProvider.notifier).save(ref.read(profileProvider).copyWith(goals: {..._goals}, whys: {..._whys}));
+    final profile = ref.read(profileProvider);
+    // A weight-loss goal chosen before it was withheld stays stored, so it
+    // can come back once the binge-eating screen allows it (0003 part 4.1;
+    // review of prepass BC-1). Every reader filters goals through
+    // SafetyGates.allowedGoals, so nothing offers or claims it meanwhile.
+    final withheld = profile.goals.contains(Goal.loseWeight) && !ref.read(gatesProvider).weightLossAllowed;
+    ref
+        .read(profileProvider.notifier)
+        .save(profile.copyWith(goals: {..._goals, if (withheld) Goal.loseWeight}, whys: {..._whys}));
     continueFrom(context, ref, SetupStep.goals, editing: widget.editing);
   }
 
@@ -220,7 +229,8 @@ class RemindersStep extends ConsumerWidget {
       editing: editing,
       title: 'How many reminders a day?',
       why:
-          'one reminder helps most people log a meal soon after; more is your choice, never Nouri\'s. Safety '
+          'one reminder makes opening the app in the next hour more likely (Bell 2023, a behaviour-change app, '
+          'not a food one); it did not keep people using it longer. More is your choice, never Nouri\'s. Safety '
           'messages are separate and always come.',
       onContinue: () => continueFrom(context, ref, SetupStep.reminders, editing: editing),
       children: [
@@ -244,12 +254,15 @@ class RemindersStep extends ConsumerWidget {
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
         ],
-        const SizedBox(height: NouriSpace.x16),
-        const NouriNote(
-          text:
-              'Nouri cannot send reminders yet: that needs a small server that is not built. Your choice is kept '
-              'for when it is.',
-        ),
+        // With "No reminders" there is nothing to deliver, so no note.
+        if (chosen > 0) ...[
+          const SizedBox(height: NouriSpace.x16),
+          // How reminders really arrive on this device, as on the Reminders
+          // page (reminder_copy.dart deliveryNote; audit prepass BC-4). A
+          // true description of delivery, so no behaviour evidence is needed
+          // for it; the count above follows 0012 "Reminders".
+          const ReminderDeliveryNote(),
+        ],
       ],
     );
   }

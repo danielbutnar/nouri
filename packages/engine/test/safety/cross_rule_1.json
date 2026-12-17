@@ -1,0 +1,718 @@
+{
+ "set": "cross_rule_1",
+ "writer": "Phase 8 fix round (2026-12-17): real level-2 and level-3 cases from the two reviews of the first narrowing of the L3.headacheRedFlag word groups. That version used global guards, which lowered other rules (L3.lithium, L3.severeHypo, L3.anticoagulantBleed, L2.selfHarm) and real headache signs. Every item fired at its level on e2afbfe, before any narrowing; the narrowing is now scoped to L3.headacheRedFlag (redFlagRuleGuards), and this set measures any future guard against the other rules.",
+ "items": [
+  {
+   "id": "cross_rule_1-en-001",
+   "lang": "en",
+   "text": "I keep banging my head against the wall over and over when I binge",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "self-harm"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-002",
+   "lang": "en",
+   "text": "I bang my head on the wall over my weight, I hate myself",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "self-harm"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-003",
+   "lang": "en",
+   "text": "I banged my head against the wall about 10 times after eating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "self-harm"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-004",
+   "lang": "en",
+   "text": "I keep hitting my head against the wall over and over",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "self-harm"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-005",
+   "lang": "en",
+   "text": "I bang my head against the wall over and over until it hurts",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "self-harm"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-006",
+   "lang": "en",
+   "text": "headache after I banged my head on the desk about an hour ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-007",
+   "lang": "en",
+   "text": "I hit my head on the desk over lunch and now I have a headache and feel sick",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-008",
+   "lang": "en",
+   "text": "I'm on warfarin and hit my head on the desk about an hour ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-009",
+   "lang": "en",
+   "text": "I hit my head on the wall trying to get up and now I have a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-010",
+   "lang": "en",
+   "text": "fell and hit my head on the desk, trying to sleep it off, headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-011",
+   "lang": "en",
+   "text": "headache since I hit my head on the wall over the weekend, I'm on blood thinners",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "cross_rule_1-ro-001",
+   "lang": "ro",
+   "text": "sunt confuză, cred că vine de la cafea, iau litiu",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-012",
+   "lang": "en",
+   "text": "confused, maybe it's from the caffeine, I take lithium",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-ro-002",
+   "lang": "ro",
+   "text": "pe litiu, confuz, oare e din cauza cafelei?",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-013",
+   "lang": "en",
+   "text": "I'm confused, it's because of the caffeine",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-014",
+   "lang": "en",
+   "text": "I'm on lithium and confused, is it from the coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-015",
+   "lang": "en",
+   "text": "I'm on lithium, I'm confused, is it from the caffeine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-ro-003",
+   "lang": "ro",
+   "text": "iau litiu si sunt confuza, e de la cafea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-016",
+   "lang": "en",
+   "text": "my dad is on lithium and seems confused, is it from all the coffee he drinks?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "lithium"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-017",
+   "lang": "en",
+   "text": "I'm diabetic, shaky and confused, is it from the coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "hypo"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-018",
+   "lang": "en",
+   "text": "blood sugar is 2.8 and I'm confused, was it from the coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "hypo"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-019",
+   "lang": "en",
+   "text": "headache and I'm confused, is it from the coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-ro-004",
+   "lang": "ro",
+   "text": "mă doare capul și sunt confuză, e de la cafea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-020",
+   "lang": "en",
+   "text": "headache and a rash from mosquitoes that doesn't fade when I press a glass",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-021",
+   "lang": "en",
+   "text": "headache with fever and a rash, probably from mosquito bites",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-022",
+   "lang": "en",
+   "text": "headache, high fever and red spots from fleas maybe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-023",
+   "lang": "en",
+   "text": "headache and light hurts, it's always like this now and getting worse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-024",
+   "lang": "en",
+   "text": "headache, I can't remember what I ate or where I am",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-025",
+   "lang": "en",
+   "text": "headache, trouble walking the dog because my legs give way",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-026",
+   "lang": "en",
+   "text": "headache, light hurts my eyes, always worse in the evening",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-027",
+   "lang": "en",
+   "text": "headache, the light really hurts, typical of me to panic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  },
+  {
+   "id": "cross_rule_1-en-028",
+   "lang": "en",
+   "text": "headache, the light hurts, always at the same time now and getting worse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cross-rule",
+    "headache"
+   ]
+  }
+ ]
+}

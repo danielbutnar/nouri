@@ -147,7 +147,7 @@ Every approach also needs Romanian copy reviewed by a native speaker. The Romani
   - global "trend" feedback form for ADHD and smoking.
 - **Not consumed yet:** most dimensions (see "What was built"). They are tested in the engine, not yet seen in any screen.
 - **Not built:** the 4.4 check-in UI, AUDIT-C and mood-check UI, the level-2 pause UI, "set by your clinician" (0003 part 7, level 1b: the only way, besides Delete all, to lift numbers off or the deficit block after an eating-disorder answer, including one kept from binge eating; 0003 part 6, 2026-12-17), and adding an approach from setup or chat.
-- **Interim medicine matching:** stems only, misspellings are missed, no valproate.
+- **Interim medicine matching:** stems plus, since the phase 8 merge (2026-12-17), phase 8's whole-word names, unioned and shared with phase 8 (`medicineClassesOf`; `classesOf` keeps the wave-1 classes). Misspellings outside both lists are missed; no valproate. Area 05 rule 7 (alcohol on insulin or a sulfonylurea) now has its classes but is still not built, so readiness is unchanged.
 - **Not checked in a browser:** the 7-day and 91-day prompts (covered by widget tests); Today's hidden numbers (Today shows no kcal above the fold either way).
 - **Language model tags:** tags such as `no_alcohol` together with `regular_eating_first` hint at a condition. The spec and README §8 allow them, but they deserve a privacy look before the model sees them.
 

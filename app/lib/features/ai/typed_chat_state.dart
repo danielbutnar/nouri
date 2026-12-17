@@ -29,6 +29,7 @@ import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/safety_state.dart';
+import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
@@ -258,10 +259,16 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
 
   /// What the app knows for the red-flag rules: medicines, conditions,
   /// pregnancy and age (only what the person chose to tell, 0003 part 6).
+  /// The caffeine goal's one-tap medicine answer adds the medicines a "yes"
+  /// stands for, and breastfeeding counts as after birth, as in the
+  /// headache check-in (both only add context; 0003 parts 2.1 and 2.4).
   RedFlagContext _context() {
     final profile = ref.read(profileProvider);
     return RedFlagContext(
-      meds: {for (final m in profile.medicines) m.toLowerCase()},
+      meds: {
+        for (final m in profile.medicines) m.toLowerCase(),
+        ...redFlagMedsForAnswer(ref.read(cutDownProvider).medicineAnswer),
+      },
       conditions: {
         for (final c in profile.conditions)
           switch (c) {
@@ -272,7 +279,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
             _ => c.name,
           },
       },
-      pregnant: profile.pregnancy == Pregnancy.pregnant,
+      pregnant: profile.pregnancy == Pregnancy.pregnant || pregnantOrPostpartum(profile),
       age: ref.read(gatesProvider).age,
     );
   }
