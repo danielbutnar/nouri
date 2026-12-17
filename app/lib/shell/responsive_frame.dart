@@ -140,6 +140,7 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
   void initState() {
     super.initState();
     widget.router.routerDelegate.addListener(_onNavigated);
+    FocusManager.instance.addListener(_onFocusChanged);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _firstFrameDone = true);
     });
@@ -157,6 +158,7 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
   @override
   void dispose() {
     widget.router.routerDelegate.removeListener(_onNavigated);
+    FocusManager.instance.removeListener(_onFocusChanged);
     _navigationFocus.dispose();
     super.dispose();
   }
@@ -186,33 +188,77 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
 
   /// Tab order on a tablet and a desktop follows the reading order (WCAG
   /// 2.4.3): the navigation on the left (Add, then the four tabs), then
-  /// the page, then round again. A page that has just opened has focus on
-  /// its route, not on a control, and Flutter would start Tab inside the
-  /// page; so the first Tab from there goes to the navigation's first
-  /// control instead, as a web page starts at its top. Shift+Tab from there
-  /// still goes to the page's last control, the end of the same loop.
-  /// Ignored while a sheet or a dialog is open over the page (focus on a
-  /// popup or on a page that is not the top route): Tab stays with it.
+  /// the page, then round again.
+  /// - A page that has just opened has focus on its route, not on a
+  ///   control, and Flutter would start Tab inside the page; so the first
+  ///   Tab from there goes to the navigation's first control instead, as a
+  ///   web page starts at its top. Not when the person just chose that page
+  ///   in the navigation: then Tab goes on into the page they chose.
+  /// - Shift+Tab from there still goes to the page's last control, the end
+  ///   of the same loop.
+  /// - A sheet or dialog keeps Tab in a closed loop (WCAG 2.4.3; the page's
+  ///   routes let Tab leave for the navigation, see [_letTabLeaveThePage],
+  ///   and a popup would inherit that). With one open, or with focus on a
+  ///   page under one (a sheet opened by its address), Tab never jumps to
+  ///   the navigation behind it.
   ///
   /// No "Skip to content" control (WCAG 2.4.1): the navigation is five
   /// stops, Shift+Tab reaches the page's end at once, and screen readers
   /// get the navigation as a labelled group and each page's title as a
   /// heading. A skip control would need its own route-aware focus logic
   /// for a gain of four key presses; revisit if the navigation grows.
-  KeyEventResult _startTabInTheNavigation(FocusNode _, KeyEvent event) {
+  KeyEventResult _onTab(FocusNode _, KeyEvent event) {
     if (event is KeyUpEvent || event.logicalKey != LogicalKeyboardKey.tab) return KeyEventResult.ignored;
     final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isShiftPressed || keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
-      return KeyEventResult.ignored;
-    }
+    if (keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) return KeyEventResult.ignored;
     final primary = FocusManager.instance.primaryFocus;
-    if (primary is! FocusScopeNode) return KeyEventResult.ignored;
-    final route = primary.context == null ? null : ModalRoute.of(primary.context!);
-    if (route != null && (route is PopupRoute || !route.isCurrent)) return KeyEventResult.ignored;
+    final context = primary?.context;
+    if (primary == null || context == null) return KeyEventResult.ignored;
+    final routes = _routesAround(context);
+    for (final route in routes) {
+      if (route is PopupRoute) {
+        // The popup's own scope: the outermost focus scope still in it.
+        FocusScopeNode? scope;
+        for (final node in [primary, ...primary.ancestors]) {
+          final at = node.context;
+          if (node is FocusScopeNode && at != null && ModalRoute.of(at) == route) scope = node;
+        }
+        scope?.traversalEdgeBehavior = TraversalEdgeBehavior.closedLoop;
+        return KeyEventResult.ignored;
+      }
+    }
+    if (keyboard.isShiftPressed || primary is! FocusScopeNode || _choseInNavigation) return KeyEventResult.ignored;
+    // A page under a sheet or another page is not where Tab starts.
+    if (routes.any((route) => !route.isCurrent)) return KeyEventResult.ignored;
     final first = _navigationFocus.traversalDescendants.firstOrNull;
     if (first == null) return KeyEventResult.ignored;
     first.requestFocus();
     return KeyEventResult.handled;
+  }
+
+  /// The routes [context] is in, innermost first: its own, then the one
+  /// holding its navigator (a tab's page sits in its branch's navigator,
+  /// inside the shell's page in the root navigator, where sheets open).
+  static List<ModalRoute<Object?>> _routesAround(BuildContext context) {
+    final routes = <ModalRoute<Object?>>[];
+    BuildContext? at = context;
+    while (at != null && at.mounted) {
+      final route = ModalRoute.of(at);
+      if (route == null || routes.contains(route)) break;
+      routes.add(route);
+      at = route.navigator?.context;
+    }
+    return routes;
+  }
+
+  /// Whether the last control focused was in the navigation (so a page
+  /// opened from there was chosen by keyboard).
+  bool _choseInNavigation = false;
+
+  void _onFocusChanged() {
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary == null || primary is FocusScopeNode) return;
+    _choseInNavigation = primary.ancestors.contains(_navigationFocus);
   }
 
   @override
@@ -254,7 +300,7 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
-      onKeyEvent: navigation ? _startTabInTheNavigation : null,
+      onKeyEvent: navigation ? _onTab : null,
       child: ColoredBox(
         color: NouriColors.paper,
         child: Row(
