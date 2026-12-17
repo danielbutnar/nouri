@@ -1,0 +1,8 @@
+# Keeps the pinned GitHub Actions (full commit SHAs, version in a comment)
+# up to date: Dependabot proposes each new release as a pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
