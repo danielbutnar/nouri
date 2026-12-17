@@ -10,4 +10,4 @@
 # (salt_floor). It is made from wheat bran, so it carries the wheat food-list id and gluten is declared.
 foods:
   - {id: bors, names: [bors, bors de putina, bors natural, bors de tarate, borș, fermented bran sour, bors (fermented bran)], ro: borș, en: borș (fermented bran sour), ciqual: 18066, taxon: wheat-flour, shop: bors, density: 1.0, stand_in: ["bors", "borscht", "kvass", "fermented bran", "bran drink"], salt_floor: true}
-names: {rice: [orez cu bob rotund]}
+names: {rice: [orez cu bob rotund], green-pepper: [ardei grasi verzi]}

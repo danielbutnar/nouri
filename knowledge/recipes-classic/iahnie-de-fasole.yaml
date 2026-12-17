@@ -1,21 +1,25 @@
 # Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
 id: iahnie-de-fasole
 name: {ro: "Iahnie de fasole", en: "Romanian white bean stew (iahnie)"}
-subtitle: {ro: "Fasole boabe fiartă moale, legată cu ceapă călită, boia și pastă de roșii; de post", en: "Dried beans boiled soft, then bound with softened onion, paprika and tomato paste; fine for fast days"}
+subtitle: {ro: "Fasole boabe fiartă moale, apoi înăbușită cu ceapă călită și pastă de roșii; merge și în post", en: "Dried beans boiled soft, then stewed down with softened onion and tomato paste; fine for fast days"}
 source:
   name: "Classic recipe, Nouri's version"
   url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#iahnie-de-fasole"
   licence: LicenseRef-nouri-own
-  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
   changed: true
   changes:
-    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
-    - "The meatless fast-day version is kept (3 of 5 versions); the smoked pork shank or sausages of the other two are left out, because their curing salt cannot be counted and would leave the salt a serving unknown."
-    - "Oil set at 60 ml for 400 g of dried beans (15 ml a serving), inside the versions' range (about 40 to 160 ml for that much beans)."
-    - "Salt stated as 6 g for the pot (1.5 g a serving) instead of 'to taste', and added only once the beans are soft."
-    - "Flour or starch thickening (2 of 5 versions), red pepper or pepper paste (2 of 5) and the finishing tarragon vinegar (1 of 5) are left out; the sauce thickens by cooking down."
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions read in full; amounts in grams; no source text copied."
+    - "The meatless fast-day version is kept (3 of 6 versions); the smoked pork shank or sausages of the other three are left out, because their curing salt cannot be counted and would leave the salt a serving unknown."
+    - "Oil set at 60 ml for 400 g of dried beans (15 ml a serving), inside the versions' range (about 20 to 160 ml for that much beans)."
+    - "Salt stated as 6 g for the pot (1.5 g a serving), inside the versions that give an amount (about 2.5 to 10 g for that much beans), and added only once the beans are soft."
+    - "Flour thickening is left out even though 3 of 6 versions use it, the three best-rated among them: the sauce thickens by cooking down with the soft beans, as in the three versions without flour, and the dish stays gluten-free."
+    - "Red pepper (4 of 6 versions, as a fresh pepper or pepper paste) is an optional line of 100 g softened with the onion, so the plainer onion-and-tomato pot of the other two stays possible."
+    - "Paprika (2 of 6 versions) kept at 2 tsp, the lower end of the two versions that use it; the finishing tarragon vinegar (1 of 6) and sugar (2 of 6) are left out."
+    - "Carrot is grated and cooked into the sauce, as 2 of 6 versions do; in 2 others it only flavours the bean water and is thrown away. Kept for its sweetness against the tomato."
+    - "Leftovers: cooled and in the fridge within 2 hours, eaten within 3 days and reheated until boiling (a safety step the versions do not give)."
     - "Safety step stated: the soaked beans boil hard for 10 minutes first and then cook until completely soft (raw or undercooked dried beans carry lectins)."
-quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, a fast-day and 1 December staple; the versions read are Radu Anton Roman's (Bucate, vinuri și obiceiuri românești), an English-language Romanian recipe rated 4.9 from 21 votes (and 5 from 7 on its second site), and three versions from national and regional newspaper food sections (no rating shown). The pages were read through search-engine summaries only."}
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, a fast-day and 1 December staple; the six versions read in full are Radu Anton Roman's (Bucate, vinuri și obiceiuri românești), Sanda Marin's Carte de bucate (no. 437), e-Retete rated 4.76 from 141 votes, Laura Laurențiu's fast-day version rated 4.8 from 84 reviews, an English-language Romanian recipe rated 4.9 from 14 reviews (5 from 7 votes on its second site) and Gina Bradea's on pofta-buna.com (no rating shown). Two newspaper versions could only be seen through search summaries and are not counted."}
 servings: 4
 minutes: 150
 level: slowCook
@@ -30,8 +34,9 @@ ingredients:
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 60, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 250, measure: {value: 250, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 100, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 100, unit: g}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: true}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
-  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia dulce", en: "sweet paprika"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 4.5, measure: {value: 2, unit: tsp}, name: {ro: "boia dulce", en: "sweet paprika"}, optional: false}
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 60, measure: {value: 60, unit: g}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
   - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 1.5, measure: {value: 1, unit: tsp}, name: {ro: "cimbru uscat", en: "dried thyme"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
@@ -41,14 +46,14 @@ steps:
   - ro: "Cu o seară înainte, alege fasolea de pietricele și boabe stricate, clătește-o și pune-o la înmuiat în multă apă rece, peste noapte (8-12 ore)."
     en: "The evening before, pick out any small stones and broken beans, rinse the beans and leave them to soak overnight in plenty of cold water (8-12 hours)."
     timer_min: 0
-  - ro: "Scurge fasolea, pune-o într-o oală cu apă rece cât s-o acopere bine și adu la fiert. Las-o să clocotească puternic 10 minute, apoi aruncă apa."
-    en: "Drain the beans, put them in a pot with enough cold water to cover them well and bring to the boil. Let them boil hard for 10 minutes, then pour the water away."
+  - ro: "Scurge fasolea, pune-o în oală, acoper-o cu apă rece cu un lat de palmă și dă-i un clocot. Las-o să clocotească puternic 10 minute, apoi aruncă apa."
+    en: "Drain the beans, put them in the pot, cover them with cold water by a hand's width and bring to the boil. Let them boil hard for 10 minutes, then pour the water away."
     timer_min: 10
   - ro: "Pune peste fasole apă proaspătă, cam două degete deasupra, și foile de dafin. Fierbe la foc mic, cu capacul pus pe jumătate, până când boabele sunt moi de tot și se strivesc ușor între degete. Adaugă apă fierbinte dacă scade sub nivelul fasolei."
     en: "Cover the beans with fresh water, about two fingers above them, and add the bay leaves. Simmer on low heat with the lid half on until the beans are completely soft and squash easily between your fingers. Add hot water if it drops below the beans."
     timer_min: 75
-  - ro: "Între timp toacă ceapa mărunt, rade morcovul și pisează usturoiul. Încălzește uleiul într-o tigaie la foc mediu-mic și călește ceapa cu morcovul până se înmoaie, fără să se rumenească."
-    en: "Meanwhile chop the onion finely, grate the carrot and crush the garlic. Warm the oil in a frying pan on medium-low heat and soften the onion and carrot without letting them brown."
+  - ro: "Între timp toacă ceapa mărunt, rade morcovul, taie ardeiul cubulețe dacă îl folosești și pisează usturoiul. Încălzește uleiul într-o tigaie la foc mediu-mic și călește ceapa cu morcovul (și ardeiul) până se înmoaie, fără să se rumenească."
+    en: "Meanwhile chop the onion finely, grate the carrot, dice the pepper if you use it and crush the garlic. Warm the oil in a frying pan on medium-low heat and soften the onion and carrot (and the pepper) without letting them brown."
     timer_min: 10
   - ro: "Trage tigaia de pe foc, amestecă usturoiul și boiaua, apoi pasta de tomate cu un polonic din zeama fasolei, până se face un sos neted."
     en: "Take the pan off the heat and stir in the garlic and paprika, then the tomato paste with a ladle of the bean water, until the sauce is smooth."
@@ -59,7 +64,7 @@ steps:
   - ro: "Fierbe la foc mic, fără capac, amestecând din când în când, până când sosul se îngroașă și se prinde de boabe; nu trebuie să arate ca o ciorbă."
     en: "Simmer uncovered on low heat, stirring now and then, until the sauce thickens and clings to the beans; it should not look like soup."
     timer_min: 20
-  - ro: "Stinge focul, presară pătrunjelul tocat dacă îl folosești și lasă iahnia acoperită 10 minute. Servește caldă. Ce rămâne ține 3 zile la frigider."
-    en: "Turn off the heat, scatter over the chopped parsley if you use it and leave the stew covered for 10 minutes. Serve warm. Leftovers keep 3 days in the fridge."
+  - ro: "Stinge focul, presară pătrunjelul tocat dacă îl folosești și lasă iahnia acoperită 10 minute. Servește caldă. Ce rămâne, odată răcit, pune-l la frigider în cel mult 2 ore, într-un vas acoperit; ține 3 zile. Reîncălzește-l până dă în clocot."
+    en: "Turn off the heat, scatter over the chopped parsley if you use it and leave the stew covered for 10 minutes. Serve warm. Once cooled, put leftovers in the fridge within 2 hours, in a covered dish; they keep 3 days. Reheat until boiling."
     timer_min: 10
 romania: {available: true, note: "Dried white beans, onions, carrots, paprika and tomato paste are in every Romanian shop all year; for a quicker pot, canned white beans can stand in, drained and added at the sauce step."}

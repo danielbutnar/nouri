@@ -10,13 +10,13 @@ source:
   changed: true
   changes:
     - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
-    - "Made as the oil-and-onion version all five give; the mayonnaise variant (raw egg yolk) is left out for food safety."
-    - "Oil set at 90 ml for 1.2 kg of aubergines (75 ml a kilo), inside the range of the versions whose amounts are clearest (Cup of Yum about 35 ml a kilo, Radu Anton Roman about a glass a kilo); the cookbook version uses about three times more."
-    - "Salt stated as 4 g for the bowl (about 0.7 g a serving) instead of 'to taste'."
-    - "A tablespoon of acid, as in Radu Anton Roman's version, but as lemon juice instead of his cider vinegar, to keep the spread pale; the Evenimentul Zilei version is also reported to use lemon juice, not confirmed from its page."
-    - "Roasted in the oven, as the Where Is My Spoon version does; a grill or gas flame (the chef's version uses a grill) gives a smokier taste and is given as an alternative."
-    - "Kept in the fridge and eaten within 3 days (a safety step; no version gives a time)."
-quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, made every late summer and autumn and on fast days; the versions read are Radu Anton Roman's (Bucate, vinuri și obiceiuri românești, 1998), chef Florin Dumitrescu's (republished by several national outlets), Evenimentul Zilei's (a national paper), Where Is My Spoon (a long-running Romanian-family food site) and Cup of Yum (rated 4.8 from 120 reviews)."}
+    - "Made as the plain oil-and-onion spread; the mayonnaise and raw-egg-yolk variants (Where Is My Spoon, Laura Laurențiu) are left out for food safety, and the peppers and tomatoes Gustos serves alongside are left out."
+    - "Oil set at 120 ml for 1.2 kg of aubergines (100 ml a kilo): the bottom of the Romanian range (Laura Laurențiu 100-200 ml a kilo, Gustos about 133, Sanda Marin about 165), kept low on purpose for fat and energy; the English versions use less (Where Is My Spoon about 50-65, Cup of Yum about 30-37)."
+    - "Salt stated as 4 g for the bowl (about 0.7 g a serving): less than Gustos (20 g for 1.5 kg) and close to Cup of Yum (half a teaspoon); the others say only 'salt'."
+    - "A tablespoon of lemon juice stirred into the flesh before the oil, as Laura Laurențiu does, rather than the spoon of vinegar of Sanda Marin and Gustos, to keep the spread pale."
+    - "Roasted in a 200 °C oven (the sources that bake use 180-190 °C for about 45 min) because it is easier and less smoky; the embers, flame, hotplate or grill that Sanda Marin, Laura Laurențiu and Gustos prefer are given as the smokier alternative, with times."
+    - "Kept in the fridge and eaten within 3 days, a safety step stricter than Cup of Yum's week."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, made every late summer and autumn and on fast days; the five versions read in full are Sanda Marin's classic cookbook (Carte de bucate, recipe 42), Laura Laurențiu's fast-day version (rated 4.9 from 225), Gustos.ro (a large Romanian recipe site), Where Is My Spoon (rated 4.5 from 12) and Cup of Yum (rated 4.8 from 80)."}
 servings: 6
 minutes: 105
 level: easy
@@ -26,20 +26,20 @@ pregnancy_safe: true
 equipment: [oven, sieve]
 ingredients:
   - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 1200, measure: {value: 1.2, unit: kg}, name: {ro: "vinete", en: "aubergines"}, optional: false}
-  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 83, measure: {value: 90, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 110, measure: {value: 120, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 100, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
 steps:
-  - ro: "Încălzește cuptorul la 220 °C. Spală vinetele, șterge-le, înțeapă-le de câteva ori cu furculița și pune-le întregi pe o tavă cu hârtie de copt."
-    en: "Heat the oven to 220 °C. Wash and dry the aubergines, prick each a few times with a fork and lay them whole on a tray lined with baking paper."
+  - ro: "Încălzește cuptorul la 200 °C. Spală vinetele, șterge-le, înțeapă-le de câteva ori cu furculița și pune-le întregi pe o tavă cu hârtie de copt."
+    en: "Heat the oven to 200 °C. Wash and dry the aubergines, prick each a few times with a fork and lay them whole on a tray lined with baking paper."
     timer_min: 0
-  - ro: "Coace-le, întorcându-le o dată la jumătate, până coaja se încrețește și se arde pe alocuri, iar miezul e moale de tot când apeși. Pe grătar sau direct pe flacăra aragazului merge mai repede și au gust mai afumat: întoarce-le des."
-    en: "Roast them, turning once halfway, until the skin wrinkles and blackens in places and the flesh is completely soft when pressed. On a grill or straight over a gas flame they are quicker and taste smokier: turn them often."
+  - ro: "Coace-le, întorcându-le o dată la jumătate, până coaja se încrețește și se arde pe alocuri, iar miezul e moale de tot când apeși. Cuptorul face cel mai puțin fum. Pentru gust afumat, coace-le direct pe flacăra aragazului (15-25 de minute) sau pe grătar ori plită (20-40 de minute), întorcându-le des."
+    en: "Roast them, turning once halfway, until the skin wrinkles and blackens in places and the flesh is completely soft when pressed. The oven gives the least smoke. For a smoky taste, cook them straight over a gas flame (15-25 minutes) or on a grill or hotplate (20-40 minutes), turning them often."
     timer_min: 50
-  - ro: "Cât sunt încă fierbinți, taie codița și scoate miezul cu o lingură, fără bucăți de coajă arsă. Pune miezul într-o sită peste un castron și lasă-l să se scurgă; zeama amară nu se folosește."
-    en: "While they are still hot, cut off the stalks and scoop out the flesh with a spoon, leaving no burnt skin. Put the flesh in a sieve over a bowl and let it drain; the bitter juice is thrown away."
+  - ro: "Imediat ce le scoți, taie codița și scoate miezul cu o lingură, fără bucăți de coajă arsă. Pune miezul într-o sită peste un castron și lasă-l să se scurgă; zeama amară nu se folosește."
+    en: "As soon as they come off the heat, cut off the stalks and scoop out the flesh with a spoon, leaving no burnt skin. Put the flesh in a sieve over a bowl and let it drain; the bitter juice is thrown away."
     timer_min: 30
   - ro: "Toacă mărunt miezul scurs pe un tocător, cu un cuțit de lemn sau de inox, până devine o pastă, apoi pune-l într-un castron și stropește-l cu zeama de lămâie."
     en: "Chop the drained flesh finely on a board, with a wooden or steel knife, until it turns into a paste, then put it in a bowl and sprinkle on the lemon juice."

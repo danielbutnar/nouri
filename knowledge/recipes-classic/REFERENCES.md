@@ -3,142 +3,176 @@
 ## ardei-umpluti
 
 Ardei umpluți cu carne și orez (Romanian stuffed peppers with meat and rice). Versions read for proportions and
-method only. The recipe pages could not be opened directly from the build session (their hosts were blocked by its
-network); each was read through search-engine summaries of the page, so the amounts below are those summaries, not
-page text. Earlier drafts listed a Sanda Marin version (via Lady's Blog) and a Laura Adamache post; neither could be
-confirmed by an independent search, so both were replaced by versions that could.
+method only. Six pages were read in full on 2026-12-17 and carry the consensus; two more (versions 7 and 8) could
+not be opened from the build session and were read only through search-engine summaries, so they are listed as
+supporting versions and are not counted in the consensus below.
 
-1. **Ardei umpluți ca la bunica**, Evenimentul Zilei (evz.ro), national daily newspaper.
-   https://evz.ro/ardei-umpluti-ca-la-bunica-reteta-pentru-cea-mai-iubita-mancare-a-verii.html
-   Taste evidence: recipe page of a large national newspaper; no rating shown. Read 2026-12-17.
+1. **Ardei umpluți (no. 206)**, Sanda Marin, *Carte de bucate* (PDF p. 67).
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
+   Taste evidence: the standard Romanian home cookbook, in print since 1936. Read in full 2026-12-17.
 2. **Ardei umpluți cu carne tocată și orez, rețeta bunicii**, Laura Laurențiu (lauralaurentiu.ro).
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ardei-umpluti.html
-   Taste evidence: well-known Romanian food blogger; no rating seen. Two search summaries disagree on her amounts
-   (one, of her video description: 20 small peppers, 750 g mince, 75 g rice; another, via alba24.ro: 10–12 peppers,
-   700 g, about 50 g rice); both are within the range below and neither changes the consensus. Read 2026-12-17.
-3. **Ardei umpluți țărănești**, Bună Ziua Iași (bzi.ro), regional daily newspaper, 2024.
-   https://www.bzi.ro/ardei-umpluti-taranesti-secrete-culinare-din-reteta-bunicii-4913493
-   Taste evidence: recipe page of a large regional newspaper; no rating shown. Read 2026-12-17.
-4. **Romanian Stuffed Peppers (Ardei Umpluti)**, Jo Cooks (jocooks.com).
+   Taste evidence: rated 4.9 from 573 votes on lauralaurentiu.ro (posted 22.07.2012); well-known Romanian food
+   blogger. Read in full 2026-12-17.
+3. **Ardei umpluți**, e-retete.ro.
+   https://www.e-retete.ro/retete/ardei-umpluti
+   Taste evidence: rated 4.91 from 90 votes on a large Romanian recipe site (7 servings). Read in full 2026-12-17.
+4. **Ardei umpluți cu carne tocată și orez**, Gina Bradea (pofta-buna.com), 17 March 2020.
+   https://pofta-buna.com/ardei-umpluti-carne-tocata-orez/
+   Taste evidence: a well-known Romanian TV cook; 5.0 from 3 reviews on the page. Read in full 2026-12-17.
+5. **Romanian Stuffed Peppers (Ardei Umpluti)**, Jo Cooks (jocooks.com).
    https://www.jocooks.com/recipes/stuffed-peppers-ardei-umpluti/
-   Taste evidence: rated 4.7 from 80 votes on jocooks.com (read 2026-12-17); large English recipe site by a
-   Romanian-born cook.
-5. **Romanian Stuffed Peppers**, The Bossy Kitchen (thebossykitchen.com).
+   Taste evidence: rated 4.7 from 80 votes on jocooks.com; large English recipe site by a Romanian-born cook.
+   Read in full 2026-12-17.
+6. **Ardei umpluți țărănești**, Bună Ziua Iași (bzi.ro), regional daily newspaper, 9 February 2024.
+   https://www.bzi.ro/ardei-umpluti-taranesti-secrete-culinare-din-reteta-bunicii-4913493
+   Taste evidence: recipe page of a large regional newspaper; no rating shown. Read in full 2026-12-17.
+7. **Ardei umpluți ca la bunica**, Evenimentul Zilei (evz.ro), national daily newspaper.
+   https://evz.ro/ardei-umpluti-ca-la-bunica-reteta-pentru-cea-mai-iubita-mancare-a-verii.html
+   Taste evidence: recipe page of a national newspaper; no rating shown. Search summary only (page could not be
+   opened), 2026-12-17.
+8. **Romanian Stuffed Peppers**, The Bossy Kitchen (thebossykitchen.com).
    https://www.thebossykitchen.com/stuffed-peppers-ardei-umpluti/
-   Taste evidence: English blog by a Romanian cook; supporting version, rating count not seen. Read 2026-12-17.
+   Taste evidence: English blog by a Romanian cook; no rating seen. Search summary only (page could not be opened),
+   2026-12-17.
 
-### Consensus (for 10 peppers, 5 servings)
+### Consensus of the six full reads (for 10 peppers, 5 servings)
 
-| Ingredient | Range across versions (scaled to about 750 g meat) | Nouri |
+| Ingredient | Range across versions 1–6 | Nouri |
 |---|---|---|
-| Sweet peppers | 8–12 medium (one: 20 small of 70–80 g) | 10 medium, about 1 kg |
-| Minced meat | 450–750 g; pork and beef (3), pork alone (1), any mince (1) | 500 g pork + 250 g beef |
-| Rice, raw | 50–150 g per 500–750 g meat; Romanian versions mostly 50–80 g per 700–750 g | 80 g, rinsed |
-| Onion | 1–3 (one: 200 g) | 150 g |
-| Fat for the onion | oil, 1–2 tbsp | 1 tbsp oil |
-| Herbs | dill in all 5; parsley in 4; thyme in 3; bay in 2 | 20 g dill, 10 g parsley, 1 g thyme, 2 bay leaves |
-| Tomato | passata about 480 g, paste 45–120 g, or tomato bulion | 500 g passata + 30 g paste |
-| Water | about 240–480 ml | 500 ml |
-| Sour cream | in the sauce (1) or on the plate (3) | 150 g, on the plate |
-| Egg / flour | egg in 2; flour in 1 | none |
-| Salt | to taste, or about 3–9 g | 6 g |
+| Sweet peppers | 8–15 medium; 10–12 in four | 10 medium, about 1 kg |
+| Minced meat | 500 g–1 kg (most 650–750 g); pork and beef in 4 (one says pork or the mix), pork alone 1, lean meat 1 | 500 g pork + 250 g beef |
+| Rice, raw, scaled to 750 g meat | about 40–350 g (Sanda Marin about 40, Laura Laurențiu about 55, Jo Cooks about 105, Gina Bradea 75–190, BZI and e-retete more) | 80 g, rinsed |
+| Onion | 1–3 onions, 150–600 g; softened or fried in 3 (Sanda Marin, e-retete, BZI), raw in 3 | 150 g, softened in oil |
+| Fat for the onion | oil 2–3 tbsp, or lard (Sanda Marin) | 1 tbsp oil |
+| Herbs | dill in 6; parsley in 5; thyme used in 1 (Gina Bradea) and listed in 2 more; bay in 1 (Laura Laurențiu) | 20 g dill, 10 g parsley, 1 g thyme, 2 bay leaves |
+| Tomato in the filling | in 4 (paste or passata, bulion or tomatoes in juice) | 30 g paste |
+| Tomato for the sauce | passata about 480 g, bulion 1 tbsp–1 cup, or tomato juice | 500 g passata |
+| Liquid level | halfway (Jo Cooks), a little over half (e-retete), three quarters (Gina Bradea), covered (Laura Laurențiu, BZI) | at least halfway, topped up with hot water |
+| Egg | 1 egg in 4; optional and left out by Laura Laurențiu; soaked bread in Sanda Marin | none |
+| Flour | roux or flour sauce in 3 (Laura Laurențiu, e-retete, Sanda Marin) | none; the sauce is reduced |
+| Sour cream | brought to the table in all 6; Jo Cooks also whisks some into the sauce | 150 g, on the plate |
+| Salt | about 6–20 g where stated; to taste in 2 | 6 g |
 
-Method points most versions share: the onion is softened before it goes into the filling; the rice goes in raw and
-the peppers are only part-filled because it swells; the peppers stand packed close together; the tomato liquid nearly
-covers them; they cook slowly for about an hour; sour cream comes with them.
+Method points most versions share: the rice goes in raw and the peppers are only part-filled because it swells; the
+peppers stand upright, packed close together; they cook slowly for about an hour or more until soft; sour cream comes
+with them. Hob or oven: the hob in Laura Laurențiu, e-retete and BZI, oven or hob in Gina Bradea, the oven in Jo
+Cooks (190 °C, with slow-cooker and pressure-cooker routes too) and in Sanda Marin (peppers fried first).
 
-Where Nouri departs, and why: salt given as 6 g instead of to taste; a 71 °C check for the filling (0003); a
-leftovers step (cool within 2 hours, fridge, 3 days, reheat to boiling: cooked rice and minced meat, 0003); no egg or
-flour (each in a minority of versions); the oven (versions 1 and 5), slow cooker (4) and Instant Pot (5) routes are
-left out; Nouri keeps the covered pot on the hob, as version 4 gives it.
+Where Nouri departs, and why: salt given as 6 g; a 71 °C check for the filling (0003); a leftovers step (cool within
+2 hours, fridge, 3 days, reheat to boiling: cooked rice and minced meat, 0003); no egg (four of six add one) and no
+flour roux (three of six use flour), the sauce reduced uncovered instead; rice at the low end of the range for a
+meat-forward filling; the liquid level stated; the oven, slow-cooker and pressure-cooker routes are left out. Nouri
+keeps the covered pot on the hob, as Laura Laurențiu, e-retete and BZI do (Gina Bradea gives oven or hob); Jo Cooks
+bakes at 190 °C and also gives slow-cooker and pressure-cooker routes.
 ## bors-de-legume
 
-Borș de legume (ciorbă de legume acrită cu borș): the versions read, 2026-12-17. The recipe pages could not be opened
-from Nouri's build session (their hosts are outside its network allowlist), so the ingredient amounts and method points
-below were taken from search-engine summaries of each page; star ratings were not visible in them. This evidence is
-thin: one version (Sezamo) shows no amounts, two (Mihai Gătește, GuideBG) have no taste evidence beyond who published
-them, and none has a readable rating. The dish itself (roots, potatoes, kapia, green beans and tomato, soured with borș
-boiled on its own, lovage at the end, oil only) matches all five. To do when the hosts can be reached: add a strongly
-established version with readable amounts (Sanda Marin's Carte de bucate, or a rated version on a big Romanian site)
-in place of GuideBG, and re-check the borș amount against it.
+Borș de legume (ciorbă de legume acrită cu borș): the versions read, 2026-12-17. All six below were read in full
+(ingredient list and method), except JamilaCuisine, whose method is only in its video, so only its ingredient list was
+read. Four earlier versions known only from search-engine summaries (Sezamo, Mihai Gătește, Food.com, GuideBG; their
+hosts were blocked) are no longer used. Amounts are per pot; Nouri's pot is 8 servings, about 4 litres of soup.
 
-1. **Monastery vegetable soup (ciorbă de legume de post)**, Sezamo:
-   https://www.sezamo.ro/en-RO/chef/3543-monastery-vegetable-soup-rich-and-comforting. Taste evidence: one of the
-   largest Romanian recipe and grocery sites; its fast-day version of the dish. Read 2026-12-17.
-2. **Ciorbă oltenească de legume** (in a set of monastery-style fast-day soups), BZI:
-   https://www.bzi.ro/ciorbe-de-post-manastiresti-retete-simple-si-gustoase-de-sec-4389986. Taste evidence: the food
-   section of a long-running Romanian regional daily (Iași), the one version in the set with stated amounts. Read
+1. **Ciorbă de legume, rețetă de post simplă și rapidă**, Laura Laurențiu:
+   https://www.lauralaurentiu.ro/retete-culinare/supe-ciorbe/ciorba-de-legume-reteta-de-post-simpla.html. Taste
+   evidence: rated 4.9 from 210 votes; one of the most-read Romanian recipe sites. 6 servings. Read in full 2026-12-17.
+2. **Ciorbă de legume**, e-Retete (Ioana Cocian): https://www.e-retete.ro/retete/ciorba-de-legume. Taste evidence:
+   rated 4.93 from 60 ratings, 32 comments; published 22 Apr 2013 on a big Romanian recipe site. Read in full
    2026-12-17.
-3. **Ciorba magică a mamei mele**, Mihai Gătește: https://mihaigateste.substack.com/p/5669013_ciorba-magica-44. Taste
-   evidence: a Romanian home cook's family recipe, published in his cooking newsletter. Read 2026-12-17.
-4. **Littlemafia's Romanian Sour Soup (Ciorba)**, Food.com #353183:
-   https://www.food.com/recipe/littlemafias-romanian-sour-soup-ciorba-353183. Taste evidence: a big English-language
-   recipe site; 6 reviews, star rating not visible. Read 2026-12-17.
-5. **Romanian vegetable soup with borș**, GuideBG: https://www.guidebg.com/?p=42286. Taste evidence: an
-   English-language version that names borș (fermented wheat bran) as the souring. Read 2026-12-17.
+3. **Ciorbă de legume (rețetă video)**, JamilaCuisine (Geanina Staicu-Avram):
+   https://jamilacuisine.ro/ciorba-de-legume-reteta-video/. Taste evidence: rated 4.8 from 5 votes; its video has
+   about 2.2 million views; published 3 Feb 2014. 8 servings. Ingredient list read in full 2026-12-17 (method only in
+   the video, not used).
+4. **Borș de legume**, Gustos: https://www.gustos.ro/retete-culinare/bors-de-legume.html. Taste evidence: no rating
+   shown; on one of the oldest Romanian recipe sites since 18 Mar 2005, under the dish's own name. Not a fast-day
+   version as written (egg-yolk and sour-cream finish, butter as an alternative). Read in full 2026-12-17.
+5. **Ciorbă de fasole verde (no. 119)**, with **Ciorbă țărănească (no. 107)** for its vegetable set and borș-to-water
+   ratio, Sanda Marin, *Carte de bucate*. Taste evidence: the standard Romanian home cookbook, in print since 1936. The
+   book has no recipe named borș de legume; no. 119 is its meatless borș-soured vegetable ciorbă (nos. 120 and 122
+   reuse its amounts). No servings stated. Read in full 2026-12-17.
+6. **Ciorbă de post cu legume** (in a set of monastery fast-day soups), BZI:
+   https://www.bzi.ro/ciorbe-de-post-manastiresti-retete-simple-si-gustoase-de-sec-4389986. Taste evidence: no rating;
+   the food section of a long-running Romanian regional daily (Iași), published 28 Feb 2022. Read in full 2026-12-17.
 
-### Consensus (amounts scaled to 8 servings, about 4 litres of soup)
+### Consensus (from the six versions read in full)
 
-| Ingredient | Versions that use it | Range across versions | Nouri |
+| Ingredient | Versions that use it | Range across versions | Nouri (8 servings) |
 |---|---|---|---|
-| Onion | 3 of 5 | 1 piece | 150 g |
-| Carrot | 4 of 5 | 1-2 pieces | 150 g |
-| Parsnip | 3 of 5 | 1 small | 100 g |
-| Celeriac (or celery stalks) | 5 of 5 | 1 small root, or 2 stalks | 150 g celeriac |
-| Pepper, red/kapia (green in one) | 5 of 5 | 1-2 | 1 red, 150 g |
-| Potato | 4 of 5 | 1-4 pieces | 450 g |
-| Green beans | 2 of 5 | 100 g to half a cup | 150 g |
-| Tomato (fresh, juice or paste) | 4 of 5 | 1 tbsp paste, 200 g juice, or 2 fresh | 250 g fresh |
-| Oil for softening the vegetables | 2 of 5 (optional in a third) | a little | 2 tbsp (28 g) |
-| Borș | 4 of 5 (stock in one) | 200-300 ml, a cup, "to taste" | 500 ml, boiled separately |
-| Lovage | 3 of 5 | a handful | 1 bunch (40 g) |
-| Parsley | 2 of 5 | a handful | half a bunch (25 g) |
-| Salt, pepper | 5 of 5 | not stated | 8 g salt, 1 g pepper |
-| Courgette, leek | 2 of 5 each (a late, optional addition in one of them) | 1 courgette, 1 leek | left out |
-| Thyme, vermicelli | 1 of 5 each | | left out |
+| Onion | 6 of 6 | 1-2 pieces, or 120 g | 150 g |
+| Carrot | 6 of 6 | 1-2 pieces, or 75-120 g | 150 g |
+| Bell pepper (red in most; green too in one) | 6 of 6 | 1-2, or 75-200 g | 1 red, 150 g |
+| Tomato (fresh, canned or in juice) | 6 of 6 | 150-200 g, 1 can, or 3-4 fresh | 250 g fresh |
+| Potato | 5 of 6 (not in no. 119) | 210-400 g, or 2-4 large | 450 g |
+| Green beans (yellow wax beans in BZI) | 5 of 6 | 100-150 g, "a little", 500 g in no. 119 | 150 g |
+| Oil | 5 of 6 | 2-5 tbsp, or 100 ml | 2 tbsp (28 g) |
+| Parsnip | 4 of 6 | 1 root, or 50 g | 70 g |
+| Courgette | 4 of 6 | half to 1 small, or 200 g | 150 g |
+| Parsley root | 3 of 6 | 1 root, or 50 g | 50 g |
+| Celeriac | 3 of 6 (and no. 107) | 40-60 g, or a quarter root | 90 g |
+| Water | 5 of 6 state it | 1.7 l (6 servings) to 5 l | 2.5 l |
+| Borș | 5 of 6 (optional in one; lemon in e-Retete) | 150 ml in 1.7 l; 400 ml; 1 l in 2 l or 5 l | 500 ml in 2.5 l, boiled separately |
+| Lovage | 3 of 6 by name (Sanda Marin's greens in no. 107) | 1 tbsp to half a bunch | 1 bunch (40 g) |
+| Parsley leaves | 3 of 6 by name, plus Sanda Marin's greens | half to 1 bunch | half a bunch (25 g) |
+| Salt | 5 of 6 by name (BZI says only "seasonings") | a pinch plus 1 tsp (Laura), 5 tsp (e-Retete), else to taste | 8 g |
+| Black pepper | 2 of 6 | to taste | 1 g |
+| Cauliflower, cabbage, peas | 2 of 6 each | small amounts | left out |
+| Leek, thyme | 1 of 6 each | 1 leek; a sprig, optional | left out |
+| Egg yolk and sour cream finish | 3 of 6 (optional in 2) | 2 eggs or yolks, 2 tbsp to 200 ml | left out |
 
-Method points they share: the roots (and in two versions the onion) are softened in a little oil or go straight into
-water; the potatoes and the softer vegetables go in later; the borș is added only when the vegetables are cooked, and
-two versions bring it to the boil on its own first so the soup stays clear; the soup is boiled once more and taken off
-the heat; lovage (and parsley) go in at the very end. All five are meatless or can be (two offer vegetable or chicken stock), and fit the fast (oil allowed) with water or
-vegetable stock.
+Method points they share: the onion and roots are softened in oil first (Laura Laurențiu, e-Retete, Gustos) or go
+straight into water (Sanda Marin, BZI); potatoes, courgette and beans go in later; tomatoes go in near the end; the
+borș is brought to the boil on its own and, in Sanda Marin and Gustos, strained, then added when the vegetables are
+done, with one last boil; lovage and parsley go in at the end, and two versions let the soup rest covered before
+serving.
 
 ### Where Nouri departs, and why
 
-- Borș 500 ml for a 4-litre pot: the versions use 200-300 ml for smaller pots and say more to taste; bottled borș is
-  milder than home-made, so Nouri takes a little more and says to boil extra separately if a sourer soup is wanted.
-- Salt is a stated 8 g (about 1 g a serving); no version gives an amount. Bought borș is often salted and that salt is
-  not counted, so the soup is a side in Nouri, not a main meal.
-- Fresh tomatoes, where the versions split between fresh, juice and paste.
-- Courgette and leek (2 versions each, one of them as an optional late addition) are left out to keep the classic
-  root-vegetable base; thyme and vermicelli (one version each) are left out too.
+- Borș 500 ml in 2.5 l of water (1 to 5), the BZI and Gustos ratio: milder than Sanda Marin's 1 to 2, stronger than
+  Laura Laurențiu's optional 150 ml in 1.7 l. A sourer soup gets more borș, boiled separately.
+- Salt is a stated 8 g (about 1 g a serving): Laura Laurențiu scaled to 8 servings comes to about 8 g before tasting,
+  e-Retete to 25-30 g. Bought borș is salted and that salt is not counted, so the soup is a side in Nouri, not a main
+  meal.
+- Celeriac 90 g and parsnip 70 g: near the middle of the versions, scaled to the pot.
+- Fresh tomatoes, where the versions split between fresh and canned.
+- Cauliflower, cabbage and peas (2 of 6 each), leek and thyme (1 of 6 each) are left out to keep the common base.
+- The egg and sour cream finish is left out: it breaks the fast, and Nouri does not use lightly cooked egg (0003).
 - Leftovers: into the fridge within 2 hours, in smaller covered containers, eaten within 3 days and reheated to the
-  boil; the soup can be frozen. A big pot of soup that cools slowly is the usual risk with leftover soup, and the
-  versions do not cover storage.
+  boil; the soup can be frozen. A big pot that cools slowly is the usual risk with leftover soup, and the versions do
+  not cover storage.
 ## ciorba-de-perisoare
 
 Ciorbă de perișoare (Romanian sour meatball soup). Versions read on 2026-12-17 for proportions and method only.
-The recipe pages could not be opened directly from the build session (their hosts were blocked by its network);
-each was read through search-engine summaries of the page.
 
 1. **Ciorbă de perișoare** (recipe 116), Sanda Marin, *Carte de bucate* (first published 1936; reprinted in many
-   editions). Cited as the book; no online copy is linked. Only the book's own amounts are counted here.
-   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17.
+   editions). Online copy (PDF):
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
+   Taste evidence: the standard Romanian cookbook since 1936. Read in full on 2026-12-17.
 2. **Ciorbă de perișoare cu smântână**, Gina Bradea (Rețete cu Gina Bradea):
    https://pofta-buna.com/ciorba-de-perisoare-cu-smantana/
-   Taste evidence: well-known Romanian TV cook; amounts given to the gram for 10-12 servings. Read 2026-12-17.
-3. **Ciorbă de perișoare**, LaLena.ro, recipe 56 (video recipe): https://www.lalena.ro/reteta/56/Ciorba-de-perisoare/
-   Taste evidence: long-running Romanian recipe site; no rating visible in the summary. Read 2026-12-17.
+   Taste evidence: well-known Romanian TV cook; no rating on the page; amounts given to the gram for 10-12 servings.
+   Read in full on 2026-12-17.
+3. **Ciorbă de perișoare**, LaLena.ro (Elena Butuc), recipe 56: https://www.lalena.ro/reteta/56/Ciorba-de-perisoare/
+   Taste evidence: rated 5 from 28 votes; published 26 Nov 2008; 4 l, 6-7 servings. Read in full on 2026-12-17.
 4. **Romanian Meatball Soup: Ciorbă de Perișoare**, Chef's Pencil: https://www.chefspencil.com/ciorba-de-perisoare-recipe/
-   Taste evidence: English-language food site; rated 4.92 from 50 votes. Read 2026-12-17.
+   Taste evidence: English-language food site; rated 4.92 from 50 votes; 8 servings. Read in full on 2026-12-17.
 5. **Romanian Meatball Soup (Ciorbă de Perisoare)**, Cristina's Kitchen: https://cristinaskitchen.com/romanianmeatballsoup/
-   Taste evidence: English blog by a Romanian-born cook; rated 5 from 5 votes (a small sample). Read 2026-12-17.
+   Taste evidence: English blog by a Romanian-born cook; rated 5 from 5 votes (a small sample); 6 servings.
+   Read in full on 2026-12-17.
 
-Also read, not counted: a TV retelling credited to Sanda Marin (Chefi la cuțite on a1.ro, retold on Delicatese.net)
-whose amounts and method differ from the book (cooked rice, egg whites, kohlrabi, paprika, a yolk liaison with
-200 g sour cream, lemon juice, vinegar or borș):
-https://a1.ro/chefi-la-cutite/retete/sanda-marin-iti-spune-ce-trebuie-sai-faci-ca-sa-iti-iasa-delicioasa-acesta-este-secretul-pentru-cea-mai-buna-ciorba-de-perisoare-id628301.html
-and https://www.delicatese.net/descopera-secretul-unei-ciorbe-de-perisoare/
+Also read, not counted in the table:
+- **Ciorbă de perișoare**, e-retete.ro: https://www.e-retete.ro/retete/ciorba-de-perisoare
+  Rated 4.87 from 569 votes; 15 servings (pork ribs or bones in the broth; lemon, citric acid or borș). Read in full on
+  2026-12-17.
+- **Ciorbă de perișoare (rețetă video)**, Jamila Cuisine: https://jamilacuisine.ro/ciorba-de-perisoare-reteta-video/
+  Rated 4.19 from 1063 ratings; 8 servings (beef bones in the broth; 0.5 l borș; lovage). Ingredients only, the method
+  is in a video. Read 2026-12-17.
+- **Ciorbă de perișoare**, gustos.ro: https://www.gustos.ro/retete-culinare/ciorba-de-perisoare.html
+  Unrated; no servings given (0.75 l borș for 500 g meat; potatoes; egg and sour cream liaison). Read in full on
+  2026-12-17.
+- A TV retelling credited to Sanda Marin (Chefi la cuțite on a1.ro, retold on Delicatese.net) whose amounts and method
+  differ from the book (cooked rice, egg whites, kohlrabi, paprika, a yolk liaison with 200 g sour cream, lemon juice,
+  vinegar or borș):
+  https://a1.ro/chefi-la-cutite/retete/sanda-marin-iti-spune-ce-trebuie-sai-faci-ca-sa-iti-iasa-delicioasa-acesta-este-secretul-pentru-cea-mai-buna-ciorba-de-perisoare-id628301.html
+  and https://www.delicatese.net/descopera-secretul-unei-ciorbe-de-perisoare/
 
 Dish facts (sour soup with meatballs; soured with borș, lemon or sauerkraut juice; lovage and sour cream):
 https://en.wikipedia.org/wiki/Ciorb%C4%83_de_peri%C8%99oare
@@ -148,491 +182,572 @@ https://en.wikipedia.org/wiki/Ciorb%C4%83_de_peri%C8%99oare
 | Ingredient | Range across versions (scaled to 6 servings) | Nouri |
 |---|---|---|
 | Minced meat | 300-500 g; pork, beef, or pork and beef half and half | 300 g pork + 200 g beef |
-| Binder in the meatballs | whole egg in 4 (v1, v3, v4, v5); whites in v2; bread in v1; semolina or cornmeal in v2 and v4 | 1 egg |
-| Rice | raw in the meatballs in v1 (2 tbsp) and v5 (half a cup); cooked in the meatballs in v3; in the broth in v2 (or potatoes); none in v4 (semolina) | 50 g raw short-grain rice in the meatballs |
+| Binder in the meatballs | whole egg in v1, v3, v4, v5; whites in v2; bread in v1; cornmeal or semolina in v2, semolina in v4 | 1 egg |
+| Rice | in the meatballs in three: raw in v1 (2 tbsp) and v5 (half a cup), cooked in v3; in the broth in v2 (or potatoes); none in v4 (semolina) | 50 g raw short-grain rice in the meatballs |
 | Onion | 1-2 for the broth plus a little in the meatballs | 200 g (50 g of it in the meatballs) |
-| Carrot | 2-3 | 200 g |
+| Carrot | 1-3 | 200 g |
 | Parsnip or parsley root | 1 | 100 g parsnip |
 | Celeriac | a quarter to 1 small | 100 g |
-| Bell pepper | 1 in three (red in v4) | 150 g red |
-| Tomatoes | 2-3 fresh (v1, v4) | 300 g |
-| Water | 2-3 l (v1 2 l, v4 3 l; v3 uses bone broth) | 2.5 l |
-| Sour | borș 0.5-1 l where an amount is given (v1 1 l to 2 l water, v3 0.5 l); v2 borș or sauerkraut juice, no amount; v5 lemon juice, vinegar or citric acid; v4 not stated | 500 ml borș, up to 250 ml more to taste (750 ml bought) |
-| Oil | none stated (boiled vegetables) to 2 tbsp (v4, sautéed) | 1 tbsp |
-| Herbs | parsley and/or dill in the meatballs or at the end; lovage at the end in v4 and v5 (2 tbsp in v5) | 10 g dill, 30 g parsley, 40 g lovage |
-| Sour cream | 2 tbsp with 1 yolk (v1); 300 g with 2 yolks (v2); at the table (v5) | 120 g at the table, optional |
-| Salt | to taste, or 1 tsp for the meatballs (v4) | 6 g |
+| Bell pepper | 1 in v2, v3, v4 (red in v4) | 150 g red |
+| Tomatoes | 2-3 fresh (v1, v4); canned in v3; paste in v5 | 300 g |
+| Broth | v1 water with the meat bone; v3 bone broth from 500 g meaty bones (or 2-3 l water); v2 water, bone broth advised; v4 and v5 water only (3 l; v5 adds a bouillon cube) | 2.5 l water, no bones |
+| Sour | borș in v1 (1 l to 2 l water) and v3 (0.5 l); v2 lemon juice (borș or vinegar as alternatives, no amount); v4 2-3 tbsp tarragon in vinegar; v5 citric acid or lemon juice | 500 ml borș, up to 250 ml more to taste (750 ml bought) |
+| Oil | none in v1 and v2 (boiled vegetables); 1/2 tbsp (v5) to 2 tbsp (v4); 50 ml in v3 | 1 tbsp |
+| Dried thyme or savory (cimbru) | 1 tsp in v2 and v3; 2 tbsp plus 1/2 tsp in v5 | left out |
+| Herbs | parsley the common finishing herb (all five); dill in v2 and v5; tarragon in v2 and v4; lovage in v5 (2 tbsp) and offered as an option in v2 | 10 g dill, 30 g parsley, 40 g lovage |
+| Sour cream | 2 tbsp with 1 yolk (v1); 300 g with 2 yolks (v2); 2 tbsp with 2 yolks (v4); 3-4 tbsp at the end or on the side (v5) | 120 g at the table, optional |
+| Salt | to taste (v1, v4 broth); 1 tsp for the meatballs (v2, v4); 1 heaped tbsp for the broth (v2); 1.5 tsp plus a bouillon cube (v5); salt and pepper "2 tbsp" to taste (v3) | 6 g |
 
-Method points most versions share: the soup vegetables cook first (grated, and in v4 first softened in oil); the meat
-is mixed with egg, onion, herbs and, in most, rice, and rolled into small balls with wet hands; the balls go into the
-simmering broth and cook gently until done; the sour goes in near the end with a short boil; green herbs go in at the
-end; sour cream is served with it.
+Method points most versions share: the soup vegetables cook first (grated or diced, and in v3, v4 and v5 first softened
+in oil); the meat is mixed with egg, onion, herbs and, in most, rice, and rolled into small balls with wet hands; the
+balls go into the simmering broth and cook gently until done; the sour goes in near the end with a short boil; green
+herbs go in at the end; sour cream is served with it.
 
-Where Nouri departs, and why: salt given as 6 g instead of to taste; no egg-yolk liaison (v1 and v2), because Nouri
-gives no lightly cooked egg (0003); sour cream offered at the table instead; a 71 °C check for the meatballs; raw rice
-in the meatballs as in v1 and v5, so the bread (v1), semolina or cornmeal (v2, v4), cooked rice (v3) and rice or
-potatoes in the broth (v2) are left out; lemon juice, vinegar or citric acid (v5) is replaced by borș, which three of the
-five use (v1, v2, v3) and the brief asks for; borș set at 500 ml plus up to 250 ml to taste, inside the
+Where Nouri departs, and why: salt given as 6 g instead of to taste; no egg-yolk liaison (v1, v2 and v4 use one),
+because Nouri gives no lightly cooked egg (0003); sour cream offered at the table instead; a 71 °C check for the
+meatballs; raw rice in the meatballs as in v1 and v5, so the bread (v1), cornmeal or semolina (v2, v4), cooked rice (v3)
+and rice or potatoes in the broth (v2) are left out; a water broth with no bones, as in v4 and v5, for a lighter and
+quicker soup (v1 and v3 boil bones, v2 advises bone broth); dried thyme or savory left out, the fresh herbs carry the
+flavour; borș as the sour: two of the five use it (v1, v3) and v2 gives it as an alternative, among the extras Jamila
+(0.5 l) and gustos (0.75 l) use it, and the brief asks for it as the classic Romanian sour; so the lemon juice (v2, v5),
+citric acid (v5) and tarragon in vinegar (v4) are left out; borș set at 500 ml plus up to 250 ml to taste, inside the
 0.5-1 l range; leftovers cooled fast in shallow containers. Tagged a side because the borș's own salt cannot be counted.
 ## ciulama-de-pui
 
-Ciulama de pui cu ciuperci (chicken and mushroom ciulama). Versions read on 2026-12-17 for proportions and method only.
-The recipe pages could not be opened directly from the build session (their hosts were blocked by its network);
-each was read through search-engine summaries of the page and, where noted, a shared copy of it.
+Ciulama de pui cu ciuperci (chicken and mushroom ciulama). Six versions by five authors were read in full on
+2026-12-17, for proportions and method only.
 
-1. **Ciulama de pui cu ciuperci**, Jamila Cuisine (jamilacuisine.ro), video recipe.
+1. **Ciulama de vițel (no. 259) and Ciulama de pui (no. 325)**, Sanda Marin, *Carte de bucate*.
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
+   Taste evidence: the classic Romanian cookbook; no. 325 makes the chicken the same way as no. 259, mushrooms optional.
+2. **Ciulama de pui cu ciuperci**, Jamila Cuisine (jamilacuisine.ro), video recipe, published 17 Oct 2017, 6 servings.
    https://jamilacuisine.ro/ciulama-de-pui-cu-ciuperci-reteta-video/
-   Taste evidence: Romania's most-followed cooking blog and channel; no per-recipe rating seen.
-2. **Ciulama de pui cu ciuperci**, LaLena.ro, recipe 1446.
+   Taste evidence: rated 4.09 from 363 votes (8 reviews) on the page.
+3. **Ciulama de pui cu ciuperci și smântână**, Laura Laurențiu (lauralaurentiu.ro), 6 servings.
+   https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ciulama-de-pui-cu-ciuperci-si-smantana.html
+   Taste evidence: rated 4.6 / 5 from 35 votes on the page.
+4. **Ciulama de pui cu ciuperci**, Elena Butuc, LaLena.ro recipe 1446, published 15 Jan 2016, 3–4 servings.
    https://www.lalena.ro/reteta/1446/Ciulama-de-pui-cu-ciuperci/
-   Taste evidence: long-running Romanian recipe site; 16 ratings shown on a Pinterest copy of the page (no rating seen on the site itself).
-3. **Romanian Creamed Chicken (Ciulama de pui)**, Food52.
-   https://food52.com/recipes/14181-romanian-creamed-chicken-ciulama-de-pui
-   Taste evidence: large English-language recipe community; rated 5.0 from 2 ratings (13 reviews).
-4. **Ciulama de pui cu ciuperci (Romanian chicken and mushroom roux)**, Adventures in Flavorland (blog).
-   https://adventuresinflavorland.blogspot.com/2015/07/ciulama-de-pui-cu-ciuperci-romanian.html
-   Taste evidence: English blog; supporting version only, no ratings.
-5. **Ciulama de pui**, Romanian Food For Foreigners (blog).
-   http://romanianfoodblog.blogspot.com/2011/10/ciulama-de-pui.html
-   Taste evidence: English blog on Romanian home food; supporting version only, no ratings.
+   Taste evidence: rated 5 from 16 votes on the page; long-running Romanian recipe site.
+5. **Ciulama de pui cu ciuperci și smântână**, Gina Bradea (pofta-buna.com), 3–4 servings.
+   https://pofta-buna.com/ciulama-de-pui-cu-ciuperci-si-smantana-reteta-veche-traditionala/
+   Taste evidence: a known Romanian cookbook author; recipe card 5.0 from 1 review.
+6. **Ciulama de pui (classic, no sour cream, no mushrooms)**, Gina Bradea (pofta-buna.com).
+   https://pofta-buna.com/ciulama-pui-mamaliguta-reteta-clasica/
+   Taste evidence: same author; recipe card 5.0 from 1 review.
+
+Not read in full, not used: Food52 (Romanian Creamed Chicken), Adventures in Flavorland and Romanian Food For
+Foreigners (English blogs); their pages could not be opened.
 
 Dish facts (sauce from a flour roux with milk, cream or broth; chicken and mushroom forms): https://en.wikipedia.org/wiki/Ciulama
 
-### Consensus (for 4 servings)
+### Consensus (for 6 servings)
 
 | Ingredient | Range across versions | Nouri |
 |---|---|---|
-| Chicken | 1 breast (~300 g) to a whole bird; bone-in about 1 kg | 1 kg bone-in thighs |
-| Mushrooms | 200–500 g (one at ~450 g) | 500 g button mushrooms |
-| Onion | none to 1 | 150 g |
-| Fat | butter 50 g and/or oil 1–4 tbsp | 30 g butter + 1 tbsp oil |
-| Flour | 1 tbsp to 50 g | 40 g |
-| Liquid | the chicken's broth, water, milk 100 ml, or cream | 600 ml broth + 100 ml milk |
-| Sour cream / cream | 2 tbsp in the broth-and-roux versions (1, 5); 400 g in the fried one (2); ~480 ml cream in the baked one (3) | 100 g sour cream |
-| Seasoning | bay, peppercorns, salt and pepper to taste, parsley or dill | 2 bay leaves, 1 g pepper, 3 g salt, 20 g parsley |
+| Chicken | 1 boneless breast, 500–600 g (4, 5); 1 kg bone-in (2, 3, 6); 2 medium birds (1) | 1 kg bone-in chicken legs |
+| Soup vegetables | carrot, onion, parsley root (1); onion, carrot, ~50 g celeriac (3); unspecified (2); onion, carrot (6); none in the fried ones (4, 5) | 1 carrot (100 g), 50 g parsley root, lifted out |
+| Mushrooms | none (6) or optional (1); 300 g (3), 400 g (5), 500 g (2, 4) | 500 g button mushrooms |
+| Onion with the mushrooms | none (2, 4) to 1 medium / ~100 g (3, 5) | 150 g |
+| Fat | butter 1 tbsp (1) to 50 g (2, 3); oil 1 tbsp (3) to 50 ml (4) | 30 g butter + 1 tbsp oil |
+| Flour | 1 tbsp (1, 5) to 50 g (2, 3) | 40 g |
+| Liquid | the chicken's broth (1, 2, 3, 6; 700 ml in 3), water 300 ml (4); milk 100 ml (2) | 600 ml broth + 100 ml milk |
+| Sour cream | none (1, 6); 2 tbsp for 6 servings (2); 200–300 g (5); 300 g (3); 400 g (4) | 100 g |
+| Garlic | none (1, 2, 4); 2–4 cloves (3, 5, 6) | none |
+| Seasoning | bay (2, 3), peppercorns (2), salt mostly to taste (2 tsp in 6), nutmeg optional (5); parsley on top (3, 4) | 2 bay leaves, 1 g pepper, 5 g salt, 20 g parsley |
 
-Method points most versions share: the chicken is cooked first (two of five poach it and use the broth: 1, 5; the others fry, bake or brown it); the
-mushrooms are cooked apart until their water is gone; flour thickens the sauce, as a butter roux or slaked in the
-cream; the sour cream goes in last, on low heat; parsley on top; mămăligă alongside.
+Method points most versions share: the chicken is cooked first, and four of six simmer it in water with soup
+vegetables and use that broth for the sauce (1, 2, 3, 6), while two fry it (4, 5); the mushrooms are cooked until their
+water is gone, apart from the chicken in 1, 2 and 3; flour thickens the sauce, as an uncoloured butter roux (1, 2),
+whisked into the sour cream (3, 5), slaked in water (6) or stirred into the mushrooms (4); sour cream, where used, goes in
+last on low heat; parsley on top; mămăligă alongside (2, 3, 4, 6). The classic cookbook keeps the dish hot without
+letting it boil.
 
-Where Nouri departs, and why: salt given as 3 g instead of to taste; sour cream at 100 g, closer to the broth-and-roux versions than the fried one, since the white roux sauce is what makes the dish ciulama; no egg-yolk liaison (version 5), because Nouri
-gives no lightly cooked egg (0003); a 74 °C check for the chicken; leftovers cooled and kept in the fridge within 2 hours, eaten in 2–3 days and reheated until bubbling; skin and bone taken off after poaching; the
-baked route of version 3 and the paprika and vegetables it adds are left out, as the Romanian versions do not use them.
+Where Nouri departs, and why: salt given as 5 g instead of to taste; sour cream at 100 g, at the light, classic end of
+the range on purpose (less saturated fat), with the broth-and-roux sauce carrying the dish; no garlic, which half the
+versions add but the classic cookbook, Jamila Cuisine and LaLena.ro do not; no egg, as Nouri gives no lightly cooked egg
+(0003) and none of the versions read uses one; a 74 °C check for the chicken; leftovers cooled and kept in the fridge
+within 2 hours, eaten in 2–3 days and reheated until bubbling; skin and bone taken off after poaching; 6 servings from
+1 kg bone-in, as versions 2 and 3 count it.
 ## ghiveci-de-legume
 
-Ghiveci de legume (ghiveci călugăresc): the versions read, 2026-12-17. The recipe pages could not be opened from
-Nouri's build session (their hosts are outside its network allowlist), so the ingredient amounts and method points
-below were taken from search-engine summaries of each page; ratings were not visible in them. An independent reviewer
-confirmed versions 2 (România TV article) and 5 (Food.com) exist; versions 1, 3 and 4 should be opened by someone whose
-network allows those hosts before release. Where a summary did not show an ingredient, the table says so instead of
-counting it.
+Ghiveci de legume (also called ghiveci călugăresc or mănăstiresc): the five versions read in full, 2026-12-17. Ratings
+and counts are as shown on each page.
 
-1. **Ghiveci călugăresc**, Sanda Marin, *Carte de bucate* (the classic Romanian cookbook), as reproduced on Rețete și
-   vedete: https://retetesivedete.ro/ghiveci-calugaresc-dupa-reteta-sandei-marin.html. Taste evidence: the
-   standard Romanian cookbook since 1936. Read 2026-12-17.
-2. **Ghiveci călugăresc**, Radu Anton Roman (food writer and TV cook, *Bucate, vinuri și obiceiuri românești*), as
-   given by Caloria and România TV: https://www.caloria.ro/reteta-de-ghiveci-calugaresc-a-celebrului-radu-anton-roman/
-   and https://www.romaniatv.net/reteta-de-ghiveci-calugaresc-radu-anton-roman-a-dezvaluit-secretul-te-face-de-lingi-cratita_8881411.html.
-   Taste evidence: the best-known Romanian writer on traditional cooking; his version is the one most republished.
+1. **Ghiveci cu ulei** (no. 509, the fast-day ghiveci; no. 247 is the meat version), Sanda Marin, *Carte de bucate*,
+   PDF pp. 145-146: https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf.
+   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17.
+2. **Ghiveci călugăresc**, Laura Laurențiu (lauralaurentiu.ro, published 2025-03-12):
+   https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ghiveci-calugaresc-reteta-de-post-sanatoasa-plina-de-arome.html.
+   Taste evidence: 5 stars from 21 reviews; follows the oven finish of Radu Anton Roman's book. Read 2026-12-17.
+3. **Ghiveci de legume ca la bunica**, Jamila Cuisine (published 2021-07-17):
+   https://jamilacuisine.ro/ghiveci-de-legume-ca-la-bunica-reteta-video/. Taste evidence: 4.62 from 85 votes; one of
+   the most followed Romanian cooking channels. The written page gives the ingredients only; the method is in the
+   video, which was not watched. Read 2026-12-17.
+4. **Ghiveci de legume, rețetă de post**, Gina Bradea (cookbook author), pofta-buna.com (published 2014-03-12):
+   https://pofta-buna.com/ghiveci-de-legume-reteta-de-post/. Taste evidence: 5.0 from 6 reviews, 19 comments.
    Read 2026-12-17.
-3. **Ghiveci călugăresc**, Diva în bucătărie: https://divainbucatarie.ro/2011/03/15/ghiveci-calugaresc/. Taste
-   evidence: a long-running Romanian recipe blog (page online since 2011). Read 2026-12-17.
-4. **Ghiveci călugăresc**, Bucătăraș: https://www.bucataras.ro/retete/ghiveci-calugaresc-86222.html. Taste evidence:
-   one of the largest Romanian recipe communities; 26 likes and 36 reader comments, as reported by a search summary, not seen on the page. Read 2026-12-17.
-5. **Ghiveci - Romanian Vegetable Stew**, Food.com #191676: https://www.food.com/recipe/ghiveci-romanian-vegetable-stew-191676,
-   the same recipe also kept by the International Vegetarian Union (https://ivu.org/legacy-recipes/european/ghiveci.html).
-   Taste evidence: a big English-language recipe site; rating not visible in the summary. Read 2026-12-17.
+5. **Ghiveci călugăresc**, RODIMUR on Bucătăraș (24 March 2018):
+   https://www.bucataras.ro/retete/ghiveci-calugaresc-86222.html. Taste evidence: one of the largest Romanian recipe
+   communities; 26 likes, 36 comments and 23,454 views (no star rating on the site). Read 2026-12-17.
+
+Not read (host outside the build session's network), not counted: retetesivedete.ro, Caloria / România TV (Radu Anton
+Roman), Diva în bucătărie, Food.com #191676 / IVU.
 
 ### Consensus (amounts scaled to 8 servings)
 
+Sanda Marin gives 1.5 kg of mixed vegetables with no servings stated; Gina Bradea gives no vegetable amounts.
+
 | Ingredient | Versions that use it | Range across versions | Nouri |
 |---|---|---|---|
-| Onion | 4 of 5 (not shown in the summary for v3) | 2-3 pieces | 300 g |
-| Carrot | 5 of 5 | 2-4 pieces | 250 g |
-| Potato | 4 of 5 (not Sanda Marin) | 3-5 pieces | 700 g |
-| Bell peppers | 4 of 5 | 1-2 (one red/kapia + one green in v4) | 150 g red + 150 g green |
-| Courgette | 5 of 5 | 1-2 | 400 g |
-| Aubergine | 4 of 5 | 1 | 300 g |
-| Cauliflower | 4 of 5 | 1 small head | 500 g |
-| Cabbage | 4 of 5 (optional in v2) | 1 small head | 400 g |
-| Green beans | 3 of 5 (v1-v3) | a handful to 200 g | 250 g |
-| Celeriac | 2 of 5 | 1 small | 150 g |
-| Fresh tomatoes | 4 of 5 (not shown in the summary for v3) | 2-5 pieces or one 400 g can | 600 g |
-| Tomato paste / bulion | 3 of 5 | 2 tbsp to 100 ml | 2 tbsp (30 g) in 250 ml water |
-| Oil | 5 of 5 | 2 tbsp to a full glass | 120 ml |
-| Garlic | 2 of 5 (v4, v5) | 4 cloves in v4; not given in v5 | 3 cloves |
-| Parsley | 4 of 5 (not shown in the summary for v3) | 3 tbsp to a bunch | 1 bunch (50 g) |
-| Bay leaf, pepper | 1 of 5 (v1) / 3 of 5 (v1, v2, v4; not shown for v3 and v5) | 2 leaves; peppercorns or ground | 2 leaves, 1 g pepper |
-| Salt | 3 of 5 (v1, v2, v4; not shown for v3 and v5) | not stated | 8 g |
-| Beets, olives, peas, kohlrabi, dill, thyme | 1-2 of 5 each | | left out |
+| Onion | 5 of 5 | 2-4 pieces | 300 g |
+| Bell peppers | 5 of 5 | 1-4 | 150 g red + 150 g green |
+| Courgette | 5 of 5 | 1-4 small to medium | 550 g |
+| Aubergine | 5 of 5 | 1-4; about 470-600 g where weighed | 450 g |
+| Tomatoes | 5 of 5 | 4 per 1.5 kg of vegetables (v1), 4 (v5), 1.3 kg fresh (v2), 1.6 kg passata (v3) | 900 g fresh |
+| Tomato paste | 1 of 5 (v5; v4 allows paste instead of tomatoes) | 4 tbsp | 2 tbsp (30 g) in 250 ml water |
+| Potato | 4 of 5 (not v3) | 470-530 g (v2); 3-6 pieces (v4, v5) | 700 g |
+| Carrot | 4 of 5 (not v2) | 1-4 | 250 g |
+| Garlic | 4 of 5 (not v1) | 1-10 cloves | 6 cloves |
+| Celeriac | 2 of 5 (v1, v5), optional in v4 | half to 2 | 150 g |
+| Green beans | 2 of 5 (v1, v4) | a handful | 150 g |
+| Cauliflower | 1 of 5 (v1), optional in v4 | a few florets | 250 g, optional |
+| Cabbage | 1 of 5 (v1), optional in v4 | a little | 150 g, optional |
+| Oil | 5 of 5 | 45-150 ml | 120 ml |
+| Parsley leaves | 5 of 5 | 1-2 bunches | 1 bunch (50 g) |
+| Thyme | 3 of 5 (v2, v3, v4) | a little to 1 heaped tsp dried | 1 tsp dried, optional |
+| Bay leaf | 1 of 5 (v4) | not given | 2 leaves, optional |
+| Black pepper | 4 of 5 (not v1) | to taste | 1 g |
+| Salt | 5 of 5 | 1 level tsp on the onion (v2), else to taste | 8 g |
+| Okra, peas, parsley root, chilli, paprika, dill, wine | 1-2 of 5 each | | left out |
 
-Method points they share: the onion is softened in plenty of oil first; the firm vegetables (roots, potatoes, cabbage,
-peppers) go in next and sweat on low heat; the soft ones (courgette, aubergine) and the tomatoes go in later; the pot
-then cooks slowly and covered, in the oven (versions 2 and 5) or on low heat on the hob (version 1), for about an hour
-(version 2), until the potatoes and roots are soft; parsley goes on at the end. No method was read for versions 3 and
-4. All versions are meatless (a fast-day dish). Eating it warm or cold is Nouri's own note.
+Method points they share: the onion goes first into the oil on low heat (softened without colour in v2 and v5,
+browned in v1); the firmer vegetables follow; tomato and a little water (about 250 ml in v2 and v5) go in; the pot
+finishes covered in the oven (v1, v2, v4, v5; about 180 °C in v2) until everything is soft, then uncovered for the
+last 10-20 minutes so it thickens and browns a little (v2, v4); the pot is shaken rather than stirred so the vegetables
+stay whole (v1, and gentle stirring in v5); parsley goes on at the end. It is eaten cold (v1) or warm or cold (v4).
 
 ### Where Nouri departs, and why
 
-- Oil 120 ml for 8 servings: the versions run from 2 tbsp to a full glass; Nouri takes the lower middle so the dish
-  stays rich enough to be traditional without a full glass of oil.
-- Salt is a stated 8 g for the pot (about 1 g a serving); no version gives an amount. The aubergine is not salted and
-  drained first (version 5 does), so all the salt is counted.
-- Green beans and cauliflower cook raw with the rest instead of being boiled first (version 1), one pot less.
-- Oven or hob are both given, since the versions are split between them.
+- Oil 120 ml for 8 servings, the middle of the versions read (45-150 ml for 8).
+- Salt is a stated 8 g for the pot (about 1 g a serving); one version gives a teaspoon on the onion, the rest say to
+  taste. The aubergine is not salted and drained (v2) or scalded (v1) first, so all the salt is counted.
+- Cabbage and cauliflower are in only two versions (one of them as a choice) and green beans in two, so they are kept
+  small, and cabbage and cauliflower are optional; the weight goes to courgette, aubergine and tomato, which every
+  version uses.
+- The white wine added at the end in v4 is left out (the others have none), so the dish stays fine in pregnancy.
+- Oven or hob are both given; the hob option is for kitchens without an oven.
 - Leftovers: no version gives a storage step. Nouri adds one: cool in smaller containers and refrigerate within 2
   hours (a large pot cools slowly; potato and vegetable stews left warm are a known Bacillus cereus / C. perfringens
-  risk), keep 3-4 days or freeze up to 3 months, and reheat until boiling.
+  risk), keep 3 days or freeze up to 3 months, and reheat until boiling.
 - Preparation is timed (25 min for washing and cutting about 4.5 kg of vegetables), so the total is 125 min.
 ## iahnie-de-fasole
 
-Iahnie de fasole (dried beans boiled soft, then cooked down in an onion, paprika and tomato sauce): the versions read,
-2026-12-17. The recipe pages could not be opened from Nouri's build session (their hosts are outside its network
-allowlist), so the ingredient amounts and method points below were taken from search-engine summaries of each page;
-only one version's rating was visible in them.
+Iahnie de fasole (dried beans boiled soft, then cooked down with softened onion and tomato): the versions read,
+2026-12-17. Six versions were read in full (the full recipe page or cookbook text) and are the ones counted below.
+Two newspaper pages (bzi.ro) answered HTTP 429 and could only be seen through search-engine summaries, so they are
+listed separately and not counted; a third newspaper page (evz.ro) is dead (HTTP 404) and is not counted.
 
-1. **Iahnie de fasole cu ciolan**, Radu Anton Roman, *Bucate, vinuri și obiceiuri românești* (1998), as retold by
-   Adevărul: https://adevarul.ro/stil-de-viata/bucatarie/cea-mai-buna-iahnie-de-fasole-cu-ciolan-reteta-2320725.html
-   (method notes also from https://www.romaniatv.net/fasole-cu-ciolan-reteta-lui-radu-anton-roman-secretul-regretatului-bucatar-pentru-un-gust-cu-totul-aparte_6025808.html).
+### Versions counted (read in full)
+
+1. **Iahnie de fasole cu ciolan**, Radu Anton Roman, *Bucate, vinuri și obiceiuri românești* (1998), as given by
+   Adevărul: https://adevarul.ro/stil-de-viata/bucatarie/cea-mai-buna-iahnie-de-fasole-cu-ciolan-reteta-2320725.html.
    Taste evidence: the standard modern book of Romanian regional cooking, by its best-known food writer; no rating.
-   Read 2026-12-17.
-2. **Romanian Bean Stew (Iahnie)**, Cup of Yum: https://cupofyum.com/recipes/romanian-bean-stew-iahnie (the same recipe
-   on Where Is My Spoon: https://whereismyspoon.co/grandmas-perfect-beans). Taste evidence: rated 4.9 from 21 votes on
-   Cup of Yum and 5 from 7 votes on Where Is My Spoon. Read 2026-12-17.
-3. **Iahnie de fasole moldovenească**, BZI (Iași daily, food section):
-   https://www.bzi.ro/iahnie-de-fasole-moldoveneasca-cum-sa-pregatesti-o-mancare-gustoasa-dupa-reteta-bunicii-4604033.
-   Taste evidence: given as a Moldavian family recipe by a large regional newspaper; no rating shown. Read 2026-12-17.
-4. **Iahnie de fasole de post**, Evenimentul Zilei (national daily, food section):
-   https://evz.ro/cea-mai-buna-reteta-de-iahnie-de-fasole.html. Taste evidence: a national newspaper's fast-day
-   version; no rating shown. Read 2026-12-17.
-5. **Iahnie de fasole cu cârnați**, BZI:
-   https://www.bzi.ro/reteta-de-iahnie-de-fasole-cu-carnati-sfaturi-culinare-4199561. Taste evidence: a large regional
-   newspaper's version for ten; no rating shown. Read 2026-12-17.
+   Read in full 2026-12-17.
+2. **Romanian Bean Stew (Iahnie)**, Cup of Yum: https://cupofyum.com/recipes/romanian-bean-stew-iahnie (the same
+   recipe on its original site, Where Is My Spoon: https://whereismyspoon.co/grandmas-perfect-beans). Taste evidence:
+   rated 4.9 from 14 reviews on Cup of Yum and 5 from 7 votes on Where Is My Spoon. Both read in full 2026-12-17.
+3. **Iahnie de fasole**, e-Retete: https://www.e-retete.ro/retete/iahnie-de-fasole. Taste evidence: one of the
+   largest Romanian recipe sites; posted 8 December 2009, rated 4.76 from 141 votes. Read in full 2026-12-17.
+4. **Iahnie de fasole boabe, rețetă de post**, Laura Laurențiu:
+   https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/iahnie-de-fasole-boabe-reteta-de-post.html. Taste
+   evidence: a well-known Romanian cooking blog; rated 4.8 from 84 reviews. Read in full 2026-12-17.
+5. **Iahnie de fasole** (no. 437, with the bean boiling of no. 435), Sanda Marin, *Carte de bucate*. Taste evidence:
+   the classic Romanian cookbook (first published 1936); no rating. Read in full 2026-12-17.
+6. **Iahnie de fasole cu cârnați afumați**, Gina Bradea, pofta-buna.com:
+   https://pofta-buna.com/iahnie-de-fasole-cu-carnati-afumati/. Taste evidence: a large Romanian food blog by a TV
+   cook; no rating shown. Read in full 2026-12-17.
 
-Method tips only (not counted as a version): Știrile ProTV,
-https://stirileprotv.ro/divers/secretele-unei-iahnii-perfecte-trucuri-ingrediente-si-greseli-de-evitat.html.
+### Seen through search summaries only (not counted)
 
-### Consensus (amounts scaled to 400 g of dried beans, 4 servings)
+- **Iahnie de fasole moldovenească**, BZI (Iași daily):
+  https://www.bzi.ro/iahnie-de-fasole-moldoveneasca-cum-sa-pregatesti-o-mancare-gustoasa-dupa-reteta-bunicii-4604033
+  (HTTP 429 when opened; not checked).
+- **Iahnie de fasole cu cârnați**, BZI: https://www.bzi.ro/reteta-de-iahnie-de-fasole-cu-carnati-sfaturi-culinare-4199561
+  (HTTP 429 when opened; not checked).
+- Dead page, not counted: Evenimentul Zilei, https://evz.ro/cea-mai-buna-reteta-de-iahnie-de-fasole.html (HTTP 404).
+- Method tips only: Știrile ProTV,
+  https://stirileprotv.ro/divers/secretele-unei-iahnii-perfecte-trucuri-ingrediente-si-greseli-de-evitat.html.
+
+### Consensus (6 versions read in full; amounts scaled to 400 g of dried beans, 4 servings)
 
 | Ingredient | Versions that use it | Range across versions (per 400 g beans) | Nouri |
 |---|---|---|---|
-| Dried white beans | 5 of 5 | 250 g to 1 kg a pot | 400 g |
-| Onion | 5 of 5 | about 1.5 to 3 onions | 250 g (2 onions) |
-| Oil | 4 of 5 (v2 amount not visible) | about 40 to 160 ml | 60 ml |
-| Tomato (paste, juice or fresh) | 4 of 5 | about 60-80 g paste, or juice | 60 g paste |
-| Paprika | 3 of 5 | about 1 tbsp | 1 tbsp (7 g) |
-| Garlic | 4 of 5 | 3 cloves to a whole head | 4 cloves (20 g) |
-| Bay leaf | 4 of 5 | 1-2 leaves | 2 leaves |
-| Thyme | 3 of 5 | 1 tsp to 1 tbsp dried | 1 tsp |
-| Carrot | 2 of 5 | 1 to 2 | 100 g (1 carrot) |
-| Smoked shank or sausages | 2 of 5 | | left out |
-| Flour or starch to thicken | 2 of 5 | | left out |
-| Red pepper or pepper paste | 2 of 5 | | left out |
-| Tarragon vinegar, sugar, sour cream | 1 of 5 each | | left out |
-| Salt | 5 of 5 | not stated | 6 g |
+| Dried white beans | 6 of 6 | 250 g to 1 kg a pot | 400 g |
+| Onion (cooked into the stew) | 6 of 6 | about 130 to 300 g | 250 g (2 onions) |
+| Oil | 6 of 6 | about 20 to 160 ml | 60 ml |
+| Tomato (paste, passata, juice or fresh) | 6 of 6 | from a spoonful of passata to about 400 ml juice | 60 g paste |
+| Bay leaf | 6 of 6 | 1 to 2 leaves | 2 leaves |
+| Parsley or other green herbs | 4 of 6 | a few sprigs to a bunch | half a bunch, optional |
+| Red pepper or pepper paste | 4 of 6 | 1 pepper or 1-2 tsp paste | 100 g, optional |
+| Garlic | 3 of 6 | 2 cloves to a whole head | 4 cloves (20 g) |
+| Thyme | 3 of 6 | under 1 tsp to about 1.5 tbsp dried | 1 tsp |
+| Flour to thicken | 3 of 6 (the three best-rated) | about 1 tbsp | left out |
+| Smoked shank or sausages | 3 of 6 | | left out |
+| Carrot cooked into the stew | 2 of 6 (2 more only boil it with the beans and discard it) | 1 to 2 | 100 g (1 carrot) |
+| Paprika | 2 of 6 | about 10 to 14 g per kg of beans | 2 tsp (about 4.5 g) |
+| Sugar | 2 of 6 (one optional) | | left out |
+| Tarragon vinegar, sour cream, celery root, stock powder | 1 of 6 each | | left out |
+| Salt | 6 of 6 (3 give an amount) | about 2.5 to 10 g | 6 g |
 
-Method points they share: the beans soak overnight; they boil in fresh water (some versions change the water once or
-twice) with bay until fully soft; onion is softened in oil, with paprika and tomato added; the soft beans and the sauce
-cook down together until the sauce coats the beans rather than standing as soup; it is better after resting. Tomato
-and other acid go in only once the beans are soft (acid slows softening). Three of five versions are meatless, a
-fast-day dish; the others add smoked pork.
+Method points they share: the beans are soaked (most overnight); most bring them to the boil and throw that first
+water away once or more before cooking them in fresh water with bay until fully soft; onion is softened in oil
+without browning, then tomato goes in; the soft beans and the sauce cook down together until the sauce coats the
+beans rather than standing as soup. Tomato goes in only once the beans are soft (acid slows softening). Three of the
+six are meatless, a fast-day dish; the other three add smoked pork.
 
 ### Where Nouri departs, and why
 
-- Meatless: the smoked meat of versions 1 and 5 is left out; its curing salt is not in the food table, so the salt a
-  serving could not be shown under the main-meal limit.
+- Meatless (3 of 6): the smoked meat of the other three is left out; its curing salt is not in the food table, so the
+  salt a serving could not be shown under the main-meal limit.
+- No flour, although 3 of 6 versions use it, the three best-rated among them: the sauce thickens by cooking down, as
+  in the other three, and the dish stays gluten-free.
+- Red pepper (4 of 6) is an optional 100 g softened with the onion.
+- Paprika at 2 tsp, the lower end of the two versions that use it; the dish's base is onion and tomato.
+- Carrot cooked into the sauce (2 of 6) for sweetness against the tomato.
 - Oil 60 ml (15 ml a serving), inside the versions' range.
-- Salt is a stated 6 g for the pot (1.5 g a serving), added with the sauce after the beans are soft; no version gives
-  an amount.
-- The sauce thickens by cooking down; flour or starch is left out.
+- Salt is a stated 6 g for the pot (1.5 g a serving), inside the range of the versions that give an amount, added with
+  the sauce after the beans are soft.
 - Safety: the soaked beans boil hard for 10 minutes and that water is thrown away, then they cook until completely
-  soft (lectins in raw or undercooked dried beans). Leftovers: 3 days in the fridge.
+  soft (lectins in raw or undercooked dried beans). Leftovers: in the fridge within 2 hours, eaten within 3 days, reheated until boiling.
 ## mancare-de-fasole-verde
 
-Mâncare de fasole verde (green beans stewed with onion and tomato): the versions read, 2026-12-17. The recipe pages
-could not be opened from Nouri's build session (their hosts are outside its network allowlist), so the ingredient
-amounts and method points below were taken from search-engine summaries of each page; ratings were not visible in them.
+Mâncare de fasole verde (green beans stewed with onion and tomato). Six versions, each read in full on 2026-12-17.
+Version 1 was also checked word for word against a scan of the printed cookbook. A page that could not be opened
+(a chef's recipe on a host the build session could not reach) is not counted.
 
-**Verification status (independent review, 2026-12-17): not yet confirmed.** A second session could not open any of
-the pages either (hosts outside its network allowlist), and a web search found only version 5 (whereismyspoon.co
-/green-bean-stew: title, 4 servings, about 15 + 30 minutes). The URLs of versions 1-4 did not turn up in a search, so
-they are unconfirmed. Before merge, a session that can reach these hosts must open each page, confirm it resolves,
-record its rating and vote count, and replace any dead URL with a reachable established version (a Sanda Marin print
-edition cited by page, or a rated Jamila, Laura Laurențiu or Gustos.ro page), then recheck the counts below.
+1. **Fasole verde cu ulei**, Sanda Marin, *Carte de bucate*, recipe no. 430, transcribed on Rețete online:
+   https://www.reteteonline.com/2008/01/fasole-verde-cu-ulei.html (checked against a PDF of the book). Taste evidence:
+   the standard Romanian cookbook since 1936; no rating (a book). Servings not stated. Read 2026-12-17.
+2. **Mancare de fasole verde**, Bucătăraș (user recipe, 26 Jun 2014, in the fast-day dishes section):
+   https://www.bucataras.ro/retete/mancare-de-fasole-verde-63030.html. Taste evidence (the site's 5-from-1 rating markup is the same on every page and is not counted): 22 likes,
+   12 comments, about 17,000 views, on one of the largest Romanian recipe communities. Serves 6. Read 2026-12-17.
+3. **Romanian Green Beans Stew** (mâncărică de fasole verde), The Romanian Cookbook:
+   https://theromaniancookbook.com/romanian-green-beans-stew-recipe/. Taste evidence: an English-language site of
+   Romanian home cooking; no aggregate rating on the page. Serves 2. Read 2026-12-17.
+4. **Easy Green Bean Stew**, Where Is My Spoon (Adina Beck): https://whereismyspoon.co/green-bean-stew/. Taste
+   evidence: a large English-language food blog by a Romanian-born author, tagged Romanian and given as close to her
+   grandmother's way; the page shows no ratings yet. Serves 4. Read 2026-12-17.
+5. **Mâncare de fasole verde cu roșii**, Gina Bradea (Romanian cookbook author), pofta-buna.com, 2015, updated 2025:
+   https://pofta-buna.com/mancare-de-fasole-verde-cu-rosii/. Taste evidence: rated 5.0 from 3 reviews, 18 comments,
+   on a large Romanian recipe site. Serves 10. Read 2026-12-17.
+6. **Fasole verde cu roșii**, e-Rețete (20 Jun 2016): https://www.e-retete.ro/retete/fasole-verde-cu-rosii. Taste
+   evidence: rated 5.00 from 15 votes, 4 comments. Serves 3. Read 2026-12-17.
 
-1. **Fasole verde cu ulei**, Sanda Marin, *Carte de bucate* (the classic Romanian cookbook), as transcribed on Rețete
-   online and Culinar.ro: https://www.reteteonline.com/2008/01/fasole-verde-cu-ulei.html and
-   https://www.culinar.ro/retete/culinare/mancaruri/mancaruri-cu-legume/fasole-verde-cu-ulei. Taste evidence: the
-   standard Romanian cookbook since 1936. Read 2026-12-17.
-2. **Mâncare de fasole verde păstăi**, Adi Hădean (Romanian chef and TV cook), from his 2021 TV show:
-   https://adihadean.ro/02/25/mancare-de-fasole-verde-pastai/. Taste evidence: one of the best-known Romanian chefs;
-   recipe shown on national TV. Read 2026-12-17.
-3. **Mancare de fasole verde**, Bucătăraș: https://www.bucataras.ro/retete/mancare-de-fasole-verde-63030.html. Taste
-   evidence: one of the largest Romanian recipe communities; rating not visible in the summary. Read 2026-12-17.
-4. **Romanian Green Beans Stew** (mâncărică de fasole verde), The Romanian Cookbook:
-   https://theromaniancookbook.com/romanian-green-beans-stew-recipe/. Taste evidence: an established English-language
-   site of Romanian home cooking; rating not visible. Read 2026-12-17.
-5. **Easy Green Bean Stew**, Where Is My Spoon: https://whereismyspoon.co/green-bean-stew/. Taste evidence: a large
-   English-language food blog by a Romanian-born author, tagged Romanian and given as her grandmother's way; rating not
-   visible. Read 2026-12-17.
+### Consensus (amounts scaled to 1 kg of beans)
 
-### Consensus (amounts scaled to 1 kg of beans, 4 servings)
-
-| Ingredient | Versions that use it | Range across versions | Nouri |
+| Ingredient | Versions that use it | Range across versions, per kg of beans | Nouri (1 kg, 5 servings) |
 |---|---|---|---|
-| Green beans | 5 of 5 | 250 g to 1 kg a pot | 1 kg |
-| Onion | 5 of 5 | 1 a pot (1-4 a kilo) | 150 g |
-| Tomatoes | 4 of 5 (v2 not visible) | about 480 g a kilo (v1, v3) to a 400 g can for 250-450 g (v4, v5) | 500 g |
-| Oil | 3 of 5 seen (v1, v2, v3; v4, v5 not visible) | 2 tbsp a kilo (v1) to about 160 ml a kilo (v3) | 60 ml |
-| Garlic | 4 of 5 | 2-3 cloves for 250-500 g of beans | 4 cloves (20 g) |
-| Dill | 4 of 5 (v1 says chopped greens) | 1 tsp to a large handful | 1 bunch (40 g) |
-| Water or stock | 4 of 5 | enough to just cover, or a can's worth | 200 ml water |
-| Salt | 4 of 5 seen (v4 not visible) | not stated | 5 g |
-| Black pepper | 2 of 5 (v2, v5; v3 uses chilli flakes) | not stated | 1 g |
-| Carrot, bell pepper | 2 of 5 each | 1 each | left out |
-| Flour, sugar, chilli, fennel, thyme, parsley root | 1-2 of 5 each | | left out |
-| Bread to eat it with | 1 of 5 says so (v4) | | not listed (see below) |
+| Green beans | 6 of 6 | 83-200 g a serving where servings are given | 1 kg (200 g a serving) |
+| Onion | 6 of 6 | 1 onion (v1) to about 4 (v3); most about 2, roughly 250 g | 250 g |
+| Tomatoes (fresh, canned or paste) | 6 of 6 | about 480 g (v1, v2, v5) to about 800-880 g (v4, v6) and 1.6 kg (v3) | 500 g |
+| Oil | 5 of 6 give an amount (v3 says a little) | about 25 ml (v5) to about 160 ml (v2); middle about 100 ml | 60 ml |
+| Water or stock | 6 of 6 | about 300 ml (v6), about 530 ml stock (v4), about 1.6 l (v3); others to half-cover or cover | 200 ml water |
+| Salt | 6 of 6; 2 give an amount | about 3.3 g (v4) to 7-9 g (v5) | 5 g |
+| Garlic | 5 of 6 (not v1) | 0 to a whole head; 4-8 cloves where counted | 4 cloves (20 g) |
+| Dill | 4 of 6 (v1 says chopped greens, v6 uses basil) | 1 tsp to a bunch | 1 bunch (40 g) |
+| Black pepper | 4 of 6 (v3, v4, v5, v6) | about 1 tsp where stated | 1 g |
+| Sugar | 4 of 6 (v2, v4, v5, v6) | a pinch to 2 tsp | left out |
+| Chilli | 4 of 6 (v2, v4, v5, v6) | flakes or fresh, to taste | left out |
+| Carrot, bell pepper | 2 of 6 each (v3, v5) | 1 carrot, 1-2 peppers | left out |
+| Flour, vinegar, fennel, bay, parsley, basil | 1 of 6 each | | left out |
+| Bread with it | 2 of 6 say so (v3, v6) | | not listed (see below) |
 
-Method points they share: the onion is softened in oil first; the beans go in, then the tomatoes and a little water;
-the pot cooks covered on low heat until the beans are soft (20-35 minutes for fresh pieces); garlic and dill go in at
-the end so they stay fresh. All five versions as read are meatless (a fast-day dish); one (v4) notes it can also be made
-with meat, and many other Romanian versions add pork.
+Method points they share: the onion is softened in oil first; the beans go in raw (5 of 6; only v1 blanches them
+first) with tomatoes and a little liquid; the pot cooks covered on low heat until the beans are soft (about 20-35
+minutes for fresh pieces), and some take the lid off at the end so the sauce thickens. Dill (or other greens) goes in at
+the end. Garlic timing is split: v3, v4 and v6 soften it with the onion; v2 and v5 add it at the end; v1 has none. All
+six are meatless; v1's book has a separate meat version, and v3 suggests sausages on the side. v3 says leftovers keep 3
+days in the fridge and freeze for up to 3 months.
 
 ### Where Nouri departs, and why
 
-- Oil 60 ml for 1 kg of beans (15 ml a serving), inside the wide range of the versions.
-- Salt is a stated 5 g for the pot (about 1.3 g a serving); no version gives an amount.
-- The beans stew raw in the sauce; only version 1 boils them first, and the flour and oven finish of version 1 are
-  left out too.
-- Bread is not listed: bought bread's allergens vary, so a bread line would make the dish's allergens unknown. The
-  serving is the stew alone (a large plate, 250 g of beans each), which is a light main meal.
-- Black pepper is kept (1 g for the pot) although only 2 of 5 versions name it.
-- Leftovers: cooled and in the fridge within 2 hours, then 3 days (ordinary leftover rule for a large pot of cooked
-  vegetables); it also freezes. No version gives a storage rule.
+- Oil 60 ml for 1 kg of beans (15 ml a serving): inside the range, below the middle (about 100 ml), for a lighter dish.
+- Onion 250 g, the amount most versions use.
+- Tomatoes 500 g, at the low end (as v1, v2 and v5), so it stays a bean dish rather than beans in tomato sauce.
+- Water 200 ml, below the stated amounts: the fresh tomatoes add their own juice, and the step says to add water if it
+  gets dry.
+- Salt is a stated 5 g for the pot (about 1.3 g a serving), inside the two stated amounts.
+- Garlic goes in at the end, as in v2 and v5 (the versions are split on this).
+- Sugar and chilli (4 of 6 each) are left out on purpose: no added sugar, and a mild dish the whole family can eat.
+  Black pepper (4 of 6) is kept.
+- The beans stew raw in the sauce, as 5 of 6 do; v1's blanching, flour and oven finish are left out.
+- Portion: 5 servings of 200 g of beans, the top of the versions' range (83-200 g), with bread on the side as the
+  dish is usually eaten in Romania (8 slices, about 48 g a serving, counted), so it is a whole meal without an
+  enlarged portion. Bought bread's allergens vary; the bread line declares gluten (wheat).
+- Leftovers: cooled and in the fridge within 2 hours, eaten within 3 days, or frozen, and reheated until boiling; this matches v3's own advice, with
+  the 2-hour rule added.
 ## plachie-de-peste
 
-Plachie de crap (Romanian baked carp plachie). Versions read on 2026-12-17 for proportions and method only.
-The recipe pages could not be opened directly from the build session (their hosts were blocked by its network);
-each was read through search-engine summaries of the page. None of the five shows a rating or vote count, so the
-taste evidence here is the standing of the sites, not ratings. A later review session could not confirm the Gustos.ro
-and Bucătaraș.ro pages through search either; they stay listed as read, and the consensus does not rest on them alone
-(versions 4 and 5, and the cross-check below, agree on the same base). No cookbook version (such as Sanda Marin,
-*Carte de bucate*) could be opened from either session, so none is cited.
+Plachie de crap (Romanian baked carp plachie). Versions read for proportions and method only. Versions 1–5 were read
+in full from their pages on 2026-12-17, and version 6 from a PDF of the cookbook the same day. Only the BZI.ro
+cross-check below could not be opened (HTTP 429); it was seen through a search summary and is not counted.
 
-1. **Plachie de crap**, Gustos.ro.
+1. **Plachie de crap**, Gustos.ro, published 14 May 2010.
    https://www.gustos.ro/retete-culinare/plachie-de-crap-6.html
-   Taste evidence: one of the largest Romanian recipe sites; no per-recipe rating seen.
-2. **Plachie de crap la cuptor**, Gustos.ro.
+   Taste evidence: one of the largest Romanian recipe sites; this page shows no rating. Read in full 2026-12-17.
+2. **Plachie de crap la cuptor**, Gustos.ro, published 8 Feb 2016.
    https://www.gustos.ro/retete-culinare/plachie-de-crap-la-cuptor.html
-   Taste evidence: as above, a second, separately published version on the same site; no rating seen.
-3. **Plachie de crap**, Bucătaraș.ro, recipe 57759.
+   Taste evidence: rated 5 from 6 votes. Read in full 2026-12-17.
+3. **Plachie de crap**, Bucătaraș.ro, recipe 57759, by Lia_, 11 Mar 2014.
    https://www.bucataras.ro/retete/plachie-de-crap-57759.html
-   Taste evidence: large Romanian recipe community; the page presents it as the classic version; no vote count seen.
-4. **Plachie de pește**, e-Retete.ro.
+   Taste evidence (the site's 5-from-1 rating markup is the same on every page and is not counted): 33 likes, 31 comments, about 18,900 views; cooked from a 1938 family
+   cookbook, and the author notes it matches Radu Anton Roman's plachie dobrogeană. Read in full 2026-12-17.
+4. **Plachie de pește**, e-Retete.ro, 2 June 2015.
    https://www.e-retete.ro/retete/plachie-de-peste
-   Taste evidence: long-running Romanian recipe site; no rating seen.
-5. **Romanian Fish Stew - Plachie**, ByLena.com (the English site of LaLena.ro), recipe 1265.
+   Taste evidence: rated 5.00 from 46 votes, 6 comments. Read in full 2026-12-17.
+5. **Romanian Fish Stew - Plachie**, ByLena.com (the English site of LaLena.ro), recipe 1265, by Elena Butuc,
+   12 Aug 2015.
    https://www.bylena.com/recipe/1265/Romanian-Fish-Stew-Plachie/
-   Taste evidence: English-language version from a long-running Romanian recipe author; no rating seen.
+   Taste evidence: long-running Romanian recipe author; no rating and no comments on the page. Read in full 2026-12-17.
+6. **Plachie de crap**, Sanda Marin, *Carte de bucate*, recipe 176 (fish prepared as in recipe 178, fried carp).
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
+   Taste evidence: the classic Romanian home cookbook, in print for generations. Read in full 2026-12-17.
 
-Cross-check seen in review (not counted as a sixth version): **Plachie de crap după rețeta tradițională românească**,
-BZI.ro (Romanian newspaper), https://www.bzi.ro/plachie-de-crap-dupa-reteta-traditionala-romaneasca-cum-sa-pregatesti-o-mancare-ca-in-delta-5167555 ,
-read 2026-12-17 through a search summary: about 1 kg carp, 2 large onions, 4 tomatoes or a can, 3 garlic cloves,
-1 red pepper, 1 glass of white wine; sauce thickened first, carp laid on top. No rating seen.
+Cross-check, not counted: **Plachie de crap după rețeta tradițională românească**, BZI.ro (Romanian newspaper),
+https://www.bzi.ro/plachie-de-crap-dupa-reteta-traditionala-romaneasca-cum-sa-pregatesti-o-mancare-ca-in-delta-5167555 ,
+seen 2026-12-17 through a search summary only (the page returned HTTP 429): about 1 kg carp, 2 large onions,
+4 tomatoes or a can, 3 garlic cloves, 1 red pepper, 1 glass of white wine. No rating seen.
 
-Dish facts: carp is the usual fish (versions 4 and 5 also name crucian carp, roach or any fish); a Danube and
-Dobrogea dish, eaten with mămăligă.
+Dish facts: carp is the usual fish; version 4 also names crucian carp and rudd and was cooked with sea bass, and
+version 5 says any fish works. A Danube and Dobrogea dish, eaten with mămăligă, warm or cold (version 6 serves it cold).
 
 ### Consensus (for 4 servings)
 
 | Ingredient | Range across versions | Nouri |
 |---|---|---|
-| Carp | 1–1.3 kg, mostly bone-in pieces (one uses fillets) | 800 g skin-on fillets (about 1.2 kg on the bone) |
-| Onion | 1 onion to 500 g (three versions at 2–3 large) | 500 g |
-| Red pepper | none to 2 (kapia or bell) | 1 (150 g) |
-| Garlic | 2–4 cloves | 4 cloves |
-| Tomatoes | 250–400 g (fresh, cherry or canned) | 400 g canned |
-| Tomato paste | 1–3 tbsp, or 80 ml bulion | 30 g |
-| White wine | none to 200 ml (four of five use it; ~50–200 ml) | 100 ml |
-| Water | none to a small cup (100 ml) | 100 ml |
-| Oil | 50–100 ml | 60 ml |
-| Seasoning | bay 1–3 leaves, thyme, pepper, salt to taste (one: 1 tsp), parsley | 2 bay leaves, 0.5 g thyme, 1 g pepper, 4 g salt, 20 g parsley |
+| Carp | about 1 kg on the bone for 3–4 servings (1 kg in 3, 5, 6; 500–750 g cleaned for 2–3 in 4; 6 pieces in 2; pieces from a large fish in 1); version 5 used fillets | 800 g skin-on fillets (about 1.2 kg on the bone) |
+| Onion | 1 onion to 500 g, or 4–5 onions (4–5; 2 large red; 500 g; 2 of 200–250 g; 1; 3 medium) | 500 g |
+| Red pepper | none (4 of 6) to 2 kapia | 1 (150 g) |
+| Garlic | none (versions 3 and 6) to 4 cloves | 4 cloves |
+| Fresh tomato | none (versions 4 and 6) to about 500 g (4–5 tomatoes); 250–300 g in two, 2 in one | 300 g canned |
+| Tomato paste or bulion | none to 3 tbsp, or 80 ml bulion (version 4 uses bulion alone, version 6 1 tbsp) | 15 g paste |
+| Wine | none (version 5) to a glass; white in four (50–100 ml or a glass), red in version 6 | 100 ml white |
+| Liquid | none, 100 ml water (versions 2 and 5), or 300 ml fish stock (version 4) | 100 ml water |
+| Oil | a splash to 100 ml (about 45–100 ml where stated) | 60 ml |
+| Herbs and spices | bay in four (1–2 leaves where counted); thyme in one; black pepper in five; parsley from 2 tbsp to 1–2 bunches in five (none in the dish in 6); salt to taste (one: 1 tsp) | 2 bay leaves, 0.5 g thyme, 1 g pepper, 35 g parsley, 4 g salt |
 
-Method points most versions share: a large amount of onion is cooked slowly in oil until soft, with the pepper and
-garlic; tomatoes, paste, wine and bay go in to make a loose sauce; the carp is laid in the sauce and baked (four of
-five) until done, with the juices spooned over; parsley at the end; mămăligă alongside, warm or cold.
+Method points most versions share: plenty of onion cooked slowly in oil until soft and golden, not burnt; tomato,
+wine and bay make a loose sauce; the carp cooks in that sauce, with the juices spooned over it, until done; parsley
+at the end; mămăligă alongside. Three versions (1, 2, 3) bake raw fish on or under the sauce. Two (4, 5) fry the fish
+first and finish it covered on the hob. Version 6 fries it, braises it in the oven and notes it can also be made
+with unfried fish.
 
-Where Nouri departs, and why: skin-on fillets instead of pieces on the bone, so the nutrients count what is eaten;
-salt given as 4 g added (1 g a serving; about 1.3 g with the salt in the fish and canned tomatoes) instead of to taste; the fish is not fried first (only version 5 does, in the pan); a 63 °C check
-for the fish, at most 2 hours cooling before the fridge, and fridge storage for 2 days (0003); the allspice and the splash of vinegar of version 4 are left out,
-as the other versions do not use them. The wine stays (four of five), so the dish is marked not safe in pregnancy.
+Where Nouri departs, and why: skin-on fillets instead of pieces on the bone, so the nutrients count what is eaten,
+with a line to check for the small bones carp fillets keep before serving children; salt given as 4 g added (1 g a
+serving; about 1.3 g with the salt in the fish and canned tomatoes) instead of to taste; the fish is baked raw, as in
+versions 1–3 and allowed by version 6, which also keeps the oil down; tomato kept below the onion, as in the
+onion-led versions 3 and 6; a 63 °C check for the fish, at most 2 hours cooling before the fridge, and fridge storage
+for 2 days (0003). Paprika (version 3), sugar (version 1), lemon slices (version 6) and allspice with a splash of
+vinegar (version 4) each appear in only one version and are left out; thyme, also in only version 4, stays as a
+small pinch. The wine stays (five of six), so the dish is marked not safe in pregnancy.
 ## salata-de-vinete
 
-Salată de vinete (roasted aubergine spread with oil and onion): the versions read, 2026-12-17. The recipe pages could
-not be opened from Nouri's build session (their hosts are outside its network allowlist), so the ingredient amounts and
-method points below were taken from search-engine summaries of each page; where a rating was visible it is given.
-The summaries for v1 (Radu Anton Roman), v4 (Where Is My Spoon) and v5 (Cup of Yum) give a clear ingredient list, so
-the consensus rests on them. The amounts for v2 (Dumitrescu) and v3 (Evenimentul Zilei) come from fragments that could
-not be checked against the pages; they are shown in brackets as "unconfirmed" and no choice below depends on them
-alone. They should be re-read from the pages before the recipe is promoted.
+Salată de vinete (roasted aubergine spread with oil and onion): five versions, each read in full on 2026-12-17. The
+consensus below rests on these five full texts.
 
-1. **Salată de vinete, Radu Anton Roman's version**, from his book *Bucate, vinuri și obiceiuri românești* (1998), as
-   republished by România TV:
-   https://www.romaniatv.net/salata-de-vinete-reteta-secreta-a-lui-radu-anton-roman-ingredientul-care-face-diferenta_6638068.html
-   (also Antena 3 and Evenimentul Zilei). Taste evidence: the best-known modern Romanian cookbook of regional home
-   cooking, by its most famous food writer. Read 2026-12-17.
-2. **Salată de vinete, chef Florin Dumitrescu**, Antena 3:
-   https://www.antena3.ro/life/cea-mai-buna-salata-de-vinete-din-lume-asa-cum-o-face-chef-florin-dumitrescu-reteta-zilei-575490.html
-   (same amounts on Gândul and BZI). Taste evidence: a well-known Romanian chef and television judge; republished by
-   several national outlets. Read 2026-12-17.
-3. **Salată de vinete**, Evenimentul Zilei (Romanian national newspaper):
-   https://evz.ro/reteta-pentru-cea-mai-gustoasa-salata-de-vinete-bucatarii-sustin-ca-secretul-consta-in-modul-de-preparare.html.
-   Taste evidence: the everyday home version, published by a major national paper. Read 2026-12-17.
-4. **Romanian Aubergine Salad (vinete)**, Where Is My Spoon: https://whereismyspoon.co/romanian-aubergine-salad-vinete/.
-   Taste evidence: a long-running English-language food site by a Romanian-born cook; the oil-and-onion version is
-   given as her grandmother's. Rating not visible in the summary. Read 2026-12-17.
+1. **Salată de pătlăgele vinete (recipe 42)**, Sanda Marin, *Carte de bucate*:
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf (p. 24).
+   Taste evidence: the classic Romanian household cookbook, in print for generations. Read in full 2026-12-17.
+2. **Salată de vinete simplă, rețetă de post**, Laura Laurențiu:
+   https://www.lauralaurentiu.ro/retete-culinare/retete-de-salate/salata-de-vinete-simpla-reteta-de-post.html
+   (posted 19.06.2019). Taste evidence: rated 4.9 from 225 reviews, on one of the most-read Romanian home-cooking
+   blogs. Read in full 2026-12-17.
+3. **Salată de vinete**, Gustos.ro: https://www.gustos.ro/retete-culinare/salata-de-vinete.html. Taste evidence: a
+   large, long-running Romanian recipe site; no rating shown on the page. Read in full 2026-12-17.
+4. **Romanian Eggplant Salad (vinete)**, Where Is My Spoon: https://whereismyspoon.co/romanian-aubergine-salad-vinete/.
+   Taste evidence: rated 4.5 from 12 votes; an English-language food site by a Romanian-born cook, who gives the
+   oil-and-onion version as her grandmother's. Read in full 2026-12-17.
 5. **Eggplant Dip (salata de vinete)**, Cup of Yum: https://cupofyum.com/recipes/eggplant-dip-salata-de-vinete.
-   Taste evidence: rated 4.8 from 120 reviews. Read 2026-12-17.
+   Taste evidence: rated 4.8 from 80 reviews; an aggregator-style site, the weakest of the five. Read in full
+   2026-12-17.
+
+Also read in full, not counted: Laura Laurențiu's *Salata de vinete românească*
+(https://www.lauralaurentiu.ro/retete-culinare/retete-diverse/salata-de-vinete-romaneasca.html, rated 4.1 from 69), a
+mayonnaise or raw-yolk variant by the same author. Not used (seen earlier only as search summaries, never confirmed
+from their pages): Radu Anton Roman's version as republished by România TV, chef Florin Dumitrescu's on Antena 3, and
+the Evenimentul Zilei version.
 
 ### Consensus (amounts scaled to 6 servings, 1.2 kg of aubergines)
 
-Ranges are from v1, v4 and v5; v2 and v3 figures are unconfirmed and given in brackets.
-
 | Ingredient | Versions that use it | Range across versions | Nouri |
 |---|---|---|---|
-| Aubergines, whole | 5 of 5 | 1 kg (v1) to 4 large (v5) a batch [v2: 2 kg] | 1.2 kg |
-| Sunflower oil | 5 of 5 (v4 warns off olive oil) | about 35 ml a kilo (v5) to a glass a kilo (v1); 3-4 tbsp a batch (v4) [v2: up to 225 ml a kilo; v3: 70-80 ml a batch] | 90 ml (75 ml a kilo) |
-| Onion, finely chopped | 5 of 5 (large red onion in v1) | half a small onion a batch (v5) to one large onion a kilo (v1) [v2: 1.5 onions a kilo] | 100 g |
-| Acid | v1 (1 tbsp cider vinegar on the onion) [v3: lemon juice to taste] | 1 tbsp | 1 tbsp lemon juice |
-| Salt | 5 of 5 | not stated | 4 g |
-| Black pepper | v1, v4 [v2] | not stated | a pinch |
-| Tomatoes | v1 only, to serve | 2 | left out |
-| Mayonnaise (raw yolk) | a variant in v4 | | left out |
+| Aubergines, whole | 5 of 5 | 3 medium (v1, v4) to 4 large (v5); 1 kg (v2), 1.5 kg (v3) | 1.2 kg |
+| Sunflower oil | 5 of 5 (v4 warns off olive oil) | per kilo: about 165 ml (v1, 150 g for 3 medium), 100-200 ml (v2), about 133 ml (v3); English versions about 50-65 ml (v4) and 30-37 ml (v5) | 120 ml (100 ml a kilo) |
+| Onion, finely chopped | 5 of 5 (to taste in v1; served beside in v3) | half a small onion (v5) to 1 small onion a kilo (v2); 150 g for 1.5 kg (v3) | 100 g |
+| Acid | v1 (1 tbsp vinegar), v2 (1-2 tbsp lemon juice before the oil, more at the end), v3 (50 ml vinegar, optional) | 1 tbsp to 50 ml a batch | 1 tbsp lemon juice |
+| Salt | 5 of 5 | 1/2 tsp a batch (v5), 20 g for 1.5 kg (v3), the rest unstated | 4 g |
+| Black pepper | v2, v4 | not stated | a pinch |
+| Peppers and tomatoes | v3 (roasted peppers and sliced tomatoes beside); v4 serves with tomatoes | | left out |
+| Mayonnaise or raw yolk | variants in v4 and in Laura Laurențiu's other version | | left out |
 
-Method points they share: the aubergines are cooked whole until the flesh is very soft (oven in v4; grill in v2,
-unconfirmed); the burnt skin is removed and the flesh chopped to a paste (v1; v3 adds a wooden knife so it does not
-darken, unconfirmed); the oil goes in a little at a time while beating until the spread firms up and turns foamy (v1;
-v2 the same, with a wooden spoon); the onion goes in with salt (v1, v4, v5). Draining the bitter juice in a sieve is
-not in the five summaries; it is a common home step (seen in The Bossy Kitchen's version, rated 4.95 from 17 votes),
-kept by Nouri.
+Method points they share: the aubergines are pricked and cooked whole until the skin chars and the flesh collapses
+(embers or flame in v1; grill or flame in v2; hotplate or grill in v3; flame 10-15 min, grill 20-40 min or oven
+180 °C for 45 min in v4; oven about 190 °C for 45 min or grill in v5); every burnt bit of skin is removed; the flesh
+is drained of its juice (sieve in v2, v4 and v5, 20-60 min; v2 drains twice and names the bitter taste as the reason;
+v3 drains; v1 presses the water out by hand); it is chopped with a wooden or non-reactive knife so it does not darken
+(v1, v2, v3, v4); the oil goes in gradually while beating until the spread is pale and creamy (v1, v2, v3); onion and
+salt go in at the end. v5 blends in a food processor instead; v2 and v5 chill it before serving.
 
 ### Where Nouri departs, and why
 
-- Oil 90 ml for 1.2 kg of aubergines: inside the range of v1, v4 and v5; the cookbook version (v1) uses about three
-  times more, the English versions less.
-- Salt is a stated 4 g for the bowl (about 0.7 g a serving); no version gives an amount.
-- A tablespoon of acid, as in v1, but as lemon juice instead of cider vinegar, to keep the colour pale (v3 is reported
-  to use lemon juice; unconfirmed).
-- Oven at 220 °C (as in v4, hotter for a browner skin), with the grill or gas flame given as the smokier alternative.
-- The mayonnaise variant is left out: it is made with raw egg yolk (food safety, 0003).
-- Kept covered in the fridge and eaten within 3 days (no version gives a time).
+- Oil 120 ml for 1.2 kg (100 ml a kilo): the bottom of the Romanian range (v1-v3, 100-200 ml a kilo), kept low on
+  purpose for fat and energy; above the English versions.
+- Salt is a stated 4 g for the bowl (about 0.7 g a serving): less than v3, close to v5.
+- A tablespoon of lemon juice before the oil, as in v2, rather than the vinegar of v1 and v3, to keep the colour pale.
+- Oven at 200 °C (v4 and v5 bake at 180-190 °C), easier and less smoky; flame (15-25 min) or grill or hotplate
+  (20-40 min), as v1, v2 and v3 prefer, are given as the smokier alternative.
+- The mayonnaise and raw-yolk variants are left out (food safety, 0003); v3's peppers and tomatoes are left out.
+- Kept covered in the fridge and eaten within 3 days, stricter than v5's week in the fridge.
 ## varza-calita
 
-Varză călită (fresh white cabbage, braised): the versions read, 2026-12-17. None of the recipe pages could be opened
-from Nouri's build session (their hosts are outside its network allowlist), so every amount and method point below was
-taken from a search-engine summary of the page; where the summary did not give a number, the table says so. A fifth
-version first listed here (an Evenimentul Zilei article) was dropped on review: its numbers could not be traced to the
-one page cited.
+Varză călită (fresh white cabbage, braised): the versions read, 2026-12-17. Each was read in full on that date (the
+Jamila Cuisine page gives its ingredients only; its method is in a video, not counted for method). Two pages first
+listed from search summaries (Craving Home Cooked and a Selgros recipe card) were not read and are no longer counted.
 
-1. **Stewed Cabbage**, Where Is My Spoon: https://whereismyspoon.co/romanian-stewed-cabbage/. Taste evidence: a
-   long-running English-language food site by a Romanian-born cook, with a large Romanian section; this page is filed
-   under Romanian cuisine and marked vegan (the fast-day form). Rating not visible in the summary. Seen in a search
-   summary 2026-12-17 (page not opened).
-2. **Braised Cabbage (varză călită)**, Craving Home Cooked: https://cravinghomecooked.com/?p=7223. Taste evidence:
-   rated 4.5 from 8 votes, 2 comments. Seen in a search summary 2026-12-17 (page not opened).
-3. **Varză călită cu mărar**, Adevărul (Romanian national newspaper, local news section):
+Established versions:
+
+1. **Varză dulce călită** (recipe 474), Sanda Marin, *Carte de bucate*:
+   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf. Taste evidence: the
+   classic Romanian cookbook, in print since 1936. Read in full 2026-12-17.
+2. **Varză călită cu mărar**, Radu Anton Roman, *Bucate, vinuri și obiceiuri românești* (Paideia), reproduced by
+   Adevărul (Ionela Stănilă, 3 September 2016):
    https://adevarul.ro/stiri-locale/calarasi/cea-mai-simpla-reteta-culinara-cum-se-gateste-1723277.html. Taste
-   evidence: weak; a news-article recipe with no rating, counted for the summer, young-cabbage form. Seen in a search
-   summary 2026-12-17 (page not opened).
-4. **Varză dulce călită cu cârnați**, Selgros România recipe card:
-   https://selgros.ro/sites/default/files/recipe_simple_pdf/653_varza_dulce_calita_cu_carnati.pdf. Taste evidence: the
-   recipe card of one of Romania's big food retailers; no rating. Seen in a search summary 2026-12-17 (page not opened).
+   evidence: a standard reference cookbook of Romanian cooking by a well-known food writer. The summer, young-cabbage
+   form, with meat. Read in full 2026-12-17.
+3. **Varză călită**, LaLena.ro (Rețeta Ninei, 13 January 2014): https://www.lalena.ro/reteta/1206/Varza-calita/. Taste
+   evidence: rated 5 from 15 votes, 33 comments, on a big Romanian recipe site. Read in full 2026-12-17.
+4. **Stewed Cabbage**, Where Is My Spoon (Adina Beck): https://whereismyspoon.co/romanian-stewed-cabbage/. Taste
+   evidence: rated 4.67 from 12 votes; a long-running food site by a Romanian-born cook, filed under Romanian cuisine.
+   Read in full 2026-12-17.
+5. **Varză călită cu afumătură din piept de rață**, Jamila Cuisine:
+   https://jamilacuisine.ro/varza-calita-cu-afumatura-din-piept-de-rata-reteta-video/. Taste evidence: rated 4.73 from
+   36 votes, on one of Romania's most followed cooking channels. Ingredients read in full 2026-12-17 (method is video
+   only).
+6. **Varză proaspătă călită de post**, gustos.ro:
+   https://www.gustos.ro/retete-culinare/varza-proaspata-calita-de-post.html. Taste evidence: a long-established
+   Romanian recipe site; no rating on the page. Read in full 2026-12-17.
 
-### Consensus (amounts scaled to 6 servings, 1.5 kg of cabbage)
+Supporting home versions, bucataras.ro (a big Romanian recipe community; each page's 5-from-1 rating markup is the same
+on every page and is not counted; views, likes and comments as shown):
 
-| Ingredient | Versions that name it | Amounts stated | Nouri |
+7. **Varză dulce călită, rețetă de post**: https://www.bucataras.ro/retete/varza-dulce-calita-reteta-de-post-simpla-si-gustoasa-8253.html.
+   About 88,000 views, 4 likes, 5 comments. Read in full 2026-12-17.
+8. **Varză dulce călită (de post)**: https://www.bucataras.ro/retete/varza-dulce-calita-de-post-74286.html. About 25,000
+   views, 25 likes, 19 comments. Read in full 2026-12-17.
+9. **Varză călită de post**: https://www.bucataras.ro/retete/varza-calita-de-post-31290.html. About 20,000 views, 23
+   likes, 32 comments. Read in full 2026-12-17.
+10. **Varză călită (de post)**: https://www.bucataras.ro/retete/varza-calita-de-post-71741.html. About 5,000 views, 15
+    likes, 13 comments. Read in full 2026-12-17.
+
+### Consensus (10 versions; amounts scaled to 1.5 kg of cabbage, 6 servings)
+
+| Ingredient | Versions (of 10) | Range per 1.5 kg of cabbage | Nouri |
 |---|---|---|---|
-| White cabbage, fresh | 4 of 4 | 1.5 kg (v1), 2 kg (v4); not in the v2, v3 summaries | 1.5 kg |
-| Fat | 4 of 4 | oil in v1, v3, v4 (3 tbsp in v3, 4 tbsp in v4, not stated in v1); bacon fat in v2 | 60 ml sunflower oil |
-| Onion | 3 of 4 | 1-2 pieces | 200 g |
-| Carrot | 2 of 4 | 1-2 pieces | 150 g |
-| Tomato paste | 3 of 4 | 1-2 tbsp | 2 tbsp (30 g) |
-| Water | 1 of 4 | about 600 ml (v2) | 200 ml |
-| Dill | 2 of 4 (parsley in v1) | about 1/4 cup to 2 bunches | 1 bunch (40 g) |
-| Sweet paprika | 2 of 4 | 1 tsp | 1 tsp |
-| Black pepper | 3 of 4 (v2, v3, v4) | to taste to 1 tsp | 1 g |
-| Salt | 3 of 4 (v2, v3, v4) | not stated | 8 g |
-| Smoked meat | 2 of 4: smoked bacon (v2), sausages (v4) | about 225 g bacon; 500 g sausages | left out |
-| Red pepper, fresh tomato, sugar, vinegar, bay leaf, cumin, cardamom, caraway | 1 of 4 each | | left out |
+| White cabbage, fresh | 10 | 1-2 kg a pot where weighed | 1.5 kg |
+| Fat | 9 (oil in 8; lard or oil in v1); v6 none | about 3-5 tbsp (45-75 ml) | 60 ml sunflower oil |
+| Black pepper | 10 | ground or peppercorns, to taste | 1 g |
+| Salt | 10 | to taste in most; about 1 tsp (v3), 2-3 tsp for two small cabbages (v7) | 8 g |
+| Onion | 7 (not v1, v2, v8) | 1-2 onions | 200 g |
+| Tomato: fresh, passata or juice | 7 (fresh in v3, v4, v6, v7, v10; passata v5; juice v8) | 1 to 4-5 tomatoes; about 200-300 g passata or juice | 1 tomato, 150 g |
+| Dill | 7 (v2, v5, v6, v8, v9, v10; an option in v3); parsley in v4 | 1-2 bunches | 1 bunch (40 g) |
+| Bell or kapia pepper | 6 (v3, v4, v5, v6, v7, v10) | 1-2 peppers | 1 red pepper, 150 g |
+| Tomato paste or bulion | 6 (v2, v3, v4, v6, v7, v9) | 1-2 tbsp (one uses about 70 g) | 2 tbsp (30 g) |
+| Paprika | 5 (v2, v3, v4, v5, v8) | about 1 tsp | 1 tsp sweet |
+| Thyme | 5 (v5, v6, v7, v8, v10); an option in v3 | a pinch to 1 tbsp dried | left out |
+| Bay leaf | 4 (v5, v6, v8, v10) | 1-2 leaves | left out |
+| Carrot | 3 (v2, v4, v6) | 1-2 carrots | 100 g (one) |
+| Water or stock | most none or very little | none (v3, v7, v8, own juice under the lid); a spoonful at a time if needed (v1); about 50 ml (v4); a little (v6, v9); a cup cooked away (v10); 200 ml stock (v2) | about 100 ml, with the paste |
+| Meat | 2 (v2: chicken, sausages, marrow; v5: smoked duck breast) | about 300-500 g | left out |
+| Sugar, vinegar (v4); white wine, coriander (v6); savory (v4); yogurt (v2); plum bulion, pepper paste (v8) | 1 each | | left out |
 
-Method points the summaries give: cooking takes about 40 minutes (v1); the dish is done when the cabbage's own liquid has
-cooked away (v4); herbs go in at the end (v1, v2, v3); leftovers go in the fridge (3-4 days in v1, up to 5 in v2). The
-summaries say little else about method.
+Method points the versions agree on: onion (and pepper, when used) softened in the oil first (v3, v4, v6, v7, v9,
+v10); the cabbage cut in thin strips and added a part at a time, each part let wilt before the next (v3, v4, v7, v8,
+v9); a lid on, stirring only now and then, so the cabbage braises in its own juice (v1, v3, v4, v7, v9, v10); 25-60
+minutes of cooking; dill or other herbs added at the end (v2, v3, v4, v8, v9, v10). Four versions rub the cabbage with
+salt first (v2 for older cabbage, v6, v8, v9).
 
 ### Where Nouri departs, and why
 
-- The plain oil version, without smoked meat: two versions add it, one smoked bacon and one sausages, in very different
-  amounts; the oil version is the fast-day form and the base they all share. Without meat it is a side.
-- Salt is a stated 8 g for the pot (about 1.3 g a serving); no version gives an amount.
-- Oil 60 ml, inside the 3-4 tablespoons the two versions that give an amount use.
-- Water 200 ml with the tomato paste: only v2 states water; less is used because the lid stays on and the liquid is
-  cooked away at the end.
-- Method details (onion softened without browning, cabbage added in batches, lid on then off) are Nouri's own, since
-  the summaries give few method points.
-- Ingredients found in only one version, bay leaf among them, are left out.
-- Leftovers: cooled within 2 hours, covered in the fridge for 3-4 days (the shorter of the versions' times), reheated
-  until piping hot.
+- The plain oil version, without meat: 8 of the 10 versions have none, and it is the fast-day form. Without meat it is
+  a side.
+- Salt is a stated 8 g for the pot (about 1.3 g a serving), near the low end of the two versions that give an amount.
+- Water about 100 ml, only to loosen the tomato paste; most versions use none or a spoonful, so only a short uncovered
+  spell is needed at the end.
+- Carrot one (100 g), as the 3 versions that use it; pepper and tomato, in most versions, are in.
+- Thyme and bay leaf (5 and 4 versions) are left out so the dill leads; ingredients found in one version only are left
+  out.
+- The cabbage is not salted and rested first; young or medium cabbage softens under the lid.
+- Leftovers: cooled within 2 hours, covered in the fridge for 3 days, reheated until piping hot (a safety step).
 ## zacusca
 
 Zacuscă de vinete și ardei (roasted aubergine and red pepper spread, simmered with onion and tomato): the versions
-read, 2026-12-17. The recipe pages could not be opened from Nouri's build session (their hosts are outside its network
-allowlist), so the ingredient amounts and method points below were taken from search-engine summaries of each page;
-where a rating was visible it is given.
+read, 2026-12-17. All seven below were read in full (ingredient list and method). Two further pages found in search
+(a pepper-only zacuscă on Știrile ProTV and the Chili Pepper Madness version) could not be opened, so they are not
+used and no figure from them appears here.
 
-1. **Zacuscă de vinete, ingrediente pentru 3, 5 și 10 kilograme**, Evenimentul Zilei:
+1. **Zacuscă de vinete, ingrediente pentru 3, 5 și 10 kilograme**, Evenimentul Zilei (Ramona Rotaru, 2023):
    https://evz.ro/zacurca-vinete-ingrediete-dietetica.html. Taste evidence: the everyday home version at three batch
-   sizes, published by a major Romanian national paper. Read 2026-12-17.
-2. **Zacuscă de ardei copți**, Știrile ProTV:
-   https://stirileprotv.ro/divers/zacusca-de-ardei-copti-gustul-verii-pastrat-pentru-iarna-reteta-simpla-si-aromata.html
-   (with the traditional version in the same outlet's zacuscă round-up). Taste evidence: published by the news site of
-   Romania's largest television channel. Read 2026-12-17.
-3. **Zacusca**, Where Is My Spoon: https://whereismyspoon.co/zacusca-the-best-vegetable-bread-spread-ever/. Taste
-   evidence: a long-running English-language food site by a Romanian-born cook; rated about 4.6 from 8 votes. Read
-   2026-12-17.
-4. **Roasted Eggplant and Pepper Spread (Zacusca)**, Jo Cooks:
+   sizes, published by a major Romanian national paper (no rating on the page). Read in full 2026-12-17.
+2. **Zacusca Recipe: Romanian Eggplant Spread**, Where Is My Spoon (Adina Beck):
+   https://whereismyspoon.co/zacusca-the-best-vegetable-bread-spread-ever/. Taste evidence: a long-running food site by
+   a Romanian-born cook; rated 4.6 from 8 votes. Read in full 2026-12-17.
+3. **Roasted Eggplant and Pepper Spread (Zacusca)**, Jo Cooks:
    https://www.jocooks.com/recipes/roasted-eggplant-and-pepper-spread-zacusca/. Taste evidence: a large food site by a
-   Romanian-born cook, given as her mother's recipe; rated about 4.7 from 19 votes. Read 2026-12-17.
-5. **Zacusca: Romanian Roasted Eggplant and Red Pepper Spread**, Chili Pepper Madness:
-   https://www.chilipeppermadness.com/recipes/zacusca/. Taste evidence: a large pepper-cooking site; rated 5 from 12
-   votes. Read 2026-12-17.
+   Romanian-born cook, given as her mother's recipe with the oil and salt cut; rated 4.7 from 19 votes. Read in full
+   2026-12-17.
+4. **Zacuscă de vinete făcută în casă**, JamilaCuisine: https://jamilacuisine.ro/zacusca-de-vinete-reteta-video/.
+   Taste evidence: one of the most-followed Romanian cooking sites; rated 4.85 from 506 votes. Read in full
+   2026-12-17 (amounts and the written notes; the method itself is in a video).
+5. **Zacuscă de vinete 5-4-3-2-1**, JamilaCuisine:
+   https://jamilacuisine.ro/zacusca-de-vinete-5-4-3-2-1-reteta-simpla-care-iese-perfect-video/. Taste evidence: the
+   same site's step-by-step version with fresh tomatoes; rated 5 from 3 votes. Read in full 2026-12-17.
+6. **Zacuscă de vinete, rețetă tradițională**, Laura Laurențiu (2012):
+   https://www.lauralaurentiu.ro/retete-culinare/conserve/zacusca-de-vinete.html. Taste evidence: a leading Romanian
+   home-cooking site; rated 4.9 from 301 reviews. Read in full 2026-12-17.
+7. **Zacuscă de vinete și gogoșari**, Sanda Marin, *Carte de bucate*, recipe 17. Taste evidence: the standard
+   Romanian cookbook, in print since 1936. Read in full 2026-12-17 from a scanned copy online (not linked here, as
+   that copy's licence is unclear).
 
 ### Consensus (amounts per kilo of aubergines as bought, then Nouri's batch of 1.5 kg)
 
 | Ingredient | Versions that use it | Range across versions | Nouri (1.5 kg aubergines) |
 |---|---|---|---|
-| Aubergines, roasted and peeled | 5 of 5 | the base | 1.5 kg |
-| Red peppers (kapia, gogoșari, bell) | 5 of 5 | about 0.8-2.5 kg a kilo | 1.5 kg (1 kg a kilo) |
-| Onion | 5 of 5 | about 0.2-0.33 kg a kilo | 400 g (0.27 kg a kilo) |
-| Sunflower or other neutral oil | 5 of 5 (v3 warns off olive oil) | about 170-250 ml a kilo | 180 ml (120 ml a kilo) |
-| Tomato (bulion, thick juice, passata or sauce) | 5 of 5 | about 130-500 ml a kilo | 300 ml passata (200 ml a kilo) |
-| Bay leaves | 4 of 5 | 2-4 a batch | 3 |
-| Salt | 5 of 5 | 2 tsp for about 3.5 kg of vegetables (v2); else not stated | 10 g |
-| Black pepper | 3 of 5 | ground or whole | 3 pinches |
-| Honey or sugar | 2 of 5 (honey v3; a pinch of sugar as an option v1) | 2 tsp | left out |
-| Carrots, garlic, cherry tomatoes | options in single versions | | left out |
+| Aubergines, roasted and peeled | 7 of 7 | the base | 1.5 kg |
+| Red peppers (kapia, gogoșari, bell, pimento) | 7 of 7 | about 0.67-1.65 kg a kilo (most 0.67-1) | 1.5 kg (1 kg a kilo) |
+| Onion | 7 of 7 (optional in v7) | about 0.33-0.5 kg a kilo (v7: one onion, optional) | 500 g (0.33 kg a kilo) |
+| Sunflower or other neutral oil | 7 of 7 (v2 and v3 warn off olive oil) | about 60-285 ml a kilo; most Romanian versions about 167 | 180 ml (120 ml a kilo) |
+| Tomato | 7 of 7 | passata, juice or sauce about 333-570 ml a kilo (v2, v3, v4, v6); fresh tomato 0.6-0.7 kg a kilo (v5, v7); concentrated bulion about 130 g a kilo (v1) | 500 ml passata (333 ml a kilo) |
+| Bay leaves | 6 of 7 | 3-5 a batch | 3 |
+| Black pepper | 6 of 7 | ground or whole | 3 pinches |
+| Salt | 7 of 7 | from about 2 g a kilo of aubergines before tasting (v1, v6) to about 20 g a kilo (v2, v3); others to taste | 10 g (about 7 g a kilo) |
+| Honey or sugar | 4 of 7 (honey v2; sugar v7; sugar as an option v1, v6) | 2 tsp to 1 tbsp a batch | left out |
+| Carrots, water, cumin | options in single versions | | left out |
 
 Method points they share: the aubergines and peppers are roasted or grilled whole until the skins char and the flesh is
-soft; the peppers are peeled and seeded and the aubergine flesh is drained of its bitter juice; both are chopped small,
-not puréed smooth; the onion is softened in the oil first, then the peppers, aubergines and tomato go in with bay
-leaves, salt and pepper; it simmers a long time over a low heat, stirred often from the bottom, until thick and the oil
-comes to the top. The Romanian versions then fill hot jars and sterilise them for the winter.
+soft; the peppers are peeled and seeded, and the aubergine flesh is drained because its juice is bitter, while the
+sweet juice of the peppers is kept and goes into the pot (v2, v5, v6); both are chopped small, not puréed smooth; the
+onion is softened in the oil first, then the peppers, aubergines and tomato go in with bay leaves, salt and pepper; it
+simmers over a low heat for about half an hour to 3 hours, stirred often from the bottom, until thick and the oil comes
+to the top. All the versions then fill hot jars and sterilise them for the winter.
 
 ### Where Nouri departs, and why
 
 - A small home batch kept in the fridge (eaten within 4 days) or frozen in portions, instead of pantry jars:
   vegetables in oil at room temperature need a tested canning method, which Nouri does not give (botulism risk; 0003).
-- Oil 120 ml a kilo of aubergines, below the versions' range, for a lighter spread; stirring often keeps it from
-  sticking.
-- Salt is a stated 10 g for the pot (about 0.5 g a serving of 20).
-- Tomato as passata, the nearest shop product to bulion or thick tomato juice.
-- No honey or sugar, so the spread stays fit for fast days and has no added sugar.
+  One version (v1) notes that frozen zacuscă loses some flavour; freezing is offered as an option only.
+- Oil 120 ml a kilo of aubergines: inside the versions' range, on the lighter side (most Romanian versions use about
+  170); stirring often keeps it from sticking.
+- Salt is a stated 10 g for the pot (about 0.5 g a serving of 20), at the low, Romanian-classic end of the range.
+- Tomato as passata, the nearest shop product to bulion or tomato juice, at 333 ml a kilo of aubergines.
+- No honey or sugar, so the spread has no added sugar.

@@ -60,7 +60,12 @@ IngredientMap _map() {
 ShopBuild _shop() {
   final base = _plain(loadYaml(File('$_repo/knowledge/shop/classes.yaml').readAsStringSync())) as Map;
   final add = _plain(loadYaml(File('$_dir/additions/shop_classes_additions.yaml').readAsStringSync())) as Map;
-  return buildShop(jsonEncode({...base, 'classes': [...(base['classes'] as List), ...(add['classes'] as List)]}));
+  return buildShop(
+    jsonEncode({
+      ...base,
+      'classes': [...(base['classes'] as List), ...(add['classes'] as List)],
+    }),
+  );
 }
 
 final _romanianLetters = RegExp('[ăâîșțĂÂÎȘȚ]');
@@ -179,7 +184,16 @@ void main() {
         final salt = per['salt_g']!;
         expect(salt.amount, isNotNull);
         if (salt.isComplete) expect(salt.amount, inInclusiveRange(0.2, 3.0), reason: 'salt a serving');
-        expect(recipeAllergensUnknown(recipe), isFalse);
+        // Allergens are known, except for a bought food whose allergens vary by brand (bread): then the recipe
+        // says so, and that is the only cause (a food-list id missing from the list fails checkRecipe).
+        final varying = [
+          for (final i in recipe.ingredients)
+            if (i.taxon != null && FoodTaxonomy.standard.allergensVary(i.taxon!)) i.name.en,
+        ];
+        expect(recipeAllergensUnknown(recipe), varying.isNotEmpty);
+        if (varying.isNotEmpty) {
+          expect(recipe.source.changes.join(' '), contains('allergens vary'), reason: '$varying: say so');
+        }
       });
 
       test('carries the food-safety words its kind of dish needs', () {

@@ -1,23 +1,26 @@
 # Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
 id: mancare-de-fasole-verde
-name: {ro: "Mâncare de fasole verde", en: "Romanian green bean stew"}
+name: {ro: "Mâncare de fasole verde", en: "Romanian green bean stew (mâncare de fasole verde)"}
 subtitle: {ro: "Păstăi înăbușite cu ceapă și roșii, cu usturoi și mult mărar la final; merge și în post", en: "Green beans stewed with onion and tomato, finished with garlic and plenty of dill; fine for fast days"}
 source:
   name: "Classic recipe, Nouri's version"
   url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#mancare-de-fasole-verde"
   licence: LicenseRef-nouri-own
-  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
   changed: true
   changes:
-    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
-    - "Oil set at 60 ml for 1 kg of beans (15 ml a serving), inside the versions' range (2 tbsp to about 160 ml for a kilo)."
-    - "Salt stated as 5 g for the pot (about 1.3 g a serving) instead of 'to taste'."
-    - "The meatless version is kept (all 5 versions as read are meatless; one says meat may be added); carrot, bell pepper, flour, sugar and chilli, each in only one or two versions, are left out."
-    - "Black pepper (named in 2 of 5 versions) is kept at 1 g for the pot."
-    - "Leftovers: cooled and in the fridge within 2 hours, eaten within 3 days, or frozen (a food-safety step the versions do not give)."
-    - "The beans go in raw and stew in the sauce, instead of being boiled first in separate water as one version does."
-quality: {signal: classic-consensus, note: "An everyday summer dish of Romanian home cooking, meatless or with pork; the versions read are Sanda Marin's Carte de bucate (fasole verde cu ulei), the chef Adi Hădean's TV recipe, one of the largest Romanian recipe communities (Bucătăraș) and two English-language Romanian recipe sites. No star rating could be read, and the pages were read through search-engine summaries only: one page (Where Is My Spoon) is confirmed to exist, the other four are still to be opened and confirmed (see REFERENCES.md)."}
-servings: 4
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions; amounts in grams; no source text copied."
+    - "Oil set at 60 ml for 1 kg of beans (12 ml a serving), inside the versions' range (about 25 to 160 ml a kilo) and below its middle (about 100 ml), for a lighter dish."
+    - "Onion 250 g and tomatoes 500 g for 1 kg of beans; the tomatoes sit at the low end of the range, so it stays a bean dish."
+    - "Water 200 ml, below the stated amounts, because the fresh tomatoes give their own juice; the step says to add more if it gets dry."
+    - "Salt stated as 5 g for the pot (about 1 g a serving, before the bread), between the two versions that give an amount."
+    - "Sugar and chilli (each in 4 of 6 versions) are left out on purpose: no added sugar, and a mild dish for the whole family. Carrot, bell pepper, flour and the single-version spices are left out too. Black pepper (in 4 of 6) is kept at 1 g."
+    - "Garlic goes in at the end, as two versions do; the versions are split on this, three soften it with the onion and one has none."
+    - "The meatless version is kept (all 6 versions are meatless). The beans go in raw and stew in the sauce, as 5 of 6 do, instead of being blanched first."
+    - "5 servings from 1 kg of beans (200 g a serving, the top of the versions' 83-200 g), served with bread as Romanians usually eat it: a bread line of 8 slices (about 48 g a serving) is counted, so the plate is a whole meal without enlarging the portion. Bought bread's allergens vary: read the label."
+    - "Leftovers: cooled and in the fridge within 2 hours, eaten within 3 days, or frozen, and reheated until boiling. This matches one version's own storage advice, with the 2-hour rule added."
+quality: {signal: classic-consensus, note: "An everyday summer dish of Romanian home cooking, often made on fast days. Six versions were read in full: Sanda Marin's Carte de bucate (no. 430, checked against the book); e-Rețete, rated 5.00 from 15 votes; Gina Bradea on pofta-buna.com, rated 5.0 from 3 reviews with 18 comments; Bucătăraș, a large Romanian recipe community (22 likes, 12 comments, about 17,000 views); and two English-language sites of Romanian home cooking (The Romanian Cookbook, Where Is My Spoon)."}
+servings: 5
 minutes: 75
 level: easy
 meals: [dinner, lunch]
@@ -27,21 +30,22 @@ equipment: [hob, pot]
 ingredients:
   - {food: ciqual:20061, taxon: green-beans, shop: green-beans, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "fasole verde", en: "green beans"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 60, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 150, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 250, measure: {value: 250, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 500, measure: {value: 500, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 200, measure: {value: 200, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:11093, taxon: dill, shop: dill, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "mărar", en: "dill"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:7001, taxon: white-bread, shop: white-bread, g: 240, measure: {value: 8, unit: slice}, name: {ro: "pâine albă", en: "white bread"}, optional: false}
 steps:
   - ro: "Spală păstăile, rupe-le capetele și taie-le în bucăți de 3-4 cm. Toacă ceapa mărunt. Rade roșiile pe răzătoare și aruncă cojile; iarna poți folosi 500 g de roșii din conservă."
     en: "Wash the beans, snap off the ends and cut them into 3-4 cm pieces. Chop the onion finely. Grate the tomatoes and throw away the skins; in winter you can use 500 g of canned tomatoes."
     timer_min: 0
   - ro: "Încălzește uleiul într-o oală la foc mediu-mic și călește ceapa până devine moale și sticloasă."
-    en: "Warm the oil in a pot on medium-low heat and soften the onion until it is soft and glassy."
+    en: "Warm the oil in a pot on medium-low heat and cook the onion until soft and glassy."
     timer_min: 8
-  - ro: "Pune păstăile, amestecă bine și lasă-le în ulei câteva minute, ca să se lucească."
+  - ro: "Pune păstăile, amestecă bine și lasă-le în ulei câteva minute, până devin lucioase."
     en: "Add the beans, stir well and leave them in the oil for a few minutes, until they look glossy."
     timer_min: 5
   - ro: "Adaugă roșiile, cei 200 ml de apă, cele 5 g de sare și piperul. Acoperă oala și fierbe la foc mic până când păstăile sunt moi; amestecă din când în când și pune puțină apă dacă scade prea tare."
@@ -50,7 +54,7 @@ steps:
   - ro: "Ia capacul și lasă sosul să scadă puțin, până se leagă de păstăi."
     en: "Take off the lid and let the sauce cook down a little, until it coats the beans."
     timer_min: 10
-  - ro: "Stinge focul. Pisează usturoiul, toacă mărarul și amestecă-le în mâncare. Lasă oala acoperită câteva minute, apoi servește caldă sau călduță. Ce rămâne, odată răcit, pune-l la frigider în cel mult 2 ore; ține 3 zile. Se poate și congela."
-    en: "Turn off the heat. Crush the garlic, chop the dill and stir both into the stew. Leave the pot covered for a few minutes, then serve warm or lukewarm. Once cooled, put leftovers in the fridge within 2 hours; they keep 3 days. It also freezes."
+  - ro: "Stinge focul. Pisează usturoiul, toacă mărarul și amestecă-le în mâncare. Lasă oala acoperită câteva minute, apoi servește caldă sau călduță, cu pâine alături. Ce rămâne, odată răcit, pune-l la frigider în cel mult 2 ore, într-un vas acoperit; ține 3 zile. Se poate și congela. Reîncălzește-l până dă în clocot."
+    en: "Turn off the heat. Crush the garlic, chop the dill and stir both into the stew. Leave the pot covered for a few minutes, then serve warm or lukewarm, with bread on the side. Once cooled, put leftovers in the fridge within 2 hours, in a covered dish; they keep 3 days. It also freezes. Reheat until boiling."
     timer_min: 5
 romania: {available: true, note: "Fresh green beans are in every market from June to September; frozen green beans, sold all year, work just as well (no need to thaw them)."}

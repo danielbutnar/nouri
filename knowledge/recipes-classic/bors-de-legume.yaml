@@ -1,21 +1,22 @@
 # Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
 id: bors-de-legume
 name: {ro: "Borș de legume", en: "Romanian vegetable sour soup (borș de legume)"}
-subtitle: {ro: "Ciorbă de post din legume de rădăcină, cartofi, ardei și fasole verde, acrită cu borș și terminată cu leuștean", en: "A fast-day soup of root vegetables, potatoes, pepper and green beans, soured with borș and finished with lovage"}
+subtitle: {ro: "Ciorbă de post din legume de rădăcină, cartofi, ardei, dovlecel și fasole verde, acrită cu borș și terminată cu leuștean", en: "A fast-day soup of root vegetables, potatoes, pepper, courgette and green beans, soured with borș and finished with lovage"}
 source:
   name: "Classic recipe, Nouri's version"
   url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#bors-de-legume"
   licence: LicenseRef-nouri-own
-  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
   changed: true
   changes:
-    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
-    - "Borș set at 500 ml for 8 servings: the versions use from 200 ml to 300 ml for a smaller pot, or a cup, and say more to taste; bottled borș is milder than home-made, so Nouri takes a little more and says how to add extra."
-    - "Salt stated as 8 g for the pot (about 1 g a serving) instead of 'to taste'. Bought borș is often salted and its salt is not counted (CIQUAL has no borș; water stands in), so salt is shown as a floor and the soup is tagged as a side."
-    - "Courgette and leek, each a late, optional addition in 2 of the 5 versions, are left out to keep the classic root-vegetable base; vermicelli and thyme, in one version each, are left out too (lovage and parsley, used by most versions, carry the herb flavour)."
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions; amounts in grams; no source text copied."
+    - "Borș set at 500 ml in 2.5 l of water (1 to 5), the ratio of the BZI and Gustos versions: milder than Sanda Marin's 1 to 2, stronger than Laura Laurențiu's optional 150 ml in 1.7 l. The step says how to add more if a sourer soup is wanted."
+    - "Salt stated as 8 g for the pot (about 1 g a serving). The versions that give an amount range from Laura Laurențiu's pinch plus a teaspoon (about 8 g scaled to 8 servings, before tasting) to e-Retete's 5 teaspoons (25-30 g); Nouri stays at the low end because bought borș is salted. Its salt is not counted (CIQUAL has no borș; water stands in), so salt is shown as a floor and the soup is tagged as a side."
+    - "Leek (1 of 6 versions), thyme (1 of 6, optional), and cauliflower, cabbage and peas (2 of 6 each) are left out to keep the common base; lovage and parsley, used by most versions, carry the herb flavour."
+    - "The egg-and-sour-cream finish that 3 of 6 versions give (optional in 2 of them) is left out: it breaks the fast and Nouri does not use lightly cooked egg. Lemon, the souring in one version, is replaced by borș, as most versions do."
     - "Storage made explicit: leftovers go to the fridge within 2 hours in smaller covered containers, are eaten within 3 days and are reheated to the boil; the versions do not cover storage."
     - "Fresh tomatoes are used where versions split between tomatoes, tomato juice and tomato paste."
-quality: {signal: classic-consensus, note: "A classic of Romanian home cooking and a standard fast-day (post) soup in Moldavia and monastery kitchens; the versions read are a big Romanian recipe site, a long-running Romanian regional newspaper's food section, a Romanian home cook's newsletter, a Food.com recipe with 6 reviews and a Bulgarian-English travel guide's recipe. The evidence is thin: the pages could only be read through search summaries, one shows no amounts and no star rating could be read; a fully readable established version is still to be added."}
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking and a standard fast-day (post) soup. Six versions were read in full: Laura Laurențiu (rated 4.9 from 210 votes), e-Retete (4.93 from 60 ratings, 32 comments), JamilaCuisine (4.8 from 5 votes, its video seen about 2.2 million times), Gustos (published 2005 under the title 'Borș de legume'), Sanda Marin's Carte de bucate (the standard Romanian cookbook) and the BZI newspaper's monastery fast-day version."}
 servings: 8
 minutes: 70
 level: easy
@@ -27,10 +28,12 @@ ingredients:
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 150, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 150, measure: {value: 150, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
-  - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 100, measure: {value: 100, unit: g}, name: {ro: "păstârnac", en: "parsnip"}, optional: false}
-  - {food: ciqual:20055, taxon: celeriac, shop: celeriac, g: 150, measure: {value: 150, unit: g}, name: {ro: "țelină rădăcină", en: "celeriac"}, optional: false}
+  - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 70, measure: {value: 70, unit: g}, name: {ro: "păstârnac", en: "parsnip"}, optional: false}
+  - {food: ciqual:20181, taxon: parsley-root, shop: parsley-root, g: 50, measure: {value: 50, unit: g}, name: {ro: "rădăcină de pătrunjel", en: "parsley root"}, optional: false}
+  - {food: ciqual:20055, taxon: celeriac, shop: celeriac, g: 90, measure: {value: 90, unit: g}, name: {ro: "țelină rădăcină", en: "celeriac"}, optional: false}
   - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei kapia", en: "red pepper"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 450, measure: {value: 450, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 150, measure: {value: 150, unit: g}, name: {ro: "dovlecel", en: "courgette"}, optional: false}
   - {food: ciqual:20061, taxon: green-beans, shop: green-beans, g: 150, measure: {value: 150, unit: g}, name: {ro: "fasole verde", en: "green beans"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 250, measure: {value: 250, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 2500, measure: {value: 2.5, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
@@ -40,23 +43,23 @@ ingredients:
   - {food: ciqual:11014, taxon: lovage, shop: lovage, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "leuștean", en: "lovage"}, optional: false}
   - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 25, measure: {value: 0.5, unit: bunch}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
 steps:
-  - ro: "Curăță legumele. Toacă ceapa mărunt. Taie morcovii, păstârnacul, țelina și ardeiul cuburi mici, iar cartofii cuburi de 1-2 cm. Rupe fasolea în bucăți de 2-3 cm. Opărește roșiile, decojește-le și toacă-le."
-    en: "Peel the vegetables. Chop the onion finely. Dice the carrots, parsnip, celeriac and pepper small, and the potatoes into 1-2 cm cubes. Snap the beans into 2-3 cm pieces. Scald the tomatoes, skin them and chop them."
+  - ro: "Curăță legumele. Toacă ceapa mărunt. Taie morcovii, păstârnacul, pătrunjelul rădăcină, țelina și ardeiul cuburi mici, iar cartofii și dovlecelul cuburi de 1-2 cm. Rupe fasolea în bucăți de 2-3 cm. Opărește roșiile, decojește-le și toacă-le."
+    en: "Peel the vegetables. Chop the onion finely. Dice the carrots, parsnip, parsley root, celeriac and pepper small, and the potatoes and courgette into 1-2 cm cubes. Snap the beans into 2-3 cm pieces. Scald the tomatoes, skin them and chop them."
     timer_min: 0
-  - ro: "Încălzește uleiul într-o oală mare. Pune ceapa, morcovii, păstârnacul și țelina și lasă-le la foc mic, cu o lingură-două de apă, până se înmoaie puțin, fără să se rumenească."
-    en: "Heat the oil in a large pot. Add the onion, carrots, parsnip and celeriac and leave them on low heat, with a spoonful or two of water, until they soften a little, without browning."
+  - ro: "Încălzește uleiul într-o oală mare. Pune ceapa, morcovii, păstârnacul, pătrunjelul rădăcină și țelina și lasă-le la foc mic, cu o lingură-două de apă, până se înmoaie puțin, fără să se rumenească."
+    en: "Heat the oil in a large pot. Add the onion, carrots, parsnip, parsley root and celeriac and leave them on low heat, with a spoonful or two of water, until they soften a little, without browning."
     timer_min: 8
   - ro: "Toarnă cei 2,5 litri de apă, adu la fiert și lasă să fiarbă încet, cu capacul pus pe jumătate."
     en: "Pour in the 2.5 litres of water, bring to the boil and let it simmer gently, with the lid half on."
     timer_min: 15
-  - ro: "Pune cartofii, fasolea verde și ardeiul și fierbe până când cartofii sunt aproape gata."
-    en: "Add the potatoes, green beans and pepper and simmer until the potatoes are nearly done."
+  - ro: "Pune cartofii, dovlecelul, fasolea verde și ardeiul și fierbe până când cartofii sunt aproape gata."
+    en: "Add the potatoes, courgette, green beans and pepper and simmer until the potatoes are nearly done."
     timer_min: 15
   - ro: "Adaugă roșiile și fierbe încă puțin, până se pătrund toate legumele."
     en: "Add the tomatoes and simmer a little longer, until all the vegetables are soft."
     timer_min: 10
-  - ro: "Între timp, fierbe borșul separat, într-un vas mic, și ia spuma de deasupra. Așa ciorba rămâne limpede."
-    en: "Meanwhile, bring the borș to the boil separately in a small pan and skim off the foam. This keeps the soup clear."
+  - ro: "Între timp, fierbe borșul separat, într-un vas mic, și ia spuma de deasupra. Dacă e tulbure sau are tărâțe în el, strecoară-l printr-o sită deasă. Așa ciorba rămâne limpede."
+    en: "Meanwhile, bring the borș to the boil separately in a small pan and skim off the foam. If it is cloudy or has bran in it, strain it through a fine sieve. This keeps the soup clear."
     timer_min: 5
   - ro: "Toarnă borșul fiert în oală, pune cele 8 g de sare și piperul și lasă ciorba să mai dea un clocot. Gustă: dacă o vrei mai acră, mai fierbi separat puțin borș și îl adaugi."
     en: "Pour the boiled borș into the pot, add the 8 g of salt and the pepper and let the soup come back to the boil once. Taste: if you want it sourer, boil a little more borș separately and add it."

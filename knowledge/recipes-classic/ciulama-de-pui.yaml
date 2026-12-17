@@ -1,23 +1,26 @@
 # Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
 id: ciulama-de-pui
-name: {ro: "Ciulama de pui cu ciuperci", en: "Chicken and mushroom ciulama"}
-subtitle: {ro: "Pui fiert în supă, apoi amestecat într-un sos alb de rântaș cu ciuperci, lapte și smântână", en: "Chicken poached in its own broth, then folded into a white roux sauce with mushrooms, milk and sour cream"}
+name: {ro: "Ciulama de pui cu ciuperci", en: "Romanian chicken and mushrooms in white sauce (ciulama de pui)"}
+subtitle: {ro: "Pui fiert în supa lui, apoi pus într-un sos alb cu rântaș, ciuperci, lapte și smântână", en: "Chicken poached in its own broth, then folded into a white roux sauce with mushrooms, milk and sour cream"}
 source:
   name: "Classic recipe, Nouri's version"
   url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#ciulama-de-pui"
   licence: LicenseRef-nouri-own
-  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
   changed: true
   changes:
-    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
-    - "Salt set at 3 g for the pot (about 1.4 g a serving with what the chicken, milk and sour cream bring) where the versions say salt to taste."
-    - "No egg-yolk liaison (one version stirs in yolks off the boil): Nouri does not give lightly cooked egg; the sour cream alone finishes the sauce."
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions (5 authors; Gina Bradea gives two); amounts in grams; no source text copied."
+    - "Salt set at 5 g for the pot (about 1.3 g a serving with what the chicken, milk and sour cream bring) where most versions say salt to taste."
+    - "No egg: Nouri gives no lightly cooked egg (0003), and none of the versions read in full uses one."
+    - "Soup vegetables kept to one carrot and a piece of parsley root, lifted out with the bones; nutrients count them whole, so the totals are a slight upper bound."
+    - "No garlic: three versions add it, but the classic cookbook, Jamila Cuisine and LaLena.ro do not, and it is not what makes the dish ciulama."
     - "Food-safety step added: the chicken is poached until it reaches 74 °C next to the bone."
     - "Skin and bone are taken off after poaching; nutrients still count the meat with its skin (CIQUAL leg meat and skin), so fat and energy are an upper bound."
-    - "Sour cream set at 100 g (about 5 tablespoons), following the broth-and-roux versions, which finish with only a little; the fried version's 400 g makes a different, cream-led dish. The sauce is not boiled after it goes in so it does not split."
-    - "A step on cooling and keeping leftovers is added: fridge within 2 hours, eaten in 2–3 days, reheated until bubbling."
-quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, served across the country with mămăligă. The versions read: Jamila Cuisine (Romania's most-followed cooking channel), LaLena.ro (16 ratings on a Pinterest copy of the page), Food52 (rated 5.0 from 2 ratings) and two English blogs on Romanian food; they agree on chicken, mushrooms and a flour-thickened white sauce finished with sour cream or cream."}
-servings: 4
+    - "Sour cream set at 100 g (about 5 tablespoons). The versions range from none (the two oldest, classic ones) through 2 tablespoons for 6 servings to 200-400 g in the modern cream-led ones; Nouri sits at the light, classic end on purpose, for less saturated fat, and lets the roux carry the sauce. It is not boiled after it goes in, so it does not split."
+    - "6 servings from 1 kg of bone-in legs, as the two bone-in versions that give servings count them (about 390 kcal a serving before any side)."
+    - "A step on cooling and keeping leftovers is added: fridge within 2 hours, eaten in 2-3 days, reheated until bubbling."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, served with mămăligă. The versions read in full: Sanda Marin's Carte de bucate (the classic Romanian cookbook), Jamila Cuisine (4.09 from 363 votes), Laura Laurențiu (4.6 from 35 votes), LaLena.ro (5 from 16 votes) and two by the cookbook author Gina Bradea. They agree on chicken (most poach it with soup vegetables), a white sauce thickened with flour and made with the broth (a butter roux in the classic cookbook), and mushrooms cooked apart; sour cream is optional in the classic line and generous in the modern one."}
+servings: 6
 minutes: 70
 level: easy
 meals: [dinner, lunch]
@@ -27,6 +30,8 @@ equipment: [hob, pot, pan, sieve, whisk]
 ingredients:
   - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1000, edible: 0.73, measure: {value: 1, unit: kg}, name: {ro: "pulpe de pui", en: "chicken legs"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 1200, measure: {value: 1.2, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 100, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20181, taxon: parsley-root, shop: parsley-root, g: 50, measure: {value: 50, unit: g}, name: {ro: "rădăcină de pătrunjel", en: "parsley root"}, optional: false}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
   - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 500, measure: {value: 500, unit: g}, name: {ro: "ciuperci champignon", en: "button mushrooms"}, optional: false}
@@ -37,10 +42,10 @@ ingredients:
   - {food: ciqual:19024, taxon: milk, shop: milk, g: 103, measure: {value: 100, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
   - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 100, measure: {value: 100, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: false}
   - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 20, measure: {value: 20, unit: g}, name: {ro: "pătrunjel verde", en: "parsley"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 3, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
 steps:
-  - ro: "Pune pulpele într-o oală cu 1,2 l de apă rece, foile de dafin și jumătate din piper, ca boabe. Adu la fierbere și ia spuma cu lingura."
-    en: "Put the chicken legs in a pot with 1.2 l of cold water, the bay leaves and half the pepper as whole corns. Bring to the boil and skim off the foam."
+  - ro: "Curăță morcovul și rădăcina de pătrunjel și taie-le în două. Pune pulpele într-o oală cu 1,2 l de apă rece, legumele, foile de dafin și jumătate din piper, boabe întregi. Adu la fierbere și ia spuma cu lingura."
+    en: "Peel the carrot and parsley root and halve them. Put the chicken legs in a pot with 1.2 l of cold water, the vegetables, the bay leaves and half the pepper as whole peppercorns. Bring to the boil and skim off the foam."
     timer_min: 10
   - ro: "Lasă să fiarbă încet, cu capac, cam 35 de minute, până când carnea de lângă os ajunge la 74 °C și zeama iese limpede."
     en: "Simmer gently, covered, for about 35 minutes, until the meat next to the bone reaches 74 °C and the juices run clear."
@@ -48,8 +53,8 @@ steps:
   - ro: "Cât fierbe puiul, toacă ceapa și taie ciupercile felii. Călește ceapa în ulei, într-o tigaie, 5 minute, apoi pune ciupercile și lasă-le la foc mediu până li se evaporă apa, cam 10 minute."
     en: "While the chicken cooks, chop the onion and slice the mushrooms. Soften the onion in the oil in a pan for 5 minutes, then add the mushrooms and cook on medium heat until their water has gone, about 10 minutes."
     timer_min: 15
-  - ro: "Scoate puiul din oală. Strecoară supa și păstrează 600 ml. Când carnea se poate atinge, aruncă pielea și oasele și rupe carnea în bucăți mari."
-    en: "Lift out the chicken. Strain the broth and keep 600 ml. When the meat is cool enough to handle, discard the skin and bones and pull the meat into large pieces."
+  - ro: "Scoate puiul și legumele din oală. Strecoară supa și păstrează 600 ml. Când carnea se poate atinge, aruncă legumele, pielea și oasele și rupe carnea în bucăți mari."
+    en: "Lift out the chicken and the vegetables. Strain the broth and keep 600 ml. When the meat is cool enough to handle, discard the vegetables, skin and bones and pull the meat into large pieces."
     timer_min: 0
   - ro: "Fă rântașul: topește untul în oala curată, la foc mic, adaugă făina și amestecă 2 minute, fără să se coloreze. Toarnă supa fierbinte puțin câte puțin, bătând cu telul, apoi laptele. Fierbe încet 10 minute, amestecând des, până se îngroașă sosul."
     en: "Make the roux: melt the butter in the clean pot over low heat, add the flour and stir for 2 minutes without letting it colour. Pour in the hot broth a little at a time, whisking, then the milk. Simmer gently for 10 minutes, stirring often, until the sauce thickens."
@@ -57,7 +62,7 @@ steps:
   - ro: "Pune în sos carnea, ciupercile cu ceapă, sarea și restul de piper, măcinat. Lasă să fiarbă împreună 5 minute."
     en: "Add the chicken, the mushrooms and onion, the salt and the rest of the pepper, ground. Let it all simmer together for 5 minutes."
     timer_min: 5
-  - ro: "Amestecă smântâna într-un bol cu câteva linguri de sos fierbinte, apoi toarn-o în oală. Ține pe foc mic 2 minute, fără să dea în clocot. Presară pătrunjelul tocat și servește cald. Ce rămâne se răcește repede, se pune la frigider în cel mult 2 ore și se mănâncă în 2–3 zile; se reîncălzește până dă în clocot."
-    en: "Stir the sour cream in a bowl with a few spoonfuls of the hot sauce, then pour it into the pot. Keep it on low heat for 2 minutes without letting it boil. Scatter over the chopped parsley and serve hot. Cool leftovers quickly, put them in the fridge within 2 hours and eat them within 2–3 days; reheat until bubbling hot."
+  - ro: "Amestecă smântâna într-un bol cu câteva linguri de sos fierbinte, apoi toarn-o în oală. Ține pe foc mic 2 minute, fără să dea în clocot. Presară pătrunjelul tocat și servește cald. Ce rămâne se răcește repede, se pune la frigider în cel mult 2 ore și se mănâncă în 2-3 zile; se reîncălzește până dă în clocot."
+    en: "Stir the sour cream in a bowl with a few spoonfuls of the hot sauce, then pour it into the pot. Keep it on low heat for 2 minutes without letting it boil. Scatter over the chopped parsley and serve hot. Cool leftovers quickly, put them in the fridge within 2 hours and eat them within 2-3 days; reheat until bubbling hot."
     timer_min: 2
-romania: {available: true, note: "Chicken legs, button mushrooms and sour cream are sold everywhere."}
+romania: {available: true, note: "Chicken legs, button mushrooms, soup vegetables and sour cream are sold everywhere."}
