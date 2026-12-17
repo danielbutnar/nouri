@@ -129,7 +129,9 @@ PlanShopping shoppingLinesFor(
   return PlanShopping(lines: lines, unknownClasses: unknown, unsizedClasses: unsized);
 }
 
-double? _grams(PackSize size, ShopClass shopClass) => switch (size.unit) {
+/// Grams in a pack of [size] of [shopClass]: millilitres through the class's
+/// density, pieces through its piece weight (null when it has none).
+double? productGrams(PackSize size, ShopClass shopClass) => switch (size.unit) {
   SizeUnit.g => size.value,
   SizeUnit.ml => size.value * shopClass.gramsPerMl,
   SizeUnit.piece => shopClass.gramsPerPiece == null ? null : size.value * shopClass.gramsPerPiece!,
@@ -145,7 +147,7 @@ List<Pack> _pricedPacks(PricePack prices, ShopClass shopClass) {
   final byKey = <String, (String label, double grams, Map<Store, Price> prices)>{};
   for (final MapEntry(key: store, value: products) in prices.productsFor(shopClass.id).entries) {
     for (final p in products) {
-      final sized = _grams(p.size, shopClass);
+      final sized = productGrams(p.size, shopClass);
       if (sized == null || sized <= 0) continue;
       var grams = sized;
       var bani = p.bani;
@@ -189,7 +191,7 @@ List<Pack> _typicalPacks(ShopClass shopClass) {
       'piece' => PackSize(t.value, SizeUnit.piece),
       _ => null,
     };
-    final grams = size == null ? null : _grams(size, shopClass);
+    final grams = size == null ? null : productGrams(size, shopClass);
     if (grams == null || grams <= 0) continue;
     packs.add(Pack(label: '${t.label} (typical size)', size: Amount.grams(grams), prices: const {}));
   }

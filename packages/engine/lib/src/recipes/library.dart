@@ -22,7 +22,10 @@ import '../planner/model.dart';
 import '../planner/planner.dart';
 import '../portions.dart';
 import '../prices/plan_shopping.dart';
+import '../models/shopping.dart';
+import '../prices/price_pack.dart';
 import 'catalog.dart';
+import 'computed_tags.dart';
 import 'diet_rules.dart';
 import 'facts.dart';
 import 'recipe_pack.dart';
@@ -160,6 +163,16 @@ class RecipeLibrary {
   final _contents = <String, Set<FastContent>>{};
   final _dishes = <String, Dish>{};
   final _planner = <String, PlannerRecipe>{};
+  final _tags = <String, RecipeTags>{};
+
+  /// The computed tags of one serving of [id] as written: potassium and
+  /// vitamin K1 bands, the tyramine flag (`computed_tags.dart`).
+  RecipeTags tags(String id) => _tags[id] ??= recipeTags(_recipe(id), perServing(id), taxonomy: taxonomy);
+
+  /// The cost of one serving of [id] from [prices] (at [store], or the
+  /// median of the chains); null when no price pack is loaded.
+  ServingCost? costPerServing(String id, PricePack? prices, {Store? store}) =>
+      computeCostPerServing(_recipe(id), shop, prices, store: store);
 
   /// Nutrients of one serving as written (optional lines left out).
   Map<String, ServingNutrient> perServing(String id) => _perServing[id] ??= nutrientsPerServing(_recipe(id), foods);
