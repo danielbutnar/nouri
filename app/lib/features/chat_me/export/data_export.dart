@@ -19,7 +19,9 @@
 //
 // Each record is stored exactly as the app keeps it (its own version, the
 // time it was saved and its data). A document that is not JSON is kept as
-// text, so nothing is silently left out.
+// text, so nothing is silently left out. The one exception is a secret: the
+// AI helper's family code is a password for the family's server, so the
+// file says "(not exported)" in its place (see [exportSecrets]).
 //
 // `household` (format version 2; phase 5 spec, "Export"): only for a person
 // signed in to a build with a backend. The household's shared documents
@@ -43,6 +45,14 @@ import 'file_saver.dart' as saver;
 const exportFormat = 'nouri-export';
 const exportFormatVersion = 2;
 
+/// Fields that are secrets, by record key: left out of the file, which the
+/// person keeps as a backup and may share.
+const exportSecrets = {
+  'aiHelper': ['familyCode'],
+};
+
+const exportSecretPlaceholder = '(not exported)';
+
 /// The export as a JSON object: see the file comment. [household] is [householdExport]'s section, left out when
 /// null (no backend, or not signed in).
 Map<String, Object?> buildExport(UserDataRepository repository, DateTime now, {Map<String, Object?>? household}) {
@@ -56,6 +66,7 @@ Map<String, Object?> buildExport(UserDataRepository repository, DateTime now, {M
     } on FormatException {
       value = text;
     }
+    value = _withoutSecrets(key, value);
     records['${LocalUserDataRepository.prefix}$key'] = value;
   }
   return {
@@ -69,6 +80,21 @@ Map<String, Object?> buildExport(UserDataRepository repository, DateTime now, {M
     'recordCount': records.length,
     'records': records,
     'household': ?household,
+  };
+}
+
+Object? _withoutSecrets(String key, Object? value) {
+  final secrets = exportSecrets[key];
+  if (secrets == null) return value;
+  // A record that cannot be read is left out rather than risk the secret.
+  if (value is! Map<String, Object?>) return exportSecretPlaceholder;
+  final data = value['data'];
+  if (data is! Map<String, Object?>) return {...value, 'data': exportSecretPlaceholder};
+  return {
+    ...value,
+    'data': {
+      for (final MapEntry(:key, :value) in data.entries) key: secrets.contains(key) ? exportSecretPlaceholder : value,
+    },
   };
 }
 

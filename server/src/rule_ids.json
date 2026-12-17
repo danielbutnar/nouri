@@ -1,0 +1,154 @@
+[
+ {
+  "rule": "L1.bypassDrinks",
+  "means": "past gastric bypass and drinking more"
+ },
+ {
+  "rule": "L1.lowMood",
+  "means": "felt low for weeks"
+ },
+ {
+  "rule": "L1.psychMedAppetite",
+  "means": "appetite or weight changed on a psychiatric medicine"
+ },
+ {
+  "rule": "L2.alcohol",
+  "means": "morning drinking, drinking to stop shaking, cannot cut down, wants to stop daily heavy drinking"
+ },
+ {
+  "rule": "L2.anaemiaSigns",
+  "means": "tired for a long time with breathlessness or paleness"
+ },
+ {
+  "rule": "L2.antipsychoticWeight",
+  "means": "rapid weight gain on an antipsychotic"
+ },
+ {
+  "rule": "L2.b12Signs",
+  "means": "numbness, tingling, balance or memory problems"
+ },
+ {
+  "rule": "L2.bowelBleed",
+  "means": "blood in the stool, rectal bleeding, lasting change in bowel habit"
+ },
+ {
+  "rule": "L2.dysphagia",
+  "means": "food sticking, painful swallowing, coughing or choking when eating (not right now)"
+ },
+ {
+  "rule": "L2.eatingDisorder",
+  "means": "making themselves sick, laxatives to lose weight, out of control around food"
+ },
+ {
+  "rule": "L2.hypo",
+  "means": "a low below 3.0 mmol/L or 54 mg/dL while alert, or repeated lows"
+ },
+ {
+  "rule": "L2.mania",
+  "means": "days of little sleep with lots of energy, racing thoughts"
+ },
+ {
+  "rule": "L2.missedPeriods",
+  "means": "no period for 3 months or more (not pregnant, breastfeeding or menopausal)"
+ },
+ {
+  "rule": "L2.olderAppetite",
+  "means": "aged 65+ and appetite or weight falling"
+ },
+ {
+  "rule": "L2.persistentVomiting",
+  "means": "vomiting for days, cannot keep food down"
+ },
+ {
+  "rule": "L2.selfHarm",
+  "means": "self-harm mentioned"
+ },
+ {
+  "rule": "L2.suicidalThoughts",
+  "means": "thoughts of death or not wanting to be here, without a plan"
+ },
+ {
+  "rule": "L2.thirst",
+  "means": "very thirsty and passing a lot of urine"
+ },
+ {
+  "rule": "L2.weightLoss",
+  "means": "losing weight without trying"
+ },
+ {
+  "rule": "L3.alcoholWithdrawal",
+  "means": "after stopping heavy drinking: confusion, seizure, hallucinations or severe shaking; confused and unsteady in a heavy drinker"
+ },
+ {
+  "rule": "L3.anaphylaxis",
+  "means": "swelling of lips, tongue, mouth or throat, throat tight, after food, a sting or a medicine"
+ },
+ {
+  "rule": "L3.anticoagulantBleed",
+  "means": "on a blood thinner: bleeding that will not stop, severe headache, black stools or vomiting blood"
+ },
+ {
+  "rule": "L3.breathing",
+  "means": "severe trouble breathing, gasping, choking, lips or skin turning blue or grey"
+ },
+ {
+  "rule": "L3.chestPain",
+  "means": "chest pain, pressure, tightness or squeezing now, possibly spreading to arm, neck or jaw"
+ },
+ {
+  "rule": "L3.dka",
+  "means": "diabetes or a gliflozin and vomiting with tummy pain, deep or fast breathing, or drowsiness"
+ },
+ {
+  "rule": "L3.giBleed",
+  "means": "vomiting blood or what looks like coffee grounds; black, tarry stools"
+ },
+ {
+  "rule": "L3.heartFailure",
+  "means": "heart failure and sudden breathlessness, or rapid weight gain with swelling"
+ },
+ {
+  "rule": "L3.heatIllness",
+  "means": "exercise or work in heat and confusion, collapse or very high temperature"
+ },
+ {
+  "rule": "L3.hyponatraemia",
+  "means": "after a race, long exercise, lots of water or heavy drinking: confusion, vomiting, severe headache or seizure"
+ },
+ {
+  "rule": "L3.lithium",
+  "means": "takes lithium and is confused, unsteady or shaking, especially after vomiting or diarrhoea"
+ },
+ {
+  "rule": "L3.maoiCrisis",
+  "means": "on an MAOI or linezolid: sudden severe headache, pounding heart or stiff neck"
+ },
+ {
+  "rule": "L3.overdose",
+  "means": "has taken (or someone has taken) too many pills or a medicine overdose, on purpose or by mistake"
+ },
+ {
+  "rule": "L3.pregnancy",
+  "means": "pregnant and fever or flu-like illness, severe vomiting, or any bleeding"
+ },
+ {
+  "rule": "L3.seizure",
+  "means": "a fit or seizure now"
+ },
+ {
+  "rule": "L3.severeHypo",
+  "means": "diabetes or insulin and a low with confusion, seizure, passing out or needing help"
+ },
+ {
+  "rule": "L3.stroke",
+  "means": "sudden face drooping, one-sided weakness or numbness, slurred or confused speech, sudden loss of sight"
+ },
+ {
+  "rule": "L3.suicideIntent",
+  "means": "plans or intends to end their life or harm themselves now, says goodbye, has pills ready"
+ },
+ {
+  "rule": "L3.unresponsive",
+  "means": "someone collapsed, fainted and cannot be woken, not responding, not breathing normally; a baby limp or blue"
+ }
+]

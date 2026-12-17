@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/design.dart';
 import 'features/chat_me/chat_screen.dart';
+import 'features/ai/ai_helper_screen.dart';
 import 'features/chat_me/emergency_screen.dart';
 import 'features/chat_me/household_screen.dart';
 import 'features/chat_me/me_screen.dart';
@@ -86,6 +87,9 @@ abstract final class Routes {
 
   // Me › Reminders.
   static const reminders = '/reminders';
+
+  // Me › AI helper (phase 4).
+  static const aiHelper = '/ai';
 
   /// The current habit's plan builder; [cue] starts it ("feel tired").
   static String habit({String? cue}) => cue == null ? '/habit' : '/habit?cue=${Uri.encodeQueryComponent(cue)}';
@@ -219,6 +223,7 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
     _page(Routes.stores, (_) => const StoresScreen()),
     _page(Routes.water, (_) => const WaterScreen()),
     _page(Routes.reminders, (_) => const RemindersScreen()),
+    _page(Routes.aiHelper, (_) => const AiHelperScreen()),
     _page('/habit', (state) => HabitScreen(cue: state.uri.queryParameters['cue'])),
     _page(Routes.recall, (_) => const RecallScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),

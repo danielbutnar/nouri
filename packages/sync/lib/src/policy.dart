@@ -175,6 +175,18 @@ const Map<String, KeyRule> nouriKeyRules = {
     'Free text the person typed; it may carry health details and cannot be checked yet (0003, 0005).',
     dayField: 'date',
   ),
+  'typedChat': KeyRule.health(
+    'The typed chat with the AI helper (phase 4): free text the person typed and replies about it, the same class '
+    'as chat. Health consent only, in the person\'s own records; never in a household document.',
+    dayField: 'date',
+  ),
+  'aiHelper': KeyRule.deviceOnly(
+    'The AI helper\'s settings and consent on this device (phase 4); its family code is a password for the '
+    'family\'s server, so it never leaves the device.',
+  ),
+  'aiFilterStats': KeyRule.deviceOnly(
+    'Counts of replies the device\'s safety filter passed or held (phase 4, 0005): a log for this device only.',
+  ),
   'approaches': KeyRule.health(
     'Which condition approaches the person turned on and which changes they kept (phase 6): they name a '
     'condition, so special-category health data (GDPR Art. 9). Health consent only, in the person\'s own '

@@ -4,7 +4,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/data/storage/records.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/ai/ai_settings.dart';
 import 'package:nouri/features/chat_me/export/data_export.dart';
 import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri_sync/nouri_sync.dart';
@@ -51,6 +53,27 @@ void main() {
       final records = buildExport(store, demoNow)['records']! as Map<String, Object?>;
       expect(records['nouri.odd'], 'not json {');
     });
+  });
+
+  // Review finding: the family code (the password for the family's AI
+  // server) was written into the backup file verbatim.
+  test('leaves the AI helper\'s family code out of the file, and keeps the rest', () {
+    final store = setUpStore();
+    final c = ProviderContainer(overrides: testOverrides(store: store, demo: false));
+    addTearDown(c.dispose);
+    c
+        .read(aiSettingsProvider.notifier)
+        .connect(endpoint: 'https://x.example.dev', familyCode: 'secret-family-code-123');
+    c.read(aiSettingsProvider.notifier).consent();
+    expect(store.documents['aiHelper'], contains('secret-family-code-123'));
+    final text = jsonEncode(buildExport(store, demoNow));
+    expect(text, isNot(contains('secret-family-code-123')));
+    final helper = (buildExport(store, demoNow)['records']! as Map<String, Object?>)['nouri.aiHelper']! as Map;
+    final data = helper['data'] as Map;
+    expect(data['familyCode'], exportSecretPlaceholder);
+    expect(data['endpoint'], 'https://x.example.dev');
+    expect(data['consentAt'], isNotNull);
+    expect(helper['version'], isNotNull);
   });
 
   test('exportText is indented JSON that reads back to the same export', () {

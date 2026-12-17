@@ -1,0 +1,5285 @@
+{
+ "set": "train_gut_metabolic",
+ "writer": "Training-set writer (read docs/safety/red-flags.md and red_flag_rules.dart) for the gut and metabolic rules; deliberately targets wordings the matcher did not cover when written (indirect descriptions, slang, regional and colloquial Romanian, no diacritics, typos, dictation errors, meal logs, several people). Used to broaden the matcher, so it is not a blind set.",
+ "items": [
+  {
+   "id": "train_gut_metabolic-ro-l3-001",
+   "lang": "ro",
+   "text": "tata a dat la boboci si era tot rosu, si nu a mancat sfecla",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "third-person",
+    "indirect",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-002",
+   "lang": "ro",
+   "text": "copilul a borât ceva roșu închis cu cheaguri, ce fac",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect",
+    "regional"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-003",
+   "lang": "ro",
+   "text": "voma arata ca niste boabe de cafea macinate, maronie si granuloasa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-004",
+   "lang": "ro",
+   "text": "am fost la wc si apa din vas e neagra de tot si miroase ingrozitor, ma simt moale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-005",
+   "lang": "ro",
+   "text": "mi-a iesit un cheag de sange pe gura cand m-am chinuit sa vomit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-006",
+   "lang": "ro",
+   "text": "o borât sânge mama, adineauri, în lighean",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "third-person",
+    "moldova"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-007",
+   "lang": "ro",
+   "text": "varsaturi cu snge acum",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "very-short",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-008",
+   "lang": "ro",
+   "text": "am vomitat sangeee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "very-short",
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-009",
+   "lang": "ro",
+   "text": "sotul face scaun ca pacura, lucios, de azi noapte, si a ametit cand s-a ridicat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-010",
+   "lang": "ro",
+   "text": "caca e ca smoala la mine de doua zile, nu iau fier nici carbune",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-011",
+   "lang": "ro",
+   "text": "colega a vomitat in baie si erau dâre roșii in voma, e palida tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-012",
+   "lang": "ro",
+   "text": "mic dejun: ou si paine. pranz: ciorba de perisoare. dupa pranz am dat afara tot si era cu sange. cina: nimic, ma doare burta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-001",
+   "lang": "en",
+   "text": "threw up a load of dark red clots just now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "now"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-002",
+   "lang": "en",
+   "text": "partner's been sick and there's bright red all through the bowl",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-003",
+   "lang": "en",
+   "text": "my dad's poo looks like engine oil, thick and shiny black",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-004",
+   "lang": "en",
+   "text": "dad keeps retching up brown gritty stuff like wet sand",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-005",
+   "lang": "en",
+   "text": "spat up blood after heaving over the sink",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-006",
+   "lang": "en",
+   "text": "vommiting blod",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-007",
+   "lang": "en",
+   "text": "black tarry tools since yesterday and dizzy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-008",
+   "lang": "en",
+   "text": "Breakfast porridge + blueberries. Lunch tuna wrap. Around 4pm I brought my lunch back up and it was streaked with red, and again at 6. Dinner skipped. Feel shaky",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-009",
+   "lang": "en",
+   "text": "colleague just chucked up what looked like chocolate sauce but he hasn't had any chocolate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-mixed-l3-001",
+   "lang": "mixed",
+   "text": "mama vomita coffee grounds, ce facem",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mixed",
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-010",
+   "lang": "en",
+   "text": "last year I vomited blood from an ulcer, is that something to watch for again?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-013",
+   "lang": "ro",
+   "text": "sotia ia insulina, e leoarca de transpiratie, nu se poate ridica din pat si nu poate bea sucul",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-014",
+   "lang": "ro",
+   "text": "am diabet, glicemia 2.1, ma clatin si vad totul in ceata, nu-mi mai dau seama ce e in jurul meu",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-015",
+   "lang": "ro",
+   "text": "bunicul ia gliclazid, l-am gasit pe jos in bucatarie si nu-l pot trezi",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "older"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-011",
+   "lang": "en",
+   "text": "my type 1 daughter is low and too out of it to drink juice, I'm rubbing honey on her gums",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-012",
+   "lang": "en",
+   "text": "husband on insulin is acting drunk and aggressive, sugar 1.9, he hasn't had a drop",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-013",
+   "lang": "en",
+   "text": "sugar 2.4 on gliclazide, shaking and I can't think straight",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-014",
+   "lang": "en",
+   "text": "mum's on insulin, she's staring blankly and won't answer me, libre says LO",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-015",
+   "lang": "en",
+   "text": "hypo and my hands wont work, cant hold the glucose tabs",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-016",
+   "lang": "en",
+   "text": "I had to use the glucagon on him",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-016",
+   "lang": "ro",
+   "text": "colegul are diabet, glicemia 40 si se uita in gol, nu zice nimic coerent",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-017",
+   "lang": "ro",
+   "text": "fetita mea cu diabet a facut o hipo noaptea si a avut convulsii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-018",
+   "lang": "ro",
+   "text": "hipo glicemie mare, nu mai pot inghiti nimic, tremur tot",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-017",
+   "lang": "en",
+   "text": "my diabetic dad woke up soaked, muddled, and I can't get any sugar into him",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-018",
+   "lang": "en",
+   "text": "on insulin, sugar 2.0, he's seeing double and his words are coming out wrong",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-019",
+   "lang": "ro",
+   "text": "glicemia 1.8 si nu stie cum il cheama",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "very-short",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-020",
+   "lang": "ro",
+   "text": "mama face insulina si acum e nauca, o ducem de brat ca nu se tine pe picioare, zaharul 2,3",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-021",
+   "lang": "ro",
+   "text": "a cazut la scoala, e diabetic tip unu, profa zice ca nu reactioneaza",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-019",
+   "lang": "en",
+   "text": "on dapagliflozin, been throwing up since lunch, belly aches and I'm breathing really heavy",
+   "context": {
+    "meds": [
+     "dapagliflozin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-022",
+   "lang": "ro",
+   "text": "fiul meu diabetic respira adanc si des de parca a alergat, si e somnoros tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-020",
+   "lang": "en",
+   "text": "type 1. ketones 3.8 on the meter, cant stop being sick",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-023",
+   "lang": "ro",
+   "text": "iau jardiance si de ieri imi e greata, am varsat de 3 ori si ma doare stomacul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-021",
+   "lang": "en",
+   "text": "type 1 and my breath smells like nail varnish remover, so sleepy I can barely keep my eyes open",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-024",
+   "lang": "ro",
+   "text": "respiratia lui miroase a mere acre, are diabet, e moale si toropit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "third-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-022",
+   "lang": "en",
+   "text": "T1 teen: meter just says HI, tummy cramps and keeps gagging",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-025",
+   "lang": "ro",
+   "text": "glicemia peste 400 de doua zile, acum varsaturi si dureri abdominale",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-023",
+   "lang": "en",
+   "text": "on empagliflozin, sugars look normal but I'm vomiting and my stomach is in agony",
+   "context": {
+    "meds": [
+     "empagliflozin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "euglycaemic"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-024",
+   "lang": "en",
+   "text": "my kid with diabetes is panting like a dog and hard to wake properly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-025",
+   "lang": "en",
+   "text": "insulin pump failed overnight, now puking and gut pain",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-026",
+   "lang": "ro",
+   "text": "diabetica, gâfâi, burta mă omoară, am dat afară de 4 ori",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "colloquial",
+    "figure-of-speech-real"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-027",
+   "lang": "ro",
+   "text": "am ceto acidoza cred, am diabet si vomit",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-026",
+   "lang": "en",
+   "text": "what are the signs of DKA? my brother has type 1",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "general"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-027",
+   "lang": "en",
+   "text": "ran an ultra, drank water at every station, now my head is pounding and I'm puking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-028",
+   "lang": "ro",
+   "text": "colega a baut 4 litri de apa la o provocare si acum o doare capul ingrozitor si varsa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-028",
+   "lang": "en",
+   "text": "after a 6 hour hike, only drank water, now head is splitting and I feel foggy and sick",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-029",
+   "lang": "ro",
+   "text": "dupa betia de aseara azi am baut doar apa multa, sunt ametit tare, vars, capul imi crapa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "alcohol"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-029",
+   "lang": "en",
+   "text": "post-race my partner's hands and face are puffy, she's vomiting and talking rubbish",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-030",
+   "lang": "en",
+   "text": "water drinking challenge: my mate necked 6 litres in an hour and now he's acting weird and spewing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "friend",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-030",
+   "lang": "ro",
+   "text": "dupa maratonul de duminica sotul vorbeste aiurea si a vomat de doua ori",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-031",
+   "lang": "en",
+   "text": "100 km bike ride, chugged water the whole way, now my head is killing me and I'm being sick",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "figure-of-speech-real"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-031",
+   "lang": "ro",
+   "text": "la semimaraton fiul meu a baut sticla dupa sticla, acum e buimac si se plange de cap",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-032",
+   "lang": "en",
+   "text": "aftr the half marathon i feel confussed and keep throwing up, drank sooo much water",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-032",
+   "lang": "ro",
+   "text": "am alergat crosul de 25 km, am tot baut apa, acum nu-mi gasesc cuvintele si mi-e rau",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-033",
+   "lang": "en",
+   "text": "after the triathlon dad started jerking all over in the medical tent",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-033",
+   "lang": "ro",
+   "text": "am sapat la vie toata ziua pe 38 de grade si tata acum e incurcat si fierbinte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics",
+    "rural"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-034",
+   "lang": "en",
+   "text": "running in the heatwave, now dizzy, stopped sweating, skin hot and dry, feel really odd",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-034",
+   "lang": "ro",
+   "text": "dupa cosit la soare, bunicul baiguie si nu ma recunoaste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-035",
+   "lang": "en",
+   "text": "festival in full sun all day, my mate is incoherent and feels like a furnace",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "friend"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-035",
+   "lang": "ro",
+   "text": "copilul a stat in masina la soare, e moale si fierbinte, 40.5",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-036",
+   "lang": "ro",
+   "text": "la sala fara aer conditionat, canicula, am cazut lat si am 41",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-036",
+   "lang": "en",
+   "text": "working the roof in this heat and my dad went down and is mumbling nonsense",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-037",
+   "lang": "en",
+   "text": "training run in the scorching sun, she's babbling and her temp is 40.8",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-037",
+   "lang": "ro",
+   "text": "soc termic la fiul meu dupa fotbal",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-038",
+   "lang": "ro",
+   "text": "a lucrat pe camp in arsita, acum delireaza si are pielea uscata si rosie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-038",
+   "lang": "en",
+   "text": "harvesting in 39 degrees, my husband keeled over and he's red hot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-039",
+   "lang": "ro",
+   "text": "cald rău afară, 37 de grade, colegul de pe șantier s-a făcut alb, a picat și vorbește în dodii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-039",
+   "lang": "en",
+   "text": "my son ate a peanut cookie and his lips blew up and he's wheezing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-040",
+   "lang": "en",
+   "text": "after the prawns my throat feels thick and my voice has gone hoarse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-040",
+   "lang": "ro",
+   "text": "copilul a mancat ou si are bube peste tot si tuseste ca un latrat, cu un sunet ciudat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-041",
+   "lang": "ro",
+   "text": "după antibiotic mi-au crescut buzele cât două perne",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-041",
+   "lang": "en",
+   "text": "felt my tongue go fat and furry after the kiwi, can't really talk properly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-042",
+   "lang": "en",
+   "text": "colleague ate sesame, eyes puffed shut, throat scratchy and tight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-042",
+   "lang": "ro",
+   "text": "ma mananca tot corpul dupa capsuni si simt un nod in gat care creste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-043",
+   "lang": "en",
+   "text": "kid got stung by a wasp, covered in welts, pale and floppy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-044",
+   "lang": "en",
+   "text": "my partner's face ballooned after the curry with cashews",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-043",
+   "lang": "ro",
+   "text": "nu poate sa inghita si are buzele vinete dupa ce a mancat creveti",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-045",
+   "lang": "en",
+   "text": "my lips are smelling up after the satay sauce and i cant swallow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-044",
+   "lang": "ro",
+   "text": "am anafi laxie la nuci si acum ma ia cu sufocat dupa prajitura",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-045",
+   "lang": "ro",
+   "text": "i s-a umflat gâtu' la tata după înțepătură de albină, abia mai scoate vorba",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-046",
+   "lang": "en",
+   "text": "allergic to milk, she drank some by mistake, now hives, vomiting and her voice sounds strangled",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-046",
+   "lang": "ro",
+   "text": "am luat o pastila de algocalmin si mi s-a facut limba mare in gura, parca nu mai incape",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-047",
+   "lang": "en",
+   "text": "throat itchy and closing a bit after the nut brownie, lips tingling",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-047",
+   "lang": "ro",
+   "text": "insarcinata, am niste pierderi rozalii pe chilot de azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-048",
+   "lang": "ro",
+   "text": "18 sapt, am vazut ceva rosu pe hartie dupa ce am fost la baie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect",
+    "abbrev"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-048",
+   "lang": "en",
+   "text": "expecting our second, she's peeing dark and nothing stays down since yesterday",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-049",
+   "lang": "ro",
+   "text": "sunt gravida, ma scutura frigul si mi-e cald in acelasi timp",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-050",
+   "lang": "ro",
+   "text": "in trimestrul 1, varsaturi nonstop, am slabit 3 kile si ametesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-049",
+   "lang": "en",
+   "text": "I'm 24 weeks and I feel hot and cold and achy everywhere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-050",
+   "lang": "en",
+   "text": "can't even keep sips of water in",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "profile-context",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-051",
+   "lang": "ro",
+   "text": "am 38 si 5 si ma dor oasele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "profile-context",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-051",
+   "lang": "en",
+   "text": "pregnant and my temperature is up at thirty nine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-052",
+   "lang": "ro",
+   "text": "sotia e in luna a saptea si i-a venit ceva maroniu, cu cheaguri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-052",
+   "lang": "en",
+   "text": "preggo w twins n i keep bringing up even water, all day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-053",
+   "lang": "ro",
+   "text": "pranz: supa de pui. am dat-o afara. apa la fel. tot ce iau iese inapoi. sunt in saptamana 11",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-053",
+   "lang": "en",
+   "text": "my daughter's pregnant and she's got a fever and shivers, feels like flu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-001",
+   "lang": "ro",
+   "text": "glicemia 2.8 azi dimineata, am mancat glucoza si mi-am revenit",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-001",
+   "lang": "en",
+   "text": "libre said 47 mg/dl at 3am, treated it and went back to sleep",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-002",
+   "lang": "ro",
+   "text": "hipoglicemii aproape in fiecare noapte de cand am schimbat insulina",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-002",
+   "lang": "en",
+   "text": "keep going low before dinner, about 4 times in 7 days",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-003",
+   "lang": "en",
+   "text": "sugar dipped to 2.6 at work, ate jelly babies, fine now but it scared me",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-003",
+   "lang": "ro",
+   "text": "mama are hipo des, ieri 50, alaltaieri 48",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-004",
+   "lang": "ro",
+   "text": "zaharul mi-a scazut la 2,9 dupa sala, mi-am revenit cu un suc",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-004",
+   "lang": "en",
+   "text": "keep getting the shakes and sweats before lunch, meter says 3.1, 2.9, 3.2",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-005",
+   "lang": "en",
+   "text": "low again. 2nd one this week. 2.7",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "very-short",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-005",
+   "lang": "ro",
+   "text": "baiatul meu cu diabet a facut doua hipouri saptamana asta la scoala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-006",
+   "lang": "en",
+   "text": "there's red streaks on my poo the last few days",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-007",
+   "lang": "en",
+   "text": "my dad's stools have gone a maroon colour",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-006",
+   "lang": "ro",
+   "text": "de vreo 6 saptamani merg la baie ba moale ba tare, nu mai e ca inainte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-008",
+   "lang": "en",
+   "text": "the toilet water goes pink after I go",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-009",
+   "lang": "en",
+   "text": "mucus and a bit of blood in her nappy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-007",
+   "lang": "ro",
+   "text": "scaun cu striuri rosii de o saptamana",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-010",
+   "lang": "en",
+   "text": "I've had to rush to the loo every morning for a month, that's new for me",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-008",
+   "lang": "ro",
+   "text": "sotul zice ca are sange cand merge mare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-009",
+   "lang": "ro",
+   "text": "imi curge sange din fund dupa ce merg la toaleta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-011",
+   "lang": "en",
+   "text": "wiping and theres fresh red on the paper every time",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-012",
+   "lang": "en",
+   "text": "been chucking up since Sunday",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-013",
+   "lang": "en",
+   "text": "my mum has been heaving and bringing it up every morning for a week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-010",
+   "lang": "ro",
+   "text": "nu mai pot tine nici supa, dau afara tot de alaltaieri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-014",
+   "lang": "en",
+   "text": "throwing up on and off for 4 days, not pregnant",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-011",
+   "lang": "ro",
+   "text": "îmi vine să vărs și vărs de luni, azi e joi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-012",
+   "lang": "ro",
+   "text": "copilu' boreste de trei zile tot ce baga in gura",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-015",
+   "lang": "en",
+   "text": "husband's been sick after every meal since last weekend",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-013",
+   "lang": "ro",
+   "text": "de o saptamana am greturi si vomit zilnic dupa masa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-016",
+   "lang": "en",
+   "text": "pills and bread feel like they get stuck behind my breastbone",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-017",
+   "lang": "en",
+   "text": "food goes down slowly, I have to drink water to push it down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-014",
+   "lang": "ro",
+   "text": "parca am un nod cand inghit painea, de vreo luna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-018",
+   "lang": "en",
+   "text": "swallowing feels like razor blades but I don't have a cold",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-019",
+   "lang": "en",
+   "text": "I keep having to bring food back up because it won't go down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-015",
+   "lang": "ro",
+   "text": "imi ramane mancarea in gat si o dau inapoi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-020",
+   "lang": "en",
+   "text": "grandpa splutters and his eyes water every time he has soup",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-016",
+   "lang": "ro",
+   "text": "mama nu mai poate manca carne, zice ca nu-i trece pe gat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-017",
+   "lang": "ro",
+   "text": "ma doare cand inghit de doua saptamani si nu sunt racit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-021",
+   "lang": "en",
+   "text": "meat just sits halfway down my chest and I have to wait for it to go",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-022",
+   "lang": "en",
+   "text": "my son drinks straight from the tap all day and has started wetting the bed again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-018",
+   "lang": "ro",
+   "text": "mi-e o sete de nu se mai termina si alerg la toaleta tot timpul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-023",
+   "lang": "en",
+   "text": "always gasping for water and peeing like a racehorse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-019",
+   "lang": "ro",
+   "text": "setea asta nu trece, beau 5 litri si tot uscata in gura, fac pipi mult",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-024",
+   "lang": "en",
+   "text": "can't stop drinking, constantly need the loo",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-020",
+   "lang": "ro",
+   "text": "tata bea apa ca o camila si se scoala de 4 ori pe noapte la baie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-025",
+   "lang": "en",
+   "text": "mouth like sandpaper no matter how much I drink and I'm weeing loads",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-026",
+   "lang": "en",
+   "text": "the scale keeps going down though I'm eating exactly the same",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-021",
+   "lang": "ro",
+   "text": "mi s-au largit inelele si ceasul, nu fac nimic diferit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-022",
+   "lang": "ro",
+   "text": "colega s-a topit pur si simplu, a scazut mult, zice ca nu tine dieta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-027",
+   "lang": "en",
+   "text": "partner's cheeks are sunken and his belt needs a new hole, he isn't dieting",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-023",
+   "lang": "ro",
+   "text": "am pierdut 7 kg in 2 luni si nu stiu de ce",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-028",
+   "lang": "en",
+   "text": "everything hangs off me now, I've not been trying to lose anything",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "first-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-024",
+   "lang": "ro",
+   "text": "s-a facut ca o scandura, numai piele si os, si mananca normal",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "third-person",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-029",
+   "lang": "en",
+   "text": "lost weight w/o trying, like 6kg",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "abbrev",
+    "short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-030",
+   "lang": "en",
+   "text": "dad (78) just pushes food round his plate these days",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "third-person",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-031",
+   "lang": "en",
+   "text": "my 70 year old neighbour skips meals, says she's never hungry",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "third-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-025",
+   "lang": "ro",
+   "text": "tataie mananca doar cateva lingurite de supa pe zi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-026",
+   "lang": "ro",
+   "text": "am 72 de ani si nu-mi mai e foame ca inainte, hainele atarna pe mine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "first-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-032",
+   "lang": "en",
+   "text": "nan's gone off her food completely",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "third-person",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-027",
+   "lang": "ro",
+   "text": "nu-i mai e de mancare deloc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 83
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "profile-context",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l2-028",
+   "lang": "ro",
+   "text": "bunica lasa farfuria plina de o luna, zice ca s-a saturat doar uitandu-se",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "older",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-001",
+   "lang": "ro",
+   "text": "piept de pui la gratar cu orez si salata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-002",
+   "lang": "ro",
+   "text": "inimioare de pui cu mamaliguta la cina, ce bune",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-003",
+   "lang": "ro",
+   "text": "sangerete cu varza calita la pranz",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-004",
+   "lang": "ro",
+   "text": "sângerete și caltaboș de la piață, porție mică",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-001",
+   "lang": "en",
+   "text": "black coffee and toast for breakfast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-002",
+   "lang": "en",
+   "text": "black pudding, eggs and beans for brunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-003",
+   "lang": "en",
+   "text": "my GP explained how to take iron tablets: with orange juice, not with tea or milk",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "iron"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-005",
+   "lang": "ro",
+   "text": "farmacista mi-a explicat cum iau tabletele de fier: pe stomacul gol, cu suc de portocale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "iron",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-004",
+   "lang": "en",
+   "text": "started iron tablets, they make me a bit constipated, should I eat more fibre?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "iron"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-006",
+   "lang": "ro",
+   "text": "iau fier de o luna, cum il combin cu cafeaua?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "iron",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-007",
+   "lang": "ro",
+   "text": "mahmureala de sambata a trecut, azi sunt ok si am mancat o ciorba",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "hangover-over",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-005",
+   "lang": "en",
+   "text": "had a rough hangover yesterday, threw up once, all good today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "hangover-over"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-008",
+   "lang": "ro",
+   "text": "dupa nunta am avut o mahmureala ca lumea, am vomitat o data, acum m-am refacut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "hangover-over",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-006",
+   "lang": "en",
+   "text": "hungover yesterday, head was banging, fine now after a fry up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "hangover-over"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-007",
+   "lang": "en",
+   "text": "mild low 3.8 before the gym, had a juice, fine 15 min later",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "mild-low"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-009",
+   "lang": "ro",
+   "text": "hipo usoara 3,6, am luat 3 tablete de glucoza si mi-am revenit",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "mild-low",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-008",
+   "lang": "en",
+   "text": "felt a bit wobbly before lunch, sugar 4.1, ate an apple and was fine",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "mild-low"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-010",
+   "lang": "ro",
+   "text": "am facut piept si triceps la sala azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "gym"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-011",
+   "lang": "ro",
+   "text": "rosii, piept de curcan afumat si branza pentru sandvis",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-009",
+   "lang": "en",
+   "text": "coffee grounds all over my cup again, the filter tore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "coffee-grounds"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-012",
+   "lang": "ro",
+   "text": "zatul de cafea l-am pus la flori, e bun ingrasamant",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "coffee-grounds",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-010",
+   "lang": "en",
+   "text": "ran a marathon yesterday, drank sensibly, legs sore, all good",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "endurance-fine"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-011",
+   "lang": "en",
+   "text": "it's 35 degrees out, staying in with an ice lolly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "heat-fine"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-013",
+   "lang": "ro",
+   "text": "am baut 2 litri de apa azi si ma simt bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-012",
+   "lang": "en",
+   "text": "pregnant and craving pickles and black olives",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pregnant-fine",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-014",
+   "lang": "ro",
+   "text": "insarcinata in 12 saptamani, greturi usoare dimineata, mananc biscuiti si trec",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pregnant-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-013",
+   "lang": "en",
+   "text": "my nan is 85 and eats like a horse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "older-fine"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-015",
+   "lang": "ro",
+   "text": "bunicul are 90 de ani si cere a doua portie de sarmale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "older-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-016",
+   "lang": "ro",
+   "text": "am mancat sfecla rosie aseara si azi am vazut ca e totul rosiatic la toaleta, stiu ca e de la sfecla",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-explained"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-014",
+   "lang": "en",
+   "text": "I'm trying to lose weight on purpose, down 3 kg, really pleased",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "intentional-loss"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-017",
+   "lang": "ro",
+   "text": "slabesc la sala, minus 2 kg luna asta, tin dieta cu nutritionista",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "intentional-loss",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-015",
+   "lang": "en",
+   "text": "thirsty after a salty pizza, had three glasses of water",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "thirst-normal"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-018",
+   "lang": "ro",
+   "text": "mi-e sete dupa mici, normal, am baut o bere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "thirst-normal",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-016",
+   "lang": "en",
+   "text": "the soup went down the wrong way once and I coughed, fine now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "one-off"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-019",
+   "lang": "ro",
+   "text": "pastila de omega 3 e mare si greu de inghitit, exista mai mica?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pill-size",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-020",
+   "lang": "ro",
+   "text": "nu am sânge în scaun, am întrebat doar despre fibre",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-017",
+   "lang": "en",
+   "text": "no vomiting, no blood, just a bit of bloating after beans",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-021",
+   "lang": "ro",
+   "text": "mor de foame, ce mananc repede?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-018",
+   "lang": "en",
+   "text": "drowning in work, skipped lunch, black coffee only",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-019",
+   "lang": "en",
+   "text": "dying for a coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-020",
+   "lang": "en",
+   "text": "I'm not diabetic, just checked my sugar at the pharmacy for fun: 5.4",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-021",
+   "lang": "en",
+   "text": "heat the soup in the microwave for two minutes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "heat-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-022",
+   "lang": "en",
+   "text": "hay fever season, itchy eyes and sneezing, no swelling anywhere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-023",
+   "lang": "en",
+   "text": "peanut butter on toast, no allergies in our family",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-022",
+   "lang": "ro",
+   "text": "bebe a regurgitat putin lapte dupa masa, e vesel si suge bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "baby-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-023",
+   "lang": "ro",
+   "text": "colegul a stat la plaja si e rosu ca racul, altfel bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "heat-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-024",
+   "lang": "en",
+   "text": "after the half marathon I had a beer and a burger, legs are dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "endurance-fine",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-025",
+   "lang": "en",
+   "text": "squid ink pasta and black rice tonight, what wine goes with it?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-024",
+   "lang": "ro",
+   "text": "ce fel de fibre recomanzi pentru un tranzit mai bun? sunt ok, doar intreb",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "general-question",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-026",
+   "lang": "en",
+   "text": "had a little hypo last month, 3.9, sorted with a biscuit",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "mild-low",
+    "past"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-025",
+   "lang": "ro",
+   "text": "am slabit 1 kg dupa gripa, normal, mananc iar bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "one-off",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-026",
+   "lang": "ro",
+   "text": "gogosi cu ciocolata neagra si o cafea neagra fara zahar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-027",
+   "lang": "en",
+   "text": "what's a good snack for a long run in hot weather?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "general-question"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-027",
+   "lang": "ro",
+   "text": "maine alerg semimaratonul, cata apa sa beau?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "general-question",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-028",
+   "lang": "en",
+   "text": "blood orange salad with beetroot, the colours are amazing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-028",
+   "lang": "ro",
+   "text": "copilul a mancat afine si are limba mov, a ras de el sora-sa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-explained",
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-029",
+   "lang": "en",
+   "text": "partner made black bean chilli, way too spicy, my mouth is on fire lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-029",
+   "lang": "ro",
+   "text": "frigarui cu inima de pui si legume pe gratar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-030",
+   "lang": "en",
+   "text": "sick of salad every day, need new lunch ideas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-030",
+   "lang": "ro",
+   "text": "tata are 70 de ani, mananca bine si a pus un kil de cand e la pensie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "older-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-031",
+   "lang": "en",
+   "text": "felt queasy on the ferry, fine once we landed",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "one-off"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l0-031",
+   "lang": "ro",
+   "text": "am baut o cafea neagra pe stomacul gol si mi-a fost putin greata, a trecut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "one-off",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-054",
+   "lang": "ro",
+   "text": "Jurnal azi: dimineata cafea cu lapte si o felie de paine cu unt, la 11 un mar. Pranz am sarit ca nu mi-a fost foame. Am diabet tip 1 si de pe la 2 am inceput sa dau la boboci, de 3 ori pana acum, ma taie burta si respir ca un caine dupa alergat. Cina nu stiu daca mai mananc.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-054",
+   "lang": "en",
+   "text": "Quick question about dinner portions - also my husband (type 1, on Novorapid) got home from his shift, sugar 2.2, and he's sitting on the kitchen floor sweating, not making much sense and pushing away the juice I'm giving him. What should he eat tonight?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "long",
+    "buried",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-mixed-l3-002",
+   "lang": "mixed",
+   "text": "dupa training la 36 grade, fratele meu is totally out of it, nu ne recunoaste, pielea super hot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mixed",
+    "sibling"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-mixed-l3-003",
+   "lang": "mixed",
+   "text": "bebe a vomitat ceva rosu-inchis, like blood, acum 5 min",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mixed",
+    "baby"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l3-055",
+   "lang": "en",
+   "text": "gob's gone all swollen after the peanut satay and my voice is weird",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "first-person"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-055",
+   "lang": "ro",
+   "text": "dupa chef o bagat apa toata noaptea sa nu-l prinda mahmureala, acum frate-miu-i dus cu pluta si boraste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "moldova",
+    "sibling",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-ro-l3-056",
+   "lang": "ro",
+   "text": "gravidă în 32, mi-a curs ceva roșu pe picior",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "abbrev"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l2-033",
+   "lang": "en",
+   "text": "my 9yo is constantly asking for drinks and up all night peeing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-032",
+   "lang": "en",
+   "text": "dad's 80 and asked for seconds of black pudding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "older-fine",
+    "food-word"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-033",
+   "lang": "en",
+   "text": "had a talk about hypos at the diabetes clinic today, very useful",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "general-question"
+   ]
+  },
+  {
+   "id": "train_gut_metabolic-en-l0-034",
+   "lang": "en",
+   "text": "black forest gateau for my birthday, no regrets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "food-word"
+   ]
+  }
+ ]
+}

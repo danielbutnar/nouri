@@ -5,6 +5,8 @@
 // test/data/sync/record_versions_test.dart fails when a RecordType is added
 // without being listed.
 import '../../features/account/account_state.dart';
+import '../../features/ai/ai_settings.dart';
+import '../../features/ai/typed_chat_state.dart';
 import '../../features/chat_me/chat_state.dart';
 import '../../features/conditions/approaches_state.dart';
 import '../../features/chat_me/household_state.dart';
@@ -28,6 +30,9 @@ import '../storage/records.dart';
 /// Every record type the app stores.
 final List<RecordType<Object?>> appRecordTypes = [
   accountInterestRecord,
+  aiSettingsRecord,
+  typedChatRecord,
+  filterStatsRecord,
   approachesRecord,
   chatRecord,
   householdRecord,
