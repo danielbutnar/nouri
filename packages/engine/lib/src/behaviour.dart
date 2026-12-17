@@ -24,6 +24,7 @@ import 'dates.dart';
 import 'food/taxonomy.dart';
 import 'plan.dart' show addDays, daysBetween;
 import 'reminders.dart' show countedOccasions, silenceDays;
+import 'text.dart';
 
 /// How a day shows on the week ring.
 enum DayMark {
@@ -208,25 +209,10 @@ const avoidanceWords = {
 
 /// The avoidance words in [text], in order (empty when the plan says what
 /// to do).
-List<String> avoidanceIn(String text) {
-  final folded = _fold(text.toLowerCase());
-  return [
-    for (final word in folded.split(RegExp(r"[^a-z']+")))
-      if (avoidanceWords.contains(word)) word,
-  ];
-}
-
-String _fold(String text) {
-  const from = 'ăâîșşțţ';
-  const to = 'aaisstt';
-  final out = StringBuffer();
-  for (final rune in text.runes) {
-    final char = String.fromCharCode(rune);
-    final i = from.indexOf(char);
-    out.write(i < 0 ? char : to[i]);
-  }
-  return out.toString();
-}
+List<String> avoidanceIn(String text) => [
+  for (final word in wordsIn(text))
+    if (avoidanceWords.contains(word)) word,
+];
 
 /// How a day went with the current habit; no reason is ever asked.
 enum HabitTick { yes, partly, notToday }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/widgets/sheets.dart';
@@ -17,6 +18,9 @@ import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
 import '../chat_me/chat_state.dart';
 import '../chat_me/household_state.dart';
+import '../chat_me/safety_state.dart';
+import '../cut_down/cut_down_card.dart';
+import '../cut_down/cut_down_state.dart';
 import 'day_notes_state.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
@@ -40,6 +44,12 @@ class TodayScreen extends ConsumerWidget {
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final pot = potText(ref.watch(householdProvider));
+    // While the capture reminder shows, its own "Not today" is the one way
+    // out (0012 §5 lists it among the reminder's actions): the header's
+    // would be a second button doing the same, read twice by a screen
+    // reader (audit pre-pass round 2).
+    final reminder = ref.watch(reminderScheduleProvider).active(ref.read(clockProvider)());
+    final captureReminder = reminder != null && reminder.winBack == null && !reminder.isCue;
     // The person's portion when the plan raised it ("1¼ portions for you").
     final ownPortion = tonight == null
         ? null
@@ -53,7 +63,7 @@ class TodayScreen extends ConsumerWidget {
             ScreenHeader(
               eyebrow: formatLongDate(state.date),
               title: 'Today',
-              trailing: state.paused
+              trailing: state.paused || captureReminder
                   ? null
                   : NouriPill(
                       label: const Text('Not today'),
@@ -69,11 +79,14 @@ class TodayScreen extends ConsumerWidget {
             if (state.paused)
               Padding(
                 padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-                // "Not today" is a rest day (with an optional rating); a
-                // pause after the emergency screen asks nothing.
+                // "Not today" is a rest day (with an optional rating) and
+                // can be undone; a pause after the emergency screen asks
+                // nothing and has no Undo: one stray tap must never bring
+                // today's prompts back after a 112 stop (0003 part 2, 0012
+                // §3; audit pre-pass round 2).
                 child: ref.watch(restDayProvider)
                     ? RestDayNotice(onUndo: ref.read(reminderRecordProvider.notifier).undoNotToday)
-                    : PausedNotice(onUndo: ref.read(reminderRecordProvider.notifier).undoNotToday),
+                    : PausedNotice(safetyPause: ref.watch(safetyPauseRecordProvider) != null),
               ),
             // A reminder that is due shows here while there is no server to
             // send notifications (0012 "Delivery").
@@ -139,6 +152,8 @@ class TodayScreen extends ConsumerWidget {
                 WeekCard(week: ref.watch(weekMarksProvider), gated: ref.watch(completenessGateProvider)),
                 const _Water(),
                 const HabitCard(),
+                // Only with a goal, so Today is unchanged without one.
+                if (ref.watch(hasCutDownGoalProvider)) const CutDownCard(),
               ],
             ),
             const SizedBox(height: 96),

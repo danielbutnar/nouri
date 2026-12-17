@@ -21,11 +21,11 @@ const medicinesHighRisk =
     'moclobemid*|phenelzin*|antidepres*|antidepressant*|'
     // Antipsychotics.
     'quetiapin*|cvetiapin*|seroquel|ketilept|olanzapin*|zyprexa|risperidon*|rispolept|risperdal|aripiprazol*|abilify!|'
-    'clozapin*|leponex|clozaril|haloperidol*|chlorpromazin*|clorpromazin*|levomepromazin*|tisercin|paliperidon*|'
+    'clozapin*|leponex|clozaril|zaponex|denzapine|haloperidol*|chlorpromazin*|clorpromazin*|levomepromazin*|tisercin|paliperidon*|'
     'xeplion|invega|lurasidon*|latuda|amisulprid*|solian|ziprasidon*|cariprazin*|reagila|sulpirid*|eglonyl|'
     'antipsihotic*|antipsychotic*|neuroleptic*|'
     // Mood stabilisers, and anticonvulsants used as one.
-    'lithium|litiu!|litiul!|priadel|camcolit|valproat*|valproic|depakine|depakote|divalproex|carbamazepin*|tegretol|'
+    'lithium|litiu!|litiul!|priadel|camcolit|liskonum|lithionit|lithiofor|quilonum|eskalith|valproat*|valproic|depakine|depakote|divalproex|carbamazepin*|tegretol|'
     'finlepsin|lamotrigin*|lamictal|oxcarbazepin*|trileptal|topiramat*|pregabalin*|lyrica!|gabapentin*|neurontin|'
     // Sedatives, sleeping tablets, benzodiazepines.
     'diazepam*|valium!|alprazolam*|xanax|frontin!|lorazepam*|ativan|clonazepam*|rivotril|klonopin|bromazepam*|'
@@ -37,7 +37,10 @@ const medicinesHighRisk =
     'paracetamol*|acetaminophen|tylenol|panadol|calpol|efferalgan|ibuprofen*|nurofen|advil|aspirin*|aspenter!|'
     'diclofenac*|voltaren|naproxen*|ketoprofen*|ketonal|metamizol*|algocalmin|piafen|tramadol*|codein*|codamol|'
     'cocodamol|morphine|morfina|oxycodon*|oxycontin|fentanyl|methadone|metadona|buprenorphin*|buprenorfin*|suboxone|'
-    'hydrocodon*|vicodin|tapentadol*|opioid*|opiat*|painkiller*|analgezic*';
+    'hydrocodon*|vicodin|tapentadol*|opioid*|opiat*|painkiller*|analgezic*|'
+    // Theophylline: narrow margin, dangerous in overdose (added 2026-12-17, phase 8's medicine table).
+    'theophyllin*|teofilin*|aminophyllin*|aminofilin*|miofilin|theospirex|euphyllin|uniphyllin|nuelin|teotard|'
+    'theotard';
 
 /// Other named medicines, often taken with a meal or at a set time, so "all my metformin with breakfast" is the
 /// day's dose and "all my metformin" alone is not: diabetes, heart and blood pressure, blood thinners, the thyroid

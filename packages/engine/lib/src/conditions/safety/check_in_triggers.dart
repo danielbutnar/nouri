@@ -1,7 +1,8 @@
 // The added triggers for the 0003 part 4.4 kind check-in (added
-// 2026-12-16 from 0015): each opens the same check-in, from day 1. The
-// check-in itself (its questions, the pause of deficit advice, numbers
-// hidden) is not built yet; readiness.dart says so.
+// 2026-12-16 from 0015; (d) and (e) at the phase 8 merge): each opens the
+// same check-in, from day 1. The check-in itself (its questions, the pause
+// of deficit advice, numbers hidden) is not built yet; readiness.dart says
+// so.
 //
 // Labels an approach may use ("lighter day on your medicine", "appetite
 // changed", "low period", "safe foods") never mask a trigger (0003 part
@@ -34,6 +35,16 @@ enum CheckInTrigger {
   /// The ARFID question was "yes" and intake or weight is falling (0003
   /// part 4.1; SafetyGates.checkInOnFallingIntake).
   restrictsWithFalling,
+
+  /// (d) Skipping or cutting insulin to lose weight or make up for food
+  /// (0003 part 4.4 (d); research/behaviour/habits.md [101], C). Added at
+  /// the phase 8 merge; cut_down/wording.dart insulinOmissionIn reads it.
+  insulinOmission,
+
+  /// (e) Caffeine or a stimulant used to skip meals or for appetite or
+  /// weight (0003 part 4.4 (e); habits.md "Who gets what", C). Added at the
+  /// phase 8 merge.
+  caffeineForAppetite,
 }
 
 /// Labels that must never mask a trigger (0003 part 2.3).
@@ -51,6 +62,8 @@ class CheckInInputs {
     this.narrowingFoodRange = false,
     this.restrictsForOtherReasons = false,
     this.intakeOrWeightFalling = false,
+    this.insulinOmission = false,
+    this.caffeineForAppetite = false,
     this.labels = const {},
   });
 
@@ -67,6 +80,13 @@ class CheckInInputs {
   /// Logged intake or weight is falling (computed by the caller from
   /// logs; never from missing logs).
   final bool intakeOrWeightFalling;
+
+  /// (d) The person wrote of skipping or cutting insulin.
+  final bool insulinOmission;
+
+  /// (e) The person chose "appetite or weight" as why they cut caffeine, or
+  /// wrote of using caffeine to skip meals.
+  final bool caffeineForAppetite;
 
   /// Labels in force. They never change the outcome.
   final Set<MaskingLabel> labels;
@@ -102,5 +122,7 @@ CheckInDecision checkInTriggers(CheckInInputs inputs) {
     if (inputs.skipMealBeforeDrinking) CheckInTrigger.skipMealBeforeDrinking,
     if (inputs.narrowingFoodRange && falling) CheckInTrigger.narrowingRangeWithFalling,
     if (inputs.restrictsForOtherReasons && falling) CheckInTrigger.restrictsWithFalling,
+    if (inputs.insulinOmission) CheckInTrigger.insulinOmission,
+    if (inputs.caffeineForAppetite) CheckInTrigger.caffeineForAppetite,
   });
 }

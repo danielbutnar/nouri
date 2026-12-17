@@ -31,8 +31,10 @@ String landmarkName(DateTime eve) {
   return next.weekday == DateTime.monday ? 'Monday' : 'The 1st';
 }
 
-/// The banner's line for [reminder].
+/// The banner's line for [reminder]. A cue reminder's line is generic: it
+/// never names a food, drink, count or goal (0012 section 5; 0003 part 6).
 String reminderMessage(Reminder reminder) => switch (reminder.winBack) {
+  null when reminder.isCue => 'Your ${clockText(reminder.minute)} plan',
   null => '10-second check-in?',
   WinBackStep.day3 => "Here's a 10-second way to log today.",
   WinBackStep.landmark => '${landmarkName(reminder.date)} is a fresh start. Want to begin with one small log?',
@@ -56,6 +58,7 @@ String nextReminderLine({required ReminderSchedule schedule, required DateTime n
 /// What the next reminder is for, in a sentence.
 String nextReminderNote(Reminder reminder, {required bool gated}) {
   if (reminder.winBack != null) return 'A welcome-back message after a few quiet days.';
+  if (reminder.isCue) return 'The reminder you set for your plan. On your plan days it takes the place of a check-in.';
   return gated
       ? 'A short check-in. Nouri may skip it on days you have already logged.'
       : 'A short check-in. It is skipped when you have logged two meals by then.';
@@ -74,8 +77,11 @@ String startWeeksNote(int chosen, DateTime from) =>
 /// section 5).
 String deliveryNote(ReminderNotifications notifications, {bool? allowed}) {
   if (!notifications.delivers) {
-    return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
-        'time. Notifications on your phone need a Nouri server, which comes with sync.';
+    // Only the website (and Fuchsia) lands here; the signed Android app
+    // and the desktop apps deliver local notifications with no server
+    // (TimedNotifications), so the line names the website alone.
+    return 'Reminders show inside Nouri: a short note on Today when you open it at or after the reminder time. '
+        'This website cannot send notifications; the Nouri app for Android can.';
   }
   if (allowed == false) {
     return 'Notifications are off for Nouri in your system settings, so reminders show only inside the app, '
