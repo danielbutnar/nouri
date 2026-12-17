@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "The dried dill given as fresh dill; salt and pepper given as amounts."
     - "Marked not for pregnancy: feta or telemea may be made from unpasteurised milk (choose a pasteurised one)."
+    - "Counted as feta (CIQUAL \"Feta cheese\", ewe's and goat's milk), as the source says; telemea is the Romanian name the shop list also takes."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-04. No ratings."}
 servings: 4
 minutes: 15
@@ -28,7 +29,7 @@ ingredients:
   - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei", en: "bell pepper"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 70, measure: {value: 1, unit: piece}, name: {ro: "ceapă mică", en: "small onion"}, optional: false}
   - {food: ciqual:13032, taxon: black-olives, shop: black-olives, g: 70, measure: {value: 70, unit: g}, name: {ro: "măsline negre", en: "black olives"}, optional: false}
-  - {food: ciqual:12060, taxon: feta, shop: feta, g: 90, measure: {value: 90, unit: g}, name: {ro: "telemea sau feta", en: "feta"}, optional: false}
+  - {food: ciqual:12066, taxon: feta, shop: feta, g: 90, measure: {value: 90, unit: g}, name: {ro: "telemea sau feta", en: "feta"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 83, measure: {value: 6, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
   - {food: ciqual:11220, taxon: vinegar, shop: vinegar, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "oțet de vin roșu", en: "red wine vinegar"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 1.5, measure: {value: 0.5, unit: tsp}, name: {ro: "usturoi", en: "garlic"}, optional: false}

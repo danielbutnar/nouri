@@ -31,8 +31,8 @@ ingredients:
   - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 300, measure: {value: 300, unit: ml}, name: {ro: "roșii tăiate din conservă", en: "canned chopped tomatoes"}, optional: false}
   - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 450, measure: {value: 450, unit: ml}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
   - {food: ciqual:36017, taxon: chicken-breast, shop: chicken-breast, g: 400, measure: {value: 2, unit: piece}, name: {ro: "piept de pui", en: "chicken breasts"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei galben", en: "yellow pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20168, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei galben", en: "yellow pepper"}, optional: false}
   - {food: ciqual:4101, taxon: sweet-potato, shop: sweet-potato, g: 250, measure: {value: 1, unit: piece}, name: {ro: "cartof dulce", en: "sweet potato"}, optional: false}
   - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 9, measure: {value: 1, unit: tbsp}, name: {ro: "stafide", en: "raisins"}, optional: false}
   - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 2, measure: {value: 2, unit: tbsp}, name: {ro: "coriandru verde tocat", en: "chopped fresh coriander"}, optional: false}

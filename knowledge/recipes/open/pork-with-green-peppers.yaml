@@ -26,7 +26,7 @@ fast: none
 pregnancy_safe: true
 equipment: [pan]
 ingredients:
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 420, measure: {value: 6, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 420, measure: {value: 6, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
   - {food: ciqual:28480, taxon: pork-loin, shop: pork-loin, g: 400, measure: {value: 400, unit: g}, name: {ro: "mușchiuleț de porc", en: "pork loin"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 17.6, measure: {value: 16, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}

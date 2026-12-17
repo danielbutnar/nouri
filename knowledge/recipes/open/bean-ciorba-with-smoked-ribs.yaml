@@ -32,7 +32,7 @@ ingredients:
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 600, measure: {value: 600, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
   - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 400, measure: {value: 400, unit: g}, name: {ro: "păstârnac", en: "parsnip"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 300, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 300, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 300, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
   - {food: ciqual:20170, taxon: tomato, shop: passata, g: 2060, measure: {value: 2, unit: l}, name: {ro: "roșii pasate", en: "tomato passata"}, optional: false}
   - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 100, measure: {value: 2, unit: bunch}, name: {ro: "pătrunjel proaspăt", en: "fresh parsley"}, optional: false}
   - {food: ciqual:11093, taxon: dill, shop: dill, g: 80, measure: {value: 2, unit: bunch}, name: {ro: "mărar proaspăt", en: "fresh dill"}, optional: false}

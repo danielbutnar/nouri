@@ -12,11 +12,12 @@ source:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "Water (3 l, given in the method) listed; salt given as 1 teaspoon (the source says \"season with salt\")."
+    - "Tagged as a side, not a main meal (2026-12-17), as the source tags it: \"Polenta is not to be eaten alone\"; it is served beside meat, a stew, peas or a sauce. Plain, it is 453 kcal and 7 g protein a serving, not a meal."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2025-12-15. No ratings."}
 servings: 4
 minutes: 65
 level: medium
-meals: [dinner, lunch]
+meals: [side]
 fast: strict
 pregnancy_safe: true
 equipment: [pot, whisk]

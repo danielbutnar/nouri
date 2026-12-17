@@ -26,7 +26,7 @@ equipment: [pot, pan]
 ingredients:
   - {food: ciqual:20525, taxon: kidney-beans, shop: kidney-beans, g: 384, measure: {value: 2, unit: cup}, name: {ro: "fasole roșie uscată", en: "dried red kidney beans"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 600, measure: {value: 4, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 600, measure: {value: 4, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
   - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 15, measure: {value: 1, unit: piece}, name: {ro: "ardei iute roșu, mic", en: "small red chilli"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 355, measure: {value: 355, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}

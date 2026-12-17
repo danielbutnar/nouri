@@ -24,7 +24,7 @@ pregnancy_safe: true
 equipment: [pan]
 ingredients:
   - {food: ciqual:6160, taxon: beef-steak, shop: beef-stew-meat, g: 500, measure: {value: 500, unit: g}, name: {ro: "pulpă de vită", en: "lean beef (topside)"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 400, measure: {value: 4, unit: piece}, name: {ro: "ardei verde", en: "green peppers"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 400, measure: {value: 4, unit: piece}, name: {ro: "ardei verde", en: "green peppers"}, optional: false}
   - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 40, measure: {value: 40, unit: g}, name: {ro: "chimion boabe", en: "cumin seeds"}, optional: false}
   - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 30, measure: {value: 6, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 30.8, measure: {value: 28, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}

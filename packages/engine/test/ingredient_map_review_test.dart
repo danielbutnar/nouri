@@ -275,6 +275,83 @@ void main() {
     expect(failures, isEmpty);
   });
 
+  // Completeness critic (2026-12-17): every pepper colour was on CIQUAL 20041
+  // "Sweet pepper, green, yellow or red, raw" (an average), so a green pepper
+  // dish counted about 4.5 times its vitamin C and no pepper dish knew its
+  // vitamin K1. The head-name test missed it ("red" is in the average's name)
+  // and the full-name test did too (the line does not say "sweet"). Here a
+  // colour the line or map name says must be the only colour of the mapped
+  // food's name whenever CIQUAL has a food of the same head in that colour.
+  const colours = {'red', 'green', 'yellow', 'white', 'black', 'orange', 'purple', 'brown'};
+  Set<String> coloursOf(String s) => foldedWords(s).intersection(colours);
+  bool setEquals(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+  String head(String n) => n.split(',').first.trim();
+  final byHeadAll = <String, List<int>>{};
+  for (final n in names.entries) {
+    byHeadAll.putIfAbsent(head(n.value), () => []).add(n.key);
+  }
+  String? colourMismatch(String said, int code) {
+    final c = coloursOf(said);
+    if (c.length != 1) return null;
+    final mapped = names[code]!;
+    if (setEquals(coloursOf(mapped), c)) return null;
+    for (final other in byHeadAll[head(mapped)] ?? const <int>[]) {
+      if (setEquals(coloursOf(names[other]!), c)) return '"$said" -> $mapped, not ${names[other]} ($other)';
+    }
+    return null;
+  }
+
+  test('a colour the line says is the colour of its CIQUAL food, when CIQUAL has that colour', () {
+    final failures = <String>[];
+    for (final f in open) {
+      for (final i in (f.map['ingredients'] as List).cast<Map>()) {
+        final en = (i['name'] as Map)['en'] as String;
+        final m = colourMismatch(en, int.parse((i['food'] as String).substring('ciqual:'.length)));
+        if (m != null) failures.add('${f.stem}: $m');
+      }
+    }
+    for (final e in map.entries.values) {
+      if (e.ciqual == null || e.isStandIn) continue;
+      for (final name in [e.en, ...e.names]) {
+        final m = colourMismatch(name, e.ciqual!);
+        if (m != null) failures.add('map ${e.id}: $m');
+      }
+    }
+    expect(failures, isEmpty);
+    // The check finds the case it was written for.
+    expect(colourMismatch('green peppers', 20041), contains('Sweet pepper, green, raw'.toLowerCase()));
+    expect(colourMismatch('red pepper', 20041), contains('(20087)'));
+    expect(colourMismatch('bell pepper', 20041), isNull, reason: 'no colour said: the average is right');
+  });
+
+  test('pepper colours and feta are their exact CIQUAL foods (critic 2026-12-17)', () {
+    expect(map.find('red pepper')?.ciqual, 20087);
+    expect(map.find('ardei rosu')?.ciqual, 20087);
+    expect(map.find('ardei kapia')?.ciqual, 20087);
+    expect(map.find('green peppers')?.ciqual, 20085);
+    expect(map.find('ardei verde')?.ciqual, 20085);
+    expect(map.find('yellow pepper')?.ciqual, 20168);
+    expect(map.find('bell pepper')?.ciqual, 20041);
+    expect(map.find('ardei')?.ciqual, 20041);
+    expect(map.find('feta')?.ciqual, 12066);
+    expect(names[12066], startsWith('feta cheese'));
+    final telemea = map.find('telemea')!;
+    expect(telemea.ciqual, 12060);
+    expect(telemea.isStandIn, isTrue, reason: 'CIQUAL has no telemea');
+    final lines = [
+      for (final f in open)
+        for (final i in (f.map['ingredients'] as List).cast<Map>()) i,
+    ];
+    // 26 pepper lines: 9 green, 12 red, 1 yellow, and 4 that name no colour
+    // (the hot-and-sour potatoes' "one green, one red" is now two lines).
+    int count(int code) => lines.where((i) => i['food'] == 'ciqual:$code').length;
+    expect([count(20085), count(20087), count(20168), count(20041)], [9, 12, 1, 4]);
+    // Green pepper has far less vitamin C than the average of all colours.
+    final green = table.nutrientsFor(20085, 100)['vit_c_mg']!.amount!;
+    final average = table.nutrientsFor(20041, 100)['vit_c_mg']!.amount!;
+    expect(green * 3, lessThan(average));
+  });
+
   test('back bacon, pancetta, red onion and salted capers (critic 2026-12-17)', () {
     expect(map.find('lean smoked bacon')?.ciqual, 28727);
     expect(map.find('lean bacon')?.ciqual, 28727);

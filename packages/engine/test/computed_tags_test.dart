@@ -11,7 +11,7 @@ import 'package:test/test.dart';
 const _data = '../../app/assets/data';
 
 const _tyramineCount = 31;
-const _k1UnknownCount = 40;
+const _k1UnknownCount = 38;
 const _potassiumUnknownCount = 3;
 
 Map<String, dynamic> _json(String name) => jsonDecode(File('$_data/$name').readAsStringSync()) as Map<String, dynamic>;

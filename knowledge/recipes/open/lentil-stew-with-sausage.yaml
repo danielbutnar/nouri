@@ -32,8 +32,8 @@ ingredients:
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă medie", en: "medium onion"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 30, measure: {value: 2, unit: piece}, name: {ro: "fire de ceapă verde", en: "spring onions"}, optional: false}
   - {food: ciqual:20039, taxon: leek, shop: leek, g: 200, measure: {value: 1, unit: piece}, name: {ro: "praz mare", en: "large leek"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 75, measure: {value: 0.5, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
   - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 198, measure: {value: 200, unit: ml}, name: {ro: "vin alb sec", en: "dry white wine"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 120, measure: {value: 1, unit: piece}, name: {ro: "roșie medie", en: "medium tomato"}, optional: false}
   - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 500, measure: {value: 500, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}

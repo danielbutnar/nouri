@@ -25,7 +25,7 @@ ingredients:
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras verde", en: "green bell pepper"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras verde", en: "green bell pepper"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 140, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}

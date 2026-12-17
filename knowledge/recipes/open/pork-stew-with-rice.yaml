@@ -28,7 +28,7 @@ ingredients:
   - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz mediu", en: "medium leeks"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 200, unit: g}, name: {ro: "cepe mici", en: "small onions"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi tocat", en: "chopped garlic"}, optional: false}
   - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 4, measure: {value: 1, unit: tbsp}, name: {ro: "pătrunjel tocat", en: "chopped parsley"}, optional: false}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foaie de dafin", en: "bay leaf"}, optional: false}

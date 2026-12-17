@@ -24,7 +24,7 @@ equipment: [oven]
 ingredients:
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
   - {food: ciqual:19646, taxon: cottage-cheese, shop: cottage-cheese, g: 150, measure: {value: 150, unit: g}, name: {ro: "brânză de vaci (4 % grăsime)", en: "curd cheese (4 % fat)"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 100, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 100, unit: g}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 100, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 100, measure: {value: 100, unit: g}, name: {ro: "roșii", en: "tomato"}, optional: false}
   - {food: ciqual:20059, taxon: spinach, shop: spinach, g: 50, measure: {value: 50, unit: g}, name: {ro: "spanac proaspăt", en: "fresh spinach"}, optional: false}

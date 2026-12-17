@@ -24,7 +24,7 @@ equipment: [pan]
 ingredients:
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
   - {food: ciqual:22001, taxon: chicken-egg, shop: egg-white, g: 515, measure: {value: 500, unit: ml}, name: {ro: "albușuri", en: "egg whites"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei roșii", en: "red peppers"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei roșii", en: "red peppers"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onions"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}

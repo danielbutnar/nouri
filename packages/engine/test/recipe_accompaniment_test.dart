@@ -137,6 +137,51 @@ void main() {
     expect(((raw['source'] as Map)['changes'] as List).join(' '), contains('optional line of potatoes'));
   });
 
+  // Completeness critic (2026-12-17): plain mămăligă was planned as a dinner
+  // although its source tags it a side and says "Polenta is not to be eaten
+  // alone". A recipe whose own text or source says so is a side, never a main
+  // meal; where a local clone of based.cooking exists, its tags are checked too.
+  group('a dish its source does not serve alone is a side', () {
+    final notAlone = RegExp(r'not (to be )?eaten alone|tag(s|ged)? (it )?(as )?a side', caseSensitive: false);
+    bool mainMeal(Map r) => (r['meals'] as List).any((m) => m == 'dinner' || m == 'lunch');
+    bool saysSide(Map r) => [
+      (r['subtitle'] as Map)['en'] as String,
+      for (final c in ((r['source'] as Map)['changes'] as List)) c as String,
+      for (final s in (r['steps'] as List).cast<Map>()) s['en'] as String,
+    ].any(notAlone.hasMatch);
+
+    test('no main meal says it is not eaten alone', () {
+      final failures = [
+        for (final f in files)
+          if (mainMeal(f.map) && saysSide(f.map)) f.stem,
+      ];
+      expect(failures, isEmpty);
+    });
+
+    test('corn-polenta is a side; a main meal with the source\'s words is caught', () {
+      final polenta = files.firstWhere((f) => f.stem == 'corn-polenta').map;
+      expect(polenta['meals'], ['side']);
+      expect(saysSide(polenta), isTrue);
+      final asMain = jsonDecode(jsonEncode(polenta)) as Map;
+      asMain['meals'] = ['dinner', 'lunch'];
+      expect(mainMeal(asMain) && saysSide(asMain), isTrue, reason: 'the check finds the case it was written for');
+    });
+
+    final clone = Directory('${Platform.environment['HOME']}/.nouri/downloads/basedcooking-11800/content');
+    test('based.cooking recipes tagged side by their source are not main meals', () {
+      final failures = <String>[];
+      for (final f in files) {
+        final url = (f.map['source'] as Map)['url'] as String;
+        if (!url.startsWith('https://based.cooking/')) continue;
+        final md = File('${clone.path}/${f.stem}.md');
+        if (!md.existsSync()) continue;
+        final tags = RegExp(r'^tags:(.*)$', multiLine: true).firstMatch(md.readAsStringSync())?.group(1) ?? '';
+        if (RegExp(r"'side'").hasMatch(tags) && mainMeal(f.map)) failures.add(f.stem);
+      }
+      expect(failures, isEmpty);
+    }, skip: clone.existsSync() ? false : 'no local based.cooking clone');
+  });
+
   group('meat boned at home is bought with bone', () {
     // The fixture was scallion-braised-chicken-thighs until it left the public
     // set on 2026-12-17 (its source follows a video it does not name;

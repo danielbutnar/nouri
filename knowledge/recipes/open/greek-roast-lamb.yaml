@@ -32,8 +32,8 @@ ingredients:
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 300, measure: {value: 1, unit: piece}, name: {ro: "vânătă", en: "aubergine"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
   - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 400, measure: {value: 1, unit: can}, name: {ro: "roșii tăiate din conservă", en: "canned chopped tomatoes"}, optional: false}
 steps:
   - ro: "Pune mielul într-o tavă și împrăștie căței de usturoi în jur. Toarnă peste el zeama de portocală și vinul, așază rozmarinul deasupra și condimentează cu sare și piper."

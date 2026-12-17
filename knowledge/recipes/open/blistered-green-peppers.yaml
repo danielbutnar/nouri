@@ -24,7 +24,7 @@ fast: oil
 pregnancy_safe: true
 equipment: [pan]
 ingredients:
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 5, unit: piece}, name: {ro: "ardei verzi lungi", en: "long green peppers"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 5, unit: piece}, name: {ro: "ardei verzi lungi", en: "long green peppers"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 15, measure: {value: 15, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}

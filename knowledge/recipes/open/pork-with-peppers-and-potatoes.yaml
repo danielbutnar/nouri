@@ -24,7 +24,7 @@ fast: none
 pregnancy_safe: true
 equipment: [pan]
 ingredients:
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ardei verde", en: "green peppers"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ardei verde", en: "green peppers"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 300, measure: {value: 300, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:28001, taxon: pork-neck, shop: pork-neck, g: 200, measure: {value: 200, unit: g}, name: {ro: "ceafă de porc", en: "pork shoulder"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 10, measure: {value: 10, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}

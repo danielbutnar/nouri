@@ -28,6 +28,11 @@ const _staples = {
 /// a main meal (0003: an unknown amount is never under a limit).
 const _saltFloorSides = {'sarma-sour-cabbage-rolls', 'bean-ciorba-with-smoked-ribs', 'potato-ciorba-with-smoked-ribs'};
 
+/// Staples that are sides: the salt-floor ones, and plain mămăligă, which its
+/// source tags a side ("Polenta is not to be eaten alone"; completeness
+/// critic, 2026-12-17).
+const _sides = {..._saltFloorSides, 'corn-polenta'};
+
 /// Staples that fit a fast day (strict or oil).
 const _fastStaples = {'corn-polenta', 'fasole-batuta', 'cabbage-with-rice'};
 
@@ -71,19 +76,19 @@ void main() {
   bool isDinner(String id) => library.plannerRecipe(id).meals.contains(MealSlot.dinner);
   String fast(String id) => raw[id]!['fast'] as String;
 
-  test('10 Romanian staples are in the public set (1 before batch r, 8 after it); 7 are planned as a dinner', () {
+  test('10 Romanian staples are in the public set (1 before batch r, 8 after it); 6 are planned as a dinner', () {
     expect(_staples.length, 10);
     for (final id in _staples.keys) {
       expect(raw, contains(id), reason: id);
       // Completeness critic (2026-12-17): a salt floor is never taken as the
       // value under the main-meal limit, so the three whose salt is only a
       // floor (sour cabbage brine, smoked ribs) are sides until a reviewed
-      // upper bound exists.
-      expect(isDinner(id), !_saltFloorSides.contains(id), reason: '$id planned as a dinner?');
+      // upper bound exists. Plain mămăligă is a side as its source says.
+      expect(isDinner(id), !_sides.contains(id), reason: '$id planned as a dinner?');
       expect((raw[id]!['source'] as Map)['name'], contains(_staples[id]), reason: id);
     }
     expect(_staples.keys.where((id) => !_batchR.contains(id) && !_retetefitSecond.contains(id)), ['corn-polenta']);
-    expect(_staples.keys.where(isDinner), hasLength(7));
+    expect(_staples.keys.where(isDinner), hasLength(6));
   });
 
   test('the fast-day staples fit an oil fast day; the others do not', () {
@@ -92,13 +97,17 @@ void main() {
     }
   });
 
-  test('fast-day dinners: 17 in the public set (12 before batch r: 1 strict, 10 oil, 1 fish; 16 after it)', () {
+  test('fast-day dinners: 16 in the public set (11 before batch r: 10 oil, 1 fish; 15 after it)', () {
     final fastDinners = {
       for (final id in raw.keys)
         if (fast(id) != 'none' && isDinner(id)) id,
     };
-    expect(fastDinners.length, 17);
-    expect(fastDinners.difference(_batchR).difference(_retetefitSecond).length, 12);
+    // Mămăligă, the one strict one before batch r, is a side since 2026-12-17.
+    expect(fastDinners.length, 16);
+    expect(fastDinners, isNot(contains('corn-polenta')));
+    final before = fastDinners.difference(_batchR).difference(_retetefitSecond);
+    expect(before.length, 11);
+    expect({for (final id in before) fast(id)}.toList()..sort(), ['fish', 'oil']);
     expect(fastDinners.intersection(_retetefitSecond), {'tofu-with-broccoli-and-rice'});
     expect(fast('tofu-with-broccoli-and-rice'), 'strict');
     expect({for (final id in fastDinners) fast(id)}.toList()..sort(), ['fish', 'oil', 'strict']);

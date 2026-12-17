@@ -32,7 +32,7 @@ ingredients:
   - {food: ciqual:11008, taxon: ketchup, shop: ketchup, g: 69, measure: {value: 4, unit: tbsp}, name: {ro: "ketchup", en: "ketchup"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: true}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: true}
   - {food: ciqual:20511, taxon: white-beans, shop: white-beans, g: 240, measure: {value: 1, unit: can}, name: {ro: "fasole albă din conservă", en: "canned white beans"}, optional: true}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: true}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: true}

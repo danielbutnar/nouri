@@ -51,6 +51,9 @@ const _neverShown = {
   // cabbage brine, smoked ribs), so it cannot be shown under the 3 g
   // main-meal limit (completeness critic, 2026-12-17).
   'sarma-sour-cabbage-rolls', 'bean-ciorba-with-smoked-ribs', 'potato-ciorba-with-smoked-ribs',
+  // A side because its source says so: plain mămăligă "is not to be eaten
+  // alone" (based.cooking tags it side; completeness critic, 2026-12-17).
+  'corn-polenta',
   // Snacks and sweets only (two are also sides): snacks are never planned.
   'apple-crumble', 'beer-bread', 'carrot-cake', 'hummus-with-yogurt-and-lemon', 'plesniak', 'quarkbaellchen',
   'sernik', 'turmeric-flatbread',
@@ -78,7 +81,7 @@ void main() {
     expect(noSlot, _neverShown);
     expect(library.recipes.length, 115);
     expect(_breakfastOnly.length, 15, reason: '15 breakfasts are shown once the person adds breakfasts');
-    expect(_neverShown.length, 32, reason: '32 of 115 public recipes are never shown in the app yet');
+    expect(_neverShown.length, 33, reason: '33 of 115 public recipes are never shown in the app yet');
     for (final id in _breakfastAndMain) {
       expect(library.plannerRecipe(id).meals, containsAll([MealSlot.breakfast, MealSlot.dinner]), reason: id);
     }

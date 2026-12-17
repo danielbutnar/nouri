@@ -24,7 +24,7 @@ ingredients:
   - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "pulpe de pui dezosate", en: "boneless chicken thighs"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 500, measure: {value: 500, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:20079, taxon: button-mushroom, shop: button-mushroom, g: 300, measure: {value: 300, unit: g}, name: {ro: "ciuperci feliate din conservă, scurse", en: "canned sliced mushrooms, drained"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei kapia", en: "red bell peppers"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei kapia", en: "red bell peppers"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onions"}, optional: false}
   - {food: ciqual:11093, taxon: dill, shop: dill, g: 80, measure: {value: 2, unit: bunch}, name: {ro: "mărar proaspăt", en: "fresh dill"}, optional: false}
   - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 50, measure: {value: 1, unit: bunch}, name: {ro: "pătrunjel proaspăt", en: "fresh parsley"}, optional: false}

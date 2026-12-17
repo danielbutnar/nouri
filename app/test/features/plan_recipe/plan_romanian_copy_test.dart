@@ -54,6 +54,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('copy', () {
+    // 0013 Q3's stepper is not built (docs/phases/phase-3-food-data.md,
+    // Planner): the app passes no session count, so the engine's default
+    // applies, and the copy names that number. Changing one without the other
+    // fails here.
+    test('"three cooking evenings" is the engine\'s default number of sessions', () {
+      expect(defaultCookingSessions, 3);
+      for (final romanian in [false, true]) {
+        for (final meals in const [PlanMeals(), PlanMeals(mainAtLunch: true)]) {
+          expect(realPlanNote(meals, romanian: romanian).toLowerCase(), contains(romanian ? 'trei ' : 'three '));
+        }
+        for (final slot in [MealSlot.dinner, MealSlot.lunch]) {
+          expect(freeSlotCopy(slot, today: true, romanian: romanian).text, contains(romanian ? 'trei ' : 'three '));
+        }
+      }
+    });
+
     test('every phase-3 Plan sentence has a Romanian version that differs from the English', () {
       for (final meals in const [
         PlanMeals(),

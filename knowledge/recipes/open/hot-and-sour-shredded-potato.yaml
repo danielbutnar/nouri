@@ -14,7 +14,7 @@ source:
     - "Written for 2 servings (the source gives one)."
     - "Chinese black vinegar replaced by wine vinegar, which is sold everywhere in Romania."
     - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
-    - "Green and red peppers given as bell peppers; the dried chillies as dried chilli flakes."
+    - "Green and red peppers given as one green and one red bell pepper, 100 g each; the dried chillies as dried chilli flakes."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 20
@@ -26,7 +26,8 @@ equipment: [pot, pan, grater]
 ingredients:
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 480, measure: {value: 480, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 40, measure: {value: 8, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
-  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ardei (unul verde, unul roșu)", en: "bell peppers (one green, one red)"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 1, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 100, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
   - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 3, measure: {value: 3, unit: g}, name: {ro: "ardei iute uscat", en: "dried chillies"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 30, measure: {value: 2, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 11, measure: {value: 10, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
