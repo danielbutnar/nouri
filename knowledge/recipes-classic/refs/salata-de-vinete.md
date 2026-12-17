@@ -3,9 +3,8 @@
 Salată de vinete (roasted aubergine spread with oil and onion): five versions, each read in full on 2026-12-17. The
 consensus below rests on these five full texts.
 
-1. **Salată de pătlăgele vinete (recipe 42)**, Sanda Marin, *Carte de bucate*:
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf (p. 24).
-   Taste evidence: the classic Romanian household cookbook, in print for generations. Read in full 2026-12-17.
+1. **Salată de pătlăgele vinete (recipe 42)**, Sanda Marin, *Carte de bucate* (p. 24 of the copy read).
+   Taste evidence: the classic Romanian household cookbook, in print for generations. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Salată de vinete simplă, rețetă de post**, Laura Laurențiu:
    https://www.lauralaurentiu.ro/retete-culinare/retete-de-salate/salata-de-vinete-simpla-reteta-de-post.html
    (posted 19.06.2019). Taste evidence: rated 4.9 from 225 reviews, on one of the most-read Romanian home-cooking

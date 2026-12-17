@@ -123,3 +123,14 @@ checks).
   would allow a bound.
 - **Copy check** is a word-run comparison against the texts read; it cannot see sources nobody read.
 - **Legal:** "dish and method free, wording protected" is the secondary-source premise of 0008, not a court ruling.
+
+## Orchestrator review of b063718 (2026-12-17): three findings, fixed
+1. Zacuscă lacked the 2-hour cooling rule (the biggest batch). Now: spread in shallow boxes and in the fridge within 2
+   hours, in RO and EN; salată de vinete lacked it too and now says "within 2 hours of roasting". New test: every
+   cooked dish (hob, oven, slow cooker or steamer) states the 2-hour rule in both languages; it fails when zacuscă's is
+   removed (checked).
+2. The references linked an online scan of Sanda Marin's *Carte de bucate* whose licence is unclear (the book is
+   likely in copyright until 2031). Every link is removed; the entries cite title, recipe number and page, and say
+   the copy read is not linked. The other links all go to the recipe sites' own pages (and Wikipedia); no other
+   copy of a book is linked.
+3. Zacuscă RO: "Coace-i, întorcându-i" (masculine, for the aubergines and peppers together).

@@ -14,7 +14,7 @@ source:
     - "Oil set at 180 ml for 1.5 kg of aubergines (120 ml a kilo), on the lighter side of the versions (about 60-285 ml a kilo; most Romanian ones use about 170); the spread still cooks without sticking if stirred often."
     - "Salt stated as 10 g for the pot (about 7 g a kilo of aubergines, about 0.5 g a serving) instead of 'to taste': the low, Romanian-classic end of the versions, which run from about 2 g a kilo of aubergines before tasting (the Romanian versions) to about 20 g a kilo (the two English-language ones)."
     - "Tomato as passata (the 'bulion', passata or tomato juice of the Romanian versions), 500 ml for 1.5 kg of aubergines, in the middle of their range; the honey or sugar that four versions add (two only as an option) is left out, so the spread has no added sugar."
-    - "Kept covered in the fridge and eaten within 4 days, or frozen in portions (a safety step; no version gives a time)."
+    - "Cooled in shallow boxes and in the fridge within 2 hours, kept covered there and eaten within 4 days, or frozen in portions (a safety step; no version gives a time)."
 quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, put up every autumn in most households; the seven versions read in full are Laura Laurențiu (rated 4.9 from 301 reviews), two JamilaCuisine recipes (4.85 from 506 votes; 5 from 3), Jo Cooks (4.7 from 19), Where Is My Spoon (4.6 from 8), Sanda Marin's Carte de bucate (the standard Romanian cookbook) and Evenimentul Zilei (a national paper)."}
 servings: 20
 minutes: 175
@@ -36,7 +36,7 @@ steps:
   - ro: "Încălzește cuptorul la 220 °C. Spală vinetele și ardeii și șterge-i. Înțeapă vinetele de câteva ori cu furculița și întinde totul pe două tăvi cu hârtie de copt."
     en: "Heat the oven to 220 °C. Wash and dry the aubergines and peppers. Prick the aubergines a few times with a fork and spread everything over two trays lined with baking paper."
     timer_min: 0
-  - ro: "Coace-le, întorcându-le din când în când, până coaja se înnegrește pe alocuri și miezul e moale de tot. Ardeii sunt gata de obicei după vreo 35 de minute: scoate-i mai devreme, iar vinetele lasă-le până la capăt."
+  - ro: "Coace-i, întorcându-i din când în când, până coaja se înnegrește pe alocuri și miezul e moale de tot. Ardeii sunt gata de obicei după vreo 35 de minute: scoate-i mai devreme, iar vinetele lasă-le până la capăt."
     en: "Roast them, turning now and then, until the skins blacken in places and the flesh is completely soft. The peppers are usually done after about 35 minutes: take them out earlier and leave the aubergines for the full time."
     timer_min: 50
   - ro: "Pune ardeii fierbinți într-un vas acoperit, ca să transpire și să se dea coaja ușor. Între timp curăță vinetele cât sunt calde și pune miezul într-o sită să se scurgă de zeama amară."
@@ -54,7 +54,7 @@ steps:
   - ro: "Fierbe la foc mic, cu capacul puțin tras, amestecând de pe fund cu o lingură de lemn ca să nu se prindă, până zacusca se îngroașă și uleiul iese deasupra."
     en: "Simmer over a low heat with the lid slightly open, stirring from the bottom with a wooden spoon so it does not catch, until the zacuscă is thick and the oil rises to the top."
     timer_min: 60
-  - ro: "Scoate foile de dafin și lasă zacusca să se răcească. Pune-o în borcane sau caserole curate, acoperite, ține-o la frigider și mănânc-o în cel mult 4 zile; se poate și congela în porții. Borcanele de legume în ulei ținute în cămară au nevoie de o metodă de conservare testată, pe care Nouri nu o dă: altfel există risc de botulism."
-    en: "Take out the bay leaves and let the zacuscă cool. Put it in clean covered jars or boxes, keep it in the fridge and eat it within 4 days; it can also be frozen in portions. Jars of vegetables in oil kept in the pantry need a tested canning method, which Nouri does not give: without one there is a risk of botulism."
+  - ro: "Scoate foile de dafin. Întinde zacusca în caserole curate și puțin adânci, ca să se răcească repede, și pune-le la frigider, acoperite, în cel mult 2 ore de la oprirea focului; ține-o la frigider și mănânc-o în cel mult 4 zile; se poate și congela în porții. Borcanele de legume în ulei ținute în cămară au nevoie de o metodă de conservare testată, pe care Nouri nu o dă: altfel există risc de botulism."
+    en: "Take out the bay leaves. Spread the zacuscă in clean, shallow boxes so it cools fast, cover them and put them in the fridge within 2 hours of turning off the heat; keep it in the fridge and eat it within 4 days; it can also be frozen in portions. Jars of vegetables in oil kept in the pantry need a tested canning method, which Nouri does not give: without one there is a risk of botulism."
     timer_min: 0
 romania: {available: true, note: "Aubergines and kapia or gogoșari peppers are cheapest and best from late August to October, when markets sell them by the sack for zacuscă."}

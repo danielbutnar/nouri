@@ -6,9 +6,9 @@ listed from search summaries (Craving Home Cooked and a Selgros recipe card) wer
 
 Established versions:
 
-1. **Varză dulce călită** (recipe 474), Sanda Marin, *Carte de bucate*:
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf. Taste evidence: the
-   classic Romanian cookbook, in print since 1936. Read in full 2026-12-17.
+1. **Varză dulce călită** (recipe 474), Sanda Marin, *Carte de bucate*.
+   Taste evidence: the
+   classic Romanian cookbook, in print since 1936. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Varză călită cu mărar**, Radu Anton Roman, *Bucate, vinuri și obiceiuri românești* (Paideia), reproduced by
    Adevărul (Ionela Stănilă, 3 September 2016):
    https://adevarul.ro/stiri-locale/calarasi/cea-mai-simpla-reteta-culinara-cum-se-gateste-1723277.html. Taste

@@ -3,9 +3,8 @@
 Ciorbă de perișoare (Romanian sour meatball soup). Versions read on 2026-12-17 for proportions and method only.
 
 1. **Ciorbă de perișoare** (recipe 116), Sanda Marin, *Carte de bucate* (first published 1936; reprinted in many
-   editions). Online copy (PDF):
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the standard Romanian cookbook since 1936. Read in full on 2026-12-17.
+   editions).
+   Taste evidence: the standard Romanian cookbook since 1936. Read in full on 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ciorbă de perișoare cu smântână**, Gina Bradea (Rețete cu Gina Bradea):
    https://pofta-buna.com/ciorba-de-perisoare-cu-smantana/
    Taste evidence: well-known Romanian TV cook; no rating on the page; amounts given to the gram for 10-12 servings.

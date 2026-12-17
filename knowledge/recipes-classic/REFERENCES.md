@@ -7,9 +7,8 @@ method only. Six pages were read in full on 2026-12-17 and carry the consensus; 
 not be opened from the build session and were read only through search-engine summaries, so they are listed as
 supporting versions and are not counted in the consensus below.
 
-1. **Ardei umpluți (no. 206)**, Sanda Marin, *Carte de bucate* (PDF p. 67).
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the standard Romanian home cookbook, in print since 1936. Read in full 2026-12-17.
+1. **Ardei umpluți (no. 206)**, Sanda Marin, *Carte de bucate* (p. 67 of the copy read).
+   Taste evidence: the standard Romanian home cookbook, in print since 1936. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ardei umpluți cu carne tocată și orez, rețeta bunicii**, Laura Laurențiu (lauralaurentiu.ro).
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ardei-umpluti.html
    Taste evidence: rated 4.9 from 573 votes on lauralaurentiu.ro (posted 22.07.2012); well-known Romanian food
@@ -143,9 +142,8 @@ serving.
 Ciorbă de perișoare (Romanian sour meatball soup). Versions read on 2026-12-17 for proportions and method only.
 
 1. **Ciorbă de perișoare** (recipe 116), Sanda Marin, *Carte de bucate* (first published 1936; reprinted in many
-   editions). Online copy (PDF):
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the standard Romanian cookbook since 1936. Read in full on 2026-12-17.
+   editions).
+   Taste evidence: the standard Romanian cookbook since 1936. Read in full on 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ciorbă de perișoare cu smântână**, Gina Bradea (Rețete cu Gina Bradea):
    https://pofta-buna.com/ciorba-de-perisoare-cu-smantana/
    Taste evidence: well-known Romanian TV cook; no rating on the page; amounts given to the gram for 10-12 servings.
@@ -218,8 +216,7 @@ Ciulama de pui cu ciuperci (chicken and mushroom ciulama). Six versions by five 
 2026-12-17, for proportions and method only.
 
 1. **Ciulama de vițel (no. 259) and Ciulama de pui (no. 325)**, Sanda Marin, *Carte de bucate*.
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the classic Romanian cookbook; no. 325 makes the chicken the same way as no. 259, mushrooms optional.
+   Taste evidence: the classic Romanian cookbook; no. 325 makes the chicken the same way as no. 259, mushrooms optional. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ciulama de pui cu ciuperci**, Jamila Cuisine (jamilacuisine.ro), video recipe, published 17 Oct 2017, 6 servings.
    https://jamilacuisine.ro/ciulama-de-pui-cu-ciuperci-reteta-video/
    Taste evidence: rated 4.09 from 363 votes (8 reviews) on the page.
@@ -275,8 +272,8 @@ Ghiveci de legume (also called ghiveci călugăresc or mănăstiresc): the five 
 and counts are as shown on each page.
 
 1. **Ghiveci cu ulei** (no. 509, the fast-day ghiveci; no. 247 is the meat version), Sanda Marin, *Carte de bucate*,
-   PDF pp. 145-146: https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf.
-   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17.
+   pp. 145-146 of the copy read.
+   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ghiveci călugăresc**, Laura Laurențiu (lauralaurentiu.ro, published 2025-03-12):
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ghiveci-calugaresc-reteta-de-post-sanatoasa-plina-de-arome.html.
    Taste evidence: 5 stars from 21 reviews; follows the oven finish of Radu Anton Roman's book. Read 2026-12-17.
@@ -363,7 +360,7 @@ listed separately and not counted; a third newspaper page (evz.ro) is dead (HTTP
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/iahnie-de-fasole-boabe-reteta-de-post.html. Taste
    evidence: a well-known Romanian cooking blog; rated 4.8 from 84 reviews. Read in full 2026-12-17.
 5. **Iahnie de fasole** (no. 437, with the bean boiling of no. 435), Sanda Marin, *Carte de bucate*. Taste evidence:
-   the classic Romanian cookbook (first published 1936); no rating. Read in full 2026-12-17.
+   the classic Romanian cookbook (first published 1936); no rating. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 6. **Iahnie de fasole cu cârnați afumați**, Gina Bradea, pofta-buna.com:
    https://pofta-buna.com/iahnie-de-fasole-cu-carnati-afumati/. Taste evidence: a large Romanian food blog by a TV
    cook; no rating shown. Read in full 2026-12-17.
@@ -428,7 +425,7 @@ Version 1 was also checked word for word against a scan of the printed cookbook.
 
 1. **Fasole verde cu ulei**, Sanda Marin, *Carte de bucate*, recipe no. 430, transcribed on Rețete online:
    https://www.reteteonline.com/2008/01/fasole-verde-cu-ulei.html (checked against a PDF of the book). Taste evidence:
-   the standard Romanian cookbook since 1936; no rating (a book). Servings not stated. Read 2026-12-17.
+   the standard Romanian cookbook since 1936; no rating (a book). Servings not stated. Read 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Mancare de fasole verde**, Bucătăraș (user recipe, 26 Jun 2014, in the fast-day dishes section):
    https://www.bucataras.ro/retete/mancare-de-fasole-verde-63030.html. Taste evidence (the site's 5-from-1 rating markup is the same on every page and is not counted): 22 likes,
    12 comments, about 17,000 views, on one of the largest Romanian recipe communities. Serves 6. Read 2026-12-17.
@@ -511,8 +508,7 @@ cross-check below could not be opened (HTTP 429); it was seen through a search s
    https://www.bylena.com/recipe/1265/Romanian-Fish-Stew-Plachie/
    Taste evidence: long-running Romanian recipe author; no rating and no comments on the page. Read in full 2026-12-17.
 6. **Plachie de crap**, Sanda Marin, *Carte de bucate*, recipe 176 (fish prepared as in recipe 178, fried carp).
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the classic Romanian home cookbook, in print for generations. Read in full 2026-12-17.
+   Taste evidence: the classic Romanian home cookbook, in print for generations. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 
 Cross-check, not counted: **Plachie de crap după rețeta tradițională românească**, BZI.ro (Romanian newspaper),
 https://www.bzi.ro/plachie-de-crap-dupa-reteta-traditionala-romaneasca-cum-sa-pregatesti-o-mancare-ca-in-delta-5167555 ,
@@ -556,9 +552,8 @@ small pinch. The wine stays (five of six), so the dish is marked not safe in pre
 Salată de vinete (roasted aubergine spread with oil and onion): five versions, each read in full on 2026-12-17. The
 consensus below rests on these five full texts.
 
-1. **Salată de pătlăgele vinete (recipe 42)**, Sanda Marin, *Carte de bucate*:
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf (p. 24).
-   Taste evidence: the classic Romanian household cookbook, in print for generations. Read in full 2026-12-17.
+1. **Salată de pătlăgele vinete (recipe 42)**, Sanda Marin, *Carte de bucate* (p. 24 of the copy read).
+   Taste evidence: the classic Romanian household cookbook, in print for generations. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Salată de vinete simplă, rețetă de post**, Laura Laurențiu:
    https://www.lauralaurentiu.ro/retete-culinare/retete-de-salate/salata-de-vinete-simpla-reteta-de-post.html
    (posted 19.06.2019). Taste evidence: rated 4.9 from 225 reviews, on one of the most-read Romanian home-cooking
@@ -617,9 +612,9 @@ listed from search summaries (Craving Home Cooked and a Selgros recipe card) wer
 
 Established versions:
 
-1. **Varză dulce călită** (recipe 474), Sanda Marin, *Carte de bucate*:
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf. Taste evidence: the
-   classic Romanian cookbook, in print since 1936. Read in full 2026-12-17.
+1. **Varză dulce călită** (recipe 474), Sanda Marin, *Carte de bucate*.
+   Taste evidence: the
+   classic Romanian cookbook, in print since 1936. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Varză călită cu mărar**, Radu Anton Roman, *Bucate, vinuri și obiceiuri românești* (Paideia), reproduced by
    Adevărul (Ionela Stănilă, 3 September 2016):
    https://adevarul.ro/stiri-locale/calarasi/cea-mai-simpla-reteta-culinara-cum-se-gateste-1723277.html. Taste

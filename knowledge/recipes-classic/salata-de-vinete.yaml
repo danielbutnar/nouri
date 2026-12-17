@@ -15,7 +15,7 @@ source:
     - "Salt stated as 4 g for the bowl (about 0.7 g a serving): less than Gustos (20 g for 1.5 kg) and close to Cup of Yum (half a teaspoon); the others say only 'salt'."
     - "A tablespoon of lemon juice stirred into the flesh before the oil, as Laura Laurențiu does, rather than the spoon of vinegar of Sanda Marin and Gustos, to keep the spread pale."
     - "Roasted in a 200 °C oven (the sources that bake use 180-190 °C for about 45 min) because it is easier and less smoky; the embers, flame, hotplate or grill that Sanda Marin, Laura Laurențiu and Gustos prefer are given as the smokier alternative, with times."
-    - "Kept in the fridge and eaten within 3 days, a safety step stricter than Cup of Yum's week."
+    - "In the fridge within 2 hours of roasting and eaten within 3 days, a safety step stricter than Cup of Yum's week."
 quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, made every late summer and autumn and on fast days; the five versions read in full are Sanda Marin's classic cookbook (Carte de bucate, recipe 42), Laura Laurențiu's fast-day version (rated 4.9 from 225), Gustos.ro (a large Romanian recipe site), Where Is My Spoon (rated 4.5 from 12) and Cup of Yum (rated 4.8 from 80)."}
 servings: 6
 minutes: 105
@@ -47,7 +47,7 @@ steps:
   - ro: "Adaugă uleiul câte puțin, bătând mereu cu o lingură de lemn, cum ai face o maioneză: salata se deschide la culoare și devine pufoasă. Toacă ceapa foarte mărunt."
     en: "Add the oil a little at a time, beating all the while with a wooden spoon, the way you would make mayonnaise: the spread turns paler and fluffy. Chop the onion very finely."
     timer_min: 8
-  - ro: "Amestecă ceapa, cele 4 g de sare și piperul. Pune salata la frigider acoperită și mănânc-o în cel mult 3 zile."
-    en: "Stir in the onion, the 4 g of salt and the pepper. Keep the spread covered in the fridge and eat it within 3 days."
+  - ro: "Amestecă ceapa, cele 4 g de sare și piperul. Pune salata la frigider acoperită, în cel mult 2 ore de la coacerea vinetelor, și mănânc-o în cel mult 3 zile."
+    en: "Stir in the onion, the 4 g of salt and the pepper. Put the spread in the fridge, covered, within 2 hours of roasting the aubergines, and eat it within 3 days."
     timer_min: 0
 romania: {available: true, note: "Aubergines are cheapest and best from late July to October; outside the season, greenhouse ones work but give less flesh."}

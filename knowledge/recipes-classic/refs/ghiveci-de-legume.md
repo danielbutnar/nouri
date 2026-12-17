@@ -4,8 +4,8 @@ Ghiveci de legume (also called ghiveci călugăresc or mănăstiresc): the five 
 and counts are as shown on each page.
 
 1. **Ghiveci cu ulei** (no. 509, the fast-day ghiveci; no. 247 is the meat version), Sanda Marin, *Carte de bucate*,
-   PDF pp. 145-146: https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf.
-   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17.
+   pp. 145-146 of the copy read.
+   Taste evidence: the standard Romanian cookbook since 1936. Read 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ghiveci călugăresc**, Laura Laurențiu (lauralaurentiu.ro, published 2025-03-12):
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ghiveci-calugaresc-reteta-de-post-sanatoasa-plina-de-arome.html.
    Taste evidence: 5 stars from 21 reviews; follows the oven finish of Radu Anton Roman's book. Read 2026-12-17.

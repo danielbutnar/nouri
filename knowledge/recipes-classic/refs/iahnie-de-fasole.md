@@ -20,7 +20,7 @@ listed separately and not counted; a third newspaper page (evz.ro) is dead (HTTP
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/iahnie-de-fasole-boabe-reteta-de-post.html. Taste
    evidence: a well-known Romanian cooking blog; rated 4.8 from 84 reviews. Read in full 2026-12-17.
 5. **Iahnie de fasole** (no. 437, with the bean boiling of no. 435), Sanda Marin, *Carte de bucate*. Taste evidence:
-   the classic Romanian cookbook (first published 1936); no rating. Read in full 2026-12-17.
+   the classic Romanian cookbook (first published 1936); no rating. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 6. **Iahnie de fasole cu cârnați afumați**, Gina Bradea, pofta-buna.com:
    https://pofta-buna.com/iahnie-de-fasole-cu-carnati-afumati/. Taste evidence: a large Romanian food blog by a TV
    cook; no rating shown. Read in full 2026-12-17.

@@ -6,7 +6,7 @@ Version 1 was also checked word for word against a scan of the printed cookbook.
 
 1. **Fasole verde cu ulei**, Sanda Marin, *Carte de bucate*, recipe no. 430, transcribed on Rețete online:
    https://www.reteteonline.com/2008/01/fasole-verde-cu-ulei.html (checked against a PDF of the book). Taste evidence:
-   the standard Romanian cookbook since 1936; no rating (a book). Servings not stated. Read 2026-12-17.
+   the standard Romanian cookbook since 1936; no rating (a book). Servings not stated. Read 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Mancare de fasole verde**, Bucătăraș (user recipe, 26 Jun 2014, in the fast-day dishes section):
    https://www.bucataras.ro/retete/mancare-de-fasole-verde-63030.html. Taste evidence (the site's 5-from-1 rating markup is the same on every page and is not counted): 22 likes,
    12 comments, about 17,000 views, on one of the largest Romanian recipe communities. Serves 6. Read 2026-12-17.

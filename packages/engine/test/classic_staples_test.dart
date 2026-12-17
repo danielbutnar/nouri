@@ -221,6 +221,11 @@ void main() {
           expect(en.toLowerCase(), contains('fridge'));
           expect(ro.toLowerCase(), contains('frigider'));
         }
+        if (const {'hob', 'oven', 'slow-cooker', 'steamer'}.any((e) => recipe.equipment.contains(e))) {
+          // A cooked dish goes into the fridge within 2 hours of cooking (0003; orchestrator review of b063718).
+          expect(en, matches(RegExp(r'(within|no more than) 2 hours')), reason: 'cooked: the 2-hour cooling rule (EN)');
+          expect(ro, contains('cel mult 2 ore'), reason: 'cooked: the 2-hour cooling rule (RO)');
+        }
         if (recipe.ingredients.any((i) => i.taxon == 'cooking-wine')) expect(recipe.pregnancySafe, isFalse);
       });
     });

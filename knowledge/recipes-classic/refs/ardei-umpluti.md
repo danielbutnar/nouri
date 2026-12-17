@@ -5,9 +5,8 @@ method only. Six pages were read in full on 2026-12-17 and carry the consensus; 
 not be opened from the build session and were read only through search-engine summaries, so they are listed as
 supporting versions and are not counted in the consensus below.
 
-1. **Ardei umpluți (no. 206)**, Sanda Marin, *Carte de bucate* (PDF p. 67).
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the standard Romanian home cookbook, in print since 1936. Read in full 2026-12-17.
+1. **Ardei umpluți (no. 206)**, Sanda Marin, *Carte de bucate* (p. 67 of the copy read).
+   Taste evidence: the standard Romanian home cookbook, in print since 1936. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ardei umpluți cu carne tocată și orez, rețeta bunicii**, Laura Laurențiu (lauralaurentiu.ro).
    https://www.lauralaurentiu.ro/retete-culinare/retete-mancare/ardei-umpluti.html
    Taste evidence: rated 4.9 from 573 votes on lauralaurentiu.ro (posted 22.07.2012); well-known Romanian food

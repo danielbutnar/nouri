@@ -4,8 +4,7 @@ Ciulama de pui cu ciuperci (chicken and mushroom ciulama). Six versions by five 
 2026-12-17, for proportions and method only.
 
 1. **Ciulama de vițel (no. 259) and Ciulama de pui (no. 325)**, Sanda Marin, *Carte de bucate*.
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the classic Romanian cookbook; no. 325 makes the chicken the same way as no. 259, mushrooms optional.
+   Taste evidence: the classic Romanian cookbook; no. 325 makes the chicken the same way as no. 259, mushrooms optional. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 2. **Ciulama de pui cu ciuperci**, Jamila Cuisine (jamilacuisine.ro), video recipe, published 17 Oct 2017, 6 servings.
    https://jamilacuisine.ro/ciulama-de-pui-cu-ciuperci-reteta-video/
    Taste evidence: rated 4.09 from 363 votes (8 reviews) on the page.

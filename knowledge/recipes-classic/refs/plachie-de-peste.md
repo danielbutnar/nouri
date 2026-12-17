@@ -22,8 +22,7 @@ cross-check below could not be opened (HTTP 429); it was seen through a search s
    https://www.bylena.com/recipe/1265/Romanian-Fish-Stew-Plachie/
    Taste evidence: long-running Romanian recipe author; no rating and no comments on the page. Read in full 2026-12-17.
 6. **Plachie de crap**, Sanda Marin, *Carte de bucate*, recipe 176 (fish prepared as in recipe 178, fried carp).
-   https://apiardeal.ro/biblioteca/carti/GASTRONOMIE/Carte_de_bucate_-_Sanda_Marin_-_255_pag.pdf
-   Taste evidence: the classic Romanian home cookbook, in print for generations. Read in full 2026-12-17.
+   Taste evidence: the classic Romanian home cookbook, in print for generations. Read in full 2026-12-17. Read from a scanned copy online, not linked here because that copy's licence is unclear.
 
 Cross-check, not counted: **Plachie de crap după rețeta tradițională românească**, BZI.ro (Romanian newspaper),
 https://www.bzi.ro/plachie-de-crap-dupa-reteta-traditionala-romaneasca-cum-sa-pregatesti-o-mancare-ca-in-delta-5167555 ,
