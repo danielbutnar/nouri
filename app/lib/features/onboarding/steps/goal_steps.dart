@@ -2,6 +2,9 @@
 // weight-loss goal is only offered when it is safe; 0003 part 4.1), numbers
 // on or off (0002 #3), activity, reminders (0012), and a summary of what
 // Nouri will do with the answers.
+import '../../spine/spine_copy.dart';
+import '../../spine/spine_state.dart';
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -311,6 +314,7 @@ class DoneStep extends ConsumerWidget {
       if (profile.limits.isNotEmpty) "Your clinician's limits are kept and will come before Nouri's defaults.",
       if (profile.asksPregnancy && profile.pregnancy != null && profile.pregnancy != Pregnancy.none)
         'Your midwife or doctor stays the guide for foods to avoid until the plan leaves them out.',
+      if (spineDefine) observeLine(quiet: ref.watch(pathGatesProvider).noRestriction),
       'The meals you will see are examples until Nouri\'s own recipes are ready.',
       'You can change any answer in Me, under "Your answers".',
     ];

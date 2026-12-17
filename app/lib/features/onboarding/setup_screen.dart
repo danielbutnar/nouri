@@ -8,6 +8,7 @@ import 'steps/about_steps.dart';
 import 'steps/food_steps.dart';
 import 'steps/goal_steps.dart';
 import 'steps/health_steps.dart';
+import '../spine/where_now_step.dart';
 
 class SetupScreen extends StatelessWidget {
   const SetupScreen({super.key, required this.step, this.editing = false});
@@ -31,6 +32,7 @@ class SetupScreen extends StatelessWidget {
     SetupStep.medicines => MedicinesStep(editing: editing),
     SetupStep.limits => LimitsStep(editing: editing),
     SetupStep.eatingQuestions => EatingQuestionsStep(editing: editing),
+    SetupStep.whereNow => WhereNowStep(editing: editing),
     SetupStep.goals => GoalsStep(editing: editing),
     SetupStep.numbers => NumbersStep(editing: editing),
     SetupStep.activity => ActivityStep(editing: editing),

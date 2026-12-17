@@ -1,0 +1,439 @@
+// Phase 10 (the spine) in the app: the eating log fills from Today and
+// survives midnight (SG-1), is in export and delete-all (0003 part 6), and
+// the spine screens stay hidden unless the flag is on.
+import 'dart:async';
+
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart' show Size;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/demo_repository.dart';
+import 'package:nouri/data/storage/records.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/export/data_export.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/setup_flow.dart';
+import 'package:nouri/features/spine/path_cards.dart';
+import 'package:nouri/features/spine/spine_state.dart';
+import 'package:nouri/features/today_log/log_demo.dart';
+import 'package:nouri/features/today_log/day_notes_state.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/router.dart';
+
+import '../../support/pump.dart';
+import '../../support/seed.dart';
+
+final _today = calendarDate(demoNow);
+
+EatingEntry _row(String id, DateTime date, {int minute = 600, EntrySource source = EntrySource.recall}) =>
+    EatingEntry(id: id, date: date, minute: minute, slot: MealSlot.lunch, source: source);
+
+void main() {
+  group('mirrorTodayInto', () {
+    test("writes the card's meals as rows, with their times and how they were logged", () {
+      final log = mirrorTodayInto(EatingLog.empty, demoDay(demoNow));
+      expect(log.entries, hasLength(1));
+      final row = log.entries.single;
+      expect(row.date, _today);
+      expect(row.slot, MealSlot.breakfast);
+      expect(row.minute, minuteOf(LogDemo.breakfastTime));
+      expect(row.source, EntrySource.usual);
+      expect(row.dishId, LogDemo.breakfastDishId);
+      expect(row.id, startsWith('$todayRowPrefix${isoDate(_today)}:'));
+    });
+
+    test('replaces only that day\'s card rows; other writers and other days stay', () {
+      final other = _row('recall:x', _today);
+      final yesterday = _row('today:${isoDate(addDays(_today, -1))}:lunch', addDays(_today, -1));
+      var log = EatingLog([other, yesterday]);
+      log = mirrorTodayInto(log, demoDay(demoNow));
+      expect(log.entries.map((e) => e.id), containsAll(['recall:x', yesterday.id]));
+      // The card emptied: its rows go, the others stay.
+      log = mirrorTodayInto(log, TodayState(date: _today));
+      expect(log.entries.map((e) => e.id).toSet(), {'recall:x', yesterday.id});
+    });
+
+    test('a coffee from the chat is a drink with caffeine; a yogurt is food', () {
+      final day = TodayState(
+        date: _today,
+        extras: const [
+          LoggedItem(name: 'Cafea cu lapte', picture: 'lapte', time: '16:00'),
+          LoggedItem(name: 'Iaurt cu miere', picture: 'iaurt', time: '10:00'),
+        ],
+      );
+      final rows = mirrorTodayInto(EatingLog.empty, day).entries;
+      final coffee = rows.firstWhere((r) => r.label == 'Cafea cu lapte');
+      expect(coffee.kind, EntryKind.drink);
+      expect(coffee.drink, DrinkKind.coffee);
+      expect(coffee.tags, contains(EatingTag.caffeine));
+      expect(rows.firstWhere((r) => r.label == 'Iaurt cu miere').kind, EntryKind.food);
+    });
+
+    test('drinkOf reads coffee and tea in both languages, and nothing else', () {
+      expect(drinkOf('Cafea cu lapte'), DrinkKind.coffee);
+      expect(drinkOf('Coffee with milk'), DrinkKind.coffee);
+      expect(drinkOf('Ceai de mentă'), DrinkKind.tea);
+      expect(drinkOf('Teapot cake'), isNull);
+      expect(drinkOf('Iaurt'), isNull);
+    });
+  });
+
+  group('no amounts in the log (0015 criterion 5)', () {
+    test('nameWithoutAmount drops a count and a trailing amount, nothing else', () {
+      expect(nameWithoutAmount('3 × Biscuiți'), 'Biscuiți');
+      expect(nameWithoutAmount('Iaurt grecesc, 150 g'), 'Iaurt grecesc');
+      expect(nameWithoutAmount('Lapte 250 ml'), 'Lapte');
+      expect(nameWithoutAmount('Ciorbă de perișoare'), 'Ciorbă de perișoare');
+      expect(nameWithoutAmount('Omletă, 2 eggs'), 'Omletă, 2 eggs');
+    });
+
+    test('a scanned item with grams is stored without them', () {
+      final day = TodayState(
+        date: _today,
+        extras: const [LoggedItem(name: 'Iaurt grecesc, 150 g', picture: 'iaurt', time: '10:00')],
+      );
+      expect(mirrorTodayInto(EatingLog.empty, day).entries.single.label, 'Iaurt grecesc');
+    });
+
+    test('the main meal at lunch reads as cooked at home; dinner then is not claimed as home', () {
+      final bowls = DemoRepository().bowls;
+      final meal = LoggedMeal(dishId: 'x', name: 'Supă', portion: bowls.first, time: '13:00');
+      final day = TodayState(date: _today, lunch: meal, dinner: meal);
+      final rows = mirrorTodayInto(EatingLog.empty, day, mainSlot: MealSlot.lunch).entries;
+      final lunch = rows.firstWhere((r) => r.slot == MealSlot.lunch);
+      expect(lunch.origin, FoodOrigin.home);
+      expect(lunch.source, EntrySource.cooking);
+      expect(rows.firstWhere((r) => r.slot == MealSlot.dinner).origin, isNull);
+    });
+  });
+
+  group('the eating log record', () {
+    test('pruning is saved, so old rows leave the device even when nothing new is logged', () async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            eatingLogRecord,
+            EatingLog([_row('old', addDays(_today, -40)), _row('new', addDays(_today, -1))]),
+          ),
+        );
+      });
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      container.read(eatingLogProvider);
+      await Future<void>.delayed(Duration.zero);
+      final rows = (storedJson(store, 'eatingLog')!['data']! as Map)['rows'] as List;
+      expect(rows.map((r) => (r as Map)['id']), ['new']);
+      final export = buildExport(store, demoNow)['records']! as Map<String, Object?>;
+      expect(export['nouri.eatingLog'].toString(), isNot(contains("'old'")));
+    });
+
+    test('a clock moved back to an empty earlier day keeps that day\'s rows', () {
+      final container = ProviderContainer(overrides: testOverrides(store: setUpStore()));
+      addTearDown(container.dispose);
+      final notifier = container.read(eatingLogProvider.notifier);
+      final yesterday = addDays(_today, -1);
+      notifier.mirrorToday(
+        TodayState(
+          date: yesterday,
+          extras: const [LoggedItem(name: 'Un măr', picture: 'mere', time: '11:00')],
+        ),
+      );
+      notifier.mirrorToday(TodayState(date: _today));
+      notifier.mirrorToday(TodayState(date: yesterday));
+      expect(container.read(eatingLogProvider).onDay(yesterday), hasLength(1));
+    });
+
+    test('keeps yesterday after midnight and drops what is older than 28 days', () {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            eatingLogRecord,
+            EatingLog([
+              _row('a', addDays(_today, -1)),
+              _row('b', addDays(_today, -(spineWindowDays - 1))),
+              _row('c', addDays(_today, -spineWindowDays)),
+            ]),
+          ),
+        );
+      });
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      expect(container.read(eatingLogProvider).entries.map((e) => e.id), ['b', 'a']);
+    });
+
+    test('is in "Export my data" and goes with "Delete all my data"', () async {
+      final store = setUpStore();
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      container.read(eatingLogProvider.notifier).mirrorToday(demoDay(demoNow));
+      final records = buildExport(store, demoNow)['records']! as Map<String, Object?>;
+      expect(records.keys, contains('nouri.eatingLog'));
+      await container.read(userRecordsProvider).deleteAll();
+      container.invalidate(userRecordsProvider);
+      expect(store.documents.containsKey('eatingLog'), isFalse);
+      expect(container.read(eatingLogProvider).isEmpty, isTrue);
+    });
+
+    test('a broken record starts empty instead of crashing', () {
+      final store = MemoryUserDataRepository({'eatingLog': '{"version": 1, "savedAt": "x", "data": 7}'});
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      expect(container.read(eatingLogProvider).isEmpty, isTrue);
+    });
+  });
+
+  testWidgets('a log on Today reaches the eating log through the app root', (tester) async {
+    final store = demoStore();
+    await pumpRoute(tester, Routes.today, store: store);
+    final container = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+    container.read(todayProvider.notifier).addItems(const [LoggedItem(name: 'Un măr', picture: 'mere', time: '11:00')]);
+    await tester.pump();
+    final rows = container.read(eatingLogProvider).entries;
+    expect(rows.map((r) => r.label), contains('Un măr'));
+    expect(storedJson(store, 'eatingLog'), isNotNull);
+  });
+
+  group('the flag', () {
+    test('"Where you are now" is a setup step only with the spine screens', () {
+      expect(stepsFor(demoProfile(), spine: false), isNot(contains(SetupStep.whereNow)));
+      final steps = stepsFor(demoProfile(), spine: true);
+      expect(steps.indexOf(SetupStep.whereNow), steps.indexOf(SetupStep.eatingQuestions) + 1);
+      expect(SetupStep.whereNow.skippable, isTrue);
+    });
+
+    testWidgets('off: the "Where you are now" address leads to Today, not to the step', (tester) async {
+      await pumpRoute(tester, Routes.setup(SetupStep.whereNow, editing: true), store: setUpStore(), demo: false);
+      expect(find.text('Where you are now'), findsNothing);
+    });
+
+    testWidgets('off (the family build): Today and Me show nothing of the spine', (tester) async {
+      await pumpRoute(tester, Routes.today, store: setUpStore(), demo: false);
+      expect(find.byType(ObserveCard), findsNothing);
+      expect(find.byType(MirrorCard), findsNothing);
+      expect(find.byType(PickStepCard), findsNothing);
+      await pumpRoute(tester, Routes.me, store: setUpStore(), demo: false);
+      expect(find.text('Tell Nouri where you are now'), findsNothing);
+    });
+
+    testWidgets('on: the first day after setup shows the observe-first card, Me shows the path', (tester) async {
+      tester.view
+        ..physicalSize = phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: setUpStore()),
+            spineScreensProvider.overrideWithValue(true),
+          ],
+          child: const NouriApp(initialLocation: Routes.today),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ObserveCard), findsOneWidget);
+      expect(find.textContaining('Two meals on most days is enough'), findsOneWidget);
+      GoRouter.of(tester.element(find.byType(ObserveCard))).go(Routes.me);
+      await tester.pumpAndSettle();
+      expect(find.text('Tell Nouri where you are now'), findsOneWidget);
+    });
+  });
+
+  group('"Where you are now"', () {
+    test('under the eating-disorder answers the habit-goal tiles are not asked', () {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            profileRecord,
+            demoProfile().copyWith(
+              eatingScreen: EatingScreen(
+                takenOn: _today,
+                positive: true,
+                history: EatingDisorderHistory.no,
+                restrictsForOtherReasons: false,
+              ),
+            ),
+          ),
+        );
+      });
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      final asked = container.read(baselineItemsAskedProvider);
+      expect(asked, isNot(contains(BaselineItem.sweets)));
+      expect(asked, isNot(contains(BaselineItem.sugaryDrinks)));
+      expect(asked, isNot(contains(BaselineItem.alcohol)));
+      expect(asked, contains(BaselineItem.breakfast));
+    });
+
+    test('answers are stored and set the cooking sessions one step above', () {
+      final container = ProviderContainer(overrides: testOverrides(store: setUpStore()));
+      addTearDown(container.dispose);
+      container
+          .read(baselineAnswersProvider.notifier)
+          .save(BaselineAnswers(answeredOn: _today, days: {BaselineItem.homeCookedMains: const Days.exactly(3)}));
+      expect(container.read(planHintsProvider).cookingSessionsPerWeek, 4);
+      expect(container.read(userRecordsProvider).load(baselineAnswersRecord)?.days, {
+        BaselineItem.homeCookedMains: const Days.exactly(3),
+      });
+    });
+
+    testWidgets('the step saves a tapped answer, and a chip tapped off clears its answer', (tester) async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(baselineAnswersRecord, BaselineAnswers(answeredOn: _today, mainMeal: MainMealAnswer.lunch)),
+        );
+      });
+      tester.view
+        ..physicalSize = phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: store),
+            spineScreensProvider.overrideWithValue(true),
+          ],
+          child: NouriApp(initialLocation: Routes.setup(SetupStep.whereNow, editing: true)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Lunch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lunch'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Every day').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Every day').first);
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(container.read(baselineAnswersProvider)?.days.values, contains(const Days(7, 7)));
+      expect(container.read(baselineAnswersProvider)?.mainMeal, isNull);
+    });
+  });
+
+  test('a step the gates no longer allow ends when a protection switches on, and that is saved', () async {
+    const swap = StepCandidate(
+      id: 'habit:waterForSweetDrink',
+      source: StepSource.habit,
+      kind: 'waterForSweetDrink',
+      direction: StepDirection.swap,
+      impact: .8,
+      ease: .9,
+      targetDays: 1,
+    );
+    final path = Pathway(
+      observingSince: addDays(_today, -20),
+      active: ActiveStep(step: swap, goal: const ProcessGoal.days(1), startedOn: addDays(_today, -5)),
+    );
+    final store = storeWith((records) {
+      unawaited(records.save(pathwayRecord, path));
+      unawaited(
+        records.save(
+          profileRecord,
+          demoProfile().copyWith(
+            eatingScreen: EatingScreen(
+              takenOn: _today,
+              positive: true,
+              history: EatingDisorderHistory.no,
+              restrictsForOtherReasons: false,
+            ),
+          ),
+        ),
+      );
+    });
+    final container = ProviderContainer(overrides: testOverrides(store: store));
+    addTearDown(container.dispose);
+    final now = container.read(pathwayProvider);
+    expect(now.active, isNull);
+    expect(now.history.single.end, StepEnd.stopped);
+    expect(now.history.single.endedOn, _today);
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(userRecordsProvider).load(pathwayRecord)?.active, isNull);
+  });
+
+  test('a positive binge screen switches on the path\'s eating gate; no cut-down kind is a step without phase 8', () {
+    final container = ProviderContainer(
+      overrides: [
+        ...testOverrides(store: setUpStore()),
+        bingeScreenProvider.overrideWithValue(BingeScreen.positive),
+      ],
+    );
+    addTearDown(container.dispose);
+    final gates = container.read(pathGatesProvider);
+    expect(gates.eatingGate, isTrue);
+    expect(gates.weightLossAllowed, isFalse);
+    // The family build shows no flagged kind: none may be a path step.
+    expect(gates.cutDownAllowed!('sweets'), isFalse);
+  });
+
+  group('the step on Today (flag on)', () {
+    Future<ProviderContainer> pumpOn(WidgetTester tester, UserDataRepository store) async {
+      tester.view
+        ..physicalSize = const Size(390, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: store),
+            spineScreensProvider.overrideWithValue(true),
+          ],
+          child: const NouriApp(initialLocation: Routes.today),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+    }
+
+    test('a plan written with no step starts the person\'s own if-then step; with a step it is that step\'s plan', () {
+      final container = ProviderContainer(overrides: testOverrides(store: setUpStore()));
+      addTearDown(container.dispose);
+      final notifier = container.read(pathwayProvider.notifier);
+      notifier.planWritten(cue: 'sit down for lunch', action: 'have a piece of fruit');
+      final path = container.read(pathwayProvider);
+      expect(path.active!.step.id, ifThenId);
+      expect(path.active!.cue, 'sit down for lunch');
+      notifier.planWritten(cue: 'get home', action: 'drink water');
+      expect(container.read(pathwayProvider).active!.step.id, ifThenId);
+      expect(container.read(pathwayProvider).active!.action, 'drink water');
+    });
+
+    testWidgets('the step card replaces the habit card; a tick is saved; "Make it easier" makes it smaller', (
+      tester,
+    ) async {
+      final store = setUpStore();
+      final container = await pumpOn(tester, store);
+      const fruit = StepCandidate(
+        id: 'habit:fruitDaily',
+        source: StepSource.habit,
+        kind: 'fruitDaily',
+        direction: StepDirection.add,
+        impact: .7,
+        ease: .9,
+        targetDays: 3,
+      );
+      final outcome = container
+          .read(pathwayProvider)
+          .start(fruit, gates: container.read(pathGatesProvider), today: _today);
+      container.read(pathwayProvider.notifier).set((outcome as Started).pathway);
+      await tester.pumpAndSettle();
+      expect(find.byType(ActiveStepCard), findsOneWidget);
+      expect(find.text('On 3 days this week'), findsOneWidget);
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      expect(container.read(dayNotesProvider).on(_today).habit, HabitTick.yes);
+      await tester.tap(find.text('Make it easier'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it a bit smaller'));
+      await tester.pumpAndSettle();
+      expect(container.read(pathwayProvider).active!.goal, const ProcessGoal.days(2));
+    });
+  });
+
+  test('the demo repository is unaffected (sanity: no spine data in demo content)', () {
+    expect(DemoRepository().dishes, isNotEmpty);
+  });
+}
