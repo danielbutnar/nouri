@@ -33,7 +33,8 @@ abstract final class ApproachRuleIds {
   /// The 0003 part 4.4 check-in (stimulant misuse; skipping food to drink).
   static const checkIn44 = 'check-in-4.4';
 
-  /// The binge-eating screen (gaps S1), not chosen yet.
+  /// The binge-eating questions (research/behaviour/conditions/binge-screen.md;
+  /// gaps S1): built in English, the gate wiring (phase 8) pending.
   static const bingeEatingScreen = 'binge-eating-screen';
 
   /// A reported binge-eating disorder counts as an eating-disorder answer

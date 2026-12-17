@@ -117,7 +117,7 @@ export async function setup(w, { conditions = [], lang = 'English' } = {}) {
   if (w.afterConditions) await w.afterConditions(w);
   await w.tap('I take no medicines');
   await w.tap('No limits');
-  await w.tapAll('No', 7); await w.tap('Continue', { exact: true });
+  await w.tapAll('No', 8); await w.tap('Continue', { exact: true });
   await w.tryTap('Everyday health'); await w.tap('Continue', { exact: true });
   await w.tryTap('Yes, show numbers'); await w.tap('Continue', { exact: true });
   await w.tap('Skip', { exact: true });

@@ -17,8 +17,10 @@ enum SafetyBlocker {
   /// A person has not phoned each Romanian helpline (0003 part 2.2).
   helplinesNotPhoned,
 
-  /// The binge-eating screen for weight goals is not chosen (gaps S1).
-  bingeEatingScreenNotChosen,
+  /// The binge-eating screen (gaps S1) is chosen and built in English
+  /// (research/behaviour/conditions/binge-screen.md); the Romanian pair and
+  /// the gate wiring (phase 8, gates.dart) are pending.
+  bingeEatingScreenPending,
 
   /// The 0003 part 4.4 check-in itself is not built.
   checkInNotBuilt,
@@ -117,8 +119,13 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     implementedInEngine: false,
     appFlowBuilt: false,
     independentlyVerified: false,
-    blockers: {..._app, SafetyBlocker.bingeEatingScreenNotChosen},
-    missing: ['The binge-eating screen has not been chosen (behaviour/gaps S1).', _notBuilt, _notVerified],
+    blockers: {..._app, SafetyBlocker.bingeEatingScreenPending},
+    missing: [
+      'The binge-eating screen is chosen and built in English (behaviour/conditions/binge-screen.md); the Romanian '
+          'pair and the gate wiring (phase 8) are pending, so the gates do not read it yet.',
+      _notBuilt,
+      _notVerified,
+    ],
   ),
   SafetyRuleIds.edGateReportedBed: SafetyRuleReadiness(
     ruleId: SafetyRuleIds.edGateReportedBed,

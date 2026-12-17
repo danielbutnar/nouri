@@ -381,9 +381,9 @@ void main() {
       expect(back.eatingScreen, full.eatingScreen);
     });
 
-    test('never stores the SCOFF answers, only the gate', () {
+    test('never stores the SCOFF or binge-eating answers, only the gates', () {
       final screenJson = full.toJson()['eatingScreen']! as Map<String, Object?>;
-      expect(screenJson.keys, unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons']));
+      expect(screenJson.keys, unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons', 'binge']));
     });
 
     test('drops names it does not know and reads an empty record', () {

@@ -103,7 +103,7 @@ export async function finish(w, { numbers = 'Yes, show numbers', onStep } = {}) 
     const b = await buttons(w.page);
     if (l.includes('Do you take any medicines')) { await w.tap('I take no medicines'); continue; }
     if (l.includes('set you a limit')) { await w.tap('No limits'); continue; }
-    if (l.includes('A few questions about eating')) { await w.tapAll('No', 7); await w.tap('Continue', { exact: true }); continue; }
+    if (l.includes('A few questions about eating')) { await w.tapAll('No', 8); await w.tap('Continue', { exact: true }); continue; }
     if (l.includes('What do you want from Nouri')) { await w.tap('Everyday health'); await w.tap('Continue', { exact: true }); continue; }
     if (l.includes('calories and nutrient numbers')) { await w.tap(numbers); await w.tap('Continue', { exact: true }); continue; }
     if (b.includes('Skip')) { await w.tap('Skip', { exact: true }); continue; }

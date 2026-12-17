@@ -83,7 +83,7 @@ export async function setup(w, { yes = 0, numbers = true, birthYear = '1990', re
   await w.tap('Skip', { exact: true });
   await w.tap('I take no medicines');
   await w.tap('No limits');
-  await w.tapAll('No', 7);
+  await w.tapAll('No', 8);
   if (yes > 0) { await w.scroll(-2000); await w.tapAll('Yes', yes); }
   await w.tap('Continue', { exact: true });
 }

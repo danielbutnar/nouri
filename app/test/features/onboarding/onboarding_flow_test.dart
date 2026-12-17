@@ -73,7 +73,8 @@ Future<void> type(WidgetTester tester, String label, String text) async {
 NouriButton button(WidgetTester tester, String label) =>
     tester.widget<NouriButton>(find.widgetWithText(NouriButton, label));
 
-/// Answers the eating questions: [yes] of the five SCOFF items "Yes".
+/// Answers the eating questions: [yes] of the five SCOFF items "Yes", and
+/// "No" to losing control (the binge-eating questions' Q1).
 Future<void> answerEatingQuestions(
   WidgetTester tester, {
   int yes = 0,
@@ -88,6 +89,7 @@ Future<void> answerEatingQuestions(
     await tap(tester, (i < yes ? yesChips : noChips).at(i + 1));
   }
   await tap(tester, (restricts ? yesChips : noChips).at(6));
+  await tap(tester, noChips.at(7));
 }
 
 /// Taps from the first step to the birth date: English, a name.
@@ -220,7 +222,7 @@ void main() {
       final stored = storedJson(store, 'profile')!['data']! as Map<String, Object?>;
       expect(
         (stored['eatingScreen']! as Map).keys,
-        unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons']),
+        unorderedEquals(['takenOn', 'positive', 'history', 'restrictsForOtherReasons', 'binge']),
       );
 
       // Me shows the person, their medicine and their answers.

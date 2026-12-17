@@ -53,7 +53,7 @@ void main() {
     expect(safetyReadiness[SafetyRuleIds.bingeEatingScreen]!.implementedInEngine, isFalse);
     expect(
       safetyReadiness[SafetyRuleIds.bingeEatingScreen]!.blockers,
-      contains(SafetyBlocker.bingeEatingScreenNotChosen),
+      contains(SafetyBlocker.bingeEatingScreenPending),
     );
     expect(safetyReadiness[SafetyRuleIds.helplinesPhoned]!.blockers, contains(SafetyBlocker.helplinesNotPhoned));
     expect(safetyReadiness[SafetyRuleIds.checkIn]!.blockers, contains(SafetyBlocker.checkInNotBuilt));
