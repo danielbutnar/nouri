@@ -96,20 +96,29 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::warning::No ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD secrets: the APK is signed with this runner's debug key and cannot update an earlier install without losing its data."
+            msg="No ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD secrets: the APK is signed with this runner's debug key and cannot update an earlier install."
+            # A tagged release must carry Nouri's own key. main and branches
+            # still build; the release text then says plainly what that means.
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "::error::$msg"; exit 1; fi
+            echo "::warning::$msg"
             exit 0
           fi
-          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nouri-release.jks"
+          # Tolerates a value pasted with line breaks or spaces.
+          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/nouri-release.jks" \
+            || { echo "::error::ANDROID_KEYSTORE_BASE64 is not the base64 of Nouri's .jks"; exit 1; }
           {
             echo "storeFile=$RUNNER_TEMP/nouri-release.jks"
             echo "storePassword=$KEYSTORE_PASSWORD"
             echo "keyAlias=nouri"
             echo "keyPassword=$KEYSTORE_PASSWORD"
           } > app/android/key.properties
+      # The build number rises with every run, so each APK is a newer
+      # version than the last (Android refuses downgrades).
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }}
         working-directory: app
       # The certificate of Nouri's release key (public, not a secret). A
       # different key in the secrets would silently break updates, so a
@@ -118,10 +127,12 @@ jobs:
         working-directory: app
         env:
           EXPECTED_CERT_SHA256: 82403a930af5da662ba7d51a92c2173cf97514ef767b9b2aa47a66f397a4e9c7
+        shell: bash
         run: |
           apk=build/app/outputs/flutter-apk/app-release.apk
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           cert=$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest/{print $2; exit}')
+          [ -n "$cert" ] || { echo "::error::apksigner printed no certificate for the APK"; exit 1; }
           echo "Signing certificate SHA-256: $cert"
           if [ -f android/key.properties ]; then
             [ "$cert" = "$EXPECTED_CERT_SHA256" ] || { echo "::error::The release key in the secrets is not Nouri's (expected $EXPECTED_CERT_SHA256)"; exit 1; }
@@ -152,12 +163,15 @@ jobs:
           if-no-files-found: error
 
   linux:
-    runs-on: ubuntu-latest
+    # Built on the oldest supported Ubuntu image: the AppImage carries no
+    # glibc of its own, so it runs only where glibc is at least as new as the
+    # build machine's (22.04: 2.35, also Debian 12, Fedora 36+, Mint 21+).
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Linux build tools
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev xvfb dbus-x11 x11-apps imagemagick
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev xvfb dbus-x11 x11-apps imagemagick fuse3
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -167,6 +181,14 @@ jobs:
       - name: Build
         run: flutter build linux --release
         working-directory: app
+      # The newest glibc symbol the app and its libraries need. Above 2.35 the
+      # AppImage would not start on Ubuntu 22.04 / Debian 12, so the build fails.
+      - name: Oldest glibc it runs on
+        working-directory: app/build/linux/x64/release/bundle
+        run: |
+          floor=$(objdump -T nouri lib/*.so | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+          echo "Needs glibc $floor or newer"
+          [ "$(printf '%s\n' "$floor" 2.35 | sort -V | tail -1)" = 2.35 ] || { echo "::error::Needs glibc $floor, newer than Ubuntu 22.04's 2.35"; exit 1; }
       - name: Launch (smoke test)
         working-directory: app
         run: |
@@ -181,8 +203,9 @@ jobs:
       - name: Package (tar.gz)
         run: tar -czf "$RUNNER_TEMP/nouri-linux-x64.tar.gz" -C app/build/linux/x64/release bundle
       # One runnable file: the bundle inside an AppImage (app/linux/packaging).
-      # appimagetool is AppImage's official builder; its sha256 is printed
-      # so a run can be traced to the exact tool.
+      # appimagetool is AppImage's official builder, pinned to release 1.9.0
+      # and checked against its sha256. It adds AppImage's static type2
+      # runtime (needs fusermount from fuse3 or fuse, not libfuse2).
       - name: Package (AppImage)
         run: |
           appdir="$RUNNER_TEMP/Nouri.AppDir"
@@ -192,8 +215,8 @@ jobs:
           cp app/linux/packaging/nouri.png "$appdir/.DirIcon"
           chmod +x "$appdir/AppRun"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
-            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          sha256sum "$RUNNER_TEMP/appimagetool"
+            https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
+          echo "46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1  $RUNNER_TEMP/appimagetool" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/appimagetool"
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$appdir" "$RUNNER_TEMP/nouri-x86_64.AppImage"
           ls -l "$RUNNER_TEMP/nouri-x86_64.AppImage"
@@ -202,8 +225,15 @@ jobs:
           export HOME="$RUNNER_TEMP/home2" && mkdir -p "$HOME"
           Xvfb :98 -screen 0 1440x900x24 & sleep 2
           export DISPLAY=:98
-          # The runner has no FUSE; extract-and-run starts the same files.
-          dbus-run-session -- "$RUNNER_TEMP/nouri-x86_64.AppImage" --appimage-extract-and-run > "$RUNNER_TEMP/appimage.log" 2>&1 &
+          # Started the way a person starts it (mounted with FUSE) when the
+          # runner allows FUSE; otherwise extract-and-run starts the same files.
+          if [ -e /dev/fuse ] && command -v fusermount3 >/dev/null; then
+            echo "Starting the AppImage directly (FUSE)"
+            dbus-run-session -- "$RUNNER_TEMP/nouri-x86_64.AppImage" > "$RUNNER_TEMP/appimage.log" 2>&1 &
+          else
+            echo "::notice::No FUSE on this runner; starting with --appimage-extract-and-run"
+            dbus-run-session -- "$RUNNER_TEMP/nouri-x86_64.AppImage" --appimage-extract-and-run > "$RUNNER_TEMP/appimage.log" 2>&1 &
+          fi
           sleep 20
           import -window root "$RUNNER_TEMP/nouri-appimage-launch.png"
           pgrep -f "usr/bin/nouri" || { cat "$RUNNER_TEMP/appimage.log"; exit 1; }
@@ -254,15 +284,48 @@ jobs:
             Copy-Item "$env:WINDIR\System32\$dll" app/build/windows/x64/runner/Release/ -ErrorAction Stop
           }
           Get-ChildItem app/build/windows/x64/runner/Release -Filter *.dll | Select-Object Name, Length
+      # The runner has the VC++ redistributable installed, so a launch test
+      # there cannot notice a missing runtime DLL. Read every exe and dll's
+      # imports instead, and bundle every Visual C++ runtime DLL they need.
+      - name: Every Visual C++ runtime DLL Nouri needs is bundled
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $dumpbin) { Write-Error 'dumpbin not found'; exit 1 }
+          $release = 'app/build/windows/x64/runner/Release'
+          $shipped = (Get-ChildItem $release -Recurse -Filter *.dll).Name | ForEach-Object { $_.ToLower() }
+          $needed = foreach ($file in Get-ChildItem $release -Recurse -Include *.exe, *.dll) {
+            & $dumpbin /nologo /dependents $file.FullName | ForEach-Object { $_.Trim().ToLower() } |
+              Where-Object { $_ -match '^(msvcp140.*|vcruntime140.*|concrt140)\.dll$' }
+          }
+          $needed = $needed | Sort-Object -Unique
+          "Runtime DLLs imported: $($needed -join ', ')"
+          # Any further runtime DLL the app imports is added from the runner.
+          foreach ($dll in $needed | Where-Object { $shipped -notcontains $_ }) {
+            Copy-Item "$env:WINDIR\System32\$dll" $release -ErrorAction Stop
+            "Added $dll"
+          }
       # The one-file download: an Inno Setup installer (app/windows/installer).
       - name: Build the installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+          function Find-Iscc {
+            Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue |
+              Select-Object -First 1 -ExpandProperty FullName
           }
+          $iscc = Find-Iscc
+          if (-not $iscc) {
+            foreach ($attempt in 1..3) {
+              choco install innosetup -y --no-progress
+              if ($LASTEXITCODE -eq 0) { break }
+              "choco attempt $attempt failed"; Start-Sleep -Seconds 15
+            }
+            $iscc = Find-Iscc
+          }
+          if (-not $iscc) { Write-Error 'Inno Setup (ISCC.exe) not found'; exit 1 }
+          "Using $iscc"
           $version = (Select-String -Path app/pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
           $release = Resolve-Path app/build/windows/x64/runner/Release
           & $iscc "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$env:RUNNER_TEMP" app/windows/installer/nouri.iss
@@ -273,7 +336,7 @@ jobs:
       - name: Install, launch and uninstall (smoke test)
         shell: pwsh
         run: |
-          $setup = Start-Process "$env:RUNNER_TEMP/nouri-windows-setup.exe" -ArgumentList '/VERYSILENT', '/CURRENTUSER', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$env:RUNNER_TEMP\setup.log" -PassThru -Wait
+          $setup = Start-Process "$env:RUNNER_TEMP/nouri-windows-setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$env:RUNNER_TEMP\setup.log" -PassThru -Wait
           if ($setup.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log"; Write-Error "Setup exited with $($setup.ExitCode)"; exit 1 }
           $dir = "$env:LOCALAPPDATA\Programs\Nouri"
           foreach ($f in 'nouri.exe', 'flutter_windows.dll', 'vcruntime140.dll', 'data\app.so') {
@@ -304,12 +367,17 @@ jobs:
           @(
             'Nouri for Windows (the zip download)',
             '',
-            'Extract this zip first: right-click it > Extract All. Then open nouri.exe',
-            'in the extracted Nouri folder. Opening nouri.exe from inside the zip does',
-            'not work (Windows cannot find flutter_windows.dll).',
+            '1. Extract this zip first: right-click it > Extract All.',
+            '2. Open nouri.exe in the extracted Nouri folder. Opening it from inside',
+            '   the zip does not work (Windows cannot find flutter_windows.dll).',
+            '3. If Windows says "Windows protected your PC": More info > Run anyway.',
             '',
-            'Easier: download nouri-windows-setup.exe instead and run it.'
-          ) | Set-Content "$stage\README.txt"
+            'Easier: download nouri-windows-setup.exe instead and run it.',
+            '',
+            'RO: Dezarhiveaza mai intai (clic dreapta > Extrage tot), apoi deschide',
+            'nouri.exe din folderul Nouri extras. Din interiorul arhivei nu porneste.',
+            'Mai simplu: descarca si ruleaza nouri-windows-setup.exe.'
+          ) | Set-Content "$stage\CITESTE-MA - README.txt"
           Compress-Archive -Path $stage -DestinationPath "$env:RUNNER_TEMP/nouri-windows-x64.zip"
       - uses: actions/upload-artifact@v4
         with:
@@ -318,6 +386,13 @@ jobs:
             ${{ runner.temp }}/nouri-windows-setup.exe
             ${{ runner.temp }}/nouri-windows-x64.zip
           if-no-files-found: error
+      - name: Keep the setup log when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup-log
+          path: ${{ runner.temp }}/setup.log
+          if-no-files-found: ignore
 
   macos:
     runs-on: macos-latest
@@ -353,7 +428,13 @@ jobs:
           mkdir -p "$stage"
           ditto app/build/macos/Build/Products/Release/Nouri.app "$stage/Nouri.app"
           ln -s /Applications "$stage/Applications"
-          hdiutil create -volname Nouri -srcfolder "$stage" -ov -format UDZO "$RUNNER_TEMP/nouri-macos.dmg"
+          # macOS runners sometimes answer "Resource busy" while XProtect or
+          # Spotlight look at the files; try again.
+          for attempt in 1 2 3 4 5; do
+            hdiutil create -volname Nouri -srcfolder "$stage" -ov -format UDZO "$RUNNER_TEMP/nouri-macos.dmg" && break
+            echo "hdiutil create failed (attempt $attempt)"; sleep 5
+          done
+          test -f "$RUNNER_TEMP/nouri-macos.dmg"
       - name: Launch from the dmg (smoke test)
         run: |
           mnt=$(hdiutil attach -nobrowse -readonly "$RUNNER_TEMP/nouri-macos.dmg" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')
@@ -364,8 +445,8 @@ jobs:
           sleep 20
           kill -0 $pid || { cat "$RUNNER_TEMP/dmg.log"; exit 1; }
           echo "Nouri (dmg) is running (pid $pid)"
-          kill $pid; sleep 2
-          hdiutil detach "$mnt"
+          kill $pid; wait $pid 2>/dev/null || true
+          hdiutil detach "$mnt" || { sleep 5; hdiutil detach -force "$mnt"; }
       - uses: actions/upload-artifact@v4
         with:
           name: nouri-macos
@@ -401,9 +482,9 @@ jobs:
           rm -f dist/android-signing.txt
           ls -l dist
           if [ "$kind" = fixed ]; then
-            signing="Signed with Nouri's own key (certificate SHA-256 \`$cert\`). A newer APK installs over the older one and keeps your data."
+            signing="Signed with Nouri's own key (certificate SHA-256 \`$cert\`). From now on a newer APK installs over the older one and keeps your data. **Once only:** if Nouri on your phone came from an older test build signed with a temporary key, Android refuses this one (\"App not installed\" or \"conflicts with an existing package\"). Uninstall that old Nouri first; this deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
           else
-            signing="**This APK is signed with a temporary key, not Nouri's own.** It cannot update an earlier Nouri: Android asks to uninstall first, which deletes Nouri's data on the phone. Export your data in Me first if you need it."
+            signing="**This APK is signed with a temporary key, not Nouri's own.** Android refuses to install it over an earlier Nouri (\"App not installed\"); you would have to uninstall Nouri first, which deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
           fi
           export SHA="${GITHUB_SHA::7}" ANDROID_SIGNING="$signing"
           python3 -c 'import os,sys; t=open(".github/release-notes.md").read(); sys.stdout.write(t.replace("{SHA}", os.environ["SHA"]).replace("{ANDROID_SIGNING}", os.environ["ANDROID_SIGNING"]))' > notes.md

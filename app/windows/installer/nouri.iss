@@ -63,8 +63,21 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Nouri"; Filename: "{app}\nouri.exe"; AppUserModelID: "App.Nouri.Nouri"
-Name: "{autodesktop}\Nouri"; Filename: "{app}\nouri.exe"; Tasks: desktopicon
+; The AppUserModelID matches runner/main.cpp and the notification settings;
+; the toast activator CLSID is the GUID the notification plugin registers,
+; so a click on a reminder can start Nouri when it is closed.
+Name: "{autoprograms}\Nouri"; Filename: "{app}\nouri.exe"; AppUserModelID: "App.Nouri.Nouri"; AppUserModelToastActivatorCLSID: "6F1C2A54-3B0E-4D5A-9A57-2C8E4F7D9B13"
+Name: "{autodesktop}\Nouri"; Filename: "{app}\nouri.exe"; AppUserModelID: "App.Nouri.Nouri"; Tasks: desktopicon
+
+[Registry]
+; The notification plugin registers Nouri under these keys when it starts;
+; uninstalling removes them (never created here, only cleaned up).
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\App.Nouri.Nouri"; Flags: uninsdeletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{6F1C2A54-3B0E-4D5A-9A57-2C8E4F7D9B13}"; Flags: uninsdeletekey dontcreatekey
+
+[UninstallRun]
+; Close a running Nouri so its files can be removed.
+Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM nouri.exe"; Flags: runhidden; RunOnceId: "StopNouri"
 
 [Run]
 Filename: "{app}\nouri.exe"; Description: "{cm:LaunchProgram,Nouri}"; Flags: nowait postinstall skipifsilent
