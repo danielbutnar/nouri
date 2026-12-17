@@ -424,8 +424,11 @@ class Pathway {
 
   /// The active step's if-then plan set to [cue] and [action] (03 S1).
   /// Allowed under a hold: a plan is not a new step.
-  Pathway withPlan({required String cue, required String action}) =>
-      active == null ? this : _copy(active: active!.copyWith(cue: cue, action: action));
+  Pathway withPlan({required String cue, required String action}) => active == null
+      ? this
+      : _copy(
+          active: active!.copyWith(cue: cue, action: action),
+        );
 
   /// The active step with a new weekly goal.
   Pathway withGoal(ProcessGoal goal) => active == null ? this : _copy(active: active!.copyWith(goal: goal));
