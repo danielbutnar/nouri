@@ -62,12 +62,14 @@ abstract interface class ReminderNotifications {
 
   /// Sets up the platform's notification service. [onAnswer] runs when the
   /// person taps a notification (the app opens on Today) or one of its
-  /// buttons while Nouri is running or is started by it.
-  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer});
+  /// buttons while Nouri is running or is started by it. [onStoredAnswers]
+  /// runs when a button's answer was written down for
+  /// [takeBackgroundAnswers] while Nouri runs (Android).
+  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer, VoidCallback? onStoredAnswers});
 
-  /// Answers given with a notification's buttons while Nouri was not running
-  /// (Android runs them in the background), oldest first; each is returned
-  /// once.
+  /// Answers given with a notification's buttons in the background
+  /// (Android: always, also while Nouri runs), oldest first; each is
+  /// returned once.
   Future<List<NotificationAnswer>> takeBackgroundAnswers();
 
   /// Asks the person for permission to show notifications where the
@@ -107,7 +109,10 @@ class InAppOnlyNotifications implements ReminderNotifications {
   bool get schedulesAhead => false;
 
   @override
-  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer}) async {}
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {}
 
   @override
   Future<List<NotificationAnswer>> takeBackgroundAnswers() async => const [];
@@ -152,6 +157,12 @@ class NotificationAnswer {
 
   /// When the person answered (local time).
   final DateTime at;
+
+  /// The day a "Not today" quiets: the day of the check-in it was pressed
+  /// on (pressed after midnight on a late check-in, that evening's day, not
+  /// the new one the person has not seen a prompt for), or the day it was
+  /// pressed when the notification did not say.
+  DateTime get quietDay => reminder?.date ?? calendarDate(at);
 
   Map<String, Object?> toJson() => {'action': action, 'reminder': reminder?.toJson(), 'at': at.toIso8601String()};
 
@@ -217,7 +228,7 @@ Future<void> nouriNotificationBackgroundAnswer(NotificationResponse response) as
     DartPluginRegistrant.ensureInitialized();
     if (answer.action == notificationActionNotToday) {
       final plugin = FlutterLocalNotificationsPlugin();
-      for (final id in notificationIdsOn(calendarDate(answer.at))) {
+      for (final id in notificationIdsOn(answer.quietDay)) {
         await plugin.cancel(id: id);
       }
     }
@@ -233,6 +244,17 @@ Future<void> nouriNotificationBackgroundAnswer(NotificationResponse response) as
   IsolateNameServer.lookupPortByName(backgroundAnswerPort)?.send(key);
 }
 
+/// Listens for the background handler's word that an answer was written
+/// down ([backgroundAnswerPort]); the port replaces any left by an earlier
+/// run of the app (a restart keeps the name server).
+ReceivePort listenForStoredAnswers(VoidCallback onStoredAnswers) {
+  final port = ReceivePort();
+  IsolateNameServer.removePortNameMapping(backgroundAnswerPort);
+  IsolateNameServer.registerPortWithName(port.sendPort, backgroundAnswerPort);
+  port.listen((_) => onStoredAnswers());
+  return port;
+}
+
 /// Every notification id a day can have (its capture slots and win-back
 /// steps), as [notificationId] makes them.
 List<int> notificationIdsOn(DateTime date) {
@@ -241,16 +263,13 @@ List<int> notificationIdsOn(DateTime date) {
 }
 
 /// The answers the background handler left, oldest first; each is removed
-/// once read (only the keys read, so one written meanwhile is kept). With
-/// [only], just that key.
-Future<List<NotificationAnswer>> takeStoredAnswers({SharedPreferencesAsync? store, String? only}) async {
+/// once read (only the keys read, so one written meanwhile is kept).
+Future<List<NotificationAnswer>> takeStoredAnswers({SharedPreferencesAsync? store}) async {
   final preferences = store ?? SharedPreferencesAsync();
-  final keys = only != null
-      ? {only}
-      : {
-          for (final key in await preferences.getKeys())
-            if (key.startsWith(backgroundAnswerPrefix)) key,
-        };
+  final keys = {
+    for (final key in await preferences.getKeys())
+      if (key.startsWith(backgroundAnswerPrefix)) key,
+  };
   final answers = <NotificationAnswer>[];
   for (final key in keys) {
     final stored = await preferences.getString(key);
@@ -380,7 +399,10 @@ class ScheduledNotifications implements ReminderNotifications {
   bool get schedulesAhead => true;
 
   @override
-  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer}) async {
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {
     NotificationAnswer read(NotificationResponse? response) =>
         notificationAnswerFrom(actionId: response?.actionId, payload: response?.payload, at: DateTime.now());
     await _plugin.initialize(
@@ -390,22 +412,10 @@ class ScheduledNotifications implements ReminderNotifications {
       onDidReceiveBackgroundNotificationResponse: nouriNotificationBackgroundAnswer,
     );
     // Android: a button pressed while Nouri is open is still handled in the
-    // background isolate, which passes it on here (taken from the store, so
-    // the next sync does not apply it a second time).
-    if (_port == null && defaultTargetPlatform == TargetPlatform.android) {
-      final port = _port = ReceivePort();
-      IsolateNameServer.removePortNameMapping(backgroundAnswerPort);
-      IsolateNameServer.registerPortWithName(port.sendPort, backgroundAnswerPort);
-      port.listen((key) async {
-        if (key is! String) return;
-        try {
-          for (final answer in await takeStoredAnswers(only: key)) {
-            onAnswer(answer);
-          }
-        } on Object catch (error) {
-          debugPrint('Nouri: could not read a notification answer ($error).');
-        }
-      });
+    // background isolate, which says so here; the sync then takes it from
+    // the store with its time (only syncs take answers, one at a time).
+    if (_port == null && defaultTargetPlatform == TargetPlatform.android && onStoredAnswers != null) {
+      _port = listenForStoredAnswers(onStoredAnswers);
     }
     // The launch tap (or button) is reported once, even if initialize runs again.
     if (_launchReported) return;
@@ -517,7 +527,10 @@ class TimedNotifications implements ReminderNotifications {
   bool get schedulesAhead => false;
 
   @override
-  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer}) async {
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {
     await _plugin.initialize(
       settings: _initializationSettings,
       onDidReceiveNotificationResponse: (response) =>

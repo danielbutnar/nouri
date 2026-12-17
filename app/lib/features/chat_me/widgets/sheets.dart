@@ -79,11 +79,7 @@ class DeleteSheet extends ConsumerWidget {
 /// the now empty store (first-run state). Answers given from notifications
 /// and not yet read (kept outside the records) go too.
 Future<void> deleteAllUserData(WidgetRef ref) async {
-  try {
-    await ref.read(reminderNotificationsProvider).takeBackgroundAnswers();
-  } on Object catch (error) {
-    debugPrint('Nouri: could not remove answers given from notifications ($error).');
-  }
+  await ref.read(reminderDeliveryProvider.notifier).forgetAnswers();
   await ref.read(userRecordsProvider).deleteAll();
   ref.invalidate(userRecordsProvider);
 }

@@ -168,6 +168,7 @@ class _DeliverySession {
           if (answer.action == null) _ref.read(notificationTapsProvider.notifier).tapped();
           requestSync?.call();
         },
+        onStoredAnswers: () => requestSync?.call(),
       ));
     } on Object {
       // A failed setup is tried again on the next sync.
@@ -225,6 +226,20 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     });
   }
 
+  /// "Delete all my data": answers given from notifications and not yet
+  /// applied are dropped, those heard while Nouri runs and those written
+  /// down in the background, so none is applied to the empty store.
+  Future<void> forgetAnswers() async {
+    _session.answers.clear();
+    final notifications = ref.read(reminderNotificationsProvider);
+    if (!notifications.delivers) return;
+    try {
+      await notifications.takeBackgroundAnswers();
+    } on Object catch (error) {
+      debugPrint('Nouri: could not remove answers given from notifications ($error).');
+    }
+  }
+
   /// Waits for any sync in progress (tests).
   @visibleForTesting
   Future<void> get settled => _session.queue;
@@ -271,10 +286,9 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     if (!ref.mounted) return;
     final answers = [...background, ...session.answers]..sort((a, b) => a.at.compareTo(b.at));
     session.answers.clear();
-    // "Not today" counts for the day it was pressed, as on the banner.
-    bool quieted(Reminder r) => answers.any(
-      (a) => a.action == notificationActionNotToday && calendarDate(a.at) == r.date && !a.at.isAfter(r.at),
-    );
+    // "Not today" quiets the day of the check-in it was pressed on.
+    bool quieted(Reminder r) =>
+        answers.any((a) => a.action == notificationActionNotToday && a.quietDay == r.date && !a.at.isAfter(r.at));
 
     // 1. What arrived while the app was away counts as shown at its time,
     // if it was still due then and notifications were allowed. Due is
@@ -304,7 +318,7 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     // that prompt even if it was read late (engine answeredPrompt).
     for (final answer in answers) {
       if (answer.action == notificationActionNotToday) {
-        reminders.notTodayAt(calendarDate(answer.at), answer.at, reminder: answer.reminder);
+        reminders.notTodayAt(answer.quietDay, answer.at, reminder: answer.reminder);
       } else {
         reminders.answerAt(answer.at, reminder: answer.reminder);
       }

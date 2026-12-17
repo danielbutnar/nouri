@@ -320,6 +320,19 @@ void main() {
       expect(answered.slots[CaptureSlot.dinner]?.ignoredInRow ?? 0, 0);
     });
 
+    test('one not recorded as shown (Linux) is recorded at its time, answered, if it was due', () {
+      final dinner = schedule().active(at(day0, 19, 30))!;
+      final s = schedule().answeredPrompt(dinner, at(day0, 19, 35));
+      expect(s.shown.single.reminder, dinner);
+      expect(s.shown.single.shownAt, dinner.at);
+      expect(s.shown.single.outcome, PromptOutcome.answered);
+      expect(schedule(state: s).active(at(day0, 19, 50)), isNull);
+      // Not before its time, and not one that was not due.
+      expect(schedule().answeredPrompt(dinner, at(day0, 19)).shown, isEmpty);
+      final notDue = Reminder.capture(day0, 8 * 60, CaptureSlot.breakfast);
+      expect(schedule().answeredPrompt(notDue, at(day0, 9)).shown, isEmpty);
+    });
+
     test('not before it was shown, and other prompts only within their window', () {
       final dinner = schedule().active(at(day0, 19, 30))!;
       final shown = schedule(state: schedule().showed(dinner, at(day0, 19, 30)));

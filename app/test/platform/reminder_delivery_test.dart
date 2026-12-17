@@ -1,6 +1,7 @@
 // Native reminder delivery (platform/notifications): what is handed to the
 // device, when it is withdrawn, what counts as shown, and the permission.
 import 'dart:async';
+import 'dart:ui' show IsolateNameServer, VoidCallback;
 
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +52,7 @@ class FakeNotifications implements ReminderNotifications {
   int permissionRequests = 0;
   int initializations = 0;
   void Function(NotificationAnswer answer)? onAnswer;
+  VoidCallback? onStoredAnswers;
 
   /// Answers given while "closed" (Android's background handler).
   final background = <NotificationAnswer>[];
@@ -68,9 +70,13 @@ class FakeNotifications implements ReminderNotifications {
   bool get delivers => true;
 
   @override
-  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer}) async {
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {
     initializations++;
     this.onAnswer = onAnswer;
+    this.onStoredAnswers = onStoredAnswers;
     if (launchedByTap) onAnswer(NotificationAnswer(at: DateTime.now()));
   }
 
@@ -679,7 +685,7 @@ void main() {
       expect(await device.takeBackgroundAnswers(), isEmpty);
     });
 
-    test('each answer is kept under its own key; the app takes one or all, and nothing else', () async {
+    test('each answer is kept under its own key; the app takes them all, and nothing else', () async {
       final memory = InMemorySharedPreferencesAsync.empty();
       SharedPreferencesAsyncPlatform.instance = memory;
       final store = SharedPreferencesAsync();
@@ -694,13 +700,67 @@ void main() {
           ),
         );
       }
-      final keys = (await store.getKeys()).where((k) => k.startsWith(backgroundAnswerPrefix)).toList()..sort();
+      final keys = (await store.getKeys()).where((k) => k.startsWith(backgroundAnswerPrefix));
       expect(keys, hasLength(2));
-      final one = await takeStoredAnswers(only: keys.first);
-      expect(one.single.action, notificationActionLater);
-      final rest = await takeStoredAnswers();
-      expect(rest.single.action, notificationActionNotToday);
+      final taken = await takeStoredAnswers();
+      expect(taken.map((a) => a.action), [notificationActionLater, notificationActionNotToday]);
       expect(await store.getKeys(), {'nouri.profile'});
+    });
+
+    test('Android: an answer written down while Nouri runs is applied at once, at the time it was pressed', () async {
+      // The background handler's word reaches the running app through the port.
+      var heard = 0;
+      final port = listenForStoredAnswers(() => heard++);
+      addTearDown(port.close);
+      IsolateNameServer.lookupPortByName(backgroundAnswerPort)!.send('nouriAnswer.1.later');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(heard, 1);
+      // The app then syncs and takes it from the store.
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final container = open(with_: saved);
+      await settle(container);
+      device.background.add(
+        NotificationAnswer(action: notificationActionLater, reminder: dinner16, at: DateTime(2026, 12, 16, 19, 40)),
+      );
+      now = DateTime(2026, 12, 16, 19, 46);
+      device.onStoredAnswers!();
+      await settle(container);
+      expect(device.background, isEmpty);
+      final prompt = container.read(reminderRecordProvider).state.shown.single;
+      expect((prompt.reminder, prompt.outcome), (dinner16, PromptOutcome.answered));
+    });
+
+    test('"Delete all my data" drops answers not yet applied, so none reaches the empty store', () async {
+      final container = open();
+      await settle(container);
+      device.background.add(
+        NotificationAnswer(action: notificationActionNotToday, reminder: dinner16, at: DateTime(2026, 12, 16, 9)),
+      );
+      device.onAnswer!(NotificationAnswer(action: notificationActionNotToday, reminder: dinner16, at: now));
+      await container.read(reminderDeliveryProvider.notifier).forgetAnswers();
+      await container.read(userRecordsProvider).deleteAll();
+      container.invalidate(userRecordsProvider);
+      await settle(container);
+      expect(device.background, isEmpty);
+      expect(container.read(reminderRecordProvider).state.notToday, isEmpty);
+    });
+
+    test('"Not today" pressed after midnight on a late check-in quiets that evening, not the new day', () async {
+      final late = Reminder.capture(DateTime.utc(2026, 12, 16), 23 * 60, CaptureSlot.dinner);
+      final answer = NotificationAnswer(
+        action: notificationActionNotToday,
+        reminder: late,
+        at: DateTime(2026, 12, 17, 0, 30),
+      );
+      expect(answer.quietDay, DateTime.utc(2026, 12, 16));
+      expect(
+        NotificationAnswer(action: notificationActionNotToday, at: answer.at).quietDay,
+        DateTime.utc(2026, 12, 17),
+      );
     });
 
     test('a check-in withdrawn by a "Not today" pressed while closed is not counted as ignored', () async {
