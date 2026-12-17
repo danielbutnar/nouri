@@ -9,13 +9,19 @@ void main() {
     expect(familyBuildApproaches, isEmpty);
   });
 
-  test('the five wave-1 approaches name their safety rules by id', () {
+  test('the eleven approaches (waves 1 and 2) name their safety rules by id', () {
     expect(approachSafetyRules.keys.toSet(), {
       Condition.adhd,
       Condition.depression,
       Condition.alcohol,
       Condition.bingeEating,
       Condition.quittingSmoking,
+      Condition.anxiety,
+      Condition.bipolarDisorder,
+      Condition.autism,
+      Condition.insomnia,
+      Condition.memoryProblems,
+      Condition.chronicPainOrMeCfs,
     });
     for (final rules in approachSafetyRules.values) {
       expect(rules, isNotEmpty);
@@ -47,11 +53,19 @@ void main() {
     expect(safetyReadiness[SafetyRuleIds.bingeEatingScreen]!.implementedInEngine, isFalse);
     expect(
       safetyReadiness[SafetyRuleIds.bingeEatingScreen]!.blockers,
-      contains(SafetyBlocker.bingeEatingScreenNotChosen),
+      contains(SafetyBlocker.bingeEatingScreenPending),
     );
     expect(safetyReadiness[SafetyRuleIds.helplinesPhoned]!.blockers, contains(SafetyBlocker.helplinesNotPhoned));
     expect(safetyReadiness[SafetyRuleIds.checkIn]!.blockers, contains(SafetyBlocker.checkInNotBuilt));
-    expect(safetyReadiness[SafetyRuleIds.mentalHealth]!.blockers, contains(SafetyBlocker.freeTextNotLiveInChat));
+    expect(safetyReadiness[SafetyRuleIds.mentalHealth]!.blockers, contains(SafetyBlocker.typedChatNotReleased));
+    // Audit BPS-14: the free-text rule points at phase 4's typedChatReleased
+    // gate, by name, and stays not ready while it is closed.
+    for (final id in [SafetyRuleIds.mentalHealth, SafetyRuleIds.alcohol]) {
+      final r = safetyReadiness[id]!;
+      expect(r.blockers, contains(SafetyBlocker.typedChatNotReleased), reason: id);
+      expect(r.missing.where((l) => l.contains('typedChatReleased')), isNotEmpty, reason: id);
+      expect(r.ready, isFalse, reason: id);
+    }
     expect(safetyReadiness[SafetyRuleIds.alcohol]!.blockers, contains(SafetyBlocker.surgeryQuestionNotAsked));
   });
 
@@ -66,6 +80,95 @@ void main() {
     expect(missing.any((line) => line.contains('phoned')), isTrue);
     expect(missing.any((line) => line.contains('chat')), isTrue);
     expect(missingFor(Condition.bingeEating).any((line) => line.contains('binge-eating screen')), isTrue);
-    expect(missingFor(Condition.autism), ['There is no wave-1 approach for this condition.']);
+    expect(missingFor(Condition.diabetes), ['There is no approach for this condition.']);
+    expect(mayShip(Condition.diabetes), isFalse);
+  });
+
+  group('wave 2', () {
+    const wave2Rules = [
+      SafetyRuleIds.lithiumDietPlans,
+      SafetyRuleIds.possibleCausesHoldGuard,
+      SafetyRuleIds.memoryRedFlags,
+      SafetyRuleIds.medicineWeight,
+      SafetyRuleIds.mecfsDietitianNote,
+      SafetyRuleIds.sleepWindowQuiet,
+      SafetyRuleIds.arfidWideningGuard,
+    ];
+
+    test('each new rule is in the engine and nowhere near ready', () {
+      for (final id in wave2Rules) {
+        final r = safetyReadiness[id]!;
+        expect(r.implementedInEngine, isTrue, reason: id);
+        expect(r.appFlowBuilt, isFalse, reason: id);
+        expect(r.independentlyVerified, isFalse, reason: id);
+        expect(r.ready, isFalse, reason: id);
+        expect(r.blockers, containsAll([SafetyBlocker.appFlowNotBuilt, SafetyBlocker.notIndependentlyVerified]));
+      }
+    });
+
+    test('the named blockers are present', () {
+      expect(safetyReadiness[SafetyRuleIds.lithiumDietPlans]!.blockers, contains(SafetyBlocker.sourceNotOpened));
+      expect(
+        safetyReadiness[SafetyRuleIds.lithiumDietPlans]!.missing,
+        containsAll([
+          'The lithium label (area 06 A15) has not been opened; the salt and fluid rule rests on search extracts.',
+          'Medicine names are an interim list until the 0007 medicine list exists.',
+        ]),
+      );
+      expect(
+        safetyReadiness[SafetyRuleIds.possibleCausesHoldGuard]!.blockers,
+        contains(SafetyBlocker.suggestionsPathNotBuilt),
+      );
+      expect(
+        safetyReadiness[SafetyRuleIds.possibleCausesHoldGuard]!.missing,
+        contains('The 0003 part 1 possible-causes path is not built, so nothing reads the hold.'),
+      );
+      expect(
+        safetyReadiness[SafetyRuleIds.medicineWeight]!.missing,
+        containsAll([
+          'Medicine names are an interim list until the 0007 medicine list exists.',
+          'The breathlessness-with-swelling level is not confirmed in review.',
+        ]),
+      );
+      for (final id in [
+        SafetyRuleIds.sleepWindowQuiet,
+        SafetyRuleIds.memoryRedFlags,
+        SafetyRuleIds.mecfsDietitianNote,
+        SafetyRuleIds.arfidWideningGuard,
+      ]) {
+        expect(safetyReadiness[id]!.blockers, {SafetyBlocker.appFlowNotBuilt, SafetyBlocker.notIndependentlyVerified});
+      }
+    });
+
+    test('each wave-2 condition maps to exactly the spec\'s rules', () {
+      expect(approachSafetyRules[Condition.anxiety], [
+        'mental-health-red-flags',
+        'helplines-phoned',
+        'possible-causes-hold-guard',
+      ]);
+      expect(approachSafetyRules[Condition.bipolarDisorder], [
+        'mental-health-red-flags',
+        'helplines-phoned',
+        'binge-eating-screen',
+        'lithium-diet-plans',
+      ]);
+      expect(approachSafetyRules[Condition.autism], ['check-in-4.4', 'arfid-widening-guard']);
+      expect(approachSafetyRules[Condition.insomnia], ['sleep-window-quiet']);
+      expect(approachSafetyRules[Condition.memoryProblems], ['memory-red-flags', 'check-in-4.4']);
+      expect(approachSafetyRules[Condition.chronicPainOrMeCfs], [
+        'medicine-weight',
+        'mecfs-dietitian-note',
+        'check-in-4.4',
+      ]);
+    });
+
+    test('none of the eleven may ship, none is in the family build, and adding one fails this test', () {
+      for (final condition in approachSafetyRules.keys) {
+        expect(mayShip(condition), isFalse, reason: condition.name);
+        expect(missingFor(condition), isNotEmpty);
+      }
+      expect(familyBuildApproaches, <Condition>{});
+      expect(missingFor(Condition.insomnia).any((line) => line.startsWith('sleep-window-quiet: ')), isTrue);
+    });
   });
 }

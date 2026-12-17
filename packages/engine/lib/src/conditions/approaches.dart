@@ -1,7 +1,9 @@
 // The condition approaches of wave 1 (decision 0015; research/behaviour/
-// conditions/README.md §3.1, §3.2, §3.5, §3.6, §3.8). An approach exists
-// only when the person reported the condition and opted in to it: nothing
-// here switches on by itself, and nothing here diagnoses.
+// conditions/README.md §3.1, §3.2, §3.5, §3.6, §3.8), the registry of all
+// eleven, and the types every approach uses. Wave 2 lives in
+// approaches_wave2.dart (docs/phases/phase-6b-conditions-design.md). An
+// approach exists only when the person reported the condition and opted in
+// to it: nothing here switches on by itself, and nothing here diagnoses.
 //
 // Each change says which dimension it sets (README §4), in plain words in
 // English and Romanian, and carries its evidence as data. The exact feature
@@ -14,10 +16,11 @@
 // readiness registry can hold it back until they exist (0015 decision 6).
 import '../profile/profile.dart';
 import 'approach_state.dart';
+import 'approaches_wave2.dart';
 import 'dimensions.dart';
 import 'evidence.dart';
 
-/// The safety rules wave-1 approaches depend on, by id. The readiness
+/// The safety rules the approaches depend on, by id. The readiness
 /// registry (conditions/safety, with its own SafetyRuleIds) matches these
 /// strings.
 abstract final class ApproachRuleIds {
@@ -30,7 +33,8 @@ abstract final class ApproachRuleIds {
   /// The 0003 part 4.4 check-in (stimulant misuse; skipping food to drink).
   static const checkIn44 = 'check-in-4.4';
 
-  /// The binge-eating screen (gaps S1), not chosen yet.
+  /// The binge-eating questions (research/behaviour/conditions/binge-screen.md;
+  /// gaps S1): built in English, the gate wiring (phase 8) pending.
   static const bingeEatingScreen = 'binge-eating-screen';
 
   /// A reported binge-eating disorder counts as an eating-disorder answer
@@ -47,6 +51,37 @@ abstract final class ApproachRuleIds {
   /// Alcohol on insulin or a sulfonylurea: delayed hypoglycaemia (area 05
   /// rule 7; README §3.5).
   static const alcoholGlucoseLoweringMedicine = 'alcohol-glucose-lowering-medicine';
+
+  // Wave 2 (docs/phases/phase-6b-conditions-design.md, "New safety rules").
+  // Each keys on symptoms, answers, medicines or age, never on an approach
+  // (0003 part 2.3).
+
+  /// Anxiety: a held "worth checking" item is only ever level 0–1 and
+  /// spotted from logs; level 2–3 and anything the person raised is shown at
+  /// once; removing the preference releases every held item.
+  static const possibleCausesHoldGuard = 'possible-causes-hold-guard';
+
+  /// On lithium: no fasting, time-restricted, very-low-calorie or low-salt
+  /// plans; religious fasting days get "check with your prescriber first".
+  static const lithiumDietPlans = 'lithium-diet-plans';
+
+  /// Memory problems: choking, food sticking, new confusion, or forgetting
+  /// meals with weight loss → level 2. Never from missed reminders.
+  static const memoryRedFlags = 'memory-red-flags';
+
+  /// Neutral weight notes per medicine class and the prescriber triggers.
+  static const medicineWeight = 'medicine-weight';
+
+  /// ME/CFS: weight change, a restrictive diet or being housebound →
+  /// level 1 "a dietitian who knows ME/CFS can help".
+  static const mecfsDietitianNote = 'mecfs-dietitian-note';
+
+  /// No reminder inside the person's own sleep window.
+  static const sleepWindowQuiet = 'sleep-window-quiet';
+
+  /// Food widening stops on the eating-disorder gate, a low adult BMI,
+  /// under 18, falling weight or intake, or an open 0003 part 4.4 check-in.
+  static const arfidWideningGuard = 'arfid-widening-guard';
 }
 
 /// Every safety rule id an approach may name.
@@ -59,6 +94,13 @@ const safetyRuleIds = <String>[
   ApproachRuleIds.helplinesPhoned,
   ApproachRuleIds.quitSmokingAntipsychoticNote,
   ApproachRuleIds.alcoholGlucoseLoweringMedicine,
+  ApproachRuleIds.possibleCausesHoldGuard,
+  ApproachRuleIds.lithiumDietPlans,
+  ApproachRuleIds.memoryRedFlags,
+  ApproachRuleIds.medicineWeight,
+  ApproachRuleIds.mecfsDietitianNote,
+  ApproachRuleIds.sleepWindowQuiet,
+  ApproachRuleIds.arfidWideningGuard,
 ];
 
 /// When a change applies, from the inside answers and today's date.
@@ -81,11 +123,28 @@ class ApproachChange {
     this.defaultOn = true,
     this.switchable = true,
     this.appliesWhen,
+    this.alsoSets = const {},
+    this.displayOnly = false,
   });
 
   /// Stable id, stored in [ApproachChoice.offChanges].
   final String id;
+
+  /// The dimension this change mainly sets (for a [displayOnly] change, the
+  /// one it is shown under).
   final DimensionKind dimension;
+
+  /// Other dimensions the same change sets, when one person-facing change
+  /// needs several values (bipolar fixed meal times set planning and
+  /// reminder style; the "Low energy today" state sets five).
+  final Set<DimensionKind> alsoSets;
+
+  /// Shows the person something and sets no dimension value (the chronic
+  /// pain or ME/CFS "your own activity level" line).
+  final bool displayOnly;
+
+  /// Every dimension this change sets; empty for a [displayOnly] change.
+  Set<DimensionKind> get dimensions => displayOnly ? const {} : {dimension, ...alsoSets};
 
   /// Plain English, one or two short sentences.
   final String summary;
@@ -419,8 +478,17 @@ const depressionApproach = ConditionApproach(
     ApproachChange(
       id: 'depression.low-period-goals',
       dimension: DimensionKind.goal,
-      summary: 'In a low period: no new goals and no step-ups. Just keep the thread, with one small step like a short walk outside.',
-      summaryRo: 'Într-o perioadă grea: fără obiective noi și fără pași în plus. Doar păstrezi firul, cu un pas mic, de exemplu o plimbare scurtă afară.',
+      // The example step is never movement: the line also shows beside the
+      // ME/CFS approach, whose ban covers movement suggestions from every
+      // source (pain-fatigue.md "Pace, don't push" rule 1 names depression's;
+      // phase 6b review fix). Daylight and messaging someone are README
+      // §3.2's other activation steps.
+      summary:
+          'In a low period: no new goals and no step-ups. Just keep the thread, with one small step like some '
+          'daylight or a message to someone.',
+      summaryRo:
+          'Într-o perioadă grea: fără obiective noi și fără pași în plus. Doar păstrezi firul, cu un pas mic, de '
+          'exemplu puțină lumină de zi sau un mesaj către cineva.',
       effect: Dimensions(goal: GoalDimension(pace: GoalPace.noNewGoals)),
       appliesWhen: _lowPeriod,
       evidence: [
@@ -431,13 +499,29 @@ const depressionApproach = ConditionApproach(
           grade: Grade.a,
           note: 'movement treats depression; never framed as burning food off',
         ),
+        Evidence(
+          file: _f,
+          ref: '§3.2 Goals',
+          grade: Grade.c,
+          note: 'one activation step: a short walk outside, daylight or a message to someone',
+        ),
       ],
     ),
     ApproachChange(
       id: 'depression.no-deficit-low-appetite',
       dimension: DimensionKind.goal,
-      summary: 'While your appetite is low, Nouri starts no new deficit. The low-intake check still runs.',
-      summaryRo: 'Cât timp ai poftă de mâncare mai puțină, Nouri nu începe un deficit nou. Verificarea pentru mâncat prea puțin rămâne.',
+      // The copy promises no low-intake check: nothing in the family build
+      // checks intake, and the 0003 4.4 check-in opens only from typed
+      // signals in the demo build (readiness: check-in appFlowBuilt false;
+      // audit BPS-2). It points to the GP in plain words instead, as the
+      // audit's fix asks; naming nothing, never a diagnosis (design choice,
+      // C). Pinned by check_in_promise_test.dart (engine and app).
+      summary:
+          'While your appetite is low, Nouri starts no new deficit. Nouri does not check how much you eat yet: '
+          'if you have been eating much less than usual for a while, tell your GP.',
+      summaryRo:
+          'Cât timp ai poftă de mâncare mai puțină, Nouri nu începe un deficit nou. Nouri nu verifică încă cât '
+          'mănânci: dacă de o vreme mănânci mult mai puțin decât de obicei, spune-i medicului de familie.',
       effect: Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
       appliesWhen: _appetiteLess,
       evidence: [
@@ -944,6 +1028,11 @@ const wave1Approaches = <ConditionApproach>[
   quittingSmokingApproach,
 ];
 
-/// The approach for [condition], if one exists yet.
-ConditionApproach? approachFor(Condition condition) =>
-    wave1Approaches.where((a) => a.condition == condition).firstOrNull;
+/// Every approach in the registry: wave 1 and wave 2 (approaches_wave2.dart),
+/// eleven in all. The resolver iterates this list. None is in the family
+/// build (familyBuildApproaches is empty; 0015 decision 6).
+const allApproaches = <ConditionApproach>[...wave1Approaches, ...wave2Approaches];
+
+/// The approach for [condition], if one exists. The six medical conditions
+/// have none.
+ConditionApproach? approachFor(Condition condition) => allApproaches.where((a) => a.condition == condition).firstOrNull;

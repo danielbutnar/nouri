@@ -98,6 +98,13 @@ void main() {
       noLimits: true,
       goals: {Goal.strength, Goal.everydayHealth},
       activity: Activity.active,
+      eatingScreen: EatingScreen(
+        takenOn: DateTime.utc(2026, 12, 16),
+        positive: false,
+        history: EatingDisorderHistory.no,
+        restrictsForOtherReasons: false,
+        binge: BingeScreen.negative,
+      ),
     );
     await open(tester, store: storeWith((r) => r.save(profileRecord, profile)), location: Routes.answers);
     await _golden(tester, 'me_answers');

@@ -107,7 +107,10 @@ class EatingProtectionsSheet extends StatelessWidget {
           'until you do, in Me, under "Your answers", and weight-loss goals stay off for now. The GP note goes, and '
           'reminders are no longer held to one a day.';
     }
-    if (answers.history == EatingDisorderHistory.ratherNotSay) {
+    // A declined binge-eating screen is a "Rather not say" eating answer too,
+    // kept on letting go (binge-screen.md §1.6). A positive one keeps every
+    // protection, so this sheet is not shown for it.
+    if (answers.history == EatingDisorderHistory.ratherNotSay || answers.binge == BingeScreen.declined) {
       return 'Nothing about binge eating is kept. Your "Rather not say" answer still keeps numbers off and no '
           'weight-loss goal. The GP note goes.';
     }

@@ -5,7 +5,7 @@
 // condition approach, and never on missing logs: silence is not a signal
 // (0003 part 2.3; behaviour/gaps P2, S4).
 //
-// Free text goes through free_text.dart, which returns the same findings.
+// Free text is phase 4's: checkRedFlags (lib/src/safety/red_flags.dart).
 import 'medicine_classes.dart';
 import 'messages.dart';
 import 'screens.dart';

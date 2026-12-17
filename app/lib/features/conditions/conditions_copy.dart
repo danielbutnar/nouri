@@ -43,6 +43,14 @@ abstract final class ConditionsCopy {
     ro: 'I-ai spus lui Nouri despre $ro. Vezi ce ar putea schimba Nouri.',
   );
   static const seeChanges = (en: 'See the changes', ro: 'Vezi schimbările');
+
+  // The end of setup points to each approach that is ready, without
+  // starting it: Start stays on the preview (audit FSD-9; 0015 decision 2;
+  // README §7.1-§7.2; design choice, grade C).
+  static Words ready(String en, String ro) => (
+    en: 'An approach for $en is ready: see what would change',
+    ro: 'O abordare pentru $ro e pregătită: vezi ce s-ar schimba',
+  );
   static const approachOn = (en: 'On', ro: 'Pornit');
 
   static Words because(String en, String ro) =>
@@ -50,6 +58,13 @@ abstract final class ConditionsCopy {
 
   static Words switchedOff(String en, String ro) =>
       (en: 'Switched off. Nouri works as before for $en.', ro: 'Oprit. Pentru $ro, Nouri lucrează ca înainte.');
+  // Undo on the "switched off" toast (audit BPS-13).
+  static const undo = (en: 'Undo', ro: 'Anulează');
+  static const backOn = (en: 'Back on, as it was.', ro: 'Pornit din nou, ca înainte.');
+  static const notBack = (
+    en: 'Nothing to bring back: those answers are deleted.',
+    ro: 'Nu mai e nimic de adus înapoi: răspunsurile s-au șters.',
+  );
   static const changeOff = (
     en: 'Switched off. You can switch it back on here.',
     ro: 'Oprit. Îl poți porni din nou aici.',
@@ -58,9 +73,26 @@ abstract final class ConditionsCopy {
 
   // Where a change stands.
   static const inUse = (en: 'In use now', ro: 'Folosit acum');
+  // On, but nothing in the app applies it yet, or only part of it (audit
+  // B4 / BPS-1; 0015 decision 2 and criterion 3: say what is really in
+  // force; design choice, grade C).
+  static const notBuilt = (
+    en: 'On. Nouri will use this when the screen that needs it is built',
+    ro: 'Pornit. Nouri o va folosi când e gata ecranul de care are nevoie',
+  );
+  static const partlyInUse = (
+    en: 'On. Part of this is in use now; the rest when the screen that needs it is built',
+    ro: 'Pornit. O parte e folosită acum; restul, când e gata ecranul de care are nevoie',
+  );
   static const onWhenFits = (
     en: 'On. Used when your answers fit',
     ro: 'Pornit. Folosit când se potrivește cu răspunsurile tale',
+  );
+  // The answers rule it out and nothing applies it yet: no promise of use
+  // (verify round 1, R1-1; 0015 criterion 3; design choice, grade C).
+  static const notBuiltNotFits = (
+    en: 'Not used with your answers. The screen that needs it is not built yet',
+    ro: 'Nu se folosește cu răspunsurile tale. Ecranul de care are nevoie nu e gata încă',
   );
   static const heldBack = (
     en: 'On, but held back for now: a low period or a safety rule comes first',
@@ -85,20 +117,30 @@ abstract final class ConditionsCopy {
     en: 'In use now: a safety rule asks for it',
     ro: 'Folosit acum: o regulă de siguranță o cere',
   );
+  static const safetyOnNotBuilt = (
+    en: 'On: a safety rule asks for it. Nouri will use this when the screen that needs it is built',
+    ro: 'Pornit: o regulă de siguranță o cere. Nouri o va folosi când e gata ecranul de care are nevoie',
+  );
   static const safetyOff = (
     en: 'Kept off: a safety rule comes first',
     ro: 'Rămâne oprit: o regulă de siguranță are prioritate',
   );
 
   /// The alcohol goal when alcohol must be zero ([ZeroAlcohol]: 0003 part 5
-  /// for pregnancy and breastfeeding; area 01 rule 12, via addiction.md
-  /// "Already covered", for under 18 and liver disease, applied as a
-  /// tightening).
+  /// for pregnancy, breastfeeding and trying to conceive (area 04 L3, A);
+  /// area 01 rule 12, via addiction.md "Already covered", for under 18 and
+  /// liver disease, applied as a tightening; unknown age fails closed as
+  /// under 18, design choice C).
   static Words zeroAlcohol(ZeroAlcohol reason) {
     final (en, ro) = switch (reason) {
       ZeroAlcohol.pregnancy => ('in pregnancy', 'în sarcină'),
       ZeroAlcohol.breastfeeding => ('while breastfeeding', 'cât alăptezi'),
+      ZeroAlcohol.tryingToConceive => ('while trying for a baby', 'cât încerci să ai un copil'),
       ZeroAlcohol.age => ('under 18', 'sub 18 ani'),
+      ZeroAlcohol.unknownAge => (
+        'until your birth date is filled in, as for under 18',
+        'până completezi data nașterii, ca sub 18 ani',
+      ),
       ZeroAlcohol.liverDisease => ('with liver disease', 'cu o boală de ficat'),
     };
     return (
@@ -180,7 +222,92 @@ abstract final class ConditionsCopy {
     AlcoholGoal.drinkLess: (en: 'Drink less', ro: 'Mai puțin'),
     AlcoholGoal.notAtAll: (en: 'Not at all', ro: 'Deloc'),
   };
+
+  // Wave 2 (docs/phases/phase-6b-conditions-design.md, slice D). The
+  // Romanian below is a draft no native speaker has reviewed
+  // ([wave2CopyRomanianReviewed]).
+
+  // Anxiety (README §3.3, C): two short answers each.
+  static const numbersFeel = {
+    NumbersFeel.helpInControl: (en: 'Help me', ro: 'Mă ajută'),
+    NumbersFeel.makeWorried: (en: 'Worry me more', ro: 'Mă îngrijorează'),
+  };
+  static const possibleCausesWhen = {
+    PossibleCausesWhen.straightAway: (en: 'Straight away', ro: 'Imediat'),
+    PossibleCausesWhen.whenIAsk: (en: 'When I ask', ro: 'Când întreb'),
+  };
+
+  /// A content line under the anxiety approach, never in a notification
+  /// (spec "Anxiety"; wave2-evidence.md [Q22], grade A).
+  static const anxietyTherapy = (
+    en: 'Talking therapy (CBT) helps health anxiety; your GP can refer you.',
+    ro: 'Terapia prin discuții (CBT) ajută în anxietatea legată de sănătate; medicul de familie te poate trimite.',
+  );
+
+  // Autism, ARFID or narrow eating (README §3.7, C). Safe foods are picked
+  // from the food list, never typed: ids only (store the least).
+  static const sensoryAvoid = {
+    SensoryAvoid.textures: (en: 'Textures', ro: 'Texturi'),
+    SensoryAvoid.strongSmells: (en: 'Strong smells', ro: 'Mirosuri puternice'),
+    SensoryAvoid.mixedFoods: (en: 'Mixed foods', ro: 'Mâncăruri amestecate'),
+    SensoryAvoid.foodsTouching: (en: 'Foods touching', ro: 'Alimente care se ating'),
+  };
+  static const searchSafeFoods = (en: 'Search the food list', ro: 'Caută în lista de alimente');
+  static const noSafeFoods = (en: 'None picked yet.', ro: 'Niciunul ales încă.');
+  static Words removeFood(String en, String ro) => (en: 'Remove $en', ro: 'Scoate $ro');
+  static const safeFoodsFull = (
+    en: 'That is as many as Nouri keeps. Remove one to add another.',
+    ro: 'Atâtea păstrează Nouri. Scoate unul ca să adaugi altul.',
+  );
+  static const noFoodFound = (en: 'No food with that name.', ro: 'Niciun aliment cu acest nume.');
+
+  // Insomnia: two times, both or neither (spec "Insomnia").
+  static const goToSleep = (en: 'Go to sleep', ro: 'Adormi');
+  static const wakeUp = (en: 'Wake up', ro: 'Te trezești');
+  static const setSleepTimes = (en: 'Set the times', ro: 'Setează orele');
+  static const clearTimes = (en: 'Clear both', ro: 'Șterge-le pe amândouă');
+
+  // Chronic pain or ME/CFS (pain-fatigue.md; spec "Chronic pain or ME/CFS").
+  static const painOrFatigue = {
+    PainOrFatigue.chronicPain: (en: 'Chronic pain', ro: 'Durere cronică'),
+    PainOrFatigue.meCfs: (en: 'ME/CFS', ro: 'ME/CFS'),
+    PainOrFatigue.both: (en: 'Both', ro: 'Amândouă'),
+  };
+  static const ownLevelHint = (en: 'In your own words (optional)', ro: 'În cuvintele tale (opțional)');
+  static const setWithClinician = (
+    en: 'Set with your clinician or physiotherapist?',
+    ro: 'Stabilit cu medicul sau kinetoterapeutul tău?',
+  );
+
+  /// The person's own level, under the approach; only the person changes it
+  /// ([P1] 1.11.2, 1.11.13; 0003 part 7).
+  static Words ownLevel(String words) => (en: 'Your activity level: $words', ro: 'Nivelul tău de activitate: $words');
+  static const setByClinician = (en: 'Set by your clinician', ro: 'Stabilit de medicul tău');
+
+  /// "Low energy today" for chronic pain or ME/CFS: the low-period state
+  /// with its own words. No prompt ever suggests going back to an earlier
+  /// activity level ([P1] 1.11.15–16; design choice, grade C).
+  static const lowEnergyToday = (en: 'Low energy today', ro: 'Energie puțină azi');
+  static const lowEnergyWhy = (
+    en: 'Mark it and Nouri asks less of you for now.',
+    ro: 'Marchează și Nouri îți cere mai puțin deocamdată.',
+  );
+  static const mark = (en: 'Mark', ro: 'Marchează');
+  static const lowEnergyOn = (
+    en: 'Low energy today is on. Nouri asks less of you until you say you feel steadier.',
+    ro: '„Energie puțină azi” e pornit. Nouri îți cere mai puțin până spui că te simți mai bine.',
+  );
+  static const lowEnergyStill = (en: 'Still low on energy?', ro: 'Încă ai puțină energie?');
+  static const feelingSteadier = (en: 'Feeling steadier', ro: 'Mă simt mai bine');
+  static const lowEnergyEnded = (
+    en: 'Low energy today ended, as you did not answer for a week. Mark it again any time here.',
+    ro: '„Energie puțină azi” s-a încheiat, pentru că nu ai răspuns o săptămână. Îl poți marca oricând aici.',
+  );
 }
+
+/// The wave-2 Romanian copy on these screens is a draft that no native
+/// speaker has reviewed yet (as the engine's wave2RomanianReviewed).
+const wave2CopyRomanianReviewed = false;
 
 String _join(List<String> items, String and) =>
     items.length < 2 ? items.join() : '${items.sublist(0, items.length - 1).join(', ')} $and ${items.last}';

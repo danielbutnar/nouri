@@ -50,4 +50,8 @@ abstract final class EvidenceFiles {
   static const mood = 'behaviour/conditions/mood-anxiety.md';
   static const addiction = 'behaviour/conditions/addiction.md';
   static const gaps = 'behaviour/gaps.md';
+  static const otherModel = 'behaviour/conditions/other-and-model.md';
+  static const painFatigue = 'behaviour/conditions/pain-fatigue.md';
+  static const medicinesWeight = 'behaviour/conditions/medicines-weight.md';
+  static const wave2 = 'behaviour/conditions/wave2-evidence.md';
 }

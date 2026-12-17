@@ -14,6 +14,7 @@ ReminderSchedule schedule({
   bool safetyPause = false,
   bool eatingFlagsRose = false,
   int? offerCap,
+  List<(int, int)> extraQuiet = const [],
 }) => ReminderSchedule(
   settings: settings,
   state: state,
@@ -23,6 +24,7 @@ ReminderSchedule schedule({
     safetyPause: safetyPause,
     eatingFlagsRose: eatingFlagsRose,
     offerCap: offerCap,
+    extraQuiet: extraQuiet,
   ),
 );
 
@@ -811,6 +813,52 @@ void main() {
     test('history older than 60 days is dropped', () {
       final s = schedule(state: loggedOn([addDays(day0, -61), addDays(day0, -60)], count: 1));
       expect(s.logged(day0, 1, at(day0, 9)).occasions.keys, {addDays(day0, -60), day0});
+    });
+  });
+
+  group('extra quiet windows (phase 6b sleep-window-quiet)', () {
+    test('empty by default: nothing changes', () {
+      expect(const ReminderContext(startedOn: null).extraQuiet, isEmpty);
+      expect(schedule().plannedFor(day0), [Reminder.capture(day0, 19 * 60 + 30, CaptureSlot.dinner)]);
+    });
+
+    test('a prompt inside an extra window is dropped, not moved', () {
+      final three = ReminderSettings(slots: ReminderSettings.slotsFor(3));
+      final s = schedule(
+        settings: three,
+        state: ReminderState(occasions: {addDays(day0, -1): 1}),
+        startedOn: addDays(day0, -startWeeksDays),
+        // A sleep window from 19:00 to 09:00, across midnight.
+        extraQuiet: const [(19 * 60, 9 * 60)],
+      );
+      expect([for (final r in s.plannedFor(day0)) clockText(r.minute)], ['13:30']);
+    });
+
+    test('the start is inside, the end is not; equal ends cover nothing; windows wrap', () {
+      const c = ReminderContext(startedOn: null, extraQuiet: [(23 * 60, 7 * 60), (600, 600)]);
+      expect(c.extraQuietCovers(23 * 60), isTrue);
+      expect(c.extraQuietCovers(0), isTrue);
+      expect(c.extraQuietCovers(7 * 60 - 1), isTrue);
+      expect(c.extraQuietCovers(7 * 60), isFalse);
+      expect(c.extraQuietCovers(600), isFalse);
+      expect(c.extraQuietCovers(24 * 60 + 30), isTrue, reason: 'taken modulo a day');
+      const day = ReminderContext(startedOn: null, extraQuiet: [(13 * 60, 14 * 60)]);
+      expect(day.extraQuietCovers(13 * 60 + 30), isTrue);
+      expect(day.extraQuietCovers(12 * 60), isFalse);
+    });
+
+    test('win-back messages respect the extra windows too', () {
+      final silent = schedule(startedOn: addDays(day0, -3));
+      expect(silent.plannedFor(day0), isNotEmpty);
+      final quiet = schedule(startedOn: addDays(day0, -3), extraQuiet: const [(19 * 60, 20 * 60)]);
+      expect(quiet.plannedFor(day0), isEmpty);
+    });
+
+    test('sleep windows from the adaptation reach the schedule as plain pairs', () {
+      final pairs = extraQuietFrom(const {QuietWindow(23 * 60, 7 * 60)});
+      final s = schedule(extraQuiet: pairs, settings: const ReminderSettings(quietStart: 0, quietEnd: 0));
+      expect(s.context.extraQuietCovers(30), isTrue);
+      expect(s.plannedFor(day0), hasLength(1));
     });
   });
 }
