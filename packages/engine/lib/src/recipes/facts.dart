@@ -273,6 +273,24 @@ bool recipeAllergensUnknown(CatalogRecipe recipe, {FoodTaxonomy? taxonomy}) {
   });
 }
 
+/// The food-list ids of [recipe] whose allergens Nouri cannot know, in
+/// recipe order without repeats: label-check foods
+/// ([FoodTaxonomy.allergensVary]: a stock cube, a sausage, bread) and ids
+/// not in the food list. Whoever cooks the dish is told to check the pack
+/// label of each (independent review of phase 3, finding 9): what such a
+/// food carries depends on the brand. Optional lines are included. Empty
+/// exactly when [recipeAllergensUnknown] is false.
+List<String> labelCheckFoods(CatalogRecipe recipe, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  final out = <String>[];
+  for (final ing in recipe.ingredients) {
+    final taxon = ing.taxon;
+    if (taxon == null || out.contains(taxon)) continue;
+    if (!tax.contains(taxon) || tax.allergensVary(taxon)) out.add(taxon);
+  }
+  return out;
+}
+
 bool _isShellfish(String taxon, FoodTaxonomy tax) =>
     tax.contains(taxon) && tax.allergensOf(taxon).any((a) => a == Allergen.crustaceans || a == Allergen.molluscs);
 

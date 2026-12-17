@@ -298,6 +298,29 @@ class RecipeLibrary {
   Set<FastContent> contents(String id) =>
       _contents[id] ??= {for (final i in _recipe(id).ingredients) ...fastContents(i, foods, taxonomy: taxonomy)};
 
+  /// The food-list ids of [id] whose pack label the cook should check for
+  /// allergens ([labelCheckFoods]); empty when every allergen is known.
+  List<String> labelCheck(String id) => labelCheckFoods(_recipe(id), taxonomy: taxonomy);
+
+  /// The note the recipe screen shows when [labelCheck] is not empty: which
+  /// foods, that their allergens vary by brand, and that Nouri therefore
+  /// does not plan the dish for anyone who avoids an allergen (0003: an
+  /// unknown is never taken as absent). Null when nothing needs a check.
+  /// Food names come from the food list; an id not in it is shown as is.
+  String? labelCheckNote(String id, {bool romanian = false}) {
+    final ids = labelCheck(id);
+    if (ids.isEmpty) return null;
+    final names = [
+      for (final f in ids)
+        taxonomy.contains(f) ? (romanian ? taxonomy[f].nameRo : taxonomy[f].nameEn).toLowerCase() : f,
+    ].join(', ');
+    return romanian
+        ? 'Verifică alergenii pe eticheta de la: $names. Ce conțin diferă de la o marcă la alta, așa că '
+              'Nouri nu planifică acest fel pentru cine evită un alergen.'
+        : 'Check the pack label for allergens: $names. What these carry differs by brand, so Nouri '
+              "doesn't plan this dish for anyone who avoids an allergen.";
+  }
+
   /// Whether [id] keeps [rules] on [date]: eating pattern, allergens,
   /// conditions, the fast that date requires and the medicine rule.
   bool keeps(String id, DietRules rules, DateTime date) {

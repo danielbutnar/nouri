@@ -72,6 +72,8 @@ class RecipeScreen extends ConsumerWidget {
                   ),
                 ),
                 _PreferenceNote(dishId: dishId),
+                if (library?.recipes.containsKey(dishId) ?? false)
+                  if (library!.labelCheckNote(dishId, romanian: ro) case final note?) _LabelCheckNote(note),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
                   // The person's own food values win for them (0006 point 1):
@@ -260,6 +262,36 @@ class _PreferenceNote extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Which foods of the dish carry allergens that differ by brand (a stock
+/// cube, a sausage, bread), so the cook checks their pack labels; the
+/// engine writes the text ([RecipeLibrary.labelCheckNote]). Shown to
+/// everyone who opens the recipe, since the person cooking for an allergic
+/// guest may not be the one whose profile lists the allergen (0003: an
+/// unknown allergen is never taken as absent). Plain words in the note
+/// colour, no warning colour (0012): it is a check, not an alarm.
+class _LabelCheckNote extends StatelessWidget {
+  const _LabelCheckNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: NouriColors.fillMuted,
+          borderRadius: BorderRadius.circular(NouriRadius.medium),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16, vertical: NouriSpace.x12),
+          child: Text(text, style: NouriText.caption.copyWith(color: NouriColors.textNote)),
         ),
       ),
     );

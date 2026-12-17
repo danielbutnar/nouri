@@ -184,6 +184,10 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Cooking for you: 1 portion'), findsOneWidget);
+      // The label-check note (carbonara has cured meat) moves the stepper
+      // further down, so it is scrolled to as well.
+      await tester.ensureVisible(find.text('1 serving', skipOffstage: false));
+      await tester.pumpAndSettle();
       expect(find.text('1 serving'), findsOneWidget);
     });
   });
