@@ -38,9 +38,12 @@ class _WhereNowStepState extends ConsumerState<WhereNowStep> {
     ref
         .read(baselineAnswersProvider.notifier)
         .save(
-          (_stored ?? BaselineAnswers(answeredOn: today)).copyWith(
+          // A new value, not copyWith: a chip tapped off clears its answer.
+          BaselineAnswers(
             answeredOn: today,
             days: Map.of(_days),
+            when: _stored?.when ?? const {},
+            where: _stored?.where ?? const {},
             mainMeal: _mainMeal,
           ),
         );

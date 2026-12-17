@@ -693,63 +693,6 @@ void main() {
     });
   });
 
-  group('offersFromWeeks: a weekly step (phase 8 parity)', () {
-    WeekOutcome w(int k, bool? met) => WeekOutcome(start: day(-7 * (10 - k)), done: 2, target: 3, met: met);
-    StepOffers of(List<bool?> mets, {bool mayStretch = true}) =>
-        offersFromWeeks(weeks: [for (var k = 0; k < mets.length; k++) w(k, mets[k])], mayStretch: mayStretch);
-
-    test('the thresholds are phase 8\'s', () {
-      expect(weeksAdvanceWindow, 4);
-      expect(weeksAdvanceNeeded, 3);
-      expect(weeksEaseAfter, 2);
-    });
-
-    test('no weeks: nothing', () {
-      expect(of(const []), const StepOffers());
-    });
-
-    test('easier after 2 judged weeks in a row not met, not after 1', () {
-      expect(of([false]).makeEasier, isFalse);
-      expect(of([false, false]).makeEasier, isTrue);
-      expect(of([true, false, false]).makeEasier, isTrue);
-      expect(of([false, true]).makeEasier, isFalse);
-      expect(of([false, false, true]).makeEasier, isFalse);
-    });
-
-    test('a special week (met null) is skipped, never counted against anyone', () {
-      expect(of([false, null, false]).makeEasier, isTrue, reason: 'the two judged weeks are both not met');
-      expect(of([false, null]).makeEasier, isFalse);
-      expect(of([null, null, null, null]), const StepOffers());
-      expect(of([true, null, true, null, true]).nextRung, isTrue);
-    });
-
-    test('next rung after 3 met of the last 4 judged, not 2 of 4', () {
-      expect(of([true, true]).nextRung, isFalse);
-      expect(of([true, true, true]).nextRung, isTrue);
-      expect(of([true, false, true, true]).nextRung, isTrue);
-      expect(of([true, false, true, false]).nextRung, isFalse);
-      expect(of([true, true, true, false, false, true]).nextRung, isFalse, reason: 'last 4: t f f t');
-      expect(of([false, false, true, true, true]).nextRung, isTrue, reason: 'last 4: f t t t');
-    });
-
-    test('a slow pace or a hold removes the next rung, never the easier step', () {
-      expect(of([true, true, true, true], mayStretch: false).nextRung, isFalse);
-      expect(of([true, false, false], mayStretch: false).makeEasier, isTrue);
-    });
-
-    test('never both, and no reminder or second-change offer from weeks', () {
-      for (final mets in [
-        [true, true, true, false, false],
-        [true, true, true, true],
-        [false, false],
-      ]) {
-        final o = of(mets);
-        expect(o.makeEasier && o.nextRung, isFalse, reason: '$mets');
-        expect(o.stepDownReminders || o.stepUpReminders || o.secondChange, isFalse);
-      }
-    });
-  });
-
   group('offers: in general', () {
     test('a fresh step offers nothing', () {
       final o = offers(ticks: {today: y}, startedOn: today);

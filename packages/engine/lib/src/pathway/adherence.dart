@@ -7,6 +7,9 @@
 // - Habit strength with the 4-item Self-Report Behavioural Automaticity
 //   Index (SRBAI, 1–7) every 14 days (research/behaviour/03 S2, B for habit
 //   formation; 14 days is Nouri's choice, C).
+// - A phase 8 cut-down step moves by phase 8's own offers (progress.dart
+//   advanceOffered, easeOffered; merged on this branch); the spine keeps
+//   no second copy of those rules, so they cannot drift.
 // - Step-down of habit reminders, and the offer of the next rung, when the
 //   step is done on at least 5 of 7 days for 3 weeks and SRBAI is at least
 //   5 on two checks in a row (0012 §3 "Habit-plan reminders"; 03 S2
@@ -267,31 +270,5 @@ StepOffers offersFromTicks({
     secondChange:
         full && !easier && a.share >= secondChangeShare && mayStart && mayStretch && !queuedOrSecond && !formed,
     stepUpReminders: lastTwo.length == stepUpWeeks && lastTwo.every((w) => w.done < stepUpBelowDays),
-  );
-}
-
-/// Weeks judged for a weekly step, from phase 8 (`advanceWindow`,
-/// `advanceNeeded`, `easeAfterWeeks`): the next rung after 3 met of the
-/// last 4 judged weeks, an easier step after 2 judged weeks in a row not
-/// met. A special week ([WeekOutcome.met] null) is skipped, never counted
-/// against anyone. Phase 8's own offers win once it is merged; this keeps
-/// the spine's view the same.
-const weeksAdvanceWindow = 4;
-const weeksAdvanceNeeded = 3;
-const weeksEaseAfter = 2;
-
-/// The offers for a weekly step (a phase 8 cut-down goal), from its
-/// [weeks]. Only the next-rung and easier offers apply; reminders and a
-/// second change follow the daily rules.
-StepOffers offersFromWeeks({required List<WeekOutcome> weeks, required bool mayStretch}) {
-  final judged = [
-    for (final w in weeks)
-      if (w.met != null) w.met!,
-  ];
-  final window = judged.length <= weeksAdvanceWindow ? judged : judged.sublist(judged.length - weeksAdvanceWindow);
-  final easier = judged.length >= weeksEaseAfter && judged.sublist(judged.length - weeksEaseAfter).every((m) => !m);
-  return StepOffers(
-    makeEasier: easier,
-    nextRung: !easier && mayStretch && window.where((m) => m).length >= weeksAdvanceNeeded,
   );
 }

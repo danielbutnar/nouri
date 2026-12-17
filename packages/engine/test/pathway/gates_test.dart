@@ -43,7 +43,9 @@ Profile adult({
   weightKg: weightKg,
 );
 
-SafetyGates safetyOf(Profile p) => SafetyGates.of(p, now);
+// A negative binge screen (0003 part 4.1): without one a weight-loss goal is
+// never allowed (phase 8, DeficitBlock.bingeScreenMissing).
+SafetyGates safetyOf(Profile p) => SafetyGates.of(p, now, bingeScreen: BingeScreen.negative);
 
 PathGates gatesOf(
   Profile p, {

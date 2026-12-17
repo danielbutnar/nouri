@@ -42,16 +42,36 @@ class EatingLogController extends Notifier<EatingLog> with PersistedNotifier<Eat
   @override
   RecordType<EatingLog> get record => eatingLogRecord;
 
+  /// The stored log, pruned to the window. When pruning drops rows, the
+  /// pruned log is saved at once, so nothing older than 28 days stays on
+  /// the device (or in an export) because nothing new was logged.
   @override
-  EatingLog build() => (loadStored() ?? EatingLog.empty).pruned(ref.watch(currentDateProvider));
+  EatingLog build() {
+    final stored = loadStored() ?? EatingLog.empty;
+    final pruned = stored.pruned(ref.watch(currentDateProvider));
+    if (!identical(pruned, stored)) unawaited(ref.read(userRecordsProvider).save(record, pruned));
+    return pruned;
+  }
 
   /// Writes [day] from Today's card: its rows replace the card's earlier
   /// rows for that date; other writers' rows stay. Nothing is stored when
   /// nothing changed.
   void mirrorToday(TodayState day) {
-    final next = mirrorTodayInto(state, day).pruned(ref.read(currentDateProvider));
+    // An empty day earlier than a day the card already showed is a clock
+    // moved back, not a day emptied: its rows stay.
+    final empty = day.breakfast == null && day.lunch == null && day.dinner == null && day.extras.isEmpty;
+    final latest = _latestCardDay;
+    if (latest == null || day.date.isAfter(latest)) _latestCardDay = day.date;
+    if (empty && latest != null && day.date.isBefore(latest)) return;
+    final next = mirrorTodayInto(
+      state,
+      day,
+      mainSlot: ref.read(mainSlotProvider),
+    ).pruned(ref.read(currentDateProvider));
     if (next != state) state = next;
   }
+
+  DateTime? _latestCardDay;
 
   /// Adds one row from another writer (recall, a counter tap, a craving).
   void add(EatingEntry entry) => state = state.add(entry).pruned(ref.read(currentDateProvider));
@@ -60,14 +80,20 @@ class EatingLogController extends Notifier<EatingLog> with PersistedNotifier<Eat
 /// The id prefix of rows that Today's card owns.
 const todayRowPrefix = 'today:';
 
-/// [log] with [day]'s card rows replaced by what the card holds now.
-EatingLog mirrorTodayInto(EatingLog log, TodayState day) {
+/// [log] with [day]'s card rows replaced by what the card holds now. The
+/// card keeps no source on this branch, so the main meal slot ([mainSlot])
+/// reads as "Done cooking" (home) and the other lunch as a photo; phase 3's
+/// `MealSource` replaces this reading once merged.
+EatingLog mirrorTodayInto(EatingLog log, TodayState day, {MealSlot mainSlot = MealSlot.dinner}) {
   final date = day.date;
   final prefix = '$todayRowPrefix${isoDate(date)}:';
+  EatingEntry main(MealSlot slot, LoggedMeal m, EntrySource other) => slot == mainSlot
+      ? _meal(date, prefix, slot, m, EntrySource.cooking, origin: FoodOrigin.home)
+      : _meal(date, prefix, slot, m, other);
   final rows = <EatingEntry>[
     if (day.breakfast case final m?) _meal(date, prefix, MealSlot.breakfast, m, EntrySource.usual),
-    if (day.lunch case final m?) _meal(date, prefix, MealSlot.lunch, m, EntrySource.photo),
-    if (day.dinner case final m?) _meal(date, prefix, MealSlot.dinner, m, EntrySource.cooking, origin: FoodOrigin.home),
+    if (day.lunch case final m?) main(MealSlot.lunch, m, EntrySource.photo),
+    if (day.dinner case final m?) main(MealSlot.dinner, m, EntrySource.quick),
     for (final (i, item) in day.extras.indexed) ?_extra(date, prefix, i, item),
   ];
   return EatingLog([
@@ -99,10 +125,21 @@ EatingEntry _meal(
   minute: _minute(meal.time) ?? minuteOf(defaultMealTimes[slot]!),
   slot: slot,
   dishId: meal.dishId,
-  label: meal.name,
+  label: nameWithoutAmount(meal.name),
   source: source,
   origin: origin,
 );
+
+/// [name] without an amount: no leading "3 ×" and no trailing ", 150 g"
+/// (0015 criterion 5 and 0003 part 4.1: the log keeps names and days,
+/// never amounts).
+String nameWithoutAmount(String name) => name
+    .replaceFirst(RegExp(r'^\s*\d+([.,]\d+)?\s*[×x]\s*', caseSensitive: false), '')
+    .replaceFirst(
+      RegExp(r'\s*[,(]?\s*\d+([.,]\d+)?\s*(g|gr|kg|ml|l|cl|dl|buc|pcs)\.?\)?\s*$', caseSensitive: false),
+      '',
+    )
+    .trim();
 
 /// The drink a small item is, read from its name (Today's items carry no
 /// kind yet; "Cafea cu lapte" from the chat is a coffee). A plain reading,
@@ -125,7 +162,7 @@ EatingEntry? _extra(DateTime date, String prefix, int index, LoggedItem item) {
     slot: MealSlot.snack,
     kind: drink == null ? EntryKind.food : EntryKind.drink,
     drink: drink,
-    label: item.name,
+    label: nameWithoutAmount(item.name),
     source: EntrySource.quick,
   );
 }
@@ -245,22 +282,20 @@ class PathwayController extends Notifier<Pathway> with PersistedNotifier<Pathway
 /// step.
 final pathGatesProvider = Provider<PathGates>((ref) {
   final profile = ref.watch(profileProvider);
-  final visible = {for (final k in ref.watch(visibleCutDownKindsProvider)) k.name: k};
+  // Watched, not read on call, so a change phase 8 sees (lost control, a
+  // doctor's answer) rebuilds the gates and reconciles the path.
+  const stepped = {CutDownForm.full, CutDownForm.swapFirst, CutDownForm.cupsOnly};
+  final allowed = {
+    for (final k in ref.watch(visibleCutDownKindsProvider))
+      if (stepped.contains(ref.watch(cutDownAccessProvider(k)).form)) k.name,
+  };
   return PathGates.of(
     safety: ref.watch(gatesProvider),
     merged: ref.watch(adaptationProvider).dimensions,
     safetyPause: ref.watch(safetyPauseProvider),
     pregnantOrTrying: profile.asksPregnancy && profile.pregnancy != null && profile.pregnancy != Pregnancy.none,
     bingeScreenPositive: ref.watch(bingeScreenProvider) == BingeScreen.positive,
-    cutDownAllowed: (name) {
-      final kind = visible[name];
-      if (kind == null) return false;
-      return const {
-        CutDownForm.full,
-        CutDownForm.swapFirst,
-        CutDownForm.cupsOnly,
-      }.contains(ref.read(cutDownAccessProvider(kind)).form);
-    },
+    cutDownAllowed: allowed.contains,
   );
 });
 

@@ -71,6 +71,13 @@ class LanguageStep extends ConsumerWidget {
   }
 }
 
+/// The welcome lead's first sentences: observe first in a build with the
+/// spine screens (phase 10, SG-9), else the planner first.
+const _spineLead =
+    'First it learns how you eat now, with light logging for about two weeks. Then you pick one small step at a '
+    'time, and it plans meals and shopping around that. ';
+const _planLead = 'It plans meals and shopping around you and helps you notice how you eat. ';
+
 class WelcomeStep extends ConsumerStatefulWidget {
   const WelcomeStep({super.key, required this.editing});
 
@@ -103,12 +110,8 @@ class _WelcomeStepState extends ConsumerState<WelcomeStep> {
       title: widget.editing ? 'Your name' : 'Nouri helps you eat well, your way',
       lead: widget.editing
           ? null
-          : spineDefine
-          ? 'First it learns how you eat now, with light logging for about two weeks. Then you pick one small '
-                'step at a time, and it plans meals and shopping around that. It is not a doctor: '
-          : 'It plans meals and shopping around you and helps you notice how you eat. It is not a doctor: '
-                'it cannot examine or test anything, and it never changes medicines. Fixed, checked rules decide '
-                'every number and every safety message.',
+          : '${spineDefine ? _spineLead : _planLead}It is not a doctor: it cannot examine or test anything, and it '
+                'never changes medicines. Fixed, checked rules decide every number and every safety message.',
       why:
           'so Me and your household show your name. Setup takes about 2 minutes. Safety questions cannot be '
           'skipped; everything else can, and every answer can be changed later in Me.',

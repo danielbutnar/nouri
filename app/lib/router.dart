@@ -3,6 +3,8 @@
 //   tabs and their sheets: context.go(Routes.planLength)
 //   full-screen pages:     context.push(Routes.recipe('fasole'))
 // Full-screen pages and sheets sit on the root navigator, above the tab bar.
+import 'features/spine/path_cards.dart' show spineScreensProvider;
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -279,6 +281,11 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
   final location = state.matchedLocation;
   if (container.read(emergencyHoldProvider)) return location == Routes.emergency ? null : Routes.emergency;
   final inSetup = location.startsWith('/setup/');
+  // "Where you are now" is a spine screen: not in a build without
+  // NOURI_SPINE, whatever address is typed (phase 10).
+  if (location == '/setup/${SetupStep.whereNow.name}' && !container.read(spineScreensProvider)) {
+    return container.read(profileProvider).isComplete ? Routes.today : setupStart;
+  }
   if (!container.read(profileProvider).isComplete) {
     return inSetup || location.startsWith('/food') ? null : setupStart;
   }

@@ -437,7 +437,12 @@ class Pathway {
   /// [gates] that hold step-ups (a hold, a slow pace), a raise is refused.
   Pathway chooseCooking(int evenings, {PathGates? gates}) {
     if (evenings < 0 || evenings > 7) throw ArgumentError.value(evenings, 'evenings', 'Outside 0–7');
-    final now = cookingChosen ?? (active?.step.kind == PlanStep.cooking.name ? active?.goal.days : null);
+    // The running cooking step's goal is the number in force; else the
+    // person's own.
+    final stepGoal = active?.step.source == StepSource.planLoad && active?.step.kind == PlanStep.cooking.name
+        ? active?.goal.days
+        : null;
+    final now = stepGoal ?? cookingChosen;
     if (gates != null && !gates.mayStretch && now != null && evenings > now) return this;
     final next = _copy(cookingChosen: evenings);
     final a = next.active;

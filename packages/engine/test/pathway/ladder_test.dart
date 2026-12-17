@@ -42,6 +42,7 @@ PathGates gatesFor({
             ),
     ),
     now,
+    bingeScreen: BingeScreen.negative,
   ),
   merged: merged,
   safetyPause: safetyPause,
