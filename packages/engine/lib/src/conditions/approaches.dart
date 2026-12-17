@@ -509,8 +509,18 @@ const depressionApproach = ConditionApproach(
     ApproachChange(
       id: 'depression.no-deficit-low-appetite',
       dimension: DimensionKind.goal,
-      summary: 'While your appetite is low, Nouri starts no new deficit. The low-intake check still runs.',
-      summaryRo: 'Cât timp ai poftă de mâncare mai puțină, Nouri nu începe un deficit nou. Verificarea pentru mâncat prea puțin rămâne.',
+      // The copy promises no low-intake check: nothing in the family build
+      // checks intake, and the 0003 4.4 check-in opens only from typed
+      // signals in the demo build (readiness: check-in appFlowBuilt false;
+      // audit BPS-2). It points to the GP in plain words instead, as the
+      // audit's fix asks; naming nothing, never a diagnosis (design choice,
+      // C). Pinned by check_in_promise_test.dart (engine and app).
+      summary:
+          'While your appetite is low, Nouri starts no new deficit. Nouri does not check how much you eat yet: '
+          'if you have been eating much less than usual for a while, tell your GP.',
+      summaryRo:
+          'Cât timp ai poftă de mâncare mai puțină, Nouri nu începe un deficit nou. Nouri nu verifică încă cât '
+          'mănânci: dacă de o vreme mănânci mult mai puțin decât de obicei, spune-i medicului de familie.',
       effect: Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
       appliesWhen: _appetiteLess,
       evidence: [
