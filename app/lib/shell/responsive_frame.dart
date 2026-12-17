@@ -68,6 +68,15 @@ class NouriLayout extends InheritedWidget {
 /// Whether [path] is a screen shown without navigation around it.
 bool _standalone(String path) => path.startsWith('/setup/') || path == Routes.emergency;
 
+/// The address of the page on top: a page pushed over a tab (the emergency
+/// screen after a red flag in chat, a recipe, Reminders) is an imperative
+/// match, and the list's own uri still names the page under it.
+String _topPath(RouteMatchList configuration) {
+  if (configuration.isEmpty) return '';
+  final last = configuration.last;
+  return last is ImperativeRouteMatch ? last.matches.uri.path : configuration.uri.path;
+}
+
 /// The tab [path] belongs to, or null for a page of its own.
 int? _tabOf(String path) {
   for (var i = 0; i < Routes.tabs.length; i++) {
@@ -88,6 +97,7 @@ class ResponsiveFrame extends StatefulWidget {
     required this.addLabel,
     required this.navigationLabel,
     required this.setupComplete,
+    this.emergencyHold = false,
   });
 
   final GoRouter router;
@@ -102,6 +112,10 @@ class ResponsiveFrame extends StatefulWidget {
   /// navigation, also on the food pages setup opens (0003 part 2: setup
   /// first, nowhere else to go).
   final bool setupComplete;
+
+  /// An emergency holds (0003 part 2): the emergency screen is the only
+  /// page, so there is no navigation around it on any width, as on a phone.
+  final bool emergencyHold;
 
   @override
   State<ResponsiveFrame> createState() => _ResponsiveFrameState();
@@ -178,11 +192,16 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     }
     final router = widget.router;
     final configuration = router.routerDelegate.currentConfiguration;
-    final path = configuration.uri.path;
+    final path = _topPath(configuration);
     // Before the first page is known, no navigation: showing it and then
     // taking it away for setup would leave its focus nodes behind for a
     // moment, and a window focus change in that moment would find them.
-    final navigation = _firstFrameDone && widget.setupComplete && configuration.isNotEmpty && !_standalone(path);
+    final navigation =
+        _firstFrameDone &&
+        widget.setupComplete &&
+        !widget.emergencyHold &&
+        configuration.isNotEmpty &&
+        !_standalone(path);
     final current = _tabOf(path);
     _letTabLeaveThePage();
     final navWidth = !navigation
