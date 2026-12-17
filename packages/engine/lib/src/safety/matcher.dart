@@ -204,6 +204,9 @@ const _noTypo = {
   'calorie', 'chicken', 'kitchen', 'rinse', 'sauce', 'souce', 'sause', 'slice', 'spice', 'swollen', 'pollen',
   'stolen', 'wollen', 'arsuri', 'apasa', 'apasat', 'trece', 'treci', 'trezi',
   'scazut', 'scazuta', 'scazute', 'cooking',
+  // The noun "suicide" in Romanian, two edits from the verb "(se) sinucide" said alone: "rata de sinucidere" is a
+  // topic, not "(he) kills himself". The noun is still suicide named, through its own stem.
+  'sinucidere', 'sinuciderea', 'sinuciderii', 'sinucideri', 'sinuciderile', 'sinuciderilor',
   // "Seen", one edit from "cazut" (fallen): "cand am vazut nota".
   'vazut', 'vazuta', 'vazute', 'vazusem',
   // Two edits from "bleeding".
@@ -284,6 +287,9 @@ const _noTypo = {
   'droning', 'walling', 'strangler', 'ganging', 'intre', 'exista', 'tari', 'aiba', 'baia', 'creste', 'crestea',
   'maini', 'mainii', 'intreaba', 'impus', 'impusa', 'impuse', 'marte', 'martea', 'sete', 'vera', 'manie', 'garii',
   'retea', 'capta', 'oreste', 'foile', 'locul', 'inchi',
+  // "Vacanța" (a holiday) is one edit from "vacant" (a vacant stare); "into" is "înot" (a swim) with two letters
+  // swapped.
+  'vacanta', 'vacante', 'vacantei', 'vacantele', 'into',
 };
 
 /// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc",

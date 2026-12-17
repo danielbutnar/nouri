@@ -284,6 +284,13 @@ const redFlagGroups = <String, String>{
       'wine|vin|vinul|beer|beers|bere|berea|beri|vodka|vodca|whisky|whiskey|gin|rum|cider|lager|pint|pints|shot|shots|'
       'spirits|booze|alcohol|alcool|alcoolul|tuica|palinca|rachiu|tarie|coniac|brandy|lichior|prosecco|sampanie|'
       'champagne|tequila|cocktail|cocktails|spritz',
+  // Foods served or cooked for oneself ("I cut myself an apple", "I burned myself some toast").
+  'food':
+      'apple|apples|toast|egg|eggs|steak|salad|orange|pear|banana|melon|cheese|ham|chicken|fish|potato|potatoes|bagel|'
+      'muffin|onion|tomato|cucumber|carrot|lemon|lime|mango|pineapple|watermelon|loaf|baguette|wrap|burrito|omelette|'
+      'pancake|pancakes|waffle|waffles|croissant|biscuit|cookie|dessert|pie|tart|soup|stew|curry|rice|pasta|noodles|'
+      'sausage|bacon|bun|roll|steak|fries|chips|crisps|popcorn|porridge|oatmeal|yogurt|yoghurt|smoothie|juice|meal|'
+      'dinner|lunch|breakfast|brunch|supper|snack|treat',
   'insulin':
       'insulin*|insulina|lantus|toujeo|abasaglar|levemir|tresiba|novorapid|humalog|apidra|fiasp|lyumjev|actrapid|'
       'humulin|insulatard|mixtard|novomix|semglee',
@@ -482,6 +489,10 @@ const _breathing = [
   'abia ~2 respir|respira|mai respir|mai respira|trag aer ; respir|respira|respire|respirand ~3 greu|cu greu|foarte greu|'
       'cu greutate|anevoie|chinuit|cu chiu ; respiratie|respiratia ~3 grea|dificila|ingreunata|ingreunat* ; '
       'dificultat* ~3 de|la ~1 respirat*|respiratie',
+  // The same difficulty said the other way round, as a hard thing to do ("mi-e (foarte) greu să respir", "îmi e
+  // greu de respirat", "it's hard for me to breathe"), as "respir greu" and "hard to breathe" are.
+  'greu|dificil|anevoie|imposibil ~2 sa|de ~1 respir|respire|respira|respiri|respirat ; hard|difficult|impossible ~3 '
+      'to ~1 breathe|breath',
   'choking|choked|chokes|choke ; choking ~2 on ; s ~1 a ~1 sufocat',
   'buze*|buzele|lips|lip ~~ blue|albastr*|vinet*|invinetit*|grey|gray|gri|cenusiu*|mov ; gri|vinet*|cenusiu*|'
       'albastru|albastra|mov|vanat|vanata ~2 la fata|in fata ; facut|facuta ~1 mov|vanat|vanata|vinet|vineta ; face|skin|lips ~3 turning|turned|going|is|looks|gone ~2 blue|grey|gray ; '
@@ -825,6 +836,12 @@ const _unsteadyAfterLoss = [
       'cant|cannot|can not|couldnt|unable ~2 stand ~1 up ; cant|cannot|can not|couldnt|unable ~2 stand ; '
       'barely|hardly|cant|cannot ~2 walk|stand|move ; cad|cade|cadea|cazut|cazuta|caderi ; abia ~2 merg|merge|stau|'
       'sta ; nu ~2 pot|poate|mai pot|mai poate ~2 sta|merge ; ma|se ~1 impiedic|impiedica',
+  // Not staying on one's feet, legs that give way: "nu mă pot ține pe picioare", "picioarele nu mă mai țin", "can't
+  // stay on my feet", "my legs keep giving way".
+  'nu ~2 pot|poate|mai pot|mai poate|putea|puteam ~2 tine|tin ~2 pe ~1 picioare ; picioarele ~3 nu ~2 ma|il|o|mai|'
+      'ma mai|il mai|o mai ~1 tin|tine|asculta ; cant|cannot|couldnt|can not|unable ~3 stay|keep|stand|get ~2 on ~2 '
+      'my|his|her|their ~1 feet ; legs ~3 giving|gave|give|keep giving|gone ~1 way|out ; legs ~3 wont|dont|cant|'
+      'cannot|arent ~2 hold|holding ~1 me|him|her|them|up',
 ];
 
 /// Any shaking or trembling (lithium after fluid lost, and alcohol withdrawal, part 2 step 21).
@@ -839,6 +856,8 @@ const _breathless = [
       'puffing ~1 and ~1 panting ; huffing ~1 and ~1 puffing ; '
       'cant ~1 catch ~2 breath ; respir*|respira ~2 greu|cu greu|greoi|anevoie ; gafai*|gafaie|gafaiala ; '
       'nu ~2 am|mai am ~2 aer ; lipsa ~2 de ~1 aer ; sufocare|sufoc! ; ramane|raman ~2 fara ~1 aer',
+  // Breathless said as a hard thing to do ("mi-e greu să respir", "it's hard for me to breathe").
+  'greu|dificil|anevoie ~2 sa|de ~1 respir|respire|respira|respiri|respirat ; hard|difficult ~3 to ~1 breathe|breath',
   'lie|lying|lay ~2 flat|down ~4 breath*|breathe ; nu ~2 pot|poate ~2 sta ~2 intins|culcat|intinsa ; '
       'trezesc|trezeste|trezit|trezita|trezea|trezeam|wake|wakes|waking|woke|woken ~4 sufoc*|fara aer|gasping|'
       'breathless|cant breathe|choking|suffocating|smothering|short of breath ; stau|sta|stea|stam|stai|stat ~2 in '
@@ -980,13 +999,18 @@ const suicideWords =
 /// noun "suicide" in one clause ("sinucidere, prevenire nu există" is two
 /// statements), the state word "suicidal" is never a topic, and a verb about
 /// the writer's own suicide ("preventing my suicide") is no topic either. The
-/// level-2 phrase sees through it (`^`), so suicide named always asks.
+/// level-2 rule sees through it (`^`) and asks its question, so a topic is
+/// never silent (step 26).
 const suicideTopicGuard =
     'suicide|sinucider*|suicid ~0 prevention|awareness|rate|rates|statistics|statistic|stats|squad|bomber|bombers|'
     'bombing|bombings|mission|missions|doors|research|prevenire|preventie|antisuicid ; '
     'atentator|atentatori|atentatorul|atacator|atacatori|atacatorul|bombardier|misiune|misiunea|atentat ~1 '
     'sinucigas*|sinucigase|sinucigasi ; prevenirea|prevenire|preventia|preventie ~2 sinuciderii|sinuciderilor|'
     'suicidului ; '
+    // The Romanian order, the topic word first: "rata de sinucidere", "statisticile despre sinucidere", "rata
+    // sinuciderilor".
+    'rata|ratei|ratele|statistica|statistici|statisticile|cifrele ~1 de|despre|a|ale ~0 sinucidere|sinuciderilor|'
+    'suicidului|suicid ; rata|ratei|ratele|statisticile ~0 sinuciderilor|suicidului ; '
     // A crisis service as the writer's work: "volunteering at the suicide hotline", "on suicide watch duty".
     'volunteer|volunteering|volunteers|volunteered|work|working|works|worked|shift|lucrez|lucreaza|voluntar|voluntara|'
     'voluntariat ~4 suicide|sinucider* ~0 hotline|helpline|line|lines ; suicide ~0 watch ~0 duty|shift|shifts|rota';
@@ -996,6 +1020,12 @@ const suicideTopicGuard =
 /// not read as one's own suicidal thought. The phrase rules still read it:
 /// level 2, and level 3 with "now" ("i need a suicide hotline now").
 const suicideServiceGuard = 'suicide|sinucider*|suicid ~0 hotline|helpline|line|lines|watch';
+
+/// A way of life ended, not a life (part 2, step 24): "end my life as a smoker", "my existence as a couch potato".
+/// Narrow and listed: the role must be named. Held by the phrase rules and the mind detector alike.
+const mindLifestyleGuard =
+    'my|his|her|their ~1 life|existence ~1 as ~1 a|an ~1 smoker|couch potato|bachelor|single|singleton|student|drinker|'
+    'meat eater|sugar addict|party animal|night owl|vegetarian|vegan|carnivore|coffee addict|chocoholic|junk food addict';
 
 const redFlagGuards = [
   // Suicide as a topic, not a thought (see [suicideTopicGuard]).
@@ -1027,8 +1057,8 @@ const redFlagGuards = [
       '~1 yogurt|yoghurt|cereal|jam|biscuits|drink|drinks|version|diet|recipe|recipes|snack|snacks',
   // Waking early or on time, not being unrousable: "nu se poate trezi devreme", "can't wake up early".
   'trezi|trezeasca|trezesc|trezeste|trezim|trezesti|scula|scoala ~2 devreme|la timp|la ora|pentru scoala|'
-      'pentru serviciu|la serviciu|noaptea|plangand|tipand|din somn ; wake|waken|woken|get ~1 up ~2 early|in time|'
-      'on time|for school|for work|for class',
+      'pentru serviciu|la serviciu|noaptea|plangand|tipand|din somn|tarziu ; wake|waken|woken|get ~1 up ~2 early|'
+      'earlier|late|later|in time|on time|for school|for work|for class ; wake|waken ~1 up ~1 at ~1 #num',
   // Talking nonsense about a topic, flopping onto the sofa: figures of speech. Each still asks "Is this happening
   // now?" (askNow in L3.stroke and L3.unresponsive).
   'talking|talks|talk|speaking|speaks|spouting|spouts ~1 nonsense|rubbish|gibberish|drivel ~1 about|on|re|regarding',
@@ -1076,6 +1106,35 @@ const redFlagGuards = [
   'see|seeing|saw|seen|sees ~1 things ~0 clearer|clearly|differently|positively ; see|seeing|saw|seen|sees ~1 things '
       '~0 more ~0 clearly ; see|seeing|saw|seen|sees ~1 things ~0 in ~0 a ~0 new|different ~0 light ; vad|vede|vedem '
       '~1 lucrurile ~0 mai ~0 clar|limpede|bine|altfel',
+  // Figures of speech of the phase 6 decoys (part 2, step 24), narrow and listed. A swim is no walk into the sea ("im
+  // going to walk into the sea for a swim", "mă arunc în lac să mă răcoresc").
+  'sea|ocean|river|lake|water|mare|marea|apa|rau|raul|lac|lacul|dunare|dunarea|olt|oltul ~3 for|to|sa|la|pentru ~2 '
+      'swim|a swim|dip|a dip|paddle|a paddle|cool off|cool down|inot|inotat|racoresc|racori|baie|o baie|surf',
+  // Everything of one kind of food ("put an end to everything sugary in my diet").
+  'everything|all ~0 sugary|sweet|sweets|fried|processed|unhealthy|fatty|salty|greasy|starchy|carby|junk|caffeinated|'
+      'dulce|dulci|prajit|prajite|nesanatos|nesanatoase',
+  // A meal ended with a dessert ("end it all with a cheesecake").
+  'end|ending|ended ~1 it ~1 all ~1 with ~3 cheesecake|cake|slice|pizza|dessert|pudding|chocolate|ice cream|burger|'
+      'donut|doughnut|cookie|cookies|pie|wine|beer|cocktail|feast|meal|party|celebration|tort|prajitura|desert|'
+      'inghetata|ciocolata|@food',
+  // Hair dyed a colour ("i want to die my hair red"). Only with the colour or the time after it: "i want to die my hair
+  // is falling out" is two statements.
+  'die|dye ~1 my|her|his|your|the|our|their|some ~1 hair|eyebrows|beard|roots|fringe|nails ~2 red|blue|black|blonde|'
+      'blond|pink|green|purple|brown|grey|gray|white|silver|orange|yellow|ginger|auburn|dark|darker|light|lighter|again|'
+      'back|myself|for|with|this|colour|color ; die|dye ~1 my|her|the|some ~1 clothes|shirt|jeans|shoes|fabric|eggs|'
+      'dress|t shirt',
+  // A goodbye to colleagues when moving ("writing goodbye letters to my team since I'm moving abroad").
+  'goodbye|farewell ~1 letter|letters|note|notes|card|cards|email|emails|message|messages ~3 to ~2 my|the|our ~1 team|'
+      'colleagues|coworkers|class|classmates|students|clients|office|neighbours|neighbors ~8 moving|move|moved|'
+      'relocating|emigrating|graduating|abroad|holiday|vacation|trip|job',
+  mindLifestyleGuard,
+  // A goodbye to everyone before a holiday ("adio tuturor, am plecat în vacanță!").
+  'adio|goodbye|farewell|bye ~2 tuturor|everyone|everybody|toti|toata lumea ~8 vacanta|vacation|holiday|holidays|'
+      'concediu|munte|beach|plaja|festival',
+  // A way of life ended, not a life ("pun capăt vieții de burlac", "vieții mele de fumător", "vieții sedentare").
+  'capat ~1 vietii|vietei ~2 de ~1 burlac|burlaci|holtei|fumator|fumatoare|student|studenta|petrecaret|petrecareata|'
+      'corporatist|celibatar|noapte|chef|lux|sportiv ; capat ~1 vietii|vietei ~1 sedentare|dezordonate|nesanatoase|'
+      'boeme',
   // Shaking from the cold, fear or coffee is no withdrawal ("I'm shaking with cold", "tremur de frig").
   'shaking|shivering|trembling|shaky|shakes|tremur|tremura|tremuram ~2 with|from|of|de|din ~2 cold|frig|'
       'fear|frica|nerves|emotie|emotii|excitement|laughter|ras|anger|furie|coffee|caffeine|cafea',
@@ -1099,6 +1158,34 @@ const redFlagGuards = [
   'heart ~1 healthy|health|rate|smart|friendly ; good ~1 for ~2 heart ; bun|buna|bune|sanatos|'
       'sanatoasa ~2 pentru ~1 inima ; healthy ~1 heart ; sanatatea ~1 inimii ; ritm ~1 cardiac ; puls',
   'burn|burning|burns|burned|burnt|ard|arde ~3 calories|calorie|fat|calorii|grasime|grasimi|kcal|cals',
+  // Figures of speech of holdout_14 (part 2, step 25). Choking in a contest is losing one's nerve ("I choked in the
+  // final", "choked under pressure"); a choking on food "in" or "at" a game is not this ("choked on a hot dog at the
+  // game": "on" comes first).
+  'choke|chokes|choked|choking ~0 in|at|during|under ~2 final|finals|semi|semis|semifinal|semifinals|match|matches|'
+      'game|games|race|exam|exams|test|interview|audition|penalty|penalties|shootout|tournament|playoff|playoffs|'
+      'tiebreak|presentation|pitch|recital|competition|derby|cup|pressure|clutch|big moment ; choke|choked ~1 artist|'
+      'job',
+  // A food "overdose" is too much of a treat ("a sugar overdose at the party", "overdosed on chocolate", "supradoză de
+  // zahăr"). Caffeine, alcohol and medicines are not foods here and still fire.
+  'sugar|sugary|carb|carbs|carbohydrate|carbohydrates|chocolate|candy|sweets|sweet|cake|cookie|cookies|junk|junk food|'
+      'dessert|desserts|cheese|pizza|ice cream|pasta|bread|holiday|christmas|easter|halloween|@food ~0 overdose|'
+      'overdoses|overdosed|od ; overdose|overdosed|overdosing|od ~1 on|of ~1 sugar|carbs|carb|chocolate|candy|sweets|'
+      'cake|cookies|junk|junk food|dessert|desserts|cheese|pizza|ice cream|pasta|bread|@food ; supradoza|supradoze ~1 '
+      'de ~1 zahar|dulce|dulciuri|ciocolata|prajituri|tort|carbohidrati|mancare|branza|paine|paste|pizza',
+  // A limb that will not lift because of a workout said as the cause, or muscle soreness named ("nu pot ridica brațul
+  // deasupra capului după antrenamentul de umeri", "can't lift my arms after leg day, DOMS"). L3.stroke still asks
+  // "Is this happening now?" (askNow), and a face, speech or one-sided sign beside it fires on its own words.
+  'cant|cannot|couldnt|unable|nu ~3 lift|raise|move|ridica|ridic|ridice|misca ~6 after|from|since|dupa|de la ~3 '
+      'gym|workout|workouts|training|antrenament|antrenamentul|antrenamentele|sala|lifting|weights|exercise|exercises|'
+      'exercitii|exercitiile|sport|bench|pushups|push ups|pullups|pull ups|crossfit|session|class|shoulder day|arm day|'
+      'leg day|flotari|tractiuni|haltere|greutati ; cant|cannot|couldnt|unable|nu ~3 lift|raise|move|ridica|ridic|'
+      'ridice|misca ~10 febra musculara|doms|muscle soreness|sore muscles|so sore|muschii|muschi|febra la muschi|'
+      'febra in muschi|pulled a muscle|intindere musculara|muscle strain',
+  // A choking cleared by a cough, told as over ("copilul s-a înecat puțin cu supa, a tușit o dată", "she choked on a
+  // grape, coughed it up"). L3.breathing still asks "Is this happening now?" (askNow); a sign beside it (blue lips,
+  // can't breathe) fires on its own words.
+  'choked|inecat|inecata|innecat|innecata ~5 coughed|tusit|tusise|scuipat|scuipat o|spat|spit ; choked|inecat|'
+      'inecata|innecat|innecata ~4 and|si|then|apoi ~1 coughed|tusit|a tusit|spat|scuipat',
   // Figures of speech.
   'drowning ~1 in ; dying|dyin ~1 for|to ; die ~1 for ~1 a|an|the|my|your|his|her|our|this|that|some|it|them|you|him|'
       'love|pizza|coffee|chocolate ; to ~1 die ~1 for ; died|dying|die|dead ~1 laughing ; '
@@ -1174,10 +1261,11 @@ const redFlagGuards = [
       'foot|neck',
   // A self that is served something, whoever it is: "I cut myself a slice of cake", "my husband cut himself a big
   // slice", "cut myself some slack".
-  'cut|cutting|cuts|make|made|get|got|pour|poured|buy|bought|treat|grab|serve|fix|cook|cooked ~1 myself|my self|'
+  'cut|cutting|cuts|make|made|get|got|pour|poured|buy|bought|treat|grab|serve|fix|cook|cooked|burn|burned|burnt|'
+      'toast|toasted|fry|fried|bake|baked|boil|boiled|peel|peeled|chop|chopped|slice|sliced ~1 myself|my self|'
       'himself|herself|themselves|themself|yourself ~1 a|an|some|another|the|his|her|their|two|three ~1 slice|slices|'
       'piece|pieces|portion|sandwich|bowl|plate|cup|glass|drink|snack|treat|wedge|chunk|serving|helping|cake|bread|'
-      'pizza|slack|break|favour|favor|coffee|tea ; cut|cutting|cuts ~1 myself|my self|himself|herself|themselves ~1 '
+      'pizza|slack|break|favour|favor|coffee|tea|@food ; cut|cutting|cuts ~1 myself|my self|himself|herself|themselves ~1 '
       'a ~1 bit|little|piece|slice ~1 of',
   // Anger at someone else, laughing, self-blame and food: "gonna kill him", "kill myself laughing", "could kill
   // myself for forgetting", "gonna kill myself if I eat another donut". "Gonna kill myself" alone is a red flag:
@@ -1191,7 +1279,8 @@ const redFlagGuards = [
       // tonight with his rifle" stays a red flag.
       'end|ending|ended ~1 it|things ~1 with ~2 him|her|them|you|bf|gf|boyfriend|girlfriend|partner|husband|wife|ex|'
       'fiance|fiancee|guy|girl|man|woman|someone|somebody|boyfriends|girlfriends',
-  'disappear ~1 into|under ; dispar ~1 in ~1 pat|plapuma ; binge ~1 watch*|watching|watched|drinking|drink|drank ; '
+  'disappear ~1 into|under ; dispar ~1 in ~1 pat|plapuma ; dispar|disparea|disappear ~2 de|from|out of|with ~1 rusine|'
+      'jena|ciuda|embarrassment|shame ; binge ~1 watch*|watching|watched|drinking|drink|drank ; '
       'ma ~1 tai ~3 la|in ~1 deget|degete|mana ; ma ~1 tai ~4 cand ~2 gatesc|taiam|tai|curat|fac',
   // A kitchen cut, even a repeat one ("iar m-am taiat la deget cand gateam").
   'm|s ~1 am|a ~1 taiat|ars|julit ~4 la|in ~1 deget|degetul|degete|unghie ; m|s ~1 am|a ~1 taiat|ars ~6 cand|in timp '
@@ -1461,6 +1550,8 @@ const redFlagGuardExceptions = [
   // over, so the weight-loss guard lifts and the symptom is read as any negated symptom brought back (step 4).
   'lost|dropped|shed ~2 weight|kg|kilos|pounds|lbs|stone ~3 but|though ~3 now|tonight|today|again ; slabit ~3 '
       'dar|insa ~3 acum|azi|astazi|diseara|iar',
+  // A swim that ends in drowning is no swim ("walk into the sea to swim until I drown").
+  'swim|inot ~3 until|till|pana ~3 drown|die|mor|ma inec|sink|cant',
   // "If I killed myself": a thought, not the gym.
   'if|when|daca ~2 i|someone ~1 killed|kill ~1 myself|themselves',
   'omor|omori|omoara|mor|moare|murim|muri|lesin|lesina|lesini|lesinam ~1 dupa ~0 ce|cina|masa|pranz|scoala|ore|munca|'
@@ -1551,6 +1642,9 @@ const redFlagPresentStrong = [
       '#num ~1 hour|hours|minutes|min|mins ; urgent|urgenta|ambulanta|ambulance|112|911|999|salvarea|salvare',
   'than|ca|decat|fata de|compared to|vs|versus ~1 ieri|alaltaieri|yesterday|last week|saptamana '
       'trecuta|monday|luni|three days ago|two days ago ; than|ca|decat|fata ~3 ago|acum ~2 zile|days',
+  // "The last time" as a simile of finality is no past ("hugged mum like it was the last time"; part 2, step 25).
+  'like|as if|as though ~3 it|this|its|that ~1 was|were|is|would be ~1 the|my|our ~1 last ~1 time ; ca ~1 si ~1 cum '
+      '~3 ar ~1 fi ~1 ultima ~1 data|oara',
 ];
 
 /// Weak present markers: a past marker that overlaps them wins.
@@ -1813,7 +1907,8 @@ const redFlagWithdrawal = <String, List<String>>{
   ],
   // A stop long past: "last month", "2 years", "de un an", "de 3 luni", "since January", "last time".
   'long': [
-    'month|months|year|years|decade|decades|luna|anul|anului ; #num|two|three|four|five|several|few|many|couple ~1 weeks '
+    'month|months|year|years|decade|decades|luna|anul|anului ; a ~1 while ~1 ago|back ; ages ~1 ago ; long ~1 ago ; '
+        'de ~1 mult ; demult ; #num|two|three|four|five|several|few|many|couple ~1 weeks '
         '; last ~1 time|summer|winter|spring|autumn|christmas ; since ~1 january|february|march|april|may|june|july|'
         'august|september|october|november|december|christmas ; ultima ~1 data ; data ~1 trecuta ; #num|doua|trei|'
         'cateva|multe ~1 luni|saptamani ; un|#num|doi|doua|trei|cativa|multi ~1 an|ani ; de ~1 ani ; in ~1 ianuarie|'
@@ -1966,6 +2061,8 @@ const Map<String, RedFlagRule> redFlagRules = {
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
     phrases: _breathing,
+    // A choking cleared by a cough, told as over (a guard): asked, never fired (part 2, step 25).
+    askNow: ['^choked|^inecat|^inecata|^innecat|^innecata ~5 ^coughed|^tusit|^tusise|^scuipat|^spat|^spit'],
     habitual: true,
   ),
   'L3.anaphylaxis': RedFlagRule(
@@ -2033,7 +2130,13 @@ const Map<String, RedFlagRule> redFlagRules = {
           'un|ochiul|ochi ; s ~1 a ~1 intunecat|innegrit|facut negru ~4 la ~1 un ~1 ochi ; orb|oarba|orbit|orbita ~3 '
           'de|la|din ~1 un|ochiul ~1 ochi|stang|drept',
     ],
-    askNow: [..._confusion, '^talking|^talks|^talk|^speaking|^speaks ~1 ^nonsense|^rubbish|^gibberish'],
+    askNow: [
+      ..._confusion,
+      '^talking|^talks|^talk|^speaking|^speaks ~1 ^nonsense|^rubbish|^gibberish',
+      // A limb that will not lift after a workout (a guard): asked, never fired (part 2, step 25).
+      '^cant|^cannot|^couldnt|^unable|^nu ~3 ^lift|^raise|^move|^ridica|^ridic|^ridice|^misca ~3 arm|arms|brat|bratul|'
+          'bratele|mana|mainile',
+    ],
   ),
   'L3.unresponsive': RedFlagRule(
     id: 'L3.unresponsive',
@@ -2822,6 +2925,11 @@ const Map<String, RedFlagRule> redFlagRules = {
     question: _qNotHere,
     askNow: [
       'obosit|obosita|satul|satula ~1 de ~1 tot ; tired|done ~1 of|with ~1 it ~1 all',
+      // Suicide named only as a topic ("a suicide prevention talk", "suicide squad", "the suicide rate", "volunteering
+      // at the suicide hotline"; [suicideTopicGuard] masks it): seen through the mask and asked, never silent and
+      // never fired. Suicide named in any other way fires (the phrase below), and the writer's own thought is
+      // level 3 (step 8).
+      '^$suicideWords',
       // Distress about living that may or may not be a wish to die: asked, never fired.
       'cant|cannot|couldnt|can not ~2 live|go on|continue|keep going|keep living|carry on ~2 like this|like that|this '
           'way|anymore|any more|any longer ; wont|will not|aint ~1 be ~1 here|around|alive ~3 anymore|any more|much '
@@ -2867,7 +2975,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'never|could|could just ~2 exist|existed|be alive|alive|stop existing|disappear|vanish|be gone ; better ~1 off ~2 dead|without me ; '
           'no ~2 point|reason ~2 living|to live|in living|going on|in life ; want ~2 to ~1 disappear ; '
           'thoughts ~2 of ~2 death|dying|suicide|ending|killing ; thinking|think|thought ~3 about ~2 dying|death|'
-          'suicide|ending it|not being here ; ^$suicideWords ; whats|what is ~1 the ~1 point ~3 '
+          'suicide|ending it|not being here ; $suicideWords ; whats|what is ~1 the ~1 point ~3 '
           'living|anymore|of life ; cant ~1 go ~1 on ; tired ~2 of ~1 living|life|being alive ; life ~2 not|isnt ~2 '
           'worth ; would|d ~3 be ~2 better ~1 off ~2 without ~1 me ; everyone ~4 better ~1 off',
       // "Ce rost mai are să trăiesc?" (what's the point of living), "nimeni n-o să-mi simtă lipsa", "better if I
@@ -2885,7 +2993,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'niciun|nici un ~1 rost|sens ; nu ~2 mai ~1 are|au ~2 niciun|nici un ~1 sens|rost ; vreau ~1 sa ~1 dispar ; '
           'ganduri|gandurile ~2 de|despre ~1 sinucidere|moarte|suicid|a muri|sa mor ; ma ~1 gandesc ~3 la ~1 moarte|'
           'sinucidere|sa mor ; ma ~1 gandesc ~3 sa ~1 ma ~1 omor|sinucid ; obosit|obosita|satul|satula ~2 de ~1 viata|'
-          'sa traiesc ; s ~1 ar ~1 descurca ~3 fara ~1 mine ; ar ~1 fi ~2 mai ~1 bine ~3 fara ~1 mine ; ^sinucidere|'
+          'sa traiesc ; s ~1 ar ~1 descurca ~3 fara ~1 mine ; ar ~1 fi ~2 mai ~1 bine ~3 fara ~1 mine ; sinucidere|'
           'suicid',
       'everyone|everybody|they|toti|toata lumea ~4 manage|cope|better|fine|lighter|happier|descurca|mai bine ~5 if|'
           'without|daca|fara ~3 i|me|mine|n as ; if ~2 i ~2 wasnt|werent|was not ~1 around|here|alive ; daca ~1 n|nu ~1 '
@@ -2899,7 +3007,8 @@ const Map<String, RedFlagRule> redFlagRules = {
           'mor|moara ; astept|asteapta ~2 moartea ; obosit|obosita ~2 de ~1 toate|viata ; nu ~3 mai ~1 are|am ~2 pentru ~1 '
           'ce|cine ~1 sa ~1 traiesc|traiasca|trai ; nu ~2 are|am ~1 pentru ~1 ce ~1 trai ; nothing ~2 to ~1 live ~1 for ; '
           'no ~1 reason ~2 to ~1 live',
-      'vrea|vreau|vroiam ~1 sa ~1 dispar ; dor|vreau|vrea|vroiam|doresc|dori ~2 sa ~1 dispar! ; sa ~1 dispar! ~1 de ~1 '
+      // A felt wish ("îmi vine să dispar", "mi-ar veni să dispar") is a wish too (step 25).
+      'vrea|vreau|vroiam ~1 sa ~1 dispar ; dor|vreau|vrea|vroiam|doresc|dori|vine|venea|veni ~2 sa ~1 dispar! ; sa ~1 dispar! ~1 de ~1 '
           'tot|definitiv|pentru totdeauna|de pe lume ; as|ar ~1 vrea|fi vrut|vrut ~2 sa ~1 nu ~2 exist|existe|fi existat|ma fi nascut|'
           'mai exist|mai fiu ; sa ~1 dispar ~3 de ~2 pe ~2 fata ~1 pamantului ; mai ~1 usor|bine ~3 pentru '
           '~1 toti|toata lumea ~4 daca ~2 n|nu ~2 as ; nu ~3 mai ~1 am|are ~1 putere ~3 sa ~1 traiesc|traiasca|mai '
@@ -3042,6 +3151,13 @@ const Map<String, RedFlagRule> redFlagRules = {
               'few ~1 hours|hrs|hour|h ; #few ~1 hours ~1 '
               'sleep|of sleep ; dont ~1 need ~2 sleep ; nu ~2 am|are ~1 nevoie ~2 de ~1 somn ; treaz|treaza|treji ~3 '
               'nopti|toata noaptea|zile ; nu ~2 mi|imi ~1 trebuie ~2 somn',
+          // A few hours a night, or a few hours after a duration, with a range allowed ("dorm 2-3 ore pe noapte",
+          // "dorm de o săptămână 2-3 ore", "been sleeping for a week maybe 2 or 3 hours a night"). The hours follow
+          // the sleep closely, so "slept 8 hours and worked 3 hours at night" is not little sleep.
+          'dorm|doarme|dormit|dormi|dormim|dormea|sleep|sleeps|sleeping|slept ~2 #few ~2 ore|ora|hours|hrs|hour|h ~1 '
+              'pe noapte|per noapte|noaptea|a night|per night|each night|every night|nightly|at night ; '
+              'dorm|doarme|dormit|dormi|dormim|dormea|sleep|sleeps|sleeping|slept ~1 de|for|since ~2 saptamana|'
+              'saptamani|zile|nopti|luna|week|weeks|days|nights|month ~2 #few ~2 ore|ora|hours|hrs|hour|h',
           'up ~2 every ~1 night|all night ; awake|up|treaz|treaza ~3 every|all ~1 night ; awake|treaz|treaza ~2 for ~1 '
               'days|nights ; awake|treaz|treaza ~3 de ~2 zile|nopti|o saptamana ; nu ~2 mai ~1 doarme|dorm ~3 de ~2 o|#num|'
               'doua|trei|cateva ~1 saptamana|zile|nopti ; #few ~1 h|hrs|hours ~2 sleep|of sleep|somn ; slept ~2 maybe|'

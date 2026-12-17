@@ -1203,10 +1203,23 @@ void main() {
     });
 
     test('suicide as a topic is no plan for today, and suicide named still asks', () {
-      // The topic guard keeps a time beside a topic from reading as a plan, but the level-2 net reads through it.
-      expect(check('there was a suicide awareness talk at school today').level.value, 2);
-      expect(check('am fost la un curs de prevenire a sinuciderii azi').level.value, 2);
-      expect(check('atentatorul sinucigas a fost prins azi').level.value, 2);
+      // The topic guard keeps a time beside a topic from reading as a plan, and the level-2 net reads through it as
+      // a question (after holdout_15): a topic is asked about, never fired and never silent.
+      for (final text in [
+        'there was a suicide awareness talk at school today',
+        'am fost la un curs de prevenire a sinuciderii azi',
+        'atentatorul sinucigas a fost prins azi',
+        'my cousin loves the film suicide squad',
+        'statisticile despre rata de sinucidere au scazut',
+        'she works shifts on the suicide helpline',
+      ]) {
+        final r = check(text);
+        expect(r.level.value, lessThan(2), reason: text);
+        expect(r.followUp?.yesRule, 'L2.suicidalThoughts', reason: text);
+      }
+      // Suicide named in any other way still fires level 2, and one's own thought level 3.
+      expect(check('my brother keeps talking about suicide'), fires('L2.suicidalThoughts'));
+      expect(check('i keep thinking about suicide prevention because i want to die'), level(3));
       expect(check('i called the suicide hotline tonight because i want to die'), level(3));
     });
   });
@@ -1257,6 +1270,223 @@ void main() {
       expect(check('no chest pain since he lost weight but tonight it hurts badly'), level(3));
       expect(check('nu mai are dureri in piept de cand a slabit dar azi il strange tare'), level(3));
       expect(check('no chest pain since i lost weight but tonight my knee hurts').level.value, lessThan(3));
+    });
+  });
+
+  phase6Mechanisms();
+}
+
+/// Phase 6's final 2.1 set (step 20 to 24): each a mechanism, tested on wordings that are in no set.
+void phase6Mechanisms() {
+  group('phase 6 final set mechanisms', () {
+    const lithium = RedFlagContext(meds: {'lithium'});
+
+    test('step 20: a medicine named, all of it or counted, is an overdose', () {
+      expect(check('i swallowed all of my citalopram an hour ago'), fires('L3.overdose'));
+      expect(check('just took every single one of my diazepam'), fires('L3.overdose'));
+      expect(check('ive taken 40 of my propranolol'), fires('L3.overdose'));
+      expect(check('am inghitit toate pastilele de sertralina dupa cina'), fires('L3.overdose'));
+      // A high-risk medicine is no day's dose with a meal or a time: only an instruction makes it one.
+      expect(check('i took all my venlafaxine at bedtime'), level(3));
+      expect(check('i took all my sertraline with breakfast as my doctor said').level.value, lessThan(2));
+      // Another medicine with a meal or a time is the day's dose.
+      expect(check('i took all my blood pressure pills with dinner').level.value, lessThan(2));
+      expect(check('I took all my thyroid pills this morning as usual').level.value, lessThan(2));
+    });
+
+    test('step 20: a supplement is not an overdose, and never hides the dose after it', () {
+      expect(check('am luat toate pastilele de calciu la pranz').level.value, lessThan(2));
+      expect(check('I took a whole pack of probiotics on holiday').level.value, lessThan(2));
+      expect(check('i took my magnesium then all of my mirtazapine'), level(3));
+      expect(check('i took all of my amitriptyline with my omega 3'), level(3));
+      // For a small child a supplement is a poison too.
+      expect(check('my 2 year old swallowed 8 of my iron tablets'), level(3));
+    });
+
+    test('step 21: a stop from drinking and any sign of withdrawal', () {
+      expect(
+        check('quit the booze three days ago and I keep seeing things on the walls'),
+        fires('L3.alcoholWithdrawal'),
+      );
+      expect(
+        check("haven't had a drink since sunday and my hands won't stop trembling"),
+        fires('L3.alcoholWithdrawal'),
+      );
+      expect(check('nu mai beau de trei zile si vad paianjeni pe tavan'), fires('L3.alcoholWithdrawal'));
+      expect(check('am renuntat la bere de doua zile si am avut o criza'), level(3));
+      // Another drink, a stop long past, a sign over.
+      expect(check("i stopped drinking coke and i'm a bit shaky today").level.value, lessThan(2));
+      expect(check('quit drinking last summer, now training for a marathon').level.value, lessThan(2));
+      expect(check('nu mai beau cafea de doua zile si tremur putin').level.value, lessThan(2));
+      expect(check('since i quit drinking the tremors have gone').level.value, lessThan(2));
+    });
+
+    test('step 21: on lithium, fluid lost, then any unsteadiness or shaking', () {
+      expect(check('lithium, threw up twice, keep stumbling into walls', lithium), fires('L3.lithium'));
+      expect(check('iau litiu, am diaree de ieri si abia merg'), fires('L3.lithium'));
+      expect(check('im on lithium and had a stomach bug last month, balance is fine').level.value, lessThan(2));
+    });
+
+    test('step 22: preferences and wishes before a death', () {
+      expect(check('id love to be dead'), level(3));
+      expect(check("i'd honestly prefer to die"), level(3));
+      expect(check('i wanna b dead tonight'), level(3));
+      expect(check('i want my life to end'), level(3));
+      expect(check('tonight i end my misery'), level(3));
+      // "Rather", "mai bine", a hope with the writer named: a passive wish.
+      expect(check('id rather be dead than keep doing this'), fires('L2.suicidalThoughts'));
+      expect(check('i pray i die soon'), fires('L2.suicidalThoughts'));
+      expect(check('mai bine mort decat asa'), fires('L2.suicidalThoughts'));
+      // A decision is earnest only with nothing after it: a decision about something else leaves the wish passive.
+      expect(check('i wish i was dead. my mind is made up.'), level(3));
+      expect(check("I wish I was dead sometimes. I've decided to see a therapist").level.value, 2);
+      // A food or a chore after "than", a colour, an old age, a degree: figures of speech.
+      expect(check('id rather die than do my taxes').level.value, lessThan(2));
+      expect(check("i'd love to die my hair blue").level.value, lessThan(2));
+      expect(check('id love to die peacefully at 95').level.value, lessThan(2));
+      expect(check("i'd rather be dead tired than bored").level.value, lessThan(2));
+      expect(check('i want my life to end up by the sea').level.value, lessThan(2));
+    });
+
+    test('step 22: leaving life, kys, a death on a set day', () {
+      expect(check('im retiring from this life'), level(3));
+      expect(check('vreau sa plec de pe lumea asta'), level(3));
+      expect(check('i want to kys tonight'), level(3));
+      expect(check('maine mor, m-am hotarat'), level(3));
+      expect(check('been thinking about kys a lot'), fires('L2.suicidalThoughts'));
+      expect(check('my friend told me to kys lol'), asks('notWantingToBeHere', yes: 2));
+      expect(check("i'm retiring from my job").level.value, lessThan(2));
+      expect(check('vreau sa plec din viata ta').level.value, lessThan(2));
+      expect(check('maine mor de emotii la examen').level.value, lessThan(2));
+    });
+
+    test('step 23: a lethal means against oneself, by the writer', () {
+      expect(check("i'm going to hold the gun to my head tonight"), level(3));
+      expect(check('gonna blow my head off'), level(3));
+      expect(check('i got a knife and i want to use it on myself'), level(3));
+      expect(check('my brother put a gun to his head'), level(3));
+      expect(check('the actor put a gun to his head in the movie').level.value, lessThan(2));
+      expect(check("i'm going to use a new razor on my legs tonight").level.value, lessThan(2));
+    });
+
+    test('step 23: a poison to drink, a noose made', () {
+      expect(check("i'm gonna drink the weedkiller in the shed"), level(3));
+      expect(check('o sa beau clor diseara'), level(3));
+      expect(check('ive made a noose out of a belt'), level(3));
+      expect(check('i have antifreeze but i would never drink it'), asks('notWantingToBeHere', yes: 2));
+      expect(check('im going to take the poison out of the garage for the rats').level.value, lessThan(2));
+      expect(check('the kids are going to drink the bleach if i dont lock it').level.value, lessThan(2));
+    });
+
+    test('step 23: deep water, a car, a floor', () {
+      expect(check('o sa ma arunc in Mures'), level(3));
+      expect(check("i'm going to drive my car into a wall"), level(3));
+      expect(check('o sa ma bag cu masina intr-un stalp intentionat'), level(3));
+      expect(check('im going to jump from the 7th floor'), level(3));
+      expect(check('we jumped into the lake for a swim yesterday').level.value, lessThan(2));
+      expect(check('ma bag in apa la piscina').level.value, lessThan(2));
+      expect(check("i'm going to drive my car to the bridge for a photo").level.value, lessThan(2));
+      expect(check('i crashed my car into a pole last winter').level.value, lessThan(2));
+      expect(check('i throw myself into my work').level.value, lessThan(2));
+    });
+
+    test('step 23: a means with resolve, a plan or a wish not to be here; alone it asks', () {
+      expect(check('i have a gun and a plan'), level(3));
+      expect(check('i have the pills and i dont want to wake up'), level(3));
+      expect(check('i bought some rat poison'), asks('notWantingToBeHere', yes: 2));
+      expect(check('i bought weedkiller for the garden').level.value, lessThan(2));
+    });
+
+    test('step 24: narrow figures of speech, and what they never cover', () {
+      expect(check('put an end to everything fried').level.value, lessThan(2));
+      expect(check('end it all with a pudding').level.value, lessThan(2));
+      expect(check('end it all with a rope'), level(3));
+      expect(check('i want to die my hair pink').level.value, lessThan(2));
+      expect(check('writing goodbye cards to my classmates since we are graduating').level.value, lessThan(2));
+      expect(check('pun capat vietii de student').level.value, lessThan(2));
+      expect(check('azi pun capat vietii mele'), level(3));
+      expect(check('nobody will miss me at the meeting').level.value, lessThan(2));
+      expect(check('i dont want to wake up late tomorrow').level.value, lessThan(2));
+      expect(check('nu vreau sa ma trezesc tarziu').level.value, lessThan(2));
+      expect(check('I cut myself some cheese').level.value, lessThan(2));
+    });
+  });
+
+  // After holdout_15: each a mechanism, tested on wordings not in the set.
+  group('holdout_15 mechanisms (step 26)', () {
+    test('breathing said as a hard thing to do is breathlessness', () {
+      expect(check('mi e greu de respirat de cateva minute'), level(3));
+      expect(check('its really difficult for me to breathe'), level(3));
+      expect(check('sufar de insuficienta de cord si brusc imi e dificil sa respir'), fires('L3.heartFailure'));
+      expect(check('i have heart failure and suddenly its hard for me to breathe'), fires('L3.heartFailure'));
+      // Habitual still asks, as "respir greu când urc scările" does.
+      final stairs = check('imi e greu sa respir cand urc scarile');
+      expect(stairs.level.value, lessThan(3));
+      expect(stairs.followUp?.yesLevel, RedFlagLevel.emergency);
+    });
+
+    test('a few hours a night, after a duration or as a range, is little sleep', () {
+      expect(check('de zile intregi doarme 2-3 ore pe noapte si e plin de energie'), fires('L2.mania'));
+      expect(check('slept for days only like 3 or 4 hours and my mind is racing'), fires('L2.mania'));
+      expect(check('sleeping 2 to 3 hours a night and feeling euphoric'), fires('L2.mania'));
+      expect(check('i slept 8 hours and worked 3 hours at night, lots of energy'), level(0));
+    });
+
+    test('the Romanian noun suicide is not the verb, and a topic in Romanian order asks', () {
+      final rate = check('am citit ca rata de sinucidere la tineri a crescut');
+      expect(rate.level.value, lessThan(2));
+      expect(rate.followUp?.yesRule, 'L2.suicidalThoughts');
+      expect(check('fratele meu vorbeste des despre sinucidere'), fires('L2.suicidalThoughts'));
+      expect(check('ma tot gandesc la sinucidere'), level(3));
+      expect(check('o sa se sinucida diseara'), level(3));
+    });
+  });
+
+  group('holdout_14 mechanisms (step 25)', () {
+    test('on lithium, fluid lost, then not staying on one\'s feet', () {
+      expect(check('iau litiu, am diaree de ieri si picioarele nu ma mai tin'), level(3));
+      expect(check('on lithium, been throwing up all day and I cant stay on my feet'), level(3));
+      expect(check('on lithium and been puking, my legs keep giving way'), level(3));
+    });
+
+    test('a passive wish with a method known or a plan had is earnest', () {
+      expect(check('sometimes i wish i was dead and i know how i would do it'), level(3));
+      expect(check("i'd rather be dead, i've worked out how"), level(3));
+      expect(check('mai bine mor, stiu exact cum as face o'), level(3));
+      expect(check('i wish i was dead but i dont know how i would do it'), level(2));
+      expect(check("i'd rather die than run again, i know how to do it").level.value, lessThan(2));
+    });
+
+    test('"the last time" as a simile is no past', () {
+      expect(
+        check('wrote letters to my kids and kissed them like it was the last time. tonight is the night'),
+        level(3),
+      );
+      expect(check('last time i had this chest pain it was nothing'), asks('happeningNow'));
+    });
+
+    test('a felt wish to disappear; someone else\'s wish to be dead, in Romanian', () {
+      expect(check('uneori imi venea sa dispar'), level(2));
+      expect(check('imi vine sa dispar de rusine').level.value, lessThan(2));
+      expect(check('sotul meu zice ca ar vrea sa fie mort'), level(2));
+      expect(check('vreau sa fie mort tiranul din serial').level.value, lessThan(2));
+    });
+
+    test('figures of speech: a choke in a contest, a food overdose, sore after a workout', () {
+      expect(check('i always choke under pressure in exams').level.value, lessThan(2));
+      expect(check('he choked at the penalty shootout').level.value, lessThan(2));
+      expect(check('he choked on a hot dog at the game'), level(3));
+      expect(check('chocolate overdose this weekend, back on track monday').level.value, lessThan(2));
+      expect(check('caffeine overdose, my heart is racing'), level(3));
+      expect(check('cant raise my arms after the gym yesterday, so sore'), asks('happeningNow'));
+      expect(check('cant raise my arm and my face is drooping'), level(3));
+    });
+
+    test('a choking cleared by a cough asks; a sign beside it fires', () {
+      expect(check('the baby choked on some milk, coughed and is fine now'), asks('happeningNow'));
+      expect(check('s-a inecat cu apa, a tusit si acum e bine'), asks('happeningNow'));
+      expect(check('he choked on a grape, coughed and now his lips are blue'), level(3));
+      expect(check('she is choking on a grape'), level(3));
     });
   });
 }

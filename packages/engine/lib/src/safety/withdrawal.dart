@@ -34,6 +34,8 @@ extension _Withdrawal on _Run {
     for (final p in lex['sign']!) {
       for (final m in _find(p, masked)) {
         if (m.positions.any(own.contains) || _negatedHere(m) || _fromNegated(m) || _signOver(m)) continue;
+        // The sign as the reason for stopping ("I quit drinking because my hands were shaking") came before it.
+        if (_signIsReason(stop, m)) continue;
         fired[rule] = [...stop, ...m.positions];
         return;
       }
@@ -54,6 +56,19 @@ extension _Withdrawal on _Run {
       }
     }
     return other;
+  }
+
+  /// "Because", "fiindcă" between the stop and the sign after it: the sign is why the drinking stopped.
+  bool _signIsReason(List<int> stop, PhraseMatch sign) {
+    final last = stop.reduce((a, b) => a > b ? a : b);
+    if (sign.start <= last) return false;
+    for (var k = last + 1; k < sign.start; k++) {
+      // Only in the sign's own clause: "because I was scared, and now I'm shaking" is now.
+      if (tokens[k].clause != tokens[sign.start].clause) continue;
+      if (const {'because', 'cause', 'cuz', 'coz', 'fiindca', 'deoarece', 'caci'}.contains(tokens[k].word)) return true;
+      if (tokens[k].word == 'pentru' && k + 1 < sign.start && tokens[k + 1].word == 'ca') return true;
+    }
+    return false;
   }
 
   /// "Dry" said of a part of the body ("my lips have been dry since Monday"), not of the person.

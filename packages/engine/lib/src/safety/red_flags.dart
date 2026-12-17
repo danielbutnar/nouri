@@ -12,6 +12,7 @@ export 'fold.dart' show foldRedFlagText;
 export 'red_flag_rules.dart'
     show CheckIn, RedFlagCombo, RedFlagLevel, RedFlagNeed, RedFlagQuestion, RedFlagRule, nowQuestion, redFlagRules;
 
+part 'means.dart';
 part 'mind.dart';
 part 'withdrawal.dart';
 
