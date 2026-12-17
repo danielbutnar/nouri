@@ -1,5 +1,4 @@
 import 'package:engine/engine.dart';
-import 'package:engine/src/conditions/safety/free_text.dart';
 import 'package:test/test.dart';
 
 final day = DateTime.utc(2026, 12, 16);
@@ -60,10 +59,9 @@ void main() {
     expect(pause!.since, later);
   });
 
-  test('free-text and follow-up findings pause too', () {
-    expect(updatePause(null, scanFreeText('I wish I was dead').findings, day), isNotNull);
-    expect(updatePause(null, [safeNowFinding(SafeNowAnswer.safe)], day), isNotNull);
-    expect(updatePause(null, scanFreeText('I need a drink in the morning').findings, day), isNull);
+  test('mental-health findings from any source pause; alcohol findings do not', () {
+    expect(updatePause(null, [f(Urgency.emergency, SafetyRuleIds.mentalHealth)], day), isNotNull);
+    expect(updatePause(null, [f(Urgency.emergency, SafetyRuleIds.alcohol)], day), isNull);
   });
 
   test('JSON round trip', () {

@@ -57,7 +57,15 @@ void main() {
     );
     expect(safetyReadiness[SafetyRuleIds.helplinesPhoned]!.blockers, contains(SafetyBlocker.helplinesNotPhoned));
     expect(safetyReadiness[SafetyRuleIds.checkIn]!.blockers, contains(SafetyBlocker.checkInNotBuilt));
-    expect(safetyReadiness[SafetyRuleIds.mentalHealth]!.blockers, contains(SafetyBlocker.freeTextNotLiveInChat));
+    expect(safetyReadiness[SafetyRuleIds.mentalHealth]!.blockers, contains(SafetyBlocker.typedChatNotReleased));
+    // Audit BPS-14: the free-text rule points at phase 4's typedChatReleased
+    // gate, by name, and stays not ready while it is closed.
+    for (final id in [SafetyRuleIds.mentalHealth, SafetyRuleIds.alcohol]) {
+      final r = safetyReadiness[id]!;
+      expect(r.blockers, contains(SafetyBlocker.typedChatNotReleased), reason: id);
+      expect(r.missing.where((l) => l.contains('typedChatReleased')), isNotEmpty, reason: id);
+      expect(r.ready, isFalse, reason: id);
+    }
     expect(safetyReadiness[SafetyRuleIds.alcohol]!.blockers, contains(SafetyBlocker.surgeryQuestionNotAsked));
   });
 

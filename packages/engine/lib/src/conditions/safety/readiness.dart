@@ -25,8 +25,12 @@ enum SafetyBlocker {
   /// The 0003 part 4.4 check-in itself is not built.
   checkInNotBuilt,
 
-  /// The free-text red-flag word list is not yet run on chat messages.
-  freeTextNotLiveInChat,
+  /// Typed chat is not released, so phase 4's free-text red flags
+  /// (checkRedFlags) do not reach the family. The release gate is phase 4's
+  /// `typedChatReleased` (app/lib/features/ai/release.dart, false today);
+  /// the engine cannot import the app, so it is named here. Clear this
+  /// blocker only when that gate is true (audit BPS-14).
+  typedChatNotReleased,
 
   /// The rule needs an answer Nouri does not ask yet (past gastric bypass).
   surgeryQuestionNotAsked,
@@ -70,6 +74,9 @@ class SafetyRuleReadiness {
 const _notBuilt = 'The app screens for this rule are not built.';
 const _notVerified = 'Nobody independent has checked it working in the app.';
 const _app = {SafetyBlocker.appFlowNotBuilt, SafetyBlocker.notIndependentlyVerified};
+const _typedChatNotReleased =
+    'Typed chat is not released (phase 4 release gate typedChatReleased in app/lib/features/ai/release.dart is '
+    'false), so the free-text red flags do not run on chat messages for the family.';
 const _interimMedicines = 'Medicine names are an interim list until the 0007 medicine list exists.';
 
 /// Every rule group and its state today.
@@ -79,11 +86,11 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     implementedInEngine: true,
     appFlowBuilt: false,
     independentlyVerified: false,
-    blockers: {..._app, SafetyBlocker.freeTextNotLiveInChat, SafetyBlocker.helplinesNotPhoned},
+    blockers: {..._app, SafetyBlocker.typedChatNotReleased, SafetyBlocker.helplinesNotPhoned},
     missing: [
       _notBuilt,
       _notVerified,
-      'The free-text red flags do not run on chat messages yet.',
+      _typedChatNotReleased,
       'The crisis line has not been phoned, so only 112 can be shown.',
     ],
   ),
@@ -94,14 +101,14 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     independentlyVerified: false,
     blockers: {
       ..._app,
-      SafetyBlocker.freeTextNotLiveInChat,
+      SafetyBlocker.typedChatNotReleased,
       SafetyBlocker.helplinesNotPhoned,
       SafetyBlocker.surgeryQuestionNotAsked,
     },
     missing: [
       _notBuilt,
       _notVerified,
-      'The free-text red flags do not run on chat messages yet.',
+      _typedChatNotReleased,
       'The alcohol line has not been phoned, so only 112 can be shown.',
       'Nouri does not ask about a past gastric bypass, so that check-in cannot fire.',
     ],

@@ -2,10 +2,9 @@
 // and 4.4). See docs/phases/phase-6-conditions-design.md, slice B (wave 1),
 // and docs/phases/phase-6b-conditions-design.md, slice C (wave 2).
 //
-// free_text.dart is deliberately NOT exported: it is a phase-6 word-list
-// matcher kept only for its tests and the case export to phase 4, which owns
-// free-text red flags (checkRedFlags). No screen or chat may use it
-// (docs/phases/phase-6-conditions.md, "Free text"); a test enforces this.
+// Free-text red flags belong to phase 4 (checkRedFlags, lib/src/safety/).
+// Phase 6's word-list matcher was deleted (audit BPS-14); its cases live on
+// in test/safety/phase6_2_1.json, which phase 4's red_flag_gate_test scores.
 library;
 
 export 'alcohol_rules.dart';

@@ -44,6 +44,7 @@ Wave 1's eight rules hold unchanged:
 Added for wave 2:
 
 9. **Phases 4 and 8 are editing the shared safety files** (the red-flag files `packages/engine/lib/src/safety/*`, `app/lib/features/chat_me/safety_state.dart`, `packages/engine/lib/src/reminders.dart`, `docs/decisions/0003-safety-boundary.md`). Wave 2 touches them **minimally** and only the files listed in "Shared files touched". It never edits `safety/red_flag_rules.dart`, `safety/mind.dart`, `safety/red_flags.dart`, `safety/medicines.dart` or `safety_state.dart`. Where a phase-4 free-text rule would need a new pattern, wave 2 writes a hand-off note (phase report, "Hand-offs"), not code.
+   - 2026-12-17 (audit BPS-14): phase 6's `conditions/safety/free_text.dart` and its own tests are deleted; free-text red flags are phase 4's `checkRedFlags` only, and readiness names phase 4's `typedChatReleased` gate (blocker `typedChatNotReleased`).
 10. **Medicine rules key on the medicine, not on the approach.** The lithium plan block and the medicine-weight notes apply to anyone whose medicine list has the class (0003 2.3), with or without an approach.
 11. **A guideline "do not" is kept even where trials lean the other way**, when Nouri cannot do the monitoring the trials had (ME/CFS: pain-fatigue F1). 0003 can be tightened, never loosened.
 12. **Cite the source file, not the README section,** for anything the README has not yet absorbed (`pain-fatigue.md`, `medicines-weight.md`, `wave2-evidence.md`), so the evidence tests do not depend on the docs slice.
