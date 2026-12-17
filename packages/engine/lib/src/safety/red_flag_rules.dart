@@ -1808,6 +1808,39 @@ const redFlagGuards = [
   'test|testul|testele|teste ~1 de ~1 sarcina ~3 negativ|negative|a iesit negativ|au iesit negative ; '
       'pregnancy ~1 test|tests ~3 negative|neg|came back negative|was negative|were negative ; negative ~2 '
       'pregnancy ~1 test|tests',
+  // Added 2026-12-17 by phase 8 (0003 part 2.4, narrowing ambiguous words of the L3.headacheRedFlag word groups
+  // only; every level-3 item in phase8_2_4 and phase 4's sets still fires). Each masks an everyday sense of a word
+  // that, beside a headache, read as an NHS 999 sign; the decoys are in everyday_3.
+  // Remembering to do something, and not recalling a meal: "struggling to remember to drink water", "I can't
+  // remember what I ate yesterday". Memory itself ("can't remember things", "trouble remembering") still fires.
+  'remember|remembering|remind ~0 to ~0 drink|eat|take|log|track|buy|bring|pack|call|text|have|do|go|pay|feed|walk|'
+      'water|write|order|cook|prep|charge|stretch ; remember|recall ~1 what|how much|how many|if|whether ~1 ate|'
+      'eaten|eat|drank|drunk|drink|ordered|cooked|logged|bought|had for|had at|had yesterday|had today|had last',
+  // Off balance with a diet or a budget, not on one's feet: "I'm a bit off balance with my diet this week".
+  'off|out of ~1 balance ~1 with|in|on|about ~3 diet|diets|dieting|eating|food|foods|budget|meals|macros|plan|'
+      'routine|nutrition|calories|carbs|life|work|dieta|mancare|mancarea|alimentatia|mesele',
+  // Walking a dog: "trouble walking the dog because it's raining".
+  'walking|walk|to walk ~0 the|my|our|his|her ~0 dog|dogs|puppy',
+  // Light that hurts as it always does in the person's usual or typical migraine ("migraine again, lights hurt my
+  // eyes like usual", "headache and photophobia, typical migraine"). More or different than usual lifts it (see
+  // [redFlagGuardExceptions]).
+  'light|lights|photophobia|fotofobie|lumina ~~ usual|typical|always|obisnuit*|obisnuita|tipic*|obicei|mereu|'
+      'intotdeauna',
+  // Spots or a rash from insect bites: "red spots on my arm from mosquitoes". Bee and wasp stings are left out
+  // (anaphylaxis).
+  'spots|spot|pete|petele|bumps|rash|rashes|eruptie|eruptii|bites ~6 from|de la|dupa|because of|din cauza ~2 '
+      'mosquito*|tantar*|tantari|fleas|flea|purici|bedbugs|bed bugs|plosnite|midges|bug bites ; mosquito*|tantar*|'
+      'tantari|flea|fleas|bedbug*|bed bug ~1 bite|bites|bitten|intepatur*|muscatur*',
+  // Banging one's head against a wall as a figure of speech: "hit my head against the wall trying to quit sugar
+  // lol". A real knock ("hit my head against the wall and I'm dizzy") has no such tail.
+  'hit|hitting|banged|banging|bang|bash|bashing ~2 head|heads ~1 against|on ~2 wall|walls|brick wall|desk ~2 '
+      'trying|over|about|lol|haha|metaphorically|figuratively',
+  // Confused, asking whether the headache comes from coffee, not confused in the head: "sunt confuză, durerea de cap
+  // e de la cafea?", "I'm confused, is the headache from the coffee?" (EN "confused about" is guarded above). "Și"
+  // or "and" in the gap keeps it two statements (a confusion and a cause).
+  'confuz*|confus* ~6 e|este|vine|o fi|oare ~2 de la|din cauza|din|de ~1 cafea|cafeaua|cafelei|cafele|cofeina|'
+      'cofeinei|cafeina|cafeinei ; confused ~6 is|it|its|was ~3 from|because of|due to|caused by ~2 coffee|caffeine|'
+      'the coffee|the caffeine',
 ];
 
 /// The symptom words of each one-part level-3 rule (docs/safety/red-flags.md
@@ -1890,6 +1923,11 @@ const redFlagGuardExceptions = [
   'if|when|daca ~2 i|someone ~1 killed|kill ~1 myself|themselves',
   'omor|omori|omoara|mor|moare|murim|muri|lesin|lesina|lesini|lesinam ~1 dupa ~0 ce|cina|masa|pranz|scoala|ore|munca|'
       'serviciu|ora|ziua|seara|noaptea|miezul|cursuri|examen|nunta|petrecere|sedinta|meci|film|micul|diseara|maine',
+  // Light that hurts more than, or differently from, the usual migraine (added 2026-12-17 by phase 8): "the light
+  // hurts more than usual", "not my usual migraine, light hurts", "lumina mă deranjează mai tare decât de obicei".
+  'than ~1 usual|always|typical|normal ; decat ~2 de ~1 obicei ; decat ~1 mereu|intotdeauna|obisnuit* ; '
+      'not|isnt|unlike|different|nu|altfel|diferit*|diferita|new ~3 usual|typical|always|obisnuit*|obisnuita|tipic*|'
+      'obicei ; unusual|neobisnuit*|atipic*|atypical',
 ];
 
 /// Hedges: negation words inside these do not suppress a symptom.

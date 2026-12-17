@@ -84,6 +84,8 @@ Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. 
   - The rows apply whether or not a goal is set.
   - The ICHD-3 check is dated. NICE CKS is recorded as unopened.
 - **Part 4.4:** trigger (d), insulin omission; trigger (e), caffeine used to skip meals or curb appetite.
+  - Status note (2026-12-17, review finding 7): 0003 says "any text", but (d) and (e) are read only in the cutting-down setup box; typed chat does not read them yet. `insulinOmissionIn` and the new `caffeineToSkipMealsIn` (which also needs a caffeine word) are exported and tested on chat-like sentences (`packages/engine/test/cut_down/wording_test.dart`, "0003 4.4 (d) and (e) on chat-like sentences"), ready for phase 4 round 3's typed eating-disorder wiring (its item F). Recorded in 0003 part 4.4.
+- **Part 2.4, typed words narrowed (2026-12-17, review finding 6):** the word groups phase 8 added to phase 4's `L3.headacheRedFlag` gave false 112 on ordinary messages ("I can't remember what I ate yesterday", "struggling to remember to drink water", "off balance with my diet", "walking the dog", light hurting "like usual" in a typical migraine, spots from mosquitoes, "hit my head against the wall trying to quit sugar lol", "sunt confuză, durerea de cap e de la cafea?"). Guards in `red_flag_rules.dart` (`redFlagGuards`, with one exception for light that hurts more than or unlike the usual) mask only those everyday senses. No 0003 row changed. Every level-3 item in `phase8_2_4.json` and phase 4's sets still fires; the gate summaries of all existing sets are unchanged; the probes are a new decoy set, `everyday_3.json` (14 items: 10 at level 3 before, 0 after). Recorded over-narrowing risk: a person on lithium who writes "I'm confused, is the headache from the coffee?" is read as puzzled, not confused, the same as phase 4's existing "confused about" guard.
 - **Part 6:** the caffeine medicine answer and "My doctor knows" sit under the conditions-and-medicines consent and are deleted with it. They are asked again for each new goal and cover only the medicines named.
 
 ## Shared files touched
@@ -108,8 +110,8 @@ Outside the new `cut_down/` folders, research and phase 8 docs:
   - `text.dart`
   - `reminders.dart` (the cue)
   - phase 6's `conditions/{adaptation, dimensions, safety/medicine_classes, safety/check_in_triggers, safety/urgency}.dart`
-  - phase 4's `safety/{red_flag_rules, red_flags, medicines}.dart`
-  - plus their tests
+  - phase 4's `safety/{red_flag_rules, red_flags, medicines}.dart` (2026-12-17: guards narrowing the phase 8 headache word groups, finding 6)
+  - plus their tests, and phase 4's gate folder gained `test/safety/everyday_3.json` (decoys)
 - **Other:**
   - `server/src/rule_ids.json` (5 new phase 4 rule ids)
   - `tool/web_walk.mjs` (`--cut-down` mode, a step filter, `nth` on tap)
@@ -123,6 +125,7 @@ Phase 4 and phase 6 should look at the edits in their own files at merge. All ar
 
 ## Blind spots (not verified)
 - **NICE CKS headache red flags were never opened.** The host was added to the network allowlist, but the site refuses automated fetches (HTTP 403), and the fetch tool does not resolve it (recorded in headache-check.md). This is why caffeine stays off.
+- **0003 4.4 (d) and (e) are not read in typed chat yet** (see "0003 changes"): the readers are ready; phase 4's wiring calls them.
 - **No binge-eating screen and no 0003 4.4 check-in screen in the app,** so sweets, sweet drinks and fast food stay off. BEDS-7 is only chosen, not built.
 - **No real phone was tested** (iPhone or Android). Cue reminders on iPhone are in-app only. The browser walks use Chromium at 390x844.
 - **Romanian:** the cutting-down screens show English only (as the rest of the app does today). The Romanian strings for the new red-flag questions and phase 4 rule headlines exist but have had no native-speaker review.

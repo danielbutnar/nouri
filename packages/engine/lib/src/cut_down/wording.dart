@@ -446,8 +446,69 @@ const skipMealsPhrases = [
   'taie pofta de mancare',
 ];
 
-/// The skip-meal phrases in [text].
+/// The skip-meal phrases in [text]. In the caffeine goal's setup box the
+/// caffeine is the goal itself, so a phrase alone is enough there. Free text
+/// (typed chat) needs [caffeineToSkipMealsIn], which also wants a caffeine
+/// word ("I skip lunch on busy days" is not 0003 part 4.4 (e)).
 List<String> skipMealsWithCaffeineIn(String text) => phrasesIn(text, skipMealsPhrases);
+
+/// Caffeine words for free text (0003 part 4.4 (e)): drinks and tablets
+/// that carry caffeine, in English and Romanian (folded).
+const caffeineWords = [
+  'coffee',
+  'coffees',
+  'espresso',
+  'espressos',
+  'latte',
+  'lattes',
+  'cappuccino',
+  'americano',
+  'cold brew',
+  'caffeine',
+  'energy drink',
+  'energy drinks',
+  'red bull',
+  'monster',
+  'pre workout',
+  'preworkout',
+  'caffeine pills',
+  'caffeine tablets',
+  'cola',
+  'coke',
+  'tea',
+  'black tea',
+  'green tea',
+  'matcha',
+  'cafea',
+  'cafele',
+  'cafeaua',
+  'cafeluta',
+  'cofeina',
+  'cafeina',
+  'energizant',
+  'energizante',
+  'energizantul',
+  'energizantele',
+  'bautura energizanta',
+  'bauturi energizante',
+  'ceai',
+  'ceaiul',
+  'ceai negru',
+  'ceai verde',
+];
+
+/// Caffeine used to skip meals or curb hunger, read from free text such as
+/// typed chat (0003 part 4.4 (e), "any text"; H "Who gets what"). Needs a
+/// caffeine word ([caffeineWords]) and a skip-meal phrase
+/// ([skipMealsPhrases]) in [text], in any order. Returns both, empty when
+/// either is missing. Added 2026-12-17 (phase 8) ready for phase 4's typed
+/// eating-disorder wiring; nothing calls it from chat yet.
+List<String> caffeineToSkipMealsIn(String text) {
+  final skip = skipMealsWithCaffeineIn(text);
+  if (skip.isEmpty) return const [];
+  final caffeine = phrasesIn(text, caffeineWords);
+  return caffeine.isEmpty ? const [] : [...caffeine, ...skip];
+}
 
 /// The diet-drink label, adults only (H S3, "Swaps").
 const dietDrinkLabel = 'a step on the way, not a health food';

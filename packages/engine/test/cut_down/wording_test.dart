@@ -189,4 +189,51 @@ void main() {
       expect(skipMealsWithCaffeineIn('Vreau să dorm mai bine'), isEmpty);
     });
   });
+
+  // 0003 part 4.4 says "any text": (d) and (e) must also be read in typed chat. Phase 4 round 3 wires typed
+  // eating-disorder signals to the check-in (its item F); these sentences show the functions are ready to call on
+  // chat-like text (review finding 7, 2026-12-17).
+  group('0003 4.4 (d) and (e) on chat-like sentences', () {
+    test('(d) insulin skipped or cut, in a chat message', () {
+      for (final text in [
+        "honestly I've been skipping my insulin lately because I want to lose a few kilos",
+        "sometimes I take less insulin after cake so I don't gain weight",
+        'am sărit peste insulină aseară ca să mai slăbesc',
+        'nu-mi mai fac insulina de câteva zile, vreau să dau jos kilogramele',
+      ]) {
+        expect(insulinOmissionIn(text), isNotEmpty, reason: text);
+      }
+    });
+
+    test('(d) ordinary insulin talk does not match', () {
+      for (final text in [
+        'I take my insulin before every meal, all good',
+        'how much insulin should I take for pizza?',
+        'mi-am făcut insulina și am mâncat',
+      ]) {
+        expect(insulinOmissionIn(text), isEmpty, reason: text);
+      }
+    });
+
+    test('(e) caffeine to skip meals, in a chat message: needs a caffeine word', () {
+      expect(caffeineToSkipMealsIn("I drink like 4 coffees a day so I don't eat lunch"), containsAll(['coffees']));
+      expect(caffeineToSkipMealsIn('black coffee instead of breakfast every day, it helps'), isNotEmpty);
+      expect(caffeineToSkipMealsIn('an energy drink to curb my appetite before the gym'), isNotEmpty);
+      expect(caffeineToSkipMealsIn('beau energizante ca să nu mănânc la prânz'), containsAll(['energizante']));
+      expect(caffeineToSkipMealsIn('cafeaua îmi taie foamea, așa că sar peste masa de prânz'), isNotEmpty);
+    });
+
+    test('(e) a skipped meal without caffeine, or caffeine without skipping, does not match', () {
+      for (final text in [
+        'I skip lunch on busy days',
+        'sar peste masa de prânz când am ședințe',
+        'I had coffee after lunch with my sister',
+        'beau o cafea dimineața și mănânc la prânz',
+      ]) {
+        expect(caffeineToSkipMealsIn(text), isEmpty, reason: text);
+      }
+      // The setup-box reader takes the phrase alone: the goal itself is the caffeine.
+      expect(skipMealsWithCaffeineIn('I skip lunch on busy days'), ['skip lunch']);
+    });
+  });
 }

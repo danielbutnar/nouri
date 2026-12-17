@@ -1855,6 +1855,44 @@ void phase6Mechanisms() {
         expect(check(text), allOf(level(2), fires('L2.headacheRedFlag')), reason: text);
       }
     });
+
+    // Review finding 6 (2026-12-17): the ambiguous word groups are narrowed by guards; each real sign beside its
+    // decoy still fires. The decoys are also scored by the gate (everyday_3.json).
+    test('everyday senses of the new word groups stay below level 3; the signs still fire', () {
+      for (final text in [
+        "Headache today, I can't remember what I ate yesterday",
+        "headache and I'm struggling to remember to drink water",
+        "I'm a bit off balance with my diet this week, and I have a headache",
+        "headache, trouble walking the dog because it's raining",
+        'migraine again, lights hurt my eyes like usual',
+        'headache and photophobia, typical migraine',
+        'headache and red spots on my arm from mosquitoes',
+        'headache today, hit my head against the wall trying to quit sugar lol',
+        'sunt confuză, durerea de cap e de la cafea?',
+        "I'm confused, is the headache from the coffee?",
+      ]) {
+        expect(check(text).level.value, lessThan(2), reason: text);
+      }
+      for (final text in [
+        "headache and I can't remember things",
+        "headache and I can't remember what happened",
+        'headache and trouble remembering',
+        "headache, I'm off balance and keep falling",
+        'headache, trouble walking',
+        'headache and the light hurts my eyes more than usual',
+        'not my usual migraine, the light hurts my eyes',
+        'migrena, dar lumina ma deranjeaza mai tare decat de obicei',
+        'headache and photophobia',
+        "headache and red spots that don't fade",
+        'headache after I hit my head against the wall and I feel sick',
+        'sunt confuză și mă doare capul',
+        'sunt confuză și durerea de cap e de la cafea',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+      // A bee or wasp sting is never masked (anaphylaxis).
+      expect(check('stung by a bee, rash everywhere and my throat is swelling'), level(3));
+    });
   });
 }
 
