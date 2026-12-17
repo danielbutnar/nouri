@@ -384,7 +384,9 @@ void main() {
     });
 
     test('a typed name the table does not know is never read as "none of these"', () {
-      final p = _adult(medicines: ['Litium 300']);
+      // "Litium" is lithium to phase 6's stems since the merge; "Lityum" is
+      // no spelling either table knows.
+      final p = _adult(medicines: ['Lityum 300']);
       expect(medicinesKnown(p), isTrue);
       expect(allMedicinesRecognised(p), isFalse);
       final a = _access(p, CutDownKind.caffeine);

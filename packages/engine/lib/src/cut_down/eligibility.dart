@@ -9,6 +9,11 @@
 // stronger form wins), and the caffeine limit is the lowest of every limit.
 // All rows are C design choices from 0003 and gaps S1/S2, except where a
 // source is given in H. A rule here may only tighten.
+import '../conditions/adaptation.dart';
+import '../conditions/dimensions.dart';
+import '../conditions/safety/check_in_triggers.dart';
+import '../conditions/safety/medicine_classes.dart';
+import '../conditions/safety/pause.dart';
 import '../plan.dart' show daysBetween;
 import '../profile/gates.dart';
 import '../profile/profile.dart';
@@ -43,8 +48,25 @@ enum CutDownForm {
   waitsForDoctor,
 
   /// Counting and the cue stop (lost control, the 0003 part 4.4 alert, the
-  /// hydration watch).
+  /// hydration watch, phase 6's safety pause). For caffeine: no next step
+  /// is offered; the headache check-in stays open.
   paused,
+}
+
+/// Why a goal is [CutDownForm.paused], so the screen says the right thing.
+enum CutDownPauseReason {
+  /// 2 lost-control tags in 14 days (H "More fixed rules").
+  lostControl,
+
+  /// The 0003 part 4.4 alert (falling intake or weight).
+  fourFour,
+
+  /// The 0003 part 5 hydration watch (sweets).
+  hydration,
+
+  /// Phase 6's level-2 mental-health pause (0003 part 2.1: "pause all
+  /// goals, reminders and win-back messages"). No reason is named on screen.
+  safetyPause,
 }
 
 /// Restrictions and framings; every matching row adds its own.
@@ -127,6 +149,11 @@ enum CutDownFlag {
 
   /// Inside a long fast: no new step, no stop-one, no distance.
   fastHoldsSteps,
+
+  /// An active condition approach asks for no new goals (phase 6 D1
+  /// `noNewGoals`: a depression low period). Read like [fastHoldsSteps]:
+  /// no next step, no new goal start, no stop-one.
+  approachHoldsSteps,
 
   /// The lapse flow opens only when the person asks (any eating-disorder
   /// flag; gaps S2).
@@ -223,6 +250,8 @@ class CutDownAccess {
     required this.medicines,
     required this.asksMedicineQuestion,
     required this.gateNegative,
+    required this.pauseReasons,
+    required this.eatingDisorderGate,
   });
 
   /// Works out the access for [kind] (H "Who gets what"; design mapping).
@@ -236,6 +265,11 @@ class CutDownAccess {
   /// - [fourFourAlert]: falling intake or weight (no signal yet: false).
   /// - [hydrationWatch]: the 0003 part 5 hydration watch flags low drinks
   ///   or appetite loss.
+  /// - [safetyPause]: phase 6's pause in force (0003 part 2.1): every kind
+  ///   is paused, caffeine included.
+  /// - [adaptation]: what the active condition approaches add up to. Null
+  ///   or none (the family build) changes nothing. It can only tighten:
+  ///   D1 `noNewGoals` holds steps.
   factory CutDownAccess.of({
     required Profile profile,
     required SafetyGates gates,
@@ -248,11 +282,14 @@ class CutDownAccess {
     CaffeineMedicineAnswer? medicineAnswer,
     bool fourFourAlert = false,
     bool hydrationWatch = false,
+    SafetyPause? safetyPause,
+    Adaptation? adaptation,
   }) {
     final caffeine = kind == CutDownKind.caffeine;
     final sugar = kind.isSugar;
     final fastFood = kind == CutDownKind.fastFood;
     final forms = <CutDownForm>{CutDownForm.full};
+    final pauseReasons = <CutDownPauseReason>{};
     final flags = <CutDownFlag>{};
     final notes = <CutDownNote>{};
     final limits = <CaffeineLimit>[];
@@ -287,7 +324,9 @@ class CutDownAccess {
 
     final screen = profile.eatingScreen;
     final notScreened = gates.numbersLocks.contains(NumbersLock.notScreened);
+    final edGate = eatingDisorderGateOn(gates);
     final eatingPositive =
+        edGate ||
         gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||
         profile.conditions.contains(Condition.bingeEating) ||
         bingeScreen == BingeScreen.positive;
@@ -396,14 +435,21 @@ class CutDownAccess {
         if (!doctorFirst) notes.add(CutDownNote.helpfulToCut);
         notes.add(CutDownNote.riseWarning);
       }
-      if (meds.contains(CutDownMedicine.levothyroxine)) notes.add(CutDownNote.levothyroxineTiming);
+      // On lithium a sudden rise matters too (0003 part 2.1: "any caffeine
+      // change (cutting down, stopping or a sudden rise)").
+      if (meds.contains(MedicineClass.lithium)) notes.add(CutDownNote.riseWarning);
+      if (meds.contains(MedicineClass.levothyroxine)) notes.add(CutDownNote.levothyroxineTiming);
       if (conditions.contains(Condition.quittingSmoking)) {
         notes.add(CutDownNote.smokingStopped);
-        if (meds.contains(CutDownMedicine.clozapine) || meds.contains(CutDownMedicine.olanzapine)) {
+        // The same trigger as phase 6's quitSmokingPrescriberNote: the
+        // typed names (when known) or the classes acted on.
+        if (meds.contains(MedicineClass.clozapine) ||
+            meds.contains(MedicineClass.olanzapine) ||
+            (known && profile.medicines.any(isClozapineOrOlanzapine))) {
           notes.add(CutDownNote.smokingRuleFirst);
         }
       }
-      if (meds.contains(CutDownMedicine.stimulant) || conditions.contains(Condition.adhd)) {
+      if (meds.contains(MedicineClass.stimulant) || conditions.contains(Condition.adhd)) {
         notes.add(CutDownNote.stimulantNote);
       }
     }
@@ -436,7 +482,7 @@ class CutDownAccess {
     }
     // The hydration watch pauses a sweets goal (H row "Older adults"). Any
     // watch counts, whatever the age (more protective).
-    if (sugar && hydrationWatch) forms.add(CutDownForm.paused);
+    if (sugar && hydrationWatch) pauseReasons.add(CutDownPauseReason.hydration);
 
     // Row: BMI under 18.5 (H row; 0003 part 4.2: no deficit). Caffeine is
     // not restricted.
@@ -466,12 +512,12 @@ class CutDownAccess {
 
     // Row: bisphosphonate (H S3: every swap passes the medicine rules; area
     // 06 A14: plain water only). Caffeine swaps offer water too.
-    if ((sugar || caffeine) && meds.contains(CutDownMedicine.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
+    if ((sugar || caffeine) && meds.contains(MedicineClass.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
 
     // Caffeine hidden in swaps (H "More fixed rules"; C): for every kind,
     // since a sweet-drink or fast-food swap can change caffeine too. Age
     // unknown counts as under 18 (more protective).
-    if (!adult || pregnantOrFeeding || meds.any(const {...doctorFirstClasses, CutDownMedicine.fluvoxamine}.contains)) {
+    if (!adult || pregnantOrFeeding || meds.any(const {...doctorFirstClasses, MedicineClass.fluvoxamine}.contains)) {
       flags.add(CutDownFlag.swapCaffeineNamed);
     }
 
@@ -481,11 +527,26 @@ class CutDownAccess {
       final ago = daysBetween(d, today);
       return ago >= 0 && ago < lostControlWindowDays;
     }).length;
-    if (!caffeine && (recentLostControl >= lostControlTags || fourFourAlert)) forms.add(CutDownForm.paused);
+    if (!caffeine && recentLostControl >= lostControlTags) pauseReasons.add(CutDownPauseReason.lostControl);
+    if (!caffeine && fourFourAlert) pauseReasons.add(CutDownPauseReason.fourFour);
+
+    // Phase 6's safety pause pauses every goal, caffeine too (0003 part
+    // 2.1). Red flags are never paused: the headache check-in stays open.
+    if (safetyPause != null) pauseReasons.add(CutDownPauseReason.safetyPause);
+    if (pauseReasons.isNotEmpty) forms.add(CutDownForm.paused);
 
     // "Appetite or weight" under askWhy opens the check-in; the goal can
-    // still start (H positive row).
-    if (caffeine && why == CaffeineWhy.appetiteOrWeight) flags.add(CutDownFlag.checkInWanted);
+    // still start (H positive row). One decision with phase 6's 4.4
+    // triggers (0003 part 4.4 (e)), so it carries the SCOFF re-screen.
+    if (caffeine && checkInTriggers(CheckInInputs(caffeineForAppetite: why == CaffeineWhy.appetiteOrWeight)).opens) {
+      flags.add(CutDownFlag.checkInWanted);
+    }
+
+    // An approach that asks for no new goals (phase 6 D1, a low period)
+    // holds steps as a long fast does. Only ever a tightening.
+    if (adaptation != null && adaptation.dimensions.goal.pace == GoalPace.noNewGoals) {
+      flags.addAll(const {CutDownFlag.approachHoldsSteps, CutDownFlag.noStopOne});
+    }
 
     // A long Orthodox fast holds steps (H "Religious fasting and feasts";
     // C).
@@ -508,6 +569,8 @@ class CutDownAccess {
       medicines: Set.unmodifiable(meds),
       asksMedicineQuestion: caffeine && !caffeineKnown && medicineAnswer == null,
       gateNegative: gateNegative,
+      pauseReasons: Set.unmodifiable(pauseReasons),
+      eatingDisorderGate: eatingPositive,
     );
   }
 
@@ -525,10 +588,18 @@ class CutDownAccess {
   final CaffeineLimit? limit;
 
   /// The medicine classes acted on.
-  final Set<CutDownMedicine> medicines;
+  final Set<MedicineClass> medicines;
 
   /// Caffeine setup shows the one-tap medicine question.
   final bool asksMedicineQuestion;
+
+  /// Why the goal is paused; empty unless [form] is [CutDownForm.paused].
+  final Set<CutDownPauseReason> pauseReasons;
+
+  /// An eating-disorder answer applies (H row 3; phase 6's
+  /// eatingDisorderGateOn, a self-reported binge eating or a positive
+  /// binge-eating screen).
+  final bool eatingDisorderGate;
 
   /// The eating-disorder gate is negative (H "Definitions"), for
   /// `noneEndPointAllowed`. When it is not, [flags] holds `noNone`.
@@ -551,5 +622,18 @@ class CutDownAccess {
   bool get maoi => medicines.any(maoiClasses.contains);
 
   /// The lithium questions are asked at every check-in.
-  bool get lithium => medicines.contains(CutDownMedicine.lithium);
+  bool get lithium => medicines.contains(MedicineClass.lithium);
+
+  /// No new step, no new goal start: a long fast or an approach's
+  /// `noNewGoals`.
+  bool get stepsHeld => has(CutDownFlag.fastHoldsSteps) || has(CutDownFlag.approachHoldsSteps);
+
+  /// What this goal adds to phase 6's D10 (food range): trigger-food
+  /// distance for a sweets, sweet-drinks or fast-food goal that allows it.
+  /// Never under the eating-disorder gate (gaps S2; README §4 D10), and
+  /// [FoodRangeDimension.combine] strips it there too. Nothing reads D10
+  /// yet; Adaptation.resolve takes goal effects once something does.
+  FoodRangeDimension get foodRangeEffect => FoodRangeDimension(
+    triggerFoodDistance: kind != CutDownKind.caffeine && !has(CutDownFlag.noDistance) && !eatingDisorderGate,
+  );
 }

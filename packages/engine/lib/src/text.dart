@@ -9,21 +9,15 @@
 // Folding lowercases and drops Romanian diacritics, so "Mănânc fără pâine"
 // and "mananc fara paine" read the same (both spellings of ș and ț, with
 // comma and with cedilla, are folded).
+import 'conditions/safety/fold.dart';
 
-const _from = 'ăâîșşțţ’‘';
-const _to = "aaisstt''";
-
-/// [text] lowercased, with Romanian diacritics dropped and curly
-/// apostrophes made straight.
-String foldText(String text) {
-  final out = StringBuffer();
-  for (final rune in text.toLowerCase().runes) {
-    final char = String.fromCharCode(rune);
-    final i = _from.indexOf(char);
-    out.write(i < 0 ? char : _to[i]);
-  }
-  return out.toString();
-}
+/// [text] lowercased and folded as the safety word lists fold it
+/// (conditions/safety/fold.dart: Romanian and common Latin diacritics, in
+/// precomposed or combining form, dropped; invisible characters inside
+/// words dropped), with curly apostrophes made straight. One fold for every
+/// list, so a keyboard that sends "a" + U+0306 for "ă" never splits a word
+/// (phase 6 plug-in; a tightening for every list matched here).
+String foldText(String text) => foldDiacritics(text).replaceAll(RegExp('[\u2018\u2019]'), "'");
 
 /// The words of [text], folded ([foldText]), in order. Anything that is not
 /// a letter or an apostrophe splits words, so "don't" stays one word and

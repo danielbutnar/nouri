@@ -564,6 +564,44 @@ void main() {
       }
     });
 
+    test('phase 6 D4: the cue counts inside an approach cap, never on top (a low period: 1 a day)', () {
+      for (final start in [true, false]) {
+        final s = schedule(
+          settings: withCue(1),
+          state: ReminderState(occasions: {addDays(day0, -1): 1}),
+          startedOn: start ? day0 : addDays(day0, -startWeeksDays),
+          offerCap: 1,
+        );
+        expect(s.plannedFor(day0).single, Reminder.cue(day0, 15 * 60), reason: 'start weeks $start');
+      }
+    });
+
+    test('phase 6 D4: a step-up offer never counts the cue as an extra reminder', () {
+      const before = ReminderSettings(slots: {CaptureSlot.lunch, CaptureSlot.dinner}, cue: everyDay);
+      final now = withCue(1);
+      final state = loggedOn([addDays(day0, -1), addDays(day0, -9)]).copyWith(beforeStepDown: () => before);
+      final capped = schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 1);
+      expect(capped.offer(day0), isNull);
+      final uncapped = schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 2);
+      final offer = uncapped.offer(day0)!;
+      expect(offer.kind, ReminderOfferKind.stepUp);
+      expect(offer.settings.perDay, 2, reason: 'the cue is not a slot');
+      expect(
+        schedule(settings: offer.settings, state: state, startedOn: addDays(day0, -40)).plannedFor(day0),
+        hasLength(2),
+      );
+    });
+
+    test('gated, start weeks or 0 a day with an approach cap: never more than the cap, none at 0', () {
+      for (final cap in [null, 1, 2, 3]) {
+        expect(schedule(settings: withCue(0), offerCap: cap).plannedFor(day0), isEmpty);
+        expect(
+          schedule(settings: withCue(3), gated: true, offerCap: cap, startedOn: addDays(day0, -40)).plannedFor(day0),
+          hasLength(lessThanOrEqualTo(1)),
+        );
+      }
+    });
+
     test('only on the chosen weekdays; other days keep the capture slots', () {
       // day0 is a Wednesday.
       final s = pastStart(

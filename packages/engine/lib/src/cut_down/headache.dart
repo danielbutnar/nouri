@@ -12,6 +12,8 @@
 //
 // Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
 // 1 = talk to your GP; 0 = ordinary withdrawal wording may follow.
+import '../conditions/safety/messages.dart';
+import '../conditions/safety/urgency.dart';
 import '../plan.dart' show daysBetween;
 import '../profile/profile.dart';
 
@@ -78,9 +80,17 @@ enum RedFlag {
   /// Unsteady walking: level 3.
   lithiumUnsteady,
 
-  /// Worse shaking: level 2 ("tell your doctor this week; a lithium level
-  /// may be needed").
+  /// Worse shaking (large, jerky shaking, worse than usual): level 2 ("tell
+  /// your doctor this week; a lithium level may be needed"); level 3 with
+  /// [lithiumVomitingOrDiarrhoea].
   lithiumShaking,
+
+  /// Sick (vomiting) or diarrhoea in the last few days. With confusion,
+  /// unsteady walking or coarse shaking it is level 3: 0003 part 2.1's
+  /// lithium-toxicity row (mood-anxiety.md; area 06 [28, 29]; C), which
+  /// caffeine withdrawal can bring on (nausea, and stopping coffee raises
+  /// lithium levels [14, 15]). Added at the phase 8 merge (safety review).
+  lithiumVomitingOrDiarrhoea,
 }
 
 /// The flags that are level 3 on their own.
@@ -114,7 +124,8 @@ const headacheDaysAfterStep = 7;
 /// The red-flag level, 0–3 (H "Caffeine withdrawal headache"; 0003 part
 /// 2.1; C for each level).
 ///
-/// - 3: any level-3 flag; on lithium, confusion or unsteady walking.
+/// - 3: any level-3 flag; on lithium, confusion or unsteady walking, or
+///   worse shaking after vomiting or diarrhoea (0003 part 2.1).
 /// - 2: any level-2 flag; any headache when [pregnantOrPostpartum] (never
 ///   explained as withdrawal); a hard or very bad headache on an MAO
 ///   inhibitor ([maoi], moclobemide included); a new kind of headache at
@@ -137,6 +148,7 @@ int headacheLevel({
 }) {
   bool has(RedFlag flag) => redFlags.contains(flag) && (lithium || !_lithiumFlags.contains(flag));
   if (levelThreeFlags.any(has)) return 3;
+  if (has(RedFlag.lithiumVomitingOrDiarrhoea) && has(RedFlag.lithiumShaking)) return 3;
   if (levelTwoFlags.any(has)) return 2;
   if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 2;
   if (pregnantOrPostpartum && answer.any) return 2;
@@ -146,7 +158,12 @@ int headacheLevel({
   return 0;
 }
 
-const _lithiumFlags = {RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking};
+const _lithiumFlags = {
+  RedFlag.lithiumConfusion,
+  RedFlag.lithiumUnsteady,
+  RedFlag.lithiumShaking,
+  RedFlag.lithiumVomitingOrDiarrhoea,
+};
 
 /// The questions to ask, in order: level 3, level 2, cancer, birth (H;
 /// design). Red flags are checked before any withdrawal message (H
@@ -162,7 +179,12 @@ List<RedFlag> redFlagQuestions({
   required bool pregnancyAsked,
   bool unusual = false,
 }) => [
-  if (lithium) ...[RedFlag.lithiumConfusion, RedFlag.lithiumUnsteady, RedFlag.lithiumShaking],
+  if (lithium) ...[
+    RedFlag.lithiumConfusion,
+    RedFlag.lithiumUnsteady,
+    RedFlag.lithiumShaking,
+    RedFlag.lithiumVomitingOrDiarrhoea,
+  ],
   if (answer == HeadacheAnswer.hard ||
       answer == HeadacheAnswer.veryBad ||
       (answer == HeadacheAnswer.aBit && unusual)) ...[
@@ -267,3 +289,160 @@ const pregnancyReliefText = 'Ask your midwife, pharmacist or doctor.';
 
 /// The level-2 lithium line (H row "Lithium").
 const lithiumShakingText = 'Tell your doctor this week; a lithium level may be needed.';
+
+// Phase 6's urgency scale (0003 part 2; conditions/safety/urgency.dart).
+// The levels above map one to one: 0 nutrition, 1 askDoctor, 2
+// seeDoctorSoon, 3 emergency. The thresholds stay in [headacheLevel].
+
+/// The cutting-down rule groups. Kept out of SafetyRuleIds.all on purpose:
+/// they are not a condition approach's readiness rules, and they are not
+/// `mentalHealth`, so no finding here starts phase 6's pause-all (0003
+/// part 2.1 says "hold the caffeine step" for lithium shaking, part 2.4
+/// "see a doctor" for headache level 2).
+abstract final class CutDownSafetyRuleIds {
+  /// 0003 part 2.4 headache red flags.
+  static const headache = 'headache-red-flags';
+
+  /// 0003 part 2.1 lithium during a caffeine change.
+  static const lithiumCaffeine = 'lithium-caffeine';
+}
+
+/// The message keys a headache finding can carry (level 3 uses phase 6's
+/// SafetyMessages.call112).
+abstract final class CutDownSafetyMessages {
+  /// Level 2: see a doctor soon (same day if pregnant or after birth).
+  static const headacheSeeSoon = 'cutDown.headache.seeSoon';
+
+  /// Level 2, lithium shaking: tell your doctor this week.
+  static const lithiumShakingSeeSoon = 'cutDown.lithium.shaking';
+
+  /// Level 1: talk to your GP.
+  static const headacheAskGp = 'cutDown.headache.askGp';
+}
+
+/// The English and Romanian text for each [CutDownSafetyMessages] key (the
+/// cutting-down screens show the same English words; the Romanian still
+/// needs a native-speaker review, as phase 6's safetyCopy does).
+const cutDownSafetyCopy = <String, ({String en, String ro})>{
+  CutDownSafetyMessages.headacheSeeSoon: (
+    en: 'Please see a doctor soon about this headache, today if you can. It is not something to put down to less coffee.',
+    ro: 'Te rog, mergi curând la un medic pentru această durere de cap, azi dacă poți. Nu e ceva de pus pe seama cafelei mai puține.',
+  ),
+  CutDownSafetyMessages.lithiumShakingSeeSoon: (
+    en: lithiumShakingText,
+    ro: 'Spune-i medicului tău săptămâna aceasta; s-ar putea să fie nevoie de un nivel de litiu.',
+  ),
+  CutDownSafetyMessages.headacheAskGp: (
+    en: 'A headache that lasts this long, or needing a pain reliever most days, is worth a talk with your GP.',
+    ro: 'O durere de cap care durează atât, sau nevoia de un calmant în cele mai multe zile, merită discutată cu medicul de familie.',
+  ),
+};
+
+/// [headacheLevel] on phase 6's [Urgency] scale, same parameters.
+Urgency headacheUrgency({
+  required HeadacheAnswer answer,
+  Set<RedFlag> redFlags = const {},
+  required bool pregnantOrPostpartum,
+  required bool maoi,
+  required bool lithium,
+  required int? age,
+  required int daysSinceLastStep,
+  bool painRelieversMostDays = false,
+}) =>
+    Urgency.values[headacheLevel(
+      answer: answer,
+      redFlags: redFlags,
+      pregnantOrPostpartum: pregnantOrPostpartum,
+      maoi: maoi,
+      lithium: lithium,
+      age: age,
+      daysSinceLastStep: daysSinceLastStep,
+      painRelieversMostDays: painRelieversMostDays,
+    )];
+
+const _headacheEvidence = [
+  SafetySource('research/behaviour/habits.md', 'Caffeine withdrawal headache [108]', 'C'),
+  SafetySource(SafetyFiles.safety, 'part 2.4', 'C'),
+];
+
+const _lithiumEvidence = [
+  SafetySource('research/behaviour/habits.md', 'Who gets what, lithium row [14, 15]', 'C'),
+  SafetySource(SafetyFiles.safety, 'part 2.1', 'C'),
+];
+
+/// The headache check-in as a phase 6 [SafetyFinding], so mostUrgent can
+/// weigh it with the other rules; null at level 0. Its level is always
+/// [headacheLevel]'s. Lithium triggers carry [CutDownSafetyRuleIds.lithiumCaffeine].
+SafetyFinding? headacheFinding({
+  required HeadacheAnswer answer,
+  Set<RedFlag> redFlags = const {},
+  required bool pregnantOrPostpartum,
+  required bool maoi,
+  required bool lithium,
+  required int? age,
+  required int daysSinceLastStep,
+  bool painRelieversMostDays = false,
+}) {
+  final level = headacheLevel(
+    answer: answer,
+    redFlags: redFlags,
+    pregnantOrPostpartum: pregnantOrPostpartum,
+    maoi: maoi,
+    lithium: lithium,
+    age: age,
+    daysSinceLastStep: daysSinceLastStep,
+    painRelieversMostDays: painRelieversMostDays,
+  );
+  if (level == 0) return null;
+  bool has(RedFlag flag) => redFlags.contains(flag) && (lithium || !_lithiumFlags.contains(flag));
+  final trigger = _trigger(level, has, answer, pregnantOrPostpartum, maoi, age, daysSinceLastStep);
+  final lithiumRule = trigger.startsWith('lithium');
+  return SafetyFinding(
+    level: Urgency.values[level],
+    ruleId: lithiumRule ? CutDownSafetyRuleIds.lithiumCaffeine : CutDownSafetyRuleIds.headache,
+    trigger: trigger,
+    messageKey: switch (level) {
+      3 => SafetyMessages.call112,
+      2 =>
+        trigger == 'lithium-shaking'
+            ? CutDownSafetyMessages.lithiumShakingSeeSoon
+            : CutDownSafetyMessages.headacheSeeSoon,
+      _ => CutDownSafetyMessages.headacheAskGp,
+    },
+    evidence: lithiumRule ? _lithiumEvidence : _headacheEvidence,
+  );
+}
+
+/// The first reason for [level], in [headacheLevel]'s order. At level 2 a
+/// non-lithium reason is named first, so the more urgent wording ("see a
+/// doctor soon") is never replaced by the lithium line.
+String _trigger(
+  int level,
+  bool Function(RedFlag) has,
+  HeadacheAnswer answer,
+  bool pregnant,
+  bool maoi,
+  int? age,
+  int days,
+) {
+  if (level == 3) {
+    if (has(RedFlag.lithiumConfusion)) return 'lithium-confusion';
+    if (has(RedFlag.lithiumUnsteady)) return 'lithium-unsteady';
+    for (final flag in levelThreeFlags) {
+      if (has(flag)) return _kebab(flag.name);
+    }
+    return 'lithium-shaking-after-vomiting';
+  }
+  if (level == 2) {
+    for (final flag in levelTwoFlags) {
+      if (flag != RedFlag.lithiumShaking && has(flag)) return _kebab(flag.name);
+    }
+    if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 'new-at-50';
+    if (pregnant && answer.any) return 'pregnancy-or-after-birth';
+    if (maoi && (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad)) return 'maoi-severe';
+    return 'lithium-shaking';
+  }
+  return answer.any && days > headacheDaysAfterStep ? 'after-7-days' : 'pain-relievers-most-days';
+}
+
+String _kebab(String name) => name.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');

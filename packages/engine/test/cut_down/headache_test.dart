@@ -130,6 +130,7 @@ void main() {
         RedFlag.lithiumConfusion,
         RedFlag.lithiumUnsteady,
         RedFlag.lithiumShaking,
+        RedFlag.lithiumVomitingOrDiarrhoea,
       ]);
     });
 

@@ -12,8 +12,9 @@
 // reset is not promised (B [30, 32, 33]); one withdrawal percentage is never
 // quoted because lab and survey figures differ ([1, 3]); a pain reliever is
 // never named (0003 part 3). The lists themselves are design (C).
+import '../conditions/dimensions.dart' show ToneDimension;
+import '../conditions/safety/medicine_classes.dart' show insulinNames;
 import '../text.dart';
-import 'medicines.dart';
 
 /// Banned in Nouri's voice (H "Wording rules", EN, and RO with the same
 /// rules), plus goal-name phrases (H "Sweets": never "sugar detox", "quit
@@ -233,12 +234,20 @@ const _percentWords = ['percent', 'per cent', 'la suta', 'procent', 'procente'];
 /// The banned entries in [text]: words and phrases from
 /// [cutDownBannedWords], any pain-reliever name, and any percentage (a
 /// single withdrawal percentage is never quoted; H "Caffeine withdrawal
-/// headache"), in that order. Empty when the text is fine.
-List<String> bannedIn(String text) => [
+/// headache"), in that order, then the words an active condition
+/// approach bans ([tone], phase 6's D8: the union of every approach's
+/// banned words). Empty when the text is fine. The neutral tone (no
+/// approach, and always in the family build) adds nothing.
+List<String> bannedIn(String text, {ToneDimension tone = ToneDimension.neutral}) => [
   ...phrasesIn(text, cutDownBannedWords),
   ...phrasesIn(text, painkillerNames),
   if (_percent.hasMatch(text) || phrasesIn(text, _percentWords).isNotEmpty) '%',
+  ...phrasesIn(text, tone.words),
 ];
+
+/// Every word banned from cutting-down copy under [tone]: phase 8's list
+/// and the approaches' D8 words, as one set.
+Set<String> cutDownBannedWith(ToneDimension tone) => {...cutDownBannedWords, ...tone.words};
 
 /// The person's words for loss of control over food (H "Wording rules":
 /// routed, not only reflected; addiction.md §1.8). They lead to the
@@ -284,10 +293,10 @@ const lostControlPhrases = [
 List<String> lostControlIn(String text) => phrasesIn(text, lostControlPhrases);
 
 /// Insulin, as the person may write it: the insulin names and brands
-/// (medicines.dart), plus the injection words ("shot" is left out: an
+/// (conditions/safety/medicine_classes.dart), plus the injection words ("shot" is left out: an
 /// espresso shot is not insulin).
 final _insulinWords = [
-  ...medicineNames[CutDownMedicine.insulin]!,
+  ...insulinNames,
   'insulinei',
   'insulinele',
   'jab',
