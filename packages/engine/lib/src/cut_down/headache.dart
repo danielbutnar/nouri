@@ -110,7 +110,8 @@ enum RedFlag {
 
   // Pregnancy and the 6 weeks after birth, asked with any headache unless
   // the profile's sex is male (phase 4's L3.pregnancy; added 2026-12-17).
-  /// A fever, or feeling flu-like: level 3 when pregnant or after birth.
+  /// A fever, or feeling flu-like: level 3. The question names pregnancy
+  /// and the 6 weeks after birth, so a yes counts whatever the profile says.
   pregnancyFever,
 }
 
@@ -149,10 +150,12 @@ const headacheDaysAfterStep = 7;
 /// 2.1; C for each level).
 ///
 /// - 3: any level-3 flag; on lithium, confusion, unsteady walking or large,
-///   jerky shaking (0003 part 2.1); on an MAO inhibitor ([maoi], moclobemide
+///   jerky shaking, or any shaking (a bit more shaky included) after
+///   vomiting or diarrhoea (0003 part 2.1; phase 4's L3.lithium); on an MAO inhibitor ([maoi], moclobemide
 ///   included), a hard or very bad headache, or a pounding heart or stiff
-///   neck (0003 part 2.4; phase 4's L3.maoiCrisis); a fever when
-///   [pregnantOrPostpartum] (phase 4's L3.pregnancy).
+///   neck (0003 part 2.4; phase 4's L3.maoiCrisis); a yes to the fever
+///   question, which names pregnancy and the 6 weeks after birth itself, so
+///   it counts whatever the profile says (phase 4's L3.pregnancy).
 /// - 2: any level-2 flag; any headache when [pregnantOrPostpartum] (never
 ///   explained as withdrawal); a new kind of headache at [age] 50 or over
 ///   (an unknown age counts as 50 or over: more protective); on lithium,
@@ -160,10 +163,10 @@ const headacheDaysAfterStep = 7;
 /// - 1: a headache more than 7 days after the last step; pain relievers on
 ///   most days.
 ///
-/// Lithium flags count only when [lithium] is true, the MAO-inhibitor flag
-/// only when [maoi] is, and the pregnancy fever only when
-/// [pregnantOrPostpartum] is (each is asked only then, or its answer means
-/// nothing else).
+/// Lithium flags count only when [lithium] is true and the MAO-inhibitor
+/// flag only when [maoi] is (each is asked only then). The pregnancy fever
+/// always counts: a yes is itself a statement of pregnancy or a recent
+/// birth, so a stale or empty profile never hides it (2026-12-17 review).
 int headacheLevel({
   required HeadacheAnswer answer,
   Set<RedFlag> redFlags = const {},
@@ -174,8 +177,9 @@ int headacheLevel({
   required int daysSinceLastStep,
   bool painRelieversMostDays = false,
 }) {
-  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi, pregnant: pregnantOrPostpartum);
+  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi);
   if (levelThreeFlags.any(has)) return 3;
+  if (has(RedFlag.lithiumShakingMild) && has(RedFlag.lithiumVomitingOrDiarrhoea)) return 3;
   if (maoi && _severe(answer)) return 3;
   if (levelTwoFlags.any(has)) return 2;
   if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 2;
@@ -196,12 +200,11 @@ const _lithiumFlags = {
 bool _severe(HeadacheAnswer answer) => answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad;
 
 /// Whether a yes to [flag] counts: lithium flags on lithium, the MAO-inhibitor
-/// flag on one, the pregnancy fever in pregnancy or after birth.
-bool _counts(RedFlag flag, Set<RedFlag> redFlags, {required bool lithium, required bool maoi, required bool pregnant}) {
+/// flag on one, every other flag (the pregnancy fever included) always.
+bool _counts(RedFlag flag, Set<RedFlag> redFlags, {required bool lithium, required bool maoi}) {
   if (!redFlags.contains(flag)) return false;
   if (_lithiumFlags.contains(flag)) return lithium;
   if (flag == RedFlag.maoiHeartOrNeck) return maoi;
-  if (flag == RedFlag.pregnancyFever) return pregnant;
   return true;
 }
 
@@ -442,7 +445,7 @@ SafetyFinding? headacheFinding({
     painRelieversMostDays: painRelieversMostDays,
   );
   if (level == 0) return null;
-  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi, pregnant: pregnantOrPostpartum);
+  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi);
   final trigger = _trigger(level, has, answer, pregnantOrPostpartum, maoi, age, daysSinceLastStep);
   final lithiumRule = trigger.startsWith('lithium');
   return SafetyFinding(
@@ -478,6 +481,9 @@ String _trigger(
     if (has(RedFlag.lithiumUnsteady)) return 'lithium-unsteady';
     if (has(RedFlag.lithiumShaking)) {
       return has(RedFlag.lithiumVomitingOrDiarrhoea) ? 'lithium-shaking-after-vomiting' : 'lithium-coarse-shaking';
+    }
+    if (has(RedFlag.lithiumShakingMild) && has(RedFlag.lithiumVomitingOrDiarrhoea)) {
+      return 'lithium-shaking-after-vomiting';
     }
     for (final flag in levelThreeFlags) {
       if (has(flag)) return _kebab(flag.name);

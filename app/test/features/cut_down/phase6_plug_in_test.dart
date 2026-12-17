@@ -404,6 +404,20 @@ void main() {
       expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
     });
 
+    testWidgets('a bit more shaky after vomiting or diarrhoea is 112 with the lithium stop, as phase 4 L3.lithium', (
+      tester,
+    ) async {
+      final app = await open(tester, Routes.today, store: lithium());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      await answer(
+        tester,
+        yes: {redFlagQuestion(RedFlag.lithiumShakingMild), redFlagQuestion(RedFlag.lithiumVomitingOrDiarrhoea)},
+      );
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
+    });
+
     testWidgets('large, jerky shaking alone is 112 with the lithium stop, as phase 4 L3.lithium', (tester) async {
       final app = await open(tester, Routes.today, store: lithium());
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
@@ -454,6 +468,26 @@ void main() {
       expect(find.text(redFlagQuestion(RedFlag.maoiHeartOrNeck)), findsOneWidget);
       await answer(tester, yes: {redFlagQuestion(RedFlag.maoiHeartOrNeck)});
       expect(location(tester), Routes.emergency);
+    });
+  });
+
+  group('the fever question in pregnancy or after birth (0003 part 2.4, phase 4 L3.pregnancy)', () {
+    testWidgets('a yes is 112 even when the profile does not say pregnant', (tester) async {
+      final profile = withMedicines(const []).copyWith(sex: Sex.female, pregnancy: Pregnancy.none);
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: profile,
+          record: CutDownRecord(goal: caffeine()),
+        ),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
+      expect(find.text(redFlagQuestion(RedFlag.pregnancyFever)), findsOneWidget);
+      await answer(tester, yes: {redFlagQuestion(RedFlag.pregnancyFever)});
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, headacheRedFlagStop.id);
     });
   });
 }

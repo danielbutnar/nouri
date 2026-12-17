@@ -368,6 +368,21 @@ void main() {
       expect(alone.messageKey, CutDownSafetyMessages.lithiumShakingSeeSoon);
     });
 
+    test('a bit more shaky after vomiting or diarrhoea on lithium is the lithium 112 rule', () {
+      final f = headacheFinding(
+        answer: HeadacheAnswer.fine,
+        redFlags: {RedFlag.lithiumShakingMild, RedFlag.lithiumVomitingOrDiarrhoea},
+        pregnantOrPostpartum: false,
+        maoi: false,
+        lithium: true,
+        age: 40,
+        daysSinceLastStep: 2,
+      )!;
+      expect(f.level, Urgency.emergency);
+      expect(f.ruleId, CutDownSafetyRuleIds.lithiumCaffeine);
+      expect(f.trigger, 'lithium-shaking-after-vomiting');
+    });
+
     test("mostUrgent picks phase 6's lithium-toxicity 112 over phase 8's lithium shaking", () {
       final shaking = headacheFinding(
         answer: HeadacheAnswer.fine,

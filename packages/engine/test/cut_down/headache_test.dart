@@ -109,9 +109,27 @@ void main() {
       expect(_level(HeadacheAnswer.fine, flags: {RedFlag.lithiumShakingMild}), 0, reason: 'asked only on lithium');
     });
 
-    test('a fever in pregnancy or after birth is level 3, as phase 4 L3.pregnancy; it means nothing otherwise', () {
+    test('a fever in pregnancy or after birth is level 3, as phase 4 L3.pregnancy, whatever the profile says', () {
       expect(_level(HeadacheAnswer.aBit, pregnant: true, flags: {RedFlag.pregnancyFever}), 3);
-      expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.pregnancyFever}), 0);
+      // The question names pregnancy and the 6 weeks after birth itself, so a
+      // yes counts even when the profile's pregnancy is unknown or stale.
+      expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.pregnancyFever}), 3);
+    });
+
+    test('lithium: a bit more shaky after vomiting or diarrhoea is level 3, as phase 4 L3.lithium', () {
+      const flags = {RedFlag.lithiumShakingMild, RedFlag.lithiumVomitingOrDiarrhoea};
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: flags), 3);
+      const lithiumContext = RedFlagContext(meds: {'lithium'});
+      expect(checkRedFlags('been sick and a bit more shaky than usual', context: lithiumContext).level.value, 3);
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumVomitingOrDiarrhoea}), 0);
+      expect(_level(HeadacheAnswer.fine, flags: flags), 0, reason: 'asked only on lithium');
+    });
+
+    test('MAO inhibitor: free text with the check-in\'s own words reaches L3.maoiCrisis', () {
+      const maoiContext = RedFlagContext(meds: {'phenelzine'});
+      expect(checkRedFlags('cut coffee, a hard headache', context: maoiContext).level.value, 3);
+      expect(checkRedFlags('cut coffee, a very bad headache', context: maoiContext).level.value, 3);
+      expect(checkRedFlags('cut coffee, a hard headache').level.value, 0);
     });
 
     test('level 1: still there after day 7, or pain relievers on most days', () {

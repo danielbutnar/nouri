@@ -2632,7 +2632,12 @@ const Map<String, RedFlagRule> redFlagRules = {
     needs: {RedFlagNeed.maoi},
     question: _qMaoi,
     askOrder: 7,
-    phrases: _severeHeadache,
+    // The cut-down check-in's own words ("hard", "very bad") as well, so free
+    // text and the check-in agree on an MAO inhibitor (phase 8 review).
+    phrases: [
+      ..._severeHeadache,
+      'hard ~1 headache*|headach* ; very ~1 bad ~1 headache*|headach* ; durere|dureri ~2 de ~1 cap ~2 grea|greu',
+    ],
     quiet: [
       'heart ~3 pounding|racing|thumping|hammering|beating ~2 fast|hard ; pounding|racing ~1 heart ; palpitat* ; '
           'palpitatii ; inima ~3 bubuie|bate|zvacneste|o ia razna|galopeaza ; bubuie ~2 inima',

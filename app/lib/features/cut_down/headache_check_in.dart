@@ -104,13 +104,15 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     controller.recordCheckIn(_answer!);
     if (urgency == Urgency.emergency) {
       // The lithium stop text for every lithium reason at 112: confusion,
-      // unsteady walking, or large, jerky shaking (with or without vomiting
-      // or diarrhoea; 0003 part 2.1, raised 2026-12-17).
+      // unsteady walking, large, jerky shaking (with or without vomiting or
+      // diarrhoea), or a bit more shaky after vomiting or diarrhoea (0003
+      // part 2.1, raised 2026-12-17; phase 4's L3.lithium).
       final lithiumStop =
           access.lithium &&
           (yes.contains(RedFlag.lithiumConfusion) ||
               yes.contains(RedFlag.lithiumUnsteady) ||
-              yes.contains(RedFlag.lithiumShaking));
+              yes.contains(RedFlag.lithiumShaking) ||
+              (yes.contains(RedFlag.lithiumShakingMild) && yes.contains(RedFlag.lithiumVomitingOrDiarrhoea)));
       final router = GoRouter.of(context);
       Navigator.of(context).pop();
       // The emergency screen pauses the rest; holding first keeps this rule.
