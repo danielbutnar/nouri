@@ -279,7 +279,6 @@ class CutDownAccess {
     required Profile profile,
     required SafetyGates gates,
     required CutDownKind kind,
-    required BingeScreen bingeScreen,
     required List<DateTime> lostControlDates,
     required bool doctorKnows,
     required DateTime today,
@@ -328,6 +327,10 @@ class CutDownAccess {
     }
 
     final screen = profile.eatingScreen;
+    // The stored binge-eating screen (phase 6b's questions; SG-21): the one
+    // value SafetyGates reads too, never a separate source. No screen reads
+    // as not answered.
+    final bingeScreen = screen?.binge ?? BingeScreen.notAvailable;
     final notScreened = gates.numbersLocks.contains(NumbersLock.notScreened);
     final edGate = eatingDisorderGateOn(gates);
     final eatingPositive =

@@ -99,7 +99,6 @@ void main() {
         profile: const Profile(consent: consent, medicines: ['lityum și sertralină']),
         gates: SafetyGates.of(const Profile(consent: consent), DateTime(2026, 12, 17)),
         kind: CutDownKind.caffeine,
-        bingeScreen: BingeScreen.notAvailable,
         lostControlDates: const [],
         doctorKnows: false,
         today: DateTime(2026, 12, 17),

@@ -61,8 +61,9 @@ FoodPreferences demoFoodPreferences() =>
     FoodPreferences.none.withFood('liver', const FoodMark.dislike()).withFood('mushrooms', const FoodMark.dislike());
 
 /// A finished setup: an adult who answered the eating questions (negative
-/// screen) and shared nothing else, so the screens behind setup open. No
-/// name, so Me shows "You" as in the mockup.
+/// screen, the binge-eating questions included) and shared nothing else, so
+/// the screens behind setup open. No name, so Me shows "You" as in the
+/// mockup.
 Profile demoProfile() => Profile(
   birthDate: DateTime.utc(1990, 5, 1),
   sex: Sex.male,
@@ -71,6 +72,7 @@ Profile demoProfile() => Profile(
     positive: false,
     history: EatingDisorderHistory.no,
     restrictsForOtherReasons: false,
+    binge: BingeScreen.negative,
   ),
   completedOn: DateTime.utc(2026, 12, 16),
 );

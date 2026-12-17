@@ -3,10 +3,14 @@ import 'package:test/test.dart';
 
 final today = DateTime.utc(2026, 12, 17);
 
-EatingScreen screen({bool positive = false, EatingDisorderHistory history = EatingDisorderHistory.no}) =>
-    EatingScreen(takenOn: today, positive: positive, history: history, restrictsForOtherReasons: false);
+EatingScreen screen({
+  bool positive = false,
+  EatingDisorderHistory history = EatingDisorderHistory.no,
+  BingeScreen binge = BingeScreen.negative,
+}) => EatingScreen(takenOn: today, positive: positive, history: history, restrictsForOtherReasons: false, binge: binge);
 
-/// An adult woman, screened negative, with consent to conditions.
+/// An adult woman, screened negative (the binge-eating questions too), with
+/// consent to conditions.
 Profile person({
   DateTime? birthDate,
   Sex sex = Sex.female,
@@ -38,7 +42,7 @@ LearnShelf shelf(
 }) => learnShelf(
   LearnContext(
     profile: p,
-    gates: SafetyGates.of(p, today, bingeScreen: BingeScreen.negative),
+    gates: SafetyGates.of(p, today),
     activeApproaches: active,
     numbersOn: numbersOn,
     safetyPause: safetyPause,
@@ -318,17 +322,13 @@ void main() {
       }
     });
 
-    test('the weight topic stays hidden while the binge-eating screen is missing (prepass BC-1)', () {
-      final p = person(goals: {Goal.loseWeight});
+    test('the weight topic stays hidden unless the stored binge-eating screen is negative (BC-1, SG-21)', () {
       for (final binge in [BingeScreen.notAvailable, BingeScreen.declined, BingeScreen.positive]) {
-        final s = learnShelf(
-          LearnContext(
-            profile: p,
-            gates: SafetyGates.of(p, today, bingeScreen: binge),
-            numbersOn: true,
-          ),
-          learnTopics,
+        final p = person(
+          goals: {Goal.loseWeight},
+          eating: screen(binge: binge),
         );
+        final s = learnShelf(LearnContext(profile: p, gates: SafetyGates.of(p, today), numbersOn: true), learnTopics);
         expect(s.shows(topic('weight')), isFalse, reason: '$binge');
       }
     });

@@ -31,25 +31,43 @@ EatingScreen _screen({bool positive = false, EatingDisorderHistory history = Eat
   restrictsForOtherReasons: false,
 );
 
+/// [profile] with its stored binge-eating answer set to [binge] (SG-21: the
+/// gates and the eligibility both read it from the profile). No eating
+/// screen stays none.
+Profile _withBinge(Profile profile, BingeScreen binge) => switch (profile.eatingScreen) {
+  null => profile,
+  final s => profile.copyWith(
+    eatingScreen: EatingScreen(
+      takenOn: s.takenOn,
+      positive: s.positive,
+      history: s.history,
+      restrictsForOtherReasons: s.restrictsForOtherReasons,
+      binge: binge,
+    ),
+  ),
+};
+
 CutDownAccess _access(
-  Profile profile,
+  Profile stored,
   CutDownKind kind, {
   SafetyPause? safetyPause,
   Adaptation? adaptation,
   CaffeineWhy? why,
   BingeScreen binge = BingeScreen.negative,
-}) => CutDownAccess.of(
-  profile: profile,
-  gates: SafetyGates.of(profile, _today),
-  kind: kind,
-  bingeScreen: binge,
-  lostControlDates: const [],
-  doctorKnows: false,
-  today: _today,
-  why: why,
-  safetyPause: safetyPause,
-  adaptation: adaptation,
-);
+}) {
+  final profile = _withBinge(stored, binge);
+  return CutDownAccess.of(
+    profile: profile,
+    gates: SafetyGates.of(profile, _today),
+    kind: kind,
+    lostControlDates: const [],
+    doctorKnows: false,
+    today: _today,
+    why: why,
+    safetyPause: safetyPause,
+    adaptation: adaptation,
+  );
+}
 
 void main() {
   group('1. one medicine table (conditions/safety/medicine_classes.dart)', () {
@@ -490,10 +508,15 @@ void main() {
             {Condition.bingeEating},
           ]) {
             final p = _adult(screen: screen, screened: screen != null, conditions: conditions);
-            final gates = SafetyGates.of(p, _today);
+            // The stored value the gates and the eligibility both read (SG-21).
+            final stored = _withBinge(p, binge);
+            final gates = SafetyGates.of(stored, _today);
             for (final kind in CutDownKind.values) {
               final a = _access(p, kind, binge: binge);
-              final ed = eatingDisorderGateOn(gates) || conditions.isNotEmpty || binge == BingeScreen.positive;
+              final ed =
+                  eatingDisorderGateOn(gates) ||
+                  conditions.isNotEmpty ||
+                  stored.eatingScreen?.binge == BingeScreen.positive;
               if (ed) {
                 expect(a.foodRangeEffect.triggerFoodDistance, isFalse, reason: '$screen $binge $kind');
                 expect(a.eatingDisorderGate, isTrue);
@@ -516,10 +539,9 @@ void main() {
   group('"Yes, and my doctor knows" covers only what it was given for (0003 part 6)', () {
     CutDownAccess caffeineAccess(Profile p, CaffeineMedicineAnswer? answer, {bool doctorKnows = false}) =>
         CutDownAccess.of(
-          profile: p,
-          gates: SafetyGates.of(p, _today),
+          profile: _withBinge(p, BingeScreen.negative),
+          gates: SafetyGates.of(_withBinge(p, BingeScreen.negative), _today),
           kind: CutDownKind.caffeine,
-          bingeScreen: BingeScreen.negative,
           lostControlDates: const [],
           doctorKnows: doctorKnows,
           today: _today,

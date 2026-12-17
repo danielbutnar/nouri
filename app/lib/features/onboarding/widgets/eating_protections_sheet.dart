@@ -32,9 +32,9 @@ enum EatingProtectionsOutcome {
   /// Removed and let go; "Rather not say" still keeps numbers and deficits off.
   letGo,
 
-  /// Removed and let go; no eating answer is left, so numbers stay off until
-  /// the eating questions are answered, and weight-loss goals stay off for now
-  /// (0003 part 4.1; no binge-eating screen yet, audit prepass BC-1).
+  /// Removed and let go; no eating answer is left, so numbers and weight-loss
+  /// goals stay off until the eating questions are answered (0003 part 4.1;
+  /// the binge-eating questions are among them, SG-21).
   letGoUntilAnswered,
 }
 
@@ -45,8 +45,7 @@ String? eatingProtectionsToast(EatingProtectionsOutcome outcome) => switch (outc
   EatingProtectionsOutcome.keptAsAnswer => 'The eating protections stay on, kept as an eating answer.',
   EatingProtectionsOutcome.letGo => 'Binge eating is not kept. Your eating answers still keep numbers off.',
   EatingProtectionsOutcome.letGoUntilAnswered =>
-    'Binge eating is not kept. Numbers stay off until you answer the eating questions, and weight-loss goals '
-        'stay off for now.',
+    'Binge eating is not kept. Numbers and weight-loss goals stay off until you answer the eating questions.',
 };
 
 /// Saves [profile], first asking the person about the eating protections
@@ -103,9 +102,9 @@ class EatingProtectionsSheet extends StatelessWidget {
   String get _letGoText {
     final answers = screen;
     if (answers == null) {
-      return 'Nothing about binge eating is kept. You have not answered the eating questions, so numbers stay off '
-          'until you do, in Me, under "Your answers", and weight-loss goals stay off for now. The GP note goes, and '
-          'reminders are no longer held to one a day.';
+      return 'Nothing about binge eating is kept. You have not answered the eating questions, so numbers and '
+          'weight-loss goals stay off until you do, in Me, under "Your answers". The GP note goes, and reminders are '
+          'no longer held to one a day.';
     }
     // A declined binge-eating screen is a "Rather not say" eating answer too,
     // kept on letting go (binge-screen.md §1.6). A positive one keeps every
@@ -115,9 +114,9 @@ class EatingProtectionsSheet extends StatelessWidget {
           'weight-loss goal. The GP note goes.';
     }
     return 'Nothing about binge eating is kept. Your earlier eating answers are cleared too, because they no '
-        'longer fit what you told Nouri, so numbers stay off until you answer the eating questions again, in Me, '
-        'under "Your answers", and weight-loss goals stay off for now. The GP note goes, and reminders are no '
-        'longer held to one a day.';
+        'longer fit what you told Nouri, so numbers and weight-loss goals stay off until you answer the eating '
+        'questions again, in Me, under "Your answers". The GP note goes, and reminders are no longer held to one a '
+        'day.';
   }
 
   @override

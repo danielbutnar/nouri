@@ -69,6 +69,7 @@ void main() {
         positive: false,
         history: EatingDisorderHistory.no,
         restrictsForOtherReasons: false,
+        binge: BingeScreen.negative,
       ),
       conditions: {Condition.adhd},
       medicines: ['Euthyrox 50'],

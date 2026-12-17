@@ -151,7 +151,8 @@ String numbersLockReason(Set<NumbersLock> locks) {
   if (locks.contains(NumbersLock.age)) {
     return 'Numbers stay off under 18. Nouri focuses on energy, growth and sport, never weight.';
   }
-  return 'Numbers stay off until the eating questions are answered.';
+  return 'Numbers stay off until all the eating questions are answered. You can answer them in Me, under '
+      '"Your answers".';
 }
 
 /// Why reminders are held to one a day (SafetyGates.maxReminders; 0012
@@ -173,22 +174,16 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.pregnancy)) return 'during pregnancy';
   if (blocks.contains(DeficitBlock.breastfeeding)) return 'while breastfeeding';
   if (blocks.contains(DeficitBlock.lowBodyWeight)) return 'at your current height and weight';
-  // 0003 part 4.1: the binge-eating screen for weight goals is always asked
-  // (audit prepass BC-1; built 2026-12-17 as Nouri's own last questions on
-  // the eating step, research/behaviour/conditions/binge-screen.md). Until
-  // they are answered and clear it ("Not now" or "Rather not say" keep the
-  // block), weight loss stays off. The line names no
-  // condition and no result, only that a few questions come first (0003
-  // part 4.1: screens are gates, never shown as a result). Every change
-  // visible with its why (0015 decision 2 and criterion 3; design choice,
-  // grade C); no behaviour evidence exists for the wording itself.
-  // It comes before notScreened: answering the eating questions does not
-  // lift this block, so "until the eating questions are answered" would be
-  // untrue (review of BC-1).
-  if (blocks.contains(DeficitBlock.bingeScreenMissing)) {
-    return 'until the last questions about eating are answered (you can answer them in Me, Your answers)';
+  // Not screened covers the binge-eating questions too (0003 part 4.1,
+  // SG-21): "Not now", or a profile saved before they existed, leaves them
+  // unanswered, and answering them (in Me, Your answers) is what lifts this
+  // block, so the line is true for a part-answered screen as well. It names
+  // no condition and no result (screens are gates, never a result). Every
+  // change visible with its why (0015 decision 2 and criterion 3; design
+  // choice, grade C); no behaviour evidence exists for the wording itself.
+  if (blocks.contains(DeficitBlock.notScreened)) {
+    return 'until all the eating questions are answered (you can answer them in Me, under "Your answers")';
   }
-  if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';
   return 'without your height and weight, which Nouri needs to keep it safe';
 }
 

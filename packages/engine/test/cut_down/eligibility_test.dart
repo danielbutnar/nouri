@@ -44,8 +44,24 @@ Profile _adult({
   fasting: fasting,
 );
 
+/// [profile] with its stored binge-eating answer set to [binge] (SG-21: the
+/// gates and the eligibility both read it from the profile). No eating
+/// screen stays none.
+Profile _withBinge(Profile profile, BingeScreen binge) => switch (profile.eatingScreen) {
+  null => profile,
+  final s => profile.copyWith(
+    eatingScreen: EatingScreen(
+      takenOn: s.takenOn,
+      positive: s.positive,
+      history: s.history,
+      restrictsForOtherReasons: s.restrictsForOtherReasons,
+      binge: binge,
+    ),
+  ),
+};
+
 CutDownAccess _access(
-  Profile profile,
+  Profile stored,
   CutDownKind kind, {
   BingeScreen binge = BingeScreen.negative,
   List<DateTime> lostControl = const [],
@@ -57,11 +73,11 @@ CutDownAccess _access(
   bool hydrationWatch = false,
 }) {
   final day = today ?? _ordinary;
+  final profile = _withBinge(stored, binge);
   return CutDownAccess.of(
     profile: profile,
     gates: SafetyGates.of(profile, day),
     kind: kind,
-    bingeScreen: binge,
     lostControlDates: lostControl,
     doctorKnows: doctorKnows,
     today: day,
@@ -120,7 +136,10 @@ void main() {
           expect(a.gateNegative, isFalse, reason: '${binge.name} ${kind.name}');
           expect(a.has(CutDownFlag.noNone), isTrue);
         }
-        expect(_access(_adult(), CutDownKind.caffeine, binge: binge).gateNegative, isTrue);
+        // Since SG-21 (2026-12-17) the stored value feeds the gates too:
+        // not answered is not screened and declined is an eating answer, so
+        // caffeine's gate is not negative either (strictest wins, 0003 part 7).
+        expect(_access(_adult(), CutDownKind.caffeine, binge: binge).gateNegative, isFalse);
       }
     });
   });
@@ -204,12 +223,32 @@ void main() {
   });
 
   group('row: binge-eating screen not available or declined', () {
-    test('sweets and fast food: swap-first; caffeine not triggered', () {
+    test('sweets and fast food: swap-first at least; caffeine cups only through the gates (SG-21)', () {
       for (final binge in [BingeScreen.notAvailable, BingeScreen.declined]) {
         for (final kind in _foodKinds) {
-          expect(_access(_adult(), kind, binge: binge).form, CutDownForm.swapFirst);
+          final a = _access(_adult(), kind, binge: binge);
+          expect(a.form, anyOf(CutDownForm.swapFirst, CutDownForm.addAndSwap), reason: '$binge $kind');
+          expect(a.noneAllowed, isFalse);
         }
-        expect(_access(_adult(), CutDownKind.caffeine, binge: binge).form, CutDownForm.full);
+        // Not answered reads as the SCOFF not-taken row, declined as the
+        // positive row: either way numbers are off, so cups only, ask why.
+        final caffeine = _access(_adult(), CutDownKind.caffeine, binge: binge);
+        expect(caffeine.form, CutDownForm.cupsOnly, reason: '$binge');
+        expect(caffeine.has(CutDownFlag.askWhy), isTrue);
+      }
+      // Declined is an eating answer: sweets and fast food are add-and-swap.
+      for (final kind in _foodKinds) {
+        expect(_access(_adult(), kind, binge: BingeScreen.declined).form, CutDownForm.addAndSwap);
+        expect(_access(_adult(), kind, binge: BingeScreen.notAvailable).form, CutDownForm.swapFirst);
+      }
+    });
+
+    test('eligibility reads the same stored value the gates read (SG-21)', () {
+      for (final binge in BingeScreen.values) {
+        final p = _withBinge(_adult(), binge);
+        final gates = SafetyGates.of(p, _ordinary);
+        final a = _access(_adult(), CutDownKind.sweets, binge: binge);
+        expect(a.gateNegative, binge == BingeScreen.negative && gates.weightLossAllowed, reason: '$binge');
       }
     });
   });

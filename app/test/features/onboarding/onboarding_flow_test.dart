@@ -419,15 +419,23 @@ void main() {
       expect(find.text('What do you want from Nouri?'), findsOneWidget);
       expect(c.read(profileProvider).eatingScreen, isNull);
       expect(find.text('Lose body fat'), findsNothing);
-      // The binge-eating screen is not built, so answering the eating
-      // questions would not bring the goal back: the reason says "for now".
+      // Not answered (SG-21): answering them, from Me, Your answers, is what
+      // brings the goal back, and the reason says so.
       expect(
-        find.textContaining('Weight-loss goals are off until the last questions about eating are answered'),
+        find.textContaining(
+          'Weight-loss goals are off until all the eating questions are answered (you can answer them in Me, '
+          'under "Your answers")',
+        ),
         findsOneWidget,
       );
-      expect(find.textContaining('Weight-loss goals are off until the eating questions are answered'), findsNothing);
       await tapText(tester, 'Skip');
-      expect(find.text('Numbers stay off until the eating questions are answered.'), findsOneWidget);
+      expect(
+        find.text(
+          'Numbers stay off until all the eating questions are answered. You can answer them in Me, under '
+          '"Your answers".',
+        ),
+        findsOneWidget,
+      );
       await next(tester);
       await tapText(tester, 'Skip'); // activity
       // Declining is not the eating-disorder gate: reminders are the person's choice (0012).
@@ -552,9 +560,23 @@ void main() {
     testWidgets('eating answers without the binge-eating questions are prompted, and answering clears it', (
       tester,
     ) async {
-      // demoProfile: saved before the binge-eating questions existed.
-      final c = await openAnswers(tester, profile: demoProfile());
+      // Saved before the binge-eating questions existed: no binge value.
+      final old = demoProfile();
+      final c = await openAnswers(
+        tester,
+        profile: old.copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: old.eatingScreen!.takenOn,
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+          ),
+        ),
+      );
       expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.notAvailable);
+      // Not screened until they are answered (SG-21).
+      expect(c.read(gatesProvider).numbersLocks, {NumbersLock.notScreened});
+      expect(c.read(gatesProvider).deficitBlocks, contains(DeficitBlock.notScreened));
       expect(find.textContaining('the last three are not answered yet'), findsOneWidget);
       await tapText(tester, 'Questions about eating');
       await answerEatingQuestions(tester);
@@ -562,6 +584,7 @@ void main() {
       expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.negative);
       expect(find.textContaining('the last three are not answered yet'), findsNothing);
       expect(find.textContaining('take them again'), findsOneWidget);
+      expect(c.read(gatesProvider).numbersLocks, isEmpty);
     });
 
     testWidgets('a changed name shows on Me and the household; Back leaves without saving', (tester) async {
@@ -675,8 +698,7 @@ void main() {
       await tapText(tester, 'Let them go');
       expect(
         find.text(
-          'Binge eating is not kept. Numbers stay off until you answer the eating questions, and weight-loss goals '
-          'stay off for now.',
+          'Binge eating is not kept. Numbers and weight-loss goals stay off until you answer the eating questions.',
         ),
         findsOneWidget,
       );

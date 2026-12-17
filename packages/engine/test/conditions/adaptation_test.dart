@@ -31,10 +31,9 @@ Profile person({Set<Condition> conditions = const {}, bool consent = true, bool 
   ),
 );
 
-/// The gates as the app computes them: the stored binge-eating answer is
-/// the screen phase 8's weight-loss block reads (binge-screen.md; BC-1).
-SafetyGates gatesOf(Profile p) =>
-    SafetyGates.of(p, today, bingeScreen: p.eatingScreen?.binge ?? BingeScreen.notAvailable);
+/// The gates as the app computes them: SafetyGates.of reads the stored
+/// binge-eating answer itself (binge-screen.md; SG-21).
+SafetyGates gatesOf(Profile p) => SafetyGates.of(p, today);
 
 /// One combination of representative inside answers.
 class Variant {
@@ -410,10 +409,10 @@ void main() {
       }
       final a = resolveFor(base, smoking);
       expect([for (final l in a.lines) l.changeId], containsAll(['smoking.protect-the-quit', 'smoking.weight-trend']));
-      expect(settledBySafety(base, SafetyGates.of(base, today, bingeScreen: BingeScreen.negative)), isEmpty);
+      expect(settledBySafety(base, SafetyGates.of(base, today)), isEmpty);
     });
 
-    test('with the binge-eating questions not answered, quitting smoking claims no deficit (prepass BC-1)', () {
+    test('with the binge-eating questions not answered, quitting smoking claims no deficit (BC-1, SG-21)', () {
       final screened = person(conditions: {Condition.quittingSmoking});
       final base = screened.copyWith(
         eatingScreen: EatingScreen(
@@ -424,7 +423,8 @@ void main() {
         ),
       );
       final gates = gatesOf(base);
-      expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
+      expect(gates.deficitBlocks, {DeficitBlock.notScreened});
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
       expect(settledBySafety(base, gates)['smoking.protect-the-quit'], SafetySettles.keptOff);
       expect(Adaptation.none(gates).deficitByDefault, isFalse);
     });

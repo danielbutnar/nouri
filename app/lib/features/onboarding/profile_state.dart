@@ -88,26 +88,17 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
 }
 
-/// The binge-eating screen for weight goals (0003 part 4.1): the stored
-/// answer to Nouri's own three questions (phase 6b's reconciled decision,
-/// research/behaviour/conditions/binge-screen.md, one gate for both phases;
-/// it superseded research/behaviour/binge-screen.md's BEDS-7). No screen, a
-/// screen saved before the questions existed, "Not now" and "Rather not
-/// say" all read as not cleared: only [BingeScreen.negative] lifts the
-/// deficit block, so a weight-loss goal is offered only then (audit prepass
-/// BC-1, SG-21). Phase 8 moves the read into gates.dart itself. Tests
-/// override it.
-final bingeScreenProvider = Provider<BingeScreen>(
-  (ref) => ref.watch(profileProvider.select((p) => p.eatingScreen?.binge)) ?? BingeScreen.notAvailable,
-);
-
-/// The protections the answers switch on, as of today.
+/// The protections the answers switch on, as of today. The binge-eating
+/// screen for weight goals (0003 part 4.1) is the stored answer to Nouri's
+/// own three questions, [EatingScreen.binge] (phase 6b's reconciled
+/// decision, research/behaviour/conditions/binge-screen.md, one gate for
+/// both phases), read by SafetyGates.of itself: the one source (SG-21). No
+/// screen, a screen saved before the questions existed and "Not now" read
+/// as not screened; "Rather not say" as an eating answer; only
+/// [BingeScreen.negative] lets a weight-loss goal through, with every other
+/// gate clear.
 final gatesProvider = Provider<SafetyGates>(
-  (ref) => SafetyGates.of(
-    ref.watch(profileProvider),
-    ref.watch(clockProvider)(),
-    bingeScreen: ref.watch(bingeScreenProvider),
-  ),
+  (ref) => SafetyGates.of(ref.watch(profileProvider), ref.watch(clockProvider)()),
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a

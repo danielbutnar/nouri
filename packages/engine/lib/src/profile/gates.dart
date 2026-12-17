@@ -26,12 +26,15 @@ enum NumbersLock {
   /// Under 18.
   age,
 
-  /// A positive screen, an eating-disorder history, "rather not say", or a
-  /// reported binge-eating disorder.
+  /// A positive screen, an eating-disorder history, "rather not say", a
+  /// positive or declined binge-eating screen, or a reported binge-eating
+  /// disorder.
   eatingAnswers,
 
-  /// The eating questions have not been answered yet: screening comes
-  /// before any calorie, macro or weight feature.
+  /// The eating questions have not been answered yet, or the binge-eating
+  /// questions among them have not ([BingeScreen.notAvailable]: "Not now",
+  /// or a profile saved before they existed): screening comes before any
+  /// calorie, macro or weight feature.
   notScreened,
 }
 
@@ -43,19 +46,20 @@ enum DeficitBlock {
 
   /// BMI under 18.5.
   lowBodyWeight,
+
+  /// As [NumbersLock.eatingAnswers]: a positive or declined binge-eating
+  /// screen is one of them.
   eatingAnswers,
+
+  /// As [NumbersLock.notScreened]. Since 2026-12-17 (SG-21) it also covers
+  /// the binge-eating screen for weight goals (0003 part 4.1): until it is
+  /// answered there is no weight-loss goal. It replaces phase 8's interim
+  /// `bingeScreenMissing` block (audit prepass BC-1): a declined screen is
+  /// [eatingAnswers], an unanswered one is this, one block per cause.
   notScreened,
 
   /// Height or weight not given: the BMI check cannot be made.
   noBodySize,
-
-  /// The binge-eating screen for weight goals has not been answered
-  /// negative: it is not built yet ([BingeScreen.notAvailable]) or the
-  /// person declined it. 0003 part 4.1 says it is always asked for weight
-  /// goals, so no weight-loss goal until it is (audit prepass BC-1,
-  /// 2026-12-17, tightening only). A positive answer is
-  /// [DeficitBlock.eatingAnswers] instead.
-  bingeScreenMissing,
 }
 
 /// The people 0003 part 5 calls older adults.
@@ -95,16 +99,17 @@ class SafetyGates {
     required this.suggestGp,
   });
 
+  /// [today] is a calendar date (UTC midnight, the engine's convention) or
+  /// a local instant ([calendarDate] reads both).
   ///
-  /// [bingeScreen] is the binge-eating screen for weight goals (0003 part
-  /// 4.1; research/behaviour/binge-screen.md chose the BEDS-7, superseded
-  /// 2026-12-17 by phase 6b's reconciled decision in
-  /// research/behaviour/conditions/binge-screen.md: Nouri's own three
-  /// DSM-5-based questions, one gate for both phases). It is not built yet
-  /// on this branch, so every build passes [BingeScreen.notAvailable] (the
-  /// default) and a weight-loss goal is never offered: only a negative
-  /// answer lifts [DeficitBlock.bingeScreenMissing] ([bingeScreenCleared]).
-  factory SafetyGates.of(Profile profile, DateTime today, {BingeScreen bingeScreen = BingeScreen.notAvailable}) {
+  /// The binge-eating screen for weight goals (0003 part 4.1) is read from
+  /// the stored answer, [EatingScreen.binge], the one source (phase 6b's
+  /// questions; research/behaviour/conditions/binge-screen.md "Reconciled
+  /// decision", gate rule; audit SG-21). Positive or declined is an eating
+  /// answer (declined without the GP note); not answered, a null screen
+  /// included, is not screened; only [BingeScreen.negative] clears it, and
+  /// only this gate: every other block and lock still applies.
+  factory SafetyGates.of(Profile profile, DateTime today) {
     final date = calendarDate(today);
     final age = profile.birthDate == null ? null : ageOn(profile.birthDate!, date);
     final group = switch (age) {
@@ -125,17 +130,15 @@ class SafetyGates {
     // 0003 part 6, 2026-12-17). A clinician-set target may later lift the
     // deficit block (0003 part 7, level 1b); that path is not built.
     final reportedBingeEating = profile.conditions.contains(Condition.bingeEating);
+    // The stored binge-eating screen (SG-21; binge-screen.md gate rule).
+    // No screen at all reads as not answered.
+    final binge = screen?.binge ?? BingeScreen.notAvailable;
+    final notScreened = screen == null || binge == BingeScreen.notAvailable;
     final eatingAnswers =
-        reportedBingeEating || (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
-    // The binge-eating screen gates deficits only, for now (audit prepass
-    // BC-1). A positive answer blocks them as an eating answer; what else it
-    // switches on (numbers, the GP note, the binge-eating pathway of gaps
-    // S1) is decided when the screen is built, and can only add protection.
-    final bingeBlock = switch (bingeScreen) {
-      BingeScreen.negative => null,
-      BingeScreen.positive => DeficitBlock.eatingAnswers,
-      BingeScreen.notAvailable || BingeScreen.declined => DeficitBlock.bingeScreenMissing,
-    };
+        reportedBingeEating ||
+        binge == BingeScreen.positive ||
+        binge == BingeScreen.declined ||
+        (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
     final young = group == AgeGroup.minor || group == AgeGroup.under16;
     final height = profile.heightCm;
     final weight = profile.weightKg;
@@ -145,7 +148,7 @@ class SafetyGates {
       numbersLocks: {
         if (young) NumbersLock.age,
         if (eatingAnswers) NumbersLock.eatingAnswers,
-        if (screen == null) NumbersLock.notScreened,
+        if (notScreened) NumbersLock.notScreened,
       },
       deficitBlocks: {
         if (young || age == null) DeficitBlock.age,
@@ -156,12 +159,10 @@ class SafetyGates {
         else if (bodyMassIndex(height, weight) < lowBmi)
           DeficitBlock.lowBodyWeight,
         if (eatingAnswers) DeficitBlock.eatingAnswers,
-        if (screen == null) DeficitBlock.notScreened,
-        ?bingeBlock,
+        if (notScreened) DeficitBlock.notScreened,
       },
       checkInOnFallingIntake: screen?.restrictsForOtherReasons ?? false,
-      suggestGp:
-          reportedBingeEating || (screen != null && (screen.positive || screen.history == EatingDisorderHistory.yes)),
+      suggestGp: reportedBingeEating || (screen?.keepsAllEatingProtections ?? false),
     );
   }
 
@@ -181,11 +182,12 @@ class SafetyGates {
   /// The person may choose numbers on.
   bool get numbersAllowed => numbersLocks.isEmpty;
 
-  /// A weight-loss goal (a calorie deficit) may be offered.
+  /// A weight-loss goal (a calorie deficit) may be offered: only with every
+  /// block clear, so only after a negative binge-eating screen.
   bool get weightLossAllowed => deficitBlocks.isEmpty;
 
-  /// A positive screen, a reported eating-disorder history or a reported
-  /// binge-eating disorder: say kindly
+  /// A positive screen (the SCOFF or the binge-eating questions), a reported
+  /// eating-disorder history or a reported binge-eating disorder: say kindly
   /// that a GP can help (0003 part 4.1). "Rather not say" keeps every
   /// protection but gets no GP note: it is a choice not to answer, and 0003
   /// asks for no reason when a person declines. Only 112 ships as a number

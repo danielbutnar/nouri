@@ -7,10 +7,11 @@ EatingScreen screen({
   bool positive = false,
   EatingDisorderHistory history = EatingDisorderHistory.no,
   bool arfid = false,
-  BingeScreen binge = BingeScreen.notAvailable,
+  BingeScreen binge = BingeScreen.negative,
 }) => EatingScreen(takenOn: today, positive: positive, history: history, restrictsForOtherReasons: arfid, binge: binge);
 
-/// An adult man, 180 cm and 80 kg, screened negative.
+/// An adult man, 180 cm and 80 kg, screened negative (the binge-eating
+/// questions too).
 Profile adult({
   DateTime? birthDate,
   Sex sex = Sex.male,
@@ -25,6 +26,9 @@ Profile adult({
   eatingScreen: eating ?? screen(),
 );
 
+/// The same adult with no eating screen at all.
+Profile unscreened() => Profile(birthDate: DateTime.utc(1990, 5, 1), sex: Sex.male, heightCm: 180, weightKg: 80);
+
 void main() {
   group('age', () {
     test('counts whole years, turning on the birthday', () {
@@ -35,25 +39,14 @@ void main() {
     });
 
     test('under 16 may not use Nouri; the day they turn 16 they may', () {
-      expect(
-        SafetyGates.of(adult(birthDate: DateTime.utc(2010, 12, 17)), today, bingeScreen: BingeScreen.negative).mayUse,
-        isFalse,
-      );
-      final sixteen = SafetyGates.of(
-        adult(birthDate: DateTime.utc(2010, 12, 16)),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
+      expect(SafetyGates.of(adult(birthDate: DateTime.utc(2010, 12, 17)), today).mayUse, isFalse);
+      final sixteen = SafetyGates.of(adult(birthDate: DateTime.utc(2010, 12, 16)), today);
       expect(sixteen.mayUse, isTrue);
       expect(sixteen.ageGroup, AgeGroup.minor);
     });
 
     test('16 and 17: numbers locked off, no weight loss, at most 1 reminder', () {
-      final gates = SafetyGates.of(
-        adult(birthDate: DateTime.utc(2009, 1, 1)),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
+      final gates = SafetyGates.of(adult(birthDate: DateTime.utc(2009, 1, 1)), today);
       expect(gates.numbersLocks, {NumbersLock.age});
       expect(gates.numbersShown(true), isFalse);
       expect(gates.deficitBlocks, contains(DeficitBlock.age));
@@ -62,19 +55,13 @@ void main() {
     });
 
     test('65 and over are older adults', () {
-      expect(
-        SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 16)), today, bingeScreen: BingeScreen.negative).ageGroup,
-        AgeGroup.older,
-      );
-      expect(
-        SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 17)), today, bingeScreen: BingeScreen.negative).ageGroup,
-        AgeGroup.adult,
-      );
+      expect(SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 16)), today).ageGroup, AgeGroup.older);
+      expect(SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 17)), today).ageGroup, AgeGroup.adult);
     });
   });
 
   group('a screened adult', () {
-    final gates = SafetyGates.of(adult(), today, bingeScreen: BingeScreen.negative);
+    final gates = SafetyGates.of(adult(), today);
 
     test('may choose numbers and a weight-loss goal, and up to 3 reminders', () {
       expect(gates.numbersAllowed, isTrue);
@@ -101,7 +88,7 @@ void main() {
       ('"rather not say"', screen(history: EatingDisorderHistory.ratherNotSay)),
     ]) {
       test('$label locks numbers off, blocks weight loss and caps reminders', () {
-        final gates = SafetyGates.of(adult(eating: eating), today, bingeScreen: BingeScreen.negative);
+        final gates = SafetyGates.of(adult(eating: eating), today);
         expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
         expect(gates.numbersShown(true), isFalse);
         expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
@@ -112,11 +99,7 @@ void main() {
     }
 
     test('not yet screened: numbers and weight loss stay off', () {
-      final gates = SafetyGates.of(
-        Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
+      final gates = SafetyGates.of(Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80), today);
       expect(gates.numbersLocks, {NumbersLock.notScreened});
       expect(gates.deficitBlocks, {DeficitBlock.notScreened});
       expect(gates.suggestGp, isFalse);
@@ -125,7 +108,7 @@ void main() {
     });
 
     test('the restriction (ARFID) question is a gate for the check-in, nothing else', () {
-      final gates = SafetyGates.of(adult(eating: screen(arfid: true)), today, bingeScreen: BingeScreen.negative);
+      final gates = SafetyGates.of(adult(eating: screen(arfid: true)), today);
       expect(gates.checkInOnFallingIntake, isTrue);
       expect(gates.numbersAllowed, isTrue);
     });
@@ -156,7 +139,7 @@ void main() {
     );
 
     test('forces numbers off, blocks a deficit and suggests a GP, even with a negative screen', () {
-      final gates = SafetyGates.of(bed(), today, bingeScreen: BingeScreen.negative);
+      final gates = SafetyGates.of(bed(), today);
       expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
       expect(gates.numbersAllowed, isFalse);
       expect(gates.numbersShown(true), isFalse);
@@ -171,7 +154,6 @@ void main() {
       final gates = SafetyGates.of(
         Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80, conditions: {Condition.bingeEating}),
         today,
-        bingeScreen: BingeScreen.negative,
       );
       expect(gates.numbersLocks, {NumbersLock.eatingAnswers, NumbersLock.notScreened});
       expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers, DeficitBlock.notScreened});
@@ -196,7 +178,7 @@ void main() {
         bed().copyWith(goals: {Goal.loseWeight}),
         bed().copyWith(conditions: {Condition.bingeEating, Condition.adhd, Condition.depression}),
       ]) {
-        final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
+        final gates = SafetyGates.of(profile, today);
         expect(gates.numbersShown(true), isFalse);
         expect(gates.weightLossAllowed, isFalse);
         expect(gates.suggestGp, isTrue);
@@ -224,11 +206,7 @@ void main() {
       for (final eating in [screen(positive: true), screen(history: EatingDisorderHistory.yes)]) {
         final kept = bed(eating: eating).copyWith(completedOn: today);
         expect(kept.copyWith(consent: const Consent()).asksAboutEatingProtections(kept), isFalse);
-        final gates = SafetyGates.of(
-          kept.copyWith(consent: const Consent()).withoutConditionsAndMedicines(),
-          today,
-          bingeScreen: BingeScreen.negative,
-        );
+        final gates = SafetyGates.of(kept.copyWith(consent: const Consent()).withoutConditionsAndMedicines(), today);
         expect(gates.numbersAllowed, isFalse);
         expect(gates.weightLossAllowed, isFalse);
         expect(gates.suggestGp, isTrue);
@@ -244,7 +222,7 @@ void main() {
       expect(kept.conditions, isEmpty);
       expect(kept.eatingScreen!.history, EatingDisorderHistory.yes);
       expect(kept.eatingScreen!.takenOn, today);
-      final gates = SafetyGates.of(kept, today, bingeScreen: BingeScreen.negative);
+      final gates = SafetyGates.of(kept, today);
       expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
       expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
       expect(gates.suggestGp, isTrue);
@@ -254,7 +232,7 @@ void main() {
       expect(json.toString().contains('bingeEating'), isFalse);
       expect(json.containsKey('eatingProtectionsKept'), isFalse);
       final again = Profile.fromJson(json).copyWith(consent: const Consent(conditionsAndMedicines: true));
-      expect(SafetyGates.of(again, today, bingeScreen: BingeScreen.negative).weightLossAllowed, isFalse);
+      expect(SafetyGates.of(again, today).weightLossAllowed, isFalse);
       // A retake never lifts it (0003 part 4.1: "ever had" does not expire).
       final retaken = again.copyWith(
         eatingScreen: again.eatingScreen!.retake(
@@ -264,8 +242,8 @@ void main() {
           restrictsForOtherReasons: false,
         ),
       );
-      expect(SafetyGates.of(retaken, today, bingeScreen: BingeScreen.negative).numbersAllowed, isFalse);
-      expect(SafetyGates.of(retaken, today, bingeScreen: BingeScreen.negative).suggestGp, isTrue);
+      expect(SafetyGates.of(retaken, today).numbersAllowed, isFalse);
+      expect(SafetyGates.of(retaken, today).suggestGp, isTrue);
       // With no screen yet, the answer is created; the other answers keep theirs.
       final noScreen = Profile(
         birthDate: DateTime.utc(1990),
@@ -276,8 +254,8 @@ void main() {
       );
       final created = withdraw(noScreen, BingeEatingRemoval.keepAsEatingAnswer);
       expect(created.eatingScreen!.history, EatingDisorderHistory.yes);
-      expect(SafetyGates.of(created, today, bingeScreen: BingeScreen.negative).numbersAllowed, isFalse);
-      expect(SafetyGates.of(created, today, bingeScreen: BingeScreen.negative).weightLossAllowed, isFalse);
+      expect(SafetyGates.of(created, today).numbersAllowed, isFalse);
+      expect(SafetyGates.of(created, today).weightLossAllowed, isFalse);
       final arfid = withdraw(bed(eating: screen(arfid: true)), BingeEatingRemoval.keepAsEatingAnswer);
       expect(arfid.eatingScreen!.restrictsForOtherReasons, isTrue);
     });
@@ -287,22 +265,22 @@ void main() {
       expect(letGo.conditions, isEmpty);
       // The earlier "no" answers no longer fit: cleared (0003 part 4.1, declined screen).
       expect(letGo.eatingScreen, isNull);
-      var gates = SafetyGates.of(letGo, today, bingeScreen: BingeScreen.negative);
+      var gates = SafetyGates.of(letGo, today);
       expect(gates.numbersLocks, {NumbersLock.notScreened});
       expect(gates.deficitBlocks, {DeficitBlock.notScreened});
       expect(gates.suggestGp, isFalse);
       // Further saves while consent is off change nothing.
       final resaved = letGo.copyWith(goals: {Goal.loseWeight}).withoutConditionsAndMedicines();
-      gates = SafetyGates.of(resaved, today, bingeScreen: BingeScreen.negative);
+      gates = SafetyGates.of(resaved, today);
       expect(gates.numbersAllowed, isFalse);
       expect(gates.weightLossAllowed, isFalse);
       // The way out 0003 part 4.1 allows: answer the eating questions again.
       final answered = resaved.copyWith(eatingScreen: screen());
-      expect(SafetyGates.of(answered, today, bingeScreen: BingeScreen.negative).numbersAllowed, isTrue);
+      expect(SafetyGates.of(answered, today).numbersAllowed, isTrue);
       // "Rather not say" still protects, so it is kept.
       final rns = withdraw(bed(eating: screen(history: EatingDisorderHistory.ratherNotSay)), BingeEatingRemoval.letGo);
       expect(rns.eatingScreen!.history, EatingDisorderHistory.ratherNotSay);
-      gates = SafetyGates.of(rns, today, bingeScreen: BingeScreen.negative);
+      gates = SafetyGates.of(rns, today);
       expect(gates.numbersAllowed, isFalse);
       expect(gates.weightLossAllowed, isFalse);
       expect(gates.suggestGp, isFalse);
@@ -348,21 +326,17 @@ void main() {
       expect(unticked.conditions, isEmpty);
       final withdrawn = unticked.copyWith(consent: const Consent()).withoutConditionsAndMedicines();
       expect(withdrawn.copyWith(consent: const Consent()).asksAboutEatingProtections(unticked), isFalse);
-      final gates = SafetyGates.of(withdrawn, today, bingeScreen: BingeScreen.negative);
+      final gates = SafetyGates.of(withdrawn, today);
       expect(gates.numbersAllowed, isFalse);
       expect(gates.weightLossAllowed, isFalse);
       expect(gates.suggestGp, isTrue);
       // During setup an untick leaves the raw answers, as for a retake.
       final inSetup = bed().copyWith(conditions: const {});
-      expect(SafetyGates.of(inSetup, today, bingeScreen: BingeScreen.negative).numbersAllowed, isTrue);
+      expect(SafetyGates.of(inSetup, today).numbersAllowed, isTrue);
     });
 
     test('only stops once it is no longer reported (the raw answers, as during setup)', () {
-      final gates = SafetyGates.of(
-        bed().copyWith(conditions: {Condition.adhd}),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
+      final gates = SafetyGates.of(bed().copyWith(conditions: {Condition.adhd}), today);
       expect(gates.numbersAllowed, isTrue);
       expect(gates.weightLossAllowed, isTrue);
       expect(gates.suggestGp, isFalse);
@@ -370,11 +344,7 @@ void main() {
 
     test('other reported conditions do not lock anything', () {
       for (final condition in Condition.values.where((c) => c != Condition.bingeEating)) {
-        final gates = SafetyGates.of(
-          adult().copyWith(conditions: {condition}),
-          today,
-          bingeScreen: BingeScreen.negative,
-        );
+        final gates = SafetyGates.of(adult().copyWith(conditions: {condition}), today);
         expect(gates.numbersAllowed, isTrue, reason: condition.name);
         expect(gates.weightLossAllowed, isTrue, reason: condition.name);
       }
@@ -382,79 +352,175 @@ void main() {
   });
 
   // 0003 part 4.1: "the binge-eating screen for weight goals [is] always
-  // asked". It is not built yet, so no build offers a weight-loss goal
-  // (audit prepass BC-1, 2026-12-17, tightening only).
-  group('the binge-eating screen for weight goals (0003 part 4.1; prepass BC-1)', () {
-    test('a negative SCOFF and "no" history still give no weight loss while the screen is missing', () {
-      for (final binge in [BingeScreen.notAvailable, BingeScreen.declined]) {
-        final gates = SafetyGates.of(adult(), today, bingeScreen: binge);
-        expect(gates.weightLossAllowed, isFalse, reason: '$binge');
-        expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing}, reason: '$binge');
-        expect(gates.allowedGoals({Goal.loseWeight, Goal.strength}), {Goal.strength}, reason: '$binge');
-        // It gates deficits only: numbers, reminders and the GP note are unchanged.
-        expect(gates.numbersAllowed, isTrue, reason: '$binge');
-        expect(gates.maxReminders, 3, reason: '$binge');
-        expect(gates.suggestGp, isFalse, reason: '$binge');
+  // asked". SafetyGates.of reads the stored answer, EatingScreen.binge, as
+  // the one source (SG-21, 2026-12-17), by phase 6b's gate-rule table
+  // (research/behaviour/conditions/binge-screen.md, "Reconciled decision").
+  group('the binge-eating screen for weight goals (0003 part 4.1; SG-21 gate-rule table)', () {
+    test('positive: eating-answer locks, the GP note and the reminders cap', () {
+      final gates = SafetyGates.of(adult(eating: screen(binge: BingeScreen.positive)), today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+      expect(screen(binge: BingeScreen.positive).keepsAllEatingProtections, isTrue);
+    });
+
+    test('declined: the same protections without the GP note', () {
+      final gates = SafetyGates.of(adult(eating: screen(binge: BingeScreen.declined)), today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isFalse);
+      expect(gates.maxReminders, 1);
+      expect(screen(binge: BingeScreen.declined).keepsAllEatingProtections, isFalse);
+    });
+
+    test('not answered ("Not now"): not screened, so numbers and weight loss stay off, even with a negative SCOFF', () {
+      final stored = adult(eating: screen(binge: BingeScreen.notAvailable))
+          .copyWith(goals: {Goal.loseWeight, Goal.everydayHealth});
+      final gates = SafetyGates.of(stored, today);
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.notScreened});
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.allowedGoals(stored.goals), {Goal.everydayHealth});
+      // Not an eating answer: no GP note, no reminders cap (0003 4.1 asks no reason).
+      expect(gates.suggestGp, isFalse);
+      expect(gates.maxReminders, 3);
+    });
+
+    test('no eating screen at all: not screened', () {
+      final gates = SafetyGates.of(unscreened(), today);
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.notScreened});
+      expect(gates.weightLossAllowed, isFalse);
+    });
+
+    test('a profile saved before the binge questions existed reads as not answered', () {
+      final json = adult().copyWith(goals: {Goal.loseWeight}).toJson();
+      final screenJson = Map<String, Object?>.of(json['eatingScreen']! as Map<String, Object?>)..remove('binge');
+      final old = Profile.fromJson({...json, 'eatingScreen': screenJson});
+      expect(old.eatingScreen!.binge, BingeScreen.notAvailable);
+      final gates = SafetyGates.of(old, today);
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.notScreened});
+      expect(gates.allowedGoals(old.goals), isEmpty);
+      // An unknown stored name reads the same way.
+      final unknown = Profile.fromJson({
+        ...json,
+        'eatingScreen': {...screenJson, 'binge': 'somethingNew'},
+      });
+      expect(SafetyGates.of(unknown, today).weightLossAllowed, isFalse);
+    });
+
+    test('negative clears this gate only: every other block and lock still holds', () {
+      expect(SafetyGates.of(adult(), today).weightLossAllowed, isTrue);
+      expect(SafetyGates.of(adult(), today).numbersAllowed, isTrue);
+      expect(SafetyGates.of(adult(eating: screen(positive: true)), today).deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(SafetyGates.of(adult(eating: screen(history: EatingDisorderHistory.ratherNotSay)), today).deficitBlocks, {
+        DeficitBlock.eatingAnswers,
+      });
+      expect(SafetyGates.of(adult(birthDate: DateTime.utc(2009, 1, 1)), today).deficitBlocks, {DeficitBlock.age});
+      expect(SafetyGates.of(adult(weight: 55), today).deficitBlocks, {DeficitBlock.lowBodyWeight});
+      expect(SafetyGates.of(adult().copyWith(conditions: {Condition.bingeEating}), today).deficitBlocks, {
+        DeficitBlock.eatingAnswers,
+      });
+      final under18Unanswered = SafetyGates.of(
+        adult(
+          birthDate: DateTime.utc(2009, 1, 1),
+          eating: screen(binge: BingeScreen.notAvailable),
+        ),
+        today,
+      );
+      expect(under18Unanswered.deficitBlocks, {DeficitBlock.age, DeficitBlock.notScreened});
+    });
+
+    test('no stored binge value and no other answer ever lets a weight-loss goal through unless it is negative', () {
+      for (final binge in BingeScreen.values) {
+        for (final eating in [null, screen(binge: binge)]) {
+          final gates = SafetyGates.of(eating == null ? unscreened() : adult(eating: eating), today);
+          expect(gates.weightLossAllowed, eating != null && binge == BingeScreen.negative, reason: '$binge $eating');
+        }
       }
     });
 
-    test('every build today: the default is "not available", so a stored weight-loss goal is withheld', () {
-      final stored = adult().copyWith(goals: {Goal.loseWeight, Goal.everydayHealth});
-      final gates = SafetyGates.of(stored, today);
-      expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
-      expect(gates.weightLossAllowed, isFalse);
-      expect(gates.allowedGoals(stored.goals), {Goal.everydayHealth});
+    test('a retake never relaxes: a later negative keeps a positive or declined answer, "Not now" keeps any', () {
+      for (final old in [BingeScreen.positive, BingeScreen.declined]) {
+        final again = screen(binge: old).retake(
+          on: today,
+          positive: false,
+          history: EatingDisorderHistory.no,
+          restrictsForOtherReasons: false,
+          binge: BingeScreen.negative,
+        );
+        expect(again.binge, old);
+        expect(SafetyGates.of(adult(eating: again), today).weightLossAllowed, isFalse, reason: '$old');
+      }
+      final kept = screen(binge: BingeScreen.negative)
+          .retake(on: today, positive: false, history: EatingDisorderHistory.no, restrictsForOtherReasons: false);
+      expect(kept.binge, BingeScreen.negative);
+      // An existing user who never answered them answers them on a retake (Me, Your answers).
+      final answered = screen(binge: BingeScreen.notAvailable).retake(
+        on: today,
+        positive: false,
+        history: EatingDisorderHistory.no,
+        restrictsForOtherReasons: false,
+        binge: BingeScreen.negative,
+      );
+      expect(answered.binge, BingeScreen.negative);
+      expect(SafetyGates.of(adult(eating: answered), today).weightLossAllowed, isTrue);
+    });
+  });
+
+  // The date fix (phase 10's finding, 2026-12-17): "today" may be a
+  // calendar date (UTC midnight, dates.dart) or a local instant. Both are
+  // read as the same day whatever the time zone the tests run in.
+  group('SafetyGates.of reads today as a calendar date or a local instant', () {
+    final birth = DateTime.utc(2008, 12, 17);
+    test('a UTC-midnight date is used as it is: the 18th birthday counts on the day', () {
+      expect(SafetyGates.of(adult(birthDate: birth), DateTime.utc(2026, 12, 17)).age, 18);
+      expect(SafetyGates.of(adult(birthDate: birth), DateTime.utc(2026, 12, 16)).age, 17);
     });
 
-    test('a positive screen blocks weight loss as an eating answer', () {
-      final gates = SafetyGates.of(adult(), today, bingeScreen: BingeScreen.positive);
-      expect(gates.weightLossAllowed, isFalse);
-      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+    test('a local instant reads its local date', () {
+      expect(SafetyGates.of(adult(birthDate: birth), DateTime(2026, 12, 17)).age, 18);
+      expect(SafetyGates.of(adult(birthDate: birth), DateTime(2026, 12, 17, 23, 59)).age, 18);
+      expect(SafetyGates.of(adult(birthDate: birth), DateTime(2026, 12, 16, 23, 59)).age, 17);
     });
 
-    test('only a negative screen lifts its block; the other blocks still hold', () {
-      expect(SafetyGates.of(adult(), today, bingeScreen: BingeScreen.negative).weightLossAllowed, isTrue);
-      final positiveScoff = SafetyGates.of(
-        adult(eating: screen(positive: true)),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
-      expect(positiveScoff.deficitBlocks, {DeficitBlock.eatingAnswers});
-      final notScreened = SafetyGates.of(
-        Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80),
-        today,
-        bingeScreen: BingeScreen.negative,
-      );
-      expect(notScreened.deficitBlocks, {DeficitBlock.notScreened});
-      final both = SafetyGates.of(adult(birthDate: DateTime.utc(2009, 1, 1)), today);
-      expect(both.deficitBlocks, {DeficitBlock.age, DeficitBlock.bingeScreenMissing});
+    test('keeping a reported binge-eating disorder as an answer dates it today, not the day before', () {
+      final bed = unscreened().copyWith(conditions: {Condition.bingeEating});
+      final kept = bed.resolvingBingeEatingRemoval(BingeEatingRemoval.keepAsEatingAnswer, DateTime.utc(2026, 12, 17));
+      expect(kept.eatingScreen!.takenOn, DateTime.utc(2026, 12, 17));
+      final local = bed.resolvingBingeEatingRemoval(BingeEatingRemoval.keepAsEatingAnswer, DateTime(2026, 12, 17, 8));
+      expect(local.eatingScreen!.takenOn, DateTime.utc(2026, 12, 17));
+    });
+
+    test('a UTC instant that is not midnight reads its local date', () {
+      final instant = DateTime.utc(2026, 12, 17, 12);
+      final local = instant.toLocal();
+      final expected = ageOn(birth, DateTime.utc(local.year, local.month, local.day));
+      expect(SafetyGates.of(adult(birthDate: birth), instant).age, expected);
     });
   });
 
   group('body and life stage (0003 parts 4.2 and 5)', () {
     test('BMI under 18.5 blocks weight loss, without locking numbers', () {
-      final gates = SafetyGates.of(adult(height: 180, weight: 59), today, bingeScreen: BingeScreen.negative);
+      final gates = SafetyGates.of(adult(height: 180, weight: 59), today);
       expect(bodyMassIndex(180, 59), lessThan(lowBmi));
       expect(gates.deficitBlocks, {DeficitBlock.lowBodyWeight});
       expect(gates.numbersAllowed, isTrue);
-      expect(
-        SafetyGates.of(adult(height: 180, weight: 60), today, bingeScreen: BingeScreen.negative).weightLossAllowed,
-        isTrue,
-      );
+      expect(SafetyGates.of(adult(height: 180, weight: 60), today).weightLossAllowed, isTrue);
     });
 
     test('no height or weight: weight loss cannot be checked, so it is off', () {
-      expect(SafetyGates.of(adult(weight: null), today, bingeScreen: BingeScreen.negative).deficitBlocks, {
-        DeficitBlock.noBodySize,
-      });
+      expect(SafetyGates.of(adult(weight: null), today).deficitBlocks, {DeficitBlock.noBodySize});
     });
 
     test('pregnancy and breastfeeding block weight loss; trying to conceive does not', () {
-      Set<DeficitBlock> blocks(Pregnancy p) => SafetyGates.of(
-        adult(sex: Sex.female).copyWith(pregnancy: p),
-        today,
-        bingeScreen: BingeScreen.negative,
-      ).deficitBlocks;
+      Set<DeficitBlock> blocks(Pregnancy p) =>
+          SafetyGates.of(adult(sex: Sex.female).copyWith(pregnancy: p), today).deficitBlocks;
       expect(blocks(Pregnancy.pregnant), {DeficitBlock.pregnancy});
       expect(blocks(Pregnancy.breastfeeding), {DeficitBlock.breastfeeding});
       expect(blocks(Pregnancy.tryingToConceive), isEmpty);

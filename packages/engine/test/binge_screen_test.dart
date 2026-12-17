@@ -218,15 +218,28 @@ void main() {
       );
     });
 
-    test('the weight-loss deficit block lifts only when the screen clears', () {
-      final profile = Profile(birthDate: DateTime.utc(1990, 5, 1), sex: Sex.male);
+    test('the gates read the stored value: only negative leaves no binge block (SG-21)', () {
       for (final s in BingeScreen.values) {
-        final gates = SafetyGates.of(profile, DateTime(2026, 12, 17), bingeScreen: s);
-        expect(
-          gates.deficitBlocks.contains(DeficitBlock.bingeScreenMissing),
-          s != BingeScreen.negative && s != BingeScreen.positive,
-          reason: '$s',
+        final profile = Profile(
+          birthDate: DateTime.utc(1990, 5, 1),
+          sex: Sex.male,
+          heightCm: 180,
+          weightKg: 80,
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 17),
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+            binge: s,
+          ),
         );
+        final gates = SafetyGates.of(profile, DateTime(2026, 12, 17));
+        expect(gates.deficitBlocks, switch (s) {
+          BingeScreen.negative => isEmpty,
+          BingeScreen.notAvailable => {DeficitBlock.notScreened},
+          BingeScreen.declined || BingeScreen.positive => {DeficitBlock.eatingAnswers},
+        }, reason: '$s');
+        expect(gates.suggestGp, s == BingeScreen.positive, reason: '$s');
       }
     });
   });

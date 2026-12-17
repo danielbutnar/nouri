@@ -2,11 +2,26 @@
 // (see addDays in plan.dart), so a date never shifts with time zones or
 // summer time. "Today" is always the device's local date.
 
-/// The calendar date of the local clock time [now], at UTC midnight.
+/// The calendar date of [now], at UTC midnight. A local clock time gives
+/// its local date. A UTC midnight is already a calendar date (the engine's
+/// convention above) and is returned as it is: converting it to local time
+/// would read the day before west of UTC (phase 10 found this in
+/// SafetyGates.of, 2026-12-17). Any other UTC time is an instant and gives
+/// its local date.
 DateTime calendarDate(DateTime now) {
+  if (isCalendarDate(now)) return now;
   final local = now.isUtc ? now.toLocal() : now;
   return DateTime.utc(local.year, local.month, local.day);
 }
+
+/// Whether [date] is a calendar date in the engine's form: UTC midnight.
+bool isCalendarDate(DateTime date) =>
+    date.isUtc &&
+    date.hour == 0 &&
+    date.minute == 0 &&
+    date.second == 0 &&
+    date.millisecond == 0 &&
+    date.microsecond == 0;
 
 /// [date] as `yyyy-mm-dd`, the form dates are stored in.
 String isoDate(DateTime date) =>

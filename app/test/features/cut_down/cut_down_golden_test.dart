@@ -56,12 +56,27 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Medicines known as none, and [record].
-MemoryUserDataRepository _store(CutDownRecord record) => storeWith((records) {
+/// Medicines known as none, and [record]. With [bingeAnswered] false the
+/// binge-eating questions are not answered ("Not now", or a profile saved
+/// before they existed): the gates read that as not screened (SG-21), and
+/// sweets, sweet drinks and fast food start swap-first, the state these
+/// goldens were drawn in.
+MemoryUserDataRepository _store(CutDownRecord record, {bool bingeAnswered = true}) => storeWith((records) {
+  final base = demoProfile().copyWith(consent: const Consent(conditionsAndMedicines: true), noMedicines: true);
+  final screen = base.eatingScreen!;
   unawaited(
     records.save(
       profileRecord,
-      demoProfile().copyWith(consent: const Consent(conditionsAndMedicines: true), noMedicines: true),
+      bingeAnswered
+          ? base
+          : base.copyWith(
+              eatingScreen: EatingScreen(
+                takenOn: screen.takenOn,
+                positive: screen.positive,
+                history: screen.history,
+                restrictsForOtherReasons: screen.restrictsForOtherReasons,
+              ),
+            ),
     ),
   );
   unawaited(records.save(cutDownRecord, record));
@@ -106,7 +121,7 @@ void main() {
   });
 
   testWidgets('picker, all goals, one running', (tester) async {
-    await _open(tester, Routes.cutDown, cutDown: _allKinds, store: _store(_sweets));
+    await _open(tester, Routes.cutDown, cutDown: _allKinds, store: _store(_sweets, bingeAnswered: false));
     await _golden('cut_down_picker_all');
   });
 
@@ -135,7 +150,12 @@ void main() {
   });
 
   testWidgets('setup: the sweet-drinks goal', (tester) async {
-    await _open(tester, Routes.cutDownKind(CutDownKind.sweetDrinks), cutDown: _allKinds);
+    await _open(
+      tester,
+      Routes.cutDownKind(CutDownKind.sweetDrinks),
+      cutDown: _allKinds,
+      store: _store(const CutDownRecord(), bingeAnswered: false),
+    );
     for (var i = 0; i < 4; i++) {
       await _tap(tester, find.text(nextLabel));
     }

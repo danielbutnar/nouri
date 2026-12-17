@@ -21,8 +21,9 @@
 // BingeScreen, lives in profile/binge_screen.dart (shared with phase 6b's
 // gate, one screen for both phases) and is re-exported here, so the cut-down
 // code reads it from kinds as before. Phase 8 uses it as a gate only: sweets,
-// sweet drinks and fast food need [BingeScreen.negative]; until the screen
-// is built the app passes [BingeScreen.notAvailable].
+// sweet drinks and fast food need [BingeScreen.negative], read from the
+// stored answer (EatingScreen.binge; SG-21, 2026-12-17), the value the
+// gates read too.
 export '../profile/binge_screen.dart';
 
 /// What a count is per: a day for drinks, sweet moments and cups, a week

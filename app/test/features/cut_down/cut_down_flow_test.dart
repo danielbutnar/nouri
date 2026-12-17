@@ -100,6 +100,25 @@ Profile knownMedicines([Profile? base]) =>
 
 final today = DateTime.utc(2026, 12, 16);
 
+/// The demo profile with the binge-eating questions not answered ("Not
+/// now", or saved before they existed): the gates read it as not screened
+/// (SG-21), so sweets, sweet drinks and fast food start swap-first.
+Profile bingeNotAnswered() {
+  final base = demoProfile();
+  final screen = base.eatingScreen!;
+  return base.copyWith(
+    eatingScreen: EatingScreen(
+      takenOn: screen.takenOn,
+      positive: screen.positive,
+      history: screen.history,
+      restrictsForOtherReasons: screen.restrictsForOtherReasons,
+    ),
+  );
+}
+
+/// A store whose profile has the binge-eating questions not answered.
+MemoryUserDataRepository bingeNotAnsweredStore({Habit? habit}) => storeFor(profile: bingeNotAnswered(), habit: habit);
+
 /// A caffeine goal started a few days ago: 4 filter coffees, down to 2
 /// cups, one step taken yesterday.
 CutDownRecord caffeineGoal({DateTime? stepOn, int week = 1}) => CutDownRecord(
@@ -238,10 +257,15 @@ void main() {
     });
 
     testWidgets('sweet drinks: a usual day, the first goal a quarter lower, a plan and a cue reminder', (tester) async {
-      final app = await open(tester, Routes.cutDownKind(CutDownKind.sweetDrinks), cutDown: allKinds);
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.sweetDrinks),
+        cutDown: allKinds,
+        store: bingeNotAnsweredStore(),
+      );
       await next(tester);
       await next(tester);
-      // The binge-eating screen does not exist: swaps first.
+      // The binge-eating questions are not answered: swaps first.
       expect(find.text(notesTitle), findsOneWidget);
       expect(find.text(formLine(CutDownForm.swapFirst, mgShown: true)!), findsOneWidget);
       await next(tester);
@@ -275,7 +299,12 @@ void main() {
     });
 
     testWidgets('sweets: the goal starts, the taste message shows once', (tester) async {
-      final app = await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.sweets),
+        cutDown: allKinds,
+        store: bingeNotAnsweredStore(),
+      );
       await next(tester);
       await next(tester);
       await next(tester); // notes
@@ -290,7 +319,12 @@ void main() {
     });
 
     testWidgets('fast food: the person names what counts; one fewer a week', (tester) async {
-      final app = await open(tester, Routes.cutDownKind(CutDownKind.fastFood), cutDown: allKinds);
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.fastFood),
+        cutDown: allKinds,
+        store: bingeNotAnsweredStore(),
+      );
       await tap(tester, find.text('delivery'));
       await next(tester);
       await next(tester);
@@ -302,7 +336,8 @@ void main() {
       await tap(tester, find.text('4–6'));
       await next(tester);
       expect(find.text(fastFoodTargetLine(4)), findsOneWidget);
-      // The eating-disorder gate is not negative (no binge-eating screen):
+      // The eating-disorder gate is not negative (binge-eating questions not
+      // answered):
       // the evidence note leaves out its weight sentence.
       expect(find.textContaining('weight gain'), findsNothing);
       await next(tester);
@@ -334,7 +369,7 @@ void main() {
         tester,
         Routes.cutDownKind(CutDownKind.sweets),
         cutDown: allKinds,
-        store: storeFor(
+        store: bingeNotAnsweredStore(
           habit: Habit(cue: 'get home', action: 'drink a glass of water', startedOn: today),
         ),
       );
@@ -393,10 +428,10 @@ void main() {
     });
 
     testWidgets('loss-of-control words get the GP line, never a label', (tester) async {
-      await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+      await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds, store: bingeNotAnsweredStore());
       await tester.enterText(find.byType(EditableText), "I can't stop once I start");
       await next(tester);
-      // Sweets start swap-first (no binge-eating screen yet), so the line
+      // Sweets start swap-first (binge-eating questions not answered), so the line
       // says so; never for caffeine, which is not about eating.
       expect(find.text('$lostControlLine ${formLine(CutDownForm.swapFirst, mgShown: false)}'), findsOneWidget);
     });
@@ -458,8 +493,13 @@ void main() {
     testWidgets('no food-distance idea where distance is ruled out: swap-first and add-and-swap sweets', (
       tester,
     ) async {
-      // Adult: no binge-eating screen yet, so swap-first (noDistance).
-      final adult = await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+      // Adult with the binge-eating questions not answered: swap-first (noDistance).
+      final adult = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.sweets),
+        cutDown: allKinds,
+        store: bingeNotAnsweredStore(),
+      );
       expect(adult.read(cutDownAccessProvider(CutDownKind.sweets)).has(CutDownFlag.noDistance), isTrue);
       await toEnvironment(tester);
       expect(find.text(sweetsDistanceIdea), findsNothing);

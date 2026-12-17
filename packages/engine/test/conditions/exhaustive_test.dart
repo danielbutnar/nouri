@@ -39,6 +39,7 @@ Profile person({Set<Condition> conditions = const {}, bool consent = true, bool 
     positive: edGate,
     history: EatingDisorderHistory.no,
     restrictsForOtherReasons: false,
+    binge: BingeScreen.negative,
   ),
 );
 
@@ -305,6 +306,7 @@ class Row {
             positive: this['edScreen'] == 1,
             history: EatingDisorderHistory.no,
             restrictsForOtherReasons: false,
+            binge: BingeScreen.negative,
           ),
   );
 
