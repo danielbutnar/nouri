@@ -20,8 +20,10 @@ class LearnedScreen extends ConsumerWidget {
     final bowl = bowlName(log.portion).toLowerCase();
     final sides = log.sideNames;
 
+    // The lunch was saved on the Portion screen; this only leaves
+    // (audit pre-pass FSD-2).
     void finish() {
-      ref.read(photoLogProvider.notifier).confirm();
+      ref.read(photoLogProvider.notifier).announcePending();
       context.go(Routes.today);
     }
 

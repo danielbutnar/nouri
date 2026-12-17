@@ -321,6 +321,6 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 9 Learn: profile-based education with study summaries and links (research first) | claude/phase-9-learn | session_01Ug2BDieYwrEBSC9eVU6H8C | **research and content done 2026-12-17** (research/learn/, 28 topics in packages/engine/lib/src/learn/, 0016 Proposed; report docs/phases/phase-9-learn.md); app screens wait for the regroup |
 | 3b Classic Romanian staples (11 dishes, 0008 exception) | claude/phase-3b-staples | session_01Ug2BDhmNgD5cQCjPbTothG | **started 2026-12-17, split from phase 3 round 2** |
 | 6b Condition approaches wave 2 (0015) | claude/phase-6b-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **started 2026-12-17, flagged off** |
-| Audit pre-pass over merged work | claude/audit-prepass | session_01Ug2BDfg7d51uoF1bU2EwSE | **started 2026-12-17; findings only, fixes go to the owning phase** |
+| Audit pre-pass over merged work | claude/audit-prepass | session_01Ug2BDfg7d51uoF1bU2EwSE | **done 2026-12-17: 49 verified findings (11 must) in docs/audit/prepass.md, routed to the owning phases; checklist in docs/audit/checklist.md** |
 
 **Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line and every `Claude-Session:` line (Daniel, 2026-12-16: the session link stays until then for coordination), then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor.

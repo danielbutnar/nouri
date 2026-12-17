@@ -89,13 +89,15 @@ class PortionScreen extends ConsumerWidget {
               child: NouriButton(
                 label: 'Confirm: ${bowlName(log.portion).toLowerCase()}',
                 expand: true,
-                // The Learned screen is for the first bowl only (audit P1).
+                // The meal is saved here, before the Learned screen says
+                // "Saved" (audit pre-pass FSD-2). The Learned screen is for
+                // the first bowl only (audit P1).
                 onPressed: () {
+                  ref.read(photoLogProvider.notifier).confirm(announce: log.knownBowl);
                   if (!log.knownBowl) {
                     context.push(Routes.learned);
                     return;
                   }
-                  ref.read(photoLogProvider.notifier).confirm();
                   context.go(Routes.today);
                 },
               ),

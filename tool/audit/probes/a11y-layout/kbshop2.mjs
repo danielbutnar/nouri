@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { serve, baseUrl } from '../../../web_serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const storage = JSON.parse(await readFile('family-storage.json', 'utf8'));
+const server = await serve({ dir: process.argv[2], base: '/' });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await ctx.addInitScript((s) => { if (!localStorage.getItem('nouri.profile')) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, storage);
+const page = await ctx.newPage();
+await page.goto(`${baseUrl(server)}/#${process.argv[3]}`, { waitUntil: 'networkidle' }); await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('flutter-view'); await page.waitForTimeout(2500);
+await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click()); await page.waitForTimeout(800);
+console.log(await page.evaluate((n) => {
+  const tree = (e, d) => { const r = e.getBoundingClientRect(); const own = [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').trim();
+    let s = `${'  '.repeat(d)}${e.id} role=${e.getAttribute('role')} tab=${e.getAttribute('tabindex')} label="${(e.getAttribute('aria-label')||own).slice(0,40)}" ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}\n`;
+    for (const c of e.querySelectorAll(':scope > flt-semantics-container > flt-semantics, :scope > flt-semantics')) s += tree(c, d + 1); return s; };
+  const e = document.getElementById(n); return e ? tree(e, 0) : 'none';
+}, process.argv[4]));
+await browser.close(); server.close();
