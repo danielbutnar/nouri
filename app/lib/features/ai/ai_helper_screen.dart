@@ -33,13 +33,14 @@ abstract final class AiHelperCopy {
       'checks flag can be kept for up to 2 years.';
   static const health =
       'What you type can be health information (how you feel, what you eat). That is why this has its own '
-      'switch, off until you turn it on, and you can turn it off at any time. Turning it off also removes the '
-      'helper\'s answers from today\'s chat on this phone. Nouri checks every message for signs you need help '
+      'switch, off until you turn it on, and you can turn it off at any time. Turning it off also removes what '
+      'the helper read from today\'s chat on this phone. Nouri checks every message for signs you need help '
       'on your phone first, before anything is sent, with or without the helper.';
   static const accuracy =
       'The helper is an AI, not a person, and it can misunderstand. Check what it proposes before you confirm.';
   static const without =
-      'With the helper off, Nouri reads messages on your phone with a simpler reader and answers with fixed words.';
+      'With the helper off, Nouri reads messages on your phone with a simpler reader. Either way, Nouri answers '
+      'with its own fixed words, never the AI\'s.';
   static const adultsOnly =
       'The AI helper is for adults (18 and over), so it is not offered here. The chat still works on your phone.';
   static const ageUnknown = 'The AI helper is for adults. Add your date of birth in your answers to see it.';

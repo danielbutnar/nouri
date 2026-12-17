@@ -9,10 +9,16 @@
 //    phone's own reader). The helper's symptom list is checked by the same
 //    rules again: it can raise the level, never lower it.
 // 3. Propose, then confirm (0011 point 6): nothing is logged before "Add".
-// 4. After "Add", a short reply worded by the helper from the engine's
-//    facts alone (never the message again), shown only if it passes the
-//    output filter; otherwise the fixed template. When no food is found,
-//    only the fixed words answer: the helper is never asked to word them.
+// 4. After "Add", a short reply from the engine's own fixed sentences
+//    (templateReply), in the message's language. Since round 3 every reply
+//    is template-only: the helper only reads, it never words a reply, and
+//    the app no longer calls the Worker's /v1/reply (finding C). When no
+//    food is found, only the fixed words answer too.
+//
+// Supplements and medicines are never logged as food (finding E): the chat
+// says plainly that Nouri does not log them. A typed eating-disorder signal
+// opens the 4.4 kind check-in: numbers hide and the eating questions are
+// offered again (finding F; eating_check_in_state.dart).
 //
 // The day's chat is kept on this phone, like Today's log.
 import 'package:engine/engine.dart';
@@ -21,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
+import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/safety_state.dart';
 import '../onboarding/profile_state.dart';
 import '../today_log/log_demo.dart';
@@ -33,30 +40,63 @@ enum TurnKind { you, nouri, proposal, followUp, notice }
 
 enum ProposalStatus { open, added, dismissed }
 
-/// One food Nouri understood, waiting for "Add".
+/// One food Nouri understood, waiting for "Add". It keeps the food's
+/// English and Romanian names, so the card and the reply name it in the
+/// message's language (round 3, finding G).
 @immutable
 class ProposedItem {
-  const ProposedItem({required this.name, required this.picture, this.foodId, this.count = 0, this.size = ''});
+  const ProposedItem({
+    required this.nameEn,
+    required this.nameRo,
+    required this.picture,
+    this.foodId,
+    this.count = 0,
+    this.size = '',
+  });
 
-  final String name;
+  final String nameEn;
+  final String nameRo;
   final String picture;
   final String? foodId;
 
   /// The count the person said (0 = none said).
   final int count;
 
-  /// The size in words, from the engine's hint ("small", "large", "").
+  /// The size from the engine's hint ("small", "large", "").
   final String size;
 
-  String get label => [if (count > 1) '$count ×', nameAndSize].join(' ');
+  /// The engine's form of this item, for the reply's facts.
+  LoggedName get logged => LoggedName(
+    en: nameEn,
+    ro: nameRo,
+    count: count,
+    hint: switch (size) {
+      'small' => PortionHint.small,
+      'large' => PortionHint.large,
+      _ => PortionHint.unknown,
+    },
+  );
 
-  /// The name and size without the count ("Pâine albă (small)").
-  String get nameAndSize => [name, if (size.isNotEmpty) '($size)'].join(' ');
+  /// The name in [lang], without size or count.
+  String name(String lang) => lang == 'ro' ? nameRo : nameEn;
 
-  Json toJson() => {'name': name, 'picture': picture, 'foodId': ?foodId, 'count': count, 'size': size};
+  /// The count, name and size in [lang] ("2 × Eggs (small)", "2 × Ouă
+  /// (porție mică)").
+  String label(String lang) => [if (count > 1) '$count ×', logged.name(lang)].join(' ');
 
+  Json toJson() => {
+    'nameEn': nameEn,
+    'nameRo': nameRo,
+    'picture': picture,
+    'foodId': ?foodId,
+    'count': count,
+    'size': size,
+  };
+
+  /// Older chats kept one name only ("name", Romanian): it stands for both.
   static ProposedItem fromJson(Json j) => ProposedItem(
-    name: j['name'] as String,
+    nameEn: j['nameEn'] as String? ?? j['name'] as String,
+    nameRo: j['nameRo'] as String? ?? j['name'] as String,
     picture: j['picture'] as String,
     foodId: j['foodId'] as String?,
     count: j['count'] as int,
@@ -82,8 +122,9 @@ class ChatTurn {
   final TurnKind kind;
   final String text;
 
-  /// Worded by the AI helper (and passed the filter), or for a proposal,
-  /// read by the helper. Shown with the AI mark (Anthropic's disclosure rule).
+  /// For a proposal, read by the helper. Shown with the AI mark (Anthropic's
+  /// disclosure rule). A reply is never the helper's since round 3; older
+  /// chats may still hold one, still marked.
   final bool fromHelper;
 
   /// For a notice: the red-flag level (1 or 2), or 0 for a check-in.
@@ -178,6 +219,13 @@ abstract final class TypedChatCopy {
       : 'Thank you for telling me. Eating enough matters more than any number. If you like, a GP can help you find a plan that feels good.';
   static String followUpNo(String lang) =>
       lang == 'ro' ? 'Bine. Sunt aici dacă se schimbă ceva.' : "OK. I'm here if anything changes.";
+
+  /// A supplement or a medicine in the message (round 3, finding E).
+  static String notFood(String lang) => lang == 'ro'
+      ? 'Nouri nu notează medicamente sau suplimente în chat, așa că le-am lăsat deoparte. '
+            'Medicul sau farmacistul te poate ajuta cu întrebări despre ele.'
+      : "Nouri doesn't log medicines or supplements in the chat, so I left them out. "
+            'Your doctor or pharmacist can help with questions about them.';
 }
 
 final typedChatProvider = NotifierProvider<TypedChatController, TypedChat>(TypedChatController.new);
@@ -250,7 +298,10 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     // midnight or "Delete all my data" during the call rebuilds this chat,
     // and a raised flag must still reach the safety state (review finding
     // 19).
-    final safety = ref.read(safetyProvider.notifier);
+    // The container, not the safety notifier: "Delete all my data" during
+    // the call rebuilds the safety state, and a notifier taken now would be
+    // stale by then (round 3, finding I).
+    final container = ref.container;
     final client = ref.read(aiClientProvider);
     final generation = _generation;
     state = state.copyWith(busy: true);
@@ -263,7 +314,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
       json = null;
     }
     if (_rebuiltSince(generation)) {
-      if (json != null) _applyDetached(safety, readFlagsLeniently(json).raise(flags, context: context), text, lang);
+      if (json != null) _applyDetached(container, readFlagsLeniently(json).raise(flags, context: context), text, lang);
       return;
     }
     state = state.copyWith(busy: false);
@@ -311,6 +362,11 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   /// and 14): the fixed words are all Nouri says.
   void _propose(MealReading reading, String text, String lang, {required bool readByHelper}) {
     final items = _proposedItems(reading, text, readByHelper: readByHelper);
+    // A supplement or a medicine is never a Today item (finding E): said
+    // plainly, from the reading's list or the person's own words.
+    final notFood = reading.notFood.isNotEmpty || supplementsAndMedicinesIn(text).isNotEmpty;
+    if (notFood) _add(ChatTurn(kind: TurnKind.nouri, text: TypedChatCopy.notFood(lang), lang: lang));
+    if (items.isEmpty && notFood) return;
     if (items.isEmpty) {
       _add(ChatTurn(kind: TurnKind.nouri, text: TypedChatCopy.noFood(lang), lang: lang));
       return;
@@ -330,10 +386,18 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     final folded = ' ${foldForSearch(text)} ';
     return [
       for (final item in reading.items)
-        if (item.food != null || (item.said.trim().isNotEmpty && (!readByHelper || _wrote(folded, item.said))))
+        if (!_notFood(item) &&
+            (item.food != null || (item.said.trim().isNotEmpty && (!readByHelper || _wrote(folded, item.said)))))
           _proposed(item),
     ];
   }
+
+  /// A supplement or a medicine, by the person's words or the food list's
+  /// names (finding E). The engine's readers already leave them out; this
+  /// is the app's own guard before anything reaches Today.
+  static bool _notFood(ReadItem item) =>
+      isSupplementOrMedicine(item.said) ||
+      (item.food != null && (isSupplementOrMedicine(item.food!.nameEn) || isSupplementOrMedicine(item.food!.nameRo)));
 
   /// Whether [said] (folded) is in the person's own [folded] text.
   /// It must also read as a food's name (review round 2): "sad" from "i
@@ -346,10 +410,14 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   /// A flag the helper raised after this chat was rebuilt (midnight, "Delete
   /// all my data"): the chat has no turn to show it in, but the emergency
   /// hold and the safety pause still apply (review finding 19).
-  static void _applyDetached(SafetyController safety, RedFlagResult flags, String text, String lang) {
-    final rule = flags.rule;
-    if (rule == null) return;
+  /// The safety state is read from [container] now, not before the call:
+  /// after "Delete all my data" it is a new one (round 3, finding I).
+  static void _applyDetached(ProviderContainer container, RedFlagResult flags, String text, String lang) {
     try {
+      if (eatingSignal(flags) case final signal?) container.read(eatingCheckInProvider.notifier).open(signal);
+      final rule = flags.rule;
+      if (rule == null) return;
+      final safety = container.read(safetyProvider.notifier);
       if (flags.level == RedFlagLevel.emergency) {
         safety.hold(stopForRule(rule, message: text, lang: lang));
       } else if (flags.level == RedFlagLevel.seeDoctorSoon && startsSafetyPause(rule)) {
@@ -366,6 +434,10 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   /// shown for this message (0003 part 2: the most urgent level is the only
   /// answer).
   bool _handleFlags(RedFlagResult flags, String text, String lang) {
+    // A typed eating-disorder signal opens the 4.4 kind check-in whatever
+    // else the message raised: numbers hide at once (finding F). It only
+    // tightens, so it also runs with an emergency.
+    if (eatingSignal(flags) case final signal?) ref.read(eatingCheckInProvider.notifier).open(signal);
     if (flags.level == RedFlagLevel.emergency) {
       _emergency(flags.rule!, text, lang);
       return true;
@@ -407,6 +479,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
         lang: lang,
       ),
     );
+    if (rule.id == eatingDisorderRule) ref.read(eatingCheckInProvider.notifier).open(rule.id);
     if (level >= RedFlagLevel.seeDoctorSoon.value && startsSafetyPause(rule.id)) {
       ref.read(safetyProvider.notifier).startPause(rule.id, message: text, lang: lang);
     }
@@ -482,78 +555,33 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     _add(ChatTurn(kind: TurnKind.nouri, text: TypedChatCopy.dismissed(turn.lang), lang: turn.lang));
   }
 
-  /// "Add": the proposal goes on Today, then a short reply.
-  Future<void> confirm(int index) async {
+  /// "Add": the proposal goes on Today, then a short reply from the
+  /// engine's own sentences, in the message's language (template-only,
+  /// round 3, findings C and G). Today keeps the Romanian names: dish names
+  /// stay Romanian there.
+  void confirm(int index) {
     final turn = state.turns[index];
     if (turn.status != ProposalStatus.open || turn.items.isEmpty) return;
     final turns = [...state.turns]..[index] = turn.copyWith(status: ProposalStatus.added);
     state = state.copyWith(turns: turns);
     final time = _clockTime();
     ref.read(todayProvider.notifier).addItems([
-      for (final item in turn.items) LoggedItem(name: item.label, picture: item.picture, time: time),
+      for (final item in turn.items) LoggedItem(name: item.label('ro'), picture: item.picture, time: time),
     ]);
-    await _reply(turn.lang, [
-      factLogged([for (final i in turn.items) i.nameAndSize], counts: [for (final i in turn.items) i.count]),
-    ]);
-  }
-
-  /// Adds Nouri's reply: worded by the helper when it is on and the words
-  /// pass the output filter, else the fixed template for [facts]. The helper
-  /// gets only the facts, never the person's message again (review finding
-  /// 14).
-  Future<void> _reply(String lang, List<Fact> facts) async {
-    final hideNumbers = !ref.read(numbersShownProvider);
-    final template = fallbackFor(facts, hideNumbers: hideNumbers, lang: lang);
-    // In hide-numbers mode the model gets the words-only form, so it never
-    // sees the numbers (facts.dart, Fact.toJson).
-    final aiFacts = [
-      for (final f in facts)
-        if ((hideNumbers ? f.words(lang) : f.text(lang)) case final text?) (code: f.code, text: text),
+    final facts = [
+      factLoggedItems([for (final i in turn.items) i.logged]),
     ];
-    if (ref.read(aiActiveProvider) && aiFacts.isNotEmpty) {
-      final client = ref.read(aiClientProvider);
-      final stats = ref.read(filterStatsProvider.notifier);
-      final generation = _generation;
-      state = state.copyWith(busy: true);
-      String? reply;
-      try {
-        reply = await client.reply(aiFacts.map((f) => f.text).join('\n'), lang: lang, facts: aiFacts);
-      } on Object {
-        // AiUnavailable or anything else (review finding 10): the template.
-        reply = null;
-      }
-      // Rebuilt during the call (midnight, "Delete all my data"): the reply
-      // has nowhere to go (review finding 19).
-      if (_rebuiltSince(generation)) return;
-      state = state.copyWith(busy: false);
-      // Turned off during the call: the helper's words are not shown.
-      if (!ref.read(aiActiveProvider)) reply = null;
-      if (reply != null) {
-        final allowed = [for (final f in facts) ...f.numbers];
-        final check = filterReply(
-          reply,
-          allowed: allowed,
-          hideNumbers: hideNumbers,
-          facts: factText(facts, lang),
-          lang: lang,
-        );
-        // The filter's hit rate is what 0005 asks to track; nothing of the
-        // message is kept for it.
-        stats.count(passed: check.ok);
-        if (check.ok) {
-          _add(ChatTurn(kind: TurnKind.nouri, text: reply.trim(), fromHelper: true, lang: lang));
-          return;
-        }
-      }
-    }
-    _add(ChatTurn(kind: TurnKind.nouri, text: template, lang: lang));
+    final hideNumbers = !ref.read(numbersShownProvider);
+    final reply = templateReply(facts, lang: turn.lang, hideNumbers: hideNumbers);
+    _add(ChatTurn(kind: TurnKind.nouri, text: reply, lang: turn.lang));
   }
 
   ProposedItem _proposed(ReadItem item) {
     final food = item.food;
-    final name = food == null ? _capitalise(item.said.trim()) : food.nameRo;
+    final names = LoggedName.of(item);
     return ProposedItem(
-      name: name,
+      nameEn: names.en,
+      nameRo: names.ro,
       picture: _pictureFor(food?.id),
       foodId: food?.id,
       count: item.count,
@@ -567,8 +595,6 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
 
   String _clockTime() => clockTime(ref.read(clockProvider)());
 }
-
-String _capitalise(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 /// The illustration for a food, when one fits; else a neutral bowl.
 String _pictureFor(String? foodId) {
@@ -597,35 +623,3 @@ const _pictures = [
   ('omlet', 'omleta-legume'),
   ('salata-de-vinete', 'salata-vinete'),
 ];
-
-/// How often helper replies passed the output filter, on this phone only
-/// (0005: "The filter-hit rate is logged on the device, without message
-/// content").
-@immutable
-class FilterStats {
-  const FilterStats({this.passed = 0, this.failed = 0});
-
-  final int passed;
-  final int failed;
-}
-
-final filterStatsRecord = RecordType<FilterStats>(
-  key: 'aiFilterStats',
-  version: 1,
-  encode: (s) => {'passed': s.passed, 'failed': s.failed},
-  decode: (d) => FilterStats(passed: d['passed'] as int, failed: d['failed'] as int),
-);
-
-final filterStatsProvider = NotifierProvider<FilterStatsController, FilterStats>(FilterStatsController.new);
-
-class FilterStatsController extends Notifier<FilterStats> with PersistedNotifier<FilterStats> {
-  @override
-  RecordType<FilterStats> get record => filterStatsRecord;
-
-  @override
-  FilterStats build() => loadStored() ?? const FilterStats();
-
-  void count({required bool passed}) => state = passed
-      ? FilterStats(passed: state.passed + 1, failed: state.failed)
-      : FilterStats(passed: state.passed, failed: state.failed + 1);
-}
