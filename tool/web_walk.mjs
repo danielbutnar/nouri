@@ -126,7 +126,8 @@ const walk = [
   ['setup-goals', async (w) => {
     await w.tapAll('No', 7);
     await w.tap('Continue', { exact: true });
-  }, ['What do you want from Nouri?', 'Lose body fat'], { back: true }],
+  // No weight-loss goal until the binge-eating screen exists (0003 part 4.1; audit prepass BC-1).
+  }, ['What do you want from Nouri?', 'Weight-loss goals are off for now'], { back: true }],
   ['setup-numbers', async (w) => {
     await w.tap('Everyday health');
     await w.tap('Continue', { exact: true });
@@ -135,7 +136,8 @@ const walk = [
     await w.tap('Yes, show numbers');
     await w.tap('Continue', { exact: true });
   }, ['How active are you?'], { back: true }],
-  ['setup-reminders', (w) => w.tap('Skip', { exact: true }), ['How many reminders a day?'], { back: true }],
+  // How reminders really arrive in the browser (deliveryNote; audit prepass BC-4).
+  ['setup-reminders', (w) => w.tap('Skip', { exact: true }), ['How many reminders a day?', 'Reminders show inside Nouri'], { back: true }],
   ['setup-done', (w) => w.tap('Continue', { exact: true }), ["You're set, Daniel", 'Start using Nouri']],
 
   // Today and logging a meal by photo.

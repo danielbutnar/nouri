@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../reminders/reminders_screen.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -245,11 +246,11 @@ class RemindersStep extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: NouriSpace.x16),
-        const NouriNote(
-          text:
-              'Nouri cannot send reminders yet: that needs a small server that is not built. Your choice is kept '
-              'for when it is.',
-        ),
+        // How reminders really arrive on this device, as on the Reminders
+        // page (reminder_copy.dart deliveryNote; audit prepass BC-4). A
+        // true description of delivery, so no behaviour evidence is needed
+        // for it; the count above follows 0012 "Reminders".
+        const ReminderDeliveryNote(),
       ],
     );
   }

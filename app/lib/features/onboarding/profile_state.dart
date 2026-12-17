@@ -88,9 +88,20 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
 }
 
+/// The binge-eating screen for weight goals (0003 part 4.1;
+/// research/behaviour/binge-screen.md chose the BEDS-7, whose item text
+/// lives in the private store). It is not built yet, so every build reads
+/// [BingeScreen.notAvailable]: no weight-loss goal is offered and a stored
+/// one is withheld (audit prepass BC-1). Tests override it.
+final bingeScreenProvider = Provider<BingeScreen>((ref) => BingeScreen.notAvailable);
+
 /// The protections the answers switch on, as of today.
 final gatesProvider = Provider<SafetyGates>(
-  (ref) => SafetyGates.of(ref.watch(profileProvider), ref.watch(clockProvider)()),
+  (ref) => SafetyGates.of(
+    ref.watch(profileProvider),
+    ref.watch(clockProvider)(),
+    bingeScreen: ref.watch(bingeScreenProvider),
+  ),
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a

@@ -2,6 +2,7 @@
 // keys on age, pregnancy, body size or the eating questions is here, so the
 // app only reads the outcome. The gates never diagnose: they switch
 // protections on and say which kind of answer did it, never a score.
+import '../cut_down/kinds.dart' show BingeScreen;
 import '../dates.dart';
 import 'profile.dart';
 
@@ -47,6 +48,14 @@ enum DeficitBlock {
 
   /// Height or weight not given: the BMI check cannot be made.
   noBodySize,
+
+  /// The binge-eating screen for weight goals has not been answered
+  /// negative: it is not built yet ([BingeScreen.notAvailable]) or the
+  /// person declined it. 0003 part 4.1 says it is always asked for weight
+  /// goals, so no weight-loss goal until it is (audit prepass BC-1,
+  /// 2026-12-17, tightening only). A positive answer is
+  /// [DeficitBlock.eatingAnswers] instead.
+  bingeScreenMissing,
 }
 
 /// The people 0003 part 5 calls older adults.
@@ -86,7 +95,13 @@ class SafetyGates {
     required this.suggestGp,
   });
 
-  factory SafetyGates.of(Profile profile, DateTime today) {
+  ///
+  /// [bingeScreen] is the binge-eating screen for weight goals (0003 part
+  /// 4.1; research/behaviour/binge-screen.md chose the BEDS-7). It is not
+  /// built yet, so every build passes [BingeScreen.notAvailable] (the
+  /// default) and a weight-loss goal is never offered: only a negative
+  /// answer lifts [DeficitBlock.bingeScreenMissing].
+  factory SafetyGates.of(Profile profile, DateTime today, {BingeScreen bingeScreen = BingeScreen.notAvailable}) {
     final date = calendarDate(today);
     final age = profile.birthDate == null ? null : ageOn(profile.birthDate!, date);
     final group = switch (age) {
@@ -109,6 +124,15 @@ class SafetyGates {
     final reportedBingeEating = profile.conditions.contains(Condition.bingeEating);
     final eatingAnswers =
         reportedBingeEating || (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
+    // The binge-eating screen gates deficits only, for now (audit prepass
+    // BC-1). A positive answer blocks them as an eating answer; what else it
+    // switches on (numbers, the GP note, the binge-eating pathway of gaps
+    // S1) is decided when the screen is built, and can only add protection.
+    final bingeBlock = switch (bingeScreen) {
+      BingeScreen.negative => null,
+      BingeScreen.positive => DeficitBlock.eatingAnswers,
+      BingeScreen.notAvailable || BingeScreen.declined => DeficitBlock.bingeScreenMissing,
+    };
     final young = group == AgeGroup.minor || group == AgeGroup.under16;
     final height = profile.heightCm;
     final weight = profile.weightKg;
@@ -130,6 +154,7 @@ class SafetyGates {
           DeficitBlock.lowBodyWeight,
         if (eatingAnswers) DeficitBlock.eatingAnswers,
         if (screen == null) DeficitBlock.notScreened,
+        ?bingeBlock,
       },
       checkInOnFallingIntake: screen?.restrictsForOtherReasons ?? false,
       suggestGp:

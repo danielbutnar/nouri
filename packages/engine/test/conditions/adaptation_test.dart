@@ -96,7 +96,7 @@ Adaptation resolve(Set<Condition> conditions, Variant v, {Set<Condition>? enable
   final profile = person(conditions: reported ?? conditions, edGate: v.edGate);
   return Adaptation.resolve(
     profile: profile,
-    gates: SafetyGates.of(profile, today),
+    gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
     state: v.stateFor(conditions),
     enabled: enabled ?? conditions,
     today: today,
@@ -141,7 +141,7 @@ void main() {
         for (var mask = 0; mask < 32; mask++) {
           final conditions = subset(mask);
           final profile = person(conditions: conditions, edGate: v.edGate);
-          final gates = SafetyGates.of(profile, today);
+          final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
           final locks = {...gates.numbersLocks};
           final blocks = {...gates.deficitBlocks};
           final maxReminders = gates.maxReminders;
@@ -170,7 +170,7 @@ void main() {
           expect(gates.numbersLocks, locks, reason: reason);
           expect(gates.deficitBlocks, blocks, reason: reason);
           expect(gates.maxReminders, maxReminders, reason: reason);
-          final fresh = SafetyGates.of(profile, today);
+          final fresh = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
           expect(fresh.numbersLocks, gates.numbersLocks);
           expect(fresh.deficitBlocks, gates.deficitBlocks);
           if (!gates.numbersShown(true)) expect(a.numbersShown(true), isFalse, reason: reason);
@@ -245,7 +245,7 @@ void main() {
           final noConsent = person(conditions: everything, consent: false, edGate: v.edGate);
           final a = Adaptation.resolve(
             profile: noConsent,
-            gates: SafetyGates.of(noConsent, today),
+            gates: SafetyGates.of(noConsent, today, bingeScreen: BingeScreen.negative),
             state: v.stateFor(everything),
             enabled: everything,
             today: today,
@@ -374,7 +374,7 @@ void main() {
           );
       final a = Adaptation.resolve(
         profile: profile,
-        gates: SafetyGates.of(profile, today),
+        gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
         state: state,
         enabled: {Condition.quittingSmoking},
         today: today,
@@ -396,7 +396,7 @@ void main() {
       });
       final a = Adaptation.resolve(
         profile: profile,
-        gates: SafetyGates.of(profile, today),
+        gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
         state: state,
         enabled: {Condition.bingeEating, Condition.adhd},
         today: today,
@@ -422,7 +422,7 @@ void main() {
 
     test('with numbers locked off, no line promises ranges (verify round 4)', () {
       final profile = person(conditions: {Condition.adhd}, edGate: true);
-      final gates = SafetyGates.of(profile, today);
+      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
       expect(gates.numbersAllowed, isFalse);
       final a = Adaptation.resolve(
         profile: profile,
@@ -444,7 +444,7 @@ void main() {
   group('none', () {
     test('no approach: neutral, gates decide numbers and reminders', () {
       final profile = person();
-      final gates = SafetyGates.of(profile, today);
+      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
       final a = Adaptation.none(gates);
       expect(a.dimensions, Dimensions.neutral);
       expect(a.numbersShown(true), isTrue);
@@ -455,7 +455,7 @@ void main() {
 
     test('a minor keeps the age locks whatever the approach', () {
       final profile = person(conditions: {Condition.adhd}).copyWith(birthDate: DateTime.utc(2009, 6, 1));
-      final gates = SafetyGates.of(profile, today);
+      final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
       final a = Adaptation.resolve(
         profile: profile,
         gates: gates,
@@ -472,7 +472,7 @@ void main() {
   group('0003 rules settle changes first (0003 parts 5 and 7)', () {
     Adaptation resolveFor(Profile profile, ApproachState state) => Adaptation.resolve(
       profile: profile,
-      gates: SafetyGates.of(profile, today),
+      gates: SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative),
       state: state,
       enabled: five.toSet(),
       today: today,
@@ -488,7 +488,11 @@ void main() {
 
     test('zero alcohol: "drink less" never applies, alcohol stays out, whatever the goal or switches', () {
       for (final MapEntry(key: who, value: profile) in zeroAlcohol.entries) {
-        expect(zeroAlcoholFor(profile, SafetyGates.of(profile, today)), isNotNull, reason: who);
+        expect(
+          zeroAlcoholFor(profile, SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative)),
+          isNotNull,
+          reason: who,
+        );
         for (final goal in [AlcoholGoal.drinkLess, AlcoholGoal.notAtAll, null]) {
           for (final off in [
             const <String>{},
@@ -517,7 +521,7 @@ void main() {
     });
 
     test('an adult without those reasons keeps "drink less"', () {
-      expect(zeroAlcoholFor(alcohol, SafetyGates.of(alcohol, today)), isNull);
+      expect(zeroAlcoholFor(alcohol, SafetyGates.of(alcohol, today, bingeScreen: BingeScreen.negative)), isNull);
       final a = resolveFor(
         alcohol,
         ApproachState({
@@ -549,7 +553,7 @@ void main() {
         'BMI under 18.5': base.copyWith(weightKg: 55),
       };
       for (final MapEntry(key: who, value: profile) in blocked.entries) {
-        final gates = SafetyGates.of(profile, today);
+        final gates = SafetyGates.of(profile, today, bingeScreen: BingeScreen.negative);
         final a = resolveFor(profile, smoking);
         final ids = [for (final l in a.lines) l.changeId];
         expect(gates.weightLossAllowed, isFalse, reason: who);
@@ -560,7 +564,15 @@ void main() {
       }
       final a = resolveFor(base, smoking);
       expect([for (final l in a.lines) l.changeId], containsAll(['smoking.protect-the-quit', 'smoking.weight-trend']));
-      expect(settledBySafety(base, SafetyGates.of(base, today)), isEmpty);
+      expect(settledBySafety(base, SafetyGates.of(base, today, bingeScreen: BingeScreen.negative)), isEmpty);
+    });
+
+    test('with no binge-eating screen (every build today), quitting smoking claims no deficit (prepass BC-1)', () {
+      final base = person(conditions: {Condition.quittingSmoking});
+      final gates = SafetyGates.of(base, today);
+      expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
+      expect(settledBySafety(base, gates)['smoking.protect-the-quit'], SafetySettles.keptOff);
+      expect(Adaptation.none(gates).deficitByDefault, isFalse);
     });
 
     test('ADHD dose anchors apply only once a time is set', () {

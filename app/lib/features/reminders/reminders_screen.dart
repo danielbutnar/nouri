@@ -98,7 +98,7 @@ class _NextCard extends ConsumerWidget {
                 nextReminderNote(next, gated: schedule.context.gated),
                 style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
               ),
-            const _DeliveryNote(),
+            const ReminderDeliveryNote(),
           ],
         ),
       ),
@@ -106,12 +106,13 @@ class _NextCard extends ConsumerWidget {
   }
 }
 
-/// How reminders arrive on this device. When notifications are off for
+/// How reminders arrive on this device (here and on the setup Reminders
+/// step, audit prepass BC-4). When notifications are off for
 /// Nouri, it says so and offers the system settings (an offer: reminders
 /// still show on Today either way). Coming back from the settings is a
 /// resume, which reads the permission again and updates this note.
-class _DeliveryNote extends ConsumerWidget {
-  const _DeliveryNote();
+class ReminderDeliveryNote extends ConsumerWidget {
+  const ReminderDeliveryNote({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

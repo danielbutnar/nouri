@@ -981,7 +981,8 @@ const emergencyHoldTrigger = 'emergency-hold';
 
 /// What a goal of [kind] may be for this person (the engine's eligibility,
 /// fed from the profile, the gates and what this record holds). The binge-
-/// eating screen does not exist yet (`BingeScreen.notAvailable`).
+/// eating screen does not exist yet (bingeScreenProvider reads
+/// `BingeScreen.notAvailable`).
 ///
 /// Phase 4 and phase 6 feed it too: the stored part 2.1 safety pause
 /// (safetyPauseRecordProvider), which typed chat, the emergency screen and
@@ -1002,7 +1003,7 @@ final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, 
     profile: profile,
     gates: ref.watch(gatesProvider),
     kind: kind,
-    bingeScreen: BingeScreen.notAvailable,
+    bingeScreen: ref.watch(bingeScreenProvider),
     lostControlDates: record.lostControlDays,
     doctorKnows: doctorFirst.isNotEmpty && record.doctorKnowsFor.containsAll(doctorFirst),
     today: ref.watch(currentDateProvider),

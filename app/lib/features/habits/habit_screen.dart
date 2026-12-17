@@ -55,7 +55,9 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
     final habit = ref.watch(habitProvider);
-    final goals = [for (final g in profile.goals) goalLabels[g]!];
+    // A goal the gates switch off (a stored weight-loss goal under any 0003
+    // deficit block) is not named back, as on "Your answers".
+    final goals = [for (final g in ref.watch(gatesProvider).allowedGoals(profile.goals)) goalLabels[g]!];
     final whys = [for (final w in profile.whys) whyLabels[w]!];
     return NouriBackPage(
       eyebrow: 'One small step',
