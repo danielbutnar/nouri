@@ -76,8 +76,7 @@ class _SlowClient implements AiClient {
   Future<Map<String, Object?>> parse(String text, {required String localTime}) => parsed.future;
 
   @override
-  Future<String> reply(String text, {required String lang, required bool hideNumbers, required List<AiFact> facts}) =>
-      reply_.future;
+  Future<String> reply(String text, {required String lang, required List<AiFact> facts}) => reply_.future;
 }
 
 /// A helper that throws something other than [AiUnavailable].
@@ -86,12 +85,8 @@ class _OddClient implements AiClient {
   Future<Map<String, Object?>> parse(String text, {required String localTime}) async => throw StateError('odd');
 
   @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async => throw const FormatException('odd');
+  Future<String> reply(String text, {required String lang, required List<AiFact> facts}) async =>
+      throw const FormatException('odd');
 }
 
 List<ChatTurn> _turns(ProviderContainer c) => c.read(typedChatProvider).turns;
@@ -398,6 +393,29 @@ void main() {
       expect(_turns(c).last.fromHelper, isFalse);
       expect(_turns(c).last.text, startsWith('Am notat'));
       expect(c.read(typedChatProvider).busy, isFalse);
+    });
+  });
+
+  group('finding 13: the reply never says whether numbers are hidden', () {
+    test('the reply payload has the text, the language and the facts, and no hideNumbers', () async {
+      Map<String, Object?>? sent;
+      final client = HttpAiClient(
+        const AiSettings(
+          deviceId: 'device-0001',
+          endpoint: 'https://nouri-ai.example.workers.dev',
+          familyCode: 'family-code-0123456789abcdef0123',
+        ),
+        client: MockClient((req) async {
+          sent = jsonDecode(req.body) as Map<String, Object?>;
+          return http.Response(jsonEncode({'reply': 'Am notat.'}), 200);
+        }),
+      );
+      expect(
+        await client.reply('Ouă on lunch', lang: 'ro', facts: [(code: 'logged', text: 'Ouă on lunch')]),
+        'Am notat.',
+      );
+      expect(sent!.keys.toSet(), {'text', 'lang', 'facts'});
+      expect(sent!.containsKey('hideNumbers'), isFalse);
     });
   });
 
