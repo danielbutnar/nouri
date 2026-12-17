@@ -4,7 +4,7 @@
 Sign-in (Google; email and password), sync of the person's local data between their devices with clear conflict rules, Firestore security rules proven by emulator tests, households with invites (0014, 0013 Q11), export and deletion across devices (0003 part 6), and the design and a working module for the push Worker (0005 audit answer B, 0012). Everything runs against the Firebase Local Emulator Suite with the demo project `demo-nouri`; switching to Daniel's real project is a build-time config change.
 
 ## Status
-In progress (started 2026-12-16). Branch `claude/phase-5-sync`.
+Built and reviewed (2026-12-16 to 2026-12-17; four review rounds), on branch `claude/phase-5-sync`. Everything runs against the emulators; nothing is live. Going live needs Daniel's Firebase project (steps at the end of this file) and the blockers under "Open questions" → "Before the first live build".
 
 ## Budget
 Claude usage only (free to spend). No paid service, no real Firebase project, no Cloudflare account.
@@ -81,7 +81,7 @@ Membership = existence of `households/{hid}/members/{request.auth.uid}` (one `ex
 Own module `workers/push/` (phase 4 owns the model Worker; this is a separate Worker or a separate route group `/push/*`). Design in `docs/design/push-worker.md`.
 
 ## Slices and reviews
-(filled in as they finish)
+In the order they were built; each review's fixes are recorded in its own entry.
 
 ### A1: `packages/sync` REST clients (built 2026-12-16)
 `FirebaseConfig` (off/emulator/live; unknown mode or a live build missing project or key falls back to off), `AuthClient` (Identity Toolkit + Secure Token REST), `FirestoreClient` (REST v1) with typed errors. Emulators: `tool/firebase/emulators.sh [start|test|exec CMD]` with `firebase/firebase.json` (auth 9099, Firestore 8080, rules `firebase/firestore.rules` from lane B). No deviation from the spec. Facts the next slices must build on, found against the emulators:
@@ -430,10 +430,164 @@ Eleven confirmed findings: ten fixed in code, one (the Worker's data in the expo
 **Shared files touched in this round:** `app/lib/router.dart` (`Routes.meAccount`, Me's `focusAccount`), `app/lib/features/chat_me/me_screen.dart` (Account anchor, Household subtitle), `firebase/firestore.rules` (`deleting`, `typedChat`), `.github/workflows/ci.yml` (pipefail), `docs/decisions/0009-storage-sync.md` (citation), `docs/design/push-worker.md` (deletion best effort, export gap). No `app.dart`, storage keys, pubspec files or `docs/directions.md`.
 
 ## Shared files touched
-(filled in at the end)
+Derived on 2026-12-17 from `git diff --stat $(git merge-base HEAD origin/claude/focused-hawking-xurfby) HEAD` (merge base fd3329e, the phase 4 merge). Files only this phase owns (`packages/sync/`, `firebase/`, `workers/push/`, `app/lib/data/sync/`, `app/lib/features/account/` beyond the card, `app/lib/features/household/`, `app/lib/platform/push/`, `app/lib/features/shop/shared_list.dart`, `tool/*_proof.mjs`, `tool/firebase/`, `docs/design/push-worker.md`, `docs/design/build-screens/phase5/`, their tests) are not listed. Every file below that another phase also owns, and why it was touched:
+
+**Workspace, pubspec files, CI**
+- `pubspec.yaml` (root): `packages/sync` added to the pub workspace.
+- `app/pubspec.yaml`: depends on `nouri_sync` (path); `http` moved from dev to regular dependencies (F4).
+- `.github/workflows/ci.yml`: format and analyze include `packages/sync`; sync unit tests; new jobs `rules` (B1), `push-worker` (B2) and `sync-emulator` (F1: emulator-tagged sync tests, the Worker's Auth-emulator test from round 1, the browser emulator test from round 3, `set -o pipefail` from round 4). `pages.yml` and `native.yml` not touched.
+- `.gitignore`: Firebase emulator logs.
+
+**App shell and routing**
+- `app/lib/main.dart`: `NOURI_FIREBASE` unset or `off` runs the old code path unchanged; otherwise opens the device store once, wraps it in `SyncingUserDataRepository` and starts sync and (F4) push.
+- `app/lib/app.dart`: listens to push-notification taps (F4, 5 lines).
+- `app/lib/router.dart`: `/join/:code` (A4), keeping a join link through setup (F3), `Routes.meAccount` (`/me?at=account`, round 4).
+
+**Storage and storage keys**
+- `app/lib/data/storage/user_data_repository.dart`: `remove` renamed `delete` (the engine deletes single records); the device store is opened once and shared with the sync metadata.
+- `app/lib/data/storage/records.dart`: calls `delete` (one line).
+- New device keys, never synced and never exported: `nouri-account.session`, `.dataOwner` (F2), `.push` (F4), `.household` and `.syncEpoch` (round 2), and the `nouri-sync.` prefix (bases, dirty flags, pull cursor). New records: `eaterCards`, `householdOutbox`, `pendingInvite` (all device-only in `nouriKeyRules`). Profile field `eatingAnswered` (round 1). `ShownPrompt.toJson` gained `id` (round 2). Export `formatVersion` 1 → 2 (F3, the `household` section).
+
+**Me, household, shop, reminders, setup**
+- `app/lib/features/chat_me/me_screen.dart`: account card states, profile line and Data row say where the data is, Household row subtitle, the pending-invite note, the Account anchor for "Go to Me".
+- `app/lib/features/chat_me/widgets/sheets.dart`: "Delete all my data" while syncing (tombstones everywhere, the push Worker first, the household left first) and the export's pull and household section.
+- `app/lib/features/chat_me/export/data_export.dart`: `household` section (F3).
+- `app/lib/features/chat_me/household_screen.dart`, `household_state.dart`: a signed-in person in a build with a backend gets the real household; the default and demo builds keep mockup A unchanged.
+- `app/lib/features/shop/shop_screen.dart`, `shop_state.dart`: the shared section and shared ticks (A4), the removed-member note (round 3).
+- `app/lib/features/reminders/reminders_screen.dart`, `reminder_copy.dart`: the push card in a push build; the delivery note no longer ties notifications to sync.
+- `app/lib/features/onboarding/answers_screen.dart`, `setup_copy.dart`, `steps/health_steps.dart`, `steps/goal_steps.dart`, `widgets/setup_page.dart`: "answered on another device" (round 1), the kept invite at the end of setup (F3), password fields and field semantics.
+- `app/lib/features/account/account_card.dart`, `account_state.dart`: the sign-in, consent and status card over the extended `AuthRepository`.
+
+**Design widgets**
+- `app/lib/design/widgets/toast.dart` (optional duration), `buttons.dart` (`NouriButton.semanticLabel`), `tap.dart` and `chips.dart` (check chips announced as checkboxes).
+- `app/test/features/chat_me/goldens/me_delete.png`: regenerated for the delete sheet's eater-card sentence (A4).
+
+**Engine**
+- `packages/engine/lib/src/profile/profile.dart`, `profile/gates.dart`, `hydration.dart`: `eatingAnswered` and `NumbersLock`/`DeficitBlock.answersElsewhere` (round 1, a tightening under 0003).
+- `packages/engine/lib/src/reminders.dart`: stable `ShownPrompt.id` (round 2).
+
+**Web and tools**
+- `app/web/push-sw.js` (new): the push service worker, its own scope `push-sw/`, no fetch handler.
+- `tool/web_serve.mjs`: optional fixed port. `tool/web_walk.mjs`: expects export `formatVersion` 2.
+
+**Docs and decisions**
+- `docs/decisions/0005-engine.md`: one pointer line to the push design under audit answer B (F4).
+- `docs/decisions/0009-storage-sync.md`: citation fixed (round 4); the docs slice answered the open opt-in question and recorded what was built (REST clients, conflict rules, deletion).
+- `docs/decisions/0014-household.md`: the docs slice recorded what was built (one household per person, eater card storage and consent).
+- `docs/directions.md`: "Waiting on Daniel" item 4 points to the steps below (docs slice; no new direction).
+- `research/decision-audit/applied.md`: the "R16" label correction (round 4).
 
 ## Blind spots
-(filled in at the end)
+Merged from every entry above and deduplicated; each is still true at the end of the phase.
+
+**Live project: never used.** Everything ran against the Firebase emulators (`demo-nouri`). Not seen live: real Google sign-in (Google Identity Services, One Tap/FedCM, a real id token; and whether `signInWithIdp` accepts the fixed `requestUri` `http://localhost` the client sends, since projects created after April 2025 no longer list `localhost` as an authorized domain); `USER_NOT_FOUND` on refresh (the emulator answers `INVALID_REFRESH_TOKEN`, so after a reload an emulator device whose account was deleted only says "signed out"); recent-login enforcement, `tooManyAttempts` and live 401s (mock-only); email delivery and the template language; email enumeration protection (the app words both answers the same); the 30 s pull overlap against real `REQUEST_TIME` visibility; reads and writes per day (estimated, never measured against Spark's 50,000 / 20,000); the rules' `join()` stringification of list elements and the extra `get()` per record write (seen on the emulator only); that the database is in `europe-central2`, which the consent copy promises.
+
+**Real devices and browsers.** No iPhone, no Safari, no Android and no desktop build was used. Web push: headless Chromium has no push service, so subscription, permission prompt and push service were stubbed; no real notification was received or clicked; Home Screen detection on iPhone and iPad is from memory. No screen reader: labels and the checkbox role were checked in the semantics tree and the Flutter engine source only. Copying to the clipboard was not exercised headless. Return-to-tab household reads are proven in widget tests, not measured in a browser.
+
+**Sync semantics (by design or residual).**
+- Order is server arrival, never device clocks (0009): a sleeping phone's detached merge takes a record another phone re-uploaded after an off/on as "the newer edit", even when that copy was also stale.
+- Merge residuals: the both-added list rule decides by content (an identical snack added on two phones counts twice); a removal on one side with an addition on the other is atomic for lists without ids (`today.extras` can lose the other phone's addition); sets keep a value added on one side even if the other removed and re-added it differently (two notes on one clinician limit stay as two limits); the water counter can count a glass twice if a base is lost by a crash between a push and its metadata write; an equal concurrent change after a lost commit answer counts once.
+- First sync with no common base: "Keep this phone's answers" lets this phone win conflicting fields; the first-sync question compares whole records and "Use my account's data" replaces whole records; the first health sync between two phones that each hold a different eating screen lets the local one win.
+- A key changing format version while two devices hold edits: the newer format wins whole; the older device's unsynced edits to that key are lost.
+- While two phones' health switches disagree they push alternately (bounded by the scheduler); a commit refused by the health rule fails the whole batch until that phone's next run.
+- A local delete wins over an edit made elsewhere since the phone's base.
+- Account deletion has no server-side clean-up on Spark: a push from another device in the same second is refused by the rules once sync is off, but a deletion whose undo also fails leaves sync paused on every device until "Delete my account" or sync is tried again; `eatingAnswered` reaches older synced profiles only at the next save.
+- Shared phone: data made before anyone signed in belongs to whoever signs in first; while "kept", the signed-in person can still read the other account's records on that phone (only sync is blocked).
+
+**Household.** The `founded/once` marker keeps the creator's uid after their account is deleted; a removed member's index still names the old household (the rules read it as free); no screen lists or lifts removal blocks; Me's Household row says "Just you" after a removal (the note shows on Household and Shop only); the shared list is not cached, so a phone opened offline shows only its own waiting changes; a waiting change for a household the person has since left is dropped without telling them; the outbox lives in browser storage (clearing site data loses it); shared pantry and plan have client methods and no screens, and "one stock per household" is not built; label wording follows research §3.5's examples, untested; sharing is copy-only (no system share sheet).
+
+**Push Worker.** Not deployed: CPU time per tick on the free plan, the subrequest budget, remote D1 (only local workerd and `node:sqlite`), EU jurisdiction of D1 on the free plan, the push-host allow-list against current browser docs, and Cloudflare's processing terms are all unverified. A caller who knows another person's endpoint URL could re-subscribe it to themselves (low risk). A safety hold that starts offline keeps the subscription on the Worker until the next refresh. Ignored push prompts are not counted by the engine (the 5-ignored slot pause sees banner prompts only). Re-subscribing restarts `since` (the win-back baseline). After an account deletion that could not reach the Worker, a device can still get a reminder until it next opens Nouri or the 60-day sweep. "Export my data" does not include the Worker's rows.
+
+**Checks not run, or not seen on GitHub.** The CI jobs `rules`, `push-worker` and `sync-emulator` (and its browser step) have never been seen running on GitHub Actions. The rules mutation check last ran in full in round 3 (70/70); round 4's run was cut off at 37 (all killed). The demo-build web walk was last run in the A4 review (F1 saw `today-after-reload-2` fail on its parent commit too, most likely demo dates against today's date). `tool/household_proof.mjs` was not rerun in round 4. No browser walk of the round 2 to 4 screens (sign-out in a household, legacy labels, removed member, 16+ eater card): widget tests only.
+
+## Open questions
+Checked against docs/directions.md ("Waiting on Daniel" and "Things Claude must not ask Daniel again") and CLAUDE.md: Daniel decides only money, legal and irreversible steps, and things that need his own accounts.
+
+**For Daniel:** only "Waiting on Daniel" item 4, creating the Firebase project (his Google account; the Firestore location is irreversible). Steps below. Later, when Claude says so: deploying the push Worker from his Cloudflare account (steps below; nothing needed now, and nothing to decide).
+
+Not questions for Daniel (decided from the evidence, or Claude's work):
+- Sync opt-in: answered from the evidence (0009, updated by this slice).
+- Region: Claude chose `europe-central2` (directions; 0009).
+- Prices on the shared list, one household per person, eater-card consent: decided (0014; this spec).
+- The Cloudflare and Google processing terms are read by Claude before the push Worker is deployed (design doc section 13); Daniel is asked only if they cannot be met.
+
+**Before the first live build (Claude's work, blocking `NOURI_FIREBASE=live` on `main`):**
+1. **Split the "Health answers" switch per kind, or remove it** (health stays on each device). 0003 part 6 asks for separate switches per kind; deferred in review round 1 as a deviation, not a decision.
+2. **Check Google sign-in against the live project** (the `requestUri` above) and fix it if refused (pass the page's origin).
+3. **A privacy notice** next to the consent step (0009 "Consequences": "a privacy notice and a consent step"); the consent copy exists, a notice does not.
+
+**Follow-up work (decided from the evidence; not Daniel's):**
+- The direction of 2026-12-17 "Setup asks about the account" ("I already use Nouri on another device → Sign in" at the start, an optional "Save to an account" at the end; recorded on the integration branch after these slices were built) is **not built** in this phase. It also closes the "first sync of a phone that already did setup" gap.
+- An authenticated `POST /push/export` and a `reminderServer` export section (design doc section 13), before the Worker holds anyone's data.
+- An owner screen to list and lift removal blocks; Me's row after a removal; shared pantry and plan screens; the system share sheet.
+- Native sign-in (Android and iOS app ids and signing keys, 0009; Sign in with Apple waits on "Waiting on Daniel" item 5); a separate, app-restricted API key for native builds (the web key below is restricted to the site).
+- Watch the CI jobs run on GitHub once merged; run the full rules mutation check and the demo walk again.
 
 ## Steps for Daniel: creating the Firebase project
-(filled in by the docs slice)
+About 20 minutes, on a computer, signed in to **your own Google account**. Menu names were checked against firebase.google.com and developers.google.com on 2026-12-17 (pages named in brackets); anything marked *(unverified)* is how the console is usually worded and may differ slightly. Nothing here costs money: **never add a billing account** (linking one turns the project into the paid Blaze plan, 0009).
+
+**1. Create the project** (firebase.google.com/docs/web/setup)
+1. Open https://console.firebase.google.com and choose to create a new project *(button wording unverified: "Create a project" or "Get started with a Firebase project")*. Not Google AI Studio (0009).
+2. Name: `Nouri`. Under the name, click the **edit (pencil) icon** next to the project ID and choose one, for example `nouri-app-<4 random letters>`. **The project ID can never be changed** and is public (it is inside the built app), so use no personal name in it.
+3. Accept the terms, **Continue**. Google Analytics: **turn it off** (not needed; less data leaves the app). If the console offers Gemini or other AI features, skip them.
+4. **Create project**. A new project starts on the free **Spark** plan; do not upgrade.
+
+**2. Register the web app** (firebase.google.com/docs/web/setup)
+1. On the project overview, click the **Web** icon (`</>`), or **Add app** → Web.
+2. Nickname `Nouri web`. Leave Firebase Hosting unticked (the site stays on GitHub Pages). **Register app**.
+3. The page shows a `firebaseConfig` block. Keep two values: **`apiKey`** and **`projectId`**. You can find them again later under the gear icon → **Project settings** → **General** → **Your apps** *(unverified wording)*. You do not need to add the SDK; Nouri talks to Firebase without it.
+
+**3. Sign-in: email and password** (firebase.google.com/docs/auth/web/password-auth)
+1. Left menu **Security** → **Authentication** (click **Get started** if asked).
+2. **Sign-in method** tab → **Email/Password** → switch on **Email/Password**. Leave **Email link (passwordless sign-in)** off (on Spark it is capped at 5 emails a day, 0009). **Save**.
+3. **Settings** tab → **User actions**: leave **email enumeration protection** on (on by default for projects created after 15 September 2023; Nouri words "if an account exists, we sent an email" for both answers).
+4. **Templates** tab: set the **template language** for all emails *(unverified: a language control at the top of the Templates tab)* to **Romanian** (or English if you prefer; Nouri sends no language with its requests, so every email uses this one language). Optionally set the sender name to `Nouri`. Do not change the action URL.
+
+**4. Sign-in: Google** (firebase.google.com/docs/auth/web/google-signin; developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+1. **Sign-in method** tab → **Add new provider** → **Google** → **Enable**. Set the public-facing name to `Nouri` and the **support email** to your own address *(field names unverified)*. **Save**. Firebase creates an OAuth web client for you.
+2. Copy that client's ID (it ends in `.apps.googleusercontent.com`): it is shown in the Google provider's **Web SDK configuration** section *(unverified)*, and always in Google Cloud console → **APIs & Services** → **Credentials** (or the **Clients** page, console.developers.google.com/auth/clients) as **"Web client (auto created by Google Service)"**. This is **`NOURI_GOOGLE_CLIENT_ID`**.
+3. Open that client and under **Authorized JavaScript origins** add `https://danielbutnar.github.io` (scheme and host only, no `/nouri/`). **Save**. Sign in with Google (One Tap) only works on HTTPS sites listed here.
+4. If a test sign-in later says the app is "in testing" or access is blocked, open **Google Auth Platform** → **Audience** and publish the app *(unverified; Nouri asks only for name and email, which need no Google review)*.
+
+**5. Authorized domains** (firebase.google.com/docs/auth FAQ)
+**Security** → **Authentication** → **Settings** → **Authorized domains** → **Add domain** → `danielbutnar.github.io`. Do not add `localhost` (Google advises against it for a real project).
+
+**6. Firestore: the database (location is permanent)** (firebase.google.com/docs/firestore/quickstart, /locations)
+1. Left menu **Databases & Storage** → **Firestore** → **Create database**.
+2. If asked for an edition, choose **Standard edition** *(unverified: the quickstart mentions Standard but not where it is chosen)*. Database ID: leave **`(default)`**: Nouri only talks to `(default)`.
+3. Location: **`europe-central2` (Warsaw)**, a regional location (listed on the locations page). **It can never be changed.** The free plan check was done in 0009: the first database qualifies for the free quota whatever its location. If the console still will not offer Warsaw on Spark, choose **`eur3` (Europe, multi-region)** instead and tell Claude: the app's copy says "Warsaw" and must then change.
+4. Rules: **Start in production mode** (denies everything until Nouri's rules are deployed). **Create**.
+
+**7. Deploy Nouri's security rules** (either way)
+- *In the console:* **Firestore** → **Rules** tab → replace everything with the contents of `firebase/firestore.rules` from the repository → **Publish**.
+- *Or from a terminal* in a checkout of the repository: `cd firebase && npm ci`, then `npx firebase login`, then `npx firebase deploy --only firestore:rules --project <your project id>` (the same as `firebase use <id>` then `firebase deploy --only firestore:rules`).
+- Either way, the Rules tab then shows the file's first line `rules_version = '2';` and a publish time.
+
+**8. Restrict the API key** (firebase.google.com/docs/projects/api-keys)
+The key is not a secret (the rules protect the data), but restricting it stops others from using your quota.
+1. Google Cloud console → **APIs & Services** → **Credentials** → **Browser key (auto created by Firebase)**.
+2. **Application restrictions** → **Websites** (HTTP referrers) → add `https://danielbutnar.github.io/*`. Use the site root, not `/nouri/*`: a browser sends only the origin as the referrer on Nouri's cross-site requests, so a path pattern would refuse every request *(reasoning from the browser's default referrer policy; to be checked at the first sign-in)*.
+3. **API restrictions** → **Restrict key** → tick **Identity Toolkit API**, **Token Service API**, **Cloud Firestore API** and **Cloud Datastore API** (the four the Firebase page lists for Authentication and Firestore). Never add the Gemini API to this key. **Save**.
+4. If sign-in then fails with `API_KEY_SERVICE_BLOCKED` or a 403, one of the four is missing. Native builds later get their own key (this one only works on the website).
+
+**9. Give Claude the three values; Claude does the build**
+Send Claude **`projectId`**, **`apiKey`** and the **Google web client ID**. All three are public (they end up in the web app anyway), so chat is fine; no password, no service account key, nothing else. Claude then adds them to the GitHub Pages build (`.github/workflows/pages.yml`, the "Build web" step), as repository variables or directly in the file:
+```
+flutter build web --release --no-web-resources-cdn --base-href /nouri/ \
+  --dart-define=NOURI_FIREBASE=live \
+  --dart-define=NOURI_FIREBASE_PROJECT=<projectId> \
+  --dart-define=NOURI_FIREBASE_API_KEY=<apiKey> \
+  --dart-define=NOURI_GOOGLE_CLIENT_ID=<client id>.apps.googleusercontent.com
+```
+A live build missing the project or the key falls back to local-only (`FirebaseConfig`), so a typo never sends data anywhere. Claude first finishes "Before the first live build" above, then promotes a tested build to `main`.
+
+**10. Check it works (about 10 minutes, once Claude says the live build is up)**
+1. On the computer, open https://danielbutnar.github.io/nouri/ → **Me** → **Account** → create an account with email and password. The verification email arrives in the language chosen in step 3 (look in spam too); open its link, go back to Nouri.
+2. Nouri asks for sync consent separately: switch on **Everyday data**; log a meal.
+3. In the Firebase console: **Authentication** → **Users** lists the account; **Firestore** → **Data** shows `users/<id>/records/today`.
+4. On the iPhone (the Home Screen app): **Me** → **Account** → sign in to the same account, agree on that phone too: the meal arrives. Add a glass of water there; it shows on the computer after a moment (or "Sync now").
+5. Sign out on one device and sign in with **Google** instead (a second test account), to see the Google prompt work.
+6. Tell Claude the result. Claude then checks from its side that one account cannot read another's data (the rules), and can delete the test accounts with "Delete my account".
+
+**Later: the push Worker (no action now)**
+Reminders as real iPhone notifications need the `nouri-push` Worker (0005 audit answer B). When Claude says it is time, deploy it from your Cloudflare account following `docs/design/push-worker.md` section 12 (`workers/push/`): `npx wrangler login`; `npx wrangler d1 create nouri-push --jurisdiction=eu` and its id into `wrangler.toml`; `npx wrangler d1 execute nouri-push --remote --file=schema.sql`; `node scripts/vapid-keys.mjs` (public key into `wrangler.toml`, private key with `npx wrangler secret put VAPID_PRIVATE_KEY`); `npx wrangler secret put PSEUDONYM_SALT`; `PROJECT_ID` = the Firebase project id, `ALLOWED_ORIGINS` = `https://danielbutnar.github.io`, `VAPID_SUBJECT` a contact, `ALLOW_EMULATOR_TOKENS = "false"`; `npx wrangler deploy`. Then give Claude the Worker's URL and the VAPID **public** key for `--dart-define=NOURI_PUSH_URL` and `NOURI_VAPID_PUBLIC_KEY`. Before that, Claude reads Cloudflare's processing terms and adds the Worker's export route (section 13).
