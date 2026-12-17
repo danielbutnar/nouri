@@ -387,11 +387,13 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
 
   List<ProposedItem> _proposedItems(MealReading reading, String text, {required bool readByHelper}) {
     final folded = ' ${foldForSearch(text)} ';
-    final notFoodWords = supplementsAndMedicinesIn(text).toSet();
     return [
       for (final item in reading.items)
+        // A supplement's gummies ("jeleuri" in "jeleuri cu vitamina D") are
+        // left out only when every time they are said they are its: "și
+        // jeleuri haribo" beside it stays sweets (round-3c finding 2).
         if (!_notFood(item) &&
-            !notFoodWords.contains(foldForSearch(item.said)) &&
+            !isOnlyNotFoodIn(item.said, text) &&
             (item.food != null || (item.said.trim().isNotEmpty && (!readByHelper || _wrote(folded, item.said)))))
           _proposed(item),
     ];

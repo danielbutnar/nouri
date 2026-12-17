@@ -1,0 +1,22 @@
+import { start, setup, labels } from './lib.mjs';
+const build = process.argv[2] ?? 'family';
+const w = await start(build);
+const step = async (name, fn) => { try { await fn(); } catch (e) { console.log(`ERR ${name}: ${e.message}`); await w.dump(`err-${name}`); await w.shot(`${build}-s2-err-${name}`); } };
+const pick = async (re) => (await labels(w.page)).filter((x) => re.test(x));
+await step('setup', () => setup(w));
+await step('shop', async () => {
+  await w.tap('Shop', { exact: true });
+  console.log('0', await pick(/basket|LEFT|TILL|Check at home/));
+  await w.tap('In the basket: Roșii'); console.log('tick', await pick(/basket\b|LEFT|TILL/));
+  await w.shot(`${build}-s2-ticked`);
+  await w.tap('Ran out: Ceapă galbenă'); await w.dump('ranout'); await w.shot(`${build}-s2-ranout`);
+  await w.tap('Check at home'); await w.dump('athome'); await w.shot(`${build}-s2-athome`);
+  await w.tap('Kaufland', { exact: true }); console.log('kaufland', await pick(/LEFT|TILL|Example prices/));
+  await w.reload(); console.log('after reload', await pick(/basket|LEFT|TILL|Example prices/));
+  await w.tap('Plan', { exact: true }); await w.tap('7 days · Change'); await w.tap('3 days', { exact: true }); await w.tap('Apply to plan');
+  await w.scroll(600); console.log('plan 3', await pick(/SHOPPING|days ·/));
+  await w.tap('Shop', { exact: true }); console.log('shop after 3-day plan', await pick(/DAYS|basket|LEFT|TILL/));
+  await w.scroll(-2000); await w.shot(`${build}-s2-shop-after-3day`);
+});
+console.log('errors', w.errors.filter((e) => !e.includes('GL Driver')), 'ext', w.requests);
+await w.close();

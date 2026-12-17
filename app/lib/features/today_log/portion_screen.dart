@@ -11,6 +11,14 @@ import 'widgets/bowl_choice.dart';
 
 /// Step 2 of 2: how big was the bowl? Small, usual or large, preset to what
 /// the photo showed (mockup A, Portion).
+///
+/// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
+/// draft the person corrects (research/behaviour/02 S4: accuracy B− with
+/// customised prompts, adherence C); rung 4 of the capture ladder, free
+/// capture with one confirmation (02 S2, C). Recognition itself is not
+/// built: the photo and the guess are labelled examples.
+/// The bowl is remembered so the next photo of it is one tap (v2 audit P1;
+/// 02 S2: default to the lowest rung).
 class PortionScreen extends ConsumerWidget {
   const PortionScreen({super.key});
 
@@ -89,13 +97,15 @@ class PortionScreen extends ConsumerWidget {
               child: NouriButton(
                 label: 'Confirm: ${bowlName(log.portion).toLowerCase()}',
                 expand: true,
-                // The Learned screen is for the first bowl only (audit P1).
+                // The meal is saved here, before the Learned screen says
+                // "Saved" (audit pre-pass FSD-2). The Learned screen is for
+                // the first bowl only (audit P1).
                 onPressed: () {
+                  ref.read(photoLogProvider.notifier).confirm(announce: log.knownBowl);
                   if (!log.knownBowl) {
                     context.push(Routes.learned);
                     return;
                   }
-                  ref.read(photoLogProvider.notifier).confirm();
                   context.go(Routes.today);
                 },
               ),

@@ -15,13 +15,15 @@ const phone = Size(390, 844);
 /// every picture on screen to decode, so goldens are complete.
 /// [repository] replaces the demo content (for example with sourced numbers);
 /// [store] replaces the demo day ([emergencyStore] for the emergency screen);
-/// [size] sets the window (phone by default).
+/// [size] sets the window (phone by default); [demo] false opens the
+/// family build instead of the demo.
 Future<void> pumpRoute(
   WidgetTester tester,
   String location, {
   DemoRepository? repository,
   UserDataRepository? store,
   Size size = phone,
+  bool demo = true,
 }) async {
   tester.view
     ..physicalSize = size
@@ -29,7 +31,7 @@ Future<void> pumpRoute(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(repository: repository, store: store),
+      overrides: testOverrides(repository: repository, store: store, demo: demo),
       child: NouriApp(initialLocation: location),
     ),
   );

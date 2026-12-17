@@ -1,6 +1,8 @@
 // Taps every control of Today and the logging flow and checks what it does.
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/chat_screen.dart';
 import 'package:nouri/features/plan_recipe/recipe_screen.dart';
 import 'package:nouri/features/today_log/add_sheet.dart';
@@ -8,6 +10,7 @@ import 'package:nouri/features/today_log/camera_screen.dart';
 import 'package:nouri/features/today_log/guess_screen.dart';
 import 'package:nouri/features/today_log/learned_screen.dart';
 import 'package:nouri/features/today_log/portion_screen.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 import 'package:nouri/features/today_log/water_screen.dart';
 import 'package:nouri/features/today_log/widgets/week_cards.dart';
@@ -193,6 +196,47 @@ void main() {
       expect(find.text('Omletă, 2 eggs'), findsOneWidget);
     });
 
+    testWidgets('demo: only a start of the demo words of 3 letters or more is matched', (tester) async {
+      // Audit pre-pass FSD-3: typing "o" matched and logged a 2-egg omelette.
+      await pumpRoute(tester, '/today/add');
+      await tapText(tester, 'Type it');
+      await tester.enterText(find.byType(EditableText), 'o');
+      await tester.pump();
+      expect(find.text('Add to today'), findsNothing);
+      await tester.enterText(find.byType(EditableText), 'din 2 ouă');
+      await tester.pump();
+      expect(find.text('Add to today'), findsNothing);
+      await tester.enterText(find.byType(EditableText), 'oml');
+      await tester.pump();
+      expect(find.text('Add to today'), findsOneWidget);
+    });
+
+    testWidgets('family build: Say it, Barcode and Type it start empty, match nothing and add nothing', (tester) async {
+      // Audit pre-pass FSD-3: the family build offered mockup A's examples as
+      // if Nouri had heard, scanned or matched them.
+      await pumpRoute(tester, '/today/add', demo: false);
+      final container = ProviderScope.containerOf(tester.element(find.byType(AddSheet)));
+      final extrasBefore = container.read(todayProvider).extras.length;
+      await tapText(tester, 'Say it');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, isEmpty);
+      expect(find.text('Add to today'), findsNothing);
+      expect(find.text("Nouri can't read your own words yet, so nothing is matched or added."), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'Un iaurt și un măr');
+      await tester.pump();
+      expect(find.text('Add to today'), findsNothing);
+
+      await tapText(tester, 'Barcode');
+      expect(find.text('Add to today'), findsNothing);
+      expect(find.text("Nouri can't scan barcodes yet, so nothing is added."), findsOneWidget);
+
+      await tapText(tester, 'Type it');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, isEmpty);
+      await tester.enterText(find.byType(EditableText), 'omletă din 2 ouă');
+      await tester.pump();
+      expect(find.text('Add to today'), findsNothing);
+      expect(container.read(todayProvider).extras.length, extrasBefore);
+    });
+
     testWidgets('from another tab, adding lands on Today', (tester) async {
       await pumpRoute(tester, '/plan/add');
       await tapText(tester, 'Zacuscă pe pâine');
@@ -268,8 +312,19 @@ void main() {
       expect(find.text('26–32 g protein'), findsOneWidget);
     });
 
+    testWidgets('the lunch is saved when the Learned screen says "Saved", before Back to Today', (tester) async {
+      // Audit pre-pass FSD-2: closing the app on the Learned screen lost the meal.
+      await pumpRoute(tester, '/log/portion');
+      final container = ProviderScope.containerOf(tester.element(find.byType(PortionScreen)));
+      expect(container.read(todayProvider).lunch, isNull);
+      await tapText(tester, 'Confirm: large bowl');
+      expect(find.byType(LearnedScreen), findsOneWidget);
+      expect(container.read(todayProvider).lunch?.name, 'Ciorbă de burtă');
+    });
+
     testWidgets('a large bowl shows the engine ranges for a large bowl', (tester) async {
-      await pumpRoute(tester, '/log/learned', repository: SourcedDemoRepository());
+      await pumpRoute(tester, '/log/portion', repository: SourcedDemoRepository());
+      await tapText(tester, 'Confirm: large bowl');
       await tapText(tester, 'Back to Today');
       await tapText(tester, 'Ciorbă de burtă');
       expect(find.text('560–680 kcal'), findsOneWidget);
@@ -301,6 +356,18 @@ void main() {
       await tapText(tester, 'Retake');
       await tapLabel(tester, 'Take photo');
       expect(find.text('Fairly sure'), findsOneWidget);
+    });
+
+    testWidgets('on a 320 x 568 phone the guess actions sit on an opaque paper bar', (tester) async {
+      // Audit pre-pass A11Y-10: the chips drew under the see-through Retake.
+      await pumpRoute(tester, '/log/guess', size: const Size(320, 568));
+      final backing = find.ancestor(
+        of: find.text('Retake'),
+        matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == NouriColors.paper),
+      );
+      expect(backing, findsOneWidget);
+      expect(tester.getRect(backing).bottom, 568);
+      expect(tester.getRect(backing).contains(tester.getCenter(find.text('Retake'))), isTrue);
     });
 
     testWidgets('Back on the portion step returns to the guess', (tester) async {

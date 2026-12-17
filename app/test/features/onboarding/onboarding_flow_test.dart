@@ -718,10 +718,33 @@ void main() {
       await tapText(tester, 'Date of birth');
       await enterBirthDate(tester, '1', '1', '2015', done: 'Save');
       expect(find.byType(TooYoungScreen), findsOneWidget);
-      expect(find.text('Nouri has not saved that date. Your answers are as they were.'), findsOneWidget);
+      expect(find.textContaining('Nouri has not saved that date. Your answers are as they were.'), findsOneWidget);
       await tapText(tester, 'Change the date');
       expect(find.text('When were you born?'), findsOneWidget);
       expect(c.read(profileProvider).birthDate, DateTime.utc(1990, 5, 1));
+    });
+
+    testWidgets('choosing Română says plainly what is still English', (tester) async {
+      // Audit pre-pass FSD-5 / BPS-5: the language step said so only inside "Why".
+      await open(tester);
+      expect(find.textContaining('Only the tab bar is in Romanian so far'), findsNothing);
+      await tapText(tester, 'Română');
+      expect(find.textContaining('Only the tab bar is in Romanian so far'), findsOneWidget);
+      expect(find.textContaining('tu or dumneavoastră will apply to those screens as they arrive'), findsOneWidget);
+    });
+
+    testWidgets('under 16 when editing the date: the answers can be deleted from there', (tester) async {
+      // Audit pre-pass FSD-7: someone who says they are under 16 had no way
+      // to act on it; Nouri kept every stored answer.
+      final c = await openAnswers(tester);
+      await tapText(tester, 'Date of birth');
+      await enterBirthDate(tester, '1', '1', '2015', done: 'Save');
+      expect(find.textContaining("If you are under 16, Nouri can't keep them"), findsOneWidget);
+      await tapText(tester, 'Delete my data');
+      expect(find.text('Delete all my data?'), findsOneWidget);
+      await tapText(tester, 'Delete');
+      expect(c.read(profileProvider).isComplete, isFalse);
+      expect(location(tester), '/setup/language');
     });
   });
 }

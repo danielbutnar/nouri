@@ -332,6 +332,84 @@ void main() {
     });
   });
 
+  group('E: round-3c findings 1 to 5 on the chat', () {
+    FakeAiClient helper(String lang, List<Map<String, Object?>> items) =>
+        FakeAiClient(parsed: {'intent': 'log_food', 'language': lang, 'items': items, 'symptoms': <String>[]});
+    List<String> names(ProviderContainer c) => [for (final i in _proposed(c)) i.name('en')];
+    bool saidNotFood(ProviderContainer c) =>
+        _turns(c).any((t) => t.text == TypedChatCopy.notFood('en') || t.text == TypedChatCopy.notFood('ro'));
+
+    test('plain gummies beside supplement gummies are proposed, on both readers (finding 2, regression)', () async {
+      const message = 'am luat jeleuri cu vitamina D și am mâncat jeleuri haribo';
+      var c = _container();
+      await c.read(typedChatProvider.notifier).send(message);
+      expect(names(c), ['Sweets and candy']);
+      expect(saidNotFood(c), isTrue);
+      c = _container(
+        client: helper('ro', [_item('jeleuri cu vitamina D', 'vitamin D gummies'), _item('jeleuri', 'haribo gummies')]),
+        helperOn: true,
+      );
+      await c.read(typedChatProvider.notifier).send(message);
+      expect(names(c), ['Sweets and candy']);
+      expect(saidNotFood(c), isTrue);
+    });
+
+    test('gummies eaten at bedtime are sweets, on both readers (review 2, finding 1)', () async {
+      const message = 'am mâncat niște jeleuri la somn';
+      var c = _container();
+      await c.read(typedChatProvider.notifier).send(message);
+      expect(names(c), ['Sweets and candy']);
+      expect(saidNotFood(c), isFalse);
+      c = _container(client: helper('ro', [_item('jeleuri', 'gummies')]), helperOn: true);
+      await c.read(typedChatProvider.notifier).send(message);
+      expect(names(c), ['Sweets and candy']);
+      expect(saidNotFood(c), isFalse);
+    });
+
+    test('the helper\'s two identical gummies: one is the supplement\'s, one sweets (review 2, finding 5)', () async {
+      final c = _container(
+        client: helper('ro', [
+          _item('vitamina D', 'vitamin D'),
+          _item('jeleuri', 'gummies'),
+          _item('jeleuri', 'gummies'),
+        ]),
+        helperOn: true,
+      );
+      await c.read(typedChatProvider.notifier).send('am luat jeleuri cu vitamina D și am mâncat jeleuri haribo');
+      expect(names(c), ['Sweets and candy']);
+      expect(saidNotFood(c), isTrue);
+    });
+
+    for (final message in [
+      'am luat 2 jeleuri pentru somn',
+      'am luat niște bomboane de tuse',
+      'am luat sirop de soc pentru răceală',
+      'took 2 sleep gummies',
+      'am băut un ceai de sunătoare',
+      'am luat sirop de patlagina pentru tuse',
+    ]) {
+      test('"$message": no card, the supplements line (findings 1 and 3)', () async {
+        final c = _container();
+        await c.read(typedChatProvider.notifier).send(message);
+        expect(names(c), isEmpty, reason: '${names(c)}');
+        expect(saidNotFood(c), isTrue);
+      });
+    }
+
+    for (final (message, name) in [
+      ('am băut un ceai de tei', 'Herbal tea'),
+      ('am mâncat drajeuri', 'Sweets and candy'),
+      ('ate some gummy bears', 'Sweets and candy'),
+    ]) {
+      test('"$message": proposed, with no supplements line (findings 3 and 4)', () async {
+        final c = _container();
+        await c.read(typedChatProvider.notifier).send(message);
+        expect(names(c), [name]);
+        expect(saidNotFood(c), isFalse);
+      });
+    }
+  });
+
   group('F: a typed eating-disorder signal opens the 4.4 kind check-in', () {
     for (final message in [
       'I made myself throw up after dinner',
