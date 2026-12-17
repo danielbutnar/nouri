@@ -34,6 +34,7 @@ final List<RecordType<Object?>> appRecordTypes = [
   aiSettingsRecord,
   typedChatRecord,
   eatingCheckInRecord,
+  numbersHoldRecord,
   approachesRecord,
   chatRecord,
   householdRecord,

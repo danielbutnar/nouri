@@ -294,7 +294,7 @@ service cloud.firestore {
 
         function healthRecordKinds() {
           return {'foodPreferences': 'food', 'days': 'notes', 'chat': 'notes', 'typedChat': 'notes',
-            'approaches': 'conditions'};
+            'approaches': 'conditions', 'numbersHold': 'conditions'};
         }
 
         function healthFieldKeys() {
@@ -322,7 +322,7 @@ service cloud.firestore {
         // disagree.
         function syncedKeys() {
           return ['today', 'plan', 'shop', 'settings', 'water', 'habit', 'reminders', 'household', 'profile',
-            'foodPreferences', 'days', 'chat', 'typedChat', 'approaches'];
+            'foodPreferences', 'days', 'chat', 'typedChat', 'approaches', 'numbersHold'];
         }
       }
     }

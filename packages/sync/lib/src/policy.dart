@@ -282,6 +282,14 @@ const Map<String, KeyRule> nouriKeyRules = {
     'The kind eating check-in opened by what the person typed (phase 4, 0003 part 4.4): what triggered it is an '
     'eating-disorder signal, so it is kept on this phone only, like the safety record.',
   ),
+  'numbersHold': KeyRule.health(
+    'Only that numbers are on hold because an eating check-in is open on one of the person\'s devices (phase 4, '
+    '0003 part 4.4; slice X2): never what opened it, when, or any answer; the check-in itself stays device-only. It '
+    'follows an eating-disorder signal, so it is health data (GDPR Art. 9) and syncs with the kind that carries the '
+    'eating screen ("conditions", S5.9 R2). Without it a second device kept showing the numbers the check-in hid '
+    '(0003: tightened, never loosened).',
+    kind: HealthKind.conditions,
+  ),
   'approaches': KeyRule.health(
     'Which condition approaches the person turned on and which changes they kept (phase 6): they name a '
     'condition, so special-category health data (GDPR Art. 9). Health consent only, in the person\'s own '

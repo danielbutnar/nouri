@@ -90,4 +90,18 @@ describe('records: only the keys policy.dart syncs (X2)', () => {
       await assertFails(setDoc(at(key), record({ deleted: true, data: '{"a":1}' })));
     }
   });
+
+  test('numbersHold (X2): only with the "conditions" kind, and never the check-in itself', async () => {
+    const kinds = (list) =>
+      updateDoc(doc(as(env, 'alice'), 'users/alice'), {
+        healthKinds: list,
+        healthSyncConsent: list.length === 4,
+        healthKindsAt: serverTimestamp(),
+      });
+    await assertSucceeds(kinds(['body', 'food', 'notes']));
+    await assertFails(setDoc(at('numbersHold'), record({ data: '{"held":true}' })));
+    await assertSucceeds(kinds(['conditions']));
+    await assertSucceeds(setDoc(at('numbersHold'), record({ data: '{"held":true}' })));
+    await assertFails(setDoc(at('eatingCheckIn'), record({ data: '{"trigger":"purging"}' })));
+  });
 });

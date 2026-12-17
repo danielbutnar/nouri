@@ -60,11 +60,12 @@ KindWords healthKindLine(HealthKind kind) => switch (kind) {
   HealthKind.body => (en: 'Sex, height, weight, pregnancy', ro: 'Sexul, înălțimea, greutatea, sarcina'),
   HealthKind.conditions => (
     en:
-        "Conditions, medicines, your clinician's limits, the approaches you chose, and your answers to the eating "
-        'questions (never a score)',
+        "Conditions, medicines, your clinician's limits, the approaches you chose, your answers to the eating "
+        'questions (never a score), and whether numbers are hidden after an eating check-in (never why)',
     ro:
-        'Afecțiuni, medicamente, limitele date de medic, abordările alese și răspunsurile la întrebările despre '
-        'alimentație (niciodată un scor)',
+        'Afecțiuni, medicamente, limitele date de medic, abordările alese, răspunsurile la întrebările despre '
+        'alimentație (niciodată un scor) și dacă numerele sunt ascunse după o verificare despre alimentație '
+        '(niciodată de ce)',
   ),
   HealthKind.food => (
     en: 'Food preferences and allergies, eating pattern, fasting',

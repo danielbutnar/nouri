@@ -127,6 +127,8 @@ void main() {
         'chat': HealthKind.notes,
         'typedChat': HealthKind.notes,
         'approaches': HealthKind.conditions,
+        // X2: only that numbers are hidden after an eating check-in, with the eating screen's kind.
+        'numbersHold': HealthKind.conditions,
       });
     });
 

@@ -91,6 +91,8 @@ void main() {
       'days': 'days',
       'chat': 'typed',
       'typedChat': 'typed',
+      // X2: only that numbers are on hold, never what opened the check-in.
+      'numbersHold': 'numbers are hidden after an eating check-in',
     };
     const rules = nouriKeyRules;
     final covered = <String>{};

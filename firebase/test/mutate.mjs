@@ -60,7 +60,7 @@ const mutants = [
   ['member doc without the one-household index', '&& existsAfter(userPath(uid)) && householdOf(getAfter(userPath(uid)).data) == hid\n', '\n'],
   ['index moves while still a member', '|| (releasedAfter(householdOf(resource.data), uid) && claimedAfter', '|| (claimedAfter'],
   ['index update names any household', '&& claimedAfter(householdOf(incoming()), uid)));', '));'],
-  ['index create names any household', 'validUser() && claimedAfter(householdOf(incoming()), uid);', 'validUser();'],
+  ['index create names any household', 'validUser({}) && claimedAfter(householdOf(incoming()), uid);', 'validUser({});'],
   ['user doc deletable while a member', 'allow delete: if isSelf(uid) && releasedAfter(householdOf(resource.data), uid);', 'allow delete: if isSelf(uid);'],
   ['householdId any text', "d.householdId.matches('^[A-Za-z0-9_]{1,128}$')", 'd.householdId is string'],
   ['markers readable by every member', 'allow read, delete: if isOwner(hid) || ownerGone(hid);', 'allow read, delete: if isMember(hid);'],
@@ -113,6 +113,8 @@ const mutants = [
   ['device-only key listed', "return ['today', 'plan',", "return ['safety', 'eatingCheckIn', 'today', 'plan',"],
   ['tombstones only for synced keys', '&& (key in syncedKeys() || incoming().deleted == true)', '&& key in syncedKeys()'],
   ['a synced key missing', "'foodPreferences', 'days',", "'days',"],
+  ['kind mapping: numbersHold as notes', "'numbersHold': 'conditions'", "'numbersHold': 'notes'"],
+  ['numbersHold not synced', "'approaches', 'numbersHold'];", "'approaches'];"],
   ['catch-all open', "    // ---------- invites ----------", "    match /{p=**} { allow read, write: if signedIn(); }\n    // ---------- invites ----------"],
 ];
 
