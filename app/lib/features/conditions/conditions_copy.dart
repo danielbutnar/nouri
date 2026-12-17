@@ -58,6 +58,13 @@ abstract final class ConditionsCopy {
 
   static Words switchedOff(String en, String ro) =>
       (en: 'Switched off. Nouri works as before for $en.', ro: 'Oprit. Pentru $ro, Nouri lucrează ca înainte.');
+  // Undo on the "switched off" toast (audit BPS-13).
+  static const undo = (en: 'Undo', ro: 'Anulează');
+  static const backOn = (en: 'Back on, as it was.', ro: 'Pornit din nou, ca înainte.');
+  static const notBack = (
+    en: 'Nothing to bring back: those answers are deleted.',
+    ro: 'Nu mai e nimic de adus înapoi: răspunsurile s-au șters.',
+  );
   static const changeOff = (
     en: 'Switched off. You can switch it back on here.',
     ro: 'Oprit. Îl poți porni din nou aici.',

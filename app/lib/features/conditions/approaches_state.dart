@@ -36,8 +36,23 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
   @override
   RecordType<ApproachState> get record => approachesRecord;
 
+  /// How long Undo is offered after the whole approach is switched off
+  /// (audit BPS-13): a few seconds, long enough to read the toast and tap.
+  /// Design choice, grade C (no behaviour evidence on the length; the
+  /// one-tap off stays, README §7.5).
+  static const undoWindow = Duration(seconds: 5);
+
+  /// The choice just switched off, kept in memory only (never stored) for
+  /// [undoWindow] so Undo can bring it back exactly; then let go (store the
+  /// least, README §8). A rebuild (consent withdrawn, the condition
+  /// unreported, "Delete all my data") lets it go too.
+  ({Object token, Condition condition, ApproachChoice choice})? _stopped;
+  Timer? _stoppedTimer;
+
   @override
   ApproachState build() {
+    _letGoStopped();
+    ref.onDispose(_letGoStopped);
     final consented = ref.watch(profileProvider.select((p) => p.consent.conditionsAndMedicines));
     final reported = ref.watch(profileProvider.select((p) => p.conditions));
     final records = ref.watch(userRecordsProvider);
@@ -87,11 +102,50 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
     state = state.withChoice(condition, choice.copyWith(offChanges: off, onChanges: onSet));
   }
 
-  /// The whole approach off, in one tap. Its choices are deleted (README
-  /// §7.5).
-  void stop(Condition condition) {
-    if (!state.choices.containsKey(condition)) return;
+  /// The whole approach off, in one tap. Its choices are deleted from the
+  /// store at once (README §7.5). Returns a token for [undoStop], or null
+  /// when nothing was on: for [undoWindow] the choice is held in memory
+  /// only, then let go (audit BPS-13).
+  Object? stop(Condition condition) {
+    final choice = state.choices[condition];
+    if (choice == null) return null;
+    _letGoStopped();
+    final token = Object();
+    _stopped = (token: token, condition: condition, choice: choice);
+    _stoppedTimer = Timer(undoWindow, () => forgetStopped(token));
     state = state.without(condition);
+    return token;
+  }
+
+  /// Undo for the [stop] that gave [token]: brings back the exact choice
+  /// (answers, switches and dates). False, bringing back nothing, once the
+  /// window has ended or the choice was let go, when the consent or the
+  /// condition has gone since (a withdrawal or "Delete all my data" never
+  /// restores anything), or when the person has started the approach again.
+  bool undoStop(Object token) {
+    final stopped = _stopped;
+    if (stopped == null || !identical(stopped.token, token)) return false;
+    _letGoStopped();
+    if (!ref.mounted) return false;
+    if (!ref.read(availableConditionsProvider).contains(stopped.condition)) return false;
+    if (state.choices.containsKey(stopped.condition)) return false;
+    state = state.withChoice(stopped.condition, stopped.choice);
+    return true;
+  }
+
+  /// The Undo for [token] is over (its toast ended): the choice is let go.
+  void forgetStopped(Object token) {
+    if (identical(_stopped?.token, token)) _letGoStopped();
+  }
+
+  /// Whether a switched-off choice is still held for Undo (tests).
+  @visibleForTesting
+  bool get holdsStopped => _stopped != null;
+
+  void _letGoStopped() {
+    _stoppedTimer?.cancel();
+    _stoppedTimer = null;
+    _stopped = null;
   }
 
   /// "Still useful?" answered with keep: asked again in 3 months (README

@@ -6,6 +6,10 @@
 // - Self-report only; every change visible and changeable; one tap off
 //   (0015 decision 2 and criterion 3; research/behaviour/conditions/README.md §7.4
 //   and §7.5).
+// - The whole approach off stays one tap, with Undo on the toast for a few
+//   seconds that brings back the exact choice (audit BPS-13). The length
+//   (ApproachesController.undoWindow) is a design choice, grade C; after
+//   it the choice is gone (README §8 "Store the least").
 // - Letting people choose their adaptations: fewer drop-outs (OR 1.79) and
 //   better outcomes (d = 0.28) when preferences are accommodated
 //   (conditions/other-and-model.md [O20], grade A for psychotherapy, not
@@ -113,7 +117,6 @@ class _ApproachCard extends ConsumerWidget {
     final choice = ref.watch(approachesProvider.select((s) => s.choices[condition]));
     if (choice == null) return const SizedBox.shrink();
     final controller = ref.read(approachesProvider.notifier);
-    final toast = ref.read(toastProvider.notifier);
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
     final offerUpTo = ref.watch(adaptationProvider.select((a) => a.reminderOfferUpTo));
@@ -134,17 +137,14 @@ class _ApproachCard extends ConsumerWidget {
         gap: NouriSpace.x16,
         toggled: true,
         trailing: const NouriSwitch(value: true),
-        onTap: () {
-          controller.stop(condition);
-          toast.show(ConditionsCopy.switchedOff(name.en, name.ro).of(language), bottom: ToastOffset.page);
-        },
+        onTap: () => switchOffApproach(context, ref, condition),
       ),
       if (choice.stillUsefulDue(today))
         _Prompt(
           text: ConditionsCopy.stillUseful.of(language),
           actions: [
             (ConditionsCopy.keep.of(language), true, () => controller.keepStillUseful(condition)),
-            (ConditionsCopy.switchOff.of(language), false, () => controller.stop(condition)),
+            (ConditionsCopy.switchOff.of(language), false, () => switchOffApproach(context, ref, condition)),
           ],
         ),
       if (answers.lowPeriodStillDue(today))
@@ -222,6 +222,37 @@ class _ApproachCard extends ConsumerWidget {
       child: SettingsCard(rows: rows),
     );
   }
+}
+
+/// Switches [condition]'s whole approach off in one tap and shows the
+/// toast with Undo for [ApproachesController.undoWindow] (audit BPS-13).
+/// Undo brings back the exact choice; when the toast ends, by time, a
+/// later toast or a navigation, the choice is let go. The toast's actions
+/// read the container, not [ref]: this card is gone once the approach is
+/// off.
+void switchOffApproach(BuildContext context, WidgetRef ref, Condition condition) {
+  final language = ref.read(settingsProvider.select((s) => s.language));
+  final approach = approachOf(condition);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final token = ref.read(approachesProvider.notifier).stop(condition);
+  if (token == null) return;
+  final toast = ref.read(toastProvider.notifier);
+  toast.show(
+    ConditionsCopy.switchedOff(approach.name, approach.nameRo).of(language),
+    bottom: ToastOffset.page,
+    duration: ApproachesController.undoWindow,
+    action: ToastAction(ConditionsCopy.undo.of(language), () {
+      final back = container.read(approachesProvider.notifier).undoStop(token);
+      container
+          .read(toastProvider.notifier)
+          .show(
+            (back ? ConditionsCopy.backOn : ConditionsCopy.notBack).of(language),
+            bottom: ToastOffset.page,
+            failed: !back,
+          );
+    }),
+    onEnd: () => container.read(approachesProvider.notifier).forgetStopped(token),
+  );
 }
 
 /// One change: its words, why it is there and where it stands, with its
