@@ -1,0 +1,60 @@
+# From based.cooking (beef-goulash), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: beef-goulash
+name: {ro: "Gulaș de vită cu cartofi", en: "Beef goulash with potatoes"}
+subtitle: {ro: "Vită înăbușită cu cartofi, morcov, boia și chimen", en: "Beef stewed with potatoes, carrot, paprika and caraway"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/beef-goulash/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by yaroslav-smirnov (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Tomato paste reduced from 12 to 3 tablespoons (12 read as a slip; 3 is usual for 500 g of beef)."
+    - "Frying oil (1 tbsp) and 1 tbsp flour for dusting, used in the method but not listed, added to the list."
+    - "Optional cilantro and basil left out; herbs and spices given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-12. No ratings."}
+servings: 3
+minutes: 110
+level: slowCook
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:6231, taxon: beef-stew-meat, shop: beef-stew-meat, g: 500, measure: {value: 500, unit: g}, name: {ro: "carne de vită pentru tocană", en: "stewing beef"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 8, measure: {value: 1, unit: tbsp}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 350, measure: {value: 350, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 48, measure: {value: 3, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 500, measure: {value: 500, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.6, measure: {value: 3, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
+  - {food: ciqual:11064, taxon: caraway, shop: caraway, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "chimen", en: "caraway"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 10, measure: {value: 1, unit: tbsp}, name: {ro: "pătrunjel verde tocat", en: "chopped parsley"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 60, measure: {value: 3, unit: piece}, name: {ro: "ciuperci", en: "mushrooms"}, optional: true}
+steps:
+  - ro: "Taie carnea în bucăți mici și tăvălește-o prin făină. Taie cartofii cuburi mici, toacă ceapa și taie morcovul rondele."
+    en: "Cut the beef into small pieces and dust it with flour. Dice the potatoes, chop the onion and slice the carrot."
+    timer_min: 0
+  - ro: "Încinge uleiul într-o tigaie adâncă și prăjește cartofii la foc mediu cu puțină sare, 15 minute."
+    en: "Heat the oil in a deep pan and fry the potatoes over medium heat with a little salt for 15 minutes."
+    timer_min: 15
+  - ro: "Adaugă ceapa și carnea și prăjește încă 10-15 minute, până se rumenește carnea."
+    en: "Add the onion and beef and fry for another 10-15 minutes, until the beef is browned."
+    timer_min: 12
+  - ro: "Toarnă apa și pune restul ingredientelor: morcovul, pasta de tomate, usturoiul, dafinul, condimentele, ciupercile dacă le folosești, sare și piper. Amestecă bine."
+    en: "Pour in the water and add everything else: carrot, tomato paste, garlic, bay leaves, spices, the mushrooms if using, salt and pepper. Stir well."
+    timer_min: 0
+  - ro: "Acoperă și înăbușă la foc mic 60-80 de minute, până carnea e fragedă. Presară pătrunjelul și servește cald."
+    en: "Cover and stew over low heat for 60-80 minutes, until the beef is tender. Scatter the parsley over and serve hot."
+    timer_min: 70
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

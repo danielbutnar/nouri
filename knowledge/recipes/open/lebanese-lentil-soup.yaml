@@ -1,0 +1,53 @@
+# From based.cooking (lebanese-lentil-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: lebanese-lentil-soup
+name: {ro: "Supă libaneză de linte roșie cu mangold", en: "Lebanese red lentil soup with chard"}
+subtitle: {ro: "Linte roșie, cartofi, dovlecel și mangold, cu lămâie și chimion", en: "Red lentils, potato, courgette and chard with lemon and cumin"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/lebanese-lentil-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by skipper-davies (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "One tablespoon of olive oil added for frying the onion (the source fries it but lists no fat)."
+    - "Lemon juice set at 60 ml and salt at 2 teaspoons (the source says \"to taste\")."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-30. No ratings."}
+servings: 8
+minutes: 40
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20535, taxon: red-lentils, shop: red-lentils, g: 575, measure: {value: 575, unit: g}, name: {ro: "linte roșie", en: "red lentils"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 2800, measure: {value: 2.8, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20238, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie", en: "red onion"}, optional: false}
+  - {food: ciqual:20301, taxon: chard, shop: chard, g: 150, measure: {value: 150, unit: g}, name: {ro: "mangold", en: "Swiss chard"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 250, measure: {value: 2, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 200, measure: {value: 1, unit: piece}, name: {ro: "dovlecel", en: "courgette"}, optional: false}
+  - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 30, measure: {value: 1, unit: bunch}, name: {ro: "coriandru verde", en: "fresh coriander"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 60, measure: {value: 60, unit: ml}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Pune lintea și apa într-o oală mare la foc mediu și adu la fiert."
+    en: "Put the lentils and water in a large pot over medium heat and bring to the boil."
+    timer_min: 0
+  - ro: "Într-o tigaie, călește ceapa tocată în ulei cam 5 minute. Adaugă mangoldul tocat și mai călește 2-3 minute, până se înmoaie."
+    en: "In a pan, fry the chopped onion in the oil for about 5 minutes. Add the chopped chard and cook for 2-3 more minutes, until wilted."
+    timer_min: 8
+  - ro: "După ce lintea a fiert 8 minute, adaugă ceapa cu mangold, cartofii și dovlecelul tăiate cuburi, sarea și piperul."
+    en: "When the lentils have boiled for 8 minutes, add the onion and chard, the diced potatoes and courgette, the salt and the pepper."
+    timer_min: 8
+  - ro: "Dă focul mai mic, acoperă și fierbe cam 12 minute, până cartofii și lintea sunt complet fierte."
+    en: "Lower the heat, cover and cook for about 12 minutes, until the potatoes and lentils are fully cooked."
+    timer_min: 12
+  - ro: "Adaugă coriandrul tocat și mai fierbe 5 minute. La final pune zeama de lămâie și chimionul și servește."
+    en: "Add the chopped coriander and cook for 5 more minutes. Stir in the lemon juice and cumin just before serving."
+    timer_min: 5
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

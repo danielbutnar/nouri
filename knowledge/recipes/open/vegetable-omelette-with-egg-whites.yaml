@@ -1,0 +1,49 @@
+# From ReteteFit (content/recipes/ro/brunch/veggie-omelette.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: vegetable-omelette-with-egg-whites
+name: {ro: "Omletă cu legume", en: "Vegetable omelette with egg whites"}
+subtitle: {ro: "Ouă și albușuri gătite peste ceapă și ardei căliți, cu roșii și castraveți alături", en: "Eggs and egg whites set over softened onion and peppers, with tomatoes and cucumber on the side"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/brunch/veggie-omelette.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian page."
+    - "Olive oil taken of the source's choice (olive oil or butter)."
+    - "Salt \"to taste\" given as 2 pinches for the pan."
+    - "Cooked until the eggs are fully set (0003); the source cooks it 10 minutes covered."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-21 (\"the king, or queen, of breakfast and brunch\"); names no outside source. No ratings."}
+servings: 2
+minutes: 20
+level: easy
+meals: [breakfast, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:22001, taxon: chicken-egg, shop: egg-white, g: 515, measure: {value: 500, unit: ml}, name: {ro: "albușuri", en: "egg whites"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei roșii", en: "red peppers"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onions"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 250, measure: {value: 250, unit: g}, name: {ro: "roșii, alături", en: "tomatoes, on the side"}, optional: false}
+  - {food: ciqual:20019, taxon: cucumber, shop: cucumber, g: 250, measure: {value: 250, unit: g}, name: {ro: "castraveți, alături", en: "cucumbers, on the side"}, optional: false}
+steps:
+  - ro: "Taie ceapa și ardeii cubulețe mici."
+    en: "Dice the onions and peppers small."
+    timer_min: 0
+  - ro: "Încălzește uleiul într-o tigaie și călește legumele 5 minute."
+    en: "Heat the oil in a frying pan and soften the vegetables for 5 minutes."
+    timer_min: 5
+  - ro: "Într-un bol, bate ouăle cu albușurile și sarea."
+    en: "In a bowl, beat the eggs with the egg whites and the salt."
+    timer_min: 0
+  - ro: "Toarnă ouăle peste legume, pune capacul și gătește la foc mic cam 10 minute, până se întăresc complet."
+    en: "Pour the eggs over the vegetables, cover and cook on a low heat for about 10 minutes, until fully set."
+    timer_min: 10
+  - ro: "Servește cu roșiile și castraveții tăiați alături."
+    en: "Serve with the sliced tomatoes and cucumbers on the side."
+    timer_min: 0
+romania: {available: true, note: "Eggs, liquid egg white in cartons, peppers, tomatoes and cucumbers are sold everywhere."}

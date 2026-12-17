@@ -1,0 +1,45 @@
+# From based.cooking (ham-and-lentil-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: ham-and-lentil-soup
+name: {ro: "Supă de linte cu șuncă", en: "Ham and lentil soup"}
+subtitle: {ro: "Linte cu șuncă, ceapă și țelină, fiartă încet ore întregi", en: "Lentils with ham, onion and celery, slow-cooked for hours"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/ham-and-lentil-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt (\"adjust seasonings\") given as an amount; the ham is salty, so taste first."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-09. No ratings."}
+servings: 6
+minutes: 490
+level: slowCook
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [slow-cooker]
+ingredients:
+  - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 384, measure: {value: 2, unit: cup}, name: {ro: "linte", en: "lentils"}, optional: false}
+  - {food: ciqual:28900, taxon: ham, shop: ham, g: 227, measure: {value: 227, unit: g}, name: {ro: "șuncă fiartă", en: "cooked ham"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foaie de dafin", en: "bay leaf"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 1900, measure: {value: 1.9, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Toacă ceapa, țelina și usturoiul și taie șunca cubulețe."
+    en: "Chop the onion, celery and garlic and dice the ham."
+    timer_min: 0
+  - ro: "Pune toate ingredientele în vasul de gătit lent, cu 1,9 litri de apă."
+    en: "Put everything in the slow cooker with 1.9 litres of water."
+    timer_min: 0
+  - ro: "Gătește acoperit, la treapta mică, 8-10 ore."
+    en: "Cook covered on low for 8 to 10 hours."
+    timer_min: 480
+  - ro: "Gustă, potrivește de sare și servește."
+    en: "Taste, adjust the salt and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

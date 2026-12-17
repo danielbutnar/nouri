@@ -1,0 +1,40 @@
+# From ReteteFit (content/recipes/ro/vegetarian/creamy-spinach.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: creamy-spinach
+name: {ro: "Spanac cremos", en: "Creamy spinach"}
+subtitle: {ro: "Mâncare de spanac cu lapte, legată cu făină și usturoi", en: "Romanian spinach in milk, thickened with flour and garlic"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/vegetarian/creamy-spinach.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian page."
+    - "Cooked in an ordinary pot: the source steams it 3 minutes in a pressure cooker; frozen spinach and milk are simmered covered until the spinach has thawed and is hot through (about 15 minutes), then the flour is blended in and boiled."
+    - "Salt lowered from 2 teaspoons (10 g) to 1 teaspoon (5 g) for the pot, so a serving stays under the 3 g main-meal limit with the salt the spinach and milk already hold."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2026-04-17 (\"I would eat this spinach every week\"); names no outside source. No ratings."}
+servings: 4
+minutes: 25
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:20083, taxon: spinach, shop: spinach, g: 1500, measure: {value: 1.5, unit: kg}, name: {ro: "spanac congelat", en: "frozen spinach"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 1030, measure: {value: 1, unit: l}, name: {ro: "lapte integral (3,5 %)", en: "whole milk (3.5 %)"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 100, measure: {value: 100, unit: g}, name: {ro: "făină albă", en: "plain flour"}, optional: false}
+  - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 20, measure: {value: 20, unit: g}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Pune spanacul congelat într-o oală cu laptele, sarea, piperul și usturoiul. Fierbe acoperit la foc mic, amestecând din când în când, până se dezgheață spanacul și totul e fierbinte, cam 15 minute (3 minute pe programul de abur la oala sub presiune)."
+    en: "Put the frozen spinach in a pot with the milk, salt, pepper and garlic. Simmer covered on a low heat, stirring now and then, until the spinach has thawed and everything is hot, about 15 minutes (3 minutes on the steam setting of a pressure cooker)."
+    timer_min: 15
+  - ro: "Adaugă făina și mixează cu blenderul de mână până obții un piure omogen."
+    en: "Add the flour and blend with a stick blender until smooth."
+    timer_min: 0
+  - ro: "Lasă să dea un clocot, amestecând, cam 3 minute, până se îngroașă și făina e fiartă."
+    en: "Bring it to the boil, stirring, for about 3 minutes, until it thickens and the flour is cooked."
+    timer_min: 3
+romania: {available: true, note: "Frozen spinach, milk, flour and garlic powder are sold everywhere."}

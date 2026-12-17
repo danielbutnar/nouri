@@ -1,0 +1,49 @@
+# From based.cooking (lentejas), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: lentejas
+name: {ro: "Supă de linte cu legume", en: "Lentil and vegetable soup"}
+subtitle: {ro: "Linte cu morcov, ardei, roșii și dafin, de post", en: "Lentils with carrot, pepper, tomato and bay, fast-day friendly"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/lentejas/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by nacchofer31 (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Optional chorizo left out, so the soup fits oil-allowed fast days."
+    - "Water raised to 750 ml (the source says \"about an inch above the lentils\"); salt added at 1 teaspoon."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-21. No ratings."}
+servings: 4
+minutes: 40
+level: easy
+meals: [side]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras verde", en: "green bell pepper"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 140, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 1.2, measure: {value: 0.5, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 190, measure: {value: 190, unit: g}, name: {ro: "linte maro sau verde, înmuiată de cu seară", en: "brown or green lentils, soaked overnight"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 750, measure: {value: 750, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Încinge uleiul într-o oală la foc mediu. Adaugă ceapa, morcovul și ardeiul tocate și călește-le până încep să se înmoaie."
+    en: "Heat the oil in a pot over medium heat. Add the chopped onion, carrot and pepper and cook, stirring, until they start to soften."
+    timer_min: 5
+  - ro: "Pune usturoiul, roșiile tocate, dafinul și boiaua și mai gătește 4 minute."
+    en: "Add the garlic, chopped tomatoes, bay leaf and paprika and cook for 4 more minutes."
+    timer_min: 4
+  - ro: "Adaugă lintea scursă și apa, care trebuie să treacă de linte cu 2-3 cm. Pune sarea."
+    en: "Add the drained lentils and the water, which should stand 2-3 cm above them. Add the salt."
+    timer_min: 0
+  - ro: "Adu la fiert la foc mare, apoi fierbe descoperit la foc mic 15-20 de minute, până lintea e fiartă. Scoate dafinul și servește."
+    en: "Bring to the boil over high heat, then simmer uncovered on low heat for 15-20 minutes, until the lentils are cooked. Take out the bay leaf and serve."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

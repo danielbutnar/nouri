@@ -1,0 +1,57 @@
+# From based.cooking (pilaf), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pilaf
+name: {ro: "Pilaf cu miel și morcov", en: "Lamb pilaf with carrots"}
+subtitle: {ro: "Orez gătit încet cu miel, ceapă, morcov și usturoi", en: "Rice slow-cooked with lamb, onion, carrot and garlic"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/pilaf/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Roman Mirzayev (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Scaled from about 10 servings (1 kg rice, 1.5 kg meat, 1 l water) to 4."
+    - "The first step's burnt onion \"to flavour the oil\" left out; tomato paste (used in the method, not listed) added at 2 tablespoons."
+    - "The source's \"coarsely chopped meat (lamb or any other kind)\" is bought boneless (lamb shoulder, CIQUAL 21504, whose values are for the edible part), so every gram bought is counted."
+    - "Salt lowered from 2 tablespoons for the full pot to 2 teaspoons for 4 servings."
+    - "Optional raisins and spices left out."
+    - "Salt lowered from 12 g to 6.5 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-17. No ratings."}
+servings: 4
+minutes: 135
+level: slowCook
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 37, measure: {value: 40, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:21504, taxon: lamb, shop: lamb, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de miel fără os (spată)", en: "boneless lamb (shoulder)"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 130, measure: {value: 130, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 130, measure: {value: 130, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 260, measure: {value: 260, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 260, measure: {value: 260, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6.5, measure: {value: 6.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+steps:
+  - ro: "Încinge uleiul într-o oală cu fund gros. Pune carnea tăiată bucăți mari și rumenește-o bine, apoi adaugă un praf de sare."
+    en: "Heat the oil in a heavy pot. Add the lamb in large pieces and brown it well, then add a pinch of salt."
+    timer_min: 10
+  - ro: "Adaugă ceapa tocată, după 2 minute morcovul tăiat bețișoare, și mai prăjește 2 minute."
+    en: "Add the chopped onion, then after 2 minutes the carrot cut into sticks, and fry for 2 more minutes."
+    timer_min: 4
+  - ro: "Dizolvă pasta de tomate în jumătate din apă, toarn-o peste carne și fierbe 5 minute."
+    en: "Stir the tomato paste into half of the water, pour it over the meat and boil for 5 minutes."
+    timer_min: 5
+  - ro: "Spală orezul și întinde-l peste carne fără să amesteci. Toarnă restul de apă și lasă să dea în clocot."
+    en: "Rinse the rice and spread it over the meat without stirring. Pour in the rest of the water and bring to the boil."
+    timer_min: 0
+  - ro: "Dă focul la minim, pune sarea și capacul și lasă pilaful să fiarbă încet 1,5-2 ore. Cu o oră înainte de final, înfige cățeii de usturoi în orez."
+    en: "Turn the heat to its lowest, add the salt, cover and cook gently for 1.5-2 hours. An hour before the end, push the garlic cloves into the rice."
+    timer_min: 100
+  - ro: "Când apa s-a absorbit și orezul e moale, amestecă ușor de jos în sus și servește."
+    en: "When the water is absorbed and the rice is soft, turn it gently from the bottom and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,41 @@
+# From hadley/recipes (desserts/apple-crumble-pudding), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: apple-crumble
+name: {ro: "Crumble de mere cu ovăz", en: "Apple and oat crumble"}
+subtitle: {ro: "Mere cu scorțișoară sub o crustă crocantă de ovăz, unt și zahăr brun", en: "Cinnamon apples under a crisp topping of oats, butter and brown sugar"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/desserts/apple-crumble-pudding.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe by Alison Wickham, her version of a traditional New Zealand recipe (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Servings (not given) set at 4; the fruit and nut variations left out."
+    - "Served with plain yogurt rather than ice cream."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this is Alison Wickham's own version of a traditional recipe (\"always delicious whether served plain or dressed up for company\"). No ratings."}
+servings: 4
+minutes: 35
+level: easy
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [oven, baking-dish]
+ingredients:
+  - {food: ciqual:13039, taxon: apple, shop: apple, g: 600, measure: {value: 4, unit: piece}, name: {ro: "mere acrișoare", en: "cooking apples"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 180, measure: {value: 0.75, unit: cup}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 2.6, measure: {value: 1, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+  - {food: ciqual:32140, taxon: oats, shop: oats, g: 68, measure: {value: 0.75, unit: cup}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 36, measure: {value: 2.5, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:31017, taxon: sugar, shop: sugar, g: 100, measure: {value: 0.5, unit: cup}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+steps:
+  - ro: "Taie merele felii direct într-o formă de plăcintă, toarnă apa și presară scorțișoara."
+    en: "Slice the apples into a pie dish, pour over the water and sprinkle with the cinnamon."
+    timer_min: 0
+  - ro: "Frământă untul cu fulgii de ovăz și zahărul cu vârful degetelor, până se fac firimituri, și presară-le peste mere."
+    en: "Rub the butter into the oats and sugar with your fingertips until crumbly and sprinkle over the apples."
+    timer_min: 0
+  - ro: "Coace 20 de minute la 170 °C, până merele sunt moi și crusta e crocantă și rumenă. Servește cald, cu iaurt natural."
+    en: "Bake at 170 °C for 20 minutes or until the apples are soft and the topping crisp and brown. Serve warm with plain yogurt."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

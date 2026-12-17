@@ -153,7 +153,7 @@ class SettingsController extends Notifier<Settings> with PersistedNotifier<Setti
     if (stored != null) return stored;
     // Until the person picks one, the usual bowl is the one learned from
     // their photos.
-    final learned = closestPortion(ref.watch(repositoryProvider).bowls, LogDemo.photoVolumeMl);
+    final learned = closestPortion(standardBowls, LogDemo.photoVolumeMl);
     return Settings(usualBowl: learned.id);
   }
 

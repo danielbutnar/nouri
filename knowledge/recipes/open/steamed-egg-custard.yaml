@@ -1,0 +1,47 @@
+# From HowToCook (vegetable_dish/鸡蛋羹/鸡蛋羹.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: steamed-egg-custard
+name: {ro: "Budincă de ou la abur", en: "Steamed egg custard"}
+subtitle: {ro: "Ouă bătute cu apă caldă, fierte la abur până se încheagă moale, cu sos de soia", en: "Eggs beaten with warm water, steamed until softly set, with soy sauce"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%B8%A1%E8%9B%8B%E7%BE%B9/%E9%B8%A1%E8%9B%8B%E7%BE%B9.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Sesame oil left out: it is not sold in every Romanian shop."
+    - "Warm water given as 120 ml (1-1.5 times the volume of the eggs); the optional vinegar kept as optional; Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Salt lowered from 3 g to 0.5 g, so a serving has about 2.0 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 1
+minutes: 25
+level: easy
+meals: [breakfast, side]
+fast: none
+pregnancy_safe: true
+equipment: [pot, steamer]
+ingredients:
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 8.8, measure: {value: 8, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 2, measure: {value: 2, unit: ml}, name: {ro: "oțet alb", en: "white vinegar"}, optional: true}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 120, measure: {value: 120, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Bate ouăle într-un bol termorezistent și adaugă sarea (și oțetul, dacă vrei)."
+    en: "Beat the eggs in a heatproof bowl and add the salt (and the vinegar, if using)."
+    timer_min: 0
+  - ro: "Adaugă 120 ml de apă caldă (circa 70 °C) și amestecă bine; strecoară amestecul dacă vrei o budincă fără bule."
+    en: "Add 120 ml of warm water (about 70 °C) and mix well; strain the mixture if you want a custard without bubbles."
+    timer_min: 0
+  - ro: "Pune 300-500 ml de apă într-o oală și adu-o la fierbere. Acoperă bolul cu o farfurioară și așază-l în oală."
+    en: "Put 300 to 500 ml of water in a pot and bring it to the boil. Cover the bowl with a small plate and set it in the pot."
+    timer_min: 3
+  - ro: "Fierbe la abur 10 minute la foc mediu, apoi stinge focul și lasă-l acoperit încă 5 minute. E gata când nu mai e lichid și tremură ca o gelatină."
+    en: "Steam for 10 minutes over medium heat, then turn off the heat and leave covered for 5 minutes more. It is done when no longer liquid and wobbles like a jelly."
+    timer_min: 15
+  - ro: "Stropește cu sosul de soia și servește."
+    en: "Drizzle with the soy sauce and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

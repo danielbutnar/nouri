@@ -1,0 +1,57 @@
+# From based.cooking (mushroom-stragonov), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: mushroom-stroganoff
+name: {ro: "Paste cu ciuperci stroganoff", en: "Mushroom stroganoff with pasta"}
+subtitle: {ro: "Ciuperci în sos de smântână cu muștar și boia afumată, cu spaghete", en: "Mushrooms in a sour cream, mustard and smoked paprika sauce, with spaghetti"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/mushroom-stragonov/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by aayla-semyonova (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Crème fraîche replaced by Romanian smântână (sour cream), as the source allows; button mushrooms used, one of the source's options."
+    - "Salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-05-13. No ratings."}
+servings: 2
+minutes: 30
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan, whisk]
+ingredients:
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 227, measure: {value: 227, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 340, measure: {value: 340, unit: g}, name: {ro: "ciuperci", en: "mushrooms"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 70, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 28.8, measure: {value: 2, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 8, measure: {value: 1, unit: tbsp}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 240, measure: {value: 1, unit: cup}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
+  - {food: ciqual:11013, taxon: mustard, shop: mustard, g: 5.2, measure: {value: 1, unit: tsp}, name: {ro: "muștar de Dijon", en: "Dijon mustard"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia afumată", en: "smoked paprika"}, optional: false}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 60, measure: {value: 4, unit: tbsp}, name: {ro: "smântână", en: "sour cream"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 7, measure: {value: 2, unit: tbsp}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Fierbe pastele al dente în multă apă cu sare."
+    en: "Boil the pasta al dente in plenty of salted water."
+    timer_min: 10
+  - ro: "Într-o cană amestecă făina, muștarul, boiaua, sarea și piperul. Adaugă supa și bate cu telul până nu mai sunt cocoloașe."
+    en: "In a cup, mix the flour, mustard, paprika, salt and pepper. Add the stock and whisk until there are no lumps."
+    timer_min: 0
+  - ro: "Topește untul într-o tigaie la foc mediu și călește ceapa tocată până se înmoaie."
+    en: "Melt the butter in a frying pan over medium heat and soften the chopped onion."
+    timer_min: 4
+  - ro: "Adaugă ciupercile și gătește-le până se evaporă toată apa și se rumenesc ușor, cam 7 minute. Adaugă usturoiul și mai gătește 30 de secunde."
+    en: "Add the mushrooms and cook until all their water has evaporated and they brown a little, about 7 minutes. Add the garlic and cook for 30 seconds more."
+    timer_min: 7
+  - ro: "Toarnă supa cu făină peste ciuperci și gătește până se îngroașă, cam 2 minute. Amestecă smântâna."
+    en: "Pour the stock mixture over the mushrooms and cook until it thickens, about 2 minutes. Stir in the sour cream."
+    timer_min: 2
+  - ro: "Adaugă pastele scurse și pătrunjelul, amestecă să se îmbrace în sos și servește imediat."
+    en: "Add the drained pasta and the parsley, toss to coat in the sauce and serve at once."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

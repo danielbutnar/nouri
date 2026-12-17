@@ -1,0 +1,199 @@
+# The everyday ingredients phase 3 checks gaps for first: about 190 foods common in Romanian home cooking,
+# chosen by hand from CIQUAL 2025 (raw and the usual cooked forms). The build checks every code exists and that
+# `name` equals the CIQUAL English name exactly (a guard against a mistyped code), then reports their gaps in
+# docs/data/food-gaps.md. Membership here fills nothing by itself: only reviewed pairs in fill.yaml fill gaps.
+
+foods:
+  - {ciqual: 20385, name: "Tomato, raw (average)"}
+  - {ciqual: 20019, name: "Cucumber, flesh and skin, raw"}
+  - {ciqual: 20041, name: "Sweet pepper, green, yellow or red, raw"}
+  - {ciqual: 20087, name: "Sweet pepper, red, raw"}
+  - {ciqual: 20085, name: "Sweet pepper, green, raw"}
+  - {ciqual: 20034, name: "Onion, raw"}
+  - {ciqual: 20035, name: "Onion, cooked"}
+  - {ciqual: 11000, name: "Garlic, raw"}
+  - {ciqual: 20009, name: "Carrot, raw"}
+  - {ciqual: 20116, name: "White cabbage, raw"}
+  - {ciqual: 20069, name: "Green cabbage, raw"}
+  - {ciqual: 20015, name: "Green cabbage, cooked"}
+  - {ciqual: 20014, name: "Red cabbage, raw"}
+  - {ciqual: 20016, name: "Cauliflower, raw"}
+  - {ciqual: 20057, name: "Broccoli, raw"}
+  - {ciqual: 20020, name: "Courgette or zucchini, flesh and skin, raw"}
+  - {ciqual: 20021, name: "Courgette or zucchini, flesh and skin, cooked"}
+  - {ciqual: 20053, name: "Eggplant, raw"}
+  - {ciqual: 20002, name: "Eggplant, cooked"}
+  - {ciqual: 20059, name: "Spinach, raw"}
+  - {ciqual: 20027, name: "Spinach, cooked"}
+  - {ciqual: 20031, name: "Lettuce, raw"}
+  - {ciqual: 20039, name: "Leek, raw"}
+  - {ciqual: 20023, name: "Celery stalk, raw"}
+  - {ciqual: 20055, name: "Celeriac, raw"}
+  - {ciqual: 20181, name: "Parsnip, raw"}
+  - {ciqual: 20091, name: "Beetroot, raw"}
+  - {ciqual: 20003, name: "Beetroot, cooked"}
+  - {ciqual: 20045, name: "Radish, raw"}
+  - {ciqual: 20061, name: "French bean, raw"}
+  - {ciqual: 20030, name: "French bean, cooked"}
+  - {ciqual: 20072, name: "Garden peas, raw"}
+  - {ciqual: 20037, name: "Garden peas, cooked"}
+  - {ciqual: 20056, name: "Button mushroom or cultivated mushroom, raw"}
+  - {ciqual: 20166, name: "Pumpkin, flesh without skin, raw"}
+  - {ciqual: 20049, name: "Corn, on the cob, cooked"}
+  - {ciqual: 20346, name: "Kale, raw"}
+  - {ciqual: 11014, name: "Parsley, fresh"}
+  - {ciqual: 11093, name: "Dill, fresh"}
+  - {ciqual: 20111, name: "Sorrel, raw"}
+  - {ciqual: 20151, name: "Chili pepper, raw"}
+  - {ciqual: 20097, name: "Shallot, raw"}
+  - {ciqual: 20068, name: "Tomato paste, concentrated, canned"}
+  - {ciqual: 20170, name: "Tomato puree, canned"}
+  - {ciqual: 11004, name: "Gherkin, pickled in vinegar"}
+  - {ciqual: 20323, name: "Spring onion, sautéed/pan-fried, without added fat"}
+  - {ciqual: 4008, name: "Potato, peeled, raw"}
+  - {ciqual: 4003, name: "Potato, boiled/cooked in water"}
+  - {ciqual: 4002, name: "Potato, peeled, roasted/baked"}
+  - {ciqual: 4101, name: "Sweet potato, raw"}
+  - {ciqual: 20516, name: "Chick pea, dried"}
+  - {ciqual: 20507, name: "Chick pea, boiled/cooked in water"}
+  - {ciqual: 20359, name: "Lentil, dried (average)"}
+  - {ciqual: 20360, name: "Lentil, boiled/cooked in water (average)"}
+  - {ciqual: 20501, name: "Haricot bean, dried"}
+  - {ciqual: 20502, name: "Haricot bean, boiled/cooked in water"}
+  - {ciqual: 20525, name: "Red kidney bean, dried"}
+  - {ciqual: 20503, name: "Red kidney bean, boiled/cooked in water"}
+  - {ciqual: 20515, name: "Split pea, dried"}
+  - {ciqual: 20506, name: "Split pea, boiled/cooked in water"}
+  - {ciqual: 20901, name: "Soybean, seed, whole"}
+  - {ciqual: 9100, name: "Rice, white, raw"}
+  - {ciqual: 9104, name: "Rice, white, cooked, no added salt"}
+  - {ciqual: 9102, name: "Rice, wholegrain, raw"}
+  - {ciqual: 9436, name: "Wheat flour, type 55 (for bread)"}
+  - {ciqual: 9440, name: "Wheat flour, type 45 (for pastry)"}
+  - {ciqual: 9545, name: "Maize/corn flour"}
+  - {ciqual: 9615, name: "Polenta or maize/corn semolina, cooked, no added salt"}
+  - {ciqual: 9614, name: "Polenta or maize/corn semolina, pre-cooked, raw"}
+  - {ciqual: 9610, name: "Durum wheat semolina, raw"}
+  - {ciqual: 9310, name: "Oat, raw"}
+  - {ciqual: 32140, name: "Oat flakes"}
+  - {ciqual: 9810, name: "Pasta, dry, regular, raw"}
+  - {ciqual: 9811, name: "Pasta, dry, regular, cooked, no added salt"}
+  - {ciqual: 9690, name: "Wheat, bulgur, raw"}
+  - {ciqual: 9321, name: "Pearled barley, raw"}
+  - {ciqual: 9380, name: "Buckwheat, wholegrain, raw"}
+  - {ciqual: 7000, name: "Bread (average)"}
+  - {ciqual: 7001, name: "Bread, French bread, baguette"}
+  - {ciqual: 7110, name: "Bread, French bread, wholemeal or integral bread (made with flour type 150)"}
+  - {ciqual: 7125, name: "Rye and wheat bread"}
+  - {ciqual: 7500, name: "Breadcrumbs"}
+  - {ciqual: 19024, name: "Milk, whole, pasteurised"}
+  - {ciqual: 19042, name: "Milk, semi-skimmed, pasteurised"}
+  - {ciqual: 19041, name: "Milk, semi-skimmed, UHT"}
+  - {ciqual: 19593, name: "Yogurt or fermented milk, plain"}
+  - {ciqual: 19594, name: "Yogurt or fermented milk, plain, 0% fat"}
+  - {ciqual: 19860, name: "Yogurt, Greek-style, plain"}
+  - {ciqual: 19865, name: "Milk kefir"}
+  - {ciqual: 19410, name: "Cream 30% fat, thick, refrigerated"}
+  - {ciqual: 19431, name: "Cream, 12-25% fat, light, thick, refrigerated"}
+  - {ciqual: 19644, name: "Quark, plain, 0% fat"}
+  - {ciqual: 19711, name: "Quark, plain, 7-8% fat"}
+  - {ciqual: 12060, name: "Feta-type cheese, 100% from cow's milk"}
+  - {ciqual: 12066, name: "Feta cheese, 70% min. from ewe's milk, 30% min. from goat's milk"}
+  - {ciqual: 12061, name: "Feta or Feta-type cheese, 100% from ewe's milk"}
+  - {ciqual: 12729, name: "Edam cheese, from cow's milk"}
+  - {ciqual: 12736, name: "Gouda cheese, from cow's milk"}
+  - {ciqual: 19590, name: "Mozzarella cheese, from cow's milk"}
+  - {ciqual: 19585, name: "Ricotta cheese, from cow's milk"}
+  - {ciqual: 12115, name: "Emmental cheese, from cow's milk"}
+  - {ciqual: 12120, name: "Parmesan cheese, from cow's milk"}
+  - {ciqual: 16400, name: "Butter, 80% fat minimum, unsalted"}
+  - {ciqual: 16402, name: "Butter, 80% fat minimum, half-salted"}
+  - {ciqual: 22000, name: "Egg, raw"}
+  - {ciqual: 22010, name: "Egg, hard-boiled"}
+  - {ciqual: 22502, name: "Egg, scrambled, with added fat"}
+  - {ciqual: 36017, name: "Chicken, breast, without skin, raw"}
+  - {ciqual: 36018, name: "Chicken, breast, without skin, grilled/pan-fried"}
+  - {ciqual: 36024, name: "Chicken, leg, meat, raw"}
+  - {ciqual: 36002, name: "Chicken, leg, meat and skin, raw"}
+  - {ciqual: 36004, name: "Chicken, leg, meat and skin, roasted/baked"}
+  - {ciqual: 36016, name: "Chicken, meat and skin, raw"}
+  - {ciqual: 36023, name: "Chicken, wing, meat and skin, raw"}
+  - {ciqual: 36301, name: "Turkey, meat, raw"}
+  - {ciqual: 36304, name: "Turkey, escalope, raw"}
+  - {ciqual: 28001, name: "Pork, shoulder, raw"}
+  - {ciqual: 28010, name: "Pork, shoulder, cooked"}
+  - {ciqual: 28100, name: "Pork, chop, raw"}
+  - {ciqual: 28101, name: "Pork, chop, grilled/pan-fried"}
+  - {ciqual: 28302, name: "Pork, loin, raw"}
+  - {ciqual: 28002, name: "Pork, belly, raw"}
+  - {ciqual: 28204, name: "Pork, filet mignon, raw"}
+  - {ciqual: 28400, name: "Pork, spare-ribs, raw"}
+  - {ciqual: 6252, name: "Beef, minced steak, 10% fat, raw"}
+  - {ciqual: 6254, name: "Beef, minced steak, 15% fat, raw"}
+  - {ciqual: 6253, name: "Beef, minced steak, 10% fat, cooked"}
+  - {ciqual: 6230, name: "Beef, stewing meat, cooked"}
+  - {ciqual: 6231, name: "Beef, stewing meat, raw"}
+  - {ciqual: 6270, name: "Beef, chuck, raw"}
+  - {ciqual: 21502, name: "Lamb, leg, raw"}
+  - {ciqual: 21503, name: "Lamb, leg, roasted/baked"}
+  - {ciqual: 40111, name: "Liver, chicken, raw"}
+  - {ciqual: 40119, name: "Liver, pork, raw"}
+  - {ciqual: 28727, name: "Bacon, back"}
+  - {ciqual: 28900, name: "Cooked ham, superior quality"}
+  - {ciqual: 30051, name: "Sausage meat, pure pork, raw"}
+  - {ciqual: 30780, name: "Sausage (average)"}
+  - {ciqual: 27003, name: "Carp, raw, farmed"}
+  - {ciqual: 27004, name: "Carp, roasted/baked"}
+  - {ciqual: 27008, name: "Trout, raw, farmed"}
+  - {ciqual: 27006, name: "Trout, roasted/baked"}
+  - {ciqual: 26051, name: "Mackerel, raw"}
+  - {ciqual: 26019, name: "Mackerel, roasted/baked"}
+  - {ciqual: 26044, name: "European hake, raw"}
+  - {ciqual: 26043, name: "Cod, raw"}
+  - {ciqual: 26161, name: "Salmon, wild, raw"}
+  - {ciqual: 26036, name: "Salmon, raw, farmed"}
+  - {ciqual: 26065, name: "European pilchard or sardine, raw"}
+  - {ciqual: 26039, name: "Tuna,  canned in brine, drained"}
+  - {ciqual: 26238, name: "Atlantic herring, oily, raw"}
+  - {ciqual: 27024, name: "Pike-perch, raw"}
+  - {ciqual: 27002, name: "Northern pike, roasted/baked"}
+  - {ciqual: 17440, name: "Sunflower oil"}
+  - {ciqual: 17270, name: "Olive oil, extra virgin"}
+  - {ciqual: 17130, name: "Rapeseed oil"}
+  - {ciqual: 17190, name: "Maize/corn oil"}
+  - {ciqual: 16520, name: "Lard or pork fat"}
+  - {ciqual: 13039, name: "Apple, flesh and skin, raw"}
+  - {ciqual: 13037, name: "Pear, flesh and skin, raw"}
+  - {ciqual: 13100, name: "Plum, flesh and skin, pitted, raw"}
+  - {ciqual: 13008, name: "Cherry, flesh and skin, pitted, raw"}
+  - {ciqual: 13110, name: "Morello cherry, raw"}
+  - {ciqual: 13000, name: "Apricot, pitted, raw"}
+  - {ciqual: 13043, name: "Peach, flesh and skin, pitted, raw"}
+  - {ciqual: 13395, name: "Grape, raw (average)"}
+  - {ciqual: 13036, name: "Watermelon, flesh without skin, without seeds, raw"}
+  - {ciqual: 13026, name: "Melon, cantaloupe (ex Charentais melon), flesh without skin, without seeds, raw"}
+  - {ciqual: 13014, name: "Strawberry, raw"}
+  - {ciqual: 13015, name: "Raspberry, raw"}
+  - {ciqual: 13029, name: "Blackberry, raw"}
+  - {ciqual: 13028, name: "Blueberry, raw"}
+  - {ciqual: 13007, name: "Black currant, raw"}
+  - {ciqual: 13010, name: "Quince, raw"}
+  - {ciqual: 13005, name: "Banana, flesh without skin, raw"}
+  - {ciqual: 13034, name: "Orange, flesh without skin, without seeds, raw"}
+  - {ciqual: 13009, name: "Lemon, flesh without skin, without seeds, raw"}
+  - {ciqual: 13024, name: "Clementine or Mandarin orange, flesh without skin, without seeds, raw"}
+  - {ciqual: 13021, name: "Kiwi fruit, flesh without skin, with seeds, raw"}
+  - {ciqual: 13042, name: "Prune, pitted"}
+  - {ciqual: 13046, name: "Raisin"}
+  - {ciqual: 15005, name: "Walnut, kernel, dried"}
+  - {ciqual: 15011, name: "Sunflower, seed"}
+  - {ciqual: 15004, name: "Hazelnut, no added salt"}
+  - {ciqual: 15000, name: "Almond, with peel, no added salt"}
+  - {ciqual: 15001, name: "Peanut, no added salt"}
+  - {ciqual: 15034, name: "Flaxseed, seed"}
+  - {ciqual: 15010, name: "Sesame seed"}
+  - {ciqual: 31016, name: "Sugar, white"}
+  - {ciqual: 31008, name: "Honey"}
+  - {ciqual: 11017, name: "Salt, white (sea, igneous or rock), no fortification"}
+  - {ciqual: 11058, name: "Salt, white (sea, igneous or rock), iodine added, no fluride added"}
+  - {ciqual: 11018, name: "Vinegar"}

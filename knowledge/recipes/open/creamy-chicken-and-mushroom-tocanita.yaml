@@ -1,0 +1,49 @@
+# From ReteteFit (content/recipes/ro/main/creamy-chicken-stew.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: creamy-chicken-and-mushroom-tocanita
+name: {ro: "Tocăniță cremoasă de pui cu ciuperci", en: "Creamy chicken and mushroom tocăniță"}
+subtitle: {ro: "Pulpe de pui dezosate fierte cu ciuperci, ardei și ceapă, legate cu iaurt grecesc și verdeață", en: "Boneless chicken thighs stewed with mushrooms, peppers and onion, finished with Greek yogurt and herbs"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/creamy-chicken-stew.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian and English pages; the steps are the source's, for an ordinary covered pot."
+    - "Vegeta (vegetable stock powder) counted as dehydrated vegetable stock (the source gives 15 g)."
+    - "The canned mushrooms are counted as drained weight (about 300 g, as the source gives)."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-09 as a lighter take on chicken in sour cream (Greek yogurt in place of sour cream); names no outside source. No ratings."}
+servings: 8
+minutes: 45
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "pulpe de pui dezosate", en: "boneless chicken thighs"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 500, measure: {value: 500, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20079, taxon: button-mushroom, shop: button-mushroom, g: 300, measure: {value: 300, unit: g}, name: {ro: "ciuperci feliate din conservă, scurse", en: "canned sliced mushrooms, drained"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ardei kapia", en: "red bell peppers"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 2, unit: piece}, name: {ro: "ceapă", en: "onions"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 80, measure: {value: 2, unit: bunch}, name: {ro: "mărar proaspăt", en: "fresh dill"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 50, measure: {value: 1, unit: bunch}, name: {ro: "pătrunjel proaspăt", en: "fresh parsley"}, optional: false}
+  - {food: ciqual:19860, taxon: greek-yogurt, shop: greek-yogurt, g: 800, measure: {value: 800, unit: g}, name: {ro: "iaurt grecesc cu 10 % grăsime", en: "Greek yogurt, 10 % fat"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 100, measure: {value: 100, unit: g}, name: {ro: "făină albă", en: "plain flour"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "Vegeta (supă de legume deshidratată)", en: "Vegeta (vegetable stock powder)"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.6, measure: {value: 3, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+steps:
+  - ro: "Taie puiul în bucăți mici și fierbe-l acoperit în cei 500 ml de apă, cam 20 de minute (30-40 de minute dacă e carne mai tare, de țară sau de curcan)."
+    en: "Cut the chicken into small pieces and simmer it covered in the 500 ml of water for about 20 minutes (30-40 minutes for tougher meat, such as a farm bird or turkey)."
+    timer_min: 20
+  - ro: "Toacă mărunt ceapa, ardeii, mărarul și pătrunjelul. Pune-le în oală cu ciupercile și fierbe acoperit încă 10 minute."
+    en: "Finely chop the onions, peppers, dill and parsley. Add them to the pot with the mushrooms and simmer covered for 10 minutes more."
+    timer_min: 10
+  - ro: "Într-un bol separat, amestecă iaurtul cu făina și cu puțină zeamă clocotită din oală până se omogenizează (merge și cu blenderul de mână)."
+    en: "In a separate bowl, mix the yogurt with the flour and a little boiling liquid from the pot until smooth (a stick blender helps)."
+    timer_min: 0
+  - ro: "Toarnă amestecul în oală și lasă să dea un clocot, amestecând, până se îngroașă sosul. Adaugă dafinul, Vegeta și piperul și servește."
+    en: "Pour the mixture into the pot and bring it back to the boil, stirring, until the sauce thickens. Add the bay leaves, Vegeta and pepper, and serve."
+    timer_min: 2
+romania: {available: true, note: "Boneless chicken thighs, canned mushrooms, kapia peppers, Greek yogurt and Vegeta are sold everywhere."}

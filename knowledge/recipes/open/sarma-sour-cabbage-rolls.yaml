@@ -1,0 +1,59 @@
+# From FOODITY Flavours (Zenodo record 18070896, "Cabbage Rolls (Sarma)", Serbia), CC BY 4.0. Rewritten for Nouri; see source.changes.
+id: sarma-sour-cabbage-rolls
+name: {ro: "Sarmale în foi de varză murată", en: "Sarma: sour cabbage rolls"}
+subtitle: {ro: "Carne tocată cu orez, ceapă și boia, rulată în foi de varză murată și fiartă încet ore întregi", en: "Minced meat with rice, onion and paprika rolled in soured cabbage leaves and simmered slowly for hours"}
+source:
+  name: "FOODITY Flavours: European recipes for a healthier and more sustainable future"
+  url: "https://zenodo.org/records/18070896"
+  licence: CC-BY-4.0
+  credit: "\"Cabbage Rolls (Sarma)\", contributed by Milica Velimirovic (InoSens), in FOODITY Flavours (FOODITY project, 2025), doi:10.5281/zenodo.18070896, CC BY 4.0"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words and translated into Romanian; Romanian and Serbian sarmale are the same dish."
+    - "The sour cabbage (\"approx. 1 medium head, or 10-12 leaves\") counted as one 1.5 kg head: the leaves roll the sarmale and the rest lines the pot, as the source says."
+    - "Water (\"approx. 500-700 ml\") counted as 600 ml; simmering (\"3 to 6 hours\") set at 3 hours."
+    - "The 2 tablespoons of oil the source lists for sautéing are used to soften the onion before it goes into the filling (the source's steps do not say where the oil goes)."
+    - "The bread the source serves it with is a line of the recipe (50 g a serving), so the numbers and the shopping list include it."
+    - "The source's optional smoked meat (200 g, between the layers) is left out (2026-12-17, independent review of phase 3, finding 1): optional lines now count toward the 3 g salt limit, and with it a serving had at least 3.7 g of salt. The book's \"vegan\" badge on this page is not used (the dish has meat)."
+    - "Mixed pork and beef mince counted as raw pork shoulder, unseasoned (CIQUAL has no mixed mince). Sour cabbage counted as raw white cabbage (CIQUAL has no sauerkraut): the brine's salt is not counted, so salt is shown as a floor."
+    - "Tagged as a side, not a main meal (2026-12-17): the brine salt of 1.5 kg of sour cabbage (375 g a serving) is not counted, because CIQUAL has no sauerkraut, so its salt a serving is only a floor and cannot be shown to be under the 3 g main-meal limit (0003: an unknown amount is never taken as under a limit). It stays in Nouri for when a reviewed upper bound for that salt exists."
+quality: {signal: editor-curated, note: "A traditional Serbian family dish (\"no winter passes without it\"), contributed by a member of the FOODITY community and curated by the FOODITY partners (EU Horizon project) for their 2025 recipe book. No ratings."}
+servings: 4
+minutes: 230
+level: weekend
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20116, taxon: sauerkraut, shop: sauerkraut, g: 1500, measure: {value: 1, unit: piece}, name: {ro: "varză murată (o căpățână medie, cu foi întregi)", en: "sour cabbage (one medium head, whole leaves)"}, optional: false, salt_floor: true}
+  - {food: ciqual:28001, taxon: mixed-mince, shop: mixed-mince, g: 500, measure: {value: 500, unit: g}, name: {ro: "carne tocată mixtă (porc și vită)", en: "mixed pork and beef mince"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 100, measure: {value: 100, unit: g}, name: {ro: "orez nefiert", en: "uncooked rice"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia dulce", en: "sweet paprika"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 600, measure: {value: 600, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:7001, taxon: white-bread, shop: white-bread, g: 200, measure: {value: 200, unit: g}, name: {ro: "pâine, pentru servit", en: "bread, to serve"}, optional: false}
+steps:
+  - ro: "Desfă cu grijă foile de pe căpățâna de varză murată, clătește-le dacă sunt prea sărate sau acre și subțiază cotorul gros de pe spatele fiecăreia."
+    en: "Gently take the leaves off the sour cabbage head, rinse them if they are too salty or sour, and trim the thick rib on the back of each."
+    timer_min: 0
+  - ro: "Toacă ceapa mărunt și călește-o în ulei câteva minute, până se înmoaie. Amestecă într-un bol carnea, orezul, ceapa, usturoiul pisat, boiaua, sarea și piperul."
+    en: "Finely chop the onion and soften it in the oil for a few minutes. In a bowl, mix the meat, rice, onion, crushed garlic, paprika, salt and pepper."
+    timer_min: 5
+  - ro: "Pune 1-2 linguri de umplutură pe fiecare foaie, rulează strâns și bagă capetele înăuntru, ca să nu iasă umplutura."
+    en: "Put 1-2 tablespoons of filling on each leaf, roll it tightly and tuck in the sides so the filling stays in."
+    timer_min: 0
+  - ro: "Căptușește fundul unei oale adânci cu foile rămase sau rupte. Așază sarmalele strâns, în straturi, cu încheietura în jos."
+    en: "Line the bottom of a deep pot with the leftover or torn leaves. Lay the rolls tightly in layers, seam side down."
+    timer_min: 0
+  - ro: "Toarnă apă cât să acopere sarmalele și acoperă-le cu o farfurie sau cu foi de varză, ca să rămână sub apă."
+    en: "Pour in water to cover the rolls and weigh them down with a plate or cabbage leaves so they stay under."
+    timer_min: 0
+  - ro: "Fierbe la foc foarte mic cel puțin 3 ore (până la 6, sau peste noapte într-un slow cooker), până se fac foarte fragede. Sunt și mai bune a doua zi; servește calde, cu pâine."
+    en: "Simmer on very low heat for at least 3 hours (up to 6, or overnight in a slow cooker) until very tender. They are even better the next day; serve warm with bread."
+    timer_min: 180
+romania: {available: true, note: "Whole sour cabbage heads (varză murată la căpățână) are sold everywhere in autumn and winter; out of season, scalded fresh cabbage leaves with a little vinegar in the filling, as the source suggests."}

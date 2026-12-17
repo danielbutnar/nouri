@@ -1,0 +1,50 @@
+# From based.cooking (kaiserschmarrn), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: kaiserschmarrn
+name: {ro: "Kaiserschmarrn (clătită ruptă cu stafide)", en: "Kaiserschmarrn"}
+subtitle: {ro: "Clătită groasă și pufoasă, ruptă în bucăți și presărată cu zahăr", en: "A thick, fluffy pancake torn into pieces and sprinkled with sugar"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/kaiserschmarrn/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Felix Steiner (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The sugar sprinkled on top set at 10 g; raisins kept optional."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2023-04-30. No ratings."}
+servings: 3
+minutes: 30
+level: medium
+meals: [breakfast, snack]
+fast: none
+pregnancy_safe: true
+equipment: [pan, oven, whisk]
+ingredients:
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 200, measure: {value: 200, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 40, measure: {value: 40, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 200, measure: {value: 4, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 309, measure: {value: 300, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 40, measure: {value: 40, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 30, measure: {value: 30, unit: g}, name: {ro: "stafide", en: "raisins"}, optional: true}
+steps:
+  - ro: "Încinge cuptorul la 180 °C cu ventilație. Separă albușurile de gălbenușuri."
+    en: "Heat the oven to 180 °C fan. Separate the egg whites from the yolks."
+    timer_min: 0
+  - ro: "Amestecă gălbenușurile cu făina, 30 g de zahăr, sarea și laptele până dispar cocoloașele."
+    en: "Stir the yolks with the flour, 30 g of the sugar, the salt and the milk until there are no lumps."
+    timer_min: 0
+  - ro: "Bate albușurile spumă tare și încorporează-le ușor în aluat."
+    en: "Whisk the egg whites to stiff peaks and fold them into the batter."
+    timer_min: 0
+  - ro: "Topește untul într-o tigaie care poate intra în cuptor, la foc mare, toarnă aluatul și rumenește-l pe ambele părți."
+    en: "Melt the butter in an ovenproof pan over high heat, pour in the batter and brown it on both sides."
+    timer_min: 5
+  - ro: "Pune tigaia la cuptor cam 10 minute, până se rumenește ușor și e copt complet."
+    en: "Put the pan in the oven for about 10 minutes, until lightly browned and cooked through."
+    timer_min: 10
+  - ro: "Rupe clătita în bucăți cu o spatulă, presară restul de zahăr și, dacă vrei, stafidele, și servește."
+    en: "Tear it into bite-sized pieces with a spatula, sprinkle with the rest of the sugar and, if you like, the raisins, and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
