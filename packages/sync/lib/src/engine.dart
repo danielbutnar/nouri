@@ -512,7 +512,10 @@ class SyncEngine {
       // "Delete all my data" reaches a record this device synced earlier even if it no longer syncs that key
       // (e.g. health sync switched off since).
       final meta = store.readMeta(key);
-      if (d.deleted && meta != null && meta.hasLiveBase && meta.baseUpdateTime != d.updateTime) {
+      if (d.deleted &&
+          meta != null &&
+          (meta.hasLiveBase || meta.hasDetachedBase) &&
+          meta.baseUpdateTime != d.updateTime) {
         if (store.readRecord(key) != null) {
           await _writeLocal(run, key, null);
         }
@@ -535,9 +538,12 @@ class SyncEngine {
     if (local != null && local.version > known) return;
 
     if (d.deleted) {
-      // A tombstone wipes what this device had synced before. A record this device never synced (no live base)
-      // was not covered by the delete and survives; it is pushed over the tombstone.
-      final wipe = local != null && meta.hasLiveBase;
+      // A tombstone wipes what this device had synced before. A record this device never synced (no base) was not
+      // covered by the delete and survives; it is pushed over the tombstone. A detached base (sync switched off and on
+      // elsewhere since, [detachBases]) was synced too: every tombstone on the server now was written after it, so the
+      // delete covers it (review round 3: a phone that slept through an off/on and a "Delete all my data" pushed
+      // every record back over the tombstones).
+      final wipe = local != null && (meta.hasLiveBase || meta.hasDetachedBase);
       if (wipe) {
         await _writeLocal(run, key, null);
       }
@@ -550,6 +556,16 @@ class SyncEngine {
           baseDeleted: true,
           dirty: local != null && !wipe,
         ),
+      );
+      return;
+    }
+
+    if (local == null && _deletedHere(meta)) {
+      // Deleted on this device after it was synced (review round 3): the delete stands. The server's newer copy
+      // becomes the base, so the push sends a tombstone over exactly that copy, and the record is not brought back.
+      await store.writeMeta(
+        key,
+        SyncMeta(baseData: d.data, baseUpdateTime: d.updateTime, baseVersion: d.version, dirty: true),
       );
       return;
     }
@@ -658,8 +674,33 @@ class SyncEngine {
         ),
       );
     }
+    // Records deleted on this device after they were synced (review round 3): a tombstone over the copy this device
+    // last saw, so the other devices wipe theirs and the server keeps no data. Without it the server copy stayed for
+    // good and came back onto this device and new ones (withdrawn condition approaches, Art. 9 data; 0003 part 6).
+    for (final key in store.metaKeys) {
+      if (store.readRecord(key) != null || !policy.syncs(key, consent)) continue;
+      final meta = store.readMeta(key)!;
+      if (!_deletedHere(meta)) continue;
+      final known = policy.knownVersion(key)!;
+      if (meta.remoteNewer != null && meta.remoteNewer! > known) continue;
+      final version = meta.baseVersion;
+      writes.add(
+        RemoteWrite.put(
+          key,
+          version: version < 1 ? 1 : version,
+          savedAt: '',
+          data: '',
+          deleted: true,
+          ifUpdateTime: meta.baseUpdateTime,
+          ifAbsent: meta.baseUpdateTime == null,
+        ),
+      );
+    }
     return writes;
   }
+
+  /// This device synced the record ([meta] holds a live or detached base) and no longer holds it: deleted here.
+  static bool _deletedHere(SyncMeta meta) => meta.hasLiveBase || meta.hasDetachedBase;
 
   Future<SyncReport> _push(_Run run) async {
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -679,7 +720,12 @@ class SyncEngine {
             run.pushed.add(w.key);
             await store.writeMeta(
               w.key,
-              SyncMeta(baseData: w.data, baseUpdateTime: results[j].updateTime, baseVersion: w.version),
+              SyncMeta(
+                baseData: w.data,
+                baseUpdateTime: results[j].updateTime,
+                baseVersion: w.version,
+                baseDeleted: w.deleted,
+              ),
             );
           }
         } on SyncConflict {

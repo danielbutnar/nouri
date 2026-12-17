@@ -73,7 +73,7 @@ class NouriCheckChip extends StatelessWidget {
       height: NouriSize.touch,
       child: NouriTap(
         onTap: onTap,
-        selected: checked,
+        checked: checked,
         color: checked ? NouriColors.oliveTint : Colors.transparent,
         border: BorderSide(color: checked ? NouriColors.oliveTintLine : NouriColors.outline),
         borderRadius: BorderRadius.circular(NouriSize.touch / 2),

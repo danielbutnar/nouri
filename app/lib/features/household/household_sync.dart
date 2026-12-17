@@ -81,6 +81,7 @@ class HouseholdView {
     this.list = const [],
     this.waiting = 0,
     this.problem,
+    this.removedFrom,
   });
 
   /// Signed in to a build with a backend: households can be made and joined.
@@ -109,6 +110,10 @@ class HouseholdView {
   /// The last read or write that failed, in words.
   final String? problem;
 
+  /// The owner removed this person from a household and they have not dismissed the note yet: the household's name,
+  /// or '' when this phone does not know it (review round 3: a removed member was never told). Null otherwise.
+  final String? removedFrom;
+
   bool get inHousehold => id != null;
   bool get isOwner => members.any((m) => m.uid == uid && m.role == HouseholdRole.owner);
   HouseholdMember? get me => members.where((m) => m.uid == uid).firstOrNull;
@@ -128,6 +133,8 @@ class HouseholdView {
     int? waiting,
     String? problem,
     bool clearProblem = false,
+    String? removedFrom,
+    bool clearRemoved = false,
   }) => HouseholdView(
     available: available,
     uid: uid,
@@ -139,8 +146,16 @@ class HouseholdView {
     list: clearId ? const [] : (list ?? this.list),
     waiting: clearId ? 0 : (waiting ?? this.waiting),
     problem: clearProblem ? null : (problem ?? this.problem),
+    removedFrom: clearRemoved ? null : (removedFrom ?? this.removedFrom),
   );
 }
+
+/// The note for a person the owner removed ([HouseholdView.removedFrom]); research/behaviour/05 S4 (say what
+/// happened and what stays theirs, so a change is not left to guessing).
+String removedNote(String name) =>
+    '${name.isEmpty ? 'The owner of your household' : 'The owner of $name'} removed you from it. Its shared list and '
+    'shared eater cards are no longer shown here. Your own list, your private shelf and your eater cards on this '
+    'phone stay with you.';
 
 /// One line for a household action that did not work.
 String householdProblem(Object error) {
@@ -371,6 +386,21 @@ class HouseholdSync extends Notifier<HouseholdView> {
     });
   }
 
+  /// The name of a household whose read was just refused (for [HouseholdView.removedFrom]).
+  String? _lostName;
+
+  /// The person dismissed the "removed" note: the account stops naming that household (review round 3).
+  Future<void> acknowledgeRemoval() async {
+    final service = _service;
+    state = state.copyWith(clearRemoved: true);
+    if (service == null) return;
+    try {
+      await service.acknowledgeRemoval();
+    } on Object catch (e) {
+      debugPrint('Nouri: could not clear the removed household ($e).');
+    }
+  }
+
   /// Reads the household again (one read at a time; a call during a read waits for it).
   Future<void> refresh() {
     final running = _refreshing;
@@ -398,12 +428,20 @@ class HouseholdSync extends Notifier<HouseholdView> {
     final service = _service;
     if (service == null) return;
     try {
-      final hid = await service.currentHouseholdId();
+      final (:id, :removed) = await service.currentHousehold();
+      final hid = id;
       if (_service != service) return;
       if (hid == null) {
         _clearWaiting();
+        final name = state.info?.name ?? _lostName ?? ref.read(lastHouseholdProvider);
+        _lostName = null;
         unawaited(ref.read(lastHouseholdProvider.notifier).set(null));
-        state = state.copyWith(loaded: true, clearId: true, clearProblem: true);
+        // Removed by the owner: told once, until dismissed or a new household (review round 3); the "refused" note of
+        // a read that failed on the removal is replaced by it, not wiped.
+        final removedFrom = state.removedFrom ?? name ?? '';
+        state = removed
+            ? state.copyWith(loaded: true, clearId: true, clearProblem: true, removedFrom: removedFrom)
+            : state.copyWith(loaded: true, clearId: true, clearProblem: true, clearRemoved: true);
         _lastRead = DateTime.now();
         return;
       }
@@ -431,6 +469,7 @@ class HouseholdSync extends Notifier<HouseholdView> {
         list: _withWaiting(_live(list)),
         waiting: _waiting.length,
         clearProblem: true,
+        clearRemoved: true,
       );
       _lastRead = DateTime.now();
     } on Object catch (e) {
@@ -478,6 +517,7 @@ class HouseholdSync extends Notifier<HouseholdView> {
   void _failed(Object error) {
     final kind = error is HouseholdException ? error.kind : null;
     if (kind == HouseholdErrorKind.refused || kind == HouseholdErrorKind.notMember) {
+      _lostName = state.info?.name ?? _lostName;
       _clearWaiting();
       unawaited(ref.read(lastHouseholdProvider.notifier).set(null));
       // Removed, or the household is gone: nothing of it stays on screen.

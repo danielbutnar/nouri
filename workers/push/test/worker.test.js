@@ -7,7 +7,7 @@ import { before, beforeEach, test } from 'node:test';
 import { pseudonym } from '../src/auth.js';
 import { b64url, utf8 } from '../src/bytes.js';
 import { createWorker } from '../src/index.js';
-import { STALE_DAYS } from '../src/sender.js';
+import { STALE_DAYS, SUBREQUEST_BUDGET } from '../src/sender.js';
 import { D1Store, MemoryStore } from '../src/store.js';
 import { defaultSettings } from '../src/validate.js';
 import {
@@ -466,3 +466,71 @@ test('review: settings and unsubscribe refuse unknown top-level fields', async (
   const person = await store.getPerson(await pseudonym('uid-a', SALT));
   assert.ok(person && !JSON.stringify(person).includes('low'));
 });
+
+/** Counts the store calls a tick makes (each is one D1 subrequest at most; a D1 batch is one call). */
+function countingStore(inner) {
+  const counter = { calls: 0 };
+  const proxy = new Proxy(inner, {
+    get(target, prop) {
+      const v = target[prop];
+      if (typeof v !== 'function') return v;
+      return (...args) => {
+        counter.calls++;
+        return v.apply(target, args);
+      };
+    },
+  });
+  return { proxy, counter };
+}
+
+test('review round 3: one tick stays within the subrequest budget; who does not fit is sent on the next tick', async () => {
+  // Ten people due at the same default dinner time, five devices each (the probe: 50 POSTs alone, 134 with gone ones).
+  for (let i = 0; i < 10; i++) {
+    for (let d = 0; d < 5; d++) await subscribe(`uid-${i}`, `https://fcm.googleapis.com/fcm/send/p${i}d${d}`);
+  }
+  for (const gone of [false, true]) {
+    if (gone) {
+      setup(new MemoryStore());
+      for (let i = 0; i < 10; i++) {
+        for (let d = 0; d < 5; d++) await subscribe(`uid-${i}`, `https://fcm.googleapis.com/fcm/send/p${i}d${d}`);
+      }
+      push.status = (url) => (url.endsWith('d4') ? 410 : 201);
+    }
+    const { proxy, counter } = countingStore(store);
+    store = proxy;
+    const before = push.received.length;
+    const summary = await tick(DINNER);
+    const fetches = push.received.length - before;
+    assert.ok(counter.calls + fetches <= SUBREQUEST_BUDGET, `gone=${gone}: ${counter.calls} + ${fetches}`);
+    assert.ok(summary.deferred > 0, JSON.stringify(summary));
+    assert.equal(summary.sent + summary.deferred, 10, JSON.stringify(summary));
+    // The deferred ones go out on the next ticks inside their window, each tick within the budget again.
+    let sent = summary.sent;
+    for (let m = 1; m <= 5 && sent < 10; m++) {
+      counter.calls = 0;
+      const start = push.received.length;
+      const next = await tick(DINNER + m * 60_000);
+      assert.ok(counter.calls + (push.received.length - start) <= SUBREQUEST_BUDGET);
+      sent += next.sent;
+    }
+    assert.equal(sent, 10, `gone=${gone}`);
+  }
+});
+
+test('review round 3: a store error after the claim releases it, so the reminder is not lost for the day', async () => {
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
+  push.status = () => 500;
+  const real = store;
+  store = new Proxy(real, {
+    get(target, prop) {
+      if (prop === 'countSubscriptions') return async () => { throw new Error('D1 limit'); };
+      const v = target[prop];
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  });
+  await assert.rejects(tick(DINNER), /D1 limit/);
+  store = real;
+  push.status = () => 201;
+  assert.equal((await tick(DINNER + 60_000)).sent, 1, 'released, so sent on the next tick');
+});
+

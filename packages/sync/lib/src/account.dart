@@ -163,6 +163,8 @@ class MemorySyncAccount implements SyncAccount {
   MemorySyncAccount([MemorySyncRemote? records]) : records = records ?? MemorySyncRemote() {
     // As the rules: records are written only while the account's sync is on (review round 2).
     this.records.writesAllowed ??= () => stored?.everyday ?? false;
+    // And health answers only while its "Health answers" switch is on (review round 3).
+    this.records.healthWritesAllowed ??= () => stored?.health ?? false;
   }
 
   void _check() {

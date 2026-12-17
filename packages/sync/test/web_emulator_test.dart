@@ -2,7 +2,8 @@
 // Emulator Suite, as the web build of the app will use them: CORS, a form-encoded token refresh, an exact
 // updateTime precondition and an integer round-trip. VM coverage of every call is in emulator_test.dart.
 //
-// Run with the emulators up (tool/firebase/emulators.sh) on their default ports 9099 / 8080:
+// Run with the emulators up (tool/firebase/emulators.sh) on their default ports 9099 / 8080 (firebase/firebase.json;
+// CI's sync-emulator job runs it that way). A browser test cannot read the environment, so other ports need an edit:
 //   CHROME_EXECUTABLE=<chrome or a wrapper adding --no-sandbox when root> dart test -p chrome -t emulator \
 //     test/web_emulator_test.dart
 // A plain `dart test` runs on the VM only and skips this file; unreachable emulators skip every test with a message.
@@ -54,6 +55,10 @@ void main() {
     expect(refreshed.idToken, isNotEmpty);
     expect(refreshed.uid, s.uid);
     expect((await auth.lookup()).email, 'web@example.org');
+
+    // Records are written only while the account's sync is on (rules, review round 2); this file was not run since,
+    // so it missed that (review round 3: CI now runs it).
+    await FirestoreSyncAccount(fs, uid: s.uid, device: 'web').writeConsent(const SyncConsent(everyday: true));
 
     final path = 'users/${s.uid}/records/today';
     Map<String, Object?> record(String data) => {

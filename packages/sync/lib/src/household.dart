@@ -413,6 +413,14 @@ abstract interface class HouseholdService {
   /// or the household is gone) answers null.
   Future<String?> currentHouseholdId();
 
+  /// Like [currentHouseholdId], and also whether the person's account still names a household whose owner removed
+  /// them ([HouseholdErrorKind.removed]; review round 3: a removed member was never told, their shared list just
+  /// vanished). Stays true until [acknowledgeRemoval] or a new household.
+  Future<({String? id, bool removed})> currentHousehold();
+
+  /// The person has seen that they were removed: the account stops naming that household.
+  Future<void> acknowledgeRemoval();
+
   /// Creates a household with the person as owner; returns its id. Throws [HouseholdErrorKind.inOtherHousehold]
   /// when the person is in one already.
   Future<String> create({required String name, required MemberProfile me});
@@ -471,7 +479,7 @@ abstract interface class HouseholdService {
   /// Sets the tick of [itemId] to [ticked]: idempotent (ticking twice is ticking once), no name stored.
   Future<void> setTicked(String hid, String itemId, bool ticked);
 
-  /// Takes [itemId] off the shared list (a tombstone).
+  /// Takes [itemId] off the shared list: the document is deleted, nothing of it stays readable (review round 3).
   Future<void> removeListItem(String hid, String itemId);
 
   Future<List<SharedPantryItem>> pantryItems(String hid);
@@ -578,19 +586,36 @@ class HouseholdClient implements HouseholdService {
   }
 
   @override
-  Future<String?> currentHouseholdId() => _guard(() async {
+  Future<String?> currentHouseholdId() async => (await currentHousehold()).id;
+
+  @override
+  Future<({String? id, bool removed})> currentHousehold() => _guard(() async {
     final user = await client.get(_user);
     final hid = user?.fields['householdId'];
-    if (hid is! String || hid.isEmpty) return null;
+    if (hid is! String || hid.isEmpty) return (id: null, removed: false);
     try {
       // Reading the household needs membership: a removed member or a deleted household reads as refused or absent.
       final doc = await client.get(_hh(hid));
-      if (doc == null) return null;
-      return hid;
+      if (doc == null) return (id: null, removed: false);
+      return (id: hid, removed: false);
     } on FirestoreException catch (e) {
-      if (e.kind == FirestoreErrorKind.permissionDenied) return null;
-      rethrow;
+      if (e.kind != FirestoreErrorKind.permissionDenied) rethrow;
+      // Refused: removed by the owner (their own marker says so) or the household is gone.
+      return (id: null, removed: await _removedFrom(hid));
     }
+  });
+
+  @override
+  Future<void> acknowledgeRemoval() => _guard(() async {
+    final user = await client.get(_user);
+    final hid = user?.fields['householdId'];
+    if (hid is! String || hid.isEmpty) return;
+    try {
+      if (await client.get(_hh(hid)) != null) return; // Still a member: nothing to acknowledge.
+    } on FirestoreException catch (e) {
+      if (e.kind != FirestoreErrorKind.permissionDenied) rethrow;
+    }
+    await _clearStale(hid, user);
   });
 
   @override
@@ -923,16 +948,13 @@ class HouseholdClient implements HouseholdService {
     ]);
   });
 
+  /// Deletes the document (review round 3): a tombstone kept the item's name, amount, category and price readable by
+  /// every member for the life of the household, though "Only for me" promises to take it back (an item can reveal a
+  /// pregnancy or medicines, research/household §3.5). Every member reads the whole list each time, so an item that
+  /// is gone simply drops off their list; deleting twice is harmless.
   @override
   Future<void> removeListItem(String hid, String itemId) => _guard(() async {
-    await client.commit([
-      FirestoreWrite.merge(
-        '${_hh(hid)}/list/$itemId',
-        {'deleted': true, 'ticked': false},
-        serverTimestamps: const ['updatedAt'],
-        precondition: const Precondition.exists(true),
-      ),
-    ]);
+    await client.commit([FirestoreWrite.delete('${_hh(hid)}/list/$itemId')]);
   });
 
   @override
@@ -961,16 +983,10 @@ class HouseholdClient implements HouseholdService {
     ]);
   });
 
+  /// Deletes the document, as [removeListItem] does (review round 3).
   @override
   Future<void> removePantryItem(String hid, String itemId) => _guard(() async {
-    await client.commit([
-      FirestoreWrite.merge(
-        '${_hh(hid)}/pantry/$itemId',
-        {'deleted': true},
-        serverTimestamps: const ['updatedAt'],
-        precondition: const Precondition.exists(true),
-      ),
-    ]);
+    await client.commit([FirestoreWrite.delete('${_hh(hid)}/pantry/$itemId')]);
   });
 }
 

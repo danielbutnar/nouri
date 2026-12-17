@@ -146,6 +146,11 @@ const Map<String, KeyRule> nouriKeyRules = {
     'that the eating questions were answered on some device, never how: without it a device that does not hold '
     'the screen read its absence as "not screened" and lifted the reminder cap, and a fresh answer there could '
     'unlock numbers the other device keeps off (0003 parts 4 and 5: tightened, never loosened).',
+    // Lists of distinct answers merge as sets (review round 3): one phone unticking a condition while another ticks
+    // binge eating keeps both changes, instead of one phone's whole list winning and silently dropping a reported
+    // eating disorder (and with it the numbers lock, deficit block and GP note of 0003 parts 4 and 6) without the
+    // on-device ask. A condition is removed only where the person removed it, through that ask.
+    merge: MergeRules(sets: {'conditions', 'medicines', 'limits', 'goals', 'whys'}),
     healthFields: {
       'sex',
       'referenceSex',
@@ -176,6 +181,19 @@ const Map<String, KeyRule> nouriKeyRules = {
     'users/{uid}/records; never in a household document, so household members never see it (0014).',
   ),
 };
+
+/// Whether the rules refuse a record write of [key] with [data] while the account's "Health answers" switch is off
+/// (firebase/firestore.rules `healthAllowed`, review round 3): a live record of a health key, or a record of a key with
+/// health fields that does not end with the [healthOmittedField] marker. A tombstone ([deleted]) is always allowed.
+/// [MemorySyncRemote] uses it to refuse such writes as the rules do.
+bool writeNeedsHealthConsent(String key, String data, {bool deleted = false}) {
+  if (deleted) return false;
+  final rule = nouriKeyRules[key];
+  if (rule == null) return false;
+  if (rule.syncClass == SyncClass.health) return true;
+  if (rule.healthFields.isEmpty) return false;
+  return !RegExp(r'^\{(.*,)?"' + healthOmittedField + r'":true\}$').hasMatch(data);
+}
 
 /// Decides per key whether and how a record syncs, and strips health fields from what is pushed.
 class SyncPolicy {

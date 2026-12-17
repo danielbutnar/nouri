@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/records.dart';
@@ -307,6 +308,22 @@ void main() {
     await _close(tester, first);
   });
 
+  testWidgets('a build with accounts, signed out and in no household: sign in first, not "comes with sync" '
+      '(review round 3)', (tester) async {
+    final device = FakeDevice(firebase, demo: false, store: setUpStore());
+    await _open(tester, [
+      ...device.overrides(),
+      householdServiceProvider.overrideWith(
+        (ref) => ref.watch(accountStatusProvider) is SignedIn ? households.as('a') : null,
+      ),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.household);
+    expect(find.textContaining('comes with sync'), findsNothing);
+    expect(find.textContaining('To start or join a household, sign in first (Me › Account)'), findsOneWidget);
+    await _tap(tester, find.widgetWithText(NouriButton, 'Go to Me'));
+    expect(_router(tester).routerDelegate.currentConfiguration.uri.toString(), Routes.me);
+  });
+
   testWidgets('leave: no reason asked; access ends; the household carries on for the others', (tester) async {
     final hid = await anaHousehold();
     await bJoins(hid);
@@ -424,6 +441,30 @@ void main() {
     expect(find.text('Only on this phone'), findsOneWidget);
   });
 
+  for (final (band, adult) in [('16+', true), ('10-15', false), ('0-4', false)]) {
+    testWidgets('sharing a $band eater card: ${adult ? 'only the person themself' : 'the person or their parent'} '
+        'can agree (review round 3)', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: ShareEaterSheet(
+                card: EaterCardData(id: 'x', nickname: 'Radu', ageBand: band, allergies: const ['peanuts']),
+              ),
+            ),
+          ),
+        ),
+      );
+      if (adult) {
+        expect(find.text('Radu agreed to share this'), findsOneWidget);
+        expect(find.textContaining('parent'), findsNothing);
+        expect(find.textContaining('only they can agree'), findsOneWidget);
+      } else {
+        expect(find.text('Radu or their parent agreed'), findsOneWidget);
+      }
+    });
+  }
+
   testWidgets('eater cards never sync to the account: device-only in the policy', (tester) async {
     expect(nouriKeyRules['eaterCards']!.syncClass, SyncClass.deviceOnly);
   });
@@ -476,6 +517,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lapte'), findsNothing);
     expect(b.read(sharedTicksProvider), isEmpty);
+  });
+
+  testWidgets('removed while the screen is open, and after a restart: the person is told, until they dismiss it '
+      '(review round 3)', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    final store = setUpStore();
+    var b = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.household);
+    expect(b.read(householdSyncProvider).inHousehold, isTrue);
+    await households.as('a').remove(hid, 'b');
+    await b.read(householdSyncProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The owner of Acasă removed you from it'), findsOneWidget);
+    expect(find.text('Start a household'), findsWidgets);
+    // Shop says it too, where the shared section was.
+    _router(tester).go(Routes.shop);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('removed you from it'), findsOneWidget);
+    // After closing Nouri and opening it again, still told.
+    await _close(tester, b);
+    b = await _open(tester, _phone(firebase, households, 'b', store: store), Routes.household);
+    expect(find.textContaining('removed you from it'), findsOneWidget);
+    await _tap(tester, find.widgetWithText(NouriButton, 'OK'));
+    expect(find.textContaining('removed you from it'), findsNothing);
+    await b.read(householdSyncProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('removed you from it'), findsNothing, reason: 'dismissed once, for good');
+    // Leaving on one's own is not a removal: no such note.
+    final other = await households
+        .as('c')
+        .create(
+          name: 'Alta',
+          me: const MemberProfile(name: 'Carol', initials: 'C'),
+        );
+    final invite = await households.as('c').invite(other);
+    await households
+        .as('b')
+        .join(
+          invite.code,
+          me: const MemberProfile(name: 'Bogdan', initials: 'B'),
+        );
+    await households.as('b').leave(other);
+    await b.read(householdSyncProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('removed you'), findsNothing);
   });
 
   testWidgets('a tick without a connection waits on this phone, says so, and reaches the household later', (
@@ -653,7 +739,8 @@ void main() {
 
     // A again: still waiting, sent now.
     final a2 = await _open(tester, _phone(firebase, households, 'a', store: store), Routes.shop);
-    expect(households.listOf(hid)['x']!.deleted, isTrue);
+    // Deleted, not a tombstone that keeps the name readable (review round 3).
+    expect(households.listOf(hid).containsKey('x'), isFalse);
     expect(a2.read(householdSyncProvider).list, isEmpty);
     expect(a2.read(householdSyncProvider).waiting, 0);
   });

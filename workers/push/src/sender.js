@@ -19,21 +19,45 @@ export const STALE_DAYS = 60;
 export const PRUNE_MINUTE_UTC = 3 * 60 + 17;
 
 /**
+ * Subrequests one tick may make: push POSTs plus store (D1) calls. Workers Free allows 50 per invocation (design doc
+ * section 3), and D1 its own 50 queries; 40 leaves headroom under both (review round 3: ten people due in the same
+ * minute with five devices each reached 50 POSTs alone, and with gone subscriptions 134).
+ */
+export const SUBREQUEST_BUDGET = 40;
+
+/** The most one person's send can cost: claim, a POST and a possible removal per device, a count, a release or delete. */
+export function sendCost(subscriptions) {
+  return 3 + 2 * subscriptions;
+}
+
+/**
  * Runs one tick at [nowMs]. Returns a summary for logs and tests:
  * {due, sent, failed, gone, badTimeZone, pruned}. Never logs endpoints, ids or payloads.
  */
-export async function runTick({ store, nowMs, vapid, subject, fetchFn = fetch, maxSends = 10 }) {
-  const summary = { due: 0, sent: 0, failed: 0, gone: 0, badTimeZone: 0, pruned: false };
+export async function runTick({
+  store,
+  nowMs,
+  vapid,
+  subject,
+  fetchFn = fetch,
+  maxSends = 10,
+  budget = SUBREQUEST_BUDGET,
+}) {
+  const summary = { due: 0, sent: 0, failed: 0, gone: 0, badTimeZone: 0, pruned: false, deferred: 0 };
+  let used = 0;
   const utcToday = new Date(nowMs).toISOString().slice(0, 10);
   if (Math.floor((nowMs % 86_400_000) / 60_000) === PRUNE_MINUTE_UTC) {
     await store.prune({ beforeDate: addDays(utcToday, -KEEP_DAYS), staleBeforeMs: nowMs - STALE_DAYS * 86_400_000 });
+    used++;
     summary.pruned = true;
   }
   const people = await store.listPeople();
+  used++;
   if (people.length === 0) return summary;
   // Local dates are at most a day away from UTC; take a margin either side.
   const history = groupBy(await store.history(addDays(utcToday, -8)), (h) => h.pid);
   const skips = groupBy(await store.skipsFrom(addDays(utcToday, -2)), (s) => s.pid);
+  used += 2;
 
   const due = [];
   for (const person of people) {
@@ -64,59 +88,82 @@ export async function runTick({ store, nowMs, vapid, subject, fetchFn = fetch, m
   const batch = due.slice(0, maxSends);
   if (batch.length === 0) return summary;
   const subs = await store.subscriptionsFor(batch.map((d) => d.pid));
+  used++;
   const auths = new Map();
 
   for (const { pid, message } of batch) {
-    if (!(await store.claim(pid, message.date, message.key, nowMs))) continue;
-    const body = utf8(JSON.stringify(payloadFor(message)));
-    let delivered = false;
-    for (const sub of subs.get(pid) ?? []) {
-      const origin = new URL(sub.endpoint).origin;
-      if (!auths.has(origin)) {
-        auths.set(origin, await vapidAuthorization(sub.endpoint, vapid, { subject, nowSeconds: Math.floor(nowMs / 1000) }));
-      }
-      let status;
-      try {
-        const encrypted = await encrypt(body, { p256dh: fromB64url(sub.p256dh), auth: fromB64url(sub.auth) });
-        const res = await fetchFn(sub.endpoint, {
-          method: 'POST',
-          headers: {
-            Authorization: auths.get(origin),
-            'Content-Encoding': 'aes128gcm',
-            'Content-Type': 'application/octet-stream',
-            TTL: String(TTL_SECONDS),
-            Urgency: 'normal',
-            // A newer reminder replaces one still waiting on the push service.
-            Topic: 'nouri-reminder',
-          },
-          body: encrypted,
-        });
-        status = res.status;
-      } catch {
-        status = 0;
-      }
-      if (status >= 200 && status < 300) {
-        delivered = true;
-      } else if (status === 404 || status === 410) {
-        // The browser unsubscribed or the subscription expired (RFC 8030 section 7.3).
-        await store.removeEndpoint(sub.endpoint);
-        summary.gone++;
-      }
-    }
-    // No device left: nothing can be sent, so nothing is kept (design doc, "Deletion").
-    if (!delivered && (await store.countSubscriptions(pid)) === 0) {
-      await store.deletePerson(pid);
-      summary.failed++;
+    // Within the subrequest budget, counted per person at the most their send can cost; who does not fit is tried
+    // on the next tick inside their window (nothing is claimed for them).
+    const cost = sendCost((subs.get(pid) ?? []).length);
+    if (used + cost > budget) {
+      summary.deferred++;
       continue;
     }
-    if (delivered) {
-      summary.sent++;
-    } else {
-      summary.failed++;
-      await store.release(pid, message.date, message.key);
+    used += cost;
+    if (!(await store.claim(pid, message.date, message.key, nowMs))) continue;
+    const progress = { delivered: false };
+    try {
+      const mine = subs.get(pid) ?? [];
+      await sendOne({ store, pid, message, subs: mine, auths, vapid, subject, nowMs, fetchFn, summary, progress });
+    } catch (e) {
+      // A store call failed after the claim: unless a device already got it, the claim is released (best effort), so
+      // the reminder is not lost for the day; a later tick tries again inside its window.
+      if (!progress.delivered) await store.release(pid, message.date, message.key).catch(() => {});
+      throw e;
     }
   }
   return summary;
+}
+
+async function sendOne({ store, pid, message, subs, auths, vapid, subject, nowMs, fetchFn, summary, progress }) {
+  const body = utf8(JSON.stringify(payloadFor(message)));
+  let delivered = false;
+  for (const sub of subs) {
+    const origin = new URL(sub.endpoint).origin;
+    if (!auths.has(origin)) {
+      auths.set(origin, await vapidAuthorization(sub.endpoint, vapid, { subject, nowSeconds: Math.floor(nowMs / 1000) }));
+    }
+    let status;
+    try {
+      const encrypted = await encrypt(body, { p256dh: fromB64url(sub.p256dh), auth: fromB64url(sub.auth) });
+      const res = await fetchFn(sub.endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: auths.get(origin),
+          'Content-Encoding': 'aes128gcm',
+          'Content-Type': 'application/octet-stream',
+          TTL: String(TTL_SECONDS),
+          Urgency: 'normal',
+          // A newer reminder replaces one still waiting on the push service.
+          Topic: 'nouri-reminder',
+        },
+        body: encrypted,
+      });
+      status = res.status;
+    } catch {
+      status = 0;
+    }
+    if (status >= 200 && status < 300) {
+      delivered = true;
+      progress.delivered = true;
+    } else if (status === 404 || status === 410) {
+      // The browser unsubscribed or the subscription expired (RFC 8030 section 7.3).
+      await store.removeEndpoint(sub.endpoint);
+      summary.gone++;
+    }
+  }
+  // No device left: nothing can be sent, so nothing is kept (design doc, "Deletion").
+  if (!delivered && (await store.countSubscriptions(pid)) === 0) {
+    await store.deletePerson(pid);
+    summary.failed++;
+    return;
+  }
+  if (delivered) {
+    summary.sent++;
+  } else {
+    summary.failed++;
+    await store.release(pid, message.date, message.key);
+  }
 }
 
 function groupBy(rows, keyOf) {

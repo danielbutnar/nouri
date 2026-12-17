@@ -65,22 +65,25 @@ void main() {
     expect(await SyncStorage.memory(MemoryUserDataRepository()).deviceName(), isNot(name));
   });
 
-  test('the syncing repository writes to the device first, then tells sync the key', () async {
+  test('the syncing repository writes or deletes on the device first, then tells sync the key', () async {
     final inner = MemoryUserDataRepository();
     final told = <String>[];
     final repo = SyncingUserDataRepository(
       inner,
       onWrite: (key) {
-        expect(inner.read(key), isNotNull, reason: 'stored before sync hears of it');
-        told.add(key);
+        told.add('$key ${inner.read(key) == null ? 'gone' : 'stored'}');
       },
     );
     await repo.write('today', '{}');
-    expect(told, ['today']);
+    expect(told, ['today stored'], reason: 'stored before sync hears of it');
     expect(repo.read('today'), '{}');
     expect(repo.keys, {'today'});
+    // A delete is a change sync carries too (review round 3: a record deleted here stayed on the server for good);
+    // sync hears of it once it is gone from the device. "Delete all" goes through the sync controller instead.
     await repo.delete('today');
+    expect(told, ['today stored', 'today gone']);
+    await repo.write('plan', '{}');
     await repo.deleteAll();
-    expect(told, ['today'], reason: 'deletes are not saves');
+    expect(told, ['today stored', 'today gone', 'plan stored']);
   });
 }

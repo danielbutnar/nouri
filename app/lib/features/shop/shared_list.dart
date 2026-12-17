@@ -19,6 +19,7 @@ import 'package:nouri_sync/nouri_sync.dart';
 import '../../common/format.dart';
 import '../../design/design.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../household/household_panel.dart';
 import '../household/household_sync.dart';
 import 'shop_copy.dart';
 
@@ -89,7 +90,11 @@ class _SharedListSectionState extends ConsumerState<SharedListSection> {
     final ownEntries = widget.ownEntries;
     if (_onScreen ?? true) ref.watch(householdLiveProvider);
     final view = ref.watch(householdSyncProvider);
-    if (!view.inHousehold) return const SizedBox.shrink();
+    if (!view.inHousehold) {
+      // Removed by the owner: the shared section does not just vanish without a word (review round 3).
+      if (view.removedFrom case final name?) return RemovedFromHouseholdNote(name: name);
+      return const SizedBox.shrink();
+    }
     final sync = ref.read(householdSyncProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

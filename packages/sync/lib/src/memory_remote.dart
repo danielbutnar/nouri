@@ -3,6 +3,7 @@
 library;
 
 import 'firestore.dart';
+import 'policy.dart';
 import 'remote.dart';
 
 class MemorySyncRemote implements SyncRemote {
@@ -21,6 +22,10 @@ class MemorySyncRemote implements SyncRemote {
   /// When set and it answers false, a commit that writes (not only removes) a record is refused as the rules refuse
   /// it while the account's sync is off (review round 2). [MemorySyncAccount] sets it from its consent.
   bool Function()? writesAllowed;
+
+  /// When set and it answers false, a commit with a health write ([writeNeedsHealthConsent]) is refused as the rules
+  /// refuse it while the account's "Health answers" switch is off (review round 3). [MemorySyncAccount] sets it.
+  bool Function()? healthWritesAllowed;
 
   int _clock = 0;
 
@@ -67,6 +72,10 @@ class MemorySyncRemote implements SyncRemote {
     await beforeCommit?.call(writes);
     if (writes.any((w) => !w.remove) && !(writesAllowed?.call() ?? true)) {
       throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'sync is off');
+    }
+    if (!(healthWritesAllowed?.call() ?? true) &&
+        writes.any((w) => !w.remove && writeNeedsHealthConsent(w.key, w.data, deleted: w.deleted))) {
+      throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'health sync is off');
     }
     for (final w in writes) {
       final current = docs[w.key];

@@ -15,6 +15,7 @@ import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/data/sync/sync_storage.dart';
 import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/conditions/approaches_state.dart';
 import 'package:nouri/features/habits/habit_state.dart';
 import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri/features/voice/dictation.dart';
@@ -287,6 +288,44 @@ void main() {
     expect(a.data('foodPreferences'), isNotNull);
   });
 
+  test('withdrawing "conditions and medicines" while syncing deletes the approaches on the account and every phone '
+      '(review round 3)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_all);
+    await settle();
+    final approaches = jsonEncode({
+      'version': 1,
+      'savedAt': '2026-12-16T10:00:00.000',
+      'data': {
+        'choices': {
+          'diabetes2': {'startedOn': '2026-12-01'},
+        },
+      },
+    });
+    await a.app.read(userDataProvider).write('approaches', approaches);
+    await a.syncNow();
+    expect(remote('approaches'), isNotNull);
+    final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await b.signIn();
+    await b.sync.turnOn(_all);
+    await settle();
+    expect(b.data('approaches'), isNotNull);
+    // A withdraws the consent: the app removes the record on the phone (profile_state.dart, approaches_state.dart).
+    await a.app.read(userRecordsProvider).remove(approachesRecord);
+    await a.syncNow();
+    final doc = server.account(uid()).records.docs['approaches']!;
+    expect((doc.deleted, doc.data), (true, ''), reason: 'a tombstone: nothing of the condition is left');
+    await b.syncNow();
+    expect(b.data('approaches'), isNull);
+    // A new phone that takes the account's data gets no approach back without a new Start (0015 decision 2).
+    final c = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await c.signIn();
+    expect(await c.sync.turnOn(_all, start: FirstSyncChoice.account), SyncActionResult.done);
+    await settle();
+    expect(c.data('approaches'), isNull);
+  });
+
   test('consent with health on a new device: turning health off there withdraws it for the account', () async {
     final a = _Phone(FakeDevice(server));
     await a.signUp();
@@ -378,6 +417,34 @@ void main() {
       expect(d.data('habit'), c.data('habit'));
     },
   );
+
+  test('sync off and on, then "Delete all my data" here: a phone that slept through both does not undo it '
+      '(review round 3)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_everyday);
+    final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await b.signIn();
+    await b.sync.turnOn(_everyday);
+    await settle();
+    b.app.read(habitProvider.notifier).save(cue: 'after coffee', action: 'a glass of water');
+    await b.syncNow();
+    await a.syncNow();
+    expect(server.records(uid()).keys, contains('habit'));
+    // A: off and on again (a new epoch), then delete everywhere. B sleeps through it all.
+    expect(await a.sync.turnOff(), SyncActionResult.done);
+    expect(await a.sync.turnOn(_everyday), SyncActionResult.done);
+    await settle();
+    expect(await a.sync.deleteEverywhere(), SyncActionResult.done);
+    await settle();
+    expect(server.records(uid()), isEmpty);
+    // B wakes up: its bases are detached for the new epoch, and the tombstones still wipe what it had synced.
+    await b.syncNow();
+    expect(server.records(uid()), isEmpty, reason: 'nothing pushed back over the tombstones');
+    expect(b.data('habit'), isNull);
+    await a.syncNow();
+    expect(a.data('habit'), isNull);
+  });
 
   test(
     '"Delete all my data" while syncing: deleted here, tombstones in the account, wiped on the other device',

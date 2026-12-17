@@ -1,7 +1,13 @@
 // users/{uid}/**: only the person themself (0009; 0003 part 6; phase 5 done criterion 2).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { anon, as, assertFails, assertSucceeds, makeEnv, record, seed } from './helpers.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 let env;
 before(async () => {
@@ -147,6 +153,43 @@ describe('users/{uid}/records/{key}', () => {
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
     // No account document at all (deleted, or never consented): no record either.
     await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol/records/nouri.plan'), record()));
+  });
+  test('health records and unstripped profiles are written only with health sync on (review round 3)', async () => {
+    // alice's seed: sync on, healthSyncConsent false. A phone that read "health on" before another phone switched it
+    // off cannot put health answers back after the withdrawal removed them (0003 part 6).
+    const at = (key) => doc(as(env, 'alice'), `users/alice/records/${key}`);
+    for (const key of ['chat', 'days', 'foodPreferences', 'approaches']) {
+      await assertFails(setDoc(at(key), record({ data: '{"messages":["I binged last night"]}' })));
+      // A tombstone carries nothing: "Delete all my data" still reaches health keys.
+      await assertSucceeds(setDoc(at(key), record({ deleted: true, data: '' })));
+    }
+    // The profile: only the stripped copy, which ends with the marker the engine adds.
+    await assertFails(setDoc(at('profile'), record({ data: '{"name":"Ana","weightKg":70}' })));
+    await assertFails(setDoc(at('profile'), record({ data: '{"name":"Ana","x":{"@healthOmitted":true}}' })));
+    await assertFails(setDoc(at('profile'), record({ data: '{"name":"x\\",\\"@healthOmitted\\":true}' })));
+    await assertSucceeds(setDoc(at('profile'), record({ data: '{"name":"Ana","@healthOmitted":true}' })));
+    await assertSucceeds(setDoc(at('profile'), record({ data: '{"@healthOmitted":true}' })));
+    // Everyday keys are unaffected.
+    await assertSucceeds(setDoc(at('plan'), record({ data: '{"week":["soup"]}' })));
+    // With health on, all of it.
+    await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { healthSyncConsent: true }));
+    await assertSucceeds(setDoc(at('chat'), record({ data: '{"messages":["hi"]}' })));
+    await assertSucceeds(setDoc(at('profile'), record({ data: '{"name":"Ana","weightKg":70}' })));
+  });
+  test('the rules name the same health keys as policy.dart (review round 3)', () => {
+    const dart = readFileSync(join(here, '..', '..', 'packages', 'sync', 'lib', 'src', 'policy.dart'), 'utf8');
+    const rules = readFileSync(join(here, '..', 'firestore.rules'), 'utf8');
+    const list = (fn) => {
+      const m = rules.match(new RegExp(`function ${fn}\\(\\) \\{\\s*return \\[([^\\]]*)\\]`));
+      assert.ok(m, `${fn} not found`);
+      return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
+    };
+    const health = [...dart.matchAll(/'([A-Za-z]+)': KeyRule\.health\(/g)].map((x) => x[1]).sort();
+    const withFields = [...dart.matchAll(/'([A-Za-z]+)': KeyRule\.everyday\((?:(?!\n  '[A-Za-z]+': KeyRule)[\s\S])*?healthFields:/g)]
+      .map((x) => x[1])
+      .sort();
+    assert.deepEqual(list('healthRecordKeys'), health);
+    assert.deepEqual(list('healthFieldKeys'), withFields);
   });
   test('serverTimestamp helper is what clients must use', async () => {
     // Documents the contract: the REQUEST_TIME transform satisfies `== request.time`.

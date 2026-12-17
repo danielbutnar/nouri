@@ -284,8 +284,10 @@ void main() {
     expect((await b.household.listItems(hid)).firstWhere((i) => i.id == 'lapte').ticked, isFalse);
 
     await b.household.removeListItem(hid, 'paine');
-    final paine = (await a.household.listItems(hid)).firstWhere((i) => i.id == 'paine');
-    expect(paine.deleted, isTrue);
+    // Review round 3: gone, not a tombstone that keeps its name readable by every member.
+    expect((await a.household.listItems(hid)).map((i) => i.id), isNot(contains('paine')));
+    expect(await server('households/$hid/list/paine'), isNull);
+    await b.household.removeListItem(hid, 'paine'); // twice is harmless (an outbox replay)
     // Ticking something that was never on the list does not create it.
     await expectLater(b.household.setTicked(hid, 'nope', true), throwsA(isA<HouseholdException>()));
 
@@ -293,14 +295,48 @@ void main() {
     expect((await a.household.household(hid)).hidePrices, isTrue);
   });
 
-  test('shared pantry: state changes and tombstones', () async {
+  test('shared pantry: state changes, and a removed item is deleted (review round 3)', () async {
     if (!await fresh()) return;
     final (a, b, hid) = await twoPeople();
     await a.household.putPantryItem(hid, const SharedPantryItem(id: 'orez', name: 'Orez', category: 'Cereale'));
     await b.household.setPantryState(hid, 'orez', PantryState.low);
     expect((await a.household.pantryItems(hid)).single.state, PantryState.low);
     await a.household.removePantryItem(hid, 'orez');
-    expect((await b.household.pantryItems(hid)).single.deleted, isTrue);
+    expect(await b.household.pantryItems(hid), isEmpty);
+    expect(await server('households/$hid/pantry/orez'), isNull);
+  });
+
+  test('review round 3: a removed member is told they were removed, until they acknowledge it', () async {
+    if (!await fresh()) return;
+    final (a, b, hid) = await twoPeople();
+    expect(await b.household.currentHousehold(), (id: hid, removed: false));
+    await a.household.remove(hid, b.uid);
+    expect(await b.household.currentHousehold(), (id: null, removed: true));
+    expect(await b.household.currentHouseholdId(), isNull);
+    await b.household.acknowledgeRemoval();
+    expect(await b.household.currentHousehold(), (id: null, removed: false));
+    // Leaving on one's own is not a removal.
+    expect(await a.household.currentHousehold(), (id: hid, removed: false));
+  });
+
+  test('review round 3: an item switched back to "Only for me" is no longer readable by the other member', () async {
+    if (!await fresh()) return;
+    final (a, b, hid) = await twoPeople();
+    await a.household.putListItem(
+      hid,
+      const SharedListItem(
+        id: 'test-sarcina',
+        name: 'Test de sarcina',
+        amount: '1 buc',
+        category: 'farmacie',
+        price: 2599,
+      ),
+    );
+    expect((await b.household.listItems(hid)).map((i) => i.name), contains('Test de sarcina'));
+    await a.household.removeListItem(hid, 'test-sarcina');
+    final seen = await b.household.listItems(hid);
+    expect(seen.map((i) => i.name), isNot(contains('Test de sarcina')));
+    expect(seen.map((i) => i.id), isNot(contains('test-sarcina')));
   });
 
   test('eater cards carry the sharer as consentBy, stamped by the server', () async {

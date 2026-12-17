@@ -81,7 +81,10 @@ const mutants = [
   ['allergies any list', '&& isFoodList(d.allergies, 30)', '&& isShortList(d.allergies, 30)'],
   ['plan eaters any list', '&& isIdList(d.eaters, 20)', '&& isShortList(d.eaters, 20)'],
   ['markers readable by any signed-in user', 'allow get: if isSelf(uid);', 'allow get: if signedIn();'],
-  ['records written with sync off', "&& get(userPath(uid)).data.get('syncConsentAt', null) != null;", ';'],
+  ['records written with sync off', "&& get(userPath(uid)).data.get('syncConsentAt', null) != null\n", '\n'],
+  ['health records written with health off', "|| (!(key in healthRecordKeys())", "|| ((true)"],
+  ['unstripped profile written with health off', "(!(key in healthFieldKeys()) ||", "(true ||"],
+  ['health tombstones refused with health off', "return healthOn || incoming().deleted == true", "return healthOn"],
   ['catch-all open', "    // ---------- invites ----------", "    match /{p=**} { allow read, write: if signedIn(); }\n    // ---------- invites ----------"],
 ];
 

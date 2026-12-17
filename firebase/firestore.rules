@@ -215,7 +215,30 @@ service cloud.firestore {
         // the server copy is deleted, and account deletion does the same first, so a run still under way on another
         // phone (or this one) cannot write records back. One get() of the account doc per write request.
         allow create, update: if isSelf(uid) && key.matches('^[A-Za-z0-9._-]{1,100}$') && validRecord()
-          && get(userPath(uid)).data.get('syncConsentAt', null) != null;
+          && get(userPath(uid)).data.get('syncConsentAt', null) != null
+          && healthAllowed(get(userPath(uid)).data.get('healthSyncConsent', false) == true);
+
+        // Health answers only while the account's "Health answers" switch is on (review round 3; 0003 part 6): a
+        // phone whose run read the consent before another phone switched health off cannot put health data back
+        // after the withdrawal removed it. Same order as switching sync off: the account doc is written first, then
+        // the server copy is cleaned. The keys are packages/sync/lib/src/policy.dart nouriKeyRules: the health keys
+        // (whole record), and the keys with health fields, whose pushes without health consent end with the
+        // '@healthOmitted' marker the engine adds as the last top-level field (a quote inside a JSON string value is
+        // escaped, so the value of a field cannot end the text this way). firebase/test/users.test.js checks both lists
+        // against policy.dart. A tombstone (data '') is always allowed: it carries nothing.
+        function healthAllowed(healthOn) {
+          return healthOn || incoming().deleted == true
+            || (!(key in healthRecordKeys())
+              && (!(key in healthFieldKeys()) || incoming().data.matches('^[{](.*,)?"@healthOmitted":true[}]$')));
+        }
+
+        function healthRecordKeys() {
+          return ['foodPreferences', 'days', 'chat', 'approaches'];
+        }
+
+        function healthFieldKeys() {
+          return ['profile'];
+        }
 
         function validRecord() {
           let d = incoming();

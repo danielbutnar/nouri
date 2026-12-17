@@ -15,6 +15,7 @@ class NouriTap extends StatelessWidget {
     this.shadows,
     this.semanticLabel,
     this.selected,
+    this.checked,
   });
 
   final VoidCallback? onTap;
@@ -29,6 +30,10 @@ class NouriTap extends StatelessWidget {
 
   /// For toggles and choices: announced as selected or not.
   final bool? selected;
+
+  /// For ticks (consent, "also delete…"): announced as a checkbox, checked or not (review round 3: a consent tick
+  /// read as a plain button left a screen-reader user unable to tell whether they had agreed).
+  final bool? checked;
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +58,10 @@ class NouriTap extends StatelessWidget {
     // announced and tappable on its own.
     return Semantics(
       container: true,
-      button: true,
+      button: checked == null,
       enabled: onTap != null,
-      selected: selected,
+      selected: checked == null ? selected : null,
+      checked: checked,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: result,

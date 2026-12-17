@@ -107,12 +107,26 @@ class _MemoryHousehold implements HouseholdService {
   bool _isOwner(_Household h) => h.members[uid]?.role == HouseholdRole.owner;
 
   @override
-  Future<String?> currentHouseholdId() async {
+  Future<String?> currentHouseholdId() async => (await currentHousehold()).id;
+
+  @override
+  Future<({String? id, bool removed})> currentHousehold() async {
     _tick();
     final hid = server.userHousehold[uid];
-    if (hid == null) return null;
+    if (hid == null) return (id: null, removed: false);
     final h = server._households[hid];
-    return h != null && h.members.containsKey(uid) ? hid : null;
+    if (h != null && h.members.containsKey(uid)) return (id: hid, removed: false);
+    return (id: null, removed: h?.removed.contains(uid) ?? false);
+  }
+
+  @override
+  Future<void> acknowledgeRemoval() async {
+    _tick();
+    final hid = server.userHousehold[uid];
+    if (hid == null) return;
+    final h = server._households[hid];
+    if (h != null && h.members.containsKey(uid)) return;
+    server.userHousehold[uid] = null;
   }
 
   @override
@@ -341,12 +355,7 @@ class _MemoryHousehold implements HouseholdService {
   }
 
   @override
-  Future<void> removeListItem(String hid, String itemId) async {
-    final h = _member(hid);
-    final item = h.list[itemId];
-    if (item == null) throw const HouseholdException(HouseholdErrorKind.failed);
-    h.list[itemId] = item.copyWith(deleted: true, ticked: false);
-  }
+  Future<void> removeListItem(String hid, String itemId) async => _member(hid).list.remove(itemId);
 
   @override
   Future<List<SharedPantryItem>> pantryItems(String hid) async => _member(hid).pantry.values.toList();
@@ -369,16 +378,5 @@ class _MemoryHousehold implements HouseholdService {
   }
 
   @override
-  Future<void> removePantryItem(String hid, String itemId) async {
-    final h = _member(hid);
-    final item = h.pantry[itemId];
-    if (item == null) throw const HouseholdException(HouseholdErrorKind.failed);
-    h.pantry[itemId] = SharedPantryItem(
-      id: itemId,
-      name: item.name,
-      category: item.category,
-      state: item.state,
-      deleted: true,
-    );
-  }
+  Future<void> removePantryItem(String hid, String itemId) async => _member(hid).pantry.remove(itemId);
 }

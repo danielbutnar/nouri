@@ -17,12 +17,16 @@ import '../../design/design.dart';
 import '../../platform/push/push_client.dart';
 import '../../platform/push/push_controller.dart';
 
-/// What goes to the reminder server, in the words of the design's "Data held" table (section 5).
+/// What goes to the reminder server, in the words of the design's "Data held" table (section 5), and what is left
+/// when it is switched off (review round 3: the sent log stays until it ages out, so "keeps nothing" was untrue). The
+/// 35 days are the Worker's `KEEP_DAYS` (workers/push/src/sender.js; push_card_test.dart checks they match).
 const pushDataNotice =
     "Nouri's reminder server (on Cloudflare) gets this phone's push address, your time zone, your reminder times, "
-    'quiet hours and pauses, the date of your last log, and a note when a reminder is no longer needed today. Never '
-    'what you eat or anything about your health. Turning it off removes this phone; with no phone left, the server '
-    'keeps nothing.';
+    'quiet hours and pauses, the date you started reminders, the date of your last log, a note when a reminder is no '
+    'longer needed today, and a list of the reminders it sent (date and which reminder). Never what you eat or '
+    'anything about your health. Turning it off removes this phone. With no phone left, the server keeps only the list '
+    'of reminders it already sent (dates, no content) for up to 35 days, so switching off and on again cannot bring '
+    'extra reminders. Deleting your account, or all your data on every device, removes that too.';
 
 const pushInstallHint =
     'On iPhone, notifications work only from the Home Screen app: in Safari, tap Share, then Add to Home Screen, '

@@ -8,6 +8,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../household/household_sync.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
 import 'shared_list.dart';
@@ -83,7 +84,8 @@ class ShopScreen extends ConsumerWidget {
               top: NouriSpace.x16,
               child: _BasketProgress(summary: summary),
             ),
-            if (ref.watch(householdInProvider))
+            // Also right after a removal by the owner: the section then says so (review round 3).
+            if (ref.watch(householdInProvider) || ref.watch(householdSyncProvider.select((v) => v.removedFrom != null)))
               _Section(
                 top: NouriSpace.x24,
                 child: SharedListSection(ownEntries: summary.toBuy),

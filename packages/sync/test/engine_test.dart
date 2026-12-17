@@ -733,11 +733,12 @@ void main() {
         server.beforeCommit = null;
         server.put('profile', data: jsonEncode({...profile, 'city': 'Iași'}));
       };
-      // Make the direct strip path run: A has no local copy.
-      await a.store.deleteRecord('profile');
-      final r = await a.engine.withdrawHealthConsent();
+      // Make the direct strip path run: a phone with no copy of its own (a deleted copy is a delete to sync since
+      // review round 3, so a phone that never held it).
+      final c = Device('c', server, consent: everything);
+      final r = await c.engine.withdrawHealthConsent();
       expect(r.outcome, SyncOutcome.conflictsLeft);
-      expect((await a.sync()).outcome, SyncOutcome.ok);
+      expect((await c.sync()).outcome, SyncOutcome.ok);
       expect(serverData(server, 'profile')!.containsKey('weightKg'), isFalse);
       expect(b.engine.consent, everything);
     });
@@ -950,6 +951,154 @@ void main() {
       await c.engine.detachBases();
       await c.sync();
       expect(serverData(server, 'water'), {'size': 'glass', 'ml': 500});
+    });
+  });
+
+  group('review round 3', () {
+    const approaches = {
+      'choices': {
+        'diabetes2': {'startedOn': '2026-12-01'},
+      },
+    };
+    const v = {...versions, 'approaches': 1};
+
+    test('a record deleted on this device is deleted on the server and on the other phones', () async {
+      final a = Device('a', server, consent: everything, versions: v),
+          b = Device('b', server, consent: everything, versions: v);
+      await a.save('approaches', approaches);
+      await a.sync();
+      await b.sync();
+      expect(b.data('approaches'), isNotNull);
+      // A withdraws "conditions and medicines": the app deletes the record on the device.
+      await a.store.deleteRecord('approaches');
+      await a.engine.markDirty('approaches');
+      final r = await a.sync();
+      expect(r.outcome, SyncOutcome.ok);
+      expect(server.docs['approaches']!.deleted, isTrue);
+      expect(server.docs['approaches']!.data, isEmpty);
+      await b.sync();
+      expect(b.store.readRecord('approaches'), isNull);
+      // A new phone with "Use my account's data" gets nothing back.
+      final c = Device('c', server, consent: everything, versions: v);
+      await c.engine.syncPreferringRemote(everything);
+      expect(c.store.readRecord('approaches'), isNull);
+      // Nor does A after its bases are detached.
+      await a.engine.detachBases();
+      await a.sync();
+      expect(a.store.readRecord('approaches'), isNull);
+      expect(a.engine.pendingKeys, isEmpty);
+      expect((await a.sync()).writes, 0);
+    });
+
+    test('a concurrent edit elsewhere does not bring back a record deleted on this device', () async {
+      final a = Device('a', server, consent: everything, versions: v),
+          b = Device('b', server, consent: everything, versions: v);
+      await a.save('approaches', approaches);
+      await a.sync();
+      await b.sync();
+      await b.save('approaches', {
+        'choices': {
+          'diabetes2': {
+            'startedOn': '2026-12-01',
+            'kept': ['fibre'],
+          },
+        },
+      });
+      await b.sync();
+      await a.store.deleteRecord('approaches');
+      await a.engine.markDirty('approaches');
+      expect((await a.sync()).outcome, SyncOutcome.ok);
+      expect(a.store.readRecord('approaches'), isNull);
+      expect(server.docs['approaches']!.deleted, isTrue);
+      await b.sync();
+      expect(b.store.readRecord('approaches'), isNull);
+    });
+
+    test(
+      'a delete pushed against a base the server no longer has (sync switched off since) writes nothing back',
+      () async {
+        final a = Device('a', server), b = Device('b', server);
+        await a.save('plan', {'days': 7});
+        await a.sync();
+        await b.engine.withdrawConsent();
+        await a.store.deleteRecord('plan');
+        expect((await a.sync()).outcome, SyncOutcome.ok);
+        expect(server.docs['plan'], isNull);
+      },
+    );
+
+    test('profile conditions: a removal on one phone and an addition on the other both survive', () async {
+      final a = Device('a', server, consent: everything), b = Device('b', server, consent: everything);
+      await a.save('profile', {
+        ...profile,
+        'conditions': ['diabetes2'],
+      });
+      await a.sync();
+      await b.sync();
+      // Offline: A unticks diabetes2 (through the app's ask), B ticks binge eating.
+      await a.save('profile', {...profile, 'conditions': <String>[]});
+      await b.save('profile', {
+        ...profile,
+        'conditions': ['diabetes2', 'bingeEating'],
+      });
+      await b.sync();
+      await a.sync();
+      await b.sync();
+      expect(a.data('profile')!['conditions'], ['bingeEating']);
+      expect(b.data('profile')!['conditions'], ['bingeEating']);
+      expect(serverData(server, 'profile')!['conditions'], ['bingeEating']);
+    });
+
+    test('a phone that slept through an off/on and a "Delete all my data" does not push its records back', () async {
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('plan', {
+        'week': ['soup'],
+      });
+      await a.save('profile', {'name': 'Ana'});
+      await a.sync();
+      await b.sync();
+      // On A: sync off and on again (a new epoch), then delete everywhere.
+      await a.engine.withdrawConsent();
+      a.engine.consent = everyday;
+      await a.sync();
+      await a.engine.deleteEverywhere();
+      expect(server.docs.values.every((d) => d.deleted), isTrue);
+      // B slept: its next run sees the new epoch and detaches its bases, then syncs.
+      await b.engine.detachBases();
+      final r = await b.sync();
+      expect(r.outcome, SyncOutcome.ok);
+      expect(r.pushed, isEmpty);
+      expect(server.docs.values.every((d) => d.deleted), isTrue);
+      expect(b.store.readRecord('plan'), isNull);
+      expect(b.store.readRecord('profile'), isNull);
+      expect((await a.sync()).changedLocally, isEmpty);
+      expect(a.store.recordKeys, isEmpty);
+    });
+
+    test('health switched off on B while A is between pull and push: the server refuses A\'s health data', () async {
+      final account = MemorySyncAccount(server);
+      await account.writeConsent(everything);
+      final a = Device('a', server, consent: everything), b = Device('b', server, consent: everything);
+      await a.save('chat', {
+        'date': '2026-12-17',
+        'messages': ['first'],
+      }, version: 3);
+      await a.sync();
+      await b.sync();
+      await a.save('chat', {
+        'date': '2026-12-17',
+        'messages': ['first', 'I binged last night'],
+      }, version: 3);
+      await a.save('days', {'note': 'unwell'});
+      server.beforeCommit = (_) async {
+        server.beforeCommit = null;
+        await account.writeConsent(everyday);
+        expect((await b.engine.withdrawHealthConsent()).outcome, SyncOutcome.ok);
+      };
+      final r = await a.sync();
+      expect(r.outcome, SyncOutcome.failed);
+      expect(server.docs['chat'], isNull);
+      expect(server.docs['days'], isNull);
     });
   });
 

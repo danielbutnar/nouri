@@ -7,6 +7,7 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../account/account_state.dart';
 import '../household/household_panel.dart';
 import '../household/household_sync.dart';
 import '../today_log/today_log_state.dart';
@@ -136,7 +137,17 @@ class _JustYou extends ConsumerWidget {
                   'You are still a member of $name with your account: the others there see your name and the labels '
                   'you chose. Sign in (Me › Account) to leave it.',
             )
-          else
+          // A build with accounts, signed out (review round 3): a household needs only sign-in, not sync, so the
+          // default build's "comes with sync" would be untrue here; the way in is offered, as on the join screen.
+          else if (ref.watch(authRepositoryProvider).available) ...[
+            const NouriNote(
+              text:
+                  'To start or join a household, sign in first (Me › Account). Households need an account because '
+                  'the shared list is kept there; sync can stay off. Until then Nouri plans, scales recipes and '
+                  'writes the shopping list for you alone, and nothing is shared with anyone.',
+            ),
+            NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.me)),
+          ] else
             const NouriNote(
               text:
                   'Inviting others comes with sync. Until then Nouri plans, scales recipes and writes the '

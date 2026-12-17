@@ -447,4 +447,48 @@ void main() {
       }
     });
   });
+
+  group('review round 3: profile lists merge as sets', () {
+    final rules = nouriKeyRules['profile']!.merge;
+    Map<String, Object?> p(List<Object?> conditions) => {'conditions': conditions};
+
+    test('one phone removes, the other adds: both changes survive', () {
+      expect(merge3(p(['diabetes2']), p([]), p(['diabetes2', 'bingeEating']), rules), p(['bingeEating']));
+      expect(
+        merge3(p(['diabetes2', 'celiac']), p(['celiac']), p(['diabetes2', 'celiac', 'bingeEating']), rules),
+        p(['celiac', 'bingeEating']),
+      );
+      // The other order: a condition the person removed does not come back.
+      expect(merge3(p(['diabetes2']), p(['diabetes2', 'bingeEating']), p([]), rules), p(['bingeEating']));
+    });
+
+    test('a reported binge-eating disorder is dropped only where a side removed it', () {
+      expect(merge3(p(['bingeEating']), p(['bingeEating', 'celiac']), p([]), rules), p(['celiac']));
+      expect(merge3(p(['celiac']), p([]), p(['celiac', 'bingeEating']), rules), p(['bingeEating']));
+    });
+
+    test('limits (maps) merge as sets of values', () {
+      final low = {'kind': 'salt', 'note': ''};
+      final sugar = {'kind': 'sugar', 'note': 'GP'};
+      expect(
+        merge3(
+          {
+            'limits': [low],
+          },
+          {'limits': <Object?>[]},
+          {
+            'limits': [low, sugar],
+          },
+          rules,
+        ),
+        {
+          'limits': [sugar],
+        },
+      );
+    });
+
+    test('the profile rule names every list of distinct answers', () {
+      expect(rules.sets, containsAll(['conditions', 'medicines', 'limits', 'goals', 'whys']));
+    });
+  });
 }

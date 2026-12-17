@@ -91,7 +91,7 @@ class _SyncedHouseholdBodyState extends ConsumerState<SyncedHouseholdBody> {
     if (!view.loaded) {
       return const _Padded(child: NouriNote(text: 'Reading your household…'));
     }
-    if (!view.inHousehold) return _NoHousehold(problem: view.problem);
+    if (!view.inHousehold) return _NoHousehold(problem: view.problem, removedFrom: view.removedFrom);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -150,8 +150,9 @@ class _Padded extends StatelessWidget {
 
 /// Not in a household: start one, or join with a code.
 class _NoHousehold extends ConsumerStatefulWidget {
-  const _NoHousehold({this.problem});
+  const _NoHousehold({this.problem, this.removedFrom});
   final String? problem;
+  final String? removedFrom;
 
   @override
   ConsumerState<_NoHousehold> createState() => _NoHouseholdState();
@@ -191,6 +192,7 @@ class _NoHouseholdState extends ConsumerState<_NoHousehold> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x16,
         children: [
+          if (widget.removedFrom case final name?) RemovedFromHouseholdNote(name: name),
           if (widget.problem case final p?) NouriNote(text: p),
           NouriCard(
             padding: const EdgeInsets.all(NouriSpace.x16),
@@ -973,17 +975,23 @@ class _ShareEaterSheetState extends ConsumerState<ShareEaterSheet> {
   @override
   Widget build(BuildContext context) {
     final name = widget.card.nickname;
+    // A 16+ card is an adult's: only they can agree, never a parent or another adult for them (0014 decision 7;
+    // research/household §3.4: "one adult cannot give it for another adult"; review round 3).
+    final adult = widget.card.ageBand == eaterAgeBands.last;
+    final adultAgrees =
+        'share it only if $name agreed. $name is an adult, so only they can agree: nobody else can agree for them.';
     return SheetScroll(
       child: NouriSheet(
         title: 'Share $name\'s card?',
         children: [
           Text(
             'Everyone in the household will see $name\'s card: ${eaterFacts(widget.card).toLowerCase()}. Allergies and '
-            'fasting are sensitive information, so share it only if $name (or their parent) agreed.',
+            'fasting are sensitive information, so '
+            '${adult ? adultAgrees : 'share it only if $name (or their parent) agreed.'}',
             style: NouriText.body.copyWith(color: NouriColors.textSecondary),
           ),
           NouriCheckChip(
-            label: '$name or their parent agreed',
+            label: adult ? '$name agreed to share this' : '$name or their parent agreed',
             checked: _agreed,
             onTap: () => setState(() => _agreed = !_agreed),
           ),
@@ -995,6 +1003,31 @@ class _ShareEaterSheetState extends ConsumerState<ShareEaterSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Tells a person the owner removed that they are out of the household, once, until they dismiss it or start or join
+/// another (review round 3; research/behaviour/05 S4: say what happened and what stays theirs). On Household and on
+/// Shop, where the shared list disappeared.
+class RemovedFromHouseholdNote extends ConsumerWidget {
+  const RemovedFromHouseholdNote({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x8,
+      children: [
+        NouriNote(text: removedNote(name)),
+        NouriButton(
+          label: 'OK',
+          variant: NouriButtonVariant.secondary,
+          expand: true,
+          onPressed: () => ref.read(householdSyncProvider.notifier).acknowledgeRemoval(),
+        ),
+      ],
     );
   }
 }

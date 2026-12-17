@@ -450,6 +450,46 @@ void main() {
     expect(b.data('plan'), {'days': 7}, reason: 'B keeps its own copy');
   });
 
+  test(
+    'review round 3: health switched off on B while A is between pull and push: no health data comes back',
+    () async {
+      const both = SyncConsent(everyday: true, health: true);
+      if (!await fresh(consent: both)) return;
+      final [a, b] = devices;
+      await a.save('profile', {'name': 'Ana', 'weightKg': 70});
+      await a.save('chat', {
+        'date': '2026-12-17',
+        'messages': ['first'],
+      }, version: 3);
+      await a.sync();
+      await b.sync();
+      await a.save('chat', {
+        'date': '2026-12-17',
+        'messages': ['first', 'I binged last night'],
+      }, version: 3);
+      await a.save('profile', {'name': 'Ana', 'weightKg': 71});
+      // B's "Health answers" off (SyncController.setHealth): the account's consent first, then the server copy.
+      a.remote.beforeCommit = () async {
+        await FirestoreSyncAccount(b.firestore, uid: uid, device: 'b').writeConsent(_everyday);
+        expect((await b.engine.withdrawHealthConsent()).outcome, SyncOutcome.ok);
+      };
+      final r = await a.engine.sync();
+      expect(r.outcome, SyncOutcome.failed, reason: 'the rules refuse health writes with health sync off');
+      expect(await serverDoc('chat'), isNull);
+      final profile = jsonDecode((await serverDoc('profile'))!.fields['data'] as String) as Map;
+      expect(profile.containsKey('weightKg'), isFalse);
+      expect(profile['@healthOmitted'], isTrue);
+      // A's next run reads the new consent: nothing of the health answers goes up, and A keeps its own.
+      a.engine.consent = _everyday;
+      await a.sync();
+      expect(await serverDoc('chat'), isNull);
+      final again = jsonDecode((await serverDoc('profile'))!.fields['data'] as String) as Map;
+      expect(again.containsKey('weightKg'), isFalse);
+      expect(a.data('profile')!['weightKg'], 71);
+      expect((a.data('chat')!['messages'] as List).last, 'I binged last night');
+    },
+  );
+
   test('review round 2: account deletion switches sync off first, so a late push is refused', () async {
     if (!await fresh()) return;
     final [a, b] = devices;

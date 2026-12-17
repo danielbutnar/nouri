@@ -30,8 +30,8 @@ class _Absent {
 
 /// How some top-level fields of one record merge (sync policy `KeyRule`; review round 2).
 class MergeRules {
-  /// Lists of distinct scalars that are sets (shopping ticks): what either side added is added, what either side
-  /// removed (relative to the base) is removed, in the local side's order.
+  /// Lists of distinct values that are sets (shopping ticks, a profile's conditions): what either side added is
+  /// added, what either side removed (relative to the base) is removed, in the local side's order.
   final Set<String> sets;
 
   /// Maps of name to number holding running totals (water per day): when both sides changed a total, both changes
@@ -84,17 +84,20 @@ Map<String, Object?> _mergeMaps(Map base, Map local, Map remote, [MergeRules rul
 
 bool _isScalar(Object? v) => v == null || v is bool || v is num || v is String;
 
-/// [MergeRules.sets]: falls back to [merge3] when a side is not a list of distinct scalars.
+/// [MergeRules.sets]: falls back to [merge3] when a side is not a list of distinct values. Items compare by value
+/// (canonical JSON), so a set may hold maps too (a profile's clinician limits, review round 3).
 Object? _mergeSets(Object? base, Object? local, Object? remote) {
-  bool isSet(Object? v) => v is List && v.every(_isScalar) && v.toSet().length == v.length;
+  bool isSet(Object? v) => v is List && v.map(_canonical).toSet().length == v.length;
   final b = identical(base, absent) ? const [] : base;
   if (!isSet(b) || !isSet(local) || !isSet(remote)) return merge3(base, local, remote);
-  final bs = (b as List).toSet(), ls = (local as List).toSet(), rs = (remote as List).toSet();
+  final bs = (b as List).map(_canonical).toSet();
+  final ls = (local as List).map(_canonical).toSet();
+  final rs = (remote as List).map(_canonical).toSet();
   return [
     for (final x in local)
-      if (!(bs.contains(x) && !rs.contains(x))) x,
+      if (!(bs.contains(_canonical(x)) && !rs.contains(_canonical(x)))) x,
     for (final x in remote)
-      if (!ls.contains(x) && !bs.contains(x)) x,
+      if (!ls.contains(_canonical(x)) && !bs.contains(_canonical(x))) x,
   ];
 }
 

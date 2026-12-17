@@ -2,6 +2,8 @@
 // push controller behind it (platform/push/push_controller.dart), on fakes:
 // a signed-in device (test/support/sync_fakes.dart), a fake browser and a
 // fake push Worker (test/support/push_fakes.dart).
+import 'dart:io';
+
 import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -297,4 +299,18 @@ void main() {
     await _tap(tester, _get);
     expect(app.read(pushControllerProvider).on, isTrue);
   });
+
+  test(
+    'the consent text says what the Worker keeps with no phone left: the sent log, for KEEP_DAYS (review round 3)',
+    () {
+      final sender = File('../workers/push/src/sender.js').readAsStringSync();
+      final keepDays = RegExp(r'export const KEEP_DAYS = (\d+);').firstMatch(sender)!.group(1);
+      expect(pushDataNotice, contains('for up to $keepDays days'));
+      expect(pushDataNotice, isNot(contains('keeps nothing')));
+      // The section 5 items the card left out: the sent log and the start date.
+      expect(pushDataNotice, contains('a list of the reminders it sent'));
+      expect(pushDataNotice, contains('the date you started reminders'));
+      expect(pushDataNotice, contains('Deleting your account, or all your data on every device, removes that too'));
+    },
+  );
 }

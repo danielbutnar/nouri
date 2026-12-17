@@ -10,7 +10,7 @@ class SyncingUserDataRepository implements UserDataRepository {
   /// The device store.
   final UserDataRepository inner;
 
-  /// Called after each local write with its key (never awaited by the save).
+  /// Called after each local write or delete with its key (never awaited by the save).
   final void Function(String key) onWrite;
 
   @override
@@ -25,8 +25,13 @@ class SyncingUserDataRepository implements UserDataRepository {
     onWrite(key);
   }
 
+  /// A record removed on the device (withdrawn condition approaches) is a change sync must carry too (review round 3):
+  /// the engine pushes a tombstone over the copy it synced, so the server and the other devices drop it as well.
   @override
-  Future<void> delete(String key) => inner.delete(key);
+  Future<void> delete(String key) async {
+    await inner.delete(key);
+    onWrite(key);
+  }
 
   /// The device copy only; "Delete all my data" while syncing goes through the sync controller, which also deletes
   /// the server copy (data/sync/sync_controller.dart).
