@@ -20,7 +20,7 @@ minutes: 25
 level: easy
 meals: [dinner, lunch]
 fast: fish
-pregnancy_safe: true
+pregnancy_safe: false
 equipment: [pot, pan]
 ingredients:
   - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 320, measure: {value: 320, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}

@@ -53,8 +53,9 @@ void main() {
   });
 
   test('the bound equals the salt when every line has a salt value', () {
+    // Optional lines included: the bound counts them (review of phase 3, finding 1).
     for (final id in library.recipes.keys) {
-      final salt = library.perServing(id)['salt_g']!;
+      final salt = nutrientsPerServing(library.recipes[id]!, foods, withOptional: true)['salt_g']!;
       if (!salt.isComplete) continue;
       expect(saltUpperBound(library.recipes[id]!, foods), closeTo(salt.amount ?? 0, 1e-9), reason: id);
     }

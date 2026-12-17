@@ -280,4 +280,50 @@ void main() {
       }
     });
   });
+  test('a dish with wine is never a strict-fast dish (independent review of phase 3, finding 8)', () {
+    final raw =
+        (jsonDecode(jsonEncode((publicJson['recipes'] as List).firstWhere((r) => r['id'] == 'plain-oats')))
+              as Map<String, dynamic>)
+          ..remove('computed')
+          ..['id'] = 'private-oats-wine';
+    (raw['ingredients'] as List).add({
+      'food': 'ciqual:5214',
+      'taxon': 'cooking-wine',
+      'shop': 'cooking-wine',
+      'g': 99,
+      'measure': {'value': 100, 'unit': 'ml'},
+      'name': {'ro': 'vin', 'en': 'wine'},
+      'optional': false,
+    });
+    RecipeLibrary lib(String fast) => RecipeLibrary(
+      foods: foods,
+      shop: shop,
+      public: RecipePack.fromJson(publicJson),
+      private: RecipePack.fromJson({
+        'format': recipeFormat,
+        'private': true,
+        'recipes': [
+          {...raw, 'fast': fast, 'pregnancy_safe': false},
+        ],
+      }),
+    );
+    // Tagged strict, the build check refuses it; tagged oil, it is kept.
+    expect(lib('strict').skipped.keys, contains('private-oats-wine'));
+    final oil = lib('oil');
+    expect(oil.skipped, isEmpty);
+    expect(oil.plannerRecipe('private-oats-wine').fast, RecipeFast.oil);
+    const rules = DietRules(fasting: Fasting.orthodoxStrict);
+    var strictDays = 0;
+    for (var d = 0; d < 400; d++) {
+      final date = DateTime.utc(2026, 1, 1).add(Duration(days: d));
+      final fast = rules.fastFor(date);
+      if (fast == RecipeFast.strict) {
+        strictDays++;
+        expect(oil.keeps('private-oats-wine', rules, date), isFalse, reason: '$date');
+      } else if (fast == RecipeFast.oil) {
+        expect(oil.keeps('private-oats-wine', rules, date), isTrue, reason: '$date');
+      }
+    }
+    expect(strictDays, greaterThan(0));
+  });
 }

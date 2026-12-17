@@ -122,8 +122,12 @@ Map<String, ServingNutrient> nutrientsPerServing(
   };
 }
 
-/// What an ingredient brings that matters on a fast day.
-enum FastContent { meat, fish, dairy, egg, oil, unknown }
+/// What an ingredient brings that matters on a fast day. [alcohol] (wine,
+/// beer, spirits): strict fast days remove wine as they remove oil
+/// (research/areas/07 [24]–[27]: "on strict days fish, oil and wine"), so a
+/// dish with it is at most an oil-day dish (independent review of phase 3,
+/// finding 8).
+enum FastContent { meat, fish, dairy, egg, oil, alcohol, unknown }
 
 /// CIQUAL groups whose foods carry no allergen and need no food-list id:
 /// water and other plain drinks, salt, spices, herbs, sugars and honey.
@@ -180,7 +184,16 @@ Set<FastContent> fastContents(CatalogIngredient ing, FoodTable table, {FoodTaxon
   }
   final taxon = ing.taxon;
   if (taxon != null && tax.contains(taxon)) out.addAll(_taxonContents(taxon, tax, {}));
+  if (isAlcoholLine(ing, table)) out.add(FastContent.alcohol);
   return out;
+}
+
+/// Whether [ing] is an alcoholic drink: its food-list id is one, or its food
+/// has at least [_alcoholPer100g] g of alcohol per 100 g in the food table.
+bool isAlcoholLine(CatalogIngredient ing, FoodTable table) {
+  if (_alcoholTaxa.contains(ing.taxon)) return true;
+  final alcohol = table.nutrientsFor(ing.food, 100)['alcohol_g'];
+  return alcohol != null && alcohol.kind == NutrientValueKind.value && alcohol.amount! >= _alcoholPer100g;
 }
 
 Set<FastContent> _taxonContents(String id, FoodTaxonomy tax, Set<String> seen) {
@@ -216,7 +229,7 @@ FastType fastFit(CatalogRecipe recipe, FoodTable table, {FoodTaxonomy? taxonomy}
     return FastType.none;
   }
   if (all.contains(FastContent.fish)) return FastType.fish;
-  if (all.contains(FastContent.oil)) return FastType.oil;
+  if (all.contains(FastContent.oil) || all.contains(FastContent.alcohol)) return FastType.oil;
   return FastType.strict;
 }
 
@@ -246,13 +259,51 @@ Set<Allergen> recipeAllergens(CatalogRecipe recipe, FoodTable table, {FoodTaxono
   return out;
 }
 
+/// Whether [recipe]'s allergens are not all known: a line's food-list id is
+/// a label-check food whose allergens vary by product
+/// ([FoodTaxonomy.allergensVary]: a stock cube, a sausage, bread), or is not
+/// in the food list. [recipeAllergens] then lists only what is always
+/// carried, so the dish is refused for anyone who avoids an allergen (0003:
+/// an unknown is never taken as absent). Optional lines are included.
+bool recipeAllergensUnknown(CatalogRecipe recipe, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  return recipe.ingredients.any((ing) {
+    final taxon = ing.taxon;
+    return taxon != null && (!tax.contains(taxon) || tax.allergensVary(taxon));
+  });
+}
+
 bool _isShellfish(String taxon, FoodTaxonomy tax) =>
     tax.contains(taxon) && tax.allergensOf(taxon).any((a) => a == Allergen.crustaceans || a == Allergen.molluscs);
 
-/// A reason a recipe is not safe in pregnancy (0008: raw egg,
-/// unpasteurised cheese, liver; 0003 food-safety hard rules: no alcohol, no
-/// raw or undercooked meat or fish).
-enum PregnancyHazard { liver, unpasteurisedCheese, coldSmokedFish, rawEgg, alcohol, undercookedMeatOrFish }
+/// A reason a recipe is not safe in pregnancy or while breastfeeding (0008:
+/// raw egg, unpasteurised cheese, liver; 0003 part 5 food-safety hard rules,
+/// which hold for "pregnancy and breastfeeding": no alcohol, no raw or
+/// undercooked meat or fish, fish limited to low-mercury kinds).
+///
+/// [fishNotKnownLowMercury]: 0003 part 5 limits fish to low-mercury kinds,
+/// and its own gap says the low-mercury list is unsourced (EFSA names shark,
+/// swordfish, bigeye and bluefin tuna from search summaries only; Romanian
+/// ANSVSA advice not found; research/decision-audit/scope-safety.md S24).
+/// Until a sourced list fills [lowMercuryFishTaxa], every fish and seafood
+/// line is this hazard (fails closed: independent review of phase 3,
+/// finding 7). Named gap: no fish dish is planned in pregnancy or while
+/// breastfeeding, though EFSA advises 1–4 fish servings a week
+/// (research/areas/04 L5).
+enum PregnancyHazard {
+  liver,
+  unpasteurisedCheese,
+  coldSmokedFish,
+  rawEgg,
+  alcohol,
+  undercookedMeatOrFish,
+  fishNotKnownLowMercury,
+}
+
+/// Food-list ids of fish shown by a sourced list to be low in mercury, for
+/// [PregnancyHazard.fishNotKnownLowMercury]. Empty: no sourced list exists
+/// yet (0003 part 5 gap). A fish id goes here only with its source cited.
+const lowMercuryFishTaxa = <String>{};
 
 /// Food-list ids that carry a pregnancy hazard whatever the method.
 const _hazardTaxa = {
@@ -284,8 +335,9 @@ final _rawEggWords = RegExp(
 );
 
 /// The hazards found in [recipe]: from the food list, the CIQUAL names of
-/// the foods (liver, raw milk), the alcohol value of the foods (wine, beer)
-/// and the step texts (raw or runny egg, rare or raw meat or fish). A raw
+/// the foods (liver, raw milk), the alcohol value of the foods (wine, beer),
+/// any fish or seafood line (fish, CIQUAL fish groups, fish allergens;
+/// [lowMercuryFishTaxa] excepted) and the step texts (raw or runny egg, rare or raw meat or fish). A raw
 /// egg inside a cooked dish cannot be seen in the data, so the step words
 /// are the only computed guard for it; the reviewer checks the rest.
 Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
@@ -302,10 +354,9 @@ Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
     }
     if (food.groupCode == '05' && _rawMilkWords.hasMatch(name)) out.add(PregnancyHazard.unpasteurisedCheese);
     if (food.subgroupCode == '0410' || ing.taxon == 'chicken-egg') hasEgg = true;
-    if (_alcoholTaxa.contains(ing.taxon)) out.add(PregnancyHazard.alcohol);
-    final alcohol = table.nutrientsFor(ing.food, 100)['alcohol_g'];
-    if (alcohol != null && alcohol.kind == NutrientValueKind.value && alcohol.amount! >= _alcoholPer100g) {
-      out.add(PregnancyHazard.alcohol);
+    if (isAlcoholLine(ing, table)) out.add(PregnancyHazard.alcohol);
+    if (fastContents(ing, table).contains(FastContent.fish) && !lowMercuryFishTaxa.contains(ing.taxon)) {
+      out.add(PregnancyHazard.fishNotKnownLowMercury);
     }
   }
   if (recipe.steps.any((s) => _undercookedWords.hasMatch(s.en) || _undercookedWords.hasMatch(s.ro))) {
@@ -383,18 +434,28 @@ List<String> launchSetErrors(CatalogRecipe recipe, FoodTable table) {
   final per = nutrientsPerServing(recipe, table);
   final energy = per['energy_kcal']?.amount;
   final main = recipe.meals.where((m) => m == MealType.dinner || m == MealType.lunch).toList();
-  if (main.isNotEmpty && energy != null && energy < mainMealMinKcal) {
+  if (main.isNotEmpty && (energy == null || energy < mainMealMinKcal)) {
     errors.add(
       'meals: ${main.map((m) => m.name).join(', ')} needs at least $mainMealMinKcal kcal a serving, '
-      'this has ${energy.round()} (tag it side)',
+      'this has ${energy == null ? 'no known energy' : energy.round()} (tag it side)',
     );
   }
-  final salt = per['salt_g']?.amount;
-  if (salt != null && salt > mainMealMaxSalt) {
-    errors.add('salt: ${salt.toStringAsFixed(2)} g a serving is above $mainMealMaxSalt g');
-  } else if (main.isNotEmpty) {
-    final reason = mainMealSaltRefusal(recipe, table);
-    if (reason != null) errors.add('meals: ${main.map((m) => m.name).join(', ')}: $reason (tag it side)');
+  // Every recipe, optional lines included: a "to serve" line is eaten
+  // (independent review of phase 3, findings 1 and 20). A recipe the planner
+  // can plan (any meal but side) must be shown under the limit by its upper
+  // bound, never a floor. A side-only recipe is never planned (it has no
+  // slot: `RecipeLibrary.plannerRecipe`, and nothing pairs sides), so its
+  // bound must be under the limit when it is known, and its floor always.
+  final planned = recipe.meals.where((m) => m != MealType.side).toList();
+  final reason = mainMealSaltRefusal(recipe, table);
+  if (planned.isNotEmpty) {
+    if (reason != null) errors.add('meals: ${planned.map((m) => m.name).join(', ')}: $reason (tag it side)');
+  } else {
+    final bound = saltUpperBound(recipe, table);
+    final floor = nutrientsPerServing(recipe, table, withOptional: true)['salt_g']?.amount;
+    if ((bound != null && bound > mainMealMaxSalt) || (floor != null && floor > mainMealMaxSalt)) {
+      errors.add('salt: $reason');
+    }
   }
   return errors;
 }
@@ -409,9 +470,11 @@ List<String> launchSetErrors(CatalogRecipe recipe, FoodTable table) {
 /// baking powder's sodium is counted in full). A `salt_floor` stand-in
 /// (sauerkraut brine, a smoked cure) has no reviewed upper bound, so it gives
 /// null, as does a line with neither value. [overrides] are one person's own
-/// values per 100 g (0006 point 1).
+/// values per 100 g (0006 point 1). Optional lines ("to serve" bread, a
+/// garnish) are counted: the app cannot know they are left out, so a limit
+/// is never met by leaving them out (independent review of phase 3, finding 1).
 double? saltUpperBound(CatalogRecipe recipe, FoodTable table, {Map<int, Map<String, double>> overrides = const {}}) {
-  final salt = nutrientsPerServing(recipe, table, overrides: overrides)['salt_g'];
+  final salt = nutrientsPerServing(recipe, table, withOptional: true, overrides: overrides)['salt_g'];
   if (salt == null) return null;
   var bound = salt.amount ?? 0;
   for (final i in salt.missingFrom) {
@@ -441,12 +504,13 @@ double? saltUpperBound(CatalogRecipe recipe, FoodTable table, {Map<int, Map<Stri
 /// is known and the most it can hold ([saltUpperBound]) is above the limit or
 /// not known. A floor below the limit is never taken as the value: a
 /// stand-in can undercount by grams (sour cabbage leaves in brine).
+/// Optional lines are counted, as in [saltUpperBound].
 String? mainMealSaltRefusal(
   CatalogRecipe recipe,
   FoodTable table, {
   Map<int, Map<String, double>> overrides = const {},
 }) {
-  final salt = nutrientsPerServing(recipe, table, overrides: overrides)['salt_g'];
+  final salt = nutrientsPerServing(recipe, table, withOptional: true, overrides: overrides)['salt_g'];
   final amount = salt?.amount;
   if (salt != null && salt.isComplete) {
     if (amount != null && amount > mainMealMaxSalt) {

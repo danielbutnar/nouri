@@ -83,16 +83,21 @@ class DietRules {
   /// Whether a recipe with these [contents] (union of `fastContents` over its
   /// lines), these food-list ids and [allergens] fits the pattern, the
   /// allergens and the conditions. The fast and the medicine rule depend on
-  /// the date and are checked by the caller.
+  /// the date and are checked by the caller. With [allergensUnknown] (a
+  /// label-check food: `recipeAllergensUnknown`) the dish is refused for
+  /// anyone who avoids an allergen or has a condition that rules one out:
+  /// an unknown is never taken as absent (0003).
   bool fitsFoods({
     required Set<FastContent> contents,
     required Set<String> foods,
     required Set<Allergen> recipeAllergens,
+    bool allergensUnknown = false,
   }) {
     final excluded = patternExcludes[eatingPattern];
     if (excluded != null && contents.any(excluded.contains)) return false;
     if (eatingPattern == EatingPattern.vegan && foods.any(nonVeganFoods.contains)) return false;
     final avoid = allAllergens;
+    if (allergensUnknown && avoid.isNotEmpty) return false;
     return !recipeAllergens.any(avoid.contains);
   }
 }

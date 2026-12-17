@@ -138,25 +138,8 @@ String formatNutrientAmount(double value, String unit, {bool lessThan = false}) 
   return '${lessThan ? '< ' : ''}${formatDecimal(shown.value)} ${unitLabel(unit)}';
 }
 
-/// The most a value per 100 g can be: 100 g of anything (100 g, 100,000 mg,
-/// 100,000,000 mcg), 900 kcal (pure fat).
-double? maxPer100g(String unit) => switch (unit) {
-  'g' => 100,
-  'mg' => 100000,
-  'ug' => 100000000,
-  'kcal' => 900,
-  _ => null,
-};
-
-/// Reads what the person typed ("12,5" or "12.5"); null when it is not a
-/// plausible amount per 100 g.
-double? parseOwnValue(String text, String unit) {
-  final value = double.tryParse(text.trim().replaceAll(',', '.'));
-  if (value == null || !value.isFinite || value < 0) return null;
-  final max = maxPer100g(unit);
-  if (max != null && value > max) return null;
-  return value;
-}
+// The bounds on a person's own value per 100 g (maxPer100g, parseOwnValue)
+// live in the engine (food_table.dart).
 
 /// Where a value comes from, in words, for the food view.
 String sourceLabel(NutrientValue v, {required bool overridden, bool romanian = false}) {

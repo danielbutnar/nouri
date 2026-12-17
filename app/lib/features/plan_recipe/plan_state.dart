@@ -217,6 +217,10 @@ final planEatersProvider = Provider<List<LibraryEater>>(
       rules: ref.watch(dietRulesProvider),
       pregnancy: ref.watch(profileProvider.select((p) => p.pregnancy)) ?? Pregnancy.none,
       allows: ref.watch(dishAllowedProvider),
+      // The engine's age (the salt ceiling) and 0003 calorie floor for the
+      // person (independent review of phase 3, findings 18 and 21).
+      age: SafetyGates.of(ref.watch(profileProvider), ref.read(clockProvider)()).age,
+      dailyEnergyFloor: dailyEnergyFloorOf(ref.watch(profileProvider), ref.read(clockProvider)()),
     ),
   ),
 );

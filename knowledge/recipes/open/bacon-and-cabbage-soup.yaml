@@ -13,8 +13,9 @@ source:
     - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
     - "The 15-ounce can of tomatoes given as a 400 g can, as sold in Romania."
     - "The leeks were chosen over the \"1 large onion\" alternative; the sausage and baked-bean variations left out."
-    - "The source's \"lean bacon\" (a New Zealand recipe: back bacon) is counted as CIQUAL \"Bacon, back\" (2.6 g fat and 3.18 g salt per 100 g), not smoked lardoons. Lowered from 250 g to 120 g, so a serving has about 2.7 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit); at 160 g of back bacon a serving would have about 3.4 g."
-    - "The brown bread the source serves it with is an optional line (50 g a serving): counted, its salt would take a serving above 3 g, so it is shown as optional and not counted."
+    - "The source's \"lean bacon\" (a New Zealand recipe: back bacon) is counted as CIQUAL \"Bacon, back\" (2.6 g fat and 3.18 g salt per 100 g), not smoked lardoons. Lowered from 250 g to 120 g (a serving then had about 2.7 g of salt without the bread) (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit); at 160 g of back bacon a serving would have about 3.4 g."
+    - "The brown bread the source serves it with is an optional line (50 g a serving)."
+    - "Bacon lowered again, from 120 g to 90 g (2026-12-17, independent review of phase 3, finding 1): optional lines now count toward the 3 g limit, and with the bread a serving had about 3.3 g of salt. At 90 g a serving, bread included, has about 2.8 g."
 quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe is Alison Wickham's own, with her note \"Satisfying and tasty for a cold night\". No ratings."}
 servings: 2
 minutes: 55
@@ -24,7 +25,7 @@ fast: none
 pregnancy_safe: true
 equipment: [pot]
 ingredients:
-  - {food: ciqual:28727, taxon: bacon, shop: bacon, g: 120, measure: {value: 120, unit: g}, name: {ro: "bacon slab (file de bacon)", en: "lean back bacon"}, optional: false}
+  - {food: ciqual:28727, taxon: bacon, shop: bacon, g: 90, measure: {value: 90, unit: g}, name: {ro: "bacon slab (file de bacon)", en: "lean back bacon"}, optional: false}
   - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz", en: "leeks"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}

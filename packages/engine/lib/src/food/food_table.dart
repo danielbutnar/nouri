@@ -242,7 +242,9 @@ class FoodTable {
     if (grams < 0 || !grams.isFinite) throw ArgumentError.value(grams, 'grams', 'Must be a finite amount ≥ 0');
     for (final e in overrides.entries) {
       if (!food.cells.containsKey(e.key)) throw ArgumentError.value(e.key, 'overrides', 'Unknown nutrient');
-      if (e.value < 0 || !e.value.isFinite) throw ArgumentError.value(e.value, 'overrides', 'Must be ≥ 0');
+      if (!isPlausibleOwnValue(e.value, nutrients.firstWhere((n) => n.id == e.key).unit)) {
+        throw ArgumentError.value(e.value, 'overrides', 'Not a plausible amount per 100 g');
+      }
     }
     final factor = grams / 100;
     return {for (final n in nutrients) n.id: _valueFor(n, food.cells[n.id]!, overrides[n.id], factor)};
@@ -284,4 +286,31 @@ class FoodTable {
     return (NutrientValueKind.lessThan, limit);
   }
   throw FormatException('Food $code: bad value for $id: $raw');
+}
+
+/// The most a value per 100 g can be: 100 g of anything (100 g, 100,000 mg,
+/// 100,000,000 mcg), 900 kcal (pure fat); null for a unit without a bound.
+/// The engine owns these bounds (independent review of phase 3, finding 22):
+/// the app's entry field and [FoodTable.nutrientsFor] use the same ones.
+double? maxPer100g(String unit) => switch (unit) {
+  'g' => 100,
+  'mg' => 100000,
+  'ug' => 100000000,
+  'kcal' => 900,
+  _ => null,
+};
+
+/// Whether [value] can be a person's own amount per 100 g in [unit]: finite,
+/// at least 0 and within [maxPer100g].
+bool isPlausibleOwnValue(double value, String unit) {
+  if (!value.isFinite || value < 0) return false;
+  final max = maxPer100g(unit);
+  return max == null || value <= max;
+}
+
+/// Reads what the person typed ("12,5" or "12.5") as an amount per 100 g;
+/// null when it is not a number or not plausible ([isPlausibleOwnValue]).
+double? parseOwnValue(String text, String unit) {
+  final value = double.tryParse(text.trim().replaceAll(',', '.'));
+  return value != null && isPlausibleOwnValue(value, unit) ? value : null;
 }

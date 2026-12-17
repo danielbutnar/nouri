@@ -18,7 +18,7 @@ minutes: 45
 level: easy
 meals: [dinner, lunch]
 fast: none
-pregnancy_safe: true
+pregnancy_safe: false
 equipment: [pot]
 ingredients:
   - {food: ciqual:26036, taxon: salmon, shop: salmon, g: 300, measure: {value: 2, unit: piece}, name: {ro: "file de somon fără piele", en: "skinless salmon fillets"}, optional: false}

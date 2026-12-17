@@ -18,6 +18,7 @@ import '../food/food_table.dart';
 import '../food/taxonomy.dart';
 import '../household.dart';
 import '../models/member.dart';
+import '../profile/gates.dart';
 import '../profile/profile.dart';
 import 'catalog.dart';
 import 'diet_rules.dart';
@@ -38,12 +39,65 @@ const saltNutrient = 'salt_mg';
 const pregnancyCaffeineMaxMg = 200;
 
 /// Salt: less than 5 g a day for adults (WHO sodium and healthy-diet fact
-/// sheets, research/verification/p-kidney-who.md; the main-meal limit of
-/// `mainMealMaxSalt` is three fifths of it). Applied to every eater as a
-/// ceiling on the planned meals of a day. WHO adjusts it downward for
-/// children by energy need and gives no fixed number, so a child's lower
-/// limit is not modelled: for a child this is a ceiling, not their limit.
+/// sheets, research/verification/p-kidney-who.md; EFSA 2019: 2.0 g sodium a
+/// day, the same for pregnancy and lactation; the main-meal limit of
+/// `mainMealMaxSalt` is three fifths of it). A ceiling on the planned meals
+/// of a day; children get [dailySaltMaxMgFor].
 const dailySaltMaxMg = 5000;
+
+/// The daily salt ceiling for an eater of [age] whole years, in mg of salt:
+/// EFSA's safe and adequate sodium intakes (EFSA NDA 2019, DRVs for sodium,
+/// EFSA J 17(9):e05778, abstract read via PubMed 2026-12-17,
+/// research/verification/v5-salt-efsa-ro.md 4.10): 1.1 g sodium a day at 1–3
+/// years, 1.3 g at 4–6, 1.7 g at 7–10, 2.0 g at 11–17 and for adults; an
+/// adequate intake of 0.2 g for infants of 7–11 months (used for any age
+/// under 1). Salt = sodium × 2.5 (Regulation (EU) 1169/2011 Annex I). An
+/// unknown age gets the adult ceiling ([dailySaltMaxMg]): named gap, a
+/// member recorded without an age who is a child is held to the adult value
+/// (independent review of phase 3, finding 21).
+int dailySaltMaxMgFor(int? age) => switch (age) {
+  null => dailySaltMaxMg,
+  < 1 => 500,
+  < 4 => 2750,
+  < 7 => 3250,
+  < 11 => 4250,
+  _ => dailySaltMaxMg,
+};
+
+/// The 0003 part 4.2 daily calorie floors: about 1,200 kcal a day for
+/// women and 1,500 for men (grade C, a Nouri choice; NICE NG246 and
+/// AHA/ACC/TOS 2013 in 0003's sources).
+const dailyEnergyFloorWomenKcal = 1200;
+const dailyEnergyFloorMenKcal = 1500;
+
+/// One eater's 0003 daily calorie floor in kcal, or null when it cannot be
+/// derived: under 18 or of unknown age, pregnant or breastfeeding (0003 part
+/// 4.2: "no deficit at all"; their own need is not modelled, so no floor
+/// stands in for it). A woman gets [dailyEnergyFloorWomenKcal]; a man, any
+/// other answer or no answer the higher [dailyEnergyFloorMenKcal] (a floor
+/// is never lowered by a missing answer). A whole day for an eater without
+/// a floor is never shown as complete (`LibraryPlan.belowDailyFloor`).
+int? dailyEnergyFloorFor({Sex? sex, int? age, Pregnancy pregnancy = Pregnancy.none}) {
+  if (age == null || age < adultAge) return null;
+  if (pregnancy == Pregnancy.pregnant || pregnancy == Pregnancy.breastfeeding) return null;
+  return sex == Sex.female ? dailyEnergyFloorWomenKcal : dailyEnergyFloorMenKcal;
+}
+
+/// [dailyEnergyFloorFor] for the person on [today]: also null when their
+/// safety gates block a deficit for low body weight or eating answers
+/// (0003 parts 4.1–4.2), as their need is not modelled either.
+int? dailyEnergyFloorOf(Profile profile, DateTime today) {
+  final gates = SafetyGates.of(profile, today);
+  if (gates.deficitBlocks.contains(DeficitBlock.lowBodyWeight) ||
+      gates.deficitBlocks.contains(DeficitBlock.eatingAnswers)) {
+    return null;
+  }
+  return dailyEnergyFloorFor(
+    sex: profile.referenceValuesSex,
+    age: gates.age,
+    pregnancy: profile.pregnancy ?? Pregnancy.none,
+  );
+}
 
 /// One eater at the table.
 class LibraryEater {
@@ -53,6 +107,8 @@ class LibraryEater {
     this.pregnancy = Pregnancy.none,
     this.allows,
     this.shareQuarters = 4,
+    this.age,
+    this.dailyEnergyFloor,
   });
 
   /// Stable id (the household member's id).
@@ -62,8 +118,11 @@ class LibraryEater {
   /// predicate, empty for now).
   final DietRules rules;
 
-  /// Pregnant: pregnancy-safe dishes only and the caffeine limit.
-  /// Breastfeeding: the caffeine limit (EFSA's 200 mg covers lactation).
+  /// Pregnant or breastfeeding: pregnancy-safe dishes only (0003 part 5's
+  /// food-safety hard rules hold for "pregnancy and breastfeeding": no
+  /// alcohol, no liver, no listeria-risk foods, no raw or undercooked meat or
+  /// fish, low-mercury fish only; [foodSafetyRules]) and the caffeine limit
+  /// (EFSA's 200 mg covers lactation). Trying to conceive: neither.
   final Pregnancy pregnancy;
 
   /// Food preferences (avoided or disliked foods), when this eater has any
@@ -76,10 +135,23 @@ class LibraryEater {
 
   bool get pregnant => pregnancy == Pregnancy.pregnant;
 
+  /// Whether 0003 part 5's food-safety hard rules apply: pregnant or
+  /// breastfeeding (independent review of phase 3, finding 2: breastfeeding
+  /// had the caffeine cap only).
+  bool get foodSafetyRules => pregnancy == Pregnancy.pregnant || pregnancy == Pregnancy.breastfeeding;
+
+  /// Whole years, when known: sets the salt ceiling ([dailySaltMaxMgFor]).
+  final int? age;
+
+  /// This eater's 0003 daily calorie floor in kcal ([dailyEnergyFloorFor]),
+  /// or null when it cannot be derived: a whole-day plan for an eater
+  /// without one is never shown as a complete day.
+  final int? dailyEnergyFloor;
+
   /// The 0003 daily upper limits that apply to planned meals, per day, in
   /// the planner's units ([saltNutrient], [caffeineNutrient]).
   Map<String, int> get dailyLimits => {
-    saltNutrient: dailySaltMaxMg,
+    saltNutrient: dailySaltMaxMgFor(age),
     if (pregnancy == Pregnancy.pregnant || pregnancy == Pregnancy.breastfeeding)
       caffeineNutrient: pregnancyCaffeineMaxMg,
   };
@@ -135,6 +207,8 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
       pregnancy: owner.pregnancy,
       allows: owner.allows,
       shareQuarters: ownerMember == null ? owner.shareQuarters : quarters(ownerMember),
+      age: owner.age,
+      dailyEnergyFloor: owner.dailyEnergyFloor,
     ),
     for (final m in members)
       if (!identical(m, ownerMember))
@@ -148,6 +222,9 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
           ),
           pregnancy: m.pregnancy,
           shareQuarters: quarters(m),
+          age: m.age,
+          // A member has no recorded sex: the higher floor (never lowered).
+          dailyEnergyFloor: dailyEnergyFloorFor(age: m.age, pregnancy: m.pregnancy),
         ),
   ];
 }

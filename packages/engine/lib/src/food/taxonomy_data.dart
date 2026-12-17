@@ -34,6 +34,34 @@ const _lupin = Allergen.lupin;
 const _moll = Allergen.molluscs;
 const _lactose = Allergen.lactose;
 
+/// Foods whose allergens vary by brand and recipe, so their allergen links
+/// are only what they always carry (`FoodTaxonomy.allergensVary`): stock
+/// cubes and powders (wheat, milk, soy, mustard and celery are common in
+/// them), cured meats and sausages (milk protein, soy, mustard, gluten and
+/// celery are common), bread and bakery, cakes and biscuits, chocolate bars,
+/// breakfast cereals, and ready sauces and spice mixes. A group covers every
+/// food below it. Independent review of phase 3, finding 9: the stock cube
+/// declared only celery and the smoked sausage nothing.
+const labelCheckFoodIds = {
+  'stock-cube',
+  'curry-powder',
+  'cured-meat',
+  'bread',
+  'breakfast-cereals',
+  'cakes',
+  'dark-chocolate',
+  'milk-chocolate',
+  'white-chocolate',
+  'mayonnaise',
+  'ketchup',
+  'mustard',
+  'soy-sauce',
+  'pesto',
+  'bechamel',
+  'surimi',
+  'fish-fingers',
+};
+
 class _Seed {
   const _Seed(this.id, this.ro, this.en, this.aka, this.allergens, this.not, this.has, this.children);
 

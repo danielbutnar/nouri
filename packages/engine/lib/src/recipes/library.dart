@@ -309,6 +309,7 @@ class RecipeLibrary {
       contents: contents(id),
       foods: {for (final i in r.ingredients) ?i.taxon},
       recipeAllergens: recipeAllergens(r, foods, taxonomy: taxonomy),
+      allergensUnknown: recipeAllergensUnknown(r, taxonomy: taxonomy),
     )) {
       return false;
     }
@@ -333,7 +334,8 @@ class RecipeLibrary {
   }
 
   /// Whether [eater] may have one serving of [id] on [date]: their food
-  /// preferences, pregnancy-safe dishes in pregnancy, their [DietRules]
+  /// preferences, pregnancy-safe dishes in pregnancy and while breastfeeding
+  /// ([LibraryEater.foodSafetyRules], 0003 part 5), their [DietRules]
   /// (eating pattern, the fast that date, allergens, conditions, the empty
   /// medicine predicate), and the dish alone, at their share, within each
   /// of their daily limits, its amount known (0003: an unknown amount is
@@ -341,7 +343,7 @@ class RecipeLibrary {
   /// day's planned meals together.
   bool eaterAllows(LibraryEater eater, String id, DateTime date, {Map<int, Map<String, double>> overrides = const {}}) {
     if (eater.allows != null && !eater.allows!(id)) return false;
-    if (eater.pregnant && !pregnancySafe(id)) return false;
+    if (eater.foodSafetyRules && !pregnancySafe(id)) return false;
     final nutrients = plannerRecipe(id, overrides: overrides).nutrients;
     for (final MapEntry(key: nutrient, value: max) in eater.plannerDailyMax.entries) {
       final value = nutrients[nutrient];
@@ -406,8 +408,13 @@ class RecipeLibrary {
     final energy = whole('energy_kcal');
     final protein = whole('protein_g');
     // A dish below the main-meal minimum is never planned as a main meal.
+    // An incomplete energy sum is a floor: the dish is a main meal only when
+    // that floor reaches the minimum; with no energy at all, never (an
+    // unknown is never taken as enough: independent review of phase 3,
+    // finding 19).
+    final energyFloor = per['energy_kcal']?.amount;
     bool fitsSlot(MealSlot slot) =>
-        (slot != MealSlot.dinner && slot != MealSlot.lunch) || energy == null || energy >= mainMealMinKcal;
+        (slot != MealSlot.dinner && slot != MealSlot.lunch) || (energyFloor != null && energyFloor >= mainMealMinKcal);
     return PlannerRecipe(
       id: r.id,
       meals: {
@@ -454,7 +461,8 @@ class LibraryPlan {
   final List<PlanDay> days;
 
   /// Day indices of a whole-day plan that stay under the 0003 daily floor
-  /// (or whose energy is not known): never shown as a complete day. Always
+  /// (or whose energy is not known, or with an eater whose floor cannot be
+  /// derived, [LibraryEater.dailyEnergyFloor]): never shown as a complete day. Always
   /// empty for a plan of some meals only (the app plans dinner only).
   final Set<int> belowDailyFloor;
 
@@ -565,7 +573,8 @@ class LibraryPlanRun {
 /// [eaters] (everyone at the table, the person first: `householdEaters`,
 /// 0013 Q14, 0014) each eater's own rules apply instead, and a dish must
 /// pass every one of them; then [allows], [pregnant] and [rules] must be
-/// left out. Every eater's 0003 daily upper limits
+/// left out. Breastfeeding eaters get the pregnancy-safe rule too (0003
+/// part 5). Every eater's 0003 daily upper limits
 /// ([LibraryEater.dailyLimits]: salt, and caffeine in pregnancy and while
 /// breastfeeding) are checked on the planned meals of each day at that
 /// eater's share of the pot; an amount that is not known is never under a
@@ -706,6 +715,19 @@ LibraryPlanRun startLibraryPlan(
   // the app plans one main meal (and breakfasts when added), so the person's
   // own meals fill the day.
   final wholeDay = meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner});
+  // Each eater's daily calorie floor (0003 part 4.2), derived in the engine
+  // for every eater (independent review of phase 3, finding 18): the
+  // eater's own, raised by the caller's [dailyEnergyFloor] for the first.
+  final floors = [
+    for (final (i, e) in table.indexed)
+      switch ((e.dailyEnergyFloor, i == 0 ? dailyEnergyFloor : null)) {
+        (final own?, final given?) => own > given ? own : given,
+        (final own, final given) => own ?? given,
+      },
+  ];
+  // A whole day for an eater whose floor cannot be derived (a child, an
+  // unknown age, pregnancy, breastfeeding) is never shown as complete.
+  final floorUnknown = wholeDay && floors.any((f) => f == null);
   // The main-meal energy goal, as the band portion steps aim at.
   final energyBand = goals.where((g) => g.id == 'energy_kcal').firstOrNull;
   final run = PlannerRun(
@@ -724,7 +746,8 @@ LibraryPlanRun startLibraryPlan(
         for (final (i, e) in table.indexed)
           EaterRules(
             id: e.id,
-            pregnant: e.pregnant,
+            // Pregnancy-safe dishes in pregnancy and while breastfeeding (0003 part 5).
+            pregnant: e.foodSafetyRules,
             allergens: {for (final a in e.rules.allAllergens) a.name},
             fastDays: {for (var d = 0; d < length; d++) d: ?e.rules.fastFor(addDays(start, d))},
             // The 0003 daily upper limits on this eater's own share; a dish
@@ -744,8 +767,9 @@ LibraryPlanRun startLibraryPlan(
             // Steps the screens and the list show exactly ([eatenQuarters]
             // is then share × step / 4 with no rounding).
             shareQuarters: e.shareQuarters.clamp(1, 40),
-            // The person's floor (the first eater); others' energy is theirs to plan.
-            dailyEnergyFloor: i == 0 ? dailyEnergyFloor : null,
+            // Each eater's 0003 floor ([LibraryEater.dailyEnergyFloor]); a
+            // caller's [dailyEnergyFloor] for the first eater can only raise it.
+            dailyEnergyFloor: floors[i],
             extra: (r, day, slot) => common(r.id, slot) && eaterFits(e, r.id, day),
           ),
       ],
@@ -764,7 +788,7 @@ LibraryPlanRun startLibraryPlan(
       result: result,
       belowDailyFloor: {
         for (final s in result.slots)
-          if (s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
+          if (floorUnknown || s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
       },
       days: [
         for (var d = 0; d < length; d++)
