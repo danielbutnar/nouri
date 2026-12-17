@@ -42,8 +42,8 @@ void main() {
         if (!library.plannerRecipe(id).meals.contains(MealSlot.dinner)) id,
     };
     expect(noDinner, _neverShown);
-    expect(library.recipes.length, 102);
-    expect(_neverShown.length, 40, reason: '40 of 102 public recipes are never shown in the app yet');
+    expect(library.recipes.length, 111);
+    expect(_neverShown.length, 40, reason: '40 of 111 public recipes are never shown in the app yet');
   });
 
   test('a side dish is never planned for any slot', () {

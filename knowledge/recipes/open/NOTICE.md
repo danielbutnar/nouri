@@ -187,3 +187,54 @@ were taken.
 |---|---|---|
 | Fluffy Polish baked cheesecake (sernik) (`sernik`) | https://github.com/jan-warchol/przepisy-programisty/tree/master/sernik | Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0 |
 | Pleśniak: Polish shortcrust cake with jam and meringue (`plesniak`) | https://github.com/jan-warchol/przepisy-programisty/tree/master/ple%C5%9Bniak | Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0 |
+
+## ReteteFit
+
+Source: https://github.com/razvantomegea/retetefit (Razvan Tomegea's bilingual Romanian and English blog; read at
+commit 471c57e on 2026-12-17). Only the author's own recipes, cooked and photographed for the blog and naming no outside
+source, were taken. Licence: the MIT License (LICENSE in the repository, read 2026-12-17; the README says "MIT — see
+LICENSE" and the recipe Markdown is part of the repository):
+
+> MIT License
+>
+> Copyright (c) 2026 Razvan Tomegea
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Romanian bean ciorbă with smoked pork ribs (`bean-ciorba-with-smoked-ribs`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/beans-and-ribs-soup.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Romanian potato ciorbă with smoked pork ribs (`potato-ciorba-with-smoked-ribs`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/potatoes-and-ribs-soup.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Romanian pea stew with smoked sausage (`peas-with-smoked-sausage`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/peas-and-sausage-stew.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Creamy chicken and mushroom tocăniță (`creamy-chicken-and-mushroom-tocanita`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/creamy-chicken-stew.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+
+## FOODITY Flavours
+
+Source: *FOODITY Flavours: European recipes for a healthier and more sustainable future* (FOODITY project, 2025), a
+recipe book of traditional dishes contributed by members of the FOODITY community from 12 European countries,
+https://zenodo.org/records/18070896 (doi:10.5281/zenodo.18070896). Licence: Creative Commons Attribution 4.0
+International, the licence of the Zenodo record (read through the Zenodo API on 2026-12-17: `"license": {"id":
+"cc-by-4.0"}`); the book itself carries no other licence notice. Changes are listed in each recipe's `source.changes`.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Sarma: sour cabbage rolls (`sarma-sour-cabbage-rolls`) | https://zenodo.org/records/18070896, "Cabbage Rolls (Sarma)", p. 28 | "Cabbage Rolls (Sarma)", contributed by Milica Velimirovic (InoSens), in FOODITY Flavours (FOODITY project, 2025), doi:10.5281/zenodo.18070896, CC BY 4.0 |
+| Fasolada: Greek white bean soup (`fasolada`) | https://zenodo.org/records/18070896, "Greek White Bean Soup (Fasolada)", p. 40 | "Greek White Bean Soup (Fasolada)", contributed by Chrysoula Karetta (Radboud University), in FOODITY Flavours (FOODITY project, 2025), doi:10.5281/zenodo.18070896, CC BY 4.0 |
+
+## Historic cookbooks (public domain), via Open Recipe Archive
+
+Source of the text: https://github.com/AdamBouhmad/open-recipe-archive (read at commit ae3bd2c on 2026-12-17), "built
+from public domain cookbooks and other copyright-safe sources"; its own work is under the Unlicense (LICENSE.md, read
+2026-12-17) and each record says `license: "public-domain"` with the book, author, year and an archive.org link. The
+books were published in 1874 (London) and 1918 (New York). Nouri takes only the dish, its ingredients and its method,
+in its own words (Law 8/1996 Art. 9(a): procedures are not protected); no wording is copied.
+
+| Recipe | Original | Credit |
+|---|---|---|
+| Fasole bătută: mashed white beans with fried onions (`fasole-batuta`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/slaitta-roumanian.md | Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), "Slaitta (Roumanian)", public domain |
+| Braised cabbage with rice (`cabbage-with-rice`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/to-stew-cabbage-and-rice.md | Estella Atrutel, An Easy and Economical Book of Jewish Cookery (London, 1874), "To Stew Cabbage and Rice", public domain |
+| Kidney beans with peppers and tomatoes (`kidney-beans-with-peppers-and-tomatoes`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/kidney-beans-with-peppers-and-tomatoes.md | Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), "Kidney Beans with Peppers and Tomatoes", public domain |

@@ -1,0 +1,123 @@
+// Romanian staples and fast-day (de post) dinners in the public recipe set
+// (phase 3 done criterion 2; 0008 points 1-2 with Daniel's direction:
+// established recipes, not written in-house). Counted on 2026-12-17 and pinned
+// here, so a staple leaving or joining the public set is a deliberate change
+// recorded in docs/phases/phase-3-food-data.md (Recipes, "Romanian staples").
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:engine/engine.dart';
+import 'package:test/test.dart';
+
+/// Public recipes that are a Romanian staple dish (the same dish, whatever
+/// the source calls it), with the source each came from.
+const _staples = {
+  'corn-polenta': 'based.cooking', // mămăligă, before batch r
+  'bean-ciorba-with-smoked-ribs': 'ReteteFit', // ciorbă de fasole cu afumătură
+  'potato-ciorba-with-smoked-ribs': 'ReteteFit', // ciorbă de cartofi
+  'peas-with-smoked-sausage': 'ReteteFit', // mâncare de mazăre
+  'creamy-chicken-and-mushroom-tocanita': 'ReteteFit', // tocăniță de pui
+  'sarma-sour-cabbage-rolls': 'FOODITY', // sarmale în foi de varză murată
+  'fasole-batuta': 'International Jewish Cook Book', // fasole bătută (1918, "Slaitta (Roumanian)")
+  'cabbage-with-rice': 'Jewish Cookery', // varză cu orez (1874)
+};
+
+/// Staples that fit a fast day (strict or oil).
+const _fastStaples = {'corn-polenta', 'fasole-batuta', 'cabbage-with-rice'};
+
+/// Batch r: imported on 2026-12-17 for this criterion.
+const _batchR = {
+  'bean-ciorba-with-smoked-ribs',
+  'potato-ciorba-with-smoked-ribs',
+  'peas-with-smoked-sausage',
+  'creamy-chicken-and-mushroom-tocanita',
+  'sarma-sour-cabbage-rolls',
+  'fasolada',
+  'fasole-batuta',
+  'cabbage-with-rice',
+  'kidney-beans-with-peppers-and-tomatoes',
+};
+
+const _permissive = {'public-domain', 'CC0-1.0', 'Unlicense', 'MIT', 'CC-BY-3.0', 'CC-BY-4.0'};
+
+void main() {
+  Map<String, dynamic> json(String name) =>
+      jsonDecode(File('../../app/assets/data/$name').readAsStringSync()) as Map<String, dynamic>;
+  final recipesJson = json('recipes.json');
+  final raw = {for (final r in (recipesJson['recipes'] as List).cast<Map<String, dynamic>>()) r['id'] as String: r};
+  final library = RecipeLibrary(
+    foods: FoodTable.fromJson(json('foods.json')),
+    shop: ShopCatalog.fromJson(json('shop.json')),
+    public: RecipePack.fromJson(recipesJson),
+  );
+  bool isDinner(String id) => library.plannerRecipe(id).meals.contains(MealSlot.dinner);
+  String fast(String id) => raw[id]!['fast'] as String;
+
+  test('8 Romanian staples are in the public set (1 before batch r), each planned as a dinner', () {
+    expect(_staples.length, 8);
+    for (final id in _staples.keys) {
+      expect(raw, contains(id), reason: id);
+      expect(isDinner(id), isTrue, reason: '$id must be planned as a dinner');
+      expect((raw[id]!['source'] as Map)['name'], contains(_staples[id]), reason: id);
+    }
+    expect(_staples.keys.where((id) => !_batchR.contains(id)), ['corn-polenta']);
+  });
+
+  test('the fast-day staples fit an oil fast day; the others do not', () {
+    for (final id in _staples.keys) {
+      expect(['strict', 'oil'].contains(fast(id)), _fastStaples.contains(id), reason: id);
+    }
+  });
+
+  test('fast-day dinners: 16 in the public set (12 before batch r: 1 strict, 10 oil, 1 fish)', () {
+    final fastDinners = {
+      for (final id in raw.keys)
+        if (fast(id) != 'none' && isDinner(id)) id,
+    };
+    expect(fastDinners.length, 16);
+    expect(fastDinners.difference(_batchR).length, 12);
+    expect({for (final id in fastDinners) fast(id)}.toList()..sort(), ['fish', 'oil', 'strict']);
+    expect(fastDinners.intersection(_batchR), {
+      'fasolada',
+      'fasole-batuta',
+      'cabbage-with-rice',
+      'kidney-beans-with-peppers-and-tomatoes',
+    });
+  });
+
+  test('batch r is in the permissive lane only, credited, and marked changed', () {
+    final notice = File('../../knowledge/recipes/open/NOTICE.md').readAsStringSync();
+    for (final id in _batchR) {
+      final source = raw[id]!['source'] as Map;
+      expect(_permissive, contains(source['licence']), reason: id);
+      expect(source['changed'], isTrue, reason: id);
+      expect(notice, contains('`$id`'), reason: id);
+      expect(File('../../knowledge/recipes/open/$id.yaml').existsSync(), isTrue, reason: id);
+    }
+    // Public-domain recipes name the historic book and its year; CC BY ones name the licence.
+    for (final id in _batchR) {
+      final source = raw[id]!['source'] as Map;
+      final credit = source['credit'] as String;
+      if (source['licence'] == 'public-domain') expect(credit, matches(RegExp(r'\([\w ]+, 1[89]\d\d\)')), reason: id);
+      if (source['licence'] == 'CC-BY-4.0') expect(credit, contains('CC BY 4.0'), reason: id);
+    }
+  });
+
+  test('no batch r recipe is a share-alike or private-lane source', () {
+    const notPublic = ['wikibooks', 'unitools', 'open-recipe-corpus', 'food.com', 'foodcom'];
+    for (final id in _batchR) {
+      final text = jsonEncode(raw[id]!['source']).toLowerCase();
+      for (final word in notPublic) {
+        expect(text, isNot(contains(word)), reason: '$id: $word');
+      }
+    }
+  });
+
+  test('every batch r main meal passes the main-meal limits (250 kcal or more, 3 g salt or less)', () {
+    for (final id in _batchR) {
+      final per = library.perServing(id);
+      expect(per['energy_kcal']!.amount, greaterThanOrEqualTo(250), reason: id);
+      expect(per['salt_g']!.amount, lessThanOrEqualTo(3), reason: id);
+    }
+  });
+}

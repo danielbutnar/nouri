@@ -1,0 +1,58 @@
+# From FOODITY Flavours (Zenodo record 18070896, "Greek White Bean Soup (Fasolada)", Greece), CC BY 4.0. Rewritten for Nouri; see source.changes.
+id: fasolada
+name: {ro: "Fasolada: supă grecească de fasole", en: "Fasolada: Greek white bean soup"}
+subtitle: {ro: "Fasole albă fiartă încet cu morcovi, țelină, ceapă, usturoi, bulion și ulei de măsline", en: "White beans simmered slowly with carrot, celery, onion, garlic, tomato paste and olive oil"}
+source:
+  name: "FOODITY Flavours: European recipes for a healthier and more sustainable future"
+  url: "https://zenodo.org/records/18070896"
+  licence: CC-BY-4.0
+  credit: "\"Greek White Bean Soup (Fasolada)\", contributed by Chrysoula Karetta (Radboud University), in FOODITY Flavours (FOODITY project, 2025), doi:10.5281/zenodo.18070896, CC BY 4.0"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words and translated into Romanian."
+    - "Amounts converted to grams; household measures kept beside them. Olive oil (\"2-3 tablespoons\") counted as 2.5 tablespoons; celery (\"2 sprigs\") as 2 stalks."
+    - "The teaspoon of salt the source lists goes into the soaking water and is drained away; it is still counted, so salt is an upper bound. Salt and pepper at the end are \"to taste\": pepper given as a pinch."
+    - "The whole apple is taken out and thrown away at the end, as the source says; it is still counted, so energy and sugars are a little high."
+quality: {signal: editor-curated, note: "A traditional Greek everyday soup (\"older and younger generations are familiar with it\"), contributed by a member of the FOODITY community and curated by the FOODITY partners (EU Horizon project) for their 2025 recipe book. No ratings."}
+servings: 5
+minutes: 130
+level: weekend
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20501, taxon: white-beans, shop: white-beans, g: 500, measure: {value: 500, unit: g}, name: {ro: "fasole albă uscată, bob mijlociu", en: "dried white beans, medium"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare (în apa de înmuiat)", en: "salt (in the soaking water)"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "tulpini de țelină", en: "celery stalks"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 210, measure: {value: 3, unit: piece}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 25, measure: {value: 5, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 35, measure: {value: 2.5, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 16, measure: {value: 1, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.6, measure: {value: 3, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11036, taxon: rosemary, shop: dried-herbs, g: 2, measure: {value: 2, unit: sprig}, name: {ro: "rozmarin", en: "rosemary"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 10, measure: {value: 1, unit: piece}, name: {ro: "cub de supă de legume", en: "vegetable stock cube"}, optional: false}
+  - {food: ciqual:13039, taxon: apple, shop: apple, g: 150, measure: {value: 1, unit: piece}, name: {ro: "măr roșu, întreg", en: "red apple, whole"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 2000, measure: {value: 2, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Cu 8-12 ore înainte, pune fasolea într-un bol, acoperă-o cu apă, adaugă sarea și amestecă ușor. Apoi scurge-o, clătește-o bine cu apă foarte rece și scurge-o din nou."
+    en: "8-12 hours ahead, put the beans in a bowl, cover them with water, add the salt and stir gently. Then drain, rinse well in very cold water and drain again."
+    timer_min: 0
+  - ro: "Taie țelina în bucăți de 1-2 cm și morcovii în rondele de 1-2 cm; toacă grosier ceapa și taie usturoiul felii subțiri."
+    en: "Cut the celery into 1-2 cm pieces and the carrots into 1-2 cm rounds; roughly chop the onion and thinly slice the garlic."
+    timer_min: 0
+  - ro: "Pune oala pe foc mediu, adaugă imediat uleiul și legumele, fără să încingi oala întâi, și călește-le 15-20 de minute, amestecând din când în când, până se înmoaie și se evaporă zeama."
+    en: "Put the pot on medium heat and add the oil and vegetables straight away, without heating the pot first; sauté for 15-20 minutes, stirring now and then, until soft and the juices have evaporated."
+    timer_min: 20
+  - ro: "Adaugă pasta de tomate și călește un minut, amestecând. Pune fasolea, dafinul, rozmarinul, cubul de supă și mărul întreg, apoi apa."
+    en: "Add the tomato paste and cook for a minute, stirring. Add the beans, bay leaves, rosemary, stock cube and the whole apple, then the water."
+    timer_min: 1
+  - ro: "Fierbe acoperit, la foc mic, 1-1½ ore. Dacă trebuie mai multă apă, adaug-o clocotită, ca să nu se oprească fierberea. Cu 10 minute înainte de final, pune piper și gustă de sare."
+    en: "Simmer covered on low heat for 1 to 1½ hours. If it needs more water, add it boiling so the simmer is not interrupted. 10 minutes before the end, add pepper and taste for salt."
+    timer_min: 90
+  - ro: "Ia oala de pe foc, scoate și aruncă mărul, apoi servește."
+    en: "Take the pot off the heat, remove and discard the apple, then serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold everywhere; a Lenten bean soup like this is common on Romanian fast days."}

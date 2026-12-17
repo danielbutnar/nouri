@@ -67,7 +67,10 @@ LLM cannot judge taste (q2 summary 2); the source's taste evidence is what `qual
 | recetario (github.com/peregrinogris/recetario) | MIT (LICENSE, read 2026-12-16) | `author-iterated`: "recipes I have already tried and know I liked"; only recipes without a third-party *Fuente* | `open/` | none: drafted by hand |
 | The Bread Code (github.com/hendricius/the-bread-code) | MIT (LICENSE, read 2026-12-16) | `author-iterated`: base recipe refined over years of documented bakes | `open/` | none: drafted by hand |
 | Sernik i inne przepisy programisty (github.com/jan-warchol/przepisy-programisty) | CC BY 4.0 (LICENSE.md, read 2026-12-16); covers the author's own derivatives only | `author-iterated`: logged iterations (cheesecake 70+); only recipes naming no other author | `open/` | none: drafted by hand |
-| SAVOR corpus (Romanian-Italian recipes, Zenodo record 8729471) | **not read at source**: zenodo.org answered HTTP 403 ("restricted due to unusual traffic from your network") to every request on 2026-12-16, and the project pages are not reachable from here. Search excerpts disagree (CC0 for pre-1925 records, CC BY-SA 4.0 for the rest), so the licence is unrecorded | - | **nothing imported** (gate closed until the licence is read at source) | none |
+| ReteteFit (github.com/razvantomegea/retetefit), a Romanian author's bilingual blog | MIT (LICENSE, read 2026-12-17 at commit 471c57e) | `author-iterated`: the author's own recipes, each cooked and photographed for the blog; only recipes naming no outside source | `open/` | none: drafted by hand from the Markdown |
+| FOODITY Flavours (Zenodo record 18070896, EU FOODITY project recipe book, 2025) | CC BY 4.0 (the Zenodo record's licence, read through the Zenodo API 2026-12-17) | `editor-curated`: traditional dishes contributed by community members, curated by the project partners | `open/` | none: drafted by hand from the PDF |
+| Historic cookbooks via Open Recipe Archive (github.com/AdamBouhmad/open-recipe-archive): *The International Jewish Cook Book* (1918), *An Easy and Economical Book of Jewish Cookery* (1874) | public domain (records marked so, with the archive.org scan); the archive's own work is Unlicense (LICENSE.md, read 2026-12-17) | `editor-curated`: a historic published cookbook; only recipes whose main ingredients have amounts | `open/` | none: drafted by hand; historic measures converted with the conversion stated |
+| SAVOR corpus (Romanian-Italian recipes, Zenodo record 8729471) | **not read at source** (2026-12-17: zenodo.org now answers, but the API says this record "does not exist"). Earlier, zenodo.org answered HTTP 403 ("restricted due to unusual traffic from your network") to every request on 2026-12-16, and the project pages are not reachable from here. Search excerpts disagree (CC0 for pre-1925 records, CC BY-SA 4.0 for the rest), so the licence is unrecorded | - | **nothing imported** (gate closed until the licence is read at source) | none |
 
 ## The import filter
 
@@ -213,3 +216,19 @@ the translations are an LLM's, not yet read by a native speaker.
 4. `dart run tool/build_recipes.dart` (public) or `dart run tool/build_private_recipes.dart` (private pack, written
    outside the repo; the tool refuses a path inside any git working tree).
 5. `dart test` in `packages/engine`.
+
+## Batch r (2026-12-17): Romanian staples and *de post* dinners
+
+9 more permissive recipes in `open/`, for done criterion 2 (0008 points 1-2; Daniel's direction: established recipes,
+never written in-house): **4 from ReteteFit** (MIT: ciorbă de fasole and ciorbă de cartofi cu scăriță afumată, mâncare
+de mazăre cu cârnați, tocăniță cremoasă de pui cu ciuperci), **2 from FOODITY Flavours** (CC BY 4.0: sarma in sour
+cabbage, fasolada) and **3 from historic public-domain cookbooks** via Open Recipe Archive (fasole bătută, 1918; varză cu
+orez, 1874; kidney beans with peppers and tomatoes, 1918). Romanian staples in the public set: 1 → 8; fast-day dinners:
+12 → 16 (pinned by `test/romanian_staples_test.dart`). Historic measures were converted with the conversion stated in
+`source.changes` (1 lb = 454 g; imperial pint 568 ml for the London book, US cup 240 ml and pint 473 ml for the New York
+one); amounts a book leaves open (frying oil, garlic, servings) are given and recorded, as in batch c. One fat swap is
+recorded (butter → oil in the 1918 kidney beans, so it fits an oil fast day). Ribs bought with bone carry `edible: 0.7`
+(USDA SR28 10088, spareribs, refuse 30 %). New map entry `lovage` (stand-in parsley) and shopping class `lovage`;
+"vegeta" now maps to the dehydrated vegetable stock. What was searched and the staples still without a permissive
+established source are listed in docs/phases/phase-3-food-data.md (Recipes, "Romanian staples and *de post* dinners").
+Every recipe is "checked, not yet cooked"; the translations are an LLM's, not yet read by a native speaker.

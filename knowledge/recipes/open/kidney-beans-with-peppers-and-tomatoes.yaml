@@ -1,0 +1,48 @@
+# From The International Jewish Cook Book (1918), "Kidney Beans with Peppers and Tomatoes", public domain; text via Open Recipe Archive (Unlicense). Rewritten for Nouri; see source.changes.
+id: kidney-beans-with-peppers-and-tomatoes
+name: {ro: "Fasole roșie cu ardei și roșii", en: "Kidney beans with peppers and tomatoes"}
+subtitle: {ro: "Fasole roșie fiartă, apoi înăbușită cu ardei, ceapă, roșii și puțin orez până se îngroașă", en: "Boiled kidney beans simmered with peppers, onion, tomatoes and a little rice until thick"}
+source:
+  name: "The International Jewish Cook Book (1918), via Open Recipe Archive"
+  url: "https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/kidney-beans-with-peppers-and-tomatoes.md"
+  licence: public-domain
+  credit: "Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), \"Kidney Beans with Peppers and Tomatoes\", public domain (archive.org/details/cu31924003580952); text from Open Recipe Archive (Unlicense)"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words and translated into Romanian."
+    - "Historic US measures converted: 2 cups dried beans = 384 g (240 ml cups); 1 pint tomatoes = 473 ml, about 355 g chopped; 3 tablespoons rice = 36 g; 4 green peppers = 600 g."
+    - "The tablespoon of butter is replaced with sunflower oil, so the dish fits an oil fast day; the original with butter is at the source."
+    - "The \"small red pepper\" beside the four green ones is taken as a hot chilli (15 g)."
+    - "Safety (0003): dried red kidney beans are boiled hard for 10 minutes before simmering, to destroy their lectin."
+    - "Servings (not given) set at 4."
+quality: {signal: editor-curated, note: "Printed in The International Jewish Cook Book (1918), a 1,600-recipe collection of favourite recipes from Romania, Austria, Germany, Russia and elsewhere; a historic published cookbook, no ratings."}
+servings: 4
+minutes: 130
+level: weekend
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20525, taxon: kidney-beans, shop: kidney-beans, g: 384, measure: {value: 2, unit: cup}, name: {ro: "fasole roșie uscată", en: "dried red kidney beans"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 600, measure: {value: 4, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 15, measure: {value: 1, unit: piece}, name: {ro: "ardei iute roșu, mic", en: "small red chilli"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 355, measure: {value: 355, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 36, measure: {value: 3, unit: tbsp}, name: {ro: "orez nefiert", en: "uncooked rice"}, optional: false}
+steps:
+  - ro: "Alege și spală fasolea, apoi las-o la înmuiat peste noapte în apă rece din belșug."
+    en: "Pick over and wash the beans, then soak them overnight in plenty of cold water."
+    timer_min: 0
+  - ro: "A doua zi scurge-o, pune apă proaspătă și dă-o în clocot; las-o să fiarbă tare 10 minute. Scurge-o, acoperă-o cu apă clocotită și fierbe-o până se înmoaie, cam 1 oră."
+    en: "Next day drain them, cover with fresh water and bring to the boil; boil hard for 10 minutes. Drain, cover with boiling water and cook until tender, about 1 hour."
+    timer_min: 60
+  - ro: "Cu o jumătate de oră înainte de servire, încinge uleiul într-o cratiță. Toacă ardeii, ardeiul iute, ceapa și roșiile, pune-le în cratiță cu sarea și călește 15 minute."
+    en: "Half an hour before serving, heat the oil in a saucepan. Chop the peppers, chilli, onion and tomatoes, add them with the salt and cook for 15 minutes."
+    timer_min: 15
+  - ro: "Adaugă legumele la fasole, împreună cu orezul nefiert, și fierbe încet până se îngroașă și se face orezul, cam 15 minute."
+    en: "Add the vegetables to the beans with the uncooked rice and simmer until thick and the rice is done, about 15 minutes."
+    timer_min: 15
+romania: {available: true, note: "Dried red beans, peppers and tomatoes are sold everywhere; out of season, use canned tomatoes."}
