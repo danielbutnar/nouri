@@ -4,7 +4,7 @@
 - **What was audited:** the integration branch `claude/focused-hawking-xurfby` at 10809ed: phases 1–2, phase 4 rounds 1–2, phase 6 (conditions, behind `NOURI_CONDITIONS`) and phase 7 (platforms). The unmerged branches of phases 3, 3b, 4 round 3, 5, 6b, 8 and 9 were not audited.
 - **How:** three release web builds (family, demo, conditions) served locally and driven through the accessibility tree with Playwright. There were five independent finders: flow A (setup, daily use, Today, Me), flow B (plan, shop, emergency, export and delete, conditions), accessibility and layout, and two behaviour-science passes (core screens; plan, safety, AI and conditions). **Every finding below was re-checked by a separate verifier** that re-read the code and re-ran its own reproduction, with "refuted" as the default when it could not reproduce. Each verifier also corrected severity and fix; the verifier's severity is used here. 57 raw findings went in; after merging duplicates, 49 are listed. None was refuted; 10 were corrected (marked *corrected*).
 - **Measured against:** CLAUDE.md, docs/directions.md, 0002, 0003, 0011, 0012, 0013, 0015, research/behaviour/ (README, 01–05, gaps, conditions/), WCAG 2.2 AA, and the open items of [docs/audits/behaviour-v2.md](../audits/behaviour-v2.md).
-- **Merged in afterwards:** before this report, the integration branch gained phase 4 round 3 (d63aeaf, 584e600) and phase 9 Learn content (2d2c65b). These were not audited. Line numbers below are as of 10809ed, so some in `router.dart`, `me_screen.dart`, `safety_state.dart` and `typed_chat_view.dart` have since moved. Findings in files they touched were re-checked by grep: BPS-2, BPS-4 and BPS-14 are still open (notes below). All checks in §4 were re-run on the merged tree.
+- **Merged in afterwards:** before this report, the integration branch gained phase 4 round 3 (d63aeaf, 584e600, 1db0552) and phase 9 Learn content (2d2c65b). These were not audited. Line numbers below are as of 10809ed, so some in `router.dart`, `me_screen.dart`, `safety_state.dart` and `typed_chat_view.dart` have since moved. Findings in files they touched were re-checked by grep: BPS-2, BPS-4 and BPS-14 are still open (notes below). All checks in §4 were re-run on the merged tree.
 - **Re-run it:** [checklist.md](checklist.md) is the checklist for the combined audit. The probe scripts named below are in [tool/audit/probes/](../../tool/audit/probes/README.md).
 
 **Severity** (as in the v2 audit): **must** = breaks 0003 or an accepted decision, tells the person something untrue, loses data, a dead end, or an accessibility failure that blocks use. **should** = a clear gap against evidence, design or WCAG. **could** = polish.
@@ -15,7 +15,7 @@
 
 ## 1. Status in short
 
-The baseline is green: format, both analyzers, the engine and app tests (3083 and 670 on the merged tree), and both walks (demo 86 steps, family 76, no console errors). The findings show three themes:
+The baseline is green: format, both analyzers, the engine and app tests (3225 and 682 on the merged tree at 1db0552), and both walks (demo 86 steps, family 76, no console errors). The findings show three themes:
 
 1. **Things the app says that are not true** (must): the setup reminders step says reminders cannot be sent; conditions screens say "In use now" for changes nothing applies; the depression approach promises a low-intake check that does not exist; the tu / dumneavoastră choice changes nothing.
 2. **Safety and data paths with holes** (must): the under-16 block can be bypassed with the browser's back button; a weight-loss goal is offered without the binge-eating screen 0003 4.1 requires; on short phones and at 200% text the emergency screen cannot be left; on desktop the emergency screen shows a sidebar that does nothing; logs are stamped with fixed times, so a day can never count by usuals.
@@ -151,8 +151,8 @@ Fixed for the screens checked: T1–T8, A3, A4, P1, P2, M6, M9, X1, X3–X5. Sti
 | `dart format --line-length 120 --set-exit-if-changed app/lib app/test packages/engine` | 0 changed |
 | `flutter analyze --fatal-infos` (app) | No issues |
 | `dart analyze --fatal-infos` (engine) | No issues |
-| `dart test` (engine) | 2533 passed before the merge; 3083 after merging phase 4 round 3 and phase 9 |
-| `flutter test` (app) | 607 passed before the merge (606 + 1 new); 670 after the merge |
+| `dart test` (engine) | 2533 passed before the merge; 3225 after merging phase 4 round 3, its not-food fixes and phase 9 |
+| `flutter test` (app) | 607 passed before the merge (606 + 1 new); 682 after the merge |
 | `node tool/web_walk.mjs` demo build | 86 steps, no console errors (before the fix, after it, and on the merged tree) |
 | `node tool/web_walk.mjs --no-demo` family build | 76 steps, no console errors (before the fix, after it, and on the merged tree) |
 | FSD-2 probe (`flow-setup-daily/s12.mjs`) on the fixed family build | lunch stored before leaving; still on Today after reopening |
