@@ -162,8 +162,9 @@ abstract final class ConditionsCopy {
   );
   static const ok = (en: 'OK', ro: 'OK');
 
-  /// The only number Nouri shows until each helpline is phoned (0003 part
-  /// 2.2). [number] comes from the engine's shippable lines.
+  /// The 112 line, always first (0003 part 2.2). [number] comes from the
+  /// engine's shippable lines; the verified lines follow it, in the
+  /// engine's own words (helplineWords).
   static Words safety(String number) => (
     en: 'Safety messages work the same with every approach. In an emergency, call $number.',
     ro: 'Mesajele de siguranță funcționează la fel cu orice abordare. În caz de urgență, sună la $number.',

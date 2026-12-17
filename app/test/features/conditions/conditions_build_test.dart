@@ -4,7 +4,8 @@
 //   0003 part 2.3).
 // - Household members and reminders never see a condition (0014; 0015 decision 7;
 //   README §8).
-// - The only helpline number is 112 (0003 part 2.2).
+// - 112 comes first; the only other numbers are the two lines verified from
+//   official sources, beside their own approaches (0003 part 2.2).
 // - Every screen file cites its behaviour evidence.
 import 'dart:io';
 
@@ -194,16 +195,50 @@ void main() {
     });
   });
 
-  group('helplines: only 112', () {
-    testWidgets('the approach screens show no number but 112', (tester) async {
+  group('helplines: 112 first, then only the two verified lines', () {
+    // 0003 part 2.2; research/behaviour/conditions/helplines-ro.md.
+    List<String> numbersIn(WidgetTester tester) => [
+      for (final text in allTexts(tester))
+        ...RegExp(r'\d{3,}').allMatches(text.replaceAll(RegExp(r'[\s.-]'), '')).map((m) => m[0]!),
+    ];
+    const crisis = '0800801200';
+    const quit = '0800878673';
+    // The day both lines were checked (helplines.dart); the demo day is
+    // the day before, when only 112 shows.
+    final checked = DateTime(2026, 12, 17, 9);
+
+    testWidgets('the approach screens show no number but 112 and the verified lines', (tester) async {
       final numbers = <String>{};
       for (final route in ['/adapts', for (final c in allEleven) Routes.adaptsPreview(c)]) {
-        await openApp(tester, route, store: everythingOn(), enabled: allEleven);
-        for (final text in allTexts(tester)) {
-          numbers.addAll(RegExp(r'\d{3,}').allMatches(text.replaceAll(RegExp(r'[\s.-]'), '')).map((m) => m[0]!));
+        await openApp(tester, route, store: everythingOn(), enabled: allEleven, now: checked);
+        numbers.addAll(numbersIn(tester));
+      }
+      expect({'112', crisis, quit}.containsAll(numbers), isTrue, reason: '$numbers');
+      expect(numbers, contains('112'));
+    });
+
+    testWidgets('each preview shows 112 first, then its own line with hours and check hours', (tester) async {
+      final expected = {
+        Condition.depression: [crisis],
+        Condition.anxiety: [crisis],
+        Condition.bipolarDisorder: [crisis],
+        Condition.quittingSmoking: [quit],
+      };
+      for (final c in allEleven) {
+        await openApp(tester, Routes.adaptsPreview(c), store: everythingOn(), enabled: allEleven, now: checked);
+        final found = numbersIn(tester);
+        expect(found, isNotEmpty, reason: c.name);
+        expect(found.first, '112', reason: c.name);
+        expect(found.toSet().difference({'112'}).toList(), expected[c] ?? const <String>[], reason: c.name);
+        final texts = allTexts(tester).join('\n');
+        if (expected.containsKey(c)) {
+          expect(texts, contains('check hours'), reason: c.name);
+        }
+        if (expected[c]?.contains(crisis) ?? false) {
+          expect(texts, contains('19:00–07:00'), reason: c.name);
+          expect(texts, contains('At any other time, or if you are in danger now, call 112.'), reason: c.name);
         }
       }
-      expect(numbers, {'112'});
     });
 
     test('no phone number or tel: link in the conditions code', () {

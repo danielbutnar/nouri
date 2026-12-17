@@ -61,12 +61,14 @@ MemoryUserDataRepository storeFor(Profile profile, {ApproachState? approaches, S
 }
 
 /// Opens the app on [location]. [enabled] overrides the flag; null keeps
-/// the build's own value (nothing, in tests and the family build).
+/// the build's own value (nothing, in tests and the family build). [now]
+/// overrides the clock (default: the demo day).
 Future<ProviderContainer> openApp(
   WidgetTester tester,
   String location, {
   required UserDataRepository store,
   Set<Condition>? enabled,
+  DateTime? now,
 }) async {
   tester.view
     ..physicalSize = phone
@@ -74,7 +76,7 @@ Future<ProviderContainer> openApp(
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: <Override>[
-      ...testOverrides(store: store, demo: false),
+      ...testOverrides(store: store, demo: false, now: now),
       if (enabled != null) enabledConditionsProvider.overrideWithValue(enabled),
     ],
   );

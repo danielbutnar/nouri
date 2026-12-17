@@ -26,7 +26,13 @@
 // - Nothing starts until the person presses Start (0015 decision 2).
 //   Safety keys on symptoms, never on an approach (0003 part 2.3): the
 //   eating-disorder gate takes trigger-food distance away whatever the
-//   switch says (README §3.6 and §4 D10). The only number shown is 112.
+//   switch says (README §3.6 and §4 D10). Numbers shown: 112 first,
+//   always, then the line verified from official sources for this approach
+//   (0003 part 2.2; helplines.dart; research/behaviour/conditions/
+//   helplines-ro.md): TelVerde Antisuicid beside depression, anxiety and
+//   bipolar disorder, Stop Fumat beside quitting smoking, each with its
+//   hours and "check hours". Alcohol and binge eating have no confirmable
+//   line, so 112 only. No tap-to-call (design choice, grade C).
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -106,7 +112,8 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
     final zeroAlcohol = ref.watch(zeroAlcoholProvider);
     final approach = _approach;
     final name = language == Language.romanian ? approach.nameRo : approach.name;
-    final emergency = shippableHelplines(today).firstWhere((l) => l.purpose == HelplinePurpose.emergency);
+    // 112 first, then the verified line for this approach (0003 part 2.2).
+    final lines = helplinesFor(helplinePurposesFor(widget.condition), today);
     return NouriBackPage(
       eyebrow: ConditionsCopy.title.of(language),
       title: headingName(name),
@@ -171,8 +178,13 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
-          child: NouriNote(text: ConditionsCopy.safety(emergency.number!).of(language)),
+          child: NouriNote(text: ConditionsCopy.safety(lines.first.number).of(language)),
         ),
+        for (final line in lines.skip(1))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x12, NouriSpace.gutter, 0),
+            child: NouriNote(text: helplineWords(line).of(language)),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
           child: Column(
@@ -726,7 +738,8 @@ class _OwnLevelFieldState extends State<_OwnLevelField> {
         hintText: ConditionsCopy.ownLevelHint.of(widget.language),
         hintStyle: NouriText.body.copyWith(color: NouriColors.textMuted),
         contentPadding: const EdgeInsets.all(12),
-        // No character count: the only number these screens show is 112.
+        // No character count: the only numbers these screens show are 112 and
+        // the verified helplines.
         counterText: '',
         border: border,
         enabledBorder: border,

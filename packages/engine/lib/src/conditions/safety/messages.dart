@@ -1,7 +1,9 @@
 // Engine-owned safety copy (0005 part 1: the model may not change a red
 // flag's message). Plain words, short sentences, in English and Romanian.
-// No helpline number appears here except 112 (0003 part 2.2): a crisis
-// line is named only once a person has phoned it (helplines.dart).
+// No helpline number appears here except 112 (0003 part 2.2): the
+// verified lines and their words live in helplines.dart, which adds the
+// crisis line to level-2 mental-health findings (helplinesForFinding) and
+// never to a level-3 hard stop.
 //
 // Wording is a design choice, grade C, drawn from mood-anxiety.md "Safety"
 // and addiction.md §3 "Safety links". The Romanian text still needs a

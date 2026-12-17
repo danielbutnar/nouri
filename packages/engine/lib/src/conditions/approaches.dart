@@ -41,7 +41,8 @@ abstract final class ApproachRuleIds {
   /// in SafetyGates (0003 parts 4.1–4.3).
   static const edGateReportedBed = 'ed-gate-reported-bed';
 
-  /// Each helpline phoned and confirmed by a person (0003 part 2.2).
+  /// Each helpline verified from official sources, re-checked yearly; the
+  /// id keeps its old spelling (0003 part 2.2; helplines.dart).
   static const helplinesPhoned = 'helplines-phoned';
 
   /// Quitting smoking on clozapine or olanzapine: "tell your prescriber"
@@ -472,7 +473,7 @@ const depressionApproach = ConditionApproach(
     ),
   ],
   // No depression approach before the mental-health red flags and a
-  // phoned crisis line (README §5; 0003 part 2.2).
+  // verified crisis line (README §5; 0003 part 2.2).
   safetyRules: [ApproachRuleIds.mentalHealthRedFlags, ApproachRuleIds.helplinesPhoned],
   changes: [
     ApproachChange(
@@ -656,7 +657,7 @@ const alcoholApproach = ConditionApproach(
     ),
   ],
   // Alcohol red flags first; "skip food to drink" goes to the 4.4
-  // check-in; an alcohol line only once phoned (README §5); alcohol on
+  // check-in; an alcohol line only once verified, none so far (README §5); alcohol on
   // insulin or a sulfonylurea needs area 05 rule 7 (README §3.5).
   safetyRules: [
     ApproachRuleIds.alcoholRedFlags,
@@ -799,7 +800,7 @@ const bingeEatingApproach = ConditionApproach(
   // grade C).
   insideQuestions: [],
   // The ED gate must count a reported BED; purging or skipped meals go to
-  // the 4.4 check-in; an eating-disorder line only once phoned (README §3.6).
+  // the 4.4 check-in; an eating-disorder line only once verified (README §3.6).
   safetyRules: [
     ApproachRuleIds.bingeEatingScreen,
     ApproachRuleIds.edGateReportedBed,
@@ -931,8 +932,9 @@ const quittingSmokingApproach = ConditionApproach(
     InsideQuestion(id: 'smoking.quit-date', text: 'What is your quit date?', textRo: 'Care e data la care te lași?'),
   ],
   // Clozapine or olanzapine: "tell your prescriber" (area 11 K4). Nouri
-  // signposts quit help but is not a quit app [X38]; with no phoned quit
-  // line it shows none, so the line does not hold the approach back.
+  // signposts quit help but is not a quit app [X38]: its safety note shows
+  // the verified Stop Fumat line (helplines.dart), which never holds the
+  // approach back.
   safetyRules: [ApproachRuleIds.quitSmokingAntipsychoticNote],
   changes: [
     ApproachChange(

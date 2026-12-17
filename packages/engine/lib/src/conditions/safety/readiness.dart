@@ -14,8 +14,11 @@ enum SafetyBlocker {
   /// Nobody independent has checked the rule working in the app.
   notIndependentlyVerified,
 
-  /// A person has not phoned each Romanian helpline (0003 part 2.2).
-  helplinesNotPhoned,
+  /// A Romanian helpline the rule needs is not verified from official
+  /// sources, or its check is past its re-check day (0003 part 2.2;
+  /// helplines.dart). Not set today: the crisis and quit-smoking lines were
+  /// verified on 2026-12-17; the other purposes have no line and show 112.
+  helplinesNotVerified,
 
   /// The binge-eating screen (gaps S1) is chosen and built in English
   /// (research/behaviour/conditions/binge-screen.md); the Romanian pair and
@@ -86,30 +89,19 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     implementedInEngine: true,
     appFlowBuilt: false,
     independentlyVerified: false,
-    blockers: {..._app, SafetyBlocker.typedChatNotReleased, SafetyBlocker.helplinesNotPhoned},
-    missing: [
-      _notBuilt,
-      _notVerified,
-      _typedChatNotReleased,
-      'The crisis line has not been phoned, so only 112 can be shown.',
-    ],
+    blockers: {..._app, SafetyBlocker.typedChatNotReleased},
+    missing: [_notBuilt, _notVerified, _typedChatNotReleased],
   ),
   SafetyRuleIds.alcohol: SafetyRuleReadiness(
     ruleId: SafetyRuleIds.alcohol,
     implementedInEngine: true,
     appFlowBuilt: false,
     independentlyVerified: false,
-    blockers: {
-      ..._app,
-      SafetyBlocker.typedChatNotReleased,
-      SafetyBlocker.helplinesNotPhoned,
-      SafetyBlocker.surgeryQuestionNotAsked,
-    },
+    blockers: {..._app, SafetyBlocker.typedChatNotReleased, SafetyBlocker.surgeryQuestionNotAsked},
     missing: [
       _notBuilt,
       _notVerified,
       _typedChatNotReleased,
-      'The alcohol line has not been phoned, so only 112 can be shown.',
       'Nouri does not ask about a past gastric bypass, so that check-in cannot fire.',
     ],
   ),
@@ -147,9 +139,16 @@ const safetyReadiness = <String, SafetyRuleReadiness>{
     implementedInEngine: true,
     appFlowBuilt: false,
     independentlyVerified: false,
-    blockers: {..._app, SafetyBlocker.helplinesNotPhoned},
+    // Verified from official online sources, not phoned (Daniel's direction
+    // of 2026-12-17; helplines-ro.md). Ready on the helpline side for the
+    // crisis and quit-smoking purposes only; alcohol and eating disorders
+    // have no confirmable line and stay 112-only. The id keeps its old
+    // spelling so no reference breaks.
+    blockers: _app,
     missing: [
-      'Nobody has phoned the Romanian crisis, alcohol, eating-disorder and quit-smoking lines.',
+      'Helplines are verified from official online sources (checked 2026-12-17, re-check by 2027-12-17): the '
+          'crisis and quit-smoking lines ship beside 112; no alcohol or eating-disorder line could be confirmed, '
+          'so those show only 112.',
       _notBuilt,
       _notVerified,
     ],
@@ -253,7 +252,7 @@ const approachSafetyRules = <Condition, List<String>>{
   // ADHD adds the binge-eating screen (README §4 "Safety screens are always
   // the union"); stimulant misuse opens the 4.4 check-in (0003 part 4.4 a).
   Condition.adhd: [SafetyRuleIds.checkIn, SafetyRuleIds.bingeEatingScreen],
-  // Depression waits for the mental-health red flags and a phoned crisis
+  // Depression waits for the mental-health red flags and a verified crisis
   // line (0015 decision 6; 0003 part 2.2).
   Condition.depression: [SafetyRuleIds.mentalHealth, SafetyRuleIds.helplinesPhoned],
   // Alcohol waits for the alcohol rules; "skip food to drink" opens the
@@ -276,10 +275,10 @@ const approachSafetyRules = <Condition, List<String>>{
   // Quitting smoking on clozapine or olanzapine (README §3.8).
   Condition.quittingSmoking: [SafetyRuleIds.quitSmokingAntipsychoticNote],
   // Wave 2 (docs/phases/phase-6b-conditions-design.md, "approachSafetyRules").
-  // Anxiety: GAD-2 and the red flags, a phoned line, and the hold guard.
+  // Anxiety: GAD-2 and the red flags, a verified line, and the hold guard.
   Condition.anxiety: [SafetyRuleIds.mentalHealth, SafetyRuleIds.helplinesPhoned, SafetyRuleIds.possibleCausesHoldGuard],
   // Bipolar disorder: signs of a high and lithium toxicity (existing), a
-  // phoned line, the binge-eating screen (README §3.4 Lapses: the more
+  // verified line, the binge-eating screen (README §3.4 Lapses: the more
   // protective reading) and the lithium plan block.
   Condition.bipolarDisorder: [
     SafetyRuleIds.mentalHealth,

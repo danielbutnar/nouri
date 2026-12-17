@@ -41,7 +41,8 @@ abstract final class SafetyRuleIds {
   /// parts 4.1–4.3; conditions README §3.6).
   static const edGateReportedBed = 'ed-gate-reported-bed';
 
-  /// Each Romanian helpline phoned and confirmed (0003 part 2.2).
+  /// Each Romanian helpline verified from official sources and re-checked
+  /// yearly; the id keeps its old spelling (0003 part 2.2).
   static const helplinesPhoned = 'helplines-phoned';
 
   /// Quitting smoking on clozapine or olanzapine: tell the prescriber

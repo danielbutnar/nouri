@@ -55,7 +55,11 @@ void main() {
       safetyReadiness[SafetyRuleIds.bingeEatingScreen]!.blockers,
       contains(SafetyBlocker.bingeEatingScreenPending),
     );
-    expect(safetyReadiness[SafetyRuleIds.helplinesPhoned]!.blockers, contains(SafetyBlocker.helplinesNotPhoned));
+    // Verified from official sources (2026-12-17): no rule is blocked on a
+    // helpline any more; the app and independent checks still are.
+    for (final r in safetyReadiness.values) {
+      expect(r.blockers, isNot(contains(SafetyBlocker.helplinesNotVerified)), reason: r.ruleId);
+    }
     expect(safetyReadiness[SafetyRuleIds.checkIn]!.blockers, contains(SafetyBlocker.checkInNotBuilt));
     expect(safetyReadiness[SafetyRuleIds.mentalHealth]!.blockers, contains(SafetyBlocker.typedChatNotReleased));
     // Audit BPS-14: the free-text rule points at phase 4's typedChatReleased
@@ -70,14 +74,23 @@ void main() {
   });
 
   test('the helpline rule agrees with the helpline list', () {
-    expect(unverifiedHelplines(DateTime.utc(2026, 12, 16)), isNotEmpty);
-    expect(safetyReadiness[SafetyRuleIds.helplinesPhoned]!.ready, isFalse);
+    final today = DateTime.utc(2026, 12, 17);
+    expect(withdrawnHelplines(today), isEmpty);
+    final rule = safetyReadiness[SafetyRuleIds.helplinesPhoned]!;
+    expect(rule.blockers, {SafetyBlocker.appFlowNotBuilt, SafetyBlocker.notIndependentlyVerified});
+    expect(rule.ready, isFalse);
+    expect(rule.missing.first, contains('verified from official online sources'));
+    expect(rule.missing.first, contains('2027-12-17'));
+    expect(rule.missing.any((l) => l.contains('phoned')), isFalse);
+    // Crisis and quit smoking have a line; the others stay 112-only.
+    final purposes = {for (final l in shippableHelplines(today)) l.purpose};
+    expect(purposes, {HelplinePurpose.emergency, HelplinePurpose.crisis, HelplinePurpose.quitSmoking});
   });
 
   test('missingFor lists every gap in words', () {
     final missing = missingFor(Condition.depression);
     expect(missing.any((line) => line.contains('not built')), isTrue);
-    expect(missing.any((line) => line.contains('phoned')), isTrue);
+    expect(missing.any((line) => line.contains('verified from official online sources')), isTrue);
     expect(missing.any((line) => line.contains('chat')), isTrue);
     expect(missingFor(Condition.bingeEating).any((line) => line.contains('binge-eating screen')), isTrue);
     expect(missingFor(Condition.diabetes), ['There is no approach for this condition.']);

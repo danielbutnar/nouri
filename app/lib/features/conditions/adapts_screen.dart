@@ -29,8 +29,12 @@
 //   1.11.2, 1.11.13; 0003 part 7). The anxiety card names talking therapy
 //   (wave2-evidence.md [Q22], grade A), never in a notification.
 // - Safety keys on symptoms, answers, medicines and age, never on an
-//   approach (0003 part 2.3), so this screen changes no safety rule; the
-//   only number shown is 112 (0003 part 2.2).
+//   approach (0003 part 2.3), so this screen changes no safety rule. The
+//   numbers shown are 112, first and always, then the lines verified from
+//   official sources for the approaches in use (0003 part 2.2;
+//   helplines.dart; research/behaviour/conditions/helplines-ro.md), each
+//   with its hours and "check hours". This is the person's own Me screen,
+//   never a household one.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,7 +67,8 @@ class AdaptsScreen extends ConsumerWidget {
         if (!chosen.containsKey(c)) c,
     ];
     final today = ref.watch(currentDateProvider);
-    final emergency = shippableHelplines(today).firstWhere((l) => l.purpose == HelplinePurpose.emergency);
+    // 112 first, then the verified lines for the approaches in use.
+    final lines = helplinesFor({for (final c in active) ...helplinePurposesFor(c)}, today);
     return NouriBackPage(
       eyebrow: ConditionsCopy.eyebrow.of(language),
       title: ConditionsCopy.title.of(language),
@@ -87,8 +92,13 @@ class AdaptsScreen extends ConsumerWidget {
         for (final condition in others) _AvailableCard(condition: condition),
         _Padded(
           top: NouriSpace.x24,
-          child: NouriNote(text: ConditionsCopy.safety(emergency.number!).of(language)),
+          child: NouriNote(text: ConditionsCopy.safety(lines.first.number).of(language)),
         ),
+        for (final line in lines.skip(1))
+          _Padded(
+            top: NouriSpace.x12,
+            child: NouriNote(text: helplineWords(line).of(language)),
+          ),
       ],
     );
   }
