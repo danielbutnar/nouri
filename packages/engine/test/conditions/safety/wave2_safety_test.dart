@@ -41,6 +41,12 @@ List<SafetyFinding> _everyFinding() => [
     painOrFatigue: null,
     answers: const DietitianNoteAnswers(restrictiveDiet: true),
   )!,
+  mecfsDietitianNote(
+    reportedChronicPainOrMeCfs: true,
+    painOrFatigue: null,
+    answers: const DietitianNoteAnswers(losingWeightWithoutTrying: true),
+    weights: [WeightLog(today.subtract(const Duration(days: 30)), 70), WeightLog(today, 64)],
+  )!,
   wideningGuard(
     wantsWidening: true,
     edGate: true,
@@ -73,6 +79,7 @@ const _wave2Keys = [
   SafetyMessages.gainWithSwellingSeeSoon,
   SafetyMessages.swellingBreathlessToday,
   SafetyMessages.weightFallingOnOpioidAskGp,
+  SafetyMessages.unintendedLossSeeSoon,
   SafetyMessages.mecfsDietitian,
   SafetyMessages.wideningClinician,
   SafetyMessages.dontChangeMedicineLine,

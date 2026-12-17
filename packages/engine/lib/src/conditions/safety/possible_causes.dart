@@ -55,9 +55,12 @@ PossibleCauseDelivery deliveryFor({
   return holdable ? PossibleCauseDelivery.holdInList : PossibleCauseDelivery.showNow;
 }
 
-/// The list may be shown again on its own only once a day, unless the
-/// person reported something new (design choice C; [Q20], [Q21]: repeated
-/// reassurance keeps health anxiety going). The person can always open it.
+/// The same list is not repeated within a day, on request or on its own,
+/// unless the person reported something new (conditions README §3.3
+/// "Possible causes": "does not repeat the same list on request within a
+/// day"; design choice C; [Q20], [Q21]: repeated reassurance keeps health
+/// anxiety going). The held count stays visible all the time, and level
+/// 2–3 findings are never in the list, so nothing that matters waits.
 const listRepeatGap = Duration(days: 1);
 
 /// Whether Nouri may bring the list up again at [now]. [lastShown] is when

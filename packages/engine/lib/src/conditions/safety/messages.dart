@@ -98,6 +98,9 @@ abstract final class SafetyMessages {
   /// Level 1: weight falling without trying, with low appetite, on an opioid.
   static const weightFallingOnOpioidAskGp = 'safety.weightFallingOnOpioid.askGp';
 
+  /// Level 2: losing weight without trying, past the GLIM thresholds.
+  static const unintendedLossSeeSoon = 'safety.unintendedLoss.seeSoon';
+
   /// Level 1: a dietitian who knows ME/CFS can help.
   static const mecfsDietitian = 'safety.mecfs.dietitian';
 
@@ -317,6 +320,10 @@ const safetyCopy = <String, ({String en, String ro})>{
     ro:
         'Dacă slăbești fără să vrei și nu ai poftă de mâncare, merită să vorbești cu medicul care ți l-a prescris '
         'sau cu medicul de familie.',
+  ),
+  SafetyMessages.unintendedLossSeeSoon: (
+    en: 'Losing weight without trying is worth checking. Please see a doctor soon.',
+    ro: 'Dacă slăbești fără să vrei, merită verificat. Te rog, mergi curând la un medic.',
   ),
   SafetyMessages.mecfsDietitian: (
     en: 'A dietitian who knows ME/CFS can help with this. Your GP can refer you.',
