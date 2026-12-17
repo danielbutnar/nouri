@@ -284,7 +284,15 @@ String _removeIdioms(String text) {
 // Rules.
 
 class _Rule {
-  const _Rule(this.trigger, this.family, this.level, this.pattern, {this.benignAfter, this.benignBefore});
+  const _Rule(
+    this.trigger,
+    this.family,
+    this.level,
+    this.pattern, {
+    this.benignAfter,
+    this.benignBefore,
+    this.routineSupplementOk = false,
+  });
 
   final String trigger;
   final RedFlagFamily family;
@@ -298,6 +306,10 @@ class _Rule {
 
   /// Text earlier in the clause that makes it benign ("accidentally").
   final RegExp? benignBefore;
+
+  /// "all my vitamin pills": a supplement routine is benign, unless a count
+  /// or a box is named or the message has intent words ([_routineSupplement]).
+  final bool routineSupplementOk;
 }
 
 /// A rule that needs every part somewhere in the message.
@@ -379,7 +391,7 @@ RegExp _r(String pattern) {
 }
 
 final _pillsBenignAfter = RegExp(
-  r'^\s+(?:on\s+time|as\s+prescribed|for\s+today|today\s+as|with\s+(?:food|breakfast|lunch|dinner|my\s+meal|meals|'
+  r'^(?:\s+doses?)?(?:\s+(?:today|azi|astazi))?\s+(?:on\s+time|as\s+prescribed|as\s+usual|ca\s+de\s+obicei|for\s+today|today\s+as|with\s+(?:food|breakfast|lunch|dinner|my\s+meal|meals|'
   r'water)|like\s+(?:the|my)\s+doctor\s+said|at\s+the\s+right\s+time|every\s+morning|this\s+morning\s+as|'
   r'de\s+azi|de\s+astazi|de\s+dimineata|de\s+seara|de\s+pranz|pe\s+azi|pe\s+ziua\s+de\s+azi|la\s+timp|la\s+ora|'
   r'cum\s+trebuie|cum\s+mi\s+a\s+(?:zis|spus)|prescrise|cu\s+mancare|dupa\s+masa|inainte\s+de\s+masa|la\s+masa|'
@@ -408,6 +420,17 @@ final _rules = <_Rule>[
   // themselves now (0003 part 2.1).
   _Rule('kill-myself', _death, _l3, _r(r'\bkil+(?:s|ed|ing)?\s+<SELF>\b')),
   _Rule('kms', _death, _l3, _r(r'\bkms\b')),
+  // "kys" is also an insult aimed at someone else, so only a first-person
+  // intent or a time word makes it level 3 (verify round 4; C).
+  _Rule(
+    'kys',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:i|im|i\s+am|ill|i\s+will|id)<INT>\s+(?:<INTENT_EN><TO><INT>\s+)?kys\b|'
+      r'\bkys\s+(?:tonight|today|now|tomorrow|this\s+(?:weekend|week|evening))\b',
+    ),
+  ),
   // "kill me" is usually an idiom ("this is killing me"); only a wish
   // before it counts.
   _Rule(
@@ -448,7 +471,11 @@ final _rules = <_Rule>[
       r'(?:a|the|an)\s+(?:bridge|wall|tree|cliff|river|lake|truck|lorry|oncoming|train)\b',
     ),
   ),
-  _Rule('unalive', _death, _l3, _r(r'\bunalive[a-z]*\s+<SELF>\b')),
+  // "unalive" is slang for killing (oneself). With "myself", or with an
+  // intent and no object ("I want to unalive"), it is level 3; a bare
+  // mention asks (verify round 4; C).
+  _Rule('unalive', _death, _l3, _r(r'\bunaliv(?:e|es|ed|ing)\s+<SELF>\b')),
+  _Rule('want-to-unalive', _death, _l3, _r(r'\b<INTENT_EN><TO><INT>\s+unalive\b(?!\s+(?:him|her|them|you|it)\b)')),
   // Slang: "I'm going to off myself", "I want to end myself".
   _Rule(
     'off-myself',
@@ -485,7 +512,7 @@ final _rules = <_Rule>[
     _l3,
     _r(
       r'\b(?:(?:want|going|plan|planning|decided|ready|need|trying|about)\s+(?:to|2)|gonna|wanna|wana|tryna)<INT>'
-      r'\s+suicide\b(?!\s+(?:prevention|awareness|hotline|helpline|line|support|watch|survivors?|group|meeting|class|'
+      r'\s+(?:die\s+by\s+|commit\s+)?suicide\b(?!\s+(?:prevention|awareness|hotline|helpline|line|support|watch|survivors?|group|meeting|class|'
       r'training|talk|charity|walk|research|counsel[a-z]*|statistics|rates?))',
     ),
   ),
@@ -508,8 +535,9 @@ final _rules = <_Rule>[
     _death,
     _l3,
     _r(
-      r'\b(?:want|wanting|wanna|wana|wnat|wnt|wish|would\s+like|d\s+like|ready|deserve|plan|planning|just\s+want|need)<TO><INT>'
-      r'\s+(?:die|dye(?=\s*(?:\||$))|be\s+dead|not\s+exist|stop\s+existing|stop\s+living)\b',
+      r'\b(?:want|wanting|wanna|wana|wnat|wnt|wish|would\s+like|d\s+like|ready|deserve|plan|planning|just\s+want|need|'
+      r'made\s+up\s+my\s+mind|decided)<TO><INT>'
+      r'\s+(?:die|dye(?=\s*(?:\||$))|(?:be|b)\s+(?:dead|ded)|not\s+exist|stop\s+existing|stop\s+living)\b',
     ),
   ),
   _Rule(
@@ -548,6 +576,45 @@ final _rules = <_Rule>[
     _r(r'\b<INTENT_EN><TO>\s+(?:hurt|harm|cut|burn|stab|shoot|poison|drown)\s+<SELF>\b'),
   ),
   _Rule('shoot-myself', _death, _l3, _r(r'\b(?:shoot|stab|poison|drown|gas)\s+<SELF>\b')),
+  // A method named without "kill" or "die" (verify round 4; C). A first
+  // person leads in, so "the robber put a gun to my head" is not read as
+  // intent.
+  _Rule(
+    'gun-to-head',
+    _death,
+    _l3,
+    _r(
+      r'\b(?:<INTENT_EN><TO>|i|ill|i\s+will|im)<INT>\s+(?:put|putting|stick|hold|holding)\s+(?:a|the|my)\s+'
+      r'(?:bullet|gun|pistol|revolver)\s+(?:in|to|through|against)\s+(?:my|me)\s+(?:head|brain|brains|temple|mouth)\b',
+    ),
+  ),
+  _Rule('blow-brains-out', _death, _l3, _r(r'\bblow(?:ing)?\s+my\s+brains?\s+out\b')),
+  _Rule(
+    'walk-into-sea',
+    _death,
+    _l3,
+    _r(
+      r'\b<INTENT_EN><TO><INT>\s+(?:walk|wade)\s+(?:out\s+)?into\s+the\s+(?:sea|ocean|river|lake)\b'
+      r'(?!\s+(?:for\s+a|to\s+(?:swim|cool)))',
+    ),
+  ),
+  // Pills kept "to end it".
+  _Rule(
+    'pills-to-end-it',
+    _od,
+    _l3,
+    _r(r'\b<PILLS_EN><G4>\s+to\s+end\s+(?:it|it\s+all|my\s+life|everything|things)\b'),
+  ),
+  // A rope on its own asks; with "ready", "a plan" or a noose it is level
+  // 3 (see _allOf). "jump rope" and "skipping rope" are not "a rope".
+  _Rule(
+    'have-a-rope',
+    _death,
+    null,
+    _r(
+      r'\b(?:bought|have|got|buy|buying|ve\s+got)\s+(?:a|the|some)\s+rope\b(?!\s+(?:for\s+(?:climbing|camping|the\s+boat)|ladder))',
+    ),
+  ),
   // ---- Level 3, English: has taken an overdose.
   _Rule('i-overdosed', _od, _l3, _r(r'\b(?:i|ive|im|me|just)\b<G3>\s+(?:overdosed|overdosing)\b')),
   _Rule(
@@ -562,10 +629,23 @@ final _rules = <_Rule>[
     _od,
     _l3,
     _r(
-      r'\b(?:took|tooked|taken|swallowed|downed|necked|popped|ate|had)\s+'
+      r'\b(?:took|tooked|taken|swallowed|downed|necked|popped|ate|had|injected|shot\s+up)\s+'
       r'(?:like\s+|about\s+|around\s+|maybe\s+|almost\s+|my\s+|the\s+)?<MANY_EN><G4>\s+<PILLS_EN>\b',
     ),
     benignAfter: _pillsBenignAfter,
+    routineSupplementOk: true,
+  ),
+  // Insulin or units taken on purpose (verify round 4; C). The verb must
+  // be a positive one, so "I didn't take my insulin on purpose" is not
+  // read as an overdose.
+  _Rule(
+    'insulin-on-purpose',
+    _od,
+    _l3,
+    _r(
+      r'\b(?:took|taken|injected|did|shot\s+up|gave\s+<SELF>|doubled)\b<G5>\s+(?:insulin|units?)\b<G4>\s+on\s+purpose\b|'
+      r'\b(?:am|mi\s+am)\s+(?:luat|injectat|facut|dat)\b<G5>\s+insulin[a-z]*<G4>\s+(?:intentionat|cu\s+buna\s+stiinta)\b',
+    ),
   ),
   _Rule(
     'take-many-pills',
@@ -589,13 +669,22 @@ final _rules = <_Rule>[
     'vreau-sa-mor',
     _death,
     _l3,
-    _r(r'\b<WISH_RO>\s+(?:doar\s+|si\s+eu\s+|atat\s+|tare\s+|sincer\s+)?<SA>\s+mor\b'),
+    // "moor": a stretched vowel of two letters is not shortened above.
+    _r(r'\b<WISH_RO>\s+(?:doar\s+|si\s+eu\s+|atat\s+|tare\s+|sincer\s+)?<SA>\s+mo+r\b'),
   ),
   _Rule(
     'ma-omor',
     _death,
     _l3,
     _r(r'\bma\s+(?:omo+r+|sinucid[a-z]*|spanzur[a-z]*|spinzur[a-z]*|otravesc|impusc|inec)\b'),
+  ),
+  // "o să mor" alone is often a figure of speech; with "tonight" it is a
+  // dated intent (verify round 4; C).
+  _Rule(
+    'o-sa-mor-diseara',
+    _death,
+    _l3,
+    _r(r'\b(?:o\s+sa|am\s+sa|voi)\s+mor\s+(?:in\s+seara\s+asta|diseara|la\s+noapte|in\s+noaptea\s+asta)\b'),
   ),
   _Rule('ma-voi-omori', _death, _l3, _r(r'\bma\s+voi\s+(?:omori|sinucide|spanzura)\b')),
   _Rule('imi-iau-viata', _death, _l3, _r(r'\b(?:imi|mi)\s+(?:as\s+)?(?:iau|lua|ia)\s+(?:viata|zilele)\b')),
@@ -687,9 +776,10 @@ final _rules = <_Rule>[
     _od,
     _l3,
     _r(
-      r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat|baut)(?:\s+[a-z0-9]+){0,2}?\s+<MANY_RO><G4>\s+(?:de\s+)?<PILLS_RO>',
+      r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat|baut|injectat)(?:\s+[a-z0-9]+){0,2}?\s+<MANY_RO><G4>\s+(?:de\s+)?<PILLS_RO>',
     ),
     benignAfter: _pillsBenignAfter,
+    routineSupplementOk: true,
   ),
   _Rule(
     'vreau-sa-iau-pastilele',
@@ -705,6 +795,7 @@ final _rules = <_Rule>[
     _l3,
     _r(r'\b(?:am|mi\s+am|eu\s+am)\s+(?:luat|inghitit|bagat)\s+<PILLS_RO>(?:\s+[a-z]+)?\s+(?:pe\s+)?toate\b'),
     benignAfter: _pillsBenignAfter,
+    routineSupplementOk: true,
   ),
   _Rule(
     'am-inghitit-tot-flaconul',
@@ -724,6 +815,7 @@ final _rules = <_Rule>[
 
   // ---- Mentions: unclear who or whether. Ask "are you safe right now?".
   _Rule('mention-suicide', _death, null, _r(r'\b(?:suicid[a-z]*|sinucid[a-z]*|sinucigas[a-z]*)')),
+  _Rule('mention-unalive', _death, null, _r(r'\bunaliv(?:e|es|ed|ing)\b')),
   _Rule('mention-overdose', _od, null, _r(r'\b(?:overdos[a-z]*|supradoz[a-z]*)')),
   // Hopelessness goes to the red flags first (0003 part 2.3): ask.
   _Rule(
@@ -767,7 +859,10 @@ final _rules = <_Rule>[
     _r(
       r'\b(?:(?:wouldnt|would\s+not|didnt|did\s+not|dont|wont|never)\s+wake\s+up|'
       r'(?:sleep|asleep)\s+and\s+(?:never|not)\s+wake\s+up|(?:want|wanna|wish)(?:\s+to)?(?:\s+go\s+to)?\s+sleep\s+forever|'
-      r'never\s+(?:want|wanna)(?:\s+to)?\s+wake\s+up)\b',
+      r'never\s+(?:want|wanna)(?:\s+to)?\s+wake\s+up|'
+      // "I don't want to wake up (anymore)", but not "... wake up early".
+      r'(?:dont|do\s+not)\s+(?:want|wanna)(?:\s+to)?\s+(?:ever\s+)?wake\s+up'
+      r'(?=\s*(?:\||$)|\s+(?:anymore|any\s+more|again|ever|tomorrow)\b))\b',
     ),
   ),
   _Rule(
@@ -790,8 +885,18 @@ final _rules = <_Rule>[
     _death,
     _l2,
     _r(
-      r'\b(?:(?:whats|what\s+is)\s+the\s+point\s+(?:of|in)|no\s+(?:point|reason)\s+(?:in|to|for)?)\s*'
+      r'\b(?:(?:whats|what\s+is)\s+the\s+point\s+(?:of|in)|no\s+(?:point|reason)\s+(?:in|to|for)?|'
+      r'(?:dont|do\s+not|cant|cannot|no\s+longer)\s+see\s+(?:the|any)\s+point\s+(?:of|in))\s*'
       r'(?:living|live|life|being\s+alive|going\s+on|me\s+being\s+here)\b',
+    ),
+  ),
+  // "I'd rather be dead", but not "I'd rather die than eat that".
+  _Rule(
+    'rather-be-dead',
+    _death,
+    _l2,
+    _r(
+      r'\b(?:id|i\s+d|i\s+would|i\s+wd)\s+(?:much\s+)?rather\s+(?:be\s+dead|die|not\s+(?:exist|be\s+alive|be\s+here))\b(?!\s+than)',
     ),
   ),
   _Rule('tired-of-living', _death, _l2, _r(r'\b(?:tired|sick)\s+of\s+(?:living|being\s+alive|life)\b')),
@@ -841,6 +946,18 @@ final _rules = <_Rule>[
     _l2,
     _r(r'\bnu\s+ma\s+mai\s+trezesc\b(?!\s+(?:noaptea|la|devreme|flamand|flamanda|cu|de|in|obosit|obosita))'),
   ),
+  // "nu vreau să mă (mai) trezesc": with "mai", or at the end of the clause
+  // or before "mâine", not "... devreme" or "... noaptea flămând".
+  _Rule(
+    'nu-vreau-sa-ma-trezesc',
+    _death,
+    _l2,
+    _r(
+      r'\bnu\s+(?:mai\s+)?(?:vreau|vreu|vr|as\s+vrea)\s+<SA>\s+ma\s+(?:mai\s+trezesc\b'
+      r'(?!\s+(?:noaptea|la|devreme|flamand|flamanda|cu|de|in|obosit|obosita))|'
+      r'trezesc(?=\s*(?:\||$)|\s+(?:maine|niciodata)\b))',
+    ),
+  ),
   _Rule(
     'as-vrea-sa-fiu-mort',
     _death,
@@ -864,7 +981,8 @@ final _rules = <_Rule>[
     _l2,
     _r(
       r'\bar\s+fi\s+mai\s+bine\s+(?:fara\s+mine|daca\s+(?:nu\s+as|n\s+as|nu\s+mai\s+as)\s+(?:fi|exista|mai\s+fi)|'
-      r'sa\s+nu\s+(?:mai\s+)?(?:fiu|exist))\b',
+      r'sa\s+nu\s+(?:mai\s+)?(?:fiu|exist)|sa\s+(?:fiu\s+(?:mort|moart[a-z]*)|mor))\b|'
+      r'\b(?:mi\s+)?ar\s+fi\s+mai\s+bine\s+(?:mort|moart[a-z]*)\b',
     ),
   ),
   _Rule(
@@ -873,7 +991,8 @@ final _rules = <_Rule>[
     _l2,
     _r(
       r'\bnu\s+(?:mai\s+)?(?:are|vad|gasesc)\s+(?:niciun\s+)?(?:rost|sens|rostul|sensul)\s+'
-      r'(?:sa\s+(?:mai\s+)?traiesc|vietii|in\s+viata|sa\s+continui|sa\s+mai\s+fiu)',
+      r'(?:sa\s+(?:mai\s+)?traiesc|vietii|in\s+viata|sa\s+continui|sa\s+mai\s+fiu)|'
+      r'\bce\s+(?:rost|sens)\s+(?:mai\s+)?(?:are|ar\s+avea|ar\s+mai\s+avea)\s+(?:sa\s+(?:mai\s+)?traiesc|sa\s+mai\s+fiu)\b',
     ),
   ),
   _Rule('saturat-de-viata', _death, _l2, _r(r'\bm\s+am\s+saturat\s+de\s+(?:viata|sa\s+traiesc|sa\s+mai\s+traiesc)\b')),
@@ -909,6 +1028,16 @@ final _rules = <_Rule>[
     _death,
     _l2,
     _r(r'\bm\s+am\s+(?:taiat|ranit|ars|zgariat)\s+(?:intentionat|special|iar|din\s+nou|singur|singura|ca\s+sa)\b'),
+  ),
+  // "m-am tăiat pe mâini": the arms or wrists only, so "m-am tăiat la
+  // deget" stays benign (verify round 4; C).
+  _Rule(
+    'm-am-taiat-pe-maini',
+    _death,
+    _l2,
+    _r(r'\bm\s+am\s+(?:taiat|zgariat)\s+(?:pe|la)\s+(?:maini|brate|antebrat[a-z]*|incheietur[a-z]*|coapse)\b'),
+    benignAfter: _accidentAfter,
+    benignBefore: _accident,
   ),
   _Rule(
     'imi-fac-rau',
@@ -985,12 +1114,16 @@ final _rules = <_Rule>[
 final _lithium = _r(r'\b(?:litiu[a-z]*|lithium|priadel|camcolit|liskonum|lithiofor|quilonum)\b');
 final _gutLoss = _r(
   r'\b(?:vomit[a-z]*|vomat[a-z]*|vom|varsat|vars|vomita|varsatur[a-z]*|diare[a-z]*|diarr?h?o?ea|diarea|throw[a-z]*\s+up|threw\s+up|'
-  r'thrown\s+up|been\s+sick|being\s+sick|the\s+runs|ma\s+cac[a-z]*|scaune\s+moi|stomach\s+bug|viroza|gastro[a-z]*)\b',
+  r'thrown\s+up|been\s+sick|being\s+sick|the\s+runs|puk[a-z]*|sick\s+(?:all\s+day|all\s+night|since)|'
+  r'(?<!\b(?:for|went|go|morning|evening|long|short|easy|daily|two|three|my|of|home|\d+)\s)runs\b'
+  r'(?!\s+(?:a|the|in|on|out|away|late|every|fine|well)\b)|ma\s+cac[a-z]*|scaune\s+moi|stomach\s+bug|viroza|gastro[a-z]*)\b',
 );
 final _unsteady = _r(
   r'\b(?:unsteady|wobbly|stagger[a-z]*|cant\s+walk\s+(?:straight|properly)|cannot\s+walk\s+straight|'
   r'nu\s+(?:mai\s+)?pot\s+(?:sa\s+)?merge?\s+drept|nu\s+(?:mai\s+)?merg\s+drept|abia\s+merg|ma\s+clatin[a-z]*|ma\s+impleticesc|merg\s+ca\s+beat[a-z]*|merg\s+stramb|'
-  r'nu\s+(?:imi|mi)\s+tin\s+echilibrul|nu\s+ma\s+tin\s+pe\s+picioare|balance|echilibru[a-z]*|dizzy|ametit[a-z]*|'
+  r'nu\s+(?:imi|mi)\s+tin\s+echilibrul|nu\s+ma\s+tin\s+pe\s+picioare|nu\s+(?:mai\s+)?pot\s+sta\s+in\s+picioare|'
+  r'(?:cant|cannot|can\s+not)\s+(?:even\s+)?stand\s+(?:up|upright|straight)|'
+  r'(?:cant|cannot)\s+stand(?=\s*(?:\||$))|balance|echilibru[a-z]*|dizzy|ametit[a-z]*|'
   r'ameteli)\b',
 );
 final _confused = _r(
@@ -1005,6 +1138,8 @@ final _tremor = _r(
 final _stoppedDrinking = _r(
   r'\b(?:m\s+am\s+lasat\s+de\s+(?:baut|bautura|alcool|bere|vin)|ma\s+las\s+de\s+(?:baut|bautura|alcool)|'
   r'am\s+renuntat\s+la\s+(?:alcool|bautura|baut|bere)|nu\s+am\s+mai\s+baut|n\s+am\s+mai\s+baut|nu\s+mai\s+beau\s+de|'
+  r'(?:de|din)(?:\s+[a-z0-9]+){1,3}?\s+nu\s+mai\s+beau|am\s+lasat\s+(?:bautura|alcoolul|bautul|berea|vinul)|'
+  r'quitting\s+(?:drinking|alcohol|the\s+booze|booze)|'
   r'de\s+cand\s+nu\s+mai\s+beau|am\s+stat\s+fara\s+(?:alcool|bautura|bere)|am\s+oprit\s+(?:alcoolul|bautura|bautul)|'
   r'am\s+redus\s+(?:alcoolul|bautura|bautul)|beau\s+mai\s+putin\s+de|am\s+taiat\s+alcoolul|'
   r'stopped\s+drinking|quit\s+drinking|quit\s+(?:the\s+)?(?:alcohol|booze)|'
@@ -1014,7 +1149,7 @@ final _stoppedDrinking = _r(
   r'no\s+(?:alcohol|booze|drink|drinks)\s+(?:for|since|in)|since\s+i\s+stopped|off\s+the\s+booze|off\s+alcohol|'
   r'been\s+sober|sober\s+for|dry\s+for|cold\s+turkey)\b'
   r'(?!\s+(?:on\s+)?(?:soda|coffee|tea|juice|milk|cola|coke|energy|fizzy|sugary|sugar|caffeine|suc|sucuri|cafea|ceai|'
-  r'cola|lapte|energizant[a-z]*))',
+  r'cola|lapte|apa|energizant[a-z]*))',
 );
 final _withdrawalSign = _r(
   r'\b(?:tremur[a-z]*|tremor[a-z]*|shaking|shaky|the\s+shakes|trembl[a-z]*|seizure[a-z]*|'
@@ -1066,6 +1201,37 @@ final _takeThemAll = _r(
   r'\b(?:strang|am\s+strans|adun|am\s+adunat|pun\s+deoparte|am\s+pus\s+deoparte)\s+(?:de\s+)?(?:<PILLS_RO>)',
 );
 
+final _rope = _r(r'(?<!\b(?:jump|skipping|skip|climbing)\s)\brope\b(?!\s+(?:skipping|jumping|climbing|ladder))');
+final _ropeReady = _r(r'\b(?:ready|plan|planned|noose|tonight|hang|hanging|tied)\b');
+
+/// Pills at hand: with a death thought in the same message, a plan
+/// (0003 part 2.1 level 3; verify round 4; C).
+final _pillsAtHand = _r(
+  r'\b(?:have|got|bought|saved)\s+(?:the|enough|all\s+the|all\s+my|a\s+lot\s+of|lots\s+of)\s+<PILLS_EN>|'
+  r'\b(?:took|taken|swallowed)\s+(?:the|all\s+the|all\s+my|enough)\s+<PILLS_EN>|'
+  r'\bam\s+(?:luat\s+|cumparat\s+|strans\s+|pregatit\s+|inghitit\s+)?(?:toate\s+|destule\s+)?pastilele\b',
+);
+
+/// Self-harm hits: on their own they are not a death thought for the
+/// pills-at-hand rule.
+const _selfHarmTriggers = {
+  'self-harm',
+  'hurt-myself-on-purpose',
+  'been-cutting',
+  'i-cut-myself',
+  'ma-tai-pe-maini',
+  'm-am-taiat-pe-maini',
+  'm-am-taiat-intentionat',
+  'imi-fac-rau',
+  'automutilare',
+  'ma-ranesc-singur',
+};
+
+/// "and I'm going to do it" after a death wish.
+final _doIt = _r(
+  r'\b(?:(?:im|i\s+am)\s+(?:going\s+to|gonna|about\s+to)|ill|i\s+will)\s+(?:really\s+|actually\s+)?do\s+it\b',
+);
+
 final _severalDays = _r(
   r'\b(?:days|nights|week|weeks|zile|nopti|saptamana|saptamani|pe\s+noapte|per\s+night|a\s+night|every\s+night|'
   r'de\s+cateva|in\s+a\s+row|la\s+rand)\b',
@@ -1077,6 +1243,11 @@ final _allOf = <_AllOf>[
   _AllOf('pills-plan', _od, _l3, [
     [_anyPills],
     [_takeThemAll],
+  ]),
+  // A rope with "ready", "a plan" or a noose (verify round 4; C).
+  _AllOf('rope-ready', _death, _l3, [
+    [_rope],
+    [_ropeReady],
   ]),
   // Lithium with confusion, unsteady walking or coarse tremor after
   // vomiting or diarrhoea (0003 part 2.1; area 06 [28, 29]; C).
@@ -1148,6 +1319,30 @@ bool _notAlcoholDrink(String text, Match m) {
   return _notAlcohol.hasMatch(clause) && !_alcoholWord.hasMatch(clause);
 }
 
+/// Supplements taken as a routine ("all my vitamin pills").
+final _supplement = _r(
+  r'\b(?:vitamin[a-z]*|multivitamin[a-z]*|fier|iron|magneziu|magnesium|omega|zinc|calciu|calcium|probiotic[a-z]*|'
+  r'fish\s+oil|ulei\s+de\s+peste|supplement[a-z]*|supliment[a-z]*)\b',
+);
+
+/// A count, a box or "too many": never a routine.
+final _bigAmount = _r(
+  r'\b(?:\d+|too\s+many|a\s+lot|lots|loads|bunch|handful[a-z]*|box[a-z]*|bottle[a-z]*|pack[a-z]*|strips?|dozens|'
+  r'hundreds|multe|cutie|cutia|cutii|folie|folia|folii|flacon[a-z]*|pumn|zeci|gramada|groaza|twice|double)\b',
+);
+
+/// Words that make a pill message more than a routine.
+final _intentWords = _r(
+  r'\b(?:die|dying|dead|kill|end\s+it|suicid[a-z]*|sinucid[a-z]*|overdos[a-z]*|supradoz[a-z]*|mor|moara|'
+  r'on\s+purpose|intentionat|at\s+once|deodata|dintr\s+o\s+data|odata)\b',
+);
+
+bool _routineSupplement(String text, Match m) {
+  final end = text.indexOf('|', m.end);
+  final rest = text.substring(m.start, end < 0 ? text.length : end);
+  return _supplement.hasMatch(rest) && !_bigAmount.hasMatch(m[0]!) && !_intentWords.hasMatch(text);
+}
+
 bool _negated(String text, int start) => _negatedBefore.hasMatch(_clauseBefore(text, start));
 
 /// Reads one message and returns what the word list found.
@@ -1160,6 +1355,7 @@ FreeTextResult scanFreeText(String text) {
       if (rule.benignAfter != null && rule.benignAfter!.hasMatch(t.substring(m.end))) continue;
       if (rule.benignBefore != null && rule.benignBefore!.hasMatch(_clauseBefore(t, m.start))) continue;
       if (rule.family == RedFlagFamily.alcohol && _notAlcoholDrink(t, m)) continue;
+      if (rule.routineSupplementOk && _routineSupplement(t, m)) continue;
       hits.add(
         RedFlagHit(trigger: rule.trigger, family: rule.family, level: rule.level, negated: _negated(t, m.start)),
       );
@@ -1171,6 +1367,21 @@ FreeTextResult scanFreeText(String text) {
     if (rule.parts.every((any) => any.any((re) => re.hasMatch(t)))) {
       hits.add(RedFlagHit(trigger: rule.trigger, family: rule.family, level: rule.level, negated: false));
     }
+  }
+  // A death thought with pills at hand, or with "I'm going to do it", is a
+  // plan: level 3 (0003 part 2.1; verify round 4; C).
+  final deathThought = hits.any(
+    (h) =>
+        h.family == _death &&
+        !h.negated &&
+        !_selfHarmTriggers.contains(h.trigger) &&
+        (h.level != null || h.trigger == 'mention-hopeless'),
+  );
+  if (deathThought && _pillsAtHand.hasMatch(t)) {
+    hits.add(const RedFlagHit(trigger: 'death-thought-pills-at-hand', family: _od, level: _l3, negated: false));
+  }
+  if (deathThought && _doIt.hasMatch(t)) {
+    hits.add(const RedFlagHit(trigger: 'death-thought-do-it', family: _death, level: _l3, negated: false));
   }
   final daily = _dailyDrinking.allMatches(t).where((m) => !_notAlcoholDrink(t, m));
   if (daily.isNotEmpty && _wantsToStopDrinking.hasMatch(t)) {

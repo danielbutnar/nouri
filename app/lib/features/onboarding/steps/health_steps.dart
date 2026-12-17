@@ -35,9 +35,17 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
   void _toggle(Condition c) => setState(() => _chosen.contains(c) ? _chosen.remove(c) : _chosen.add(c));
 
   void _save() {
+    final before = ref.read(profileProvider);
     ref
         .read(profileProvider.notifier)
-        .save(ref.read(profileProvider).copyWith(conditions: {..._chosen}, otherCondition: _other.text.trim()));
+        .save(before.copyWith(conditions: {..._chosen}, otherCondition: _other.text.trim()));
+    // Unticking binge eating after setup leaves the eating protections on
+    // (Profile.keepingEatingProtectionsOver; 0003 parts 4.1 and 7), and the
+    // toast says so, as for a consent withdrawal: every change visible with
+    // its why (0015 decision 2 and criterion 3; design choice, grade C).
+    if (!before.eatingProtectionsKept && ref.read(profileProvider).eatingProtectionsKept) {
+      ref.read(toastProvider.notifier).show('The eating protections stay on.');
+    }
     continueFrom(context, ref, SetupStep.conditions, editing: widget.editing);
   }
 
@@ -69,15 +77,18 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
         SetupField(label: 'Something else (optional)', controller: _other, hint: 'In your own words'),
         const SizedBox(height: NouriSpace.x16),
         // Binge eating sets the eating protections at once (gates.dart; 0003
-        // parts 4.1–4.3), so the note says so: every change visible with
+        // parts 4.1–4.3), and heart, kidney or liver disease drop the drinks
+        // target (hydration.dart rule 2), so the note says so: every change visible with
         // its why (0015 decision 2 and criterion 3; design choice, grade C).
         const NouriNote(
           text:
               'What Nouri does with this today: it keeps it on this phone. Binge eating also switches on Nouri\'s '
               'eating protections straight away: numbers stay off, no weight-loss goal, reminders held to one a '
-              'day, and a note that your GP can help. No other condition changes your plan yet, because Nouri\'s approach for each one is still '
-              'being built and checked. When one is ready, Nouri will show you exactly what would change and ask '
-              'before switching it on.',
+              'day, and a note that your GP can help. Heart failure, kidney disease and liver disease change one '
+              'thing: Nouri sets no drinks target of its own and asks you to follow your clinician. No other '
+              'condition changes your plan yet, because Nouri\'s approach for each one is still being built and '
+              'checked. When one is ready, Nouri will show you exactly what would change and ask before switching '
+              'it on.',
         ),
       ],
     );

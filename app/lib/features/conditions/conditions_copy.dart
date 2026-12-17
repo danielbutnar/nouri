@@ -63,7 +63,7 @@ abstract final class ConditionsCopy {
     ro: 'Pornit. Folosit când se potrivește cu răspunsurile tale',
   );
   static const heldBack = (
-    en: 'On, but held to fewer for now: a low period or a safety rule comes first',
+    en: 'On, but held back for now: a low period or a safety rule comes first',
     ro: 'Pornit, dar limitat deocamdată: o perioadă mai grea sau o regulă de siguranță are prioritate',
   );
   static const off = (en: 'Off', ro: 'Oprit');
@@ -78,7 +78,7 @@ abstract final class ConditionsCopy {
     ro: 'Rămâne oprit: ce i-ai spus lui Nouri despre mâncare are prioritate',
   );
 
-  // A 0003 rule settles the change (settledBySafety; 0003 part 7: a
+  // A safety rule settles the change (settledBySafety; 0003 part 7: a
   // level-1 rule outranks any approach; 0015 decision 2 and criterion 3;
   // design choice, grade C).
   static const safetyOn = (
@@ -90,8 +90,10 @@ abstract final class ConditionsCopy {
     ro: 'Rămâne oprit: o regulă de siguranță are prioritate',
   );
 
-  /// The alcohol goal when alcohol must be zero ([ZeroAlcohol]; 0003 part
-  /// 5; addiction.md "Already covered", area 01 rule 12).
+  /// The alcohol goal when alcohol must be zero ([ZeroAlcohol]: 0003 part 5
+  /// for pregnancy and breastfeeding; area 01 rule 12, via addiction.md
+  /// "Already covered", for under 18 and liver disease, applied as a
+  /// tightening).
   static Words zeroAlcohol(ZeroAlcohol reason) {
     final (en, ro) = switch (reason) {
       ZeroAlcohol.pregnancy => ('in pregnancy', 'în sarcină'),

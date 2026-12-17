@@ -265,7 +265,16 @@ const adhdApproach = ConditionApproach(
         reminderStyle: ReminderStyleDimension(anchorToEvents: true, neverRelativeDelay: true, noRepeats: true),
       ),
       evidence: [
-        Evidence(file: _adhd, ref: '[H5], [H6]', grade: Grade.b, note: 'lab studies of time perception'),
+        // adhd.md §3 is a design inference (C); its verification table marks
+        // event anchors over "in X hours" unresearched. [H5], [H6] are lab
+        // timing tasks of seconds to minutes, so they are named only as the
+        // mechanism, as for adhd.short-plans (verify round 4).
+        Evidence(
+          file: _adhd,
+          ref: '§3 Reminders: count and timing',
+          grade: Grade.c,
+          note: 'design inference; the mechanism is lab timing over seconds to minutes ([H5], [H6], B for that only)',
+        ),
         Evidence(file: _gaps, ref: 'S4', grade: Grade.c, note: 'drop, do not queue'),
       ],
     ),
@@ -295,9 +304,15 @@ const adhdApproach = ConditionApproach(
     ApproachChange(
       id: 'adhd.quick-feedback',
       dimension: DimensionKind.feedback,
-      summary: 'Right after each log: one line and one icon. Ranges and weekly patterns instead of daily totals.',
+      // Ranges only with numbers on (adhd.md §3 Feedback and numbers), so
+      // the line stays true when a 0003 lock keeps numbers off (0015
+      // criterion 3; verify round 4).
+      summary:
+          'Right after each log: one line and one icon. Weekly patterns instead of daily totals, as ranges when '
+          'numbers are on.',
       summaryRo:
-          'Imediat după fiecare notare: un rând și o iconiță. Intervale și tipare pe săptămână, nu totaluri zilnice.',
+          'Imediat după fiecare notare: un rând și o iconiță. Tipare pe săptămână, nu totaluri zilnice, ca intervale '
+          'când cifrele sunt pornite.',
       effect: Dimensions(feedback: FeedbackDimension(immediate: true, oneLineOneIcon: true, form: FeedbackForm.trend)),
       evidence: [
         Evidence(
@@ -704,9 +719,16 @@ const bingeEatingApproach = ConditionApproach(
       summaryRo: 'Întâi mesele regulate: trei mese și gustări planificate. Niciun aliment interzis.',
       effect: Dimensions(goal: GoalDimension(pace: GoalPace.processOnly, regularEatingFirst: true)),
       switchable: false,
+      // [G3] (A) is CBT-programme efficacy, cited at approach level; as an
+      // app feature regular eating is C (gaps S1 "grade C as an app
+      // feature", from the narrative [G8]; verify round 4).
       evidence: [
-        Evidence(file: _gaps, ref: 'S1 [G3]', grade: Grade.a, note: 'low-quality trials'),
-        Evidence(file: _gaps, ref: 'S1 [G8]', grade: Grade.c),
+        Evidence(
+          file: _gaps,
+          ref: 'S1 [G8]',
+          grade: Grade.c,
+          note: 'the CBT-E first step; grade C as an app feature (narrative source)',
+        ),
       ],
     ),
     ApproachChange(

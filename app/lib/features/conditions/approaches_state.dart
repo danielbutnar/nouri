@@ -154,26 +154,29 @@ Adaptation resolveAdaptation({
   }
 }
 
-/// The merged reminder offer as it would stand if [condition]'s choice were
+/// The merged result as it would stand if [condition]'s choice were
 /// [draft]: the preview shows each change as it would really stand after
-/// Start, with a low period or the eating-disorder gate holding the offer
-/// down (0015 decision 2 and criterion 3; README §7.4; design choice,
-/// grade C).
-int draftReminderOfferUpTo(WidgetRef ref, Condition condition, ApproachChoice draft) => resolveAdaptation(
+/// Start, with a low period or the eating-disorder gate holding the
+/// reminder offer down, or a stricter goal pace or feedback form from
+/// another approach (0015 decision 2 and criterion 3; README §7.4; design
+/// choice, grade C).
+Adaptation draftAdaptation(WidgetRef ref, Condition condition, ApproachChoice draft) => resolveAdaptation(
   profile: ref.watch(profileProvider),
   gates: ref.watch(gatesProvider),
   state: ref.watch(approachesProvider).withChoice(condition, draft),
   enabled: ref.watch(enabledConditionsProvider),
   today: ref.watch(currentDateProvider),
-).reminderOfferUpTo;
+);
 
-/// The changes a 0003 rule settles for this person ([settledBySafety]):
+/// The changes a safety rule settles for this person ([settledBySafety]):
 /// the screens show them as the rule holds them, with no switch.
 final safetySettledProvider = Provider<Map<String, SafetySettles>>(
   (ref) => settledBySafety(ref.watch(profileProvider), ref.watch(gatesProvider)),
 );
 
-/// Why alcohol must be zero for this person ([zeroAlcoholFor]), or null.
+/// Why alcohol must be zero for this person ([zeroAlcoholFor]: 0003 part 5
+/// for pregnancy and breastfeeding, area 01 rule 12 for under 18 and liver
+/// disease), or null.
 final zeroAlcoholProvider = Provider<ZeroAlcohol?>(
   (ref) => zeroAlcoholFor(ref.watch(profileProvider), ref.watch(gatesProvider)),
 );
@@ -189,7 +192,8 @@ enum ChangeStatus {
 
   /// On and its answers fit, but a stricter rule in the merged result
   /// keeps it from taking full effect now (a low period or a gate holding
-  /// the reminder offer below what this change offers).
+  /// the reminder offer below what this change offers, or another
+  /// approach's stricter goal pace or feedback form).
   heldBack,
 
   /// Switched off by the person.
@@ -202,8 +206,8 @@ enum ChangeStatus {
   /// (0003 part 4; README §3.6 and §4 D10).
   edGate,
 
-  /// Held on by a 0003 rule, whatever the switch or answers say (zero
-  /// alcohol; [SafetySettles.keptOn]).
+  /// Held on by a safety rule, whatever the switch or answers say (zero
+  /// alcohol: 0003 part 5 or area 01 rule 12; [SafetySettles.keptOn]).
   safetyOn,
 
   /// Kept off by a 0003 rule, whatever the switch or answers say: the rule
@@ -217,7 +221,10 @@ enum ChangeStatus {
 /// [reminderOfferUpTo] (the merged [Adaptation.reminderOfferUpTo]), a
 /// change offering more reminders than that is held back, not "in use"
 /// (0015 decision 2 and criterion 3: say what is really in force; design
-/// choice, grade C). [settled] ([safetySettledProvider]) comes after the
+/// choice, grade C). With [merged] (the merged [Adaptation.dimensions]), a
+/// change whose goal pace or feedback form the merged result makes
+/// stricter is held back too: "no new goals" in a low period outranks an
+/// if-then goal, and words only outrank ranges. [settled] ([safetySettledProvider]) comes after the
 /// eating-disorder gate and before the person's switch, as in the
 /// resolver.
 ChangeStatus changeStatus(
@@ -226,6 +233,7 @@ ChangeStatus changeStatus(
   required DateTime today,
   required bool eatingDisorderGate,
   int? reminderOfferUpTo,
+  Dimensions? merged,
   Map<String, SafetySettles> settled = const {},
 }) {
   final effect = change.effectFor(choice.answers);
@@ -240,5 +248,11 @@ ChangeStatus changeStatus(
   if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
   if (!change.appliesTo(choice.answers, today)) return ChangeStatus.onWhenFits;
   if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;
+  if (merged != null) {
+    final pace = effect.goal.pace;
+    if (pace != GoalPace.normal && merged.goal.pace.index > pace.index) return ChangeStatus.heldBack;
+    final form = effect.feedback.form;
+    if (form != FeedbackForm.numbers && merged.feedback.form.index > form.index) return ChangeStatus.heldBack;
+  }
   return ChangeStatus.inUse;
 }

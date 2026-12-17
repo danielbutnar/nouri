@@ -108,6 +108,7 @@ class _ApproachCard extends ConsumerWidget {
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
     final offerUpTo = ref.watch(adaptationProvider.select((a) => a.reminderOfferUpTo));
+    final merged = ref.watch(adaptationProvider.select((a) => a.dimensions));
     final settled = ref.watch(safetySettledProvider);
     final approach = approachOf(condition);
     final name = (en: approach.name, ro: approach.nameRo);
@@ -158,6 +159,7 @@ class _ApproachCard extends ConsumerWidget {
             today: today,
             eatingDisorderGate: edGate,
             reminderOfferUpTo: offerUpTo,
+            merged: merged,
             settled: settled,
           ),
         ),

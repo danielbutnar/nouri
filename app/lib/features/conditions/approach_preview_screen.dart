@@ -93,7 +93,7 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
     final language = ref.watch(settingsProvider.select((s) => s.language));
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
-    final offerUpTo = draftReminderOfferUpTo(ref, widget.condition, _draft);
+    final merged = draftAdaptation(ref, widget.condition, _draft);
     final settled = ref.watch(safetySettledProvider);
     final zeroAlcohol = ref.watch(zeroAlcoholProvider);
     final approach = _approach;
@@ -152,7 +152,8 @@ class _ApproachPreviewScreenState extends ConsumerState<ApproachPreviewScreen> {
                   _draft,
                   today: today,
                   eatingDisorderGate: edGate,
-                  reminderOfferUpTo: offerUpTo,
+                  reminderOfferUpTo: merged.reminderOfferUpTo,
+                  merged: merged.dimensions,
                   settled: settled,
                 ),
                 language: language,
@@ -244,7 +245,8 @@ class _QuestionRow extends StatelessWidget {
   final VoidCallback onSaidNoLowPeriod;
   final InsideAnswers answers;
 
-  /// Alcohol must be zero (0003 part 5): "Drink less" is not offered.
+  /// Alcohol must be zero ([zeroAlcoholFor]: 0003 part 5 or area 01 rule
+  /// 12): "Drink less" is not offered.
   final ZeroAlcohol? zeroAlcohol;
   final Language language;
   final DateTime today;

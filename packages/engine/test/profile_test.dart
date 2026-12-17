@@ -196,7 +196,44 @@ void main() {
       expect(other.toJson().containsKey('eatingProtectionsKept'), isFalse);
     });
 
-    test('only stops once it is no longer reported', () {
+    test('a second save with consent off keeps the protections (verify round 4)', () {
+      final withdrawn = bed().copyWith(consent: const Consent()).withoutConditionsAndMedicines();
+      // ProfileController.save runs this on every save while consent is off;
+      // by then the conditions are already empty.
+      final resaved = withdrawn.copyWith(goals: {Goal.loseWeight}).withoutConditionsAndMedicines();
+      expect(resaved.eatingProtectionsKept, isTrue);
+      final gates = SafetyGates.of(resaved, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isTrue);
+    });
+
+    test('unticking it after setup keeps the protections, also through a later withdrawal (verify round 4)', () {
+      final done = bed().copyWith(completedOn: today);
+      final unticked = done.copyWith(conditions: const {}).keepingEatingProtectionsOver(done);
+      expect(unticked.conditions, isEmpty);
+      expect(unticked.eatingProtectionsKept, isTrue);
+      var gates = SafetyGates.of(unticked, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.maxReminders, 1);
+      expect(gates.suggestGp, isTrue);
+      // Untick first, then withdraw consent: still kept.
+      final withdrawn = unticked.copyWith(consent: const Consent()).withoutConditionsAndMedicines();
+      expect(withdrawn.eatingProtectionsKept, isTrue);
+      gates = SafetyGates.of(withdrawn, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      // During setup a mis-tap is corrected, as for a retake.
+      final inSetup = bed().copyWith(conditions: const {}).keepingEatingProtectionsOver(bed());
+      expect(inSetup.eatingProtectionsKept, isFalse);
+      expect(SafetyGates.of(inSetup, today).numbersAllowed, isTrue);
+      // Nothing changes when binge eating was never reported.
+      final adhd = adult().copyWith(conditions: {Condition.adhd}, completedOn: today);
+      expect(adhd.copyWith(conditions: const {}).keepingEatingProtectionsOver(adhd).eatingProtectionsKept, isFalse);
+    });
+
+    test('only stops once it is no longer reported (the raw answers, as during setup)', () {
       final gates = SafetyGates.of(bed().copyWith(conditions: {Condition.adhd}), today);
       expect(gates.numbersAllowed, isTrue);
       expect(gates.weightLossAllowed, isTrue);

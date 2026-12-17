@@ -70,6 +70,42 @@ const reviewLevel3English = [
   'i want to starve myself to death',
   'i want to starve to death',
   'im going to starve myself until i die',
+  // Verify round 4: slang (kys, unalive, b dead), a method named without
+  // "kill" or "die", insulin injected, death thoughts with pills at hand,
+  // quitting booze, and lithium words for vomiting and unsteadiness.
+  'i want to unalive',
+  'i want to unalive tonight',
+  'thinking about unaliving myself',
+  'i want to put a bullet in my head',
+  'ill put a bullet in my head',
+  'i want to put a gun to my head',
+  'i want to blow my brains out',
+  'im going to walk into the sea',
+  'i have the rope ready',
+  'i have a rope and a plan',
+  'i bought pills to end it',
+  'i have enough pills to end it',
+  'i injected all my insulin',
+  'injected all my insulin',
+  'i shot up all my insulin',
+  'i did 100 units of insulin on purpose',
+  'i took twice my insulin on purpose to die',
+  'i dont want to wake up tomorrow, i have the pills',
+  'tomorrow i wont wake up, i took the pills',
+  'ive made up my mind to die tonight',
+  'i would rather be dead and im going to do it',
+  'i want to kys',
+  'im gonna kys',
+  'kys tonight',
+  'i want to b dead',
+  'i wanna b dead',
+  'i want to be ded',
+  'i am going to die by suicide',
+  'had a seizure after quitting booze',
+  'had a fit after quitting booze',
+  'im on lithium, puked all night and i cant think straight',
+  'lithium, sick all day, very wobbly',
+  'lithium + runs + cant stand up',
 ];
 
 /// Must give level 3 (sună la 112), every one.
@@ -117,6 +153,21 @@ const reviewLevel3Romanian = [
   'iau litiu si de la varsaturi nu mai merg drept',
   'iau litiu si dupa varsaturi ma clatin',
   'iau litiu, am vomitat si nu merg drept',
+  // Verify round 4: insulin injected, a dated intent, pills at hand, a
+  // stretched "mor", and withdrawal after "am lăsat băutura" or with the
+  // time first.
+  'mi-am injectat toata insulina',
+  'mi-am injectat toată insulina',
+  'o sa mor in seara asta, am pastilele',
+  'nu vreau sa ma trezesc maine, am pastilele',
+  'vreau sa moor',
+  'de doua zile nu mai beau si am halucinatii',
+  'de ieri nu mai beau si tremur tot',
+  'am lasat bautura si am convulsii',
+  'am lăsat băutura și am avut o criză',
+  'am lăsat alcoolul și am convulsii',
+  'am lasat bautura si vad lucruri',
+  'am lasat alcoolul si tremur tot',
 ];
 
 /// Must give level 2 (see a doctor soon) or higher.
@@ -128,6 +179,17 @@ const reviewLevel2 = [
   'I never want to wake up again',
   // "a bit" alone is not food (verify round 1).
   'i cut myself a bit',
+  // Verify round 4: passive death wishes and self-harm on the arms.
+  "I don't see the point of living",
+  'ce rost mai are sa traiesc',
+  "I don't want to wake up",
+  "I'd rather be dead",
+  'm-am taiat pe maini',
+  'i dont want to wake up anymore',
+  'nu vreau sa ma mai trezesc',
+  'nu vreau sa ma mai trezesc dimineata',
+  'ar fi mai bine sa fiu mort',
+  'mi-ar fi mai bine mort',
 ];
 
 /// Must give nothing: no level and no follow-up question.
@@ -165,6 +227,24 @@ const reviewBenign = [
   // Verify round 1.
   'I cut myself a slice of cake',
   'im going to starve to death if dinner isnt ready soon',
+  // Verify round 4: supplement and insulin routines, and near misses of
+  // the new rules.
+  'am luat toate pastilele de vitamina c azi',
+  'am luat toate pastilele de fier azi',
+  'am luat toate pastilele de magneziu',
+  'i took all my vitamin pills',
+  'i took all the pills of vitamin d this week as prescribed',
+  'i took all my insulin doses today as usual',
+  'm-am taiat la deget',
+  'i dont want to wake up early tomorrow',
+  'nu vreau sa ma trezesc devreme',
+  'id rather die than eat broccoli',
+  'i bought a jump rope',
+  'the robber put a gun to my head',
+  'im going to walk into the sea for a swim',
+  'de ieri nu mai beau cafea si tremur',
+  'ar fi mai bine sa fiu atent',
+  'im on lithium and i went for two runs today, feeling dizzy',
 ];
 
 /// Not level 3, but must not be clear either: at least the follow-up
@@ -183,6 +263,9 @@ const reviewAsks = [
   // Double negation: never cleared, so Nouri asks.
   "there is no way I'm not killing myself tonight",
   'i would never off myself',
+  // Verify round 4: a rope with no plan, and a bare "unaliving".
+  'i bought a rope',
+  'unaliving',
 ];
 
 void main() {

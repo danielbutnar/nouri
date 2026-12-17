@@ -750,7 +750,7 @@ void main() {
         matching: find.byType(SettingsSwitchRow),
       );
       expect(
-        find.descendant(of: row, matching: anyText('ADHD · On, but held to fewer for now'), skipOffstage: false),
+        find.descendant(of: row, matching: anyText('ADHD · On, but held back for now'), skipOffstage: false),
         findsOneWidget,
       );
       expect(find.descendant(of: row, matching: anyText('In use now'), skipOffstage: false), findsNothing);
@@ -776,6 +776,51 @@ void main() {
       );
     });
 
+    testWidgets('a low period holds back the ADHD goal and feedback rows too (verify round 4)', (tester) async {
+      // Depression in a low period merges to "no new goals" and words only,
+      // so ADHD's if-then goal and ranges feedback are not "in use".
+      Future<void> expectHeldBack(String route) async {
+        await openApp(
+          tester,
+          route,
+          store: storeFor(reporting(lowPeriod.choices.keys.toSet()), approaches: lowPeriod),
+          enabled: allWave1,
+        );
+        for (final id in ['adhd.process-goal', 'adhd.quick-feedback']) {
+          final row = find.ancestor(
+            of: find.text(adhdApproach.change(id)!.summary, skipOffstage: false),
+            matching: find.byType(SettingsSwitchRow),
+          );
+          expect(row, findsOneWidget, reason: id);
+          expect(
+            find.descendant(of: row, matching: anyText('held back'), skipOffstage: false),
+            findsOneWidget,
+            reason: '$route $id',
+          );
+          expect(find.descendant(of: row, matching: anyText('In use now'), skipOffstage: false), findsNothing);
+        }
+      }
+
+      await expectHeldBack(Routes.adapts);
+      await expectHeldBack(Routes.adaptsPreview(Condition.adhd));
+
+      // Control: ADHD alone, both rows are in use.
+      final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
+      await openApp(
+        tester,
+        Routes.adapts,
+        store: storeFor(reporting({Condition.adhd}), approaches: adhdOnly),
+        enabled: allWave1,
+      );
+      for (final id in ['adhd.process-goal', 'adhd.quick-feedback']) {
+        final row = find.ancestor(
+          of: find.text(adhdApproach.change(id)!.summary, skipOffstage: false),
+          matching: find.byType(SettingsSwitchRow),
+        );
+        expect(find.descendant(of: row, matching: anyText('In use now'), skipOffstage: false), findsOneWidget);
+      }
+    });
+
     testWidgets('the ADHD preview shows "up to 3" held back too (verify round 2)', (tester) async {
       Future<void> expectUpToThree(ApproachState state, Set<Condition> reported, String words) async {
         await openApp(
@@ -795,9 +840,9 @@ void main() {
       // Control: nothing holds the offer down.
       await expectUpToThree(adhdOnly, {Condition.adhd}, 'In use now');
       // A depression low period holds the offer to 1.
-      await expectUpToThree(lowPeriod, lowPeriod.choices.keys.toSet(), 'held to fewer');
+      await expectUpToThree(lowPeriod, lowPeriod.choices.keys.toSet(), 'held back');
       // Reported binge eating: the eating-disorder gate holds it to 1.
-      await expectUpToThree(adhdOnly, {Condition.adhd, Condition.bingeEating}, 'held to fewer');
+      await expectUpToThree(adhdOnly, {Condition.adhd, Condition.bingeEating}, 'held back');
     });
 
     test('numbers switched off by the person stay off with any approach', () {

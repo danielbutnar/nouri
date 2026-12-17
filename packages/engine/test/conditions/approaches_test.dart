@@ -129,6 +129,14 @@ void main() {
       // they back event anchors, not a 1-3 day plan horizon (§3, grade C).
       expect(byId('adhd.short-plans').evidence.map((e) => e.ref), isNot(contains('[H5], [H6]')));
       expect(byId('adhd.short-plans').evidence.map((e) => e.grade), everyElement(Grade.c));
+      // Verify round 4: event anchors are a design inference too (adhd.md
+      // §3 and its verification table: unresearched), so C.
+      expect(byId('adhd.event-reminders').evidence.map((e) => e.ref), isNot(contains('[H5], [H6]')));
+      expect(byId('adhd.event-reminders').evidence.map((e) => e.grade), everyElement(Grade.c));
+      // gaps S1: [G3] (A) is CBT-programme efficacy; regular eating as an
+      // app feature is C.
+      expect(byId('binge.regular-eating-first').evidence.map((e) => e.ref), isNot(contains('S1 [G3]')));
+      expect(byId('binge.regular-eating-first').evidence.map((e) => e.grade), everyElement(Grade.c));
       // [H1] measured lab money choices, not feedback timing.
       final h1 = byId('adhd.quick-feedback').evidence.firstWhere((e) => e.ref == '[H1]');
       expect(h1.note, isNot(contains('feedback')));

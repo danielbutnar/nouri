@@ -314,6 +314,20 @@ class Profile {
     completedOn: completedOn ?? this.completedOn,
   );
 
+  /// This profile saved over [previous]. Once setup is done, unticking a
+  /// reported binge-eating disorder leaves its eating protections on
+  /// ([eatingProtectionsKept]), as a retake never relaxes the eating answers
+  /// and withdrawing consent never does either (0003 part 4.1: protections
+  /// stay on "while any of these applies"; part 7: tightened, never
+  /// loosened). During setup a mis-tap can still be undone, as for a retake.
+  Profile keepingEatingProtectionsOver(Profile previous) =>
+      previous.isComplete &&
+          previous.conditions.contains(Condition.bingeEating) &&
+          !conditions.contains(Condition.bingeEating) &&
+          !eatingProtectionsKept
+      ? copyWith(eatingProtectionsKept: true)
+      : this;
+
   /// This profile without the body answers (consent withdrawn).
   Profile withoutBody() => _rebuild(heightCm: null, weightKg: null);
 

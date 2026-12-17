@@ -36,12 +36,16 @@ class AdaptationLine {
   final String textRo;
 }
 
-/// Why alcohol must be zero for this person, whatever goal they pick:
-/// pregnancy, breastfeeding, under 18 or liver disease (0003 part 5;
-/// research/behaviour/conditions/addiction.md "Already covered": area 01
-/// rule 12 "advise zero in pregnancy, under legal age, liver disease", and
-/// area 05 "MASLD and cirrhosis → zero"; 0003 part 7: a level-1 hard rule
-/// outranks any approach).
+/// Why alcohol must be zero for this person, whatever goal they pick.
+/// Pregnancy and breastfeeding: a 0003 part 5 food-safety hard rule (level
+/// 1 in 0003 part 7, so it outranks any approach). Under 18 and liver
+/// disease: a research safety rule, area 01 rule 12 ("IF pregnant OR under
+/// legal age OR liver disease ... advise zero"; via
+/// research/behaviour/conditions/addiction.md "Already covered"), not a
+/// 0003 rule; Nouri applies it as a tightening, which the 0003 ground rule
+/// allows. Area 05 asks for full abstinence only in advanced fibrosis or
+/// cirrhosis (C7, rule 17) and only discourages alcohol in MASLD, so
+/// "zero for any liver disease" is the more protective reading.
 enum ZeroAlcohol { pregnancy, breastfeeding, age, liverDisease }
 
 /// The first [ZeroAlcohol] reason that holds, or null.
@@ -63,13 +67,15 @@ enum SafetySettles {
   keptOff,
 }
 
-/// The changes a 0003 rule settles for [profile], by change id, so the
+/// The changes a safety rule settles for [profile], by change id, so the
 /// resolver and every screen say what is really in force (0015 decision 2
 /// and criterion 3; 0003 part 7: an approach never outranks a level-1
-/// rule). Design choice, grade C.
+/// rule, and a tightening is always allowed). Design choice, grade C.
 ///
-/// - Zero alcohol ([zeroAlcoholFor]): alcohol stays out of everything, and
-///   the drink-less goal and the drinking-evening plan never apply.
+/// - Zero alcohol ([zeroAlcoholFor]; 0003 part 5 for pregnancy and
+///   breastfeeding, area 01 rule 12 for under 18 and liver disease):
+///   alcohol stays out of everything, and the drink-less goal and the
+///   drinking-evening plan never apply.
 /// - No deficit allowed (any 0003 deficit block): "you can keep a deficit"
 ///   is untrue, so the quit-window pause is not offered; the block already
 ///   holds more.

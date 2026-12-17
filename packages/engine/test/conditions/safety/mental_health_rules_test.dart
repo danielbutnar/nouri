@@ -152,6 +152,22 @@ void main() {
       expect(rapidGain([WeightLog(day, 70)]), isFalse);
     });
 
+    test('rapid gain compares with every weigh-in in the window, not only the first (verify round 4)', () {
+      // A history longer than 3 months: the first weigh-in is outside the
+      // window, the one 60 days back is the baseline.
+      final f = mentalHealthFindings(
+        medicines: ['olanzapine'],
+        weights: [
+          WeightLog(day.subtract(const Duration(days: 200)), 70),
+          WeightLog(day.subtract(const Duration(days: 60)), 70),
+          WeightLog(day, 75),
+        ],
+      );
+      expect(triggers(f), {'antipsychotic-rapid-gain'});
+      // A zero baseline (a slip of the thumb) is never a baseline.
+      expect(rapidGain([WeightLog(day.subtract(const Duration(days: 10)), 0), WeightLog(day, 70)]), isFalse);
+    });
+
     test('signs of a high, for everyone, whatever is reported', () {
       for (final answers in [
         const MentalHealthAnswers(littleSleepForDays: true, lotsOfEnergy: true),

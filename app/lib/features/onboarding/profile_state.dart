@@ -35,11 +35,14 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   @override
   Profile build() => loadStored() ?? Profile.empty;
 
-  /// Saves [profile] (one step's answers). Withdrawn consent clears what it
+  /// Saves [profile] (one step's answers). A reported binge eating unticked
+  /// after setup keeps its eating protections on
+  /// ([Profile.keepingEatingProtectionsOver]). Withdrawn consent clears what it
   /// covered, and a pregnancy answer goes when it no longer applies, so
   /// nothing is kept that the person did not agree to.
   void save(Profile profile) {
-    var next = profile;
+    // Unticking binge eating after setup keeps its eating protections on.
+    var next = profile.keepingEatingProtectionsOver(state);
     if (!next.consent.body) next = next.withoutBody();
     final withdrawn = !next.consent.conditionsAndMedicines;
     if (withdrawn) next = next.withoutConditionsAndMedicines();

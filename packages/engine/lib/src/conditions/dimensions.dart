@@ -230,7 +230,8 @@ class ReminderStyleDimension {
 
   /// Fixed-time anchors win: when both are set, an event anchor gets a
   /// fixed usual time ("breakfast at 08:00, after your dose"). README §4 D3,
-  /// adhd [H5], [H6] (B, lab); mood [M26] (C).
+  /// adhd §3 Reminders (C, a design inference; [H5], [H6] are lab timing
+  /// over seconds to minutes, unresearched for reminders); mood [M26] (C).
   bool get eventAnchorGetsFixedTime => anchorToEvents && fixedTimes;
 
   /// Every flag is kept if any approach sets it.

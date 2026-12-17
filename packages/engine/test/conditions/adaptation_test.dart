@@ -419,6 +419,26 @@ void main() {
       }
       expect(a.lines.length, a.active.single.changes.length);
     });
+
+    test('with numbers locked off, no line promises ranges (verify round 4)', () {
+      final profile = person(conditions: {Condition.adhd}, edGate: true);
+      final gates = SafetyGates.of(profile, today);
+      expect(gates.numbersAllowed, isFalse);
+      final a = Adaptation.resolve(
+        profile: profile,
+        gates: gates,
+        state: ApproachState({Condition.adhd: ApproachChoice(startedOn: today)}),
+        enabled: {Condition.adhd},
+        today: today,
+      );
+      final line = a.lines.singleWhere((l) => l.changeId == 'adhd.quick-feedback');
+      // Still in force: one line and one icon.
+      expect(line.text, contains('one line and one icon'));
+      // Ranges only as a condition on numbers being on.
+      expect(line.text, isNot(contains('Ranges and')));
+      expect(line.text, contains('as ranges when numbers are on'));
+      expect(line.textRo, contains('când cifrele sunt pornite'));
+    });
   });
 
   group('none', () {
