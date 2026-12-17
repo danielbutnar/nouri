@@ -169,6 +169,17 @@ void main() {
       expect(server.planOf(hid)['p1'], ['a', 'kidA']);
     });
 
+    test('removal by the owner takes the removed person\'s eater cards and plan ids too (review round 1)', () async {
+      final hid = await a.create(name: 'Home', me: me);
+      await b.join((await a.invite(hid)).code, me: me);
+      await a.shareEater(hid, const EaterCardData(id: 'kidA', nickname: 'Mia', ageBand: '5-9'));
+      await b.shareEater(hid, const EaterCardData(id: 'kidB', nickname: 'Ion', ageBand: '10-15'));
+      server.putPlanEntry(hid, 'p1', ['a', 'b', 'kidA', 'kidB']);
+      await a.remove(hid, 'b');
+      expect(server.eatersOf(hid).keys, ['kidA']);
+      expect(server.planOf(hid)['p1'], ['a', 'kidA']);
+    });
+
     test('revokeMyInvites deletes every invite the person made, in any household', () async {
       final first = await a.create(name: 'Home', me: me);
       await b.join((await a.invite(first)).code, me: me);

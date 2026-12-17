@@ -48,6 +48,7 @@ const mutants = [
   ['plan slot free text', "&& d.slot in ['breakfast', 'lunch', 'dinner', 'snack']", '&& d.slot is string'],
   ['eaters readable by anyone signed in', "match /eaters/{id} {\n        allow read, delete: if isMember(hid);", "match /eaters/{id} {\n        allow read, delete: if signedIn();"],
   // Added by the review of B1.
+  ['household id founded twice', '&& existsAfter(foundedPath(hid)) && !exists(foundedPath(hid))\n', '\n'],
   ['household id not tied to its creator', '&& isHouseholdIdOf(hid, request.auth.uid)\n', '\n'],
   ['household id check without uid guard', "return uid.matches('^[A-Za-z0-9]{1,128}$') && hid.matches", 'return hid.matches'],
   ['join with an invite whose maker left', '&& exists(memberPath(hid, get(invitePath(d.invite)).data.createdBy));', ';'],

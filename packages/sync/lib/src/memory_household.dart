@@ -211,20 +211,24 @@ class _MemoryHousehold implements HouseholdService {
     if (h.members.isEmpty) {
       server._households.remove(hid);
     } else {
-      // The eater cards this person confirmed consent for go, and their id leaves the plan (household.dart).
-      final mine = {
-        for (final e in h.eaterConsentBy.entries)
-          if (e.value == uid) e.key,
-      };
-      for (final id in mine) {
-        h.eaters.remove(id);
-        h.eaterConsentBy.remove(id);
-      }
-      for (final entry in h.planEaters.entries) {
-        entry.value.removeWhere((e) => e == uid || mine.contains(e));
-      }
+      _dropTraces(h, uid);
     }
     server.userHousehold[uid] = null;
+  }
+
+  /// The eater cards [who] confirmed consent for go, and their id leaves the plan (household.dart `_dropTraces`).
+  static void _dropTraces(_Household h, String who) {
+    final theirs = {
+      for (final e in h.eaterConsentBy.entries)
+        if (e.value == who) e.key,
+    };
+    for (final id in theirs) {
+      h.eaters.remove(id);
+      h.eaterConsentBy.remove(id);
+    }
+    for (final entry in h.planEaters.entries) {
+      entry.value.removeWhere((e) => e == who || theirs.contains(e));
+    }
   }
 
   @override
@@ -234,6 +238,7 @@ class _MemoryHousehold implements HouseholdService {
     if (!_isOwner(h)) throw const HouseholdException(HouseholdErrorKind.refused);
     if (!h.members.containsKey(memberUid)) throw const HouseholdException(HouseholdErrorKind.notMember);
     server._invites.removeWhere((_, i) => i.householdId == hid && i.createdBy == memberUid);
+    _dropTraces(h, memberUid);
     h.members.remove(memberUid);
     h.removed.add(memberUid);
   }

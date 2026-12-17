@@ -550,6 +550,8 @@ class HouseholdClient implements HouseholdService {
         serverTimestamps: const ['createdAt'],
         precondition: const Precondition.exists(false),
       ),
+      // Founded once (rules, review round 1): never deleted, so this id can never be founded again.
+      FirestoreWrite.set('${_hh(hid)}/founded/once', const {}, precondition: const Precondition.exists(false)),
       FirestoreWrite.set(
         '${_hh(hid)}/members/$uid',
         {...me.fields(), 'role': 'owner'},
@@ -707,24 +709,32 @@ class HouseholdClient implements HouseholdService {
     } else {
       // This person's own open invites stop working anyway once they leave (rules); remove them too. The eater cards
       // they shared go (their confirmation of consent put them there), and their id leaves the shared plan.
-      final eaters = await client.listDocuments('${_hh(hid)}/eaters');
-      final mine = {
-        for (final d in eaters)
-          if (d.fields['consentBy'] == uid) d.id,
-      };
-      final plan = await client.listDocuments('${_hh(hid)}/plan');
-      await _commitAll([
-        for (final d in invites)
-          if (d.fields['createdBy'] == uid) FirestoreWrite.delete(d.path),
-        for (final d in eaters)
-          if (mine.contains(d.id)) FirestoreWrite.delete(d.path),
-        for (final d in plan)
-          if (_withoutEaters(d, {uid, ...mine}) case final eaters?)
-            FirestoreWrite.merge(d.path, {'eaters': eaters}, precondition: Precondition.updateTime(d.updateTime)),
-      ]);
+      await _dropTraces(hid, uid, invites);
       await client.commit(last);
     }
   });
+
+  /// Deletes what [who] leaves behind in [hid] while still a member's to delete: the open invites they made, the
+  /// eater cards they confirmed consent for (that confirmation was the only basis for sharing, and once out they can
+  /// no longer answer for it: F1), and their id and those cards' ids in the shared plan. Used by [leave] for oneself
+  /// and by [remove] for the removed person (review round 1: after removal the rules no longer let them do it).
+  Future<void> _dropTraces(String hid, String who, List<FirestoreDocument> invites) async {
+    final eaters = await client.listDocuments('${_hh(hid)}/eaters');
+    final theirs = {
+      for (final d in eaters)
+        if (d.fields['consentBy'] == who) d.id,
+    };
+    final plan = await client.listDocuments('${_hh(hid)}/plan');
+    await _commitAll([
+      for (final d in invites)
+        if (d.fields['createdBy'] == who) FirestoreWrite.delete(d.path),
+      for (final d in eaters)
+        if (theirs.contains(d.id)) FirestoreWrite.delete(d.path),
+      for (final d in plan)
+        if (_withoutEaters(d, {who, ...theirs}) case final eaters?)
+          FirestoreWrite.merge(d.path, {'eaters': eaters}, precondition: Precondition.updateTime(d.updateTime)),
+    ]);
+  }
 
   /// The plan entry's eater list without [gone], or null when none of them is in it.
   static List<Object?>? _withoutEaters(FirestoreDocument d, Set<String> gone) {
@@ -746,12 +756,10 @@ class HouseholdClient implements HouseholdService {
   Future<void> remove(String hid, String memberUid) => _guard(() async {
     if (memberUid == uid) return leave(hid);
     // The removed marker goes with the removal (rules, F1): it keeps the person out whatever invite they hold, so the
-    // invites others made stay open. The ones the removed person made are dead (their maker is out) and go too.
-    final invites = await _inviteDocs(hid);
-    await _commitAll([
-      for (final d in invites)
-        if (d.fields['createdBy'] == memberUid) FirestoreWrite.delete(d.path),
-    ]);
+    // invites others made stay open. The ones the removed person made are dead (their maker is out) and go too, as do
+    // the eater cards they confirmed and their id in the plan: once removed, the rules no longer let them delete those,
+    // not even when they delete their account (review round 1).
+    await _dropTraces(hid, memberUid, await _inviteDocs(hid));
     await client.commit([
       FirestoreWrite.set('${_hh(hid)}/removed/$memberUid', const {}, serverTimestamps: const ['removedAt']),
       FirestoreWrite.delete('${_hh(hid)}/members/$memberUid', precondition: const Precondition.exists(true)),

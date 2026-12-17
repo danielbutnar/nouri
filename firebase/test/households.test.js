@@ -53,9 +53,11 @@ const household = (uid, extra = {}) => ({
 });
 
 // With the creator's one-household index (F1): `user` 'create' (no user doc yet), 'merge' or null.
-function createHousehold(db, hid, uid, { home = household(uid), owner = member('owner'), user = 'create' } = {}) {
+function createHousehold(db, hid, uid, { home = household(uid), owner = member('owner'), user = 'create', founded = true } = {}) {
   const b = writeBatch(db);
   if (home) b.set(doc(db, `households/${hid}`), home);
+  // The founded/once marker (review round 1): a household id is founded once.
+  if (founded) b.set(doc(db, `households/${hid}/founded/once`), founded === true ? {} : founded);
   if (owner) b.set(doc(db, `households/${hid}/members/${uid}`), owner);
   if (user === 'create') b.set(doc(db, `users/${uid}`), { createdAt: Timestamp.now(), householdId: hid });
   if (user === 'merge') b.set(doc(db, `users/${uid}`), { householdId: hid }, { merge: true });
@@ -113,6 +115,31 @@ describe('create a household', () => {
       await assertFails(getDocs(collection(as(env, uid), `households/${AH}/eaters`)));
       await assertFails(getDocs(collection(as(env, uid), `households/${AH}/members`)));
     }
+  });
+  test('a creator who deleted the household while others stayed cannot found it again (review round 1)', async () => {
+    const AH = 'alice_Zq8Wn3Kd5Tj2Hs6F';
+    await assertSucceeds(leaveBatch(as(env, 'alice'), 'h1', 'alice'));
+    await assertSucceeds(createHousehold(as(env, 'alice'), AH, 'alice', { user: 'merge' }));
+    await put(env, `households/${AH}/members/bob`, { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
+    await put(env, `households/${AH}/eaters/kid1`, { ...eaterCard('bob'), consentAt: Timestamp.now() });
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), `households/${AH}`)));
+    await assertSucceeds(leaveBatch(as(env, 'alice'), AH, 'alice'));
+    await assertFails(getDoc(doc(as(env, 'alice'), `households/${AH}/eaters/kid1`)));
+    // The marker cannot be removed, and the id cannot be founded again with or without it.
+    await assertFails(deleteDoc(doc(as(env, 'alice'), `households/${AH}/founded/once`)));
+    await assertFails(createHousehold(as(env, 'alice'), AH, 'alice', { user: 'merge' }));
+    await assertFails(createHousehold(as(env, 'alice'), AH, 'alice', { user: 'merge', founded: false }));
+    await assertFails(getDoc(doc(as(env, 'alice'), `households/${AH}/eaters/kid1`)));
+  });
+  test('the founded marker comes only with a new household, empty, and is never changed', async () => {
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { founded: false }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { founded: { by: 'carol' } }));
+    await assertFails(setDoc(doc(as(env, 'carol'), `households/${H3}/founded/once`), {}));
+    await assertSucceeds(createHousehold(as(env, 'carol'), H3, 'carol'));
+    await assertSucceeds(getDoc(doc(as(env, 'carol'), `households/${H3}/founded/once`)));
+    await assertFails(getDoc(doc(as(env, 'dave'), `households/${H3}/founded/once`)));
+    await assertFails(setDoc(doc(as(env, 'carol'), `households/${H3}/founded/once`), {}));
+    await assertFails(deleteDoc(doc(as(env, 'carol'), `households/${H3}/founded/once`)));
   });
   test('cannot write an owner doc into an existing household', async () => {
     await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), member('owner')));

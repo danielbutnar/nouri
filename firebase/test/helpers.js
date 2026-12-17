@@ -142,7 +142,10 @@ export async function seed(env) {
 // `user`: 'create' (no user doc yet), 'merge' (the doc exists) or null (member doc alone).
 export function joinBatch(db, hid, uid, memberData, { user = 'create', household = null } = {}) {
   const b = writeBatch(db);
-  if (household) b.set(doc(db, `households/${hid}`), household);
+  if (household) {
+    b.set(doc(db, `households/${hid}`), household);
+    b.set(doc(db, `households/${hid}/founded/once`), {});
+  }
   b.set(doc(db, `households/${hid}/members/${uid}`), memberData);
   if (user === 'create') b.set(doc(db, `users/${uid}`), { createdAt: Timestamp.now(), householdId: hid });
   if (user === 'merge') b.set(doc(db, `users/${uid}`), { householdId: hid }, { merge: true });

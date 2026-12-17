@@ -67,6 +67,10 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(uid);
     }
 
+    function foundedPath(hid) {
+      return /databases/$(database)/documents/households/$(hid)/founded/once;
+    }
+
     function removedPath(hid, uid) {
       return /databases/$(database)/documents/households/$(hid)/removed/$(uid);
     }
@@ -202,6 +206,10 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && isText(incoming().name, 1, 60)
         && incoming().hidePrices is bool
+        // Founded once (review round 1): the founded/once marker is written in this batch and never
+        // deleted, so a creator who deleted the household doc while others stayed, then left, cannot found
+        // it again as owner and read what the others shared after they left.
+        && existsAfter(foundedPath(hid)) && !exists(foundedPath(hid))
         && existsAfter(memberPath(hid, request.auth.uid));
 
       // Any adult member may switch "hide prices on the shared list" (0014 decision 8); renaming is
@@ -280,6 +288,19 @@ service cloud.firestore {
             // left or was removed cannot use, or hand out, an invite they made earlier to get back in.
             && exists(memberPath(hid, get(invitePath(d.invite)).data.createdBy));
         }
+      }
+
+      // The household id has been founded (review round 1): an empty marker, written only in the batch
+      // that creates the household and never updated or deleted, not even by the last one out. It holds
+      // nothing but its own existence, so a household id can be used once.
+      match /founded/{once} {
+        allow read: if isMember(hid);
+        allow create: if once == 'once'
+          && signedIn()
+          && isHouseholdIdOf(hid, request.auth.uid)
+          && !exists(householdPath(hid))
+          && existsAfter(householdPath(hid))
+          && incoming().keys().size() == 0;
       }
 
       // People the owner removed (F1): `{removedAt}` and nothing else (no reason, no name: research H6;

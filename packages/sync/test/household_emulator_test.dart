@@ -537,6 +537,31 @@ void main() {
     expect(await a.household.members(hid), hasLength(1));
   });
 
+  test('removed by the owner: the eater cards the person confirmed and their plan ids go (review round 1)', () async {
+    if (!await fresh()) return;
+    final (a, b, hid) = await twoPeople();
+    await a.household.shareEater(hid, const EaterCardData(id: 'ion', nickname: 'Ion', ageBand: '10-15'));
+    await b.household.shareEater(
+      hid,
+      const EaterCardData(id: 'mia', nickname: 'Mia', ageBand: '5-9', allergies: ['peanuts'], fasting: true),
+    );
+    await a.client.commit([
+      FirestoreWrite.set('households/$hid/plan/p1', {
+        'date': '2026-12-20',
+        'slot': 'dinner',
+        'dishId': 'ciorba',
+        'eaters': [a.uid, b.uid, 'mia', 'ion'],
+        'servings': 4,
+      }),
+    ]);
+    await a.household.remove(hid, b.uid);
+    await FirestoreSyncAccount(b.client, uid: b.uid, device: 'b').deleteEverything();
+    final cards = await serverList('households/$hid/eaters');
+    expect([for (final d in cards) d.id], ['ion']);
+    expect(cards.where((d) => d.fields['consentBy'] == b.uid), isEmpty);
+    expect((await server('households/$hid/plan/p1'))!.fields['eaters'], [a.uid, 'ion']);
+  });
+
   test('account deletion: a failing push unsubscribe stops it before anything is deleted', () async {
     if (!await fresh()) return;
     final (_, b, hid) = await twoPeople();

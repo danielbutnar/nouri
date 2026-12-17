@@ -126,6 +126,7 @@ void main() {
         {'name': 'Home', 'createdBy': uid, 'hidePrices': false},
         serverTimestamps: const ['createdAt'],
       ),
+      FirestoreWrite.set('households/$hid/founded/once', const {}),
       FirestoreWrite.set(
         'households/$hid/members/$uid',
         {'name': 'Ana', 'initials': 'A', 'role': 'owner', 'labels': <Object?>[]},
