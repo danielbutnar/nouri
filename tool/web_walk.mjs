@@ -193,7 +193,13 @@ const walk = [
   ['plan-length', (w) => w.tap('7 days · Change'), ['14 days', 'Apply to plan'], { back: true }],
   ['plan-length-14', (w) => w.tap('14 days', { exact: true }), ['Apply to plan'], { back: true }],
   ['plan-14', (w) => w.tap('Apply to plan'), ['14 days · Change', 'Tue 29 Dec, draft']],
-  ['swap', (w) => w.tap(demo ? 'Swap' : 'Pick a dinner', { exact: true }), demo ? ['Pui cu orez'] : ['Swap dinner, Wed 16 Dec', 'Three ideas that fit your week'], { back: true }],
+  // The family build's What-to-plan card sits above the day until a choice
+  // is kept, so the day's card is scrolled to the middle of the screen first
+  // (the "Plan set" toast covers the bottom).
+  ['swap', async (w) => {
+    if (!demo) await w.scroll(300);
+    await w.tap(demo ? 'Swap' : 'Pick a dinner', { exact: true });
+  }, demo ? ['Pui cu orez'] : ['Swap dinner, Wed 16 Dec', 'Three ideas that fit your week'], { back: true }],
   ['plan-swapped', (w) => (demo ? w.tap('Pui cu orez') : w.pickIdea()), (w) => [`DINNER · 19:00 ${w.dish}`]],
   ['recipe', (w) => w.tap(`DINNER · 19:00 ${w.dish}`), (w) => [
     demo ? 'EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez' : `RECIPE · FROM YOUR PLAN ${w.dish}`,
@@ -427,15 +433,77 @@ const walk = [
     await w.tap('Shop', { exact: true });
   }, ['Prices from Walk test pack, collected 14 Dec, at Kaufland'], { demo: false }],
 
-  // Which meals (0013 Q2), family build only: "Add breakfasts" and "Main
-  // meal at lunch" on the Plan length sheet. The plan's note and Today then
-  // follow the lunch slot: never "evenings", "tonight" or an open dinner.
+  // What to plan (0013 Q2; Daniel on the live build, 2026-12-17: "It shows
+  // only dinner"), family build only: the What-to-plan card on Plan switches
+  // "Add lunch" and "Add breakfasts" on; Plan, Today and Shop then show the
+  // lunches and breakfasts (Shop lists more), and switching them off again
+  // takes them away.
+  ['shop-before-meals', async (w) => {
+    await w.tap('Shop', { exact: true });
+    const counts = (await labels(w.page)).join('\n').match(/(\d+) of (\d+) in the basket/);
+    if (!counts) throw new Error('No "of … in the basket" count on Shop');
+    w.shopItems = Number(counts[2]);
+  }, ['in the basket'], { demo: false }],
+  ['plan-what-to-plan', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.scroll(-3000);
+  }, ['WHAT TO PLAN', 'Main meal: Dinner', 'Add lunch', 'Add breakfasts', 'Plan whole days'], {
+    demo: false, absent: ['BREAKFAST · 08:00', 'LUNCH · 13:00'],
+  }],
+  ['plan-lunch-breakfasts-on', async (w) => {
+    await w.tap('Add lunch', { exact: true });
+    await w.tap('Add breakfasts', { exact: true });
+    await w.scroll(-3000);
+  }, [
+    // Lunch and breakfasts on top of dinner are whole days (0013 Q2).
+    'Nouri plans whole days: breakfast, lunch and dinner.', 'A lunch is planned each day too, as you asked.',
+    'A breakfast is planned each day, as you asked.',
+  ], { demo: false }],
+  ['plan-lunch-breakfasts-meals', (w) => w.scrollToText('BREAKFAST · 08:00', 300), ['LUNCH · 13:00', 'BREAKFAST · 08:00'], {
+    demo: false,
+  }],
+  ['today-lunch-breakfasts', async (w) => {
+    await w.tap('Today', { exact: true });
+    await w.scrollToText("Also on today's plan", 300);
+  }, ["Also on today's plan", 'LUNCH · 13:00', 'BREAKFAST · 08:00'], { demo: false }],
+  ['shop-lunch-breakfasts', async (w) => {
+    await w.tap('Shop', { exact: true });
+    const counts = (await labels(w.page)).join('\n').match(/(\d+) of (\d+) in the basket/);
+    if (!counts || Number(counts[2]) <= w.shopItems) {
+      throw new Error(`Shop did not grow with lunches and breakfasts: ${w.shopItems} → ${counts?.[2]}`);
+    }
+  }, ['in the basket'], { demo: false }],
+  ['plan-meals-off', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.scroll(-3000);
+    // The card folds to one line once a choice is kept (when Plan is built
+    // afresh; the tab may keep it open).
+    if ((await buttons(w.page)).includes('Change')) await w.tap('Change', { exact: true });
+    await w.tap('Add lunch', { exact: true });
+    await w.tap('Add breakfasts', { exact: true });
+    await w.scroll(-3000);
+  }, ['Nouri plans the main meal (dinner); breakfasts and snacks stay yours'], {
+    demo: false, absent: ['A lunch is planned each day too', 'A breakfast is planned each day', 'BREAKFAST · 08:00', 'LUNCH · 13:00'],
+  }],
+  ['today-meals-off', (w) => w.tap('Today', { exact: true }), ['Today'], { demo: false, absent: ["Also on today's plan"] }],
+  ['shop-meals-off', async (w) => {
+    await w.tap('Shop', { exact: true });
+    const counts = (await labels(w.page)).join('\n').match(/(\d+) of (\d+) in the basket/);
+    if (!counts || Number(counts[2]) !== w.shopItems) {
+      throw new Error(`Shop did not go back without lunches and breakfasts: ${w.shopItems} → ${counts?.[2]}`);
+    }
+  }, ['in the basket'], { demo: false }],
+
+  // Plan settings (the length sheet) holds the same choices, applied with
+  // the sheet: "Add breakfasts" and the main meal at lunch. The plan's note
+  // and Today then follow the lunch slot: never "evenings", "tonight" or an
+  // open dinner.
   ['plan-meals-sheet', async (w) => {
     await w.tap('Plan', { exact: true });
     await w.tap('7 days · Change');
     await w.tap('Add breakfasts');
-    await w.tap('Main meal at lunch');
-  }, ['Apply to plan', 'a breakfast each day'], { back: true, demo: false }],
+    await w.tap('Lunch', { exact: true });
+  }, ['Plan settings', 'Apply to plan', 'a breakfast each day', 'Add dinner'], { back: true, demo: false }],
   ['plan-lunch-breakfasts', (w) => w.tap('Apply to plan'), [
     'Three cooking days a week, the main meal at lunch', 'A breakfast is planned each day', 'BREAKFAST',
   ], { demo: false, absent: ['cooking evenings', 'free evening'] }],
@@ -517,7 +585,10 @@ const walk = [
     await w.tap(`LUNCH · 13:00 ${w.raised}`);
     await w.scrollToText(w.raisedText, 300);
   }, (w) => [`RECIPE · FROM YOUR PLAN ${w.raised}`, w.raisedText, '2 servings'], { back: true, demo: false }],
-  ['plan-after-raised', (w) => w.tap('Back', { exact: true }), ['Your plan'], { demo: false }],
+  ['plan-after-raised', async (w) => {
+    await w.tap('Back', { exact: true });
+    await w.scroll(-3000);
+  }, ['Your plan'], { demo: false }],
 
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
@@ -666,7 +737,12 @@ function walker(page) {
     async pickBelowBand() {
       const days = (await buttons(page)).filter((b) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+, (fixed|draft)$/.test(b));
       if (days.length) await w.tap(days[0], { exact: true, wait: 600 });
-      const names = await buttons(page);
+      // The day's lunch may sit below the What-to-plan card and a breakfast.
+      let names = await buttons(page);
+      for (let i = 0; i < 6 && !names.includes('Swap lunch') && !names.some((b) => b.startsWith('Pick a lunch')); i++) {
+        await w.scroll(250);
+        names = await buttons(page);
+      }
       const open = names.includes('Swap lunch') ? 'Swap lunch' : names.find((b) => b.startsWith('Pick a lunch'));
       if (!open) throw new Error('Today has no lunch to swap');
       await w.tap(open, { exact: open === 'Swap lunch' });
