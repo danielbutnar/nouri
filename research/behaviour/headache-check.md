@@ -1,5 +1,7 @@
 # Headache levels checked against ICHD-3 8.3.1 (and NICE CKS, unopened)
 
+> **NICE CG150 check 2026-12-17 (standing in for NICE CKS, which refuses automated fetches): failed with fixes G1–G3** (sudden headache peaking within 5 minutes; change in personality; a new or changed headache under 50). CKS itself stays unopened. See "NICE CG150 (standing in for NICE CKS)".
+
 > **Independent fact-check 2026-12-17: failed with fixes, NICE CKS unopened.** Every ICHD-3, NHS and SNNOOP10 quote below was re-opened and matches. Three verdicts marked "consistent" were really looser and are corrected (L9 thunderclap wording, L10 the 7-day count resets at each step, L11 pain relievers "most days" against ICHD-3 8.2's 10 days a month); L3's bright-light level is raised to 3. See "Fact-check log" at the end.
 
 Scope: phase 8 release gate (c) (docs/phases/phase-8-habits-design.md "Release"): the headache levels in `packages/engine/lib/src/cut_down/headache.dart` (0–3; SNNOOP10 red flags; pregnancy and after birth; MAO inhibitor; lithium; age 50+; day-7 follow-up) and the 0003 part 2.4 rows, checked against ICHD-3 8.3.1 (caffeine-withdrawal headache) and NICE CKS "Headache – assessment". Checked 2026-12-17. This file does not change code or 0003; it says what must change before the gate can be dated in 0003.
@@ -117,6 +119,88 @@ bool inWithdrawalWindow({
 
 ---
 
+## NICE CG150 (standing in for NICE CKS), checked 2026-12-17
+
+**What was opened.** NICE CG150 "Headaches in over 12s: diagnosis and management", chapter "Recommendations": https://www.nice.org.uk/guidance/cg150/chapter/Recommendations (HTTP 200, full chapter read, including "Terms used in this guideline"; "Published: 19 September 2012", "Last updated: 03 June 2025"). Daniel approved www.nice.org.uk so CG150 can stand in for NICE CKS, which refuses automated fetches (HTTP 403). **NICE CKS itself stays unopened**; nothing below is quoted from CKS. headache.dart and `cut_down_copy.dart` were read as they are now (after the L1–L11 fixes were built).
+
+**How CG150 frames urgency.** CG150 is written for clinicians: its red-flag list (1.1.1) says "evaluate … and consider the need for further investigations and/or referral"; it sets no 999 / same-day / routine tiers. So Nouri's level 1 ("talk to your GP") already meets CG150 for any feature on its lists; levels 2 and 3 are stricter. A verdict is "Nouri looser" only when a CG150 feature can end at level 0 (the withdrawal line) or is not asked.
+
+### Red flags and referral features (exact)
+
+| Rec. | CG150 exact text | headache.dart flag, question (EN, `cut_down_copy.dart`), level | Verdict |
+|---|---|---|---|
+| 1.1.1 stem | "Evaluate people who present with headache and any of the following features, and consider the need for further investigations and/or referral:" | Full red-flag list after hard, very bad, "a bit" + yes to screening, and any headache outside the withdrawal window | — |
+| 1.1.1 | "worsening headache with fever" | `fever` "Do you have a fever, or feel hot and shivery?" (2); `feverStiffNeckOrRash` "very high temperature …" (3); `worseDayByDay` (2) | **Nouri stricter** (fever alone, level 2) |
+| 1.1.1 | "sudden‑onset headache reaching maximum intensity within 5 minutes" | `thunderclap` "Did it start suddenly and is it extremely painful?" (3) | **Nouri looser.** CG150 needs no severity: a sudden headache that peaks within 5 minutes but is not "extremely painful" gets "no", and can end at level 0. Fix below (G1) |
+| 1.1.1 | "new‑onset neurological deficit" | `neurologicalSigns` "Any new weakness, numbness, trouble speaking, walking or keeping your balance, or double or lost vision?" (3) | Consistent (level 3 stricter) |
+| 1.1.1 | "new‑onset cognitive dysfunction" | `confusionOrFainting` "Any confusion, trouble remembering things, drowsiness, fainting or a seizure?" (3) | Consistent (stricter) |
+| 1.1.1 | "change in personality" | Not asked | **Nouri looser** (not covered by any question). Fix below (G2) |
+| 1.1.1 | "impaired level of consciousness" | `confusionOrFainting` (drowsiness, fainting) (3) | Consistent (stricter) |
+| 1.1.1 | "recent (typically within the past 3 months) head trauma" | `headInjury` "Did it start after a head injury?" (3), no time limit | **Nouri stricter** |
+| 1.1.1 | "headache triggered by cough, valsalva (trying to breathe out with nose and mouth blocked) or sneeze" | `coughStrainOrPosture` "Does coughing, sneezing, straining or exercise bring it on, or is it worse lying down or standing?" (2) | Consistent ("straining" is the Valsalva manoeuvre in plain words; stricter level) |
+| 1.1.1 | "headache triggered by exercise" | same question (2) | Consistent (stricter) |
+| 1.1.1 | "orthostatic headache (headache that changes with posture)" | same question, "worse lying down or standing" (2) | Consistent. CG150 says "changes with posture", which includes better lying down; "worse … standing" is the same thing asked from the other side |
+| 1.1.1 | "symptoms suggestive of giant cell arteritis" (Terms: "symptoms of headache, visual disturbances and jaw claudication") | `jawOrScalp` "Does your jaw hurt when you eat, or is your scalp sore or tender?" (2); `painfulRedEye` "… or is anything new wrong with your eyes or sight?" (2) | Consistent (asked at every age; stricter) |
+| 1.1.1 | "symptoms and signs of acute narrow angle glaucoma" (Terms: "headache with a painful red eye and misty vision or haloes, and in some cases nausea") | `painfulRedEye` "Is one eye red and painful, or is anything new wrong with your eyes or sight?" (2) | Consistent (stricter) |
+| 1.1.1 | "a substantial change in the characteristics of their headache." | `newKind` "Is this a new kind of headache for you?": level 2 at 50+ (or unknown age); **under 50 a yes changes nothing** (level 0 inside the window) | **Nouri looser** under 50, and the question does not catch a usual headache that has changed. Fix below (G3) |
+| 1.3.2 | "Consider further investigations and/or referral if a person diagnosed with a headache disorder develops any of the features listed in recommendation 1.1.1." | Same list; Nouri never asks about or relies on a prior diagnosis | Consistent (people with migraine get the same questions) |
+| 1.1.2 stem | "Consider further investigations and/or referral for people who present with new‑onset headache and any of the following:" | — | — |
+| 1.1.2 | "compromised immunity, caused, for example, by HIV or immunosuppressive drugs" | `cancerOrWeakImmunity` "Have you had cancer or a weakened immune system?" (2), any headache | **Nouri stricter** (not only new-onset) |
+| 1.1.2 | "age under 20 years and a history of malignancy" | same question (2), any age | **Nouri stricter** |
+| 1.1.2 | "a history of malignancy known to metastasise to the brain" | same question (2), any cancer | **Nouri stricter** |
+| 1.1.2 | "vomiting without other obvious cause." | `vomiting` "Are you being sick (vomiting)?" (2) | **Nouri stricter** (any vomiting) |
+| 1.2.4 | "Consider further investigations and/or referral for people who present with or without migraine headache and with any of the following atypical aura symptoms …: motor weakness or double vision or visual symptoms affecting only 1 eye or poor balance or decreased level of consciousness." | `neurologicalSigns` (weakness, balance, double vision) (3); `painfulRedEye` "anything new wrong with your eyes or sight" (2) covers one eye; `confusionOrFainting` (3) | Consistent (stricter) |
+
+### Medication overuse (exact)
+
+| Rec. | CG150 exact text | Nouri | Verdict |
+|---|---|---|---|
+| 1.2.7 | "Be alert to the possibility of medication overuse headache in people whose headache developed or worsened while they were taking the following drugs for 3 months or more: triptans, opioids, ergots or combination analgesic medications on 10 days per month or more or paracetamol, aspirin or an NSAID, either alone or in any combination, on 15 days per month or more." | `painRelieversQuestion` "Have you needed a pain reliever on 10 or more days in the last month?" → `painRelievers10Days`, level 1 (`headacheAskGpText`) | **Nouri stricter**: the lower (10-day) threshold for every pain reliever and no 3-month wait. Matches L11 (ICHD-3 8.2), which CG150 confirms |
+| 1.3.6 | "Explain the risk of medication overuse headache to people who are using acute treatments for their headache disorder." | Level 1 sends to the GP; Nouri names no pain reliever (0003 part 3) | Not covered (clinician task); no change |
+| 1.3.42–1.3.43 | "Explain to people with medication overuse headache that it is treated by withdrawing overused medication." / "Advise people to stop taking all overused acute headache medications for at least 1 month and to stop abruptly rather than gradually." | Nouri gives no medicine advice; level 1 sends to the GP | Not covered, on purpose (0003 part 3: Nouri never advises on medicines). No change |
+| 1.3.44 | "Advise people that headache symptoms are likely to get worse in the short term before they improve and that there may be associated withdrawal symptoms, and provide them with close follow‑up and support according to their needs." | About stopping pain relievers, not caffeine | Not covered; no change |
+
+### Pregnancy and menstruation (exact)
+
+CG150 has **no pregnancy red flag**: pregnancy appears only in treatment recommendations.
+
+| Rec. | CG150 exact text | Nouri | Verdict |
+|---|---|---|---|
+| 1.3.32 | "Offer paracetamol for the acute treatment of migraine during pregnancy. Consider the use of a triptan or an NSAID after discussing the need for treatment and the risks associated with the use of each medication during pregnancy." | Any headache in pregnancy or 6 weeks after birth is level 2 (same day; `pregnancyHeadacheText`), `pregnancyFever` level 3; relief: `pregnancyReliefText` "Ask your midwife, pharmacist or doctor." (no medicine named) | **Nouri stricter**; consistent with 1.3.32, since the person is sent to someone who can offer the treatment it names |
+| 1.3.33 | "Seek specialist advice if prophylactic treatment for migraine is needed during pregnancy." | Not applicable (Nouri suggests no treatment) | Not covered; no change |
+| 1.3.41 | "Seek specialist advice if treatment for cluster headache is needed during pregnancy." | Not applicable | Not covered; no change |
+| 1.2.5 | "Suspect menstrual‑related migraine if migraine occurs predominantly between 2 days before and 3 days after the start of menstruation in at least 2 out of 3 consecutive menstrual cycles." | Not asked; Nouri diagnoses no headache type | Not covered; no change. A period-related migraine on day 1–2 after a step can get the withdrawal line, but only after the red flags and only as "common", which CG150 does not forbid |
+| 1.1.4 | "If a headache diary is used, ask the person to record … all prescribed and over the counter medications taken to relieve headaches … relationship of headaches to menstruation." | The check-in history is a partial diary; no menstruation field | Not covered; no change |
+
+### Nouri looser against CG150: the exact changes
+
+Each needs a test in `packages/engine/test/cut_down/headache_test.dart` (or the app copy test), Romanian copy marked for native review, the matching docs/safety/red-flags.md row where a typed-words rule exists, and a dated 0003 part 2.4 note (tightening only).
+
+**G1 (1.1.1 "sudden‑onset headache reaching maximum intensity within 5 minutes").** `app/lib/features/cut_down/cut_down_copy.dart`, `redFlagQuestion[RedFlag.thunderclap]`, level 3 unchanged. EN: **"Did it start suddenly, and either reach its worst within about 5 minutes or is it extremely painful?"** RO (native review pending): "A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie este extrem de dureroasă?". This keeps NHS's two conditions (L9) and adds CG150's, joined by "or", so neither source's case is missed. Update the `thunderclap` doc comment in headache.dart.
+
+**G2 (1.1.1 "change in personality").** `cut_down_copy.dart`, `redFlagQuestion[RedFlag.confusionOrFainting]`, level 3 (stricter than CG150's "consider referral"; adding it to an existing question avoids a new flag). EN: **"Any confusion, trouble remembering things, a change in personality or behaviour, drowsiness, fainting or a seizure?"** RO: "Aveți confuzie, greutăți în a vă aminti lucruri, o schimbare de personalitate sau de comportament, somnolență, leșin sau o criză?". Update the `confusionOrFainting` doc comment (CG150 1.1.1).
+
+**G3 (1.1.1 "a substantial change in the characteristics of their headache").** Two parts:
+- Question, `cut_down_copy.dart` `redFlagQuestion[RedFlag.newKind]`. EN: **"Is this a new kind of headache for you, or very different from your usual headaches?"** RO: "Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?".
+- Level, `packages/engine/lib/src/cut_down/headache.dart`: a yes under 50 becomes **level 1** (50+ and unknown age stay level 2). In `headacheLevel`, before `if (painRelievers10Days) return 1;` add `if (has(RedFlag.newKind)) return 1;`; in `_trigger`, at level 1 after `'outside-withdrawal-window'`: `if (has(RedFlag.newKind)) return 'new-kind';` (passing `has` is already done); `headacheFinding` maps `'new-kind'` to `CutDownSafetyMessages.headacheNotUsualPattern` ("This headache doesn't follow the usual pattern after a caffeine step, so it is worth a talk with your GP."), whose text fits. Update the `newKind` doc comment ("level 2 at 50 or over, level 1 under 50: CG150 1.1.1") and the level-1 list in `headacheLevel`'s doc. This also closes the "Unverified" SNNOOP10 question on `newKind` under 50: CG150 puts it on the list at every age.
+
+### What CKS is known to add (not verified; CKS unopened)
+
+From general knowledge of NICE CKS "Headache – assessment", **not opened or quoted here**, CKS's red-flag list is broader than CG150's in a few places. Each is checked against Nouri only as a pointer, not as a gate finding:
+- Pregnancy or the postpartum period (pre-eclampsia, venous sinus thrombosis): Nouri level 2 for any headache, level 3 with fever: covered, stricter than CG150.
+- New headache over 50 (giant cell arteritis): `newKind` level 2 at 50+, `jawOrScalp` at every age: covered.
+- Signs of raised intracranial pressure (headache worse on waking or that wakes from sleep, with vomiting): vomiting covered (level 2), posture covered; **waking from sleep not asked** (NHS names it for children only).
+- Possible carbon monoxide exposure (others in the home with headache, better away from home): **not asked**.
+- Fever with meningism, rash, papilloedema, cancer, immunosuppression: covered or not self-reportable (papilloedema), as above.
+
+The two gaps are optional tightenings until CKS is opened: a level-2 question "Does this headache wake you from sleep, or is it worst when you wake up?" and a level-2 question "Does anyone you live with have headaches too, or is it better when you are away from home?". They are not required for gate (c) on the CG150 stand-in.
+
+### Gate (c) verdict on CG150
+
+**Failed with fixes (CG150 standing in for CKS; CKS unopened).** Three Nouri-looser items: G1 (sudden headache peaking within 5 minutes), G2 (change in personality), G3 (a changed or new headache under 50 ends at level 0). Everything else on CG150's lists is consistent or stricter in Nouri, and medication overuse (1.2.7) and pregnancy (1.3.32) are stricter. Once G1–G3 are built and tested, gate (c) can be dated in 0003 as "ICHD-3 8.3.1 and NICE CG150 (standing in for NICE CKS, which refuses automated fetches) checked 2026-12-17; NICE CKS itself unopened".
+
+---
+
 ## Unverified
 
 - **NICE CKS "Headache – assessment" and its red-flag pages were not opened** (one fetch, host not reachable from this session; not worked around). Its red flags, and whether it sets levels differently (e.g. same-day versus emergency referral for fever or vomiting), are unknown. Gate (c) needs it opened, or 0003 must say plainly that the check is ICHD-3 only.
@@ -157,6 +241,7 @@ Opened 2026-12-17 unless stated.
 - [I2] ICHD-3, 8.3 Headache attributed to substance withdrawal. https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-3-headache-attributed-to-substance-withdrawal/ . Full page.
 - [I3] ICHD-3, 8.2 Medication-overuse headache. https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-2-medication-overuse-headache-moh/ . Full page.
 - [I4] ICHD-3, 4.4 Primary thunderclap headache. https://ichd-3.org/other-primary-headache-disorders/4-4-primary-thunderclap-headache/ . Full page.
+- [G1] NICE. Headaches in over 12s: diagnosis and management (CG150), chapter "Recommendations". https://www.nice.org.uk/guidance/cg150/chapter/Recommendations . Full chapter; published 19 September 2012, last updated 03 June 2025. Opened 2026-12-17 (stands in for [K1]).
 - [K1] NICE CKS. Headache – assessment. https://cks.nice.org.uk/topics/headache-assessment/ . **Not opened** (host not reachable; one attempt).
 - [N1] NHS. Headaches. https://www.nhs.uk/symptoms/headaches/ (redirected from /conditions/headaches/). Full page; "Page last reviewed: 17 April 2024".
 - [108] Do TP, Remmers A, Schytz HW, et al. Red and orange flags for secondary headaches in clinical practice: SNNOOP10 list. Neurology. 2019;92(3):134-144. PMID 30587518. PMC6340385. DOI 10.1212/WNL.0000000000006697. Abstract (PubMed); PMC full text not available. (= habits [108])
