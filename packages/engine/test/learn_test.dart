@@ -178,6 +178,23 @@ void main() {
           expect(t.links.map((l) => l.url).toSet().length, t.links.length);
         });
 
+        test('states its certainty with the fixed phrase for its grade (research/learn/02 P3)', () {
+          final (en, ro) = switch (t.grade) {
+            Grade.a => (['strong evidence from many trials'], ['dovezi solide din multe studii']),
+            Grade.b => (
+              [
+                'good evidence, from fewer or smaller trials',
+                'good, consistent evidence from long studies and guidelines',
+              ],
+              ['dovezi bune, din mai puține studii', 'dovezi bune și constante, din studii lungi și ghiduri'],
+            ),
+            Grade.c => (['early or indirect evidence'], ['dovezi timpurii sau indirecte']),
+          };
+          expect(en.any(t.summary.en.toLowerCase().contains), isTrue, reason: 'en');
+          expect(ro.any(t.summary.ro.toLowerCase().contains), isTrue, reason: 'ro');
+          expect(ro.any(t.summary.roFormal!.toLowerCase().contains), isTrue, reason: 'roFormal');
+        });
+
         test('has safety notes', () => expect(t.safetyNotes, isNotEmpty));
 
         test('its audience is valid and reachable from existing profile fields', () {
@@ -468,6 +485,43 @@ void main() {
       );
       expect(shelf(man).forYou, isNot(contains(topic('alcohol'))));
       expect(shelf(man).forYou, isNot(contains(topic('caffeine'))));
+    });
+
+    test('drinking-less is hidden wherever Nouri advises no alcohol at all (0003 part 5)', () {
+      final less = topic('alcohol-less');
+      Profile drinker({DateTime? birthDate, Pregnancy? pregnancy, Set<Condition> more = const {}}) =>
+          person(birthDate: birthDate, pregnancy: pregnancy, conditions: {Condition.alcohol, ...more});
+      const on = {Condition.alcohol};
+      expect(shelf(drinker(), active: on).forYou, contains(less));
+      for (final p in [
+        drinker(birthDate: DateTime.utc(2009, 6, 1)),
+        drinker(pregnancy: Pregnancy.pregnant),
+        drinker(pregnancy: Pregnancy.breastfeeding),
+        drinker(pregnancy: Pregnancy.tryingToConceive),
+        drinker(more: {Condition.liverDisease}),
+        Profile(
+          sex: Sex.female,
+          eatingScreen: screen(),
+          consent: const Consent(conditionsAndMedicines: true),
+          conditions: {Condition.alcohol},
+        ),
+      ]) {
+        expect(shelf(p, active: on).shows(less), isFalse);
+      }
+      // The general alcohol topic, which says "no alcohol", still reaches a pregnant adult.
+      expect(shelf(drinker(pregnancy: Pregnancy.pregnant), active: on).forYou, contains(topic('alcohol')));
+    });
+
+    test('sugar and fast food carry no body-weight framing', () {
+      for (final id in ['sugar', 'fast-food', 'fibre']) {
+        final t = topic(id);
+        for (final s in [t.keyMessage.en, t.summary.en]) {
+          expect(s.toLowerCase(), isNot(contains('weight')), reason: id);
+        }
+        for (final s in [t.keyMessage.ro, t.summary.ro, t.summary.roFormal!]) {
+          expect(s.toLowerCase(), isNot(contains(RegExp('greutat|îngrăș|slăb'))), reason: id);
+        }
+      }
     });
 
     test('insomnia replaces sleep in "for you"; sleep stays in the library', () {

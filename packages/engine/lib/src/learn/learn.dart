@@ -23,6 +23,7 @@
 //   lock applies, and no safety pause or 0003 part 4.4 check-in is open.
 // - During a pause or check-in, food-restriction-adjacent topics and the
 //   weight topic are hidden; an eating answer hides the restriction topics.
+import '../conditions/adaptation.dart' show zeroAlcoholFor;
 import '../conditions/evidence.dart';
 import '../profile/gates.dart';
 import '../profile/profile.dart';
@@ -249,6 +250,7 @@ class LearnTopic {
     this.hiddenWhilePaused = false,
     this.quietUnderEatingAnswers = false,
     this.yieldsTo,
+    this.hiddenUnderZeroAlcohol = false,
   });
 
   final String id;
@@ -299,6 +301,12 @@ class LearnTopic {
   /// Not picked "for you" while an eating answer locks numbers; still in the
   /// library (fasting).
   final bool quietUnderEatingAnswers;
+
+  /// Says that drinking less is a valid goal (alcohol-less): hidden whenever
+  /// Nouri advises no alcohol at all ([zeroAlcoholFor]: pregnancy,
+  /// breastfeeding, under 18, liver disease; 0003 part 5), when trying to
+  /// conceive, and when the age is unknown.
+  final bool hiddenUnderZeroAlcohol;
 
   /// A more specific topic that replaces this one in "for you" when it is
   /// shown (sleep yields to insomnia).
@@ -406,6 +414,12 @@ bool _visible(LearnTopic topic, LearnContext context) {
   // An eating answer (0003 part 4.1) hides "eat less of" topics entirely:
   // they talk about cutting down, and some mention body weight.
   if (topic.restrictionAdjacent && context.gates.numbersLocks.contains(NumbersLock.eatingAnswers)) return false;
+  if (topic.hiddenUnderZeroAlcohol &&
+      (zeroAlcoholFor(context.profile, context.gates) != null ||
+          context.gates.ageGroup == null ||
+          (context.profile.asksPregnancy && context.profile.pregnancy == Pregnancy.tryingToConceive))) {
+    return false;
+  }
   if (topic.weightTopic) {
     return context.profile.goals.contains(Goal.loseWeight) &&
         context.gates.deficitBlocks.isEmpty &&

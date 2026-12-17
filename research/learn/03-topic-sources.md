@@ -2,7 +2,7 @@
 
 For reviewers. The topic texts live in `packages/engine/lib/src/learn/topics.dart` (the source from now on); this file records, per topic, what each grade rests on, its links and how each link was checked on 2026-12-17. Written by phase 9: one writer per batch of 7 topics, then an independent reviewer per batch (pass 1); a harmonisation pass (certainty wording from 02 Q3, key messages, the formal Romanian register, link years) and a second independent reviewer per batch (pass 2); a whole-catalogue critic; the lead's fixes after the critic (lithium caution in salt and high blood pressure; an alcohol link that printed a UK helpline replaced); and a final independent review of code and content, whose findings the lead fixed (alcohol: no alcohol while breastfeeding or with liver disease; fasting: eating-problem line; high blood pressure: DASH figure population, "one of the main levers"; gender-neutral Romanian; one certainty heading). The lead's last edits were checked by the tests only. No fluent Romanian reader or clinician has read the texts yet (docs/phases/phase-9-learn.md, blind spots).
 
-Links to PubMed and some PMC pages show a browser check to scripted fetches; those records were confirmed through the PubMed API instead, as each line says.
+Links to PubMed and some PMC pages show a browser check to scripted fetches; those records were confirmed through the PubMed API instead, as each line says. The orchestrator's review of 8b10a7a (8 findings) was then applied by the lead; see docs/phases/phase-9-learn.md.
 
 ## eating-basics: Eating basics / Bazele unei alimentații echilibrate
 
@@ -80,6 +80,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - Swap-not-ban framing; no forbidden foods, no good/bad morality, no fear appeals.
   - Diabetes: defers to the care team and protects hypo treatment (sugar is medicine during a low); conditional wording, never implies the reader has diabetes.
   - The NHS link shows gram limits and sugar-cube counts; it is a link out, but consider hiding that link when numbers are off.
+  - No body-weight framing in the summary (orchestrator review 2026-12-17): the weight finding of Te Morenga 2013 stays in the evidence note only, because this topic reaches minors, pregnancy and people with low body weight.
 - **Checks:**
   - https://www.who.int/publications/i/item/9789241549028: live, title "Guideline: sugars intake for adults and children" (WHO, 4 March 2015), on free sugars, unhealthy weight gain and dental caries (2026-12-17)
   - https://pubmed.ncbi.nlm.nih.gov/23321486/: PubMed metadata PMID 23321486, doi 10.1136/bmj.e7492, "Dietary sugars and body weight: systematic review and meta-analyses of randomised controlled trials and cohort studies", BMJ (pubmed page served a browser check to curl; confirmed via PubMed API) (2026-12-17)
@@ -109,10 +110,11 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/: live, title "Foods to avoid in pregnancy - NHS"; no more than 200 mg caffeine a day (2026-12-17)
   - Review 2026-12-17: EFSA topic page and NHS pregnancy page re-fetched live (EFSA: 400 mg/day; 100 mg near bedtime may affect sleep); PubMed 36870101 and 15448977 confirmed via PubMed API (Gardiner: 24 studies, coffee at least 8.8 h before bed; Juliano: withdrawal 2-9 days).
   - Pass 2 2026-12-17, link years: EFSA caffeine opinion dated 27 May 2015 on the topic page (re-fetched); Gardiner PubMed 2023; Juliano PubMed 2004; NHS foods to avoid 'Page last reviewed: 15 June 2026' (re-fetched).
+  - Orchestrator review 2026-12-17: EFSA topic page (efsa.europa.eu/en/topics/topic/caffeine) re-fetched: 'Pregnant/lactating women: caffeine intakes from all sources up to 200mg per day ... do not raise safety concerns for the foetus'.
 
 ## fast-food: Fast food and ultra-processed food / Fast-food și alimentele ultraprocesate
 
-- **Grade:** C. C: Lane 2024 BMJ umbrella review of 45 pooled analyses (observational; credibility classes I-IV; GRADE quality moderate for 4 pooled analyses, low for 22, very low for 19; heart outcome is CVD mortality, not incidence); Hall 2019 Cell Metab inpatient crossover RCT (n=20, 2 weeks per diet; ad libitum UPF diet raised intake and weight) gives causal support for intake only, small and short; WHO healthy diet for general pattern. No moralising; mechanism unsettled.
+- **Grade:** C. C: Lane 2024 BMJ umbrella review of 45 pooled analyses (observational; credibility classes I-IV; GRADE quality moderate for 4 pooled analyses, low for 22, very low for 19; heart outcome is CVD mortality, not incidence); Hall 2019 Cell Metab inpatient crossover RCT (n=20, 2 weeks per diet; ad libitum UPF diet raised intake and weight) gives causal support for intake only, small and short; WHO healthy diet for general pattern. No moralising; mechanism unsettled. Hall 2019 participants also gained weight on the ultra-processed diet; kept out of the summary (no weight framing in a topic that reaches minors and other 0003 groups).
 - **Links:**
   - [Ultra-processed food exposure and adverse health outcomes: umbrella review of epidemiological meta-analyses (Lane et al., BMJ 2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10899807/), PubMed Central, 2024; study, en, free to read
   - [Ultra-processed diets cause excess calorie intake and weight gain: an inpatient randomized controlled trial (Hall et al., Cell Metab 2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7946062/), PubMed Central, 2019; study, en, free to read
@@ -280,6 +282,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
   - https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/: live via WebFetch, title 'Pregnancy vitamins and supplements'; 400 µg folic acid from before conception to week 12, 5 mg on prescription for listed reasons, vitamin D, avoid vitamin A (2026-12-17)
   - https://www.who.int/publications/i/item/9789241549912: HTTP 200, title 'WHO recommendations on antenatal care for a positive pregnancy experience', published 28 November 2016; covers nutrition interventions (2026-12-17)
   - Adversarial review 2026-12-17: all links re-checked (NHS/WHO/PMC by HTTP 200 and page title, PMC IDs and PMIDs by PubMed ID conversion and metadata).
+  - Orchestrator review 2026-12-17: NHS 'Foods to avoid in pregnancy' re-fetched (tuna no more than 4 cans or 2 steaks a week; oily fish no more than 2 portions a week) and NHS 'Pregnancy vitamins and supplements' re-fetched (10 micrograms vitamin D daily, early October to late March; do not take cod liver oil or vitamin A/retinol supplements).
 
 ## older-adults: Eating well in later life / Alimentația la vârsta a treia
 
@@ -342,7 +345,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
 
 ## weight: Losing weight, gently / Slăbitul, cu blândețe
 
-- **Grade:** A. A for the core claim: Ge 2020 BMJ network meta-analysis of 121 RCTs (named diets similar; effects fade by 12 months; GRADE certainty moderate in Ge; pass 2 replaced the summary's "moderate" with the fixed grade-A phrase, which a reviewer should confirm is not an overclaim). Regain and appetite adaptation: Hall & Kahan 2018 review (B). Muscle protection with protein and resistance training during loss: smaller trials (B), not separately linked. NICE NG246 for long-term support and maintenance. Floors in figures are a Nouri choice (0003 part 4.2, C). Rate of loss is framed as safety only, not as easier to maintain (rapid and gradual loss show similar regain in trials).
+- **Grade:** A. A for the core claim: Ge 2020 BMJ network meta-analysis of 121 RCTs (named diets similar; effects fade by 12 months; GRADE certainty moderate in Ge; the grade-A phrase is tied only to "named diets give similar results" (orchestrator review 2026-12-17); "the diet you can keep" is stated as an inference, untested by trials; activity for maintenance is graded C (mostly observational)). Regain and appetite adaptation: Hall & Kahan 2018 review (B). Muscle protection with protein and resistance training during loss: smaller trials (B), not separately linked. NICE NG246 for long-term support and maintenance. Floors in figures are a Nouri choice (0003 part 4.2, C). Rate of loss is framed as safety only, not as easier to maintain (rapid and gradual loss show similar regain in trials).
 - **Links:**
   - [Comparison of dietary macronutrient patterns of 14 popular named dietary programmes for weight and cardiovascular risk factor reduction: network meta-analysis (Ge et al., BMJ 2020)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7190064/), PubMed Central, 2020; study, en, free to read
   - [Maintenance of lost weight and long-term management of obesity (Hall & Kahan, 2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5764193/), PubMed Central, 2018; study, en, free to read
@@ -484,7 +487,7 @@ Links to PubMed and some PMC pages show a browser check to scripted fetches; tho
 
 ## quitting-smoking: Quitting smoking and food / Renunțarea la fumat și mâncarea
 
-- **Grade:** A. A: weight gain after quitting from Aubin 2012 BMJ meta-analysis of 62 trials ([X26]); Hartmann-Boyce 2021 Cochrane (CD006219.pub4): NRT reduces gain slightly (moderate certainty), varenicline makes little difference (high certainty at end of treatment), no intervention has moderate-certainty long-term effect, weight-management education alone may lower quit rates (RR 0.66, low certainty, [X27]); exercise reduced weight at 12 months (low certainty); Clair 2013 JAMA cohort: heart risk falls despite weight gain ([X30], C); NICE NG209 for quit support. Conditions README §3.8.
+- **Grade:** A. A: weight gain after quitting from Aubin 2012 BMJ meta-analysis of 62 trials ([X26]); Hartmann-Boyce 2021 Cochrane (CD006219.pub4): NRT reduces gain slightly at end of treatment (about −0.52 kg, moderate certainty), bupropion about −1.01 kg (low certainty), varenicline makes little difference (high certainty at end of treatment), no intervention has moderate-certainty long-term effect, weight-management education alone may lower quit rates (RR 0.66, low certainty, [X27]); exercise reduced weight at 12 months (low certainty); Clair 2013 JAMA cohort: heart risk falls despite weight gain ([X30], C); NICE NG209 for quit support. Conditions README §3.8.
 - **Links:**
   - [Weight gain in smokers after quitting cigarettes: meta-analysis (Aubin et al., BMJ 2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3393785/), PubMed Central, 2012; study, en, free to read
   - [Interventions for preventing weight gain after smoking cessation (Cochrane review, Hartmann-Boyce et al., 2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8493442/), PubMed Central, 2021; study, en, free to read

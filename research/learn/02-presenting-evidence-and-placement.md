@@ -106,6 +106,7 @@ The *content* of each topic is in the phase 9 brief and in the topic files. This
 |---|---|---|---|
 | A | "Strong evidence from many trials…" / "…helps" | „Dovezi solide din multe studii…” / „…ajută” | ●●● Strong |
 | B | "Good evidence, from fewer or smaller trials…" / "…probably helps" | „Dovezi bune, din mai puține studii…” / „…probabil ajută” | ●●○ Good |
+| B, no trials (added 2026-12-17, orchestrator review) | "Good, consistent evidence from long studies and guidelines…" / "…probably helps" (when grade B rests on consistent observational studies and guidelines, not trials: alcohol, coeliac disease) | „Dovezi bune și constante, din studii lungi și ghiduri…” / „…probabil ajută” | ●●○ Good |
 | C | "Early or indirect evidence: studies show a link, not a cause…" / "…may help" | „Dovezi timpurii sau indirecte: studiile arată o legătură, nu o cauză…” / „…s-ar putea să ajute” | ●○○ Early |
 | none | "There is little research on this so far." | „Deocamdată s-a cercetat puțin acest lucru.” | ○○○ Not studied |
 
