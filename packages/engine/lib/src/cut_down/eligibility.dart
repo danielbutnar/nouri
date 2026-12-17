@@ -259,7 +259,10 @@ class CutDownAccess {
   /// - [gates]: `SafetyGates.of(profile, today)`, read rather than
   ///   re-derived.
   /// - [lostControlDates]: the days with a "lost control" tag.
-  /// - [doctorKnows]: the person tapped "My doctor knows".
+  /// - [doctorKnows]: "My doctor knows" covers every doctor-first class
+  ///   in force ([typedDoctorFirstClasses], and those a one-tap "yes"
+  ///   stands for). "Yes, and my doctor knows" covers only the classes the
+  ///   answer stands for: a doctor-first medicine typed later still waits.
   /// - [why]: the answer under `askWhy`; [medicineAnswer]: the one-tap
   ///   medicine question when medicines are not known.
   /// - [fourFourAlert]: falling intake or weight (no signal yet: false).
@@ -428,7 +431,15 @@ class CutDownAccess {
     if (caffeine) {
       final doctorFirst = meds.any(doctorFirstClasses.contains);
       final unanswered = !caffeineKnown && medicineAnswer == null;
-      final told = doctorKnows || medicineAnswer == CaffeineMedicineAnswer.yesDoctorKnows;
+      // "My doctor knows" ([doctorKnows]) must cover every typed doctor-
+      // first medicine; "Yes, and my doctor knows" covers only the classes
+      // the answer stands for, never a medicine typed later (0003 part 6).
+      final typedFirst = typedDoctorFirstClasses(profile);
+      final answeredYes =
+          medicineAnswer == CaffeineMedicineAnswer.yes || medicineAnswer == CaffeineMedicineAnswer.yesDoctorKnows;
+      final told =
+          (typedFirst.isEmpty || doctorKnows) &&
+          (!answeredYes || doctorKnows || medicineAnswer == CaffeineMedicineAnswer.yesDoctorKnows);
       if (doctorFirst) notes.add(CutDownNote.doctorFirst);
       if ((doctorFirst && !told) || unanswered) forms.add(CutDownForm.waitsForDoctor);
       if (meds.any(cyp1a2InhibitorClasses.contains)) {

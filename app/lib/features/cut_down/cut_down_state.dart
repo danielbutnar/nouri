@@ -759,9 +759,20 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 
   void setNameDay(DateTime? date) => state = state.copyWith(nameDay: () => date);
 
-  /// "My doctor knows", for the doctor-first [classes] in force now.
-  void setDoctorKnows(Iterable<MedicineClass> classes) =>
-      state = state.copyWith(doctorKnowsFor: {...state.doctorKnowsFor, ...classes});
+  /// "My doctor knows", for the doctor-first medicines in force now: each
+  /// typed one is stored by class ([typedDoctorFirstClasses]), and a
+  /// one-tap "Yes" becomes "Yes, and my doctor knows". Neither covers a
+  /// doctor-first medicine typed later, which makes the plan wait again
+  /// (0003 part 6).
+  void setDoctorKnows() {
+    final typed = typedDoctorFirstClasses(ref.read(profileProvider));
+    state = state.copyWith(
+      doctorKnowsFor: {...state.doctorKnowsFor, ...typed},
+      medicineAnswer: state.medicineAnswer == CaffeineMedicineAnswer.yes
+          ? () => CaffeineMedicineAnswer.yesDoctorKnows
+          : null,
+    );
+  }
 
   /// The one-tap medicine answer. Kept only under the conditions-and-
   /// medicines consent (0003 part 6): without it nothing is stored, and
@@ -957,14 +968,13 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 /// Phase 6 feeds it too: its safety pause (safetyPauseProvider) pauses
 /// every kind, and the approaches' adaptation (adaptationProvider: none in
 /// the family build) can only tighten it. "My doctor knows" counts only
-/// when it covers every doctor-first class in force now.
+/// when it covers every typed doctor-first class in force now; the classes
+/// a one-tap "yes" stands for are covered only by "Yes, and my doctor
+/// knows" (the engine reads the answer).
 final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, kind) {
   final record = ref.watch(cutDownProvider);
   final profile = ref.watch(profileProvider);
-  final doctorFirst = effectiveMedicineClasses(
-    profile,
-    answer: record.medicineAnswer,
-  ).where(doctorFirstClasses.contains).toSet();
+  final doctorFirst = typedDoctorFirstClasses(profile);
   return CutDownAccess.of(
     profile: profile,
     gates: ref.watch(gatesProvider),

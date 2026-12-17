@@ -300,13 +300,12 @@ class _CaffeineBody extends ConsumerWidget {
       // A goal restarted from maintenance asks the medicine question again
       // here (answers are forgotten when a caffeine goal ends).
       if (access.asksMedicineQuestion) return const CaffeineMedicineQuestion();
-      final doctorFirst = access.medicines.where(doctorFirstClasses.contains);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x8,
         children: [
           const NouriNote(text: doctorLine),
-          _Link(doctorKnowsLabel, onTap: () => controller.setDoctorKnows(doctorFirst)),
+          _Link(doctorKnowsLabel, onTap: controller.setDoctorKnows),
         ],
       );
     }

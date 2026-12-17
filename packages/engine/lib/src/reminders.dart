@@ -45,8 +45,10 @@
 //   (win-back only), a rise in eating-disorder flags, and its own pause
 //   after ignored prompts. It still runs on counted days and on
 //   [ReminderSettings.fewerDays] days: it is about the plan, not logging.
-//   Phase 6's approaches see it as user-scheduled: it counts inside D4's
-//   number (and so inside [ReminderContext.offerCap]), D3's timing styles
+//   Phase 6's approaches see it as user-scheduled: it counts inside the
+//   day's number ([ReminderSettings.perDay], which D4's offers set; the
+//   cap in [ReminderContext.offerCap] limits offers only, never what is
+//   planned from the person's own settings), D3's timing styles
 //   never move it, an ignored cue is never re-sent (D3 noRepeats) and
 //   quiet hours cover D3 neverLateAtNight. A safety pause (phase 6's
 //   pause, or the emergency hold) plans no cue.
@@ -353,9 +355,11 @@ class ReminderContext {
   /// chose holds offers down (a low period: README §4 D4, mood table, C;
   /// 0015). No step-up offer goes above it, nor back from fewer days to
   /// every day. Null: no approach limits offers, and 0012 decides alone.
-  /// The person's own cue reminder is user-scheduled and counts inside
-  /// the day's number, never on top of it: an offer of 1 a day with a cue
-  /// set plans the cue alone (phase 6 D4; phase 8 "Plug-in to phase 6").
+  /// It limits offers only: planning reads the person's own
+  /// [ReminderSettings.perDay]. The person's own cue reminder is
+  /// user-scheduled and counts inside that day's number, never on top of
+  /// it: 1 a day (as a capped offer leaves it) with a cue set plans the cue
+  /// alone (phase 6 D4; phase 8 "Plug-in to phase 6").
   final int? offerCap;
 }
 

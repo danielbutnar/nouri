@@ -564,7 +564,7 @@ void main() {
       }
     });
 
-    test('phase 6 D4: the cue counts inside an approach cap, never on top (a low period: 1 a day)', () {
+    test('phase 6 D4: at 1 a day (a capped offer) the cue counts inside it, never on top', () {
       for (final start in [true, false]) {
         final s = schedule(
           settings: withCue(1),
@@ -574,6 +574,19 @@ void main() {
         );
         expect(s.plannedFor(day0).single, Reminder.cue(day0, 15 * 60), reason: 'start weeks $start');
       }
+    });
+
+    test('phase 6 D4: the approach cap limits offers only; planning follows the person\'s own number', () {
+      final state = ReminderState(occasions: {addDays(day0, -1): 1});
+      final s = schedule(settings: withCue(3), state: state, startedOn: addDays(day0, -40), offerCap: 1);
+      final planned = s.plannedFor(day0);
+      expect(planned, hasLength(3), reason: 'the cap never removes what the person set');
+      expect(planned.where((r) => r.isCue), hasLength(1), reason: 'the cue is one of the 3, not a 4th');
+      expect(
+        schedule(settings: withCue(3), state: state, startedOn: addDays(day0, -40)).plannedFor(day0),
+        planned,
+        reason: 'offerCap does not change planning',
+      );
     });
 
     test('phase 6 D4: a step-up offer never counts the cue as an extra reminder', () {
@@ -592,7 +605,7 @@ void main() {
       );
     });
 
-    test('gated, start weeks or 0 a day with an approach cap: never more than the cap, none at 0', () {
+    test('gated, start weeks or 0 a day: the gate and 0 hold whatever the approach cap (offers only)', () {
       for (final cap in [null, 1, 2, 3]) {
         expect(schedule(settings: withCue(0), offerCap: cap).plannedFor(day0), isEmpty);
         expect(

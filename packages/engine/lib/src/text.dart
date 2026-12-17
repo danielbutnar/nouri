@@ -38,13 +38,23 @@ String _bare(String word) {
 /// The [phrases] that occur in [text] as whole words, in the order the
 /// phrases are given. A phrase is folded and split like [text], so it may
 /// be written with diacritics.
+///
+/// An invisible character between two words (a zero-width space, a joiner,
+/// a soft hyphen, a word joiner or a byte-order mark, as pasted text can
+/// carry) is read both ways: dropped, so it cannot split a word ("insu" +
+/// U+200B + "lin" is "insulin"), and as a space, so it cannot join two words
+/// ("teofilina" + U+200B + "retard" still holds "teofilina"). A phrase found
+/// either way counts, so this only ever adds matches.
 List<String> phrasesIn(String text, Iterable<String> phrases) {
-  final words = wordsIn(text);
+  final joined = wordsIn(text);
+  final split = _invisible.hasMatch(text) ? wordsIn(text.replaceAll(_invisible, ' ')) : joined;
   return [
     for (final phrase in phrases)
-      if (_contains(words, wordsIn(phrase))) phrase,
+      if (wordsIn(phrase) case final p when _contains(joined, p) || _contains(split, p)) phrase,
   ];
 }
+
+final _invisible = RegExp('[\u00AD\u200B-\u200D\u2060\uFEFF]');
 
 bool _contains(List<String> words, List<String> phrase) {
   if (phrase.isEmpty) return false;

@@ -167,6 +167,17 @@ void main() {
       expect(bannedIn('Ești dependent\u200B de zahăr', tone: _allWave1Tone()), isNotEmpty);
     });
 
+    test('an invisible character between two words never joins them', () {
+      expect(medicineClasses(['Teofilina\u200Bretard 200']), contains(MedicineClass.theophylline));
+      expect(medicineClasses(['Teofilina\u2060retard']), contains(MedicineClass.theophylline));
+      expect(medicineClassesOf('Leponex\u200Bclozapina'), contains(MedicineClass.clozapine));
+      expect(insulinOmissionIn('sar\u200Binsulina azi'), isNotEmpty);
+      expect(lostControlIn('nu\u200Bma pot opri'), isNotEmpty);
+      expect(bannedIn('Ești\u200Bdependent de zahăr', tone: _allWave1Tone()), isNotEmpty);
+      // Still read joined too, so a hidden character cannot split a name.
+      expect(medicineClasses(['Teofi\u200Blina']), contains(MedicineClass.theophylline));
+    });
+
     test('curly apostrophes still fold to straight ones', () {
       expect(wordsIn('don’t'), ["don't"]);
     });
@@ -465,6 +476,44 @@ void main() {
     test('a negative gate allows distance for sweets', () {
       final a = _access(_adult(), CutDownKind.sweets);
       expect(a.foodRangeEffect.triggerFoodDistance, isTrue);
+    });
+  });
+
+  group('"Yes, and my doctor knows" covers only what it was given for (0003 part 6)', () {
+    CutDownAccess caffeineAccess(Profile p, CaffeineMedicineAnswer? answer, {bool doctorKnows = false}) =>
+        CutDownAccess.of(
+          profile: p,
+          gates: SafetyGates.of(p, _today),
+          kind: CutDownKind.caffeine,
+          bingeScreen: BingeScreen.negative,
+          lostControlDates: const [],
+          doctorKnows: doctorKnows,
+          today: _today,
+          medicineAnswer: answer,
+        );
+
+    test('the answer alone covers the classes it stands for', () {
+      final unknown = _adult().copyWith(noMedicines: false);
+      expect(caffeineAccess(unknown, CaffeineMedicineAnswer.yes).form, CutDownForm.waitsForDoctor);
+      expect(caffeineAccess(unknown, CaffeineMedicineAnswer.yesDoctorKnows).form, isNot(CutDownForm.waitsForDoctor));
+    });
+
+    test('a doctor-first medicine typed later waits again, whatever the answer', () {
+      final theophylline = _adult(medicines: ['Teofilină']);
+      expect(typedDoctorFirstClasses(theophylline), {MedicineClass.theophylline});
+      for (final answer in CaffeineMedicineAnswer.values) {
+        expect(caffeineAccess(theophylline, answer).form, CutDownForm.waitsForDoctor, reason: answer.name);
+        expect(
+          caffeineAccess(theophylline, answer, doctorKnows: true).form,
+          isNot(CutDownForm.waitsForDoctor),
+          reason: answer.name,
+        );
+      }
+    });
+
+    test('no consent: no typed class, so only the answer counts', () {
+      final p = _adult(medicines: ['Lithium']).copyWith(consent: const Consent(body: true));
+      expect(typedDoctorFirstClasses(p), isEmpty);
     });
   });
 

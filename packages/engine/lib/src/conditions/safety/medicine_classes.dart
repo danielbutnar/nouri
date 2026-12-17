@@ -370,12 +370,19 @@ const insulinNames = [
   'insuman',
 ];
 
-List<String> _words(String text) =>
-    foldDiacritics(text).split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
+/// The words of [text], folded. An invisible character is read both ways,
+/// dropped and as a space, so it can neither split nor join a name (as
+/// [phrasesIn] reads it); this only ever adds words.
+List<String> _words(String text) => {
+  for (final folded in [foldDiacritics(text), foldDiacritics(text.replaceAll(_invisible, ' '))])
+    ...folded.split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty),
+}.toList();
+
+final _invisible = RegExp('[\u00AD\u200B-\u200D\u2060\uFEFF]');
 
 bool _hasAny(String name, List<String> stems) => _words(name).any((word) => stems.any(word.startsWith));
 
-bool _says(String name, MedicineClass c) => phrasesIn(foldDiacritics(name), _phrases[c] ?? const []).isNotEmpty;
+bool _says(String name, MedicineClass c) => phrasesIn(name, _phrases[c] ?? const []).isNotEmpty;
 
 /// Every class of one typed medicine [name]: both matchers, unioned, with
 /// the classes each implies (clozapine and olanzapine are antipsychotics;
@@ -401,7 +408,7 @@ Set<MedicineClass> medicineClassesOf(String name) {
   }
   if (classes.contains(MedicineClass.fluvoxamine) ||
       classes.contains(MedicineClass.maoiReversible) ||
-      phrasesIn(foldDiacritics(name), _maoiForDepression).isNotEmpty) {
+      phrasesIn(name, _maoiForDepression).isNotEmpty) {
     classes.add(MedicineClass.antidepressant);
   }
   if (classes.contains(MedicineClass.lithium) ||

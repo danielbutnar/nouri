@@ -293,8 +293,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         label: doctorKnowsLabel,
         variant: NouriButtonVariant.secondary,
         expand: true,
-        onPressed: () =>
-            ref.read(cutDownProvider.notifier).setDoctorKnows(access.medicines.where(doctorFirstClasses.contains)),
+        onPressed: ref.read(cutDownProvider.notifier).setDoctorKnows,
       ),
       NouriButton(
         label: notNowLabel,

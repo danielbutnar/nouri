@@ -183,7 +183,9 @@ void main() {
       // keeps nothing until then (0003 part 6).
       expect(find.text(medicineQuestion), findsOneWidget);
       expect(find.text('None of these'), findsNothing);
+      expect(find.text(medicineConsentLine), findsOneWidget);
       await tap(tester, find.text(medicineConsentLabel));
+      expect(find.text(medicineConsentLine), findsNothing);
       expect(app.read(profileProvider).consent.conditionsAndMedicines, isTrue);
       await tap(tester, find.text('None of these'));
       expect(app.read(cutDownProvider).medicineAnswer, CaffeineMedicineAnswer.noneOfThese);
@@ -418,7 +420,10 @@ void main() {
       await tap(tester, find.text(nextLabel)); // disabled: nothing happens
       expect(find.text(doctorLine), findsOneWidget);
       await tap(tester, find.text(doctorKnowsLabel));
-      expect(app.read(cutDownProvider).doctorKnowsFor, containsAll(doctorFirstClasses));
+      // A "Yes" names no medicine: the answer becomes "Yes, and my doctor
+      // knows", and no class is stored (a medicine typed later still waits).
+      expect(app.read(cutDownProvider).medicineAnswer, CaffeineMedicineAnswer.yesDoctorKnows);
+      expect(app.read(cutDownProvider).doctorKnowsFor, isEmpty);
       expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.waitsForDoctor));
       await next(tester);
       expect(find.text(doctorLine), findsNothing);

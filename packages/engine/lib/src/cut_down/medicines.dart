@@ -23,6 +23,16 @@ import '../profile/profile.dart';
 /// lithium C, theophylline C).
 const doctorFirstClasses = {MedicineClass.clozapine, MedicineClass.lithium, MedicineClass.theophylline};
 
+/// The doctor-first classes among the medicines the person typed (none
+/// when medicines are not known). "My doctor knows" is stored per class
+/// for these only, so a doctor-first medicine typed later makes the plan
+/// wait again (0003 part 6). The classes a one-tap "yes" stands for are
+/// covered by the answer "Yes, and my doctor knows" instead, never by a
+/// stored class: that answer names no medicine, so it cannot cover one
+/// typed later.
+Set<MedicineClass> typedDoctorFirstClasses(Profile profile) =>
+    medicinesKnown(profile) ? medicineClassesOfAll(profile.medicines).intersection(doctorFirstClasses) : const {};
+
 /// Both MAO-inhibitor classes, which share every rule.
 const maoiClasses = {MedicineClass.maoiIrreversible, MedicineClass.maoiReversible};
 
