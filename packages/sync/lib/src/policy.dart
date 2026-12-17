@@ -52,9 +52,15 @@ class KeyRule {
   /// Why the key is classified this way (kept next to the rule so a reviewer can check it).
   final String reason;
 
-  const KeyRule.deviceOnly(this.reason) : syncClass = SyncClass.deviceOnly, healthFields = const {};
-  const KeyRule.everyday(this.reason, {this.healthFields = const {}}) : syncClass = SyncClass.everyday;
-  const KeyRule.health(this.reason) : syncClass = SyncClass.health, healthFields = const {};
+  /// A top-level field of `data` that names the one day the record holds (an ISO date, `YYYY-MM-DD`). Two copies
+  /// of different days are never merged field by field: the later day wins whole and the earlier day is dropped, as
+  /// the app itself drops an old day at midnight (review round 1: a dinner logged late on one phone landed on another
+  /// phone's next day).
+  final String? dayField;
+
+  const KeyRule.deviceOnly(this.reason) : syncClass = SyncClass.deviceOnly, healthFields = const {}, dayField = null;
+  const KeyRule.everyday(this.reason, {this.healthFields = const {}, this.dayField}) : syncClass = SyncClass.everyday;
+  const KeyRule.health(this.reason, {this.dayField}) : syncClass = SyncClass.health, healthFields = const {};
 }
 
 /// The one list of Nouri's record keys and how each syncs (keys from app/lib/**/…_state.dart `RecordType`s).
@@ -69,7 +75,7 @@ const Map<String, KeyRule> nouriKeyRules = {
     'reminder_delivery.dart): bound to the device; each device schedules from the synced reminders settings.',
   ),
   'account': KeyRule.deviceOnly('Sign-in interest recorded before accounts existed; about this device only.'),
-  'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").'),
+  'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").', dayField: 'date'),
   'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),
   'shop': KeyRule.everyday('Shopping list choices and ticks (spec: everyday data, "list").'),
   'settings': KeyRule.everyday(
@@ -139,6 +145,7 @@ const Map<String, KeyRule> nouriKeyRules = {
   ),
   'chat': KeyRule.health(
     'Free text the person typed; it may carry health details and cannot be checked yet (0003, 0005).',
+    dayField: 'date',
   ),
 };
 

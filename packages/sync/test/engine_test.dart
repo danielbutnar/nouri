@@ -164,6 +164,54 @@ void main() {
   });
 
   group('two devices', () {
+    group('a one-day record across midnight (review round 1)', () {
+      const lunch = {'dish': 'ciorba', 'time': '13:00'};
+      const dinner = {'dish': 'tocana', 'time': '23:40'};
+      const breakfast = {'dish': 'omleta', 'time': '08:00'};
+
+      test("yesterday's late dinner never lands on another phone's new day", () async {
+        final a = Device('a', server), b = Device('b', server);
+        await a.save('today', {'date': '2026-12-16', 'lunch': lunch});
+        await a.sync();
+        await b.sync();
+        await a.save('today', {'date': '2026-12-16', 'lunch': lunch, 'dinner': dinner});
+        await b.save('today', {'date': '2026-12-17', 'breakfast': breakfast});
+        await b.sync();
+        await a.sync();
+        await b.sync();
+        expect(a.data('today'), {'date': '2026-12-17', 'breakfast': breakfast});
+        expect(b.data('today'), {'date': '2026-12-17', 'breakfast': breakfast});
+        expect(serverData(server, 'today'), {'date': '2026-12-17', 'breakfast': breakfast});
+      });
+
+      test("the new day's breakfast is kept when the old day reaches the server first", () async {
+        final a = Device('a', server), b = Device('b', server);
+        await a.save('today', {'date': '2026-12-16', 'lunch': lunch});
+        await a.sync();
+        await b.sync();
+        await b.save('today', {'date': '2026-12-17', 'breakfast': breakfast});
+        await a.save('today', {'date': '2026-12-16', 'lunch': lunch, 'dinner': dinner});
+        await a.sync();
+        await b.sync();
+        await a.sync();
+        expect(b.data('today'), {'date': '2026-12-17', 'breakfast': breakfast});
+        expect(a.data('today'), {'date': '2026-12-17', 'breakfast': breakfast});
+      });
+
+      test('the same day still merges field by field', () async {
+        final a = Device('a', server), b = Device('b', server);
+        await a.save('today', {'date': '2026-12-17'});
+        await a.sync();
+        await b.sync();
+        await a.save('today', {'date': '2026-12-17', 'breakfast': breakfast});
+        await b.save('today', {'date': '2026-12-17', 'lunch': lunch});
+        await a.sync();
+        await b.sync();
+        await a.sync();
+        expect(a.data('today'), {'date': '2026-12-17', 'breakfast': breakfast, 'lunch': lunch});
+      });
+    });
+
     test('a record from one device arrives on another', () async {
       final a = Device('a', server), b = Device('b', server);
       await a.save('plan', {'days': 7});

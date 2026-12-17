@@ -300,12 +300,16 @@ class SyncController extends Notifier<SyncState> {
     final device = await storage.deviceName();
     if (_uid != uid) return; // Signed out or switched while opening.
     final account = _account = ref.read(syncAccountOpenerProvider)(uid, device);
-    _engine = SyncEngine(
-      remote: account.records,
-      store: storage.syncStore,
-      policy: SyncPolicy.nouri(versions: appRecordVersions),
-      consent: state.active ? state.consent : SyncConsent.off,
-    );
+    _engine =
+        SyncEngine(
+            remote: account.records,
+            store: storage.syncStore,
+            policy: SyncPolicy.nouri(versions: appRecordVersions),
+            consent: state.active ? state.consent : SyncConsent.off,
+          )
+          // Every persisted slice reloads from the device store as soon as the engine changes a record there, before the
+          // run's push, so a save made meanwhile starts from the merged record (review round 1).
+          ..onLocalChange = (_) => ref.invalidate(userRecordsProvider);
     final timing = ref.read(syncTimingProvider);
     _scheduler = SyncScheduler(
       run: _trackedTick,
@@ -420,6 +424,10 @@ class SyncController extends Notifier<SyncState> {
         // Switched off on another device: the server copy is gone; this phone keeps its own.
         next = next.copyWith(deviceOn: false, notice: AccountNotice.syncOffElsewhere);
       }
+      // With the account's sync off the server holds none of its records, so this phone's bases (when they are this
+      // account's, not another account's on a shared phone) describe nothing: forgotten, so switching sync on again
+      // pushes everything back (review round 1: the account stayed empty while this phone said "in sync").
+      if (!state.foreignData && !engine.neverSynced) await engine.forgetBases();
       _set(next.copyWith(phase: SyncPhase.off, clearProblem: true));
       await _save();
       // Keeps the schedule (an ok outcome), so a deletion of the account elsewhere is still noticed.
@@ -443,7 +451,14 @@ class SyncController extends Notifier<SyncState> {
     }
     if (report.outcome == SyncOutcome.signedOut || report.outcome == SyncOutcome.accountGone) {
       // A request failed for want of a session: ask the server why.
-      return await _check(auth) ?? report;
+      final checked = await _check(auth);
+      if (checked != null) return checked;
+      // The account is fine (a token that expired in flight, a session swapped by re-authentication, clock skew): a
+      // failure to retry, not an end. Reporting signedOut would stop the scheduler for good and leave the status at
+      // "Syncing…" (review round 1).
+      final retry = SyncReport(SyncOutcome.failed, error: report.error ?? 'request refused for want of a session');
+      _afterEngine(retry);
+      return retry;
     }
     _afterEngine(report);
     return report;

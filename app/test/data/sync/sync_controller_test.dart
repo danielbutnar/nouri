@@ -312,6 +312,30 @@ void main() {
     expect(a.data('water'), isNotNull);
   });
 
+  test('switched off elsewhere, then on again here: every record goes back to the account (review round 1)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_everyday);
+    final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await b.signIn();
+    await b.sync.turnOn(_everyday);
+    await settle();
+    final before = server.records(uid()).keys.toSet();
+    expect(before, isNotEmpty);
+    expect(await a.sync.turnOff(), SyncActionResult.done);
+    await b.syncNow();
+    expect(b.state.notice, AccountNotice.syncOffElsewhere);
+    expect(await b.sync.turnOn(_everyday), SyncActionResult.done);
+    await settle();
+    expect(b.state.phase, SyncPhase.idle);
+    expect(server.records(uid()).keys, containsAll(before));
+    final c = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await c.signIn();
+    await c.sync.turnOn(_everyday);
+    await settle();
+    expect(c.data('water'), b.data('water'));
+  });
+
   test(
     '"Delete all my data" while syncing: deleted here, tombstones in the account, wiped on the other device',
     () async {
@@ -439,6 +463,73 @@ void main() {
     expect(a.state.phase, SyncPhase.idle);
     expect(a.state.problem, isNull);
   });
+
+  test('a save made while a run is pushing starts from what the run just pulled (review round 1)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_everyday);
+    await settle();
+    final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await b.signIn();
+    await b.sync.turnOn(_everyday);
+    await settle();
+    final before = b.app.read(settingsProvider).numbers;
+    a.app.read(settingsProvider.notifier).toggleNumbers();
+    await settle();
+    await a.syncNow();
+    final remote = server.account(uid()).records;
+    b.app.read(waterLogProvider.notifier).addMl(250);
+    await settle();
+    final gate = Completer<void>();
+    var held = false;
+    remote.beforeCommit = (_) async {
+      held = true;
+      await gate.future;
+    };
+    final run = b.sync.syncNow();
+    for (var i = 0; i < 50 && !held; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(held, isTrue);
+    b.app.read(settingsProvider.notifier).setReminders(1);
+    await settle();
+    remote.beforeCommit = null;
+    gate.complete();
+    await run;
+    await settle();
+    await b.syncNow();
+    await a.syncNow();
+    final settings = jsonDecode(remote.docs['settings']!.data) as Map;
+    expect(settings['reminders'], 1);
+    expect(settings['numbers'], !before, reason: "A's change survives B's unrelated edit");
+    expect(a.app.read(settingsProvider).numbers, !before);
+    expect(b.app.read(settingsProvider).numbers, !before);
+  });
+
+  test(
+    'one unauthenticated answer while the account is fine: an error to retry, sync carries on (review round 1)',
+    () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      await settle();
+      final remote = server.account(uid()).records;
+      remote.failWith = const FirestoreException(FirestoreErrorKind.unauthenticated, 'UNAUTHENTICATED');
+      final r = await a.syncNow();
+      remote.failWith = null;
+      expect(r!.outcome, SyncOutcome.failed);
+      expect(a.state.phase, SyncPhase.error);
+      a.app.read(settingsProvider.notifier).toggleNumbers();
+      await settle();
+      expect(a.device.pending, isNotEmpty, reason: 'a save still schedules a sync');
+      for (final t in a.device.pending.toList()) {
+        t.fire();
+      }
+      await settle();
+      expect(server.records(uid())['settings'], contains('"numbers":${a.app.read(settingsProvider).numbers}'));
+      expect(a.state.phase, SyncPhase.idle);
+    },
+  );
 
   test('a run that throws shows an error, not "Syncing…" for ever', () async {
     final a = _Phone(FakeDevice(server));

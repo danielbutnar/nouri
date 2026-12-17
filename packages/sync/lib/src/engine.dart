@@ -147,6 +147,21 @@ class SyncEngine {
     this.pullOverlap = const Duration(seconds: 30),
   }) : assert(maxAttempts >= 1);
 
+  /// Called as soon as this engine changes or removes a record on the device, in the same synchronous step as the
+  /// store write begins and before any later network wait, so the app can reload its in-memory copy right away. A
+  /// save from a stale in-memory copy during the rest of the run would otherwise overwrite the merged record while the
+  /// metadata already holds the server's base, and the next push would undo the other device's change (review
+  /// round 1).
+  void Function(String key)? onLocalChange;
+
+  /// Writes [text] as [key]'s record on the device (null removes it), notes it in [run] and tells [onLocalChange].
+  Future<void> _writeLocal(_Run run, String key, String? text) {
+    run.changed.add(key);
+    final done = text == null ? store.deleteRecord(key) : store.writeRecord(key, text);
+    onLocalChange?.call(key);
+    return done;
+  }
+
   Future<void> _queue = Future.value();
 
   /// Runs [op] after every earlier operation: one engine never runs two at once.
@@ -272,8 +287,7 @@ class SyncEngine {
         mergeConsent,
       );
       if (local == null || local.version != d.version || !jsonEquals(local.data, result)) {
-        run.changed.add(d.key);
-        await store.writeRecord(d.key, jsonEncode({'version': d.version, 'savedAt': d.savedAt, 'data': result}));
+        await _writeLocal(run, d.key, jsonEncode({'version': d.version, 'savedAt': d.savedAt, 'data': result}));
       }
       final pushNeeded = !jsonEquals(policy.payload(d.key, result, consent), rawRemote);
       await store.writeMeta(
@@ -317,8 +331,7 @@ class SyncEngine {
       if (!tombstoned.contains(key)) await store.writeMeta(key, null);
     }
     for (final key in store.recordKeys.toList()) {
-      run.changed.add(key);
-      await store.deleteRecord(key);
+      await _writeLocal(run, key, null);
     }
     return run.report(SyncOutcome.ok);
   });
@@ -330,6 +343,19 @@ class SyncEngine {
     final docs = await remote.all();
     run.reads += _readCost(docs.length);
     await _commitAll(run, [for (final d in docs) RemoteWrite.remove(d.key)]);
+    for (final key in store.metaKeys.toList()) {
+      await store.writeMeta(key, null);
+    }
+    await store.setLastPull(null);
+    return run.report(SyncOutcome.ok);
+  });
+
+  /// Sync was switched off for the account on another device, which deleted the server copy: this device keeps its
+  /// records and forgets its bases and pull cursor, as [withdrawConsent] does on the device that switched it off.
+  /// Without this, switching sync on again here would push nothing (every record still equals a base the server no
+  /// longer holds) and the account would stay empty (review round 1). Consent becomes [SyncConsent.off].
+  Future<SyncReport> forgetBases() => _serial((run) async {
+    consent = SyncConsent.off;
     for (final key in store.metaKeys.toList()) {
       await store.writeMeta(key, null);
     }
@@ -386,8 +412,7 @@ class SyncEngine {
       final meta = store.readMeta(key);
       // Only what was synced: a record saved after a tombstone (tombstone base) never reached the server.
       if (meta != null && meta.hasLiveBase && store.readRecord(key) != null) {
-        run.changed.add(key);
-        await store.deleteRecord(key);
+        await _writeLocal(run, key, null);
       }
       await store.writeMeta(key, null);
     }
@@ -458,8 +483,7 @@ class SyncEngine {
       final meta = store.readMeta(key);
       if (d.deleted && meta != null && meta.hasLiveBase && meta.baseUpdateTime != d.updateTime) {
         if (store.readRecord(key) != null) {
-          run.changed.add(key);
-          await store.deleteRecord(key);
+          await _writeLocal(run, key, null);
         }
         await store.writeMeta(key, null);
       }
@@ -484,8 +508,7 @@ class SyncEngine {
       // was not covered by the delete and survives; it is pushed over the tombstone.
       final wipe = local != null && meta.hasLiveBase;
       if (wipe) {
-        run.changed.add(key);
-        await store.deleteRecord(key);
+        await _writeLocal(run, key, null);
       }
       await store.writeMeta(
         key,
@@ -522,6 +545,16 @@ class SyncEngine {
         result = policy.keepLocalHealth(key, remoteData, local.data, mergeConsent);
         version = d.version;
       }
+    } else if (_otherDay(key, local.data, remoteData) case final localLater?) {
+      // Two different days of a one-day record: the later day wins whole, the earlier one is dropped (as the app
+      // drops an old day), never merged field by field into the other day (review round 1).
+      if (localLater) {
+        result = local.data;
+        savedAt = local.savedAt;
+      } else {
+        result = policy.keepLocalHealth(key, remoteData, local.data, mergeConsent);
+      }
+      version = d.version;
     } else {
       final baseData = meta.hasLiveBase && meta.baseVersion == d.version ? _decodeData(meta.baseData ?? '') : null;
       final b = baseData == null ? absent : policy.redact(key, _withoutMarker(baseData), mergeConsent);
@@ -539,14 +572,24 @@ class SyncEngine {
     }
 
     if (local == null || local.version != version || !jsonEquals(local.data, result)) {
-      run.changed.add(key);
-      await store.writeRecord(key, jsonEncode({'version': version, 'savedAt': savedAt, 'data': result}));
+      await _writeLocal(run, key, jsonEncode({'version': version, 'savedAt': savedAt, 'data': result}));
     }
     final pushNeeded = !jsonEquals(policy.payload(key, result, consent), rawRemote) || version != d.version;
     await store.writeMeta(
       key,
       SyncMeta(baseData: d.data, baseUpdateTime: d.updateTime, baseVersion: d.version, dirty: pushNeeded),
     );
+  }
+
+  /// For a one-day record ([KeyRule.dayField]) whose local and remote copies hold different days: whether the local
+  /// day is the later one. Null when the key has no day field, either copy lacks it, or both hold the same day.
+  bool? _otherDay(String key, Map<String, Object?> local, Map<String, Object?> remote) {
+    final field = policy.ruleFor(key).dayField;
+    if (field == null) return null;
+    final l = local[field], r = remote[field];
+    if (l is! String || r is! String || l == r) return null;
+    // ISO dates (YYYY-MM-DD) order as text.
+    return l.compareTo(r) > 0;
   }
 
   // ---- push ----
