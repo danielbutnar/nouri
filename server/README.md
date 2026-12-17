@@ -14,7 +14,7 @@ Errors the app handles: `401` wrong code, `429 auth_backoff` (too many different
 2. **Per device per day** (`DEVICE_DAILY_CALLS`, 80) and **devices per day** (`DAILY_DEVICES`, 6), both set in `wrangler.toml` and required like the cap. The device id is sent by the phone, so these slow a lost phone or a leaked code (at most 6 × 80 calls a day) but do not stop it: a leaked code can still use up the month over some days. If a code may have leaked, replace it (`wrangler secret put FAMILY_CODES`) and enter the new one on each phone.
 3. **Anthropic's own limit** set in the Claude Console (a hard stop: requests fail when it is reached).
 
-At Haiku prices a parse costs about $0.0003 (about 1,000 input and 150 output tokens). $8 a month is roughly 25,000 messages.
+At haiku prices a parse costs about $0.0004 (measured on the live Worker: about 3,400 input tokens, mostly the red-flag rule list in the prompt, and about 90 output tokens). $8 a month is roughly 20,000 messages.
 
 ## Deploy steps (Daniel, about 15 minutes)
 
@@ -34,8 +34,10 @@ At Haiku prices a parse costs about $0.0003 (about 1,000 input and 150 output to
    npx wrangler deploy
    ```
    `wrangler deploy` prints the Worker's address, e.g. `https://nouri-ai.<your-subdomain>.workers.dev`.
-4. **In Nouri** on each phone: Me › AI helper › paste the Worker address and the family code, then turn the helper on (each person gives their own consent).
-5. Check, from your computer (put in your Worker address and family code):
+   If npm says install scripts were blocked (esbuild, workerd): nothing to do for `wrangler deploy`, which was checked to bundle with `npm ci --ignore-scripts`. If a later npm asks you to approve them, approving esbuild and workerd is safe (they only unpack their own program).
+   **To update** after a change: `git pull`, `npm ci`, `npx wrangler deploy`. The family code and key stay as they are.
+4. **Later, not yet: in Nouri on each phone.** Waits until typed chat is released (the AI helper row is hidden until then). Then: Me › AI helper › paste the Worker address and the family code, and each person turns the helper on with their own consent.
+5. **Check now**, from your computer (put in your Worker address and family code):
    ```bash
    curl -H "Authorization: Bearer <family code>" -H "X-Nouri-Device: check-0001" https://nouri-ai.<your-subdomain>.workers.dev/v1/status
    ```
