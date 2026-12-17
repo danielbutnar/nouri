@@ -72,7 +72,7 @@ void main() {
       expect(
         gramsByShopClass([
           PlannedCooking(recipe: r, portionQuarters: const [4, 4, 4, 4, 4]),
-        ])['salt'],
+        ], library.shop)['salt'],
         6,
       );
     });

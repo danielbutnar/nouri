@@ -190,7 +190,7 @@ void main() {
         PlannedCooking(recipe: omelette, portionQuarters: const [4, 4]), // exactly the recipe
         PlannedCooking(recipe: omelette, portionQuarters: const [6, 3]), // 9/4 servings of 2
         PlannedCooking(recipe: bread, portionQuarters: const [4]), // 1 of 4 servings
-      ]);
+      ], catalog);
       expect(grams['chicken-egg'], closeTo(200 + 200 * 9 / 8, 1e-9));
       expect(grams['milk'], closeTo(100 + 100 * 9 / 8, 1e-9));
       expect(grams['wheat-flour'], closeTo(125, 1e-9));

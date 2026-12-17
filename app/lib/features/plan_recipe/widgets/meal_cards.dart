@@ -7,7 +7,13 @@ import 'button_eyebrow.dart';
 
 /// What a plan card shows about one meal.
 class PlannedMeal {
-  const PlannedMeal({required this.meal, required this.dish, required this.leftover, this.portion});
+  const PlannedMeal({
+    required this.meal,
+    required this.dish,
+    required this.leftover,
+    this.portion,
+    this.romanian = false,
+  });
 
   final Meal meal;
   final Dish dish;
@@ -24,7 +30,11 @@ class PlannedMeal {
 
   String get eyebrow => '${slotLabel(meal.slot)} · ${meal.time}';
 
-  String get subtitle => leftover ? 'Leftovers from last night' : dish.subtitle;
+  /// The app's language is Română: the dish line is the recipe's Romanian
+  /// subtitle (the dish name is Romanian in every language).
+  final bool romanian;
+
+  String get subtitle => leftover ? 'Leftovers from last night' : dish.subtitleFor(romanian: romanian);
 }
 
 final _subtitleStyle = NouriText.caption.inButton.copyWith(color: NouriColors.textMuted);

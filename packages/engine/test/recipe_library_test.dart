@@ -40,13 +40,17 @@ void main() {
       expect(library.privateIds, isEmpty);
     });
 
-    test('dishes: Romanian name, English subtitle, no picture, ranges with their source', () {
+    test('dishes: Romanian name, subtitle in both languages, no picture, ranges with their source', () {
       var withRanges = 0;
       for (final id in library.recipes.keys) {
         final r = library.recipes[id]!;
         final dish = library.dish(id);
         expect(dish.name, r.name.ro);
         expect(dish.subtitle, r.subtitle.en);
+        // Both languages reach the dish cards (completeness critic, 2026-12-17).
+        expect(dish.subtitleRo, r.subtitle.ro);
+        expect(dish.subtitleFor(romanian: true), r.subtitle.ro);
+        expect(dish.subtitleFor(romanian: false), r.subtitle.en);
         expect(dish.picture, '', reason: 'no dish gets another dish\'s picture');
         expect(dish.checked, isTrue);
         expect(dish.isExample, isFalse);
@@ -266,7 +270,7 @@ void main() {
         ),
       ];
       expect(fixedDayCookings(withGone, library, const [4]), isEmpty);
-      final lines = shoppingLinesFor(gramsByShopClass(cookings), catalog: shop).lines;
+      final lines = shoppingLinesFor(gramsByShopClass(cookings, shop), catalog: shop).lines;
       if (cookings.isNotEmpty) expect(lines, isNotEmpty);
       for (final line in lines) {
         expect(line.packs.expand((p) => p.prices.values), isEmpty, reason: 'no price without a loaded pack');

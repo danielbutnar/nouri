@@ -29,6 +29,7 @@ class ShopClass {
     required this.typicalPacks,
     this.gramsPerPiece,
     this.monitor,
+    this.fromLiquid = const {},
   });
 
   /// The food-list id where one exists, else kebab English.
@@ -45,6 +46,15 @@ class ShopClass {
   /// How the price collector finds this class among the monitor's products
   /// (0013 Q10), or null when the class is not in the basket.
   final MonitorMapping? monitor;
+
+  /// CIQUAL code of a liquid a recipe measures (reconstituted stock) → the
+  /// grams of this class (dry stock) bought for one gram of it
+  /// (`from_liquid` in `knowledge/shop/classes.yaml`). Empty for most classes.
+  final Map<int, double> fromLiquid;
+
+  /// The grams of this class a recipe line of [grams] of CIQUAL [food]
+  /// buys: [grams] itself, or the dry stock a liquid stock is made from.
+  double boughtGrams(int food, double grams) => grams * (fromLiquid[food] ?? 1);
 
   /// Grams per millilitre for packs sold by volume (oil, milk); 1 when the
   /// mapping does not say.
@@ -156,6 +166,10 @@ class ShopCatalog {
         ],
         gramsPerPiece: (c['grams_per_piece'] as num?)?.toDouble(),
         monitor: MonitorMapping.fromJson(c['monitor'], id),
+        fromLiquid: {
+          for (final e in (c['from_liquid'] as List? ?? const []))
+            (e as Map)['food'] as int: (e['g_per_g'] as num).toDouble(),
+        },
       );
     }
     final names = <String, ({String ro, String en})>{

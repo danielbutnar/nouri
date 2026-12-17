@@ -104,8 +104,35 @@ ShopBuild buildShop(String yamlText) {
         errors.add(e.message);
       }
     }
+    final fromLiquid = c['from_liquid'];
+    if (fromLiquid != null) {
+      if (fromLiquid is! List || fromLiquid.isEmpty) {
+        errors.add('shop $id: from_liquid must be a non-empty list');
+      } else {
+        for (final e in fromLiquid) {
+          if (e is! Map ||
+              e['food'] is! int ||
+              e['dry'] is! int ||
+              e['g_per_g'] is! num ||
+              (e['g_per_g'] as num) <= 0 ||
+              (e['g_per_g'] as num) >= 1 ||
+              e.keys.any((k) => !const {'food', 'dry', 'g_per_g'}.contains(k))) {
+            errors.add('shop $id: bad from_liquid entry $e');
+          }
+        }
+      }
+    }
     for (final k in c.keys) {
-      if (!const {'id', 'name', 'aisle', 'perishable', 'typical_packs', 'grams_per_piece', 'monitor'}.contains(k)) {
+      if (!const {
+        'id',
+        'name',
+        'aisle',
+        'perishable',
+        'typical_packs',
+        'grams_per_piece',
+        'monitor',
+        'from_liquid',
+      }.contains(k)) {
         errors.add('shop $id: unknown field $k');
       }
     }
@@ -118,6 +145,7 @@ ShopBuild buildShop(String yamlText) {
         for (final p in (packs ?? const [])) {...p as Map, 'typical': true},
       ],
       'grams_per_piece': ?gpp,
+      'from_liquid': ?fromLiquid,
       'monitor': monitor,
     });
   }

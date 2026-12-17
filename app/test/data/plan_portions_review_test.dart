@@ -67,7 +67,7 @@ void main() {
     expect(app.read(servingsProvider(_low)), servingsForQuarters(pot));
 
     final library = app.read(repositoryProvider).library!;
-    final grams = gramsByShopClass(fixedDayCookingsFor(app.read(planProvider), library, eaters));
+    final grams = gramsByShopClass(fixedDayCookingsFor(app.read(planProvider), library, eaters), library.shop);
     final lines = {for (final l in app.read(shoppingLinesProvider)) l.id: l.need.value};
     for (final MapEntry(:key, :value) in grams.entries) {
       expect(lines[key], closeTo(value, 1e-6), reason: key);

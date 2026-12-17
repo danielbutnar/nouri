@@ -287,6 +287,37 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
+    testWidgets('Plan\'s dish cards and the swap ideas show the recipe\'s Romanian subtitle', (tester) async {
+      // Completeness critic (2026-12-17): the engine gave the cards only the
+      // English subtitle, although every recipe has subtitle.ro.
+      final app = await _pump(tester, Routes.plan, _romanian());
+      final library = app.read(repositoryProvider).library!;
+      final planned = {
+        for (final day in app.read(planProvider))
+          for (final meal in day.meals) meal.dishId,
+      };
+      expect(planned, isNotEmpty);
+      // Open the first day with a planned dinner (the plan shows one day).
+      final cooking = app.read(planProvider).firstWhere((d) => d.meal(MealSlot.dinner) != null);
+      await tester.tap(find.text('${cooking.date.day}').first);
+      await _settle(tester);
+      final texts = _texts(tester);
+      var shown = 0;
+      for (final id in planned) {
+        final r = library.recipes[id]!;
+        if (texts.contains(r.subtitle.ro)) shown++;
+        expect(texts, isNot(contains(r.subtitle.en)), reason: '$id: English subtitle on the Romanian Plan');
+      }
+      expect(shown, greaterThan(0), reason: "the planned dinner's Romanian subtitle is on the card");
+      await tester.tap(find.text('Swap').first);
+      await _settle(tester);
+      final ideas = _texts(tester);
+      final romanianLines = library.recipes.values.where((r) => ideas.contains(r.subtitle.ro));
+      expect(romanianLines, isNotEmpty, reason: 'swap ideas name their dish in Romanian');
+      expect(library.recipes.values.where((r) => ideas.contains(r.subtitle.en)), isEmpty);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     testWidgets('a recipe that left the catalogue', (tester) async {
       await _pump(tester, Routes.recipe('no-such-recipe'), _romanian());
       expect(find.text('Această rețetă nu mai e în Nouri'), findsOneWidget);

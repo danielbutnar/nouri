@@ -10,6 +10,10 @@ import 'package:test/test.dart';
 
 const _data = '../../app/assets/data';
 
+const _tyramineCount = 31;
+const _k1UnknownCount = 40;
+const _potassiumUnknownCount = 3;
+
 Map<String, dynamic> _json(String name) => jsonDecode(File('$_data/$name').readAsStringSync()) as Map<String, dynamic>;
 
 ServingNutrient _n(String id, double? amount, {List<int> missing = const []}) => ServingNutrient(
@@ -375,5 +379,16 @@ void main() {
         library.perServing(id)['potassium_mg']!.amount,
       );
     });
+  });
+
+  // The public-set counts the phase record quotes (docs/phases/phase-3-food-data.md, Recipes, "Computed tags"),
+  // pinned so the record cannot drift from the engine (completeness critic, 2026-12-17: it said 111 recipes).
+  test('public set: tyramine, vitamin K1 not known and potassium not known, as the phase record says', () {
+    final ids = library.recipes.keys.toList();
+    final tags = [for (final id in ids) library.tags(id)];
+    expect(ids, hasLength(115));
+    expect(tags.where((t) => t.hasTyramine).length, _tyramineCount);
+    expect(tags.where((t) => !t.vitaminK1.isKnown).length, _k1UnknownCount);
+    expect(tags.where((t) => !t.potassium.isKnown).length, _potassiumUnknownCount);
   });
 }

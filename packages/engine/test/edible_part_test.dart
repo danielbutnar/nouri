@@ -86,12 +86,15 @@ void main() {
       expect(missing, isEmpty);
     });
 
-    test('the three bone-in chicken recipes and teriyaki weigh legs as bought, with the SR28 fraction', () {
+    test('the bone-in chicken recipes weigh legs as bought, with the SR28 fraction', () {
+      // teriyaki-chicken-rice left the public set on 2026-12-17 (its source
+      // names an outside recipe; research/recipes/provenance.yaml); the
+      // ReteteFit chicken pilaf came in with bone-in legs.
       for (final stem in [
         'italian-roast-chicken',
         'chicken-paprikash',
         'lemon-and-oregano-chicken-traybake',
-        'teriyaki-chicken-rice',
+        'romanian-chicken-pilaf',
       ]) {
         expect(line(recipe(stem), 36002)['edible'], 0.73, reason: stem);
       }

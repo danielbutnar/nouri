@@ -58,7 +58,7 @@ class RecipeScreen extends ConsumerWidget {
                       // The recipe's own Romanian subtitle in Romanian (the
                       // dish card carries the English one).
                       Text(
-                        ro ? library?.recipes[dishId]?.subtitle.ro ?? dish.subtitle : dish.subtitle,
+                        dish.subtitleFor(romanian: ro),
                         style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                       ),
                       if (library?.recipes[dishId] case final catalogued?)

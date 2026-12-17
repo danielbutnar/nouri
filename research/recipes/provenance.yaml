@@ -1,0 +1,95 @@
+# Per-recipe provenance check (knowledge/recipes/README.md, "Per-recipe licence rule"; research/recipes/q5 "per-file
+# copy checks"): a collection's licence cannot license text its contributors copied from someone else, so a recipe is
+# kept only when its own file names no outside source (a cookbook, a website, a video, another author). Done for every
+# recipe of the two large collections, HowToCook and based.cooking, on 2026-12-17 by an agent (an LLM): each source
+# file was read in full (HowToCook at master on raw.githubusercontent.com and at the import commit d9766cb;
+# based.cooking in a fresh clone at commit a3eca80, content/<slug>.md) and searched for 参考 (reference), 视频 (video),
+# 来源/出自/转载 (source, from, reposted), "source", "adapted", "inspired", "book", "video" and every link. Internal links
+# (HowToCook's own tips, based.cooking's own /pasta, /rice pages) do not count. The smaller collections were checked
+# when they were imported (hadley/recipes Source: lines, recetario Fuente, przepisy-programisty, ReteteFit; see
+# open/NOTICE.md). test/recipe_provenance_test.dart fails when a HowToCook or based.cooking recipe in open/ has no
+# entry here, or when a removed one comes back.
+checked_on: 2026-12-17
+kept:
+  - {id: aglio-e-olio, collection: based.cooking, file: "content/aglio-e-olio.md", outside_source: none}
+  - {id: aloo-gobi, collection: HowToCook, file: "dishes/vegetable_dish/印度土豆花菜.md", outside_source: none}
+  - {id: aubergine-and-potato-stew, collection: HowToCook, file: "dishes/vegetable_dish/茄子炖土豆.md", outside_source: none}
+  - {id: basic-meatballs, collection: based.cooking, file: "content/basic-meatballs.md", outside_source: none}
+  - {id: beef-goulash, collection: based.cooking, file: "content/beef-goulash.md", outside_source: none}
+  - {id: blistered-green-peppers, collection: HowToCook, file: "dishes/vegetable_dish/虎皮青椒/虎皮青椒.md", outside_source: none}
+  - {id: braised-green-beans, collection: HowToCook, file: "dishes/vegetable_dish/素炒豆角.md", outside_source: none}
+  - {id: carbonara, collection: based.cooking, file: "content/carbonara.md", outside_source: none}
+  - {id: chicken-paprikash, collection: based.cooking, file: "content/chicken-paprikash.md", outside_source: none}
+  - {id: chicken-soup, collection: based.cooking, file: "content/chicken-soup.md", outside_source: none}
+  - {id: corn-polenta, collection: based.cooking, file: "content/corn-polenta.md", outside_source: none}
+  - {id: courgette-and-egg-stir-fry, collection: HowToCook, file: "dishes/vegetable_dish/西葫芦炒鸡蛋/西葫芦炒鸡蛋.md", outside_source: none}
+  - {id: cream-of-mushroom-soup, collection: HowToCook, file: "dishes/soup/奶油蘑菇汤.md", outside_source: none}
+  - {id: cucumber-egg-and-ham-stir-fry, collection: HowToCook, file: "dishes/vegetable_dish/鸡蛋火腿炒黄瓜.md", outside_source: none}
+  - {id: cumin-beef, collection: HowToCook, file: "dishes/meat_dish/孜然牛肉.md", outside_source: none}
+  - {id: easy-chicken-and-rice-casserole, collection: based.cooking, file: "content/easy-chicken-and-rice-casserole.md", outside_source: none}
+  - {id: egyptian-lentils, collection: based.cooking, file: "content/egyptian-lentils.md", outside_source: none}
+  - {id: exotic-ginger-cumin-chicken, collection: based.cooking, file: "content/exotic-ginger-cumin-chicken.md", outside_source: none}
+  - {id: finnish-salmon-soup, collection: based.cooking, file: "content/finnish-salmon-soup.md", outside_source: none}
+  - {id: french-crepes, collection: based.cooking, file: "content/french-crepes.md", outside_source: none}
+  - {id: frittata, collection: based.cooking, file: "content/frittata.md", outside_source: none}
+  - {id: garlic-broccoli, collection: HowToCook, file: "dishes/vegetable_dish/蒜蓉西兰花.md", outside_source: none}
+  - {id: garlic-cauliflower, collection: HowToCook, file: "dishes/vegetable_dish/清炒花菜.md", outside_source: none}
+  - {id: garlic-celery-stir-fry, collection: HowToCook, file: "dishes/vegetable_dish/蒜蓉炒芹菜/蒜蓉炒芹菜.md", outside_source: none}
+  - {id: granola, collection: based.cooking, file: "content/granola.md", outside_source: none}
+  - {id: greek-salad, collection: based.cooking, file: "content/greek-salad.md", outside_source: none}
+  - {id: green-bean-potato-and-tomato-stew, collection: HowToCook, file: "dishes/vegetable_dish/陕北熬豆角.md", outside_source: none}
+  - {id: gypsy-soup, collection: based.cooking, file: "content/gypsy-soup.md", outside_source: none}
+  - {id: ham-and-lentil-soup, collection: based.cooking, file: "content/ham-and-lentil-soup.md", outside_source: none}
+  - {id: hamburger-patties-all-beef, collection: based.cooking, file: "content/hamburger-patties-all-beef.md", outside_source: none}
+  - {id: hot-and-sour-shredded-potato, collection: HowToCook, file: "dishes/vegetable_dish/酸辣土豆丝.md", outside_source: none}
+  - {id: italian-roast-chicken, collection: HowToCook, file: "dishes/meat_dish/意式烤鸡.md", outside_source: none}
+  - {id: kaiserschmarrn, collection: based.cooking, file: "content/kaiserschmarrn.md", outside_source: none}
+  - {id: korv-stroganoff, collection: based.cooking, file: "content/korv-stroganoff.md", outside_source: none}
+  - {id: lebanese-lentil-soup, collection: based.cooking, file: "content/lebanese-lentil-soup.md", outside_source: none}
+  - {id: lemon-and-oregano-chicken-traybake, collection: based.cooking, file: "content/lemon-and-oregano-chicken-traybake.md", outside_source: none}
+  - {id: lentejas, collection: based.cooking, file: "content/lentejas.md", outside_source: none}
+  - {id: lenten-chili, collection: based.cooking, file: "content/lenten-chili.md", outside_source: none}
+  - {id: marinated-pork-steaks, collection: based.cooking, file: "content/marinated-pork-steaks.md", outside_source: none}
+  - {id: milk-oats-with-fried-egg, collection: HowToCook, file: "dishes/breakfast/牛奶燕麦.md", outside_source: none}
+  - {id: mushroom-stroganoff, collection: based.cooking, file: "content/mushroom-stragonov.md", outside_source: none}
+  - {id: overnight-oats, collection: based.cooking, file: "content/overnight-oats.md", outside_source: none}
+  - {id: pasta-alla-norma, collection: based.cooking, file: "content/pasta-alla-norma.md", outside_source: none}
+  - {id: pasta-navy-style, collection: based.cooking, file: "content/pasta-navy-style.md", outside_source: none}
+  - {id: perfect-potato-salad, collection: based.cooking, file: "content/perfect-potato-salad.md", outside_source: none}
+  - {id: pilaf, collection: based.cooking, file: "content/pilaf.md", outside_source: none}
+  - {id: plain-oats, collection: based.cooking, file: "content/oats.md", outside_source: none}
+  - {id: pork-and-potato-slices, collection: HowToCook, file: "dishes/meat_dish/瘦肉土豆片/瘦肉土豆片.md", outside_source: none}
+  - {id: pork-with-green-peppers, collection: HowToCook, file: "dishes/meat_dish/辣椒炒肉.md", outside_source: none}
+  - {id: pork-with-peppers-and-potatoes, collection: HowToCook, file: "dishes/meat_dish/青椒土豆炒肉/青椒土豆炒肉.md", outside_source: none}
+  - {id: potato-leek-soup, collection: based.cooking, file: "content/potato-leek-soup.md", outside_source: none}
+  - {id: quarkbaellchen, collection: based.cooking, file: "content/quarkbaellchen.md", outside_source: none}
+  - {id: red-lentil-dahl, collection: based.cooking, file: "content/red-lentil-dahl.md", outside_source: none}
+  - {id: risengroed, collection: based.cooking, file: "content/risengroed.md", outside_source: none}
+  - {id: roast-aubergine-with-garlic, collection: HowToCook, file: "dishes/vegetable_dish/烤茄子/烤茄子.md", outside_source: none}
+  - {id: schnitzel, collection: based.cooking, file: "content/schnitzel.md", outside_source: none}
+  - {id: shakshouka, collection: based.cooking, file: "content/shakshouka.md", outside_source: none}
+  - {id: shepherds-pie, collection: based.cooking, file: "content/shepherds-pie.md", outside_source: none}
+  - {id: shredded-chicken-salad, collection: HowToCook, file: "dishes/meat_dish/凉拌鸡丝/凉拌鸡丝.md", outside_source: none}
+  - {id: soft-scrambled-eggs, collection: HowToCook, file: "dishes/breakfast/美式炒蛋.md", outside_source: none}
+  - {id: spaghetti-alla-puttanesca, collection: based.cooking, file: "content/spaghetti-alla-puttanesca.md", outside_source: none}
+  - {id: spaghetti-sauce, collection: based.cooking, file: "content/spaghetti-sauce.md", outside_source: none}
+  - {id: spinach-and-egg-stir-fry, collection: HowToCook, file: "dishes/vegetable_dish/菠菜炒鸡蛋/菠菜炒鸡蛋.md", outside_source: none}
+  - {id: steamed-egg-custard, collection: HowToCook, file: "dishes/vegetable_dish/鸡蛋羹/鸡蛋羹.md", outside_source: none}
+  - {id: stoemp, collection: based.cooking, file: "content/stoemp.md", outside_source: none}
+  - {id: stracciatella-soup, collection: based.cooking, file: "content/stracciatella-soup.md", outside_source: none}
+  - {id: tabouleh, collection: based.cooking, file: "content/tabouleh.md", outside_source: none}
+  - {id: taco-meat, collection: based.cooking, file: "content/taco-meat.md", outside_source: none}
+  - {id: tiroler-groestl, collection: based.cooking, file: "content/tiroler-groestl.md", outside_source: none}
+  - {id: tomato-and-egg-stir-fry, collection: HowToCook, file: "dishes/vegetable_dish/西红柿炒鸡蛋.md", outside_source: none}
+  - {id: tomato-beef-and-egg-soup, collection: HowToCook, file: "dishes/soup/番茄牛肉蛋花汤.md", outside_source: none}
+  - {id: turkish-red-lentil-soup, collection: based.cooking, file: "content/turkish-red-lentil-soup.md", outside_source: none}
+  - {id: turmeric-flatbread, collection: based.cooking, file: "content/turmeric-flatbread.md", outside_source: none}
+  - {id: two-ingredient-pancakes, collection: based.cooking, file: "content/two-ingredient-pancakes.md", outside_source: none}
+  - {id: ukrainian-borscht, collection: based.cooking, file: "content/ukrainian-borscht.md", outside_source: none}
+  - {id: vinegar-glazed-eggs, collection: HowToCook, file: "dishes/vegetable_dish/油醋爆蛋.md", outside_source: none}
+  - {id: winter-risotto, collection: based.cooking, file: "content/winter-risotto.md", outside_source: none}
+  - {id: zurich-style-meat-saute, collection: based.cooking, file: "content/zurich-sytle-meat-saute.md", outside_source: none}
+removed:
+  - {id: teriyaki-chicken-rice, collection: HowToCook, file: "dishes/staple/照烧鸡腿饭.md", outside_source: "参考资料: a recipe by 小晓姐姐 on xiachufang.com (recipe 104126605)"}
+  - {id: pork-and-onion-stir-fry, collection: HowToCook, file: "dishes/meat_dish/洋葱炒猪肉.md", outside_source: "参考资料: icook.tw (爱料理)"}
+  - {id: scallion-braised-chicken-thighs, collection: HowToCook, file: "dishes/meat_dish/葱烧鸡腿.md", outside_source: "follows a video it does not name (视频中使用的…)"}

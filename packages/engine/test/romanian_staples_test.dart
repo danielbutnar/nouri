@@ -20,6 +20,8 @@ const _staples = {
   'sarma-sour-cabbage-rolls': 'FOODITY', // sarmale în foi de varză murată
   'fasole-batuta': 'International Jewish Cook Book', // fasole bătută (1918, "Slaitta (Roumanian)")
   'cabbage-with-rice': 'Jewish Cookery', // varză cu orez (1874)
+  'romanian-chicken-pilaf': 'ReteteFit', // pilaf de pui (2026-12-17, second ReteteFit pass)
+  'creamy-spinach': 'ReteteFit', // mâncare de spanac cu lapte (2026-12-17, second ReteteFit pass)
 };
 
 /// Staples whose salt is only a floor (`salt_floor` stand-ins): sides, never
@@ -42,6 +44,18 @@ const _batchR = {
   'kidney-beans-with-peppers-and-tomatoes',
 };
 
+/// The second ReteteFit pass (completeness critic, 2026-12-17): the five of
+/// the author's 12 remaining Romanian recipes that pass the import filter
+/// and the main-meal limits; the reasons for the other seven are in
+/// knowledge/recipes/open/NOTICE.md.
+const _retetefitSecond = {
+  'romanian-chicken-pilaf',
+  'creamy-spinach',
+  'tofu-with-broccoli-and-rice',
+  'vegetable-omelette-with-egg-whites',
+  'flatbread-quiche',
+};
+
 const _permissive = {'public-domain', 'CC0-1.0', 'Unlicense', 'MIT', 'CC-BY-3.0', 'CC-BY-4.0'};
 
 void main() {
@@ -57,8 +71,8 @@ void main() {
   bool isDinner(String id) => library.plannerRecipe(id).meals.contains(MealSlot.dinner);
   String fast(String id) => raw[id]!['fast'] as String;
 
-  test('8 Romanian staples are in the public set (1 before batch r); 5 are planned as a dinner', () {
-    expect(_staples.length, 8);
+  test('10 Romanian staples are in the public set (1 before batch r, 8 after it); 7 are planned as a dinner', () {
+    expect(_staples.length, 10);
     for (final id in _staples.keys) {
       expect(raw, contains(id), reason: id);
       // Completeness critic (2026-12-17): a salt floor is never taken as the
@@ -68,7 +82,8 @@ void main() {
       expect(isDinner(id), !_saltFloorSides.contains(id), reason: '$id planned as a dinner?');
       expect((raw[id]!['source'] as Map)['name'], contains(_staples[id]), reason: id);
     }
-    expect(_staples.keys.where((id) => !_batchR.contains(id)), ['corn-polenta']);
+    expect(_staples.keys.where((id) => !_batchR.contains(id) && !_retetefitSecond.contains(id)), ['corn-polenta']);
+    expect(_staples.keys.where(isDinner), hasLength(7));
   });
 
   test('the fast-day staples fit an oil fast day; the others do not', () {
@@ -77,13 +92,15 @@ void main() {
     }
   });
 
-  test('fast-day dinners: 16 in the public set (12 before batch r: 1 strict, 10 oil, 1 fish)', () {
+  test('fast-day dinners: 17 in the public set (12 before batch r: 1 strict, 10 oil, 1 fish; 16 after it)', () {
     final fastDinners = {
       for (final id in raw.keys)
         if (fast(id) != 'none' && isDinner(id)) id,
     };
-    expect(fastDinners.length, 16);
-    expect(fastDinners.difference(_batchR).length, 12);
+    expect(fastDinners.length, 17);
+    expect(fastDinners.difference(_batchR).difference(_retetefitSecond).length, 12);
+    expect(fastDinners.intersection(_retetefitSecond), {'tofu-with-broccoli-and-rice'});
+    expect(fast('tofu-with-broccoli-and-rice'), 'strict');
     expect({for (final id in fastDinners) fast(id)}.toList()..sort(), ['fish', 'oil', 'strict']);
     expect(fastDinners.intersection(_batchR), {
       'fasolada',
@@ -132,6 +149,47 @@ void main() {
       expect(library.saltAllows(id), isFalse, reason: id);
       expect((raw[id]!['meals'] as List), ['side'], reason: id);
     }
+  });
+
+  test('the second ReteteFit pass: permissive, credited, changed, and every main meal within the limits', () {
+    final notice = File('../../knowledge/recipes/open/NOTICE.md').readAsStringSync();
+    for (final id in _retetefitSecond) {
+      final source = raw[id]!['source'] as Map;
+      expect(source['licence'], 'MIT', reason: id);
+      expect(source['name'], 'ReteteFit', reason: id);
+      expect(source['changed'], isTrue, reason: id);
+      expect(notice, contains('`$id`'), reason: id);
+      if (isDinner(id)) {
+        final per = library.perServing(id);
+        expect(per['energy_kcal']!.amount, greaterThanOrEqualTo(250), reason: id);
+        expect(per['salt_g']!.amount, lessThanOrEqualTo(3), reason: id);
+      }
+    }
+    // Every one of the author's 16 Romanian recipes is either in the public
+    // set or named in NOTICE.md with the reason it was not taken.
+    for (final file in [
+      'main/chicken-soup.md',
+      'main/cream-of-mushroom-soup.md',
+      'main/pesto-turkey-pasta.md',
+      'brunch/spinach-fish-salad.md',
+      'brunch/savory-appetizer-cake.md',
+      'desserts/high-protein-avocado-brownies.md',
+      'desserts/protein-oatmeal-with-cinnamon-apples.md',
+    ]) {
+      expect(notice, contains('`$file`'), reason: file);
+    }
+    final taken = {
+      for (final r in raw.values)
+        if ((r['source'] as Map)['name'] == 'ReteteFit') r['id'],
+    };
+    expect(taken, hasLength(9));
+  });
+
+  test('the pilaf buys bone-in legs with the SR28 edible fraction; the spinach salt was lowered and recorded', () {
+    final legs = (raw['romanian-chicken-pilaf']!['ingredients'] as List).cast<Map>().first;
+    expect(legs['edible'], 0.73);
+    final changes = ((raw['creamy-spinach']!['source'] as Map)['changes'] as List).join(' ');
+    expect(changes, contains('Salt lowered'));
   });
 
   // Independent review (2026-12-17): edge cases the counts above do not catch.

@@ -37,17 +37,26 @@ void main() {
   const faster = DietRules(fasting: Fasting.orthodoxStrict);
   const vegan = DietRules(eatingPattern: EatingPattern.vegan);
 
-  test('14 breakfasts in all', () {
-    expect(breakfasts.length, 14);
+  // Second ReteteFit pass (completeness critic, 2026-12-17): the author's
+  // tofu with broccoli and rice (strict fast, vegan; eaten in the morning),
+  // vegetable omelette and flatbread quiche. Was 14 breakfasts, 2 strict,
+  // 3 oil, 3 vegan.
+  test('17 breakfasts in all', () {
+    expect(breakfasts.length, 17);
   });
 
-  test('a strict fast day has 2 breakfasts, an oil fast day 3', () {
-    expect(fitting(faster, strictDay), {'basic-bread', 'plain-oats'});
-    expect(fitting(faster, oilDay), {'basic-bread', 'plain-oats', 'granola'});
+  test('a strict fast day has 3 breakfasts, an oil fast day 4', () {
+    expect(fitting(faster, strictDay), {'basic-bread', 'plain-oats', 'tofu-with-broccoli-and-rice'});
+    expect(fitting(faster, oilDay), {'basic-bread', 'plain-oats', 'granola', 'tofu-with-broccoli-and-rice'});
   });
 
-  test('a vegan has 3 breakfasts', () {
-    expect(fitting(vegan, strictDay.add(const Duration(days: 30))), {'basic-bread', 'plain-oats', 'granola'});
+  test('a vegan has 4 breakfasts', () {
+    expect(fitting(vegan, strictDay.add(const Duration(days: 30))), {
+      'basic-bread',
+      'plain-oats',
+      'granola',
+      'tofu-with-broccoli-and-rice',
+    });
   });
 
   test('a coeliac vegan has none: oats count as gluten', () {

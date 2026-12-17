@@ -142,6 +142,7 @@ class _DaySection extends ConsumerWidget {
             dish: repository.dish(meal.dishId),
             leftover: isLeftover(plan, index, slot),
             portion: ownPortionText(meal, ref.watch(planEatersProvider), romanian: ref.watch(romanianProvider)),
+            romanian: ref.watch(romanianProvider),
           ),
     ];
     void open(PlannedMeal item) => context.push(Routes.recipe(item.dish.id));

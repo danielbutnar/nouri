@@ -232,7 +232,7 @@ class RecipeLibrary {
     return 'Computed by Nouri from ${names.join(' and ')}';
   }
 
-  /// The dish card for [id]: Romanian name, English subtitle, no picture yet
+  /// The dish card for [id]: Romanian name, subtitle in both languages, no picture yet
   /// (an empty id: the app draws a neutral placeholder, never another dish's
   /// picture), and the per-serving ranges with their source.
   Dish dish(String id) => _dishes[id] ??= _dish(id, const {});
@@ -251,6 +251,7 @@ class RecipeLibrary {
       id: r.id,
       name: r.name.ro,
       subtitle: r.subtitle.en,
+      subtitleRo: r.subtitle.ro,
       picture: '',
       minutes: r.minutes,
       level: r.level,

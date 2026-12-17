@@ -76,6 +76,14 @@ attribution is required; we give it anyway. Only dishes whose ingredients are so
 every Romanian swap (soy sauce for Chinese light and dark soy, wine vinegar for black vinegar, no oyster sauce, no
 cooking wine, no sesame oil, ...) is recorded in the recipe's `source.changes`.
 
+**Per-file provenance (2026-12-17).** The per-recipe licence rule (knowledge/recipes/README.md: a recipe is taken only
+when it names no outside source) was applied to every HowToCook file: each was re-read at master on raw.githubusercontent.com
+and at the import commit d9766cb. Three named an outside, non-open source and were removed from the public set:
+teriyaki chicken rice (its file cites a xiachufang.com recipe as 参考资料), pork and onion stir-fry (cites icook.tw) and
+scallion-braised chicken thighs (says it follows "the video", which it does not name). The other 26 name no outside
+source (internal links to HowToCook's own tips only). The check for every HowToCook and based.cooking recipe is recorded
+in `research/recipes/provenance.yaml` and pinned by `test/recipe_provenance_test.dart`.
+
 | Recipe | Original | Credit |
 |---|---|---|
 | Aloo gobi: spiced potatoes and cauliflower (`aloo-gobi`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E5%8D%B0%E5%BA%A6%E5%9C%9F%E8%B1%86%E8%8A%B1%E8%8F%9C.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
@@ -93,17 +101,14 @@ cooking wine, no sesame oil, ...) is recorded in the recipe's `source.changes`.
 | Hot and sour shredded potatoes (`hot-and-sour-shredded-potato`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%85%B8%E8%BE%A3%E5%9C%9F%E8%B1%86%E4%B8%9D.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Roast chicken legs with garlic, lemon and parsley (`italian-roast-chicken`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E6%84%8F%E5%BC%8F%E7%83%A4%E9%B8%A1.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Oats in milk with a fried egg (`milk-oats-with-fried-egg`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%89%9B%E5%A5%B6%E7%87%95%E9%BA%A6.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
-| Pork and onion stir-fry (`pork-and-onion-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E6%B4%8B%E8%91%B1%E7%82%92%E7%8C%AA%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Lean pork with sliced potatoes (`pork-and-potato-slices`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87/%E7%98%A6%E8%82%89%E5%9C%9F%E8%B1%86%E7%89%87.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Hunan-style pork with green peppers (`pork-with-green-peppers`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E8%BE%A3%E6%A4%92%E7%82%92%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Stir-fried pork with peppers and potatoes (`pork-with-peppers-and-potatoes`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89/%E9%9D%92%E6%A4%92%E5%9C%9F%E8%B1%86%E7%82%92%E8%82%89.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Roast aubergine with garlic and cumin (`roast-aubergine-with-garlic`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E7%83%A4%E8%8C%84%E5%AD%90/%E7%83%A4%E8%8C%84%E5%AD%90.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
-| Chicken thighs braised with leek and spring onion (`scallion-braised-chicken-thighs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E8%91%B1%E7%83%A7%E9%B8%A1%E8%85%BF.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Cold shredded chicken salad (`shredded-chicken-salad`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D/%E5%87%89%E6%8B%8C%E9%B8%A1%E4%B8%9D.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Soft buttery scrambled eggs (`soft-scrambled-eggs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%BE%8E%E5%BC%8F%E7%82%92%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Spinach and egg stir-fry (`spinach-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Steamed egg custard (`steamed-egg-custard`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E9%B8%A1%E8%9B%8B%E7%BE%B9/%E9%B8%A1%E8%9B%8B%E7%BE%B9.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
-| Teriyaki chicken thighs with rice (`teriyaki-chicken-rice`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/staple/%E7%85%A7%E7%83%A7%E9%B8%A1%E8%85%BF%E9%A5%AD.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Chinese tomato and egg stir-fry (`tomato-and-egg-stir-fry`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E7%BA%A2%E6%9F%BF%E7%82%92%E9%B8%A1%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Tomato, beef and egg-drop soup (`tomato-beef-and-egg-soup`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E7%95%AA%E8%8C%84%E7%89%9B%E8%82%89%E8%9B%8B%E8%8A%B1%E6%B1%A4.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
 | Fried eggs in a sweet-sour glaze (`vinegar-glazed-eggs`) | https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E6%B2%B9%E9%86%8B%E7%88%86%E8%9B%8B.md | HowToCook, Anduin2017 and contributors (public domain, Unlicense) |
@@ -216,6 +221,23 @@ independent review on 2026-12-17). Photos are never imported:
 | Romanian potato ciorbă with smoked pork ribs (`potato-ciorba-with-smoked-ribs`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/potatoes-and-ribs-soup.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
 | Romanian pea stew with smoked sausage (`peas-with-smoked-sausage`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/peas-and-sausage-stew.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
 | Creamy chicken and mushroom tocăniță (`creamy-chicken-and-mushroom-tocanita`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/creamy-chicken-stew.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Romanian chicken pilaf (`romanian-chicken-pilaf`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/chicken-pilaf.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Vegetable omelette with egg whites (`vegetable-omelette-with-egg-whites`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/brunch/veggie-omelette.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Flatbread quiche (`flatbread-quiche`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/brunch/quiche.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Creamy spinach (`creamy-spinach`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/vegetarian/creamy-spinach.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+| Tofu with broccoli and rice (`tofu-with-broccoli-and-rice`) | https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/vegetarian/simple-broccoli-rice-tofu.md | ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence |
+
+**The other ReteteFit recipes (evaluated 2026-12-17, same commit; not taken):** ciorbă de pui (`main/chicken-soup.md`: "1
+pui întreg" has no weight and the vegetables are a 1.5 kg bag of a frozen soup mix, so the amounts are not complete;
+by the source's own figure, 233 kcal a serving, it would be a side); cremă de ciuperci (`main/cream-of-mushroom-soup.md`:
+"4 pungi" of a frozen soup mix with no weight or fixed contents); paste cu curcan și pesto (`main/pesto-turkey-pasta.md`:
+needs three new reviewed map entries, turkey breast, prepacked pesto and 2 % Greek yogurt, and its 2 teaspoons of salt
+for 4 with the pesto would pass the 3 g main-meal limit; deferred to a later batch, not rejected); salată de spanac cu
+pește (`brunch/spinach-fish-salad.md`: the fish is a free choice of four with different salt, herring, sardines, mackerel
+or salmon, so Nouri would have to choose it; deferred); chec aperitiv (`brunch/savory-appetizer-cake.md`: an appetiser
+cut in 12, a snack, and snacks are never planned, 0013 Q2); brownies proteice (`desserts/high-protein-avocado-brownies.md`:
+whey protein powder has no CIQUAL food and the sweetener is "to taste"); terci proteic cu mere
+(`desserts/protein-oatmeal-with-cinnamon-apples.md`: protein powder and erythritol or xylitol have no CIQUAL food).
 
 ## FOODITY Flavours
 

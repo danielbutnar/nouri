@@ -138,34 +138,46 @@ void main() {
   });
 
   group('meat boned at home is bought with bone', () {
-    Map<String, Object?> scallion() =>
-        jsonDecode(jsonEncode(files.firstWhere((f) => f.stem == 'scallion-braised-chicken-thighs').map))
-            as Map<String, Object?>;
+    // The fixture was scallion-braised-chicken-thighs until it left the public
+    // set on 2026-12-17 (its source follows a video it does not name;
+    // research/recipes/provenance.yaml). The same shape: italian-roast-chicken
+    // with a first step that bones the legs at home.
+    Map<String, Object?> boned() {
+      final r = jsonDecode(
+        jsonEncode(files.firstWhere((f) => f.stem == 'italian-roast-chicken').map),
+      ) as Map<String, Object?>;
+      (r['steps']! as List).insert(0, {
+        'ro': 'Dezosează pulpele cu foarfeca de bucătărie.',
+        'en': 'Bone the legs with kitchen scissors.',
+        'timer_min': 0,
+      });
+      return r;
+    }
 
-    test('scallion-braised chicken: 500 g of legs on the bone, edible 0.73 (the source: 2 legs, about 500 g)', () {
-      final legs = (scallion()['ingredients']! as List).cast<Map>().first;
-      expect(legs['food'], 'ciqual:36002');
-      expect(legs['g'], 500);
+    Map<String, Object?> legsOf(Map<String, Object?> r) =>
+        (r['ingredients']! as List).cast<Map<String, Object?>>().firstWhere((i) => i['food'] == 'ciqual:36002');
+
+    test('legs boned at home: bought on the bone (1 kg for 4 legs), edible 0.73, and the check passes', () {
+      final legs = legsOf(boned());
+      expect(legs['g'], 1000);
       expect(legs['edible'], 0.73);
-      expect(recipeSchemaErrors(scallion()), isEmpty);
+      expect(recipeSchemaErrors(boned()), isEmpty);
     });
 
     test('a boned name with a step that bones the meat fails the recipe check', () {
-      final r = scallion();
-      final legs = (r['ingredients']! as List).cast<Map<String, Object?>>().first;
+      final r = boned();
+      final legs = legsOf(r);
       legs.remove('edible');
       legs['name'] = {'ro': 'carne de pulpă de pui, dezosată', 'en': 'boned chicken leg meat'};
       expect(recipeSchemaErrors(r), contains(contains('bones the meat at home')));
     });
 
     test('a boned name without such a step passes', () {
-      final r = scallion();
-      final legs = (r['ingredients']! as List).cast<Map<String, Object?>>().first;
+      final r = boned();
+      final legs = legsOf(r);
       legs.remove('edible');
       legs['name'] = {'ro': 'carne de pulpă de pui, dezosată', 'en': 'boned chicken leg meat'};
-      final steps = (r['steps']! as List).cast<Map<String, Object?>>();
-      steps.first['en'] = 'Cut the meat into 2 to 3 cm cubes.';
-      steps.first['ro'] = 'Taie carnea cuburi de 2-3 cm.';
+      (r['steps']! as List).removeAt(0);
       expect(recipeSchemaErrors(r), isEmpty);
     });
   });

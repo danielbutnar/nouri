@@ -115,6 +115,8 @@ const _examples = <(String, String, String, String)>[
   ('LACTATE > BRANZETURI', 'Parmigiano Reggiano 200 g', 'BUC', 'parmesan'),
   ('LACTATE > BRANZETURI', 'Cașcaval 400 g', 'BUC', 'cascaval'),
   ('OUA > OUA DE GAINA', 'Ouă M 10 buc', 'BUC', 'chicken-egg'),
+  ('OUA > OUA DE GAINA', 'Albuș lichid pasteurizat 500 g', 'BUC', 'egg-white'),
+  ('LACTATE > BRANZETURI', 'Tofu natur 200 g', 'BUC', 'tofu'),
   ('CARNE > CARNE PROAPSPATA > PASARE', 'Pulpe de pui întregi', 'KG', 'chicken-legs'),
   ('CARNE > CARNE PROAPSPATA > PASARE', 'Piept de pui dezosat 500 g', 'BUC', 'chicken-breast'),
   ('CARNE > CARNE PROAPSPATA > VITA', 'Pulpă de vită', 'KG', 'beef-stew-meat'),

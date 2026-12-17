@@ -16,8 +16,11 @@ import 'package:test/test.dart';
 
 /// Shown only when the person adds breakfasts (Plan length sheet, "Add
 /// breakfasts"; 0013 Q2 keeps breakfasts unplanned by default).
+/// (`flatbread-quiche` and `vegetable-omelette-with-egg-whites`, ReteteFit,
+/// 2026-12-17, are also lunches: shown when the main meal is at lunch.)
 const _breakfastOnly = {
   'basic-bread',
+  'flatbread-quiche',
   'french-crepes',
   'frittata',
   'granola',
@@ -30,7 +33,12 @@ const _breakfastOnly = {
   'steamed-egg-custard',
   'sultana-and-walnut-loaf',
   'two-ingredient-pancakes',
+  'vegetable-omelette-with-egg-whites',
 };
+
+/// Breakfasts that are also a main meal (ReteteFit's tofu with broccoli and
+/// rice, which its author eats in the morning; 2026-12-17).
+const _breakfastAndMain = {'tofu-with-broccoli-and-rice'};
 
 const _neverShown = {
   // Side dishes only.
@@ -68,9 +76,12 @@ void main() {
         if (!library.plannerRecipe(id).meals.any((m) => m != MealSlot.snack)) id,
     };
     expect(noSlot, _neverShown);
-    expect(library.recipes.length, 113);
-    expect(_breakfastOnly.length, 13, reason: '13 breakfasts are shown once the person adds breakfasts');
-    expect(_neverShown.length, 32, reason: '32 of 113 public recipes are never shown in the app yet');
+    expect(library.recipes.length, 115);
+    expect(_breakfastOnly.length, 15, reason: '15 breakfasts are shown once the person adds breakfasts');
+    expect(_neverShown.length, 32, reason: '32 of 115 public recipes are never shown in the app yet');
+    for (final id in _breakfastAndMain) {
+      expect(library.plannerRecipe(id).meals, containsAll([MealSlot.breakfast, MealSlot.dinner]), reason: id);
+    }
   });
 
   test('a side dish is never planned for any slot', () {
@@ -103,7 +114,7 @@ void main() {
       placed.addAll([for (final d in plan.days) ?d.meal(MealSlot.breakfast)?.dishId]);
     }
     expect(placed, isNotEmpty);
-    expect(placed.difference(_breakfastOnly), isEmpty);
+    expect(placed.difference({..._breakfastOnly, ..._breakfastAndMain}), isEmpty);
     expect(placed.intersection(_neverShown), isEmpty);
   });
 

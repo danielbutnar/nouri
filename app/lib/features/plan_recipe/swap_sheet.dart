@@ -8,6 +8,7 @@ import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../food_prefs/food_prefs_state.dart';
 import 'food_detail_state.dart';
+import 'plan_copy.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 import 'swap_ideas.dart';
@@ -66,7 +67,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
         for (final dish in ideas)
           _SwapIdea(
             dish: dish,
-            reason: library == null ? swapReasons[dish.id] : dish.subtitle,
+            reason: library == null ? swapReasons[dish.id] : dish.subtitleFor(romanian: ref.watch(romanianProvider)),
             onTap: () => _pick(index, dish, day.fixed),
           ),
         if (ideas.isEmpty)

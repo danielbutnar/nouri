@@ -48,15 +48,19 @@ List<PlannedCooking> cookingsForFixedDays(
 ];
 
 /// Grams needed per shopping class across [cookings], optional ingredients
-/// and ingredients without a class (water) left out.
-Map<String, double> gramsByShopClass(Iterable<PlannedCooking> cookings) {
+/// and ingredients without a class (water) left out. A line is counted in
+/// what its class sells ([ShopClass.boughtGrams]: a litre of reconstituted
+/// stock is the dry stock it is made from, never a litre of cubes); a class
+/// missing from [shop] keeps the line's grams.
+Map<String, double> gramsByShopClass(Iterable<PlannedCooking> cookings, ShopCatalog shop) {
   final grams = <String, double>{};
   for (final cooking in cookings) {
     final scale = cooking.scale;
     for (final ingredient in cooking.recipe.ingredients) {
-      final shop = ingredient.shop;
-      if (shop == null || ingredient.optional) continue;
-      grams[shop] = (grams[shop] ?? 0) + ingredient.grams * scale;
+      final classId = ingredient.shop;
+      if (classId == null || ingredient.optional) continue;
+      final bought = shop[classId]?.boughtGrams(ingredient.food, ingredient.grams) ?? ingredient.grams;
+      grams[classId] = (grams[classId] ?? 0) + bought * scale;
     }
   }
   return grams;

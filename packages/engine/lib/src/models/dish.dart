@@ -9,6 +9,7 @@ class Dish {
     required this.id,
     required this.name,
     required this.subtitle,
+    this.subtitleRo,
     required this.picture,
     required this.minutes,
     required this.level,
@@ -25,6 +26,14 @@ class Dish {
 
   /// One-line English description, for example "White beans, tomato and smoked sausage".
   final String subtitle;
+
+  /// The same line in Romanian, where the dish has one (every catalogue
+  /// recipe does; the mockup examples do not).
+  final String? subtitleRo;
+
+  /// The subtitle in the app's language: Romanian when [romanian] and the
+  /// dish has one, else English.
+  String subtitleFor({required bool romanian}) => romanian ? subtitleRo ?? subtitle : subtitle;
 
   /// Illustration id: the file stem in `app/assets/img/`, for example `fasole-tocanita`.
   final String picture;

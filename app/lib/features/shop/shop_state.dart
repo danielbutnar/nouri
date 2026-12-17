@@ -102,7 +102,7 @@ final shoppingLinesProvider = Provider<List<ShoppingLine>>((ref) {
   }
   final cookings = fixedDayCookingsFor(plan, library, ref.watch(planEatersProvider));
   return shoppingLinesFor(
-    gramsByShopClass(cookings),
+    gramsByShopClass(cookings, library.shop),
     catalog: library.shop,
     prices: ref.watch(privateDataProvider.select((p) => p.pricePack)),
   ).lines;

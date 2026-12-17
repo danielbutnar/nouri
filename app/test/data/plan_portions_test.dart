@@ -70,8 +70,8 @@ void main() {
     // eater's step, a quarter more of every line of the raised dish.
     final library = app.read(repositoryProvider).library!;
     final eaters = app.read(planEatersProvider);
-    final chosen = gramsByShopClass(fixedDayCookingsFor(app.read(planProvider), library, eaters));
-    final standard = gramsByShopClass(fixedDayCookings(app.read(planProvider), library, const [4]));
+    final chosen = gramsByShopClass(fixedDayCookingsFor(app.read(planProvider), library, eaters), library.shop);
+    final standard = gramsByShopClass(fixedDayCookings(app.read(planProvider), library, const [4]), library.shop);
     final lines = {for (final l in app.read(shoppingLinesProvider)) l.id: l.need.value};
     for (final MapEntry(:key, :value) in chosen.entries) {
       expect(lines[key], closeTo(value, 1e-6), reason: key);

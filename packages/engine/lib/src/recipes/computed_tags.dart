@@ -245,7 +245,7 @@ ServingCost? computeCostPerServing(CatalogRecipe recipe, ShopCatalog shop, Price
       missing.add(i);
       continue;
     }
-    total += ing.grams * unit.baniPerGram;
+    total += shopClass!.boughtGrams(ing.food, ing.grams) * unit.baniPerGram;
     if (oldest == null || unit.seenOn.isBefore(oldest)) oldest = unit.seenOn;
   }
   final known = (total / recipe.servings).round();

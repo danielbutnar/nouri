@@ -165,10 +165,10 @@ void main() {
       expect([for (final c in chosen) c.recipe.id], [for (final c in standard) c.recipe.id]);
       final cabbage = chosen.firstWhere((c) => c.recipe.id == 'cabbage-with-rice');
       expect(cabbage.portionQuarters, [5]);
-      final grams = gramsByShopClass([cabbage]);
+      final grams = gramsByShopClass([cabbage], library.shop);
       final base = gramsByShopClass([
         PlannedCooking(recipe: cabbage.recipe, portionQuarters: const [4]),
-      ]);
+      ], library.shop);
       for (final MapEntry(:key, :value) in base.entries) {
         expect(grams[key], closeTo(value * 5 / 4, 1e-9), reason: key);
       }
