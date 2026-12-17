@@ -108,14 +108,18 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
   /// one that was still due when it fired and with notifications allowed
   /// (platform/notifications/reminder_delivery.dart); recording it again
   /// changes nothing.
-  void delivered(Reminder reminder) {
+  ///
+  /// With [settle] false the prompts are not settled yet, so answers given
+  /// from the notification's buttons while the app was closed can be
+  /// applied at their own time first; the caller then calls [refresh].
+  void delivered(Reminder reminder, {bool settle = true}) {
     final schedule = _schedule;
     final shown = ReminderSchedule(
       settings: schedule.settings,
       state: schedule.showed(reminder, reminder.at),
       context: schedule.context,
     );
-    _setState(shown.settled(_now()));
+    _setState(settle ? shown.settled(_now()) : shown.state);
   }
 
   /// A tap on a reminder (any of its buttons).
@@ -125,6 +129,18 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
   void notToday() {
     ref.read(todayProvider.notifier).pause();
     _setState(_schedule.notToday(ref.read(currentDateProvider), _now()));
+  }
+
+  /// A notification's "Later" or a tap on it at [at] (which may be a while
+  /// ago, when Nouri was closed): it counts as an answer then.
+  void answerAt(DateTime at) => _setState(_schedule.answered(at));
+
+  /// A notification's "Not today" at [at] for [date]: as the banner's "Not
+  /// today", recorded when it was pressed. Today's card shows the pause when
+  /// [date] is today.
+  void notTodayAt(DateTime date, DateTime at) {
+    if (date == ref.read(currentDateProvider)) ref.read(todayProvider.notifier).pause();
+    _setState(_schedule.notToday(date, at));
   }
 
   /// Yesterday (or another past [date]) remembered with [count] eating

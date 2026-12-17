@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:engine/engine.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
@@ -15,8 +14,11 @@ import 'package:nouri/features/reminders/reminder_copy.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/platform/notifications/reminder_delivery.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:nouri/platform/notifications/reminder_notifications.dart';
 import 'package:nouri/router.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../support/pump.dart';
 import '../support/seed.dart';
@@ -46,16 +48,28 @@ class FakeNotifications implements ReminderNotifications {
   final cancelled = <Reminder>[];
   int permissionRequests = 0;
   int initializations = 0;
-  VoidCallback? onTap;
+  void Function(NotificationAnswer answer)? onAnswer;
+
+  /// Answers given while "closed" (Android's background handler).
+  final background = <NotificationAnswer>[];
+  int backgroundReads = 0;
+
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() async {
+    backgroundReads++;
+    final taken = [...background];
+    background.clear();
+    return taken;
+  }
 
   @override
   bool get delivers => true;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {
+  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer}) async {
     initializations++;
-    this.onTap = onTap;
-    if (launchedByTap) onTap();
+    this.onAnswer = onAnswer;
+    if (launchedByTap) onAnswer(NotificationAnswer(at: DateTime.now()));
   }
 
   @override
@@ -456,7 +470,7 @@ void main() {
   test('a tap on a notification is counted for the app to open Today', () async {
     final container = open();
     await settle(container);
-    device.onTap!();
+    device.onAnswer!(NotificationAnswer(at: now));
     expect(container.read(notificationTapsProvider), 1);
   });
 
@@ -529,6 +543,140 @@ void main() {
   });
 
   test('the demo repository has a breakfast to copy', () => expect(DemoRepository().bowls, isNotEmpty));
+  group('buttons on a notification (audit BC-9, 0012 section 5)', () {
+    test('a check-in has Later and Not today; a welcome-back message has none', () {
+      expect(notificationButtons(dinner16), [
+        (notificationActionLater, 'Later'),
+        (notificationActionNotToday, 'Not today'),
+      ]);
+      expect(notificationButtons(Reminder.winBack(DateTime.utc(2026, 12, 19), 1170, WinBackStep.day3)), isEmpty);
+    });
+
+    test("each platform's way of reporting a button reads the same", () {
+      final at = DateTime(2026, 12, 16, 19, 40);
+      final payload = notificationPayload(dinner16);
+      // Android, iOS, macOS and Linux: the action id and the payload apart.
+      final android = notificationAnswerFrom(actionId: notificationActionNotToday, payload: payload, at: at);
+      expect((android.action, android.reminder), (notificationActionNotToday, dinner16));
+      // Windows: the button's launch arguments arrive as both.
+      final windows = notificationAnswerFrom(actionId: 'later:$payload', payload: 'later:$payload', at: at);
+      expect((windows.action, windows.reminder), (notificationActionLater, dinner16));
+      // A tap on the notification itself (Windows sends the payload as the id).
+      final tap = notificationAnswerFrom(actionId: payload, payload: payload, at: at);
+      expect((tap.action, tap.reminder), (null, dinner16));
+      // A notification scheduled by an older version carried only the kind.
+      final old = notificationAnswerFrom(actionId: null, payload: 'dinner', at: at);
+      expect((old.action, old.reminder), (null, null));
+      // An answer survives being written down by the background handler.
+      final back = NotificationAnswer.fromJson(android.toJson())!;
+      expect((back.action, back.reminder, back.at), (notificationActionNotToday, dinner16, at));
+    });
+
+    test('the ids of a day cover every reminder that day can have', () {
+      final date = DateTime.utc(2026, 12, 16);
+      final ids = notificationIdsOn(date);
+      for (final slot in CaptureSlot.values) {
+        expect(ids, contains(notificationId(Reminder.capture(date, 600, slot))));
+      }
+      for (final step in WinBackStep.values) {
+        expect(ids, contains(notificationId(Reminder.winBack(date, 1170, step))));
+      }
+      expect(ids, isNot(contains(notificationId(dinner17))));
+    });
+
+    test(
+      'Not today pressed while Nouri runs quiets the day and withdraws its notification, without opening Today',
+      () async {
+        final container = open();
+        await settle(container);
+        expect(device.scheduled.keys, contains(dinner16));
+        device.onAnswer!(NotificationAnswer(action: notificationActionNotToday, reminder: dinner16, at: now));
+        await settle(container);
+        expect(container.read(reminderRecordProvider).state.notToday, contains(DateTime.utc(2026, 12, 16)));
+        expect(container.read(todayProvider).paused, isTrue);
+        expect(device.scheduled.keys, isNot(contains(dinner16)));
+        expect(device.scheduled.keys, contains(dinner17));
+        expect(container.read(notificationTapsProvider), 0);
+      },
+    );
+
+    test('Later pressed while Nouri runs answers the shown check-in, without opening Today', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final container = open(with_: saved);
+      await settle(container);
+      device.onAnswer!(NotificationAnswer(action: notificationActionLater, reminder: dinner16, at: now));
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.single;
+      expect((prompt.reminder, prompt.outcome), (dinner16, PromptOutcome.answered));
+      expect(container.read(notificationTapsProvider), 0);
+      // Later is no rest day: tomorrow's check-in is still there and today is not paused.
+      expect(container.read(reminderRecordProvider).state.notToday, isEmpty);
+    });
+
+    test('buttons pressed while Nouri was closed count at the time they were pressed', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      // Later at 19:50, read the next morning: an answer, not an ignored prompt.
+      now = DateTime(2026, 12, 17, 8);
+      final closed = FakeNotifications()
+        ..background.add(
+          NotificationAnswer(action: notificationActionLater, reminder: dinner16, at: DateTime(2026, 12, 16, 19, 50)),
+        );
+      final container = open(notifications: closed, with_: saved);
+      await settle(container);
+      final prompt = container.read(reminderRecordProvider).state.shown.firstWhere((p) => p.reminder == dinner16);
+      expect(prompt.outcome, PromptOutcome.answered);
+      expect(closed.backgroundReads, greaterThan(0));
+      expect(container.read(notificationTapsProvider), 0);
+    });
+
+    test('Not today pressed while Nouri was closed records that day as a rest day', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 21);
+      final closed = FakeNotifications()
+        ..background.add(
+          NotificationAnswer(
+            action: notificationActionNotToday,
+            reminder: dinner16,
+            at: DateTime(2026, 12, 16, 19, 40),
+          ),
+        );
+      final container = open(notifications: closed, with_: saved);
+      await settle(container);
+      final state = container.read(reminderRecordProvider).state;
+      expect(state.notToday, contains(DateTime.utc(2026, 12, 16)));
+      expect(state.shown.firstWhere((p) => p.reminder == dinner16).outcome, PromptOutcome.answered);
+    });
+
+    test("Android's background handler leaves the answer for the app, which takes it once", () async {
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+      final payload = notificationPayload(dinner16);
+      await nouriNotificationBackgroundAnswer(
+        NotificationResponse(
+          notificationResponseType: NotificationResponseType.selectedNotificationAction,
+          actionId: notificationActionLater,
+          payload: payload,
+        ),
+      );
+      // A plain tap in the background is not written down (the app opens for it).
+      await nouriNotificationBackgroundAnswer(
+        NotificationResponse(notificationResponseType: NotificationResponseType.selectedNotification, payload: payload),
+      );
+      final device = ScheduledNotifications();
+      final taken = await device.takeBackgroundAnswers();
+      expect(taken.map((a) => (a.action, a.reminder)), [(notificationActionLater, dinner16)]);
+      expect(await device.takeBackgroundAnswers(), isEmpty);
+    });
+  });
 }
 
 /// A device whose permission read fails.

@@ -131,8 +131,8 @@ class _DeliverySession {
   bool pending = false;
   Future<void>? _initialized;
 
-  /// A notification was tapped and the tap is not yet recorded.
-  bool tapped = false;
+  /// Taps and button presses on notifications not yet applied, in order.
+  final answers = <NotificationAnswer>[];
 
   /// Asks the current notifier for a sync.
   VoidCallback? requestSync;
@@ -140,9 +140,14 @@ class _DeliverySession {
   Future<void> initialize(ReminderNotifications notifications) async {
     try {
       await (_initialized ??= notifications.initialize(
-        onTap: () {
-          tapped = true;
-          _ref.read(notificationTapsProvider.notifier).tapped();
+        onAnswer: (answer) {
+          // Heard while Nouri runs: stamped with the app's clock now.
+          answers.add(
+            NotificationAnswer(action: answer.action, reminder: answer.reminder, at: _ref.read(clockProvider)()),
+          );
+          // A tap on the notification opens Today (app.dart); its buttons
+          // do their work without moving the app.
+          if (answer.action == null) _ref.read(notificationTapsProvider.notifier).tapped();
           requestSync?.call();
         },
       ));
@@ -245,7 +250,7 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     for (final reminder in state.scheduled) {
       if (reminder.at.isAfter(now)) continue;
       final stillDue = due(reminder);
-      if (notifications.schedulesAhead && arrived && stillDue) reminders.delivered(reminder);
+      if (notifications.schedulesAhead && arrived && stillDue) reminders.delivered(reminder, settle: false);
       // One that did not arrive is dropped here, so a later sync (once they
       // are on again) cannot count it either.
       if (stillDue && arrived && now.difference(reminder.at) < notificationTimeToLive) {
@@ -256,10 +261,30 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
       }
     }
     if (!ref.mounted) return;
-    if (session.tapped) {
-      session.tapped = false;
-      reminders.answer();
+    // Taps and buttons: the ones pressed while Nouri was closed (Android
+    // keeps them for the app), then the ones heard while it runs, each
+    // applied at the time it was pressed. A tap or "Later" is an answer;
+    // "Not today" quiets that day, as the banner's does, and step 3 then
+    // withdraws the rest of the day's notifications.
+    List<NotificationAnswer> background = const [];
+    try {
+      background = await notifications.takeBackgroundAnswers();
+    } on Object catch (error) {
+      debugPrint('Nouri: could not read answers given from notifications ($error).');
     }
+    if (!ref.mounted) return;
+    final answers = [...background, ...session.answers]..sort((a, b) => a.at.compareTo(b.at));
+    session.answers.clear();
+    for (final answer in answers) {
+      if (answer.action == notificationActionNotToday) {
+        reminders.notTodayAt(answer.reminder?.date ?? calendarDate(answer.at), answer.at);
+      } else {
+        reminders.answerAt(answer.at);
+      }
+    }
+    // Only now are prompts whose 2 hours passed settled (ignored), so an
+    // answer pressed in time is never counted as ignored.
+    reminders.refresh();
 
     // 2. What is still to come.
     var wanted = upcomingReminders(ref.read(reminderScheduleProvider), now);
