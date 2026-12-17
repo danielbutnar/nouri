@@ -108,8 +108,8 @@ Title always "Nouri". Bodies are the app's banner texts (`reminder_copy.dart`): 
 - **RFC 8292 VAPID:** `Authorization: vapid t=<ES256 JWT>, k=<public key>`, JWT `{aud: push service origin, exp: now + 12 h, sub: VAPID_SUBJECT}`; the subject must be `mailto:` or `https:` (RFC 8292 section 2.1; Apple is reported to refuse others, not re-checked). The private key is only ever a Worker secret.
 - Headers: `TTL: 7200`, `Content-Encoding: aes128gcm`, `Urgency: normal`, `Topic: nouri-reminder`.
 
-## 11. The app side (a later slice; not built here)
-Kept out of this slice because it is not small or isolated: Flutter generates no service worker (0005, Flutter 3.50 docs), so the web build needs its own `push` service worker, which also bears on offline caching. What it must do:
+## 11. The app side (built in phase 5 slice F4, 2026-12-17)
+Built in `app/lib/platform/push/` (config, settings mapping, Worker client, browser bridge, controller), `app/lib/features/reminders/push_card.dart` and `app/web/push-sw.js` (its own scope `push-sw/`, only `push` and `notificationclick`, no fetch handler or cache, so it cannot collide with an offline worker at the root). Off unless the build sets both `NOURI_PUSH_URL` and `NOURI_VAPID_PUBLIC_KEY` and has sign-in. Proof: `tool/push_proof.mjs`; contract tests: `workers/push/test/app_contract.test.js`. Deviations are listed in docs/phases/phase-5-sync.md, "F4". What it had to do:
 1. **Service worker** (`app/web/push-sw.js` or part of the app's own service worker): on `push`, `event.waitUntil(self.registration.showNotification(title, {body, tag, data}))` (Safari revokes the permission after silent pushes); on `notificationclick`, focus or open `…/nouri/#/today` with the slot. The JSON is trusted only for display; the app re-reads its own state.
 2. **Subscribe** (Dart, `package:web`), only after sign-in, on a button tap (iOS requires a user gesture, and the app to be installed to the Home Screen, iOS 16.4+): `Notification.requestPermission()`, `registration.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: VAPID_PUBLIC_KEY})`, then `POST /push/subscribe` with the Firebase ID token from `packages/sync`'s `AuthClient`. Build config: `--dart-define=NOURI_PUSH_URL=…` and `NOURI_VAPID_PUBLIC_KEY=…` (both public), off by default like `NOURI_FIREBASE`.
 3. **Settings mapping** from the engine: `budget` = `ReminderSchedule.slotsOn(today).length` (gate and start weeks applied); `slots` = those slots with `settings.promptMinute(slot)` and each slot's `pausedUntil`; `pausedUntil` = the later of `state.pausedUntil` and any safety or eating-flags pause (the app picks a date and refreshes it); `quiet`, `winBack`, `fewerDays` as set; `lastLog` = the last date with a log. Send on every change and on app open (at most once a day).
@@ -128,7 +128,7 @@ Kept out of this slice because it is not small or isolated: Flutter generates no
 ## 13. Open items
 - **Region and processing terms (open, 0005 / 0012 "Still to do"):** D1 can be created with `--jurisdiction=eu` (developers.cloudflare.com/d1/configuration/data-location, opened 2026-12-16; it must be set at creation; whether the free plan allows it was not stated there). The Worker itself runs at whichever Cloudflare location receives the request or the cron. Cloudflare's data processing terms (DPA) and their fit for this data were **not read**. The push services themselves (Apple, Google, Mozilla, Microsoft) see the endpoint, timing and encrypted payload.
 - The privacy-notice line and the consent copy (section 11.6).
-- 0005 should record this design as the answer to "its design (timer, what it may read, consent)".
+- ~~0005 should record this design as the answer to "its design (timer, what it may read, consent)".~~ Done in F4 (0005, audit answer B).
 - CPU per tick on Cloudflare (section 3) and real push services accepting the messages (section 14).
 
 ## 14. What was proven, and what was not

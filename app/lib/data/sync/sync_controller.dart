@@ -20,6 +20,8 @@ import 'package:nouri_sync/nouri_sync.dart';
 import '../../features/account/account_state.dart';
 import '../../features/account/firebase_auth_repository.dart';
 import '../../design/design.dart';
+import '../../platform/push/push_api.dart';
+import '../../platform/push/push_controller.dart';
 import '../storage/records.dart';
 import 'record_versions.dart';
 import 'sync_config.dart';
@@ -676,7 +678,8 @@ class SyncController extends Notifier<SyncState> {
       // write records back under an account that is about to disappear.
       await _afterRun();
       try {
-        await account.deleteEverything();
+        // The push Worker's copy first (F4: docs/design/push-worker.md section 5), while the id token still works.
+        await account.deleteEverything(beforeDelete: ref.read(pushBeforeDeleteProvider));
       } on Object catch (e) {
         _deleting = false;
         _scheduler?.start();
@@ -710,7 +713,8 @@ class SyncController extends Notifier<SyncState> {
   SyncActionResult _actionFailure(Object e) {
     final offline =
         (e is FirestoreException && e.kind == FirestoreErrorKind.network) ||
-        (e is AuthException && e.kind == AuthErrorKind.network);
+        (e is AuthException && e.kind == AuthErrorKind.network) ||
+        (e is PushException && e.kind == PushErrorKind.network);
     return offline ? SyncActionResult.offline : SyncActionResult.failed;
   }
 

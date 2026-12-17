@@ -14,6 +14,7 @@ import 'data/sync/sync_storage.dart';
 import 'data/sync/syncing_repository.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'platform/notifications/reminder_notifications.dart';
+import 'platform/push/push_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +49,8 @@ Future<void> main() async {
   );
   // Starts sync for a person who is signed in and has it on (app open).
   container.read(syncControllerProvider);
+  // Reminders by web push, when the build has a push Worker (NOURI_PUSH_URL); otherwise it does nothing.
+  container.read(pushControllerProvider);
   runApp(UncontrolledProviderScope(container: container, child: const NouriApp()));
 }
 

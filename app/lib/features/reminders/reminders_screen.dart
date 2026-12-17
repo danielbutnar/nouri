@@ -13,11 +13,13 @@ import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../platform/notifications/reminder_delivery.dart';
+import '../../platform/push/push_controller.dart';
 import '../../router.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
+import 'push_card.dart';
 import 'reminder_copy.dart';
 import 'reminders_state.dart';
 
@@ -49,6 +51,11 @@ class RemindersScreen extends ConsumerWidget {
           const _TimesCard(),
           const GroupLabel('After a quiet spell'),
           const _QuietSpellCard(),
+          // Only in a build with a push Worker (push_card.dart); the default build shows nothing new.
+          if (ref.watch(pushControllerProvider.select((p) => p.offered))) ...[
+            const GroupLabel('On this phone'),
+            const PushCard(),
+          ],
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
@@ -93,12 +100,26 @@ class _NextCard extends ConsumerWidget {
                 nextReminderNote(next, gated: schedule.context.gated),
                 style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
               ),
-            NouriNote(text: deliveryNote(ref.watch(reminderNotificationsProvider))),
+            NouriNote(text: _deliveryNote(ref)),
           ],
         ),
       ),
     );
   }
+}
+
+/// How reminders reach the person here. In a build with a push Worker (push_card.dart) the web app can get
+/// notifications too, so the note says where to turn them on, or that they are on; otherwise as before.
+String _deliveryNote(WidgetRef ref) {
+  final push = ref.watch(pushControllerProvider);
+  if (push.offered && push.on) {
+    return 'Reminders come as a notification on this phone at their time, and show on Today when you open Nouri.';
+  }
+  if (push.offered && ref.watch(reminderSettingsProvider).perDay > 0) {
+    return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this time. '
+        'To get them as notifications on this phone, see "On this phone" below.';
+  }
+  return deliveryNote(ref.watch(reminderNotificationsProvider));
 }
 
 String _capitalised(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

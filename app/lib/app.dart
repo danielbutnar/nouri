@@ -6,6 +6,7 @@ import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/onboarding/profile_state.dart';
 import 'platform/notifications/reminder_delivery.dart';
+import 'platform/push/push_controller.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
 import 'shell/responsive_frame.dart';
@@ -53,6 +54,10 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
+    // A tap on a web push reminder (platform/push): Today, or the add sheet for "Add a meal".
+    ref.listen(pushNavigationProvider, (_, next) {
+      if (next != null) _router.go(next.location);
+    });
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
     return MaterialApp.router(
       title: 'Nouri',

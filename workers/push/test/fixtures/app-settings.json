@@ -1,0 +1,133 @@
+{
+  "default": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 1,
+    "slots": {
+      "dinner": {
+        "minute": 1170,
+        "pausedUntil": null
+      }
+    },
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": null,
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": "2026-12-16"
+  },
+  "three-a-day-moved-and-paused": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 3,
+    "slots": {
+      "breakfast": {
+        "minute": 465,
+        "pausedUntil": null
+      },
+      "lunch": {
+        "minute": 750,
+        "pausedUntil": "2026-12-21"
+      },
+      "dinner": {
+        "minute": 1230,
+        "pausedUntil": null
+      }
+    },
+    "scheduled": [],
+    "quiet": {
+      "start": 1380,
+      "end": 390
+    },
+    "pausedUntil": "2026-12-19",
+    "winBack": false,
+    "fewerDays": false,
+    "lastLog": "2026-12-17"
+  },
+  "gated": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 1,
+    "slots": {
+      "dinner": {
+        "minute": 1170,
+        "pausedUntil": null
+      }
+    },
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": null,
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": "2026-11-01"
+  },
+  "start-weeks": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 1,
+    "slots": {
+      "dinner": {
+        "minute": 1170,
+        "pausedUntil": null
+      }
+    },
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": null,
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": "2026-12-10"
+  },
+  "safety-pause": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 1,
+    "slots": {
+      "dinner": {
+        "minute": 1170,
+        "pausedUntil": null
+      }
+    },
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": "2027-01-17",
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": "2026-11-01"
+  },
+  "zero-a-day": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 0,
+    "slots": {},
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": null,
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": "2026-11-01"
+  },
+  "before-setup": {
+    "timeZone": "Europe/Bucharest",
+    "budget": 0,
+    "slots": {},
+    "scheduled": [],
+    "quiet": {
+      "start": 1320,
+      "end": 420
+    },
+    "pausedUntil": null,
+    "winBack": true,
+    "fewerDays": false,
+    "lastLog": null
+  }
+}

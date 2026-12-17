@@ -10,6 +10,7 @@ import '../../../common/clipboard.dart';
 import '../../../data/storage/records.dart';
 import '../../../data/sync/sync_controller.dart';
 import '../../../design/design.dart';
+import '../../../platform/push/push_controller.dart';
 import '../../household/household_sync.dart';
 import '../../reminders/reminders_state.dart';
 import '../export/data_export.dart';
@@ -87,6 +88,13 @@ class DeleteSheet extends ConsumerWidget {
                 onPressed: () async {
                   final toast = ref.read(toastProvider.notifier);
                   navigator.pop();
+                  // Reminders by web push first (docs/design/push-worker.md section 5): the push Worker's copy
+                  // goes while the sign-in still works; when it can't be reached, nothing is deleted.
+                  if (ref.read(pushBeforeDeleteProvider) != null &&
+                      !await ref.read(pushControllerProvider.notifier).beforeDeleteAll()) {
+                    toast.show("Couldn't reach Nouri's reminder server, so nothing was deleted. Try again.");
+                    return;
+                  }
                   if (syncing) {
                     final result = await ref.read(syncControllerProvider.notifier).deleteEverywhere();
                     toast.show(
