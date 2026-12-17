@@ -53,5 +53,6 @@ class AdaptsEntry extends ConsumerWidget {
   }
 }
 
-/// The approach for [condition] (wave 1 only: the flag allows no other).
+/// The approach for [condition] (one of the 11 in [allApproaches]: the flag
+/// allows no other).
 ConditionApproach approachOf(Condition condition) => approachFor(condition)!;

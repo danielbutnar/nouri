@@ -6,6 +6,10 @@
 // - Self-report only; every change visible and changeable; one tap off
 //   (0015 decision 2 and criterion 3; research/behaviour/conditions/README.md §7.4
 //   and §7.5).
+// - The whole approach off stays one tap, with Undo on the toast for a few
+//   seconds that brings back the exact choice (audit BPS-13). The length
+//   (ApproachesController.undoWindow) is a design choice, grade C; after
+//   it the choice is gone (README §8 "Store the least").
 // - Letting people choose their adaptations: fewer drop-outs (OR 1.79) and
 //   better outcomes (d = 0.28) when preferences are accommodated
 //   (conditions/other-and-model.md [O20], grade A for psychotherapy, not
@@ -15,6 +19,15 @@
 //   study).
 // - "Still useful?" every 3 months and the low period's "still?" after 7
 //   days, ending after 7 more: README §7.5, design choices, grade C.
+// - Wave 2 (docs/phases/phase-6b-conditions-design.md, "App"): chronic
+//   pain or ME/CFS calls the low period "Low energy today", marked only by
+//   the person, with "Still low on energy?" and "Feeling steadier"; no
+//   prompt ever suggests going back to an earlier activity level
+//   (pain-fatigue.md [P1] 1.11.15–16, a guideline, C beneath; the state's
+//   length is a design choice, grade C). The person's own activity level
+//   shows in their words, "set by your clinician" when they said so ([P1]
+//   1.11.2, 1.11.13; 0003 part 7). The anxiety card names talking therapy
+//   (wave2-evidence.md [Q22], grade A), never in a notification.
 // - Safety keys on symptoms, answers, medicines and age, never on an
 //   approach (0003 part 2.3), so this screen changes no safety rule; the
 //   only number shown is 112 (0003 part 2.2).
@@ -104,7 +117,6 @@ class _ApproachCard extends ConsumerWidget {
     final choice = ref.watch(approachesProvider.select((s) => s.choices[condition]));
     if (choice == null) return const SizedBox.shrink();
     final controller = ref.read(approachesProvider.notifier);
-    final toast = ref.read(toastProvider.notifier);
     final today = ref.watch(currentDateProvider);
     final edGate = ref.watch(adaptationProvider.select((a) => a.eatingDisorderGate));
     final offerUpTo = ref.watch(adaptationProvider.select((a) => a.reminderOfferUpTo));
@@ -115,6 +127,8 @@ class _ApproachCard extends ConsumerWidget {
     final heading = headingName(name.of(language));
     final because = ConditionsCopy.because(name.en, name.ro).of(language);
     final answers = choice.answers;
+    // Chronic pain or ME/CFS calls the low-period state "Low energy today".
+    final lowEnergy = condition == Condition.chronicPainOrMeCfs;
     final rows = <Widget>[
       // The whole approach off, in one tap (README §7.5).
       SettingsTapRow(
@@ -123,31 +137,65 @@ class _ApproachCard extends ConsumerWidget {
         gap: NouriSpace.x16,
         toggled: true,
         trailing: const NouriSwitch(value: true),
-        onTap: () {
-          controller.stop(condition);
-          toast.show(ConditionsCopy.switchedOff(name.en, name.ro).of(language), bottom: ToastOffset.page);
-        },
+        onTap: () => switchOffApproach(context, ref, condition),
       ),
       if (choice.stillUsefulDue(today))
         _Prompt(
           text: ConditionsCopy.stillUseful.of(language),
           actions: [
             (ConditionsCopy.keep.of(language), true, () => controller.keepStillUseful(condition)),
-            (ConditionsCopy.switchOff.of(language), false, () => controller.stop(condition)),
+            (ConditionsCopy.switchOff.of(language), false, () => switchOffApproach(context, ref, condition)),
           ],
         ),
       if (answers.lowPeriodStillDue(today))
         _Prompt(
-          text: ConditionsCopy.lowPeriodStill.of(language),
+          text: (lowEnergy ? ConditionsCopy.lowEnergyStill : ConditionsCopy.lowPeriodStill).of(language),
           actions: [
             (ConditionsCopy.yesStill.of(language), true, () => controller.answerLowPeriod(condition, still: true)),
-            (ConditionsCopy.hasPassed.of(language), false, () => controller.answerLowPeriod(condition, still: false)),
+            (
+              (lowEnergy ? ConditionsCopy.feelingSteadier : ConditionsCopy.hasPassed).of(language),
+              false,
+              () => controller.answerLowPeriod(condition, still: false),
+            ),
           ],
         )
       else if (answers.lowPeriodSince != null && answers.lowPeriodLapsed(today))
         _Prompt(
-          text: ConditionsCopy.lowPeriodEnded.of(language),
+          text: (lowEnergy ? ConditionsCopy.lowEnergyEnded : ConditionsCopy.lowPeriodEnded).of(language),
           actions: [(ConditionsCopy.ok.of(language), true, () => controller.answerLowPeriod(condition, still: false))],
+        )
+      else if (lowEnergy && answers.lowPeriodActive(today))
+        _Prompt(
+          text: ConditionsCopy.lowEnergyOn.of(language),
+          actions: [
+            (
+              ConditionsCopy.feelingSteadier.of(language),
+              false,
+              () => controller.answerLowPeriod(condition, still: false),
+            ),
+          ],
+        )
+      else if (lowEnergy)
+        // Only the person marks it; nothing infers it (0003 part 2.3).
+        SettingsTapRow(
+          title: ConditionsCopy.lowEnergyToday.of(language),
+          subtitle: ConditionsCopy.lowEnergyWhy.of(language),
+          trailing: Text(
+            ConditionsCopy.mark.of(language),
+            style: NouriText.label.inButton.copyWith(color: NouriColors.paprika),
+          ),
+          onTap: () => controller.markLowPeriod(condition),
+        ),
+      // A content line, never in a notification ([Q22], grade A).
+      if (condition == Condition.anxiety) _Line(ConditionsCopy.anxietyTherapy.of(language)),
+      if (condition == Condition.chronicPainOrMeCfs &&
+          answers.ownActivityLevel != null &&
+          !choice.offChanges.contains('pacing.own-level'))
+        _Line(
+          [
+            ConditionsCopy.ownLevel(answers.ownActivityLevel!).of(language),
+            if (answers.activityLevelByClinician == true) ConditionsCopy.setByClinician.of(language),
+          ].join(' · '),
         ),
       for (final change in approach.changes)
         _ChangeRow(
@@ -174,6 +222,37 @@ class _ApproachCard extends ConsumerWidget {
       child: SettingsCard(rows: rows),
     );
   }
+}
+
+/// Switches [condition]'s whole approach off in one tap and shows the
+/// toast with Undo for [ApproachesController.undoWindow] (audit BPS-13).
+/// Undo brings back the exact choice; when the toast ends, by time, a
+/// later toast or a navigation, the choice is let go. The toast's actions
+/// read the container, not [ref]: this card is gone once the approach is
+/// off.
+void switchOffApproach(BuildContext context, WidgetRef ref, Condition condition) {
+  final language = ref.read(settingsProvider.select((s) => s.language));
+  final approach = approachOf(condition);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final token = ref.read(approachesProvider.notifier).stop(condition);
+  if (token == null) return;
+  final toast = ref.read(toastProvider.notifier);
+  toast.show(
+    ConditionsCopy.switchedOff(approach.name, approach.nameRo).of(language),
+    bottom: ToastOffset.page,
+    duration: ApproachesController.undoWindow,
+    action: ToastAction(ConditionsCopy.undo.of(language), () {
+      final back = container.read(approachesProvider.notifier).undoStop(token);
+      container
+          .read(toastProvider.notifier)
+          .show(
+            (back ? ConditionsCopy.backOn : ConditionsCopy.notBack).of(language),
+            bottom: ToastOffset.page,
+            failed: !back,
+          );
+    }),
+    onEnd: () => container.read(approachesProvider.notifier).forgetStopped(token),
+  );
 }
 
 /// One change: its words, why it is there and where it stands, with its
@@ -205,7 +284,7 @@ class _ChangeRow extends ConsumerWidget {
         ),
       );
     }
-    final on = status == ChangeStatus.inUse || status == ChangeStatus.onWhenFits || status == ChangeStatus.heldBack;
+    final on = changeIsOn(status);
     return SettingsSwitchRow(
       title: summary,
       subtitle: subtitle,
@@ -221,17 +300,21 @@ class _ChangeRow extends ConsumerWidget {
 }
 
 /// Where a change stands, in words. A fixed change says so. In the
-/// preview ([preview]), "on when it fits" reads "not used with your answers
-/// above", since the answers are on the same screen.
+/// preview ([preview]), "on when it fits" (built or not) reads "not used
+/// with your answers above", since the answers are on the same screen.
 Words statusWords(ChangeStatus status, {required bool fixed, bool preview = false}) {
   final words = switch (status) {
     ChangeStatus.inUse => ConditionsCopy.inUse,
+    ChangeStatus.partlyInUse => ConditionsCopy.partlyInUse,
+    ChangeStatus.notBuilt => ConditionsCopy.notBuilt,
     ChangeStatus.onWhenFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.onWhenFits,
+    ChangeStatus.notBuiltNotFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.notBuiltNotFits,
     ChangeStatus.heldBack => ConditionsCopy.heldBack,
     ChangeStatus.off => ConditionsCopy.off,
     ChangeStatus.offByDefault => ConditionsCopy.offByDefault,
     ChangeStatus.edGate => ConditionsCopy.edGate,
     ChangeStatus.safetyOn => ConditionsCopy.safetyOn,
+    ChangeStatus.safetyOnNotBuilt => ConditionsCopy.safetyOnNotBuilt,
     ChangeStatus.safetyOff => ConditionsCopy.safetyOff,
   };
   if (!fixed || ruledBySafety(status)) return words;
@@ -241,7 +324,10 @@ Words statusWords(ChangeStatus status, {required bool fixed, bool preview = fals
 /// The eating-disorder gate or another 0003 rule decides this change: no
 /// switch, and its own words.
 bool ruledBySafety(ChangeStatus status) =>
-    status == ChangeStatus.edGate || status == ChangeStatus.safetyOn || status == ChangeStatus.safetyOff;
+    status == ChangeStatus.edGate ||
+    status == ChangeStatus.safetyOn ||
+    status == ChangeStatus.safetyOnNotBuilt ||
+    status == ChangeStatus.safetyOff;
 
 /// A condition the person reported but has not chosen an approach for.
 class _AvailableCard extends ConsumerWidget {
@@ -270,6 +356,19 @@ class _AvailableCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A plain line of content inside a card.
+class _Line extends StatelessWidget {
+  const _Line(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+    child: Text(text, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+  );
 }
 
 /// A question Nouri asks inside a card, with its answers.

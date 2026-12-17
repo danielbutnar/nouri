@@ -36,6 +36,13 @@ void main() {
       'helplines-phoned',
       'quit-smoking-antipsychotic-note',
       'alcohol-glucose-lowering-medicine',
+      'lithium-diet-plans',
+      'possible-causes-hold-guard',
+      'memory-red-flags',
+      'medicine-weight',
+      'mecfs-dietitian-note',
+      'sleep-window-quiet',
+      'arfid-widening-guard',
     ]);
   });
 

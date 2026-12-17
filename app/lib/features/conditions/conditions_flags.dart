@@ -1,5 +1,6 @@
 // Which condition approaches this build switches on (decision 0015
-// decision 6; docs/phases/phase-6-conditions-design.md, slice C).
+// decision 6; docs/phases/phase-6-conditions-design.md, slice C, and
+// docs/phases/phase-6b-conditions-design.md, slice D, for wave 2).
 //
 // No approach ships before the safety rules it depends on (0003 part 2.3;
 // engine conditions/safety/readiness.dart). So every approach is behind a
@@ -7,7 +8,11 @@
 // .github/workflows/pages.yml) defines none: nothing condition-related
 // shows there. A test build turns approaches on with
 //
-//   --dart-define=NOURI_CONDITIONS=adhd,depression,alcohol,bingeEating,quittingSmoking
+//   --dart-define=NOURI_CONDITIONS=adhd,depression,alcohol,bingeEating,quittingSmoking,anxiety,bipolarDisorder,autism,insomnia,memoryProblems,chronicPainOrMeCfs
+//
+// All 11 names, as the Condition enum spells them: wave 1 adhd,
+// depression, alcohol, bingeEating, quittingSmoking; wave 2 anxiety,
+// bipolarDisorder, autism, insomnia, memoryProblems, chronicPainOrMeCfs.
 //
 // The flag only makes an approach available. It is used only when the
 // person reported the condition, under the "conditions and medicines"
@@ -22,15 +27,16 @@ import '../onboarding/profile_state.dart';
 /// build.
 const conditionsDefine = String.fromEnvironment('NOURI_CONDITIONS');
 
-/// The wave-1 approaches named in [raw], in the engine's order. Unknown
-/// names, and conditions without a wave-1 approach, are ignored.
+/// The approaches named in [raw] (any of the 11 in [allApproaches]), in the
+/// engine's order. Unknown names, and conditions without an approach (the
+/// six medical conditions), are ignored.
 Set<Condition> parseConditionsFlag(String raw) {
   final names = {
     for (final part in raw.split(','))
       if (part.trim().isNotEmpty) part.trim(),
   };
   return {
-    for (final approach in wave1Approaches)
+    for (final approach in allApproaches)
       if (names.contains(approach.condition.name)) approach.condition,
   };
 }
@@ -48,7 +54,7 @@ final availableConditionsProvider = Provider<List<Condition>>((ref) {
   final profile = ref.watch(profileProvider);
   if (!profile.consent.conditionsAndMedicines) return const [];
   return [
-    for (final approach in wave1Approaches)
+    for (final approach in allApproaches)
       if (enabled.contains(approach.condition) && profile.conditions.contains(approach.condition)) approach.condition,
   ];
 });

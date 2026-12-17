@@ -10,6 +10,8 @@ For Daniel. Date: 16 December 2026. Plain English, short sentences.
 
 **This replaces an earlier draft of this file** (same day). That draft made "needs" the thing the person chooses and treated a diagnosis only as a hint. Under Daniel's clarification, the **condition approach** is what the person chooses. Needs survive one level down, as **dimensions** that let several approaches combine (section 4). The earlier draft's "no inference from behaviour logs" question is answered by Daniel: Nouri may suggest from logged patterns, within the rules in section 6.
 
+**Updated 2026-12-17 (phase 6b, wave 2).** Three new files were absorbed: `pain-fatigue.md` (NICE NG206 and NG193 opened, [P1]–[P11]), `medicines-weight.md` ([MW1]–[MW37]) and `wave2-evidence.md` (every wave-2 citation re-checked, new [Q1]–[Q30]). Sections 3.3, 3.4, 3.7, 3.9, 4, 5 and 10 were edited from them; each edit cites its file. "pain [P1]" = `pain-fatigue.md`, "meds [MW1]" = `medicines-weight.md`, "wave2 [Q1]" = `wave2-evidence.md`. NICE recommendation numbers are as read in `pain-fatigue.md` by its author; its reviewer could not re-open nice.org.uk, so a second reader should confirm them.
+
 **Method.** First, everything the existing files already say was listed ("Already covered"). Then PubMed was searched only for what this model needs and the files lack: screening tools Nouri would name for unreported conditions, whether app data can detect a condition, whether screening alone helps, and how possible-cause lists affect anxious people. New sources were opened as PubMed abstracts (December 2026). No full texts were read. Only search terms went to PubMed. Nothing personal was sent anywhere.
 
 **Grades** (as in `research/behaviour/README.md`): **A** = meta-analyses of RCTs (here also meta-analyses of diagnostic accuracy, as in `mood-anxiety.md`). **B** = RCTs or strong, consistent studies. **C** = observational, lab, expert opinion, frameworks, or a Nouri design choice.
@@ -117,15 +119,17 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Planning load:** predictable; same structure each week.
 - **Reminders:** neutral text; never right after weighing; no alarming words.
 - **Feedback and numbers:** weight as a 4-week trend, no daily dots; calm wording.
-- **Possible causes (0003 part 1):** with "only when I ask", ordinary level-0 and level-1 possibilities wait in a "worth checking" list the person opens. They are shown one at a time, most likely first, with what is missing. Nouri does not repeat the same list on request within a day unless something new was reported. The list shows a count on the home screen, so nothing is hidden. This applies only to possibilities Nouri spots from logs; when the person raises a symptom themselves, they have asked, and the normal 0003 part 1 answer is given then. **Red flags and level 2–3 messages are never held back.** (Design from [N18], [N19]; C.)
+- **Possible causes (0003 part 1):** with "only when I ask", ordinary level-0 and level-1 possibilities wait in a "worth checking" list the person opens. They are shown one at a time, most likely first, with what is missing. Nouri does not repeat the same list on request within a day unless something new was reported. The list shows a count on the home screen, so nothing is hidden. This applies only to possibilities Nouri spots from logs; when the person raises a symptom themselves, they have asked, and the normal 0003 part 1 answer is given then. **Red flags and level 2–3 messages are never held back.** Removing the "when I ask" answer (or the approach, or the consent) shows every held item at once; nothing is dropped. (Design from [N18], [N19]; C. [N19]'s reinforcement loop is the authors' proposed model, not a measured finding, wave2 §1.1. Repeated reassurance keeps health anxiety going [Q20], [Q21], C.)
+- **Possible-cause wording:** unambiguous; says what is likely and what is unlikely in plain words; no open phrases like "could be serious". People with health anxiety read ambiguous information as threat (g 0.67) wave2 [Q23] (C).
+- **Pointer, not treatment:** "Talking therapy (CBT) helps health anxiety; your GP can refer you." CBT for health anxiety d 1.01 vs controls, holding at 12 months (14 RCTs) wave2 [Q22] (**A**). Shown in the approach's adapts screen, never in a notification.
 - **Tone:** validate first; no "should".
 - **Safety links:** GAD-2 ≥ 3 → level 1 card (mood F6); "the app makes me feel controlled" or anxiety about eating → the area 09 ED signals.
 
 ### 3.4 Bipolar disorder (`mood-anxiety.md` F9, F11)
-- **Why specific:** more obesity and eating disorders (C) [M23]–[M25]; routine helps, too much or too little exercise may tip mood (C) [M26]; lithium raises weight (OR 1.89) and needs steady salt and fluid [M18], area 06 A15; antipsychotic weight gain comes fast (A) [M19].
+- **Why specific:** more obesity and eating disorders (C) [M23]–[M25]; routine helps, too much or too little exercise may tip mood (C) [M26]; lithium raises weight (OR 1.89) [M18] (A/B); keep salt and fluid steady (area 06 A15, label by extract; [M18] says nothing on salt or fluid, wave2 §1.2–1.3); antipsychotic weight gain comes fast (A) [M19].
 - **Inside questions:** medicines (0007); "Would fixed meal times help?"
 - **Goals:** steady; no stretch goals; no "do more" pushes.
-- **Planning load:** fixed meal times. On lithium: no fasting plans or low-salt plans (area 06 A15); religious fasting days get "check with your prescriber first".
+- **Planning load:** fixed meal times, opt-in ("Would fixed meal times help?"). Fixed meal times are a routine aid, part of a steady day, **not a treatment**: no trial of meal timing exists; regular meals "may be considered" within social-rhythm work wave2 [Q6], [Q7] (C); structured routine therapy helps generally [Q1] (A), [Q2] (B). **No time-restricted eating or fasting plans** offered in the bipolar approach, on lithium or not: time-restricted eating is "investigational" [Q6]; 45% relapsed in one small Ramadan cohort [Q10] (C; a tightening). On lithium (any person with lithium on the medicine list, approach or not): no fasting, time-restricted eating, very-low-calorie or low-salt plans (area 06 A15, label by extract, unverified); religious fasting days get "check with your prescriber first", because the risk is mood change from disrupted sleep and routine as much as blood level [Q8]–[Q11] (C). Orthodox food-type fasting with lithium was not searched; the same line applies if a fast cuts salt or fluid.
 - **Reminders:** same time daily; never late at night.
 - **Feedback:** calm; activity shown without "more is better".
 - **Lapses:** binge eating after a high → the ED safety flow (area 09).
@@ -159,15 +163,15 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Other eating disorders** (anorexia, bulimia, others) get no approach of their own: 0003 part 4 governs (numbers off, no deficit, point to an ED service).
 
 ### 3.7 Autism, ARFID and narrow eating (`other-and-model.md` A1)
-- **Why specific:** about 1 in 9 autistic people have ARFID (C) [O1]; ARFID is avoidance without weight or shape worry, so the SCOFF misses it (inference); its treatment is clinician-led exposure (CBT-AR) (C) [O32], [O33]; nutrient gaps are common (32% in children) [O2].
-- **Inside questions:** "Which foods are your safe foods?" "Any textures, smells or mixed foods you avoid?" "Would you like help widening your foods?" (default no).
+- **Why specific:** ARFID in autistic groups about 11% in 3 small studies, very uncertain (3–36%); autism in people with ARFID about 1 in 6 (18 studies) [O1] (C; precision corrected, wave2 §1.4); ARFID is avoidance without weight or shape worry, so the SCOFF misses it (inference); its treatment is clinician-led exposure; evidence is uncontrolled (C) wave2 [Q12], [O33]; no adult RCT results yet [Q13] ([O32] is one uncontrolled arm and no longer cited as support, wave2 §1.4); nutrient gaps are common (32% in children; may be an overestimate) [O2]; autistic adults liked a "non-coercive, intuitive, and minimalist" app and felt strain from keeping up with its demands [Q16] (C).
+- **Inside questions:** "Which foods are your safe foods?" "Any textures, smells, mixed foods or foods touching that you avoid?" "Would you like help widening your foods?" (default no).
 - **Goals:** built from safe foods; nutrient goals met with safe foods first.
 - **Planning load:** repeat safe meals; predictable weeks; sensory needs respected like allergies.
-- **Reminders:** same time daily; plain, literal text.
+- **Reminders:** same time daily; plain, literal text; no repeated logins; nothing that piles up when skipped [Q16] (C).
 - **Feedback:** nutrient gaps in words, with "ask your doctor about a blood test" (0003 part 1).
 - **Lapses:** eating only safe foods is never a lapse.
-- **Tone:** literal and concrete; no idioms or sarcasm (unresearched; co-design check).
-- **Widening, only if asked:** one tiny step a week, chosen by the person, stop any time; broad avoidance or low weight → "a clinician can help with this".
+- **Tone:** literal and concrete; no idioms or sarcasm. Metaphors are harder for autistic people in lab tasks (g −0.57; not significant when matched for language) [Q17] (C, indirect); the co-design check stays open (other-and-model Q9).
+- **Widening, only if asked (default off):** one tiny step a week, chosen by the person, stop any time. No evidence that self-guided widening in an app helps or harms (wave2 §2.3; C). Kept off under the eating-disorder gate, before the eating questions are answered, under 18, with an adult BMI under 18.5 or unknown, with falling weight or intake, or while a 4.4 check-in is open; then "a clinician can help with widening foods" and the check-in comes first (0003 part 4.4, added 2026-12-17).
 - **Safety links:** narrowing range with falling intake or weight → the 4.4 check-in **first**, never answered with "keep your safe foods" (autistic traits are raised in anorexia [O4]); one plain ARFID question at onboarding (proposal).
 
 ### 3.8 Quitting smoking (`addiction.md` §1.9, §1.12)
@@ -177,10 +181,12 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 - **Reminders:** an optional cue at a craving time the person sets.
 - **Safety links:** on clozapine or olanzapine → tell the prescriber (area 11 K4); Nouri signposts proven quit help, it is not a quit app [X38].
 
-### 3.9 Smaller approaches (`other-and-model.md` A2–A4)
-- **Insomnia:** "more sleep" as an opt-in if-then goal (sleep extension cut intake by about 270 kcal/day, B) [O15]; never sleep-restriction therapy [O13]; no reminders in the sleep window.
-- **Chronic pain, ME/CFS, long illness:** "pace, don't push": no step-ups started by Nouri; a person- or clinician-set build-up is followed (C; [O11] favoured graded build-up, [O12] contested). Never promise weight loss will fix pain [O9], [O10]. On pregabalin, gabapentin or methadone: neutral weight explanation [N4]–[N7].
-- **Memory problems:** few fixed reminders with one-tap "done"; no reminder for a meal already logged [O17], [O18]; choking or new confusion → level 2 (area 05).
+### 3.9 Smaller approaches (`other-and-model.md` A2–A4; `pain-fatigue.md`; `wave2-evidence.md` §1.5–1.6, §2.6–2.7)
+- **Insomnia:** "more sleep" as an opt-in if-then goal (sleep extension cut intake by about 270 kcal/day, B) [O15]; **never sleep-restriction therapy** (clinician-guided; scope choice, C; [O13] shows it is the most active part of CBT-I and says nothing about harm, wave2 §1.5); no reminders in the person's own sleep window (design, C); never "eat earlier to sleep better" (no trial of meal timing for insomnia exists, wave2 [Q25]; late chronotypes eat less healthily, observational [Q24], C).
+- **ME/CFS: "pace, don't push"** (`pain-fatigue.md` "What it means", ME/CFS rules 1–11). NICE NG206 [P1] (A guideline; C beneath, rationale [P2]): no exercise advice outside a specialist programme (1.11.9); no fixed incremental increases (1.11.14, box 4); activity "never automatically increased" (1.11.2); after a flare-up, a new baseline only once the person is stable (1.11.15–1.11.16). So Nouri never suggests exercise or more activity (from any approach or default), never schedules an increase, never prompts a return to an earlier level, and never asks for activity or heart-rate logging (1.11.7). A level the person sets is shown and only the person moves it ("set by your clinician" if so). The trials lean the other way ([O11], [O12], A, contested; [P11] C); Nouri follows NICE because it cannot see post-exertional crashes (C). No diet or supplement as a cure (1.12.15, 1.12.24; [P8], [P9], C). Low-effort meals by default (1.12.20). Dietitian note (level 1) for unintended weight loss, weight gain, a restrictive diet or being housebound (1.12.22, 1.17.10).
+- **Chronic pain:** movement allowed, **opt-in**, sized by the person, may stay flat for good; Nouri never designs a programme and never raises it (NICE NG193 1.2.1–1.2.2 [P3], [P4], A; app rule C). Flare-up days use "Low energy today", never a lapse (1.1.15). No diet-for-pain claims (NG193 makes none [P3]; [P5] C). Never promise weight loss will fix pain [O9] (A pooled; C for "not in proportion"), [O10] (A; in knee OA, exercise alone matched weight loss plus exercise, low to moderate credibility). If a person has both, the ME/CFS rules win (pain-fatigue "Chronic pain" rule 7); an unanswered "which fits you" applies the ME/CFS rules (more protective, C).
+- **Pain and other medicines:** neutral weight notes for gabapentin and pregabalin ([N4]–[N6]; pain [P10] A; meds [MW1], [MW3] A), methadone ([N7]; meds [MW12]–[MW16], C), tricyclics, duloxetine, SSRIs, mirtazapine, long-term oral steroids and valproate (meds §1); **none** for opioid painkillers (no evidence, [MW19] C), buprenorphine (unclear, [MW12], [MW17] C), short steroid courses or lamotrigine. Every note says "please don't change how you take it"; never a number when numbers are off; never another drug's name (0003 part 3).
+- **Memory problems:** few fixed reminders with one-tap "done" (other-and-model A4, C); a reminder app gave a modest quality-of-life gain but no adherence benefit, with about 40% drop-out [Q26] (B); more use of a reminder app went with better everyday memory [Q27] (B); phone prompts raised on-time tasks from 56% to 93% in a 10-person laboratory task [Q28] (C). **No reminder for a meal already logged** (design, C; [O17], [O18] do not test it, wave2 §1.6). Choking, food sticking, new confusion, or forgetting meals with weight loss → level 2 (area 05; 0003 part 2.1, added 2026-12-17), never from missed reminders.
 
 ## 4. Combining approaches: the dimensions underneath
 
@@ -189,6 +195,7 @@ People often have more than one condition (ADHD goes with depression, moderate c
 | Dimension | Values set by approaches | Combining rule | Evidence |
 |---|---|---|---|
 | D1. Goal pace and type | normal; process only; no new goals in a low period; steady, no stretch; regular eating first; no deficit | **Most protective wins.** No deficit > no new goals > steady > process only > normal | 0003 part 7; mood F1; gaps S1 (A for BED treatment) |
+| D1. Activity stance (`ActivityStance`, added 2026-12-17) | normal; no "more is better" (bipolar); no escalation, a movement goal only if the person picks and sizes it (chronic pain); no activity nudges at all (ME/CFS) | **Most protective wins.** The values are cumulative: each forbids everything the lower ones forbid. No activity nudges > no escalation > no "more is better" > normal | mood [M26] (C); pain [P3], [P4] (A); pain [P1] 1.11.2, 1.11.9, 1.11.14 (A guideline; C beneath) |
 | D2. Planning load | horizon 1–3 days; anchor meals; ≤ 3 choices; predictable week | Shortest horizon, fewest choices; anchors from every approach kept | ADHD §3; mood table (C) |
 | D3. Reminder style | events or fixed alarms; same time daily; best time of day; before an event | Fixed-time anchors win; an event anchor gets a fixed usual time (ADHD + bipolar → "breakfast at 08:00, after your dose") | ADHD [H5], [H6] (B lab); mood [M26] (C) |
 | D4. Reminder count | offer up to 3; 0–1 in a low period; default | The person's own choice within 0–3 always rules. Offers above 1 are not made while any approach is in a low-period state | 0012; mood table (C) |
@@ -198,6 +205,13 @@ People often have more than one condition (ADHD goes with depression, moderate c
 | D8. Tone | short; gentle; literal; banned words | Union of banned words; shortest length; gentlest register; literal if any approach sets it | 05 S1; addiction §3 (C) |
 | D9. Body signals and medicines | hunger check; appetite direction; dose anchors; quit window | Union of all checks and anchors | ADHD [H23] (B); mood [M1]; addiction [X26] |
 | D10. Food range and substances | safe foods; alcohol absent; trigger-food distance | Union, except trigger-food distance is removed while the ED gate applies | 03 S1; gaps S2 |
+
+**Combining notes (added 2026-12-17, phase 6b).**
+- "No activity nudges" overrides every movement suggestion from any approach or default, including depression's movement suggestions (mood F3) and the chronic-pain movement goal. With both pain and ME/CFS, the ME/CFS value wins (pain "Chronic pain" rule 7).
+- Food widening and trigger-food distance are both removed under the eating-disorder gate (gaps S2; exposure is clinician-led, [O33], wave2 [Q12]); widening is also removed under 18 and with an adult BMI under 18.5.
+- Quiet sleep windows (insomnia) are a union: a minute is quiet if any window covers it. Weight-trend smoothing (anxiety, 4 weeks) takes the longest; it never touches the 0003 4.4 rapid-loss window.
+- Banned words never filter safety copy: red-flag, level 2–3 and 112 messages are fixed text (0003 part 2).
+- Model tags gain only dimension tags (for example `no_activity_nudges`, `no_fasting_plans`, `safe_foods_first`), never a condition name. Some tags hint at a condition; a privacy look is due before the model sees them (phase 6b spec, open question 8).
 
 **Safety screens are always the union.** ADHD adds the binge-eating screen; depression adds the opt-in PHQ-2; alcohol adds AUDIT-C when relevant. None removes a screen.
 
@@ -210,7 +224,7 @@ People often have more than one condition (ADHD goes with depression, moderate c
 
 ## 5. Safety: links to 0003
 
-Safety keys on **symptoms, answers, medicines and age**, never on an approach. Approaches can add care, never remove it. All items below are **proposals** from the four files; 0003 is unchanged until Daniel accepts them.
+Safety keys on **symptoms, answers, medicines and age**, never on an approach. Approaches can add care, never remove it. ~~All items below are **proposals** from the four files; 0003 is unchanged until Daniel accepts them.~~ *Superseded 2026-12-16:* Daniel accepted them ("Accept all three"); they are in 0003 parts 2.1–2.3, 4.1 and 4.4. The wave-2 rows at the end of the table (2026-12-17) are tightenings added to 0003 under its ground rule that safety may be tightened, never loosened.
 
 | Proposal | 0003 level or part | From | Grade |
 |---|---|---|---|
@@ -223,6 +237,13 @@ Safety keys on **symptoms, answers, medicines and age**, never on an approach. A
 | Narrowing food range with falling intake or weight → the 4.4 check-in first | part 4.4 | model B2 | [O4] (C) |
 | One plain question for food avoidance not about weight (ARFID), because the SCOFF misses it | part 4.1 | model Q2 | No validated single item. C |
 | Signs of a high (several days of little sleep with lots of energy, racing thoughts) → level 2 for **everyone**, whether or not bipolar disorder is reported. (Replaces the mood file's "in someone who reports bipolar", so that safety keys on symptoms, not on a label.) Fixed-rule matching will miss many; accepted, because the person's own plan and doctor remain the main safeguard | part 2 | mood F11; this file, [N12] | C |
+| *Wave 2 (2026-12-17):* on lithium, no fasting, time-restricted eating, very-low-calorie or low-salt plans (absolute, by the medicine list); a religious fasting day → level 1 "check with your prescriber first" | part 3 | area 06 A15 (label by extract, unverified); wave2 §2.2 [Q8]–[Q11] | C |
+| *Wave 2:* coughing or choking when eating, food sticking or pain swallowing, new or worse confusion, forgetting meals with weight loss → level 2 for everyone; never from missed reminders | part 2.1 | other-and-model A4; area 05 [R41], [R24]; [O16] | C |
+| *Wave 2:* appetite or weight changed on a pain, antidepressant, steroid or antiseizure medicine → level 1; wants to stop or skip a medicine because of weight → level 1 "talk to them before changing anything"; fast gain with new leg swelling on a gabapentinoid or oral steroid → level 2 (raised from the proposed level 1; design, C); swelling with breathlessness → "see a doctor today" (unsourced; level to confirm in review); weight falling with low appetite on an opioid → level 1, or the 4.4 check-in with very low intake. A medicine never starts or raises a deficit | parts 2.1, 3 | meds §2–3: [MW1], [MW3] A; [MW4], [MW7], [MW19], [MW36] C | C (levels) |
+| *Wave 2:* chronic pain or ME/CFS reported (not "chronic pain" only) with unintended loss, gain, a restrictive diet or housebound → level 1 dietitian note; loss over GLIM stays level 2 | part 2.1 | pain [P1] 1.12.22, 1.17.10 | A guideline; C consensus |
+| *Wave 2:* food widening kept off under the ED gate, under 18, adult BMI < 18.5, falling weight or intake, or an open 4.4 check-in; the check-in first | part 4.4 | wave2 [Q12], [Q13]; [O33] | C |
+| *Wave 2:* the anxiety "worth checking" hold applies only to level 0–1 possibilities spotted from logs; never a symptom the person raised, never level 2–3; the count stays visible; removing the preference releases every held item | part 2.3 | this file §3.3; wave2 [Q20], [Q21], [Q23] | C |
+| *Wave 2:* no ordinary reminder inside the person's sleep window | 0012 quiet hours (a guard, not a level) | other-and-model A3, B6 | C |
 
 **Rules that hold whatever approaches are on.**
 - The eating-disorder gate overrides every approach (0003 part 4).
@@ -306,7 +327,7 @@ Under the ground rule (docs/decisions/README.md), open product choices are settl
    | Anxiety | Common; not sourced here | Mostly C | Low to medium: how possible causes are shown | 2, after the mental-health red flags |
    | Bipolar disorder | Rare | C (lithium rules already run from the medicine list, 0007) | Medium, mostly covered by medicine rules | 2 |
    | Autism, ARFID | About 1 in 9 autistic people have ARFID [O1] | C | Medium: the ARFID question goes in with the safety proposals anyway | 2 |
-   | Insomnia, pain/ME-CFS, memory | Varies | B for sleep extension [O15]; C otherwise | Low to medium | 2, after NICE NG206 and the pain-medicine research |
+   | Insomnia, pain/ME-CFS, memory | Varies | B for sleep extension [O15]; A guideline for the ME/CFS and pain rules [P1], [P3]; C otherwise | Low to medium | 2 (~~after NICE NG206 and the pain-medicine research~~: both done 2026-12-17, `pain-fatigue.md`, `medicines-weight.md`) |
 
    Daniel named ADHD, depression and "addiction to fast food or alcohol"; the ranking reaches the same first wave on the evidence. Scope stays within 0002: these are adaptations, not new product areas.
 2. **Do the safety proposals in section 5 tighten 0003?** Yes, every one. Each adds a trigger to an existing level or the 4.4 flow; none lowers a level, removes a rule or adds an exception. One was reworded so it keys on symptoms, not on a reported label (signs of a high → level 2 for everyone). They still need Daniel's yes, because 0003 is Accepted (10.2).
@@ -323,7 +344,7 @@ Under the ground rule (docs/decisions/README.md), open product choices are settl
 2. **Who phones the Romanian helplines and services** (crisis line, alcohol, eating disorders, quit-smoking) to check each number and its hours? *Recommended: you, or a Romanian speaker you name, before wave 1 ships. Write down the date, number and hours, and re-check every year. Until then the app shows only 112.*
 3. **Carer access for someone with memory problems.** This needs legal advice on consent when capacity fades. *Recommended: no carer access in version 1. Get legal advice before building any.*
 
-**Still unresearched (for later research):** NICE NG206 (ME/CFS) wording; opioid painkillers and weight in chronic pain; SSRI appetite course (area 11 L2); prospective memory in adult ADHD; Romanian standard drink size; literal chat for autistic users; whether self-chosen adaptation beats assigned adaptation in apps; whether being told "this may be X, ask a doctor" by an app helps or harms.
+**Still unresearched (for later research):** ~~NICE NG206 (ME/CFS) wording~~ (opened 2026-12-17, `pain-fatigue.md`; recommendation numbers to be confirmed by a second reader); opioid painkillers and weight in chronic pain (searched 2026-12-17: **no evidence**, `medicines-weight.md` F2); ~~SSRI appetite course (area 11 L2)~~ (closed, `medicines-weight.md` F4); prospective memory in adult ADHD; Romanian standard drink size; literal chat for autistic users; whether self-chosen adaptation beats assigned adaptation in apps; whether being told "this may be X, ask a doctor" by an app helps or harms.
 
 ---
 

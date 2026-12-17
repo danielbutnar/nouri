@@ -14,6 +14,7 @@ import '../../../router.dart';
 import '../../chat_me/me_state.dart';
 import '../../chat_me/widgets/sheets.dart';
 import '../../chat_me/widgets/settings_rows.dart';
+import '../../conditions/conditions_flags.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -367,6 +368,10 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
 
   @override
   Widget build(BuildContext context) {
+    // Only a build with condition approaches says what withdrawing deletes
+    // from them; the family build has none, so its words stay as they were
+    // (docs/phases/phase-6b-conditions-design.md, "App").
+    final approaches = ref.watch(enabledConditionsProvider).isNotEmpty;
     return SetupPage(
       step: SetupStep.consent,
       editing: widget.editing,
@@ -375,7 +380,8 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
       why:
           'health data has special protection under EU law (GDPR article 9), so Nouri asks before keeping each '
           'kind. Switching one off later deletes what it covered. If that includes binge eating, Nouri first asks '
-          'whether to keep its eating protections as an eating answer, which is then kept like the safety answers.',
+          'whether to keep its eating protections as an eating answer, which is then kept like the safety answers.'
+          '${approaches ? ' $consentWithdrawApproaches' : ''}',
       onContinue: _save,
       children: [
         NouriCard(
@@ -415,6 +421,13 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
     );
   }
 }
+
+/// What withdrawing the conditions consent does to the approaches, in a
+/// build that has them (spec "App"; 0003 part 6; 0015 decision 7).
+const consentWithdrawApproaches =
+    'For the ways Nouri adapts to you, it deletes your answers too: safe foods, sleep times, your activity level '
+    'and when to hear about things worth checking. Protections based on your medicines stop, because the medicine '
+    'list is deleted. Anything held for you to check is shown, never dropped.';
 
 class _SafetyConsentText extends StatelessWidget {
   const _SafetyConsentText();

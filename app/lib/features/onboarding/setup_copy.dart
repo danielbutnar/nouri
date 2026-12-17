@@ -45,7 +45,9 @@ const conditionLabels = {
   Condition.bipolarDisorder: 'Bipolar disorder',
   Condition.alcohol: 'Drinking less, or in recovery',
   Condition.bingeEating: 'Binge eating',
-  Condition.autism: 'Autism',
+  // Wide enough that people with ARFID but no autism can report it (spec
+  // "Autism, ARFID and narrow eating"; no new Condition value).
+  Condition.autism: 'Autism, ARFID or very narrow eating',
   Condition.quittingSmoking: 'Quitting smoking',
   Condition.insomnia: 'Insomnia',
   Condition.chronicPainOrMeCfs: 'Chronic pain or ME/CFS',
@@ -171,8 +173,11 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.pregnancy)) return 'during pregnancy';
   if (blocks.contains(DeficitBlock.breastfeeding)) return 'while breastfeeding';
   if (blocks.contains(DeficitBlock.lowBodyWeight)) return 'at your current height and weight';
-  // 0003 part 4.1: the binge-eating screen for weight goals is always asked,
-  // and it is not built yet (audit prepass BC-1). The line names no
+  // 0003 part 4.1: the binge-eating screen for weight goals is always asked
+  // (audit prepass BC-1; built 2026-12-17 as Nouri's own last questions on
+  // the eating step, research/behaviour/conditions/binge-screen.md). Until
+  // they are answered and clear it ("Not now" or "Rather not say" keep the
+  // block), weight loss stays off. The line names no
   // condition and no result, only that a few questions come first (0003
   // part 4.1: screens are gates, never shown as a result). Every change
   // visible with its why (0015 decision 2 and criterion 3; design choice,
@@ -181,7 +186,7 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   // lift this block, so "until the eating questions are answered" would be
   // untrue (review of BC-1).
   if (blocks.contains(DeficitBlock.bingeScreenMissing)) {
-    return 'for now: Nouri will ask a few more questions about eating first, and those are not ready yet';
+    return 'until the last questions about eating are answered (you can answer them in Me, Your answers)';
   }
   if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';
   return 'without your height and weight, which Nouri needs to keep it safe';

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../conditions/ready_approaches.dart';
 import '../../reminders/reminders_screen.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
@@ -349,6 +350,9 @@ class DoneStep extends ConsumerWidget {
             ],
           ),
         ),
+        // Audit FSD-9: a link to each ready approach's preview; nothing in
+        // the family build (ready_approaches.dart).
+        const ReadyApproaches(),
         if (gates.suggestGp) ...[
           const SizedBox(height: NouriSpace.x16),
           const NouriNote(text: gpNote, leading: gpNoteIcon),

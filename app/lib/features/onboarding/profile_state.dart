@@ -88,15 +88,18 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
 }
 
-/// The binge-eating screen for weight goals (0003 part 4.1;
-/// research/behaviour/binge-screen.md chose the BEDS-7, whose item text
-/// lives in the private store; superseded 2026-12-17 by phase 6b's
-/// reconciled decision, research/behaviour/conditions/binge-screen.md:
-/// Nouri's own three DSM-5-based questions, one gate for both phases). It
-/// is not built yet on this branch, so every build reads
-/// [BingeScreen.notAvailable]: no weight-loss goal is offered and a stored
-/// one is withheld (audit prepass BC-1). Tests override it.
-final bingeScreenProvider = Provider<BingeScreen>((ref) => BingeScreen.notAvailable);
+/// The binge-eating screen for weight goals (0003 part 4.1): the stored
+/// answer to Nouri's own three questions (phase 6b's reconciled decision,
+/// research/behaviour/conditions/binge-screen.md, one gate for both phases;
+/// it superseded research/behaviour/binge-screen.md's BEDS-7). No screen, a
+/// screen saved before the questions existed, "Not now" and "Rather not
+/// say" all read as not cleared: only [BingeScreen.negative] lifts the
+/// deficit block, so a weight-loss goal is offered only then (audit prepass
+/// BC-1, SG-21). Phase 8 moves the read into gates.dart itself. Tests
+/// override it.
+final bingeScreenProvider = Provider<BingeScreen>(
+  (ref) => ref.watch(profileProvider.select((p) => p.eatingScreen?.binge)) ?? BingeScreen.notAvailable,
+);
 
 /// The protections the answers switch on, as of today.
 final gatesProvider = Provider<SafetyGates>(
@@ -142,6 +145,16 @@ final reminderStepUpCapProvider = Provider<int?>((ref) {
   final adaptation = ref.watch(adaptationProvider);
   return adaptation.dimensions.reminderCount.lowPeriod ? adaptation.reminderOfferUpTo : null;
 });
+
+/// Extra quiet windows for reminders: the person's own sleep window, as
+/// plain (start, end) minutes (ReminderContext.extraQuiet; rule
+/// `sleep-window-quiet`, other-and-model A3, B6, grade C). Empty unless the
+/// build switches on an approach that sets one and the person answered it,
+/// so empty in the family build. The reminder code reads only these times,
+/// never a condition (0015 decision 7). It can only hold a reminder back.
+final reminderExtraQuietProvider = Provider<List<(int, int)>>(
+  (ref) => extraQuietFrom(ref.watch(adaptationProvider).dimensions.reminderStyle.quietWindows),
+);
 
 /// What Nouri calls the person: their name, or "You".
 final displayNameProvider = Provider<String>((ref) {

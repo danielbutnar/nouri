@@ -39,6 +39,8 @@ export 'src/reminders.dart';
 export 'src/ai/ai.dart';
 export 'src/safety/red_flags.dart';
 export 'src/cut_down/cut_down.dart';
+export 'src/profile/binge_questions.dart';
+export 'src/profile/binge_screen.dart';
 export 'src/profile/gates.dart';
 export 'src/profile/profile.dart';
 export 'src/profile/scoff.dart';

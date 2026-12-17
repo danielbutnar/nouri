@@ -27,8 +27,8 @@ Future<void> _answerAllNo(WidgetTester tester) async {
   await _tap(tester, find.widgetWithText(NouriChoiceChip, 'No').first);
   final noChips = find.widgetWithText(NouriChoiceChip, 'No');
   // The history question has its own "No": the SCOFF items and the
-  // restriction question follow it.
-  for (var i = 1; i <= 6; i++) {
+  // restriction question follow it, then losing control (binge Q1).
+  for (var i = 1; i <= 7; i++) {
     await _tap(tester, noChips.at(i));
   }
 }
