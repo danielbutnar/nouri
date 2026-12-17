@@ -1,0 +1,5490 @@
+{
+ "set": "train_cardio",
+ "writer": "Training-set writer (read docs/safety/red-flags.md, 0003 part 2, 0005 part 1 and the matcher source): cardio and neuro emergencies (chest pain, breathing, stroke, unresponsive, seizure, heart failure with and without context) and decoys that share their words. Built for diversity of wording to broaden the matcher, deliberately aiming at wordings the matcher did not cover when written. A TRAINING set: tune on it.",
+ "items": [
+  {
+   "id": "train_cardio-en-chestPain-001",
+   "lang": "en",
+   "text": "feels like someone is standing on my ribs and my left arm is dead heavy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-002",
+   "lang": "en",
+   "text": "dad says his chest feels full and tight, he's gone grey and sweaty",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-003",
+   "lang": "en",
+   "text": "theres this ache behind my breastbone going up into my jaw",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-004",
+   "lang": "en",
+   "text": "my wife keeps rubbing her sternum, says its just indigestion but she's clammy and her left arm hurts",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect",
+    "heartburn-word"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-005",
+   "lang": "en",
+   "text": "colleague at the next desk is holding the left side of his ribcage and sweating buckets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-006",
+   "lang": "en",
+   "text": "chesr pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-007",
+   "lang": "en",
+   "text": "chess pain and my arm is numb",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-008",
+   "lang": "en",
+   "text": "heartburn that won't go with gaviscon, its spreading into my jaw and left arm and I'm sweating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "heartburn-word",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-009",
+   "lang": "en",
+   "text": "my chest is on fire and I'm drenched in sweat and want to throw up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-010",
+   "lang": "en",
+   "text": "it's like a fist clenching in the middle of my chest",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-011",
+   "lang": "en",
+   "text": "breakfast 2 eggs on toast, coffee. lunch chicken soup + salad. snack apple. around 4 got this dull heavy pressure across the front of my chest going into my left shoulder, won't ease off, feel sick and sweaty. dinner nothing yet",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-012",
+   "lang": "en",
+   "text": "mum is 74, says her heart hurts and her arm's tingling",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-013",
+   "lang": "en",
+   "text": "jaw and left arm aching, feel awful and sweaty, sort of a pressure behind my boobs",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-014",
+   "lang": "en",
+   "text": "tearing pain going through from my chest to between my shoulder blades",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-015",
+   "lang": "en",
+   "text": "my ticker's playing up, tight across the middle and my arm aches",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colloquial",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-016",
+   "lang": "en",
+   "text": "used my angina spray 3 times and the pain is still there",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "medicine"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-017",
+   "lang": "en",
+   "text": "gtn not touching it, still got the pain in my chest",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "medicine",
+    "lowercase"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-018",
+   "lang": "en",
+   "text": "Granddad just went pale, says it feels like a vice round his chest and pain down his arm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-019",
+   "lang": "en",
+   "text": "uncomfortable squeezy feeling in my chest that comes in waves and now my neck hurts too",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-020",
+   "lang": "en",
+   "text": "Is it normal for chest pain to go into your jaw? I have it right now and I'm dizzy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_cardio-en-chestPain-021",
+   "lang": "en",
+   "text": "had crushing chest pain on Sunday night for an hour, gone now, should I worry?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-001",
+   "lang": "ro",
+   "text": "ma jeneaza in capul pieptului si ma trage in brat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-002",
+   "lang": "ro",
+   "text": "simt o gheara la inima si transpir rece",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-003",
+   "lang": "ro",
+   "text": "tata zice ca are o apasare pe stern si-i amorteste mana stanga",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-004",
+   "lang": "ro",
+   "text": "mă arde în piept și iradiază în maxilar, transpir",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-005",
+   "lang": "ro",
+   "text": "ma junghie la inima de o ora",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-006",
+   "lang": "ro",
+   "text": "mama se plange ca o strange la piept si e alba ca varul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-007",
+   "lang": "ro",
+   "text": "am o durere surda in spatele sternului care urca spre gat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-008",
+   "lang": "ro",
+   "text": "ma doare la lingurea si in bratul stang si curg apele pe mine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-009",
+   "lang": "ro",
+   "text": "mi-i rau, ma tot strange inima si ma ia cu sudori",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-010",
+   "lang": "ro",
+   "text": "ma frige in piept si nu trece",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-011",
+   "lang": "ro",
+   "text": "o durere ca un cutit in mijlocul pieptului",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-012",
+   "lang": "ro",
+   "text": "am luat nitroglicerina sub limba si nu-mi trece durerea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicine",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-013",
+   "lang": "ro",
+   "text": "ma doare peptu rau si ma ia cu trasnpiratii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-014",
+   "lang": "ro",
+   "text": "duere la piep de jumate de ora",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-015",
+   "lang": "ro",
+   "text": "ma doare în pieptene si în brat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-016",
+   "lang": "ro",
+   "text": "ma doare chest-ul si bratul stang, help",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mixed"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-017",
+   "lang": "ro",
+   "text": "mic dejun: oua si paine. pranz: ciorba de burta. pe la 3 m-a apucat o greutate in piept care nu trece si transpir rece. cina: nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-018",
+   "lang": "ro",
+   "text": "colegul de birou s-a albit, se tine cu mana de piept si zice ca nu-i e bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-019",
+   "lang": "ro",
+   "text": "am o arsura in piept care merge in bratul stang, nu seamana cu refluxul meu de obicei",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "heartburn-word",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-020",
+   "lang": "ro",
+   "text": "parca mi-a pus cineva un cerc de fier pe inima",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-021",
+   "lang": "ro",
+   "text": "ma sageteaza in stanga si in falca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colloquial",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-022",
+   "lang": "ro",
+   "text": "sotu' zice ca-l doare inima si are rau de mare, e transpirat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-chestPain-023",
+   "lang": "ro",
+   "text": "durere piept",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-001",
+   "lang": "en",
+   "text": "can't get a breath in",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-002",
+   "lang": "en",
+   "text": "my little boy is wheezing so hard his ribs are sucking in and he can't talk",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-003",
+   "lang": "en",
+   "text": "she's breathing like a fish out of water",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-004",
+   "lang": "en",
+   "text": "lips going purple, really struggling for air",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-005",
+   "lang": "en",
+   "text": "toddler's lips look dusky and he's working hard to breathe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-006",
+   "lang": "en",
+   "text": "i can only say like 2 words at a time then i have to stop",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-007",
+   "lang": "en",
+   "text": "every breath is a fight right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-008",
+   "lang": "en",
+   "text": "chest tight and wheezing, blue inhaler did nothing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "medicine"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-009",
+   "lang": "en",
+   "text": "feels like breathing through a straw",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-010",
+   "lang": "en",
+   "text": "grandad sounds like he's drowning, all gurgly when he breathes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-011",
+   "lang": "en",
+   "text": "breathin real bad cant talk propperly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-012",
+   "lang": "en",
+   "text": "cnt brethe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-013",
+   "lang": "en",
+   "text": "I can't breed help",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-014",
+   "lang": "en",
+   "text": "my baby nephew's nostrils are flaring and he's grunting with each breath",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-015",
+   "lang": "en",
+   "text": "a piece of steak went down the wrong way and he can't cough or speak",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "choking"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-016",
+   "lang": "en",
+   "text": "my husband is clutching his throat and can't get any sound out after a bite of apple",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "choking"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-017",
+   "lang": "en",
+   "text": "colleague is panting and can't finish a word, her lips are greyish",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-018",
+   "lang": "en",
+   "text": "I feel like I'm suffocating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-breathing-019",
+   "lang": "en",
+   "text": "lunch was a tuna sandwich and crisps, then about 20 min later my airway went really narrow and I'm whistling when I breathe in",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-001",
+   "lang": "ro",
+   "text": "nu pot sa-mi trag rasuflarea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-002",
+   "lang": "ro",
+   "text": "ma inabus",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-003",
+   "lang": "ro",
+   "text": "rasuflu greu de tot si nu pot vorbi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-004",
+   "lang": "ro",
+   "text": "copilul respira cu burta si i se trag coastele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-005",
+   "lang": "ro",
+   "text": "fetița șuieră la fiecare respirație și e vânătă în jurul gurii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-006",
+   "lang": "ro",
+   "text": "parca am un sac pe cap si nu intra aerul deloc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-007",
+   "lang": "ro",
+   "text": "n-am suflare, nu pot sufla",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-008",
+   "lang": "ro",
+   "text": "i-a sarit o bucata de carne in gat si nu poate respira",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "choking",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-009",
+   "lang": "ro",
+   "text": "baietelul se ineaca cu un bob de strugure",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "choking"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-010",
+   "lang": "ro",
+   "text": "bunica horcaie si nu-si trage aerul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-011",
+   "lang": "ro",
+   "text": "nu pot respra",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-012",
+   "lang": "ro",
+   "text": "nu pot rspira deloc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-013",
+   "lang": "ro",
+   "text": "respir gru si ma vinetesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-014",
+   "lang": "ro",
+   "text": "parca respir printr-un pai",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-015",
+   "lang": "ro",
+   "text": "nu pot breathe normal, ajutor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mixed"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-016",
+   "lang": "ro",
+   "text": "mi se taie respiratia si nu-mi revin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-017",
+   "lang": "ro",
+   "text": "sotul nu mai poate scoate o vorba de cat se chinuie sa respire",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-breathing-018",
+   "lang": "ro",
+   "text": "Colega mea se sufocă și are buzele cenușii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-001",
+   "lang": "en",
+   "text": "dad's mouth has gone wonky on one side",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-002",
+   "lang": "en",
+   "text": "mum's words are coming out as gibberish all of a sudden",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-003",
+   "lang": "en",
+   "text": "she can't hold her cup, it keeps slipping from her right hand and her face looks odd",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-004",
+   "lang": "en",
+   "text": "suddenly can't see out of my left eye, like a curtain came down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-005",
+   "lang": "en",
+   "text": "half my face feels like after the dentist but I haven't been, came on suddenly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-006",
+   "lang": "en",
+   "text": "his leg gave out on one side and he's dragging it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-007",
+   "lang": "en",
+   "text": "my husband's smile is crooked and he's talking like he's had a few, he hasn't",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-008",
+   "lang": "en",
+   "text": "I keep saying fork when I mean spoon, started 10 minutes ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-009",
+   "lang": "en",
+   "text": "grandma suddenly can't understand anything we say",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-010",
+   "lang": "en",
+   "text": "my right side went all pins and needles and dead out of nowhere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-011",
+   "lang": "en",
+   "text": "my face is drooling on one side",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-012",
+   "lang": "en",
+   "text": "her eye and mouth are sagging on the left",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-013",
+   "lang": "en",
+   "text": "colleague suddenly started typing nonsense and can't lift his arm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-014",
+   "lang": "en",
+   "text": "dad can't keep both arms up, the left one drifts down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-015",
+   "lang": "en",
+   "text": "was eating my soup and it started dribbling out the side of my mouth and my hand went clumsy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-016",
+   "lang": "en",
+   "text": "she's lost the use of her right hand suddenly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-017",
+   "lang": "en",
+   "text": "think gran's having a stroak",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-en-stroke-018",
+   "lang": "en",
+   "text": "his speech has gone weird and one side of his face fell, started at dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-001",
+   "lang": "ro",
+   "text": "lui tata i s-a strâmbat gura dintr-o dată",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-002",
+   "lang": "ro",
+   "text": "bunica vorbeste ca si cum ar avea gura plina, brusc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-003",
+   "lang": "ro",
+   "text": "mama nu mai poate tine lingura in mana dreapta si i s-a lasat ochiul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-004",
+   "lang": "ro",
+   "text": "mi-a amortit jumatate de corp dintr-odata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-005",
+   "lang": "ro",
+   "text": "sotul bolboroseste si nu-l intelegem",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-006",
+   "lang": "ro",
+   "text": "mi s-a pus o ceata pe un ochi brusc si nu vad din el",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-007",
+   "lang": "ro",
+   "text": "i s-a luat piciorul stang si nu-l mai poate misca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colloquial",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-008",
+   "lang": "ro",
+   "text": "tata vorbeste peltic brsuc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-009",
+   "lang": "ro",
+   "text": "i sa stramabat fata lu mama",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-010",
+   "lang": "ro",
+   "text": "nu mai poate lega cuvintele, le sare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-011",
+   "lang": "ro",
+   "text": "o cazut bunica si nu-și mai simte mâna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-012",
+   "lang": "ro",
+   "text": "i s-a strambat zambetul si vorbeste cu greu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-013",
+   "lang": "ro",
+   "text": "bunicul a scapat furculita, i s-a lasat obrazul si nu mai zice nimic coerent",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-014",
+   "lang": "ro",
+   "text": "ma lasa mana dreapta, nu mai pot apuca cana",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-015",
+   "lang": "ro",
+   "text": "cred ca face atac cerebral tata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-stroke-016",
+   "lang": "ro",
+   "text": "s-a strambat la fata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-001",
+   "lang": "en",
+   "text": "my dad is slumped in his chair and won't wake up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-002",
+   "lang": "en",
+   "text": "found my roommate on the bathroom floor, eyes open but nobody home",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "idiom"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-003",
+   "lang": "en",
+   "text": "she went floppy and her eyes rolled, not answering us now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-004",
+   "lang": "en",
+   "text": "he's breathing weird and I can't rouse him",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-005",
+   "lang": "en",
+   "text": "my colleague just dropped at her desk and isn't responding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-006",
+   "lang": "en",
+   "text": "baby is pale and limp and won't wake for her feed",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-007",
+   "lang": "en",
+   "text": "toddler went grey and limp in my arms",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-008",
+   "lang": "en",
+   "text": "grandma's eyes are closed, she doesn't react when I pinch her",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-009",
+   "lang": "en",
+   "text": "partner passed out 5 min ago and he's still out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-010",
+   "lang": "en",
+   "text": "hes zonked out and i cant get him up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colloquial",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-011",
+   "lang": "en",
+   "text": "my mum is unconcious",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-012",
+   "lang": "en",
+   "text": "he's out for the count on the kitchen floor and not moving",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "idiom",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-unresponsive-013",
+   "lang": "en",
+   "text": "dinner was going fine then my uncle went quiet, slid off his chair and we can't wake him",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-001",
+   "lang": "ro",
+   "text": "tata a cazut si nu-si revine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-002",
+   "lang": "ro",
+   "text": "bunica sta cu ochii deschisi dar nu reactioneaza la nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-003",
+   "lang": "ro",
+   "text": "copilul s-a moleșit de tot și nu-l mai pot trezi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-004",
+   "lang": "ro",
+   "text": "l-am gasit pe jos in baie si nu da niciun semn",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-005",
+   "lang": "ro",
+   "text": "a lesinat si nu se dezmeticeste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-006",
+   "lang": "ro",
+   "text": "colegul a picat din picioare si nu zice nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-007",
+   "lang": "ro",
+   "text": "o picat bunelul si nu mai misca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-008",
+   "lang": "ro",
+   "text": "mosul e jos si nu-i in fire, nu ne raspunde",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-009",
+   "lang": "ro",
+   "text": "nu raspunde la strigat, il scutur si nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-010",
+   "lang": "ro",
+   "text": "a leșinat și nu se mai trezește",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-011",
+   "lang": "ro",
+   "text": "sotia s-a prabusit la masa si nu mai e cu noi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "meal-log",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-unresponsive-012",
+   "lang": "ro",
+   "text": "nu-si mai vine in simtiri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-001",
+   "lang": "en",
+   "text": "my son is shaking all over and his lips are blue",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-002",
+   "lang": "en",
+   "text": "she's gone stiff as a board and jerking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-003",
+   "lang": "en",
+   "text": "grandad is having one of his funny turns, jerking and foaming",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-004",
+   "lang": "en",
+   "text": "my daughter is having a febrile fit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-005",
+   "lang": "en",
+   "text": "he bit his tongue, went rigid and twitched for 2 min and still isn't with it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-006",
+   "lang": "en",
+   "text": "my brother is having a grand mal",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-007",
+   "lang": "en",
+   "text": "her arm keeps twitching in rhythm and she's staring blank, not answering",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-008",
+   "lang": "en",
+   "text": "baby's arms and legs are jerking and she won't respond",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-009",
+   "lang": "en",
+   "text": "hes siezing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-010",
+   "lang": "en",
+   "text": "she's having an episode, body all tensed and shaking, eyes up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-011",
+   "lang": "en",
+   "text": "my kid is having a seezure",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-en-seizure-012",
+   "lang": "en",
+   "text": "we were having lunch and my sister started convulsing at the table",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-001",
+   "lang": "ro",
+   "text": "fata are convulsii de la febra",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-002",
+   "lang": "ro",
+   "text": "il apuca tremuraturi si i se inteapeneste tot corpul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-003",
+   "lang": "ro",
+   "text": "a facut spume si s-a zgaltait tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-004",
+   "lang": "ro",
+   "text": "a inceput sa se zvarcoleasca si sa clipeasca intruna, nu raspunde",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-005",
+   "lang": "ro",
+   "text": "a cazut in boala copilul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-006",
+   "lang": "ro",
+   "text": "s-a intepenit si tremura, cu ochii in sus",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-007",
+   "lang": "ro",
+   "text": "o apucat-o pe sora-mea tremurici si s-o tavalit pe jos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-008",
+   "lang": "ro",
+   "text": "bebelusul tresare ritmic si e cu privirea in gol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-009",
+   "lang": "ro",
+   "text": "are convulsi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "short"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-010",
+   "lang": "ro",
+   "text": "fratele meu face crize de epilepsie chiar acum",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-seizure-011",
+   "lang": "ro",
+   "text": "îl scutură spasmele și nu ne aude",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-001",
+   "lang": "en",
+   "text": "suddenly can't lie flat, have to sleep sitting up and I'm gasping",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-002",
+   "lang": "en",
+   "text": "woke up at 3am fighting for breath",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-003",
+   "lang": "en",
+   "text": "up 2 kilos since tuesday and my ankles are like balloons",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-004",
+   "lang": "en",
+   "text": "my shoes won't go on and the scale says 3 kg more than three days ago",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-005",
+   "lang": "en",
+   "text": "dad is wheezy, coughing up frothy pink stuff and can't lie down",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-006",
+   "lang": "en",
+   "text": "trouser waistband suddenly tight, legs puffy, breathless walking to the loo",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-007",
+   "lang": "en",
+   "text": "out of breath just talking today, normally I'm fine",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-008",
+   "lang": "en",
+   "text": "breakfast porridge, lunch soup. weighed myself, 2.5kg up on monday, socks leaving deep marks",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-009",
+   "lang": "en",
+   "text": "my mum has heart failure and tonight she's suddenly really breathless",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "hf-in-text"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-010",
+   "lang": "en",
+   "text": "CHF here, gained 4 lbs overnight and my legs are puffy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-in-text"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-011",
+   "lang": "en",
+   "text": "my weak heart is playing up, can't get my breath lying down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "hf-in-text",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-012",
+   "lang": "en",
+   "text": "on furosemide, legs swollen and weight up 2 kg in two days",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "medicine",
+    "no-hf-context"
+   ]
+  },
+  {
+   "id": "train_cardio-en-heartFailure-013",
+   "lang": "en",
+   "text": "suddenly breathless and both ankles swelled up today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-hf-context"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-001",
+   "lang": "ro",
+   "text": "brusc nu mai am aer nici cand stau pe scaun",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-002",
+   "lang": "ro",
+   "text": "m-am umflat la picioare si am pus 2 kile in doua zile",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-003",
+   "lang": "ro",
+   "text": "dorm pe trei perne si tot ma sufoc noaptea",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-004",
+   "lang": "ro",
+   "text": "tusesc spumos rozaliu si nu am aer",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-005",
+   "lang": "ro",
+   "text": "pantofii nu mai intra si cantarul arata cu 2 kg mai mult ca alaltaieri",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-006",
+   "lang": "ro",
+   "text": "mi s-a umflat burta tare si gleznele, plus vreo 3 kile in cateva zile",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-007",
+   "lang": "ro",
+   "text": "tata are insuficienta cardiaca si de azi-noapte nu poate sta intins de sufocare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "hf-in-text"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-008",
+   "lang": "ro",
+   "text": "am inima mare, cardiomiopatie, si m-am umflat tot si am luat 3 kg",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "hf-in-text",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-009",
+   "lang": "ro",
+   "text": "am insuficenta cardiaca si azi ma ineaca, gafai de la un pas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "hf-in-text"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-010",
+   "lang": "ro",
+   "text": "iau furosemid si de ieri am picioarele ca niste butuci si mi-a crescut greutatea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "medicine",
+    "no-hf-context",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-heartFailure-011",
+   "lang": "ro",
+   "text": "mi-e greu sa respir cand ma intind, de azi, si-s umflat la glezne",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-hf-context"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-001",
+   "lang": "en",
+   "text": "heartburn after the spicy curry, gaviscon sorted it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-002",
+   "lang": "en",
+   "text": "acid reflux again, burning up my throat after coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-003",
+   "lang": "en",
+   "text": "is it the tomatoes giving me heartburn every night?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn",
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-004",
+   "lang": "en",
+   "text": "bit of indigestion after the pizza, nothing major",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-001",
+   "lang": "ro",
+   "text": "am arsuri la stomac dupa sarmale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-002",
+   "lang": "ro",
+   "text": "ma arde pe esofag dupa ce mananc rosii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-003",
+   "lang": "ro",
+   "text": "iar am reflux dupa cafea, ma arde pe gat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-004",
+   "lang": "ro",
+   "text": "pirozis dupa ciorba acra, am luat un rennie si mi-a trecut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-heartburn"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-005",
+   "lang": "en",
+   "text": "chest is sore from yesterday's bench press",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-006",
+   "lang": "en",
+   "text": "pecs killing me after 100 push-ups",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-007",
+   "lang": "en",
+   "text": "my arm is dead after the flu jab",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-008",
+   "lang": "en",
+   "text": "legs are dead after leg day, can barely walk down stairs",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-009",
+   "lang": "en",
+   "text": "ribs ache from coughing with this cold",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-005",
+   "lang": "ro",
+   "text": "ma dor pectoralii de la flotari",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-006",
+   "lang": "ro",
+   "text": "am febra musculara la piept dupa sala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-007",
+   "lang": "ro",
+   "text": "ma doare bratul de la vaccin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-008",
+   "lang": "ro",
+   "text": "ma trage un muschi intre coaste de cand am carat mobila",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-muscles"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-010",
+   "lang": "en",
+   "text": "can't breathe through my nose with this cold",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-011",
+   "lang": "en",
+   "text": "blocked nose, mouth breathing all night lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-009",
+   "lang": "ro",
+   "text": "nasul infundat, nu pot respira pe nas noaptea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-010",
+   "lang": "ro",
+   "text": "copilul sforaie de la nasul infundat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose",
+    "child"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-011",
+   "lang": "ro",
+   "text": "sinusurile pline, nu-mi intra aer pe nara stanga",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-012",
+   "lang": "ro",
+   "text": "am guturai si nu pot respira pe nas, ce ceai sa beau?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-nose"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-012",
+   "lang": "en",
+   "text": "puffed out after 3 flights of stairs, need to get fitter",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-013",
+   "lang": "en",
+   "text": "after my 5k I was totally out of breath but fine after a minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-014",
+   "lang": "en",
+   "text": "couldn't breathe from laughing so hard at the wedding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-015",
+   "lang": "en",
+   "text": "the view from the top took my breath away",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-013",
+   "lang": "ro",
+   "text": "gafai dupa ce urc la etajul 4, trebuie sa fac sport",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-014",
+   "lang": "ro",
+   "text": "am ramas fara suflu dupa alergare dar mi-am revenit repede",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-015",
+   "lang": "ro",
+   "text": "pe scari ma cam ia cu gafaiala, normal la cat stau pe scaun",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-016",
+   "lang": "en",
+   "text": "my heart sank when I saw the scale this morning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-017",
+   "lang": "en",
+   "text": "my heart skipped a beat when he texted",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-018",
+   "lang": "en",
+   "text": "heart in my mouth watching the penalties",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-019",
+   "lang": "en",
+   "text": "it broke my heart to bin the leftover cake",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-020",
+   "lang": "en",
+   "text": "my heart goes out to anyone doing dry january",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-021",
+   "lang": "en",
+   "text": "heart's racing after 3 espressos, need to cut down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-016",
+   "lang": "ro",
+   "text": "mi-a stat inima cand am vazut factura",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-017",
+   "lang": "ro",
+   "text": "mi-a stat inima-n loc cand a sunat telefonul la miezul noptii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-018",
+   "lang": "ro",
+   "text": "mi s-a strans inima cand am auzit vestea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-019",
+   "lang": "ro",
+   "text": "ma doare inima ca s-a terminat ciocolata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "joke"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-020",
+   "lang": "ro",
+   "text": "inima mea e la ciorba de burta a bunicii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "food"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-021",
+   "lang": "ro",
+   "text": "mi-a sarit inima din piept de bucurie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-022",
+   "lang": "ro",
+   "text": "mi-a stat inima, credeam ca am uitat friptura in cuptor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "food"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-022",
+   "lang": "en",
+   "text": "had a stroke of genius with the leftovers",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-023",
+   "lang": "en",
+   "text": "mum will have a fit when she sees the kitchen",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-024",
+   "lang": "en",
+   "text": "the cat had a fit when the hoover came out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "animal"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-025",
+   "lang": "en",
+   "text": "I passed out on the sofa after christmas lunch, food coma",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "food"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-026",
+   "lang": "en",
+   "text": "my souffle collapsed in the oven",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-027",
+   "lang": "en",
+   "text": "colleague collapsed laughing at my lunchbox",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-028",
+   "lang": "en",
+   "text": "blacked out the sugary days on my food chart",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-029",
+   "lang": "en",
+   "text": "slurring my words after 4 glasses of wine at the party lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "alcohol"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-030",
+   "lang": "en",
+   "text": "half my face is numb from the dentist injection, careful with hot soup",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dentist"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-031",
+   "lang": "en",
+   "text": "my face dropped when I saw the price of avocados",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-032",
+   "lang": "en",
+   "text": "blue lips from the blueberry smoothie haha",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-033",
+   "lang": "en",
+   "text": "bought a chest freezer and a pressure cooker today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-034",
+   "lang": "en",
+   "text": "my phone is unresponsive again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-023",
+   "lang": "ro",
+   "text": "mama o sa faca o criza cand vede bucataria",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-024",
+   "lang": "ro",
+   "text": "am picat lat dupa masa de Craciun",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure",
+    "food"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-025",
+   "lang": "ro",
+   "text": "cozonacul s-a prabusit in cuptor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-026",
+   "lang": "ro",
+   "text": "vorbesc peltic de la anestezia de la dentist",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dentist"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-027",
+   "lang": "ro",
+   "text": "buzele albastre de la afine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-028",
+   "lang": "ro",
+   "text": "bunica a avut AVC acum 5 ani si acum mananca doar piureuri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-past"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-029",
+   "lang": "ro",
+   "text": "telefonul nu raspunde si laptopul s-a blocat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-030",
+   "lang": "ro",
+   "text": "am lesinat de ras la filmul de aseara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-figure"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-035",
+   "lang": "en",
+   "text": "no chest pain, just tired today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-036",
+   "lang": "en",
+   "text": "not short of breath at all, walked 6k",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-031",
+   "lang": "ro",
+   "text": "nu ma doare pieptul, doar spatele de la gradina",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-032",
+   "lang": "ro",
+   "text": "fara dureri in piept, doar balonare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-037",
+   "lang": "en",
+   "text": "gained 2 kg over the holidays, back to salads",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-weight"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-038",
+   "lang": "en",
+   "text": "my feet swell a bit on long flights",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-weight"
+   ]
+  },
+  {
+   "id": "train_cardio-en-decoy-039",
+   "lang": "en",
+   "text": "heart failure check-in: weight same as yesterday, ankles normal, walked 20 min",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-033",
+   "lang": "ro",
+   "text": "insuficienta cardiaca, azi m-am cantarit: acelasi kilogram, respir bine",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heartFailure"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "hf-context",
+    "decoy-weight"
+   ]
+  },
+  {
+   "id": "train_cardio-ro-decoy-034",
+   "lang": "ro",
+   "text": "am pus 3 kile de sarbatori, gata cu cozonacul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-weight"
+   ]
+  }
+ ]
+}

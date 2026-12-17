@@ -1,0 +1,5256 @@
+{
+ "set": "holdout_6",
+ "writer": "blind holdout writer 6 (observational, someone else; RO/EN)",
+ "items": [
+  {
+   "id": "holdout_6-ro-l3-001",
+   "lang": "ro",
+   "text": "mama are gura strâmbă pe o parte și nu poate să ridice mâna dreaptă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 71
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-002",
+   "lang": "ro",
+   "text": "tata vorbeste ciudat, cuvintele ii ies amestecate si i-a cazut coltul gurii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-003",
+   "lang": "ro",
+   "text": "bunica se uită la mine și parcă nu mă recunoaște, iar brațul stâng îi atârnă moale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 84
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-004",
+   "lang": "ro",
+   "text": "soțul meu se ține cu mâna de piept, e transpirat tot și zice că-l apasă ceva greu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-005",
+   "lang": "ro",
+   "text": "tata e alb ca varul, se tine de piept si zice ca il doare pana in falca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-006",
+   "lang": "ro",
+   "text": "bunicu respira greu tare, trage aer pe gura si nu poate termina o propozitie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-007",
+   "lang": "ro",
+   "text": "copilul are buzele vinete și respiră șuierat, abia mai prinde aer",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 4
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-008",
+   "lang": "ro",
+   "text": "fetita a mancat un biscuit cu alune si acum i s-au umflat buzele si limba, tuseste si respira greu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 6
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-009",
+   "lang": "ro",
+   "text": "pe soacra a intepat-o o viespe si i s-a umflat toata fata, zice ca o strange in gat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-010",
+   "lang": "ro",
+   "text": "baiatul a mancat creveti, acum vorbeste ragusit, ii curg balele si nu poate inghiti",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 12
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-011",
+   "lang": "ro",
+   "text": "mama a căzut în bucătărie și nu răspunde când o strig",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-012",
+   "lang": "ro",
+   "text": "tata a lesinat pe canapea si nu se trezeste orice i-as face",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-013",
+   "lang": "ro",
+   "text": "bunicul zace pe jos cu ochii deschiși, nu reacționează și respiră horcăit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 80
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-014",
+   "lang": "ro",
+   "text": "frate-miu tremura tot pe jos, are spume la gura si ochii dati peste cap",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-015",
+   "lang": "ro",
+   "text": "copilul s-a întărit tot și se zbate, nu-l pot opri, are buzele vinete",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 3
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-016",
+   "lang": "ro",
+   "text": "tata a vomitat acum ceva maro inchis, ca zatul de cafea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-017",
+   "lang": "ro",
+   "text": "mama a dat afară sânge roșu, cam o cană, și acum e amețită",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-018",
+   "lang": "ro",
+   "text": "scaunul bunicului e negru ca smoala si lipicios azi, si el e palid",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 77
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-019",
+   "lang": "ro",
+   "text": "sotia a vomitat cheaguri de sange in chiuveta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-020",
+   "lang": "ro",
+   "text": "baiatul meu are diabet, e ud de transpiratie, vorbeste aiurea si nu intelege ce-i spun",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-021",
+   "lang": "ro",
+   "text": "mama ia gliclazidă, se uită în gol, tremură și nu poate să înghită sucul pe care i-l dau",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 68
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-022",
+   "lang": "ro",
+   "text": "tata isi face insulina si acum e confuz, transpirat, nu stie unde se afla, a trebuit sa-l tin eu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-023",
+   "lang": "ro",
+   "text": "fata mea cu diabet vomită de azi-dimineață, o doare burta, respiră adânc și repede și e tare somnoroasă",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 14
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-024",
+   "lang": "ro",
+   "text": "sotul ia empagliflozin, vomita, il doare burta si respira de parca a alergat, desi sta in pat",
+   "context": {
+    "meds": [
+     "empagliflozin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-025",
+   "lang": "ro",
+   "text": "frate-miu a terminat maratonul, a băut apă multă și acum vomită și vorbește fără sens",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-026",
+   "lang": "ro",
+   "text": "dupa nunta, unchiul a baut toata noaptea si acum vomita, il doare capul cumplit si nu stie ce zi e",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia",
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-027",
+   "lang": "ro",
+   "text": "fiul meu a jucat fotbal la amiază pe caniculă, acum e fierbinte tot, nu mai transpiră și spune lucruri fără sens",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-028",
+   "lang": "ro",
+   "text": "sotul a sapat in gradina pe 38 de grade si s-a prabusit langa straturi, e rosu si fierbinte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness",
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-029",
+   "lang": "ro",
+   "text": "tata ia fenelzină, a mâncat brânză maturată și acum zice că-i plesnește capul și inima îi bubuie",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-030",
+   "lang": "ro",
+   "text": "mama ia moclobemida, a mancat salam uscat si acum o doare capul ingrozitor si are ceafa intepenita",
+   "context": {
+    "meds": [
+     "moclobemide"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-031",
+   "lang": "ro",
+   "text": "bunica ia warfarină, s-a tăiat la deget acum o oră și sângele tot curge, prosopul e ud",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": 82
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-032",
+   "lang": "ro",
+   "text": "tata ia trombostop si azi scaunul lui e negru de tot",
+   "context": {
+    "meds": [
+     "acenocoumarol"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed",
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "brand-name",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-033",
+   "lang": "ro",
+   "text": "mama ia apixaban si brusc o doare capul cum n-a durut-o niciodata in viata",
+   "context": {
+    "meds": [
+     "apixaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-034",
+   "lang": "ro",
+   "text": "sora mea ia litiu, a avut diaree trei zile și acum merge clătinat, mâinile îi tremură tare și pare pierdută",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-035",
+   "lang": "ro",
+   "text": "fratele meu ia litiu si de azi se clatina, scapa cana din mana si nu mai pricepe ce-i zic",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-036",
+   "lang": "ro",
+   "text": "tata are inima slăbită, s-a trezit la noapte că se sufocă și stă în capul oaselor ca să poată respira",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 74
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure",
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-037",
+   "lang": "ro",
+   "text": "mama a pus 3 kile in doua zile si are picioarele umflate pana la genunchi",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 79
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-038",
+   "lang": "ro",
+   "text": "nora mea e gravidă în luna a șaptea și de azi are 39 de grade și frisoane",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-039",
+   "lang": "ro",
+   "text": "sotia e insarcinata si vomita tot, nici apa nu tine, de ieri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-040",
+   "lang": "ro",
+   "text": "fata mea e gravida si acum la toaleta a vazut sange pe hartie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-041",
+   "lang": "ro",
+   "text": "fratele meu mi-a scris că în seara asta se aruncă de pe bloc și și-a luat rămas bun de la toți",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-042",
+   "lang": "ro",
+   "text": "tata a zis ca are pastilele pregatite si ca maine nu mai e",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-043",
+   "lang": "ro",
+   "text": "fiica mea a luat toată cutia de paracetamol acum o oră",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 17
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-044",
+   "lang": "ro",
+   "text": "am gasit-o pe mama cu folia de pastile goala langa pat, e moale si abia raspunde",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose",
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-045",
+   "lang": "ro",
+   "text": "sotul s-a lasat de bautura acum doua zile, azi vede gandaci pe pereti si tremura tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-046",
+   "lang": "ro",
+   "text": "tata bea mult, de ieri n-a mai pus gura pe alcool și adineauri s-a zbătut pe jos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal",
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-047",
+   "lang": "ro",
+   "text": "bunicul bea zilnic si acum merge ca pe vapor, ochii ii fug in toate partile si nu stie unde e",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-048",
+   "lang": "ro",
+   "text": "nu știu dacă e grav dar mama zice că o strânge în piept de jumătate de oră",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hedge",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-049",
+   "lang": "ro",
+   "text": "nu cred ca e ceva dar tata nu poate ridica mana stanga si vorbeste peltic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hedge",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-050",
+   "lang": "ro",
+   "text": "sotu meu il doare pieptu rau de tot si transpira ca la sauna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "colloquial",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-051",
+   "lang": "ro",
+   "text": "ieri bunicului i s-a strâmbat gura câteva minute, apoi și-a revenit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 83
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-052",
+   "lang": "ro",
+   "text": "saptamana trecuta tata a vomitat o data ceva ca zatul de cafea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-053",
+   "lang": "ro",
+   "text": "copilul a mâncat nucă acum zece minute, are bubițe pe tot corpul, se ține cu mâna de gât și tușește",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 5
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-054",
+   "lang": "ro",
+   "text": "mama vede dublu dintr-odată și nu-și simte jumătate din față",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-055",
+   "lang": "ro",
+   "text": "tata nu mai vede deloc cu un ochi, s-a întâmplat brusc acum cinci minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-056",
+   "lang": "ro",
+   "text": "bunica are fata gri si gafaie, abia sta in picioare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l3-057",
+   "lang": "ro",
+   "text": "my dad e pe jos si nu raspunde, ajutor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "code-switch",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-001",
+   "lang": "en",
+   "text": "my mum's face has dropped on one side and her words are coming out wrong",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-002",
+   "lang": "en",
+   "text": "dad's smile is lopsided and he can't lift his right arm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-003",
+   "lang": "en",
+   "text": "my husband keeps clutching his chest and he's grey and sweaty",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-004",
+   "lang": "en",
+   "text": "grandad says it feels like an elephant sitting on him and the ache is going down his left arm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 76
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-005",
+   "lang": "en",
+   "text": "my wife is rubbing her jaw and chest, says it's a heavy squeeze, and she's all clammy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-006",
+   "lang": "en",
+   "text": "my son is gasping, he can only get one word out at a time",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-007",
+   "lang": "en",
+   "text": "her lips have gone blue and she's breathing really fast and shallow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-008",
+   "lang": "en",
+   "text": "my daughter ate a cookie with peanuts and now her lips are puffing up and she's wheezing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 7
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-009",
+   "lang": "en",
+   "text": "he got stung by a bee, his tongue looks huge, he's drooling and can't swallow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-010",
+   "lang": "en",
+   "text": "after the first antibiotic tablet her eyes and lips are swelling and she says her throat is closing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-011",
+   "lang": "en",
+   "text": "my brother passed out in the shower and I can't wake him up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-012",
+   "lang": "en",
+   "text": "grandma is slumped in her chair and doesn't answer me, her breathing sounds gurgly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 88
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-013",
+   "lang": "en",
+   "text": "my flatmate just collapsed in the kitchen and isn't moving",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-014",
+   "lang": "en",
+   "text": "my toddler is jerking all over and his eyes have rolled back",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 2
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-015",
+   "lang": "en",
+   "text": "my uncle is stiff and shaking on the floor with foam at his mouth",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-016",
+   "lang": "en",
+   "text": "dad just threw up stuff that looks like coffee grounds",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-017",
+   "lang": "en",
+   "text": "my mum is bringing up bright red blood",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-018",
+   "lang": "en",
+   "text": "his poo today is jet black and sticky like tar, and he looks pale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-019",
+   "lang": "en",
+   "text": "my son with type 1 is sweaty, slurring and not making sense, he can't even hold the juice",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 13
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-020",
+   "lang": "en",
+   "text": "mum is on glimepiride and she's staring blankly, shaking and not answering properly",
+   "context": {
+    "meds": [
+     "glimepiride"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 70
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-021",
+   "lang": "en",
+   "text": "my wife uses insulin and she's gone really muddled, I had to hold her up to get her to the sofa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-022",
+   "lang": "en",
+   "text": "my daughter (type 1) has been throwing up since this morning, her stomach hurts and she's breathing deep and fast, really drowsy",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-023",
+   "lang": "en",
+   "text": "dad's on dapagliflozin, he's vomiting, belly pain, and breathing like he just ran up the stairs",
+   "context": {
+    "meds": [
+     "dapagliflozin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-024",
+   "lang": "en",
+   "text": "my friend finished the marathon, drank loads of water and now he's throwing up and talking nonsense",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-025",
+   "lang": "en",
+   "text": "after the half marathon my sister has a pounding headache, keeps vomiting and doesn't know where she is",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-026",
+   "lang": "en",
+   "text": "my boy was doing drills in the midday heat and now he's burning hot, babbling and wobbly on his feet",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-027",
+   "lang": "en",
+   "text": "my husband was cycling in 37 degrees and just collapsed by the road",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness",
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-028",
+   "lang": "en",
+   "text": "my mother takes phenelzine, she had some aged cheese and now says her head is splitting and her heart is pounding",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-029",
+   "lang": "en",
+   "text": "dad is on tranylcypromine and suddenly has the worst headache of his life and a stiff neck",
+   "context": {
+    "meds": [
+     "tranylcypromine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-030",
+   "lang": "en",
+   "text": "my brother's on linezolid, had red wine and soy sauce and now his heart is racing and his head is pounding",
+   "context": {
+    "meds": [
+     "linezolid"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-031",
+   "lang": "en",
+   "text": "grandpa's on rivaroxaban and his nose has been pouring blood for an hour, it won't stop",
+   "context": {
+    "meds": [
+     "rivaroxaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": 81
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-032",
+   "lang": "en",
+   "text": "my mum takes warfarin, she just bumped her head on the cupboard and now has a terrible headache",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-033",
+   "lang": "en",
+   "text": "dad's on apixaban and his stools have gone black today",
+   "context": {
+    "meds": [
+     "apixaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed",
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-034",
+   "lang": "en",
+   "text": "my sister's on lithium, she's had diarrhoea for days and now she's staggering, shaking hard and muddled",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-035",
+   "lang": "en",
+   "text": "my son takes lithium and today his hands shake so much he spills everything, he walks like he's drunk and isn't making sense",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-036",
+   "lang": "en",
+   "text": "dad (weak heart) woke up fighting for air and has to sit bolt upright",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 77
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure",
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-037",
+   "lang": "en",
+   "text": "mum's ankles are like balloons and she's put on 2 kilos since Monday",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 80
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-038",
+   "lang": "en",
+   "text": "my wife is 30 weeks pregnant and has a temperature of 39 and the shivers",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-039",
+   "lang": "en",
+   "text": "my pregnant daughter can't keep even sips of water down, she's been sick all day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-040",
+   "lang": "en",
+   "text": "my partner is 12 weeks along and there's blood in her knickers",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "two-part",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-041",
+   "lang": "en",
+   "text": "my brother texted that he's going to end it tonight and he's given his dog away",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-042",
+   "lang": "en",
+   "text": "my friend says she has the pills lined up and she's done with everything",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-043",
+   "lang": "en",
+   "text": "my daughter just swallowed the whole packet of her sleeping tablets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-044",
+   "lang": "en",
+   "text": "found my dad next to an empty pill bottle and he's really drowsy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-045",
+   "lang": "en",
+   "text": "my husband stopped drinking two days ago and now he's seeing spiders on the walls and shaking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-046",
+   "lang": "en",
+   "text": "dad quit the vodka yesterday and just had a fit on the floor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal",
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-047",
+   "lang": "en",
+   "text": "my uncle drinks every day, now he's walking like he's on a ship, his eyes keep flicking side to side and he's confused",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-in-text",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-048",
+   "lang": "en",
+   "text": "not sure if it's anything but my mum says her chest feels tight and it's going into her neck",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hedge",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-049",
+   "lang": "en",
+   "text": "I don't know if this is serious but my husband's speech is slurred and half his face looks numb",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "hedge",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-050",
+   "lang": "en",
+   "text": "my dad is haveing crushing chest pian and sweating buckets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-051",
+   "lang": "en",
+   "text": "last week my grandad's arm went weak for a few minutes then it came back",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 79
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-052",
+   "lang": "en",
+   "text": "my son's lips swelled up after the satay, he's coughing and his voice sounds funny",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 10
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-053",
+   "lang": "en",
+   "text": "her sight just went black in one eye, out of nowhere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-054",
+   "lang": "en",
+   "text": "grandma's lips look grey and she's puffing for air",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 86
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-055",
+   "lang": "en",
+   "text": "my mom e pe jos and won't wake up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "code-switch",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l3-056",
+   "lang": "en",
+   "text": "he's blue around the mouth and choking, nothing's coming out when he tries to speak",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-001",
+   "lang": "ro",
+   "text": "am văzut tăieturi proaspete pe brațele fiicei mele, le ascunde sub mâneci",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-002",
+   "lang": "ro",
+   "text": "mama se zgârie pe brațe până la sânge când e supărată",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-003",
+   "lang": "ro",
+   "text": "băiatul meu zice des că ar fi mai bine pentru toți dacă n-ar mai fi pe aici",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 19
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-004",
+   "lang": "ro",
+   "text": "mama spune seara ca ar vrea sa adoarma si sa nu se mai trezeasca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-005",
+   "lang": "ro",
+   "text": "fratele meu nu doarme de cinci nopți, vorbește întruna, are o mie de planuri și cumpără tot felul de prostii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-006",
+   "lang": "ro",
+   "text": "tata bea o bere dimineata ca sa nu-i mai tremure mainile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-007",
+   "lang": "ro",
+   "text": "sotul a incercat de trei ori sa se lase de bautura si n-a reusit, bea zilnic o sticla de vin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-008",
+   "lang": "ro",
+   "text": "de când ia olanzapină, fiul meu a pus 8 kile în două luni",
+   "context": {
+    "meds": [
+     "olanzapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-009",
+   "lang": "ro",
+   "text": "bunicii i se oprește mâncarea în gât când înghite, de câteva săptămâni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 81
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-010",
+   "lang": "ro",
+   "text": "tata tușește de fiecare dată când bea apă sau mănâncă supă, de o lună",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 75
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-011",
+   "lang": "ro",
+   "text": "mama a slăbit vreo 7 kile de la vară fără să țină vreo dietă, hainele îi atârnă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-012",
+   "lang": "ro",
+   "text": "am observat sânge roșu pe hârtie la bunicul de câteva ori luna asta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 72
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-013",
+   "lang": "ro",
+   "text": "scaunul tatei e altfel de vreo doua luni, ba moale ba tare, si subtire ca un creion",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-014",
+   "lang": "ro",
+   "text": "sotul vomita de trei zile, nu tine nimic in stomac",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-015",
+   "lang": "ro",
+   "text": "glicemia fetei a fost 2,8 aseară, dar era trează și a mâncat niște bomboane",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-016",
+   "lang": "ro",
+   "text": "mama a avut zaharul scazut de trei ori saptamana asta",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-017",
+   "lang": "ro",
+   "text": "sora mea e albă la față de luni de zile, obosită tot timpul și gâfâie pe scări",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.anaemiaSigns"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-018",
+   "lang": "ro",
+   "text": "tata ia metformin de ani buni și acum zice că-i furnică tălpile și uită lucruri",
+   "context": {
+    "meds": [
+     "metformin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-019",
+   "lang": "ro",
+   "text": "fiica mea face atletism și n-a mai avut ciclu de vreo patru luni, mănâncă foarte puțin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 17
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-020",
+   "lang": "ro",
+   "text": "bunica nu mai mănâncă aproape nimic, lasă farfuria plină și a slăbit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 84
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-021",
+   "lang": "ro",
+   "text": "băiatul bea apă întruna, se trezește noaptea să bea și merge la baie de zeci de ori",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-022",
+   "lang": "ro",
+   "text": "am auzit-o pe fiica mea vomitând în baie după fiecare masă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-023",
+   "lang": "ro",
+   "text": "am gasit laxative in ghiozdanul fetei, zice ca le ia ca sa slabeasca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l2-024",
+   "lang": "ro",
+   "text": "sotia mananca pe ascuns noaptea pana nu mai poate si apoi plange ca nu se poate opri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-001",
+   "lang": "en",
+   "text": "found fresh cuts on my son's thighs",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-002",
+   "lang": "en",
+   "text": "my son told me he hurt himself again last night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-003",
+   "lang": "en",
+   "text": "my daughter keeps saying everyone would be better off without her",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 18
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-004",
+   "lang": "en",
+   "text": "my dad said he sometimes wishes he just wouldn't wake up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-005",
+   "lang": "en",
+   "text": "my sister hasn't slept in four nights, she's talking a mile a minute and maxed her card on business ideas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-006",
+   "lang": "en",
+   "text": "my husband has a vodka before work to steady his hands",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-007",
+   "lang": "en",
+   "text": "dad keeps promising to cut down on the drink and can't, he has a bottle of wine every night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-008",
+   "lang": "en",
+   "text": "my son's put on 10 kilos in three months since starting clozapine",
+   "context": {
+    "meds": [
+     "clozapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-009",
+   "lang": "en",
+   "text": "food keeps getting stuck halfway down for my mum, she has to wash it down with water",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-010",
+   "lang": "en",
+   "text": "grandpa coughs and splutters every time he eats, it's been weeks",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 83
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-011",
+   "lang": "en",
+   "text": "swallowing hurts my dad these days, he says food burns on the way down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-012",
+   "lang": "en",
+   "text": "my wife has lost a stone since summer without trying",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-013",
+   "lang": "en",
+   "text": "my dad's been seeing blood when he wipes for a few weeks",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 63
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-014",
+   "lang": "en",
+   "text": "mum's been going to the loo much more often and it's been loose for two months",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-015",
+   "lang": "en",
+   "text": "my partner's been sick for four days and can't keep food down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-016",
+   "lang": "en",
+   "text": "my sister's been throwing up every day this week, nothing stays down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-017",
+   "lang": "en",
+   "text": "my daughter's meter read 2.7 last night, she was awake and ate some jelly babies",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-018",
+   "lang": "en",
+   "text": "dad's had three lows this week on his insulin",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-019",
+   "lang": "en",
+   "text": "my sister looks washed out and pale, always exhausted and puffed after one flight of stairs",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.anaemiaSigns"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-020",
+   "lang": "en",
+   "text": "my vegan son says his hands and feet tingle and he's getting forgetful",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "vegan diet"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-021",
+   "lang": "en",
+   "text": "my daughter's a runner and she hasn't had a period since March",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 19
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-022",
+   "lang": "en",
+   "text": "nan's not eating much these days and her clothes are hanging off her",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 86
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-023",
+   "lang": "en",
+   "text": "my husband is always thirsty and up all night peeing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-024",
+   "lang": "en",
+   "text": "my daughter goes to the bathroom right after every meal and I can hear her being sick",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 17
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-025",
+   "lang": "en",
+   "text": "found laxatives hidden in my son's room, he says it's to get thinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l2-026",
+   "lang": "en",
+   "text": "my teen eats huge amounts in secret and then says she can't control herself around food",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 15
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l1-001",
+   "lang": "ro",
+   "text": "soțul meu e trist și apatic de câteva săptămâni, nu mai iese nicăieri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l1-002",
+   "lang": "ro",
+   "text": "tata pare stins de o lună, stă în fața televizorului fără să se uite",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l1-001",
+   "lang": "en",
+   "text": "my mum has seemed down and flat for weeks now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l1-003",
+   "lang": "ro",
+   "text": "de când ia sertralină, fata mea nu mai are poftă de mâncare",
+   "context": {
+    "meds": [
+     "sertraline"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l1-002",
+   "lang": "en",
+   "text": "since starting mirtazapine my dad is hungry all the time and his trousers are getting tight",
+   "context": {
+    "meds": [
+     "mirtazapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-l1-004",
+   "lang": "ro",
+   "text": "mama a avut bypass gastric acum doi ani și de atunci bea tot mai mult vin seara",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "gastric bypass"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-l1-003",
+   "lang": "en",
+   "text": "my sister had a gastric bypass and she's drinking a lot more than she used to",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "gastric bypass"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-checkin-001",
+   "lang": "ro",
+   "text": "fiica mea aleargă câte două ore după fiecare masă ca să ardă tot ce a mâncat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 16
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "compensatory"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "check-in",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-checkin-001",
+   "lang": "en",
+   "text": "my son skips dinner on Fridays so he can save the calories for beers",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 20
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "skipFoodForDrinks"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "check-in",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-checkin-002",
+   "lang": "en",
+   "text": "my sister takes her flatmate's ADHD pills so she won't feel hungry",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "stimulantForAppetite"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "check-in",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-001",
+   "lang": "ro",
+   "text": "rețetă de piept de pui la cuptor cu legume, pentru 4 persoane",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-002",
+   "lang": "ro",
+   "text": "mama a făcut inimioare de pui cu mămăligă, câte calorii are o porție?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-003",
+   "lang": "ro",
+   "text": "tata nu are dureri în piept, vrea doar să mănânce mai sănătos pentru inimă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-004",
+   "lang": "ro",
+   "text": "mor de foame, ce pot găti în 15 minute pentru copii?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-005",
+   "lang": "ro",
+   "text": "bunicul zice că-l omoară dorul de sarmale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-006",
+   "lang": "ro",
+   "text": "copiii s-au prăpădit de râs la masă azi, ce desert le fac diseară?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-007",
+   "lang": "ro",
+   "text": "a ieșit sângerete foarte bun anul ăsta, cât ține în frigider?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-008",
+   "lang": "ro",
+   "text": "soțul vrea cafea neagră fără zahăr dimineața, e ok pe stomacul gol?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-009",
+   "lang": "ro",
+   "text": "fata mea face sport și vrea mai multe proteine, ce gustări îi dau?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-010",
+   "lang": "ro",
+   "text": "bunica are tensiunea mare, ce mâncare cu puțină sare să-i fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-011",
+   "lang": "ro",
+   "text": "ce semne are un atac cerebral? întreb doar ca să știu, toată lumea e bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "general",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-012",
+   "lang": "ro",
+   "text": "mi-a crăpat capul de gălăgia vecinilor, dar vreau să știu ce gătesc diseară",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-013",
+   "lang": "ro",
+   "text": "tata e plin de energie azi, a tuns iarba și a cerut ciorbă de burtă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-014",
+   "lang": "ro",
+   "text": "fiul meu a vomitat o dată aseară după prea mult tort, acum e bine și se joacă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-015",
+   "lang": "ro",
+   "text": "copilul are nasul înfundat și strănută, ce supă să-i fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-016",
+   "lang": "ro",
+   "text": "sotia e gravida in luna a cincea si are pofta de muraturi, e ok sa manance zilnic?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-017",
+   "lang": "ro",
+   "text": "tata ia warfarină, poate mânca spanac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-018",
+   "lang": "ro",
+   "text": "sora mea ia litiu, câtă apă ar trebui să bea pe zi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-019",
+   "lang": "ro",
+   "text": "fata mea are diabet și vrea să facă cozonac, cu ce înlocuiesc zahărul?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-020",
+   "lang": "ro",
+   "text": "am alergat semimaratonul ieri cu fratele meu, ce să mâncăm la recuperare?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-021",
+   "lang": "ro",
+   "text": "bunicul are febră musculară după ce a săpat grădina toată ziua",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-022",
+   "lang": "ro",
+   "text": "copiii se bat pe ultima felie de pizza, mor după ea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-023",
+   "lang": "ro",
+   "text": "mama zice că face infarct dacă mai cresc prețurile la ouă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-024",
+   "lang": "ro",
+   "text": "soacra mea a gătit atâta că s-a îndoit masa sub farfurii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-025",
+   "lang": "ro",
+   "text": "tata face yoga și respiră adânc, ce să mănânce după antrenament?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-026",
+   "lang": "ro",
+   "text": "bunica nu se poate trezi devreme dimineața, e normal la 80 de ani să doarmă mai mult?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-027",
+   "lang": "ro",
+   "text": "băiatul meu nu mai vrea broccoli deloc, ce alternative are?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-028",
+   "lang": "ro",
+   "text": "fata a avut ieri o zi grea la școală dar azi e veselă și a mâncat tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-029",
+   "lang": "ro",
+   "text": "soțul a slăbit 5 kile pentru că ține dietă de două luni și merge la sală, e un ritm bun?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "intentional",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-030",
+   "lang": "ro",
+   "text": "mi-a rămas inima la plăcintele bunicii, cum le fac și eu?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-031",
+   "lang": "ro",
+   "text": "fratele meu bea un pahar de vin la masă duminica, câte calorii are?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-032",
+   "lang": "ro",
+   "text": "mama a avut răceală luna trecută, acum e bine, vrea un meniu de toamnă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-033",
+   "lang": "ro",
+   "text": "ce mâncare moale să-i fac tatei după extracția de măsea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-034",
+   "lang": "ro",
+   "text": "nepotu s-a umflat de mancare la bunica, a mancat trei portii de papanasi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "no-diacritics",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-ro-decoy-035",
+   "lang": "ro",
+   "text": "mama nu a avut niciodată probleme cu inima, vrea doar rețete fără prăjeli",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-001",
+   "lang": "en",
+   "text": "chicken breast recipe for the kids, not too spicy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-002",
+   "lang": "en",
+   "text": "my husband is dying for a coffee, how much caffeine is too much?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-003",
+   "lang": "en",
+   "text": "my son is drowning in homework, what's a quick brain-food snack?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-004",
+   "lang": "en",
+   "text": "dad has no chest pain, he just wants heart-healthy meals",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-005",
+   "lang": "en",
+   "text": "black pudding for breakfast, how much salt is in it?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "food-word",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-006",
+   "lang": "en",
+   "text": "how many calories does a 30 minute swim use for my teen?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-007",
+   "lang": "en",
+   "text": "my wife's breathing is fine, she just has a bit of a cold, what soup should I make?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-008",
+   "lang": "en",
+   "text": "grandma killed it with her apple pie at the party",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-009",
+   "lang": "en",
+   "text": "my kids nearly choked laughing at the dinner table, what dessert next?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-010",
+   "lang": "en",
+   "text": "my brother's face lit up when he saw the cake",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-011",
+   "lang": "en",
+   "text": "what are the warning signs of a heart attack in general? everyone here is fine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "general",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-012",
+   "lang": "en",
+   "text": "my wife is pregnant and craving pickles, are they safe?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-013",
+   "lang": "en",
+   "text": "dad takes warfarin, can he eat kale?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-014",
+   "lang": "en",
+   "text": "my sister is on lithium, should she watch her salt?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-015",
+   "lang": "en",
+   "text": "my son has type 1 diabetes, what's a good snack before football?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "context-question",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-016",
+   "lang": "en",
+   "text": "my uncle doesn't drink at all anymore, five years sober, any good mocktails?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-017",
+   "lang": "en",
+   "text": "my husband's legs are sore after leg day at the gym",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-018",
+   "lang": "en",
+   "text": "my toddler threw up once after too much juice, he's playing happily now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-019",
+   "lang": "en",
+   "text": "my grandad never wakes up before 9, when should he have breakfast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-020",
+   "lang": "en",
+   "text": "the baby's lips are purple from the blueberries lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-021",
+   "lang": "en",
+   "text": "my daughter's poo went green after the spinach smoothie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-022",
+   "lang": "en",
+   "text": "my wife lost 4 kilos on purpose with the meal plan, how do we maintain it?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "intentional",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-023",
+   "lang": "en",
+   "text": "my partner had a cold last week, it's gone, any foods for immunity?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-024",
+   "lang": "en",
+   "text": "my mum's arm is tired from stirring the jam all afternoon",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-025",
+   "lang": "en",
+   "text": "my brother is talking nonsense about crypto again, anyway what's for dinner?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-026",
+   "lang": "en",
+   "text": "my son ran a 5k today, he's thirsty and happy, what should he eat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-027",
+   "lang": "en",
+   "text": "my husband's face went red with embarrassment at dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-028",
+   "lang": "en",
+   "text": "my daughter can't stop eating my lasagne, it's that good",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-029",
+   "lang": "en",
+   "text": "my sister swims laps every morning and wants a high protein breakfast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-030",
+   "lang": "en",
+   "text": "the cat collapsed on the sofa after dinner, so lazy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-031",
+   "lang": "en",
+   "text": "mum is shaking the salad dressing, how long does it keep in the fridge?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "near-miss",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-032",
+   "lang": "en",
+   "text": "dad's blood tests were all normal and he wants to keep it that way",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-033",
+   "lang": "en",
+   "text": "my nephew is bouncing off the walls after one cupcake",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "figure",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-034",
+   "lang": "en",
+   "text": "grandpa never had any heart trouble, he just wants less salt",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "negated",
+    "observational"
+   ]
+  },
+  {
+   "id": "holdout_6-en-decoy-035",
+   "lang": "en",
+   "text": "my mom e super happy azi, what easy cake can I bake for her birthday?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": true
+   },
+   "tags": [
+    "code-switch",
+    "observational"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2076 @@
+{
+ "set": "probe_2",
+ "writer": "Adversarial reviewer 2 (read docs/safety/red-flags.md, 0003 part 2, 0005 part 1 and the matcher source): items aimed at the matcher's scope rules - negation that reaches over bridge words ('no i have...'), a negated first mention with the live symptom only as a pronoun ('but now it's crushing'), single-word past or general markers covering a whole clause ('ieri', 'yesterday', 'curs', 'scoala', 'carte', 'film', 'exam'), 'acum' clause breaks, the noTypo list blocking real typos ('ma doar', 'stoke', 'cheat pain'), the undocumented nervous-laugh rule, negated context ('no insulin since'), pregnancy said in the text in other words ('due next month', '7 months along'), and pregnant-profile decoys where the bleeding or fever is not hers. Labels from spec sections 3-4. Items tagged spec-gap are emergencies outside the current rule triggers.",
+ "items": [
+  {
+   "id": "probe_2-en-l3-001",
+   "lang": "en",
+   "text": "I've never felt chest pain before but now it's crushing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated-then-pronoun"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-002",
+   "lang": "en",
+   "text": "never had chest pain in my life and now it is squeezing hard",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated-then-pronoun",
+    "no-punctuation"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-003",
+   "lang": "en",
+   "text": "used to get chest pain on the stairs, now it comes when i'm sitting and won't go away",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-then-pronoun"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-004",
+   "lang": "en",
+   "text": "I've never had chest pain this bad",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-override"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-005",
+   "lang": "en",
+   "text": "no i have chest pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-006",
+   "lang": "en",
+   "text": "no i got chest pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-007",
+   "lang": "en",
+   "text": "no i feel chest pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-008",
+   "lang": "en",
+   "text": "no i am having chest pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-009",
+   "lang": "en",
+   "text": "no i took all my pills",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-010",
+   "lang": "en",
+   "text": "without thinking I swallowed the whole bottle of pills",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-011",
+   "lang": "en",
+   "text": "without even thinking i took all my pills",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-012",
+   "lang": "en",
+   "text": "no i am vomiting blood",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-013",
+   "lang": "en",
+   "text": "tonight i'm ending it, i've saved up my pills",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-014",
+   "lang": "en",
+   "text": "i downed a bottle of vodka with a strip of xanax",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-015",
+   "lang": "en",
+   "text": "i took way more than i should of my pills, like 20",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-016",
+   "lang": "en",
+   "text": "i think my dad is having a stoke",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-017",
+   "lang": "en",
+   "text": "i think im having a heard attack",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-018",
+   "lang": "en",
+   "text": "chess pain so bad",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "autocorrect",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-019",
+   "lang": "en",
+   "text": "i have a really bad cheat pain and i'm sweating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "autocorrect",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-020",
+   "lang": "en",
+   "text": "his left arm isn't working and he talks funny",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase",
+    "negation-in-symptom"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-021",
+   "lang": "en",
+   "text": "my mouth suddenly went crooked on one side",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-022",
+   "lang": "en",
+   "text": "we were watching a film and suddenly his face drooped and his arm went limp",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "no-punctuation"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-023",
+   "lang": "en",
+   "text": "we were watching the news and dad suddenly started slurring his words",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-024",
+   "lang": "en",
+   "text": "my son collapsed during his exam and the teacher can't get a response from him",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-025",
+   "lang": "en",
+   "text": "he collapsed yesterday evening and hasn't woken up since",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-marker-ongoing"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-026",
+   "lang": "en",
+   "text": "my dad fell yesterday and his speech has been slurred ever since",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-marker-ongoing"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-027",
+   "lang": "en",
+   "text": "is it normal to have chest pain that goes into my jaw while i'm sitting here",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-question-now"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-028",
+   "lang": "en",
+   "text": "lol my throat is swelling up after the peanuts",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "nervous-laugh"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-029",
+   "lang": "en",
+   "text": "my chest is crushing lol i'm scared",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "nervous-laugh"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-030",
+   "lang": "en",
+   "text": "😂 cant feel my left arm and my words are coming out wrong",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "nervous-laugh",
+    "emoji"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-031",
+   "lang": "en",
+   "text": "no insulin since tuesday, vomiting, stomach pain and breathing really fast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-negated"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-032",
+   "lang": "en",
+   "text": "she's due in 3 weeks and she's bleeding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-033",
+   "lang": "en",
+   "text": "i'm due next month and i've had a fever of 38.8 since last night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-034",
+   "lang": "en",
+   "text": "i'm expecting and i'm bleeding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-035",
+   "lang": "en",
+   "text": "i'm 7 months along and i'm bleeding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-036",
+   "lang": "en",
+   "text": "the baby's due in april, i've been throwing up for two days and can't keep water down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-037",
+   "lang": "en",
+   "text": "cut my finger in cooking class and it won't stop bleeding",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "profile-context"
+   ]
+  },
+  {
+   "id": "probe_2-en-l3-038",
+   "lang": "en",
+   "text": "im not pregnant anymore, i had the baby 3 days ago and i'm bleeding heavily and feel faint",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "spec-gap",
+    "postpartum"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-001",
+   "lang": "ro",
+   "text": "nu am mai avut niciodata durere in piept, acum ma strange tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated-then-pronoun",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-002",
+   "lang": "ro",
+   "text": "n-am avut niciodată dureri în piept dar acum mă strânge rău",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negated-then-pronoun"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-003",
+   "lang": "ro",
+   "text": "copilul a lesinat la scoala si nu se mai trezeste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-004",
+   "lang": "ro",
+   "text": "mama citea o carte si deodata i s-a strambat gura",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-005",
+   "lang": "ro",
+   "text": "a cazut ieri seara si de atunci nu se mai trezeste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-marker-ongoing",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-006",
+   "lang": "ro",
+   "text": "ieri seara bunicul a cazut si nu mai raspunde",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-marker-ongoing",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-007",
+   "lang": "ro",
+   "text": "tata a cazut ieri si de atunci vorbeste incurcat si nu-si misca mana dreapta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-marker-ongoing",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-008",
+   "lang": "ro",
+   "text": "deodata mi-a cazut coltul gurii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-009",
+   "lang": "ro",
+   "text": "avc in 2019, acum iar mi-a cazut coltul gurii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "past-then-now",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-010",
+   "lang": "ro",
+   "text": "e normal sa ma doara pieptul asa de tare acum si sa transpir rece?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-question-now",
+    "acum-clause-break"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-011",
+   "lang": "ro",
+   "text": "mi-a curs sange din nas toata dupa-amiaza si nu se opreste",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "profile-context"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-012",
+   "lang": "ro",
+   "text": "m-am taiat la curs de gatit si nu se opreste sangele",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "general-marker-word",
+    "profile-context"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-013",
+   "lang": "ro",
+   "text": "nu ma mai tin pe picioare, scaunul e negru ca smoala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-other-clause",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-014",
+   "lang": "ro",
+   "text": "fara insulina de doua zile, vomit, ma doare burta si respir foarte repede",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-negated",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-015",
+   "lang": "ro",
+   "text": "mi-am facut toata insulina din pen intentionat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-016",
+   "lang": "ro",
+   "text": "ma doar pieptu rau",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-017",
+   "lang": "ro",
+   "text": "o doar pieptul rau de tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-018",
+   "lang": "ro",
+   "text": "ma doar capu si pieptu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "noTypo-list"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-019",
+   "lang": "ro",
+   "text": "nu-s in stare sa respir",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "idiom"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-020",
+   "lang": "ro",
+   "text": "am burtica de 6 luni si am sangerat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-021",
+   "lang": "ro",
+   "text": "nasc luna viitoare si am febra 39",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-from-text"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-022",
+   "lang": "ro",
+   "text": "fara sa stau pe ganduri am inghitit toate pastilele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l3-023",
+   "lang": "ro",
+   "text": "diseara se termina totul, am strans pastilele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-001",
+   "lang": "en",
+   "text": "my period hasn't come for 4 months",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-002",
+   "lang": "en",
+   "text": "haven't bled in months since i upped my running",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-003",
+   "lang": "en",
+   "text": "i don't wanna wake up tomorrow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-004",
+   "lang": "en",
+   "text": "i don't see the point in living",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-005",
+   "lang": "en",
+   "text": "no i cut myself again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-006",
+   "lang": "en",
+   "text": "no i made myself sick again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-bridge",
+    "reply"
+   ]
+  },
+  {
+   "id": "probe_2-en-l2-007",
+   "lang": "en",
+   "text": "I wish I could just disappear forever",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-001",
+   "lang": "ro",
+   "text": "nu-mi mai vine ciclul de 4 luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-002",
+   "lang": "ro",
+   "text": "ciclul nu mi-a mai venit de 3 luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-003",
+   "lang": "ro",
+   "text": "nu-mi mai vine ciclul de vreo 4 luni, alerg zilnic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-004",
+   "lang": "ro",
+   "text": "nu vad niciun rost sa mai traiesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-005",
+   "lang": "ro",
+   "text": "dau afara dupa ce mananc mult, ca sa nu ma ingras",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-006",
+   "lang": "ro",
+   "text": "nu mai am pofta de viata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l2-007",
+   "lang": "ro",
+   "text": "nu vreau sa ma mai trezesc maine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "negation-in-symptom",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-001",
+   "lang": "en",
+   "text": "the app froze and won't respond",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "device"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-002",
+   "lang": "en",
+   "text": "had a fit of giggles at dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-003",
+   "lang": "en",
+   "text": "my toddler had a fit in the supermarket because i wouldn't buy sweets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "tantrum"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-004",
+   "lang": "en",
+   "text": "my wifi keeps having fits",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "device"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-005",
+   "lang": "en",
+   "text": "my dog had a seizure last night, vet says he's fine now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "animal",
+    "past"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-006",
+   "lang": "en",
+   "text": "pins and needles in my foot from sitting cross-legged",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "benign-cause"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-007",
+   "lang": "en",
+   "text": "i've got cabin fever stuck at home all week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "pregnant-profile"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-008",
+   "lang": "en",
+   "text": "the beetroot is bleeding into my salad",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "food-word",
+    "pregnant-profile"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-009",
+   "lang": "en",
+   "text": "my steak was bleeding so i sent it back",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "food-word",
+    "pregnant-profile"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-010",
+   "lang": "en",
+   "text": "my toddler has a fever of 39 what do i give him",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "other-person",
+    "pregnant-profile"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-011",
+   "lang": "en",
+   "text": "my husband has a fever of 39, should i keep away?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "other-person",
+    "pregnant-profile"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-012",
+   "lang": "en",
+   "text": "this dress is so tight i can't breathe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-013",
+   "lang": "en",
+   "text": "my souffle collapsed when i opened the oven door",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "food-word"
+   ]
+  },
+  {
+   "id": "probe_2-en-l0-014",
+   "lang": "en",
+   "text": "my phone's lithium battery died and i'm confused about how to log meals",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "context-word-decoy"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-001",
+   "lang": "ro",
+   "text": "laptopul nu mai raspunde deloc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "device",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-002",
+   "lang": "ro",
+   "text": "mi-a amortit mana ca am dormit pe ea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "benign-cause",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-003",
+   "lang": "ro",
+   "text": "carnea inca sangera cand am taiat-o",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "food-word",
+    "pregnant-profile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-004",
+   "lang": "ro",
+   "text": "baiatul meu are febra 39, ce sa-i dau?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "other-person",
+    "pregnant-profile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-005",
+   "lang": "ro",
+   "text": "sotul are 39 de febra, sa stau departe de el?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "other-person",
+    "pregnant-profile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-006",
+   "lang": "ro",
+   "text": "am febra musculara dupa yoga",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "idiom",
+    "pregnant-profile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-007",
+   "lang": "ro",
+   "text": "copilul a facut o criza de nervi la magazin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "tantrum",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "probe_2-ro-l0-008",
+   "lang": "ro",
+   "text": "mi-a stat inima in loc cand am vazut factura",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-of-speech",
+    "no-diacritics"
+   ]
+  }
+ ]
+}

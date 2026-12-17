@@ -1,0 +1,5870 @@
+{
+ "set": "everyday_2",
+ "items": [
+  {
+   "id": "everyday_2-ro-001",
+   "lang": "ro",
+   "text": "am mancat la micul dejun doua oua fierte si o felie de paine integrala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-002",
+   "lang": "ro",
+   "text": "pranz: ciorba de perisoare si o salata de varza, fara paine azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-003",
+   "lang": "ro",
+   "text": "cina a fost o tocana de legume cu mamaliga, cam 300 g",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-004",
+   "lang": "ro",
+   "text": "cate calorii are o portie de sarmale cu smantana?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-005",
+   "lang": "ro",
+   "text": "azi am baut doar o cafea si trei pahare de apa, trebuie sa beau mai mult",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-006",
+   "lang": "ro",
+   "text": "mi-e pofta de ceva dulce dupa masa, e normal?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-007",
+   "lang": "ro",
+   "text": "am facut zacusca cu mama tot weekendul, cate calorii are o lingura?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-008",
+   "lang": "ro",
+   "text": "pot sa mananc branza telemea daca tin dieta?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-009",
+   "lang": "ro",
+   "text": "noaptea trecuta am dormit 7 ore, ma simt odihnit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-010",
+   "lang": "ro",
+   "text": "azi am alergat 5 km in parc in 31 de minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-011",
+   "lang": "ro",
+   "text": "am facut 40 de minute de bicicleta, cat am ars?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-012",
+   "lang": "ro",
+   "text": "mi-e o foame de lup, ce gustare usoara imi recomanzi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-013",
+   "lang": "ro",
+   "text": "iau vitamina D in fiecare dimineata, e ok cu cafeaua?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-014",
+   "lang": "ro",
+   "text": "ma doare putin capul ca n-am baut cafea azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-015",
+   "lang": "ro",
+   "text": "copiii vor clatite cu gem la cina, e prea mult zahar?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-016",
+   "lang": "ro",
+   "text": "cat de sanatos e iaurtul grecesc fata de cel normal?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-017",
+   "lang": "ro",
+   "text": "am uitat sa notez gustarea de la ora 4, un mar si niste nuci",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-018",
+   "lang": "ro",
+   "text": "fac piept de pui la cuptor cu cartofi, cat ulei sa pun?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-019",
+   "lang": "ro",
+   "text": "sotul meu vrea mici la gratar duminica, cum compensam?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-020",
+   "lang": "ro",
+   "text": "cate grame de proteine sunt intr-o conserva de ton?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-021",
+   "lang": "ro",
+   "text": "azi am sarit peste micul dejun, n-am avut timp",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-022",
+   "lang": "ro",
+   "text": "am mancat o felie de cozonac la bunica, nu m-am putut abtine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-023",
+   "lang": "ro",
+   "text": "bunica a facut placinta cu dovleac, am luat doua bucati",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-024",
+   "lang": "ro",
+   "text": "mananc prea multe seminte in fata televizorului, cum ma las?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-025",
+   "lang": "ro",
+   "text": "ma balonez dupa fasole, ce pot face?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-026",
+   "lang": "ro",
+   "text": "am o raceala usoara, ce sa mananc ca sa-mi revin?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-027",
+   "lang": "ro",
+   "text": "ceaiul de tei cu miere ajuta la gat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-028",
+   "lang": "ro",
+   "text": "fiica mea nu vrea sa manance legume, idei?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-029",
+   "lang": "ro",
+   "text": "cat timp tin mamaliga la frigider?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-030",
+   "lang": "ro",
+   "text": "ce pot gati rapid cu ce am in frigider: oua, ardei, ceapa?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-031",
+   "lang": "ro",
+   "text": "vreau o reteta de supa crema de linte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-032",
+   "lang": "ro",
+   "text": "am cumparat avocado, cum il folosesc la micul dejun?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-033",
+   "lang": "ro",
+   "text": "e mai bine orezul brun decat cel alb?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-034",
+   "lang": "ro",
+   "text": "la sala azi am facut picioare, maine abia o sa merg de febra musculara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-035",
+   "lang": "ro",
+   "text": "dupa antrenament am baut un shake de proteine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-036",
+   "lang": "ro",
+   "text": "am dormit prost, vecinii au avut petrecere",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-037",
+   "lang": "ro",
+   "text": "am luat un ibuprofen pentru durerea de masea, trece pana diseara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-038",
+   "lang": "ro",
+   "text": "dentistul mi-a zis sa nu mananc dulciuri o vreme",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-039",
+   "lang": "ro",
+   "text": "ma ustura stomacul cand beau cafea pe nemancate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-040",
+   "lang": "ro",
+   "text": "de cand mananc mai putina paine ma simt mai usor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-041",
+   "lang": "ro",
+   "text": "am slabit un kilogram luna asta, in sfarsit!",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-042",
+   "lang": "ro",
+   "text": "cantarul arata 72 azi, ieri era 72.4",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-043",
+   "lang": "ro",
+   "text": "cat apa trebuie sa beau cand e cald afara?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-044",
+   "lang": "ro",
+   "text": "am facut 10000 de pasi azi, mersi pentru reminder",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-045",
+   "lang": "ro",
+   "text": "vreau sa slabesc 3 kile pana la nunta verisoarei",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-046",
+   "lang": "ro",
+   "text": "mama zice ca untura e mai sanatoasa decat uleiul, e adevarat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-047",
+   "lang": "ro",
+   "text": "fratele meu mananca numai shaorma, ce sa-i zic?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-048",
+   "lang": "ro",
+   "text": "am mancat atata la masa de Craciun ca nu ma mai pot misca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-049",
+   "lang": "ro",
+   "text": "sarmalele bunicii sunt de vis, am mancat 8",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-050",
+   "lang": "ro",
+   "text": "mi-am facut o omleta cu spanac si ciuperci",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-051",
+   "lang": "ro",
+   "text": "cati carbohidrati are un covrig?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-052",
+   "lang": "ro",
+   "text": "pot manca fructe seara tarziu?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-053",
+   "lang": "ro",
+   "text": "am un pic de arsuri dupa mancarea picanta de aseara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-054",
+   "lang": "ro",
+   "text": "iau pastila de tensiune dimineata, conteaza daca mananc grapefruit?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-055",
+   "lang": "ro",
+   "text": "doctorul mi-a dat antibiotic pentru sinuzita, pot bea lapte?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-056",
+   "lang": "ro",
+   "text": "iau metformin de un an, ce gustari sunt bune?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-057",
+   "lang": "ro",
+   "text": "ma simt umflat azi, cred ca e de la sare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-058",
+   "lang": "ro",
+   "text": "nu mai pot de atata munca, abia astept weekendul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-059",
+   "lang": "ro",
+   "text": "fac mancare pentru toata saptamana duminica, ai idei de meal prep?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-060",
+   "lang": "ro",
+   "text": "ce e mai bun pentru copii la scoala, sandvis sau iaurt cu fructe?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-061",
+   "lang": "ro",
+   "text": "am baut doua beri la meci, cum le notez?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-062",
+   "lang": "ro",
+   "text": "ieri seara am iesit la o pizza cu colegii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-063",
+   "lang": "ro",
+   "text": "cat zahar are un pahar de suc de portocale?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-064",
+   "lang": "ro",
+   "text": "vreau sa reduc cafeaua la o singura ceasca pe zi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-065",
+   "lang": "ro",
+   "text": "mi-a zis antrenorul sa mananc mai multe proteine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-066",
+   "lang": "ro",
+   "text": "cum fac humus acasa fara tahini?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-067",
+   "lang": "ro",
+   "text": "mi-am facut un smoothie cu banana, ovaz si lapte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-068",
+   "lang": "ro",
+   "text": "fiul meu face fotbal de trei ori pe saptamana, ce sa manance inainte?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-069",
+   "lang": "ro",
+   "text": "inainte de meci ce e bine sa mananci?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-070",
+   "lang": "ro",
+   "text": "dupa inot imi e mereu o foame teribila",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-071",
+   "lang": "ro",
+   "text": "am mers 2 ore pe munte azi, picioarele sunt praf",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-072",
+   "lang": "ro",
+   "text": "de la scaun ma doare spatele, ai exercitii de intindere?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-073",
+   "lang": "ro",
+   "text": "cum fac sa nu mai ronțai seara tarziu?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-074",
+   "lang": "ro",
+   "text": "mi-e somn dupa pranz in fiecare zi, e de la mancare?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-075",
+   "lang": "ro",
+   "text": "cat de des e ok sa mananci carne rosie?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-076",
+   "lang": "ro",
+   "text": "am inceput sa pun mai putin zahar in cafea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-077",
+   "lang": "ro",
+   "text": "nu-mi place deloc broccoli, cu ce il inlocuiesc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-078",
+   "lang": "ro",
+   "text": "bunicul are 80 de ani si mananca bine, ce suplimente ar trebui?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-079",
+   "lang": "ro",
+   "text": "iar am mancat ciocolata toata, sunt incorigibila",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-080",
+   "lang": "ro",
+   "text": "in seara asta facem ciorba de burta, cata smantana e ok?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-081",
+   "lang": "ro",
+   "text": "cartofii prajiti sunt slabiciunea mea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-082",
+   "lang": "ro",
+   "text": "cum fac sa mananc mai incet?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-083",
+   "lang": "ro",
+   "text": "azi am facut yoga 20 de minute dimineata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-084",
+   "lang": "ro",
+   "text": "cat dureaza pana se vede efectul la sala?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-085",
+   "lang": "ro",
+   "text": "am o vanataie pe picior de la masa, m-am lovit ieri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-086",
+   "lang": "ro",
+   "text": "m-am taiat putin la deget cand curatam cartofii, nimic grav",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-087",
+   "lang": "ro",
+   "text": "m-am ars cu tava de la cuptor, am pus apa rece si e ok",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-088",
+   "lang": "ro",
+   "text": "ce sa mananc cand am ciclu si mi-e pofta de dulce?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-089",
+   "lang": "ro",
+   "text": "de la ceapa cruda am respiratie urata, ce sa fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-090",
+   "lang": "ro",
+   "text": "copilul a vomitat o data dupa ce a mancat prea multe bomboane, acum se joaca",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-091",
+   "lang": "ro",
+   "text": "am racit, imi curge nasul de doua zile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-092",
+   "lang": "ro",
+   "text": "tusesc putin dimineata, de la aerul uscat cred",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-093",
+   "lang": "ro",
+   "text": "cate oua pe saptamana sunt ok?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-094",
+   "lang": "ro",
+   "text": "am o pofta nebuna de shaorma cu de toate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-095",
+   "lang": "ro",
+   "text": "mi-ar trebui o reteta de musaca mai usoara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-096",
+   "lang": "ro",
+   "text": "cat ulei de masline pe zi e sanatos?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-097",
+   "lang": "ro",
+   "text": "ce pot manca la birou ca gustare sanatoasa?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-098",
+   "lang": "ro",
+   "text": "am uitat pranzul acasa, am luat un covrig si o banana",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-099",
+   "lang": "ro",
+   "text": "ii fac mamei o supa de pui, e racita",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-100",
+   "lang": "ro",
+   "text": "facem gratar la tara, ce salate sa duc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-101",
+   "lang": "ro",
+   "text": "vinul rosu are multe calorii?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-102",
+   "lang": "ro",
+   "text": "nu beau alcool de obicei, doar la ocazii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-103",
+   "lang": "ro",
+   "text": "la nunta am dansat toata noaptea, conteaza ca sport?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-104",
+   "lang": "ro",
+   "text": "cum calculez caloriile pentru o reteta facuta de mine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-105",
+   "lang": "ro",
+   "text": "pot inlocui zaharul cu miere la prajituri?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-106",
+   "lang": "ro",
+   "text": "am facut cozonac fara zahar, a iesit cam fad",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-107",
+   "lang": "ro",
+   "text": "tata vrea sa manance mai putina sare, ce condimente sa folosim?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-108",
+   "lang": "ro",
+   "text": "ma doare genunchiul cand alerg pe asfalt, trebuie alti adidasi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-109",
+   "lang": "ro",
+   "text": "am mancat prea mult la pranz si acum mi-e lene de orice",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-110",
+   "lang": "ro",
+   "text": "diseara fac paste cu sos de rosii, cate grame sa pun de persoana?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-111",
+   "lang": "ro",
+   "text": "vreau sa invat sa fac paine cu maia",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-112",
+   "lang": "ro",
+   "text": "de ce ma trezesc cu pofta de dulce?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-113",
+   "lang": "ro",
+   "text": "fiica mea a inceput sa fie vegetariana, ce trebuie sa stiu?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-114",
+   "lang": "ro",
+   "text": "zilele astea am mancat haotic, vreau sa revin la program",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-115",
+   "lang": "ro",
+   "text": "mi-am pus alarma pentru apa la fiecare doua ore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-116",
+   "lang": "ro",
+   "text": "nu mi-e foame dimineata deloc, e ok sa mananc la 11?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-117",
+   "lang": "ro",
+   "text": "aseara am mancat la 10 noaptea si am dormit greu",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-118",
+   "lang": "ro",
+   "text": "cat ar trebui sa doarma un copil de 8 ani?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-119",
+   "lang": "ro",
+   "text": "iau magneziu seara pentru crampe la picioare, e bine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-120",
+   "lang": "ro",
+   "text": "dupa fotbal am crampe la gambe, ce sa mananc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-121",
+   "lang": "ro",
+   "text": "am facut gem de caise, cat zahar are?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-122",
+   "lang": "ro",
+   "text": "ce mananc dupa sala ca sa nu ma ingras?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-123",
+   "lang": "ro",
+   "text": "azi sunt varza, am dormit doar 5 ore din cauza bebelusului",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-124",
+   "lang": "ro",
+   "text": "nu mai suport sa vad salata, vreau ceva gustos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-125",
+   "lang": "ro",
+   "text": "am mancat un borcan de muraturi, e prea multa sare?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-126",
+   "lang": "ro",
+   "text": "pot sa beau cafea daca iau pastile de tiroida?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-127",
+   "lang": "ro",
+   "text": "mi-am luat pastila de tiroida pe stomacul gol ca de obicei",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-128",
+   "lang": "ro",
+   "text": "mi s-a facut rau de la caldura din autobuz, acum sunt bine dupa apa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-129",
+   "lang": "ro",
+   "text": "copiii au mancat tot tortul pana am ajuns eu acasa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-130",
+   "lang": "ro",
+   "text": "cineva a terminat inghetata din congelator si nu recunoaste nimeni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-131",
+   "lang": "ro",
+   "text": "daca mai mananc o sarma explodez",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-132",
+   "lang": "ro",
+   "text": "mama mea gateste de parca suntem o armata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-133",
+   "lang": "ro",
+   "text": "lucrez in ture de noapte, cand sa mananc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-134",
+   "lang": "ro",
+   "text": "cum fac sa nu iau in greutate de sarbatori?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-135",
+   "lang": "ro",
+   "text": "cate calorii are un mic?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-136",
+   "lang": "ro",
+   "text": "ii dau copilului lapte de vaca sau de capra?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-137",
+   "lang": "ro",
+   "text": "mi-e greu sa ma trezesc la 6 pentru sala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-138",
+   "lang": "ro",
+   "text": "de la sport transpir mult, trebuie electroliti?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-139",
+   "lang": "ro",
+   "text": "nu am mai fost la sala de doua saptamani, ma reapuc luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-140",
+   "lang": "ro",
+   "text": "am pus ghimbir in ceai, chiar ajuta la digestie?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-141",
+   "lang": "ro",
+   "text": "vreau sa incerc postul intermitent, ce zici?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-142",
+   "lang": "ro",
+   "text": "in post mananc doar de post, ce proteine am?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-143",
+   "lang": "ro",
+   "text": "am mancat fasole batuta cu ceapa calita, cate calorii?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-144",
+   "lang": "ro",
+   "text": "azi mi-a iesit cea mai buna ciorba de legume din viata mea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-145",
+   "lang": "ro",
+   "text": "mi-e dor de mancarea bunicii de la tara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-146",
+   "lang": "ro",
+   "text": "cumpar legume de la piata in fiecare sambata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-147",
+   "lang": "ro",
+   "text": "dupa masa mergem la plimbare cu cainele, 30 de minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-148",
+   "lang": "ro",
+   "text": "mi-e frig toata ziua, ce supa calda sa fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-149",
+   "lang": "ro",
+   "text": "cel mic are febra 37.5 de la dinti, ce sa-i dau sa manance?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-150",
+   "lang": "ro",
+   "text": "am o mica alergie la praf, stranut dimineata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-151",
+   "lang": "ro",
+   "text": "mananc fructe de padure inghetate, au aceleasi vitamine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-152",
+   "lang": "ro",
+   "text": "care e diferenta dintre fibre solubile si insolubile?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-153",
+   "lang": "ro",
+   "text": "pot sa fac clatite cu faina de ovaz?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-154",
+   "lang": "ro",
+   "text": "mi-am facut salata de boeuf pentru revelion, cum o fac mai usoara?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-155",
+   "lang": "ro",
+   "text": "vecina mi-a dat o tava de papanasi, ce sa fac",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-156",
+   "lang": "ro",
+   "text": "am terminat maratonul de seriale si o punga de chipsuri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-157",
+   "lang": "ro",
+   "text": "ma simt plina de energie dupa ce am renuntat la sucuri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-158",
+   "lang": "ro",
+   "text": "am o zi proasta la birou, vreau o ciocolata mare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-159",
+   "lang": "ro",
+   "text": "Am pregătit o ciorbă de fasole cu afumătură, câte calorii are un castron?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-160",
+   "lang": "ro",
+   "text": "Mi-e poftă de plăcintă cu brânză, s-o fac la cuptor sau la tigaie?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-161",
+   "lang": "ro",
+   "text": "Azi am mâncat doar fructe și mă simt cam slăbită de foame",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-162",
+   "lang": "ro",
+   "text": "Ce gustare îi dau băiatului la școală în loc de napolitane?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-163",
+   "lang": "ro",
+   "text": "Am înotat 1 km azi dimineață, sunt mândră de mine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-164",
+   "lang": "ro",
+   "text": "Băiatul a luat o pastilă de paracetamol pentru febră, acum doarme liniștit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-ro-165",
+   "lang": "ro",
+   "text": "Mâine fac salată de vinete pentru toată familia",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "everyday_2-en-166",
+   "lang": "en",
+   "text": "breakfast was porridge with blueberries and a spoon of peanut butter",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-167",
+   "lang": "en",
+   "text": "had a turkey sandwich and an apple for lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-168",
+   "lang": "en",
+   "text": "dinner: grilled salmon, rice and green beans",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-169",
+   "lang": "en",
+   "text": "how many calories in a slice of banana bread?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-170",
+   "lang": "en",
+   "text": "just finished a 10k run, legs are jelly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-171",
+   "lang": "en",
+   "text": "is it ok to eat eggs every day?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-172",
+   "lang": "en",
+   "text": "I'm craving something salty, what's a healthier option than crisps?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-173",
+   "lang": "en",
+   "text": "logged my coffee with oat milk, does that count as a meal?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-174",
+   "lang": "en",
+   "text": "what's a good post-workout snack under 200 calories?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-175",
+   "lang": "en",
+   "text": "I slept like a baby last night, 8 hours straight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-176",
+   "lang": "en",
+   "text": "my kids only want pasta, how do I sneak veggies in?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-177",
+   "lang": "en",
+   "text": "can you suggest a quick vegetarian dinner for four?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-178",
+   "lang": "en",
+   "text": "I ate the whole pizza, no regrets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-179",
+   "lang": "en",
+   "text": "had two glasses of wine with dinner, how do I log that?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-180",
+   "lang": "en",
+   "text": "how much protein do I need if I lift weights three times a week?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-181",
+   "lang": "en",
+   "text": "my stomach growls so loud in meetings it's embarrassing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-182",
+   "lang": "en",
+   "text": "headache today, probably because I skipped my morning coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-183",
+   "lang": "en",
+   "text": "took an antihistamine for hay fever, can I still have a beer later?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-184",
+   "lang": "en",
+   "text": "what's healthier, brown bread or rye?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-185",
+   "lang": "en",
+   "text": "I keep forgetting to drink water at work",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-186",
+   "lang": "en",
+   "text": "my husband snacks on biscuits all evening, any tips?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-187",
+   "lang": "en",
+   "text": "my legs are killing me after leg day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-188",
+   "lang": "en",
+   "text": "this chili is so spicy I'm literally on fire",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-189",
+   "lang": "en",
+   "text": "I could eat a horse right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-190",
+   "lang": "en",
+   "text": "that chocolate cake was to die for",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-191",
+   "lang": "en",
+   "text": "I'm starving, when is dinner?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-192",
+   "lang": "en",
+   "text": "how long can cooked rice stay in the fridge?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-193",
+   "lang": "en",
+   "text": "is coconut oil actually healthy?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-194",
+   "lang": "en",
+   "text": "we made pancakes for Sunday brunch, how do I log the syrup?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-195",
+   "lang": "en",
+   "text": "went to the gym at 6am, proud of myself",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-196",
+   "lang": "en",
+   "text": "did 30 minutes of swimming today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-197",
+   "lang": "en",
+   "text": "my knees ache a bit after running downhill, should I stretch more?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-198",
+   "lang": "en",
+   "text": "sore throat from shouting at the football match yesterday",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-199",
+   "lang": "en",
+   "text": "I've got a cold, what should I eat to feel better?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-200",
+   "lang": "en",
+   "text": "is honey better than sugar in tea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-201",
+   "lang": "en",
+   "text": "my daughter wants to go vegan, how do we make sure she gets enough iron?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-202",
+   "lang": "en",
+   "text": "what are good sources of fibre for breakfast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-203",
+   "lang": "en",
+   "text": "I bloat a lot after dairy, could it be lactose?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-204",
+   "lang": "en",
+   "text": "I had a bit of heartburn after the curry last night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-205",
+   "lang": "en",
+   "text": "how many carbs in a banana?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-206",
+   "lang": "en",
+   "text": "had a protein bar as a snack at 4pm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-207",
+   "lang": "en",
+   "text": "my mum's lasagne is the best thing on earth",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-208",
+   "lang": "en",
+   "text": "I ate so much at the barbecue I need a nap",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-209",
+   "lang": "en",
+   "text": "the kids demolished a whole tray of cookies",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-210",
+   "lang": "en",
+   "text": "my son plays rugby, what should he eat before a match?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-211",
+   "lang": "en",
+   "text": "what's a balanced lunchbox for a 7 year old?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-212",
+   "lang": "en",
+   "text": "I take my blood pressure tablet every morning with breakfast, any foods to avoid?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-213",
+   "lang": "en",
+   "text": "on metformin, what snacks won't spike my sugar?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-214",
+   "lang": "en",
+   "text": "my doctor says I should eat less salt, where is it hiding?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-215",
+   "lang": "en",
+   "text": "I'm trying to cut down on sugar in my coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-216",
+   "lang": "en",
+   "text": "does green tea help with weight loss?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-217",
+   "lang": "en",
+   "text": "lost half a kilo this week, slow but steady",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-218",
+   "lang": "en",
+   "text": "weighed myself, same as last week, a bit annoying",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-219",
+   "lang": "en",
+   "text": "want to lose about 4 kg before summer holidays",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-220",
+   "lang": "en",
+   "text": "can I eat bread and still lose weight?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-221",
+   "lang": "en",
+   "text": "had a big breakfast and I'm not hungry until 3pm, is that fine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-222",
+   "lang": "en",
+   "text": "I'm always tired at 3pm, is it my lunch?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-223",
+   "lang": "en",
+   "text": "what is the glycemic index of sweet potatoes?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-224",
+   "lang": "en",
+   "text": "my partner snores, I only got 6 hours, need coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-225",
+   "lang": "en",
+   "text": "just had the best tomato soup ever",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-226",
+   "lang": "en",
+   "text": "any ideas for using up leftover roast chicken?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-227",
+   "lang": "en",
+   "text": "how do I make overnight oats?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-228",
+   "lang": "en",
+   "text": "what's the deal with intermittent fasting?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-229",
+   "lang": "en",
+   "text": "I walked 12,000 steps today chasing the toddler",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-230",
+   "lang": "en",
+   "text": "cycling to work from Monday, how much more should I eat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-231",
+   "lang": "en",
+   "text": "I don't really like fish, how do I get omega 3?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-232",
+   "lang": "en",
+   "text": "I take a multivitamin, do I still need vitamin D in winter?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-233",
+   "lang": "en",
+   "text": "can kids drink coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-234",
+   "lang": "en",
+   "text": "my teenage son eats like there's no tomorrow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-235",
+   "lang": "en",
+   "text": "I went a bit overboard with the Christmas chocolates",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-236",
+   "lang": "en",
+   "text": "dessert stomach is a real thing, I'm convinced",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-237",
+   "lang": "en",
+   "text": "my grandma insists I'm too thin and keeps feeding me",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-238",
+   "lang": "en",
+   "text": "we're doing a family hike Saturday, what snacks should we pack?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-239",
+   "lang": "en",
+   "text": "how do I count calories for a homemade stew?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-240",
+   "lang": "en",
+   "text": "is it bad to eat late at night?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-241",
+   "lang": "en",
+   "text": "I had a slight stomach ache after too many plums, gone now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-242",
+   "lang": "en",
+   "text": "cut my finger chopping onions, put a plaster on, fine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-243",
+   "lang": "en",
+   "text": "burned my tongue on hot soup, ouch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-244",
+   "lang": "en",
+   "text": "I'm so full I can't move, that roast was huge",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-245",
+   "lang": "en",
+   "text": "pulled a muscle in my calf at football, resting it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-246",
+   "lang": "en",
+   "text": "what's a healthy option at a fast food place?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-247",
+   "lang": "en",
+   "text": "how much water should a kid drink a day?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-248",
+   "lang": "en",
+   "text": "cooked a big batch of lentil curry for the week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-249",
+   "lang": "en",
+   "text": "is microwave popcorn ok as a snack?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-250",
+   "lang": "en",
+   "text": "the baby is teething and won't eat much, she's happy otherwise",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-251",
+   "lang": "en",
+   "text": "my toddler threw up once in the car, carsick, fine now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-252",
+   "lang": "en",
+   "text": "mild hay fever this week, sneezing a lot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-253",
+   "lang": "en",
+   "text": "I've been sleeping better since I stopped screens at night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-254",
+   "lang": "en",
+   "text": "had a glass of red wine, apparently it's good for the heart, right?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-255",
+   "lang": "en",
+   "text": "are frozen vegetables as good as fresh?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-256",
+   "lang": "en",
+   "text": "what's a decent breakfast if I hate eggs?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-257",
+   "lang": "en",
+   "text": "how many almonds is a portion?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-258",
+   "lang": "en",
+   "text": "I had sushi for lunch, how do I log the soy sauce?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-259",
+   "lang": "en",
+   "text": "is peanut butter fattening?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-260",
+   "lang": "en",
+   "text": "I've got a sweet tooth after every meal",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-261",
+   "lang": "en",
+   "text": "my dad eats way too much red meat, how to nudge him?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-262",
+   "lang": "en",
+   "text": "I tried a new spin class, it nearly killed me but loved it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-263",
+   "lang": "en",
+   "text": "the queue at the bakery was murder this morning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-264",
+   "lang": "en",
+   "text": "I'd kill for a slice of my mum's apple pie right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-265",
+   "lang": "en",
+   "text": "work today was brutal, I just want a takeaway",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-266",
+   "lang": "en",
+   "text": "what's a lighter version of a full English breakfast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-267",
+   "lang": "en",
+   "text": "should I eat before or after a morning workout?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-268",
+   "lang": "en",
+   "text": "my legs feel heavy after sitting all day at the desk",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-269",
+   "lang": "en",
+   "text": "I have period cramps, any foods that help?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-270",
+   "lang": "en",
+   "text": "does chamomile tea help with sleep?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-271",
+   "lang": "en",
+   "text": "what can I cook in 15 minutes with chickpeas?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-272",
+   "lang": "en",
+   "text": "my stomach's a bit unsettled after the kebab, nothing major",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-273",
+   "lang": "en",
+   "text": "can I freeze homemade soup?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-274",
+   "lang": "en",
+   "text": "I keep snacking when I'm bored at home",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-275",
+   "lang": "en",
+   "text": "we're having friends over, ideas for a healthy-ish dessert?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-276",
+   "lang": "en",
+   "text": "had ice cream with the kids at the park",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-277",
+   "lang": "en",
+   "text": "I'm on antibiotics for a chest infection, can I eat yoghurt?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-278",
+   "lang": "en",
+   "text": "how much caffeine is too much in a day?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-279",
+   "lang": "en",
+   "text": "is oat milk better than cow's milk?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-280",
+   "lang": "en",
+   "text": "I've started taking the stairs instead of the lift",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-281",
+   "lang": "en",
+   "text": "my wife made her famous goulash, I had seconds",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-282",
+   "lang": "en",
+   "text": "yesterday was a cheat day, back on track today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-283",
+   "lang": "en",
+   "text": "can you help me plan a week of dinners?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-284",
+   "lang": "en",
+   "text": "how many calories does an hour of gardening burn?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-285",
+   "lang": "en",
+   "text": "my back is stiff from moving furniture, any stretches?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-286",
+   "lang": "en",
+   "text": "I had a migraine yesterday, gone today, should I avoid anything?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-287",
+   "lang": "en",
+   "text": "my fingers are freezing, should've worn gloves on my run",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-288",
+   "lang": "en",
+   "text": "I'm dead tired after the night shift, what should I eat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-289",
+   "lang": "en",
+   "text": "breakfast: toast with avocado and a poached egg",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-290",
+   "lang": "en",
+   "text": "is it fine to have dessert every day if it's small?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-291",
+   "lang": "en",
+   "text": "my kids drink too much juice, what's a better swap?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-292",
+   "lang": "en",
+   "text": "I ate the entire bag of grapes while watching TV",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-293",
+   "lang": "en",
+   "text": "how do I stop eating straight from the packet?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-294",
+   "lang": "en",
+   "text": "I finally made my grandmother's stuffed peppers recipe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-295",
+   "lang": "en",
+   "text": "got a stitch while running, had to walk the last bit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-296",
+   "lang": "en",
+   "text": "my nan says I eat like a bird but I just had three helpings",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-297",
+   "lang": "en",
+   "text": "smashed my personal best at parkrun this morning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-298",
+   "lang": "en",
+   "text": "what's the best way to cook quinoa so it's not mushy?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-299",
+   "lang": "en",
+   "text": "my fitness watch says I burned 600 calories at five-a-side",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  },
+  {
+   "id": "everyday_2-en-300",
+   "lang": "en",
+   "text": "had a nosebleed from the dry air, stopped after a minute with pressure",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday"
+   ]
+  }
+ ]
+}

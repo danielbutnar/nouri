@@ -266,6 +266,7 @@ class ReminderContext {
     this.gated = false,
     this.safetyPause = false,
     this.eatingFlagsRose = false,
+    this.offerCap,
   });
 
   /// The day reminders start (setup finished). Null: no reminders yet.
@@ -282,6 +283,12 @@ class ReminderContext {
   /// Eating-disorder flags rose after prompts: capture prompts pause and the
   /// 0003 check-in opens (0012 section 1).
   final bool eatingFlagsRose;
+
+  /// The most reminders a day Nouri may offer while an approach the person
+  /// chose holds offers down (a low period: README §4 D4, mood table, C;
+  /// 0015). No step-up offer goes above it, nor back from fewer days to
+  /// every day. Null: no approach limits offers, and 0012 decides alone.
+  final int? offerCap;
 }
 
 /// One reminder: when, and what for. Exactly one of [slot] and [winBack]
@@ -716,7 +723,8 @@ class ReminderSchedule {
       return ReminderOffer(ReminderOfferKind.easier, steppedDown(settings) ?? settings);
     }
     if (state.beforeStepDown case final before?
-        when _daysBetween(start, today) >= 7 * stepUpWeeks &&
+        when (context.offerCap == null || _withinCap(before)) &&
+            _daysBetween(start, today) >= 7 * stepUpWeeks &&
             List.generate(
               stepUpWeeks,
               (w) => countedDays(addDays(yesterday, -7 * w)),
@@ -734,6 +742,14 @@ class ReminderSchedule {
     if (weeksOnTheirOwn && fewer != null) return ReminderOffer(ReminderOfferKind.stepDown, fewer);
     return null;
   }
+
+  /// Whether stepping back up to [before] stays within [ReminderContext.offerCap]:
+  /// no more than the cap a day, and no more days than now. 0012's lowest
+  /// step-down is 1 a day on fewer days, so going back to every day is a
+  /// step-up too, which a low period does not offer (README §4 D4, mood
+  /// table, grade C).
+  bool _withinCap(ReminderSettings before) =>
+      before.perDay <= context.offerCap! && (before.fewerDays || !settings.fewerDays);
 
   // State changes. Each returns the new state; the app stores it.
 
