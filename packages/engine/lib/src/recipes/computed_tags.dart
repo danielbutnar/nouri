@@ -120,7 +120,8 @@ BandTag bandTag(Map<String, ServingNutrient> perServing, BandLimits limits) {
 /// tempeh), added to be strict (0003 may be tightened). The food list
 /// cannot tell aged from young cheese or tap from bottled beer, so every
 /// hard or matured cheese and every beer is flagged. Each id here must be
-/// in the food list (a test checks it). Grade C.
+/// in the food list (a test checks it). Grade C. Kept equal to `tyramine` in
+/// knowledge/food/specialist-lists.yaml (a test checks it).
 const tyramineFoods = {
   // Aged and matured cheeses (the food list's "Cașcaval și brânzeturi maturate").
   'cascaval': 'aged cheese',

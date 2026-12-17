@@ -25,7 +25,7 @@ pregnancy_safe: true
 equipment: [pot, pan]
 ingredients:
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
-  - {food: ciqual:20034, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă roșie", en: "red onions"}, optional: false}
+  - {food: ciqual:20238, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă roșie", en: "red onions"}, optional: false}
   - {food: ciqual:28100, taxon: pork-chop, shop: pork-loin, g: 500, measure: {value: 500, unit: g}, name: {ro: "cotlet de porc cu os", en: "pork chops, bone-in"}, optional: false, edible: 0.75}
   - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 400, measure: {value: 400, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}

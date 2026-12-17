@@ -1,0 +1,101 @@
+# Specialist lists (decision 0006, "Also part of food data"): curated lists the food table cannot give, each with
+# its sources. The engine keeps its own copy of each built list as code (packages/engine/lib/src/recipes/), and
+# packages/engine/test/specialist_lists_test.dart fails when the copy and this file differ, so this file is the
+# reviewed record and the engine cannot drift from it.
+#
+# Status (2026-12-17, phase 3):
+#   built from food values, no list needed: potassium band and vitamin K1 band (computed_tags.dart, from CIQUAL
+#     potassium and vitamin K1 per serving; research/recipes/computed-tags.md)
+#   built as lists: caffeine (classification only: no caffeine amounts) and tyramine (a flag, no amounts)
+#   not built: see `not_built` at the end, with the reason for each.
+
+caffeine:
+  grade: C
+  meaning: "A recipe line may hold caffeine; the food table has no caffeine values, so a recipe with such a line
+    has an unknown amount, which no caffeine limit accepts. A false match only refuses a dish under a caffeine
+    limit; a missed one would count a source as 0 mg."
+  sources:
+    - "EFSA caffeine topic page and 'EFSA explains risk assessment: Caffeine' (27 May 2015), checked in
+      research/verification/p-efsa-eu-law.md E13: caffeine comes from coffee, tea, cocoa and chocolate, cola,
+      energy drinks."
+    - "Independent review 2026-12-17: tiramisu, opera cake and éclair (CIQUAL 19699, 23008, 23477) hide coffee or
+      chocolate in their names."
+  # Food-list groups and items that can hold caffeine (taxonomy_data.dart ids): matched on the item, its groups and
+  # what it is made of.
+  taxa: [hot-drinks, chocolate, fizzy-drinks, energy-drinks]
+  # Alternatives of one case-insensitive regular expression over a CIQUAL food's English and French name, each a
+  # whole word (no letter, a-z or à-ÿ, before or after).
+  words:
+    - coffee
+    - caf[eé]
+    - espresso
+    - cappuccino
+    - mocha
+    - moka
+    - tea
+    - th[eé]
+    - matcha
+    - cocoa
+    - cacao
+    - chocolat[a-z]*
+    - cola
+    - kola
+    - guarana
+    - mat[eé]
+    - energy drinks?
+    - boisson[a-z]* [eé]nergisante?s?
+    - caf[eé]ine
+    - caffeine
+    - tiramisu
+    - op[eé]ra
+    - "[eé]clairs?"
+
+tyramine:
+  grade: C
+  meaning: "Food-list ids of aged, cured or fermented foods with a tyramine risk on a classic MAO inhibitor or
+    linezolid. A flag, never an amount: the food list cannot tell aged from young cheese or tap from bottled beer,
+    so every hard or matured cheese and every beer is flagged. Fermented vegetables and soy are added to be strict
+    (0003 may be tightened)."
+  sources:
+    - "research/areas/06-medications-supplements.md A8 (MAO inhibitors: aged cheese, cured or fermented meat, tap
+      beer, soy sauce) and A9 (linezolid)."
+    - "Van den Eynde 2022, PMID 35721816."
+    - "Cantarini 2004, PMID 15521893."
+  # food-list id: kind
+  foods:
+    cascaval: aged cheese
+    smoked-cheese: aged cheese
+    parmesan: aged cheese
+    cheddar: aged cheese
+    gouda: aged cheese
+    emmental: aged cheese
+    blue-cheese: aged cheese
+    burduf: aged cheese
+    salami: cured or fermented meat
+    smoked-sausage: cured or fermented meat
+    pastrami: cured or fermented meat
+    soy-sauce: fermented soy
+    tempeh: fermented soy
+    sauerkraut: fermented vegetable
+    beer: beer (may be tap beer)
+
+# 0006 lists not built in phase 3, and why. Each stays open; none is shown to a person as known, and no screen or
+# rule depends on one yet.
+not_built:
+  - list: caffeine amounts in drinks, Romanian brands included
+    why: "Needs producer labels per product; only the yes-or-unknown classification above is built, so a caffeine
+      limit refuses every dish with a source rather than count it."
+  - list: potassium and phosphate additives (E-numbers)
+    why: "Additives are a property of a packaged product, not of a CIQUAL food or a recipe line; Nouri has no
+      product (barcode) data in phase 3. The potassium band counts only CIQUAL's natural potassium."
+  - list: oxalate
+    why: "No openly licensed oxalate table was found and checked in phase 3; research/verification/v1-kidney-stones.md
+      keeps the evidence. No kidney-stone rule uses one yet."
+  - list: purines
+    why: "No openly licensed purine table was found and checked in phase 3. No gout rule uses one yet."
+  - list: mineral-water sodium
+    why: "From producer labels (0006: 'low sodium' only below 20 mg/L); no label set was collected in phase 3, and
+      drinks are not planned."
+  - list: FODMAP
+    why: "Monash data is paid (0002: not now); published open lists were not curated in phase 3. No FODMAP rule
+      exists."

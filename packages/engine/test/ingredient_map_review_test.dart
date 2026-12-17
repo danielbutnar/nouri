@@ -91,6 +91,10 @@ void main() {
       for (final f in files) {
         for (final i in (f.map['ingredients'] as List).cast<Map>()) {
           final en = (i['name'] as Map)['en'] as String;
+          // A line the map itself resolves to an exact (non-floor) entry on
+          // the same food, as "capers in vinegar", is not the stand-in.
+          final own = map.find(en);
+          if (own != null && !own.saltFloor && i['food'] == 'ciqual:${own.ciqual}') continue;
           for (final e in floors) {
             if (i['food'] == 'ciqual:${e.ciqual}' && i['taxon'] == e.taxon && en.contains(e.en.split(' ').last)) {
               expect(i['salt_floor'], isTrue, reason: '${f.stem}: $en uses ${e.id}');
@@ -170,6 +174,134 @@ void main() {
       }
     }
     expect(failures, isEmpty);
+  });
+
+  // Completeness critic (2026-12-17): "lean smoked bacon" was on CIQUAL
+  // "Lardoons, smoked, raw" while CIQUAL has "Bacon, back"; the head-name test
+  // above missed it because the heads differ (lardoons, bacon). Here a line
+  // fails when every word of another CIQUAL food's name (bar raw, homemade,
+  // prepacked, average) is in the line, and the mapped food's name lacks one
+  // of them. "Lean" bacon is back bacon (UK and New Zealand usage).
+  Set<String> foldedWords(String s) {
+    const fold = {
+      'à': 'a', 'â': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', //
+      'î': 'i', 'ï': 'i', 'ô': 'o', 'ö': 'o', 'û': 'u', 'ü': 'u', 'ç': 'c',
+    };
+    final folded = s.toLowerCase().split('').map((c) => fold[c] ?? c).join();
+    return {
+      for (final w in folded.split(RegExp('[^a-z]+')))
+        if (w.length > 2) w.endsWith('s') && w.length > 3 ? w.substring(0, w.length - 1) : w,
+    };
+  }
+
+  const lineSynonyms = {
+    'lean': {'back'},
+  };
+  const notNaming = {'raw', 'homemade', 'prepacked', 'average'};
+
+  test('a recipe line whose words name another CIQUAL food in full uses that food', () {
+    const exempt = {
+      // A mix of seeds: counted as the first one named.
+      'mixed seeds (pumpkin, sunflower)',
+      // As in the head-name test above.
+      'beef (blade or topside)',
+      'pork loin',
+      // CIQUAL's "Frying oil" is a French blended product; Romanian kitchens
+      // fry in sunflower oil.
+      'oil for frying (1 l in the pot; 80 g counted as absorbed)',
+      // Any of three smoked meats, optional: counted as bacon.
+      'smoked meat (ribs, bacon or sausage), between the layers',
+      // CIQUAL "Lemon zest, raw" has no energy value, so 3 g of zest counted
+      // as zest would leave the cake's energy a floor; lemon stands for it.
+      'grated lemon zest',
+      // Sultanas are named first: counted as raisins.
+      'sultanas (or other dried fruit)',
+    };
+    final failures = <String>[];
+    for (final f in open) {
+      for (final i in (f.map['ingredients'] as List).cast<Map>()) {
+        final en = (i['name'] as Map)['en'] as String;
+        if (exempt.contains(en)) continue;
+        final code = int.parse((i['food'] as String).substring('ciqual:'.length));
+        final mapped = foldedWords(names[code]!);
+        final said = foldedWords(en);
+        for (final w in said.toList()) {
+          said.addAll(lineSynonyms[w] ?? const <String>{});
+        }
+        for (final other in names.entries) {
+          if (other.key == code) continue;
+          final named = foldedWords(other.value).difference(notNaming);
+          if (named.length < 2) continue;
+          if (said.containsAll(named) && !mapped.containsAll(named)) {
+            failures.add('${f.stem}: "$en" -> ${names[code]}, not ${other.value} (${other.key})');
+          }
+        }
+      }
+    }
+    expect(failures, isEmpty);
+  });
+
+  test('a map name that is a CIQUAL food\'s whole name maps to that food, unless a stand-in', () {
+    const exempt = {
+      // Sources' "garden peas" are frozen peas, the kind sold in Romania.
+      'garden peas',
+      // Rolled oats; CIQUAL "Oat, raw" is the grain.
+      'oats',
+      // CIQUAL "Milk, whole, raw" is unpasteurised milk.
+      'whole milk',
+      // Bought with bone: the leg's reviewed edible fraction (0.73) applies;
+      // a drumstick's has not been reviewed.
+      'chicken drumsticks',
+      // CIQUAL has both "Pork, shoulder, raw" (mapped) and "Pork shoulder, raw".
+      'pork shoulder',
+      // As in the head-name test above.
+      'pork loin',
+    };
+    String key(Set<String> w) => (w.toList()..sort()).join(' ');
+    final foods = <String, List<int>>{};
+    for (final n in names.entries) {
+      foods.putIfAbsent(key(foldedWords(n.value)..remove('raw')), () => []).add(n.key);
+    }
+    final failures = <String>[];
+    for (final e in map.entries.values) {
+      if (e.ciqual == null || e.isStandIn) continue;
+      for (final name in e.names) {
+        if (exempt.contains(name)) continue;
+        for (final c in foods[key(foldedWords(name))] ?? const <int>[]) {
+          if (c != e.ciqual) failures.add('${e.id}: "$name" -> ${names[e.ciqual!]}, not ${names[c]} ($c)');
+        }
+      }
+    }
+    expect(failures, isEmpty);
+  });
+
+  test('back bacon, pancetta, red onion and salted capers (critic 2026-12-17)', () {
+    expect(map.find('lean smoked bacon')?.ciqual, 28727);
+    expect(map.find('lean bacon')?.ciqual, 28727);
+    expect(map.find('smoked bacon')?.ciqual, 28720);
+    expect(map.find('pancetta')?.ciqual, 28858);
+    expect(map.find('red onion')?.ciqual, 20238);
+    final salted = map.find('salted capers')!;
+    expect(salted.isStandIn, isTrue);
+    expect(salted.saltFloor, isTrue, reason: 'capers in vinegar leave out the salt of salted capers');
+    expect(map.find('capers')!.isStandIn, isFalse);
+    final soup = (open.firstWhere((f) => f.stem == 'bacon-and-cabbage-soup').map['ingredients'] as List).cast<Map>();
+    expect(soup.first['food'], 'ciqual:28727');
+    final library = RecipeLibrary(
+      foods: table,
+      shop: ShopCatalog.fromJson(
+        jsonDecode(File('$_repo/app/assets/data/shop.json').readAsStringSync()) as Map<String, dynamic>,
+      ),
+      public: RecipePack.fromJson(
+        jsonDecode(File('$_repo/app/assets/data/recipes.json').readAsStringSync()) as Map<String, dynamic>,
+      ),
+    );
+    final per = library.perServing('bacon-and-cabbage-soup');
+    expect(per['salt_g']!.isComplete, isTrue);
+    expect(per['salt_g']!.amount, lessThanOrEqualTo(mainMealMaxSalt));
+    expect(per['energy_kcal']!.amount, greaterThanOrEqualTo(mainMealMinKcal));
+    final compiled = library.recipes['bacon-and-cabbage-soup']!;
+    expect(compiled.ingredients.first.food, 28727, reason: 'recipes.json is recompiled from the source file');
   });
 
   test('brown sugar, canned peas, cherry tomatoes, new potatoes and red wine vinegar are their exact foods', () {

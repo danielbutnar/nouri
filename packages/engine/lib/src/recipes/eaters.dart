@@ -155,6 +155,7 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
 /// Food-list groups and items that can hold caffeine: coffee and tea (the
 /// whole hot-drinks group, herbal tea included, as Nouri cannot tell a
 /// blend), chocolate and cocoa, cola and other fizzy drinks, energy drinks.
+/// Kept equal to `caffeine.taxa` in knowledge/food/specialist-lists.yaml.
 const caffeineTaxa = {'hot-drinks', 'chocolate', 'fizzy-drinks', 'energy-drinks'};
 
 /// Words in a CIQUAL food name (English or French) that can mean caffeine,
@@ -162,10 +163,12 @@ const caffeineTaxa = {'hot-drinks', 'chocolate', 'fizzy-drinks', 'energy-drinks'
 /// opera cake, éclair: independent review, 2026-12-17, as CIQUAL 19699,
 /// 23008 and 23477 matched no word before). A false match only refuses a
 /// dish under a caffeine limit; a missed one would count a source as 0 mg.
-final _caffeineWords = RegExp(
-  r'(?<![a-zà-ÿ])(coffee|caf[eé]|espresso|cappuccino|mocha|moka|tea|th[eé]|matcha|cocoa|cacao|chocolat[a-z]*|cola|kola|guarana|mat[eé]|energy drinks?|boisson[a-z]* [eé]nergisante?s?|caf[eé]ine|caffeine|tiramisu|op[eé]ra|[eé]clairs?)(?![a-zà-ÿ])',
-  caseSensitive: false,
-);
+/// Kept equal to `caffeine.words` in knowledge/food/specialist-lists.yaml
+/// (a test checks it).
+const caffeineWordPattern =
+    r'(?<![a-zà-ÿ])(coffee|caf[eé]|espresso|cappuccino|mocha|moka|tea|th[eé]|matcha|cocoa|cacao|chocolat[a-z]*|cola|kola|guarana|mat[eé]|energy drinks?|boisson[a-z]* [eé]nergisante?s?|caf[eé]ine|caffeine|tiramisu|op[eé]ra|[eé]clairs?)(?![a-zà-ÿ])';
+
+final _caffeineWords = RegExp(caffeineWordPattern, caseSensitive: false);
 
 /// The ingredient lines of [recipe] that may hold caffeine: by food-list id
 /// (the item, its groups and what it is made of, [caffeineTaxa]) or by a

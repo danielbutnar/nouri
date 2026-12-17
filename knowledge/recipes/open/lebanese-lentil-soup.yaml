@@ -25,7 +25,7 @@ ingredients:
   - {food: ciqual:20535, taxon: red-lentils, shop: red-lentils, g: 575, measure: {value: 575, unit: g}, name: {ro: "linte roșie", en: "red lentils"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 2800, measure: {value: 2.8, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
-  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie", en: "red onion"}, optional: false}
+  - {food: ciqual:20238, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie", en: "red onion"}, optional: false}
   - {food: ciqual:20301, taxon: chard, shop: chard, g: 150, measure: {value: 150, unit: g}, name: {ro: "mangold", en: "Swiss chard"}, optional: false}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 250, measure: {value: 2, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 200, measure: {value: 1, unit: piece}, name: {ro: "dovlecel", en: "courgette"}, optional: false}

@@ -24,7 +24,7 @@ pregnancy_safe: true
 equipment: [pan]
 ingredients:
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
-  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie mare", en: "large red onion"}, optional: false}
+  - {food: ciqual:20238, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă roșie mare", en: "large red onion"}, optional: false}
   - {food: ciqual:9100, taxon: rice, shop: rice, g: 200, measure: {value: 200, unit: g}, name: {ro: "orez cu bob lung", en: "long-grain rice"}, optional: false}
   - {food: ciqual:11026, taxon: coriander, shop: coriander-seed, g: 4, measure: {value: 2, unit: tsp}, name: {ro: "coriandru măcinat", en: "ground coriander"}, optional: false}
   - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
