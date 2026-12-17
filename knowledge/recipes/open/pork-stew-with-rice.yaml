@@ -43,7 +43,7 @@ ingredients:
   - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 1080, measure: {value: 4.5, unit: cup}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
   - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
-  - {food: ciqual:20084, taxon: peas, shop: peas, g: 280, measure: {value: 280, unit: g}, name: {ro: "mazăre din conservă, scursă (opțional)", en: "canned peas, drained (optional)"}, optional: true}
+  - {food: ciqual:20036, taxon: peas, shop: peas, g: 280, measure: {value: 280, unit: g}, name: {ro: "mazăre din conservă, scursă (opțional)", en: "canned peas, drained (optional)"}, optional: true}
   - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 10, measure: {value: 2, unit: tbsp}, name: {ro: "brânză rasă (opțional)", en: "grated cheese (optional)"}, optional: true}
 steps:
   - ro: "Taie carnea cuburi mici, sărează-o și rumenește-o în ulei, într-o oală."

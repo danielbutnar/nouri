@@ -14,6 +14,7 @@ source:
     - "Frying oil (1-2 tbsp in the steps) counted as 1.5 tablespoons of sunflower oil; salt and pepper given as amounts."
     - "Basil read as dried basil, as in the other dried herbs of the list."
     - "Core temperature raised from the source's 60 °C to 71 °C, the safe temperature for minced meat (safety rule 0003)."
+    - "The source serves it with pasta or with tomato sauce, so the pasta is an optional line (80 g dry a serving), shown as not counted."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-25. No ratings."}
 servings: 4
 minutes: 45
@@ -39,6 +40,7 @@ ingredients:
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 20.7, measure: {value: 1.5, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 320, measure: {value: 320, unit: g}, name: {ro: "paste, pentru servit", en: "pasta, to serve"}, optional: true}
 steps:
   - ro: "Încinge cuptorul la 200 °C."
     en: "Heat the oven to 200 °C."

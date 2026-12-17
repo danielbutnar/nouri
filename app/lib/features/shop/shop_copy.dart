@@ -1,7 +1,5 @@
 // Text for the shopping list. Numbers come from the engine and the demo
 // data; these functions only write them out, in mockup A's words.
-import 'dart:math' as math;
-
 import 'package:engine/engine.dart';
 
 import '../../common/format.dart';
@@ -21,21 +19,23 @@ const _needNouns = {
 /// Lines planned as snacks rather than for a recipe.
 const _snackLines = {'mere'};
 
-/// An amount as the list shows it (prototype `qty()`): grams and millilitres
-/// rounded to 10 (to 5 below 100), kilos and litres from 1000 up; pieces and
-/// other kitchen units with their name ("3 pieces", "2 tbsp").
+/// An amount as the list shows it (prototype `qty()`), rounded by the engine
+/// ([listAmount]: a pinch under 1 g, whole grams under 5, then to 5 and to
+/// 10); kilos and litres from 1000 up; pieces and other kitchen units with
+/// their name ("3 pieces", "2 tbsp").
 String formatAmount(Amount amount) {
-  final value = amount.value;
+  final shown = listAmount(amount);
   switch (amount.unit) {
     case Unit.g || Unit.ml:
-      final rounded = value >= 100 ? (value / 10).round() * 10 : math.max(5, (value / 5).round() * 5);
+      if (shown.isPinch) return amount.unit == Unit.g ? 'a pinch' : 'a few drops';
+      final rounded = shown.value.round();
       if (rounded >= 1000) {
         final big = formatDecimal(double.parse((rounded / 1000).toStringAsFixed(2)));
         return '$big ${amount.unit == Unit.g ? 'kg' : 'l'}';
       }
       return '$rounded ${amount.unit.name}';
     default:
-      return '${formatDecimal(value)} ${unitWord(amount.unit, value)}';
+      return '${formatDecimal(shown.value)} ${unitWord(amount.unit, shown.value)}';
   }
 }
 

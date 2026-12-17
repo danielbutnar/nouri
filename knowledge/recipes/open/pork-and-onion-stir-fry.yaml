@@ -14,7 +14,7 @@ source:
     - "Sesame oil left out: it is not sold in every Romanian shop."
     - "Chinese cooking wine left out: it is not sold in ordinary Romanian shops, and leaving it out keeps the dish free of alcohol."
     - "The large onion of the source given as 200 g; the batch written as 2 servings."
-    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 20
@@ -32,6 +32,7 @@ ingredients:
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 33, measure: {value: 30, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 15, measure: {value: 15, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
   - {food: ciqual:11008, taxon: ketchup, shop: ketchup, g: 17.2, measure: {value: 15, unit: ml}, name: {ro: "ketchup", en: "ketchup"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 150, measure: {value: 150, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Taie ceapa felii și carnea fâșii, strivește usturoiul și amestecă sosul de soia, zahărul, ketchupul și piperul într-o cană."
     en: "Slice the onion, cut the pork into strips, crush the garlic and mix the soy sauce, sugar, ketchup and pepper in a cup."
@@ -45,7 +46,7 @@ steps:
   - ro: "În aceeași tigaie călește ceapa 3-4 minute, apoi adaugă sosul și amestecă."
     en: "In the same pan stir-fry the onion for 3 to 4 minutes, then add the sauce and stir."
     timer_min: 4
-  - ro: "Pune carnea înapoi și călește până e pătrunsă, apoi încă 1-2 minute, și servește."
-    en: "Return the pork and stir-fry until cooked through, then 1 to 2 minutes more, and serve."
+  - ro: "Pune carnea înapoi și călește până e pătrunsă, apoi încă 1-2 minute, și servește cu orez fiert (cât scrie pe pachet)."
+    en: "Return the pork and stir-fry until cooked through, then 1 to 2 minutes more, and serve with boiled rice (cooked as the packet says)."
     timer_min: 4
 romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

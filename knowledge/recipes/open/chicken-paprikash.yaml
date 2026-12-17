@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Salt and pepper given as amounts (the source says \"to taste\")."
     - "Bone counted out of the nutrients: the thighs are weighed as bought, with bone, and 73 % of that weight is edible (USDA SR28 05075, refuse 27 %), so energy and protein are summed over the edible part (2026-12-17)."
+    - "The bread the source serves it with is a line of the recipe (50 g a serving), so the numbers and the shopping list include it."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-06-18. No ratings."}
 servings: 8
 minutes: 95
@@ -33,6 +34,7 @@ ingredients:
   - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 480, measure: {value: 480, unit: ml}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
   - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "boia iute", en: "cayenne or chilli flakes"}, optional: true}
   - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 240, measure: {value: 240, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: true}
+  - {food: ciqual:7001, taxon: white-bread, shop: white-bread, g: 400, measure: {value: 400, unit: g}, name: {ro: "pâine, pentru servit", en: "bread, to serve"}, optional: false}
 steps:
   - ro: "Șterge pulpele cu un prosop de hârtie, ca pielea să se rumenească, și sărează-le și piperează-le."
     en: "Pat the thighs dry with paper towel so the skin browns, then season with salt and pepper."

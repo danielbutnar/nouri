@@ -12,6 +12,7 @@ source:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "The fresh-tomato and chilli-powder options kept; 500 g of beef written as 450 g (1 pound, as the source gives first)."
+    - "Of the two ways the source serves it (tacos or rice), rice is a line of the recipe (75 g raw a serving), so the numbers and the shopping list include it, and the last step says to serve it."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-12. No ratings."}
 servings: 4
 minutes: 35
@@ -28,6 +29,7 @@ ingredients:
   - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 1, measure: {value: 1, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
   - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 0.5, measure: {value: 0.25, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 300, measure: {value: 300, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Rumenește carnea împreună cu ceapa tocată mărunt într-o tigaie. Scurge grăsimea."
     en: "Brown the beef together with the finely chopped onion in a pan. Pour off the fat."
@@ -35,7 +37,7 @@ steps:
   - ro: "Adaugă roșia tăiată cubulețe, chili, oregano, chimionul și piperul și amestecă bine."
     en: "Add the diced tomato, chilli powder, oregano, cumin and pepper and stir well."
     timer_min: 0
-  - ro: "Încălzește bine amestecul, apoi acoperă și lasă să fiarbă încet 20 de minute, sau mai puțin dacă începe să se usuce. Dacă e prea uscat, adaugă puțină apă sau pasată de roșii."
-    en: "Heat the mixture through, then cover and simmer for 20 minutes, or less if it starts to dry out. If it is too dry, add a little water or tomato passata."
+  - ro: "Încălzește bine amestecul, apoi acoperă și lasă să fiarbă încet 20 de minute, sau mai puțin dacă începe să se usuce. Dacă e prea uscat, adaugă puțină apă sau pasată de roșii. Servește cu orez fiert (cât scrie pe pachet)."
+    en: "Heat the mixture through, then cover and simmer for 20 minutes, or less if it starts to dry out. If it is too dry, add a little water or tomato passata. Serve with boiled rice (cooked as the packet says)."
     timer_min: 20
 romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -14,6 +14,7 @@ source:
     - "Boneless skinless chicken read as chicken breast; the 19 oz can of stewed tomatoes as 540 g of canned tomatoes."
     - "Low-fat yogurt replaced by ordinary plain yogurt, which is easier to find."
     - "Servings set at 4 (the source says 8): 907 g of chicken breast is about 225 g a person as a main meal; at 8 servings the dish was under the 250 kcal main-meal floor and was only ever a side dish, which the plan never shows (2026-12-17)."
+    - "The rice the source serves it with is a line of the recipe (75 g raw a serving), so the numbers and the shopping list include it."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-09-11. No ratings."}
 servings: 4
 minutes: 35
@@ -36,6 +37,7 @@ ingredients:
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 33, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
   - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 4.1, measure: {value: 1, unit: tsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
   - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 185.4, measure: {value: 0.75, unit: cup}, name: {ro: "iaurt", en: "plain yogurt"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 300, measure: {value: 300, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Încinge 2 lingurițe de ulei într-o cratiță mare la foc mediu. Rumenește jumătate din pui 3 minute, scoate-l, apoi rumenește restul."
     en: "Heat 2 teaspoons of the oil in a large saucepan over medium heat. Brown half the chicken for 3 minutes, take it out, then brown the rest."

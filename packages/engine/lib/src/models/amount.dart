@@ -61,3 +61,47 @@ class NutrientRanges {
   @override
   int get hashCode => Object.hash(kcal, proteinGrams);
 }
+
+/// An amount rounded the way the shopping list shows it ([listAmount]).
+class ListAmount {
+  const ListAmount(this.value, this.unit, {this.isPinch = false});
+
+  /// The rounded value, in [unit]; 0 when [isPinch].
+  final double value;
+  final Unit unit;
+
+  /// Under 1 g (or 1 ml): too little to weigh, shown as a pinch, never
+  /// rounded up to a weighed amount.
+  final bool isPinch;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListAmount && other.value == value && other.unit == unit && other.isPinch == isPinch;
+
+  @override
+  int get hashCode => Object.hash(value, unit, isPinch);
+
+  @override
+  String toString() => isPinch ? 'ListAmount(pinch ${unit.name})' : 'ListAmount($value ${unit.name})';
+}
+
+/// [amount] rounded for the shopping list (the engine owns the number, the
+/// app only writes it out). Grams and millilitres: under 1 a pinch, 1 to
+/// under 5 to the whole gram, then to 5 below 100 and to 10 from 100 up, so
+/// a small amount is never shown bigger than it is (0.6 g of chilli flakes
+/// is a pinch, not 5 g). Other units are kept as they are.
+ListAmount listAmount(Amount amount) {
+  final v = amount.value;
+  if (amount.unit != Unit.g && amount.unit != Unit.ml) return ListAmount(v, amount.unit);
+  if (v <= 0) return ListAmount(0, amount.unit);
+  if (v < 1) return ListAmount(0, amount.unit, isPinch: true);
+  final double rounded;
+  if (v < 5) {
+    rounded = v.roundToDouble();
+  } else if (v < 100) {
+    rounded = (v / 5).roundToDouble() * 5;
+  } else {
+    rounded = (v / 10).roundToDouble() * 10;
+  }
+  return ListAmount(rounded, amount.unit);
+}

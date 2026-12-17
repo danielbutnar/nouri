@@ -128,4 +128,64 @@ void main() {
     ((bad['ingredients'] as List).first as Map)['salt_floor'] = false;
     expect(recipeSchemaErrors(bad), contains(contains('salt_floor')));
   });
+
+  test('a recipe line that names a variant uses the exact CIQUAL food when one exists', () {
+    // "Brown sugar" mapped to white sugar while CIQUAL has "Sugar, brown";
+    // "canned peas" to frozen peas while it has "Garden peas, canned,
+    // drained". A line fails when a CIQUAL food with the same head name
+    // ("sugar", "garden peas") differs from the mapped one only by words the
+    // line itself says. Exempt, with the reason, where the match is false.
+    Set<String> words(String s) => {
+      for (final w in s.toLowerCase().split(RegExp('[^a-z]+')))
+        if (w.length > 2) w.endsWith('s') && w.length > 3 ? w.substring(0, w.length - 1) : w,
+    };
+    const exempt = {
+      // CIQUAL's English "Pork, loin" is its French "échine" (the collar);
+      // "rôti filet" (28480) is the loin.
+      'pork loin',
+      // Either cut, as the source says: stewing meat stands for both.
+      'beef (blade or topside)',
+      // Plum butter is not plum jam, and CIQUAL has no blackcurrant jam.
+      'blackcurrant jam or plum butter',
+    };
+    final byHead = <String, List<int>>{};
+    for (final n in names.entries) {
+      byHead.putIfAbsent(n.value.split(',').first.trim(), () => []).add(n.key);
+    }
+    final failures = <String>[];
+    for (final f in open) {
+      for (final i in (f.map['ingredients'] as List).cast<Map>()) {
+        final en = (i['name'] as Map)['en'] as String;
+        if (exempt.contains(en)) continue;
+        final code = int.parse((i['food'] as String).substring('ciqual:'.length));
+        final mapped = names[code]!;
+        final said = words(en).difference(words(mapped));
+        for (final other in byHead[mapped.split(',').first.trim()] ?? const <int>[]) {
+          if (other == code) continue;
+          final extra = words(names[other]!).difference(words(mapped));
+          if (extra.isNotEmpty && said.containsAll(extra)) {
+            failures.add('${f.stem}: "$en" -> $mapped, not ${names[other]}');
+          }
+        }
+      }
+    }
+    expect(failures, isEmpty);
+  });
+
+  test('brown sugar, canned peas, cherry tomatoes, new potatoes and red wine vinegar are their exact foods', () {
+    expect(map.find('brown sugar')?.ciqual, 31017);
+    expect(map.find('canned peas')?.ciqual, 20036);
+    expect(map.find('cherry tomatoes')?.ciqual, 20172);
+    expect(map.find('new potatoes')?.ciqual, 4023);
+    expect(map.find('red wine vinegar')?.ciqual, 11220);
+    expect(map.find('cider vinegar')?.ciqual, 11090);
+    expect(map.find('sugar')?.ciqual, 31016);
+    String food(String stem, String en) =>
+        (open.firstWhere((f) => f.stem == stem).map['ingredients'] as List).cast<Map>().firstWhere(
+              (i) => ((i['name'] as Map)['en'] as String) == en,
+            )['food']
+            as String;
+    expect(food('carrot-cake', 'raw (brown) sugar'), 'ciqual:31017');
+    expect(food('pork-stew-with-rice', 'canned peas, drained (optional)'), 'ciqual:20036');
+  });
 }

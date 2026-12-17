@@ -27,7 +27,7 @@ ingredients:
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 1080, measure: {value: 4.5, unit: cup}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
   - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 21, measure: {value: 0.25, unit: cup}, name: {ro: "parmezan", en: "Parmesan"}, optional: false}
-  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 227, measure: {value: 227, unit: g}, name: {ro: "roșii cherry", en: "cherry tomatoes"}, optional: false}
+  - {food: ciqual:20172, taxon: tomato, shop: tomato, g: 227, measure: {value: 227, unit: g}, name: {ro: "roșii cherry", en: "cherry tomatoes"}, optional: false}
   - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 15.2, measure: {value: 1, unit: tbsp}, name: {ro: "oțet de vin alb", en: "white wine vinegar"}, optional: false}
   - {food: ciqual:15005, taxon: walnuts, shop: walnuts, g: 30, measure: {value: 0.25, unit: cup}, name: {ro: "miez de nucă", en: "walnuts"}, optional: false}
   - {food: ciqual:20039, taxon: leek, shop: leek, g: 44.4, measure: {value: 0.5, unit: cup}, name: {ro: "praz", en: "leek"}, optional: false}

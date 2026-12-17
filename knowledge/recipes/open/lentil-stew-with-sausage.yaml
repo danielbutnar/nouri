@@ -25,7 +25,7 @@ ingredients:
   - {food: ciqual:20585, taxon: green-lentils, shop: green-lentils, g: 300, measure: {value: 300, unit: g}, name: {ro: "linte", en: "lentils"}, optional: false}
   - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 150, measure: {value: 150, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
   - {food: ciqual:30102, taxon: smoked-sausage, shop: smoked-sausage, g: 200, measure: {value: 200, unit: g}, name: {ro: "cârnați afumați", en: "smoked sausage"}, optional: false}
-  - {food: ciqual:6231, taxon: beef-stew-meat, shop: beef-stew-meat, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de vită (spată)", en: "beef (shoulder)"}, optional: false}
+  - {food: ciqual:6002, taxon: beef-stew-meat, shop: beef-stew-meat, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de vită (spată)", en: "beef (shoulder)"}, optional: false}
   - {food: ciqual:20044, taxon: pumpkin, shop: pumpkin, g: 250, measure: {value: 250, unit: g}, name: {ro: "dovleac", en: "pumpkin"}, optional: false}
   - {food: ciqual:4101, taxon: sweet-potato, shop: sweet-potato, g: 250, measure: {value: 1, unit: piece}, name: {ro: "cartof dulce", en: "sweet potato"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}

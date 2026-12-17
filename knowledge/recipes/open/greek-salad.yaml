@@ -30,7 +30,7 @@ ingredients:
   - {food: ciqual:13032, taxon: black-olives, shop: black-olives, g: 70, measure: {value: 70, unit: g}, name: {ro: "măsline negre", en: "black olives"}, optional: false}
   - {food: ciqual:12060, taxon: feta, shop: feta, g: 90, measure: {value: 90, unit: g}, name: {ro: "telemea sau feta", en: "feta"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 83, measure: {value: 6, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
-  - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "oțet de vin roșu", en: "red wine vinegar"}, optional: false}
+  - {food: ciqual:11220, taxon: vinegar, shop: vinegar, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "oțet de vin roșu", en: "red wine vinegar"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 1.5, measure: {value: 0.5, unit: tsp}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
   - {food: ciqual:11093, taxon: dill, shop: dill, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "mărar", en: "dill"}, optional: false}

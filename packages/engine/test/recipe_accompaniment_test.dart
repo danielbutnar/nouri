@@ -1,0 +1,133 @@
+// Phase 3 completeness review (2026-12-17), honest labels on real data:
+// a main meal whose source serves it with a starch (rice, bread, pasta, ...)
+// has that starch as an ingredient line, so the engine's numbers per serving
+// and the shopping list include it; an optional line says it is not counted;
+// and a recipe whose steps bone the meat at home buys it with bone.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:engine/engine.dart';
+import 'package:test/test.dart';
+
+import '../tool/src/recipe_build.dart';
+
+const _repo = '../..';
+
+Map<String, dynamic> _json(String name) =>
+    jsonDecode(File('$_repo/app/assets/data/$name').readAsStringSync()) as Map<String, dynamic>;
+
+/// Starches a source names as what a dish is served or eaten with.
+const _starches = ['rice', 'bread', 'pasta', 'spaghetti', 'noodles', 'tortillas', 'polenta', 'couscous'];
+
+/// "Serve with boiled rice", "served with rice", "for tacos or rice",
+/// "eaten with plain rice": the starch words named after it.
+final _servedWith = RegExp(r'\b(serve[sd]?|eaten|for tacos)\b[^.;]*?\b(with|over|or)\b([^.;]*)', caseSensitive: false);
+
+void main() {
+  final files = readRecipeDir('$_repo/knowledge/recipes/open');
+
+  group('a main meal served with a starch has it as a line', () {
+    for (final f in files) {
+      final meals = (f.map['meals'] as List).cast<String>();
+      if (!meals.any((m) => m == 'dinner' || m == 'lunch')) continue;
+      test(f.stem, () {
+        final texts = [
+          for (final s in (f.map['steps'] as List).cast<Map>()) s['en'] as String,
+          (f.map['subtitle'] as Map)['en'] as String,
+          for (final c in ((f.map['source'] as Map)['changes'] as List)) c as String,
+        ];
+        final lines = [
+          for (final i in (f.map['ingredients'] as List).cast<Map>())
+            ((i['name'] as Map)['en'] as String).toLowerCase(),
+        ];
+        for (final t in texts) {
+          expect(t, isNot(contains('not counted here')), reason: 'nothing a source serves is left uncounted silently');
+          for (final m in _servedWith.allMatches(t)) {
+            final tail = m.group(3)!.toLowerCase();
+            final named = [
+              for (final s in _starches)
+                if (RegExp('\\b$s\\b').hasMatch(tail)) s,
+            ];
+            if (named.isEmpty) continue;
+            expect(
+              named.any((s) => lines.any((l) => l.contains(s) || (s == 'spaghetti' && l.contains('pasta')))),
+              isTrue,
+              reason: '"${m.group(0)}" names ${named.join('/')} but no ingredient line has it',
+            );
+          }
+        }
+      });
+    }
+  });
+
+  test('the dishes the review found now count their starch', () {
+    final per = {
+      for (final r in (_json('recipes.json')['recipes'] as List).cast<Map<String, dynamic>>())
+        r['id'] as String: (r['computed'] as Map)['per_serving'] as Map,
+    };
+    double kcal(String id) => ((per[id]!['energy_kcal'] as Map)['v'] as num).toDouble();
+    // 75 g of raw white rice is about 270 kcal; these were 279, 250 and 262.
+    expect(kcal('pumpkin-coconut-curry'), greaterThan(500));
+    expect(kcal('chicken-paprikash'), greaterThan(350));
+    expect(kcal('taco-meat'), greaterThan(500));
+    for (final id in ['korv-stroganoff', 'pumpkin-coconut-curry', 'taco-meat', 'exotic-ginger-cumin-chicken']) {
+      final f = files.firstWhere((f) => f.stem == id);
+      final rice = (f.map['ingredients'] as List).cast<Map>().where((i) => i['food'] == 'ciqual:9100').toList();
+      expect(rice, hasLength(1), reason: id);
+      expect(rice.single['optional'], isFalse, reason: id);
+      expect(rice.single['g'], 75 * (f.map['servings'] as int), reason: '$id: 75 g raw a serving');
+    }
+  });
+
+  test('an optional line says it is not in the numbers or the list', () {
+    final library = RecipeLibrary(
+      foods: FoodTable.fromJson(_json('foods.json')),
+      shop: ShopCatalog.fromJson(_json('shop.json')),
+      public: RecipePack.fromJson(_json('recipes.json')),
+    );
+    final soup = library.recipe('bacon-and-cabbage-soup');
+    final bread = soup.ingredients.singleWhere((i) => i.nameEn.startsWith('brown bread'));
+    expect(bread.nameEn, 'brown bread, to serve$optionalNoteEn');
+    expect(bread.name, 'pâine integrală, pentru servit $optionalNoteRo');
+    // A source that wrote "(optional)" into the name is not labelled twice.
+    final peas = library
+        .recipe('pork-stew-with-rice')
+        .ingredients
+        .singleWhere((i) => i.nameEn.startsWith('canned peas'));
+    expect(peas.nameEn, 'canned peas, drained$optionalNoteEn');
+    expect(peas.name, 'mazăre din conservă, scursă $optionalNoteRo');
+  });
+
+  group('meat boned at home is bought with bone', () {
+    Map<String, Object?> scallion() =>
+        jsonDecode(jsonEncode(files.firstWhere((f) => f.stem == 'scallion-braised-chicken-thighs').map))
+            as Map<String, Object?>;
+
+    test('scallion-braised chicken: 500 g of legs on the bone, edible 0.73 (the source: 2 legs, about 500 g)', () {
+      final legs = (scallion()['ingredients']! as List).cast<Map>().first;
+      expect(legs['food'], 'ciqual:36002');
+      expect(legs['g'], 500);
+      expect(legs['edible'], 0.73);
+      expect(recipeSchemaErrors(scallion()), isEmpty);
+    });
+
+    test('a boned name with a step that bones the meat fails the recipe check', () {
+      final r = scallion();
+      final legs = (r['ingredients']! as List).cast<Map<String, Object?>>().first;
+      legs.remove('edible');
+      legs['name'] = {'ro': 'carne de pulpă de pui, dezosată', 'en': 'boned chicken leg meat'};
+      expect(recipeSchemaErrors(r), contains(contains('bones the meat at home')));
+    });
+
+    test('a boned name without such a step passes', () {
+      final r = scallion();
+      final legs = (r['ingredients']! as List).cast<Map<String, Object?>>().first;
+      legs.remove('edible');
+      legs['name'] = {'ro': 'carne de pulpă de pui, dezosată', 'en': 'boned chicken leg meat'};
+      final steps = (r['steps']! as List).cast<Map<String, Object?>>();
+      steps.first['en'] = 'Cut the meat into 2 to 3 cm cubes.';
+      steps.first['ro'] = 'Taie carnea cuburi de 2-3 cm.';
+      expect(recipeSchemaErrors(r), isEmpty);
+    });
+  });
+}

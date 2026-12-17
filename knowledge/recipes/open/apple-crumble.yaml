@@ -27,7 +27,7 @@ ingredients:
   - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 2.6, measure: {value: 1, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
   - {food: ciqual:32140, taxon: oats, shop: oats, g: 68, measure: {value: 0.75, unit: cup}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
   - {food: ciqual:16400, taxon: butter, shop: butter, g: 36, measure: {value: 2.5, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
-  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 100, measure: {value: 0.5, unit: cup}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+  - {food: ciqual:31017, taxon: sugar, shop: sugar, g: 100, measure: {value: 0.5, unit: cup}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
 steps:
   - ro: "Taie merele felii direct într-o formă de plăcintă, toarnă apa și presară scorțișoara."
     en: "Slice the apples into a pie dish, pour over the water and sprinkle with the cinnamon."

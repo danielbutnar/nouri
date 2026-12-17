@@ -77,6 +77,16 @@ RecipeFast _fastOf(FastType fast) => switch (fast) {
   FastType.none => RecipeFast.none,
 };
 
+/// What an optional ingredient line says after its name: it is left out of
+/// the numbers per serving and of the shopping list, so the line says so
+/// ("brown bread, to serve, optional: not in the numbers or the list").
+const optionalNoteEn = ', optional: not in the numbers or the list';
+const optionalNoteRo = '(opțional: nu e în calcule și nici pe listă)';
+
+/// [name] without an "(optional)" a source already wrote into it.
+String _withoutOptional(String name) =>
+    name.replaceAll(RegExp(r'\s*\((optional|opțional)\)\s*$', caseSensitive: false), '');
+
 /// The public recipes plus the private ones of this device, checked and
 /// ready for the screens and the planner.
 class RecipeLibrary {
@@ -200,8 +210,8 @@ class RecipeLibrary {
         for (final i in r.ingredients)
           Ingredient(
             id: i.shop ?? 'water',
-            name: i.optional ? '${i.name.ro} (opțional)' : i.name.ro,
-            nameEn: i.optional ? '${i.name.en}, optional' : i.name.en,
+            name: i.optional ? '${_withoutOptional(i.name.ro)} $optionalNoteRo' : i.name.ro,
+            nameEn: i.optional ? '${_withoutOptional(i.name.en)}$optionalNoteEn' : i.name.en,
             amount: measureAmount(i.measure),
             grams: i.grams,
             food: i.taxon,

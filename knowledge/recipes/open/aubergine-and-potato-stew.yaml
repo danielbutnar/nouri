@@ -13,7 +13,7 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "\"Meat\" read as pork neck, the usual meat for this home dish and a cut sold everywhere in Romania."
     - "Written for the source's one batch (2-3 people) as 2 servings; water given as \"enough to cover\", as in the source."
-    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
     - "Salt lowered from 5 g to 1.5 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
@@ -32,6 +32,7 @@ ingredients:
   - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 50, measure: {value: 50, unit: g}, name: {ro: "ardei iute verde", en: "green chilli"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 12, measure: {value: 13, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 150, measure: {value: 150, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Spală vinetele, cartofii și ardeiul; curăță cartoful și usturoiul și strivește usturoiul."
     en: "Wash the aubergine, potato and chilli; peel the potato and garlic and crush the garlic."
@@ -48,7 +49,7 @@ steps:
   - ro: "Adaugă apă cât să ajungă aproape de suprafața legumelor, acoperă și fierbe până scade aproape toată, cam 20 de minute; carnea trebuie să fie pătrunsă."
     en: "Add water to almost cover the vegetables, cover and simmer until nearly all of it has gone, about 20 minutes; the pork must be cooked through."
     timer_min: 20
-  - ro: "Adaugă usturoiul, amestecă și stinge focul."
-    en: "Stir in the garlic and turn off the heat."
+  - ro: "Adaugă usturoiul, amestecă și stinge focul. Servește cu orez fiert (cât scrie pe pachet)."
+    en: "Stir in the garlic and turn off the heat. Serve with boiled rice (cooked as the packet says)."
     timer_min: 0
 romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

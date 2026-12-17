@@ -28,7 +28,7 @@ ingredients:
   - {food: ciqual:5000, taxon: beer, shop: beer, g: 355, measure: {value: 355, unit: ml}, name: {ro: "bere brună (stout)", en: "stout (dark beer)"}, optional: false}
   - {food: ciqual:20170, taxon: tomato, shop: passata, g: 400, measure: {value: 400, unit: g}, name: {ro: "pasată de roșii", en: "tomato passata"}, optional: false}
   - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 4.5, measure: {value: 1, unit: tbsp}, name: {ro: "cimbru uscat", en: "dried thyme"}, optional: false}
-  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 19, measure: {value: 1.5, unit: tbsp}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
+  - {food: ciqual:31017, taxon: sugar, shop: sugar, g: 19, measure: {value: 1.5, unit: tbsp}, name: {ro: "zahăr brun", en: "brown sugar"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 20, measure: {value: 4, unit: clove}, name: {ro: "usturoi tocat", en: "minced garlic"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 330, measure: {value: 3, unit: piece}, name: {ro: "cepe medii", en: "medium onions"}, optional: false}
   - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "tulpini de țelină apio", en: "celery sticks"}, optional: false}

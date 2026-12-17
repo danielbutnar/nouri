@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
     - "Salt halved from 2 teaspoons to 1 for 4 servings (season to taste at the end)."
     - "\"1-2 cloves\" of garlic taken as 2."
+    - "The rice the source serves it with is a line of the recipe (75 g raw a serving), so the numbers and the shopping list include it."
 quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
 servings: 4
 minutes: 35
@@ -30,6 +31,7 @@ ingredients:
   - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 4.2, measure: {value: 2, unit: tsp}, name: {ro: "curry praf", en: "curry powder"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:18041, taxon: coconut, shop: coconut-milk, g: 270, measure: {value: 270, unit: ml}, name: {ro: "lapte de cocos", en: "coconut milk"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 300, measure: {value: 300, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Încinge uleiul într-o tigaie grea. Pune dovleacul și gătește-l la foc mare, întorcându-l des, până se rumenește bine, chiar puțin înnegrit pe alocuri."
     en: "Heat the oil in a heavy frying pan. Add the pumpkin and cook over high heat, turning often, until well browned and even slightly blackened in places."

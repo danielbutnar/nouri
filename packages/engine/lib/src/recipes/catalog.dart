@@ -104,6 +104,11 @@ final bonelessIngredient = RegExp(
 /// True when the line [name] is a food bought with bone that is not boned.
 bool namesBoneIn(String name) => boneInIngredient.hasMatch(name) && !bonelessIngredient.hasMatch(name);
 
+/// A step (EN or RO) that tells the cook to take the bone out at home
+/// ("Bone the chicken legs", "Dezosează pulpele"): the meat is then bought
+/// with bone, so a boned name on its line would buy too little.
+final bonesAtHomeStep = RegExp(r'\bbone (the|them|it)\b|\bdezoseaz|\bdezosează', caseSensitive: false);
+
 const knownMeasureUnits = {
   'g',
   'kg',
@@ -621,6 +626,23 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
   if (steps is! List || steps.length < 3) {
     errors.add('steps: need at least 3 real steps');
   } else {
+    final bonesAtHome = steps.any(
+      (s) => s is Map && [s['en'], s['ro']].any((t) => t is String && bonesAtHomeStep.hasMatch(t)),
+    );
+    if (bonesAtHome && ingredients is List) {
+      for (final (i, raw) in ingredients.indexed) {
+        final names = raw is Map ? raw['name'] : null;
+        if (raw is Map &&
+            !raw.containsKey('edible') &&
+            names is Map &&
+            [names['en'], names['ro']].any((n) => n is String && bonelessIngredient.hasMatch(n))) {
+          errors.add(
+            'ingredients[$i]: a step bones the meat at home, so it is bought with bone: '
+            'give the grams as bought and its edible fraction (edible)',
+          );
+        }
+      }
+    }
     for (final (i, raw) in steps.indexed) {
       final where = 'steps[$i]';
       if (raw is! Map) {

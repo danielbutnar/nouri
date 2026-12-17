@@ -25,7 +25,7 @@ ingredients:
   - {food: ciqual:9415, taxon: wholemeal-flour, shop: wholemeal-flour, g: 120, measure: {value: 1, unit: cup}, name: {ro: "făină integrală", en: "wholemeal flour"}, optional: false}
   - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 127, measure: {value: 1, unit: cup}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
   - {food: ciqual:11507, taxon: baking-soda, shop: baking-powder, g: 9, measure: {value: 2, unit: tsp}, name: {ro: "bicarbonat de sodiu", en: "baking soda"}, optional: false}
-  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 400, measure: {value: 2, unit: cup}, name: {ro: "zahăr brun", en: "raw (brown) sugar"}, optional: false}
+  - {food: ciqual:31017, taxon: sugar, shop: sugar, g: 400, measure: {value: 2, unit: cup}, name: {ro: "zahăr brun", en: "raw (brown) sugar"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 221, measure: {value: 1, unit: cup}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 200, measure: {value: 4, unit: piece}, name: {ro: "ouă bătute", en: "eggs, beaten"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 250, measure: {value: 2, unit: cup}, name: {ro: "morcov ras fin", en: "finely grated carrot"}, optional: false}

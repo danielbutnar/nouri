@@ -14,6 +14,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Swedish falukorv is not sold in Romania; Romanian smoked sausage (cârnați afumați) is used instead."
     - "\"Tomato purée\" read as tomato paste, as in Swedish usage; pepper given as an amount; the optional parsley left out."
+    - "The rice the source serves it with is a line of the recipe (75 g raw a serving), so the numbers and the shopping list include it."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-07-16. No ratings."}
 servings: 4
 minutes: 25
@@ -31,6 +32,7 @@ ingredients:
   - {food: ciqual:19024, taxon: milk, shop: milk, g: 103, measure: {value: 100, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
   - {food: ciqual:11013, taxon: mustard, shop: mustard, g: 15.8, measure: {value: 1, unit: tbsp}, name: {ro: "muștar de Dijon", en: "Dijon mustard"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 3, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 300, measure: {value: 300, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Taie cârnații bețișoare și ceapa cubulețe."
     en: "Cut the sausage into sticks and dice the onion."

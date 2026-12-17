@@ -14,7 +14,7 @@ source:
     - "Written for 2 servings (the source gives one)."
     - "Green garlic shoots replaced by spring onion, which is sold all year."
     - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
-    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
     - "Salt (4 g) left out: the other ingredients bring enough, so a serving has about 2.1 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
@@ -31,6 +31,7 @@ ingredients:
   - {food: ciqual:4090, taxon: potato, shop: potato-starch, g: 10, measure: {value: 10, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 26.4, measure: {value: 24, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 23, measure: {value: 25, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 150, measure: {value: 150, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
 steps:
   - ro: "Curăță cartofii, taie-i în jumătăți și apoi felii de 2 mm. Taie ceapa verde bucăți de 1 cm."
     en: "Peel the potatoes, halve them and slice them 2 mm thick. Cut the spring onion into 1 cm lengths."
@@ -44,7 +45,7 @@ steps:
   - ro: "Încinge uleiul 10 secunde, pune carnea și călește până își schimbă culoarea, apoi adaugă ceapa verde pentru 20 de secunde."
     en: "Heat the oil for 10 seconds, add the pork and stir-fry until it changes colour, then add the spring onion for 20 seconds."
     timer_min: 3
-  - ro: "Adaugă cartofii și restul de soia și călește cam 3 minute, până carnea e pătrunsă."
-    en: "Add the potatoes and the rest of the soy sauce and stir-fry for about 3 minutes, until the pork is cooked through."
+  - ro: "Adaugă cartofii și restul de soia și călește cam 3 minute, până carnea e pătrunsă. Servește cu orez fiert (cât scrie pe pachet)."
+    en: "Add the potatoes and the rest of the soy sauce and stir-fry for about 3 minutes, until the pork is cooked through. Serve with boiled rice (cooked as the packet says)."
     timer_min: 3
 romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
