@@ -259,6 +259,21 @@ void main() {
     expect(container.read(userRecordsProvider).load(pathwayRecord)?.active, isNull);
   });
 
+  test('a positive binge screen switches on the path\'s eating gate; no cut-down kind is a step without phase 8', () {
+    final container = ProviderContainer(
+      overrides: [
+        ...testOverrides(store: setUpStore()),
+        bingeScreenProvider.overrideWithValue(BingeScreen.positive),
+      ],
+    );
+    addTearDown(container.dispose);
+    final gates = container.read(pathGatesProvider);
+    expect(gates.eatingGate, isTrue);
+    expect(gates.weightLossAllowed, isFalse);
+    // The family build shows no flagged kind: none may be a path step.
+    expect(gates.cutDownAllowed!('sweets'), isFalse);
+  });
+
   test('the demo repository is unaffected (sanity: no spine data in demo content)', () {
     expect(DemoRepository().dishes, isNotEmpty);
   });

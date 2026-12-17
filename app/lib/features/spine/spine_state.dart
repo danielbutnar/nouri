@@ -22,6 +22,8 @@ import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../chat_me/safety_state.dart';
 import '../conditions/approaches_state.dart';
+import '../cut_down/cut_down_flags.dart';
+import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../today_log/log_demo.dart';
 import '../today_log/today_log_state.dart';
@@ -234,16 +236,38 @@ class PathwayController extends Notifier<Pathway> with PersistedNotifier<Pathway
   }
 }
 
-/// The merged protections for the path (engine PathGates).
+/// The merged protections for the path (engine PathGates): 0003, the
+/// safety pause, the merged condition dimensions, the binge screen and
+/// phase 8's cut-down eligibility. A cut-down kind counts as an allowed
+/// reduction step only when this build shows it and phase 8 offers it as a
+/// stepped goal (full, swap-first or cups-only); add-and-swap, a fixed
+/// limit, waiting for a doctor or paused are not reductions the path may
+/// step.
 final pathGatesProvider = Provider<PathGates>((ref) {
   final profile = ref.watch(profileProvider);
+  final visible = {for (final k in ref.watch(visibleCutDownKindsProvider)) k.name: k};
   return PathGates.of(
     safety: ref.watch(gatesProvider),
     merged: ref.watch(adaptationProvider).dimensions,
     safetyPause: ref.watch(safetyPauseProvider),
     pregnantOrTrying: profile.asksPregnancy && profile.pregnancy != null && profile.pregnancy != Pregnancy.none,
+    bingeScreenPositive: ref.watch(bingeScreenProvider) == BingeScreen.positive,
+    cutDownAllowed: (name) {
+      final kind = visible[name];
+      if (kind == null) return false;
+      return const {
+        CutDownForm.full,
+        CutDownForm.swapFirst,
+        CutDownForm.cupsOnly,
+      }.contains(ref.read(cutDownAccessProvider(kind)).form);
+    },
   );
 });
+
+/// A phase 8 cut-down goal is running: it is the person's one change for
+/// now, so the spine offers no second step (SG-16, one active change
+/// across sources) until phase 8 starts its goals through the path.
+final changeElsewhereProvider = Provider<bool>((ref) => ref.watch(hasCutDownGoalProvider));
 
 /// Where the person is now.
 /// Only the items this person is asked are estimated, and the cue map is

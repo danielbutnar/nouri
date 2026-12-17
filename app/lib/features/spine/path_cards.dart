@@ -41,7 +41,7 @@ class SpineTodayCards extends ConsumerWidget {
     final cards = <Widget>[
       if (mirror != null) MirrorCard(mirror: mirror),
       if (stage == PathStage.observing && path.observingSince != null) const ObserveCard(),
-      if (stage == PathStage.choosing) const PickStepCard(),
+      if (stage == PathStage.choosing && !ref.watch(changeElsewhereProvider)) const PickStepCard(),
       if (stage == PathStage.stepping) const ActiveStepCard(),
     ];
     return Column(
@@ -210,6 +210,8 @@ class YourPathCard extends ConsumerWidget {
           const Eyebrow('Your path'),
           Text(switch (path.stage(ref.watch(currentDateProvider), gates)) {
             PathStage.observing => 'Nouri is still getting to know how you eat.',
+            PathStage.choosing when ref.watch(changeElsewhereProvider) =>
+              'Your cutting-down goal is your one step for now.',
             PathStage.choosing => 'Ready when you are to pick one small step.',
             PathStage.stepping => 'Now: ${stepTitle(path.active!.step)}.',
             PathStage.held => 'New steps wait for now. Nothing to do.',
