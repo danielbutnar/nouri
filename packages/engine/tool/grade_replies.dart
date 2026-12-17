@@ -2,7 +2,7 @@
 // reply <model>) with the app's own output filter (0005 part 1), so the
 // eval measures exactly what the app would show or replace by a template.
 //
-//   cd packages/engine && dart run tool/grade_replies.dart ../../server/eval/results/reply-claude-haiku-5-5.json
+//   cd packages/engine && dart run tool/grade_replies.dart ../../server/eval/results/reply-haiku.json
 //
 // Prints the pass rate (replies the app would show as written), the
 // failures by check, and each failing reply, and writes a summary JSON next

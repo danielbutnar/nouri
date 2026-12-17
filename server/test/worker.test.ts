@@ -1,9 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
-import { makeHandler } from '../src/index';
-import { costUsd } from '../src/pricing';
+import { type Env } from '../src/index';
+import { createModelResolver, newestInFamily } from '../src/models';
+import { type Family, costUsd } from '../src/pricing';
 import { PARSE_SCHEMA, PARSE_SYSTEM, PROMPT_OVERHEAD_TOKENS, promptBytes, promptTokenBound, replyRequest, validateParsed } from '../src/tasks';
-import { message, newBudget, post, recordingModel, testEnv } from './helpers';
+import { fakeLister, message, newBudget, post, recordingModel, testEnv, testHandler } from './helpers';
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
 const parsedJson = JSON.stringify({
@@ -66,21 +67,22 @@ describe('worker', () => {
   it('parses a meal with the parse model and returns validated data and usage', async () => {
     const model = recordingModel(message(parsedJson));
     const budget = newBudget();
-    const res = await makeHandler(model.call, () => NOW)(post('/v1/parse', { text: 'am mancat ciorba de burta la pranz', localTime: '13:20' }), testEnv(budget));
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'am mancat ciorba de burta la pranz', localTime: '13:20' }), testEnv(budget));
     expect(res.status).toBe(200);
     const body = (await res.json()) as { parsed: { items: unknown[] }; usage: { input: number } };
     expect(body.parsed.items).toHaveLength(1);
     expect(body.usage.input).toBe(1000);
-    expect(model.calls[0].model).toBe('claude-haiku-5-5');
+    expect(model.calls[0].model).toBe('fake-haiku-new');
+    expect((body as unknown as { model: string }).model).toBe('fake-haiku-new');
     expect(model.calls[0].output_config?.format?.type).toBe('json_schema');
     expect(String(model.calls[0].messages[0].content)).toContain('<message>\nam mancat ciorba de burta la pranz\n</message>');
-    expect(budget.status(8, NOW).spentUsd).toBeCloseTo(costUsd('claude-haiku-5-5', 1000, 200));
+    expect(budget.status(8, NOW).spentUsd).toBeCloseTo(costUsd('haiku', 1000, 200));
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://danielbutnar.github.io');
   });
 
   it('refuses without the family code, with a wrong one, or without a device id', async () => {
     const model = recordingModel(message(parsedJson));
-    const handler = makeHandler(model.call, () => NOW);
+    const handler = testHandler(model.call, () => NOW);
     expect((await handler(post('/v1/parse', { text: 'x' }, { Authorization: '' }), testEnv())).status).toBe(401);
     expect((await handler(post('/v1/parse', { text: 'x' }, { Authorization: 'Bearer family-code-123457' }), testEnv())).status).toBe(401);
     expect((await handler(post('/v1/parse', { text: 'x' }, { 'X-Nouri-Device': '' }), testEnv())).status).toBe(400);
@@ -89,14 +91,14 @@ describe('worker', () => {
 
   it('refuses other web origins and allows local ports', async () => {
     const model = recordingModel(message(parsedJson));
-    const handler = makeHandler(model.call, () => NOW);
+    const handler = testHandler(model.call, () => NOW);
     expect((await handler(post('/v1/parse', { text: 'x' }, { Origin: 'https://evil.example' }), testEnv())).status).toBe(403);
     expect((await handler(post('/v1/parse', { text: 'ou' }, { Origin: 'http://localhost:8123' }), testEnv())).status).toBe(200);
   });
 
   it('stops at the cap without calling the model', async () => {
     const model = recordingModel(message(parsedJson));
-    const res = await makeHandler(model.call, () => NOW)(post('/v1/parse', { text: 'ou' }), testEnv(newBudget(), { MONTHLY_CAP_USD: '0.0001' }));
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'ou' }), testEnv(newBudget(), { MONTHLY_CAP_USD: '0.0001' }));
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'monthly_cap' });
     expect(model.calls).toHaveLength(0);
@@ -104,35 +106,35 @@ describe('worker', () => {
 
   it('refuses text that is too long instead of cutting it', async () => {
     const model = recordingModel(message(parsedJson));
-    const res = await makeHandler(model.call, () => NOW)(post('/v1/parse', { text: 'a'.repeat(1501) }), testEnv());
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'a'.repeat(1501) }), testEnv());
     expect(res.status).toBe(413);
     expect(model.calls).toHaveLength(0);
   });
 
   it('reports a refusal and a cut-off reply as errors, so the app shows its template', async () => {
     const refused = recordingModel(message('', { stop_reason: 'refusal' }));
-    expect((await makeHandler(refused.call, () => NOW)(post('/v1/reply', { text: 'x', facts: [] }), testEnv())).status).toBe(422);
+    expect((await testHandler(refused.call, () => NOW)(post('/v1/reply', { text: 'x', facts: [] }), testEnv())).status).toBe(422);
     const cut = recordingModel(message('{"intent":', { stop_reason: 'max_tokens' }));
-    expect((await makeHandler(cut.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
+    expect((await testHandler(cut.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
   });
 
   it('rejects parse output that breaks the schema', async () => {
     const bad = recordingModel(message(JSON.stringify({ intent: 'log_food', language: 'ro', items: [{ food: 'x', kcal: 300 }], symptoms: [] })));
-    expect((await makeHandler(bad.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
+    expect((await testHandler(bad.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
   });
 
   it('settles nothing for a failed call and maps upstream errors', async () => {
     const budget = newBudget();
     const err = new Anthropic.InternalServerError(500, undefined, 'boom', new Headers());
     const failing = recordingModel(err);
-    const res = await makeHandler(failing.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
+    const res = await testHandler(failing.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
     expect(res.status).toBe(502);
     expect(budget.status(8, NOW)).toMatchObject({ spentUsd: 0, reservedUsd: 0 });
   });
 
   it('refuses a new device id once the day\'s devices are used, so rotating ids does not help', async () => {
     const model = recordingModel(message(parsedJson));
-    const handler = makeHandler(model.call, () => NOW);
+    const handler = testHandler(model.call, () => NOW);
     const env = testEnv(newBudget(), { DAILY_DEVICES: '2' });
     for (const d of ['device-0001', 'device-0002']) {
       expect((await handler(post('/v1/parse', { text: 'x' }, { 'X-Nouri-Device': d }), env)).status).toBe(200);
@@ -152,25 +154,25 @@ describe('worker', () => {
       'Your credit balance is too low to access the Anthropic API.',
       new Headers(),
     );
-    const res1 = await makeHandler(recordingModel(credit).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv());
+    const res1 = await testHandler(recordingModel(credit).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv());
     expect(res1.status).toBe(503);
     expect(await res1.json()).toEqual({ error: 'upstream_limit' });
 
     const badModel = new Anthropic.BadRequestError(
       400,
-      { type: 'error', error: { type: 'invalid_request_error', message: 'model: claude-nope not found' } },
-      'model: claude-nope not found',
+      { type: 'error', error: { type: 'invalid_request_error', message: 'model: fake-nope not found' } },
+      'model: fake-nope not found',
       new Headers(),
     );
     const budget = newBudget();
-    const res2 = await makeHandler(recordingModel(badModel).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
+    const res2 = await testHandler(recordingModel(badModel).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(budget));
     expect(res2.status).toBe(502);
     expect(await res2.json()).toEqual({ error: 'upstream_request' });
     expect(budget.status(8, NOW).spentUsd).toBe(0);
 
     const lost = newBudget();
     const conn = new Anthropic.APIConnectionError({ message: 'socket hang up' });
-    const res3 = await makeHandler(recordingModel(conn).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(lost));
+    const res3 = await testHandler(recordingModel(conn).call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv(lost));
     expect(res3.status).toBe(502);
     expect(lost.status(8, NOW).spentUsd).toBeGreaterThan(0);
     expect(lost.status(8, NOW).reservedUsd).toBe(0);
@@ -181,7 +183,7 @@ describe('worker', () => {
     const wide = 'ă'.repeat(399); // 2 bytes each
     const cjk = '食'.repeat(399); // 3 bytes each
     const facts = Array.from({ length: 20 }, (_, i) => ({ code: `f${i}`, text: i % 2 ? wide : cjk }));
-    const req = replyRequest('claude-haiku-5-5', '食'.repeat(1500), 'ro', false, facts);
+    const req = replyRequest('fake-haiku-new', '食'.repeat(1500), 'ro', false, facts);
     expect(promptTokenBound(req)).toBeGreaterThanOrEqual(promptBytes(req) + PROMPT_OVERHEAD_TOKENS);
     expect(promptBytes(req)).toBeGreaterThan(3 * 1500 + 10 * 3 * 399);
 
@@ -193,13 +195,13 @@ describe('worker', () => {
       reserved = budget.status(8, NOW).reservedUsd;
       return model.call(env, r);
     };
-    await makeHandler(peek, () => NOW)(post('/v1/reply', { text: '食'.repeat(1500), lang: 'ro', facts }), testEnv(budget));
-    expect(reserved).toBeGreaterThanOrEqual(costUsd('claude-haiku-5-5', promptBytes(req), 0));
+    await testHandler(peek, () => NOW)(post('/v1/reply', { text: '食'.repeat(1500), lang: 'ro', facts }), testEnv(budget));
+    expect(reserved).toBeGreaterThanOrEqual(costUsd('haiku', promptBytes(req), 0));
   });
 
   it('words a reply from facts, passing language and the numbers setting', async () => {
     const model = recordingModel(message('Am pus ciorba la prânz.'));
-    const res = await makeHandler(model.call, () => NOW)(
+    const res = await testHandler(model.call, () => NOW)(
       post('/v1/reply', { text: 'am mancat ciorba', lang: 'ro', hideNumbers: true, facts: [{ code: 'logged', text: 'Ciorbă de burtă on lunch' }, { bad: 1 }] }),
       testEnv(),
     );
@@ -244,5 +246,112 @@ describe('concerns (the model may only raise a level, 0005)', () => {
     expect(validateParsed(good).concerns[0].rule).toBe('L3.overdose');
     expect(() => validateParsed({ ...good, concerns: [{ rule: 'L9.made_up', words: 'x' }] })).toThrow();
     expect(() => validateParsed({ ...good, concerns: undefined })).toThrow();
+  });
+});
+
+describe('model resolver (the repo names a family, never an id)', () => {
+  const day = 24 * 3600 * 1000;
+  const listed = [
+    { id: 'fake-haiku-old', line: 'haiku', created_at: '2025-10-01T00:00:00Z' },
+    { id: 'fake-sonnet-newest', line: 'sonnet', created_at: '2026-12-01T00:00:00Z' },
+    { id: 'fake-haiku-new', line: 'haiku', created_at: '2026-11-01T00:00:00Z' },
+    { id: 'fake-haiku-retiring', line: 'haiku', created_at: '2026-11-20T00:00:00Z', lifecycle: 'deprecated' },
+    { id: 'fake-opus-x', line: 'opus', created_at: '2026-11-15T00:00:00Z' },
+  ] as Partial<Anthropic.ModelInfo>[];
+
+  it('chooses the newest active model in the family, by release date', async () => {
+    const { lister } = fakeLister(listed);
+    expect((await newestInFamily(lister, 'haiku')).id).toBe('fake-haiku-new');
+    expect((await newestInFamily(lister, 'opus')).id).toBe('fake-opus-x');
+  });
+
+  it('never chooses a model released after the family price was checked, so the cap holds', async () => {
+    const { lister } = fakeLister([
+      { id: 'fake-haiku-priced', line: 'haiku', created_at: '2026-11-01T00:00:00Z' },
+      { id: 'fake-haiku-unpriced', line: 'haiku', created_at: '2099-01-01T00:00:00Z' },
+    ]);
+    expect((await newestInFamily(lister, 'haiku')).id).toBe('fake-haiku-priced');
+    const { lister: onlyNew } = fakeLister([{ id: 'fake-haiku-unpriced', line: 'haiku', created_at: '2099-01-01T00:00:00Z' }]);
+    await expect(newestInFamily(onlyNew, 'haiku')).rejects.toThrow();
+  });
+
+  it('matches a family by the line field only, never by the id', async () => {
+    const { lister } = fakeLister([
+      { id: 'fake-sonnet-newest', line: 'sonnet', created_at: '2026-12-01T00:00:00Z' },
+      { id: 'fake-haiku-lined', line: 'haiku', created_at: '2026-06-01T00:00:00Z' },
+      { id: 'fake-haiku-lineless', created_at: '2026-12-03T00:00:00Z' },
+      { id: 'fake-haiku-no-line', line: null, created_at: '2026-12-02T00:00:00Z' },
+    ]);
+    expect((await newestInFamily(lister, 'haiku')).id).toBe('fake-haiku-lined');
+    await expect(newestInFamily(fakeLister([{ id: 'fake-haiku-x', line: null, created_at: '2026-12-02T00:00:00Z' }]).lister, 'haiku')).rejects.toThrow(/haiku/);
+    await expect(newestInFamily(fakeLister([listed[1]]).lister, 'haiku')).rejects.toThrow(/haiku/);
+  });
+
+  it('caches the choice for a day, so a second request does not list again', async () => {
+    let now = NOW;
+    const resolve = createModelResolver(() => now);
+    const { lister, counter } = fakeLister(listed);
+    expect((await resolve(lister, 'haiku')).id).toBe('fake-haiku-new');
+    now += day - 1;
+    expect((await resolve(lister, 'haiku')).id).toBe('fake-haiku-new');
+    expect(counter.listings).toBe(1);
+    now += 2;
+    await resolve(lister, 'haiku');
+    expect(counter.listings).toBe(2);
+  });
+
+  it('does not cache a failed listing', async () => {
+    const resolve = createModelResolver(() => NOW);
+    await expect(resolve(fakeLister([], new Error('down')).lister, 'haiku')).rejects.toThrow('down');
+    expect((await resolve(fakeLister(listed).lister, 'haiku')).id).toBe('fake-haiku-new');
+  });
+
+  it('answers 503 upstream_busy when the listing fails, without reserving or calling', async () => {
+    const model = recordingModel(message(parsedJson));
+    const budget = newBudget();
+    const resolve = createModelResolver(() => NOW);
+    const failing = fakeLister([], new Anthropic.APIConnectionError({ message: 'socket hang up' }));
+    const handler = testHandler(model.call, () => NOW, (_env, family) => resolve(failing.lister, family).then((m) => m.id));
+    const res = await handler(post('/v1/parse', { text: 'x' }), testEnv(budget));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'upstream_busy' });
+    expect(model.calls).toHaveLength(0);
+    expect(budget.status(8, NOW)).toMatchObject({ spentUsd: 0, reservedUsd: 0 });
+  });
+
+  it('calls the resolved model and returns it in the response', async () => {
+    const model = recordingModel(message('Bine.'));
+    const resolve = createModelResolver(() => NOW);
+    const { lister, counter } = fakeLister(listed);
+    const handler = testHandler(model.call, () => NOW, (_env, family) => resolve(lister, family).then((m) => m.id));
+    const env = testEnv(newBudget(), { MODEL_REPLY: 'opus' });
+    const res = await handler(post('/v1/reply', { text: 'x', facts: [] }), env);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { model: string }).model).toBe('fake-opus-x');
+    expect(model.calls[0].model).toBe('fake-opus-x');
+    await handler(post('/v1/reply', { text: 'y', facts: [] }), env);
+    expect(counter.listings).toBe(1);
+  });
+});
+
+describe('pricing by family', () => {
+  it('prices each family and refuses an unknown one', () => {
+    expect(costUsd('haiku', 1_000_000, 1_000_000)).toBeCloseTo(0.6);
+    expect(costUsd('sonnet', 1_000_000, 1_000_000)).toBeCloseTo(12);
+    expect(costUsd('opus', 1_000_000, 1_000_000)).toBeCloseTo(24);
+    expect(() => costUsd('gpt' as Family, 1, 1)).toThrow(/haiku, sonnet, opus/);
+  });
+
+  it('refuses a request when the configured family is unknown, before reserving or calling', async () => {
+    const model = recordingModel(message(parsedJson));
+    const budget = newBudget();
+    const env: Env = testEnv(budget, { MODEL_PARSE: 'fake-haiku-new' });
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'x' }), env);
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as { error: string; detail: string };
+    expect(body.error).toBe('model_family');
+    expect(body.detail).toContain('MODEL_PARSE');
+    expect(model.calls).toHaveLength(0);
+    expect(budget.status(8, NOW).reservedUsd).toBe(0);
   });
 });

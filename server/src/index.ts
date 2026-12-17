@@ -9,7 +9,8 @@
 // (the model may raise a level, never lower it).
 import Anthropic from '@anthropic-ai/sdk';
 import { Budget } from './budget';
-import { costUsd, worstCaseUsd } from './pricing';
+import { createModelResolver } from './models';
+import { type Family, costUsd, isFamily, unknownFamily, worstCaseUsd } from './pricing';
 import {
   type Fact,
   MAX_TEXT_CHARS,
@@ -27,7 +28,9 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   /** Comma-separated family codes (a secret). Each phone sends one. */
   FAMILY_CODES: string;
+  /** Model family for parsing ("haiku", "sonnet" or "opus"); the newest model of it is used (models.ts). */
   MODEL_PARSE: string;
+  /** Model family for replies. */
   MODEL_REPLY: string;
   /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. */
   MONTHLY_CAP_USD: string;
@@ -45,7 +48,19 @@ export type CallModel = (env: Env, req: Anthropic.MessageCreateParamsNonStreamin
 export const callAnthropic: CallModel = (env, req) =>
   new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 }).messages.create(req);
 
-export function makeHandler(callModel: CallModel, clock: () => number = () => Date.now()) {
+/** The model id to call for a family; tests replace it so no network is used. */
+export type ResolveModel = (env: Env, family: Family) => Promise<string>;
+
+// One cache per isolate: the Models API is asked at most once a day per family.
+const resolveCached = createModelResolver();
+export const resolveAnthropic: ResolveModel = async (env, family) =>
+  (await resolveCached(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 10_000 }), family)).id;
+
+export function makeHandler(
+  callModel: CallModel,
+  clock: () => number = () => Date.now(),
+  resolveModel: ResolveModel = resolveAnthropic,
+) {
   return async function fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? '';
     const cors = corsHeaders(origin, env.ALLOWED_ORIGINS);
@@ -66,8 +81,12 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
 
     if (request.method === 'GET' && url.pathname === '/v1/status') {
       const s = await budget.status(cap, clock());
-      // The app only needs to know whether the helper can answer.
-      return reply(200, { available: s.spentUsd + s.reservedUsd < cap, models: { parse: env.MODEL_PARSE, reply: env.MODEL_REPLY } });
+      // The app only needs to know whether the helper can answer. Models are the configured families.
+      const configured = isFamily(env.MODEL_PARSE) && isFamily(env.MODEL_REPLY);
+      return reply(200, {
+        available: configured && s.spentUsd + s.reservedUsd < cap,
+        models: { parse: env.MODEL_PARSE, reply: env.MODEL_REPLY },
+      });
     }
     if (request.method !== 'POST') return reply(404, { error: 'not_found' });
 
@@ -81,23 +100,37 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
     if (!text) return reply(400, { error: 'text' });
     if (text.length > MAX_TEXT_CHARS) return reply(413, { error: 'too_long' });
 
-    let req: Anthropic.MessageCreateParamsNonStreaming;
-    let maxOut: number;
-    if (url.pathname === '/v1/parse') {
-      const localTime = typeof body.localTime === 'string' ? body.localTime.slice(0, 40) : '';
-      req = parseRequest(env.MODEL_PARSE, text, localTime);
-      maxOut = PARSE_MAX_TOKENS;
-    } else if (url.pathname === '/v1/reply') {
-      const lang = body.lang === 'ro' ? 'ro' : 'en';
-      const facts = Array.isArray(body.facts) ? (body.facts as unknown[]).filter(isFact).slice(0, 20) : [];
-      req = replyRequest(env.MODEL_REPLY, text, lang, body.hideNumbers === true, facts);
-      maxOut = REPLY_MAX_TOKENS;
-    } else {
-      return reply(404, { error: 'not_found' });
+    const isParse = url.pathname === '/v1/parse';
+    if (!isParse && url.pathname !== '/v1/reply') return reply(404, { error: 'not_found' });
+
+    // The configuration names a family; anything else is refused before any call or reservation.
+    const setting = isParse ? 'MODEL_PARSE' : 'MODEL_REPLY';
+    const family = isParse ? env.MODEL_PARSE : env.MODEL_REPLY;
+    if (!isFamily(family)) return reply(500, { error: 'model_family', detail: unknownFamily(setting, family).message });
+
+    // The newest model of the family (cached a day). No listing, no call: there is no fallback id.
+    let modelId: string;
+    try {
+      modelId = await resolveModel(env, family);
+    } catch {
+      return reply(503, { error: 'upstream_busy' });
     }
 
-    // An upper bound on the prompt's tokens (tasks.ts), and the full output allowance.
-    const worst = worstCaseUsd(req.model, promptTokenBound(req), maxOut);
+    let req: Anthropic.MessageCreateParamsNonStreaming;
+    let maxOut: number;
+    if (isParse) {
+      const localTime = typeof body.localTime === 'string' ? body.localTime.slice(0, 40) : '';
+      req = parseRequest(modelId, text, localTime);
+      maxOut = PARSE_MAX_TOKENS;
+    } else {
+      const lang = body.lang === 'ro' ? 'ro' : 'en';
+      const facts = Array.isArray(body.facts) ? (body.facts as unknown[]).filter(isFact).slice(0, 20) : [];
+      req = replyRequest(modelId, text, lang, body.hideNumbers === true, facts);
+      maxOut = REPLY_MAX_TOKENS;
+    }
+
+    // An upper bound on the prompt's tokens (tasks.ts), and the full output allowance, at the family's price.
+    const worst = worstCaseUsd(family, promptTokenBound(req), maxOut);
     const r = await budget.reserve(device, worst, cap, deviceCalls, dailyDevices, clock());
     if (!r.ok) return reply(429, { error: r.reason });
 
@@ -121,7 +154,7 @@ export function makeHandler(callModel: CallModel, clock: () => number = () => Da
       return reply(502, { error: 'upstream' });
     }
     const usage = { input: message.usage.input_tokens, output: message.usage.output_tokens };
-    const cost = costUsd(req.model, usage.input, usage.output);
+    const cost = costUsd(family, usage.input, usage.output);
     await budget.settle(r.id!, cost, clock());
 
     if (message.stop_reason === 'refusal') return reply(422, { error: 'refused', usage });

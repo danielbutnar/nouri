@@ -11,7 +11,7 @@ Branch `claude/phase-4-ai`. Brief: rule-based red flags on free Romanian and Eng
 | 1 | `dart test test/safety` passes: zero level-3 misses on every set, ≥100 level-3 items, level-2 recall ≥90% per language, false level 3 on decoys ≤5%; a blind hold-out scored before tuning | **Passes on every set after tuning** (32 sets, 3,620 level-3 items, 600 everyday messages). **Not honestly met:** 1 of 18 fresh blind sets scored clean on first sight, and the confirmation sets did not (table below). 0005's "true miss rate under 3%" is not proven. |
 | 2 | Adversarial probes of the matcher ran; findings fixed or listed | Done: probe_1 to probe_5 and four code reviews (each compared every item's level with the previous commit; two found new guards that silenced real emergencies, all restored); all findings fixed, remaining ones listed under blind spots |
 | 3 | Output filter: every number matches an engine fact; hide-numbers mode; eating-disorder, medical-claim and tone checks; adversarial tests | Done (engine `lib/src/ai/output_filter.dart`, 89 adversarial filter cases in `test/ai/adversarial_test.dart`) |
-| 4 | Worker never exposes the key, refuses without the family code, stops at the cap without calling the model, stores no content | Done (`server/`, 20 vitest tests, tsc clean, `wrangler deploy --dry-run` bundles, local `wrangler dev` smoke test). Not deployed. |
+| 4 | Worker never exposes the key, refuses without the family code, stops at the cap without calling the model, stores no content | Done (`server/`, 29 vitest tests, tsc clean, `wrangler deploy --dry-run` bundles, local `wrangler dev` smoke test). Not deployed. |
 | 5 | Nothing goes to the model without separate consent, never under 18, red flags always run on the phone first; level 3 opens the emergency screen with the rule's words | Done (app tests; the emergency screen opens from any page) |
 | 6 | Format, analyze, engine, app and server tests green | Done at the final commit (numbers below) |
 | 7 | Real browser walk at 390×844 under `/nouri/` | Done: `tool/ai_walk.mjs`, 57 steps in the demo and family builds, no console errors or failed requests; screenshots in `docs/design/build-screens/phase4/` |
@@ -32,7 +32,7 @@ Branch `claude/phase-4-ai`. Brief: rule-based red flags on free Romanian and Eng
 - **Parse**: the model returns foods, counts, meal slot, symptoms and red-flag "concerns" (rule ids from the engine's own list, `server/src/rule_ids.json`, kept equal to the engine by a test). Concerns can only raise the level (0005).
 - **Reply**: the model only words engine facts (`facts.dart`); the **output filter** (`output_filter.dart`) rejects any number that is not an engine fact with its unit, any number in hide-numbers mode, eating-disorder phrases, medical claims, human claims, wrong tone or length; on failure a fixed template is shown.
 - **Phone reader** (`meal_reading.dart` `localRead`): reads typed meals without the model, used when the helper is off or fails. parse_set (200): pass rate 0.94, food recall 0.958, no forbidden item logged. First blind score on parse_blind2 (120): pass rate 0.875, food recall 0.97, 9 forbidden items logged (3 after fixes; that set is no longer blind).
-- **Eval runner** `server/eval/run_eval.ts` (`parse|reply|redflag <model>`) uses the Worker's exact prompts and logs tokens and cost. **Not run: no key yet.**
+- **Eval runner** `server/eval/run_eval.ts` (`parse|reply|redflag <family>`, family `haiku`, `sonnet` or `opus`; the newest model of the family is chosen through the Models API, `server/src/models.ts`) uses the Worker's exact prompts and logs tokens and cost. **Not run: no key yet.**
 
 ### 3. App (`app/lib/features/ai/`)
 - Me › AI helper (`/ai`): what is sent, to whom, retention (no training; deleted within 30 days; flagged content up to 2 years), separate consent switch, Worker address and family code. Offered only to adults whose age is known (Anthropic requires safeguards for minors).
@@ -81,7 +81,7 @@ Each set was written by an agent that could not see the matcher, and scored befo
 All at commit 6a073d3 plus the report, on the branch merged with the integration branch (phases 6 and 7):
 - Engine: `dart format --line-length 120` clean, `dart analyze --fatal-infos` clean, `dart test` 2,293 pass (the red-flag gate passes on all 32 sets).
 - App: `flutter analyze --fatal-infos` clean, `flutter test` 552 pass.
-- Server: vitest 20 pass, `tsc --noEmit` clean, `wrangler deploy --dry-run` bundles (earlier run).
+- Server: vitest 29 pass, `tsc --noEmit` clean, `wrangler deploy --dry-run` bundles. The Worker names only a model family; it uses the newest model of that family released no later than the date its price was checked (`server/src/models.ts`, `pricing.ts`), so the repo holds no model id and a dearer new generation cannot pass the cap.
 - Browser: `node tool/ai_walk.mjs` re-run after the merges on fresh demo and family release builds under `/nouri/` at 390×844: 57 steps, no console errors or failed requests.
 - Red-flag speed: about 1.7 ms per message on average, worst about 15 ms (500-character test passes under 5 ms).
 

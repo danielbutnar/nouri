@@ -3,7 +3,7 @@
 // concerns and symptom phrases (raise-only, 0005 part 1). Input: the eval
 // runner's `redflag` results (server/eval/run_eval.ts redflag <model>).
 //
-//   cd packages/engine && dart run tool/grade_redflag_combo.dart ../../server/eval/results/redflag-claude-haiku-5-5.json
+//   cd packages/engine && dart run tool/grade_redflag_combo.dart ../../server/eval/results/redflag-haiku.json
 //
 // Prints, per test set, level-3 misses and level-2 recall for the word list
 // alone and for the two together, and false level-3 on decoys (the cost of

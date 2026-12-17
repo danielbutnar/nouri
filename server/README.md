@@ -4,10 +4,10 @@ The only place the Anthropic API key lives (0005). The web app sends a message h
 
 - `POST /v1/parse` `{text, localTime}` → `{parsed: {intent, language, items[], symptoms[]}, model, usage}`. No grams or calories exist in the schema: the engine owns every number.
 - `POST /v1/reply` `{text, lang, hideNumbers, facts[{code,text}]}` → `{reply, model, usage}`. The app's output filter checks every reply before it is shown.
-- `GET /v1/status` → `{available, models}`.
+- `GET /v1/status` → `{available, models}` (`models` are the configured families).
 - Every request needs `Authorization: Bearer <family code>` and `X-Nouri-Device: <device id>`, from an allowed origin.
 
-Errors the app handles: `401` wrong code, `429 monthly_cap` / `device_daily_cap` / `daily_devices_cap`, `413` too long, `422` refused, `503 upstream_limit` (Anthropic credit or spend limit) / `upstream_busy`, `502 upstream_request` (Anthropic refused the request itself, e.g. a wrong model id) / `upstream`. On any error the app falls back to taps and fixed templates.
+Errors the app handles: `401` wrong code, `429 monthly_cap` / `device_daily_cap` / `daily_devices_cap`, `413` too long, `422` refused, `503 upstream_limit` (Anthropic credit or spend limit) / `upstream_busy` (also when the model list cannot be read), `502 upstream_request` (Anthropic refused the request itself) / `upstream`, `500 model_family` (`MODEL_PARSE` or `MODEL_REPLY` is not a known family). On any error the app falls back to taps and fixed templates.
 
 ## Spending: three guards
 1. **This Worker's cap** (`MONTHLY_CAP_USD`, default $8): each call reserves its worst case first (one input token per UTF-8 byte of the prompt plus a margin for what the API adds, and the full output allowance), so the cap cannot be passed even by calls at the same time. A crash, a timeout or a lost connection charges the reservation in full.
@@ -38,7 +38,10 @@ At Haiku prices a parse costs about $0.0003 (about 1,000 input and 150 output to
 
 **To stop it at once:** Cloudflare › Workers › nouri-ai › Settings › Disable, or delete the key in the Console. Nouri keeps working on taps and fixed text.
 
-**To change the model** (after the eval in `eval/` shows another one passes): edit `MODEL_PARSE` / `MODEL_REPLY` in `wrangler.toml` and run `npx wrangler deploy`.
+## Which model
+The repo names only a model **family** (`haiku`, `sonnet` or `opus`), never a model id. For each call the Worker uses the **newest model of the configured family**: it lists the models the account can use with Anthropic's Models API, keeps the active ones of that family released no later than the family's `pricedThrough` date in `src/pricing.ts`, and picks the one with the latest release date (`src/models.ts`). The choice is cached for 24 hours per Worker instance, so a new model of the family is picked up within a day without a deploy. If the list cannot be read, the Worker answers `503 upstream_busy` and the app falls back to taps and fixed text; there is no built-in fallback id. The `model` field of each answer says which model was used.
+
+**To switch family** (after the eval in `eval/` shows another family passes): set `MODEL_PARSE` / `MODEL_REPLY` in `wrangler.toml` to `haiku`, `sonnet` or `opus` and run `npx wrangler deploy`. Prices are kept per family in `src/pricing.ts`, each with the release date it was checked through. A newer model of the family is not used until someone checks its price on Anthropic's pricing page and moves `pricedThrough`, so a dearer new generation cannot get past the cap. The Console spend limit backs the cap as well.
 
 ## Data
 - Model provider: Anthropic (Commercial Terms; Data Processing Addendum with EU Standard Contractual Clauses; inputs and outputs are not used for training and are deleted within 30 days; processing is global, there is no EU-only option). See `research/engine-hosting/05-anthropic-terms.md`.
@@ -51,5 +54,5 @@ npm ci
 npm test            # unit tests (budget guard on real SQLite, handler with a fake model)
 npm run typecheck
 npx wrangler dev    # local Workers runtime; put test values in .dev.vars (git-ignored)
-npm run eval -- parse claude-haiku-5-5   # needs ANTHROPIC_API_KEY; logs tokens and cost
+npm run eval -- parse haiku   # family; uses its newest model; needs ANTHROPIC_API_KEY; logs tokens and cost
 ```

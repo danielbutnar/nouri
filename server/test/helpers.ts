@@ -3,7 +3,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import type Anthropic from '@anthropic-ai/sdk';
 import { Budget } from '../src/budget';
-import type { CallModel, Env } from '../src/index';
+import { type CallModel, type Env, type ResolveModel, makeHandler } from '../src/index';
 
 export function fakeSql(): SqlStorage {
   const db = new DatabaseSync(':memory:');
@@ -32,8 +32,8 @@ export function testEnv(budget = newBudget(), over: Partial<Env> = {}): Env {
   return {
     ANTHROPIC_API_KEY: 'sk-test',
     FAMILY_CODES: 'family-code-123456, second-code-abcdef',
-    MODEL_PARSE: 'claude-haiku-5-5',
-    MODEL_REPLY: 'claude-haiku-5-5',
+    MODEL_PARSE: 'haiku',
+    MODEL_REPLY: 'haiku',
     MONTHLY_CAP_USD: '8',
     DEVICE_DAILY_CALLS: '80',
     DAILY_DEVICES: '6',
@@ -48,7 +48,7 @@ export function message(text: string, over: Partial<Anthropic.Message> = {}): An
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-haiku-5-5',
+    model: 'fake-haiku-new',
     content: [{ type: 'text', text, citations: null } as Anthropic.TextBlock],
     stop_reason: 'end_turn',
     stop_sequence: null,
@@ -79,4 +79,29 @@ export function post(path: string, body: unknown, headers: Record<string, string
     },
     body: JSON.stringify(body),
   });
+}
+
+/** Resolves a family to a fake id without the network ("haiku" -> "fake-haiku-new"). */
+export const fakeResolve: ResolveModel = async (_env, family) => `fake-${family}-new`;
+
+/** The Worker's handler with a fake model and a fake resolver. */
+export function testHandler(call: CallModel, clock: () => number, resolve: ResolveModel = fakeResolve) {
+  return makeHandler(call, clock, resolve);
+}
+
+/** A fake Models API: lists [models] (or throws [fail]) and counts the listings. */
+export function fakeLister(models: Partial<Anthropic.ModelInfo>[], fail?: Error) {
+  const counter = { listings: 0 };
+  const lister = {
+    models: {
+      list(_params?: Anthropic.ModelListParams): AsyncIterable<Anthropic.ModelInfo> {
+        counter.listings++;
+        return (async function* () {
+          if (fail) throw fail;
+          for (const m of models) yield { lifecycle: 'active', ...m } as Anthropic.ModelInfo;
+        })();
+      },
+    },
+  };
+  return { lister, counter };
 }

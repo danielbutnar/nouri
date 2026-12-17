@@ -9,8 +9,10 @@ compatibility_flags = ["nodejs_compat"]
 enabled = false
 
 [vars]
-MODEL_PARSE = "claude-haiku-5-5"
-MODEL_REPLY = "claude-haiku-5-5"
+# Model families, not ids: the Worker calls the newest model of each family
+# (src/models.ts). One of "haiku", "sonnet", "opus".
+MODEL_PARSE = "haiku"
+MODEL_REPLY = "haiku"
 # Hard monthly cap for this Worker, in US dollars. The Console limit
 # (Anthropic) is set a little above it as the second guard.
 MONTHLY_CAP_USD = "8"

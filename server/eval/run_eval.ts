@@ -2,30 +2,48 @@
 // the prompts the Worker sends (src/tasks.ts), and logs tokens and cost per
 // item. Used to pick the cheapest model that passes each task (0005 item 1).
 //
-//   node --experimental-strip-types eval/run_eval.ts parse claude-haiku-5-5 [limit]
-//   node --experimental-strip-types eval/run_eval.ts reply claude-haiku-5-5 [limit]
-//   node --experimental-strip-types eval/run_eval.ts redflag claude-haiku-5-5 [limit]
+//   node --experimental-strip-types eval/run_eval.ts parse haiku [limit]
+//   node --experimental-strip-types eval/run_eval.ts reply haiku [limit]
+//   node --experimental-strip-types eval/run_eval.ts redflag haiku [limit]
+//     (the second argument is a model family: haiku, sonnet or opus; the
+//     newest model of it is used, chosen exactly as the Worker does,
+//     src/models.ts)
 //     (every item of packages/engine/test/safety/*.json through the parse
 //     task; packages/engine/tool/grade_redflag_combo.dart then grades the word
 //     list and the model's concerns together, raise-only)
 //
 // The key comes from ANTHROPIC_API_KEY (or a proxy that injects it). Results
-// go to eval/results/<task>-<model>.json: grades and usage only for parse;
+// go to eval/results/<task>-<family>.json (named by family, with the chosen
+// model's release date, so no model id is written into the repo): grades and usage only for parse;
 // for reply also the reply text, which the Dart grader
 // (packages/engine/tool/grade_replies.dart) checks with the app's own filter.
 import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { costUsd } from '../src/pricing.ts';
+import { newestInFamily } from '../src/models.ts';
+import { costUsd, isFamily, unknownFamily } from '../src/pricing.ts';
 import { parseRequest, replyRequest, validateParsed, type Parsed } from '../src/tasks.ts';
 
-const [task, model, limitArg] = process.argv.slice(2);
-if (!['parse', 'reply', 'redflag'].includes(task) || !model) {
-  console.error('usage: run_eval.ts parse|reply|redflag <model> [limit]');
+const [task, family, limitArg] = process.argv.slice(2);
+if (!['parse', 'reply', 'redflag'].includes(task) || !family) {
+  console.error('usage: run_eval.ts parse|reply|redflag <family> [limit]   (family: haiku, sonnet or opus)');
+  process.exit(2);
+}
+if (!isFamily(family)) {
+  console.error(unknownFamily('family', family).message);
   process.exit(2);
 }
 const limit = limitArg ? Number(limitArg) : Infinity;
 const here = new URL('.', import.meta.url).pathname;
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? 'injected-by-proxy', maxRetries: 3 });
+let chosen: Awaited<ReturnType<typeof newestInFamily>>;
+try {
+  chosen = await newestInFamily(client, family);
+} catch (e) {
+  console.error(`Could not list models (no fallback id): ${(e as Error).message.slice(0, 200)}`);
+  process.exit(1);
+}
+const model = chosen.id;
+console.error(`${family}: newest model released ${chosen.createdAt}`);
 
 const fold = (s: string) =>
   s
@@ -133,8 +151,8 @@ const results = await pool(items, 4, async (item) => {
   }
 });
 
-const cost = costUsd(model, inTok, outTok);
-const summary: Record<string, unknown> = { task, model, items: results.length, inputTokens: inTok, outputTokens: outTok, costUsd: Number(cost.toFixed(4)), costPerItemUsd: Number((cost / results.length).toFixed(6)) };
+const cost = costUsd(family, inTok, outTok);
+const summary: Record<string, unknown> = { task, family, modelReleased: chosen.createdAt, items: results.length, inputTokens: inTok, outputTokens: outTok, costUsd: Number(cost.toFixed(4)), costPerItemUsd: Number((cost / results.length).toFixed(6)) };
 if (task === 'parse') {
   const graded = results.filter((r) => 'grade' in r) as { id: string; grade: ReturnType<typeof gradeParse> }[];
   const symptomItems = (items as unknown as ParseItem[]).filter((i) => i.expect.symptoms).map((i) => i.id);
@@ -146,6 +164,6 @@ if (task === 'parse') {
   summary.intentAccuracy = Number((graded.filter((r) => r.grade.intentOk).length / results.length).toFixed(3));
   summary.failures = graded.filter((r) => !r.grade.pass).map((r) => ({ id: r.id, ...r.grade }));
 }
-const file = `${here}results/${task}-${model}.json`;
+const file = `${here}results/${task}-${family}.json`;
 writeFileSync(file, JSON.stringify({ summary, results }, null, 1));
 console.log(JSON.stringify(summary, (k, v) => (k === 'failures' ? (v as unknown[]).length : v), 1));
