@@ -234,15 +234,20 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
     ref.read(dayNotesProvider.notifier).review(nextWeek: next, easier: _easier.text);
     final toast = ref.read(toastProvider.notifier);
     switch (next) {
+      // Lighter never goes below one a day: contact gets lighter, never
+      // stops (research/behaviour/README "big picture" point 10: extended
+      // care, 05 [30], A for human-delivered, C for an app; gradual
+      // reduction, 05 [25]). The change stays
+      // until the person changes it, and the toast says so (audit
+      // pre-pass BC-5: it said "a lighter week" but never came back).
       case NextWeek.lighter:
         final reminders = ref.read(settingsProvider).reminders;
-        if (reminders > 0) ref.read(reminderRecordProvider.notifier).setPerDay(reminders - 1);
-        toast.show(
-          reminders > 0
-              ? 'A lighter week: one reminder fewer. Change it in Me.'
-              : 'A lighter week. Nothing more to do.',
-          bottom: ToastOffset.today,
-        );
+        if (reminders > 1) ref.read(reminderRecordProvider.notifier).setPerDay(reminders - 1);
+        toast.show(switch (reminders) {
+          > 1 => 'Lighter: one reminder fewer from now on. Change it in Me.',
+          1 => 'Already the lightest: one reminder a day. Change it in Me.',
+          _ => 'Lighter. Nothing more to do.',
+        }, bottom: ToastOffset.today);
       case NextWeek.stretch:
         context.push(Routes.habit());
       case NextWeek.same:
@@ -303,7 +308,7 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
             ],
           ),
           Text(switch (_next) {
-            NextWeek.lighter => 'Lighter: one reminder fewer.',
+            NextWeek.lighter => 'Lighter: one reminder fewer from now on, never below one a day.',
             NextWeek.stretch => 'Stretch: one small step more, in your plan.',
             _ => 'Same: nothing changes.',
           }, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
@@ -421,7 +426,8 @@ class WelcomeBackCard extends ConsumerWidget {
         children: [
           Text('Welcome back.', style: NouriText.title),
           Text(
-            'Want to keep it really light this week? Just dinners: at most one check-in, at dinner.',
+            'Want to keep it really light for now? Just dinners: at most one check-in, at dinner, until '
+            'you change it in Me.',
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
           Row(
@@ -438,7 +444,7 @@ class WelcomeBackCard extends ConsumerWidget {
                     notes.welcomed();
                     ref
                         .read(toastProvider.notifier)
-                        .show('A light week: just dinners. Change it in Me.', bottom: ToastOffset.today);
+                        .show('Kept light: just dinners, until you change it in Me.', bottom: ToastOffset.today);
                   },
                 ),
               ),
