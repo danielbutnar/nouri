@@ -102,7 +102,7 @@ const anxietyApproach = ConditionApproach(
           'Lucrurile urgente apar mereu imediat.',
     ),
   ],
-  // GAD-2 ≥ 3 → level 1 (existing); a crisis line only once phoned (0003
+  // GAD-2 ≥ 3 → level 1 (existing); a crisis line only once verified (0003
   // part 2.2); the hold guard keeps level 2–3 and person-raised symptoms out
   // of the "worth checking" list.
   safetyRules: [
@@ -158,8 +158,8 @@ const anxietyApproach = ConditionApproach(
     ApproachChange(
       id: 'anxiety.numbers-worry',
       dimension: DimensionKind.feedback,
-      summary: 'You said numbers do not help you, so feedback comes in words, not numbers.',
-      summaryRo: 'Ai spus că cifrele nu te ajută, așa că părerea lui Nouri vine în cuvinte, nu în cifre.',
+      summary: 'If numbers do not help you: feedback comes in words, not numbers.',
+      summaryRo: 'Dacă cifrele nu te ajută: părerea lui Nouri vine în cuvinte, nu în cifre.',
       effect: Dimensions(feedback: FeedbackDimension(form: FeedbackForm.words)),
       appliesWhen: _numbersWorry,
       evidence: [Evidence(file: _f, ref: '§3.3 Inside questions', grade: Grade.c, note: 'sets the hide-numbers mode')],
@@ -171,10 +171,10 @@ const anxietyApproach = ConditionApproach(
       // "Possible-causes path: engine data only"). The hold guard keeps
       // level 2–3 and anything the person raised out of the list.
       summary:
-          'You chose "only when I ask": things worth checking with a doctor that Nouri spots in your logs wait in a '
+          'If you choose "only when I ask": things worth checking with a doctor that Nouri spots in your logs wait in a '
           'list you open. Its count is always shown. Urgent things are always shown straight away.',
       summaryRo:
-          'Ai ales „doar când întreb”: lucrurile pe care Nouri le observă în notările tale și care merită verificate '
+          'Dacă alegi „doar când întreb”: lucrurile pe care Nouri le observă în notările tale și care merită verificate '
           'la medic așteaptă într-o listă pe care o deschizi tu. Numărul lor e mereu afișat. Lucrurile urgente apar '
           'mereu imediat.',
       effect: Dimensions(feedback: FeedbackDimension(possibleCausesOnRequest: true)),
@@ -288,9 +288,9 @@ const bipolarApproach = ConditionApproach(
       alsoSets: {DimensionKind.reminderStyle},
       // A routine aid, never "treatment" or "prevents …": no trial of meal
       // timing exists (wave2-evidence §2.1).
-      summary: 'You said fixed meal times would help: meals at the same times each day, as part of a steady day.',
+      summary: 'If fixed meal times would help: meals at the same times each day, as part of a steady day.',
       summaryRo:
-          'Ai spus că mesele la ore fixe te-ar ajuta: mese la aceleași ore în fiecare zi, ca parte dintr-o zi '
+          'Dacă mesele la ore fixe te-ar ajuta: mese la aceleași ore în fiecare zi, ca parte dintr-o zi '
           'echilibrată.',
       effect: Dimensions(
         planning: PlanningDimension(predictableWeek: true, anchorMeals: true),
@@ -627,6 +627,13 @@ const memoryApproach = ConditionApproach(
           file: _w2,
           ref: '§1.6',
           note: 'design choice: no reminder for a meal already logged is a Nouri inference',
+        ),
+        // §2.7 covers small effects, drop-out and clock-checking only
+        // (phase 6b verify round 2, EV2-3).
+        Evidence.designChoice(
+          file: _w2,
+          ref: '§2.7',
+          note: 'design choice: not re-sending a missed reminder is not in the source',
         ),
       ],
     ),

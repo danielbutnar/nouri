@@ -352,6 +352,9 @@ void main() {
         );
         expect(row, findsOneWidget, reason: change.id);
         expect(find.descendant(of: row, matching: anyText(ConditionsCopy.notWithAnswers.en)), findsOneWidget);
+        // The title does not tell the person they gave the opposite answer
+        // (phase 6b verify round 2, EV2-2).
+        expect(find.descendant(of: row, matching: anyText(RegExp(r'^You (said|chose)'))), findsNothing);
         expect(
           find.descendant(of: row, matching: anyText(ConditionsCopy.notBuilt.en)),
           findsNothing,

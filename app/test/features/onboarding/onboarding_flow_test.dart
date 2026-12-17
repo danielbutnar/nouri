@@ -699,55 +699,42 @@ void main() {
       expect(gates.deficitBlocks, isEmpty);
     });
 
-    testWidgets('a "rather not say" to the binge-eating questions is kept on letting go, and the sheet says so', (
-      tester,
-    ) async {
-      final c = await openAnswers(
+    // Phase 6b verify round 2 (R2-1, R2-2): the gates do not yet turn a
+    // positive or declined binge-eating value into the numbers lock, the GP
+    // note or the reminder cap, so it neither skips the question nor
+    // survives a let go on its own, and the sheet says only what the gates do.
+    for (final binge in [BingeScreen.declined, BingeScreen.positive]) {
+      testWidgets('a ${binge.name} binge-eating value alone still asks, and letting go keeps numbers off', (
         tester,
-        profile: reportedBingeEating().copyWith(
-          eatingScreen: EatingScreen(
-            takenOn: DateTime.utc(2026, 12, 1),
-            positive: false,
-            history: EatingDisorderHistory.no,
-            restrictsForOtherReasons: false,
-            binge: BingeScreen.declined,
+      ) async {
+        final c = await openAnswers(
+          tester,
+          profile: reportedBingeEating().copyWith(
+            eatingScreen: EatingScreen(
+              takenOn: DateTime.utc(2026, 12, 1),
+              positive: false,
+              history: EatingDisorderHistory.no,
+              restrictsForOtherReasons: false,
+              binge: binge,
+            ),
           ),
-        ),
-      );
-      await tapText(tester, 'Conditions');
-      await tapText(tester, 'Binge eating');
-      await tapText(tester, 'Save');
-      expect(find.text('Keep the eating protections?'), findsOneWidget);
-      expect(find.textContaining('Your "Rather not say" answer still keeps numbers off'), findsOneWidget);
-      expect(find.textContaining('Your earlier eating answers are cleared too'), findsNothing);
-      await tapText(tester, 'Let them go');
-      final profile = c.read(profileProvider);
-      expect(profile.conditions, isEmpty);
-      expect(profile.eatingScreen?.binge, BingeScreen.declined);
-    });
-
-    testWidgets('a positive binge-eating screen already keeps the protections: nothing is asked', (tester) async {
-      final c = await openAnswers(
-        tester,
-        profile: reportedBingeEating().copyWith(
-          eatingScreen: EatingScreen(
-            takenOn: DateTime.utc(2026, 12, 1),
-            positive: false,
-            history: EatingDisorderHistory.no,
-            restrictsForOtherReasons: false,
-            binge: BingeScreen.positive,
-          ),
-        ),
-      );
-      await tapText(tester, 'Conditions');
-      await tapText(tester, 'Binge eating');
-      await tapText(tester, 'Save');
-      expect(find.text('Keep the eating protections?'), findsNothing);
-      expect(find.text('Your eating answers keep the eating protections on.'), findsOneWidget);
-      final profile = c.read(profileProvider);
-      expect(profile.conditions, isEmpty);
-      expect(profile.eatingScreen?.binge, BingeScreen.positive);
-    });
+        );
+        await tapText(tester, 'Conditions');
+        await tapText(tester, 'Binge eating');
+        await tapText(tester, 'Save');
+        expect(find.text('Keep the eating protections?'), findsOneWidget);
+        expect(find.textContaining('Your "Rather not say" answer still keeps numbers off'), findsNothing);
+        expect(find.textContaining('Your earlier eating answers are cleared too'), findsOneWidget);
+        await tapText(tester, 'Let them go');
+        expect(find.text('Your eating answers keep the eating protections on.'), findsNothing);
+        final profile = c.read(profileProvider);
+        expect(profile.conditions, isEmpty);
+        expect(profile.eatingScreen, isNull);
+        final gates = c.read(gatesProvider);
+        expect(gates.numbersAllowed, isFalse);
+        expect(gates.weightLossAllowed, isFalse);
+      });
+    }
 
     testWidgets('a positive screen already keeps the protections: nothing is asked, and the toast says why', (
       tester,

@@ -166,8 +166,10 @@ String reminderCapReason(Set<NumbersLock> locks) =>
 String reminderCapNote(Set<NumbersLock> locks) =>
     'Nouri keeps it to one a day ${reminderCapReason(locks)}, or none if you prefer.';
 
-/// Why a weight-loss goal is not offered.
-String weightLossBlockReason(Set<DeficitBlock> blocks) {
+/// Why a weight-loss goal is not offered. [binge] is the stored answer to
+/// the binge-eating questions: a "Rather not say" was already asked, so it
+/// is not told to answer them (phase 6b verify round 2, EV2-1).
+String weightLossBlockReason(Set<DeficitBlock> blocks, {BingeScreen binge = BingeScreen.notAvailable}) {
   if (blocks.contains(DeficitBlock.eatingAnswers)) return 'because of what you told Nouri about eating';
   if (blocks.contains(DeficitBlock.age)) return 'under 18';
   if (blocks.contains(DeficitBlock.pregnancy)) return 'during pregnancy';
@@ -186,6 +188,8 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   // lift this block, so "until the eating questions are answered" would be
   // untrue (review of BC-1).
   if (blocks.contains(DeficitBlock.bingeScreenMissing)) {
+    // Names no result (0003 part 4.1), as for the other eating answers.
+    if (binge == BingeScreen.declined) return 'because of what you told Nouri about eating';
     return 'until the last questions about eating are answered (you can answer them in Me, Your answers)';
   }
   if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';

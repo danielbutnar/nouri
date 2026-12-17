@@ -151,11 +151,15 @@ class EatingScreen {
 
   /// These answers alone switch on every protection a reported binge-eating
   /// disorder does (gates.dart): numbers off, no deficit, one reminder a day
-  /// and the GP note, as does a positive binge-eating screen
-  /// (binge-screen.md, engine contract). "Rather not say", to the history
-  /// question or the binge-eating questions, keeps all but the GP note.
-  bool get keepsAllEatingProtections =>
-      positive || history == EatingDisorderHistory.yes || binge == BingeScreen.positive;
+  /// and the GP note. "Rather not say" keeps all but the GP note.
+  ///
+  /// The binge-eating value is not counted, in either direction, until
+  /// `SafetyGates.of` turns it into those protections (binge-screen.md
+  /// engine contract; gates.dart reads it for deficits only, so far, and
+  /// that wiring belongs to phase 8s). Counting it here first would drop the
+  /// numbers lock, the GP note and the reminder cap without asking (phase 6b
+  /// verify round 2, R2-1).
+  bool get keepsAllEatingProtections => positive || history == EatingDisorderHistory.yes;
 
   /// The screen taken again on [on]. Protections never relax through a
   /// retake: a positive screen stays positive and an eating-disorder answer
@@ -378,14 +382,13 @@ class Profile {
           binge: screen?.binge ?? BingeScreen.notAvailable,
         ),
       ),
-      // "Rather not say" or a positive screen still protects: kept. So does
-      // a positive or declined binge-eating screen (binge-screen.md §1.6).
-      BingeEatingRemoval.letGo
-          when screen != null &&
-              (screen.positive ||
-                  screen.history != EatingDisorderHistory.no ||
-                  screen.binge == BingeScreen.positive ||
-                  screen.binge == BingeScreen.declined) =>
+      // "Rather not say" or a positive screen still protects: kept. A
+      // positive or declined binge-eating screen is not enough on its own
+      // yet: gates.dart does not turn it into a numbers lock, so keeping it
+      // would lift the "not screened" lock. Cleared like the other answers
+      // until the gates read it (phase 6b verify round 2, R2-1/R2-2;
+      // binge-screen.md §1.6 waits on that wiring).
+      BingeEatingRemoval.letGo when screen != null && (screen.positive || screen.history != EatingDisorderHistory.no) =>
         this,
       BingeEatingRemoval.letGo => _rebuild(eatingScreen: null),
     };

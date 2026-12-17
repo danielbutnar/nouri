@@ -214,7 +214,7 @@ Never, for anyone (not a change, a content rule tested by a copy scan): sleep-re
 
 | Id | Dim | Effect | Default | Switch | Evidence |
 |---|---|---|---|---|---|
-| `memory.fixed-reminders` | D3 | `fixedTimes`, `oneTapDone`, `skipIfLogged`, `noRepeats` | on | yes | [Q26]–[Q28] (B/C); `skipIfLogged` design C (`wave2-evidence.md` §1.6) |
+| `memory.fixed-reminders` | D3 | `fixedTimes`, `oneTapDone`, `skipIfLogged`, `noRepeats` | on | yes | [Q26]–[Q28] (B/C); `skipIfLogged` design C (`wave2-evidence.md` §1.6); `noRepeats` design choice (C), not in the source |
 | `memory.up-to-three` | D4 | `offerUpTo: 3`; applies only when `wantsUpToThree == true` (never raises engagement by default, 0003 2.3) | on (applies only on yes) | yes | [Q26] (B, small effect) |
 | `memory.simple-plans` | D2 | `anchorMeals`, `standingShoppingList`, `predictableWeek`, `maxChoices: 3` | on | yes | other-and-model B5 (C) |
 | `memory.one-line` | D5 + D8 | `oneLineOneIcon`; `short`, `oneIdeaPerMessage`, `literal` | on | yes | other-and-model B5 (C) |

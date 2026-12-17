@@ -108,9 +108,9 @@ In a separate new file `packages/engine/lib/src/profile/binge_questions.dart` (a
 - `BingeScreen bingeRetake(BingeScreen old, BingeScreen next)`: keeps the more protective by rank `negative < declined < positive`; `notAvailable` old takes `next`; `notAvailable` next keeps `old` (a "Not now" on retake never erases an answer). **Not** by enum index: the contract order is not a protection order.
 
 Elsewhere in the engine:
-- `EatingScreen.binge` is `BingeScreen` (non-null), default `notAvailable`; `toJson` writes the name; `fromJson` maps a missing or unknown name to `notAvailable` (every profile saved before this ships). `retake` uses `bingeRetake`. `keepsAllEatingProtections` is also true for `positive`.
+- `EatingScreen.binge` is `BingeScreen` (non-null), default `notAvailable`; `toJson` writes the name; `fromJson` maps a missing or unknown name to `notAvailable` (every profile saved before this ships). `retake` uses `bingeRetake`. `keepsAllEatingProtections` is also true for `positive`. **Depends on the `SafetyGates.of` line below (phase 8s, gates.dart); until that lands, it is not built** (phase 6b verify round 2, R2-1: counting it first dropped the numbers lock, the GP note and the reminder cap without asking).
 - `SafetyGates.of`: `eatingAnswers` also when binge is `positive` or `declined`; `suggestGp` also when `positive`; `NumbersLock.notScreened` and `DeficitBlock.notScreened` when the screen is null or binge is `notAvailable`.
-- `Profile.resolvingBingeEatingRemoval`: `letGo` keeps the screen when binge is `positive` or `declined`.
+- `Profile.resolvingBingeEatingRemoval`: `letGo` keeps the screen when binge is `positive` or `declined`. **Depends on the `SafetyGates.of` line above; until it lands, `letGo` clears a screen whose only protective value is the binge value, so `notScreened` keeps numbers and deficits off** (phase 6b verify round 2, R2-1/R2-2: keeping it lifted the `notScreened` lock while gates.dart did not lock on it).
 - Phase 8: `cutDownShippable(bingeScreenExists: ...)` becomes true once the questions ship in both languages; per-person eligibility for counted sweets, sweet-drink and fast-food goals requires `bingeScreenCleared(profile.screen?.binge ?? BingeScreen.notAvailable)`; `declined` routes to swap-first and `positive` to the binge pathway, with the `notScreened` locks above also applying.
 - Tests: every §1.4 row (rather-not-say rows → `declined`), the `ArgumentError` case, T1 (`scoffSick` with Q1 "no" → `positive`), `bingeScreenCleared` true only for `negative`, every `bingeRetake` pair, old JSON → `notAvailable`, round trip, `notAvailable` → `notScreened` and no "Lose body fat" even with a negative SCOFF, `positive` → locks + GP note + `maxReminders == 1`, `declined` → the same without the GP note, `letGo` keeps `positive` and `declined`.
 
@@ -194,7 +194,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 - **During setup** a changed answer replaces the last (a mis-tap corrected), as for the SCOFF.
 - **After setup, a retake never relaxes a protection:** the stored result keeps its most protective value (positive > rather not say > negative; by explicit rank in `bingeRetake`, per the reconciled decision), as `EatingScreen.retake` does for the SCOFF and the history answer. Only a clinician-set value may lift the deficit block (0003 part 7).
 - **Re-screen** together with the SCOFF: every 3 months while numbers are on; at every 0003 4.4 check-in (the SCOFF re-screen there includes these three questions); and, once a "lost control" log tag exists, after 2 such tags in 14 days (gaps S1). A re-screen can only add protections.
-- **Consent withdrawal and unticking binge eating** (0003 part 6, 2026-12-17): unchanged. A positive or rather-not-say binge result is an eating answer that still protects, so `letGo` keeps it, as it keeps a positive SCOFF.
+- **Consent withdrawal and unticking binge eating** (0003 part 6, 2026-12-17): unchanged. A positive or rather-not-say binge result is an eating answer that still protects, so `letGo` keeps it, as it keeps a positive SCOFF. Only once `SafetyGates.of` reads it (engine contract above); until then it is cleared on let go and the question is always asked (phase 6b verify round 2).
 
 ### 1.7 Romanian wording
 - **Status: none yet.** No binge-eating screen has a Romanian validation or translation (Part A "Romanian", Part B §B1); Nouri's own questions have none either, by definition.
@@ -233,14 +233,14 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
    - `BingeScreen bingeScreenResult({required BingeAnswer lostControl, BingeAnswer? upset, BingeFrequency? howOften})` implementing §1.4 exactly (amended: plus `required bool scoffSick`, T1). Throws `ArgumentError` if `lostControl == yes` and `upset` or `howOften` is null.
 2. **`EatingScreen`** (`profile.dart`): ~~add `final BingeScreen? binge;` (null = not answered, including every profile saved before this ships).~~ Superseded: `final BingeScreen binge` defaulting to `notAvailable`; missing or unknown JSON → `notAvailable`.
    - `retake(...)` takes `required BingeScreen binge` and keeps the more protective of old and new (`index` max; a null old value takes the new one).
-   - `keepsAllEatingProtections` also true for `binge == BingeScreen.positive`.
+   - `keepsAllEatingProtections` also true for `binge == BingeScreen.positive` (only after the `SafetyGates.of` wiring; see the engine contract).
    - `==`, `hashCode`, `toJson` (enum name only) and `fromJson` (missing or unknown name → null).
 3. **`SafetyGates.of`** (`gates.dart`):
    - `eatingAnswers` also true when `screen.binge` is `positive` or ~~`ratherNotSay`~~ `declined`.
    - `suggestGp` also true when `screen.binge == positive`.
    - `NumbersLock.notScreened` and `DeficitBlock.notScreened` when `screen == null || ~~screen.binge == null~~` (superseded: `screen.binge == BingeScreen.notAvailable`).
    - `maxReminders` and `allowedGoals` need no change (they read the locks).
-4. **`Profile.resolvingBingeEatingRemoval`**: `keepAsEatingAnswer` with no earlier screen leaves `binge: null`; `letGo` also keeps the screen when `binge` is `positive` or `ratherNotSay`.
+4. **`Profile.resolvingBingeEatingRemoval`**: `keepAsEatingAnswer` with no earlier screen leaves `binge: null`; `letGo` also keeps the screen when `binge` is `positive` or `ratherNotSay` (only after the `SafetyGates.of` wiring; see the engine contract).
 5. **`approaches.dart`**: `ApproachRuleIds.bingeEatingScreen` doc comment becomes "the binge-eating questions (research/behaviour/conditions/binge-screen.md)"; mark the rule built once the step ships.
 6. **Tests** (`packages/engine/test`):
    - every row of the §1.4 table, and the `ArgumentError` case;

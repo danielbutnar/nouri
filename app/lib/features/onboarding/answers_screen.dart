@@ -163,7 +163,7 @@ String _summary(SetupStep step, Profile p, SafetyGates gates) => switch (step) {
     else
       joinAnd([for (final g in gates.allowedGoals(p.goals)) goalLabels[g]!]),
     if (p.goals.contains(Goal.loseWeight) && !gates.weightLossAllowed)
-      'weight-loss goal off ${weightLossBlockReason(gates.deficitBlocks)}',
+      'weight-loss goal off ${weightLossBlockReason(gates.deficitBlocks, binge: p.eatingScreen?.binge ?? BingeScreen.notAvailable)}',
   ].join(' · '),
   SetupStep.activity => p.activity == null ? _notGiven : activityLabels[p.activity]!,
   _ => '',

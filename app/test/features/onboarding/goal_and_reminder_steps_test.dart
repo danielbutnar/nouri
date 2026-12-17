@@ -130,6 +130,21 @@ void main() {
       }
     });
 
+    // Phase 6b verify round 2 (EV2-1): a "Rather not say" was already asked,
+    // so it is not told to answer the questions; no result is named.
+    testWidgets('declined: the reason names no result and does not ask again', (tester) async {
+      await openAt(
+        tester,
+        Routes.setup(SetupStep.goals, editing: true),
+        overrides: [bingeScreenProvider.overrideWithValue(BingeScreen.declined)],
+      );
+      expect(
+        find.textContaining('Weight-loss goals are off because of what you told Nouri about eating'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('last questions about eating'), findsNothing);
+    });
+
     testWidgets('a stored weight-loss goal is withheld: not selected, not named back, kept in storage on save', (
       tester,
     ) async {

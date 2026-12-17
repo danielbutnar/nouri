@@ -80,7 +80,7 @@ class _GoalsStepState extends ConsumerState<GoalsStep> {
         if (!gates.weightLossAllowed) ...[
           const SizedBox(height: NouriSpace.x12),
           Text(
-            'Weight-loss goals are off ${weightLossBlockReason(gates.deficitBlocks)}. Nouri helps with everything else.',
+            'Weight-loss goals are off ${weightLossBlockReason(gates.deficitBlocks, binge: ref.watch(bingeScreenProvider))}. Nouri helps with everything else.',
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
         ],
@@ -290,7 +290,7 @@ class DoneStep extends ConsumerWidget {
       else
         numbersLockReason(gates.numbersLocks),
       if (profile.goals.contains(Goal.loseWeight) && !gates.weightLossAllowed)
-        'Weight-loss goals are off ${weightLossBlockReason(gates.deficitBlocks)}.',
+        'Weight-loss goals are off ${weightLossBlockReason(gates.deficitBlocks, binge: ref.watch(bingeScreenProvider))}.',
       // Reported binge eating sets the eating protections at once
       // (gates.dart; 0003 parts 4.1–4.3), so this line says so rather than
       // "nothing changes", matching the conditions step: every change visible

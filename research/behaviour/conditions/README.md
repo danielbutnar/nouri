@@ -149,7 +149,7 @@ Each approach lists: why it is specific to the condition, the questions Nouri as
 
 ### 3.6 Binge-eating disorder, and "food addiction" as the person's own words (gaps S1; `addiction.md` §1.8)
 - **Why specific:** CBT and CBT-based self-help cut binge episodes (A, low-quality trials) [G3]; they start by building regular eating (C) [G8]; restriction and banning foods raise craving (03).
-- **What 0003 already fixes:** a reported eating disorder forces numbers off and blocks deficits (0003 part 4.1–4.3). The approach works inside that. Behavioural weight loss is not harmful in BED trials [G5], [G7], so a clinician-set target can lift the deficit block (0003 part 7, 1b).
+- **What 0003 already fixes:** a reported eating disorder forces numbers off and blocks deficits (0003 part 4.1–4.3). The binge-eating screen for weight goals is Nouri's own three questions (research/behaviour/conditions/binge-screen.md, reconciled decision; T1: a SCOFF item 1 "yes" stores it as positive); only a negative answer lets a weight-loss goal be offered. The approach works inside that. Behavioural weight loss is not harmful in BED trials [G5], [G7], so a clinician-set target can lift the deficit block (0003 part 7, 1b).
 - **Inside question:** "Is a doctor or therapist helping you with this?" (if yes, Nouri follows their plan and says "set by your clinician").
 - **Goals:** regular eating first (three meals and planned snacks); fewer loss-of-control episodes. Never a food ban.
 - **Planning load:** regular anchors; no forbidden lists, no "detox".

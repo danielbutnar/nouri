@@ -299,6 +299,31 @@ void main() {
       expect(change.evidence.where((e) => e.note.startsWith('design choice') && e.grade == Grade.c), isNotEmpty);
     });
 
+    // Every change is listed whatever the answers, with its status under it
+    // (0015 criterion 3), so a change that depends on an answer must not say
+    // the person gave it (phase 6b verify round 2, EV2-2).
+    test('a change that depends on an answer does not claim the person gave it', () {
+      final asserts = RegExp(r'^(You said|You chose|You told|Ai spus|Ai ales)');
+      for (final c in changes.where((c) => c.appliesWhen != null)) {
+        expect(c.summary, isNot(matches(asserts)), reason: c.id);
+        expect(c.summaryRo, isNot(matches(asserts)), reason: c.id);
+      }
+    });
+
+    // No cited source covers not re-sending a missed reminder (phase 6b
+    // verify round 2, EV2-3): each change that sets it says so plainly.
+    test('"a missed one is not sent again" is marked as a design choice wherever it is claimed', () {
+      for (final id in ['anxiety.calm-reminders', 'memory.fixed-reminders']) {
+        final change = changes.singleWhere((c) => c.id == id);
+        expect(change.effect.reminderStyle.noRepeats, isTrue, reason: id);
+        expect(
+          change.evidence.where((e) => e.note.startsWith('design choice') && e.note.contains('missed')),
+          isNotEmpty,
+          reason: id,
+        );
+      }
+    });
+
     test('wave 2 cites the files this phase added (spec ground rule 12)', () {
       final files = {
         for (final a in wave2Approaches) ...a.evidence.map((e) => e.file),

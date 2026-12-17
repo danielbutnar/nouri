@@ -311,32 +311,45 @@ void main() {
       expect(positive.eatingScreen!.positive, isTrue);
     });
 
-    // binge-screen.md engine contract and §1.6: a positive or declined
-    // binge-eating screen is an eating answer that still protects.
-    test('a positive binge-eating screen keeps every protection, so nothing is asked', () {
-      expect(screen(binge: BingeScreen.positive).keepsAllEatingProtections, isTrue);
-      expect(screen(binge: BingeScreen.declined).keepsAllEatingProtections, isFalse);
-      expect(screen(binge: BingeScreen.negative).keepsAllEatingProtections, isFalse);
-      final kept = bed(eating: screen(binge: BingeScreen.positive)).copyWith(completedOn: today);
-      expect(kept.copyWith(consent: const Consent()).asksAboutEatingProtections(kept), isFalse);
-      expect(kept.copyWith(conditions: const {}).asksAboutEatingProtections(kept), isFalse);
-      final declined = bed(eating: screen(binge: BingeScreen.declined)).copyWith(completedOn: today);
-      expect(declined.copyWith(consent: const Consent()).asksAboutEatingProtections(declined), isTrue);
-    });
+    // Phase 6b verify round 2 (R2-1, R2-2): gates.dart does not yet turn a
+    // positive or declined binge-eating screen into the numbers lock, the GP
+    // note or the reminder cap (it reads it for deficits only). Until it
+    // does, the binge value neither skips the question nor survives a let go
+    // on its own, so the protections the sheet promises hold under the gates
+    // as the app calls them.
+    SafetyGates gatesAsTheAppCalls(Profile p) =>
+        SafetyGates.of(p, today, bingeScreen: p.eatingScreen?.binge ?? BingeScreen.notAvailable);
 
-    test('let go keeps a positive or declined binge-eating screen, on withdrawal and on untick', () {
+    test('a positive or declined binge-eating screen alone still asks first', () {
+      for (final binge in BingeScreen.values) {
+        expect(screen(binge: binge).keepsAllEatingProtections, isFalse);
+      }
       for (final binge in [BingeScreen.positive, BingeScreen.declined]) {
         final p = bed(eating: screen(binge: binge)).copyWith(completedOn: today);
-        final withdrawn = withdraw(p, BingeEatingRemoval.letGo);
-        expect(withdrawn.conditions, isEmpty);
-        expect(withdrawn.eatingScreen?.binge, binge);
-        final unticked = p.copyWith(conditions: const {}).resolvingBingeEatingRemoval(BingeEatingRemoval.letGo, today);
-        expect(unticked.conditions, isEmpty);
-        expect(unticked.eatingScreen?.binge, binge);
+        expect(p.copyWith(consent: const Consent()).asksAboutEatingProtections(p), isTrue);
+        expect(p.copyWith(conditions: const {}).asksAboutEatingProtections(p), isTrue);
+        // Kept as an eating answer: every protection holds under the gates.
+        final kept = gatesAsTheAppCalls(withdraw(p, BingeEatingRemoval.keepAsEatingAnswer));
+        expect(kept.numbersLocks, contains(NumbersLock.eatingAnswers));
+        expect(kept.deficitBlocks, contains(DeficitBlock.eatingAnswers));
+        expect(kept.suggestGp, isTrue);
+        expect(kept.maxReminders, 1);
       }
-      // A negative or unanswered binge screen does not protect: cleared as before.
-      for (final binge in [BingeScreen.negative, BingeScreen.notAvailable]) {
-        expect(withdraw(bed(eating: screen(binge: binge)), BingeEatingRemoval.letGo).eatingScreen, isNull);
+    });
+
+    test('let go with only a binge-eating value left: cleared, so numbers and deficits stay off', () {
+      for (final binge in BingeScreen.values) {
+        final p = bed(eating: screen(binge: binge)).copyWith(completedOn: today);
+        final withdrawn = withdraw(p, BingeEatingRemoval.letGo);
+        final unticked = p.copyWith(conditions: const {}).resolvingBingeEatingRemoval(BingeEatingRemoval.letGo, today);
+        for (final after in [withdrawn, unticked]) {
+          expect(after.conditions, isEmpty);
+          expect(after.eatingScreen, isNull);
+          final gates = gatesAsTheAppCalls(after);
+          expect(gates.numbersAllowed, isFalse);
+          expect(gates.numbersLocks, contains(NumbersLock.notScreened));
+          expect(gates.weightLossAllowed, isFalse);
+        }
       }
     });
 
