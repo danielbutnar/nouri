@@ -8,6 +8,49 @@
 // medicinesOther lists (read only), so a medicine those lists know is never
 // proposed as food either. The stimulant names are a copy (the matcher's own
 // list is private): a change there must be made here too.
+//
+// Herbal remedies (round-3c review, finding 3; review 2, findings 3, 4 and
+// 6). One rule, from the evidence:
+// 1. A herb taken only for its effect on the body, or with a strong
+//    interaction at the amounts people take it, is a medicine in every form,
+//    its tea included: St John's wort (sunătoare, pojarniță, hypericum)
+//    speeds up the breakdown of medicines and lowers the effect of the
+//    contraceptive pill, ciclosporin and warfarin, and with SSRIs risks
+//    serotonin syndrome (Henderson et al. 2002, Br J Clin Pharmacol
+//    54(4):349-56, PMID 12392581, checked; NHS Specialist Pharmacy Service
+//    and the MHRA Drug Safety Update say the same, not opened from this
+//    session); valerian is sedating, ginkgo adds to blood thinners, kava and
+//    black cohosh (liver), yohimbe (heart) and the stimulant laxatives
+//    senna, cascara and frangula (crușin) are taken only for their effect
+//    (NCCIH herb fact sheets and SPS; not opened from this session).
+//    Herbs that are also everyday food or tea (chamomile, ginger, green
+//    tea) are not in this rule: research/areas/06-medications-supplements.md
+//    A4 lists them among those that can add to warfarin, as case reports
+//    (evidence C) and green tea "in large amounts", so as a drink they are
+//    a drink (rule 3); what to tell someone on warfarin about them belongs
+//    to that advice, not to this list.
+// 2. A herb taken for a symptom is a medicine in a medicine's form (syrup,
+//    drops, tincture, pills, lozenges, gummies), and so is such a form named
+//    by the symptom ("sirop pentru tuse", "sirop de soc pentru răceală",
+//    "bomboane de tuse" like "cough drops"): ribwort plantain (pătlagină) is
+//    an EU "traditional herbal medicinal product used for the relief of
+//    cough" (EMA HMPC monograph Plantaginis lanceolatae folium, Revision 1,
+//    EMA/HMPC/887979/2022, first published 14/08/2024; its wording not
+//    re-read from this session), and so are ivy (iederă, Prospan), thyme
+//    (cimbru) and pelargonium syrups. Gummies named by what they are for
+//    ("sleep gummies", "jeleuri pentru somn", "weight loss gummies") are the
+//    same; "jeleuri la somn" (at bedtime) is sweets.
+// 3. A tea is a drink whatever it is drunk for ("ceai pentru tuse",
+//    "chamomile tea for sleep"), as is a plain herbal tea with a traditional
+//    use: linden (tei) has an EMA monograph for cough and cold and for mental
+//    stress (EMA HMPC community herbal monograph Tiliae flos, 2012; its
+//    interaction and undesirable-effect sections not read from this
+//    session). The peppermint and chamomile safety lines were not checked
+//    against a primary source here (NCCIH's "Peppermint oil" page is about
+//    the oil, and the chamomile line came through HealthDay), so this rule
+//    rests on tea being a drink people log, not on those pages. Plantain or
+//    thyme tea, fruit tea and syrups for drinks (soc, zmeură) are drinks too.
+// The red-flag rules read the person's words whatever this says (0003).
 import '../food/taxonomy.dart' show FoodTaxonomy, foldForSearch;
 import '../safety/medicines.dart' show medicinesHighRisk, medicinesOther;
 
@@ -91,15 +134,70 @@ bool isNotFoodShape(String name) {
 /// supplement's. Gummies said apart from the supplement ("un sandviș și 2
 /// jeleuri, și am luat vitamina D") or oil on a salad stay food (round-3
 /// review, item 2).
+///
+/// Each time the word is said counts on its own (round-3c finding 2): in
+/// "jeleuri cu vitamina D și jeleuri haribo" the second gummies are sweets,
+/// so "jeleuri" is not moved.
 bool isNotFoodShapeIn(String name, String text) {
   if (!isNotFoodShape(name)) return false;
-  final found = supplementsAndMedicinesIn(text).toSet();
   final shapes = [
     for (final segment in _segments(name))
       for (final t in segment)
         if (t.kind == _Class.strongShape || t.kind == _Class.weakShape) t.text,
   ];
-  return shapes.isNotEmpty && shapes.every(found.contains);
+  return shapes.isNotEmpty && shapes.every((s) => isOnlyNotFoodIn(s, text));
+}
+
+/// Whether [said] is in the person's [text] and every time it is said it is
+/// part of a supplement or a medicine ("jeleuri" in "jeleuri cu vitamina
+/// D"), not once a food beside it ("jeleuri cu vitamina D și jeleuri
+/// haribo"; round-3c finding 2). Each listed thing is read on its own.
+bool isOnlyNotFoodIn(String said, String text) {
+  final folded = foldForSearch(said);
+  if (folded.isEmpty) return false;
+  var seen = false;
+  for (final segment in _segments(text)) {
+    final words = ' ${segment.map((t) => t.text).join(' ')} ';
+    if (!words.contains(' $folded ')) continue;
+    seen = true;
+    if (!_read(segment).found.any((n) => ' $n '.contains(' $folded '))) return false;
+  }
+  return seen;
+}
+
+/// How many times [said] is said in the person's [text] as part of a
+/// supplement or a medicine: the helper's items with that name that are the
+/// supplement's, the rest being food (round-3c review 2, finding 5: two
+/// "jeleuri" for "jeleuri cu vitamina D și jeleuri haribo" are one each).
+int notFoodTimesIn(String said, String text) {
+  final folded = foldForSearch(said);
+  // Said on its own, not inside another name ("ulei" in "ulei de pește").
+  return [for (final segment in _segments(text)) ..._read(segment).found].where((n) => n == folded).length;
+}
+
+/// Whether the words from [start] to [end] (exclusive) of [words], the
+/// person's folded words with clause marks as words ("|", ".", "?"), are
+/// part of a supplement or a medicine in the thing they are said in: the
+/// phone's reader asks this for each food it finds, so one gummy word
+/// inside a supplement does not take every gummy in the message with it
+/// (round-3c finding 2).
+bool isNotFoodWordsAt(List<String> words, int start, int end) {
+  if (start < 0 || end > words.length || start >= end) return false;
+  bool cut(String w) => _separators.contains(w) || foldForSearch(w).isEmpty || const {'|', '.', '?', ':'}.contains(w);
+  var a = start;
+  while (a > 0 && !cut(words[a - 1])) {
+    a--;
+  }
+  var b = end;
+  while (b < words.length && !cut(words[b])) {
+    b++;
+  }
+  // Every word of the food said, less "de" or "cu", is the supplement's or
+  // the medicine's own ("sirop de soc" in "sirop de soc pentru răceală").
+  final said = foldForSearch(words.sublist(start, end).join(' ')).split(' ').where((w) => w.isNotEmpty);
+  final own = {for (final n in supplementsAndMedicinesIn(words.sublist(a, b).join(' '))) ...n.split(' ')};
+  final content = said.where((w) => !_linkers.contains(w)).toList();
+  return content.isNotEmpty && content.every(own.contains);
 }
 
 const _countWords = {
@@ -143,7 +241,7 @@ List<List<_Token>> _segments(String text) {
         continue;
       }
       (String, _Class)? phrase;
-      for (final n in const [3, 2]) {
+      for (final n in const [4, 3, 2]) {
         if (i + n > words.length) continue;
         final p = words.sublist(i, i + n).join(' ');
         if (_phrases[p] case final kind?) {
@@ -169,32 +267,69 @@ List<List<_Token>> _segments(String text) {
 /// cider vinegar gummies", "elderberry gummies", "turmeric capsules"; round-3
 /// review, item 2) is a nutrient next to such a word, and food or nothing
 /// otherwise ("salată cu oțet de mere").
+///
+/// What a medicine's form is for ("sleep gummies", "jeleuri pentru somn",
+/// "sirop pentru tuse") counts only when said right by it or joined by
+/// "pentru", "for" or "de": "jeleuri la somn" is sweets at bedtime (round-3c
+/// review 2, finding 1). A symptom said with "pentru" or "for" names a
+/// medicine's form anywhere before it, with the herb between them ("sirop de
+/// soc pentru răceală"), and makes cough sweets one ("bomboane de tuse",
+/// like "cough drops"); a tea stays a drink (rule 3 above).
 List<_Token> _resolveShapeNutrients(List<_Token> segment) {
   if (!segment.any((t) => t.kind == _Class.shapeNutrient)) return segment;
-  _Token? neighbour(int i, int step) {
-    for (var j = i + step; j >= 0 && j < segment.length; j += step) {
-      if (segment[j].kind != _Class.linker) return segment[j];
+  bool form(_Token t, {required bool symptom}) =>
+      t.kind == _Class.strongShape ||
+      _supplementShapeWords.contains(t.text) ||
+      t.text.startsWith('jeleu') ||
+      t.text.startsWith('drajeu') ||
+      t.text.startsWith('dragee') ||
+      (symptom && _symptomSweets.contains(t.text));
+
+  // The index of the medicine's form the word at [i] goes with, or -1.
+  int partner(int i) {
+    final word = segment[i].text;
+    final purpose = _purposeWords.contains(word);
+    final symptom = _symptomWords.contains(word);
+    for (final step in const [-1, 1]) {
+      for (var j = i + step; j >= 0 && j < segment.length; j += step) {
+        final t = segment[j];
+        if (t.kind == _Class.linker) {
+          if (purpose && !_purposeLinkers.contains(t.text)) break;
+          continue;
+        }
+        if (form(t, symptom: symptom)) return j;
+        break;
+      }
     }
-    return null;
+    if (symptom && i > 0 && const {'pentru', 'for'}.contains(segment[i - 1].text)) {
+      for (var j = i - 2; j >= 0; j--) {
+        if (form(segment[j], symptom: true)) return j;
+      }
+    }
+    return -1;
   }
 
-  bool supplementShape(_Token? t) =>
-      t != null &&
-      (t.kind == _Class.strongShape ||
-          _supplementShapeWords.contains(t.text) ||
-          t.text.startsWith('jeleu') ||
-          t.text.startsWith('drajeu') ||
-          t.text.startsWith('dragee'));
-
-  return [
-    for (final (i, t) in segment.indexed)
-      if (t.kind != _Class.shapeNutrient)
-        t
-      else if (supplementShape(neighbour(i, -1)) || supplementShape(neighbour(i, 1)))
-        _Token(t.text, _Class.nutrient)
-      else
-        _Token(t.text, t.text.contains(' ') || _isFoodWord(t.text) ? _Class.food : _Class.other),
-  ];
+  final out = [...segment];
+  for (final (i, t) in segment.indexed) {
+    if (t.kind != _Class.shapeNutrient) continue;
+    final j = partner(i);
+    if (j < 0) {
+      final purpose = _purposeWords.contains(t.text);
+      out[i] = _Token(t.text, !purpose && (t.text.contains(' ') || _isFoodWord(t.text)) ? _Class.food : _Class.other);
+      continue;
+    }
+    out[i] = _Token(t.text, _Class.nutrient);
+    // Cough sweets are the medicine's form ("bomboane de tuse").
+    if (segment[j].kind == _Class.food) out[j] = _Token(segment[j].text, _Class.weakShape);
+    // The herb between the form and "pentru tuse" is the medicine's own
+    // ("soc" in "sirop de soc pentru răceală"), as the tea is in "ceai de
+    // senna".
+    for (var k = j + 1; k < i; k++) {
+      final between = out[k];
+      if (between.kind == _Class.food || between.kind == _Class.other) out[k] = _Token(between.text, _Class.nutrient);
+    }
+  }
+  return out;
 }
 
 // The weak shapes that make a shape-only supplement one: gummies, a syrup,
@@ -205,8 +340,44 @@ const _supplementShapeWords = {
 };
 
 // Supplements only as gummies, pills or a syrup, folded (see
-// [_resolveShapeNutrients]).
-const _shapeNutrientWords = {'acv', 'elderberry', 'elderberries', 'sambucus', 'turmeric', 'curcuma'};
+// [_resolveShapeNutrients]): herbs taken for a symptom (rule 2 above), what
+// a medicine's form is for ([_purposeWords]) and supplement brands sold as
+// gummies (round-3c finding 1). Next to anything else they are a food or
+// nothing ("somn la grătar" is catfish, "energy drink", "pui cu cimbru").
+const _shapeNutrientWords = {
+  'acv', 'elderberry', 'elderberries', 'sambucus', 'turmeric', 'curcuma', //
+  // Herbs for a cough or a cold (rule 2).
+  'patlagina', 'patlagini', 'plantain', 'iedera', 'ivy', 'cimbru', 'cimbrisor', 'thyme', 'pelargonium', //
+  'olly', 'goli', 'mushroom', 'mushrooms', //
+  ..._purposeWords,
+};
+
+// What a medicine's form is for, folded, English and Romanian alike
+// (round-3c review 2, finding 2): "sleep gummies", "jeleuri pentru somn",
+// "weight loss gummies", "jeleuri de slăbit". Only right by the form or
+// joined by [_purposeLinkers].
+const _purposeWords = {
+  ..._symptomWords,
+  'sleep', 'somn', 'somnul', 'hair', 'par', 'parul', 'keto', 'immunity', 'immune', 'imunitate', 'imunitatea', //
+  'stress', 'stres', 'energy', 'energie', 'beauty', 'frumusete', 'slabit', 'slabire', 'detox', 'focus', 'skin', //
+  'piele', 'nails', 'unghii', 'calm', 'calmare', 'relax', 'relaxare', 'relaxing', 'hangover', 'mahmureala', //
+  'prenatal', 'prenatale', 'sarcina', 'libido', 'gut', 'digestion', 'digestive', 'digestie', 'bones', 'bone', //
+  'oase', 'memory', 'memorie', 'brain', 'mood', 'dispozitie', 'menopause', 'menopauza', 'fertility', //
+  'fertilitate', 'joints', 'joint', 'articulatii', 'weight loss', 'gut health', 'pierdere in greutate', //
+};
+
+// Symptoms a medicine's form is named by ("sirop pentru tuse", "bomboane de
+// tuse", "cough drops"), folded.
+const _symptomWords = {
+  'tuse', 'tusea', 'cough', 'raceala', 'raceli', 'gat', 'gatul', 'throat', 'gripa', 'flu', //
+};
+
+// Linkers that join a form to what it is for.
+const _purposeLinkers = {'pentru', 'for', 'de'};
+
+// Sweets that are a medicine's form when named by a symptom ("bomboane de
+// tuse"), folded.
+const _symptomSweets = {'bomboane', 'bomboana', 'bomboanele', 'candy', 'candies', 'sweets'};
 
 _Class _classOf(String word) {
   if (_medicineExact.contains(word) || _medicinePrefixes.any(word.startsWith)) return _Class.medicine;
@@ -412,7 +583,11 @@ const _medicineWords =
     // Round-3 review, item 3: brands and weight-loss drugs people name.
     'magnerot|supradyn|berocca|panangin|aspacardin|doppelherz|emergenc|bioflorin|ibusinus|mydocalm|detralex|'
     'spasmopan|ulcosan|duphalac|carnitin*|lcarnitin*|garcinia|hydroxycut|glutamin*|valerian*|propolis|'
-    'preworkout|strattera|atomoxetin*|qsymia|contrave|mysimba|reductil|xenical|alli|ephedra|senna|hypericum';
+    'preworkout|strattera|atomoxetin*|qsymia|contrave|mysimba|reductil|xenical|alli|ephedra|senna|hypericum|'
+    // Round-3c finding 3, rule 1: herbs with effects on medicines or the body,
+    // and medicine-form brands.
+    'sunatoare*|pojarnit*|kava|ginkgo|yohimb*|cohosh|cimicifug*|cascara|frangul*|crusin|prospan|centrum|'
+    'vitafusion|hairburst|sugarbearhair';
 
 // Stimulants (round-3 review, item 3): the same names the red-flag
 // stimulant check-in reads (lib/src/safety, frozen), so "took 2 ritalin" is
@@ -443,6 +618,8 @@ const _phrases = {
   'raspberry ketones': _Class.medicine,
   'st john s': _Class.medicine,
   'st johns wort': _Class.medicine,
+  'st john s wort': _Class.medicine,
+  'saint john s wort': _Class.medicine,
   'saint johns wort': _Class.medicine,
   'propolis drops': _Class.medicine,
   'fat burner': _Class.medicine,
@@ -458,6 +635,18 @@ const _phrases = {
   'sleeping pills': _Class.medicine,
   'sleeping tablet': _Class.medicine,
   'sleeping tablets': _Class.medicine,
+  // Sweets shaped like gummies (round-3c findings 1 and 4): a dose's word
+  // that is no supplement's shape on its own ("keto gummy bears" is candy,
+  // "vitamin gummy bears" is not).
+  'weight loss': _Class.shapeNutrient,
+  'gut health': _Class.shapeNutrient,
+  'pierdere in greutate': _Class.shapeNutrient,
+  'gummy bears': _Class.weakShape,
+  'gummy bear': _Class.weakShape,
+  'gummy worms': _Class.weakShape,
+  'jelly beans': _Class.weakShape,
+  'ursuleti gumati': _Class.weakShape,
+  'ursuleti de guma': _Class.weakShape,
 };
 
 // A pill's shape, folded: a supplement or a medicine even on its own
@@ -466,7 +655,7 @@ const _phrases = {
 const _strongShapes = {
   'pill', 'pills', 'pastila', 'pastile', 'pastilele', 'pastilei', 'pastilelor', 'capsule', 'capsules', 'capsula', //
   'capsulele', 'tablet', 'tablets', 'tableta', 'tablete', 'tabletele', 'lozenge', 'lozenges', 'efervescent', //
-  'efervescente', 'effervescent',
+  'efervescente', 'effervescent', 'tinctura', 'tincturi', 'tincture', 'tinctures', //
 };
 
 // A dose's or a sweet's shape, folded: a supplement only with one ("melatonin
