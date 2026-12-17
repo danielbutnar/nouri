@@ -16,7 +16,10 @@ class WeekCard extends StatelessWidget {
   /// One mark per day, oldest first; the last is today.
   final List<DayMark> week;
 
-  /// The eating-disorder or under-18 gate: no completeness wording (0012 §1).
+  /// The eating-disorder or under-18 gate: the "a day counts when 2 meals
+  /// are logged" sentence is dropped, the count stays (v2 audit T1, from
+  /// 0012 §1; audit pre-pass BC-10). Hiding the count too would be a
+  /// tightening to decide from the evidence, not here.
   final bool gated;
 
   @override

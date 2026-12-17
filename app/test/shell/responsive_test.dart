@@ -9,6 +9,7 @@ import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/emergency_screen.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/router.dart';
 import 'package:nouri/shell/responsive_frame.dart';
 
@@ -160,4 +161,20 @@ void main() {
       expect(find.byType(NouriRail), findsNothing);
     }
   });
+
+  // Audit A11Y-2: a red flag raised in chat pushes the emergency screen over
+  // the page; the frame must drop the navigation then too, not only when the
+  // emergency address is opened directly.
+  for (final (name, size) in [('tablet', tablet), ('desktop', desktop)]) {
+    testWidgets('a red flag raised on a page drops the navigation, as on a phone ($name)', (tester) async {
+      await openAt(tester, Routes.chat, size);
+      expect(size == desktop ? find.byType(NouriSidebar) : find.byType(NouriRail), findsOneWidget);
+      final container = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      container.read(safetyProvider.notifier).hold(chestPainStop);
+      await tester.pumpAndSettle();
+      expect(find.byType(EmergencyScreen), findsOneWidget);
+      expect(find.byType(NouriSidebar), findsNothing);
+      expect(find.byType(NouriRail), findsNothing);
+    });
+  }
 }
