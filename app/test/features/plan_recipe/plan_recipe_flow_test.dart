@@ -225,7 +225,7 @@ void main() {
       expect(find.text('4 of 6 already at home'), findsOneWidget);
       expect(find.text('At home'), findsNWidgets(4));
       expect(find.text('3 servings'), findsOneWidget);
-      for (final amount in ['600 g', '250 g', '2', '400 g', '2 tbsp', '30 ml']) {
+      for (final amount in ['600 g', '250 g', '2 pieces', '400 g', '2 tbsp', '30 ml']) {
         expect(find.text(amount), findsOneWidget, reason: amount);
       }
       await tester.scrollUntilVisible(find.text('Finish with parsley. Serve with bread and pickles.'), 200);
@@ -259,7 +259,7 @@ void main() {
       }
       expect(find.text('1 serving'), findsOneWidget);
       expect(find.text('200 g'), findsOneWidget);
-      expect(find.text('0,5'), findsOneWidget); // 2 onions / 3, to the nearest half.
+      expect(find.text('0,5 piece'), findsOneWidget); // 2 onions / 3, to the nearest half.
       expect(find.text('10 ml'), findsOneWidget);
       await _tap(tester, find.bySemanticsLabel('Fewer servings'));
       expect(find.text('1 serving'), findsOneWidget);

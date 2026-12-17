@@ -1,0 +1,53 @@
+# From the-bread-code (recipes/savory/basic-bread), MIT licence. Translated and rewritten for Nouri; see source.changes.
+id: basic-bread
+name: {ro: "Pâine de casă cu dospire peste noapte", en: "Basic overnight bread"}
+subtitle: {ro: "Făină, apă, sare și foarte puțină drojdie, dospite încet peste noapte și coapte cu abur", en: "Flour, water, salt and very little yeast, risen slowly overnight and baked with steam"}
+source:
+  name: "The Bread Code"
+  url: "https://github.com/hendricius/the-bread-code/blob/master/recipes/savory/basic-bread.md"
+  licence: MIT
+  credit: "The Bread Code by Hendrik Kleinwaechter (github.com/hendricius/the-bread-code), MIT licence"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Shortened: the explanations, photos and video links left out; the steps kept with their times."
+    - "Dry yeast chosen over the fresh-yeast alternative (3 g); servings set at 10 slices."
+quality: {signal: author-iterated, note: "The author's base recipe for all the breads in the repository, refined over years of documented bakes (he shows his first loaf and one three years later); about 4,150 stars on GitHub. No ratings."}
+servings: 10
+minutes: 780
+level: weekend
+meals: [breakfast, side]
+fast: strict
+pregnancy_safe: true
+equipment: [oven]
+ingredients:
+  - {food: ciqual:9435, taxon: wheat-flour, shop: wheat-flour, g: 500, measure: {value: 500, unit: g}, name: {ro: "făină de grâu pentru pâine (cât mai multă proteină)", en: "bread or all-purpose flour (the more protein the better)"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 325, measure: {value: 325, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 10, measure: {value: 10, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11045, taxon: yeast, shop: yeast, g: 1, measure: {value: 1, unit: g}, name: {ro: "drojdie uscată", en: "dry yeast"}, optional: false}
+steps:
+  - ro: "Amestecă cu mâna făina, apa și sarea până nu mai rămâne făină uscată. Acoperă și lasă aluatul o oră să se odihnească."
+    en: "Mix the flour, water and salt by hand until no dry flour is left. Cover and let the dough rest for 1 hour."
+    timer_min: 60
+  - ro: "Adaugă drojdia și frământă circa 5 minute, până aluatul e neted și se întinde subțire fără să se rupă."
+    en: "Add the yeast and knead for about 5 minutes, until the dough is smooth and stretches thin without tearing."
+    timer_min: 5
+  - ro: "Acoperă și lasă aluatul să-și dubleze volumul, circa 8 ore la temperatura camerei (peste noapte). Dacă ești acasă, îl poți îndoi peste el însuși o dată pe oră, cu mâinile ude."
+    en: "Cover and let the dough double in size, about 8 hours at room temperature (overnight). If you are at home, you can stretch and fold it once an hour with wet hands."
+    timer_min: 480
+  - ro: "Răstoarnă aluatul pe masa ușor înfăinată și modelează-l într-o minge strânsă. Pune-l cu încheietura în sus într-un coș de dospire sau un bol înfăinat."
+    en: "Turn the dough out onto a lightly floured counter and shape it into a tight ball. Put it seam side up in a proofing basket or a floured bowl."
+    timer_min: 0
+  - ro: "Lasă-l să crească până aproape își dublează volumul, circa 2 ore la temperatura camerei (sau până la 24 de ore în frigider)."
+    en: "Let it rise until almost doubled, about 2 hours at room temperature (or up to 24 hours in the fridge)."
+    timer_min: 120
+  - ro: "Încinge cuptorul la maximum, cu tava înăuntru și un vas cu apă pe fundul cuptorului, circa 30 de minute."
+    en: "Heat the oven to its maximum for about 30 minutes, with the baking tray inside and a bowl of water on the oven floor."
+    timer_min: 30
+  - ro: "Răstoarnă pâinea pe tava fierbinte, crestează-o 1 cm adâncime și coace 25 de minute la 230 °C, cu vasul cu apă."
+    en: "Tip the loaf onto the hot tray, score it 1 cm deep and bake at 230 °C for 25 minutes with the bowl of water."
+    timer_min: 25
+  - ro: "Scoate vasul cu apă și mai coace circa 20 de minute, până coaja e aurie. Lasă pâinea 30 de minute să se răcească înainte s-o tai."
+    en: "Remove the bowl of water and bake for about 20 minutes more, until the crust is golden. Let the bread cool for 30 minutes before cutting it."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

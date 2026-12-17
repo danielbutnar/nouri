@@ -1,0 +1,42 @@
+# From HowToCook (breakfast/牛奶燕麦.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: milk-oats-with-fried-egg
+name: {ro: "Ovăz cu lapte și un ou ochi", en: "Oats in milk with a fried egg"}
+subtitle: {ro: "Fulgi de ovăz fierți, puși în lapte rece, și un ou prăjit; mic dejun în 10 minute", en: "Boiled oats spooned into cold milk, with a fried egg; breakfast in 10 minutes"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/breakfast/%E7%89%9B%E5%A5%B6%E7%87%95%E9%BA%A6.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Oil for the egg (a thin layer in the source) counted as 1 teaspoon; the optional salt-and-pepper seasoning left out."
+    - "The egg is fried until the white and yolk are set, rather than 20 seconds a side (safety rule 0003)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 1
+minutes: 10
+level: easy
+meals: [breakfast]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 288.4, measure: {value: 280, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 50, measure: {value: 1, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:32140, taxon: oats, shop: oats, g: 40, measure: {value: 40, unit: g}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 4.6, measure: {value: 1, unit: tsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+steps:
+  - ro: "Toarnă laptele rece într-o cană mare de mic dejun."
+    en: "Pour the cold milk into a large breakfast cup."
+    timer_min: 0
+  - ro: "Adu la fierbere 200 ml de apă, pune fulgii de ovăz și fierbe-i 2 minute."
+    en: "Bring 200 ml of water to the boil, add the oats and boil for 2 minutes."
+    timer_min: 2
+  - ro: "Scoate ovăzul cu o lingură cu găuri și pune-l în lapte (fără apa în care a fiert)."
+    en: "Lift the oats out with a slotted spoon into the milk (without the cooking water)."
+    timer_min: 0
+  - ro: "Încinge uleiul și prăjește oul până se întăresc albușul și gălbenușul, întorcându-l o dată."
+    en: "Heat the oil and fry the egg until the white and yolk are set, turning it once."
+    timer_min: 3
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

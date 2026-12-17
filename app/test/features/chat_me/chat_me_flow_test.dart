@@ -396,7 +396,11 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Today'), findsNothing);
-      expect(_toast('Română: the tab bar switches now. The rest of the app is still in English.'), findsOneWidget);
+      // Part of the app is in Romanian since phase 3, so the toast says so, in Romanian.
+      expect(
+        _toast('Română: bara de jos și o parte din ecrane trec acum în română; restul aplicației e încă în engleză.'),
+        findsOneWidget,
+      );
 
       await _tap(tester, find.text('English'));
       expect(find.text('Today'), findsOneWidget);

@@ -1,0 +1,187 @@
+# How gaps in CIQUAL are filled (decision 0006, point 1). Read by packages/engine/tool/build_foods.dart.
+# Nothing here is matched by name: a gap is filled only through a reviewed pair below, per food and nutrient.
+
+# Fill order. CIQUAL is the base; a later source fills only cells that are still empty.
+# A source is skipped when its licence record in sources.yaml is not `usable: true` (Fineli: gate closed).
+order: [ciqual, fineli, usda]
+
+# Fortification and feed guard (0006). A guarded cell stays empty and is flagged in foods.json (`gd`) for a
+# specialist or Romanian source. Groups are CIQUAL sub-group codes (alim_ssgrp_code); a 2-digit entry covers its group.
+# 0006 names Fineli for the vitamin D and iodine rules and USDA for folate in grain products; the same reason
+# ("no foreign table fills a nutrient whose value depends on that country's fortification or farming") applies to
+# US milk (vitamin D added) and US dairy and eggs (iodine from feed and sanitisers), so those rules cover USDA too.
+guard:
+  - id: vit_d_milk_spreads
+    nutrients: [vit_d_ug]
+    sources: [fineli, usda]
+    ciqual_groups: ['0501', '0901', '0903', '1101'] # milk, butters, margarines/spreads, baby milks
+    reason: Vitamin D in milk and fat spreads depends on national fortification.
+  - id: iodine_dairy_eggs_bread_salt
+    nutrients: [iodine_ug]
+    sources: [fineli, usda]
+    ciqual_groups: ['05', '0901', '0410', '0302', '1004'] # dairy, butters, eggs, bread, salt
+    reason: >-
+      Iodine in dairy and eggs depends on feed and farm practice; in bread and salt on national iodisation
+      (Romania's iodised-salt rule: unverified here). Look for a Romanian value first.
+  - id: folate_grain_usda
+    nutrients: [folate_ug]
+    sources: [usda]
+    ciqual_groups: ['03', '0705', '0706', '0707', '0708', '0709', '1104'] # grains, bread, flours, pastries, biscuits, cereals, cakes, baby cereals
+    reason: US grain products are fortified with folic acid by law; their folate does not describe Romanian foods.
+
+# Never pair a CIQUAL food with a fortified US grain product (0006: "Never use USDA values for fortified US grain
+# products"). The build fails if a pair points at a USDA food in these FDC categories whose description says it is
+# enriched or fortified.
+usda_fortified_grain:
+  categories: [8, 18, 20] # Breakfast Cereals, Baked Products, Cereal Grains and Pasta
+  description_patterns: ['(?<!un)enriched', '(?<!not |un)fortified']
+
+# Reviewed CIQUAL -> USDA pairs. Each is one person-checked match of the same food in the same state (raw vs cooked,
+# same form, plain vs fortified). The build checks that both names below equal the source records exactly (so a
+# mistyped code fails), and fills only cells CIQUAL leaves empty, only for nutrients with a USDA id in
+# nutrients.yaml, never a guarded cell, never a nutrient listed in `skip`.
+# reviewer: who checked the pair. All pairs below were reviewed by the phase 3 build session (an AI agent) from the
+# two records' names, states and proximate values; a person has not re-checked them yet.
+usda_pairs:
+  - ciqual: 20385
+    ciqual_name: Tomato, raw (average)
+    usda: 170457
+    usda_name: Tomatoes, red, ripe, raw, year round average
+    reason: Raw red tomato in both; USDA is a year-round average like CIQUAL's average.
+    reviewer: phase 3 build session
+  - ciqual: 20027
+    ciqual_name: Spinach, cooked
+    usda: 168463
+    usda_name: Spinach, cooked, boiled, drained, without salt
+    reason: Fresh spinach boiled and drained in both; USDA unsalted, and only vitamins are taken.
+    reviewer: phase 3 build session
+  - ciqual: 20037
+    ciqual_name: Garden peas, cooked
+    usda: 170420
+    usda_name: Peas, green, cooked, boiled, drained, without salt
+    reason: Green garden peas, boiled, in both.
+    reviewer: phase 3 build session
+  - ciqual: 20068
+    ciqual_name: Tomato paste, concentrated, canned
+    usda: 170459
+    usda_name: "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)"
+    reason: Canned tomato paste in both, similar water (CIQUAL 72 g, USDA 73.5 g per 100 g).
+    reviewer: phase 3 build session
+  - ciqual: 20170
+    ciqual_name: Tomato puree, canned
+    usda: 170460
+    usda_name: Tomato products, canned, puree, without salt added
+    reason: Canned tomato puree in both, similar water (CIQUAL 85.6 g, USDA 87.9 g per 100 g).
+    reviewer: phase 3 build session
+  - ciqual: 20507
+    ciqual_name: Chick pea, boiled/cooked in water
+    usda: 173757
+    usda_name: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt
+    reason: Dried chickpeas boiled in water in both.
+    reviewer: phase 3 build session
+  - ciqual: 20359
+    ciqual_name: Lentil, dried (average)
+    usda: 172420
+    usda_name: Lentils, raw
+    reason: Dry raw lentils (mature seeds) in both.
+    reviewer: phase 3 build session
+  - ciqual: 20360
+    ciqual_name: Lentil, boiled/cooked in water (average)
+    usda: 172421
+    usda_name: Lentils, mature seeds, cooked, boiled, without salt
+    reason: Lentils boiled in water in both.
+    reviewer: phase 3 build session
+  - ciqual: 9810
+    ciqual_name: Pasta, dry, regular, raw
+    usda: 168927
+    usda_name: Pasta, dry, unenriched
+    reason: Dry plain wheat pasta; the USDA record is the unenriched one (folate is guarded anyway).
+    reviewer: phase 3 build session
+  - ciqual: 28302
+    ciqual_name: Pork, loin, raw
+    usda: 167818
+    usda_name: Pork, fresh, loin, whole, separable lean and fat, raw
+    reason: Raw fresh pork loin, lean and fat, in both.
+    reviewer: phase 3 build session
+  - ciqual: 6231
+    ciqual_name: Beef, stewing meat, raw
+    usda: 171206
+    usda_name: Beef, chuck for stew, separable lean and fat, all grades, raw
+    reason: Raw beef cut for stewing, lean and fat, in both.
+    reviewer: phase 3 build session
+  - ciqual: 6230
+    ciqual_name: Beef, stewing meat, cooked
+    usda: 171203
+    usda_name: Beef, chuck for stew, separable lean and fat, all grades, cooked, braised
+    reason: Stewing beef cooked by moist heat in both.
+    skip: [sodium_mg]
+    skip_reason: CIQUAL does not say whether salt was added in cooking; USDA is braised without salt.
+    reviewer: phase 3 build session
+  - ciqual: 27008
+    ciqual_name: Trout, raw, farmed
+    usda: 173717
+    usda_name: Fish, trout, rainbow, farmed, raw
+    reason: Raw farmed trout in both (rainbow trout is the farmed trout in Europe and the US).
+    reviewer: phase 3 build session
+  - ciqual: 26043
+    ciqual_name: Cod, raw
+    usda: 171955
+    usda_name: Fish, cod, Atlantic, raw
+    reason: Raw Atlantic cod (cabillaud) in both.
+    reviewer: phase 3 build session
+  - ciqual: 13007
+    ciqual_name: Black currant, raw
+    usda: 173963
+    usda_name: Currants, european black, raw
+    reason: Raw European black currant in both.
+    reviewer: phase 3 build session
+  - ciqual: 11058
+    ciqual_name: Salt, white (sea, igneous or rock), iodine added, no fluride added
+    usda: 173468
+    usda_name: Salt, table
+    reason: Sodium chloride; only the vitamins (zero by nature) are taken. Iodine is guarded.
+    skip: [iron_mg, phosphorus_mg, zinc_mg]
+    skip_reason: Mineral traces in salt depend on its origin (sea or rock); USDA table salt says nothing about that.
+    reviewer: phase 3 build session
+
+# Common foods (common-foods.yaml) with a gap that were reviewed and got NO pair, with the reason.
+# Listed so the gap report can say why a cell stays empty.
+usda_no_pair:
+  - {ciqual: 20041, reason: USDA has sweet peppers by colour only; no colour average to match.}
+  - {ciqual: 20166, reason: The only gap is iodine; USDA has no iodine value for pumpkin.}
+  - {ciqual: 20346, reason: The only gap is iodine; USDA has no iodine value for kale.}
+  - {ciqual: 11093, reason: USDA fresh dill has no vitamin K1 value.}
+  - {ciqual: 20111, reason: No sorrel in USDA.}
+  - {ciqual: 20151, reason: The only gap is iodine; USDA has no iodine value for chili peppers.}
+  - {ciqual: 20323, reason: USDA has raw spring onions only; CIQUAL's is sautéed.}
+  - {ciqual: 20501, reason: The only gap is sugars, a macronutrient that is not filled from USDA.}
+  - {ciqual: 9545, reason: The only gap is folate in a grain product (guard).}
+  - {ciqual: 9615, reason: USDA has no cooked plain unenriched polenta or cornmeal.}
+  - {ciqual: 9614, reason: Pre-cooked polenta is a processed form; USDA has raw cornmeal only.}
+  - {ciqual: 9310, reason: CIQUAL's raw oat is the grain; USDA has rolled oats, a different form.}
+  - {ciqual: 9321, reason: The only gap is iodine; USDA has no iodine value for pearled barley.}
+  - {ciqual: 9380, reason: USDA buckwheat has no vitamin E or K1 values; sugars are not filled.}
+  - {ciqual: 7000, reason: US bread is made from enriched flour (fortified grain product).}
+  - {ciqual: 7001, reason: US bread is made from enriched flour (fortified grain product).}
+  - {ciqual: 19860, reason: CIQUAL Greek-style yogurt has 8 g fat; USDA whole-milk Greek yogurt 5 g. Different products.}
+  - {ciqual: 19644, reason: No quark in USDA; cottage cheese is a different product.}
+  - {ciqual: 19711, reason: No quark in USDA; cottage cheese is a different product.}
+  - {ciqual: 12066, reason: USDA feta does not say it is from ewe's and goat's milk.}
+  - {ciqual: 12061, reason: USDA feta does not say it is from ewe's milk.}
+  - {ciqual: 22502, reason: USDA scrambled egg is made with milk and an unknown fat; CIQUAL's only with fat.}
+  - {ciqual: 36304, reason: The only gap is iodine; USDA SR has no iodine values for meat.}
+  - {ciqual: 28010, reason: The only gap is iodine; USDA SR has no iodine values for meat.}
+  - {ciqual: 28204, reason: The only gap is iodine; USDA SR has no iodine values for meat.}
+  - {ciqual: 6270, reason: The only gap is iodine; USDA SR has no iodine values for meat.}
+  - {ciqual: 21503, reason: USDA lamb leg is Australian imported cuts with no vitamin K1 value.}
+  - {ciqual: 30051, reason: No plain raw pork sausage meat in USDA.}
+  - {ciqual: 30780, reason: An average over many sausages; no single USDA food matches.}
+  - {ciqual: 27004, reason: USDA cooked carp has no vitamin E or K1 values.}
+  - {ciqual: 26019, reason: USDA cooked mackerel has no vitamin E or K1 values.}
+  - {ciqual: 27002, reason: USDA cooked pike has no vitamin E or K1 values.}
+  - {ciqual: 27006, reason: CIQUAL does not say farmed or wild; vitamin D differs strongly between them.}
+  - {ciqual: 26044, reason: No European hake in USDA.}
+  - {ciqual: 26065, reason: USDA has canned sardines only; CIQUAL's is raw.}
+  - {ciqual: 27024, reason: USDA walleye is a different species from pike-perch (Sander vitreus vs Sander lucioperca).}
+  - {ciqual: 13110, reason: The only gap is iodine; USDA has no iodine value for sour cherries.}
+  - {ciqual: 13010, reason: USDA quince has no vitamin E or K1 values.}

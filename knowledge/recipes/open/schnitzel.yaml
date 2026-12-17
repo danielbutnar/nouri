@@ -1,0 +1,49 @@
+# From based.cooking (schnitzel), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: schnitzel
+name: {ro: "Șnițel de vițel", en: "Veal schnitzel"}
+subtitle: {ro: "Felii subțiri de vițel pane, prăjite în unt, cu lămâie", en: "Thin breaded veal escalopes fried in butter, with lemon"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/schnitzel/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Tobias & Alexandra Grimm (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt, pepper and paprika (used in the method, not listed) given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-18. No ratings."}
+servings: 4
+minutes: 25
+level: medium
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:6521, taxon: veal, shop: veal, g: 600, measure: {value: 4, unit: piece}, name: {ro: "șnițele de vițel (câte 150 g)", en: "veal escalopes (150 g each)"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 100, measure: {value: 100, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:7500, taxon: breadcrumbs, shop: breadcrumbs, g: 150, measure: {value: 150, unit: g}, name: {ro: "pesmet", en: "breadcrumbs"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 100, measure: {value: 100, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:13009, taxon: lemon, shop: lemon, g: 100, measure: {value: 1, unit: piece}, name: {ro: "lămâie", en: "lemon"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 0.8, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+steps:
+  - ro: "Pregătește trei farfurii adânci: una cu făină, una cu ouăle bătute și una cu pesmet amestecat cu puțină sare și boia."
+    en: "Set out three shallow bowls: one with the flour, one with the beaten eggs and one with the breadcrumbs mixed with a little salt and paprika."
+    timer_min: 0
+  - ro: "Spală carnea și șterge-o ușor cu un prosop de hârtie. Bate-o cu ciocanul de șnițele (sau cu sucitorul) până are 0,5 cm grosime."
+    en: "Rinse the veal and pat it dry with paper towel. Beat it with a meat mallet (or a rolling pin) to 0.5 cm thick."
+    timer_min: 0
+  - ro: "Sărează și piperează carnea pe ambele părți și trece-o, pe rând, prin făină, ou și pesmet."
+    en: "Season the veal with salt and pepper on both sides and dip it first in flour, then egg, then breadcrumbs."
+    timer_min: 0
+  - ro: "Topește untul într-o tigaie adâncă, la foc mediu: untul nu trebuie să se înnegrească."
+    en: "Melt the butter in a deep pan over medium heat; it should not turn brown."
+    timer_min: 2
+  - ro: "Prăjește șnițelele câte 3 minute pe fiecare parte, până se auresc, și servește-le cu felii de lămâie."
+    en: "Fry the schnitzels for about 3 minutes on each side until golden, and serve with lemon wedges."
+    timer_min: 6
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -50,6 +50,9 @@ jobs:
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/
         working-directory: app
+      - name: Privacy check (nothing collected or private in git or the web build)
+        run: dart run tool/check_private.dart --web ../../app/build/web
+        working-directory: packages/engine
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: app/build/web

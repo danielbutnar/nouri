@@ -1,0 +1,46 @@
+# From An Easy and Economical Book of Jewish Cookery (1874), "To Stew Cabbage and Rice", public domain; text via Open Recipe Archive (Unlicense). Rewritten for Nouri; see source.changes.
+id: cabbage-with-rice
+name: {ro: "Varză cu orez", en: "Braised cabbage with rice"}
+subtitle: {ro: "Varză albă tăiată fideluță, înăbușită cu ceapă în ulei, apoi fiartă cu orez până se leagă", en: "Finely sliced white cabbage braised with onion in oil, then cooked with rice until it sets"}
+source:
+  name: "An Easy and Economical Book of Jewish Cookery (1874), via Open Recipe Archive"
+  url: "https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/to-stew-cabbage-and-rice.md"
+  licence: public-domain
+  credit: "Estella Atrutel, An Easy and Economical Book of Jewish Cookery (London, 1874), \"To Stew Cabbage and Rice\", public domain (archive.org/details/b2807967x); text from Open Recipe Archive (Unlicense)"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words and translated into Romanian; the dish is Romanian varză cu orez."
+    - "Historic measures converted: ½ pound rice = 227 g; 1 pint water = 568 ml (an imperial pint: the book is English); 2 tablespoons oil = 28 g; one hard white cabbage counted as a 1.5 kg head."
+    - "Of the source's two fats (2 tablespoons of oil or ½ pound of butter) the oil is used, so the dish fits an oil fast day."
+    - "The pinch of dried saffron (for colour) is left out: it is not sold everywhere in Romania."
+    - "Salt and pepper (\"salt, and pepper\") given as 1 teaspoon of salt and a pinch of pepper; servings (not given) set at 4."
+quality: {signal: editor-curated, note: "Printed in Estella Atrutel's An Easy and Economical Book of Jewish Cookery (London, 1874), a household cookbook of everyday dishes; a historic published cookbook, no ratings."}
+servings: 4
+minutes: 70
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20116, taxon: white-cabbage, shop: white-cabbage, g: 1500, measure: {value: 1, unit: piece}, name: {ro: "varză albă, tare", en: "firm white cabbage"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 227, measure: {value: 227, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 568, measure: {value: 568, unit: ml}, name: {ro: "apă clocotită", en: "boiling water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Spală bine varza, las-o puțin în apă cu sare, apoi scurge-o bine. Taie-o în jumătăți și apoi fideluță foarte fină. Spală orezul."
+    en: "Wash the cabbage well, leave it for a while in salted water, then drain it well. Halve it and slice it very finely. Wash the rice."
+    timer_min: 0
+  - ro: "Taie ceapa felii și călește-o în ulei, într-o oală, câteva minute."
+    en: "Slice the onion and fry it in the oil in a pot for a few minutes."
+    timer_min: 5
+  - ro: "Toarnă apa clocotită, pune sare și piper, apoi varza. Fierbe acoperit o jumătate de oră."
+    en: "Pour in the boiling water, add salt and pepper, then the cabbage. Cook covered for half an hour."
+    timer_min: 30
+  - ro: "Adaugă orezul și fierbe încet până se face, cam 20 de minute; la final se leagă ca o budincă, fără zeamă. Servește."
+    en: "Add the rice and simmer until done, about 20 minutes; it sets like a pudding, with no liquid left. Serve."
+    timer_min: 20
+romania: {available: true, note: "Cabbage, rice and sunflower oil are sold everywhere; varză cu orez is a classic Romanian fast-day dish."}

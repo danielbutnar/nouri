@@ -1,0 +1,46 @@
+# From based.cooking (risengroed), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: risengroed
+name: {ro: "Orez cu lapte și scorțișoară (risengrød)", en: "Danish rice pudding (risengrød)"}
+subtitle: {ro: "Orez fiert încet în lapte, cu zahăr cu scorțișoară și unt", en: "Rice cooked slowly in milk, with cinnamon sugar and butter"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/risengroed/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Vilhelm Bergsøe (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-11-16. No ratings."}
+servings: 2
+minutes: 60
+level: easy
+meals: [breakfast, snack]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:18066, taxon: null, shop: null, g: 300, measure: {value: 300, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 180, measure: {value: 180, unit: g}, name: {ro: "orez cu bob rotund", en: "short-grain (pudding) rice"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 1030, measure: {value: 1, unit: l}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.8, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 50, measure: {value: 4, unit: tbsp}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 5, measure: {value: 2, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 50, measure: {value: 50, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+steps:
+  - ro: "Adu la fiert apa cu orezul într-o oală adâncă și fierbe 2 minute, amestecând continuu."
+    en: "Bring the water and rice to the boil in a deep pot and boil for 2 minutes, stirring all the time."
+    timer_min: 2
+  - ro: "Adaugă laptele și adu din nou la fiert. Fierbe la foc mic 10 minute, amestecând."
+    en: "Add the milk and bring back to the boil. Cook on low heat for 10 minutes, stirring."
+    timer_min: 10
+  - ro: "Pune capacul și fierbe încă 30 de minute, amestecând des. Dacă e prea subțire, mai fierbe 5-10 minute."
+    en: "Cover and cook for 30 more minutes, stirring often. If it is too thin, cook for another 5-10 minutes."
+    timer_min: 30
+  - ro: "Adaugă sarea. Amestecă zahărul cu scorțișoara într-un bol."
+    en: "Add the salt. Mix the sugar and cinnamon in a bowl."
+    timer_min: 0
+  - ro: "Servește cald, cu zahăr cu scorțișoară deasupra și o bucățică de unt la mijloc."
+    en: "Serve warm with cinnamon sugar on top and a knob of butter in the middle."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,54 @@
+# From based.cooking (granola), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: granola
+name: {ro: "Granola de casă cu nuci și stafide", en: "Homemade granola with walnuts and raisins"}
+subtitle: {ro: "Ovăz copt cu ulei de măsline, sirop de arțar, nuci și condimente, apoi cu stafide", en: "Oats baked with olive oil, maple syrup, walnuts and spices, then mixed with raisins"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/granola/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by hanlex (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams (US cup 240 ml): oats 3 cups = 275 g, olive oil 1/2 cup = 110 g, maple syrup 1/2 cup = 158 g, chopped nuts 1 cup = 120 g, dried fruit 1 cup = 144 g, each spice 1 teaspoon = 2 g; 315 °F = 155 °C."
+    - "Of the source's choice of nuts (almonds, pumpkin seeds, etc.) walnuts were chosen, and of its dried fruit (apricots, unsweetened cranberries, dates, etc.) raisins, both sold everywhere in Romania."
+    - "The source serves it with yogurt, milk or fresh fruit; that is left to the person and not counted, so a fast day or a vegan pattern can use a plant drink or fruit."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); tagged breakfast there; in the collection since 2022-10-03. No ratings."}
+servings: 5
+minutes: 50
+level: medium
+meals: [breakfast]
+fast: oil
+pregnancy_safe: true
+equipment: [oven]
+ingredients:
+  - {food: ciqual:32140, taxon: oats, shop: oats, g: 275, measure: {value: 3, unit: cup}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 110, measure: {value: 120, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:31034, taxon: syrup, shop: maple-syrup, g: 158, measure: {value: 120, unit: ml}, name: {ro: "sirop de arțar", en: "maple syrup"}, optional: false}
+  - {food: ciqual:15005, taxon: walnuts, shop: walnuts, g: 120, measure: {value: 1, unit: cup}, name: {ro: "miez de nucă tocat", en: "chopped walnuts"}, optional: false}
+  - {food: ciqual:11052, taxon: cloves, shop: cloves, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "cuișoare măcinate", en: "ground cloves"}, optional: false}
+  - {food: ciqual:11075, taxon: cardamom, shop: cardamom, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "cardamom măcinat", en: "ground cardamom"}, optional: false}
+  - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 144, measure: {value: 1, unit: cup}, name: {ro: "stafide", en: "raisins"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 155 °C."
+    en: "Heat the oven to 155 °C."
+    timer_min: 0
+  - ro: "Într-un bol mare amestecă ovăzul, uleiul, siropul de arțar, nucile tocate și condimentele."
+    en: "In a large bowl mix the oats, oil, maple syrup, chopped walnuts and spices."
+    timer_min: 0
+  - ro: "Tapetează două tăvi mari cu hârtie de copt și întinde amestecul subțire și uniform. Bagă tăvile la cuptor."
+    en: "Line two large baking trays with baking paper and spread the mixture thinly and evenly. Put the trays in the oven."
+    timer_min: 0
+  - ro: "Coace 15 minute, scoate tăvile, amestecă și pune-le înapoi, schimbându-le locul între ele, ca să se coacă uniform."
+    en: "Bake 15 minutes, take the trays out, stir, and put them back with their places swapped so they bake evenly."
+    timer_min: 15
+  - ro: "Mai coace 15 minute, apoi scoate, amestecă și pune înapoi tăvile, schimbându-le din nou locul."
+    en: "Bake 15 minutes more, then take out, stir and put the trays back, swapping their places again."
+    timer_min: 15
+  - ro: "Coace încă 10 minute și scoate tăvile fără să amesteci (așa se fac bulgări). Lasă să se răcească."
+    en: "Bake 10 minutes more and take the trays out without stirring (this makes clusters). Leave to cool."
+    timer_min: 10
+  - ro: "Toacă mărunt stafidele și amestecă-le în granola. Servește cu iaurt, lapte sau fructe, după gust."
+    en: "Roughly chop the raisins and mix them in. Serve with yogurt, milk or fresh fruit, as you like."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets; maple syrup and ground cardamom are in the larger ones (Kaufland, Carrefour, Lidl)."}

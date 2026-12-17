@@ -805,6 +805,43 @@ class ReminderSchedule {
     return state.copyWith(shown: shown, slots: slots);
   }
 
+  /// The person answered [reminder] itself at [now] (a button on its
+  /// notification): as [answered], and that prompt counts as answered even
+  /// when its 2 hours passed before the app heard of it (the device can
+  /// post late, and a press while Nouri is closed is read only when it
+  /// opens), or when it was already settled as ignored meanwhile. One not
+  /// yet recorded as shown (Linux shows it while Nouri runs, which records
+  /// nothing until the banner does) is recorded as shown at its time and
+  /// answered, if it was due. Its slot starts afresh.
+  ReminderState answeredPrompt(Reminder reminder, DateTime now) {
+    if (now.isBefore(reminder.at)) return answered(now);
+    final after = answered(now);
+    final slots = {...after.slots};
+    var changed = false;
+    var found = false;
+    final shown = <ShownPrompt>[];
+    for (final p in after.shown) {
+      if (!p.reminder.sameAs(reminder)) {
+        shown.add(p);
+        continue;
+      }
+      found = true;
+      if (p.outcome != PromptOutcome.answered && !now.isBefore(p.shownAt)) {
+        shown.add(p.withOutcome(PromptOutcome.answered));
+        changed = true;
+      } else {
+        shown.add(p);
+      }
+    }
+    if (!found && plannedFor(reminder.date).any(reminder.sameAs)) {
+      shown.add(ShownPrompt(reminder: reminder, shownAt: reminder.at, outcome: PromptOutcome.answered));
+      changed = true;
+    }
+    if (!changed) return after;
+    if (reminder.slot case final slot?) slots[slot] = const SlotRecord();
+    return after.copyWith(shown: shown, slots: slots).pruned(calendarDate(now));
+  }
+
   /// [count] eating occasions are logged on [date] (the date's total) at
   /// [now]. A new log answers waiting prompts.
   ReminderState logged(DateTime date, int count, DateTime now) {
@@ -861,9 +898,12 @@ class ReminderSchedule {
   }
 
   /// "Not today" on [date]: the rest of the day is quiet. A waiting prompt
-  /// counts as answered (it was a tap).
-  ReminderState notToday(DateTime date, DateTime now) =>
-      answered(now).copyWith(notToday: {...state.notToday, date}).pruned(date);
+  /// counts as answered (it was a tap); pressed on [reminder]'s
+  /// notification, that prompt does as in [answeredPrompt].
+  ReminderState notToday(DateTime date, DateTime now, {Reminder? reminder}) =>
+      (reminder == null ? answered(now) : answeredPrompt(reminder, now))
+          .copyWith(notToday: {...state.notToday, date})
+          .pruned(date);
 
   /// "Not today" undone.
   ReminderState undoNotToday(DateTime date) => state.copyWith(notToday: {...state.notToday}..remove(date));

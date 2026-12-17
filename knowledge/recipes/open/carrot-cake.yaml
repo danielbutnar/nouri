@@ -1,0 +1,43 @@
+# From hadley/recipes (cakes/carrot-cake-1), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: carrot-cake
+name: {ro: "Chec cu morcovi și scorțișoară", en: "Carrot cake"}
+subtitle: {ro: "Prăjitură simplă cu ulei, făină integrală, morcov ras și scorțișoară", en: "A simple oil cake with wholemeal flour, grated carrot and cinnamon"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/cakes/carrot-cake-1.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Carrot cake 1\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Raw sugar given as brown sugar; cooking oil as sunflower oil; the 9-inch tin as 23 cm."
+    - "Servings (not given) set at 12."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
+servings: 12
+minutes: 75
+level: easy
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [sieve, oven, baking-dish]
+ingredients:
+  - {food: ciqual:9415, taxon: wholemeal-flour, shop: wholemeal-flour, g: 120, measure: {value: 1, unit: cup}, name: {ro: "făină integrală", en: "wholemeal flour"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 127, measure: {value: 1, unit: cup}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:11507, taxon: baking-soda, shop: baking-powder, g: 9, measure: {value: 2, unit: tsp}, name: {ro: "bicarbonat de sodiu", en: "baking soda"}, optional: false}
+  - {food: ciqual:31017, taxon: sugar, shop: sugar, g: 400, measure: {value: 2, unit: cup}, name: {ro: "zahăr brun", en: "raw (brown) sugar"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 221, measure: {value: 1, unit: cup}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 200, measure: {value: 4, unit: piece}, name: {ro: "ouă bătute", en: "eggs, beaten"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 250, measure: {value: 2, unit: cup}, name: {ro: "morcov ras fin", en: "finely grated carrot"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 5.3, measure: {value: 2, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 190 °C și unge o formă rotundă de 23 cm."
+    en: "Heat the oven to 190 °C and grease a 23 cm round tin."
+    timer_min: 0
+  - ro: "Cerne ingredientele uscate într-un bol, adaugă uleiul, apoi ouăle bătute și morcovul și amestecă bine."
+    en: "Sift the dry ingredients into a bowl, add the oil, then stir in the beaten eggs and the carrot and mix thoroughly."
+    timer_min: 0
+  - ro: "Toarnă în formă și coace o oră la 190 °C, până o scobitoare înfiptă la mijloc iese curată."
+    en: "Pour into the tin and bake at 190 °C for 1 hour, until a skewer in the middle comes out clean."
+    timer_min: 60
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

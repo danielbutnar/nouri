@@ -9,11 +9,13 @@ class Dish {
     required this.id,
     required this.name,
     required this.subtitle,
+    this.subtitleRo,
     required this.picture,
     required this.minutes,
     required this.level,
     required this.perPortion,
     this.nutrientSource,
+    this.checked = false,
   });
 
   /// Stable id, for example `fasole`.
@@ -24,6 +26,14 @@ class Dish {
 
   /// One-line English description, for example "White beans, tomato and smoked sausage".
   final String subtitle;
+
+  /// The same line in Romanian, where the dish has one (every catalogue
+  /// recipe does; the mockup examples do not).
+  final String? subtitleRo;
+
+  /// The subtitle in the app's language: Romanian when [romanian] and the
+  /// dish has one, else English.
+  String subtitleFor({required bool romanian}) => romanian ? subtitleRo ?? subtitle : subtitle;
 
   /// Illustration id: the file stem in `app/assets/img/`, for example `fasole-tocanita`.
   final String picture;
@@ -41,8 +51,13 @@ class Dish {
   /// mockup, so the app never shows them as real (see [sourcedRangesForPortion]).
   final String? nutrientSource;
 
+  /// A recipe from Nouri's checked catalogue (0008), not a mockup example.
+  /// Its numbers can still be unknown ([nutrientSource] null) when an
+  /// ingredient has no value in the food table.
+  final bool checked;
+
   /// True for example dishes, until the recipe pipeline (0008) replaces them.
-  bool get isExample => nutrientSource == null;
+  bool get isExample => !checked && nutrientSource == null;
 }
 
 /// A bowl or plate size the user picks when logging (step 2 of the photo flow).

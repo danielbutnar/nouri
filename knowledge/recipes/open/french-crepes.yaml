@@ -1,0 +1,45 @@
+# From based.cooking (french-crepes), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: french-crepes
+name: {ro: "Clătite franțuzești", en: "French crêpes"}
+subtitle: {ro: "Clătite subțiri cu lapte, ouă și puțină bere în aluat", en: "Thin crêpes made with milk, eggs and a little beer in the batter"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/french-crepes/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by aeredren (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The pinch of salt and a little oil for the pan (used in the method, not listed) added; servings set at 5 (about 15 crêpes)."
+    - "Marked not for pregnancy because of the beer in the batter (Nouri's conservative reading of 0003)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-14. No ratings."}
+servings: 5
+minutes: 90
+level: medium
+meals: [breakfast, snack]
+fast: none
+pregnancy_safe: false
+equipment: [pan, whisk]
+ingredients:
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 300, measure: {value: 300, unit: g}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 618, measure: {value: 600, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:5001, taxon: beer, shop: beer, g: 200, measure: {value: 200, unit: ml}, name: {ro: "bere", en: "beer"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 30, measure: {value: 30, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 10, measure: {value: 2, unit: tsp}, name: {ro: "ulei pentru tigaie", en: "oil for the pan"}, optional: false}
+steps:
+  - ro: "Amestecă făina, sarea, ouăle și untul topit, în această ordine, ca să nu rămână făină uscată."
+    en: "Mix the flour, salt, eggs and melted butter, in that order, so no dry flour is left."
+    timer_min: 0
+  - ro: "Adaugă treptat laptele și berea, amestecând, până aluatul curge ușor din polonic."
+    en: "Slowly add the milk and beer, stirring, until the batter pours easily from a ladle."
+    timer_min: 0
+  - ro: "Dacă ai timp, lasă aluatul să se odihnească o oră."
+    en: "If you have time, let the batter rest for an hour."
+    timer_min: 60
+  - ro: "Încinge bine tigaia și unge-o des cu o bucată de șervet înmuiată în ulei. Toarnă câte un polonic de aluat, rotind tigaia ca să se întindă subțire, și întoarce clătita când s-a uscat deasupra."
+    en: "Heat the pan well and grease it often with a piece of cloth dipped in oil. Pour in one ladle of batter at a time, turning the pan so it spreads thinly, and flip the crêpe once the top looks dry."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

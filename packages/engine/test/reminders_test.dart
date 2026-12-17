@@ -297,6 +297,52 @@ void main() {
       expect(s.shown.single.outcome, PromptOutcome.answered);
     });
 
+    test('pressed on a notification heard late, that prompt still counts as answered', () {
+      final dinner = schedule().active(at(day0, 19, 30))!;
+      final settled = schedule(state: schedule().showed(dinner, at(day0, 19, 30))).settled(at(day0, 23));
+      expect(settled.shown.single.outcome, PromptOutcome.ignored);
+      expect(settled.slots[CaptureSlot.dinner]?.ignoredInRow, 1);
+      final s = schedule(state: settled).notToday(day0, at(day0, 19, 40), reminder: dinner);
+      expect(s.shown.single.outcome, PromptOutcome.answered);
+      expect(s.slots[CaptureSlot.dinner]?.ignoredInRow ?? 0, 0);
+      expect(s.notToday, contains(day0));
+    });
+  });
+
+  group('answered from its own notification', () {
+    test('counts even after its 2 hours or once settled as ignored', () {
+      final dinner = schedule().active(at(day0, 19, 30))!;
+      final shown = schedule(state: schedule().showed(dinner, at(day0, 19, 30)));
+      // Read at 23:00 for a press at 22:00: past the window.
+      expect(schedule(state: shown.answered(at(day0, 22))).state.shown.single.outcome, PromptOutcome.pending);
+      expect(shown.answeredPrompt(dinner, at(day0, 22)).shown.single.outcome, PromptOutcome.answered);
+      final settled = schedule(state: shown.settled(at(day0, 23)));
+      final answered = settled.answeredPrompt(dinner, at(day0, 20));
+      expect(answered.shown.single.outcome, PromptOutcome.answered);
+      expect(answered.slots[CaptureSlot.dinner]?.ignoredInRow ?? 0, 0);
+    });
+
+    test('one not recorded as shown (Linux) is recorded at its time, answered, if it was due', () {
+      final dinner = schedule().active(at(day0, 19, 30))!;
+      final s = schedule().answeredPrompt(dinner, at(day0, 19, 35));
+      expect(s.shown.single.reminder, dinner);
+      expect(s.shown.single.shownAt, dinner.at);
+      expect(s.shown.single.outcome, PromptOutcome.answered);
+      expect(schedule(state: s).active(at(day0, 19, 50)), isNull);
+      // Not before its time, and not one that was not due.
+      expect(schedule().answeredPrompt(dinner, at(day0, 19)).shown, isEmpty);
+      final notDue = Reminder.capture(day0, 8 * 60, CaptureSlot.breakfast);
+      expect(schedule().answeredPrompt(notDue, at(day0, 9)).shown, isEmpty);
+    });
+
+    test('not before it was shown, and other prompts only within their window', () {
+      final dinner = schedule().active(at(day0, 19, 30))!;
+      final shown = schedule(state: schedule().showed(dinner, at(day0, 19, 30)));
+      expect(shown.answeredPrompt(dinner, at(day0, 19)).shown.single.outcome, PromptOutcome.pending);
+      final other = Reminder.capture(addDays(day0, 1), 19 * 60 + 30, CaptureSlot.dinner);
+      expect(shown.answeredPrompt(other, at(day0, 22)).shown.single.outcome, PromptOutcome.pending);
+    });
+
     test('4 times in 14 days offers an easier plan, not a step-down', () {
       final state = ReminderState(
         notToday: {

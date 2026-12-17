@@ -178,6 +178,7 @@ class ModeResult extends StatelessWidget {
     required this.onChange,
     this.input,
     this.matched = true,
+    this.unmatchedNote = "Nouri can't read your own words yet, so nothing is matched or added.",
   });
 
   final LogSuggestion result;
@@ -197,6 +198,10 @@ class ModeResult extends StatelessWidget {
   /// match for words they did not say.
   final bool matched;
 
+  /// What the card says when nothing is matched. It names no other place to
+  /// log: the usuals are hidden while a mode is open (audit pre-pass BC-7).
+  final String unmatchedNote;
+
   @override
   Widget build(BuildContext context) {
     return NouriCard(
@@ -207,11 +212,7 @@ class ModeResult extends StatelessWidget {
         children: [
           ?input,
           if (!matched)
-            const NouriNote(
-              text:
-                  "Nouri can't read your own words yet, so nothing is matched or added. Tap one of the meals "
-                  'above for now.',
-            )
+            NouriNote(text: unmatchedNote)
           else ...[
             Row(
               spacing: NouriSpace.x12,
