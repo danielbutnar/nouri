@@ -3,13 +3,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../common/format.dart';
 import '../../../design/design.dart';
+import '../shop_copy.dart';
 
-/// The bar pinned above the tab bar: what is left to buy and the total at
-/// the till.
+/// The bar pinned above the tab bar: what is left to buy and the total,
+/// both estimates (0013 Q8: "one ≈ total with date and source"; Nouri never
+/// says what the person pays). The date of the prices sits under the total,
+/// in paprika when they are older than a week ([stale]).
 class TotalsBar extends StatelessWidget {
-  const TotalsBar({super.key, required this.summary});
+  const TotalsBar({super.key, required this.summary, this.stale = false});
 
   final ShoppingSummary summary;
+
+  /// The prices are older than [staleAfterDays] days.
+  final bool stale;
 
   /// Height of the bar (CSS `height: 80px`, border included).
   static const height = 80.0;
@@ -26,6 +32,7 @@ class TotalsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final from = summary.pricesFrom;
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
@@ -39,17 +46,22 @@ class TotalsBar extends StatelessWidget {
         children: [
           _Figure(
             label: 'Left to buy · ${summary.leftCount}',
-            value: summary.hasNoPrices ? 'No prices' : formatLei(summary.leftBani),
+            value: summary.hasNoPrices ? 'No prices' : '≈ ${formatLei(summary.leftBani)}',
             style: summary.hasNoPrices ? _noPrice : _amount,
           ),
           const SizedBox(width: 1, height: 40, child: ColoredBox(color: NouriColors.lineRule)),
           _Figure(
-            // A total that leaves lines out says how many it covers.
-            label: summary.isFullyPriced
-                ? 'Total at the till'
-                : 'Total for ${summary.pricedCount} of ${summary.itemCount}',
-            value: summary.hasNoPrices ? 'Not yet' : formatLei(summary.totalBani),
+            // An estimate, never "what you pay"; one that leaves lines out
+            // says how many it covers.
+            label: summary.isFullyPriced || summary.hasNoPrices
+                ? 'Estimated total'
+                : 'Estimate, ${summary.pricedCount} of ${summary.itemCount}',
+            value: summary.hasNoPrices ? 'Not yet' : '≈ ${formatLei(summary.totalBani)}',
             style: summary.hasNoPrices ? _noPrice : _total,
+            note: summary.hasNoPrices || from == null ? null : totalsDateNote(from),
+            noteStyle: stale
+                ? NouriText.captionStrong.copyWith(color: NouriColors.paprikaText)
+                : NouriText.caption.copyWith(color: NouriColors.textMuted),
             alignEnd: true,
           ),
         ],
@@ -59,11 +71,22 @@ class TotalsBar extends StatelessWidget {
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.value, required this.style, this.alignEnd = false});
+  const _Figure({
+    required this.label,
+    required this.value,
+    required this.style,
+    this.note,
+    this.noteStyle,
+    this.alignEnd = false,
+  });
 
   final String label;
   final String value;
   final TextStyle style;
+
+  /// A caption under the value (the date of the prices).
+  final String? note;
+  final TextStyle? noteStyle;
   final bool alignEnd;
 
   @override
@@ -76,6 +99,7 @@ class _Figure extends StatelessWidget {
         children: [
           Eyebrow(label),
           Text(value, style: style),
+          if (note case final text?) Text(text, style: noteStyle),
         ],
       ),
     );

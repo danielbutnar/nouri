@@ -159,11 +159,32 @@ String linePrice(ShoppingEntry entry) => switch (entry.priceBani) {
   null => 'No price',
 };
 
-/// The note at the top of Shop on real data: where the list comes from.
-String realListNote(int cookings) => cookings == 0
-    ? 'No cooking evening falls on days 1 to $fixedDays of your plan, so there is nothing to buy yet.'
-    : 'Summed by Nouri from the recipes planned for days 1 to $fixedDays, for your whole pot. Pack sizes are '
-          'typical sizes, not read at a shop.';
+/// The note at the top of Shop on real data: where the list comes from,
+/// and where its pack sizes come from. [lines] lines are to buy, [typical] of
+/// them in typical sizes (no product for them in a loaded price pack); the
+/// rest are the products of the price pack, read at a shop.
+String realListNote(int cookings, {required int lines, required int typical}) {
+  if (cookings == 0) {
+    return 'No cooking evening falls on days 1 to $fixedDays of your plan, so there is nothing to buy yet.';
+  }
+  const summed = 'Summed by Nouri from the recipes planned for days 1 to $fixedDays, for your whole pot.';
+  if (lines == 0) return summed;
+  if (typical == 0) return '$summed Packs are the products in your price pack, as read at the shop.';
+  if (typical == lines) return '$summed Pack sizes are typical sizes, not read at a shop.';
+  return '$summed Packs are the products in your price pack; '
+      '${typical == 1 ? '1 item has' : '$typical items have'} no product there and '
+      '${typical == 1 ? 'shows a typical size' : 'show typical sizes'}, not read at a shop.';
+}
+
+/// The date under the estimated total (0013 Q8: date with the ≈ total).
+String totalsDateNote(DateTime pricesFrom) => 'Prices of ${dayAndMonth(pricesFrom)}';
+
+/// The prominent note when the prices are more than [staleAfterDays] days
+/// old (0013 Q8: "If the data are older than 7 days, the date is shown
+/// prominently").
+String stalePriceNote(DateTime pricesFrom, int ageDays) =>
+    'These prices are from ${dayAndMonth(pricesFrom)}, $ageDays days ago. Shelf prices may have changed since; '
+    'a newer price pack can be loaded in Me › Private data.';
 
 /// The dated note under the store switch on real data. Prices come only
 /// from a price pack the person loaded (Me › Private data); the public app
@@ -187,9 +208,9 @@ String realPriceNote(ShoppingSummary summary, PricePack? pack) {
   if (!summary.isFullyPriced) {
     final missing = summary.unpricedCount;
     return '$dated ${missing == 1 ? '1 item has' : '$missing items have'} no price there, '
-        'so the total leaves ${missing == 1 ? 'it' : 'them'} out.';
+        'so the total leaves ${missing == 1 ? 'it' : 'them'} out. The total is an estimate, not what you pay.';
   }
-  return '$dated Amounts rounded up to whole packs.';
+  return '$dated Amounts rounded up to whole packs. The total is an estimate, not what you pay.';
 }
 
 /// The toast after switching shops on real data.

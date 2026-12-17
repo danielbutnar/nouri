@@ -72,4 +72,8 @@ class ShoppingLine {
 
   /// Packs on the shelf, smallest first.
   final List<Pack> packs;
+
+  /// The packs were read at a shop (they carry a price at some chain),
+  /// rather than being typical sizes with no price.
+  bool get packsSeenAtShop => packs.any((p) => p.prices.isNotEmpty);
 }

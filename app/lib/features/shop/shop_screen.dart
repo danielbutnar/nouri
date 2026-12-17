@@ -7,6 +7,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
@@ -27,6 +28,10 @@ class ShopScreen extends ConsumerWidget {
     final controller = ref.read(shopChoicesProvider.notifier);
     final real = ref.watch(repositoryProvider).library != null;
     final pack = ref.watch(listPricePackProvider);
+    final today = ref.watch(currentDateProvider);
+    // Prices older than a week show their date prominently (0013 Q8); only
+    // a loaded pack's, as the demo's example prices are not dated data.
+    final stale = real && pack != null && summary.pricesAreStale(today);
     // Lines to buy by aisle, in shop order; empty aisles are left out.
     final byAisle = {
       for (final aisle in ref.watch(shopAislesProvider))
@@ -69,10 +74,19 @@ class ShopScreen extends ConsumerWidget {
               top: NouriSpace.x16,
               child: NouriNote(
                 text: real
-                    ? realListNote(ref.watch(planProvider).take(fixedDays).fold(0, (n, day) => n + day.meals.length))
+                    ? realListNote(
+                        ref.watch(planProvider).take(fixedDays).fold(0, (n, day) => n + day.meals.length),
+                        lines: summary.itemCount,
+                        typical: summary.toBuy.where((e) => !e.line.packsSeenAtShop).length,
+                      )
                     : exampleListNote,
               ),
             ),
+            if (stale)
+              _Section(
+                top: NouriSpace.x16,
+                child: _StaleNote(text: stalePriceNote(summary.pricesFrom!, summary.priceAgeDays(today)!)),
+              ),
             _Section(
               top: NouriSpace.x16,
               child: _StoreSwitch(
@@ -122,7 +136,12 @@ class ShopScreen extends ConsumerWidget {
             const SizedBox(height: 112),
           ],
         ),
-        Positioned(left: 0, right: 0, bottom: 0, child: TotalsBar(summary: summary)),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: TotalsBar(summary: summary, stale: stale),
+        ),
       ],
     );
   }
@@ -138,6 +157,28 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Padding(padding: EdgeInsets.fromLTRB(NouriSpace.gutter, top, NouriSpace.gutter, 0), child: child);
+}
+
+/// The prominent date of prices older than a week (0013 Q8), in paprika on
+/// its tint so it is not read as one more grey note.
+class _StaleNote extends StatelessWidget {
+  const _StaleNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12, horizontal: NouriSpace.x16),
+      decoration: BoxDecoration(
+        color: NouriColors.paprikaTint,
+        border: Border.all(color: NouriColors.paprikaTintLine),
+        borderRadius: BorderRadius.circular(NouriRadius.medium),
+      ),
+      child: Text(text, style: NouriText.captionStrong.copyWith(color: NouriColors.paprikaDeep)),
+    );
+  }
 }
 
 /// Most stores a segmented control holds on a 390 px phone; more open a

@@ -38,12 +38,14 @@ Finder _inLine(String name, String text) => find.descendant(
 
 Finder _toast(String text) => find.descendant(of: find.byType(NouriToast), matching: find.text(text));
 
-/// "Left to buy" and the total in the bar, in the bar's order.
+/// "Left to buy" and the total in the bar, in the bar's order. Both are
+/// estimates with the date of the prices (0013 Q8: "≈ total with date",
+/// never "what you pay").
 void _expectTotals({required int left, required String leftLei, required String total}) {
   final texts = find.descendant(of: find.byType(TotalsBar), matching: find.byType(Text));
   expect(
     [for (final e in texts.evaluate()) (e.widget as Text).data],
-    ['LEFT TO BUY · $left', leftLei, 'TOTAL AT THE TILL', total],
+    ['LEFT TO BUY · $left', '≈ $leftLei', 'ESTIMATED TOTAL', '≈ $total', 'Prices of 14 Dec'],
   );
 }
 

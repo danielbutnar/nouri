@@ -227,5 +227,67 @@ void main() {
       expect(find.textContaining('No prices: none are loaded on this phone'), findsOneWidget);
       expect(find.textContaining('Example'), findsNothing);
     });
+
+    testWidgets('Shop with a price pack: ≈ estimate, packs from the pack named, an old date shown prominently', (
+      tester,
+    ) async {
+      final store = setUpStore();
+      await _pump(tester, Routes.shop, store: store);
+      final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      final lines = app.read(shoppingLinesProvider);
+      expect(lines.length, greaterThan(1), reason: 'the seeded plan cooks on days 1 to 3');
+      // Every class but the first has a product at Lidl, seen 25 Nov: three
+      // weeks before the test's date (16 Dec), so the prices are stale.
+      final pack = {
+        'format': 'nouri-prices/1',
+        'source': 'Monitorul Prețurilor (Consiliul Concurenței)',
+        'sourceUrl': 'https://monitorulpreturilor.info/',
+        'collectedOn': '2026-11-26',
+        'robotsCheckedOn': '2026-11-26',
+        'robotsAllowed': true,
+        'stores': {
+          'lidl': {
+            for (final line in lines.skip(1))
+              line.id: [
+                {
+                  'product': 'Test ${line.id} 5 kg',
+                  'sizeValue': 5000,
+                  'sizeUnit': 'g',
+                  'bani': 1000,
+                  'seenOn': '2026-11-25',
+                },
+              ],
+          },
+        },
+      };
+      await app.read(privateDataProvider.notifier).loadFile(jsonEncode(pack));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final summary = app.read(shoppingSummaryProvider);
+      expect(summary.pricedCount, lines.length - 1);
+      expect(summary.priceAgeDays(DateTime.utc(2026, 12, 16)), 21);
+      // The list note says which packs were read at a shop (0013 Q10), not
+      // "typical sizes" for all of them.
+      expect(
+        find.textContaining('Packs are the products in your price pack; 1 item has no product there'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Pack sizes are typical sizes'), findsNothing);
+      // An estimate with its date, never "at the till" (0013 Q8).
+      expect(find.text('TOTAL AT THE TILL'), findsNothing);
+      expect(find.text('ESTIMATE, ${lines.length - 1} OF ${lines.length}'), findsOneWidget);
+      expect(find.textContaining('≈ '), findsWidgets);
+      expect(find.text('Prices of 25 Nov'), findsOneWidget);
+      expect(find.textContaining('not what you pay'), findsOneWidget);
+      // Older than 7 days: the date stands out at the top.
+      expect(
+        find.text(
+          'These prices are from 25 Nov, 21 days ago. Shelf prices may have changed since; '
+          'a newer price pack can be loaded in Me › Private data.',
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
