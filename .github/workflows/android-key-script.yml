@@ -34,33 +34,48 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Run the key script as Daniel will (Windows PowerShell 5.1)
+      # As Daniel gets it: downloaded from the internet (Mark of the Web) and
+      # run with Windows PowerShell 5.1 into the default folder.
+      - name: Run the key script as Daniel will (Windows PowerShell 5.1, downloaded file)
         shell: powershell
         run: |
           $PSVersionTable.PSVersion
-          powershell -NoProfile -ExecutionPolicy Bypass -File tool/new-android-key.ps1 -Test -OutDir "$env:RUNNER_TEMP\key"
+          $script = "$env:RUNNER_TEMP\new-android-key.ps1"
+          Copy-Item tool/new-android-key.ps1 $script
+          Set-Content -LiteralPath $script -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          Get-Content -LiteralPath $script -Stream Zone.Identifier
+          powershell -NoProfile -ExecutionPolicy Bypass -File $script -Test
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Get-ChildItem "$env:RUNNER_TEMP\key"
+          $dir = Join-Path $env:LOCALAPPDATA 'Nouri Android key'
+          Get-ChildItem -LiteralPath $dir
       - name: The script refuses to replace an existing key
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tool/new-android-key.ps1 -Test -OutDir "$env:RUNNER_TEMP\key"
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\new-android-key.ps1" -Test
           if ($LASTEXITCODE -eq 0) { Write-Error 'A second run made a new key over the first'; exit 1 }
           'Refused, as it should'
           # GitHub ends a PowerShell step with the last program's exit code,
           # which here is the refusal we wanted.
           exit 0
-      - name: Java reads the key file; its fingerprint is the one the script printed
+      - name: Java reads the key file; its fingerprint is the script's; nothing is left in Windows
         shell: powershell
         run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'Nouri Android key'
           $keytool = Join-Path $env:JAVA_HOME_17_X64 'bin\keytool.exe'
-          $list = & $keytool -list -v -storetype PKCS12 -keystore "$env:RUNNER_TEMP\key\nouri-release.pfx" -storepass:env NOURI_TEST_KEY_PASSWORD
+          $list = & $keytool -list -v -storetype PKCS12 -keystore "$dir\nouri-release.pfx" -storepass:env NOURI_TEST_KEY_PASSWORD
           $list | Select-String 'Alias name|SHA256:|Signature algorithm|Key Algorithm|Valid from'
           $javaFp = (($list | Select-String 'SHA256:' | Select-Object -First 1).Line -replace '.*SHA256:\s*', '' -replace ':', '').ToLower()
-          $scriptFp = Get-Content "$env:RUNNER_TEMP\key\fingerprint.txt"
+          $scriptFp = Get-Content -LiteralPath "$dir\fingerprint.txt"
           "Java: $javaFp"; "Script: $scriptFp"
           if ($javaFp -ne $scriptFp) { Write-Error 'Fingerprints differ'; exit 1 }
-          if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Nouri') { Write-Error 'The key was left in the Windows certificate store'; exit 1 }
+          if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Nouri') { Write-Error 'The certificate was left in the Windows store'; exit 1 }
+          $keyName = Get-Content -LiteralPath "$dir\private-key-name.txt"
+          if (-not $keyName) { Write-Error 'The script did not record the private key name'; exit 1 }
+          $keyFile = Join-Path $env:APPDATA "Microsoft\Crypto\Keys\$keyName"
+          "Private key file: $keyFile"
+          if (Test-Path -LiteralPath $keyFile) { Write-Error 'The private key was left in Windows'; exit 1 }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\key" | Out-Null
+          Copy-Item -LiteralPath "$dir\key-base64.txt", "$dir\fingerprint.txt" "$env:RUNNER_TEMP\key\"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: throwaway-test-key

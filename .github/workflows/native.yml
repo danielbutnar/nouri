@@ -319,7 +319,7 @@ jobs:
           $iscc = Find-Iscc
           if (-not $iscc) {
             foreach ($attempt in 1..3) {
-              choco install innosetup -y --no-progress
+              choco install innosetup --version 6.4.3 -y --no-progress
               if ($LASTEXITCODE -eq 0) { break }
               "choco attempt $attempt failed"; Start-Sleep -Seconds 15
             }
@@ -327,12 +327,22 @@ jobs:
           }
           if (-not $iscc) { Write-Error 'Inno Setup (ISCC.exe) not found'; exit 1 }
           "Using $iscc"
-          # Inno Setup comes with the runner image, or from Chocolatey (which
-          # checks the installer's checksum). Its version is logged so a
-          # change can be traced; the script needs 6.3 or newer.
-          $isccVersion = (Get-Item $iscc).VersionInfo.ProductVersion
-          "Inno Setup $isccVersion"
-          if ([version]($isccVersion -replace '[^0-9.].*$', '') -lt [version]'6.3') { Write-Error "Inno Setup $isccVersion is older than 6.3"; exit 1 }
+          # Inno Setup comes with the runner image, or from Chocolatey (pinned
+          # to 6.4.3; Chocolatey checks the installer's checksum). ISCC.exe
+          # carries no version in its file metadata, so the version is read
+          # from Inno Setup's uninstall entry and logged; nouri.iss needs 6.3
+          # or newer (x64compatible).
+          $entry = Get-ItemProperty -ErrorAction SilentlyContinue -Path `
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1' | Select-Object -First 1
+          $isccVersion = "$($entry.DisplayVersion)"
+          if (-not $isccVersion) {
+            "::warning::Inno Setup's version could not be read; the compile below still needs 6.3 or newer."
+          } else {
+            "Inno Setup $isccVersion"
+            if ([version]($isccVersion -replace '[^0-9.].*$', '') -lt [version]'6.3') { Write-Error "Inno Setup $isccVersion is older than 6.3"; exit 1 }
+          }
           # 0.1.0 from pubspec.yaml plus the run number: every installer is a
           # newer version than the last.
           $version = (Select-String -Path app/pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value + '.${{ github.run_number }}'
@@ -502,7 +512,7 @@ jobs:
             signing="**This APK is signed with a temporary key, not Nouri's own.** Android refuses to install it over an earlier Nouri (\"App not installed\"); you would have to uninstall Nouri first, which deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
           fi
           if [ "$kind" = fixed ]; then
-            signing_ro="Semnat cu cheia proprie a lui Nouri: de acum, un APK nou se instalează peste cel vechi și păstrează datele. O singură dată: dacă ai un Nouri de test mai vechi, semnat cu o cheie temporară, dezinstalează-l întâi (datele lui de pe telefon se pierd)."
+            signing_ro="Acest APK e semnat cu cheia proprie a lui Nouri; de acum, un APK nou se instalează peste cel vechi și își păstrează datele. O singură dată: dacă ai un Nouri de test mai vechi, semnat cu o cheie temporară, dezinstalează-l întâi (datele lui de pe telefon se pierd)."
           else
             signing_ro="Atenție: acest APK e semnat cu o cheie temporară. Nu se poate instala peste un Nouri existent; ar trebui să-l dezinstalezi întâi, iar datele de pe telefon se pierd."
           fi

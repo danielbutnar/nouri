@@ -19,7 +19,11 @@ case "$1" in
     fi
     mkdir -p "$(dirname "$ENTRY")" "$(dirname "$ICON")"
     cp "$HERE/app.nouri.nouri.png" "$ICON"
-    sed "s|^Exec=.*|Exec=\"$APPIMAGE\"|" "$HERE/app.nouri.nouri.desktop" > "$ENTRY"
+    # The Desktop Entry spec: inside a quoted argument, backslash-escape
+    # \ " ` $ (written twice, as the value is itself an escaped string) and
+    # write % as %%.
+    escaped=$(printf '%s' "$APPIMAGE" | sed -e 's/\\/\\\\\\\\/g' -e 's/["`$]/\\\\&/g' -e 's/%/%%/g')
+    { grep -v '^Exec=' "$HERE/app.nouri.nouri.desktop"; printf 'Exec="%s"\n' "$escaped"; } > "$ENTRY"
     command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null
     echo "Nouri is in the app menu. If you move the AppImage file, run --add-to-menu again."
     exit 0

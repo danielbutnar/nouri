@@ -37,13 +37,14 @@ fi
 printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$key_file" \
   || { echo "::error::ANDROID_KEYSTORE_BASE64 is not base64 text"; exit 1; }
 
-# The key's alias, read from the file: Windows names it after the
-# certificate's friendly name ("nouri"), keytool after -alias. The password
-# reaches keytool through the environment, never the command line.
-alias=$(keytool -list -v -storetype PKCS12 -keystore "$key_file" -storepass:env KEYSTORE_PASSWORD 2>/dev/null \
-  | sed -n 's/^Alias name: //p' | head -1 || true)
+# The key's alias, read from the file: a key exported by Windows has a
+# generated name (for example "te-88217f3a-..."), a keytool key the name
+# given with -alias. The password reaches keytool through the environment,
+# never the command line.
+listing=$(keytool -list -v -storetype PKCS12 -keystore "$key_file" -storepass:env KEYSTORE_PASSWORD 2>&1 || true)
+alias=$(printf '%s\n' "$listing" | sed -n 's/^Alias name: //p' | head -1)
 if [ -z "$alias" ]; then
-  echo "::error::The key file could not be opened with its password, or holds no key."
+  echo "::error::The key file could not be opened with its password, or holds no key. keytool: $(printf '%s\n' "$listing" | grep -m1 -i 'error\|exception' || printf '%s\n' "$listing" | head -1)"
   exit 1
 fi
 echo "Key alias: $alias"

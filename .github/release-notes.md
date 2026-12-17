@@ -2,10 +2,10 @@ Test builds of Nouri from commit {SHA}. Free and unpublished, not from any app s
 
 ## Windows: `nouri-windows-setup.exe`
 1. Download `nouri-windows-setup.exe`. If the browser says it isn't commonly downloaded: in Edge, **…** › **Keep** › **Show more** › **Keep anyway**; in Chrome, **Keep**. Then open it.
-2. Windows says "Windows protected your PC" (in Romanian: „Windows a protejat PC-ul”): click **More info** („Mai multe informații”), then **Run anyway** („Rulează oricum”). Nouri is not code-signed; signing costs money.
+2. Windows says "Windows protected your PC": click **More info**, then **Run anyway**. On Romanian Windows: „Mai multe informații”, then the button that runs it anyway (probably „Rulați oricum”, bottom left). Nouri is not code-signed; signing costs money.
 3. Click through the installer (no administrator password needed) and leave **Launch Nouri** ticked. Nouri is in the Start menu from then on. To update, run a newer setup file; your data stays. Each new version asks steps 1–2 again.
 
-*RO: Descarcă `nouri-windows-setup.exe`. Dacă Edge spune că fișierul nu este descărcat frecvent, deschide meniul **…** și alege opțiunea de a-l păstra. Deschide-l; la „Windows a protejat PC-ul” apasă „Mai multe informații”, apoi „Rulează oricum”, și instalează. Fiecare versiune nouă întreabă din nou.*
+*RO: Descarcă `nouri-windows-setup.exe`. Dacă Edge spune că fișierul nu este descărcat frecvent, deschide meniul **…** și alege să-l păstrezi; în Chrome, alege să-l păstrezi. Deschide-l. Dacă Windows avertizează, apasă „Mai multe informații”, apoi butonul din stânga jos care îl rulează oricum (probabil „Rulați oricum”), și instalează. La fiecare versiune nouă, Windows întreabă din nou.*
 
 Advanced: `nouri-windows-x64.zip` is the same app without an installer. Right-click it › **Extract All** first, then open `Nouri\nouri.exe` from the extracted folder (Windows asks More info › Run anyway the first time). Opening it from inside the zip does not work.
 
@@ -40,7 +40,11 @@ Advanced: `nouri-linux-x64.tar.gz` holds the plain bundle; unpack it and run `bu
 Advanced: `nouri-macos.zip` holds the same `Nouri.app`.
 
 ## Checking a download
-`SHA256SUMS.txt` lists the SHA-256 of every file here, as CI built it. On Windows: `Get-FileHash .\nouri-windows-setup.exe`; on Linux or macOS: `sha256sum -c SHA256SUMS.txt --ignore-missing` (macOS: `shasum -a 256 -c`).
+`SHA256SUMS.txt` lists the SHA-256 of every file here, as CI built it. It shows a download arrived intact; it does not prove who built it (the files and the list come from the same place).
+- Windows (PowerShell, in the download folder; prints True or False):
+  `(Get-FileHash .\nouri-windows-setup.exe).Hash.ToLower() -eq ((Select-String 'nouri-windows-setup.exe' .\SHA256SUMS.txt).Line -split ' ')[0]`
+- Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
+- macOS: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`
 
 ## iPhone
 Use the web app: https://danielbutnar.github.io/nouri/ (Safari › Share › Add to Home Screen).
