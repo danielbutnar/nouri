@@ -389,16 +389,18 @@ void main() {
   });
 
   group('safety rule ids', () {
+    // All eleven since phase 6b (the safety slice adds the wave-2 rule ids
+    // and readiness entries; approaches_test.dart checks the same contract).
     test('each approach names exactly the rules the readiness registry holds it to', () {
       expect(safetyRuleIds.toSet(), SafetyRuleIds.all.toSet());
-      for (final a in wave1Approaches) {
-        expect(a.safetyRules.toSet(), approachSafetyRules[a.condition]!.toSet(), reason: a.condition.name);
+      for (final a in allApproaches) {
+        expect(a.safetyRules.toSet(), approachSafetyRules[a.condition]?.toSet(), reason: a.condition.name);
       }
-      expect(approachSafetyRules.keys.toSet(), {for (final a in wave1Approaches) a.condition});
+      expect(approachSafetyRules.keys.toSet(), {for (final a in allApproaches) a.condition});
     });
 
     test('no approach is in the family build', () {
-      for (final a in wave1Approaches) {
+      for (final a in allApproaches) {
         expect(familyBuildApproaches, isNot(contains(a.condition)));
       }
     });

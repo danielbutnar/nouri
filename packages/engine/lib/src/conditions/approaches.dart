@@ -1,7 +1,9 @@
 // The condition approaches of wave 1 (decision 0015; research/behaviour/
-// conditions/README.md §3.1, §3.2, §3.5, §3.6, §3.8). An approach exists
-// only when the person reported the condition and opted in to it: nothing
-// here switches on by itself, and nothing here diagnoses.
+// conditions/README.md §3.1, §3.2, §3.5, §3.6, §3.8), the registry of all
+// eleven, and the types every approach uses. Wave 2 lives in
+// approaches_wave2.dart (docs/phases/phase-6b-conditions-design.md). An
+// approach exists only when the person reported the condition and opted in
+// to it: nothing here switches on by itself, and nothing here diagnoses.
 //
 // Each change says which dimension it sets (README §4), in plain words in
 // English and Romanian, and carries its evidence as data. The exact feature
@@ -14,10 +16,11 @@
 // readiness registry can hold it back until they exist (0015 decision 6).
 import '../profile/profile.dart';
 import 'approach_state.dart';
+import 'approaches_wave2.dart';
 import 'dimensions.dart';
 import 'evidence.dart';
 
-/// The safety rules wave-1 approaches depend on, by id. The readiness
+/// The safety rules the approaches depend on, by id. The readiness
 /// registry (conditions/safety, with its own SafetyRuleIds) matches these
 /// strings.
 abstract final class ApproachRuleIds {
@@ -47,6 +50,37 @@ abstract final class ApproachRuleIds {
   /// Alcohol on insulin or a sulfonylurea: delayed hypoglycaemia (area 05
   /// rule 7; README §3.5).
   static const alcoholGlucoseLoweringMedicine = 'alcohol-glucose-lowering-medicine';
+
+  // Wave 2 (docs/phases/phase-6b-conditions-design.md, "New safety rules").
+  // Each keys on symptoms, answers, medicines or age, never on an approach
+  // (0003 part 2.3).
+
+  /// Anxiety: a held "worth checking" item is only ever level 0–1 and
+  /// spotted from logs; level 2–3 and anything the person raised is shown at
+  /// once; removing the preference releases every held item.
+  static const possibleCausesHoldGuard = 'possible-causes-hold-guard';
+
+  /// On lithium: no fasting, time-restricted, very-low-calorie or low-salt
+  /// plans; religious fasting days get "check with your prescriber first".
+  static const lithiumDietPlans = 'lithium-diet-plans';
+
+  /// Memory problems: choking, food sticking, new confusion, or forgetting
+  /// meals with weight loss → level 2. Never from missed reminders.
+  static const memoryRedFlags = 'memory-red-flags';
+
+  /// Neutral weight notes per medicine class and the prescriber triggers.
+  static const medicineWeight = 'medicine-weight';
+
+  /// ME/CFS: weight change, a restrictive diet or being housebound →
+  /// level 1 "a dietitian who knows ME/CFS can help".
+  static const mecfsDietitianNote = 'mecfs-dietitian-note';
+
+  /// No reminder inside the person's own sleep window.
+  static const sleepWindowQuiet = 'sleep-window-quiet';
+
+  /// Food widening stops on the eating-disorder gate, a low adult BMI,
+  /// under 18, falling weight or intake, or an open 0003 part 4.4 check-in.
+  static const arfidWideningGuard = 'arfid-widening-guard';
 }
 
 /// Every safety rule id an approach may name.
@@ -59,6 +93,13 @@ const safetyRuleIds = <String>[
   ApproachRuleIds.helplinesPhoned,
   ApproachRuleIds.quitSmokingAntipsychoticNote,
   ApproachRuleIds.alcoholGlucoseLoweringMedicine,
+  ApproachRuleIds.possibleCausesHoldGuard,
+  ApproachRuleIds.lithiumDietPlans,
+  ApproachRuleIds.memoryRedFlags,
+  ApproachRuleIds.medicineWeight,
+  ApproachRuleIds.mecfsDietitianNote,
+  ApproachRuleIds.sleepWindowQuiet,
+  ApproachRuleIds.arfidWideningGuard,
 ];
 
 /// When a change applies, from the inside answers and today's date.
@@ -81,11 +122,28 @@ class ApproachChange {
     this.defaultOn = true,
     this.switchable = true,
     this.appliesWhen,
+    this.alsoSets = const {},
+    this.displayOnly = false,
   });
 
   /// Stable id, stored in [ApproachChoice.offChanges].
   final String id;
+
+  /// The dimension this change mainly sets (for a [displayOnly] change, the
+  /// one it is shown under).
   final DimensionKind dimension;
+
+  /// Other dimensions the same change sets, when one person-facing change
+  /// needs several values (bipolar fixed meal times set planning and
+  /// reminder style; the "Low energy today" state sets five).
+  final Set<DimensionKind> alsoSets;
+
+  /// Shows the person something and sets no dimension value (the chronic
+  /// pain or ME/CFS "your own activity level" line).
+  final bool displayOnly;
+
+  /// Every dimension this change sets; empty for a [displayOnly] change.
+  Set<DimensionKind> get dimensions => displayOnly ? const {} : {dimension, ...alsoSets};
 
   /// Plain English, one or two short sentences.
   final String summary;
@@ -944,10 +1002,11 @@ const wave1Approaches = <ConditionApproach>[
   quittingSmokingApproach,
 ];
 
-/// Every approach in the registry. Slice B (phase 6b) adds the six wave-2
-/// approaches here; the resolver iterates this list.
-const allApproaches = <ConditionApproach>[...wave1Approaches];
+/// Every approach in the registry: wave 1 and wave 2 (approaches_wave2.dart),
+/// eleven in all. The resolver iterates this list. None is in the family
+/// build (familyBuildApproaches is empty; 0015 decision 6).
+const allApproaches = <ConditionApproach>[...wave1Approaches, ...wave2Approaches];
 
-/// The approach for [condition], if one exists yet.
-ConditionApproach? approachFor(Condition condition) =>
-    wave1Approaches.where((a) => a.condition == condition).firstOrNull;
+/// The approach for [condition], if one exists. The six medical conditions
+/// have none.
+ConditionApproach? approachFor(Condition condition) => allApproaches.where((a) => a.condition == condition).firstOrNull;
