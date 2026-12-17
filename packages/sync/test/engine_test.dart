@@ -889,6 +889,61 @@ void main() {
       expect(serverData(server, 'water')!['days'], {'2026-12-17': 750});
     });
 
+    test('a lost commit answer: the pulled own write is not counted twice (review round 4)', () async {
+      final lossy = _LossyRemote();
+      server = lossy;
+      final (a, b) = await twoSynced('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 500},
+      });
+      await a.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 750},
+      });
+      lossy.loseNextAnswer = true;
+      final lost = await a.sync();
+      expect(lost.outcome, SyncOutcome.offline);
+      expect(serverData(server, 'water')!['days'], {'2026-12-17': 750});
+      await a.sync();
+      expect(a.data('water')!['days'], {'2026-12-17': 750});
+      expect(serverData(server, 'water')!['days'], {'2026-12-17': 750});
+      await b.sync();
+      expect(b.data('water')!['days'], {'2026-12-17': 750});
+    });
+
+    test('sync off and on again: equal totals with no base are not added (review round 4)', () async {
+      final (a, b) = await twoSynced('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 750, '2026-12-16': 1000},
+      });
+      await a.engine.withdrawConsent();
+      await b.engine.forgetBases();
+      a.engine.consent = everyday;
+      await a.sync();
+      b.engine.consent = everyday;
+      await b.sync();
+      await a.sync();
+      expect(b.data('water')!['days'], {'2026-12-17': 750, '2026-12-16': 1000});
+      expect(a.data('water'), b.data('water'));
+      expect(serverData(server, 'water')!['days'], {'2026-12-17': 750, '2026-12-16': 1000});
+    });
+
+    test('first sync with no base keeps this phone\'s total, never the sum (review round 4)', () async {
+      final a = Device('a', server, versions: v), b = Device('b', server, versions: v);
+      await a.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 500},
+      });
+      await a.sync();
+      await b.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 250, '2026-12-15': 250},
+      });
+      await b.sync();
+      expect(b.data('water')!['days'], {'2026-12-17': 250, '2026-12-15': 250});
+      expect(serverData(server, 'water')!['days'], {'2026-12-17': 250, '2026-12-15': 250});
+    });
+
     test('prompts shown on each phone: the history keeps both', () async {
       Map<String, Object?> shown(String kind, int minute) => {
         'id': '2026-12-17/$kind',
@@ -1256,4 +1311,19 @@ void main() {
       expect(SyncMeta.decode('{').hasBase, isFalse);
     });
   });
+}
+
+/// A server that applies a commit and then loses the answer (the real client's timeout after the server committed).
+class _LossyRemote extends MemorySyncRemote {
+  bool loseNextAnswer = false;
+
+  @override
+  Future<List<RemoteWriteResult>> commit(List<RemoteWrite> writes) async {
+    final results = await super.commit(writes);
+    if (loseNextAnswer && writes.isNotEmpty) {
+      loseNextAnswer = false;
+      throw const FirestoreException(FirestoreErrorKind.network, 'answer lost');
+    }
+    return results;
+  }
 }

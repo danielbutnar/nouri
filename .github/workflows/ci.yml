@@ -113,7 +113,11 @@ jobs:
       # refresh, exact updateTime preconditions (review round 3: CI never ran this file). The runner's Chrome; the
       # file uses the emulators.sh ports (firebase/firebase.json). A skip (emulators unreachable) fails the step.
       - name: Sync web clients against the emulators (Chrome)
+        # bash with pipefail (review round 4): without `shell: bash` the step runs `bash -e`, the pipe's status is
+        # tee's, and a failing web test left the job green.
+        shell: bash
         run: |
+          set -o pipefail
           tool/firebase/emulators.sh exec "cd packages/sync && dart test -p chrome -t emulator --reporter expanded test/web_emulator_test.dart" | tee web-emulator.log
           ! grep -q "Skip:" web-emulator.log
       # The push Worker's Auth-emulator test skips without PUSH_AUTH_EMULATOR (review round 1: CI never ran it).

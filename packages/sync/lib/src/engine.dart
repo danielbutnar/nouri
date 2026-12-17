@@ -603,7 +603,12 @@ class SyncEngine {
       }
       version = d.version;
     } else {
-      final baseData = (meta.hasLiveBase || meta.hasDetachedBase) && meta.baseVersion == d.version
+      // The server holds exactly what this device last sent but never heard back about: its own write, so the
+      // server copy is the common base (review round 4: a lost answer counted the water added twice).
+      final ownWrite = meta.pendingData != null && meta.pendingData == d.data;
+      final baseData = ownWrite
+          ? _decodeData(d.data)
+          : (meta.hasLiveBase || meta.hasDetachedBase) && meta.baseVersion == d.version
           ? _decodeData(meta.baseData ?? '')
           : null;
       final b = baseData == null ? absent : policy.redact(key, _withoutMarker(baseData), mergeConsent);
@@ -713,6 +718,12 @@ class SyncEngine {
       for (var i = 0; i < writes.length; i += remote.maxBatch) {
         final chunk = writes.sublist(i, i + remote.maxBatch > writes.length ? writes.length : i + remote.maxBatch);
         if (_stopped) return run.report(SyncOutcome.disabled);
+        // Remember what is being sent: if the answer is lost after the server committed, the next pull recognises
+        // this device's own write (review round 4).
+        for (final w in chunk) {
+          final meta = store.readMeta(w.key) ?? SyncMeta.empty;
+          await store.writeMeta(w.key, meta.copyWith(pendingData: w.data));
+        }
         try {
           final results = await remote.commit(chunk);
           run.writes += chunk.length;
@@ -730,8 +741,11 @@ class SyncEngine {
           }
         } on SyncConflict {
           conflicted = true;
-          // Find which records changed on the server and merge them; the next round pushes the result.
+          // Find which records changed on the server and merge them; the next round pushes the result. The commit was
+          // refused, so nothing of it reached the server: the pending text is forgotten first.
           for (final w in chunk) {
+            final pending = store.readMeta(w.key);
+            if (pending?.pendingData != null) await store.writeMeta(w.key, pending!.copyWith(clearPending: true));
             final d = await remote.get(w.key);
             run.reads++;
             if (d == null) {

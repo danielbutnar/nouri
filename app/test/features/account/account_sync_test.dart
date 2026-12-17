@@ -108,6 +108,19 @@ void main() {
     expect(find.textContaining('no server yet'), findsNothing);
     expect(find.text('Sign in with Google'), findsOneWidget);
     expect(find.text('Sign in with email and password'), findsOneWidget);
+    // Review round 4: where sign-in and the data go, said before either sign-in row is used (0003 part 6).
+    expect(find.text(signInWhere), findsOneWidget);
+    expect(signInWhere, contains('processed in the US by Google'));
+    expect(signInWhere, contains('stored in the EU, in Warsaw'));
+  });
+
+  testWidgets('the email sign-in and create-account sheets say where sign-in is processed, before submit '
+      '(review round 4)', (tester) async {
+    await _open(tester, FakeDevice(server));
+    await _tap(tester, find.text('Sign in with email and password'));
+    expect(find.text(signInWhere), findsWidgets);
+    await _tap(tester, find.text('New account'));
+    expect(find.textContaining('processed in the US by Google'), findsWidgets);
   });
 
   testWidgets('create an account with email: consent step, sync on, status and the verify nudge', (tester) async {

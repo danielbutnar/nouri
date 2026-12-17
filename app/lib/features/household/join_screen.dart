@@ -180,7 +180,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
               'To join a household, sign in first (Me › Account). Households need an account because the shared list '
               'is kept there. Nouri keeps this invite on this phone: after you sign in, open it from Me.',
         ),
-        NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.me)),
+        NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.meAccount)),
       ];
     } else if (view.inHousehold) {
       body = [

@@ -146,7 +146,7 @@ class _JustYou extends ConsumerWidget {
                   'the shared list is kept there; sync can stay off. Until then Nouri plans, scales recipes and '
                   'writes the shopping list for you alone, and nothing is shared with anyone.',
             ),
-            NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.me)),
+            NouriButton(label: 'Go to Me', expand: true, onPressed: () => context.go(Routes.meAccount)),
           ] else
             const NouriNote(
               text:

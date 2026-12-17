@@ -27,6 +27,11 @@ abstract interface class SyncAccount {
   /// ([SyncEngine.detachBases], review round 2).
   String? get consentEpoch;
 
+  /// Whether the account's deletion has started and not been undone (`users/{uid}.deleting`, from the last
+  /// [readConsent]). Sync then reads as off, but other devices must not take it for "switched off elsewhere": they keep
+  /// their bases, so that once the account is gone they can still remove its synced copy (review round 4).
+  bool get deleting;
+
   /// Stores [consent] for the account (creating the account document on first use). [SyncConsent.off] clears
   /// `syncConsentAt`; the caller removes the server copy of the records ([SyncEngine.withdrawConsent]).
   Future<void> writeConsent(SyncConsent consent);
@@ -60,8 +65,12 @@ class FirestoreSyncAccount implements SyncAccount {
   String? consentEpoch;
 
   @override
+  bool deleting = false;
+
+  @override
   Future<SyncConsent> readConsent() async {
     final doc = await client.get(_user);
+    deleting = doc?.fields['deleting'] == true;
     final at = doc?.fields['syncConsentAt'];
     consentEpoch = at is DateTime ? at.toUtc().toIso8601String() : at?.toString();
     return consentOf(doc);
@@ -77,7 +86,12 @@ class FirestoreSyncAccount implements SyncAccount {
   Future<void> writeConsent(SyncConsent consent) async {
     final existing = await client.get(_user);
     final on = consent.everyday;
-    final fields = <String, Object?>{'healthSyncConsent': on && consent.health, if (!on) 'syncConsentAt': null};
+    // Switching sync on ends an unfinished deletion's pause (the person chose to keep the account).
+    final fields = <String, Object?>{
+      'healthSyncConsent': on && consent.health,
+      if (!on) 'syncConsentAt': null,
+      if (on && existing?.fields['deleting'] == true) 'deleting': false,
+    };
     // The consent time is the server's (REQUEST_TIME), never the device clock (0009); createdAt only on creation. It
     // is stamped only when sync goes from off to on (it is the epoch other devices compare, [consentEpoch]): changing
     // the health switch while sync stays on keeps it.
@@ -97,15 +111,46 @@ class FirestoreSyncAccount implements SyncAccount {
     if (beforeDelete != null) await beforeDelete();
     final user = await client.get(_user);
     // Sync off for the account first: from here the rules refuse every record write, so a run still under way on
-    // this phone or another cannot write records back after they are deleted (review round 2).
-    if (user != null && user.fields['syncConsentAt'] != null) {
+    // this phone or another cannot write records back after they are deleted (review round 2). `deleting` tells the
+    // other devices this is the account going away, not sync switched off: they keep their bases, so they can remove
+    // the synced copy once the account is gone (review round 4).
+    final wasOn = user != null && user.fields['syncConsentAt'] != null;
+    final hadHealth = user?.fields['healthSyncConsent'] == true;
+    if (user != null) {
       await client.commit([
         FirestoreWrite.merge(_user, const {
           'syncConsentAt': null,
           'healthSyncConsent': false,
+          'deleting': true,
         }, precondition: const Precondition.exists(true)),
       ]);
     }
+    try {
+      await _deleteData(user);
+    } on Object {
+      // A step failed (offline while leaving the household, …): what was switched off is switched back on, so sync
+      // is not left off on every device with no word of why (review round 4). The records already deleted come back
+      // from the devices: a new consent time makes each of them write back what it holds. If even this fails, the
+      // `deleting` mark stays and every device shows the deletion as unfinished until it is tried again.
+      if (user != null) {
+        try {
+          await client.commit([
+            FirestoreWrite.merge(
+              _user,
+              {'healthSyncConsent': wasOn && hadHealth, 'deleting': false},
+              serverTimestamps: [if (wasOn) 'syncConsentAt'],
+              precondition: const Precondition.exists(true),
+            ),
+          ]);
+        } on Object {
+          // Best effort; the original error is what the person hears.
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _deleteData(FirestoreDocument? user) async {
     final docs = await client.listDocuments('$_user/records');
     final deletes = [for (final d in docs) FirestoreWrite.delete(d.path)];
     for (var i = 0; i < deletes.length; i += 500) {
@@ -180,6 +225,7 @@ class MemorySyncAccount implements SyncAccount {
   @override
   Future<SyncConsent> readConsent() async {
     _check();
+    deleting = deletingStored;
     consentEpoch = (stored?.everyday ?? false) ? 'epoch-$_epoch' : null;
     return stored ?? SyncConsent.off;
   }
@@ -188,11 +234,24 @@ class MemorySyncAccount implements SyncAccount {
   Future<void> writeConsent(SyncConsent consent) async {
     _check();
     if (consent.everyday && !(stored?.everyday ?? false)) _epoch++;
+    if (consent.everyday) deletingStored = false;
     stored = SyncConsent(everyday: consent.everyday, health: consent.everyday && consent.health);
   }
 
   /// Set by [deleteEverything] when its `beforeDelete` ran (and before anything was deleted).
   bool ranBeforeDelete = false;
+
+  /// The `deleting` mark ([SyncAccount.deleting]) as stored; [deleting] is what the last [readConsent] saw.
+  bool deletingStored = false;
+
+  @override
+  bool deleting = false;
+
+  /// Runs inside [deleteEverything] after sync was switched off and the account marked `deleting`, before anything
+  /// is deleted (the real client's later requests: records, household, invites, account document). A test runs
+  /// another device here; when it throws, the deletion fails there, as a later step of the real one can, and what was
+  /// switched off is switched back on.
+  Future<void> Function()? midDelete;
 
   @override
   Future<void> deleteEverything({Future<void> Function()? beforeDelete}) async {
@@ -201,8 +260,23 @@ class MemorySyncAccount implements SyncAccount {
       await beforeDelete();
       ranBeforeDelete = true;
     }
+    final before = stored;
+    if (before != null) {
+      stored = SyncConsent.off;
+      deletingStored = true;
+    }
+    try {
+      await midDelete?.call();
+    } on Object {
+      if (before != null) {
+        await writeConsent(before);
+        deletingStored = false;
+      }
+      rethrow;
+    }
     records.docs.clear();
     stored = null;
+    deletingStored = false;
     deleted = true;
   }
 }

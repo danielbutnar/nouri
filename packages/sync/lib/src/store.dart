@@ -28,6 +28,12 @@ class SyncMeta {
   /// until the app knows that version.
   final int? remoteNewer;
 
+  /// The `data` text of a push sent but not confirmed (review round 4): the commit may have reached the server while
+  /// its answer was lost (a timeout, a dropped connection). When the next pull finds exactly this text on the server,
+  /// it is this device's own write and becomes the base, rather than a change made elsewhere that a counter would add
+  /// a second time.
+  final String? pendingData;
+
   const SyncMeta({
     this.baseData,
     this.baseUpdateTime,
@@ -35,6 +41,7 @@ class SyncMeta {
     this.baseDeleted = false,
     this.dirty = false,
     this.remoteNewer,
+    this.pendingData,
   });
 
   static const empty = SyncMeta();
@@ -46,13 +53,20 @@ class SyncMeta {
   /// writes the record again, and a merge with a copy another device put back still uses it as the common base.
   bool get hasDetachedBase => baseUpdateTime == null && baseData != null && !baseDeleted;
 
-  SyncMeta copyWith({bool? dirty, int? remoteNewer, bool clearRemoteNewer = false}) => SyncMeta(
+  SyncMeta copyWith({
+    bool? dirty,
+    int? remoteNewer,
+    bool clearRemoteNewer = false,
+    String? pendingData,
+    bool clearPending = false,
+  }) => SyncMeta(
     baseData: baseData,
     baseUpdateTime: baseUpdateTime,
     baseVersion: baseVersion,
     baseDeleted: baseDeleted,
     dirty: dirty ?? this.dirty,
     remoteNewer: clearRemoteNewer ? null : (remoteNewer ?? this.remoteNewer),
+    pendingData: clearPending ? null : (pendingData ?? this.pendingData),
   );
 
   Map<String, Object?> toJson() => {
@@ -62,6 +76,7 @@ class SyncMeta {
     'baseDeleted': baseDeleted,
     'dirty': dirty,
     'remoteNewer': ?remoteNewer,
+    'pendingData': ?pendingData,
   };
 
   static SyncMeta fromJson(Map json) => SyncMeta(
@@ -71,6 +86,7 @@ class SyncMeta {
     baseDeleted: json['baseDeleted'] as bool? ?? false,
     dirty: json['dirty'] as bool? ?? false,
     remoteNewer: json['remoteNewer'] as int?,
+    pendingData: json['pendingData'] as String?,
   );
 
   String encode() => jsonEncode(toJson());

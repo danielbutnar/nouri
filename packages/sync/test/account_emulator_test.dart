@@ -125,6 +125,49 @@ void main() {
     await account.deleteEverything();
   });
 
+  test('deleteEverything marks the account deleting with sync off, and undoes both when a later step fails '
+      '(review round 4)', () async {
+    if (!await fresh()) return;
+    final uid = auth.session!.uid;
+    await account.writeConsent(const SyncConsent(everyday: true, health: true));
+    final epochBefore = (await server('users/$uid'))!.fields['syncConsentAt'];
+    await account.records.commit([RemoteWrite.put('plan', version: 1, savedAt: '', data: '{"a":1}', ifAbsent: true)]);
+
+    // Listing the records fails (offline half-way): consent was switched off and marked deleting just before.
+    final flaky = _FailingClient((r) => r.method == 'GET' && r.url.path.endsWith('/records'));
+    final failing = FirestoreSyncAccount(
+      FirestoreClient(_config, idToken: () => auth.idToken(), httpClient: flaky),
+      uid: uid,
+      device: 'test',
+    );
+    await expectLater(failing.deleteEverything(), throwsA(isA<FirestoreException>()));
+    expect(flaky.failed, 1);
+    var doc = (await server('users/$uid'))!;
+    expect(doc.fields['deleting'], isFalse);
+    expect(doc.fields['healthSyncConsent'], isTrue);
+    expect(doc.fields['syncConsentAt'], isA<DateTime>());
+    expect(doc.fields['syncConsentAt'], isNot(epochBefore), reason: 'a new epoch: devices write their records back');
+    expect(await account.readConsent(), const SyncConsent(everyday: true, health: true));
+    expect(account.deleting, isFalse);
+
+    // Everything after "sync off" fails, the undo too: the mark stays, and every device reads it.
+    final dead = _FailingClient((r) => r.method != 'GET' || r.url.path.endsWith('/records'), afterFirstCommit: true);
+    final stuck = FirestoreSyncAccount(
+      FirestoreClient(_config, idToken: () => auth.idToken(), httpClient: dead),
+      uid: uid,
+      device: 'test',
+    );
+    await expectLater(stuck.deleteEverything(), throwsA(isA<FirestoreException>()));
+    expect(await account.readConsent(), SyncConsent.off);
+    expect(account.deleting, isTrue);
+    // Switching sync on again (the person keeps the account) clears it.
+    await account.writeConsent(const SyncConsent(everyday: true));
+    expect(await account.readConsent(), const SyncConsent(everyday: true));
+    expect(account.deleting, isFalse);
+    doc = (await server('users/$uid'))!;
+    expect(doc.fields['deleting'], isFalse);
+  });
+
   test('deleteEverything: the last member out also removes the household', () async {
     if (!await fresh()) return;
     final uid = auth.session!.uid;
@@ -149,4 +192,30 @@ void main() {
     expect(await server('households/$hid/members/$uid'), isNull);
     expect(await server('users/$uid'), isNull);
   });
+}
+
+/// An HTTP client whose requests matching [fails] throw as a dropped connection would. With [afterFirstCommit], only
+/// once a commit went through (so the first "sync off" write reaches the server).
+class _FailingClient extends http.BaseClient {
+  _FailingClient(this.fails, {this.afterFirstCommit = false});
+
+  final bool Function(http.BaseRequest request) fails;
+  final bool afterFirstCommit;
+  final _inner = http.Client();
+  int failed = 0;
+  bool _committed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final armed = !afterFirstCommit || _committed;
+    if (armed && fails(request)) {
+      failed++;
+      throw http.ClientException('dropped', request.url);
+    }
+    if (request.url.path.endsWith(':commit')) _committed = true;
+    return _inner.send(request);
+  }
+
+  @override
+  void close() => _inner.close();
 }

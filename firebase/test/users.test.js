@@ -64,6 +64,14 @@ describe('users/{uid} doc', () => {
   test('owner switches health sync consent', async () => {
     await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { healthSyncConsent: true }));
   });
+  test('account deletion marks the doc deleting (a bool) with sync off, and can undo it (review round 4)', async () => {
+    await assertSucceeds(
+      updateDoc(doc(as(env, 'alice'), 'users/alice'), { syncConsentAt: null, healthSyncConsent: false, deleting: true }),
+    );
+    await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { deleting: false }));
+    await assertFails(updateDoc(doc(as(env, 'alice'), 'users/alice'), { deleting: 'yes' }));
+    await assertFails(updateDoc(doc(as(env, 'bob'), 'users/alice'), { deleting: true }));
+  });
   test('owner withdraws sync consent (null)', async () => {
     await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { syncConsentAt: null }));
   });

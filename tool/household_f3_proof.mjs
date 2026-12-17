@@ -344,12 +344,12 @@ try {
   await a.tap('Add an eater card');
   await a.type(0, 'Mia');
   await a.tap('Save on this phone', { exact: true });
-  await a.tap('Delete from this phone', { exact: true });
+  await a.tap("Delete Mia's card from this phone", { exact: true });
   check(await a.waitFor("Delete Mia's card?", 5000), 'A: deleting an eater card asks first');
   await aShot('delete-eater-confirm');
   await a.tap('Keep it', { exact: true });
   check(await a.sees('Mia, 5-9'), 'A: "Keep it" keeps the card');
-  await a.tap('Delete from this phone', { exact: true });
+  await a.tap("Delete Mia's card from this phone", { exact: true });
   await a.tap('Delete', { exact: true });
   check(!(await a.sees('Mia, 5-9')), 'A: "Delete" deletes it');
   await a.top();

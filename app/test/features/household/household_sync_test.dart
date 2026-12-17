@@ -72,6 +72,13 @@ Future<ProviderContainer> _open(WidgetTester tester, List<Override> overrides, S
   return container;
 }
 
+/// [finder]'s widget lies inside the phone's screen.
+void _onScreen(WidgetTester tester, Finder finder) {
+  final rect = tester.getRect(finder.first);
+  final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  expect(rect.top >= 0 && rect.bottom <= size.height, isTrue, reason: '$finder at $rect, screen $size');
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder.first);
   await tester.pumpAndSettle();
@@ -202,6 +209,9 @@ void main() {
     expect(find.text(householdShares), findsOneWidget);
     expect(find.text(householdNeverShares), findsOneWidget);
     expect(find.text(householdWhere), findsOneWidget);
+    // Review round 4: where it is kept, before the yes (0003 part 6).
+    expect(householdWhere, contains('stored in the EU, in Warsaw'));
+    expect(householdWhere, contains('processed in the US by Google'));
     // Nothing is written before the person agrees and names themself.
     expect(_enabled(tester, 'Join the household'), isFalse);
     await _type(tester, 'Your name in the household', 'Bogdan');
@@ -321,7 +331,27 @@ void main() {
     expect(find.textContaining('comes with sync'), findsNothing);
     expect(find.textContaining('To start or join a household, sign in first (Me › Account)'), findsOneWidget);
     await _tap(tester, find.widgetWithText(NouriButton, 'Go to Me'));
-    expect(_router(tester).routerDelegate.currentConfiguration.uri.toString(), Routes.me);
+    expect(_router(tester).routerDelegate.currentConfiguration.uri.path, Routes.me);
+    // Review round 4: Me opens at the Account group, with the sign-in rows on screen (not two screens below).
+    _onScreen(tester, find.text('Sign in with Google'));
+    _onScreen(tester, find.text('Sign in with email and password'));
+    // And Me's Household row does not promise inviting from a screen that sends the person back here.
+    _router(tester).go(Routes.me);
+    await tester.pumpAndSettle();
+    expect(find.text('Just you · invite others from here'), findsNothing);
+    expect(find.text('Just you · sign in to invite others'), findsOneWidget);
+  });
+
+  testWidgets('the join screen\'s "Go to Me" opens Me at the Account group (review round 4)', (tester) async {
+    final device = FakeDevice(firebase, demo: false, store: setUpStore());
+    await _open(tester, [
+      ...device.overrides(),
+      householdServiceProvider.overrideWith(
+        (ref) => ref.watch(accountStatusProvider) is SignedIn ? households.as('a') : null,
+      ),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.meAccount);
+    _onScreen(tester, find.text('Sign in with Google'));
   });
 
   testWidgets('leave: no reason asked; access ends; the household carries on for the others', (tester) async {

@@ -36,7 +36,7 @@ class MergeRules {
 
   /// Maps of name to number holding running totals (water per day): when both sides changed a total, both changes
   /// count (`base + (local - base) + (remote - base)`, never below 0). Equal totals on both sides that differ from the
-  /// base are two changes, not one.
+  /// base are two changes, not one. Without a base there is nothing to count from: the totals merge as plain values.
   final Set<String> counters;
 
   const MergeRules({this.sets = const {}, this.counters = const {}});
@@ -51,8 +51,10 @@ class MergeRules {
 Object? merge3(Object? base, Object? local, Object? remote, [MergeRules rules = MergeRules.none]) {
   if (jsonEquals(base, local)) return remote;
   if (jsonEquals(base, remote)) return local;
-  // Both sides changed. Equal changes are one change, except in a counter (two glasses of water are two).
-  if (jsonEquals(local, remote) && (rules.isEmpty || local is! Map)) return local;
+  // Both sides changed. Equal changes are one change, except in a counter (two glasses of water are two). Without a
+  // common base (a first sync, or sync switched off and on again) equal sides are the same data, never two changes
+  // (review round 4: every kept day of water doubled).
+  if (jsonEquals(local, remote) && (rules.isEmpty || local is! Map || identical(base, absent))) return local;
   if (local is Map && remote is Map) {
     return _mergeMaps(base is Map ? base : const {}, local, remote, rules);
   }
@@ -101,10 +103,14 @@ Object? _mergeSets(Object? base, Object? local, Object? remote) {
   ];
 }
 
-/// [MergeRules.counters]: falls back to [merge3] when a side is not a map of numbers.
+/// [MergeRules.counters]: falls back to [merge3] when a side is not a map of numbers. Without a common base the
+/// totals are not added: nothing says what each side changed, and the two sides are usually the same totals (a first
+/// sync, sync switched off and on again), so the plain merge applies and a differing total takes the local side
+/// (review round 4: adding them doubled every kept day of water on every device).
 Object? _mergeCounters(Object? base, Object? local, Object? remote) {
   bool isCounters(Object? v) => v is Map && v.values.every((x) => x is num);
-  final b = identical(base, absent) ? const <String, Object?>{} : base;
+  if (identical(base, absent)) return merge3(base, local, remote);
+  final b = base;
   if (!isCounters(b) || !isCounters(local) || !isCounters(remote)) return merge3(base, local, remote);
   final bm = b as Map, lm = local as Map, rm = remote as Map;
   final out = <String, Object?>{};

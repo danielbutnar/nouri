@@ -231,9 +231,22 @@ void main() {
     expect(find.text('Logged as a rest day. No prompts until tomorrow.'), findsOneWidget);
   });
 
-  testWidgets('account deletion deletes the Worker copy first; when it cannot be reached nothing is deleted', (
-    tester,
-  ) async {
+  testWidgets('account deletion deletes the Worker copy first', (tester) async {
+    final p = _Phone();
+    await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
+    final container = await _open(tester, p);
+    await _tap(tester, _get);
+    await container.read(syncControllerProvider.notifier).ready();
+    final done = await container.read(syncControllerProvider.notifier).deleteAccount(removeLocal: false);
+    await tester.pumpAndSettle();
+    expect(done, SignInResult.done);
+    expect(p.worker.on('/push/unsubscribe').last.body, {'everything': true});
+    expect(p.browser.subscription, isNull);
+    expect(container.read(syncControllerProvider.notifier).reminderServerMissed, isFalse);
+  });
+
+  testWidgets('account deletion goes ahead when the Worker cannot be reached; this phone stops reminders and the '
+      'person is told (review round 4)', (tester) async {
     final p = _Phone();
     await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
     final container = await _open(tester, p);
@@ -242,16 +255,12 @@ void main() {
     await container.read(syncControllerProvider.notifier).ready();
 
     p.worker.offline = true;
-    final failed = await container.read(syncControllerProvider.notifier).deleteAccount(removeLocal: false);
-    expect(failed, SignInResult.offline);
-    expect(p.server.deleted, isNot(contains(uid)));
-    expect(p.server.accounts.values.map((a) => a.uid), contains(uid));
-
-    p.worker.offline = false;
     final done = await container.read(syncControllerProvider.notifier).deleteAccount(removeLocal: false);
     await tester.pumpAndSettle();
     expect(done, SignInResult.done);
-    expect(p.worker.on('/push/unsubscribe').last.body, {'everything': true});
+    expect(p.server.deleted, contains(uid));
+    expect(container.read(syncControllerProvider.notifier).reminderServerMissed, isTrue);
+    // Signed out by the deletion: the browser's subscription goes, so the push service answers the Worker "gone".
     expect(p.browser.subscription, isNull);
   });
 

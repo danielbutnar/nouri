@@ -374,13 +374,18 @@ try {
   const later = await worker.scheduled({ scheduledTime: dinner + 60_000 }, env, {});
   check(later.sent === 0 && later.due === 0, 'nothing else is due today');
 
-  // "Delete all my data" deletes the Worker's copy first.
+  // "Delete all my data" on this phone (not syncing) takes only this device off the Worker: /push/unsubscribe
+  // {endpoint}, never {everything: true}, which would stop reminders on the person's other devices (review round 2,
+  // push_client.dart forgetThisDevice; this proof expected {everything: true} until review round 4). The person's
+  // last device gone, the Worker holds no person row.
   await page.evaluate(() => { location.hash = '#/me'; });
   await page.waitForTimeout(1500);
   await d.tap('Delete all my data');
   await d.tap('Delete', { exact: true, wait: 3000 });
-  const gone = calls.find((c) => c.path === '/push/unsubscribe' && c.body?.everything === true);
-  check(gone?.status === 200, 'the app called /push/unsubscribe {everything: true}');
+  const unsubscribes = calls.filter((c) => c.path === '/push/unsubscribe');
+  const gone = unsubscribes.find((c) => c.body?.endpoint === subscriber.json.endpoint);
+  check(gone?.status === 200, 'the app called /push/unsubscribe {endpoint} for this device');
+  check(unsubscribes.every((c) => c.body?.everything === undefined), 'and never {everything: true} from this phone');
   check((await store.listPeople()).length === 0, 'the Worker holds nothing for the person afterwards');
   await context.close();
 } catch (e) {

@@ -13,12 +13,16 @@ import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/data/sync/sync_storage.dart';
+import 'package:nouri/features/account/account_card.dart';
+import 'package:nouri/features/account/account_sheets.dart';
 import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/conditions/approaches_state.dart';
 import 'package:nouri/features/habits/habit_state.dart';
 import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri/features/voice/dictation.dart';
+import 'package:nouri/platform/push/push_api.dart';
+import 'package:nouri/platform/push/push_controller.dart';
 import 'package:nouri/data/sync/record_versions.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 
@@ -61,6 +65,9 @@ class _GatedAccount implements SyncAccount {
 
   @override
   String? get consentEpoch => inner.consentEpoch;
+
+  @override
+  bool get deleting => inner.deleting;
 
   /// Called after the records are deleted and before deleteEverything returns (the household, invites and user doc
   /// requests, then the auth delete, are still to come in the real client).
@@ -511,6 +518,108 @@ void main() {
       expect(b.device.storage.meta.keys, isEmpty);
     });
   }
+
+  test(
+    'a phone that syncs while the account is being deleted still removes the synced copy (review round 4)',
+    () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+      await b.signIn();
+      await b.sync.turnOn(_everyday);
+      await settle();
+      expect(b.data('today'), isNotNull);
+      final id = uid();
+      // B's run comes between "sync off" and the deletion of the records and the sign-in account.
+      server.account(id).midDelete = () async {
+        await b.syncNow();
+        expect(b.state.notice, isNot(AccountNotice.syncOffElsewhere));
+      };
+      expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+      expect(await a.sync.deleteAccount(removeLocal: false), SignInResult.done);
+      await b.syncNow();
+      expect(b.state.notice, AccountNotice.accountGone);
+      expect(b.device.auth.status, isA<LocalOnly>());
+      expect(b.data('today'), isNull);
+      expect(b.data('water'), isNull);
+    },
+  );
+
+  test('a deletion that fails after sync was switched off switches it back on and blames no other device '
+      '(review round 4)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_everyday);
+    final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+    await b.signIn();
+    await b.sync.turnOn(_everyday);
+    await settle();
+    final id = uid();
+    server.account(id).midDelete = () async =>
+        throw const FirestoreException(FirestoreErrorKind.network, 'offline while leaving the household');
+    expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+    expect(await a.sync.deleteAccount(removeLocal: false), SignInResult.offline);
+    expect(server.account(id).stored?.everyday, isTrue);
+    for (final phone in [a, b]) {
+      await phone.syncNow();
+      expect(phone.state.notice, isNull);
+      expect(phone.state.active, isTrue);
+      expect(phone.state.phase, SyncPhase.idle);
+    }
+    expect(server.records(id), isNotEmpty);
+  });
+
+  test(
+    'a deletion left unfinished pauses sync on every phone, says so, and keeps the bases (review round 4)',
+    () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+      await b.signIn();
+      await b.sync.turnOn(_everyday);
+      await settle();
+      final id = uid();
+      // The deletion stopped after "sync off" and its undo failed too (the phone went offline for good).
+      final account = server.account(id);
+      account.stored = SyncConsent.off;
+      account.deletingStored = true;
+      final metaBefore = b.device.storage.meta.keys.toSet();
+      await b.syncNow();
+      expect(b.state.notice, AccountNotice.deletionUnfinished);
+      expect(b.state.active, isFalse);
+      expect(b.device.storage.meta.keys.toSet(), metaBefore);
+      expect(noticeText(b.state.notice!), contains('Delete my account'));
+    },
+  );
+
+  test(
+    'the reminder server out of reach does not block deleting the account; the person is told (review round 4)',
+    () async {
+      var called = 0;
+      final device = FakeDevice(server)
+        ..extra = [
+          pushBeforeDeleteProvider.overrideWithValue(() async {
+            called++;
+            throw const PushException(PushErrorKind.network);
+          }),
+        ];
+      final a = _Phone(device);
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      await settle();
+      final id = uid();
+      expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+      expect(await a.sync.deleteAccount(removeLocal: false), SignInResult.done);
+      expect(called, 1);
+      expect(server.records(id), isEmpty);
+      expect(server.deleted, contains(id));
+      expect(a.sync.reminderServerMissed, isTrue);
+      expect(deletedToast(reminderServerMissed: true), contains('reminder server'));
+      expect(deletedToast(reminderServerMissed: true), contains('two months'));
+    },
+  );
 
   test('deleting the account offline deletes nothing', () async {
     final a = _Phone(FakeDevice(server));

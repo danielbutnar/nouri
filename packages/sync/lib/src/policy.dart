@@ -1,6 +1,7 @@
 /// What may be synced, per record key (phase 5 spec, "Consent" and "Device-only keys").
 ///
-/// Sync is opt-in (0003 part 6; the 0009 open question answered from the evidence: research area 09 R16 and the
+/// Sync is opt-in (0003 part 6; the 0009 open question answered from the evidence: research area 09 decision rule
+/// 16, "keep on device unless the user opts into sync", with its row "Explicit consent per data category", and the
 /// storage audit recommend opt-in). Two switches: "Everyday data" and "Health answers". Each record key is one of:
 /// - [SyncClass.deviceOnly]: never leaves the device;
 /// - [SyncClass.everyday]: synced when everyday sync is on;

@@ -366,6 +366,21 @@ void main() {
         'days': {'d1': 500},
       });
     });
+
+    test('counters without a common base: totals are not added (review round 4)', () {
+      const rules = MergeRules(counters: {'days'});
+      Map<String, Object?> water(Map<String, Object?> days) => {'size': 'glass', 'days': days};
+      // Sync switched off and on again: both sides hold the same totals.
+      expect(merge3(absent, water({'d1': 750, 'd0': 1000}), water({'d1': 750, 'd0': 1000}), rules), {
+        'size': 'glass',
+        'days': {'d1': 750, 'd0': 1000},
+      });
+      // A first sync that keeps this phone's answers: this phone's total, days only the other side has are kept.
+      expect(merge3(absent, water({'d1': 250}), water({'d1': 500, 'd0': 250}), rules), {
+        'size': 'glass',
+        'days': {'d1': 250, 'd0': 250},
+      });
+    });
   });
 
   test('a realistic record: different fields on two devices, same field on both', () {

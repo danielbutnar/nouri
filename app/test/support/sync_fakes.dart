@@ -238,6 +238,9 @@ class FakeDevice {
   /// Replaces the server side this device opens for an account (tests that hold a request half-way).
   SyncAccount Function(String uid)? accountFor;
 
+  /// Extra overrides for this device's container (e.g. the push Worker's deletion step).
+  List<Override> extra = const [];
+
   /// Timers still waiting.
   List<ManualTimer> get pending => [
     for (final t in timers)
@@ -272,7 +275,7 @@ class FakeDevice {
   ];
 
   /// A container for this device (logic tests without widgets).
-  ProviderContainer container() => ProviderContainer(overrides: overrides());
+  ProviderContainer container() => ProviderContainer(overrides: [...overrides(), ...extra]);
 }
 
 /// Lets queued microtasks and stream events run.

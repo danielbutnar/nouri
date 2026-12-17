@@ -6,7 +6,7 @@ rules_version = '2';
 // client write is checked here and nowhere else. Proven by the emulator tests in firebase/test/.
 //
 // Layout
-//   users/{uid}                     private: {createdAt, syncConsentAt, healthSyncConsent, householdId?}
+//   users/{uid}                     private: {createdAt, syncConsentAt, healthSyncConsent, householdId?, deleting?}
 //                                   householdId is also the one-household index the rules check (below)
 //   users/{uid}/records/{key}       private: {version, savedAt, data, deleted, serverUpdatedAt, device}
 //   households/{hid}                {name, createdBy, createdAt, hidePrices}
@@ -197,8 +197,11 @@ service cloud.firestore {
 
       function validUser() {
         let d = incoming();
-        return hasShape(['createdAt'], ['syncConsentAt', 'healthSyncConsent', 'householdId'])
+        return hasShape(['createdAt'], ['syncConsentAt', 'healthSyncConsent', 'householdId', 'deleting'])
           && d.createdAt is timestamp
+          // The account's deletion has started (review round 4): other devices keep their bases, so they can
+          // remove the synced copy once the account is gone, instead of taking it for sync switched off.
+          && (!('deleting' in d) || d.deleting is bool)
           && (!('syncConsentAt' in d) || d.syncConsentAt == null || d.syncConsentAt is timestamp)
           && (!('healthSyncConsent' in d) || d.healthSyncConsent is bool)
           // Household ids are `{uid}_{random}` alphanumerics; the pattern also keeps a value from adding
@@ -233,7 +236,7 @@ service cloud.firestore {
         }
 
         function healthRecordKeys() {
-          return ['foodPreferences', 'days', 'chat', 'approaches'];
+          return ['foodPreferences', 'days', 'chat', 'approaches', 'typedChat'];
         }
 
         function healthFieldKeys() {

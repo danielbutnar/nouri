@@ -43,8 +43,8 @@ const householdNeverShares =
     'own list stay only yours until you share them.';
 
 const householdWhere =
-    'The household is kept with your Nouri account on Google Firebase. You can leave at any time: you are out at '
-    'once and nobody is told why.';
+    'The household is kept with your Nouri account on Google Firebase, stored in the EU, in Warsaw; your sign-in is '
+    'processed in the US by Google. You can leave at any time: you are out at once and nobody is told why.';
 
 /// Where Nouri is published (GitHub Pages): the invite link on phones and desktops, which have no page address.
 const publicAppAddress = 'https://danielbutnar.github.io/nouri/';

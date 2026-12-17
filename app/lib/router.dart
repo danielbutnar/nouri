@@ -55,6 +55,10 @@ abstract final class Routes {
   static const me = '/me';
   static const tabs = [today, plan, shop, me];
 
+  /// Me, scrolled to its Account group (sign-in): where "sign in first (Me › Account)" sends the person (review
+  /// round 4: Me opened at the top, about two screens above the sign-in rows).
+  static const meAccount = '$me?at=account';
+
   /// The Add sheet over a tab: `/today/add`, `/plan/add`, ...
   static String add(String tab) => '$tab/add';
 
@@ -188,7 +192,11 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: Routes.me, builder: (_, _) => const MeScreen(), routes: [_addSheet()]),
+            GoRoute(
+              path: Routes.me,
+              builder: (_, state) => MeScreen(focusAccount: state.uri.queryParameters['at'] == 'account'),
+              routes: [_addSheet()],
+            ),
           ],
         ),
       ],

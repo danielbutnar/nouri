@@ -64,6 +64,10 @@ enum AccountNotice {
 
   /// This phone deleted the account.
   accountDeleted,
+
+  /// The account's deletion has started and not finished (review round 4): sync is paused; once the account is gone
+  /// the synced copy is removed, and a deletion that stopped half-way is finished by trying again.
+  deletionUnfinished,
 }
 
 /// Whose answers a phone's first sync keeps where this phone and the account differ (F2).
@@ -431,6 +435,15 @@ class SyncController extends Notifier<SyncState> {
     if (_deleting || _uid != uid) return const SyncReport(SyncOutcome.signedOut);
     final wasActive = state.active;
     var next = state.copyWith(consent: consent, consentKnown: true);
+    if (!consent.everyday && account.deleting) {
+      // The account is being deleted (on this phone or another), or a deletion stopped half-way. Not "switched off
+      // elsewhere": the bases stay, so when the account is gone this phone can still tell its synced copy and remove
+      // it (0003 part 6), and if the deletion is undone the next run carries on (review round 4). Sync pauses.
+      engine.consent = SyncConsent.off;
+      if (wasActive) next = next.copyWith(notice: AccountNotice.deletionUnfinished);
+      _set(next.copyWith(phase: SyncPhase.off, clearProblem: true));
+      return const SyncReport(SyncOutcome.ok);
+    }
     if (!consent.everyday) {
       engine.consent = SyncConsent.off;
       if (wasActive) {
@@ -816,6 +829,9 @@ class SyncController extends Notifier<SyncState> {
   /// is them ([AuthRepository.reauthenticate]): every server document of theirs, then the sign-in account. Other
   /// devices learn of it on their next sync and remove the synced copy. This phone keeps its data unless
   /// [removeLocal].
+  /// The last [deleteAccount] went ahead without reaching Nouri's reminder server (review round 4).
+  bool reminderServerMissed = false;
+
   Future<SignInResult> deleteAccount({required bool removeLocal}) async {
     final account = _account;
     final auth = _auth;
@@ -829,9 +845,25 @@ class SyncController extends Notifier<SyncState> {
       // deleteEverything switches the account's sync off first, and the rules then refuse record writes (review
       // round 2).
       await _afterRun();
+      reminderServerMissed = false;
+      final push = ref.read(pushBeforeDeleteProvider);
       try {
         // The push Worker's copy first (F4: docs/design/push-worker.md section 5), while the id token still works.
-        await account.deleteEverything(beforeDelete: ref.read(pushBeforeDeleteProvider));
+        // Best effort (review round 4): a Worker that cannot be reached or fails must not keep the account and its
+        // synced health data on the server for good. What the Worker holds then goes by its own retention (no
+        // authenticated call for 60 days deletes the person, push-worker.md section 5), every device drops its
+        // browser subscription when it learns the account is gone, and the person is told.
+        await account.deleteEverything(
+          beforeDelete: push == null
+              ? null
+              : () async {
+                  try {
+                    await push();
+                  } on PushException {
+                    reminderServerMissed = true;
+                  }
+                },
+        );
       } on Object catch (e) {
         _deleting = false;
         _scheduler?.start();

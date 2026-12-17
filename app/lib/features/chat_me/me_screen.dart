@@ -11,6 +11,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../ai/ai_settings.dart';
 import '../account/account_card.dart';
+import '../account/account_state.dart';
 import '../conditions/adapts_entry.dart';
 import '../conditions/approaches_state.dart';
 import '../plan_recipe/plan_length_sheet.dart';
@@ -33,8 +34,35 @@ import 'widgets/sheets.dart';
 
 /// Me: how Nouri talks to you, the defaults you can change, food and
 /// health, and your data.
-class MeScreen extends StatelessWidget {
-  const MeScreen({super.key});
+class MeScreen extends StatefulWidget {
+  const MeScreen({super.key, this.focusAccount = false});
+
+  /// Opens scrolled to the Account group ([Routes.meAccount]).
+  final bool focusAccount;
+
+  @override
+  State<MeScreen> createState() => _MeScreenState();
+}
+
+class _MeScreenState extends State<MeScreen> {
+  final _account = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusAccount) _showAccount();
+  }
+
+  @override
+  void didUpdateWidget(MeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.focusAccount && !old.focusAccount) _showAccount();
+  }
+
+  void _showAccount() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final target = _account.currentContext;
+    if (target != null && target.mounted) Scrollable.ensureVisible(target);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +82,7 @@ class MeScreen extends StatelessWidget {
             const GroupLabel('Food and health'),
             const _FoodCard(),
             const AdaptsEntry(),
-            const GroupLabel('Account'),
+            GroupLabel('Account', key: _account),
             const AccountCard(),
             // A household invite opened before setup or sign-in (household/pending_invite.dart).
             const PendingInviteNote(),
@@ -294,8 +322,11 @@ class _DefaultsCard extends ConsumerWidget {
           subtitle: cooksForOthers(members)
               ? '${_nameList(names)} · pot portions'
               : ref.watch(firebaseConfigProvider.select((c) => c.enabled))
-              // A build with accounts invites from the household screen (review round 1).
-              ? 'Just you · invite others from here'
+              // A build with accounts invites from the household screen (review round 1), once signed in (review
+              // round 4: signed out, that screen only sends the person back to Me).
+              ? (ref.watch(accountStatusProvider) is SignedIn
+                    ? 'Just you · invite others from here'
+                    : 'Just you · sign in to invite others')
               : 'Just you · inviting others comes with sync',
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.household),

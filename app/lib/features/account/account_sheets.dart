@@ -39,6 +39,20 @@ const healthSummary =
     'Sex, height and weight, pregnancy, conditions, medicines and limits, eating answers, eating pattern and fasting, '
     'food preferences and allergies, day notes, chat';
 
+/// The toast after "Delete your account?" succeeded. When Nouri's reminder server could not be reached, the person
+/// hears what happens to what it holds (review round 4; docs/design/push-worker.md section 5, retention).
+String deletedToast({required bool reminderServerMissed}) => reminderServerMissed
+    ? "Your account is deleted. Nouri's reminder server couldn't be reached; it deletes what it holds for you by "
+          'itself within two months.'
+    : 'Your account is deleted.';
+
+/// Where sign-in is processed and where the data is kept (0003 part 6), said before any sign-in or account creation
+/// and wherever a household is started or joined without the sync consent sheet (review round 4). Firestore is in
+/// `europe-central2` (0009, audit question D).
+const signInWhere =
+    'Your sign-in (your email, or your Google account) is processed in the US by Google. What you sync or share in '
+    'a household is stored in the EU, in Warsaw.';
+
 /// One line for a failed account action.
 String resultMessage(SignInResult result) => switch (result) {
   SignInResult.wrongCredentials => "That email and password don't match an account.",
@@ -357,6 +371,7 @@ class _EmailSignInSheetState extends ConsumerState<EmailSignInSheet> {
                 autofillHints: [_mode == _EmailMode.create ? AutofillHints.newPassword : AutofillHints.password],
                 onSubmitted: (_) => _submit(),
               ),
+            Text(signInWhere, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
             if (_error case final text?) _ErrorText(text),
             if (_sentTo case final email?)
               NouriNote(
@@ -479,8 +494,8 @@ class _SheetSwitches extends StatelessWidget {
 /// The sync consent step (0003 part 6; phase 5 spec, "Consent"): separate from sign-in, off until switched on, two
 /// switches, and the plain facts. [addingHealth]: only the health switch is being added to sync that is already on.
 /// Behaviour evidence: research/behaviour/05 S1 (autonomy support: a real choice with its rationale, nothing
-/// pre-ticked) and research area 09 R16 (opt-in); the consent itself is a legal requirement (0003 part 6, GDPR
-/// Art. 9).
+/// pre-ticked) and research area 09 decision rule 16 ("keep on device unless the user opts into sync"); the consent
+/// itself is a legal requirement (0003 part 6, GDPR Art. 9).
 class SyncConsentSheet extends ConsumerStatefulWidget {
   const SyncConsentSheet({
     super.key,
@@ -857,7 +872,7 @@ class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
       return;
     }
     navigator.pop();
-    toast.show('Your account is deleted.');
+    toast.show(deletedToast(reminderServerMissed: ref.read(syncControllerProvider.notifier).reminderServerMissed));
   }
 
   @override
