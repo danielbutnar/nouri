@@ -428,6 +428,32 @@ void main() {
       expect(container.read(settingsProvider).reminders, 3);
     });
 
+    testWidgets('a reminder cap says why, and only when a gate holds it (verify round 4)', (tester) async {
+      Future<void> me(Profile profile) =>
+          _open(tester, Routes.me, store: storeWith((records) => records.save(profileRecord, profile)));
+
+      // Reported binge eating: the eating protections hold it to one a day.
+      await me(
+        demoProfile().copyWith(
+          consent: const Consent(conditionsAndMedicines: true),
+          conditions: const {Condition.bingeEating},
+        ),
+      );
+      expect(
+        find.text('1 a day, at dinner · one a day at most because of what you told Nouri about eating'),
+        findsOneWidget,
+      );
+
+      // Under 18.
+      await me(demoProfile().copyWith(birthDate: DateTime.utc(2010, 1, 1)));
+      expect(find.text('1 a day, at dinner · one a day at most under 18'), findsOneWidget);
+
+      // Ungated: the plain label.
+      await me(demoProfile());
+      expect(find.text('1 a day, at dinner'), findsOneWidget);
+      expect(find.textContaining('one a day at most'), findsNothing);
+    });
+
     testWidgets('Plan length opens the plan length sheet over Me and applies', (tester) async {
       final container = await _open(tester, Routes.me);
       expect(find.text('7 days, first 3 fixed'), findsOneWidget);

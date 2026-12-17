@@ -14,6 +14,7 @@ import '../../chat_me/widgets/settings_rows.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
+import '../widgets/eating_protections_sheet.dart';
 import '../widgets/setup_page.dart';
 
 class LanguageStep extends ConsumerWidget {
@@ -296,16 +297,27 @@ class ConsentStep extends ConsumerStatefulWidget {
 class _ConsentStepState extends ConsumerState<ConsentStep> {
   late Consent _consent = ref.read(profileProvider).consent;
 
-  void _save() {
+  Future<void> _save() async {
     final profile = ref.read(profileProvider);
     final before = profile.consent;
-    ref.read(profileProvider.notifier).save(profile.copyWith(consent: _consent));
+    // Withdrawing the conditions consent deletes a reported binge eating; it
+    // asks first whether to keep its eating protections as an eating answer
+    // (0003 part 6, 2026-12-17), and the toast says what happened: every
+    // change visible with its why (0015 decision 2 and criterion 3; design
+    // choice, grade C).
+    final outcome = await saveAskingAboutEatingProtections(context, ref, profile.copyWith(consent: _consent));
+    if (outcome == null || !mounted) return;
     if (widget.editing) {
       final removed = [
         if (before.body && !_consent.body) 'height and weight',
         if (before.conditionsAndMedicines && !_consent.conditionsAndMedicines) 'conditions, medicines and limits',
       ];
-      if (removed.isNotEmpty) ref.read(toastProvider.notifier).show('Removed from this phone: ${joinAnd(removed)}.');
+      if (removed.isNotEmpty) {
+        final eating = eatingProtectionsToast(outcome);
+        ref
+            .read(toastProvider.notifier)
+            .show('Removed from this phone: ${joinAnd(removed)}.${eating == null ? '' : ' $eating'}');
+      }
     }
     continueFrom(context, ref, SetupStep.consent, editing: widget.editing);
   }
@@ -319,7 +331,8 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
       lead: 'Health answers stay on this phone. Switch on what you are happy to share with Nouri.',
       why:
           'health data has special protection under EU law (GDPR article 9), so Nouri asks before keeping each '
-          'kind. Switching one off later deletes what it covered.',
+          'kind. Switching one off later deletes what it covered. If that includes binge eating, Nouri first asks '
+          'whether to keep its eating protections as an eating answer, which is then kept like the safety answers.',
       onContinue: _save,
       children: [
         NouriCard(
@@ -370,8 +383,8 @@ class _SafetyConsentText extends StatelessWidget {
     children: [
       Text('Safety answers', style: NouriText.bodyStrong),
       Text(
-        'Age, pregnancy and the eating questions keep advice safe. Nouri keeps only the protections they switch '
-        'on, never a score.',
+        'Age, pregnancy and the eating questions keep advice safe, including an eating answer you choose to keep '
+        'when binge eating is removed. Nouri keeps only the protections they switch on, never a score.',
         style: NouriText.caption.copyWith(color: NouriColors.textMuted),
       ),
     ],
