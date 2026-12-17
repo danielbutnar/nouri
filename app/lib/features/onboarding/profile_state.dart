@@ -18,6 +18,7 @@ import '../../data/storage/records.dart';
 import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/me_state.dart';
 import '../conditions/approaches_state.dart';
+import '../cut_down/cut_down_state.dart';
 
 /// The profile, version 1: [Profile.toJson].
 final profileRecord = RecordType<Profile>(
@@ -64,6 +65,10 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
     void logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
     if (withdrawn) {
       unawaited(records.remove(approachesRecord).catchError(logged));
+      // The caffeine medicine answer and "My doctor knows" are medicine data
+      // the consent covers: they go with it (0003 part 6). Clearing them is
+      // never less safe: the caffeine plan waits and asks again.
+      ref.read(cutDownProvider.notifier).forgetMedicineAnswers();
       return;
     }
     final stored = records.load(approachesRecord);
@@ -83,9 +88,23 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
 }
 
+/// The binge-eating screen for weight goals (0003 part 4.1;
+/// research/behaviour/binge-screen.md chose the BEDS-7, whose item text
+/// lives in the private store; superseded 2026-12-17 by phase 6b's
+/// reconciled decision, research/behaviour/conditions/binge-screen.md:
+/// Nouri's own three DSM-5-based questions, one gate for both phases). It
+/// is not built yet on this branch, so every build reads
+/// [BingeScreen.notAvailable]: no weight-loss goal is offered and a stored
+/// one is withheld (audit prepass BC-1). Tests override it.
+final bingeScreenProvider = Provider<BingeScreen>((ref) => BingeScreen.notAvailable);
+
 /// The protections the answers switch on, as of today.
 final gatesProvider = Provider<SafetyGates>(
-  (ref) => SafetyGates.of(ref.watch(profileProvider), ref.watch(clockProvider)()),
+  (ref) => SafetyGates.of(
+    ref.watch(profileProvider),
+    ref.watch(clockProvider)(),
+    bingeScreen: ref.watch(bingeScreenProvider),
+  ),
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a

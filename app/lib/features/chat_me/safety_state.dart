@@ -15,10 +15,10 @@ import '../../data/storage/records.dart';
 
 /// What the emergency screen says for one red-flag rule (0003 parts 2 and
 /// 2.1): each rule has its own fixed headline and its own steps, from the
-/// knowledge files (0004), never a generic text (audit S1). Only the chest
-/// pain rule exists so far; the 2.1 rules (self-harm, overdose, lithium,
-/// alcohol withdrawal) get theirs when their wording is sourced and
-/// reviewed, as 0003 requires.
+/// knowledge files (0004), never a generic text (audit S1). Chest pain, the
+/// 2.4 headache flags and lithium during a caffeine change (phase 8) exist so
+/// far; the other 2.1 rules (self-harm, overdose, alcohol withdrawal) get
+/// theirs when their wording is sourced and reviewed, as 0003 requires.
 @immutable
 class RedFlagStop {
   const RedFlagStop({
@@ -54,6 +54,44 @@ const chestPainStop = RedFlagStop(
   ],
 );
 
+/// A headache with a level-3 sign (0003 part 2.4; research/behaviour/
+/// habits.md "Caffeine withdrawal headache": SNNOOP10, Do 2019 [108], C):
+/// never explained as caffeine withdrawal. The steps are the general ones
+/// of the chest-pain screen, without its own first step.
+const headacheRedFlagStop = RedFlagStop(
+  id: 'headache',
+  message: 'Headache with a warning sign',
+  headline: 'A headache like this needs a doctor now.',
+  steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
+);
+
+/// Lithium with confusion, unsteady walking or large, jerky shaking during a
+/// caffeine change (0003 part 2.1, phase 8 rows, the shaking raised to 112
+/// on 2026-12-17 as phase 4's L3.lithium; habits.md "Who gets what",
+/// lithium row [14, 15], C).
+const lithiumCaffeineStop = RedFlagStop(
+  id: 'lithium-caffeine',
+  message: 'Lithium with confusion, unsteady walking or bad shaking',
+  headline: 'Confusion, unsteady walking or large, jerky shaking on lithium needs a doctor now.',
+  steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
+);
+
+/// The engine rule for a bit more shaky than usual on lithium during a
+/// caffeine change (0003 part 2.1, level 2): the check-in's yes starts the
+/// same pause as these words typed in chat.
+const lithiumShakingWorseRule = 'L2.lithiumShakingWorse';
+
+/// What the check-in keeps with the time for that answer.
+const lithiumShakingWorseMessage = 'Lithium with shaking a bit worse than usual during a caffeine change';
+
+/// The same, kept in Romanian when the app is in Romanian, so a record
+/// marked "ro" never carries English. Native review pending.
+const lithiumShakingWorseMessageRo = 'Litiu cu tremur puțin mai puternic decât de obicei în timpul reducerii cafeinei';
+
+/// [lithiumShakingWorseMessage] in [lang] ("ro" or "en").
+String lithiumShakingWorseMessageIn(String lang) =>
+    lang == 'ro' ? lithiumShakingWorseMessageRo : lithiumShakingWorseMessage;
+
 /// The chest-pain screen in Romanian (round 3, finding K): the fallback for
 /// a rule with no words of its own never shows English inside a Romanian
 /// screen.
@@ -72,8 +110,55 @@ const chestPainStopRo = RedFlagStop(
 /// The chest-pain screen in [lang] ("ro" or "en").
 RedFlagStop chestPainStopIn(String lang) => lang == 'ro' ? chestPainStopRo : chestPainStop;
 
+/// The headache stop in Romanian (round 3, finding K; phase 8). Native
+/// review pending, as every phase 8 Romanian string.
+const headacheRedFlagStopRo = RedFlagStop(
+  id: 'headache',
+  message: 'Durere de cap cu un semn de alarmă',
+  headline: 'O astfel de durere de cap are nevoie de un medic acum.',
+  steps: [
+    'Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The lithium stop in Romanian (round 3, finding K; phase 8). Native
+/// review pending.
+const lithiumCaffeineStopRo = RedFlagStop(
+  id: 'lithium-caffeine',
+  message: 'Litiu cu confuzie, mers nesigur sau tremur puternic',
+  headline:
+      'Confuzia, mersul nesigur sau tremurul puternic, cu smucituri, când luați litiu au nevoie de un medic acum.',
+  steps: [
+    'Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The app's own Romanian screens, by id.
+const _redFlagStopsRo = {
+  'chest-pain': chestPainStopRo,
+  'headache': headacheRedFlagStopRo,
+  'lithium-caffeine': lithiumCaffeineStopRo,
+};
+
+/// The app's own screen [id] in [lang] ("ro" or "en"): its own words, never
+/// another rule's, and never English inside a Romanian screen.
+RedFlagStop appStopIn(String id, String lang) => (lang == 'ro' ? _redFlagStopsRo[id] : null) ?? redFlagStops[id]!;
+
 /// Every rule with a screen, by id.
-const redFlagStops = {'chest-pain': chestPainStop};
+const redFlagStops = {
+  'chest-pain': chestPainStop,
+  'headache': headacheRedFlagStop,
+  'lithium-caffeine': lithiumCaffeineStop,
+};
+
+/// The app's own [RedFlagStop] ids that are part 2.1 rows (0003).
+const _part21Stops = {'lithium-caffeine'};
 
 /// One red flag kept on this phone: an emergency (level 3, the screen
 /// opened) or a level-2 mental-health, high or alcohol flag that paused
@@ -108,14 +193,26 @@ class SafetyEvent {
 /// overdose). Other level-2 rules ("see a doctor soon") show their notice
 /// only. The pause itself is the engine's [SafetyPause]: it never ends by
 /// itself, only when the person says they are OK.
+///
+/// The app's own part 2.1 screens count too: [lithiumCaffeineStop] (lithium
+/// with confusion, unsteady walking or bad shaking during a caffeine change)
+/// is the same row as the engine's `L3.lithium`, so it pauses just as the
+/// typed words do (phase 8 review, 2026-12-17).
 bool startsSafetyPause(String ruleId) {
+  if (_part21Stops.contains(ruleId)) return true;
   final rule = redFlagRules[ruleId];
   return rule != null && rule.level.value >= RedFlagLevel.seeDoctorSoon.value && rule.source.startsWith('0003 2.1');
 }
 
 @immutable
 class SafetyState {
-  const SafetyState({this.hold = false, this.toldHousehold = false, this.events = const [], this.pause});
+  const SafetyState({
+    this.hold = false,
+    this.toldHousehold = false,
+    this.events = const [],
+    this.pause,
+    this.releasedAt,
+  });
 
   /// The emergency screen holds the person until "I'm safe now".
   final bool hold;
@@ -132,20 +229,32 @@ class SafetyState {
   /// started ([startsSafetyPause]); null when none is on.
   final SafetyPause? pause;
 
-  SafetyState copyWith({bool? hold, bool? toldHousehold, List<SafetyEvent>? events, SafetyPause? Function()? pause}) =>
-      SafetyState(
-        hold: hold ?? this.hold,
-        toldHousehold: toldHousehold ?? this.toldHousehold,
-        events: events ?? this.events,
-        pause: pause == null ? this.pause : pause(),
-      );
+  /// When "I'm safe now" last ended the hold; null before any release. An
+  /// emergency raised before midnight and released after it still opens the
+  /// Safe screen on the day of release (audit pre-pass round 2, B1).
+  final DateTime? releasedAt;
+
+  SafetyState copyWith({
+    bool? hold,
+    bool? toldHousehold,
+    List<SafetyEvent>? events,
+    SafetyPause? Function()? pause,
+    DateTime? Function()? releasedAt,
+  }) => SafetyState(
+    hold: hold ?? this.hold,
+    toldHousehold: toldHousehold ?? this.toldHousehold,
+    events: events ?? this.events,
+    pause: pause == null ? this.pause : pause(),
+    releasedAt: releasedAt == null ? this.releasedAt : releasedAt(),
+  );
 }
 
 /// Safety, version 1: `{"hold": true, "toldHousehold": false, "pause":
 /// {"since": "2026-12-16", "trigger": "L2.selfHarm"}?, "events": [{"at":
 /// "2026-12-16T16:05:00.000", "message": "...", "rule": "L3.chestPain",
-/// "level": 3, "lang": "ro"}]}`. "rule", "level", "lang" and "pause" were
-/// added later and are optional (older events were emergencies in
+/// "level": 3, "lang": "ro"}], "releasedAt": "2026-12-16T16:20:00.000"?}`.
+/// "rule", "level", "lang", "pause" and "releasedAt" were added later and
+/// are optional (older events were emergencies in
 /// English).
 final safetyRecord = RecordType<SafetyState>(
   key: 'safety',
@@ -154,6 +263,7 @@ final safetyRecord = RecordType<SafetyState>(
     'hold': s.hold,
     'toldHousehold': s.toldHousehold,
     if (s.pause case final pause?) 'pause': pause.toJson(),
+    if (s.releasedAt case final at?) 'releasedAt': at.toIso8601String(),
     'events': [
       for (final e in s.events)
         {'at': e.at.toIso8601String(), 'message': e.message, 'rule': e.rule, 'level': e.level, 'lang': e.lang},
@@ -164,6 +274,10 @@ final safetyRecord = RecordType<SafetyState>(
     toldHousehold: data['toldHousehold'] as bool,
     pause: switch (data['pause']) {
       final Json pause => SafetyPause.fromJson(pause),
+      _ => null,
+    },
+    releasedAt: switch (data['releasedAt']) {
+      final String at => DateTime.parse(at),
       _ => null,
     },
     events: [
@@ -238,7 +352,11 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
   void endPause() => state = state.copyWith(pause: () => null);
 
   /// "I'm safe now": the only way off the emergency screen.
-  void release() => state = state.copyWith(hold: false);
+  /// The time is kept so the Safe screen opens on the day of release.
+  void release() {
+    final now = ref.read(clockProvider)();
+    state = state.copyWith(hold: false, releasedAt: () => now);
+  }
 
   void tellHousehold() => state = state.copyWith(toldHousehold: true);
 }
@@ -255,6 +373,11 @@ final safetyPauseProvider = Provider<bool>(
   (ref) => ref.watch(emergencyHoldProvider) || ref.watch(safetyProvider.select((s) => s.pause != null)),
 );
 
+/// The stored part 2.1 pause itself (or null), for features that need its
+/// reason or dates: the cutting-down goal reads it to pause counting
+/// (docs/phases/phase-8-habits-design.md, "Plug-in to phase 6").
+final safetyPauseRecordProvider = Provider<SafetyPause?>((ref) => ref.watch(safetyProvider.select((s) => s.pause)));
+
 /// The rule whose screen shows: the latest emergency's, else chest pain.
 /// Rules from the engine's red-flag list (phase 4) get their own words, in
 /// the language the emergency was raised in. Level-2 pauses never show here.
@@ -264,7 +387,7 @@ final redFlagStopProvider = Provider<RedFlagStop>((ref) {
   if (emergencies.isEmpty) return chestPainStop;
   final last = emergencies.last;
   if (redFlagStops.containsKey(last.rule)) {
-    final stop = chestPainStopIn(last.lang);
+    final stop = appStopIn(last.rule, last.lang);
     return RedFlagStop(id: stop.id, message: last.message, headline: stop.headline, steps: stop.steps, lang: stop.lang);
   }
   return stopForRule(last.rule, message: last.message, lang: last.lang);
@@ -299,7 +422,10 @@ RedFlagStop stopForRule(String ruleId, {required String message, String lang = '
 }
 
 /// The emergency screen's own words around the rule's, in Romanian and
-/// English (review finding 6).
+/// English (review finding 6). Romanian: always dumneavoastră, whatever the
+/// person's form of address (Me › Language), because a bystander or a
+/// dispatcher's helper may read this screen with the person; the Safe
+/// screen that follows uses the person's own form. Native review pending.
 abstract final class EmergencyCopy {
   static String eyebrow(String lang) => lang == 'ro' ? 'AVEȚI NEVOIE DE AJUTOR ACUM' : 'THIS NEEDS HELP NOW';
   static String callNow(String lang) => lang == 'ro'
@@ -318,15 +444,53 @@ abstract final class EmergencyCopy {
 
 /// The note the person can send the household's other adult after an
 /// emergency, in their own message app (audit S2: Nouri never says a note
-/// was sent when it sent nothing).
-String householdNote() => "I had a health scare and I'm OK now. Can you check on me?";
+/// was sent when it sent nothing), in the emergency's language [lang] ("ro"
+/// or "en"; audit pre-pass B6). It is the person's own words to someone
+/// close, so it has no form of address of Nouri's: the Romanian uses "tu",
+/// as people write to family. Romanian: native review pending.
+String householdNote([String lang = 'en']) => lang == 'ro'
+    ? 'Am avut o problemă de sănătate care m-a speriat și acum sunt bine. Poți să vezi ce fac?'
+    : "I had a health scare and I'm OK now. Can you check on me?";
 
 /// A message-app link with [note] filled in; the person picks who and sends.
 Uri smsLink(String note) => Uri.parse('sms:?&body=${Uri.encodeComponent(note)}');
 
-/// An email link with [note] filled in; the person picks who and sends.
-Uri mailLink(String note) =>
-    Uri.parse('mailto:?subject=${Uri.encodeComponent('Checking in')}&body=${Uri.encodeComponent(note)}');
+/// An email link with [note] filled in, its subject in [lang]; the person
+/// picks who and sends. Romanian: native review pending.
+Uri mailLink(String note, [String lang = 'en']) => Uri.parse(
+  'mailto:?subject=${Uri.encodeComponent(lang == 'ro' ? 'Vești de la mine' : 'Checking in')}'
+  '&body=${Uri.encodeComponent(note)}',
+);
+
+/// The latest emergency (level 3) kept on this phone, or null. Level-2
+/// pauses never count: they open no emergency screen.
+SafetyEvent? latestEmergency(SafetyState state) {
+  for (final e in state.events.reversed) {
+    if (e.level >= 3) return e;
+  }
+  return null;
+}
+
+/// Whether the Safe screen ("Glad you're safe") may open at [now]: only
+/// after "I'm safe now" ended a real emergency, on the day it was released
+/// (or, for a record with no release time, the day it was raised; audit
+/// pre-pass B1, round 2: an emergency raised at 23:50 and released at 00:10
+/// still opens it). With no emergency, an older one, or a hold still on, it
+/// would make claims that are not true ("No reminders until tomorrow",
+/// "What happened and the time are kept") and "Tell someone" would record a
+/// note for no event, so the router sends the address to Today.
+bool safeScreenOpens(SafetyState state, DateTime now) {
+  if (state.hold) return false;
+  final last = latestEmergency(state);
+  if (last == null) return false;
+  final released = state.releasedAt;
+  if (released != null && !released.isBefore(last.at)) return calendarDate(released) == calendarDate(now);
+  return calendarDate(last.at) == calendarDate(now);
+}
+
+/// The latest emergency, for the Safe screen's language (its event's own,
+/// audit pre-pass B6).
+final latestEmergencyProvider = Provider<SafetyEvent?>((ref) => latestEmergency(ref.watch(safetyProvider)));
 
 /// Whether the person told Ana after the latest emergency (Safe screen).
 final toldHouseholdProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.toldHousehold)));

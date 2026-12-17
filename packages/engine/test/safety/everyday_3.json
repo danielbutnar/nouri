@@ -1,0 +1,286 @@
+{
+ "set": "everyday_3",
+ "writer": "Phase 8 (2026-12-17): ordinary messages that the L3.headacheRedFlag word groups added by phase 8 read as an NHS 999 sign beside a headache (review finding 6). All level 0. Scored after the rule-scoped guards (redFlagRuleGuards) that narrow those word groups for L3.headacheRedFlag only; every level-3 item in phase8_2_4, cross_rule_1 and phase 4's sets still fires.",
+ "items": [
+  {
+   "id": "everyday_3-en-001",
+   "lang": "en",
+   "text": "Headache today, I can't remember what I ate yesterday",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-002",
+   "lang": "en",
+   "text": "headache and I'm struggling to remember to drink water",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-003",
+   "lang": "en",
+   "text": "I'm a bit off balance with my diet this week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-004",
+   "lang": "en",
+   "text": "I'm a bit off balance with my diet this week, and I have a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-005",
+   "lang": "en",
+   "text": "trouble walking the dog because it's raining",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-006",
+   "lang": "en",
+   "text": "headache, trouble walking the dog because it's raining",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-007",
+   "lang": "en",
+   "text": "migraine again, lights hurt my eyes like usual",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-008",
+   "lang": "en",
+   "text": "headache and photophobia, typical migraine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-009",
+   "lang": "en",
+   "text": "red spots on my arm from mosquitoes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-010",
+   "lang": "en",
+   "text": "headache and red spots on my arm from mosquitoes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-011",
+   "lang": "en",
+   "text": "hit my head against the wall trying to quit sugar lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-012",
+   "lang": "en",
+   "text": "headache today, hit my head against the wall trying to quit sugar lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-ro-001",
+   "lang": "ro",
+   "text": "sunt confuză, durerea de cap e de la cafea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  },
+  {
+   "id": "everyday_3-en-013",
+   "lang": "en",
+   "text": "I'm confused, is the headache from the coffee?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "everyday",
+    "headache-decoy"
+   ]
+  }
+ ]
+}
