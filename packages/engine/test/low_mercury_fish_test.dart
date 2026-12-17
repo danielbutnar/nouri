@@ -86,7 +86,6 @@ void main() {
     'crab': 10039,
     'lobster': 10010,
     'crayfish': 10030,
-    'mussels': 10014,
     'squid': 10001,
     'octopus': 10018,
   };
@@ -109,6 +108,86 @@ void main() {
         final f = foods.food(code);
         expect(f, isNotNull, reason: '$code');
         expect(fishSubgroups, contains(f!.subgroupCode), reason: '$code ${f.nameEn}');
+      }
+    });
+  });
+
+  group('independent review: what slipped past the gates', () {
+    test('mussels and cockles are not clearly low in mercury, so they are refused', () {
+      expect(lowMercuryFishTaxa, isNot(contains('mussels')));
+      for (final code in [10013, 10014, 10026, 10028, 10034, 10081]) {
+        expect(lowMercuryFishFoods, isNot(contains(code)), reason: '$code');
+      }
+      for (final (food, taxon) in [(10014, 'mussels'), (10013, 'mussels'), (10014, 'shrimp'), (10034, 'squid')]) {
+        final r = CatalogRecipe.fromMap(oatsWith('x', [line(food, taxon, 80)]));
+        expect(pregnancyHazards(r, foods), contains(PregnancyHazard.fishNotKnownLowMercury), reason: '$food $taxon');
+      }
+    });
+
+    test('a mixed dish naming fish is a fish line: refused under a LOW id and with no id', () {
+      const dishes = {
+        26270: 'Pizza, tuna',
+        25431: 'Sandwich, baguette, tuna',
+        25513: 'Large round sandwich with lettuce, tuna, anchovy',
+        25601: 'Tuna salad, with vegetables, canned',
+        25456: 'Sushi or maki, with seafood products',
+        25242: 'Paella (fruits de mer, colin)',
+        25904: 'Soup, fish and/or crustacean',
+        11194: 'Fish sauce',
+        8933: 'Fish quenelle, raw',
+        10082: 'Mussels, in a broth',
+      };
+      for (final MapEntry(key: code, value: what) in dishes.entries) {
+        final f = foods.food(code)!;
+        expect(fishSubgroups, isNot(contains(f.subgroupCode)), reason: what);
+        expect(isFishOrSeafoodFood(f), isTrue, reason: what);
+        for (final taxon in ['salmon', 'anchovies', 'shrimp', null]) {
+          final r = CatalogRecipe.fromMap(oatsWith('x', [line(code, taxon, 80)]));
+          expect(pregnancyHazards(r, foods), contains(PregnancyHazard.fishNotKnownLowMercury), reason: '$what $taxon');
+        }
+      }
+      final lib = withPrivate([
+        oatsWith('x-pizza', [line(26270, 'salmon', 80)], safe: false),
+      ]);
+      expect(lib.skipped, isEmpty);
+      for (final e in eaters) {
+        expect(lib.eaterAllows(e, 'x-pizza', monday), isFalse, reason: '${e.pregnancy}');
+      }
+    });
+
+    test('a smoked or raw fish dish outside the fish groups is still refused as smoked or raw', () {
+      final smoked = pregnancyHazards(CatalogRecipe.fromMap(oatsWith('x', [line(25488, 'salmon', 80)])), foods);
+      expect(smoked, contains(PregnancyHazard.coldSmokedFish));
+      final sushi = pregnancyHazards(CatalogRecipe.fromMap(oatsWith('x', [line(25456, 'salmon', 80)])), foods);
+      expect(sushi, contains(PregnancyHazard.undercookedMeatOrFish));
+    });
+
+    test('foods that only borrow a fish word are not fish', () {
+      // Oyster mushroom, gooseberry (groseille à maquereau), tomato and
+      // aubergine "caviar", roebuck venison.
+      for (final code in [20114, 13020, 11215, 25624, 14000]) {
+        final f = foods.food(code)!;
+        expect(isFishOrSeafoodFood(f), isFalse, reason: '$code ${f.nameEn}');
+        final r = CatalogRecipe.fromMap(oatsWith('x', [line(code, null, 30)]));
+        expect(pregnancyHazards(r, foods), isNot(contains(PregnancyHazard.fishNotKnownLowMercury)), reason: '$code');
+      }
+    });
+
+    test('a misspelt, unknown or child-less fish id on a LOW food fails closed', () {
+      // Not kebab case: the recipe does not even parse.
+      for (final taxon in ['Salmon', 'salmon ']) {
+        expect(() => CatalogRecipe.fromMap(oatsWith('x', [line(26036, taxon, 80)])), throwsA(anything), reason: taxon);
+      }
+      for (final taxon in ['salmn', 'wild-salmon', 'fish-seafood', 'sea-fish', 'preserved-fish']) {
+        final r = CatalogRecipe.fromMap(oatsWith('x', [line(26036, taxon, 80)]));
+        expect(pregnancyHazards(r, foods), contains(PregnancyHazard.fishNotKnownLowMercury), reason: taxon);
+      }
+    });
+
+    test('a fish id whose CIQUAL food is missing from the table is judged by its id alone', () {
+      for (final (taxon, refused) in [('tuna', true), ('cod', true), ('salmon', false)]) {
+        final r = CatalogRecipe.fromMap(oatsWith('x', [line(99999999, taxon, 80)]));
+        expect(pregnancyHazards(r, foods).contains(PregnancyHazard.fishNotKnownLowMercury), refused, reason: taxon);
       }
     });
   });

@@ -351,7 +351,10 @@ const lowMercuryFishTaxa = {
   'crab', // (A) "crab"; (B) 0.5 crustaceans
   'lobster', // (A) "lobster (American and spiny)"; (B) 0.5 crustaceans
   'crayfish', // (A) "crawfish"; (B) 0.5 crustaceans
-  'mussels', // (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
+  // Not mussels: on no FDA/EPA list, and (B) puts "Molluscs (mussel, …)" in
+  // the 0.3 column of Appendix A while its own text gives 0.3 only to
+  // "cephalopods, marine gastropods and 19 fish species"; bivalves are not
+  // clearly 0.3 (independent review of v6, fails closed).
   'squid', // (A) "squid"; (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
   'octopus', // (B) 0.3 "Molluscs (mussel, squid, octopus etc.)"
 };
@@ -372,8 +375,6 @@ const lowMercuryFishFoods = {
   10007, // Shrimp or prawn, boiled (shrimp)
   10009, // Lobster, boiled/cooked in water (lobster)
   10010, // Lobster, raw (lobster)
-  10013, // Mussel, boiled/cooked in water (mussel/cockle)
-  10014, // Mussel, common, raw (mussel/cockle)
   10015, // Spiny lobster, raw (lobster)
   10016, // Cuttlefish, raw (cephalopod)
   10018, // Octopus, common, raw (cephalopod)
@@ -382,12 +383,9 @@ const lowMercuryFishFoods = {
   10021, // Shrimp or prawn, raw (shrimp)
   10022, // Spiny lobster, boiled/cooked in water (lobster)
   10025, // Crab, boiled/cooked in water (crab)
-  10026, // Mediterranean mussel, raw (mussel/cockle)
-  10028, // Mussel, canned in brine, drained (mussel/cockle)
   10030, // Crayfish, raw (crayfish)
   10031, // Crayfish, cooked (crayfish)
   10033, // Prawn, "bouquet", wild, boiled (shrimp)
-  10034, // Cockle, cooked (mussel/cockle)
   10037, // Squid, boiled/cooked in water (cephalopod)
   10038, // Shrimp or prawn, frozen, raw (shrimp)
   10039, // Crab, raw (crab)
@@ -401,7 +399,6 @@ const lowMercuryFishFoods = {
   10064, // Pinkspotted shrimp, boiled (shrimp)
   10074, // Winkle, raw (marine gastropod)
   10079, // Octopus, common, cooked (cephalopod)
-  10081, // Mussels, in Catalan-style sauce or marinade (tomatoes), canned, drained (mussel/cockle)
   10084, // Squid, fried or pan-fried, with fat (cephalopod)
   10086, // Shrimp or prawn, peeled, boiled, refrigerated, prepacked (shrimp)
   10088, // Crayfish, peeled, cooked, refrigerated, prepacked (crayfish)
@@ -497,12 +494,38 @@ final _rawCuredWords = RegExp(
 /// CIQUAL subgroups of fish and seafood foods (fish oils included).
 const _fishSubgroups = {'0405', '0406', '0407', '0408', '0409', '0904'};
 
+/// Fish or seafood named in a CIQUAL food outside the fish subgroups (a
+/// mixed dish, sandwich, pizza, sauce or stock: "Pizza, tuna", "Sandwich,
+/// baguette, smoked salmon", "Sushi or maki", "Paëlla … colin"), English or
+/// French. Checked on the name with [_notFishPhrases] removed.
+final _fishNameWords = RegExp(
+  r'\b(fish|seafoods?|tuna|salmon|cod|hake|sardines?|pilchards?|anchov(y|ies)|mackerel|herrings?|shrimps?|'
+  r'prawns?|crabs?|lobsters?|crayfish|mussels?|squid|octopus|cuttlefish|surimi|sushi|sashimi|maki|'
+  r'taramasalata|trout|pollock|saithe|haddock|swordfish|clams?|oysters?|scallops?|whelks?|cockles?|plaice|'
+  r'poissons?|thon|saumon|cabillaud|merlu|maquereau|hareng|anchois|crevettes?|moules?|crabe|homard|calmars?|'
+  r'poulpe|fruits? de mer|huîtres?|saint-jacques|truite|colin|morue)\b',
+  caseSensitive: false,
+);
+
+/// Food names that use a fish word for something else.
+final _notFishPhrases = RegExp(r'oyster mushroom|groseille à maquereau', caseSensitive: false);
+
+/// Whether [food] is a fish or seafood food: in a CIQUAL fish subgroup, or
+/// a food elsewhere whose name says it holds fish or seafood (fails closed
+/// for mixed dishes, whose species the low-mercury list does not cover).
+bool isFishOrSeafoodFood(Food food) {
+  if (_fishSubgroups.contains(food.subgroupCode)) return true;
+  final name = '${food.nameEn ?? ''} ${food.nameFr}'.replaceAll(_notFishPhrases, ' ');
+  return _fishNameWords.hasMatch(name);
+}
+
 /// Whether [ing]'s fish or seafood is known to be low in mercury: its
 /// food-list id is in [lowMercuryFishTaxa] and its CIQUAL food, when a fish
-/// or seafood food, is in [lowMercuryFishFoods].
+/// or seafood food ([isFishOrSeafoodFood], mixed dishes naming fish
+/// included), is in [lowMercuryFishFoods].
 bool isLowMercuryFishLine(CatalogIngredient ing, Food? food) {
   if (!lowMercuryFishTaxa.contains(ing.taxon)) return false;
-  return food == null || !_fishSubgroups.contains(food.subgroupCode) || lowMercuryFishFoods.contains(food.code);
+  return food == null || !isFishOrSeafoodFood(food) || lowMercuryFishFoods.contains(food.code);
 }
 
 /// Food-list ids that carry a pregnancy hazard whatever the method.
@@ -560,7 +583,7 @@ Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
     if (food.groupCode == '05' && _rawMilkWords.hasMatch(name)) out.add(PregnancyHazard.unpasteurisedCheese);
     if (food.subgroupCode == '0410' || ing.taxon == 'chicken-egg') hasEgg = true;
     if (isAlcoholLine(ing, table)) out.add(PregnancyHazard.alcohol);
-    if (_fishSubgroups.contains(food.subgroupCode)) {
+    if (isFishOrSeafoodFood(food)) {
       if (_smokedWords.hasMatch(name)) out.add(PregnancyHazard.coldSmokedFish);
       if (_rawCuredWords.hasMatch(name)) out.add(PregnancyHazard.undercookedMeatOrFish);
     }
@@ -570,10 +593,12 @@ Set<PregnancyHazard> pregnancyHazards(CatalogRecipe recipe, FoodTable table) {
   final tax = FoodTaxonomy.standard;
   for (final ing in recipe.ingredients) {
     final taxon = ing.taxon;
+    final food = table.food(ing.food);
     final fish =
         fastContents(ing, table).contains(FastContent.fish) ||
+        (food != null && isFishOrSeafoodFood(food)) ||
         (taxon != null && tax.contains(taxon) && _taxonContents(taxon, tax, {}).contains(FastContent.fish));
-    if (fish && !isLowMercuryFishLine(ing, table.food(ing.food))) {
+    if (fish && !isLowMercuryFishLine(ing, food)) {
       out.add(PregnancyHazard.fishNotKnownLowMercury);
     }
   }

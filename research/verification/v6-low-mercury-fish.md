@@ -130,20 +130,28 @@ Table 2 and Table 3 reproduce the US FDA/EPA 2017 guidance (ref. [25] there). Qu
 | crab | Crab / Crab | **LOW** | (A) Best: "crab". (B) ML 0.5 crustaceans. Sweden safe: "crab (white flesh)". The cadmium advisory on brown crab meat (Norway, non-EU) is not about mercury; the UK (non-EU) limits crab. |
 | lobster | Homar / Lobster | **LOW** | (A) Best: "lobster (American and spiny)", which covers "langustă" (spiny lobster). (B) ML 0.5. Sweden safe: "lobster". |
 | crayfish | Raci / Crayfish | **LOW** | (A) Best: "crawfish". (B) ML 0.5 crustaceans. Sweden safe: "crayfish". |
-| mussels | Midii / Mussels | **LOW** | (B) Appendix A ML 0.3 "Molluscs (mussel, squid, octopus etc.)". Sweden safe: "blue mussels". Not on the FDA list. Spain's "raw mussels" is raw-only. Note: the main text of (B) gives 0.3 for "cephalopods, marine gastropods" only, so how bivalves are listed should be rechecked in the 2022/617 annex. |
+| mussels | Midii / Mussels | ~~**LOW**~~ UNKNOWN (independent review, 2026-12-17) | Not clearly LOW, so refused. Mussels are on no FDA/EPA list. (B) Appendix A puts "Molluscs (mussel, squid, octopus etc.)" in its 0.3 column, but (B)'s own text gives 0.3 only to "cephalopods, marine gastropods and 19 fish species" and 0.5 to the rest, so bivalves are not clearly 0.3; the 0.5 group is not a low list under this note's rule (it holds eels, anglerfish and rays, which France limits). Sweden's "blue mussels" (safe) is one national list. Becomes LOW if the Regulation 2022/617 annex, read at source, puts bivalves at 0.3. |
 | squid | Calamar / Squid | **LOW** | (A) Best: "squid". (B) ML 0.3 cephalopods. The alias "sepie" (cuttlefish) is also a cephalopod. |
 | octopus | Caracatiță / Octopus | **LOW** | (B) ML 0.3 "cephalopods" and "Molluscs (… octopus …)". On no limit list. |
 | clams | Scoici / Clams | NOT_LOW | Spain lists "oysters, clams" without "raw" (A). FDA Best "clam" conflicts, so fail closed. |
 | oysters | Stridii / Oysters | NOT_LOW | Spain lists "oysters" (A). |
 | snails | Melci / Snails | UNKNOWN | Land snails; no mercury list read covers them. |
 
-**LOW ids (15):** trout, salmon, pollock, mackerel, sardines, anchovies, smoked-salmon, smoked-mackerel, shrimp, crab, lobster, crayfish, mussels, squid, octopus.
+**LOW ids (14):** trout, salmon, pollock, mackerel, sardines, anchovies, smoked-salmon, smoked-mackerel, shrimp, crab, lobster, crayfish, squid, octopus.
 
 **Recipe lines today** (`knowledge/recipes/**`):
 - `finnish-salmon-soup` ciqual:26036 "Salmon, raw, farmed", taxon salmon: **LOW** (cooked in the soup).
 - `spaghetti-alla-puttanesca` ciqual:26694 "Anchovy, fillets, salted, in olive oil", taxon anchovies: **LOW**.
 
 No other recipe line is fish or seafood by taxon or CIQUAL group.
+
+## Independent review (2026-12-17)
+
+Re-read (A) and (B) in full through the PMC tools; eur-lex (Regulation 2022/617) still returned nothing readable.
+- **Mussels and cockles moved from LOW to UNKNOWN** (see the mussels row): the 0.3 placement of bivalves contradicts (B)'s own text, and they are on no FDA/EPA list. Scallops stay LOW on (A) Best "scallop" alone.
+- **Missed in (A), Table 1:** the International Federation of Gynecology and Obstetrics (2015) advises "Avoid … cold smoked seafood; undercooked or raw fish" and "Limit intake of bass, carp, Alaskan cod, halibut, mahi mahi, freshwater perch, monkfish, sea trout and snapper to 1–2 meals per week". It supports the smoked-fish refusal and NOT_LOW carp, sea bass and cod. "Sea trout" is the sea-run brown trout, not the freshwater trout of (A) Best and the CIQUAL farmed and rainbow trout foods; "Alaskan cod" is read as Pacific cod, not Alaska pollock. Both readings are this review's own, not sourced.
+- **Also in (A), Table 2:** Germany "Do not eat … Smoked fish"; Finland "Raw-cured or smoke-cured fish, raw fish"; Iceland "Raw fish, cured fish, cold-smoked fish". Salted anchovy fillets are salt-cured: the engine allows them (puttanesca cooks them in the sauce) because only "marinated", "carpaccio" and similar names are refused by name. Recorded as a blind spot.
+- **Mixed dishes** (CIQUAL groups outside 0405–0409 and 0904 whose name says fish or seafood, such as "Pizza, tuna" or "Sandwich, baguette, smoked salmon") are now fish lines whose species this list does not cover, so they are refused in pregnancy and while breastfeeding even under a LOW id.
 
 ## What could not be checked
 
@@ -187,8 +195,8 @@ Fish oils are UNKNOWN: they are not a fish serving, and no source was read for t
 | 10010 | LOW | Lobster, raw | lobster |
 | 10011 | NOT_LOW | Oyster, raw | Spain avoid list |
 | 10012 | UNKNOWN | Norway lobster or scampi, breaded, fried | species not stated or mixed |
-| 10013 | LOW | Mussel, boiled/cooked in water | mussel/cockle |
-| 10014 | LOW | Mussel, common, raw | mussel/cockle |
+| 10013 | UNKNOWN | Mussel, boiled/cooked in water | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
+| 10014 | UNKNOWN | Mussel, common, raw | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
 | 10015 | LOW | Spiny lobster, raw | lobster |
 | 10016 | LOW | Cuttlefish, raw | cephalopod |
 | 10017 | NOT_LOW | Clam, raw | Spain avoid list |
@@ -200,13 +208,13 @@ Fish oils are UNKNOWN: they are not a fish serving, and no source was read for t
 | 10023 | UNKNOWN | Shrimp fritters | species not stated or mixed |
 | 10024 | UNKNOWN | Norway lobster, raw | species not matched to a list |
 | 10025 | LOW | Crab, boiled/cooked in water | crab |
-| 10026 | LOW | Mediterranean mussel, raw | mussel/cockle |
+| 10026 | UNKNOWN | Mediterranean mussel, raw | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
 | 10027 | NOT_LOW | Clam, boiled/cooked in water | Spain avoid list |
-| 10028 | LOW | Mussel, canned in brine, drained | mussel/cockle |
+| 10028 | UNKNOWN | Mussel, canned in brine, drained | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
 | 10030 | LOW | Crayfish, raw | crayfish |
 | 10031 | LOW | Crayfish, cooked | crayfish |
 | 10033 | LOW | Prawn, "bouquet", wild, boiled | shrimp |
-| 10034 | LOW | Cockle, cooked | mussel/cockle |
+| 10034 | UNKNOWN | Cockle, cooked | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
 | 10035 | NOT_LOW | Pacific oyster, raw | Spain avoid list |
 | 10036 | NOT_LOW | European oyster, raw | Spain avoid list |
 | 10037 | LOW | Squid, boiled/cooked in water | cephalopod |
@@ -226,7 +234,7 @@ Fish oils are UNKNOWN: they are not a fish serving, and no source was read for t
 | 10074 | LOW | Winkle, raw | marine gastropod |
 | 10079 | LOW | Octopus, common, cooked | cephalopod |
 | 10080 | UNKNOWN | Seafood, cooked, frozen | species not stated or mixed |
-| 10081 | LOW | Mussels, in Catalan-style sauce or marinade (tomatoes), canned, drained | mussel/cockle |
+| 10081 | UNKNOWN | Mussels, in Catalan-style sauce or marinade (tomatoes), canned, drained | bivalve: ML 0.3 not clear (see mussels row); was LOW before the independent review |
 | 10084 | LOW | Squid, fried or pan-fried, with fat | cephalopod |
 | 10086 | LOW | Shrimp or prawn, peeled, boiled, refrigerated, prepacked | shrimp |
 | 10088 | LOW | Crayfish, peeled, cooked, refrigerated, prepacked | crayfish |
