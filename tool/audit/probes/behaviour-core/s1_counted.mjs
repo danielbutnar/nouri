@@ -1,0 +1,43 @@
+import { open, setup, buttons } from './lib.mjs';
+const out = `${process.env.NOURI_AUDIT_DIR ?? '/tmp/nouri-audit'}/behaviour-core`;
+const s = await open('family');
+const { w, page } = s;
+try {
+  await setup(w);
+  await w.tap('Everyday health'); await w.tap('Continue', { exact: true });
+  await w.tap('Yes, show numbers'); await w.tap('Continue', { exact: true });
+  await w.tap('Skip', { exact: true });
+  const rem = await w.labels(); console.log('REMINDERS STEP:', rem.filter(l => /remind|server|Nouri cannot/i.test(l)).join(' | '));
+  await page.screenshot({ path: `${out}/s1-setup-reminders.png` });
+  await w.tap('Continue', { exact: true });
+  await w.tap('Start using Nouri');
+  await w.tap('Add a meal');
+  console.log('ADD BUTTONS:', (await buttons(page)).join(' | '));
+  const usual = (await buttons(page)).find(b => /Iaurt cu miere/.test(b));
+  await w.tap(usual, { exact: true, wait: 400 });
+  console.log('TOAST1:', (await w.labels()).filter(l => /Added|counts|Second/i.test(l)).join(' | '));
+  await page.waitForTimeout(4000);
+  await w.tap('Add a meal');
+  const usual2 = (await buttons(page)).find(b => /Un măr/.test(b));
+  await w.tap(usual2, { exact: true, wait: 400 });
+  console.log('TOAST2:', (await w.labels()).filter(l => /Added|counts|Second/i.test(l)).join(' | '));
+  await page.screenshot({ path: `${out}/s1-after-two-usuals-toast.png` });
+  await page.waitForTimeout(4000);
+  await w.scroll(600);
+  console.log('WEEK:', (await w.labels()).filter(l => /counted|A day counts|Snack|Iaurt|măr/i.test(l)).join(' | '));
+  await page.screenshot({ path: `${out}/s1-after-two-usuals-week.png` });
+  // Now a photo lunch
+  await w.scroll(-2000);
+  await w.tap('Add a meal'); await w.tap('Take a photo'); await w.tap('Take photo', { wait: 2500 });
+  await w.tap("That's right"); await w.tap('Confirm');
+  console.log('LEARNED:', (await w.labels()).slice(0, 30).join(' | '));
+  await w.tap('Back to Today', { wait: 300 });
+  console.log('TOAST3:', (await w.labels()).filter(l => /Added|counts|Second/i.test(l)).join(' | '));
+  await page.waitForTimeout(4000);
+  await w.scroll(600);
+  console.log('WEEK2:', (await w.labels()).filter(l => /counted|LUNCH/i.test(l)).join(' | '));
+  await page.screenshot({ path: `${out}/s1-after-photo-week.png` });
+  console.log('STORE:', await page.evaluate(() => localStorage.getItem('nouri.today')));
+} catch (e) { console.log('ERR', e.message); console.log((await w.labels()).join('\n')); }
+console.log('pageerrors', s.errors);
+await s.close();
