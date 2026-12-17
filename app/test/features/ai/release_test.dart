@@ -116,31 +116,45 @@ List<String> releaseProblems({required bool released, required TypedChatAttestat
 }
 
 /// The checks against git (red-flags.md §4 steps 1 and 2): the commit is
-/// real, the set was committed before it was scored and before the scoring
-/// commit, has not changed since, and the matcher did not change between
-/// the set's commit and the scoring commit.
+/// real, the set was committed in a strict ancestor of the scoring commit
+/// (never the scoring commit itself), has not changed since, and the matcher
+/// at the scoring commit is the matcher from before the set was added: the
+/// same in every parent of the set's commit, so a matcher tuned in the very
+/// commit that adds the set is caught (round-3 review, H).
+///
+/// Commit dates are not checked: they are whatever the committer set. A
+/// squash merge does not pass these checks either: it makes a new commit
+/// for the set that the scoring commit on the phase branch does not descend
+/// from, so the check fails closed. Score and attest on a commit that is
+/// reachable from the integration branch after a real merge. These checks
+/// need the full history (CI checks out with fetch-depth: 0).
 List<String> _gitProblems(Directory base, TypedChatAttestation a) {
   final problems = <String>[];
   if (!_sha.hasMatch(a.matcherCommit)) return problems;
   final (commitCode, _) = _git(base, ['cat-file', '-e', '${a.matcherCommit}^{commit}']);
   if (commitCode != 0) return ['matcherCommit ${a.matcherCommit} is not a commit in this repository'];
-  final (logCode, added) = _git(base, ['log', '--diff-filter=A', '--format=%H %cs', '--', a.setFile]);
+  final (logCode, added) = _git(base, ['log', '--diff-filter=A', '--format=%H', '--', a.setFile]);
   final lines = added.split('\n').where((l) => l.trim().isNotEmpty).toList();
   if (logCode != 0 || lines.isEmpty) return ['${a.setFile} is not committed in git'];
   // The first commit that added it (git log lists newest first).
-  final parts = lines.last.split(' ');
-  final setCommit = parts.first;
-  final setDate = parts.length > 1 ? parts[1] : '';
-  if (setDate.compareTo(a.scoredOn) > 0) {
-    problems.add('${a.setFile} was committed on $setDate, after it was scored on ${a.scoredOn}');
-  }
+  final setCommit = lines.last.trim();
   final (ancestorCode, _) = _git(base, ['merge-base', '--is-ancestor', setCommit, a.matcherCommit]);
-  if (ancestorCode != 0) {
+  if (ancestorCode != 0 || setCommit == a.matcherCommit.toLowerCase()) {
     problems.add('${a.setFile} was not committed before the scoring commit ${a.matcherCommit}');
   }
-  final (matcherCode, _) = _git(base, ['diff', '--quiet', setCommit, a.matcherCommit, '--', matcherPath]);
-  if (matcherCode != 0) {
-    problems.add('the matcher ($matcherPath) changed between the set\'s commit $setCommit and ${a.matcherCommit}');
+  // The matcher before the set: in each parent of the set's commit.
+  final (parentsCode, parentsOut) = _git(base, ['rev-list', '--parents', '-n', '1', setCommit]);
+  final parents = parentsOut.trim().split(RegExp(r'\s+')).skip(1).toList();
+  if (parentsCode != 0 || parents.isEmpty) {
+    problems.add('the set\'s commit $setCommit has no parent to compare the matcher with');
+  }
+  for (final parent in parents) {
+    final (matcherCode, _) = _git(base, ['diff', '--quiet', parent, a.matcherCommit, '--', matcherPath]);
+    if (matcherCode != 0) {
+      problems.add(
+        'the matcher ($matcherPath) changed between the commit before the set ($parent) and ${a.matcherCommit}',
+      );
+    }
   }
   final (setCode, _) = _git(base, ['diff', '--quiet', setCommit, 'HEAD', '--', a.setFile]);
   final (dirtyCode, _) = _git(base, ['diff', '--quiet', 'HEAD', '--', a.setFile]);
@@ -359,7 +373,7 @@ void main() {
       expect(p, contains(contains('is not committed in git')));
     });
 
-    test('a set committed after it was scored, or after the scoring commit, fails', () {
+    test('a set committed after the scoring commit fails', () {
       File('${root.path}/packages/engine/test/safety_fresh/fresh_2.json').writeAsStringSync(jsonEncode(freshItems()));
       File('${root.path}/docs/decisions/0005-engine.md')
           .writeAsStringSync('2027-01-11: fresh_2.json scored 2027-01-10 by $scoring.');
@@ -370,8 +384,29 @@ void main() {
         attestation: attestation(setFile: 'packages/engine/test/safety_fresh/fresh_2.json'),
         root: root,
       );
-      expect(p, contains(contains('after it was scored')));
       expect(p, contains(contains('was not committed before the scoring commit')));
+    });
+
+    // Review round 3: commit dates are not checked (the committer sets them),
+    // so a set whose commit date is after scoredOn still passes when the git
+    // order holds. A squash merge is not covered: it fails closed.
+    test('a set whose commit date moved after scoredOn still passes when it is an ancestor', () {
+      File('${root.path}/packages/engine/test/safety_fresh/fresh_2.json').writeAsStringSync(jsonEncode(freshItems()));
+      git(['add', '.']);
+      git(['commit', '-q', '-m', 'set, rebased'], date: '2027-02-01T10:00:00');
+      File('${root.path}/notes.txt').writeAsStringSync('scored again');
+      git(['add', '.']);
+      git(['commit', '-q', '-m', 'score, rebased'], date: '2027-02-01T11:00:00');
+      final rebased = head();
+      File('${root.path}/docs/decisions/0005-engine.md').writeAsStringSync(
+        '2027-01-11: typed chat released. fresh_2.json scored 2027-01-10 by $rebased, 100 level-3 items, 0 misses.',
+      );
+      final p = releaseProblems(
+        released: true,
+        attestation: attestation(setFile: 'packages/engine/test/safety_fresh/fresh_2.json', matcherCommit: rebased),
+        root: root,
+      );
+      expect(p, isEmpty);
     });
 
     test('a matcher changed between the set\'s commit and the score fails', () {
@@ -384,6 +419,70 @@ void main() {
         root: root,
       );
       expect(p, contains(contains('the matcher')));
+    });
+
+    // Round-3 review, H: the matcher tuned in the same commit that adds the
+    // set, scored at that commit or a later one.
+    group('a matcher tuned in the commit that adds the set fails', () {
+      late String together;
+      setUp(() {
+        File('${root.path}/packages/engine/test/safety_fresh/fresh_2.json').writeAsStringSync(jsonEncode(freshItems()));
+        File('${root.path}/$matcherPath/red_flags.dart').writeAsStringSync('// matcher v2, tuned on fresh_2');
+        git(['add', '.']);
+        git(['commit', '-q', '-m', 'set and tuned matcher'], date: '2027-01-12T10:00:00');
+        together = head();
+      });
+
+      String record(String commit) {
+        File('${root.path}/docs/decisions/0005-engine.md').writeAsStringSync(
+          '2027-01-13: typed chat released. fresh_2.json scored 2027-01-13 by $commit, 100 level-3 items, 0 misses.',
+        );
+        return commit;
+      }
+
+      test('scored at that same commit', () {
+        final p = releaseProblems(
+          released: true,
+          attestation: attestation(
+            setFile: 'packages/engine/test/safety_fresh/fresh_2.json',
+            matcherCommit: record(together),
+          ),
+          root: root,
+        );
+        expect(p, contains(contains('was not committed before the scoring commit')));
+        expect(p, contains(contains('the matcher')));
+      });
+
+      test('scored at a later commit', () {
+        File('${root.path}/notes.txt').writeAsStringSync('scored fresh_2');
+        git(['add', '.']);
+        git(['commit', '-q', '-m', 'score fresh_2'], date: '2027-01-13T10:00:00');
+        final p = releaseProblems(
+          released: true,
+          attestation: attestation(
+            setFile: 'packages/engine/test/safety_fresh/fresh_2.json',
+            matcherCommit: record(head()),
+          ),
+          root: root,
+        );
+        expect(p, contains(contains('the matcher')));
+      });
+    });
+
+    test('the set\'s own commit is never the scoring commit', () {
+      File('${root.path}/packages/engine/test/safety_fresh/fresh_2.json').writeAsStringSync(jsonEncode(freshItems()));
+      git(['add', '.']);
+      git(['commit', '-q', '-m', 'set only'], date: '2027-01-12T10:00:00');
+      final same = head();
+      File('${root.path}/docs/decisions/0005-engine.md').writeAsStringSync(
+        '2027-01-13: typed chat released. fresh_2.json scored 2027-01-13 by $same, 100 level-3 items, 0 misses.',
+      );
+      final p = releaseProblems(
+        released: true,
+        attestation: attestation(setFile: 'packages/engine/test/safety_fresh/fresh_2.json', matcherCommit: same),
+        root: root,
+      );
+      expect(p, contains(contains('was not committed before the scoring commit')));
     });
 
     test('a set edited after its commit fails', () {

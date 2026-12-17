@@ -24,7 +24,7 @@ Future<void> tapAll(WidgetTester tester, List<String> taps) async {
 
 void main() {
   final states = <String, (String, List<String>)>{
-    'today_lunch_logged': ('/log/learned', ['Back to Today', 'Ciorbă de burtă']),
+    'today_lunch_logged': ('/log/portion', ['Confirm: large bowl', 'Back to Today', 'Ciorbă de burtă']),
     'today_breakfast_open': ('/today', ['Ovăz cu iaurt și fructe']),
     'today_paused': ('/today', ['Not today']),
     'today_snack_added': ('/today/add', ['Iaurt cu miere']),

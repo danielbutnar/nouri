@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module';
+import { serve, baseUrl } from '../../../web_serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const server = await serve({ dir: process.argv[2], base: '/' });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+await page.goto(`${baseUrl(server)}/#/today`, { waitUntil: 'networkidle' });
+await page.waitForSelector('flutter-view'); await page.waitForTimeout(2500);
+await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click()); await page.waitForTimeout(800);
+const tap = async (n) => { const b = await page.evaluate((n) => { const e = [...document.querySelectorAll('flt-semantics[role=button]')].find(e => (e.getAttribute('aria-label')||e.textContent||'').trim() === n); const r = e.getBoundingClientRect(); return { x: r.x + r.width/2, y: r.y + r.height/2 }; }, n); await page.mouse.click(b.x, b.y); await page.waitForTimeout(1200); };
+const dumpInputs = async (step) => console.log(step, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input,textarea')].filter(e => e.getBoundingClientRect().width).map(e => {
+  const sem = e.closest('flt-semantics'); return { aria: e.getAttribute('aria-label'), placeholder: e.getAttribute('placeholder'), semLabel: sem?.getAttribute('aria-label'), labelledby: e.getAttribute('aria-labelledby'), type: e.type, autocomplete: e.getAttribute('autocomplete') }; }))));
+await tap('English'); await tap('Continue');
+await dumpInputs('welcome');
+const box = await page.evaluate(() => { const e=[...document.querySelectorAll('input')].find(e=>e.getBoundingClientRect().width); const r=e.getBoundingClientRect(); return {x:r.x+5,y:r.y+5}; });
+await page.mouse.click(box.x, box.y); await page.keyboard.type('Ana'); await page.waitForTimeout(500);
+await tap('Continue');
+await dumpInputs('birth-date');
+await browser.close(); server.close();

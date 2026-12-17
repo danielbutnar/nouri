@@ -45,12 +45,14 @@ class LogFeedback {
 
   /// Runs [log] (a change to today's log), then shows [added] with the
   /// observation the engine picks for it. [groups]: the observed food
-  /// groups in what was logged.
-  void log({
+  /// groups in what was logged. With [show] false nothing is shown: the
+  /// caller shows the returned observation line itself, later.
+  String? log({
     required void Function() log,
     required String added,
     Set<String> groups = const {},
     double bottom = ToastOffset.today,
+    bool show = true,
   }) {
     final ref = _ref;
     final before = eatingOccasions(ref.read(todayProvider));
@@ -70,7 +72,8 @@ class LogFeedback {
         gated: ref.read(completenessGateProvider),
       ),
     );
-    ref.read(toastProvider.notifier).show(line == null ? added : '$added. $line', bottom: bottom);
+    if (show) ref.read(toastProvider.notifier).show(line == null ? added : '$added. $line', bottom: bottom);
+    return line;
   }
 }
 
