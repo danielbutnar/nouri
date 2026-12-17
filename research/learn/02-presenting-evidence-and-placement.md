@@ -31,7 +31,7 @@ The *content* of each topic is in the phase 9 brief and in the topic files. This
 ## Summary (one screen)
 
 1. **Many readers will struggle.** In 8 EU countries, 47% of adults had limited health literacy (29–62% by country) [P1]. In the 2019–21 survey of 17 countries it was 25–75%; judging whether media health information can be trusted was a particular difficulty [P2]. Romania was in neither survey; a rural Cluj pilot found inadequate-to-marginal levels [P5]. **C** (surveys). So write for the reader who struggles, not the average.
-2. **A structured plain-language summary works.** A summary with a short narrative, then a results table with absolute numbers and the certainty of the evidence, more than doubled correct understanding (53% vs 18%; 143 people, 5 countries) and did not depend on education [P11]. **B** (one RCT). An infographic did not beat text for knowledge, but people liked it more (d ≈ 0.5) [P12]. **B**.
+2. **A structured plain-language summary works.** A summary with a short narrative, then a results table with absolute numbers and the certainty of the evidence, nearly tripled correct understanding (53% vs 18%; 143 people, 5 countries) and did not depend on education [P11]. **B** (one RCT). An infographic did not beat text for knowledge, but people liked it more (d ≈ 0.5) [P12]. **B**.
 3. **Say how sure we are, every time, in calibrated words.** GRADE's wording: "results in" (high), "likely results in" (moderate), "may result in" (low) [P15]. Lay readers only partly understood "probably" and "may"; a symbol with an explanation helped more [P10]. **B/C**. Without any certainty cue, people treat evidence as strong [P21]. **B**.
 4. **Honesty costs a little trust, and it is still right.** Saying "low quality" lowered trust (d = 0.25) and perceived effect (d = 0.19) in 2,140 US adults [P21]. Stating uncertainty cut trust only slightly, mostly when it was verbal (5 experiments, n = 5,780) [P20]. **B**. Nouri says it anyway (0000, 0003).
 5. **Words like "common" or "rare" mislead; numbers are read more accurately** (10 RCTs) [P18]. **A**. Relative risk looks bigger and persuades more than absolute risk, with no better understanding [P17]. **A** (moderate certainty). Icon arrays help low-numeracy readers [P19]. **B**. But 0003 part 4 keeps nutrient and weight numbers out of summaries, so Nouri uses calibrated words there and puts any numbers, as absolute frequencies, in the optional figures layer.
@@ -115,7 +115,7 @@ The words in the table are a design proposal, graded C. The badge levels map to 
 
 | # | Finding | Grade, population, effect | Source |
 |---|---|---|---|
-| 4.1 | Natural frequencies ("3 in 100") were understood better than probabilities: SMD 0.69. Relative risk reduction was understood no better than absolute (SMD 0.02) but looked bigger (SMD 0.41) and persuaded more (SMD 0.66). Health professionals and consumers did not differ. | A (Cochrane review, 35 studies; moderate certainty) | [P17] abstract |
+| 4.1 | Natural frequencies ("3 in 100") were understood better than probabilities: SMD 0.69. Relative risk reduction was understood no better than absolute (SMD 0.02) but looked bigger (SMD 0.41) and persuaded more (SMD 0.66). Health professionals and consumers did not differ. No comparison measured behaviour. | A (Cochrane review, 35 randomised and non-randomised controlled studies; moderate certainty) | [P17] abstract |
 | 4.2 | Verbal labels ("common", "rare") made people overestimate side-effect risk far more than numbers did (mean estimates 3–54% vs 2–20%). Numbers raised satisfaction (MD 0.48 on a 6-point scale). | A (meta-analysis, 10 RCTs, written consumer information) | [P18] abstract |
 | 4.3 | Icon arrays improved accuracy for both low- and high-numeracy people, including older adults (62–77). Risks shown as icons seemed less serious; bigger arrays (1,000 icons) made risks seem more serious. | B (2 experiments, n = 59 and 112) | [P19] abstract |
 
@@ -164,7 +164,7 @@ The words in the table are a design proposal, graded C. The badge levels map to 
 | 7.1 | "Teachable moment" is poorly defined: 81% of uses just mean "opportunity". The idea that a cue creates readiness to learn is plausible but barely tested. | C (concept analysis) | [P30] abstract |
 | 7.2 | Just-in-time adaptive interventions: the best-controlled pooled effect is small (g = 0.15, mental health). | A (small, other domain) | 04 [87] |
 | 7.3 | In Noom data (n = 11,252), people with 5–10% or ≥10% weight loss read more articles (and logged more meals, steps, messages) than people whose weight was stable, from week 9 to week 52. | C (retrospective, company authors; reverse causation likely) | [P27] abstract |
-| 7.4 | In a 65-week Noom diabetes-prevention pilot (43 people signed up), people who read more lessons lost more weight; **self-monitoring actions**, not lessons, predicted weight loss in regression. | C (pilot, company authors) | [P28] abstract |
+| 7.4 | In a 65-week Noom diabetes-prevention pilot (43 people with prediabetes signed up), engagement groups defined by lessons read lost 6.2% to 9.0% of body weight; in regression, **in-app self-monitoring actions** predicted weight loss (the abstract does not say whether lesson reading did). | C (pilot, company authors) | [P28] abstract |
 | 7.5 | Nutrition knowledge links to diet only weakly: 65.5% of 29 studies found significant, positive, but weak associations (r < 0.5), mostly with fruit and vegetables. Samples were mostly educated women. | C (systematic review of observational studies) | [P29] abstract |
 
 **What this means.**
@@ -293,3 +293,20 @@ PubMed items give PMID and DOI; "abstract" means only the abstract was read. All
 - [P33] Ryan KA, Smith SN, Yocum AK, et al. The Life Goals self-management mobile app for bipolar disorder: consumer feasibility, usability, and acceptability study. JMIR Form Res. 2021;5(12):e32450. PMID 34898452. DOI [10.2196/32450](https://doi.org/10.2196/32450). https://pubmed.ncbi.nlm.nih.gov/34898452/ (abstract)
 
 Cited from other Nouri files (not re-read here): 05 [13], [14], S1, S8; 04 [87]; conditions [N18], [N19], §3.3, §7; other-and-model [O20]; design/01 Summary 2 and C5; design/03 A8, A8.4, A8.5, A8.6, [P1]–[P4]; decisions 0000, 0003, 0011, 0012, 0015.
+
+---
+
+## Review (2026-12-17)
+
+An adversarial check of the citations, made the same day by a second agent. Each source below was re-opened through PubMed (article metadata and abstract). The checks: the PMID and DOI point to the paper named; the number and the population match the abstract; the grade follows `research/behaviour/README.md`.
+
+**Checked, correct as written (PMID, DOI, numbers, population):** [P1] Sørensen (8 countries, n = 8,000, 12% / 47%, 29–62%); [P5] Pop (4 villages, mean age 56, 2010); [P6] Voicu (n = 1,200 Romanian adults, 2024); [P7] Daraz (157 studies, 7,891 websites, grade 10–15); [P8] Sheridan (38 studies); [P9] Peters (three studies, low numeracy); [P10] Glenton (34 people, 4 countries; "probably"/"may" partly understood); [P11] Santesso (n = 143, 5 countries, 53% vs 18%, median 3 vs 1); [P12] Buljan (n = 171 / 99 / 64; d = 0.48, 0.46); [P13] Šuto (275 summaries, SMOG 13.0); [P14] Bralić (8,638 summaries, 15.51 years, 8.40% conclusive); [P15] GRADE 26 (110 producers and users, >60%); [P17] Akl (35 studies, SMD 0.69, 0.02, 0.41, 0.66; moderate certainty); [P18] Büchter (10 RCTs, 3–54% vs 2–20%, MD 0.48); [P19] Galesic (n = 59 aged 62–77, n = 112); [P20] van der Bles (5 experiments, n = 5,780); [P21] Schneider (2 RCTs, n = 2,140, d = 0.25, 0.19, 0.18); [P22] Recchia (n = 1,744); [P25] Maggio; [P27] Carey (n = 11,252, weeks 9–52, Noom authors); [P29] Spronk; [P33] Ryan (n = 28; 35%, 22%).
+
+**Fixed in place:**
+- Summary 2: 53% vs 18% "more than doubled" understanding; it nearly tripled it. Corrected.
+- 4.1 [P17]: the Cochrane review included randomised *and* non-randomised controlled studies, and no comparison measured behaviour. Both now stated. Kept A because GRADE certainty is moderate and the review is Cochrane; under a strict reading of the README ("meta-analyses of RCTs") this is borderline A/B. It does not change rules P6 or P7, which also rest on [P18] (10 RCTs, A).
+- 7.4 [P28]: "self-monitoring actions, *not lessons*, predicted weight loss" was not in the abstract; the abstract only says self-monitoring actions predicted weight loss. Also, "people who read more lessons lost more weight" was a loose reading of groups defined by lessons read. Rewritten to match the abstract.
+
+**Grade notes, not changed:** 1.8 [P7] is graded B for "materials miss the target", from a systematic review of 157 consistent cross-sectional studies (the README's "strong, consistent studies"); a strict reader could call it C. [P9], [P19] and [P20] are randomised experiments graded B, consistent with each other.
+
+**Could not be checked:** [P2] (WHO Europe news page; not re-opened), [P3], [P4], [P16], [P23], [P24], [P26] (same paper as file 01 [L1], checked there), [P30], [P31] (PMC full text not re-read), [P32]. The items under "Unverified" (HLS19 country list, Piccardi 2020, Cochrane template, Eurostat) remain unverified. The cross-file citations (05, 04, conditions, other-and-model, design/01, design/03) were not re-checked here.
