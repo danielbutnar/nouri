@@ -17,7 +17,7 @@ For Daniel and for whoever builds it. Date: 17 December 2026. This file merges t
 | Sensitivity for BED against an interview | High (few people with BED let through) | **QEWP-5** (0.41–0.49 [BQ8], [BQ9]), **EDDS / EDDS-5** (20.5% [BQ4]; "performed poorly" [BQ11]), **SCOFF alone** (BED 69.6% vs EDE-Q [BQ15]) |
 | Length inside the ~90-second setup (behaviour/01 S11) | A few taps | **EDE-Q** (28 items), **BES** (16 statement groups, about 5 min) |
 | Licence: free, wording usable in a free private app, terms that can be read | Written terms, or no third-party rights | **BEDS-7** (© Shire, now Takeda per search; no terms found; journal says posting is illegal [L1]), **BES** (© Elsevier; no terms found) |
-| Wording and scoring seen first-hand | Needed to build it faithfully | **BEDS-7** and **SDE** (item text and algorithm not reachable from this session) |
+| Wording and scoring seen first-hand | Needed to build it faithfully | **BEDS-7** (its seven item stems and answer format are printed in [BQ6] Table 1, but Herman's positive-screen algorithm was not seen) and **SDE** (item text and algorithm not reachable from this session) |
 | Romanian | Validated, or a translation route allowed by the licence | **All**: none is validated in Romanian (Part A, Part B). QEWP-5 and probably BEDS-7 need written permission to translate |
 | Adults | Adult samples | **ADO-BED** (adolescents only) |
 
@@ -25,7 +25,7 @@ The strongest single candidate on validity, the **BEDS-7** (7 items, DSM-5-based
 
 ### 1.2 Why Nouri's own questions are acceptable for a gate
 - **Sensitive by construction.** A person with DSM-5 BED has, by definition, recurrent loss-of-control eating (criterion A) and marked distress about it (criterion C). The rule below is positive on loss of control **plus either** distress **or** a frequency at a quarter of the DSM-5 threshold. Every person who meets the criteria and answers as meant is caught; the misses come only from not recognising or not admitting the experience, which every self-report screen shares. This is inference, not measurement: grade **C**.
-- **Broader than the diagnosis on purpose.** Question 1 asks about loss of control **whatever the amount**, so it also catches subjective binges, which questionnaires detect less well [BQ3], and sub-threshold binge eating. The cost is specificity: more people will have the goal withheld than have BED. At the 14% BED prevalence of people seeking obesity treatment [G1], the BEDS-7 would already withhold it from about 53 of 86 people without BED (Part A worked example); this rule is expected to sit in the same range. That trade is the one 0003 accepts for every gate.
+- **Broader than the diagnosis on purpose.** Question 1 asks about loss of control **whatever the amount**, so it also catches subjective binges, which questionnaires detect less well [BQ3], and sub-threshold binge eating. The cost is specificity: more people will have the goal withheld than have BED. At the 14% BED prevalence of people seeking obesity treatment [G1], the BEDS-7 would already withhold it from about 53 of 86 people without BED (Part A worked example); this rule has no measured specificity, and the closest data suggest it will often be positive: in about 73,000 online adults answering the BEDS-7 in 26 languages, 32% reported episodes of excessive overeating in the last 3 months and 19% felt distressed about them [BQ6] (different wording, and amount was required there, so Nouri's Q1 is likely broader still). So expect a positive result in roughly a fifth or more of adults, more among people who want to lose weight (estimate, grade C). That trade is the one 0003 accepts for every gate.
 - **Precedent.** 0003 4.1 already uses a Nouri-worded, unvalidated question as a gate (the ARFID question, grade C).
 - **Not a changed validated tool.** Daniel's 2026-12-15 direction ("changing validated questions changes their accuracy") is about altering a published screen. These questions are not presented as, adapted from, or named after any published screen, and the app says they are Nouri's own.
 - **No licence, so the wording may live in this public repo**, in both languages, and the Romanian can be made without anyone's permission.
@@ -81,7 +81,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 - **Acceptable for a gate** because a gate only adds protections: a less sensitive Romanian version can miss people but never removes a protection from anyone (Part B §B2 item 1).
 
 ### 1.8 Items policy and the public repo
-- **Nouri's own questions:** both languages may be committed to this public repo (no third-party rights).
+- **Nouri's own questions:** both languages may be committed to this public repo (no third-party rights). Q1's "could not stop eating, or could not control what or how much you ate" paraphrases the DSM-5 description of loss of control (APA text, also used in the QEWP and EDE); a short description of a clinical concept, not a reproduced instrument, so no permission is needed (not legal advice; the wording can be changed if ever questioned).
 - **Published screens are not used**, so no third-party item wording is added to the repo. If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the **private store**; the repo holds only ids, the scoring rule and the citation (CLAUDE.md "restricted data goes to the private store").
 - **Open, not changed here:** the SCOFF English wording is already in this public repo (`packages/engine/lib/src/profile/scoff.dart`) under 0003's "for the private build, reuse needs no permission". Whether that covers a public repo is still open (Part B §B2 item 2); 0003 already says to confirm the SCOFF terms before any publication.
 
@@ -96,7 +96,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 | False positives cost only a withheld goal and a kind GP note | 0003 part 4.1 | holds |
 | Nouri's own wording carries no licence | own text | holds |
 
-**Revisit when:** a short binge-eating screen is validated in Romanian or in a general online adult sample (search PubMed again before any release beyond the private build); the BEDS-7 or SDE wording and terms become readable and a study shows better accuracy than this design could have; any person who screened negative later shows binge-eating signals (alerts, lost-control tags); more than about half of people choosing "Lose body fat" screen positive (then look at the frequency branch, never at dropping distress or loss of control).
+**Revisit when:** a short binge-eating screen is validated in Romanian or in a general online adult sample (search PubMed again before any release beyond the private build); the BEDS-7 or SDE wording and terms become readable and a study shows better accuracy than this design could have; any person who screened negative later shows binge-eating signals (alerts, lost-control tags); more than about half of people choosing "Lose body fat" screen positive (then report it and look for a validated screen to add **alongside**, both having to clear; the rule itself is never narrowed, because narrowing a gate loosens 0003).
 
 ---
 
@@ -147,7 +147,7 @@ Criterion B (eating fast, alone, until uncomfortably full, guilt) is not asked: 
 - The screen is a **gate**, used like the SCOFF in `packages/engine/lib/src/profile/scoff.dart`: a positive result turns protections on and offers the GP note; the result is never shown as a score and never named as a diagnosis (0003 part 4.1). So the property that matters most is **sensitivity** (few people with BED let through). False positives cost a withheld goal and a gentle GP suggestion, which 0003 already accepts for the SCOFF.
 - Grades as in `research/behaviour/README.md`, applied here to accuracy evidence: **A** = meta-analysis of accuracy studies against an interview; **B** = several accuracy studies against an interview, broadly consistent; **C** = one small accuracy study, a questionnaire (not an interview) as the reference, or validity without accuracy.
 - New references are **[BQ1]–[BQ43]**. Every source was read as a **PubMed abstract** (December 2026), except [BQ3], whose full text was read through PubMed Central for its tables. Where an abstract held no number, none is given. Short phrases only are quoted.
-- What could not be checked: the BEDS-7 and SDE item wording and scoring rules (the publisher pages were not reachable from this session: psychiatrist.com and research.son.rochester.edu are outside the network allowlist; the BEDS-7 full text is not in PMC); whether Romanian was one of the 26 languages of the 42-country BEDS-7 study [BQ6].
+- What could not be checked: the BEDS-7 scoring algorithm and the SDE item wording and scoring (the publisher pages were not reachable from this session: psychiatrist.com and research.son.rochester.edu are outside the network allowlist; the BEDS-7 paper has a PMC record, PMC4956427, but PMC serves no full text). The BEDS-7 item stems and answer format are printed in [BQ6] Table 1 (review, 17 Dec 2026). Whether Romanian was one of the 26 languages of the 42-country BEDS-7 study [BQ6].
 
 ---
 
@@ -172,7 +172,7 @@ Sensitivity/specificity are for **BED against a diagnostic interview** unless th
 
 | Instrument | Items, burden | Built on DSM-5? | Best accuracy evidence vs interview | Samples | Cut-off | Romanian version (PubMed) | Grade (accuracy) |
 |---|---|---|---|---|---|---|---|
-| **BEDS-7** (Herman 2016) | 7; about 1–2 min | Yes (items from DSM-5 criteria) [BQ5] | Sens 100%, spec 38.7% (n = 97, 16 BED) [BQ5]; review lists spec 0.34–0.48 by BMI range (n = 80) [BQ3] | US multisite clinical; 42-country online n = 82,243 (no interview) [BQ6]; Chile, high-symptom adults [BQ7] | Item algorithm (not seen first-hand) | None found; 42-country languages not confirmed | **C** |
+| **BEDS-7** (Herman 2016) | 7; about 1–2 min | Yes (items from DSM-5 criteria) [BQ5] | Sens 100%, spec 38.7% (n = 97, 16 BED) [BQ5]; review lists spec 0.34–0.48 by BMI range (n = 80) [BQ3] | US multisite (recruitment setting not seen; [BQ6] calls it a community sample); 42-country online n = 82,243 (no interview) [BQ6]; Chile, high-symptom adults [BQ7] | Item algorithm (not seen first-hand) | None found; 42-country languages not confirmed | **C** |
 | **BES** (Gormally 1982) | 16 statement groups; about 5 min | No (pre-DSM; severity of binge eating) [BQ10] | Sens 89.4%, spec 76.6% at ≥18, AUC 0.89 (n = 276, EDE, DSM-5) [BQ4]; range 0.51–0.98 / 0.48–0.77 at 17 (6 studies) [BQ3] | Obesity and bariatric clinics; Malay hospital + volunteers [BQ20] | 17 usual; 15–18 for screening [BQ3] | None found | **B** (clinical); untested online |
 | **EDE-Q** (global score) | 28; about 10 min | Partly (binge-frequency items; global score is attitudes) | Global ≥2.5: sens 95.5%, spec 60.2%; ≥3.26: 65.9% / 76.1% [BQ4]; BED 0.40–0.87 / 0.62–1.0 (7 studies) [BQ3] | Obesity clinics, small mixed samples | 2.5 (screen) to 3.26 | Used unvalidated in one student study [BQ22] | **B/C** |
 | **EDE-QS** | 12; about 3 min | No (severity) | None for BED vs interview; "sufficiently sensitive" to separate ED from no ED [BQ12] | UK clinics, students, charity volunteers | ≥15 used in surveys | None found | **C** |
@@ -191,11 +191,11 @@ Sensitivity/specificity are for **BED against a diagnostic interview** unless th
 ### Details by instrument
 
 #### BEDS-7 (Binge-Eating Disorder Screener-7)
-- **Development:** a 20-item pool from DSM-5 criteria, existing tools and three experts; 13 items after cognitive interviews; then a multisite study with a semistructured diagnostic interview, the pilot BEDS and the BES. Of 97 participants, 16 had BED (16% of women, 17% of men). Seven items gave **100% sensitivity and 38.7% specificity**; the algorithm was chosen "to minimize false negatives" with the fewest items [BQ5]. The first author's listed affiliation is Shire Development, a drug company, so the study is industry-led [BQ5]. **C.**
+- **Development:** a 20-item pool from DSM-5 criteria, existing tools and three experts; 13 items after cognitive interviews; then a multisite study with a semistructured diagnostic interview, the pilot BEDS and the BES. Of 97 participants, 16 had BED (16% of women, 17% of men). Seven items gave **100% sensitivity and 38.7% specificity**; the algorithm was chosen to minimise "false negatives and false positives" with the fewest items [BQ5]. The first author's listed affiliation is Shire Development, a drug company, so the study is industry-led [BQ5]. **C.**
 - **What 16/16 means:** with only 16 cases, the 95% interval for sensitivity runs from about 79% to 100% (exact binomial, computed here). Specificity of 38.7% means most positives in a low-prevalence group will be false. The 2026 review lists the study as n = 80 with specificity 0.34–0.48 by BMI range, and notes "a high number of false positives" [BQ3].
 - **Cross-cultural validity, no accuracy:** 42 countries, 26 languages, 82,243 online adults; scalar invariance across languages and countries, α > 0.80, "moderate criterion validity" [BQ6]. A Spanish adaptation (Chile, 435 high-symptom adults) found a two-factor structure, ω = 0.706, and asked for diagnostic-accuracy studies [BQ7]. **C.**
 - **Use:** physicians who tried it found it easy and valuable (survey of 245 US doctors) [BQ30]. Used as a prevalence screen in students (9.6–31% positive) [BQ31, BQ32] and after bariatric surgery, where higher scores went with less weight loss [BQ33]. High positive rates in student samples reflect the low specificity. **C.**
-- **Burden:** 7 items, the shortest DSM-5-based option. Time frame and response format were not seen first-hand.
+- **Burden:** 7 items, the shortest DSM-5-based option. Time frame (last 3 months) and format (two yes/no items, then five items rated never-or-rarely to always; item 7 asks about vomiting) are reported in [BQ6]; the positive-screen algorithm was not seen first-hand.
 
 #### Binge Eating Scale (BES)
 - **Origin:** 16 items describing behaviour and feelings during binges, built to grade severity in people with obesity; it separated interviewer-rated no, moderate and severe binge eating [BQ10]. It predates DSM BED criteria and has no frequency or duration rule. **C** for DSM fit.
@@ -223,7 +223,7 @@ Sensitivity/specificity are for **BED against a diagnostic interview** unless th
 #### QEWP-5 (Questionnaire on Eating and Weight Patterns-5)
 - Updated for DSM-5 in 2015 [BQ41] (no abstract; item count not checked here).
 - Italy, 604 adults seeking obesity treatment, EDE: sensitivity 0.49, specificity 0.93, PPV 0.34, NPV 0.96, kappa 0.35 [BQ8].
-- Brazil, 2,297 general-population adults (the only general-population accuracy study found), SCID by phone: BED sensitivity 0.41, specificity 0.90; "less utility" for BED on its own [BQ9]. Brazilian translation followed full back-translation [BQ42].
+- Brazil, 2,297 general-population adults (the only general-population accuracy study found), SCID for DSM-IV by phone, given to all screen-positives and a subset of screen-negatives: BED sensitivity 0.41, specificity 0.90; "less utility" for BED on its own [BQ9]. Brazilian translation followed full back-translation [BQ42].
 - Review: QEWP versions 0.49–0.73 / 0.80–0.93 for BED, very low for subjective binges [BQ3]. **B against use as a gate.**
 
 #### SCOFF, SCOFF plus a binge question, and the SDE
@@ -232,9 +232,9 @@ Sensitivity/specificity are for **BED against a diagnostic interview** unless th
 - **SDE (5 yes/no, ≥2 positive):** in primary-care veterans, it classified 87.2% of BED, against 69.6% for the SCOFF, with better specificity than the EDS-PC; but the reference was the EDE-Q, a questionnaire [BQ15]. Chinese version: r 0.664 with SCOFF, no interview [BQ16]. A US college survey of 84,735 students replaced the SCOFF with the SDE "to capture binge-eating disorder" [BQ17]. **C.** Not validated in people with higher weight [BQ3].
 
 #### Single-question and adolescent screens
-- **ADO-BED:** 10 items for adolescents with obesity; "yes" to either of the first two questions gave sensitivity 1.0, specificity 0.27 (n = 94) [BQ19, BQ3]. Adolescents only. Under-18s already have numbers forced off and no deficit (0003 part 5), so the goal gate does not need it.
+- **ADO-BED:** 10 items for adolescents with obesity; "yes" to either of the first two questions gave sensitivity 1.0, specificity 0.27 (n = 94; these figures are from the review [BQ3]; the [BQ19] abstract reports risk bands instead). Adolescents only. Under-18s already have numbers forced off and no deficit (0003 part 5), so the goal gate does not need it.
 - **LOC/binge eating screening tool** (Manasse 2021, n = 364): binge eating 0.64–0.85 / 0.70–0.82 [BQ3]; length not seen. **C.**
-- **Single adult question:** none found with interview-based accuracy for BED. **Unresearched.**
+- **Single adult question:** none found with interview-based accuracy for BED. The nearest is the **VA-BES** (one item on binge episodes per week; ≥2 a week was the best cut-off), checked against the QEWP-R questionnaire, not an interview, in 116 veterans in a weight programme (BED 7.8%) [L9]. **C**; its ≥2-a-week cut-off is far narrower than a gate needs. Otherwise **unresearched.**
 - **ISBEDS:** no record on PubMed; a web search found only the BEDS-7. Not evaluable.
 
 #### Romanian
@@ -373,7 +373,7 @@ Arithmetic only (grade C): it carries the uncertainty of each source study, and 
 |---|---|---|
 | QEWP-5 free to use, cite source, observe copyright; translation needs permission from M. Marcus | [L4] full text, PMC | verified (primary) |
 | QEWP-5 "should not be used to make a diagnosis" | [L4] | verified |
-| BEDS-7 © 2014 Shire US Inc.; journal PDF "illegal to post" | web search of the journal's supplement PDF | secondary |
+| BEDS-7 © 2014 Shire US Inc.; journal PDF "illegal to post" | web search of the journal's supplement PDF; re-checked 17 Dec 2026 (the same notice on the article appendix and on a US clinic's patient handout; still no terms of use) | secondary |
 | No BEDS-7 licence page found | web search (3 queries) | absence of evidence |
 | BEDS-7 in 26 languages; Romania dropped for lack of ethics approval | [L2] full text, PMC | verified |
 | BES © 1982 Pergamon; no licence found | scanned article copies via search; PubMed has no copyright data | secondary |
@@ -409,3 +409,26 @@ Arithmetic only (grade C): it carries the uncertainty of each source study, and 
 - [L14] Toward a Romanian version of the Three-Factor Eating Questionnaire-R21 for children and adolescents. Dev Period Med 2019. PMID 30954981. doi:10.34763/devperiodmed.20192301.4553.
 
 Sources: PubMed and PubMed Central (records and full texts above, by DOI); web-search summaries where marked *secondary*.
+
+---
+
+## Review (independent, adversarial; 17 December 2026)
+
+**Verdict: the decision stands, with fixes.** Re-opened first-hand: PubMed abstracts of [BQ1], [BQ4], [BQ5], [BQ8], [BQ9], [BQ11], [BQ12], [BQ13], [BQ15], [BQ19], [BQ20], [BQ29], [BQ34], [BQ35], [BQ37] and [L9]; PMC full texts of [L4] (QEWP-5 terms) and [L2]/[BQ6] (BEDS-7 across 42 countries); a web search for the BEDS-7 copyright. psychiatrist.com and the clinic handout host could not be opened (outside the network allowlist).
+
+**Confirmed as written:** every accuracy number in the key table and worked example for BEDS-7 (100% / 38.7%, 97 adults, 16 BED; Shire affiliation), BES (Norway 89.4% / 76.6%, AUC 0.89, n = 276, BED 21%; Italy 84.8% / 74.6%, PPV 26.2%, NPV 97.9%, 7.5%; Brazil 97.8% / 47.7%; France 50.8% / 74.7%, n = 1,484; Malay 84.6% / 94.9%, AUC 0.95), EDE-Q (95.5% / 60.2%; 65.9% / 76.1%), EDDS (20.5% / 95.8%; kappa .83, n = 367; EDDS-5 "performed poorly"), QEWP-5 (0.49 / 0.93, PPV 0.34, NPV 0.96, kappa 0.35; 0.41 / 0.90), SCOFF (0.86 / 0.83, 25 studies; 69.6% of BED vs EDE-Q) and SDE (87.2%); the 16/16 lower 95% limit (0.025^(1/16) = 0.794); the worked-example arithmetic; the QEWP-5 terms ("without cost", source cited, "copyright observed", permission from Dr Marcus to adapt or translate, not for diagnosis); Romania dropped from the BEDS-7 survey for lack of timely ethical approval; BEDS-7 © 2014 Shire US Inc. with no reuse terms found. The grades follow the README scale.
+
+**Defects found and fixed in this file:**
+1. "BEDS-7 item text not reachable / full text not in PMC" was wrong in part: the paper has a PMC record (PMC4956427, no full text served), and its seven item stems and answer format are printed in [BQ6] Table 1. Only Herman's positive-screen algorithm is unseen. Corrected in §1.1, the Part A ground rules and the BEDS-7 burden line. This does not change the decision: the licence blocker (Shire copyright, no terms) remains.
+2. §1.2 said the rule's false-positive rate was "expected to sit in the same range" as the BEDS-7, with no source. Replaced with the closest data ([BQ6]: 32% of online adults reported excessive overeating in 3 months, 19% distressed) and an explicit estimate (a fifth or more positive; grade C).
+3. **A loosening path in "Revisit when":** a high positive rate was to prompt a look "at the frequency branch", i.e. narrowing the gate, which 0003 forbids. Now: report it, and only ever add a validated screen alongside; the rule is never narrowed.
+4. The BEDS-7 algorithm quote was truncated to "to minimize false negatives"; the abstract says false negatives and false positives. Fixed.
+5. The BEDS-7 sample was called "clinical"; the setting was not seen and [BQ6] calls it a community sample. Fixed.
+6. The ADO-BED 1.0 / 0.27 figures are from the review [BQ3], not the [BQ19] abstract (which gives risk bands). Attribution fixed.
+7. The VA-BES single item (≥2 episodes a week; QEWP-R reference, not an interview; 116 veterans) was in Part B only; added to Part A's single-question line, grade C.
+8. The Brazil QEWP-5 study used a DSM-IV SCID with partial verification of negatives; now stated.
+9. Q1's wording paraphrases the DSM-5 loss-of-control description; §1.8 now says so and why no permission is needed.
+
+**Checks on the decision.** The choice follows the evidence: no candidate combines interview-tested high BED sensitivity, a short length, readable free terms and a Romanian route; the QEWP-5 (clearest terms) misses about half of BED; the BEDS-7 is grade C and its wording is a drug company's copyright with no terms. The own-question rule is positive for every DSM-5 BED case who answers as meant (criteria A and C), is broader than the diagnosis, treats "rather not say" and "unanswered" protectively, keeps the most protective value on retake, and only adds protections, so **nothing loosens 0003**; the GP note is not a diagnosis and no result, score or label is shown. It is a gate. The one real weakness is honest and recorded: accuracy is unmeasured (C), and the Romanian text does not exist yet, so "Lose body fat" stays withheld from anyone who will not answer in English until it does. **Legal steps for Daniel:** none are needed for the chosen questions; the Takeda (BEDS-7), Elsevier (BES) and Dr Marcus (QEWP-5 translation) requests are real but apply only if a later decision switches screens, so "Waiting on Daniel" correctly gets nothing.
+
+**Final decision (unchanged):** Nouri's own three DSM-5-based questions (lost control; upset; how often), unvalidated in both languages, scored positive on lost control plus distress or at least monthly frequency, used only as a gate in the eating-questions step; positive → numbers lock, deficit block (so no "Lose body fat"), GP note; rather not say → the same without the GP note; unanswered → not cleared. Grade C. When it ships, 0003 part 4.1, gaps S1 and README §3.6 must be updated as §2 lists.
