@@ -2,7 +2,17 @@
 # Publishes the native builds as a GitHub release (.github/workflows/native.yml,
 # job "release"). Run from the repository root.
 #
-# - main: replaces the "native-latest" pre-release. A platform whose build
+# Never creates, moves or deletes a tag, and never deletes a release. The
+# workflow's token may not create a ref to a commit whose workflow files
+# changed (GitHub refused exactly that once, after the old version had
+# already deleted native-latest). So:
+# - main: the "native-latest" release and its tag stay where they are; its
+#   files are replaced in place (upload --clobber), files this build does
+#   not have are removed, and its notes are rewritten. The notes name the
+#   commit the files were built from (the tag's commit does not matter).
+#   If native-latest does not exist yet, it is created on the existing
+#   native-latest tag (--verify-tag); if that tag does not exist either,
+#   nothing is published and the log says how to create it. A platform whose build
 #   did not succeed (failed, cancelled, never got a runner) never blocks the
 #   others: its files from the previous native-latest are carried over and
 #   the notes say so, or the notes say this build has none. Nothing from a
@@ -34,9 +44,14 @@ result_of() { local v="RESULT_${1^^}"; printf %s "${!v:-missing}"; }
 # Screenshots from the smoke tests are not downloads.
 rm -f "$DIST"/*.png
 
+# The commit the current native-latest files were built from, read from
+# its notes ("Test builds of Nouri from commit <sha>.").
 previous_commit=""
-if ! $is_tag; then
-  previous_commit=$(gh release view native-latest --repo "$REPO" --json targetCommitish -q .targetCommitish 2>/dev/null || true)
+release_exists=false
+if ! $is_tag && gh release view native-latest --repo "$REPO" --json name > /dev/null 2>&1; then
+  release_exists=true
+  previous_commit=$(gh release view native-latest --repo "$REPO" --json body -q .body \
+    | sed -n 's/^Test builds of Nouri from commit \([0-9a-f]*\).*/\1/p' | head -1 || true)
 fi
 
 build_notes=""
@@ -58,7 +73,7 @@ for p in "${platforms[@]}"; do
   carried=()
   for f in ${files[$p]}; do
     rm -f "$DIST/$f"
-    if gh release download native-latest --repo "$REPO" --pattern "$f" --dir "$DIST" 2>/dev/null && [ -f "$DIST/$f" ]; then
+    if $release_exists && gh release download native-latest --repo "$REPO" --pattern "$f" --dir "$DIST" 2>/dev/null && [ -f "$DIST/$f" ]; then
       carried+=("$f")
     fi
   done
@@ -115,11 +130,34 @@ PY
 cat notes.md
 
 if $is_tag; then
-  # A re-run finds the release already there and replaces its files.
-  gh release create "$GITHUB_REF_NAME" "$DIST"/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes-file notes.md --prerelease \
-    || gh release upload "$GITHUB_REF_NAME" "$DIST"/* --repo "$REPO" --clobber
-else
-  gh release delete native-latest --repo "$REPO" --yes --cleanup-tag || true
-  gh release create native-latest "$DIST"/* --repo "$REPO" --target "$GITHUB_SHA" \
-    --title "Nouri: latest native builds" --notes-file notes.md --prerelease
+  # The tag was pushed by a person, so the release attaches to it; a re-run
+  # finds the release already there and replaces its files.
+  if gh release view "$GITHUB_REF_NAME" --repo "$REPO" --json name > /dev/null 2>&1; then
+    gh release upload "$GITHUB_REF_NAME" "$DIST"/* --repo "$REPO" --clobber
+    gh release edit "$GITHUB_REF_NAME" --repo "$REPO" --notes-file notes.md
+  else
+    gh release create "$GITHUB_REF_NAME" "$DIST"/* --repo "$REPO" --verify-tag \
+      --title "Nouri $GITHUB_REF_NAME" --notes-file notes.md --prerelease
+  fi
+  exit 0
 fi
+
+if ! $release_exists; then
+  # First publish (or after the release was removed by hand): attach to the
+  # existing native-latest tag, never create it.
+  if ! gh release create native-latest "$DIST"/* --repo "$REPO" --verify-tag \
+       --title "Nouri: latest native builds" --notes-file notes.md --prerelease; then
+    echo "::error::There is no native-latest release, and it could not be made on an existing native-latest tag. A person with push access creates the tag once (it never moves): git push origin <commit>:refs/tags/native-latest"
+    exit 1
+  fi
+  exit 0
+fi
+
+# Update in place: new files first (replacing same-named ones), then remove
+# files this build does not have, then the notes. Nothing is deleted before
+# the new files are up.
+gh release upload native-latest "$DIST"/* --repo "$REPO" --clobber
+for old in $(gh release view native-latest --repo "$REPO" --json assets -q '.assets[].name'); do
+  [ -f "$DIST/$old" ] || gh release delete-asset native-latest "$old" --repo "$REPO" --yes
+done
+gh release edit native-latest --repo "$REPO" --title "Nouri: latest native builds" --notes-file notes.md --prerelease

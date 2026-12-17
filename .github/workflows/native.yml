@@ -477,7 +477,11 @@ jobs:
           if-no-files-found: error
 
   # The newest builds from main on one pre-release, and each v* tag as its
-  # own release. Uses only the workflow's own token.
+  # own release. Uses only the workflow's own token, and never creates,
+  # moves or deletes a tag or deletes a release: native-latest is updated
+  # in place (the token may not create a ref to a commit whose workflow
+  # files changed; an earlier version deleted the release, then was refused
+  # the re-create).
   #
   # On main a platform that failed, was cancelled or never got a runner
   # (a macOS runner once queued for 15 minutes) does not block the others:
