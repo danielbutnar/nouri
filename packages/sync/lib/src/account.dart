@@ -88,7 +88,10 @@ class FirestoreSyncAccount implements SyncAccount {
     try {
       await HouseholdClient(client, uid: uid).leave(hid);
     } on HouseholdException catch (e) {
-      if (e.kind != HouseholdErrorKind.refused && e.kind != HouseholdErrorKind.notMember) rethrow;
+      if (e.kind == HouseholdErrorKind.refused || e.kind == HouseholdErrorKind.notMember) return;
+      // The Firestore error itself, so the caller tells "offline" from "failed" as for the records (review of A4).
+      if (e.cause case final FirestoreException cause) throw cause;
+      rethrow;
     }
   }
 }

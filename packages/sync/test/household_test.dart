@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 import 'package:test/test.dart';
 
@@ -62,6 +64,38 @@ void main() {
     });
   });
 
+  test('account deletion offline while leaving the household reports a network error, not a refusal', () async {
+    // users/u names a household; the records list is empty; then the connection drops (review of A4: the caller
+    // tells "offline" from "failed" by FirestoreException.kind, which the household wrapper used to hide).
+    const root = 'projects/demo-nouri/databases/(default)/documents';
+    final fs = FirestoreClient(
+      const FirebaseConfig.emulator(),
+      idToken: () async => 'tok',
+      httpClient: MockClient((r) async {
+        if (r.method == 'GET' && r.url.path.endsWith('/users/u')) {
+          return http.Response(
+            jsonEncode({
+              'name': '$root/users/u',
+              'fields': encodeFields({'householdId': 'u_h'}),
+              'createTime': '2026-12-16T10:00:00Z',
+              'updateTime': '2026-12-16T10:00:00Z',
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (r.url.path.endsWith('/users/u/records')) {
+          return http.Response('{}', 200, headers: {'content-type': 'application/json'});
+        }
+        throw http.ClientException('offline');
+      }),
+    );
+    await expectLater(
+      FirestoreSyncAccount(fs, uid: 'u', device: 'd').deleteEverything(),
+      throwsA(isA<FirestoreException>().having((e) => e.kind, 'kind', FirestoreErrorKind.network)),
+    );
+  });
+
   group('MemoryHouseholdServer follows the rules', () {
     late MemoryHouseholdServer server;
     late HouseholdService a, b, c;
@@ -109,6 +143,20 @@ void main() {
       await a.remove(hid, 'c');
       expect(server.invites, isEmpty);
       expect(await c.currentHouseholdId(), isNull);
+    });
+
+    test('one household per person: no second create or join while in one (review of A4)', () async {
+      Matcher kind(HouseholdErrorKind k) => throwsA(isA<HouseholdException>().having((e) => e.kind, 'kind', k));
+      final first = await a.create(name: 'Home', me: me);
+      final other = await b.create(name: 'Other', me: me);
+      await expectLater(a.create(name: 'Second', me: me), kind(HouseholdErrorKind.inOtherHousehold));
+      await expectLater(a.join((await b.invite(other)).code, me: me), kind(HouseholdErrorKind.inOtherHousehold));
+      expect(await a.currentHouseholdId(), first);
+      expect(server.householdIds, unorderedEquals([first, other]));
+      expect((await b.members(other)).map((m) => m.uid), ['b']);
+      // After leaving, joining works.
+      await a.leave(first);
+      expect(await a.join((await b.invite(other)).code, me: me), other);
     });
   });
 }

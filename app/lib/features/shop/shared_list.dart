@@ -72,6 +72,11 @@ class SharedListSection extends ConsumerWidget {
       spacing: NouriSpace.x8,
       children: [
         SectionHeader('Shared with ${view.info?.name ?? 'the household'}', note: itemCount(view.list.length)),
+        // A tick or share that did not reach the household is never shown as made without saying so.
+        if (view.ticksWaiting > 0)
+          NouriNote(text: ticksWaitingText(view.ticksWaiting))
+        else if (view.problem case final p?)
+          NouriNote(text: p),
         NouriCard(
           padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
           child: Column(
@@ -190,7 +195,9 @@ class PrivateShelfSheet extends ConsumerWidget {
     return SheetScroll(
       child: NouriSheet(
         title: 'What to share',
-        subtitle: 'Items are only for you until you switch them on. Shared items show no name.',
+        subtitle:
+            'Items are only for you until you switch them on. The household sees the item, the pack and the price, '
+            'never who shared or ticked it.',
         gap: NouriSpace.x8,
         children: [
           if (entries.isEmpty)

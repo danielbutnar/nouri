@@ -759,14 +759,22 @@ class _EaterTile extends ConsumerWidget {
             ],
           ),
           Text(eaterFacts(card), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
-          if (!shared && mine)
+          if (!shared && mine) ...[
             NouriButton(
               label: 'Share with the household',
               size: NouriButtonSize.small,
               variant: NouriButtonVariant.secondary,
               onPressed: () => showNouriSheet(context, ShareEaterSheet(card: card)),
-            )
-          else if (shared)
+            ),
+            // The card holds someone else's allergies and fasting (Art. 9): the cook can always take it off the
+            // phone again (0003 part 6, data minimisation; review of A4).
+            NouriButton(
+              label: 'Delete from this phone',
+              size: NouriButtonSize.small,
+              variant: NouriButtonVariant.secondary,
+              onPressed: () => ref.read(localEatersProvider.notifier).remove(card.id),
+            ),
+          ] else if (shared)
             NouriButton(
               label: 'Stop sharing',
               size: NouriButtonSize.small,

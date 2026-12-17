@@ -171,6 +171,34 @@ void main() {
     expect((await server('households/$hid/members/${b.uid}'))!.fields['role'], 'adult');
   });
 
+  test('one household per person: a second create or join is refused and changes nothing (review of A4)', () async {
+    if (!await fresh()) return;
+    final (a, b, hid) = await twoPeople();
+    final c = await person('carol@example.org');
+    final other = await c.household.create(
+      name: 'Altă casă',
+      me: const MemberProfile(name: 'Carol', initials: 'C'),
+    );
+    final toOther = await c.household.invite(other);
+    await expectLater(
+      b.household.join(toOther.code, me: bogdan),
+      throwsA(refusedWith(HouseholdErrorKind.inOtherHousehold)),
+    );
+    await expectLater(
+      b.household.create(name: 'A doua', me: bogdan),
+      throwsA(refusedWith(HouseholdErrorKind.inOtherHousehold)),
+    );
+    expect((await server('users/${b.uid}'))!.fields['householdId'], hid);
+    expect(await serverList('households/$other/members'), hasLength(1));
+    // Leaving first, B may join the other household; account deletion then finds it.
+    await b.household.leave(hid);
+    expect(await b.household.join(toOther.code, me: bogdan), other);
+    await FirestoreSyncAccount(b.client, uid: b.uid, device: 'b').deleteEverything();
+    expect(await server('households/$other/members/${b.uid}'), isNull);
+    expect(await server('households/$hid/members/${b.uid}'), isNull);
+    expect(await a.household.members(hid), hasLength(1));
+  });
+
   test('a wrong, made-up or expired code cannot be read or used', () async {
     if (!await fresh()) return;
     final a = await person(

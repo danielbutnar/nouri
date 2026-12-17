@@ -110,7 +110,9 @@ void main() {
     // The join link in a build without accounts explains instead of failing.
     _router(tester).go(Routes.join('A' * 26));
     await tester.pumpAndSettle();
-    expect(find.textContaining('sign in first'), findsOneWidget);
+    // This build has no accounts at all, so it does not send the person to sign in (review of A4).
+    expect(find.textContaining('no accounts yet'), findsOneWidget);
+    expect(find.textContaining('sign in first'), findsNothing);
   });
 
   testWidgets('demo build: mockup A\'s household stays, with no network household', (tester) async {
@@ -305,6 +307,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lapte'), findsNothing);
     expect(b.read(sharedTicksProvider), isEmpty);
+  });
+
+  testWidgets('a tick without a connection waits on this phone, says so, and reaches the household later', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await households.as('a').putListItem(hid, const SharedListItem(id: 'x', name: 'Lapte', category: 'Lactate'));
+    final b = await _open(tester, _phone(firebase, households, 'b'), Routes.shop);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await _tap(tester, find.bySemanticsLabel('Bought (shared): Lapte'));
+    // Shown as ticked, and honestly as not yet sent (0013 Q11: ticks work offline).
+    expect(b.read(householdSyncProvider).list.single.ticked, isTrue);
+    expect(find.text(ticksWaitingText(1)), findsOneWidget);
+    expect(households.listOf(hid)['x']!.ticked, isFalse);
+    // A read while still offline keeps the tick on screen.
+    await b.read(householdSyncProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(b.read(householdSyncProvider).list.single.ticked, isTrue);
+    // Back online: the phone tries again by itself within a few seconds (no 30 s poll here, no screen change), and
+    // the read sends the tick first (review of A4).
+    households.failWith = null;
+    await tester.pump(const Duration(seconds: 4));
+    expect(households.listOf(hid)['x']!.ticked, isFalse);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(households.listOf(hid)['x']!.ticked, isTrue);
+    expect(find.text(ticksWaitingText(1)), findsNothing);
+    expect(b.read(householdSyncProvider).ticksWaiting, 0);
+  });
+
+  testWidgets('a share that did not reach the household is taken back and the problem stays on screen', (tester) async {
+    final hid = await anaHousehold();
+    final a = await _open(tester, _phone(firebase, households, 'a'), Routes.shop);
+    final first = a.read(shoppingSummaryProvider).toBuy.first;
+    await _tap(tester, find.text('Choose what to share'));
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await tester.tap(find.bySemanticsLabel('Share ${first.line.name} with the household'));
+    await tester.pumpAndSettle();
+    expect(households.listOf(hid), isEmpty);
+    expect(a.read(householdSyncProvider).list, isEmpty);
+    expect(find.text('Only for me'), findsWidgets);
+    expect(a.read(householdSyncProvider).problem, householdProblem(households.failWith!));
+    // The section under the sheet says it too.
+    Navigator.of(tester.element(find.text('What to share'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No connection'), findsOneWidget);
+  });
+
+  testWidgets('a "Stop sharing" that fails says so in the household', (tester) async {
+    final hid = await anaHousehold();
+    await households.as('a').shareEater(hid, const EaterCardData(id: 'm', nickname: 'Mia', ageBand: '5-9'));
+    final a = await _open(tester, _phone(firebase, households, 'a'), Routes.household);
+    households.failWith = const HouseholdException(HouseholdErrorKind.offline);
+    await _tap(tester, find.text('Stop sharing'));
+    expect(households.eatersOf(hid), hasLength(1));
+    expect(a.read(householdSyncProvider).problem, isNotNull);
+    expect(find.textContaining('No connection'), findsOneWidget);
+  });
+
+  testWidgets('an eater card kept on this phone can be deleted from it', (tester) async {
+    await anaHousehold();
+    final a = await _open(tester, _phone(firebase, households, 'a'), Routes.household);
+    await _tap(tester, find.text('Add an eater card'));
+    await _type(tester, 'Name or nickname', 'Mia');
+    await _tap(tester, find.text('Save on this phone'));
+    expect(find.text('Mia, 5-9'), findsOneWidget);
+    await _tap(tester, find.text('Delete from this phone'));
+    expect(find.text('Mia, 5-9'), findsNothing);
+    expect(a.read(userRecordsProvider).load(eaterCardsRecord), isEmpty);
   });
 
   test('basketWithShared: the household\'s ticks replace the person\'s own for shared lines only', () {

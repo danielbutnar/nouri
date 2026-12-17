@@ -29,6 +29,11 @@ enum HouseholdErrorKind {
   /// The person is already a member of that household.
   alreadyMember,
 
+  /// The person is in another household (one household per person): they leave it first. Without this check a
+  /// second create or join would overwrite `users/{uid}.householdId`, and the first household would keep their
+  /// member document (name, labels) for good, even after account deletion (review of A4).
+  inOtherHousehold,
+
   /// The person is not (or no longer) a member: removed by the owner, or the household was deleted.
   notMember,
 
@@ -343,7 +348,8 @@ abstract interface class HouseholdService {
   /// or the household is gone) answers null.
   Future<String?> currentHouseholdId();
 
-  /// Creates a household with the person as owner; returns its id.
+  /// Creates a household with the person as owner; returns its id. Throws [HouseholdErrorKind.inOtherHousehold]
+  /// when the person is in one already.
   Future<String> create({required String name, required MemberProfile me});
 
   Future<HouseholdInfo> household(String hid);
@@ -362,7 +368,7 @@ abstract interface class HouseholdService {
 
   /// Joins with [code] after the person's own consent (0014 decision 7): `consentAt` is stamped by the server.
   /// Returns the household id. Throws [HouseholdException] ([HouseholdErrorKind.inviteInvalid],
-  /// [HouseholdErrorKind.alreadyMember]).
+  /// [HouseholdErrorKind.alreadyMember], [HouseholdErrorKind.inOtherHousehold]).
   Future<String> join(String code, {required MemberProfile me});
 
   /// Leaves [hid]: deletes the person's member document; nobody is told why (research H6). The last one out
@@ -513,6 +519,7 @@ class HouseholdClient implements HouseholdService {
 
   @override
   Future<String> create({required String name, required MemberProfile me}) => _guard(() async {
+    if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
     final hid = newHouseholdId(uid, _random);
     await client.commit([
       FirestoreWrite.set(
@@ -616,6 +623,9 @@ class HouseholdClient implements HouseholdService {
     final invite = await lookupInvite(code);
     if (invite == null) throw const HouseholdException(HouseholdErrorKind.inviteInvalid);
     final hid = invite.householdId;
+    final current = await currentHouseholdId();
+    if (current == hid) throw const HouseholdException(HouseholdErrorKind.alreadyMember);
+    if (current != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
     try {
       await client.commit([
         FirestoreWrite.set(

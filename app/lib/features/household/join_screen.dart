@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 
+import '../../data/sync/sync_config.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../onboarding/profile_state.dart';
@@ -106,7 +107,18 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   Widget build(BuildContext context) {
     final view = ref.watch(householdSyncProvider);
     final List<Widget> body;
-    if (!view.available) {
+    if (!view.available && !ref.watch(firebaseConfigProvider.select((c) => c.enabled))) {
+      // The default (and demo) build has no accounts at all: "sign in first" would send the person to a sheet that
+      // says sign-in is not here yet (review of A4).
+      body = [
+        const NouriNote(
+          text:
+              'This version of Nouri has no accounts yet, so it cannot join a household. Households come with '
+              'sign-in and sync; until then everything stays on this phone.',
+        ),
+        NouriButton(label: 'Back to Today', expand: true, onPressed: () => context.go(Routes.today)),
+      ];
+    } else if (!view.available) {
       body = [
         const NouriNote(
           text:

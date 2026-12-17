@@ -86,7 +86,7 @@ class _MemoryHousehold implements HouseholdService {
 
   @override
   Future<String> create({required String name, required MemberProfile me}) async {
-    _tick();
+    if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
     final hid = newHouseholdId(uid, server.random);
     final h = _Household(HouseholdInfo(id: hid, name: name.trim().isEmpty ? 'Home' : name.trim(), createdBy: uid));
     h.members[uid] = HouseholdMember(
@@ -164,6 +164,7 @@ class _MemoryHousehold implements HouseholdService {
       throw const HouseholdException(HouseholdErrorKind.inviteInvalid);
     }
     if (h.members.containsKey(uid)) throw const HouseholdException(HouseholdErrorKind.alreadyMember);
+    if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
     h.members[uid] = HouseholdMember(
       uid: uid,
       name: me.name,

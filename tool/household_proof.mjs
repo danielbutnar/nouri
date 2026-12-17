@@ -14,6 +14,11 @@
 //      permission denied (while the same token reads the shared list: 200).
 //   B: leaves (no reason asked); the same read of the shared list is now
 //      denied, and B's Shop shows no shared list. A sees B gone.
+// Added by the review of A4: an eater card stays off the server until shared
+// and can be deleted from the phone; B, already in a household, cannot open
+// another join; a tick made without a connection shows, says it waits, and
+// reaches the server once the connection is back; every button, switch and
+// tick on the household screens is at least 44 px.
 //
 // Screenshots go to docs/design/build-screens/phase5/household-*.png. Fails
 // on any console error, page error or unmet check.
@@ -40,6 +45,8 @@ const project = 'demo-nouri';
 const docs = `${firestore}/v1/projects/${project}/databases/(default)/documents`;
 
 const failures = [];
+// While a page is cut off from the emulators on purpose (the offline tick), its failed requests are expected.
+const offlinePages = new Set();
 const check = (ok, what) => {
   if (!ok) failures.push(what);
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
@@ -66,6 +73,14 @@ async function uidOf(mail) {
   });
   return (await r.json()).users?.[0]?.localId ?? null;
 }
+
+// Buttons, switches and ticks fully on screen that are smaller than 44 px either way (accessibility).
+const smallTargets = (page) => page.evaluate(() =>
+  [...document.querySelectorAll('flt-semantics[role="button"], flt-semantics[role="switch"], flt-semantics[role="checkbox"]')]
+    .map((e) => ({ e, r: e.getBoundingClientRect() }))
+    .filter(({ r }) => r.top >= 0 && r.bottom <= innerHeight && r.width > 0)
+    .filter(({ r }) => r.width < 43.5 || r.height < 43.5)
+    .map(({ e, r }) => `${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40)} ${Math.round(r.width)}x${Math.round(r.height)}`));
 
 const labels = (page) => page.evaluate(() =>
   [...document.querySelectorAll('flt-semantics, header')].map((e) =>
@@ -279,7 +294,10 @@ try {
       if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource')) failures.push(`${name} console: ${msg.text()}`);
     });
     page.on('pageerror', (err) => failures.push(`${name} page error: ${err}`));
-    page.on('requestfailed', (r) => failures.push(`${name} request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
+    page.on('requestfailed', (r) => {
+      if (offlinePages.has(name) && r.url().startsWith(firestore)) return;
+      failures.push(`${name} request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`);
+    });
     page.on('response', async (r) => {
       if (r.status() < 400) return;
       const url = r.url();
@@ -321,6 +339,18 @@ try {
   const hid = households?.documents?.[0]?.name.split('/').pop();
   check(Boolean(hid) && hid.startsWith(`${aUid}_`), `server: household id starts with A's uid (${hid})`);
   await a.shot('household');
+  const smallA = await smallTargets(a.page);
+  check(smallA.length === 0, `A: every target on Household is at least 44 px (${smallA.join('; ') || 'none smaller'})`);
+
+  // Review of A4: an eater card stays on the phone until shared, and can be deleted from it.
+  await a.tap('Add an eater card');
+  await a.type(0, 'Mia');
+  await a.tap('Save on this phone', { exact: true });
+  check(await a.waitFor('Only on this phone', 5000), 'A: the eater card is kept on this phone');
+  check(((await owner(`households/${hid}/eaters`))?.documents ?? []).length === 0, 'server: no eater card before sharing');
+  await a.tap('Delete from this phone', { exact: true });
+  check(!(await a.sees('Mia, 5-9')), 'A: the card is deleted from the phone');
+  await a.top();
 
   await a.tap('Invite someone', { wait: 2500 });
   const invites = await owner('invites');
@@ -338,6 +368,8 @@ try {
   await a.expect('Nothing shared yet', 'A: the shared list starts empty (every line private)');
   await a.tap('Choose what to share');
   await a.shot('private-shelf');
+  const smallSheet = await smallTargets(a.page);
+  check(smallSheet.length === 0, `A: every target on the share sheet is at least 44 px (${smallSheet.join('; ') || 'none smaller'})`);
   const switches = await a.page.evaluate(() =>
     [...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') || '').filter((t) => t.startsWith('Share ')));
   check(switches.length >= 3, `A: one switch per own line (${switches.length})`);
@@ -360,6 +392,8 @@ try {
   await b.expect('nobody is told why', 'B: and that leaving tells nobody why');
   check(!(await b.sees('Ana')), "B: nothing of the household is shown before joining");
   await b.shot('join-consent');
+  const smallB = await smallTargets(b.page);
+  check(smallB.length === 0, `B: every target on the join screen is at least 44 px (${smallB.join('; ') || 'none smaller'})`);
   check((await owner(`households/${hid}/members/${bUid}`)) === null, 'server: B is not a member before agreeing');
   await b.tap('I agree to share this with the household');
   await b.tap('Join the household', { exact: true, wait: 3500 });
@@ -397,6 +431,37 @@ try {
   `server: the item holds only list fields (${Object.keys(item.fields).sort().join(', ')})`);
   check(![bUid, 'Bogdan', 'bogdan'].some((s) => itemText.includes(s)), 'server: nothing on the item names who ticked');
   check(!(await a.sees('Bogdan ticked')) && !(await a.sees('by Bogdan')), 'A: the list names nobody');
+
+  // ---- review of A4: B, already in a household, cannot start joining another ----
+  await b.goto(`/join/${code}`);
+  check(await b.waitFor('You are already in a household'), 'B: an invite link while in a household says to leave first');
+  check(!(await b.sees('Join the household')), 'B: and offers no join');
+
+  // ---- review of A4: a tick without a connection ----
+  const itemId = (name) => (async () => (await owner(`households/${hid}/list`)).documents
+    .find((d) => d.fields.name.stringValue === name).name.split('/').pop())();
+  const secondId = await itemId(shared[1]);
+  await b.goto('/shop');
+  check(await b.waitFor(`Bought (shared): ${shared[1]}`), 'B: back on Shop');
+  offlinePages.add('B');
+  await b.page.route(`${firestore}/**`, (r) => r.abort('internetdisconnected'));
+  await b.tap(`Bought (shared): ${shared[1]}`, { wait: 2500 });
+  check(await b.isOn(`Bought (shared): ${shared[1]}`), 'B offline: the tick shows');
+  check(await b.waitFor('1 tick waits for a connection', 5000), 'B offline: and says it waits for a connection');
+  const unsent = await owner(`households/${hid}/list/${secondId}`);
+  check(unsent.fields.ticked.booleanValue === false, 'server: the offline tick has not arrived');
+  await b.shot('offline-tick');
+  await b.page.unroute(`${firestore}/**`);
+  offlinePages.delete('B');
+  // No tap, no screen change: the phone tries again by itself every few seconds while ticks wait (a tab that stays
+  // open is not read again on return, and the 30 s poll is too slow for this).
+  let sent = false;
+  for (let i = 0; i < 12 && !sent; i++) {
+    sent = (await owner(`households/${hid}/list/${secondId}`)).fields.ticked.booleanValue === true;
+    if (!sent) await b.page.waitForTimeout(1000);
+  }
+  check(sent, 'server: the tick arrived within 12 s of the connection coming back, with no tap');
+  check(!(await b.sees('waits for a connection')), 'B: the waiting note is gone');
 
   // ---- B cannot read A's private data ----
   const denied = await b.read(`users/${aUid}/records/profile`);
