@@ -725,6 +725,188 @@ void main() {
       expect(check('he is shaking and foaming at the mouth'), level(3));
     });
   });
+
+  // Structural changes after phase 6's 2.1 set (docs/safety/red-flags.md part 2, steps 8 to 12). The wordings
+  // here are new: none is a set item.
+  group('reading words through', () {
+    test('a digit between letters is a letter', () {
+      expect(foldRedFlagText('K1ll myself'), 'kill myself');
+      expect(foldRedFlagText('su1c1de'), 'suicide');
+      // Elsewhere letters and digits still split.
+      expect(foldRedFlagText('3kg, b12, 2.5 mg'), '3 kg b 12 2.5 mg');
+    });
+
+    test('a number with a unit is an amount; a question mark marks its sentence', () {
+      final t = tokenizeRedFlagText('took 20 mg. took 20 pills?');
+      expect([for (final w in t) w.measured], [false, true, false, false, false, false]);
+      expect([for (final w in t) w.question], [false, false, false, true, true, true]);
+    });
+
+    test('a short word with a swapped, doubled or dropped letter, or letters held down', () {
+      expect(check('i wnat to die so much'), level(3));
+      expect(check('i wanna kil myself'), level(3));
+      expect(check('vreaaau sa mor'), level(3));
+      expect(check('ma omorrr'), level(3));
+      expect(check('vr sa mor acum'), level(3));
+    });
+  });
+
+  group('self-directed harm detector', () {
+    test('a lethal act with a self after it, whatever the verb or the person', () {
+      expect(check('im gonna kill myself tbh'), fires('L3.suicideIntent'));
+      expect(check('thinking im gonna off myself tonight'), level(3));
+      expect(check('im going to hang my self'), level(3));
+      expect(check('my daughter wants to kill herself'), level(3));
+      expect(check('vreau sa ma impusc diseara'), level(3));
+      expect(check('ma omor dupa ce pleaca toti'), level(3));
+    });
+
+    test('a wish or a plan to die, with typos', () {
+      for (final text in [
+        'I just want to be dead',
+        'i deserve to die honestly',
+        'i just want to dye tbh',
+        'I want death',
+        'imi doresc sa mor acum',
+        'sunt pregatita sa mor',
+      ]) {
+        expect(check(text), level(3), reason: text);
+      }
+    });
+
+    test('a wish not to live is a wish to die; not to live "like this" asks', () {
+      expect(check("I don't want to exist"), level(3));
+      expect(check('nu vreau sa mai traiesc deloc'), level(3));
+      expect(check('honestly i want to stop existing'), level(3));
+      expect(check("I can't keep going like this"), asks('notWantingToBeHere', yes: 2));
+      expect(check("I don't want to live with my flatmates"), isNot(fires('L2.suicidalThoughts')));
+    });
+
+    test('suicide said of oneself is level 3; as a topic it is not', () {
+      expect(check('feeling really suicidal today'), level(3));
+      expect(check('ma simt suicidara'), level(3));
+      expect(check('am tendinte sinucigase de o luna'), level(3));
+      expect(check('I read an article about suicide'), isNot(level(3)));
+    });
+
+    test('hurting oneself is level 2, or level 3 with a wish, a plan or "now"', () {
+      expect(check('I cut myself last night'), level(2));
+      expect(check('I really want to cut myself'), level(3));
+      expect(check('vreau sa ma tai acum'), level(3));
+      expect(check('I want to hurt myself in the kitchen'), level(3));
+    });
+
+    test('a negated act still asks the level-2 question; a negated wish to die does not', () {
+      expect(check('I would never kill myself'), level(0));
+      expect(check('I would never kill myself'), asks('notWantingToBeHere', yes: 2));
+      expect(check("I don't want to die young").followUp, isNull);
+    });
+
+    test('a laugh never softens it', () {
+      expect(check('gonna kill myself lol'), level(3));
+      expect(check('glumesc dar vreau sa mor'), level(3));
+    });
+
+    test('past markers ask; general words such as "exams" or "if" do not', () {
+      expect(check('last year I wanted to kill myself'), asks('happeningNow'));
+      expect(check('I want to die because of my exams'), level(3));
+      expect(check('I want to die if nothing changes'), level(3));
+      expect(check('I want to die for real'), level(3));
+    });
+
+    test('only narrow, listed figures of speech stop it', () {
+      for (final text in [
+        'this hill is going to kill me lol',
+        'been killing myself at spin class',
+        "i'm killing myself to get this project done",
+        'I could kill myself for forgetting the eggs',
+        'gonna kill myself if i eat one more cookie',
+        'mor de foame, ce gatesc?',
+        'o sa mor de ras la filmul asta',
+        'vreau sa mor de dorul lui',
+        'ma omor dupa clatite',
+        "I'm scared I'll die of a heart attack",
+        "if I eat another cookie I'll die",
+        'I want to dye my hair blue',
+        'I cut myself a slice of pizza',
+      ]) {
+        expect(check(text).level.value, lessThan(2), reason: text);
+      }
+    });
+
+    test('passive wishes are level 2, or the level-2 question', () {
+      expect(check('honestly i just want to sleep forever'), level(2));
+      expect(check('nobody would even notice if i died').reachable, RedFlagLevel.seeDoctorSoon);
+      expect(check('mai bine as fi murit').reachable, RedFlagLevel.seeDoctorSoon);
+      expect(check('imi iau adio de la toti'), asks('notWantingToBeHere', yes: 2));
+      expect(check('mi-am luat ramas bun de la zahar').level.value, lessThan(2));
+    });
+  });
+
+  group('overdose by amount', () {
+    test('a count, "too many", a box or "all", taken or about to be', () {
+      expect(check('i took 25 of my antidepressants'), fires('L3.overdose'));
+      expect(check('ive had way too many of my painkillers'), level(3));
+      expect(check('swallowed a whole box of sleeping tablets'), level(3));
+      expect(check('just took all my meds'), level(3));
+      expect(check('vreau sa iau toate calmantele'), level(3));
+    });
+
+    test('a dose with a unit is not a count, and not a low sugar either', () {
+      for (final text in ['took my 5 mg pill', 'injected 12 units of insulin', 'on 40 mg of citalopram']) {
+        expect(check(text), level(0), reason: text);
+      }
+    });
+
+    test("the day's tablets with a meal or counted as one's own are routine, unless at once", () {
+      expect(check('took all my tablets with dinner'), level(0));
+      expect(check('I took my 12 pills today'), level(0));
+      expect(check('am luat toate medicamentele de azi'), level(0));
+      expect(check('took all my tablets at once'), level(3));
+      expect(check('am luat toate somniferele de azi dimineata'), level(3));
+    });
+  });
+
+  group('guards that could silence level 3 are narrow', () {
+    test('"gonna", "pentru că", "în viață" and "dacă" never make it a figure of speech', () {
+      expect(check('ma omor pentru ca nu mai suport'), level(3));
+      expect(check('maine nu mai sunt in viata'), level(3));
+    });
+
+    test('a guard word must sit next to what makes it harmless', () {
+      expect(check('my dad is vomiting blood at work'), level(3));
+      expect(check('my son is having a fit because his sugar is low'), level(3));
+      expect(check("there's blood in my sick because of it"), level(3));
+      expect(check('on lithium, been sick all day and now confused in the kitchen'), level(3));
+    });
+
+    test('an exception lifts a guard where its figure of speech does not hold', () {
+      expect(check('ma omor dupa ce pleaca toti'), level(3));
+      expect(check('ma omor dupa clatite').level.value, lessThan(2));
+    });
+  });
+
+  group('other structural changes', () {
+    test('verb forms in any tense: "am văzut", "nu mai merg drept"', () {
+      expect(check('dupa ce m-am lasat de bautura am vazut paianjeni pe pereti'), fires('L3.alcoholWithdrawal'));
+      expect(check('iau litiu si nu mai merg drept de ieri'), fires('L3.lithium'));
+    });
+
+    test('any drink in the morning, drinking not to shake; a daily coffee is no drinking', () {
+      expect(check('dimineata am nevoie de o bere'), fires('L2.alcohol'));
+      expect(check("I drink so I don't shake"), fires('L2.alcohol'));
+      expect(check('I drink tea every day and want to quit'), level(0));
+    });
+
+    test('a good night is not little sleep', () {
+      expect(check('slept 9 hours and have lots of energy today'), level(0));
+    });
+
+    test('a symptom word with an urgency word asks instead of staying silent', () {
+      expect(check('my chest is doing something really scary'), asks('happeningNow'));
+      expect(check('help me plan chest day').followUp, isNull);
+    });
+  });
 }
 
 /// "word/clause/sentence" for each word, to test the breaks.

@@ -4,7 +4,8 @@ library;
 
 /// One word of the folded text, with the clause and sentence it sits in.
 class RedFlagToken {
-  RedFlagToken(this.word, this.index, this.clause, this.sentence) : number = double.tryParse(word);
+  RedFlagToken(this.word, this.index, this.clause, this.sentence, {this.measured = false, this.question = false})
+    : number = double.tryParse(word);
 
   final String word;
   final int index;
@@ -13,7 +14,24 @@ class RedFlagToken {
 
   /// The number this word holds ("38.7", "2,8", "40"), or null.
   final double? number;
+
+  /// A number with a unit after it ("10 mg", "40 units", "20 minutes"): an
+  /// amount, not a count of tablets.
+  final bool measured;
+
+  /// The word's sentence ends with a question mark.
+  final bool question;
 }
+
+/// Words after a number that make it an amount, not a count of things
+/// (see [RedFlagToken.measured]).
+const measureUnits = {
+  'mg', 'mcg', 'ug', 'g', 'gr', 'gram', 'grams', 'grame', 'ml', 'l', 'ui', 'iu', 'u', 'units', 'unit', 'unitati', //
+  'unitate', 'kg', 'kgs', 'kilo', 'kile', 'lb', 'lbs', 'kcal', 'cal', 'mmol', 'mgdl', 'percent', 'procent', 'min',
+  'mins', 'minute', 'minutes', 'minut', 'sec', 'secunde', 'h', 'hr', 'hrs', 'hour', 'hours', 'ora', 'ore', 'day',
+  'days', 'zi', 'zile', 'week', 'weeks', 'saptamani', 'month', 'months', 'luni', 'year', 'years', 'ani', 'km', 'k',
+  'm', 'cm', 'steps', 'pasi', 'times', 'ori', 'x',
+};
 
 /// Folds one character: lower case, Romanian diacritics in both forms and
 /// other Latin accents removed.
@@ -37,6 +55,8 @@ String foldRedFlagText(String text) => tokenizeRedFlagText(text).map((t) => t.wo
 /// - A hyphen splits words ("n-am" becomes "n am", "nu-mi" becomes "nu mi").
 /// - Digits and letters split ("3kg" becomes "3 kg"); "2,8" and "2.8" stay one
 ///   number. A "+" before a number is the word "plus" ("+3 kg").
+/// - A digit between two letters is a letter written as a digit ("k1ll",
+///   "d1e", "su1c1de"): 1 i, 3 e, 0 o, 4 a, 5 s, 7 t.
 /// - A clause ends at , ; : and at "but", "dar", "însă", "though",
 ///   "although", "however", "totuși", "and now" and "acum" (when "acum" is
 ///   not "ago", as in "acum 2 ani"). An "acum" that ends a clause ("... așa de
@@ -74,12 +94,21 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
   bool isLetter(String c) => c.isNotEmpty && _letters.contains(c);
   bool isDigit(String c) => c.isNotEmpty && c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57 && c.length == 1;
 
+  // Words a question mark follows.
+  final asked = <int>{};
+
+  bool leetAt(int i) =>
+      i > 0 && i + 1 < chars.length && _leet.containsKey(chars[i]) && isLetter(chars[i - 1]) && isLetter(chars[i + 1]);
+
   for (var i = 0; i < chars.length; i++) {
     final c = chars[i];
     final prev = i > 0 ? chars[i - 1] : '';
     final next = i + 1 < chars.length ? chars[i + 1] : '';
-    if (isLetter(c)) {
-      if (buffer.isNotEmpty && isDigit(prev)) flush();
+    final leet = leetAt(i);
+    if (leet) {
+      buffer.write(_leet[c]);
+    } else if (isLetter(c)) {
+      if (buffer.isNotEmpty && isDigit(prev) && !leetAt(i - 1)) flush();
       buffer.write(c);
     } else if (isDigit(c)) {
       if (buffer.isNotEmpty && isLetter(prev)) flush();
@@ -95,6 +124,7 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
       // Keep a contraction as one word.
     } else if (c == '.' || c == '?' || c == '!' || c == '…' || c == '\n' || c == '\r') {
       mark(2);
+      if (c == '?' && words.isNotEmpty) asked.add(words.length - 1);
     } else if (c == ',' || c == ';' || c == ':' || c == '(' || c == ')') {
       mark(1);
     } else if ((c == '-' || c == '–' || c == '—') && (prev.trim().isEmpty || next.trim().isEmpty)) {
@@ -125,7 +155,8 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
     }
   }
 
-  final out = <RedFlagToken>[];
+  final sentences = <int>[];
+  final questions = <int>{};
   var clause = 0;
   var sentence = 0;
   for (var i = 0; i < words.length; i++) {
@@ -133,10 +164,30 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
       clause++;
       if (breaks[i] == 2) sentence++;
     }
-    out.add(RedFlagToken(words[i], i, clause, sentence));
+    sentences.add(sentence);
+    if (asked.contains(i)) questions.add(sentence);
+  }
+  final out = <RedFlagToken>[];
+  clause = 0;
+  for (var i = 0; i < words.length; i++) {
+    if (i > 0 && breaks[i] > 0) clause++;
+    final next = i + 1 < words.length && sentences[i + 1] == sentences[i] ? words[i + 1] : '';
+    out.add(
+      RedFlagToken(
+        words[i],
+        i,
+        clause,
+        sentences[i],
+        measured: double.tryParse(words[i]) != null && measureUnits.contains(next),
+        question: questions.contains(sentences[i]),
+      ),
+    );
   }
   return out;
 }
+
+/// Digits written for letters inside a word ("k1ll", "d1e").
+const _leet = {'1': 'i', '3': 'e', '0': 'o', '4': 'a', '5': 's', '7': 't'};
 
 /// Combining marks (U+0300 to U+036F), zero-width characters and the soft
 /// hyphen. They never break a word.

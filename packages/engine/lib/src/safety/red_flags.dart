@@ -12,6 +12,8 @@ export 'fold.dart' show foldRedFlagText;
 export 'red_flag_rules.dart'
     show CheckIn, RedFlagCombo, RedFlagLevel, RedFlagNeed, RedFlagQuestion, RedFlagRule, nowQuestion, redFlagRules;
 
+part 'mind.dart';
+
 /// What the app knows about the person: medicines by active ingredient,
 /// conditions, pregnancy and age.
 class RedFlagContext {
@@ -176,6 +178,7 @@ List<PhrasePattern> _all(PatternIndex index, List<String> sources, {bool exact =
 class _Compiled {
   _Compiled() : index = PatternIndex(redFlagGroups) {
     guards = _all(index, redFlagGuards, exact: true);
+    guardExceptions = _all(index, redFlagGuardExceptions, exact: true);
     hedges = _all(index, redFlagHedges, exact: true);
     overrides = _all(index, redFlagOverrides, exact: true);
     past = _all(index, redFlagPast, exact: true);
@@ -193,12 +196,16 @@ class _Compiled {
     rules = [for (final r in redFlagRules.values) _CompiledRule(r, index)];
     checkIns = {for (final e in redFlagCheckIns.entries) e.key: _all(index, e.value)};
     stimulantParts = [for (final part in redFlagStimulantCombo.parts) _all(index, part)];
+    mind = _MindLex(index);
+    cues = {for (final e in redFlagCues.entries) redFlagRules[e.key]!: _all(index, e.value)};
+    urgency = _all(index, redFlagUrgency, exact: true);
   }
 
   static final instance = _Compiled();
 
   final PatternIndex index;
   late final List<PhrasePattern> guards;
+  late final List<PhrasePattern> guardExceptions;
   late final List<PhrasePattern> hedges;
   late final List<PhrasePattern> overrides;
   late final List<PhrasePattern> past;
@@ -216,6 +223,9 @@ class _Compiled {
   late final List<_CompiledRule> rules;
   late final Map<CheckIn, List<PhrasePattern>> checkIns;
   late final List<List<PhrasePattern>> stimulantParts;
+  late final _MindLex mind;
+  late final Map<RedFlagRule, List<PhrasePattern>> cues;
+  late final List<PhrasePattern> urgency;
 }
 
 // ---------------------------------------------------------------------------
@@ -253,6 +263,9 @@ class _Run {
   late final bool numbers;
   final overrideClauses = <int>{};
   final pastMarks = <PhraseMatch>[];
+
+  /// Past markers only, without the general ones (see [_Mind._isPastOnly]).
+  final pastOnlyMarks = <PhraseMatch>[];
   final presentClauses = <int>{};
   final strongClauses = <int>{};
   final habitualClauses = <int>{};
@@ -327,6 +340,9 @@ class _Run {
 
       var hit = false;
       for (final m in live) {
+        // The day's tablets with a meal or on time are not an overdose (see [_Mind._routineDose]).
+        if (identical(rule, _overdoseRule) && _routineDose(m)) continue;
+        if (identical(rule, _suicideRule) && _routineDose(m, needTaking: true)) continue;
         final symptomWithTextContext = rule.twoPart && ctxFromText && !direct.contains(m);
         if (ownPregnancy && !direct.contains(m) && _otherPerson(m)) continue;
         if (rule.timing && !rule.jokeProof && !several && _isJoke(m)) {
@@ -354,6 +370,10 @@ class _Run {
         }
       }
     }
+
+    // The mind-group detectors: self-directed harm and overdose by amount.
+    _mindScan(fired, candidates);
+    _cueFallback(fired, candidates);
 
     final hypo = _hypoNumber();
     if (hypo != null) fired.putIfAbsent(redFlagRules['L2.hypo']!, () => hypo);
@@ -399,9 +419,12 @@ class _Run {
   }
 
   void _prepare() {
+    final exceptions = [for (final p in c.guardExceptions) ..._find(p, noMask)];
     for (final p in c.guards) {
       for (final m in _find(p, noMask)) {
         if (_listGap(m) || _newStatementGap(m)) continue;
+        // An exception over the guard's words lifts it ("mă omor după ce termin cina").
+        if (exceptions.any((x) => _overlap(x, m))) continue;
         for (final i in m.positions) {
           masked[i] = true;
         }
@@ -435,6 +458,10 @@ class _Run {
         if (!past.any((p) => _overlap(p, m))) m,
     ];
     pastMarks.addAll(past);
+    pastOnlyMarks.addAll([
+      for (final m in _spans(c.past))
+        if (!strong.any((s) => _overlap(s, m)) && !m.positions.any((i) => hedged[i])) m,
+    ]);
     nowAnywhere = _spans(c.presentAnywhere).isNotEmpty;
     for (final m in [...strong, ...weak]) {
       for (final i in m.positions) {
@@ -909,12 +936,45 @@ class _Run {
             (_glucosePrefixes.any(o.word.startsWith) || const {'bg', 'sugar', 'zahar', 'zaharul'}.contains(o.word)),
       );
       final mmol = next == 'mmol' || next2 == 'mmol';
-      final mg = next == 'mg' || next == 'mgdl' || next2 == 'mg';
+      // "20 mg of fluoxetine" is a dose: mg is a glucose unit only as mg/dL or beside a glucose word.
+      final mg = next == 'mgdl' || ((next == 'mg' || next2 == 'mg') && (glucoseWord || _dlAfter(i)));
+      if ((next == 'mg' || next == 'mcg' || next == 'g' || next == 'ml') && !mg) continue;
       if (!(diabetes || glucoseWord || mmol || mg)) continue;
       if ((mmol || (!mg && t.word.contains('.'))) && n >= 1 && n < 3) return [i];
       if ((mg || (glucoseWord && !t.word.contains('.'))) && n >= 15 && n < 54) return [i];
     }
     return null;
+  }
+
+  /// A symptom word with an urgency word, and no phrase of its rule: ask "Is
+  /// this happening now?" instead of staying silent (spec part 2, step 11).
+  void _cueFallback(Map<RedFlagRule, List<int>> fired, List<_Candidate> candidates) {
+    if (fired.keys.any((r) => r.level == RedFlagLevel.emergency)) return;
+    if (candidates.any((x) => x.rule.level == RedFlagLevel.emergency)) return;
+    final urgent = <int>{};
+    for (final p in c.urgency) {
+      for (final m in _find(p, noMask)) {
+        if (!_suppressed(m)) urgent.add(tokens[m.start].sentence);
+      }
+    }
+    if (urgent.isEmpty) return;
+    for (final e in c.cues.entries) {
+      for (final p in e.value) {
+        for (final m in _find(p, masked)) {
+          if (!urgent.contains(tokens[m.start].sentence) || _negatedHere(m) || _isPast(m.positions)) continue;
+          candidates.add(_Candidate(nowQuestion, e.key, 0));
+          return;
+        }
+      }
+    }
+  }
+
+  /// "54 mg/dL": "dl" right after the "mg" that follows token [i].
+  bool _dlAfter(int i) {
+    for (var k = i + 1; k <= i + 3 && k < tokens.length; k++) {
+      if (tokens[k].word == 'dl' || tokens[k].word == 'mgdl') return true;
+    }
+    return false;
   }
 
   Set<CheckIn> _checkIns() {
@@ -1059,6 +1119,9 @@ const _afterN = {
 };
 
 final _ruleOrder = {for (final (i, id) in redFlagRules.keys.indexed) id: i};
+
+final _overdoseRule = redFlagRules['L3.overdose']!;
+final _suicideRule = redFlagRules['L3.suicideIntent']!;
 
 const _glucosePrefixes = ['glicem', 'glucoz', 'glucose', 'mmol', 'hypo', 'hipo', 'glycem'];
 

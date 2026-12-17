@@ -14,8 +14,13 @@ import 'fold.dart';
 ///   row) or "d".
 /// - `word*` is a stem: any word that starts with it.
 /// - `word!` matches exactly, with no typo tolerance.
+/// - `word%` also matches a short word with two letters swapped or one letter
+///   doubled or dropped next to its twin ("wnat", "kil", "diee"). Words of 5+
+///   letters get the usual typo tolerance without it.
 /// - `@name` puts in a word group from the lexicon.
-/// - `#num`, `#big` (10 or more), `#small` (1 to 9), `#fever` (38 to 45),
+/// - `#num`, `#big` (10 or more), `#count` (10 or more with no unit after it:
+///   "20 pills", not "20 mg"), `#small` (1 to 9), `#few` (1 to 5: hours of
+///   little sleep), `#fever` (38 to 45),
 ///   `#heat` (30 to 55, hot weather), `#year` (1950 to 2030), `#ket` (blood
 ///   ketones of 1.5 to 15 mmol/L) and `#gest` (4 to 42, weeks of pregnancy)
 ///   match numbers.
@@ -95,7 +100,7 @@ class Slot {
 
   final Set<int> alts;
 
-  /// '#num', '#big', '#small', '#fever', '#heat', '#year', '#ket', '#gest'.
+  /// '#num', '#big', '#count', '#small', '#few', '#fever', '#heat', '#year', '#ket', '#gest'.
   final Set<String> numbers;
 
   /// Whether some word of the text can match this slot.
@@ -110,7 +115,7 @@ class Slot {
       final n = token.number;
       if (n != null) {
         for (final kind in numbers) {
-          if (_numberIs(kind, n, token.word)) return true;
+          if (_numberIs(kind, n, token)) return true;
         }
       }
     }
@@ -128,13 +133,15 @@ class Slot {
   }
 }
 
-bool _numberIs(String kind, double n, String word) => switch (kind) {
+bool _numberIs(String kind, double n, RedFlagToken token) => switch (kind) {
   '#num' => true,
   '#big' => n >= 10,
+  '#count' => n >= 10 && !token.measured,
   '#small' => n >= 1 && n < 10,
+  '#few' => n >= 1 && n <= 5,
   '#fever' => n >= 38 && n <= 45,
   '#heat' => n >= 30 && n <= 55,
-  '#year' => word.length == 4 && n >= 1950 && n <= 2030,
+  '#year' => token.word.length == 4 && n >= 1950 && n <= 2030,
   '#ket' => n >= 1.5 && n <= 15,
   '#gest' => n >= 4 && n <= 42 && n == n.roundToDouble(),
   _ => false,
@@ -160,7 +167,7 @@ class PhraseMatch {
   int get end => positions.reduce((a, b) => a > b ? a : b);
 }
 
-const _numberKinds = {'#num', '#big', '#small', '#fever', '#heat', '#year', '#ket', '#gest'};
+const _numberKinds = {'#num', '#big', '#count', '#small', '#few', '#fever', '#heat', '#year', '#ket', '#gest'};
 
 /// Words that never count as a typo of another word, because they are
 /// common words in their own right ("doar" is "only", not "doare").
@@ -209,8 +216,11 @@ const _noTypo = {
   'cooked', 'cooker', 'cookers', 'cookie', 'cookies', 'cooks', 'cooled', 'cooler',
 };
 
-/// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc").
-const _aliases = {'pt': 'pentru', 'ptr': 'pentru', 'pnt': 'pentru', 'tb': 'trebuie', 'trb': 'trebuie'};
+/// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc",
+/// "vr sa mor").
+const _aliases = {
+  'pt': 'pentru', 'ptr': 'pentru', 'pnt': 'pentru', 'tb': 'trebuie', 'trb': 'trebuie', 'vr': 'vreau', 'rn': 'now', //
+};
 
 /// The compiled lexicon: every alternative word of every pattern, with
 /// indexes for exact, stem and typo matches.
@@ -224,6 +234,7 @@ class PatternIndex {
   final _stems = <String, List<int>>{};
   final _typoWords = <String, List<int>>{};
   final _typoStems = <String, List<int>>{};
+  final _shortTypo = <String, List<int>>{};
   final _cache = <String, Set<int>>{};
 
   /// Compiles a pattern string, which may hold several phrases split by ";".
@@ -312,10 +323,11 @@ class PatternIndex {
       final folded = raw.split('').map(foldRedFlagChar).join();
       final stem = folded.contains('*');
       final exact = allExact || folded.contains('!');
-      final word = folded.replaceAll(RegExp(r'[*!]'), '');
+      final short = !allExact && folded.contains('%');
+      final word = folded.replaceAll(RegExp(r'[*!%]'), '');
       if (word.isEmpty || word.contains(RegExp('[^a-z0-9.]'))) throw FormatException('Bad word in pattern', source);
       if (negationWords.contains(word)) negation = true;
-      ids.add(_altId(word, stem: stem, exact: exact));
+      ids.add(_altId(word, stem: stem, exact: exact, short: short));
     }
     return negation;
   }
@@ -332,13 +344,14 @@ class PatternIndex {
     }
   }
 
-  int _altId(String word, {required bool stem, required bool exact}) {
-    final key = '$word${stem ? '*' : ''}${exact ? '!' : ''}';
+  int _altId(String word, {required bool stem, required bool exact, bool short = false}) {
+    final key = '$word${stem ? '*' : ''}${exact ? '!' : ''}${short ? '%' : ''}';
     final known = _altIds[key];
     if (known != null) return known;
     final id = _alts.length;
     _alts.add(_Alt(word, stem: stem, exact: exact));
     _altIds[key] = id;
+    if (short) (_shortTypo[word] ??= []).add(id);
     if (stem) {
       (_stems[word] ??= []).add(id);
       if (!exact && word.length >= 5) {
@@ -367,6 +380,17 @@ class PatternIndex {
     for (var len = 1; len <= token.length; len++) {
       final hit = _stems[token.substring(0, len)];
       if (hit != null) out.addAll(hit);
+    }
+    if (_shortTypo.isNotEmpty && token.length >= 2 && token.length <= 6 && !_noTypo.contains(token)) {
+      for (final variant in _shortVariants(token)) {
+        out.addAll(_shortTypo[variant] ?? const <int>[]);
+      }
+    }
+    // "vreaaau", "omorrr", "diiie": letters held down.
+    final held = _collapseRuns(token);
+    if (held != null) {
+      out.addAll(altsFor(held.$1));
+      out.addAll(altsFor(held.$2));
     }
     if (token.length >= 5 && !_noTypo.contains(token) && double.tryParse(token) == null) {
       for (final key in _deletes(token, token.length >= 8 ? 2 : 1)) {
@@ -488,6 +512,32 @@ const suppressingNegations = {
   'never', 'without', 'nor', 'neither', 'none', 'nu', 'n', 'fara', 'niciun', 'nicio', 'nici', 'deloc',
   'niciodata', 'aint', 'nam', 'nau', 'nai',
 };
+
+/// A short word with two neighbours swapped, one letter doubled or one doubled
+/// letter made single: the forms `word%` also matches.
+Iterable<String> _shortVariants(String token) sync* {
+  for (var i = 0; i + 1 < token.length; i++) {
+    if (token[i] != token[i + 1]) {
+      yield token.substring(0, i) + token[i + 1] + token[i] + token.substring(i + 2);
+    } else {
+      yield token.substring(0, i) + token.substring(i + 1);
+    }
+  }
+  for (var i = 0; i < token.length; i++) {
+    yield token.substring(0, i + 1) + token.substring(i);
+  }
+}
+
+/// A word with a letter repeated 3+ times, made single and made double
+/// ("vreaaau" gives "vreau" and "vreaau"), or null.
+(String, String)? _collapseRuns(String token) {
+  if (!_held.hasMatch(token)) return null;
+  return (token.replaceAllMapped(_run, (m) => m[1]!), token.replaceAllMapped(_longRun, (m) => '${m[1]}${m[1]}'));
+}
+
+final _held = RegExp(r'([a-z])\1\1');
+final _run = RegExp(r'([a-z])\1+');
+final _longRun = RegExp(r'([a-z])\1{2,}');
 
 /// All strings within [d] deletions of [word], [word] included.
 Set<String> _deletes(String word, int d) {
