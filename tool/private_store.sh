@@ -17,7 +17,9 @@
 #   tool/private_store.sh weekly <town> [collector options]           pull, run the price collector, save (cron)
 #
 # Every push first checks that the remote is private (gh repo view; a local folder or file:// remote counts as
-# private only if it is a bare repository without remotes of its own) and never the public nouri repository.
+# private only if it is a bare repository without remotes of its own) and never the public nouri repository; it
+# checks every URL git would push to, and refuses a remote.origin.pushurl or an insteadOf/pushInsteadOf rule that
+# rewrites the remote. A remote URL with a user name, password or token in it is refused and never printed.
 # Environment: NOURI_HOME (default ~/.nouri).
 set -euo pipefail
 
@@ -31,10 +33,28 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 die() { echo "private_store: $*" >&2; exit 1; }
 g() { git --git-dir="$gitdir" --work-tree="$store" "$@"; }
 
+# The URL with any user name or password removed, for messages: a token in a URL is never printed (review finding 9).
+mask() { printf '%s' "$1" | sed -E 's#^([A-Za-z][A-Za-z0-9+.-]*://)[^/@]*@#\1***@#'; }
+
+# Fails if the URL carries user information (https://user:password@ or https://token@): the store never takes a
+# credential in a URL, never prints it and never writes it to the marker (review finding 9). ssh://git@ and
+# git@github.com: name the ssh user, not a secret, and are accepted.
+check_no_userinfo() {
+  case "$1" in
+    ssh://git@*) ;;
+    [A-Za-z]*://*@*)
+      if printf '%s' "$1" | grep -qE '^[A-Za-z][A-Za-z0-9+.-]*://[^/]*@'; then
+        die "refusing $(mask "$1"): the remote URL carries a user name, password or token; give it without one (https://github.com/OWNER/REPO.git) and let git log in with gh auth setup-git"
+      fi
+      ;;
+  esac
+}
+
 # Fails unless the remote is private: a local path or file:// URL, or a GitHub repository gh reports as PRIVATE.
 check_private() {
   local url slug visibility
   url="$1"
+  check_no_userinfo "$url"
   case "$url" in
     file://* | /*) check_local_private "${url#file://}"; return 0 ;;
   esac
@@ -43,7 +63,7 @@ check_private() {
   case "$(printf '%s' "$slug" | tr '[:upper:]' '[:lower:]')" in
     */nouri) die "refusing $url: that is the public Nouri repository" ;;
     */*) ;;
-    *) die "cannot read a GitHub owner/name from $url" ;;
+    *) die "cannot read a GitHub owner/name from $(mask "$url")" ;;
   esac
   command -v gh >/dev/null || die "gh (GitHub CLI) is needed to check that $slug is private"
   visibility="$(gh repo view "$slug" --json visibility -q .visibility)" || die "gh could not read $slug"
@@ -58,6 +78,32 @@ check_local_private() {
     die "refusing $path: a local remote must be a bare repository (git init --bare), never a working copy"
   [ -z "$(git --git-dir="$path" remote 2>/dev/null)" ] ||
     die "refusing $path: a local remote must have no remotes of its own (it could push the store on)"
+}
+
+# Fails unless every URL a push to origin would go to passes check_private (review finding 6). git pushes to
+# remote.origin.pushurl when it is set, and rewrites URLs by url.<base>.insteadOf and pushInsteadOf rules (local,
+# global or system config), so checking the fetch URL alone let a push go elsewhere. A pushurl, or any such rule that
+# applies to the remote, is refused outright; then each push URL git reports is checked.
+check_push_urls() {
+  local url line prefix urls
+  [ -z "$(g config --get-all remote.origin.pushurl || true)" ] ||
+    die "refusing to push: remote.origin.pushurl is set, so pushes would not go to the checked remote; remove it (git --git-dir=$gitdir config --unset-all remote.origin.pushurl)"
+  urls="$(g config --get-all remote.origin.url || true)"
+  [ -n "$urls" ] || die "this store has no remote; run tool/private_store.sh init first"
+  while IFS= read -r url; do
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      prefix="${line#* }"
+      case "$url" in
+        "$prefix"*)
+          die "refusing to push: a git config rule (url.<base>.insteadOf or pushInsteadOf, for $(mask "$prefix")) rewrites $(mask "$url"), so pushes would not go to the checked remote; remove the rule (git config --show-origin --get-regexp insteadof) or give the remote URL it rewrites to"
+          ;;
+      esac
+    done < <(g config --get-regexp '^url\..*\.(push)?insteadof$' || true)
+  done <<<"$urls"
+  while IFS= read -r url; do
+    check_private "$url"
+  done < <(g remote get-url --push --all origin)
 }
 
 write_marker() { # remote collectorId
@@ -85,7 +131,10 @@ cmd_init() {
     git --git-dir="$gitdir" config core.worktree "$store"
     g remote add origin "$url"
   fi
-  [ "$(g remote get-url origin)" = "$url" ] || die "this store is already saved to $(g remote get-url origin)"
+  [ "$(g config --get remote.origin.url)" = "$url" ] ||
+    die "this store is already saved to $(mask "$(g config --get remote.origin.url)")"
+  # Before anything is fetched or pushed: where would a push really go?
+  check_push_urls
   if g ls-remote --exit-code --heads origin main >/dev/null 2>&1; then
     g fetch -q origin main
     # Files already here that the remote lacks are kept; the remote wins where both have a file.
@@ -136,7 +185,7 @@ need_store() {
 cmd_status() {
   need_store
   echo "store:     $store"
-  echo "saved to:  $(g remote get-url origin)"
+  echo "saved to:  $(mask "$(g config --get remote.origin.url)")"
   local id
   id="$(marker_field collectorId)"
   if [ -n "$id" ] && [ "$id" != "null" ] && [ -f "$idfile" ] && [ "$(cat "$idfile")" = "$id" ]; then
@@ -150,13 +199,14 @@ cmd_status() {
 
 cmd_pull() {
   need_store
+  check_no_userinfo "$(g config --get remote.origin.url)"
   g fetch -q origin main
   g merge -q --ff-only origin/main || die "the store has local commits the remote lacks; save, then pull"
 }
 
 cmd_save() {
   need_store
-  check_private "$(g remote get-url origin)"
+  check_push_urls
   g add -A
   if ! g diff --cached --quiet; then
     g -c user.name="Nouri private store" -c user.email="private-store@localhost" -c commit.gpgsign=false commit -q -m "${1:-save}"
@@ -186,5 +236,5 @@ case "${1:-}" in
   pull) cmd_pull ;;
   save) shift; cmd_save "${1:-save}" ;;
   weekly) shift; cmd_weekly "$@" ;;
-  *) sed -n '2,22p' "$0"; exit 2 ;;
+  *) sed -n '2,25p' "$0"; exit 2 ;;
 esac

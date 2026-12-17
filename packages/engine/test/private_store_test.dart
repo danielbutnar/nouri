@@ -26,10 +26,11 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  ProcessResult store(String home, List<String> args) => Process.runSync(
+  ProcessResult store(String home, List<String> args, {Map<String, String> env = const {}}) => Process.runSync(
     'bash',
     [_script, ...args],
     environment: {
+      ...env,
       'NOURI_HOME': '${tmp.path}/$home',
       // No request can leave: any HTTPS request goes to a closed local port.
       'HTTPS_PROXY': 'http://127.0.0.1:9',
@@ -162,4 +163,151 @@ void main() {
     expect(r.stdout, isNot(contains('GET ')));
     expect(r.stderr, contains('names no collector machine'));
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // Review finding 6: git pushes to remote.origin.pushurl and through
+  // insteadOf/pushInsteadOf rewrites, so the fetch URL alone proved nothing.
+  group('a push goes only to the checked remote', () {
+    String gitdir(String home) => '${tmp.path}/$home/private.git';
+    void config(String home, List<String> args) =>
+        expect(Process.runSync('git', ['--git-dir=${gitdir(home)}', 'config', ...args]).exitCode, 0);
+
+    // A bare repository whose own origin is the public Nouri repository: the
+    // reproduction of the finding (save pushed the store there and exited 0).
+    String publicMirror() {
+      final mirror = '${tmp.path}/mirror.git';
+      Process.runSync('git', ['init', '-q', '--bare', mirror]);
+      Process.runSync('git', [
+        '--git-dir=$mirror',
+        'remote',
+        'add',
+        'origin',
+        'https://github.com/danielbutnar/nouri.git',
+      ]);
+      return mirror;
+    }
+
+    bool received(String repo) =>
+        Process.runSync('git', ['--git-dir=$repo', 'rev-parse', '--verify', '-q', 'refs/heads/main']).exitCode == 0;
+
+    void changeSomething(String home) =>
+        File('${tmp.path}/$home/private/note.txt').writeAsStringSync('${DateTime.now().microsecondsSinceEpoch}');
+
+    test('a pushurl to a mirror of the public repository is refused, and nothing reaches it', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final mirror = publicMirror();
+      config('a', ['remote.origin.pushurl', mirror]);
+      changeSomething('a');
+      final r = store('a', ['save']);
+      expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+      expect(r.stderr, contains('pushurl'));
+      expect(received(mirror), isFalse);
+    });
+
+    test('a pushurl to the public repository itself is refused', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      config('a', ['--add', 'remote.origin.pushurl', 'https://github.com/danielbutnar/nouri.git']);
+      changeSomething('a');
+      final r = store('a', ['save']);
+      expect(r.exitCode, isNot(0));
+      expect(r.stderr, contains('pushurl'));
+    });
+
+    test('a second origin URL (git pushes to every one) is checked too', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final mirror = publicMirror();
+      config('a', ['--add', 'remote.origin.url', mirror]);
+      changeSomething('a');
+      final r = store('a', ['save']);
+      expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+      expect(r.stderr, contains('no remotes of its own'));
+      expect(received(mirror), isFalse);
+    });
+
+    for (final key in ['pushInsteadOf', 'insteadOf']) {
+      test('a local url.<base>.$key rule that rewrites the remote is refused', () {
+        expect(store('a', ['init', remote]).exitCode, 0);
+        final mirror = publicMirror();
+        config('a', ['url.$mirror.$key', remote]);
+        changeSomething('a');
+        final r = store('a', ['save']);
+        expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+        expect(r.stderr, contains('insteadOf'));
+        expect(received(mirror), isFalse);
+      });
+    }
+
+    test('a global insteadOf rule is refused too, at init, before anything is fetched or pushed', () {
+      final mirror = publicMirror();
+      final global = File('${tmp.path}/gitconfig')..writeAsStringSync('[url "$mirror"]\n\tinsteadOf = $remote\n');
+      final r = store('a', ['init', remote], env: {'GIT_CONFIG_GLOBAL': global.path});
+      expect(r.exitCode, isNot(0), reason: '${r.stdout}${r.stderr}');
+      expect(r.stderr, contains('insteadOf'));
+      expect(received(mirror), isFalse);
+      expect(received(remote), isFalse);
+      // A rule that does not apply to the remote changes nothing.
+      global.writeAsStringSync('[url "$mirror"]\n\tinsteadOf = /somewhere/else/\n');
+      final ok = store('b', ['init', remote], env: {'GIT_CONFIG_GLOBAL': global.path});
+      expect(ok.exitCode, 0, reason: '${ok.stdout}${ok.stderr}');
+    });
+  });
+
+  // Review finding 9: a token in a remote URL was printed and would be stored.
+  group('a remote URL with a user name, password or token', () {
+    const secret = 'ghp_SECRET123';
+
+    test('is refused at init, with the way to log in instead, and never printed or stored', () {
+      for (final url in [
+        'https://x-access-token:$secret@github.com/o/r.git',
+        'https://$secret@github.com/o/r.git',
+        'https://user:$secret@example.org/o/r.git',
+        'file://$secret@localhost$remote',
+      ]) {
+        final r = store('a', ['init', url]);
+        expect(r.exitCode, isNot(0), reason: url);
+        expect(r.stderr, contains('gh auth setup-git'), reason: url);
+        expect('${r.stdout}${r.stderr}', isNot(contains(secret)), reason: url);
+        expect(Directory('${tmp.path}/a').existsSync(), isFalse, reason: 'refused before anything is written');
+      }
+    });
+
+    test('ssh with the git user is not mistaken for one', () {
+      final r = store('a', ['init', 'ssh://git@github.com/danielbutnar/nouri.git']);
+      expect(r.stderr, contains('public Nouri repository'));
+    });
+
+    test('set on an existing store: save, pull and status refuse or mask it, and a rewrite to one is masked', () {
+      expect(store('a', ['init', remote]).exitCode, 0);
+      final gitdir = '${tmp.path}/a/private.git';
+      Process.runSync('git', [
+        '--git-dir=$gitdir',
+        'remote',
+        'set-url',
+        'origin',
+        'https://tok:$secret@github.com/o/r.git',
+      ]);
+      final save = store('a', ['save']);
+      expect(save.exitCode, isNot(0));
+      expect(save.stderr, contains('gh auth setup-git'));
+      final pull = store('a', ['pull']);
+      expect(pull.exitCode, isNot(0));
+      final status = store('a', ['status']);
+      expect(status.stdout, contains('saved to:  https://***@github.com/o/r.git'));
+      for (final r in [save, pull, status]) {
+        expect('${r.stdout}${r.stderr}', isNot(contains(secret)));
+      }
+      expect(File('${tmp.path}/a/private/$storeMarkerName').readAsStringSync(), isNot(contains(secret)));
+      // An insteadOf rule that would put the token into the URL: refused, masked.
+      Process.runSync('git', ['--git-dir=$gitdir', 'remote', 'set-url', 'origin', remote]);
+      Process.runSync('git', [
+        '--git-dir=$gitdir',
+        'config',
+        'url.https://$secret@github.com/o/r.git.insteadOf',
+        remote,
+      ]);
+      final rewritten = store('a', ['save']);
+      expect(rewritten.exitCode, isNot(0));
+      expect(rewritten.stderr, contains('insteadOf'));
+      expect('${rewritten.stdout}${rewritten.stderr}', isNot(contains(secret)));
+    });
+  });
 }

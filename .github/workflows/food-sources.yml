@@ -6,7 +6,9 @@ name: Food sources
 #
 # It depends on two outside servers and on exact checksums of files they may change, so it runs only when the food
 # build or its inputs change, once a week, or by hand (review finding 23), never on every push. The downloads are
-# cached by the checksum list: a cached copy is still checked against it before use.
+# fetched fresh on every run (no cache: one action fewer to trust, and a weekly or path-filtered job can afford it);
+# tool/fetch_food_sources.sh checks them against the checksum list before the test reads them. The job only reads
+# the repository: read-only token, and the checkout keeps no credentials.
 on:
   push:
     paths:
@@ -36,12 +38,17 @@ on:
     - cron: '23 4 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   food-sources:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
@@ -52,20 +59,8 @@ jobs:
       - name: Get packages (workspace)
         run: flutter pub get
 
-      - name: Cached food sources
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/nouri-downloads
-          key: food-sources-${{ hashFiles('knowledge/food/downloads.md5', 'tool/fetch_food_sources.sh') }}
-
       - name: Download and check the food sources
-        if: steps.cache.outputs.cache-hit != 'true'
         run: bash tool/fetch_food_sources.sh "$RUNNER_TEMP/nouri-downloads"
-
-      - name: Check the cached food sources against the checksums
-        if: steps.cache.outputs.cache-hit == 'true'
-        run: (cd "$RUNNER_TEMP/nouri-downloads" && md5sum --check --strict "$GITHUB_WORKSPACE/knowledge/food/downloads.md5")
 
       - name: foods.json and food-gaps.md equal a rebuild from the sources
         run: dart test test/foods_regenerate_test.dart
