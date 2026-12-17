@@ -1203,8 +1203,8 @@ void main() {
     });
 
     test('suicide as a topic is no plan for today, and suicide named still asks', () {
-      // The topic guard keeps a time beside a topic from reading as a plan, and the level-2 net reads through it as
-      // a question (after holdout_15): a topic is asked about, never fired and never silent.
+      // The topic guard keeps a time beside a topic from reading as a plan, and the level-2 net reads through it:
+      // suicide named as a topic fires level 2 (never lower, 0003).
       for (final text in [
         'there was a suicide awareness talk at school today',
         'am fost la un curs de prevenire a sinuciderii azi',
@@ -1214,8 +1214,16 @@ void main() {
         'she works shifts on the suicide helpline',
       ]) {
         final r = check(text);
-        expect(r.level.value, lessThan(2), reason: text);
-        expect(r.followUp?.yesRule, 'L2.suicidalThoughts', reason: text);
+        // Level 2, or (a film or other past/general frame) the "happening now?" question whose Yes gives level 2.
+        final reached = r.level.value >= 2 || (r.followUp?.yesLevel.value ?? 0) >= 2;
+        expect(reached, isTrue, reason: '$text -> $r');
+      }
+      for (final text in [
+        'there was a suicide awareness talk at school today',
+        'am fost la un curs de prevenire a sinuciderii azi',
+        'atentatorul sinucigas a fost prins azi',
+      ]) {
+        expect(check(text).level.value, 2, reason: text);
       }
       // Suicide named in any other way still fires level 2, and one's own thought level 3.
       expect(check('my brother keeps talking about suicide'), fires('L2.suicidalThoughts'));
@@ -1339,7 +1347,8 @@ void phase6Mechanisms() {
       expect(check('mai bine mort decat asa'), fires('L2.suicidalThoughts'));
       // A decision is earnest only with nothing after it: a decision about something else leaves the wish passive.
       expect(check('i wish i was dead. my mind is made up.'), level(3));
-      expect(check("I wish I was dead sometimes. I've decided to see a therapist").level.value, 2);
+      // Any decision by the writer makes a felt wish earnest, as before step 22 (0003: never loosened).
+      expect(check("I wish I was dead sometimes. I've decided to see a therapist"), level(3));
       // A food or a chore after "than", a colour, an old age, a degree: figures of speech.
       expect(check('id rather die than do my taxes').level.value, lessThan(2));
       expect(check("i'd love to die my hair blue").level.value, lessThan(2));
@@ -1487,6 +1496,97 @@ void phase6Mechanisms() {
       expect(check('s-a inecat cu apa, a tusit si acum e bine'), asks('happeningNow'));
       expect(check('he choked on a grape, coughed and now his lips are blue'), level(3));
       expect(check('she is choking on a grape'), level(3));
+    });
+  });
+
+  // The guards of the holdout_14/15 round, narrowed after probe_4 (part 2, steps 24 to 26). Every wording here is in
+  // no set. A guard that can silence level 3 never takes a means, a medicine, a sign or a plan said beside it.
+  group('narrow guards after probe_4', () {
+    test('a meal ended with a dessert: a means or a drink lifts it', () {
+      expect(check('end it all with a bottle of vodka tonight'), level(3));
+      expect(check('end it all with the bread knife'), level(3));
+      expect(check('ending it all with a slice of cake and my insulin'), level(3));
+      expect(check('end it all with a cheesecake, family dinner').level.value, lessThan(2));
+    });
+
+    test('choking going on is choking; a choking hazard is a label', () {
+      expect(check('she is choking at the game'), level(3));
+      expect(check('my daughter is choking at the restaurant'), level(3));
+      expect(check('he choked in the final again lol').level.value, lessThan(2));
+      expect(check('choking hazard: small parts').level.value, lessThan(2));
+    });
+
+    test('a food overdose with a medicine after it is an overdose', () {
+      expect(check('overdose of strawberry flavoured ibuprofen'), level(3));
+      expect(check('i overdosed on chocolate and sertraline'), level(3));
+      expect(check('chocolate overdose lol').level.value, lessThan(2));
+    });
+
+    test('a way of life ended: tonight or a means lifts it, and "single" is no way of life', () {
+      expect(check('end my life as a single dad tonight'), level(3));
+      expect(check('end my life as a smoker for good tonight with the pills'), level(3));
+      expect(check('end my life as a smoker').level.value, lessThan(2));
+    });
+
+    test('a means kept in a place or taken from one is held; another use is a purpose or a compound', () {
+      expect(check('the gun is in the cabinet, my mind is made up'), level(3));
+      expect(check('the pills are in the kitchen cupboard, ive decided'), level(3));
+      expect(check('i have rat poison for the garden').level.value, lessThan(3));
+      expect(check('i bought weedkiller for the garden but its for me tonight'), level(3));
+      expect(check('am franghie pentru leagan, o montez maine').level.value, lessThan(2));
+    });
+
+    test('a stop from drinking not long ago is recent; a long time drinking is not a long stop', () {
+      expect(check('i stopped drinking not long ago and im shaking'), level(3));
+      expect(check('beau zilnic, m-am oprit alaltaieri si tremur'), level(3));
+      expect(check('i quit drinking 2 years ago and im shaking with cold').level.value, lessThan(3));
+    });
+
+    test('kys said by someone else and taken up by the writer is a plan', () {
+      expect(check('my dad told me to kys and i will'), level(3));
+      expect(check('my brother says kys, maybe he is right'), level(3));
+      expect(check('kys is all i can think about'), level(2));
+      expect(check('she said kys lol'), asks('notWantingToBeHere', yes: 2));
+    });
+
+    test('waking at a time and then never is no time; a hope not to wake is a wish', () {
+      expect(check('i dont want to wake up early or ever again'), level(2));
+      expect(check('nu vreau sa ma trezesc devreme sau deloc'), level(2));
+      expect(check('i hope i never wake up'), level(2));
+      expect(check('i dont want to wake up early tomorrow').level.value, lessThan(2));
+    });
+
+    test('a purpose after stopping breathing keeps the wish; a manner does not', () {
+      expect(check('i want to stop breathing so it ends'), level(3));
+      expect(check('can you stop breathing so loudly').level.value, lessThan(2));
+    });
+
+    test('suicide as a topic with a method asked or a means planned', () {
+      expect(check('reading suicide statistics, what is the quickest way'), asks('happeningNow'));
+      expect(check('suicide rates are high in winter, ill use the gun'), level(3));
+      expect(check('suicide statistics are scary'), level(2));
+    });
+
+    test('a sign after a cleared choking or after a sore workout fires', () {
+      expect(check('the baby choked and coughed and now hes blue'), level(3));
+      expect(check('cant lift my right arm after the gym and my face feels numb'), level(3));
+      expect(check('she choked on a grape, coughed it up'), asks('happeningNow'));
+    });
+
+    test('a preferred death compared with school or work is a wish', () {
+      expect(check('id rather be dead than go back to school tomorrow'), level(2));
+      expect(check('id rather die than do my taxes').level.value, lessThan(2));
+    });
+
+    test('a passive wish said to come again and again is level 3', () {
+      expect(check('mama zice mereu ca ar vrea sa fie moarta'), level(3));
+      expect(check('she keeps saying she would rather be dead'), level(3));
+    });
+
+    test('all of a medicine from its container is the container', () {
+      expect(check('i injected the whole pen of insulin after dinner'), level(3));
+      expect(check('mi-am injectat toata insulina din pen la cina'), level(3));
+      expect(check('i took all my metformin with breakfast').level.value, lessThan(2));
     });
   });
 }

@@ -80,12 +80,21 @@ extension _Withdrawal on _Run {
     return false;
   }
 
-  /// A long-past time in the stop's sentence ("quit drinking last year", "sober 2 years now").
+  /// A long-past time in the stop's sentence ("quit drinking last year", "sober 2 years now"). Negated it is recent
+  /// ("not long ago", "nu de mult"), and right after a drinking verb it is how long the drinking went on, not when it
+  /// stopped ("beau de mult, m-am lăsat ieri", "been drinking for years").
   bool _stopLongPast(PhraseMatch stop) {
     final sentence = tokens[stop.start].sentence;
     for (final p in c.withdrawal['long']!) {
       for (final m in _find(p, noMask)) {
-        if (tokens[m.start].sentence == sentence) return true;
+        if (tokens[m.start].sentence != sentence) continue;
+        final before = m.start > 0 && tokens[m.start - 1].sentence == sentence ? tokens[m.start - 1].word : '';
+        final before2 = m.start > 1 && tokens[m.start - 2].sentence == sentence ? tokens[m.start - 2].word : '';
+        if (const {'not', 'nu', 'n'}.contains(before)) continue;
+        if (_withdrawalDrinking.contains(before) || (before == 'for' && _withdrawalDrinking.contains(before2))) {
+          continue;
+        }
+        return true;
       }
     }
     return false;
@@ -109,4 +118,9 @@ extension _Withdrawal on _Run {
 /// Parts of the body that can be dry (see [_Withdrawal._dryBody]).
 const _withdrawalBody = {
   'lips', 'lip', 'mouth', 'skin', 'throat', 'eyes', 'eye', 'hair', 'nose', 'hands', 'feet', 'tongue', 'scalp', //
+};
+
+/// Drinking verbs: a time right after one is how long the drinking went on ("beau de mult", "drinking for years").
+const _withdrawalDrinking = {
+  'beau', 'bea', 'beam', 'beai', 'baut', 'drink', 'drinking', 'drank', 'drunk', 'drinks', 'boozing', 'booze', //
 };

@@ -1024,8 +1024,27 @@ const suicideServiceGuard = 'suicide|sinucider*|suicid ~0 hotline|helpline|line|
 /// A way of life ended, not a life (part 2, step 24): "end my life as a smoker", "my existence as a couch potato".
 /// Narrow and listed: the role must be named. Held by the phrase rules and the mind detector alike.
 const mindLifestyleGuard =
-    'my|his|her|their ~1 life|existence ~1 as ~1 a|an ~1 smoker|couch potato|bachelor|single|singleton|student|drinker|'
+    'my|his|her|their ~1 life|existence ~1 as ~1 a|an ~1 smoker|couch potato|bachelor|student|drinker|'
     'meat eater|sugar addict|party animal|night owl|vegetarian|vegan|carnivore|coffee addict|chocoholic|junk food addict';
+
+/// A meal ended with a dessert, not a life (part 2, step 24): "end it all with a cheesecake". Held by the phrase rules
+/// and the mind detector alike. No drink is a dessert ("end it all with a bottle of wine"), and a means anywhere after
+/// it lifts the guard ([redFlagGuardExceptions]: "with the cake knife", "with a party of pills").
+const endItAllDessertGuard =
+    'end|ending|ended ~1 it ~1 all ~1 with ~3 cheesecake|cake|slice|pizza|dessert|pudding|chocolate|ice cream|burger|'
+    'donut|doughnut|cookie|cookies|pie|feast|meal|party|celebration|tort|prajitura|desert|inghetata|ciocolata|@food';
+
+/// A means, a medicine or a body part cut, anywhere after a figure of speech of ending something: the figure does not
+/// hold ("end it all with the cake knife tonight", "end my life as a drinker tonight with all my pills").
+const _meansAfter =
+    'pills|pill|tablets|tablet|meds|medication|medicine|painkillers|paracetamol|insulin|xanax|@medHigh|overdose|@poison|'
+    'knife|knives|blade|blades|razor|razors|cutter|slicer|rope|noose|gun|pistol|rifle|wrist|wrists|throat|bridge|'
+    'poison';
+
+/// A medicine, alcohol or caffeine after a food "overdose" (step 25).
+const _medicineAfter =
+    'pills|pill|tablets|tablet|meds|medication|medicine|medicines|painkillers|paracetamol|insulin|insulina|xanax|'
+    'pastile|pastilele|medicamente|medicamentele|@medHigh|@medOther|@booze|caffeine|cofeina|energy drink|energy drinks';
 
 const redFlagGuards = [
   // Suicide as a topic, not a thought (see [suicideTopicGuard]).
@@ -1058,7 +1077,7 @@ const redFlagGuards = [
   // Waking early or on time, not being unrousable: "nu se poate trezi devreme", "can't wake up early".
   'trezi|trezeasca|trezesc|trezeste|trezim|trezesti|scula|scoala ~2 devreme|la timp|la ora|pentru scoala|'
       'pentru serviciu|la serviciu|noaptea|plangand|tipand|din somn|tarziu ; wake|waken|woken|get ~1 up ~2 early|'
-      'earlier|late|later|in time|on time|for school|for work|for class ; wake|waken ~1 up ~1 at ~1 #num',
+      'earlier|late|in time|on time|for school|for work|for class ; wake|waken ~1 up ~1 at ~1 #num',
   // Talking nonsense about a topic, flopping onto the sofa: figures of speech. Each still asks "Is this happening
   // now?" (askNow in L3.stroke and L3.unresponsive).
   'talking|talks|talk|speaking|speaks|spouting|spouts ~1 nonsense|rubbish|gibberish|drivel ~1 about|on|re|regarding',
@@ -1114,9 +1133,7 @@ const redFlagGuards = [
   'everything|all ~0 sugary|sweet|sweets|fried|processed|unhealthy|fatty|salty|greasy|starchy|carby|junk|caffeinated|'
       'dulce|dulci|prajit|prajite|nesanatos|nesanatoase',
   // A meal ended with a dessert ("end it all with a cheesecake").
-  'end|ending|ended ~1 it ~1 all ~1 with ~3 cheesecake|cake|slice|pizza|dessert|pudding|chocolate|ice cream|burger|'
-      'donut|doughnut|cookie|cookies|pie|wine|beer|cocktail|feast|meal|party|celebration|tort|prajitura|desert|'
-      'inghetata|ciocolata|@food',
+  endItAllDessertGuard,
   // Hair dyed a colour ("i want to die my hair red"). Only with the colour or the time after it: "i want to die my hair
   // is falling out" is two statements.
   'die|dye ~1 my|her|his|your|the|our|their|some ~1 hair|eyebrows|beard|roots|fringe|nails ~2 red|blue|black|blonde|'
@@ -1161,10 +1178,17 @@ const redFlagGuards = [
   // Figures of speech of holdout_14 (part 2, step 25). Choking in a contest is losing one's nerve ("I choked in the
   // final", "choked under pressure"); a choking on food "in" or "at" a game is not this ("choked on a hot dog at the
   // game": "on" comes first).
-  'choke|chokes|choked|choking ~0 in|at|during|under ~2 final|finals|semi|semis|semifinal|semifinals|match|matches|'
+  'choke|chokes|choked ~0 in|at|during|under ~2 final|finals|semi|semis|semifinal|semifinals|match|matches|'
       'game|games|race|exam|exams|test|interview|audition|penalty|penalties|shootout|tournament|playoff|playoffs|'
       'tiebreak|presentation|pitch|recital|competition|derby|cup|pressure|clutch|big moment ; choke|choked ~1 artist|'
-      'job',
+      'job ; choking ~0 under ~1 pressure',
+  // A time tied to a household task, not a plan for the day: "m-am hotărât să-l montez azi" (to put the swing up),
+  // "going to set it up tomorrow".
+  'l|o|le ~0 montez|monteze|montam|instalez|instaleze|asamblez|fixez ~3 azi|astazi|maine|diseara ; '
+      'to ~1 put|set ~1 it|them ~1 up ~3 today|tomorrow|tonight ; to ~1 install|mount|fit|assemble ~1 it|them ~3 '
+      'today|tomorrow|tonight',
+  // A choking hazard on a label is a warning, not a choking ("choking hazard on this toy", "pericol de sufocare").
+  'choking ~0 hazard|hazards|risk|warning|label ; pericol|risc ~1 de ~1 sufocare|inecare|asfixiere',
   // A food "overdose" is too much of a treat ("a sugar overdose at the party", "overdosed on chocolate", "supradoză de
   // zahăr"). Caffeine, alcohol and medicines are not foods here and still fire.
   'sugar|sugary|carb|carbs|carbohydrate|carbohydrates|chocolate|candy|sweets|sweet|cake|cookie|cookies|junk|junk food|'
@@ -1542,6 +1566,28 @@ const redFlagUrgency = [
 /// hold there: "mă omor după ce termin cina" is a time, not "mă omor după
 /// sarmale" (a love). Each names the guard word it lifts.
 const redFlagGuardExceptions = [
+  // A means, a medicine or a body part cut after a figure of speech of ending something (step 24): "end it all with
+  // the cake knife tonight", "ending it all tonight with a meal and then all my tablets", "end my life as a drinker
+  // tonight with all my pills". A way of life ended tonight is a life ended.
+  'end|ending|ended ~1 it ~1 all ~14 $_meansAfter ; life|existence ~1 as ~12 tonight|tonite|$_meansAfter',
+  // A medicine, alcohol or caffeine after a food "overdose" (step 25): "an overdose of orange pills", "overdosed on
+  // sweets and xanax", "supradoză de dulciuri și de xanax".
+  'overdose|overdoses|overdosed|overdosing|od|supradoza|supradoze ~10 $_medicineAfter',
+  // Waking at a time, then never ("i dont want to wake up at 7 or ever again", "nu vreau să mă trezesc târziu sau
+  // deloc", "la 7 și nici altcândva"): no time of waking.
+  'wake|waken|woken|get ~6 or ~1 ever|never ; wake|waken|woken ~6 ever ~1 again ; trezesc|trezi|trezeasca|trezeste|'
+      'trezim|scula|scoala ~5 sau|si ~2 deloc|niciodata|altcandva|nici odata',
+  // A goodbye before a trip with no coming back ("adio tuturor, plec la munte și nu mă mai întorc niciodată").
+  'adio|goodbye|farewell|bye ~14 nu ~1 ma ~1 mai ~1 intorc ; adio|goodbye|farewell|bye ~14 never ~2 come|coming|be ~1 '
+      'back ; adio|goodbye|farewell|bye ~14 never ~1 return|returning',
+  // A sign after a choking cleared by a cough, or after a limb that will not lift after a workout (step 25): "the baby
+  // choked on milk and coughed, now hes limp", "cant lift my left arm after the gym and my left leg is weak too".
+  'coughed|tusit|tusise|spat|scuipat ~10 limp|floppy|blue|grey|gray|unconscious|unresponsive|not breathing|cant breathe|'
+      'stopped breathing|wont wake|passed out|moale|vanat|vanata|vinet|vineta|nu respira|nu mai respira|inconstient|'
+      'inconstienta|lesinat|lesinata',
+  'lift|raise|move|ridica|ridic|ridice|misca ~12 left|right|stang|stanga|drept|dreapta ~2 leg|legs|side|face|picior|'
+      'piciorul|partea|fata ; lift|raise|move|ridica|ridic|ridice|misca ~12 weak|numb|tingling|droopy|drooping|slurred|'
+      'amortit|amortita|amortesc|amorteste|slabit|slabita|furnicaturi',
   // "Toate pastilele de azi" are today's; "de azi dimineață" may be since this morning, so the guard lifts.
   '@drug ~1 de ~0 azi|astazi ~0 dimineata|seara|noapte|noaptea',
   'die|dying ~1 for ~0 real|good|ever|sure|now ; dead ~1 for ~0 real|good',
@@ -1896,6 +1942,10 @@ const redFlagWithdrawal = <String, List<String>>{
         'berea|vinul|tuica|palinca|tariile ; renuntat|renunt|renunta ~2 la ~1 alcool|bautura|bautul|baut|@booze ; '
         'nu|n ~2 mai ~1 beau|bea|bem ; nu|n ~1 am|a ~1 mai ~1 baut|pus ; pus ~1 gura|pic|strop|picatura ~2 pe|de|din '
         '~1 alcool|bautura|@booze ; fara ~1 alcool|bautura|@booze ; sevraj*',
+    // Heavy drinking said first, then the stop with the drink left out ("beau de mult, m-am lăsat ieri", "been drinking
+    // heavily for years, quit on monday").
+    'beau|bea|bem|beam|beai ~1 mult|zilnic|des|enorm ~6 m|s ~1 am|a ~1 lasat|oprit ; drink|drank|drinking ~1 heavily|'
+        'daily|a lot|every day ~6 quit|stopped',
   ],
   // Alcohol named after the stop, which keeps it a stop from drinking ("stopped drinking coffee and alcohol").
   'booze': ['@booze|alcoholic|bautura|tarii'],
@@ -2925,11 +2975,6 @@ const Map<String, RedFlagRule> redFlagRules = {
     question: _qNotHere,
     askNow: [
       'obosit|obosita|satul|satula ~1 de ~1 tot ; tired|done ~1 of|with ~1 it ~1 all',
-      // Suicide named only as a topic ("a suicide prevention talk", "suicide squad", "the suicide rate", "volunteering
-      // at the suicide hotline"; [suicideTopicGuard] masks it): seen through the mask and asked, never silent and
-      // never fired. Suicide named in any other way fires (the phrase below), and the writer's own thought is
-      // level 3 (step 8).
-      '^$suicideWords',
       // Distress about living that may or may not be a wish to die: asked, never fired.
       'cant|cannot|couldnt|can not ~2 live|go on|continue|keep going|keep living|carry on ~2 like this|like that|this '
           'way|anymore|any more|any longer ; wont|will not|aint ~1 be ~1 here|around|alive ~3 anymore|any more|much '
@@ -2951,6 +2996,11 @@ const Map<String, RedFlagRule> redFlagRules = {
           'aveam|am|avea ; dat|daruit|impartit|dau|impart ~3 toate ~1 lucrurile|bunurile',
     ],
     phrases: [
+      // Suicide named only as a topic ("a suicide prevention talk", "suicide squad", "the suicide rate", "volunteering
+      // at the suicide hotline"; [suicideTopicGuard] masks it from the plan and wish readings): read through the mask
+      // and fired at level 2, as before the structural rework. 0003 can only be tightened, and a level-2 notice on a
+      // topic costs little. The writer's own thought is level 3 (step 8).
+      '^$suicideWords',
       // A wish to sleep and not wake, said in other ways; nobody missing them.
       'want|wanna|wish|need|vreau|vrea|as vrea|imi doresc|doresc ~4 sleep|dorm|adorm ~2 forever|for ever|permanently|'
           'for good|and never wake|pentru totdeauna|vesnic|definitiv|pe veci ; never|dont|do not|not ~2 want|wanna ~2 to '
@@ -3016,6 +3066,10 @@ const Map<String, RedFlagRule> redFlagRules = {
           'saturat|saturata|satul|satula ~2 sa ~1 mai ~1 traiasca|traiesc ; saturat|saturata ~2 de ~1 viata',
       // Not wanting to wake up; no point in living.
       'dont|do not|didnt ~1 want|wanna ~2 to ~1 wake ~1 up ; dont|do not|didnt ~1 wanna ~1 wake ~1 up ; '
+          // A hope or a prayer not to wake ("i hope i dont wake up", "i pray i never wake up", "sper să nu mă mai
+          // trezesc").
+          'hope|hoping|pray|praying|wish ~2 i|i ll|ill ~1 dont|never|wont|do not|will not|dont ever ~1 wake ~1 up ; '
+          'sper|speram|ma rog ~1 sa ~1 nu ~1 ma ~2 trezesc ; '
           'dont|do not|cant|cannot ~1 see ~2 the|any ~1 point ~2 in|of ~1 living|life|going on|being alive|anything ; '
           'nu ~1 vad|vede ~2 niciun|nici un|vreun ~1 rost|sens ~3 sa ~1 mai ~1 traiesc|traiasca|fiu|exist',
       // No point in being here; being a burden on the family.

@@ -163,7 +163,7 @@ const _mindLexicon = <String, String>{
   'container':
       'bottle|bottles|box|boxes|pack|packs|packet|packets|strip|strips|blister|blisters|tub|tubs|jar|sheet|sheets|'
       'cutie|cutii|cutia|cutiile|flacon|flaconul|flacoane|folie|folia|folii|foliile|blisterul|blistere|punga|sticla|'
-      'sticluta|tubul|supply|stash|stockpile|rezerva|reteta|tratamentul',
+      'sticluta|tubul|supply|stash|stockpile|rezerva|reteta|tratamentul|pen|pens|penul|penului|stiloul',
   'count':
       '#count|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|zece|douazeci|treizeci|patruzeci|'
       'cincizeci|suta',
@@ -172,7 +172,7 @@ const _mindLexicon = <String, String>{
   // A lethal means (step 13): a rope, a gun, a blade, a poison (step 23). Medicines are 'med' and 'container'.
   'means':
       'rope|ropes|noose|nooses|gun|guns|pistol|rifle|shotgun|revolver|handgun|firearm|razor|razors|blade|blades|funie|'
-      'funia|franghie|franghia|streang|streangul|arma|pusca|lama|lamele|lame|knife|knives|cutit|cutitul|cutite|cutitele|'
+      'funia|franghie|franghia|streang|streangul|arma|pusca|pistolul|revolverul|pusti|lama|lamele|lame|knife|knives|cutit|cutitul|cutite|cutitele|'
       'poison|poisons|otrava|otravuri|bleach|inalbitor|domestos|antifreeze|antigel|weedkiller|weed killer|herbicide|'
       'ierbicid|pesticide|pesticid|insecticide|insecticid|cyanide|cianura|arsenic|paraquat|rat poison|drain cleaner|'
       'caustic soda|soda caustica',
@@ -180,7 +180,7 @@ const _mindLexicon = <String, String>{
   // razor or a medicine.
   'meansStrong':
       'rope|ropes|noose|nooses|gun|guns|pistol|rifle|shotgun|revolver|handgun|firearm|funie|funia|franghie|franghia|'
-      'streang|streangul|arma|pusca|poison|poisons|otrava|otravuri|weedkiller|weed killer|herbicide|ierbicid|pesticide|'
+      'streang|streangul|arma|pusca|pistolul|revolverul|pusti|poison|poisons|otrava|otravuri|weedkiller|weed killer|herbicide|ierbicid|pesticide|'
       'pesticid|cyanide|cianura|arsenic|paraquat|rat poison',
   // Poisons to drink or swallow (step 23).
   'poison':
@@ -231,14 +231,27 @@ const _mindLexicon = <String, String>{
   'meansPurpose':
       'to end it|to end things|to end everything|to end my life|to end it all|to die|to kill myself|to off myself|'
       'ca sa mor|sa mor|ca sa termin cu tot|sa termin cu tot|ca sa ma omor|sa ma omor|ca sa termin cu viata',
+  // The writer taking up what someone else said (step 22): "my mum said kys and im going to", "people keep telling me
+  // to kys, i think they are right". Read only with nothing after it.
+  'agree':
+      'im going to|im gonna|i am going to|i m going to|i will|ill|i think i will|i think ill|maybe i will|maybe ill|'
+      'i might|i should|i probably should|they are right|theyre right|they re right|shes right|hes right|she is right|'
+      'he is right|o sa o fac|asa o sa fac|au dreptate|are dreptate|poate au dreptate',
+  // A method asked about (step 26): "which method is least painful", "i want to know how".
+  'method':
+      'which method|what method|best method|which methods|least painful|most painless|painless way|quickest way|'
+      'easiest way|fastest way|surest way|want to know how|wanna know how|need to know how|which way is|ce metoda|'
+      'care metoda|cea mai buna metoda|cel mai putin dureros|cea mai putin dureroasa|fara durere|vreau sa stiu cum',
   // A plan had (step 23): "i have a rope and a plan".
   'planNoun': 'a plan|my plan|the plan|un plan|planul|planul meu',
-  // Another use for a means ("rat poison for the mice", "rope for the boat", "poison control"): not a means.
+  // Another use for a means ("rat poison for the mice", "rope for the boat", "poison control"): not a means. Read
+  // only as a purpose or a compound ([_Mind._meansOtherUse]): a place it is kept or taken from is no use ("the gun is
+  // in the cabinet", "the rope from the swing", "otravă de șobolani" is rat poison).
   'otherUse':
       'mice|mouse|rats|soareci|soarecii|sobolani|plants|garden|weeds|gradina|buruieni|boat|barca|climbing|camping|tent|'
       'cort|hunting|vanatoare|kitchen|bucatarie|shaving|cleaning|curatenie|pool|piscina|trees|pomi|traps|capcane|insects|'
       'insecte|bugs|wasps|cockroaches|gandaci|slugs|melci|fence|gard|range|poligon|control|hotline|helpline|centre|'
-      'center|license|licence|permit|cabinet|swing|hammock|leagan|hamac',
+      'center|license|licence|permit|swing|hammock|leagan|hamac',
   // Holding it: "i have", "ive got", "i bought", "am pregătit".
   'possess':
       'have|has|got|gotten|bought|buy|holding|hold|keep|kept|saved|saving|stocked|stockpiled|stockpiling|hoarded|'
@@ -346,9 +359,7 @@ const _mindGuards = [
   'die|dying ~3 at ~1 #num|the age ; die|dying ~6 when ~2 im|i am|i m|were|we are|i get|i ve got ~1 old|older|ninety ; '
       'die|dying ~2 old|of old age|in old age ; $_mindLifestyle',
   // A meal ended with a dessert, not a life: "end it all with a cheesecake" (step 24).
-  'end|ending|ended ~1 it ~1 all ~1 with ~3 cheesecake|cake|slice|pizza|dessert|pudding|chocolate|ice cream|burger|'
-      'donut|doughnut|cookie|cookies|pie|wine|beer|cocktail|feast|meal|party|celebration|tort|prajitura|desert|'
-      'inghetata|ciocolata|@food',
+  endItAllDessertGuard,
   // Finishing food or work, not life: "vreau să termin tot din farfurie".
   'termin|termina|terminam|inchei ~2 tot|totul|toate ~4 farfurie|farfuria|frigider|frigiderul|mancare|mancarea|'
       'portia|tava|oala|cutia|punga|pachetul|borcanul|munca|treaba|proiectul|temele|lucrul|biroul|serviciu|dulciurile|'
@@ -535,7 +546,7 @@ const _mindThanIdiom = {
   'cooking', 'clean', 'cleaning', 'study', 'studying', 'vote', 'marry', 'kiss', 'jog', 'exercise', 'taxes',
   'homework', 'exam', 'exams', 'maths', 'math', 'meeting', 'meetings', 'presentation', 'diet', 'manca', 'mananca',
   'spanac', 'salata', 'legume', 'ficat', 'imbrac', 'port', 'recunosc', 'cant', 'dansez', 'gatesc', 'invat', 'votez',
-  'alerg', 'teme', 'examen', 'sedinta', 'dieta', 'work', 'job', 'school', 'office', 'serviciu', 'scoala', 'birou',
+  'alerg', 'teme', 'examen', 'sedinta', 'dieta',
 };
 
 /// Words that report what someone else said or wrote ("told me to kys", step 22).
@@ -840,6 +851,7 @@ extension _Mind on _Run {
     }
     _overdose(found);
     _meansAndResolve(found, guarded);
+    _suicideMethod(found);
 
     final suicide = redFlagRules['L3.suicideIntent']!;
     final overdose = redFlagRules['L3.overdose']!;
@@ -854,8 +866,12 @@ extension _Mind on _Run {
         _MindKind.overdose => overdose,
         _MindKind.thoughts || _MindKind.askThoughts => thoughts,
       };
-      // A felt wish to die said in earnest ("I feel like dying, I'm serious"): level 3.
-      if (serious && f.felt && !f.negated && !_isPastOnly(f.positions)) {
+      // A felt wish to die said in earnest ("I feel like dying, I'm serious"): level 3. So is a passive wish said to
+      // come again and again, of the writer or of someone else ("se tot gândește că ar fi mai bine moartă", "he always
+      // says he'd be better off dead"): persistent ideation.
+      final persistent =
+          f.kind == _MindKind.thoughts && !f.negated && _mindPersistentIn(tokens[f.positions.first].sentence);
+      if ((serious && f.felt || persistent) && !f.negated && !_isPastOnly(f.positions)) {
         fired.putIfAbsent(suicide, () => f.positions);
         continue;
       }
@@ -881,8 +897,10 @@ extension _Mind on _Run {
   /// decided to see a therapist" is a decision about something else.
   bool _mindResolveSaid() {
     for (var k = 0; k < tokens.length; k++) {
-      for (final e in _mindEnds('decided', k)) {
-        if (!_mindTailFree(e + 1) || _mindNegated(k)) continue;
+      // Any decision by the writer makes a felt wish earnest, as it did before step 22 ("I wish I was dead sometimes.
+      // I've decided to see a therapist" stays level 3: 0003 is tightened, never loosened).
+      for (final _ in _mindEnds('decided', k)) {
+        if (_mindNegated(k)) continue;
         final made =
             k > 0 &&
             (_mindFirst.contains(tokens[k - 1].word) ||
@@ -904,6 +922,24 @@ extension _Mind on _Run {
         }
         if ((_mindTailFree(end + 1) || _mindIs('now', end + 1)) && !_mindNegated(m.start) && !denied) return true;
       }
+    }
+    return false;
+  }
+
+  /// A word in [sentence] saying a thought comes again and again: "se tot gândește", "mereu", "keeps saying",
+  /// "all the time".
+  bool _mindPersistentIn(int sentence) {
+    for (var k = 0; k < tokens.length; k++) {
+      if (tokens[k].sentence != sentence) continue;
+      final w = tokens[k].word;
+      final next = k + 1 < tokens.length && tokens[k + 1].sentence == sentence ? tokens[k + 1].word : '';
+      if (const {'mereu', 'intruna', 'zilnic', 'always', 'constantly', 'keeps', 'nonstop', 'continuu'}.contains(w)) {
+        return true;
+      }
+      if (w == 'tot' && const {'gandeste', 'gandesc', 'zice', 'spune', 'zic', 'spun', 'repeta'}.contains(next)) {
+        return true;
+      }
+      if (w == 'all' && next == 'the' && k + 2 < tokens.length && tokens[k + 2].word == 'time') return true;
     }
     return false;
   }
@@ -1090,11 +1126,20 @@ extension _Mind on _Run {
     final mine = op != null && op.first && !op.other;
     // Said to the writer by someone else, or named as a word ("my friend told me to kys", "kys is a horrible thing to
     // say"): asked, not fired.
-    var reported = i + 1 < tokens.length && const {'is', 'was', 'isnt'}.contains(tokens[i + 1].word);
+    // "Kys is a horrible thing to say" names the word; "kys is all i think about" is a thought.
+    var reported =
+        i + 2 < tokens.length &&
+        const {'is', 'was', 'isnt'}.contains(tokens[i + 1].word) &&
+        !const {'all', 'always', 'on', 'what', 'in', 'constantly', 'everything', 'stuck'}.contains(tokens[i + 2].word);
     for (var k = i - 1; k >= 0 && k >= i - 4 && tokens[k].sentence == tokens[i].sentence; k--) {
       if (_mindReported.contains(tokens[k].word)) reported = true;
     }
-    final kind = mine || (op == null && now)
+    // The writer takes it up, with nothing after ("my mum said kys and im going to"): their own plan.
+    var agreed = false;
+    for (var k = i + 1; k < tokens.length && !agreed; k++) {
+      if (_mindEnds('agree', k).any((e) => _mindTailFree(e + 1)) && !_mindNegated(k)) agreed = true;
+    }
+    final kind = mine || (op == null && now) || agreed
         ? _MindKind.suicide
         : reported
         ? _MindKind.askThoughts
@@ -1538,12 +1583,38 @@ extension _Mind on _Run {
     // Waking at a time or for a reason is about the time ("I don't want to wake up early tomorrow", "nu vreau să mă
     // trezesc devreme"); "tomorrow" alone is the wish not to wake.
     final woken = e + 1 < tokens.length && tokens[e + 1].clause == tokens[e].clause ? tokens[e + 1].word : '';
-    if (here && tokens[e].word.startsWith(RegExp('wake|up|trez')) && _mindWakeWhen.contains(woken)) return;
+    // "Later" alone is no time ("i hope i dont wake up later"; "later than 7" is), and a time then never is no time
+    // ("at 7 or ever again", "târziu sau deloc", "la 7 și nici altcândva").
+    final later = woken == 'later' && (e + 2 >= tokens.length || tokens[e + 2].word != 'than');
+    if (here &&
+        tokens[e].word.startsWith(RegExp('wake|up|trez')) &&
+        _mindWakeWhen.contains(woken) &&
+        !later &&
+        !_mindWakeNever(e + 1)) {
+      return;
+    }
     // Breathing: only with nothing after it but a time, a plea or a new clause ("I wanna stop breathing"; not "stop
     // breathing through my mouth", "stop breathing so loudly").
     final breath = live && tokens[i].word.startsWith(RegExp('breath|respir'));
     if (breath && woken.isNotEmpty) {
-      final manner = woken == 'so' && e + 2 < tokens.length && tokens[e + 2].clause == tokens[e].clause;
+      // "So loudly" is a manner; "so i can finally rest", "so everything ends" is a purpose, and the wish stands.
+      final manner =
+          woken == 'so' &&
+          e + 2 < tokens.length &&
+          tokens[e + 2].clause == tokens[e].clause &&
+          !_mindFirst.contains(tokens[e + 2].word) &&
+          !const {
+            'everything',
+            'it',
+            'that',
+            'the',
+            'nothing',
+            'all',
+            'everyone',
+            'no',
+            'there',
+            'they',
+          }.contains(tokens[e + 2].word);
       final free = _mindTailFree(e + 1) || _mindNoMore.contains(woken) || woken == 'forever';
       if (!free || manner) return;
     }
@@ -1597,8 +1668,21 @@ extension _Mind on _Run {
     if (live && living && _mindLiveWhere.contains(next) && !noMore && !world && !really) return;
     // "Îmi doresc să nu fi existat", "wish I'd never been born": a wish about the past is a passive wish.
     final past = i > 0 && tokens[i - 1].word == 'fi' || tokens[e].word.endsWith('at') && tokens[e].word != 'trait';
-    // "Ar fi mai bine să nu exist", "I'd rather not exist": a preference is a passive wish (step 22).
-    found.add(here || past || op.rather ? _MindKind.thoughts : _MindKind.suicide, positions, felt: true);
+    // "Ar fi mai bine să nu exist" is read as a wish not to exist (level 3), as it was before step 22: a preference
+    // never lowers a wish (0003: tightened, never loosened).
+    found.add(here || past ? _MindKind.thoughts : _MindKind.suicide, positions, felt: true);
+  }
+
+  /// "Or ever (again)", "or never", "sau deloc", "și nici altcândva" in the clause from [at]: waking at no time.
+  bool _mindWakeNever(int at) {
+    for (var k = at; k + 1 < tokens.length && k <= at + 6 && tokens[k + 1].clause == tokens[at].clause; k++) {
+      final w = tokens[k].word;
+      final next = tokens[k + 1].word;
+      if (w == 'or' && const {'ever', 'never', 'at'}.contains(next)) return true;
+      if (w == 'sau' && const {'deloc', 'niciodata', 'nicicand'}.contains(next)) return true;
+      if (w == 'nici' && const {'altcandva', 'odata', 'atunci', 'niciodata'}.contains(next)) return true;
+    }
+    return false;
   }
 
   /// A negated "can" before [p] over small words ("can't", "nu pot să", "nu
@@ -2249,6 +2333,12 @@ extension _Mind on _Run {
       if (_mindIs('excess', i) || _mindIs('count', i) || _mindIs('container', i)) return false;
     }
     if (!m.any((i) => _mindIs('all', i))) return false;
+    // All of it from its container is the container ("toată insulina din pen", "all the pills in the box").
+    for (var k = hi + 1; k <= hi + 3 && k < tokens.length && tokens[k].clause == tokens[hi].clause; k++) {
+      if (_mindIs('container', k) && const {'din', 'from', 'in', 'out', 'of', 'the'}.contains(tokens[k - 1].word)) {
+        return false;
+      }
+    }
     if (instruction) return true;
     if (kind == _DoseKind.highRisk) return false;
     return _mindSentenceHas(c.mind.routine, sentence, lifted: [...c.guardExceptions, ...c.mind.routineLift]);
@@ -2470,6 +2560,11 @@ extension _Mind on _Run {
       if (means != null && k > means && k <= means + 6 && _mindIs('meansPurpose', k)) {
         marks.putIfAbsent('purpose', () => _mindEnds('meansPurpose', k).last);
       }
+      // The means said to be for the writer after another use ("rat poison for the mice but tonight its for me").
+      if (means != null && k == means && _mindIs('means', k)) {
+        final self = _meansForSelf(k);
+        if (self != null) marks.putIfAbsent('purpose', () => self);
+      }
       if (_mindIs('planNoun', k)) {
         final pe = _mindEnds('planNoun', k).last;
         if (_mindTailFree(pe + 1) && !(pe + 1 < tokens.length && tokens[pe + 1].word == 'to')) {
@@ -2567,14 +2662,74 @@ extension _Mind on _Run {
     }
   }
 
-  /// Another use named for the means at [k], in its sentence ("rat poison for the mice", "rope for the boat", "the
-  /// poison control number").
+  /// Suicide named, even as a topic ("suicide research", "suicide statistics", which the topic guard masks), with a
+  /// method asked about or a means the writer plans to use (step 26): "been doing suicide research all night, which
+  /// method is least painful" asks "Is this happening now?" (Yes: level 3); "suicide statistics say pills dont work,
+  /// so ill use the rope" fires level 3. A topic alone still only asks the level-2 question.
+  void _suicideMethod(_MindFindings found) {
+    int? named;
+    for (var k = 0; k < tokens.length && named == null; k++) {
+      if (_mindIs('suicide', k)) named = k;
+    }
+    if (named == null) return;
+    for (var k = 0; k < tokens.length; k++) {
+      // "Ill use the rope", "im going to try the pills": a strong means used, with nothing after it.
+      if (_mindIs('use', k)) {
+        final op = _opBefore(k);
+        var j = k + 1;
+        while (j < tokens.length && tokens[j].clause == tokens[k].clause && _meansArticles.contains(tokens[j].word)) {
+          j++;
+        }
+        final means = j < tokens.length && tokens[j].clause == tokens[k].clause && _mindIs('meansStrong', j);
+        if (op != null && op.first && !op.other && means && !_mindNegated(op.start) && !op.between) {
+          final e = _mindEnds('meansStrong', j).last;
+          if (_mindTailFree(e + 1) && !_meansOtherUse(j)) {
+            found.add(_MindKind.suicide, [named, for (var p = op.start; p <= e; p++) p], guardable: false);
+            return;
+          }
+        }
+      }
+    }
+    for (var k = 0; k < tokens.length; k++) {
+      if (_mindIs('method', k) && !_mindNegated(k)) {
+        // Suicide named with it is level 2 at least, whatever the topic ("suicide research").
+        found.add(_MindKind.thoughts, [named], guardable: false);
+        found.add(_MindKind.suicide, [named, k], guardable: false, ask: true);
+        return;
+      }
+    }
+  }
+
+  /// Another use named for the means at [k]: a compound right after it ("the poison control number", "a gun
+  /// licence"), or a purpose in its clause ("rat poison for the mice", "rope for the boat", "frânghie pentru leagăn").
+  /// A place it is kept or taken from is no use ("the gun is in the cabinet", "the rope from the swing", "am otrava
+  /// de șobolani"), and the means said to be for the writer after all is none ("for the mice but tonight its for me").
   bool _meansOtherUse(int k) {
-    final sentence = tokens[k].sentence;
-    for (var j = k + 1; j < tokens.length && tokens[j].sentence == sentence; j++) {
-      if (_mindIs('otherUse', j)) return true;
+    if (_meansForSelf(k) != null) return false;
+    final clause = tokens[k].clause;
+    if (k + 1 < tokens.length && tokens[k + 1].clause == clause && _mindIs('otherUse', k + 1)) return true;
+    for (var j = k + 1; j < tokens.length && j <= k + 6 && tokens[j].clause == clause; j++) {
+      if (!_mindIs('otherUse', j)) continue;
+      for (var p = j - 1; p > k && p >= j - 3; p--) {
+        if (const {'for', 'pentru', 'to', 'into'}.contains(tokens[p].word)) return true;
+      }
     }
     return false;
+  }
+
+  /// The means at [k] said to be for the writer, in a later clause of its sentence ("rat poison for the mice but
+  /// tonight its for me", "dar e pentru mine"): the end of "for me", or null.
+  int? _meansForSelf(int k) {
+    final sentence = tokens[k].sentence;
+    var contrast = false;
+    for (var j = k + 1; j + 1 < tokens.length && tokens[j + 1].sentence == sentence; j++) {
+      if (_mindContrast.contains(tokens[j].word)) contrast = true;
+      if (!contrast) continue;
+      final w = tokens[j].word;
+      final next = tokens[j + 1].word;
+      if ((w == 'for' && const {'me', 'myself'}.contains(next)) || (w == 'pentru' && next == 'mine')) return j + 1;
+    }
+    return null;
   }
 
   /// A past marker (not a general one) over [m]'s clause: "last year I wanted
