@@ -135,6 +135,7 @@ void main() {
       final second = approaches.stop(Condition.depression)!;
       expect(approaches.undoStop(first), isFalse, reason: 'a later switch-off ends the earlier Undo');
       expect(approaches.undoStop(second), isTrue);
+      expect(approaches.holdsStopped, isFalse, reason: 'Undo used: nothing held any more');
       expect(approaches.undoStop(second), isFalse);
       expect(c.read(approachesProvider).choices.keys, [Condition.depression]);
       expect(approaches.stop(Condition.adhd), isNull, reason: 'nothing on, nothing to undo');
@@ -175,6 +176,24 @@ void main() {
       expect(c.read(approachesProvider), ApproachState.empty);
       await tester.pump();
       expect(saved(store).choices, isEmpty);
+    });
+
+    testWidgets('consent withdrawn, Undo before anything reads the approaches again: nothing comes back', (
+      tester,
+    ) async {
+      // The withdrawal marks the controller for a rebuild but does not run
+      // it; Undo must still refuse, on the consent itself.
+      final store = storeFor(reporting({Condition.adhd}), approaches: richState());
+      final c = containerFor(store);
+      final approaches = c.read(approachesProvider.notifier);
+      final token = approaches.stop(Condition.adhd)!;
+      final profile = c.read(profileProvider);
+      c.read(profileProvider.notifier).save(profile.copyWith(consent: const Consent(), conditions: const {}));
+      expect(approaches.undoStop(token), isFalse);
+      expect(approaches.holdsStopped, isFalse);
+      expect(c.read(approachesProvider), ApproachState.empty);
+      await tester.pump();
+      expect(storedApproaches(store), isNull);
     });
 
     testWidgets('"Delete all my data" within the window: nothing comes back', (tester) async {
