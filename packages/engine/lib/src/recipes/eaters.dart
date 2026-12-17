@@ -100,9 +100,22 @@ class LibraryEater {
 /// ([Member.allergens], eating pattern, fasting, conditions, pregnancy) and
 /// share. The owner is first and always present, even when [members] has no
 /// owner.
+///
+/// Every eater gets a distinct id (the planner refuses duplicates): a member
+/// whose id is already taken, by the owner or another member, gets a suffix,
+/// so no member is ever dropped and the plan never fails on an id.
 List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEater owner}) {
   int quarters(Member m) => (m.portions * 4).round().clamp(1, 40);
   final ownerMember = members.where((m) => m.role == MemberRole.owner || m.id == ownerId).firstOrNull;
+  final taken = <String>{owner.id};
+  String unique(String id) {
+    var candidate = id;
+    for (var n = 2; !taken.add(candidate); n++) {
+      candidate = '$id~$n';
+    }
+    return candidate;
+  }
+
   return [
     LibraryEater(
       id: owner.id,
@@ -114,7 +127,7 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
     for (final m in members)
       if (!identical(m, ownerMember))
         LibraryEater(
-          id: m.id,
+          id: unique(m.id),
           rules: DietRules(
             eatingPattern: m.eatingPattern,
             fasting: m.fasting,
@@ -132,9 +145,13 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
 /// blend), chocolate and cocoa, cola and other fizzy drinks, energy drinks.
 const caffeineTaxa = {'hot-drinks', 'chocolate', 'fizzy-drinks', 'energy-drinks'};
 
-/// Words in a CIQUAL food name (English or French) that can mean caffeine.
+/// Words in a CIQUAL food name (English or French) that can mean caffeine,
+/// including desserts whose name hides their coffee or chocolate (tiramisu,
+/// opera cake, éclair: independent review, 2026-12-17, as CIQUAL 19699,
+/// 23008 and 23477 matched no word before). A false match only refuses a
+/// dish under a caffeine limit; a missed one would count a source as 0 mg.
 final _caffeineWords = RegExp(
-  r'(?<![a-zà-ÿ])(coffee|caf[eé]|espresso|tea|th[eé]|cocoa|cacao|chocolat[a-z]*|cola|guarana|mat[eé]|energy drink|caf[eé]ine|caffeine)(?![a-zà-ÿ])',
+  r'(?<![a-zà-ÿ])(coffee|caf[eé]|espresso|cappuccino|mocha|moka|tea|th[eé]|matcha|cocoa|cacao|chocolat[a-z]*|cola|kola|guarana|mat[eé]|energy drinks?|boisson[a-z]* [eé]nergisante?s?|caf[eé]ine|caffeine|tiramisu|op[eé]ra|[eé]clairs?)(?![a-zà-ÿ])',
   caseSensitive: false,
 );
 
