@@ -581,7 +581,7 @@ void main() {
       expect(find.text(screeningQuestion), findsNothing);
       expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
-      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(notUsualNoStepLine), findsOneWidget);
       expect(find.text(commonLine), findsNothing);
       expect(find.text(keepStepLabel), findsNothing);
     });
@@ -589,7 +589,7 @@ void main() {
     testWidgets('L1: "hard" in the baseline week is level 1 too, never the withdrawal line', (tester) async {
       await checkInOn(tester, baselineWeek(), HeadacheAnswer.hard);
       await answerAll(tester);
-      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(notUsualNoStepLine), findsOneWidget);
       expect(find.text(commonLine), findsNothing);
     });
 
@@ -631,6 +631,74 @@ void main() {
       await answerAll(tester);
       expect(find.text(commonLine), findsOneWidget);
       expect(find.text(notUsualPatternLine), findsNothing);
+    });
+
+    CutDownRecord withCheckIns(CutDownRecord record, List<CheckInRecord> checkIns) =>
+        CutDownRecord(medicineAnswer: record.medicineAnswer, goal: record.goal, checkIns: checkIns);
+
+    testWidgets('L2: first reported on day 5, the day-6 check-in is still level 1 and the full list', (tester) async {
+      final reported = withCheckIns(caffeineGoal(stepOn: addDays(today, -6)), [
+        CheckInRecord(date: addDays(today, -1), answer: HeadacheAnswer.aBit),
+      ]);
+      await checkInOn(tester, reported, HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('L2: a report on the step day itself does not carry day 3 into the window', (tester) async {
+      final reported = withCheckIns(caffeineGoal(stepOn: addDays(today, -3)), [
+        CheckInRecord(date: addDays(today, -3), answer: HeadacheAnswer.aBit),
+      ]);
+      await checkInOn(tester, reported, HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsNothing);
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+    });
+
+    testWidgets('the window edge: 2 days after a step is inside', (tester) async {
+      await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -2)), HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(commonLine), findsOneWidget);
+      expect(find.text(notUsualPatternLine), findsNothing);
+    });
+
+    testWidgets('the window edge: 3 days after a step is outside', (tester) async {
+      await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -3)), HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('L8: a new medicine is named even when another level-1 reason comes first', (tester) async {
+      await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -3)), HeadacheAnswer.aBit);
+      await answerAll(tester, yes: redFlagQuestion(RedFlag.newMedicine));
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(newMedicineLine), findsOneWidget);
+    });
+
+    testWidgets('stopping all at once: day 1 is inside the window', (tester) async {
+      final record = caffeineGoal();
+      final stopped = CutDownRecord(
+        medicineAnswer: record.medicineAnswer,
+        goal: CutDownGoal(
+          kind: CutDownKind.caffeine,
+          startedOn: addDays(today, -1),
+          baseline: record.goal!.baseline,
+          caffeineEnd: record.goal!.caffeineEnd,
+          stopAll: true,
+          stepOn: addDays(today, -1),
+        ),
+      );
+      await checkInOn(tester, stopped, HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(commonLine), findsOneWidget);
     });
 
     testWidgets('L10: there most days for more than a week is the GP line, even on day 1 of a step', (tester) async {
@@ -1199,7 +1267,8 @@ void main() {
       final goal = app.read(cutDownProvider).goal!;
       expect(goal.week, 3);
       expect(goal.caffeineEnd, const CaffeineEndGoal.lessCoffee(2));
-      expect(goal.baseline, hasLength(4));
+      expect(goal.baseline, hasLength(4)); // The restart is a step: a check-in the same day is inside the window.
+      expect(caffeineWithdrawalWindow(goal: goal, record: app.read(cutDownProvider), today: today), isTrue);
     });
 
     testWidgets('stop tracking removes the cue reminder', (tester) async {

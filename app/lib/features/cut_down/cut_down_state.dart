@@ -1246,15 +1246,20 @@ List<TaperWeek> taperOf(CutDownGoal goal, CutDownAccess access, int bedtime) => 
 /// Whether a headache reported on [today] is inside the withdrawal window
 /// (headache.dart `inWithdrawalWindow`; research/behaviour/headache-check.md
 /// L1, L2): a step was taken (the baseline week cuts nothing), and it is
-/// within 2 days of it or a headache was already reported for this step
-/// (the same check-ins [caffeineProgress] counts as discomfort). Read before
-/// the new check-in is recorded.
+/// within 2 days of it, or a headache was already reported on day 1 or 2
+/// after it. A report first made outside the window never carries the next
+/// one into it. Read before the new check-in is recorded.
 bool caffeineWithdrawalWindow({required CutDownGoal goal, required CutDownRecord record, required DateTime today}) {
   final stepOn = goal.stepOn;
   return inWithdrawalWindow(
     stepTaken: stepOn != null,
     daysSinceLastStep: stepOn == null ? 0 : daysBetween(stepOn, today),
-    earlierDiscomfortThisStep: stepOn != null && record.checkIns.any((c) => !c.date.isBefore(stepOn) && c.answer.any),
+    earlierReportDays: stepOn == null
+        ? const []
+        : [
+            for (final c in record.checkIns)
+              if (!c.date.isBefore(stepOn) && c.answer.any) daysBetween(stepOn, c.date),
+          ],
   );
 }
 

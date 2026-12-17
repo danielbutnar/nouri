@@ -91,6 +91,7 @@ void main() {
       for (final f in RedFlag.values) redFlagQuestionRo(f),
       painRelieversQuestionRo,
       overAWeekQuestionRo,
+      notUsualNoStepLineRo,
       for (final mgShown in [true, false]) ...[
         dayAmount(mg: 113.6, atLeast: true, cups: 3, mgShown: mgShown),
         caffeineToday(mg: 200, atLeast: false, cups: 1, mgShown: mgShown),
@@ -207,5 +208,9 @@ void main() {
       expect(redFlagQuestionRo(f), isNotEmpty, reason: f.name);
     }
     expect(painRelieversQuestionRo, contains('10'));
+    // Before any step the outside-window line names no step.
+    expect(notUsualNoStepLine, isNot(contains('step')));
+    expect(notUsualNoStepLine, contains('GP'));
+    expect(redFlagQuestionRo(RedFlag.vomiting), contains('vărsături'));
   });
 }

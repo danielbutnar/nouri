@@ -192,15 +192,25 @@ const withdrawalOnsetDays = 2;
 
 /// Whether a headache now can be the ordinary withdrawal one: a step was
 /// taken ([stepTaken]; the baseline week cuts nothing, criterion B) and the
-/// headache began within [withdrawalOnsetDays] of it, or a headache was
-/// already reported since it ([earlierDiscomfortThisStep]; criterion C1).
-/// "Stop all at once" and a restart from maintenance set the step day, so
-/// both count as a step.
+/// headache began within [withdrawalOnsetDays] of it (criterion C1): it is
+/// day 0 to [withdrawalOnsetDays] now, or a headache was already reported on
+/// day 1 to [withdrawalOnsetDays] after it ([earlierReportDays], the days
+/// after the step of this step's earlier headache reports).
+///
+/// An earlier report counts only if it too began inside the window: a
+/// headache first reported on day 5 stays outside on days 6 and 7, so it is
+/// never explained as withdrawal the day after it was "not the usual
+/// pattern". A report on the step's own day (day 0) never counts as an
+/// earlier one, since it may have come before the step was taken; stricter
+/// wins (0003). "Stop all at once" and a restart from maintenance set the
+/// step day, so both count as a step.
 bool inWithdrawalWindow({
   required bool stepTaken,
   required int daysSinceLastStep,
-  required bool earlierDiscomfortThisStep,
-}) => stepTaken && (daysSinceLastStep <= withdrawalOnsetDays || earlierDiscomfortThisStep);
+  Iterable<int> earlierReportDays = const [],
+}) =>
+    stepTaken &&
+    (daysSinceLastStep <= withdrawalOnsetDays || earlierReportDays.any((d) => d >= 1 && d <= withdrawalOnsetDays));
 
 /// The red-flag level, 0–3 (H "Caffeine withdrawal headache"; 0003 part
 /// 2.1; C for each level).

@@ -215,9 +215,9 @@ void main() {
       });
 
       test('L1: the baseline week (no step yet) never gets the withdrawal level', () {
-        final window = inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 1, earlierDiscomfortThisStep: false);
+        final window = inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 1, earlierReportDays: const []);
         expect(window, isFalse);
-        expect(inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 3, earlierDiscomfortThisStep: true), isFalse);
+        expect(inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 3, earlierReportDays: [1]), isFalse);
         for (final answer in [HeadacheAnswer.aBit, HeadacheAnswer.hard, HeadacheAnswer.veryBad]) {
           expect(_level(answer, inWindow: window), 1, reason: answer.name);
           final f = _finding(answer, inWindow: window)!;
@@ -228,7 +228,7 @@ void main() {
       });
 
       test('L2: a headache first reported on day 5 after a step is level 1 and opens the full list', () {
-        final window = inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierDiscomfortThisStep: false);
+        final window = inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierReportDays: const []);
         expect(window, isFalse);
         expect(_level(HeadacheAnswer.aBit, days: 5, inWindow: window), 1);
         expect(_finding(HeadacheAnswer.aBit, days: 5, inWindow: window)!.trigger, 'outside-withdrawal-window');
@@ -242,11 +242,23 @@ void main() {
 
       test('the window: days 0–2 after a step, or a headache already reported for this step', () {
         for (final day in [0, 1, 2]) {
-          expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: day, earlierDiscomfortThisStep: false), isTrue);
+          expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: day, earlierReportDays: const []), isTrue);
         }
         expect(withdrawalOnsetDays, 2);
-        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 3, earlierDiscomfortThisStep: false), isFalse);
-        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierDiscomfortThisStep: true), isTrue);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 3, earlierReportDays: const []), isFalse);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierReportDays: [1]), isTrue);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierReportDays: [2]), isTrue);
+      });
+
+      test('L2: an earlier report counts only if it too began inside the window', () {
+        // First reported on day 5 (outside): days 6 and 7 stay outside.
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 6, earlierReportDays: [5]), isFalse);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 7, earlierReportDays: [5, 6]), isFalse);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 4, earlierReportDays: [3]), isFalse);
+        // A report on the step's own day may predate the step: never counts.
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 3, earlierReportDays: [0]), isFalse);
+        // A day-2 report carries over, even with a later one too.
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 6, earlierReportDays: [2, 5]), isTrue);
         expect(_level(HeadacheAnswer.aBit, days: 5), 0, reason: 'reported on day 1, still there on day 5');
       });
 

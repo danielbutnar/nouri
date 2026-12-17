@@ -781,6 +781,16 @@ const levelTwoLine =
 const levelOneLine = headacheAskGpText;
 const notUsualPatternLine = headacheNotUsualPatternText;
 const newMedicineLine = headacheNewMedicineText;
+
+/// [notUsualPatternLine] before any step was taken (the baseline week, the
+/// fixed limit, no goal): the same level 1, without "after a caffeine step".
+const notUsualNoStepLine =
+    "This headache doesn't look like the usual one from cutting down caffeine, so it is worth a talk with your GP.";
+
+/// Romanian for [notUsualNoStepLine] (native review pending, as below).
+const notUsualNoStepLineRo =
+    'Această durere de cap nu seamănă cu cea obișnuită de la reducerea cofeinei, așa că merită discutată cu medicul '
+    'de familie.';
 const commonLine =
     "That's common in the first couple of days, and for most people it passes within a few days to a week.";
 const fineLine = 'Good. Keep going at your pace.';
@@ -792,7 +802,7 @@ String redFlagQuestionRo(RedFlag flag) => switch (flag) {
   RedFlag.thunderclap => 'A început brusc și este extrem de dureroasă?',
   RedFlag.feverStiffNeckOrRash =>
     'Aveți febră foarte mare, gâtul înțepenit, o erupție pe piele, sau vă deranjează ochii lumina puternică?',
-  RedFlag.fever => 'Aveți febră, sau vă simțiți înfierbântat și cu frisoane?',
+  RedFlag.fever => 'Aveți febră, sau aveți senzație de căldură și frisoane?',
   RedFlag.confusionOrFainting => 'Aveți confuzie, greutăți în a vă aminti lucruri, somnolență, leșin sau o criză?',
   RedFlag.neurologicalSigns =>
     'Aveți o slăbiciune nouă, amorțeală, greutăți la vorbit, la mers sau în a vă ține echilibrul, ori vedeți '
@@ -805,7 +815,7 @@ String redFlagQuestionRo(RedFlag flag) => switch (flag) {
   RedFlag.newKind => 'Este un fel nou de durere de cap pentru dumneavoastră?',
   RedFlag.cancerOrWeakImmunity => 'Ați avut cancer sau aveți imunitatea slăbită?',
   RedFlag.painfulRedEye => 'Aveți un ochi roșu și dureros, sau ceva nou în neregulă cu ochii sau cu vederea?',
-  RedFlag.vomiting => 'Vărsați (vomitați)?',
+  RedFlag.vomiting => 'Aveți vărsături (vomitați)?',
   RedFlag.jawOrScalp => 'Vă doare maxilarul când mâncați, sau vă doare ori e sensibilă pielea capului?',
   RedFlag.newMedicine => 'Ați început un medicament nou chiar înainte să înceapă această durere de cap?',
   RedFlag.lithiumConfusion => 'Sunteți confuz sau aveți gândurile încâlcite?',
@@ -1002,6 +1012,7 @@ const cutDownFixedStrings = [
   levelTwoLine,
   levelOneLine,
   notUsualPatternLine,
+  notUsualNoStepLine,
   newMedicineLine,
   commonLine,
   fineLine,

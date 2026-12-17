@@ -13,8 +13,9 @@
 //   GP. Only at level 0 does the ordinary withdrawal wording follow, and
 //   only inside the withdrawal window: after a step, and within 2 days of
 //   it or already reported for it (ICHD-3 8.3.1 B and C1;
-//   research/behaviour/headache-check.md L1, L2). Outside it "a bit" asks
-//   the full red-flag list and the answer is level 1.
+//   research/behaviour/headache-check.md L1, L2); a report first made
+//   outside the window never carries a later one into it. Outside it "a
+//   bit" asks the full red-flag list and the answer is level 1.
 // - With any headache: "most days for more than a week?" (C2b across
 //   steps, L10) and "a pain reliever on 10 or more days in the last month?"
 //   (ICHD-3 8.2, L11).
@@ -275,17 +276,21 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         // The line for the engine's first level-1 reason (headache.dart
         // _trigger): outside the window, a new medicine, or a long headache
         // or frequent pain relievers.
+        // Before any step the outside-window line names no step.
         NouriNote(
           text: switch (_found?.messageKey) {
-            CutDownSafetyMessages.headacheNotUsualPattern => notUsualPatternLine,
+            CutDownSafetyMessages.headacheNotUsualPattern =>
+              ref.read(cutDownProvider).goal?.stepOn == null ? notUsualNoStepLine : notUsualPatternLine,
             CutDownSafetyMessages.headacheNewMedicine => newMedicineLine,
             _ => levelOneLine,
           },
         ),
-        // A frequent pain reliever is named too when it is not the first
-        // reason, so that answer is never dropped.
+        // A frequent pain reliever or a new medicine is named too when it is
+        // not the first reason, so that answer is never dropped (L8, L11).
         if ((_painRelievers ?? false) && _found?.messageKey != CutDownSafetyMessages.headacheAskGp)
           const NouriNote(text: levelOneLine),
+        if ((_flags[RedFlag.newMedicine] ?? false) && _found?.messageKey != CutDownSafetyMessages.headacheNewMedicine)
+          const NouriNote(text: newMedicineLine),
         const NouriNote(text: painRelieverLine),
         done,
       ],
