@@ -71,6 +71,8 @@ Fixed rules, checked first like every red flag above; they cannot be switched of
 - **Who:** Daniel, or a Romanian speaker he names, **before wave 1 of 0015 ships**. The date of the call, the number and the hours are recorded in `knowledge/` with each line. **Re-checked every year**; a line whose check is more than a year old is withdrawn until re-checked, leaving 112.
 
 ### 2.3 Rules that hold for any condition approach (added 2026-12-16 from 0015, accepted by Daniel)
+
+*Note (2026-12-17, Daniel's typed decision "Public preview link"): a clearly marked, unlisted, noindex test build at /nouri/preview/ may carry flagged-off approaches for Daniel to test; it is not a release. Every gate in parts 2–4 stays active there, any approach whose safety rule is not implemented in the engine is left out, and the family build keeps the rule below unchanged. See docs/directions.md 2026-12-17.*
 - The eating-disorder gate (part 4) overrides every approach.
 - No approach masks restriction: "safe foods", "low period", "lighter day on your medicine" and "appetite changed" never change the 4.4 alerts, the 4.2 floors or the weight-loss red flag.
 - Suggestions (part 1) never replace red flags: hopelessness or self-harm words go to the red flags first.
