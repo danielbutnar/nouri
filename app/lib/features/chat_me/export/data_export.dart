@@ -30,6 +30,7 @@ import 'dart:convert';
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/preview_build.dart';
 import '../../../data/storage/user_data_repository.dart';
 import 'file_saver.dart' as saver;
 
@@ -121,8 +122,10 @@ Object? _withoutSecrets(String key, Object? value) {
 String exportText(UserDataRepository repository, DateTime now) =>
     const JsonEncoder.withIndent('  ').convert(buildExport(repository, now));
 
-/// `nouri-export-2026-12-16.json`.
-String exportFileName(DateTime now) => 'nouri-export-${isoDate(DateTime.utc(now.year, now.month, now.day))}.json';
+/// `nouri-export-2026-12-16.json`; the preview build's says so
+/// (`nouri-preview-export-…`), so it is never taken for the family backup.
+String exportFileName(DateTime now) =>
+    '${previewBuild ? 'nouri-preview-export' : 'nouri-export'}-${isoDate(DateTime.utc(now.year, now.month, now.day))}.json';
 
 /// Saves a text file on this device: a download in the browser (the web
 /// app, iPhone included). Returns false where this build cannot save a file
