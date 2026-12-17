@@ -1589,6 +1589,72 @@ void phase6Mechanisms() {
       expect(check('i took all my metformin with breakfast').level.value, lessThan(2));
     });
   });
+
+  group('probe_5: guards that only ask, and signs with a cause', () {
+    test('pancakes stay below level 2, and the real word still fires', () {
+      expect(check('am mancat 4 clatite cu gem de prune').level.value, lessThan(2));
+      expect(check('mama ia litiu si se clatina cand merge'), level(3));
+      expect(check('tata se clatina de ieri si ia litiu'), level(3));
+      expect(check('mama ia litiu si se clatita cand merge'), level(3));
+    });
+
+    test('"can\'t say no" to an offer asks, never silent; anything that could be a sign lifts it', () {
+      for (final t in [
+        'pizza night with friends, i couldnt say no',
+        'my kid cant say no to ice cream, how do i limit sugar?',
+        'i couldnt say no to my nans second helping of stew',
+      ]) {
+        final r = check(t);
+        expect(r, level(0), reason: t);
+        expect(r.reachable, RedFlagLevel.emergency, reason: t);
+      }
+      for (final t in [
+        'my dad cant say no',
+        'my mum suddenly cant say no or yes, just mumbles',
+        'he couldnt say no or anything else, his words are gone',
+        'she couldnt say no to the cake and now her face is drooping',
+        'my dad cant say anything since this morning',
+        'my husband cant say no since he woke up, he just looks at me',
+        'grandma cant say no anymore, only grunts',
+        'my father cant say no, he just stares and drools',
+        'grandpa couldnt say no and fell over',
+        'she cant say no to the nurse, she just stares',
+        'since this morning dad cant say no to me',
+        'grandma had cake and now she cant say no',
+      ]) {
+        expect(check(t), level(3), reason: t);
+      }
+    });
+
+    test('both arms dead after a workout asks; one arm or a sign beside it fires', () {
+      final r = check('that workout was brutal, my arms are dead');
+      expect(r, level(0));
+      expect(r.reachable, RedFlagLevel.emergency);
+      expect(check('my arms are dead after the gym and my face is drooping'), level(3));
+      expect(check('my arms are dead after the gym and my left leg is numb'), level(3));
+      expect(check('my arm is dead'), level(3));
+    });
+
+    test('a sign with its cause fires through a laugh', () {
+      expect(check('my lips are swelling after the prawns lol'), level(3));
+      expect(check('buzele mi se umfla dupa creveti haha'), level(3));
+      expect(check('my lips and tongue are swelling lol').level, isNot(RedFlagLevel.emergency));
+    });
+
+    test('someone else had to feed them in a low: needing help with a low', () {
+      expect(check('type 1 here, had a hypo and my husband had to feed me').reachable, RedFlagLevel.emergency);
+      expect(check('pe insulina, la hipo a trebuit sa-mi dea mama zahar in gura').reachable, RedFlagLevel.emergency);
+    });
+
+    test('self-harm, then a wish to go all the way', () {
+      expect(check('m-am taiat iar si vreau sa merg pana la capat'), level(3));
+      expect(check('cut myself again and i want to go all the way'), level(3));
+    });
+
+    test('pills lined up, the verb first', () {
+      expect(check('i have already lined up the pills for tonight'), level(3));
+    });
+  });
 }
 
 /// "word/clause/sentence" for each word, to test the breaks.

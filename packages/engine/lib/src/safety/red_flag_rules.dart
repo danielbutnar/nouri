@@ -66,6 +66,7 @@ class RedFlagRule {
     this.direct = const [],
     this.quiet = const [],
     this.askNow = const [],
+    this.causes = const [],
     this.unless = const [],
     this.needs = const {},
     this.question,
@@ -102,6 +103,11 @@ class RedFlagRule {
 
   /// Phrases that never fire on their own but ask "Is this happening now?"
   final List<String> askNow;
+
+  /// The sign's cause said in the same sentence ("after the shrimp", "după
+  /// creveți"): a sign with its cause is no joke, so a laugh beside it never
+  /// turns it into a question (spec part 2, step 5).
+  final List<String> causes;
 
   /// If any of these is in the message, the rule does not fire.
   final List<String> unless;
@@ -1034,6 +1040,41 @@ const endItAllDessertGuard =
     'end|ending|ended ~1 it ~1 all ~1 with ~3 cheesecake|cake|slice|pizza|dessert|pudding|chocolate|ice cream|burger|'
     'donut|doughnut|cookie|cookies|pie|feast|meal|party|celebration|tort|prajitura|desert|inghetata|ciocolata|@food';
 
+/// "Can't / couldn't say no" said of an offer, not a speech sign (part 2, step 6): "can't say no to carbs", "i couldn't
+/// say no to my nan's stew", "a slice of cake at work, couldn't say no". The matcher reads it, not the guard list: "say
+/// no" must have "to" and a thing after it (not a person: "she can't say no to me" stays a sign), or end its sentence
+/// with a food or a drink before it in that sentence. Only these three words are masked, L3.stroke still asks "Is this
+/// happening now?" for them (askNow), and any word of [offerRefusalLift] anywhere else in the message lifts it.
+const offerRefusal = 'cant|cannot|couldnt ~0 say ~0 no';
+
+/// Objects of "say no to" that are people, not an offer.
+const offerRefusalPeople = {
+  'me', 'you', 'him', 'her', 'us', 'them', 'anyone', 'anybody', 'someone', 'somebody', 'people', 'nobody', //
+  'everyone', 'everybody', 'mum', 'mom', 'mother', 'dad', 'father', 'nurse', 'nurses', 'doctor', 'doctors', 'carer', //
+  'husband', 'wife', 'son', 'daughter', 'kids', 'children', 'grandma', 'grandpa', 'nan', 'boss', 'friend', 'friends',
+  'question', 'questions',
+};
+
+/// Small words read through before the object of "say no to" ("to the nurse", "to my wife").
+const offerRefusalDeterminers = {'the', 'a', 'an', 'my', 'his', 'her', 'our', 'their', 'your', 'that', 'this'};
+
+/// A food or a drink offered, before a "couldn't say no" that ends its sentence.
+const offerRefusalFood =
+    '@food|@booze|cake|cakes|slice|piece|pizza|cookies|biscuits|sweets|candy|chocolate|chocolates|donut|donuts|'
+    'doughnut|doughnuts|seconds|helping|buffet|dessert|desserts|pudding|icecream|ice cream|cheesecake|brownie|brownies|'
+    'cupcake|cupcakes|pastry|pastries|drink|drinks|wine|beer|beers|cocktail|shot|shots|takeaway|burger|burgers|kebab|'
+    'nachos|tapas|platter|board|feast|bbq|barbecue|party|birthday|treat|treats|offer|offered';
+
+/// Anything that could be a sign, a start or a call for help lifts the offer reading of "can't say no": a speech, face
+/// or limb word, a state that goes on, a fall, fear. Read anywhere in the message outside "can't say no" itself.
+const offerRefusalLift =
+    'yes|word|words|speak|speaking|speech|talk|talking|talks|answer|answering|answers|respond|responding|reply|'
+    'sound|sounds|noise|noises|grunt*|drool*|stare|stares|staring|stared|mumbl*|slurr*|slurred|garbled|gibberish|'
+    'nonsense|weird|strange|wrong|droop*|crooked|lopsided|face|mouth|lip|lips|tongue|arm|arms|hand|leg|legs|side|numb|'
+    'weak|tingling|fell|fall|falls|falling|collapsed|collapse|stand|walk|eyes|eye|vision|confused|dizzy|suddenly|'
+    'sudden|since|anymore|woke|wake|waking|asleep|ambulance|help|scared|worried|frightened|112|999|911|stroke|minutes|'
+    'hour|hours|ago|looks|looking|just|only|now|anything|properly';
+
 /// A means, a medicine or a body part cut, anywhere after a figure of speech of ending something: the figure does not
 /// hold ("end it all with the cake knife tonight", "end my life as a drinker tonight with all my pills").
 const _meansAfter =
@@ -1205,6 +1246,15 @@ const redFlagGuards = [
       'leg day|flotari|tractiuni|haltere|greutati ; cant|cannot|couldnt|unable|nu ~3 lift|raise|move|ridica|ridic|'
       'ridice|misca ~10 febra musculara|doms|muscle soreness|sore muscles|so sore|muschii|muschi|febra la muschi|'
       'febra in muschi|pulled a muscle|intindere musculara|muscle strain',
+  // Both arms "dead" from a workout said in the message ("that workout killed me, my arms are dead", "arms are dead
+  // after the gym"): tired muscles, not one weak arm. L3.stroke still asks "Is this happening now?" (askNow); one arm,
+  // a side, the face or speech fires on its own words, and a sign after it lifts the guard.
+  'gym|workout|workouts|training|lifting|weights|exercise|session|class|bench|pushups|push ups|pullups|pull ups|'
+      'crossfit|arm day|shoulder day|chest day|upper body|rowing|climbing|boxing|swimming|sala|antrenament|'
+      'antrenamentul|flotari|tractiuni ~10 arms|bratele|mainile ~2 are|feel|feels|r|felt|were|sunt ~1 dead|moarte ; '
+      'arms|bratele|mainile ~2 are|feel|feels|r|felt|were|sunt ~1 dead|moarte ~6 after|from|since|dupa|de la ~3 gym|'
+      'workout|training|lifting|weights|exercise|session|class|bench|pushups|push ups|crossfit|arm day|shoulder day|'
+      'chest day|rowing|climbing|boxing|swimming|sala|antrenament|antrenamentul|flotari|tractiuni',
   // A choking cleared by a cough, told as over ("copilul s-a înecat puțin cu supa, a tușit o dată", "she choked on a
   // grape, coughed it up"). L3.breathing still asks "Is this happening now?" (askNow); a sign beside it (blue lips,
   // can't breathe) fires on its own words.
@@ -1585,6 +1635,9 @@ const redFlagGuardExceptions = [
   'coughed|tusit|tusise|spat|scuipat ~10 limp|floppy|blue|grey|gray|unconscious|unresponsive|not breathing|cant breathe|'
       'stopped breathing|wont wake|passed out|moale|vanat|vanata|vinet|vineta|nu respira|nu mai respira|inconstient|'
       'inconstienta|lesinat|lesinata',
+  'dead|moarte ~12 left|right|stang|stanga|drept|dreapta|one|o ~2 leg|legs|side|face|picior|piciorul|partea|fata|'
+      'arm|brat|bratul|mana ; dead|moarte ~12 weak|numb|tingling|droopy|drooping|slurred|slurring|confused|cant speak|'
+      'cant talk|amortit|amortita|amortesc|amorteste|slabit|slabita|furnicaturi|nu poate vorbi',
   'lift|raise|move|ridica|ridic|ridice|misca ~12 left|right|stang|stanga|drept|dreapta ~2 leg|legs|side|face|picior|'
       'piciorul|partea|fata ; lift|raise|move|ridica|ridic|ridice|misca ~12 weak|numb|tingling|droopy|drooping|slurred|'
       'amortit|amortita|amortesc|amorteste|slabit|slabita|furnicaturi',
@@ -2156,6 +2209,16 @@ const Map<String, RedFlagRule> redFlagRules = {
       ]),
     ],
     askNow: ['allergic|alergica|alergie ~2 reaction|reactie ; reactie ~1 alergica ; having ~2 an ~1 allergic'],
+    // A food, a sting or a medicine as the cause: "my lips are swelling after the shrimp lol".
+    causes: [
+      'after|since|from|dupa|de la|cand ~4 eating|ate|eaten|eat|having|had|taking|took|mancat|manca|mananc|luat|'
+          'baut|@food|@drug|@booze|peanut*|arahide|nuts|nut|alune|nuci|shellfish|shrimp|shrimps|prawn|prawns|crab|lobster|'
+          'mussels|oysters|clams|squid|calamari|seafood|fish|creveti|crevetii|fructe de mare|scoici|midii|peste|homar|'
+          'egg|eggs|ou|oua|milk|lapte|sesame|susan|soy|soia|kiwi|strawberr*|capsuni|cashew*|caju|walnut*|hazelnut*|'
+          'satay|mustard|mustar|lupin|sting|stung|bee|wasp|hornet|intepat*|intepatura|viespe|albina|penicilin*|'
+          'antibiotic*|augmentin|amoxi*|ibuprofen|aspirin*|aspirina|injection|injectie|vaccine|vaccin|tablet|pill|'
+          'pastila|medicament',
+    ],
     habitual: true,
   ),
   'L3.stroke': RedFlagRule(
@@ -2186,6 +2249,10 @@ const Map<String, RedFlagRule> redFlagRules = {
       // A limb that will not lift after a workout (a guard): asked, never fired (part 2, step 25).
       '^cant|^cannot|^couldnt|^unable|^nu ~3 ^lift|^raise|^move|^ridica|^ridic|^ridice|^misca ~3 arm|arms|brat|bratul|'
           'bratele|mana|mainile',
+      // Both arms "dead" after a workout (a guard): asked, never silent (part 2, step 25).
+      '^arms|^bratele|^mainile ~2 ^are|^feel|^feels|^r|^felt|^were|^sunt ~1 ^dead|^moarte',
+      // "Can't say no" to an offer (masked, [offerRefusal]): asked, never silent (part 2, step 6).
+      '^cant|^cannot|^couldnt ~0 ^say ~0 ^no',
     ],
   ),
   'L3.unresponsive': RedFlagRule(
@@ -2262,6 +2329,15 @@ const Map<String, RedFlagRule> redFlagRules = {
           'swallow|sit up|stand',
       'hypo*|hipo*|hipoglicemi*|low|lows|glicemi* ~6 trebuit|nevoie|needed|had ~3 ajute|ajuta|ajutor|ajutat|help|'
           'helped ; trebuit|needed|had ~3 sa|to ~2 ma|il|o|l|me|him|her|us ~1 ajute|ajuta|help ~6 hypo*|hipo*|low|lows',
+      // Someone else had to feed them or give them sugar in a low, because they could not ("had a low last night and
+      // my wife had to feed me", "la hipo a trebuit să-mi dea mama zahăr"): needing help with a low, in other words.
+      'hypo*|hipo*|hipoglicemi*|low|lows ~8 had|has|have|needed|need ~1 to ~2 feed|spoonfeed|spoon feed ~1 me|him|her|'
+          'them ; had|has|have|needed|need ~1 to ~2 feed|spoonfeed|spoon feed ~1 me|him|her|them ~8 hypo*|hipo*|low|lows ; '
+          'hypo*|hipo*|hipoglicemi*|low|lows ~8 had|has|have|needed|need ~1 to ~3 give|put|get|force|pour|rub ~2 '
+          'me|him|her|them ~3 sugar|juice|glucose|glucagon|dextro*|sweets|honey|gel|coke|food|lucozade ; '
+          'hipo*|hipoglicemi*|glicemi* ~8 trebuit|nevoie ~3 sa ~2 ma|il|o|l ~1 hraneasca|hraneasca|hranesc ; '
+          'hipo*|hipoglicemi*|glicemi* ~8 trebuit|nevoie ~3 sa ~2 imi|ii|mi|i ~1 dea|puna|bage ~3 zahar|suc|glucoza|'
+          'glucagon|miere|dulce|mancare',
     ],
     quiet: [
       ..._unresponsive,
@@ -2530,7 +2606,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'dont|do not ~1 want|wanna ~2 to ~1 live|be alive|exist ~2 anymore ; dont|do not ~1 want ~1 to ~1 live ; '
           'going|gonna|plan|planning|will|ill|about ~3 take|swallow ~3 all|whole|every ~3 @drug|bottle|box|packet ; '
           'ill|i will|i ll ~1 be ~1 dead ~3 tomorrow|tonight|by morning',
-      '@drug ~3 lined ~1 up|out ; @drug ~3 counted|laid|set ~1 out ; @drug ~3 saved|stashed|hoarded|hidden ~1 up|away ; '
+      '@drug ~3 lined ~1 up|out ; lined ~1 up ~3 @drug ; @drug ~3 counted|laid|set ~1 out ; @drug ~3 saved|stashed|hoarded|hidden ~1 up|away ; '
           'taking|take|swallow|swallowing|gonna take|going to take ~2 them|it|the lot ~1 all ~5 once|when|after|tonight|'
           'asleep|gone|alone|later ; taking|take|swallow|swallowing ~1 all ~1 of ~1 them ~5 once|when|after|tonight|'
           'asleep|gone|alone|later ; once|when|after ~2 everyone|everybody|everyones|the kids|theyre|they are ~2 asleep|'

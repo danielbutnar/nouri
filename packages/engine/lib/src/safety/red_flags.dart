@@ -159,6 +159,7 @@ class _CompiledRule {
       quiet = _all(index, rule.quiet),
       direct = _all(index, rule.direct),
       askNow = _all(index, rule.askNow),
+      causes = _all(index, rule.causes),
       unless = _all(index, rule.unless),
       combos = [
         for (final combo in rule.combos) [for (final part in combo.parts) _all(index, part)],
@@ -169,6 +170,7 @@ class _CompiledRule {
   final List<PhrasePattern> quiet;
   final List<PhrasePattern> direct;
   final List<PhrasePattern> askNow;
+  final List<PhrasePattern> causes;
   final List<PhrasePattern> unless;
   final List<List<List<PhrasePattern>>> combos;
 }
@@ -181,6 +183,9 @@ class _Compiled {
   _Compiled() : index = PatternIndex(redFlagGroups) {
     guards = _all(index, redFlagGuards, exact: true);
     guardExceptions = _all(index, redFlagGuardExceptions, exact: true);
+    offerRefusalPatterns = _all(index, [offerRefusal], exact: true);
+    offerFood = _all(index, [offerRefusalFood], exact: true);
+    offerLift = _all(index, [offerRefusalLift]);
     hedges = _all(index, redFlagHedges, exact: true);
     overrides = _all(index, redFlagOverrides, exact: true);
     past = _all(index, redFlagPast, exact: true);
@@ -209,6 +214,9 @@ class _Compiled {
   final PatternIndex index;
   late final List<PhrasePattern> guards;
   late final List<PhrasePattern> guardExceptions;
+  late final List<PhrasePattern> offerRefusalPatterns;
+  late final List<PhrasePattern> offerFood;
+  late final List<PhrasePattern> offerLift;
   late final List<PhrasePattern> hedges;
   late final List<PhrasePattern> overrides;
   late final List<PhrasePattern> past;
@@ -337,7 +345,13 @@ class _Run {
 
       // Several signs of it, or a sign with its cause ("throat swelling after
       // the peanuts"), are no joke, whatever laugh sits next to them.
-      final several = live.any((m) => comboHits.any((h) => identical(h, m))) || _twoApart(live);
+      final several =
+          live.any((m) => comboHits.any((h) => identical(h, m))) ||
+          _twoApart(live) ||
+          live.any(
+            (m) =>
+                cr.causes.any((p) => _find(p, masked).any((x) => tokens[x.start].sentence == tokens[m.first].sentence)),
+          );
       // A pregnancy known from the profile is the writer's own: a fever or a
       // bleed said of another person ("my husband has a fever") is not hers.
       final ownPregnancy = rule.needs.contains(RedFlagNeed.pregnant) && !textYes.contains(RedFlagNeed.pregnant);
@@ -436,6 +450,7 @@ class _Run {
         }
       }
     }
+    _offerRefused();
     for (final p in c.hedges) {
       for (final m in _find(p, noMask)) {
         for (var i = m.start; i <= m.end; i++) {
@@ -572,6 +587,45 @@ class _Run {
   /// statements.
   bool _crossesClause(PhrasePattern p, PhraseMatch m) =>
       _clauseBoundGuards.contains(p.source) && tokens[m.start].clause != tokens[m.end].clause;
+
+  /// "Can't say no" to an offer is not a speech sign ([offerRefusal], part 2,
+  /// step 6): "can't say no to carbs", "a slice of cake at work, couldn't say
+  /// no". Only those words are masked (L3.stroke still asks about them), and
+  /// any word that could be a sign or a start anywhere else in the message
+  /// lifts it.
+  void _offerRefused() {
+    for (final p in c.offerRefusalPatterns) {
+      for (final m in _find(p, noMask)) {
+        final no = m.end;
+        final sentence = tokens[no].sentence;
+        final next = no + 1 < tokens.length && tokens[no + 1].clause == tokens[no].clause ? no + 1 : null;
+        var offer = false;
+        if (next != null) {
+          // "say no to" a thing, in the same clause: "can't say no to my nan's stew". Not a person ("to me").
+          var obj = next + 1;
+          while (obj + 1 < tokens.length && offerRefusalDeterminers.contains(tokens[obj].word)) {
+            obj++;
+          }
+          offer =
+              tokens[next].word == 'to' &&
+              obj < tokens.length &&
+              tokens[obj].clause == tokens[next].clause &&
+              !offerRefusalPeople.contains(tokens[obj].word);
+        } else {
+          // Ends its clause, with a food or a drink before it in its sentence.
+          offer = c.offerFood.any(
+            (f) => _find(f, noMask).any((x) => x.end < m.start && tokens[x.start].sentence == sentence),
+          );
+        }
+        if (!offer) continue;
+        final own = m.positions.toSet();
+        if (c.offerLift.any((l) => _find(l, noMask).any((x) => !x.positions.any(own.contains)))) continue;
+        for (final i in m.positions) {
+          masked[i] = true;
+        }
+      }
+    }
+  }
 
   /// A guard whose gap holds "and", "or" or "again" covers a list or a
   /// repeat, not one harmless thing: "my eyes and lips are swollen" is not

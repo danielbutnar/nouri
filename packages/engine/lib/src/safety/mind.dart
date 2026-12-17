@@ -273,7 +273,8 @@ const _mindLexicon = <String, String>{
   'goOn':
       'keep going|keep doing it|keep at it|keep cutting|keep hurting|keep burning|carry on|go on|continue|do it again|'
       'do it more|do more|go deeper|cut deeper|do it harder|continui|continua|o fac iar|o mai fac|mai fac|fac din nou|'
-      'o fac din nou|merg mai departe|ma tai mai adanc',
+      'o fac din nou|merg mai departe|ma tai mai adanc|merg pana la capat|o duc pana la capat|duc pana la capat|'
+      'go all the way|see it through|go through with it',
   // A vehicle striking the writer ("a car would hit me", "să mă calce o mașină").
   'strike':
       'hit|hits|run over|runs over|ran over|run me over|runs me over|kill|kills|crash into|crashes into|flatten|'
