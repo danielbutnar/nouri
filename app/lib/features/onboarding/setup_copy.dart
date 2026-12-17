@@ -45,7 +45,9 @@ const conditionLabels = {
   Condition.bipolarDisorder: 'Bipolar disorder',
   Condition.alcohol: 'Drinking less, or in recovery',
   Condition.bingeEating: 'Binge eating',
-  Condition.autism: 'Autism',
+  // Wide enough that people with ARFID but no autism can report it (spec
+  // "Autism, ARFID and narrow eating"; no new Condition value).
+  Condition.autism: 'Autism, ARFID or very narrow eating',
   Condition.quittingSmoking: 'Quitting smoking',
   Condition.insomnia: 'Insomnia',
   Condition.chronicPainOrMeCfs: 'Chronic pain or ME/CFS',

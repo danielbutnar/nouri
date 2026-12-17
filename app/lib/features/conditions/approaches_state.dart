@@ -109,6 +109,15 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
     ),
   );
 
+  /// "Low energy today" (chronic pain or ME/CFS) starts the low-period
+  /// state from today, with the same 7 + 7 day rule (spec "Chronic pain or
+  /// ME/CFS", `pacing.low-energy-day`; design choice, grade C). Only the
+  /// person starts it; nothing infers it.
+  void markLowPeriod(Condition condition) => _update(
+    condition,
+    (c) => c.copyWith(answers: c.answers.copyWith(lowPeriodSince: _today, lowPeriodConfirmedOn: null)),
+  );
+
   void _update(Condition condition, ApproachChoice Function(ApproachChoice) change) {
     final choice = state.choices[condition];
     if (choice == null) return;
@@ -119,8 +128,10 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
 /// What the person's active approaches add up to today, for this build.
 /// The gates come first: this only ever adds protection (0003 part 7).
 ///
-/// Consumed today by [numbersShownProvider] and [reminderOfferCapProvider]
-/// (profile_state.dart) and by the "How Nouri adapts to you" screen. The
+/// Consumed today by [numbersShownProvider], [reminderOfferCapProvider]
+/// and [reminderExtraQuietProvider] (profile_state.dart: the sleep window
+/// reaches reminders only as plain time windows) and by the "How Nouri
+/// adapts to you" screen. The
 /// rest (planning, reminder style, feedback, reward, lapse, tone, body
 /// signals, food range, model tags) waits for the screens that use it.
 final adaptationProvider = Provider<Adaptation>(
@@ -238,7 +249,11 @@ ChangeStatus changeStatus(
   Map<String, SafetySettles> settled = const {},
 }) {
   final effect = change.effectFor(choice.answers);
-  if (eatingDisorderGate && effect.foodRange.triggerFoodDistance) return ChangeStatus.edGate;
+  // Trigger-food distance and food widening both go under the gate (0003
+  // part 4; spec "New dimension values" D10).
+  if (eatingDisorderGate && (effect.foodRange.triggerFoodDistance || effect.foodRange.widening)) {
+    return ChangeStatus.edGate;
+  }
   switch (settled[change.id]) {
     case SafetySettles.keptOn:
       return ChangeStatus.safetyOn;

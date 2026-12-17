@@ -180,7 +180,92 @@ abstract final class ConditionsCopy {
     AlcoholGoal.drinkLess: (en: 'Drink less', ro: 'Mai puțin'),
     AlcoholGoal.notAtAll: (en: 'Not at all', ro: 'Deloc'),
   };
+
+  // Wave 2 (docs/phases/phase-6b-conditions-design.md, slice D). The
+  // Romanian below is a draft no native speaker has reviewed
+  // ([wave2CopyRomanianReviewed]).
+
+  // Anxiety (README §3.3, C): two short answers each.
+  static const numbersFeel = {
+    NumbersFeel.helpInControl: (en: 'Help me', ro: 'Mă ajută'),
+    NumbersFeel.makeWorried: (en: 'Worry me more', ro: 'Mă îngrijorează'),
+  };
+  static const possibleCausesWhen = {
+    PossibleCausesWhen.straightAway: (en: 'Straight away', ro: 'Imediat'),
+    PossibleCausesWhen.whenIAsk: (en: 'When I ask', ro: 'Când întreb'),
+  };
+
+  /// A content line under the anxiety approach, never in a notification
+  /// (spec "Anxiety"; wave2-evidence.md [Q22], grade A).
+  static const anxietyTherapy = (
+    en: 'Talking therapy (CBT) helps health anxiety; your GP can refer you.',
+    ro: 'Terapia prin discuții (CBT) ajută în anxietatea legată de sănătate; medicul de familie te poate trimite.',
+  );
+
+  // Autism, ARFID or narrow eating (README §3.7, C). Safe foods are picked
+  // from the food list, never typed: ids only (store the least).
+  static const sensoryAvoid = {
+    SensoryAvoid.textures: (en: 'Textures', ro: 'Texturi'),
+    SensoryAvoid.strongSmells: (en: 'Strong smells', ro: 'Mirosuri puternice'),
+    SensoryAvoid.mixedFoods: (en: 'Mixed foods', ro: 'Mâncăruri amestecate'),
+    SensoryAvoid.foodsTouching: (en: 'Foods touching', ro: 'Alimente care se ating'),
+  };
+  static const searchSafeFoods = (en: 'Search the food list', ro: 'Caută în lista de alimente');
+  static const noSafeFoods = (en: 'None picked yet.', ro: 'Niciunul ales încă.');
+  static Words removeFood(String en, String ro) => (en: 'Remove $en', ro: 'Scoate $ro');
+  static const safeFoodsFull = (
+    en: 'That is as many as Nouri keeps. Remove one to add another.',
+    ro: 'Atâtea păstrează Nouri. Scoate unul ca să adaugi altul.',
+  );
+  static const noFoodFound = (en: 'No food with that name.', ro: 'Niciun aliment cu acest nume.');
+
+  // Insomnia: two times, both or neither (spec "Insomnia").
+  static const goToSleep = (en: 'Go to sleep', ro: 'Adormi');
+  static const wakeUp = (en: 'Wake up', ro: 'Te trezești');
+  static const setSleepTimes = (en: 'Set the times', ro: 'Setează orele');
+  static const clearTimes = (en: 'Clear both', ro: 'Șterge-le pe amândouă');
+
+  // Chronic pain or ME/CFS (pain-fatigue.md; spec "Chronic pain or ME/CFS").
+  static const painOrFatigue = {
+    PainOrFatigue.chronicPain: (en: 'Chronic pain', ro: 'Durere cronică'),
+    PainOrFatigue.meCfs: (en: 'ME/CFS', ro: 'ME/CFS'),
+    PainOrFatigue.both: (en: 'Both', ro: 'Amândouă'),
+  };
+  static const ownLevelHint = (en: 'In your own words (optional)', ro: 'În cuvintele tale (opțional)');
+  static const setWithClinician = (
+    en: 'Set with your clinician or physiotherapist?',
+    ro: 'Stabilit cu medicul sau kinetoterapeutul tău?',
+  );
+
+  /// The person's own level, under the approach; only the person changes it
+  /// ([P1] 1.11.2, 1.11.13; 0003 part 7).
+  static Words ownLevel(String words) => (en: 'Your activity level: $words', ro: 'Nivelul tău de activitate: $words');
+  static const setByClinician = (en: 'Set by your clinician', ro: 'Stabilit de medicul tău');
+
+  /// "Low energy today" for chronic pain or ME/CFS: the low-period state
+  /// with its own words. No prompt ever suggests going back to an earlier
+  /// activity level ([P1] 1.11.15–16; design choice, grade C).
+  static const lowEnergyToday = (en: 'Low energy today', ro: 'Energie puțină azi');
+  static const lowEnergyWhy = (
+    en: 'Mark it and Nouri asks less of you for now.',
+    ro: 'Marchează și Nouri îți cere mai puțin deocamdată.',
+  );
+  static const mark = (en: 'Mark', ro: 'Marchează');
+  static const lowEnergyOn = (
+    en: 'Low energy today is on. Nouri asks less of you until you say you feel steadier.',
+    ro: '„Energie puțină azi” e pornit. Nouri îți cere mai puțin până spui că te simți mai bine.',
+  );
+  static const lowEnergyStill = (en: 'Still low on energy?', ro: 'Încă ai puțină energie?');
+  static const feelingSteadier = (en: 'Feeling steadier', ro: 'Mă simt mai bine');
+  static const lowEnergyEnded = (
+    en: 'Low energy today ended, as you did not answer for a week. Mark it again any time here.',
+    ro: '„Energie puțină azi” s-a încheiat, pentru că nu ai răspuns o săptămână. Îl poți marca oricând aici.',
+  );
 }
+
+/// The wave-2 Romanian copy on these screens is a draft that no native
+/// speaker has reviewed yet (as the engine's wave2RomanianReviewed).
+const wave2CopyRomanianReviewed = false;
 
 String _join(List<String> items, String and) =>
     items.length < 2 ? items.join() : '${items.sublist(0, items.length - 1).join(', ')} $and ${items.last}';

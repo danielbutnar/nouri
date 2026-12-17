@@ -20,8 +20,20 @@ import 'package:nouri/features/onboarding/profile_state.dart';
 import '../../support/pump.dart';
 import '../../support/seed.dart';
 
-/// Every wave-1 approach switched on, as the flag-on test build does.
+/// Every wave-1 approach switched on, as the wave-1 flag-on test build did.
 final allWave1 = {for (final a in wave1Approaches) a.condition};
+
+/// Every wave-2 approach (phase 6b).
+final allWave2 = {for (final a in wave2Approaches) a.condition};
+
+/// All 11 approaches switched on, as the flag-on test build does.
+final allEleven = {for (final a in allApproaches) a.condition};
+
+/// The test build's flag, exactly as docs/phases/phase-6b-conditions-design.md
+/// "App" gives it.
+const testBuildFlag =
+    'adhd,depression,alcohol,bingeEating,quittingSmoking,anxiety,bipolarDisorder,autism,insomnia,memoryProblems,'
+    'chronicPainOrMeCfs';
 
 final today = calendarDate(demoNow);
 

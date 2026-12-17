@@ -34,8 +34,11 @@ void main() {
       expect(parseConditionsFlag(' quittingSmoking ,, adhd ').toList(), [Condition.adhd, Condition.quittingSmoking]);
     });
 
-    test('unknown names and conditions without a wave-1 approach are ignored', () {
-      expect(parseConditionsFlag('diabetes,anxiety,autism,ADHD,nonsense'), isEmpty);
+    test('unknown names and conditions without an approach are ignored', () {
+      // Wave 2 names are approaches now (phase 6b); the medical conditions
+      // and wrong spellings are not.
+      expect(parseConditionsFlag('diabetes,kidneyDisease,ADHD,Anxiety,nonsense'), isEmpty);
+      expect(parseConditionsFlag('diabetes,anxiety,autism,ADHD,nonsense'), {Condition.anxiety, Condition.autism});
       expect(parseConditionsFlag(''), isEmpty);
     });
 

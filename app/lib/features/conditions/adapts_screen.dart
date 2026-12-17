@@ -15,6 +15,15 @@
 //   study).
 // - "Still useful?" every 3 months and the low period's "still?" after 7
 //   days, ending after 7 more: README §7.5, design choices, grade C.
+// - Wave 2 (docs/phases/phase-6b-conditions-design.md, "App"): chronic
+//   pain or ME/CFS calls the low period "Low energy today", marked only by
+//   the person, with "Still low on energy?" and "Feeling steadier"; no
+//   prompt ever suggests going back to an earlier activity level
+//   (pain-fatigue.md [P1] 1.11.15–16, a guideline, C beneath; the state's
+//   length is a design choice, grade C). The person's own activity level
+//   shows in their words, "set by your clinician" when they said so ([P1]
+//   1.11.2, 1.11.13; 0003 part 7). The anxiety card names talking therapy
+//   (wave2-evidence.md [Q22], grade A), never in a notification.
 // - Safety keys on symptoms, answers, medicines and age, never on an
 //   approach (0003 part 2.3), so this screen changes no safety rule; the
 //   only number shown is 112 (0003 part 2.2).
@@ -115,6 +124,8 @@ class _ApproachCard extends ConsumerWidget {
     final heading = headingName(name.of(language));
     final because = ConditionsCopy.because(name.en, name.ro).of(language);
     final answers = choice.answers;
+    // Chronic pain or ME/CFS calls the low-period state "Low energy today".
+    final lowEnergy = condition == Condition.chronicPainOrMeCfs;
     final rows = <Widget>[
       // The whole approach off, in one tap (README §7.5).
       SettingsTapRow(
@@ -138,16 +149,53 @@ class _ApproachCard extends ConsumerWidget {
         ),
       if (answers.lowPeriodStillDue(today))
         _Prompt(
-          text: ConditionsCopy.lowPeriodStill.of(language),
+          text: (lowEnergy ? ConditionsCopy.lowEnergyStill : ConditionsCopy.lowPeriodStill).of(language),
           actions: [
             (ConditionsCopy.yesStill.of(language), true, () => controller.answerLowPeriod(condition, still: true)),
-            (ConditionsCopy.hasPassed.of(language), false, () => controller.answerLowPeriod(condition, still: false)),
+            (
+              (lowEnergy ? ConditionsCopy.feelingSteadier : ConditionsCopy.hasPassed).of(language),
+              false,
+              () => controller.answerLowPeriod(condition, still: false),
+            ),
           ],
         )
       else if (answers.lowPeriodSince != null && answers.lowPeriodLapsed(today))
         _Prompt(
-          text: ConditionsCopy.lowPeriodEnded.of(language),
+          text: (lowEnergy ? ConditionsCopy.lowEnergyEnded : ConditionsCopy.lowPeriodEnded).of(language),
           actions: [(ConditionsCopy.ok.of(language), true, () => controller.answerLowPeriod(condition, still: false))],
+        )
+      else if (lowEnergy && answers.lowPeriodActive(today))
+        _Prompt(
+          text: ConditionsCopy.lowEnergyOn.of(language),
+          actions: [
+            (
+              ConditionsCopy.feelingSteadier.of(language),
+              false,
+              () => controller.answerLowPeriod(condition, still: false),
+            ),
+          ],
+        )
+      else if (lowEnergy)
+        // Only the person marks it; nothing infers it (0003 part 2.3).
+        SettingsTapRow(
+          title: ConditionsCopy.lowEnergyToday.of(language),
+          subtitle: ConditionsCopy.lowEnergyWhy.of(language),
+          trailing: Text(
+            ConditionsCopy.mark.of(language),
+            style: NouriText.label.inButton.copyWith(color: NouriColors.paprika),
+          ),
+          onTap: () => controller.markLowPeriod(condition),
+        ),
+      // A content line, never in a notification ([Q22], grade A).
+      if (condition == Condition.anxiety) _Line(ConditionsCopy.anxietyTherapy.of(language)),
+      if (condition == Condition.chronicPainOrMeCfs &&
+          answers.ownActivityLevel != null &&
+          !choice.offChanges.contains('pacing.own-level'))
+        _Line(
+          [
+            ConditionsCopy.ownLevel(answers.ownActivityLevel!).of(language),
+            if (answers.activityLevelByClinician == true) ConditionsCopy.setByClinician.of(language),
+          ].join(' · '),
         ),
       for (final change in approach.changes)
         _ChangeRow(
@@ -270,6 +318,19 @@ class _AvailableCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A plain line of content inside a card.
+class _Line extends StatelessWidget {
+  const _Line(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+    child: Text(text, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+  );
 }
 
 /// A question Nouri asks inside a card, with its answers.

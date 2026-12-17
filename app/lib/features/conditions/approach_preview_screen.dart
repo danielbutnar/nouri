@@ -17,6 +17,12 @@
 // - Every answer can stay unanswered. An unanswered "up to 3 reminders"
 //   keeps the 0012 offer of 1 (engine approaches.dart; behaviour/05 S8,
 //   design choice, grade C).
+// - Wave 2 (docs/phases/phase-6b-conditions-design.md, "App"): every new
+//   answer may stay empty too. Safe foods are picked from the food list,
+//   at most 40, ids only; the sleep window is both times or neither; the
+//   own activity level is the person's words, never parsed or sent
+//   anywhere (README §3.7 and §8 "store the least"; other-and-model A1,
+//   A3; pain-fatigue.md [P1] 1.11.2; design choices, grade C).
 // - Nothing starts until the person presses Start (0015 decision 2).
 //   Safety keys on symptoms, never on an approach (0003 part 2.3): the
 //   eating-disorder gate takes trigger-food distance away whatever the
@@ -32,6 +38,8 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/settings_rows.dart';
+import '../food_prefs/food_prefs_state.dart';
+import '../food_prefs/widgets/food_picker.dart' show FoodSearchField;
 import 'adapts_entry.dart';
 import 'adapts_screen.dart' show ruledBySafety, statusWords;
 import 'approaches_state.dart';
@@ -335,6 +343,130 @@ class _QuestionRow extends StatelessWidget {
           onChanged: (d) => onChanged(answers.copyWith(quitDate: d)),
         ),
       ],
+      // Wave 2 (docs/phases/phase-6b-conditions-design.md, "App").
+      'anxiety.numbers' => [
+        NouriSegmented<NumbersFeel?>(
+          segments: [for (final f in NumbersFeel.values) (f, _w(ConditionsCopy.numbersFeel[f]!))],
+          selected: answers.numbersFeel,
+          onChanged: (v) => onChanged(answers.copyWith(numbersFeel: v)),
+        ),
+      ],
+      'anxiety.possible-causes' => [
+        // Unanswered is "straight away" (0003 part 1 default).
+        NouriSegmented<PossibleCausesWhen?>(
+          segments: [for (final w in PossibleCausesWhen.values) (w, _w(ConditionsCopy.possibleCausesWhen[w]!))],
+          selected: answers.possibleCausesWhen,
+          onChanged: (v) => onChanged(answers.copyWith(possibleCausesWhen: v)),
+        ),
+      ],
+      'bipolar.meal-times' => [
+        NouriSegmented<bool?>(
+          segments: _yesNo,
+          selected: answers.wantsFixedMealTimes,
+          onChanged: (v) => onChanged(answers.copyWith(wantsFixedMealTimes: v)),
+        ),
+      ],
+      'autism.safe-foods' => [
+        _SafeFoodsPicker(
+          foods: answers.safeFoods ?? const [],
+          language: language,
+          onChanged: (ids) => onChanged(answers.copyWith(safeFoods: ids)),
+        ),
+      ],
+      'autism.sensory' => [
+        Wrap(
+          spacing: NouriSpace.x8,
+          runSpacing: NouriSpace.x8,
+          children: [
+            for (final s in SensoryAvoid.values)
+              NouriCheckChip(
+                label: _w(ConditionsCopy.sensoryAvoid[s]!),
+                checked: answers.sensoryAvoid?.contains(s) ?? false,
+                onTap: () {
+                  final next = {...?answers.sensoryAvoid};
+                  if (!next.remove(s)) next.add(s);
+                  onChanged(answers.copyWith(sensoryAvoid: next));
+                },
+              ),
+          ],
+        ),
+      ],
+      'autism.widening' => [
+        // Unanswered reads as no (spec "Autism": default no).
+        NouriSegmented<bool?>(
+          segments: _yesNo,
+          selected: answers.wantsWidening,
+          onChanged: (v) => onChanged(answers.copyWith(wantsWidening: v)),
+        ),
+      ],
+      'insomnia.sleep-window' => [
+        // Both times or neither (spec "Insomnia"): the first tap sets both.
+        if (answers.sleepWindow == null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: NouriButton(
+              label: _w(ConditionsCopy.setSleepTimes),
+              size: NouriButtonSize.small,
+              variant: NouriButtonVariant.secondary,
+              onPressed: () => onChanged(answers.copyWith(sleepStartMinute: 23 * 60, sleepEndMinute: 7 * 60)),
+            ),
+          )
+        else ...[
+          _TimeRow(
+            label: _w(ConditionsCopy.goToSleep),
+            minute: answers.sleepStartMinute,
+            start: 23 * 60,
+            language: language,
+            onChanged: (m) => onChanged(answers.copyWith(sleepStartMinute: m)),
+          ),
+          _TimeRow(
+            label: _w(ConditionsCopy.wakeUp),
+            minute: answers.sleepEndMinute,
+            start: 7 * 60,
+            language: language,
+            onChanged: (m) => onChanged(answers.copyWith(sleepEndMinute: m)),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: NouriButton(
+              label: _w(ConditionsCopy.clearTimes),
+              size: NouriButtonSize.small,
+              variant: NouriButtonVariant.secondary,
+              onPressed: () => onChanged(answers.copyWith(sleepStartMinute: null, sleepEndMinute: null)),
+            ),
+          ),
+        ],
+      ],
+      'memory.reminders' => [
+        NouriSegmented<bool?>(
+          segments: _yesNo,
+          selected: answers.wantsUpToThree,
+          onChanged: (v) => onChanged(answers.copyWith(wantsUpToThree: v)),
+        ),
+      ],
+      'pacing.which' => [
+        // Unanswered applies the ME/CFS rules, the more protective set.
+        NouriSegmented<PainOrFatigue?>(
+          segments: [for (final p in PainOrFatigue.values) (p, _w(ConditionsCopy.painOrFatigue[p]!))],
+          selected: answers.painOrFatigue,
+          onChanged: (v) => onChanged(answers.copyWith(painOrFatigue: v)),
+        ),
+      ],
+      'pacing.own-level' => [
+        // The person's words only, never parsed, never sent anywhere
+        // (spec "Inside answers"; 0015 decision 7).
+        _OwnLevelField(
+          initial: answers.ownActivityLevel ?? '',
+          language: language,
+          onChanged: (text) => onChanged(answers.copyWith(ownActivityLevel: text)),
+        ),
+        Text(_w(ConditionsCopy.setWithClinician), style: NouriText.body),
+        NouriSegmented<bool?>(
+          segments: _yesNo,
+          selected: answers.activityLevelByClinician,
+          onChanged: (v) => onChanged(answers.copyWith(activityLevelByClinician: v)),
+        ),
+      ],
       _ => const <Widget>[],
     };
     return Padding(
@@ -440,6 +572,166 @@ class _DateRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Safe foods: picked from the bundled food list (single foods only), at
+/// most [maxSafeFoods], stored as ids in the person's order. No free text
+/// (spec "Inside answers": ids only, store the least).
+class _SafeFoodsPicker extends ConsumerStatefulWidget {
+  const _SafeFoodsPicker({required this.foods, required this.language, required this.onChanged});
+
+  final List<String> foods;
+  final Language language;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  ConsumerState<_SafeFoodsPicker> createState() => _SafeFoodsPickerState();
+}
+
+class _SafeFoodsPickerState extends ConsumerState<_SafeFoodsPicker> {
+  final _query = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  String _name(FoodNode node) => widget.language == Language.romanian ? node.nameRo : node.nameEn;
+
+  @override
+  Widget build(BuildContext context) {
+    final taxonomy = ref.watch(foodTaxonomyProvider);
+    final chosen = [for (final id in widget.foods) ?taxonomy.lookup(id)];
+    final full = widget.foods.length >= maxSafeFoods;
+    final query = _query.text.trim();
+    final hits = query.isEmpty || full
+        ? const <FoodNode>[]
+        : [
+            for (final node in taxonomy.search(query, limit: 40))
+              if (!node.isGroup && !widget.foods.contains(node.id)) node,
+          ].take(6).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x8,
+      children: [
+        if (chosen.isEmpty)
+          Text(
+            ConditionsCopy.noSafeFoods.of(widget.language),
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          )
+        else
+          Wrap(
+            spacing: NouriSpace.x8,
+            runSpacing: NouriSpace.x8,
+            children: [
+              for (final node in chosen)
+                Semantics(
+                  label: ConditionsCopy.removeFood(node.nameEn, node.nameRo).of(widget.language),
+                  button: true,
+                  excludeSemantics: true,
+                  child: NouriCheckChip(
+                    label: _name(node),
+                    checked: true,
+                    onTap: () => widget.onChanged([...widget.foods]..remove(node.id)),
+                  ),
+                ),
+            ],
+          ),
+        if (full)
+          Text(
+            ConditionsCopy.safeFoodsFull.of(widget.language),
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          )
+        else ...[
+          Semantics(
+            label: ConditionsCopy.searchSafeFoods.of(widget.language),
+            child: FoodSearchField(controller: _query),
+          ),
+          if (query.isNotEmpty && hits.isEmpty)
+            Text(
+              ConditionsCopy.noFoodFound.of(widget.language),
+              style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+            ),
+          if (hits.isNotEmpty)
+            Wrap(
+              spacing: NouriSpace.x8,
+              runSpacing: NouriSpace.x8,
+              children: [
+                for (final node in hits)
+                  NouriCheckChip(
+                    label: _name(node),
+                    checked: false,
+                    onTap: () {
+                      widget.onChanged([...widget.foods, node.id]);
+                      _query.clear();
+                    },
+                  ),
+              ],
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The person's own activity level, in their words, at most
+/// [maxOwnActivityLevelChars] characters. Optional; Nouri never reads
+/// meaning into it.
+class _OwnLevelField extends StatefulWidget {
+  const _OwnLevelField({required this.initial, required this.language, required this.onChanged});
+
+  final String initial;
+  final Language language;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_OwnLevelField> createState() => _OwnLevelFieldState();
+}
+
+class _OwnLevelFieldState extends State<_OwnLevelField> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(NouriRadius.small),
+      borderSide: const BorderSide(color: NouriColors.outline),
+    );
+    return TextField(
+      controller: _text,
+      style: NouriText.body,
+      cursorColor: NouriColors.ink,
+      maxLength: maxOwnActivityLevelChars,
+      minLines: 1,
+      maxLines: 3,
+      onChanged: widget.onChanged,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: NouriColors.paperRaised,
+        hintText: ConditionsCopy.ownLevelHint.of(widget.language),
+        hintStyle: NouriText.body.copyWith(color: NouriColors.textMuted),
+        contentPadding: const EdgeInsets.all(12),
+        // No character count: the only number these screens show is 112.
+        counterText: '',
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border.copyWith(borderSide: const BorderSide(color: NouriColors.ink)),
+      ),
     );
   }
 }

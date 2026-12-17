@@ -119,6 +119,16 @@ final reminderStepUpCapProvider = Provider<int?>((ref) {
   return adaptation.dimensions.reminderCount.lowPeriod ? adaptation.reminderOfferUpTo : null;
 });
 
+/// Extra quiet windows for reminders: the person's own sleep window, as
+/// plain (start, end) minutes (ReminderContext.extraQuiet; rule
+/// `sleep-window-quiet`, other-and-model A3, B6, grade C). Empty unless the
+/// build switches on an approach that sets one and the person answered it,
+/// so empty in the family build. The reminder code reads only these times,
+/// never a condition (0015 decision 7). It can only hold a reminder back.
+final reminderExtraQuietProvider = Provider<List<(int, int)>>(
+  (ref) => extraQuietFrom(ref.watch(adaptationProvider).dimensions.reminderStyle.quietWindows),
+);
+
 /// What Nouri calls the person: their name, or "You".
 final displayNameProvider = Provider<String>((ref) {
   final name = ref.watch(profileProvider.select((p) => p.name)).trim();
