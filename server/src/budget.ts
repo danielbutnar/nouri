@@ -13,6 +13,11 @@
 // hard stop on money; a leaked code can still use up the month over some
 // days, so a leaked code is rotated (README, "If a code leaks").
 //
+// It also slows down guessing of the family code: after AUTH_FREE_FAILS wrong
+// codes from one address, that address waits before it may try again, twice
+// as long after each further wrong code (up to AUTH_MAX_WAIT_MS). A right code
+// clears the count. Addresses are kept only while they have recent failures.
+//
 // Nothing about the messages is stored here: only sums and counts.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -21,6 +26,21 @@ export interface Reservation {
   /** Why it was refused: the month's cap, the device's daily calls, or too many devices today. */
   reason?: 'monthly_cap' | 'device_daily_cap' | 'daily_devices_cap';
   id?: number;
+}
+
+/** Wrong codes allowed from one address before it has to wait. */
+export const AUTH_FREE_FAILS = 5;
+/** The first wait; it doubles with each further wrong code. */
+export const AUTH_BASE_WAIT_MS = 60 * 1000;
+export const AUTH_MAX_WAIT_MS = 60 * 60 * 1000;
+/** Failures older than this are forgotten. */
+export const AUTH_FORGET_MS = 24 * 3600 * 1000;
+
+export interface AuthGate {
+  /** True while the address must wait. */
+  blocked: boolean;
+  /** Recent wrong codes from the address. */
+  failures: number;
 }
 
 export interface BudgetStatus {
@@ -43,6 +63,37 @@ export class Budget extends DurableObject<object> {
     this.sql.exec(
       `CREATE TABLE IF NOT EXISTS calls (day TEXT NOT NULL, device TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, device))`,
     );
+    this.sql.exec(
+      `CREATE TABLE IF NOT EXISTS auth_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, last INTEGER NOT NULL, until INTEGER NOT NULL)`,
+    );
+  }
+
+  /** Whether [ip] must wait before its code is checked, and how many recent wrong codes it sent. */
+  authGate(ip: string, now: number): AuthGate {
+    this.sql.exec(`DELETE FROM auth_fails WHERE last < ?`, now - AUTH_FORGET_MS);
+    const rows = this.sql.exec(`SELECT n, until FROM auth_fails WHERE ip = ?`, ip).toArray();
+    if (!rows.length) return { blocked: false, failures: 0 };
+    return { blocked: Number(rows[0].until) > now, failures: Number(rows[0].n) };
+  }
+
+  /** Records a wrong code from [ip]; from the AUTH_FREE_FAILS-th on, it must wait. */
+  authFailed(ip: string, now: number): void {
+    const rows = this.sql.exec(`SELECT n FROM auth_fails WHERE ip = ?`, ip).toArray();
+    const n = (rows.length ? Number(rows[0].n) : 0) + 1;
+    const over = n - AUTH_FREE_FAILS;
+    const wait = over < 0 ? 0 : Math.min(AUTH_BASE_WAIT_MS * 2 ** Math.min(over, 20), AUTH_MAX_WAIT_MS);
+    this.sql.exec(
+      `INSERT INTO auth_fails (ip, n, last, until) VALUES (?, ?, ?, ?) ON CONFLICT(ip) DO UPDATE SET n = excluded.n, last = excluded.last, until = excluded.until`,
+      ip,
+      n,
+      now,
+      now + wait,
+    );
+  }
+
+  /** A right code from [ip] clears its count. */
+  authOk(ip: string): void {
+    this.sql.exec(`DELETE FROM auth_fails WHERE ip = ?`, ip);
   }
 
   /**

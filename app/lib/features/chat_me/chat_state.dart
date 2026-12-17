@@ -24,8 +24,9 @@ import '../today_log/water_state.dart';
 ///
 /// Phase 4 (docs/safety/red-flags.md): typed words are now checked by fixed
 /// rules first. The box reaches the family only while [typedChatReleased]
-/// is on, which is set only once the 0005 release gate passes; the Pages
-/// deploy runs the gate again before every build.
+/// is on, which is set only under the release rule (a fresh blind set scored
+/// clean on first sight, attested in release.dart); once it is on, the Pages
+/// deploy runs the red-flag tests again before every build.
 final chatTypingProvider = Provider<bool>((ref) => ref.watch(demoContentProvider) || typedChatReleased);
 
 /// Answers to "bread with the soup?".
@@ -57,7 +58,6 @@ class ChatState {
     this.cookingFor,
     this.sentCoffee = false,
     this.sentWater = false,
-    this.typed = const [],
   });
 
   final DateTime date;
@@ -69,18 +69,12 @@ class ChatState {
   final bool sentCoffee;
   final bool sentWater;
 
-  /// Messages the person typed or dictated, in order. Nouri cannot read
-  /// them yet (no language model until 0005 picks one), so each gets the
-  /// same plain answer and nothing is logged from them.
-  final List<String> typed;
-
   ChatState copyWith({
     LunchAnswer? lunch,
     BreadAnswer? bread,
     CookingFor? cookingFor,
     bool? sentCoffee,
     bool? sentWater,
-    List<String>? typed,
   }) => ChatState(
     date: date,
     lunch: lunch ?? this.lunch,
@@ -88,7 +82,6 @@ class ChatState {
     cookingFor: cookingFor ?? this.cookingFor,
     sentCoffee: sentCoffee ?? this.sentCoffee,
     sentWater: sentWater ?? this.sentWater,
-    typed: typed ?? this.typed,
   );
 }
 
@@ -119,27 +112,21 @@ abstract final class ChatDemo {
   static const water = 'Two glasses of water';
   static const coffeeItem = LoggedItem(name: 'Cafea cu lapte', picture: 'lapte', time: '16:00');
   static const waterGlasses = 2;
-
-  /// Nouri's answer to a typed message while there is no language model.
-  /// Free text cannot be checked for red flags yet either (0003, 0005), so
-  /// it names 112.
-  static const typedReply =
-      "I can't read typed messages yet, so nothing was added. To log food, use Add on Today or tap a "
-      'suggestion below. If you feel unwell or unsafe, call 112.';
 }
 
-/// Today's chat, version 3: `{"date": "2026-12-16", "lunch": "yes"?,
+/// Today's chat, version 4: `{"date": "2026-12-16", "lunch": "yes"?,
 /// "bread": "oneSlice"?, "cookingFor": "everyone"?, "sentCoffee": false,
-/// "sentWater": false, "typed": ["..."]}`. Version 1 had no typed
-/// messages; versions 1 and 2 logged the lunch with the bread answer, so a
-/// bread answer there means the lunch was put on.
+/// "sentWater": false}`. Versions 1 and 2 logged the lunch with the bread
+/// answer, so a bread answer there means the lunch was put on. Versions 2
+/// and 3 kept the demo's typed messages ("typed"), which typed chat
+/// (typed_chat_state.dart) replaced; they are dropped.
 final chatRecord = RecordType<ChatState>(
   key: 'chat',
-  version: 3,
+  version: 4,
   migrate: (data, from) => {
-    ...data,
-    if (from < 2) 'typed': <Object?>[],
-    if (data['bread'] != null) 'lunch': LunchAnswer.yes.name,
+    for (final e in data.entries)
+      if (e.key != 'typed') e.key: e.value,
+    if (from < 3 && data['bread'] != null) 'lunch': LunchAnswer.yes.name,
   },
   encode: (chat) => {
     'date': isoDate(chat.date),
@@ -148,7 +135,6 @@ final chatRecord = RecordType<ChatState>(
     if (chat.cookingFor case final cookingFor?) 'cookingFor': cookingFor.name,
     'sentCoffee': chat.sentCoffee,
     'sentWater': chat.sentWater,
-    'typed': chat.typed,
   },
   decode: (data) => ChatState(
     date: parseIsoDate(data['date'] as String),
@@ -166,7 +152,6 @@ final chatRecord = RecordType<ChatState>(
     },
     sentCoffee: data['sentCoffee'] as bool,
     sentWater: data['sentWater'] as bool,
-    typed: [for (final text in data['typed'] as List<Object?>) text as String],
   ),
 );
 
@@ -219,13 +204,6 @@ class ChatController extends Notifier<ChatState> with PersistedNotifier<ChatStat
           bottom: ToastOffset.page,
         );
     state = state.copyWith(sentCoffee: true);
-  }
-
-  /// Sends words the person typed or dictated. Blank text sends nothing.
-  void sendTyped(String text) {
-    final message = text.trim();
-    if (message.isEmpty) return;
-    state = state.copyWith(typed: [...state.typed, message]);
   }
 
   void sendWater() {

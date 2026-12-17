@@ -26,17 +26,18 @@ export { Budget };
 
 export interface Env {
   ANTHROPIC_API_KEY: string;
-  /** Comma-separated family codes (a secret). Each phone sends one. */
+  /** Comma-separated family codes (a secret), each at least MIN_CODE_CHARS long. Each phone sends one. */
   FAMILY_CODES: string;
   /** Model family for parsing ("haiku", "sonnet" or "opus"); the newest model of it is used (models.ts). */
   MODEL_PARSE: string;
   /** Model family for replies. */
   MODEL_REPLY: string;
-  /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. */
+  /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. Missing or wrong: 500 cap_config. */
   MONTHLY_CAP_USD: string;
+  /** Calls one device id may make in a day (a positive whole number). */
   DEVICE_DAILY_CALLS: string;
   /** How many different device ids may call in one day (bounds a leaked code that rotates ids). */
-  DAILY_DEVICES?: string;
+  DAILY_DEVICES: string;
   /** Comma-separated origins allowed to call (exact, or "http://localhost" for any local port). */
   ALLOWED_ORIGINS: string;
   BUDGET: DurableObjectNamespace<Budget>;
@@ -70,17 +71,30 @@ export function makeHandler(
     if (origin && !cors) return reply(403, { error: 'origin' });
 
     const url = new URL(request.url);
-    if (!authorised(request, env.FAMILY_CODES)) return reply(401, { error: 'family_code' });
+    const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
+
+    // Repeated wrong codes from one address are slowed down (budget.ts). While
+    // an address is held back, even a right code from it waits.
+    const ip = (request.headers.get('CF-Connecting-IP') ?? 'unknown').slice(0, 64);
+    const now = clock();
+    const gate = await budget.authGate(ip, now);
+    if (gate.blocked) return reply(429, { error: 'auth_backoff' });
+    if (!authorised(request, env.FAMILY_CODES)) {
+      await budget.authFailed(ip, now);
+      return reply(401, { error: 'family_code' });
+    }
+    if (gate.failures > 0) await budget.authOk(ip);
     const device = (request.headers.get('X-Nouri-Device') ?? '').slice(0, 64);
     if (!/^[A-Za-z0-9-]{8,64}$/.test(device)) return reply(400, { error: 'device' });
 
-    const cap = Number(env.MONTHLY_CAP_USD);
-    const deviceCalls = limit(env.DEVICE_DAILY_CALLS, 80);
-    const dailyDevices = limit(env.DAILY_DEVICES, 6);
-    const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
+    // Every limit must be set and make sense; otherwise nothing is resolved,
+    // reserved or called (a missing cap must never mean no cap).
+    const limits = readLimits(env);
+    if (!limits) return reply(500, { error: 'cap_config' });
+    const { cap, deviceCalls, dailyDevices } = limits;
 
     if (request.method === 'GET' && url.pathname === '/v1/status') {
-      const s = await budget.status(cap, clock());
+      const s = await budget.status(cap, now);
       // The app only needs to know whether the helper can answer. Models are the configured families.
       const configured = isFamily(env.MODEL_PARSE) && isFamily(env.MODEL_REPLY);
       return reply(200, {
@@ -120,12 +134,13 @@ export function makeHandler(
     let maxOut: number;
     if (isParse) {
       const localTime = typeof body.localTime === 'string' ? body.localTime.slice(0, 40) : '';
-      req = parseRequest(modelId, text, localTime);
+      req = parseRequest(modelId, family, text, localTime);
       maxOut = PARSE_MAX_TOKENS;
     } else {
       const lang = body.lang === 'ro' ? 'ro' : 'en';
       const facts = Array.isArray(body.facts) ? (body.facts as unknown[]).filter(isFact).slice(0, 20) : [];
-      req = replyRequest(modelId, text, lang, body.hideNumbers === true, facts);
+      // body.hideNumbers is accepted from older apps but never forwarded (tasks.ts, replyRequest).
+      req = replyRequest(modelId, family, text, lang, facts);
       maxOut = REPLY_MAX_TOKENS;
     }
 
@@ -175,10 +190,25 @@ export function makeHandler(
   };
 }
 
-/** A setting that must be a positive number; [fallback] when it is missing or wrong. */
-function limit(value: string | undefined, fallback: number): number {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
+export interface Limits {
+  cap: number;
+  deviceCalls: number;
+  dailyDevices: number;
+}
+
+/**
+ * The spending limits, or null when any is missing or wrong: the monthly cap
+ * must be a positive dollar amount, the two counts positive whole numbers.
+ * There are no defaults here; wrangler.toml sets all three.
+ */
+export function readLimits(env: Pick<Env, 'MONTHLY_CAP_USD' | 'DEVICE_DAILY_CALLS' | 'DAILY_DEVICES'>): Limits | null {
+  const num = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  const cap = num(env.MONTHLY_CAP_USD);
+  const deviceCalls = num(env.DEVICE_DAILY_CALLS);
+  const dailyDevices = num(env.DAILY_DEVICES);
+  if (!Number.isFinite(cap) || cap <= 0) return null;
+  for (const n of [deviceCalls, dailyDevices]) if (!Number.isInteger(n) || n <= 0) return null;
+  return { cap, deviceCalls, dailyDevices };
 }
 
 /** An Anthropic 400 that says the account is out of credit or at its spend limit. */
@@ -191,14 +221,17 @@ function isFact(f: unknown): f is Fact {
   return !!x && typeof x.code === 'string' && typeof x.text === 'string' && x.code.length < 60 && x.text.length < 400;
 }
 
+/** Shortest family code accepted (openssl rand -hex 16 gives 32 characters). A shorter configured code never matches. */
+export const MIN_CODE_CHARS = 32;
+
 function authorised(request: Request, codes: string): boolean {
   const header = request.headers.get('Authorization') ?? '';
   const given = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (given.length < 12) return false;
-  return codes
+  if (given.length < MIN_CODE_CHARS) return false;
+  return (codes ?? '')
     .split(',')
     .map((c) => c.trim())
-    .filter((c) => c.length >= 12)
+    .filter((c) => c.length >= MIN_CODE_CHARS)
     .some((c) => timingSafeEqual(c, given));
 }
 

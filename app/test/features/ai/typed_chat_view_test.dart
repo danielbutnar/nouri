@@ -29,6 +29,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, {required bool helperOn}) a
           },
         ),
       ),
+      aiHealthDataClearedProvider.overrideWithValue(true),
     ],
   );
   addTearDown(c.dispose);

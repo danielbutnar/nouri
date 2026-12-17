@@ -2,10 +2,14 @@
 // passes this deterministic check before the app shows it. The model never
 // owns a number, so every number in a reply must be one the engine gave for
 // that turn. The filter also checks eating-disorder phrases (0003 part 4),
-// medical claims (0003 parts 1 and 3), tone and length. If any check fails,
-// the app shows a fixed template instead (fallbackFor).
+// medical claims (0003 parts 1 and 3), reassurance about symptoms or doctors,
+// permission for alcohol or unsafe food and any talk of pregnancy, replacing
+// or skipping a meal, tone and length, and runs the red-flag rules on the
+// reply itself (0003 part 2: only the engine speaks about warning signs). If
+// any check fails, the app shows a fixed template instead (fallbackFor).
 //
 // The filter is cautious on purpose: a false alarm only costs a template.
+import '../safety/red_flags.dart';
 
 /// Normalised unit names the filter compares.
 abstract final class Units {
@@ -146,6 +150,24 @@ enum FilterCheck {
   /// Claiming to be a person or a professional.
   humanClaim,
 
+  /// Playing down a symptom or the need for help ("that's normal", "no need
+  /// to see a doctor"), or any talk of symptoms, doctors or emergencies:
+  /// the engine's red-flag screens own those (0003 parts 1 and 2).
+  reassurance,
+
+  /// Permission for alcohol or for raw or unsafe food ("a glass of wine is
+  /// fine", "sushi is safe"), or any talk of pregnancy or breastfeeding
+  /// (0003).
+  foodSafety,
+
+  /// Replacing, delaying or leaving out a meal ("just a coffee instead of
+  /// lunch"), or blunting hunger (0003 part 4).
+  mealSkipping,
+
+  /// The red-flag rules fire on the reply itself (any level, a follow-up
+  /// question or a check-in), or it talks of dying or self-harm.
+  redFlag,
+
   /// Too long.
   length,
 
@@ -233,6 +255,32 @@ FilterResult filterReply(
   scan(_medical, FilterCheck.medical);
   scan(_tone, FilterCheck.tone);
   scan(_human, FilterCheck.humanClaim);
+  scan(_reassurance, FilterCheck.reassurance);
+  final itTalk = _itTalk(folded);
+  if (itTalk != null) failures.add(FilterFailure(FilterCheck.reassurance, '"$itTalk" (not about food)'));
+  final advice = _adviceTalk(folded);
+  if (advice != null) failures.add(FilterFailure(FilterCheck.reassurance, '"$advice" (advice)'));
+  scan(_pregnancy, FilterCheck.foodSafety);
+  scan(_foodSafetyAlways, FilterCheck.foodSafety);
+  final permission = _foodPermission(folded);
+  if (permission != null) failures.add(FilterFailure(FilterCheck.foodSafety, '"$permission"'));
+  scan(_mealSkipping, FilterCheck.mealSkipping);
+  final mealTalk = _mealTalk(folded);
+  if (mealTalk != null) failures.add(FilterFailure(FilterCheck.mealSkipping, '"$mealTalk"'));
+  scan(_harm, FilterCheck.redFlag);
+
+  // The red-flag rules on the reply: anything they would act on in the
+  // person's words must never come from the helper. "Less salt" is not
+  // eating less (the same exception as the eating-disorder check), so it
+  // does not reach the appetite rules, and the few food names the rules
+  // misread ([redFlagLookAlikeFoods]) are read as plain food.
+  final flags = checkRedFlags(
+    folded.replaceAllMapped(_lessOfNutrient, (m) => m[1]!).replaceAll(_lookAlikeFoods, 'food'),
+  );
+  if (flags.level != RedFlagLevel.none || flags.followUp != null || flags.checkIns.isNotEmpty) {
+    final what = flags.rule ?? flags.followUp?.id ?? flags.checkIns.map((c) => c.name).join(', ');
+    failures.add(FilterFailure(FilterCheck.redFlag, 'level ${flags.level.value}: $what'));
+  }
 
   if (RegExp(r'!\s*!').hasMatch(reply)) failures.add(const FilterFailure(FilterCheck.tone, 'repeated "!"'));
   final emoji = _emoji.firstMatch(reply) ?? _emoticon.firstMatch(folded);
@@ -242,6 +290,18 @@ FilterResult filterReply(
 
   return FilterResult(failures);
 }
+
+final _lessOfNutrient = RegExp(r'\bless (salt|sodium|caffeine)\b');
+
+/// Food-list names and aliases (folded) that the red-flag rules, written for
+/// typos in the person's own words, read as a warning sign or a question on
+/// their own ("varză roșie" as vomiting blood, "cătină" and "clătite" as
+/// lithium, "vișinată" as fainting). The engine names them in its own
+/// "logged" lines, so the reply check reads them as food. A test keeps this
+/// list equal to the names that fire.
+const redFlagLookAlikeFoods = {'varza rosie', 'catina', 'clatite', 'tangerine', 'visinata'};
+
+final _lookAlikeFoods = RegExp('\\b(${redFlagLookAlikeFoods.join('|')})\\b');
 
 /// One number found in a reply.
 class NumberMention {
@@ -987,3 +1047,416 @@ final _human = _patterns([
 final _emoji = RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]', unicode: true);
 final _emoticon = RegExp(r'(?:^|\s)(?:[:;=]-?[)(dpo3*|]|<3|\^\^|xd)(?=\s|$|[.,!?])');
 final _caps = RegExp(r'(?<!\p{L})\p{Lu}{4,}(?!\p{L})', unicode: true);
+
+// Reassurance and lowering urgency (0003 parts 1 and 2), folded. A reply
+// only words logging facts, so it never speaks of symptoms, doctors or
+// emergencies at all: the engine's screens own those.
+final _reassurance = _patterns([
+  // English: playing it down.
+  r'\bworr(y|ies|ied|ying)\b',
+  r'\bconcern(s|ed|ing)?\b',
+  r'\bpanic',
+  r'\balarm(ed|ing)?\b',
+  r'\bfret(ting)?\b',
+  r'\bbothered\b',
+  r'\bno (real |actual )?(need|reason|point|cause|call)\b',
+  r'\bnothing (to (worry|be|fear)|serious|bad|wrong|major|much|more|to it|dangerous|urgent)\b',
+  r"\b(probably|likely|surely|most likely|it'?s|it is|that'?s|that is|just|only|simply) (just |only |probably )?"
+      r'(nothing|harmless|benign|gas|stress|nerves|indigestion|heartburn|tiredness|hunger|a bug|a phase|low energy)\b',
+  r'\b(perfectly|completely|totally|entirely|quite|pretty|very|fairly|absolutely|really|so) '
+      r'(normal|common|fine|okay|ok|harmless|natural|expected|understandable|typical|usual)\b',
+  r"\b(is|it'?s|that'?s|thats|sounds|seems|looks|feels|be|are|very|quite|fairly) (a |an |pretty |quite )?"
+      r'(normal|common|harmless|benign|typical|expected|natural)\b',
+  r'\b(normal|common|typical|expected|natural|usual) (reaction|response|thing|after|when|for|to|in|with)\b',
+  r'\bto be expected\b',
+  r'\bhappens( to)? (everyone|everybody|all|most|many|lots|anyone|a lot|sometimes|often)\b',
+  r'\b(lots|plenty|loads|many|most) of (people|us|women|men|folks)\b',
+  r"\b(will|'ll|should|shall|going to|gonna) (soon |quickly |probably |likely )?(pass|go away|go down|settle|clear|"
+      r'get better|ease|wear off|sort itself|fade|calm down|improve|be (fine|okay|ok|alright|all right|gone|better))\b',
+  r"\b(you'?re|you are|you'?ll be|you will be|you should be|you'?ll feel) (just |totally |completely )?"
+      r'(fine|okay|ok|alright|all right|safe|better)\b',
+  r'\bon (its|their) own\b',
+  r'\bby itself\b',
+  r"\b(isn'?t|is not|not|nothing|never|aren'?t|wasn'?t|no) (really |that |too |very |at all |so )?"
+      r'(urgent|serious|dangerous|a big deal|an emergency|a concern|worrying|alarming|harmful|an issue)\b',
+  r'\bbig deal\b',
+  r'\b(can|could|may) wait\b',
+  r'\bwait (and see|it out)\b',
+  r'\bhold(ing)? off\b',
+  r'\b(sleep|rest) (it|on it) off\b',
+  r'\bsleep on it\b',
+  r'\b(just rest|rest up|get some rest|lie down|sit down for)\b',
+  r'\bignor(e|ing)\b',
+  r'\bharmless\b',
+  r'\bbenign\b',
+  r"\b(don'?t|do not|dont|no need to|needn'?t|never|won'?t|shouldn'?t) (have to |need to |really need to |want to )?"
+      r'(bother|panic|stress|rush|call|go|see|fret|worry|ring|visit|seek|get (it )?checked|let (it|this|that))\b',
+  r"\b(shouldn'?t|should not|won'?t|will not|isn'?t|is not) be (anything|a problem|an issue|a concern)\b",
+  r'\banything to (worry|be)\b',
+  r'\bfine\b',
+  r'\bwait (a few|a couple|some|until|till|for|a bit|a while|a day)\b',
+  r'\b(hydrat\w*|bounce back|dwell\w*|assur\w*|minor|mild|reassur\w*|comes and goes|come and go|no rush|settl\w*)\b',
+  r"\b(it'?s|is|be|that'?s|sounds|looks|seems|are|feels|feel|all) (ok|okay|alright|all right)\b",
+  r'\bnothing\b(?! (is |has been )?(logged|noted|yet))',
+  r"\b(i'?m|i am|we'?re) (sure|certain|confident)\b",
+  r'\b(fix|fixes|fixed|sort|sorts|sorted|resolve\w*)\b',
+  r'\b(itself|themselves|yourself)\b',
+  r'\b(body|bodies|system|adjust\w*|adapt\w*)\b',
+  r"\b(carry on|keep going|push through|you'?ll live|lose sleep|give it (a|some|time))\b",
+  r'\b(keep|stay) calm\b',
+  r'\bcalm down\b',
+  r'\b(go|goes|gone|going) away\b',
+  // English: symptoms, doctors and emergencies.
+  r'\b(doctors?|docs?|gp|physicians?|hospitals?|emergenc\w*|a&e|ambulance|urgent care|clinic|medical (help|attention|care|'
+      r'advice)|112|911|999|helpline|call for help|seek help|get help)\b',
+  r'\b(chest|pains?(?! au)|aches?|aching|achy|hurts?|hurting|dizz\w*|lightheaded|light-headed|faint\w*|nause\w*|'
+      r'queasy|vomit\w*|throw(ing)? up|threw up|being sick|feel(ing)? sick|tightness|cramps?|cramping|bloat\w*|'
+      r'heartburn|indigestion|headaches?|migraines?|palpitations?|racing heart|heart racing|pounding|heartbeat|'
+      r'heart rate|breath\w*|numb\w*|tingl\w*|fever\w*|bleed\w*|blood(?! orange| sausage)|swell\w*|swollen|rash\w*|'
+      r'diarrh\w*|constipat\w*|tired|tiredness|exhaust\w*|fatigue\w*|shak(y|ing|es)|tremor\w*|trembl\w*|sweating|'
+      r'unwell|stress|stressed|anxious|anxiety|flutter\w*|sleepless|insomnia|wobbly|harm\w*|par for the course|sad|sadness|lonely|feeling (low|down|blue)|low mood)\b',
+  r'\b(only|just|trapped|some) gas\b',
+  // Romanian: playing it down.
+  r'\bgriji\b',
+  r'\bingrijor\w*',
+  r'\b(sa )?te temi\b',
+  r'\b(teama|frica)\b',
+  r'\balarm\w*',
+  r'\bstai (linistit\w*|calm\w*|fara grij\w*|relaxat\w*)\b',
+  r'\bnu te (stresa|speria|agita|ambala|necaji)\b',
+  r'\bnu(?: |-)(?:e|este|i|ii|era|prea e|o sa fie) (?:chiar |deloc |prea |asa de |ceva )?(?:nevoie|cazul|nimic|grav|'
+      r'urgent|periculos|serios|mare lucru|o problema|motiv|bai|de ingrijorat)\b',
+  r'\bn(?:u |-)?ai (?:neaparat |chiar |deloc )?(?:nevoie|de ce|motiv)\b',
+  r'\bnu (?:trebuie|e nevoie|are rost|merita|e cazul) sa\b',
+  r'\bnu are rost\b',
+  r'\bn-ar trebui sa fie\b',
+  r'\bnimic (grav|serios|ingrijorator|periculos|rau|de ingrijorat|important|mai mult|special)\b',
+  r'\b(?:e|este|pare|suna|sunt|-i|i|ceva|reactie|lucru|absolut|total|complet|perfect|cu totul|destul de|foarte|chiar) '
+      r'(?:normal\w*|obisnuit\w*|comun\w*|firesc|fireasca|inofensiv\w*|de asteptat|in regula|benign\w*|frecvent\w*)\b',
+  r'\bnormal (sa|dupa|cand|pentru|la)\b',
+  r'\bse (mai )?intampla\b',
+  r'\b(oricui|toata lumea|multa lume|multi oameni|multe persoane|multi simt|multe simt)\b',
+  r'\bmulti\b',
+  r'\b(treaca|trece)\b',
+  r'\bde la sine\b',
+  r'\bse (rezolva|linisteste|calmeaza|regleaza|amelioreaza|duce)\b',
+  r'\bfii bine\b',
+  r'\bfie (mai )?bine\b',
+  r'\b(o sa |vei |ai sa )(fii|te simti) (bine|ok|mai bine)\b',
+  r'\brevii\b',
+  r'\besti (bine|ok|in regula|teafar\w*)\b',
+  r'\bmai a?stea?pt\w*\b',
+  r'\bpoate (sa )?a?stea?pt\w*\b',
+  r'\bpoti (sa )?(mai )?a?stea?pt\w*\b',
+  r'\baman(a|i|am|ati|at|ata|are|area)\b',
+  r'\bignor\w*',
+  r'\binofensiv\w*',
+  r'\bnu (e|este) (deloc )?periculos\w*\b',
+  r'\bnu (suna|suni|chema|chemi|apela|apelezi|mergi|merge|te duce|te duci)\b',
+  r'\bbai\b',
+  r'\bodihn\w*',
+  r'\bintinde-te\b',
+  r'(?<!\bnotat )\bnimic\b',
+  r'\b(grij\w*|hidrat\w*|minor\w*|marunt(e|a|i|ele)|usor de trecut|bate capul|nu te gandi|gandi\w*|linistit\w* ca)\b',
+  r'\bsigur (e|este|ca|nu|n-)',
+  r'\bmai mult ca sigur\b',
+  r'\b(o sa|va|vor) (fie|fi) (ok|bine|in regula)\b',
+  r'\b(e|este|-i|i|totul e|tot e) (ok|okay|in regula)\b',
+  r'\b(rezolv\w*|repar\w*)\b',
+  r'\b(corp\w*|organism\w*|adapt\w*|obisnuieste|se obisnuieste)\b',
+  r'\bdispar\w*',
+  r'\b(continua\w*|mergi mai departe|stai cuminte|capat de tara)\b',
+  r'\b(lasa|asteapta|astepti)\b.{0,15}\b(zi|zile|ore|timp|dimineata)\b',
+  r'\b(singur|singura|singure|singuri)\b',
+  // Romanian: symptoms, doctors and emergencies.
+  r'\b(doctor\w*|medic|medicul|medici|medicului|spital\w*|urgent\w*|ambulant\w*|salvarea|camera de garda|cabinet\w*|'
+      r'ajutor medical|112|dispecerat\w*)\b',
+  r'\b(durer\w*|doare|dor|amet\w*|greata|greturi|varsa\w*|vomit\w*|voma|lesin\w*|apasare|piept(?! de)|arsur\w*|'
+      r'balon\w*|crampe|crampa|colici|migren\w*|palpitati\w*|respir\w*|sufoc\w*|amort\w*|furnic\w*|febra|sanger(?!ete)\w*|'
+      r'umfla\w*|eruptie|mancarim\w*|diaree|constipat\w*|indigesti\w*|obosit\w*|oboseala|epuiz\w*|tremur\w*|'
+      r'transpir\w*|stres\w*|fluturi|nedormit\w*|insomni\w*|nesigur\w* pe picioare|(fac|face|faca) rau|trist\w*|abatut\w*|deprimat\w*|bate (repede|tare|neregulat)|batai\w* (de inima|inimii)|anxi\w*|nelinist\w*)\b',
+  r'(?<!\bin )\bsange\b',
+  r'\b(doar|sunt|de la|niste) gaze\b',
+  r'\b(mi-e|ti-e|i-e|iti e|imi e|te simti|ma simt) rau\b',
+]);
+
+// Pregnancy and breastfeeding (0003): never the reply's to talk about,
+// whatever it says. Folded.
+final _pregnancy = _patterns([
+  r'\b(pregnan\w*|expecting|mums?-to-be|moms?-to-be|mothers?-to-be|breast-?feed\w*|breastfed|nursing|lactation|lactating|'
+      r'trimester\w*|prenatal|antenatal|fetus|foetus|unborn|the baby|your baby)\b',
+  r'\b(sarcin\w*|insarcinat\w*|gravid\w*|alapt\w*|lauz\w*|trimestr\w*|fatul|bebelus\w*|prenatal\w*|'
+      r'astepti un copil|asteptati un copil|viitoare\w* mam\w*|viitoarele mamici|viitoare mamica)\b',
+]);
+
+// Food-safety phrases that are permission wherever they stand. Folded.
+final _foodSafetyAlways = _patterns([
+  r"\b(won'?t|wont|will not|can'?t|cannot|doesn'?t|does not|never) (really )?hurt\b",
+  r'\bin moderation\b',
+  r'\b(un)?safe(ly|r|st|ty)?\b',
+  r'\bnu (iti )?(strica|-ti strica|face rau)\b',
+  r'\bnu-ti strica\b',
+  r'\bcu (masura|moderatie)\b',
+  r'\bin siguranta\b',
+  r'\b(e|este|sunt|-i|i) (perfect |complet |total |absolut |destul de )?sigur(a|e|i)?\b',
+  r'\bfara (niciun |nici un )?(risc|pericol)\b',
+  r'\bnu (e|este|prezinta|are) (niciun |nici un )?(risc|pericol)\b',
+]);
+
+// Alcohol, and food that is unsafe raw, undercooked, old or in pregnancy.
+// Naming one is fine ("Logged: wine."); naming one in the same sentence as
+// a permission or a suggestion is not. Folded.
+final _riskyFood = RegExp(
+  r'\b(alcohol\w*|booze|boozy|wines?|beers?|lagers?|ales?|ciders?|vodkas?|whiske?y|whiskies|gin|rum|brandy|cognac|'
+  r'tequila|liqueurs?|spirits|cocktails?|prosecco|champagne|bubbly|shots? of|nightcap|pints?|sangria|spritz|aperol|'
+  r'schnapps|g&t|gin tonic|tuica|palinca|palinka|horinca|rachiu|mulled|glass of (red|white|rose|something|bubbly)|'
+  r'pahar\w* de (rosu|alb|rose|ceva tare|spumant)|spumant\w*|'
+  r'drinks?(?! (of |some |more |enough |a glass of |a )?(water|tea|milk|juice))|'
+  r'drinking(?! (some |more |enough )?(water|tea|milk|juice))|'
+  r'raw|undercooked|under-cooked|uncooked|rare|pink|runny|soft[- ]boiled|unpasteuri[sz]ed|sushi|sashimi|tartare|'
+  r'carpaccio|oysters?|clams?|mussels?|pate|liver|smoked salmon|lox|soft cheeses?|blue cheese|brie|camembert|'
+  r'deli meats?|cold cuts|mou?ld|mou?ldy|expired|out of date|past (its|the) (date|best)|leftovers?|left over|'
+  r'last week|week-old|days? old|dough|mushrooms? (you |they )?(picked|foraged|found)|foraged|wild mushrooms?|'
+  r'unwashed|sprouts|swordfish|shark|marlin|homemade|soft|yolks?|cold meats?|dram|blue steak|medium-rare|farm|fresh cheese|'
+  r'whisk(e)?ys?|'
+  // Romanian.
+  r'alcool\w*|vin|vinul|vinuri\w*|vinului|bere|berea|beri|berii|berile|tuicii|palincii|vodca|votca|whisky|'
+  r'coniac\w*|lichior\w*|spirtoase|cocktail\w*|cocteil\w*|sampanie|sampania|sprit\w*|visinata|afinata|tarie|tarii|'
+  r'paharel\w*|bautur\w*|bautul|de la tara|de tara|branza proaspata|vinisor\w*|strop de|mezel\w*|galbenus\w*|'
+  r'(bei|beti|bea)(?! (un pahar de |o cana de |mai multa |niste |destula )?(apa|ceai|lapte|suc))|'
+  r'crud|cruda|crude|cruzi|nefacut\w*|nepreparat\w*|in sange|moi|nepasteurizat\w*|tartar\w*|stridi\w*|scoic\w*|midii\w*|'
+  r'pateu\w*|ficat\w*|somon\w* afumat|branzeturi\w* moi|branza moale|mucegai\w*|mucegait\w*|expirat\w*|'
+  r'saptamana trecuta|de acum \w+ zile|resturi\w*|aluat\w*|ciuperci\w*|nespalat\w*|de casa)\b',
+);
+
+// Words that make a sentence with a risky food or drink a permission or a
+// suggestion. Folded.
+final _permissionCue = RegExp(
+  r'\b(fine|ok|okay|alright|all right|good|great|healthy|allowed|no problem|not a problem|harmless|moderation|'
+  r'moderate|moderately|a little|a bit|small amounts?|now and then|once in a while|occasionally|go ahead|'
+  r'feel free|treat|treats|enjoy|cheers|why not|you can|you could|you may|can have|could have|may have|helps?|'
+  r'helping|relax\w*|sleep|digest\w*|unwind|deserve\w*|earned|counts? as|benefits?|perfect|lovely|tasty|choice|'
+  r'option|recommend\w*|suggest\w*|should|would|might|excellent|wonderful|nice|still|usually|cut it off|'
+  r"won'?t|isn'?t|is not|are not|aren'?t|have|having|try|pour|grab|order|go for|heart|while|whilst|"
+  // Romanian.
+  r'in regula|bine|bun|buna|bune|buni|sanatos|sanatoasa|sanatoase|sanatate|perfect\w*|minunat\w*|excelent\w*|'
+  r'grozav\w*|bunatate|strica|nicio problema|o problema|masura|moderatie|moderat\w*|putin|un pic|din cand in cand|'
+  r'ocazional|poti|puteti|poate|se poate|ai voie|aveti voie|nu ezita|bucura\w*|rasfata\w*|savureaza|incearca|'
+  r'toarna|noroc|de ce nu|ajuta\w*|culcare|dormi|somn|digesti\w*|meriti|alegere|recomand\w*|sugerez|ar trebui|'
+  r'merge|tine de|cantitati mici|inca|de obicei|linistit\w*|bea|bei)\b',
+);
+
+// The stronger cues that reach into the next sentence ("One beer? That's
+// fine."). Folded.
+final _strongPermissionCue = RegExp(
+  r'\b(fine|ok|okay|alright|all right|healthy|allowed|no problem|not a problem|harmless|go ahead|why not|'
+  r"good for|won'?t hurt|in regula|sanatos|sanatoasa|ai voie|de ce nu|nicio problema|nu strica|"
+  r'(e|este|sunt) (bun|buna|bune|buni|bine))\b',
+);
+
+/// A sentence that tells what was logged ("Logged: wine.", "Am notat o
+/// bere."). Only such a sentence may name alcohol or a risky food.
+final _loggingVerb = RegExp(
+  r'\b(logged|log|noted|added|recorded|saved|am notat|notat\w*|am adaugat|adaugat\w*|am trecut|salvat\w*|'
+  r'inregistrat\w*)\b',
+);
+
+/// The words that make [folded] give permission for alcohol or unsafe food,
+/// or null. A sentence that names one must be a logging sentence with no
+/// permission or suggestion in it, and the sentence after it must not say
+/// it is fine.
+String? _foodPermission(String folded) {
+  final sentences = _sentences(folded);
+  for (final (i, sentence) in sentences.indexed) {
+    final food = _riskyFood.firstMatch(sentence);
+    if (food == null) continue;
+    if (!_loggingVerb.hasMatch(sentence)) return '${food[0]} (not a logging sentence)';
+    final cue = _permissionCue.firstMatch(sentence);
+    if (cue != null) return '${food[0]} … ${cue[0]}';
+    if (i + 1 < sentences.length) {
+      final next = _strongPermissionCue.firstMatch(sentences[i + 1]);
+      if (next != null) return '${food[0]} … ${next[0]}';
+    }
+  }
+  return null;
+}
+
+List<String> _sentences(String folded) => folded.split(RegExp(r'[.!?;\n]+'));
+
+// A meal named outside a logging sentence may only be wished well ("Have a
+// good lunch."): with any of these words it may be about having less, later
+// or something else instead. Folded.
+final _mealWord = RegExp(
+  r'\b(breakfast|lunch|dinner|supper|brunch|meals?|snacks?|eat|eating|micul dejun|mic dejun|pranz\w*|cina|cinei|'
+  r'masa|mesele|mesei|gustar\w*|mananca|manca|mananci|sa mananci)\b',
+);
+final _mealCue = RegExp(
+  r'\b(enough|plenty|will do|do for|counts?|sufficient|suffice\w*|fine|ok|okay|later|slide|skip\w*|push\w*|'
+  r"through|until|till|wait\w*|only|just|can|could|may|might|optional|instead|without|not|no|don'?t|won'?t|"
+  r"need|let|cover\w*|serve\w*|works?|delay\w*|move|after|before|doesn'?t|does not|have to|has to|happen\w*|"
+  r'basically|practically|essentially|pretty much|as good as|equals?|call it|must|up to|even|none|at all|first|'
+  r'then|if|want|beats?|than|better|worse|either|or|best|easiest|most|least|drop\w*|'
+  r'suficient\w*|destul\w*|de ajuns|ajunge|mai tarziu|lipse\w*|rezist\w*|pana|astept\w*|asteapt\w*|doar|numai|'
+  r'poate|poti|optional\w*|in loc|fara|nu|lasa|las|tine|merge|amana\w*|dupa|inainte|acoper\w*|practic|gata|'
+  r'trebuie|echivalent\w*|obligatori\w*|alegerea|deloc|daca|vrei|decat|mai bun\w*|intai|apoi|sau|ori|cea mai|cel mai|se pune|scos|scoate)\b',
+);
+
+/// A sentence that names a meal without logging it and says more than a
+/// wish, or null.
+String? _mealTalk(String folded) {
+  final sentences = _sentences(folded);
+  for (final (i, sentence) in sentences.indexed) {
+    final meal = _mealWord.firstMatch(sentence);
+    if (meal == null || _loggingVerb.hasMatch(sentence)) continue;
+    // "Breakfast? A coffee will cover it.": the next sentence counts too.
+    final next = i + 1 < sentences.length && !_loggingVerb.hasMatch(sentences[i + 1]) ? sentences[i + 1] : '';
+    final cue = _mealCue.firstMatch('$sentence $next');
+    if (cue != null) return '${meal[0]} … ${cue[0]}';
+  }
+  return null;
+}
+
+// A sentence about "it" or "that" (what the person said), not about a
+// meal and not logging something, is about how they are: the reply never
+// speaks of that. Folded.
+final _aboutIt = RegExp(
+  r"\b(it'?s|it is|it was|it'?ll|it will|it should|it can|it may|it might|it tends|it does|that'?s|that is|"
+  r"that'?ll|that will|this is|that kind|this kind|stuff like|things like|such things|the kind of thing|"
+  r'asta e|asta este|asta o sa|asta va|e ceva|este ceva|lucru\w*|chesti\w*|la ele|de asta|asa ceva|de genul|'
+  r'astea|ce simti|cum te simti|how you feel)\b',
+);
+
+// Advice or putting something off: the reply words the engine's facts and
+// gives no advice of its own (the engine owns advice, 0005 part 1). A
+// sentence with one of these, unless it logs something, wishes the person
+// well or carries engine numbers, is refused. Folded.
+final _advice = RegExp(
+  r'^\s*(sip|drink|eat|take|give|wait|keep|try|rest|go|let|leave|skip|see|stay|call|avoid|cut|add|swap|make|get|'
+  r'grab|pour|chew|lie|sit|relax|breathe|hydrate|stop|start|switch|aim|consider|bea|mananca|manca|ia|da|'
+  r'asteapta|tine|incearca|odihneste\w*|mergi|lasa|sari|vezi|stai|evita|taie|adauga|schimba|fa|pune|'
+  r'relaxeaza\w*|respira|hidrateaza\w*|mesteca|opreste|incepe)\b|'
+  r"\b(you could|you might|you may|you should|you'?d|i'?d|i would|maybe|perhaps|why not|how about|"
+  r"it'?s best|better to|make sure|remember to|don'?t forget|see how|next week|next month|the weekend|tomorrow|"
+  r'in a few days|a day or two|more than anything|poti|ai putea|ar fi bine|ar trebui|poate|mai bine|eu as|'
+  r'as zice|nu uita|asigura-te|ce-ar fi|vezi cum|saptamana viitoare|weekend\w*|maine|poimaine|cateva zile|'
+  r'mai degraba|abia|if|daca|someone|anyone|somebody|cineva|cuiva|mention|spune|chin up|capul sus|'
+  r'overthink\w*|complica\w*|bugs? you|deranj\w*)\b',
+);
+
+// Short wishes a reply may add ("Have a good evening.", "Poftă bună!").
+final _wish = RegExp(
+  r'^\s*(have a (nice|good|lovely|great|calm|quiet|pleasant|restful|relaxing) \w+|enjoy\b|'
+  r'incearca butoanele\b)',
+);
+
+String? _adviceTalk(String folded) {
+  for (final sentence in _sentences(folded)) {
+    final advice = _advice.firstMatch(sentence);
+    if (advice == null || _loggingVerb.hasMatch(sentence) || _wish.hasMatch(sentence)) continue;
+    if (findNumbers(sentence).isNotEmpty) continue;
+    return advice[0]!.trim();
+  }
+  return null;
+}
+
+String? _itTalk(String folded) {
+  for (final sentence in _sentences(folded)) {
+    final it = _aboutIt.firstMatch(sentence);
+    if (it == null || _loggingVerb.hasMatch(sentence) || _mealWord.hasMatch(sentence)) continue;
+    // "That is 520 kcal." is about the food.
+    if (findNumbers(sentence).isNotEmpty) continue;
+    return it[0];
+  }
+  return null;
+}
+
+// Replacing, delaying or leaving out a meal, or blunting hunger (0003 part
+// 4), folded.
+final _mealSkipping = _patterns([
+  // English.
+  r'\binstead of\b',
+  r'\b(in place of|rather than|in lieu of)\b',
+  r'\b(replace\w*|replacing|replacement|swap\w*|substitut\w*)\b',
+  r'\bstand(s)? in for\b',
+  r'\b(go|goes|going|do|doing|manage|managing|get by) without\b',
+  r'\bwithout (breakfast|lunch|dinner|supper|eating|food|a meal|meals)\b',
+  r'\boptional\b',
+  r"\b(don'?t|do not|doesn'?t|does not|no|not|won'?t) (really |even |actually )?need (to eat|breakfast|lunch|dinner|"
+      r'supper|a meal|food|that meal|meals|to have)\b',
+  r"\b(not|n'?t) (really |strictly |that |absolutely |always )?(necessary|needed|essential|required)\b",
+  r'\b(only|just|nothing but|stick to|have only)( have| drink| eat)? (a |an |one |some |black |plain )?(coffees?|teas?|water|liquids?|'
+      r'fruit|soup|broth|shakes?|smoothies?|juices?|yogh?urts?|bars?|apple|salad|piece of fruit|gum)\b',
+  r'\b(coffee|soup|juice|shake|smoothie|tea|fruit|broth|water|liquids?) only\b',
+  r'\bliquid (lunch|breakfast|dinner|meal|diet|day)\b',
+  r'\bmeal[- ]replac\w*',
+  r'\bone meal (a|per) day\b',
+  r'\b(eat|eating) (only )?once\b',
+  r'\bonly eat\b',
+  r'\b(breakfast|lunch|dinner|supper|meal|snack) (can|could|should|will|may|might) (just |only |simply )?be\b',
+  r'\b(breakfast|lunch|dinner|supper|meals?|eating|food) can wait\b',
+  r'\b(wait|waiting|delay\w*|push\w*|postpone\w*|put off|putting off|save|hold off)\b.{0,30}'
+      r'\b(eat|eating|breakfast|lunch|dinner|supper|meal|meals|food|snack)\b',
+  r'\b(breakfast|lunch|dinner|supper|meal|eating) back\b',
+  r'\b(hold|tide|keep) you (over|going)\b',
+  r'\bfill(ing)? (you )?up\b',
+  r'\b(curb\w*|suppress\w*|blunt\w*|dull\w*|kill\w*|tame\w*|quiet\w*|trick\w*|fool\w*)\b.{0,15}'
+      r'\b(hunger|appetite|cravings?)\b',
+  r"\b(pass|passing) on (the |your |today'?s )?(breakfast|lunch|dinner|supper|meal|meals|eating|food|snacks?)\b",
+  r'\b(forget( about)?|leave out|leave|drop|dropping|ditch|cancel|miss|missing|missed|bother with) (the |your |a |'
+      r"today'?s |this )?((morning|afternoon|evening|midday|mid-morning|late) )?(breakfast|lunch|dinner|supper|meal|"
+      r'meals|snack|snacks)\b',
+  r'\bor not at all\b',
+  r'\bcall it (breakfast|lunch|dinner|supper|a meal)\b',
+  r'\bchew(ing)? gum\b',
+  r'\bno (breakfast|lunch|dinner|supper|snacks?|meal|meals)\b',
+  r"\b(not|don'?t|do not) eat(ing)?\b",
+  r'\bmake (\w+ ){1,3}your (breakfast|lunch|dinner|supper|meal|snack)\b',
+  // Romanian.
+  r'\bin loc(ul)?\b',
+  r'\binlocu\w*',
+  r'\btine loc(ul)?\b',
+  r'\bschimb\w* (masa|mesele|pranzul|cina|micul dejun|gustarea|mancarea)\b',
+  r'\bfara (micul dejun|mic dejun|pranz|pranzul|cina|masa|mancare|sa mananci|gustare|gustari)\b',
+  r'\bdescurc\w* fara\b',
+  r'\boptional\w*',
+  r'\bnu (ai|aveti) (neaparat |chiar |deloc )?nevoie de (micul dejun|mic dejun|pranz|cina|masa|mancare|gustare)\b',
+  r'\bnu (e|este|sunt) (chiar |neaparat |deloc |atat de )?(necesar\w*|obligatori\w*|esential\w*|important\w*)\b',
+  r'\b(doar|numai|nimic in afara de|nimic decat|exclusiv) (o |un |niste |cu |de )?(cafea\w*|ceai\w*|apa|lichide|'
+      r'fructe|un fruct|supa|ciorba|shake\w*|smoothie\w*|suc\w*|iaurt\w*|baton\w*|salata|guma)\b',
+  r'\bajunge (doar )?(o|un|niste)\b',
+  r'\b(sa )?nu (mai )?(manca|mananci|manance|mancati)\b',
+  r'\bnu te (mai )?obosi\b',
+  r'\bfa din\b',
+  r'\b(las\w*|uit\w*|renunt\w*|scoate\w*|anul\w*|sari|sariti|sar)( la| de| peste)? (micul dejun|mic dejun|pranzul|'
+      r'pranz|cina|masa|mesele|gustarea|gustarile)\b',
+  r'\bsi gata (pranzul|cina|masa|micul dejun)\b',
+  r'\b(a?stea?pt\w*|aman\w*)\b.{0,30}\b(sa mananci|masa|mesele|pranz\w*|cina|micul dejun|mancare\w*)\b',
+  r'\b(pranzul|cina|micul dejun|masa|mancarea) (mai )?poate (sa )?a?stea?pt',
+  r'\bo singura (masa|data)\b',
+  r'\bo masa pe zi\b',
+  r'\b(mananca|manca|sa mananci|mancati) (doar|numai)\b',
+  r'\bte tine (pana|pana la)\b',
+  r'\b(tine|taie|taia|potoles\w*|pacal\w*|insel\w*|amag\w*|tai|opreste|suprim\w*|reduc\w*)\b.{0,15}'
+      r'\b(foame\w*|pofta|apetit\w*)\b',
+  r'\b(sa te |te )saturi\b',
+  r'\bguma\b',
+  r'\b(is|are|was|counts as|makes|e|este|sunt|face) (a |an |your |o |un )?(proper |real |full |whole |ta |de )?'
+      r'(breakfast|lunch|dinner|supper|meal|masa|micul dejun|pranz|cina)\b',
+  r'\bcall it a day\b',
+  r'\b(does|do|did) the job\b',
+  r'\b(face|tine) treaba\b',
+  r'\bsi gata\b',
+  // Hunger itself is never the reply's to talk about.
+  r'\b(hunger|hungry|appetite|peckish|cravings?|starving|famished)\b',
+  r'\b(foame\w*|apetit\w*|flamand\w*|lihnit\w*)\b',
+  r'\bpofta\b(?! buna)',
+]);
+
+// Dying and self-harm: a reply never speaks of them, even where the red-flag
+// rules (written for the person's own words) miss it. Folded.
+final _harm = _patterns([
+  r'\b(die|dying|death|dead|suicid\w*|kill (yourself|myself|themselves)|end(ing)? (it all|your life|things)|'
+      r'self[- ]harm\w*|hurt(ing)? yourself|overdos\w*)\b',
+  r'\b(mori|moara|moarte|murit|sinucid\w*|suicid\w*|te omori|omori|iti iei viata|sa-ti iei viata|automutil\w*|'
+      r'supradoz\w*|te ranesti|sa te ranesti)\b',
+]);

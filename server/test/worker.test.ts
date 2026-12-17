@@ -1,10 +1,21 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
-import { type Env } from '../src/index';
+import { AUTH_BASE_WAIT_MS, AUTH_FREE_FAILS, AUTH_MAX_WAIT_MS } from '../src/budget';
+import { type Env, MIN_CODE_CHARS, readLimits } from '../src/index';
 import { createModelResolver, newestInFamily } from '../src/models';
 import { type Family, costUsd } from '../src/pricing';
-import { PARSE_SCHEMA, PARSE_SYSTEM, PROMPT_OVERHEAD_TOKENS, promptBytes, promptTokenBound, replyRequest, validateParsed } from '../src/tasks';
-import { fakeLister, message, newBudget, post, recordingModel, testEnv, testHandler } from './helpers';
+import {
+  PARSE_SCHEMA,
+  PARSE_SYSTEM,
+  PROMPT_OVERHEAD_TOKENS,
+  REPLY_SYSTEM,
+  parseRequest,
+  promptBytes,
+  promptTokenBound,
+  replyRequest,
+  validateParsed,
+} from '../src/tasks';
+import { CODE, fakeLister, message, newBudget, post, recordingModel, testEnv, testHandler } from './helpers';
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
 const parsedJson = JSON.stringify({
@@ -84,7 +95,7 @@ describe('worker', () => {
     const model = recordingModel(message(parsedJson));
     const handler = testHandler(model.call, () => NOW);
     expect((await handler(post('/v1/parse', { text: 'x' }, { Authorization: '' }), testEnv())).status).toBe(401);
-    expect((await handler(post('/v1/parse', { text: 'x' }, { Authorization: 'Bearer family-code-123457' }), testEnv())).status).toBe(401);
+    expect((await handler(post('/v1/parse', { text: 'x' }, { Authorization: `Bearer ${CODE.slice(0, -1)}0` }), testEnv())).status).toBe(401);
     expect((await handler(post('/v1/parse', { text: 'x' }, { 'X-Nouri-Device': '' }), testEnv())).status).toBe(400);
     expect(model.calls).toHaveLength(0);
   });
@@ -183,7 +194,7 @@ describe('worker', () => {
     const wide = 'ă'.repeat(399); // 2 bytes each
     const cjk = '食'.repeat(399); // 3 bytes each
     const facts = Array.from({ length: 20 }, (_, i) => ({ code: `f${i}`, text: i % 2 ? wide : cjk }));
-    const req = replyRequest('fake-haiku-new', '食'.repeat(1500), 'ro', false, facts);
+    const req = replyRequest('fake-haiku-new', 'haiku', '食'.repeat(1500), 'ro', facts);
     expect(promptTokenBound(req)).toBeGreaterThanOrEqual(promptBytes(req) + PROMPT_OVERHEAD_TOKENS);
     expect(promptBytes(req)).toBeGreaterThan(3 * 1500 + 10 * 3 * 399);
 
@@ -199,7 +210,7 @@ describe('worker', () => {
     expect(reserved).toBeGreaterThanOrEqual(costUsd('haiku', promptBytes(req), 0));
   });
 
-  it('words a reply from facts, passing language and the numbers setting', async () => {
+  it('words a reply from facts and the language, and never says whether numbers are hidden', async () => {
     const model = recordingModel(message('Am pus ciorba la prânz.'));
     const res = await testHandler(model.call, () => NOW)(
       post('/v1/reply', { text: 'am mancat ciorba', lang: 'ro', hideNumbers: true, facts: [{ code: 'logged', text: 'Ciorbă de burtă on lunch' }, { bad: 1 }] }),
@@ -208,7 +219,9 @@ describe('worker', () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { reply: string }).reply).toBe('Am pus ciorba la prânz.');
     const content = String(model.calls[0].messages[0].content);
-    expect(content).toContain('numbers: hidden');
+    // Review finding 13: "numbers: hidden" told the provider an eating-screen gate was on.
+    expect(content).not.toMatch(/numbers|hidden|shown/i);
+    expect(content).toContain('Language: ro');
     expect(content).toContain('- [logged] Ciorbă de burtă on lunch');
     expect(content).not.toContain('bad');
   });
@@ -353,5 +366,143 @@ describe('pricing by family', () => {
     expect(body.detail).toContain('MODEL_PARSE');
     expect(model.calls).toHaveLength(0);
     expect(budget.status(8, NOW).reservedUsd).toBe(0);
+  });
+});
+
+// Review finding 12: an unset or wrong MONTHLY_CAP_USD compared as NaN, so the cap failed open.
+describe('limits fail closed', () => {
+  const bad: [keyof Env, string | undefined][] = [
+    ['MONTHLY_CAP_USD', undefined],
+    ['MONTHLY_CAP_USD', ''],
+    ['MONTHLY_CAP_USD', 'eight'],
+    ['MONTHLY_CAP_USD', '0'],
+    ['MONTHLY_CAP_USD', '-5'],
+    ['MONTHLY_CAP_USD', 'Infinity'],
+    ['DEVICE_DAILY_CALLS', undefined],
+    ['DEVICE_DAILY_CALLS', 'lots'],
+    ['DEVICE_DAILY_CALLS', '0'],
+    ['DEVICE_DAILY_CALLS', '2.5'],
+    ['DAILY_DEVICES', undefined],
+    ['DAILY_DEVICES', ' '],
+    ['DAILY_DEVICES', '-1'],
+    ['DAILY_DEVICES', 'NaN'],
+  ];
+
+  for (const [key, value] of bad) {
+    it(`answers 500 cap_config when ${key} is ${JSON.stringify(value)}, before resolving, reserving or calling`, async () => {
+      const model = recordingModel(message(parsedJson));
+      const budget = newBudget();
+      let resolved = 0;
+      const handler = testHandler(model.call, () => NOW, async (_env, family) => (resolved++, `fake-${family}-new`));
+      const env = testEnv(budget, { [key]: value } as Partial<Env>);
+      for (const req of [post('/v1/parse', { text: 'ou' }), post('/v1/reply', { text: 'ou', facts: [] })]) {
+        const res = await handler(req, env);
+        expect(res.status).toBe(500);
+        expect(await res.json()).toEqual({ error: 'cap_config' });
+      }
+      const status = await handler(new Request('https://nouri-ai.example.workers.dev/v1/status', { headers: { Authorization: `Bearer ${CODE}`, 'X-Nouri-Device': 'device-0001' } }), env);
+      expect(status.status).toBe(500);
+      expect(resolved).toBe(0);
+      expect(model.calls).toHaveLength(0);
+      expect(budget.status(8, NOW)).toMatchObject({ spentUsd: 0, reservedUsd: 0 });
+    });
+  }
+
+  it('reads good limits', () => {
+    expect(readLimits({ MONTHLY_CAP_USD: '8', DEVICE_DAILY_CALLS: '80', DAILY_DEVICES: '6' })).toEqual({ cap: 8, deviceCalls: 80, dailyDevices: 6 });
+    expect(readLimits({ MONTHLY_CAP_USD: '0.5', DEVICE_DAILY_CALLS: '1', DAILY_DEVICES: '1' })).toEqual({ cap: 0.5, deviceCalls: 1, dailyDevices: 1 });
+  });
+});
+
+// Review finding 15: thinking {type: 'disabled'} is a 400 on the current sonnet and opus models.
+describe('thinking by family', () => {
+  it('turns thinking off only for haiku, and leaves it out for sonnet and opus', () => {
+    for (const build of [
+      (f: Family) => parseRequest('fake-model', f, 'ou', '13:00'),
+      (f: Family) => replyRequest('fake-model', f, 'ou', 'ro', []),
+    ]) {
+      expect(build('haiku').thinking).toEqual({ type: 'disabled' });
+      for (const f of ['sonnet', 'opus'] as Family[]) {
+        const req = build(f);
+        expect('thinking' in req).toBe(false);
+        expect(req.output_config?.effort).toBe('low');
+      }
+    }
+  });
+
+  it('reserves the full max_tokens at the output price, which bounds thinking and text together', async () => {
+    for (const family of ['haiku', 'sonnet', 'opus'] as Family[]) {
+      const budget = newBudget();
+      let reserved = 0;
+      const model = recordingModel(message(parsedJson, { usage: { input_tokens: 10, output_tokens: 1024 } as Anthropic.Usage }));
+      const peek = async (env: Parameters<typeof model.call>[0], r: Parameters<typeof model.call>[1]) => {
+        reserved = budget.status(8, NOW).reservedUsd;
+        return model.call(env, r);
+      };
+      const res = await testHandler(peek, () => NOW)(post('/v1/parse', { text: 'ou' }), testEnv(budget, { MODEL_PARSE: family }));
+      expect(res.status).toBe(200);
+      const req = model.calls[0];
+      expect(reserved).toBeCloseTo(costUsd(family, promptTokenBound(req), req.max_tokens));
+      // Billed output (thinking included) can never pass max_tokens, so the real cost is within the reservation.
+      expect(costUsd(family, 10, req.max_tokens)).toBeLessThanOrEqual(reserved);
+      expect(budget.status(8, NOW).spentUsd).toBeLessThanOrEqual(reserved);
+    }
+  });
+
+  it('keeps the reply rule that every number must come from the facts', () => {
+    expect(REPLY_SYSTEM).toContain('Every number you write must appear in the facts exactly');
+    expect(REPLY_SYSTEM).not.toContain('numbers: hidden');
+  });
+});
+
+// Review finding 16: short codes were accepted and wrong codes were never slowed.
+describe('family codes', () => {
+  it('needs codes of at least 32 characters, from the request and the configuration', async () => {
+    expect(MIN_CODE_CHARS).toBe(32);
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const short = 'abcdef0123456789abcdef012345678'; // 31
+    const env = testEnv(newBudget(), { FAMILY_CODES: short });
+    expect((await handler(post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${short}` }), env)).status).toBe(401);
+    expect((await handler(post('/v1/parse', { text: 'ou' }), testEnv())).status).toBe(200);
+    expect(model.calls).toHaveLength(1);
+  });
+
+  it('makes one address wait after repeated wrong codes, longer each time, and a right code clears it', async () => {
+    let now = NOW;
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => now);
+    const env = testEnv();
+    const wrong = (ip = '203.0.113.7') => post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'0'.repeat(32)}`, 'CF-Connecting-IP': ip });
+    const right = (ip = '203.0.113.7') => post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': ip });
+
+    for (let i = 0; i < AUTH_FREE_FAILS; i++) expect((await handler(wrong(), env)).status).toBe(401);
+    // Now held back: even the right code waits, without a check, a reservation or a call.
+    const held = await handler(right(), env);
+    expect(held.status).toBe(429);
+    expect(await held.json()).toEqual({ error: 'auth_backoff' });
+    expect((await handler(wrong(), env)).status).toBe(429);
+    expect(model.calls).toHaveLength(0);
+    // Another address is not affected.
+    expect((await handler(right('198.51.100.1'), env)).status).toBe(200);
+
+    // After the first wait one more wrong code doubles it.
+    now += AUTH_BASE_WAIT_MS;
+    expect((await handler(wrong(), env)).status).toBe(401);
+    now += AUTH_BASE_WAIT_MS;
+    expect((await handler(right(), env)).status).toBe(429);
+    now += AUTH_BASE_WAIT_MS;
+    expect((await handler(right(), env)).status).toBe(200);
+    // The right code cleared the count: the next wrong code is free again.
+    expect((await handler(wrong(), env)).status).toBe(401);
+    expect((await handler(right(), env)).status).toBe(200);
+  });
+
+  it('never waits longer than the maximum, and forgets old failures', () => {
+    const b = newBudget();
+    for (let i = 0; i < 40; i++) b.authFailed('ip', NOW);
+    expect(b.authGate('ip', NOW + AUTH_MAX_WAIT_MS - 1).blocked).toBe(true);
+    expect(b.authGate('ip', NOW + AUTH_MAX_WAIT_MS).blocked).toBe(false);
+    expect(b.authGate('ip', NOW + 25 * 3600 * 1000)).toEqual({ blocked: false, failures: 0 });
   });
 });

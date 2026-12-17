@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
 import '../onboarding/profile_state.dart';
+import 'typed_chat_state.dart';
 
 @immutable
 class AiSettings {
@@ -92,8 +93,12 @@ class AiSettingsController extends Notifier<AiSettings> with PersistedNotifier<A
   /// The person agreed, on the AI helper page, to send their messages.
   void consent() => state = state.copyWith(consentAt: () => ref.read(clockProvider)());
 
-  /// Off at once: nothing more is sent.
-  void withdraw() => state = state.copyWith(consentAt: () => null);
+  /// Off at once: nothing more is sent, and the helper's words and readings
+  /// leave today's chat on this phone (review finding 8).
+  void withdraw() {
+    state = state.copyWith(consentAt: () => null);
+    ref.read(typedChatProvider.notifier).forgetHelperTurns();
+  }
 }
 
 /// 32 random hex characters.
@@ -109,11 +114,25 @@ final aiOfferedProvider = Provider<bool>((ref) {
   return age != null && age >= 18;
 });
 
-/// Whether messages may go to the AI helper now: offered, set up and
-/// consented. Every send checks this again.
+/// Whether free text, which can hold health information (symptoms,
+/// medicines, feelings: GDPR Art. 9 special-category data), may go to
+/// Anthropic at all. Off until 0005 records the answer on Anthropic's data
+/// processing terms for health data; Anthropic's terms list no special
+/// categories (review finding 11). While it is off, the helper is never
+/// used, whatever the person set up, and the phone's own reader answers.
+const aiHealthDataCleared = false;
+
+/// [aiHealthDataCleared], as a provider so tests can turn it on.
+final aiHealthDataClearedProvider = Provider<bool>((ref) => aiHealthDataCleared);
+
+/// Whether messages may go to the AI helper now: health data cleared,
+/// offered, set up and consented. Every send checks this again.
 final aiActiveProvider = Provider<bool>((ref) {
   final settings = ref.watch(aiSettingsProvider);
-  return ref.watch(aiOfferedProvider) && settings.configured && settings.consented;
+  return ref.watch(aiHealthDataClearedProvider) &&
+      ref.watch(aiOfferedProvider) &&
+      settings.configured &&
+      settings.consented;
 });
 
 /// Whether the person's age is known (to say why the helper is not shown).

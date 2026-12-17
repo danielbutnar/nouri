@@ -95,7 +95,10 @@ class HttpAiClient implements AiClient {
       throw const AiUnavailable('bad_output');
     }
     if (decoded is! Map<String, Object?>) throw const AiUnavailable('bad_output');
-    if (res.statusCode != 200) throw AiUnavailable(decoded['error'] as String? ?? 'http_${res.statusCode}');
+    if (res.statusCode != 200) {
+      final error = decoded['error'];
+      throw AiUnavailable(error is String && error.isNotEmpty ? error : 'http_${res.statusCode}');
+    }
     return decoded;
   }
 }
