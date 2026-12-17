@@ -1,6 +1,6 @@
 # Headache levels checked against ICHD-3 8.3.1 (and NICE CKS, unopened)
 
-> **NICE CG150 check 2026-12-17 (standing in for NICE CKS, which refuses automated fetches): failed with fixes G1–G3** (sudden headache peaking within 5 minutes; change in personality; a new or changed headache under 50). CKS itself stays unopened. See "NICE CG150 (standing in for NICE CKS)".
+> **NICE CG150 check 2026-12-17 (standing in for NICE CKS, which refuses automated fetches): failed with fixes G1–G4** (sudden headache peaking within 5 minutes; change in personality; a new or changed headache under 50; *(independent fact-check)* G4: "a bit" with a "no" to the screening question asks none of CG150's features). CKS itself stays unopened. See "NICE CG150 (standing in for NICE CKS)".
 
 > **Independent fact-check 2026-12-17: failed with fixes, NICE CKS unopened.** Every ICHD-3, NHS and SNNOOP10 quote below was re-opened and matches. Three verdicts marked "consistent" were really looser and are corrected (L9 thunderclap wording, L10 the 7-day count resets at each step, L11 pain relievers "most days" against ICHD-3 8.2's 10 days a month); L3's bright-light level is raised to 3. See "Fact-check log" at the end.
 
@@ -70,7 +70,7 @@ This file builds on, and does not redo:
 | Level 1: still there more than 7 days after the last step | 1 | 8.3.1 C2b, description (7 days) | Unopened | NHS GP: "not getting better" | Consistent |
 | Level 1: pain relievers on most days | 1 | 8.2: "regular overuse of acute or symptomatic headache medication (on 10 or more or 15 or more days/month, depending on the medication) for more than 3 months" | Unopened | NHS cause: "taking too many painkillers"; SNNOOP10 (15) | No 3-month wait: stricter. *(Fact-check)* **Days a month: Nouri looser (L11).** "Most days" is about 15 or more days a month; 8.2's lower threshold is 10 days a month (triptans, ergots, opioids, combination pain relievers), and Nouri never asks which pain reliever (0003 part 3), so 10–14 days a month on those is missed |
 | Level 0: withdrawal wording (`commonLine`) | 0 | 8.3.1 B, C1 | Unopened | — | **Looser before any step (L1) and for a new headache on days 3–7 (L2)** |
-| "A bit": one screening question; red flags only after a yes | — | D | Unopened | — | Fine inside the window; outside it the full list must be asked (part of L2) |
+| "A bit": one screening question; red flags only after a yes | — | D | Unopened | — | Fine inside the window against ICHD-3; outside it the full list must be asked (part of L2). *(CG150 fact-check: looser against CG150 1.1.1 inside the window too; G4)* |
 
 ---
 
@@ -129,7 +129,7 @@ bool inWithdrawalWindow({
 
 | Rec. | CG150 exact text | headache.dart flag, question (EN, `cut_down_copy.dart`), level | Verdict |
 |---|---|---|---|
-| 1.1.1 stem | "Evaluate people who present with headache and any of the following features, and consider the need for further investigations and/or referral:" | Full red-flag list after hard, very bad, "a bit" + yes to screening, and any headache outside the withdrawal window | — |
+| 1.1.1 stem | "Evaluate people who present with headache and any of the following features, and consider the need for further investigations and/or referral:" | Full red-flag list after hard, very bad, "a bit" + yes to screening, and any headache outside the withdrawal window. *(Fact-check)* "A bit" inside the window with a "no" to "Is anything about it new, unusual or getting worse?" asks **none** of the features below and ends at level 0 (withdrawal line) | ~~—~~ *(Fact-check)* **Nouri looser (G4).** The stem applies to any headache, mild included. The screening question covers "worsening", "substantial change" and, loosely, new deficits, but a mild headache after a recent knock to the head, with a fever, brought on by coughing, straining or exercise, that changes with posture, or that came on suddenly (G1's own case: sudden but not extremely painful, so likely "a bit") need not seem "new or unusual" to the person, and is then never asked about. Every row below marked consistent holds only for the paths that ask the full list |
 | 1.1.1 | "worsening headache with fever" | `fever` "Do you have a fever, or feel hot and shivery?" (2); `feverStiffNeckOrRash` "very high temperature …" (3); `worseDayByDay` (2) | **Nouri stricter** (fever alone, level 2) |
 | 1.1.1 | "sudden‑onset headache reaching maximum intensity within 5 minutes" | `thunderclap` "Did it start suddenly and is it extremely painful?" (3) | **Nouri looser.** CG150 needs no severity: a sudden headache that peaks within 5 minutes but is not "extremely painful" gets "no", and can end at level 0. Fix below (G1) |
 | 1.1.1 | "new‑onset neurological deficit" | `neurologicalSigns` "Any new weakness, numbness, trouble speaking, walking or keeping your balance, or double or lost vision?" (3) | Consistent (level 3 stricter) |
@@ -184,6 +184,8 @@ Each needs a test in `packages/engine/test/cut_down/headache_test.dart` (or the 
 - Question, `cut_down_copy.dart` `redFlagQuestion[RedFlag.newKind]`. EN: **"Is this a new kind of headache for you, or very different from your usual headaches?"** RO: "Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?".
 - Level, `packages/engine/lib/src/cut_down/headache.dart`: a yes under 50 becomes **level 1** (50+ and unknown age stay level 2). In `headacheLevel`, before `if (painRelievers10Days) return 1;` add `if (has(RedFlag.newKind)) return 1;`; in `_trigger`, at level 1 after `'outside-withdrawal-window'`: `if (has(RedFlag.newKind)) return 'new-kind';` (passing `has` is already done); `headacheFinding` maps `'new-kind'` to `CutDownSafetyMessages.headacheNotUsualPattern` ("This headache doesn't follow the usual pattern after a caffeine step, so it is worth a talk with your GP."), whose text fits. Update the `newKind` doc comment ("level 2 at 50 or over, level 1 under 50: CG150 1.1.1") and the level-1 list in `headacheLevel`'s doc. This also closes the "Unverified" SNNOOP10 question on `newKind` under 50: CG150 puts it on the list at every age.
 
+**G4 (1.1.1 stem; added by the independent fact-check).** "A bit" asks the full list too, at every point of the window. In `packages/engine/lib/src/cut_down/headache.dart` `redFlagQuestions`, the condition `answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad || (answer == HeadacheAnswer.aBit && unusual)` becomes `answer.any`; remove `asksScreening` and the `unusual` parameter (and update the doc comments on both and on `redFlagQuestions`, which cite "a mild headache is not asked eleven questions", a Nouri choice, C, with no behaviour evidence against asking). In `app/lib/features/cut_down/headache_check_in.dart` remove `_unusual`, `_asksScreening` and the screening `_YesNo`, and `unusual:` from `_questions`; in `cut_down_copy.dart` remove `screeningQuestion` (and its Romanian, if any) from the copy and from `cutDownFixedStrings`. Tests: "a bit" on day 1 after a step lists every full-list flag; "a bit" on day 1 with `headInjury` is level 3; "a bit" on day 1 with `newKind` under 50 is level 1 (with G3). A reworded screening question does not close G4 unless it names every 1.1.1 feature, which would be the full list in one sentence. Tightening only (0003 part 2.4).
+
 ### What CKS is known to add (not verified; CKS unopened)
 
 From general knowledge of NICE CKS "Headache – assessment", **not opened or quoted here**, CKS's red-flag list is broader than CG150's in a few places. Each is checked against Nouri only as a pointer, not as a gate finding:
@@ -197,7 +199,7 @@ The two gaps are optional tightenings until CKS is opened: a level-2 question "D
 
 ### Gate (c) verdict on CG150
 
-**Failed with fixes (CG150 standing in for CKS; CKS unopened).** Three Nouri-looser items: G1 (sudden headache peaking within 5 minutes), G2 (change in personality), G3 (a changed or new headache under 50 ends at level 0). Everything else on CG150's lists is consistent or stricter in Nouri, and medication overuse (1.2.7) and pregnancy (1.3.32) are stricter. Once G1–G3 are built and tested, gate (c) can be dated in 0003 as "ICHD-3 8.3.1 and NICE CG150 (standing in for NICE CKS, which refuses automated fetches) checked 2026-12-17; NICE CKS itself unopened".
+**Failed with fixes (CG150 standing in for CKS; CKS unopened).** ~~Three~~ Four Nouri-looser items: G1 (sudden headache peaking within 5 minutes), G2 (change in personality), G3 (a changed or new headache under 50 ends at level 0), *(fact-check)* G4 ("a bit" with a "no" to the screening question asks none of 1.1.1's features). Everything else on CG150's lists is consistent or stricter in Nouri on the paths that ask the full list, and medication overuse (1.2.7: the pain-reliever question is asked with any headache) and pregnancy (1.3.32) are stricter. Once ~~G1–G3~~ G1–G4 are built and tested, gate (c) can be dated in 0003 as "ICHD-3 8.3.1 and NICE CG150 (standing in for NICE CKS, which refuses automated fetches) checked 2026-12-17; NICE CKS itself unopened".
 
 ---
 
@@ -268,3 +270,25 @@ Independent fact-check, 2026-12-17 (a second reviewer, not the author). Every so
 - The other verdicts (levels 3 and 2, pregnancy, head injury, rash, age 50, MAO-inhibitor and lithium rows "not covered", intake threshold not a must-fix) hold as written.
 
 **Overall verdict for gate (c): FAILED WITH FIXES; NICE CKS UNOPENED.** Must fix before the gate is dated: L1, L2, L10, L11 (ICHD-3), and the tightenings L3 (as corrected), L4, L5, L6, L7, L9 (NHS, SNNOOP10); L8 optional. Each needs its docs/safety/red-flags.md row where one exists, tests, Romanian copy and a dated 0003 part 2.4 note (tightening only). Even after the fixes, 0003 can record only "ICHD-3 8.3.1 checked 2026-12-17; NICE CKS unopened", and the caffeine goal stays behind its flag until NICE CKS is opened or the gate is changed by a decision record.
+
+### Independent fact-check of the NICE CG150 section, 2026-12-17
+
+A second reviewer, not the author of the CG150 section. https://www.nice.org.uk/guidance/cg150/chapter/Recommendations re-opened (HTTP 200, full chapter including "Terms used in this guideline"); `headache.dart`, `cut_down_copy.dart` (`redFlagQuestion`, `screeningQuestion`, `painRelieversQuestion`, `overAWeekQuestion`) and `headache_check_in.dart` re-read as they are now. NICE CKS not opened.
+
+| Item | Checked | Result |
+|---|---|---|
+| Dates | "Published: 19 September 2012", "Last updated: 03 June 2025" | Match |
+| 1.1.1 stem and all 13 features | Word for word, including "recent (typically within the past 3 months) head trauma", "orthostatic headache (headache that changes with posture)", "a substantial change in the characteristics of their headache." | Match |
+| 1.1.2 stem and 4 items | Word for word | Match |
+| 1.2.4 | Stem shortened with "…" and the five "or"-joined symptoms flattened to one line; wording matches | Match |
+| 1.2.5, 1.2.7, 1.1.4, 1.3.2, 1.3.6, 1.3.32, 1.3.33, 1.3.41, 1.3.42, 1.3.43, 1.3.44 | Word for word (1.1.4 shortened with "…") | Match |
+| Terms: giant cell arteritis, acute narrow-angle glaucoma | "symptoms of headache, visual disturbances and jaw claudication"; "headache with a painful red eye and misty vision or haloes, and in some cases nausea" | Match |
+| "CG150 sets no urgency tiers" | 1.1.1, 1.1.2, 1.2.4 and 1.3.2 all say "consider … further investigations and/or referral" | Holds |
+| "CG150 has no pregnancy red flag" | Pregnancy appears only in 1.3.32, 1.3.33, 1.3.41 | Holds |
+| G1, G2, G3 | Gaps real in the current copy (thunderclap "Did it start suddenly and is it extremely painful?"; confusionOrFainting names no personality change; `newKind` under 50 falls through `headacheLevel` to 0). Proposed code fits the current `headacheLevel` and `_trigger` order (`'new-kind'` after `'outside-withdrawal-window'`, before `'pain-relievers-10-days'`, matching `headacheLevel`) | Hold as written |
+| 1.1.1 stem verdict "—" | `headache_check_in.dart`: inside the window "a bit" shows only `screeningQuestion` ("Is anything about it new, unusual or getting worse?"); a "no" gives an empty full list and level 0. A row-by-row "consistent" was really looser on that path | **Corrected: Nouri looser, G4 added** |
+| 1.2.7 "Nouri stricter" | `painRelieversQuestion` and `overAWeekQuestion` are asked whenever `answer.any`, on every path | Holds |
+| Other verdicts (fever, deficit, cognition, consciousness, head trauma, cough/exercise/posture, GCA, glaucoma, 1.1.2, 1.2.4, 1.3.32, menstruation not covered) | Against current copy and levels | Hold, on the paths that ask the full list |
+| "What CKS is known to add" | From memory, labelled unverified, not a gate finding | Left as a pointer |
+
+**Verdict 2026-12-17 (independent fact-check, CG150 standing in for NICE CKS): FAILED WITH FIXES G1–G4; NICE CKS unopened.** Every CG150 quote matches. G1–G3 hold; G4 is added (the "a bit" screening path asks none of 1.1.1's features). Once G1–G4 are built and tested, gate (c) can be dated in 0003 as "ICHD-3 8.3.1 and NICE CG150 (standing in for NICE CKS, which refuses automated fetches) checked 2026-12-17; NICE CKS itself unopened".
