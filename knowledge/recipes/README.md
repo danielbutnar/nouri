@@ -188,6 +188,12 @@ friend (hadley/recipes "Source:" lines such as "Alison Wickham", "Brian Wickham"
 is a cookbook, magazine or website (about two thirds of hadley/recipes), recetario files with a *Fuente*, and
 przepisy-programisty recipes based on another author's (e.g. `biszkopt`, `ciasteczka-kokosowe`) were left out.
 
+**Per-file provenance of HowToCook and based.cooking (2026-12-17).** The same rule was applied to every file of the two
+large collections (q5 had left "per-file copy checks" open): three HowToCook recipes name an outside source
+(xiachufang.com, icook.tw, an unnamed video) and were removed from `open/`; the other 26 HowToCook and all 52
+based.cooking recipes name none. The check is recorded per recipe in `research/recipes/provenance.yaml` and pinned by
+`test/recipe_provenance_test.dart`.
+
 **Not taken, and why**: recipes with vague amounts ("a handful of pasta", "breadcrumbs", "olive oil" without an
 amount; lasagna, minestrone, potato gratin, chicken risotto, Indian stir-fry); recipes built on packet soup mixes or
 Worcestershire sauce (not in the food table); hendricius/pizza-dough (a dough without a dish; toppings are "beyond this

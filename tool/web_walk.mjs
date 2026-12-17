@@ -69,6 +69,19 @@ const buildDir = path.resolve(root, arg('--dir', webRoot));
 const base = arg('--base', '/');
 const deviceName = arg('--device', null);
 const demo = !process.argv.includes('--no-demo');
+
+// The public recipes (family build): Romanian and English names and
+// subtitles, and the engine's energy and salt per serving, so the walk can
+// check a dish card's language and find a dish below the main-meal energy
+// band (450 kcal), which the plan raises to 1¼ or 1½ portions.
+const recipes = demo ? [] : JSON.parse(await readFile(path.join(root, 'app/assets/data/recipes.json'), 'utf8')).recipes;
+const recipeNamed = (ro) => recipes.find((r) => r.name.ro === ro);
+const belowBand = (r) => {
+  const per = r.computed?.per_serving ?? {};
+  const kcal = per.energy_kcal?.v;
+  const salt = per.salt_g?.v;
+  return kcal != null && kcal < 450 && kcal >= 250 && salt != null && salt * 1.5 <= 3 && !per.salt_g?.missing;
+};
 const dump = Boolean(process.env.WALK_DEBUG);
 
 // The mockup's phone (390 x 844, 1x), or a Playwright device profile.
@@ -451,11 +464,55 @@ const walk = [
   ['plan-romana', (w) => w.tap('Plan', { exact: true }), ['Trei zile de gătit pe săptămână, cu masa principală la prânz'], {
     demo: false, absent: ['Three cooking days a week', 'no prices', 'Shopping for days'],
   }],
+  // A dish card, a recipe and the food view in Română (completeness critic,
+  // 2026-12-17): the card's line is the recipe's Romanian subtitle, the
+  // recipe and the food view show no English of the app's own.
+  ['plan-romana-dish', async (w) => {
+    await w.findMain('LUNCH · 13:00 ');
+    w.roRecipe = recipeNamed(w.roDish);
+    if (!w.roRecipe) throw new Error(`"${w.roDish}" is not a public recipe`);
+    await w.expect(w.roRecipe.subtitle.ro);
+    if ((await labels(w.page)).join('\n').includes(w.roRecipe.subtitle.en)) throw new Error('English subtitle on the Romanian Plan');
+  }, [], { demo: false }],
+  ['recipe-romana', async (w) => {
+    await w.tap(`LUNCH · 13:00 ${w.roDish}`);
+    await w.expect(w.roRecipe.subtitle.ro);
+    await w.scrollToText('Mod de preparare', 400);
+  }, ['Ingrediente', 'Mod de preparare', 'Începe să gătești'], {
+    back: true, demo: false, absent: ['Ingredients', 'Method', 'Start cooking', 'Checked, not yet cooked', ': nutrients and sources'],
+  }],
+  ['food-view-romana', async (w) => {
+    await w.scrollToText(': nutrienți și surse', -400);
+    const row = (await buttons(w.page)).find((b) => b.endsWith(': nutrienți și surse'));
+    if (!row) throw new Error('No ingredient opens its food in Romanian');
+    await w.tap(row, { exact: true });
+  }, ['ALIMENT · LA 100 G PARTE COMESTIBILĂ', 'În CIQUAL:', 'Fiecare valoare arată de unde vine.'], {
+    back: true, demo: false, absent: ['FOOD · PER 100 G EDIBLE PART', 'In CIQUAL:', 'Each value shows where it comes from.', 'Your value'],
+  }],
+  ['plan-romana-again', async (w) => {
+    await w.tap('Back', { exact: true });
+    await w.tap('Back', { exact: true });
+  }, ['Trei zile de gătit pe săptămână, cu masa principală la prânz'], { demo: false }],
   ['me-english-again', async (w) => {
     await w.tap('Eu', { exact: true });
     await w.scroll(-3000);
     await w.tap('English', { exact: true });
   }, ['Today', 'Shop', 'Me'], { demo: false }],
+  // A dish below the main-meal energy band swapped in for today's lunch: the
+  // plan raises the person's portion (0003: never below 4/4), and Plan,
+  // Today and the recipe say so (completeness critic, 2026-12-17; until
+  // then checked by hand only).
+  ['plan-raised', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.pickBelowBand();
+  }, (w) => [`LUNCH · 13:00 ${w.raised}`, w.raisedText], { demo: false }],
+  ['today-raised', (w) => w.tap('Today', { exact: true }), (w) => [`Lunch today: ${w.raised}`, w.raisedText], { demo: false }],
+  ['recipe-raised', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.tap(`LUNCH · 13:00 ${w.raised}`);
+    await w.scrollToText(w.raisedText, 300);
+  }, (w) => [`RECIPE · FROM YOUR PLAN ${w.raised}`, w.raisedText, '2 servings'], { back: true, demo: false }],
+  ['plan-after-raised', (w) => w.tap('Back', { exact: true }), ['Your plan'], { demo: false }],
 
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
@@ -583,6 +640,38 @@ function walker(page) {
       if (!ideas.length) throw new Error('No swap ideas on the sheet');
       w.dish = ideas[0].split(/ \d+ (min|h)( \d+)? · /)[0];
       await w.tap(ideas[0], { exact: true });
+    },
+    // Taps each day of the plan until one shows a main meal whose card
+    // starts with [prefix] ("LUNCH · 13:00 "), and remembers its dish.
+    async findMain(prefix) {
+      const days = (await buttons(page)).filter((b) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+, (fixed|draft)$/.test(b));
+      for (const day of [null, ...days]) {
+        if (day) await w.tap(day, { exact: true, wait: 600 });
+        const card = (await buttons(page)).find((b) => b.startsWith(prefix));
+        if (card) {
+          w.roDish = recipes.map((r) => r.name.ro).filter((n) => card.slice(prefix.length).startsWith(n)).sort((a, b) => b.length - a.length)[0];
+          if (w.roDish) return;
+        }
+      }
+      throw new Error(`No main meal "${prefix}" on any day`);
+    },
+    // On today's lunch, swaps in the first idea below the main-meal energy
+    // band (a public recipe under 450 kcal a serving whose salt leaves room
+    // for 1½ portions), and remembers it with the portion the card states.
+    async pickBelowBand() {
+      const days = (await buttons(page)).filter((b) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+, (fixed|draft)$/.test(b));
+      if (days.length) await w.tap(days[0], { exact: true, wait: 600 });
+      const names = await buttons(page);
+      const open = names.includes('Swap lunch') ? 'Swap lunch' : names.find((b) => b.startsWith('Pick a lunch'));
+      if (!open) throw new Error('Today has no lunch to swap');
+      await w.tap(open, { exact: open === 'Swap lunch' });
+      const ideas = (await buttons(page)).filter((b) => / \d+ (min|h)( \d+)? · /.test(b));
+      const idea = ideas.find((b) => recipes.some((r) => belowBand(r) && b.startsWith(`${r.name.ro} `)));
+      if (!idea) throw new Error(`No idea below the energy band among: ${ideas.join(' | ')}`);
+      w.raised = idea.split(/ \d+ (min|h)( \d+)? · /)[0];
+      await w.tap(idea, { exact: true });
+      const card = (await buttons(page)).find((b) => b.startsWith(`LUNCH · 13:00 ${w.raised}`)) ?? '';
+      w.raisedText = card.match(/1[¼½¾] portions for you/)?.[0] ?? '1¼ portions for you';
     },
     // Taps the button labelled [name] (or starting with it). A finger can
     // only tap what is on screen and not covered, so when the button is
