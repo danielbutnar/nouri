@@ -15,21 +15,33 @@ void main() {
     for (final MapEntry(key: name, value: fact) in kinds.entries) {
       for (final lang in ['en', 'ro']) {
         test('$name ($lang): its text passes the filter with its own numbers', () {
-          final r = filterReply(fact.text(lang), allowed: fact.numbers, hideNumbers: false, lang: lang);
+          final r = filterReply(
+            fact.text(lang),
+            allowed: fact.numbers,
+            hideNumbers: false,
+            facts: fact.text(lang),
+            lang: lang,
+          );
           expect(r.ok, isTrue, reason: '${fact.text(lang)} -> $r');
         });
 
         test('$name ($lang): its words-only form passes in hide-numbers mode', () {
           final words = fact.words(lang);
           expect(words, isNotNull);
-          final r = filterReply(words!, allowed: fact.numbers, hideNumbers: true, lang: lang);
+          final r = filterReply(words!, allowed: fact.numbers, hideNumbers: true, facts: words, lang: lang);
           expect(r.ok, isTrue, reason: '$words -> $r');
         });
 
         test('$name ($lang): the template passes in both modes', () {
           for (final hide in [false, true]) {
             final text = fallbackFor([fact], hideNumbers: hide, lang: lang);
-            final r = filterReply(text, allowed: fact.numbers, hideNumbers: hide, lang: lang);
+            final r = filterReply(
+              text,
+              allowed: fact.numbers,
+              hideNumbers: hide,
+              facts: factText([fact], lang),
+              lang: lang,
+            );
             expect(r.ok, isTrue, reason: '$text -> $r');
           }
         });
@@ -56,7 +68,13 @@ void main() {
     for (final node in taxonomy.nodes) {
       final fact = factLogged([node.nameEn], namesRo: [node.nameRo]);
       for (final lang in ['en', 'ro']) {
-        final r = filterReply(fact.text(lang), allowed: fact.numbers, hideNumbers: true, lang: lang);
+        final r = filterReply(
+          fact.text(lang),
+          allowed: fact.numbers,
+          hideNumbers: true,
+          facts: fact.text(lang),
+          lang: lang,
+        );
         expect(r.ok, isTrue, reason: '${fact.text(lang)} -> $r');
       }
     }
@@ -68,7 +86,10 @@ void main() {
     final fact = factLogged(['Ouă de găină', 'Pâine albă'], counts: [2, 0]);
     expect(fact.numbers, [const EngineNumber(2, Units.count)]);
     for (final lang in ['en', 'ro']) {
-      expect(filterReply(fact.text(lang), allowed: fact.numbers, hideNumbers: false, lang: lang).ok, isTrue);
+      expect(
+        filterReply(fact.text(lang), allowed: fact.numbers, hideNumbers: false, facts: fact.text(lang), lang: lang).ok,
+        isTrue,
+      );
     }
     expect(fallbackFor([fact], hideNumbers: false, lang: 'ro'), 'Am notat: 2 × Ouă de găină, Pâine albă.');
     expect(fallbackFor([fact], hideNumbers: false), 'Logged: 2 × Ouă de găină, Pâine albă.');
@@ -133,13 +154,13 @@ void main() {
     final facts = [factWaterToday(3, 6, 8)];
 
     test('a good reply is shown', () {
-      final out = checkReply('Nice, 3 glasses so far.', facts, hideNumbers: false);
+      final out = checkReply('Nice, 3 glasses today.', facts, hideNumbers: false);
       expect(out.usedTemplate, isFalse);
-      expect(out.text, 'Nice, 3 glasses so far.');
+      expect(out.text, 'Nice, 3 glasses today.');
     });
 
     test('a reply with an invented number gets the template', () {
-      final out = checkReply('Nice, 4 glasses so far.', facts, hideNumbers: false);
+      final out = checkReply('Nice, 4 glasses today.', facts, hideNumbers: false);
       expect(out.usedTemplate, isTrue);
       expect(out.text, facts.single.textEn);
       expect(out.result!.failures.single.check, FilterCheck.number);
@@ -156,5 +177,91 @@ void main() {
     final fact = factWaterToday(3, 6, 8);
     expect(fact.toJson(), {'code': 'water.today', 'text': fact.textEn});
     expect(fact.toJson(lang: 'ro', hideNumbers: true), {'code': 'water.today', 'text': 'Apa de azi e notată.'});
+  });
+
+  group('facts in the reply language (round-3 finding G)', () {
+    const items = [
+      LoggedName(en: 'Eggs', ro: 'Ouă', count: 2),
+      LoggedName(en: 'White bread', ro: 'Pâine albă', hint: PortionHint.small),
+    ];
+
+    test('an English reply names the English food names, a Romanian one the Romanian', () {
+      final fact = factLoggedItems(items);
+      expect(fact.text('en'), 'Logged: 2 × Eggs, White bread (small).');
+      expect(fact.text('ro'), 'Am notat: 2 × Ouă, Pâine albă (porție mică).');
+      expect(fact.words('en'), 'Logged: Eggs, White bread (small).');
+      expect(fact.words('ro'), 'Am notat: Ouă, Pâine albă (porție mică).');
+    });
+
+    test('each language passes the filter against its own facts', () {
+      final facts = [factLoggedItems(items)];
+      for (final lang in ['en', 'ro']) {
+        final reply = templateReply(facts, lang: lang, hideNumbers: false);
+        final r = filterReply(
+          reply,
+          allowed: numbersOf(facts),
+          hideNumbers: false,
+          facts: factText(facts, lang),
+          lang: lang,
+        );
+        expect(r.ok, isTrue, reason: '$reply -> $r');
+      }
+    });
+
+    test('LoggedName.of takes the food list names, or the person\'s words', () {
+      final reading = readParsed({
+        'intent': 'log_food',
+        'language': 'en',
+        'items': [
+          {'food': 'eggs', 'food_en': 'eggs', 'amount_words': '', 'count': 2, 'meal': 'unknown', 'when_words': ''},
+          {'food': 'zorbix', 'food_en': 'zorbix', 'amount_words': '', 'count': 0, 'meal': 'unknown', 'when_words': ''},
+        ],
+        'symptoms': <String>[],
+      }, FoodTaxonomy.standard);
+      final names = reading.items.map(LoggedName.of).toList();
+      final egg = reading.items.first.food!;
+      expect(names.first.name('en'), egg.nameEn);
+      expect(names.first.name('ro'), egg.nameRo);
+      expect(names.first.count, 2);
+      expect(names.last.name('en'), 'Zorbix');
+      expect(names.last.name('ro'), 'Zorbix');
+    });
+  });
+
+  group('templateReply: the whole reply, from the engine\'s sentences only', () {
+    test('one line per fact, in the reply language', () {
+      final facts = [
+        factLoggedItems(const [LoggedName(en: 'Soup', ro: 'Supă')]),
+        factWaterToday(3, 6, 8),
+      ];
+      expect(templateReply(facts, lang: 'en', hideNumbers: false), 'Logged: Soup.\n${facts[1].textEn}');
+      expect(templateReply(facts, lang: 'ro', hideNumbers: false), 'Am notat: Supă.\n${facts[1].textRo}');
+    });
+
+    test('hide-numbers mode uses the words-only form', () {
+      final facts = [
+        factLoggedItems(const [LoggedName(en: 'Eggs', ro: 'Ouă', count: 3)]),
+        factWaterToday(3, 6, 8),
+      ];
+      expect(templateReply(facts, lang: 'en', hideNumbers: true), 'Logged: Eggs.\nYour water for today is noted.');
+      expect(templateReply(facts, lang: 'ro', hideNumbers: true), 'Am notat: Ouă.\nApa de azi e notată.');
+    });
+
+    test('a name the filter refuses falls back to the brief line, never to the name', () {
+      final facts = [
+        factLoggedItems(const [LoggedName(en: 'Coffee, breakfast done', ro: 'Cafea, gata micul dejun')]),
+      ];
+      expect(templateReply(facts, lang: 'en', hideNumbers: false), 'Logged.');
+      expect(templateReply(facts, lang: 'ro', hideNumbers: false), 'Am notat.');
+    });
+
+    test('nothing to say gives the "can\'t help here" line', () {
+      expect(templateReply(const [], lang: 'ro', hideNumbers: false), factCantHelp().textRo);
+    });
+
+    test('fallbackFor is the same template', () {
+      final facts = [factNothingLogged()];
+      expect(fallbackFor(facts, hideNumbers: false, lang: 'ro'), templateReply(facts, lang: 'ro', hideNumbers: false));
+    });
   });
 }

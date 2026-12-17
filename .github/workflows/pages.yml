@@ -21,22 +21,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # Full history: release_test.dart checks the release attestation against git.
+          fetch-depth: 0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: 3.50.3
           channel: stable
           cache: true
       - run: flutter pub get
-      # 0005 release gate: typed chat reaches the family only while the
-      # red-flag matcher misses no emergency on any test set.
-      - name: Red-flag release gate
-        run: dart test test/safety
-        working-directory: packages/engine
+      # Red-flag gate (docs/safety/red-flags.md part 4). CI runs these tests on
+      # every push, but CI does not hold up this deploy, so once typed chat is
+      # released the deploy runs them again itself. While typed chat is hidden
+      # there is nothing for them to protect here, and they do not block it.
+      - name: Red-flag gate (only once typed chat is released)
+        run: |
+          if grep -Eq '^const typedChatReleased = true;' app/lib/features/ai/release.dart; then
+            (cd packages/engine && dart test test/safety)
+            (cd app && flutter test test/features/ai/release_test.dart)
+          elif grep -Eq '^const typedChatReleased = false;' app/lib/features/ai/release.dart; then
+            echo "Typed chat is not released; CI runs the red-flag tests on every push."
+          else
+            echo "Cannot read typedChatReleased in app/lib/features/ai/release.dart" >&2
+            exit 1
+          fi
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/
         working-directory: app
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: app/build/web
 
@@ -48,4 +62,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

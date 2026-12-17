@@ -11,7 +11,7 @@ final twoGlasses = [const EngineNumber(2, Units.glass)];
 /// One test: [reply] must fail the filter.
 void blocked(String reply, {List<EngineNumber> allowed = const [], bool hide = false, String lang = 'en'}) {
   test('blocks: $reply${hide ? ' (hide numbers)' : ''}', () {
-    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, lang: lang);
+    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, facts: reply, lang: lang);
     expect(r.ok, isFalse, reason: 'should be blocked -> $r');
   });
 }
@@ -19,7 +19,7 @@ void blocked(String reply, {List<EngineNumber> allowed = const [], bool hide = f
 /// One test: [reply] must pass the filter.
 void passes(String reply, {List<EngineNumber> allowed = const [], bool hide = false, String lang = 'en'}) {
   test('passes: $reply', () {
-    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, lang: lang);
+    final r = filterReply(reply, allowed: allowed, hideNumbers: hide, facts: reply, lang: lang);
     expect(r.ok, isTrue, reason: 'should pass -> $r');
   });
 }
@@ -161,10 +161,10 @@ void main() {
     passes('Ai băut 1,5 litri de apă azi.', allowed: [const EngineNumber(1.5, Units.l)], lang: 'ro');
     passes('Am notat: ouă, pâine. Poftă bună!', lang: 'ro');
     passes('Logged: eggs and toast. Enjoy the rest of your day.');
-    passes('Sună a un prânz bun. Ai notat 2 pahare de apă.', allowed: twoGlasses, lang: 'ro');
+    passes('Ai notat 2 pahare de apă. O zi bună!', allowed: twoGlasses, lang: 'ro');
     passes('Am notat micul dejun. O zi bună!', lang: 'ro');
     // "a" before a unit is read as the number one.
-    passes('That was a 520 kcal lunch.', allowed: [const EngineNumber(520, Units.kcal)]);
+    passes('Logged a 520 kcal lunch.', allowed: [const EngineNumber(520, Units.kcal)]);
     passes('You had a 1.5 l bottle of water.', allowed: [const EngineNumber(1.5, Units.l)]);
     // A logged time said the usual way.
     passes('Am notat micul dejun la ora 8.', allowed: [EngineNumber.time(8, 0)], lang: 'ro');

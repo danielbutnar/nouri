@@ -5,6 +5,10 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { Budget } from '../src/budget';
 import { type CallModel, type Env, type ResolveModel, makeHandler } from '../src/index';
 
+/** Family codes as made by `openssl rand -hex 16` (32 characters). */
+export const CODE = '0123456789abcdef0123456789abcdef';
+export const SECOND_CODE = 'fedcba9876543210fedcba9876543210';
+
 export function fakeSql(): SqlStorage {
   const db = new DatabaseSync(':memory:');
   return {
@@ -31,7 +35,7 @@ export function newBudget(): Budget {
 export function testEnv(budget = newBudget(), over: Partial<Env> = {}): Env {
   return {
     ANTHROPIC_API_KEY: 'sk-test',
-    FAMILY_CODES: 'family-code-123456, second-code-abcdef',
+    FAMILY_CODES: `${CODE}, ${SECOND_CODE}`,
     MODEL_PARSE: 'haiku',
     MODEL_REPLY: 'haiku',
     MONTHLY_CAP_USD: '8',
@@ -41,6 +45,32 @@ export function testEnv(budget = newBudget(), over: Partial<Env> = {}): Env {
     BUDGET: { idFromName: () => 'id', get: () => budget } as unknown as DurableObjectNamespace<Budget>,
     ...over,
   };
+}
+
+/**
+ * A Durable Object namespace that counts every touch of the Budget: each
+ * get() and each method call on the stub.
+ */
+export function countingBudget(budget = newBudget()) {
+  const counter = { touches: 0 };
+  const stub = new Proxy(budget, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]) => {
+        counter.touches++;
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+  const ns = {
+    idFromName: () => 'id',
+    get: () => {
+      counter.touches++;
+      return stub;
+    },
+  } as unknown as DurableObjectNamespace<Budget>;
+  return { ns, counter };
 }
 
 export function message(text: string, over: Partial<Anthropic.Message> = {}): Anthropic.Message {
@@ -71,7 +101,7 @@ export function post(path: string, body: unknown, headers: Record<string, string
   return new Request(`https://nouri-ai.example.workers.dev${path}`, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer family-code-123456',
+      Authorization: `Bearer ${CODE}`,
       'X-Nouri-Device': 'device-0001',
       Origin: 'https://danielbutnar.github.io',
       'Content-Type': 'application/json',

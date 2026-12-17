@@ -42,6 +42,7 @@ Where recipes come from, how many there are at launch, and how they connect to t
 ## Daniel's direction (2026-12-16, after the open-source search q5)
 
 - **Established recipes, not our own.** Daniel: "we don't necessarily want to create recipes on our own. We want something which is already established … we know it tastes good, and we know it's okay." Point 1 ("written in-house") is replaced. Nouri's recipes come from established collections with evidence of taste: ratings and reviews, a test kitchen, or long community use.
+- **Exception (Daniel, 2026-12-17): classic Romanian staples with no permissive source.** For the dishes phase 3 could not source (criterion 2), Claude writes the classic recipe as the consensus of several well-rated established versions (read, never copied), in its own words, grams, RO and EN, labelled "classic recipe, Nouri's version", with those versions listed as references; an independent reviewer checks authenticity, copying and food safety. In-house recipes otherwise stay excluded.
 - **Tasty and healthy, in that order of proof.** Taste must be shown by the source (well rated by many people). Health comes from Nouri's engine: choosing among proven recipes, portions, and swaps.
   - Any change for health is small and recorded, for example less oil or a side of salad.
   - A changed recipe is marked as changed.

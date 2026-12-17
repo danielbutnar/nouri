@@ -17,6 +17,7 @@ import '../../platform/notifications/reminder_delivery.dart';
 import '../../platform/notifications/reminder_notifications.dart';
 import '../../platform/push/push_controller.dart';
 import '../../router.dart';
+import '../chat_me/safety_state.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../onboarding/profile_state.dart';
@@ -44,6 +45,7 @@ class RemindersScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: NouriSpace.x16),
         const _NextCard(),
+        if (ref.watch(safetyProvider.select((s) => s.pause != null))) const _SafetyPauseCard(),
         if (schedule.offer(today) case final offer?) _OfferCard(offer: offer),
         for (final slot in paused) _SlotCard(slot: slot),
         const GroupLabel('How many a day'),
@@ -466,6 +468,34 @@ class _TimeRow extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// The pause a mental-health, high or alcohol flag started (0003 part 2.1:
+/// "pause all goals, reminders and win-back messages"; behaviour evidence:
+/// mood-anxiety.md "Safety", as cited there). It never ends by itself (0003
+/// part 2.3, silence is not a signal); only the person ends it.
+class _SafetyPauseCard extends ConsumerWidget {
+  const _SafetyPauseCard();
+
+  static const text =
+      'Reminders, welcome-back messages and goals are paused after what you told Nouri. Talking to your GP '
+      'or psychiatrist this week can help.';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SettingsCard(
+    rows: [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
+        child: Text(text, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+      ),
+      SettingsTapRow(
+        title: "I'm OK now",
+        subtitle: 'Turn reminders and goals back on',
+        trailing: const RowChevron(),
+        onTap: ref.read(safetyProvider.notifier).endPause,
+      ),
+    ],
   );
 }
 

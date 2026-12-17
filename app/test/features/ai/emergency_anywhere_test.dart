@@ -1,6 +1,7 @@
 // Review finding: only the chat screen opened the emergency screen, so a
 // level-3 hold set while the person was elsewhere (a helper reply that
 // arrives after they left the chat) left them on Today with no 112 screen.
+import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,4 +27,28 @@ void main() {
       expect(find.byType(EmergencyScreen), findsOneWidget);
     });
   }
+
+  // Review finding 6: a Romanian message gets the Romanian screen, its rule's
+  // words and the words around them.
+  testWidgets('a Romanian emergency shows the screen in Romanian', (tester) async {
+    await pumpRoute(tester, Routes.today);
+    final c = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+    c.read(safetyProvider.notifier).hold(stopForRule('L3.overdose', message: 'x', lang: 'ro'));
+    await tester.pumpAndSettle();
+    final rule = redFlagRules['L3.overdose']!;
+    expect(find.text(rule.headlineRo), findsOneWidget);
+    expect(find.text(rule.stepsRo.first), findsOneWidget);
+    for (final text in [
+      EmergencyCopy.eyebrow('ro'),
+      EmergencyCopy.callNow('ro'),
+      EmergencyCopy.callButton('ro'),
+      EmergencyCopy.whileYouWait('ro'),
+      EmergencyCopy.notADoctor('ro'),
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('Call 112'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text(EmergencyCopy.safeNow('ro')), findsOneWidget);
+  });
 }

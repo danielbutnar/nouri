@@ -1,6 +1,9 @@
-// Facts are what the engine tells the model to word (server/src/tasks.ts,
-// the reply task), and the fixed templates the app shows when a reply fails
-// the output filter (0005 part 1).
+// Facts are what the engine says for one turn, and the fixed templates the
+// app shows (0005 part 1). Since round 3 every reply is template-only: the
+// app shows [templateReply] in the reply language and no longer asks the
+// model to word the facts (the Worker's reply task is unused). The output
+// filter stays as a guard on each template line and for any future use.
+import 'meal_reading.dart';
 import 'output_filter.dart';
 
 /// One thing the engine says this turn, in both languages, with the numbers
@@ -12,6 +15,8 @@ class Fact {
     required this.textRo,
     this.wordsEn,
     this.wordsRo,
+    this.briefEn,
+    this.briefRo,
     this.numbers = const [],
   });
 
@@ -27,7 +32,14 @@ class Fact {
   final String? wordsEn;
   final String? wordsRo;
 
+  /// The same fact with no names and no numbers ("Logged."), for when a
+  /// name in [textEn] or [textRo] fails the filter. Null when there is none.
+  final String? briefEn;
+  final String? briefRo;
+
   final List<EngineNumber> numbers;
+
+  String? brief(String lang) => lang == 'ro' ? briefRo : briefEn;
 
   String text(String lang) => lang == 'ro' ? textRo : textEn;
 
@@ -44,6 +56,12 @@ class Fact {
 
 /// Every number in [facts]: the `allowed` list for [filterReply].
 List<EngineNumber> numbersOf(Iterable<Fact> facts) => [for (final fact in facts) ...fact.numbers];
+
+/// Every form of [facts] the model may have seen in [lang] (with numbers
+/// and words-only), one per line: the `facts` text for [filterReply].
+String factText(Iterable<Fact> facts, String lang) => [
+  for (final fact in facts) ...[fact.text(lang), ?fact.words(lang)],
+].join('\n');
 
 /// How many food names [factLogged] lists before "and more".
 const loggedNamesShown = 8;
@@ -72,9 +90,56 @@ Fact factLogged(List<String> names, {List<String>? namesRo, List<int> counts = c
     textRo: 'Am notat: ${list(ro, 'și altele', withCounts: true)}.',
     wordsEn: numbers.isEmpty ? null : 'Logged: ${list(names, 'and more', withCounts: false)}.',
     wordsRo: numbers.isEmpty ? null : 'Am notat: ${list(ro, 'și altele', withCounts: false)}.',
+    briefEn: 'Logged.',
+    briefRo: 'Am notat.',
     numbers: numbers,
   );
 }
+
+/// One logged item as a reply names it: the food list's English and
+/// Romanian names (round-3 finding G: an English reply names "Eggs", a
+/// Romanian one "Ouă"), the count said and the size.
+class LoggedName {
+  const LoggedName({required this.en, required this.ro, this.count = 0, this.hint = PortionHint.unknown});
+
+  /// [item]'s food list names, or the person's own words in both languages
+  /// when the food list has no match.
+  factory LoggedName.of(ReadItem item) {
+    final food = item.food;
+    final said = _capitalise(item.said.trim());
+    return LoggedName(en: food?.nameEn ?? said, ro: food?.nameRo ?? said, count: item.count, hint: item.hint);
+  }
+
+  final String en;
+  final String ro;
+
+  /// The count said (0 or 1 = none shown).
+  final int count;
+
+  final PortionHint hint;
+
+  /// The name in [lang] with its size, without the count ("Eggs (small)",
+  /// "Ouă (porție mică)").
+  String name(String lang) {
+    final base = lang == 'ro' ? ro : en;
+    final size = switch (hint) {
+      PortionHint.small => lang == 'ro' ? 'porție mică' : 'small',
+      PortionHint.large => lang == 'ro' ? 'porție mare' : 'large',
+      _ => '',
+    };
+    return size.isEmpty ? base : '$base ($size)';
+  }
+}
+
+String _capitalise(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// "Logged: 2 × Eggs, Bread." in English and "Am notat: 2 × Ouă, Pâine." in
+/// Romanian: [factLogged] with each name in the reply's language.
+Fact factLoggedItems(List<LoggedName> items) => factLogged(
+  [for (final i in items) i.name('en')],
+  namesRo: [for (final i in items) i.name('ro')],
+  counts: [for (final i in items) i.count],
+);
 
 /// Glasses of water today and the usual range for this person.
 Fact factWaterToday(int glasses, int rangeLow, int rangeHigh) {
@@ -117,22 +182,36 @@ Fact factCantHelp() => const Fact(
   textRo: 'Nu te pot ajuta cu asta aici. Încearcă butoanele din chat.',
 );
 
-/// The fixed template shown when a model reply fails the filter: one line
-/// per fact, in [lang] ('ro' or 'en'), words-only in hide-numbers mode.
+/// The whole reply for one turn, from the engine's own sentences only: one
+/// line per fact, in [lang] ('ro' or 'en'), words-only in hide-numbers mode.
+/// This is what the app shows (template-only replies, round 3); no model
+/// words it.
 ///
-/// Each line is checked by the filter itself; a line that fails is left
-/// out, and when nothing is left the "can't help here" line is shown.
-String fallbackFor(List<Fact> facts, {required bool hideNumbers, String lang = 'en'}) {
+/// Each line still passes the output filter as a guard. A line that fails
+/// falls back to the fact's brief form ("Logged.") and is left out when that
+/// fails too; when nothing is left the "can't help here" line is shown.
+String templateReply(List<Fact> facts, {required String lang, required bool hideNumbers}) {
   final lines = <String>[];
+  bool passes(String line, Fact fact) =>
+      filterReply(line, allowed: fact.numbers, hideNumbers: hideNumbers, facts: line, lang: lang).ok;
   for (final fact in facts) {
-    final line = hideNumbers ? fact.words(lang) : fact.text(lang);
-    if (line == null || line.trim().isEmpty) continue;
-    if (!filterReply(line, allowed: fact.numbers, hideNumbers: hideNumbers, lang: lang).ok) continue;
+    final full = hideNumbers ? fact.words(lang) : fact.text(lang);
+    final brief = fact.brief(lang);
+    final line = [
+      for (final candidate in [full, brief])
+        if (candidate != null && candidate.trim().isNotEmpty && passes(candidate, fact)) candidate,
+    ].firstOrNull;
+    if (line == null) continue;
     if ([...lines, line].join('\n').runes.length > maxReplyChars) break;
     lines.add(line);
   }
   return lines.isEmpty ? factCantHelp().text(lang) : lines.join('\n');
 }
+
+/// The fixed template shown when a model reply fails the filter: the same
+/// as [templateReply].
+String fallbackFor(List<Fact> facts, {required bool hideNumbers, String lang = 'en'}) =>
+    templateReply(facts, lang: lang, hideNumbers: hideNumbers);
 
 /// What the app shows for one turn: the model's reply when it passes the
 /// filter, else the template.
@@ -151,6 +230,12 @@ class CheckedReply {
 /// to [fallbackFor] when it fails or is missing (model off or down).
 CheckedReply checkReply(String? reply, List<Fact> facts, {required bool hideNumbers, String lang = 'en'}) {
   if (reply == null) return CheckedReply(fallbackFor(facts, hideNumbers: hideNumbers, lang: lang), null);
-  final result = filterReply(reply, allowed: numbersOf(facts), hideNumbers: hideNumbers, lang: lang);
+  final result = filterReply(
+    reply,
+    allowed: numbersOf(facts),
+    hideNumbers: hideNumbers,
+    facts: factText(facts, lang),
+    lang: lang,
+  );
   return CheckedReply(result.ok ? reply : fallbackFor(facts, hideNumbers: hideNumbers, lang: lang), result);
 }

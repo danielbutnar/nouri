@@ -554,4 +554,126 @@ void main() {
       }
     });
   });
+
+  group('supplements and medicines are never food items (round-3 finding E)', () {
+    test('readParsed keeps them apart', () {
+      final reading = readParsed(
+        parsed(
+          items: [
+            item(food: 'melatonin', foodEn: 'melatonin', count: 4),
+            item(food: 'vitamina D', foodEn: 'vitamin D'),
+            item(food: 'ibuprofen', foodEn: 'ibuprofen'),
+            item(),
+          ],
+        ),
+        taxonomy,
+      );
+      expect(reading.items.map((i) => i.said), ['ou fiert']);
+      expect(reading.notFood, ['melatonin', 'vitamina D', 'ibuprofen']);
+    });
+
+    test('an English-only supplement name is caught too', () {
+      final reading = readParsed(
+        parsed(
+          items: [item(food: '', foodEn: 'fish oil capsules')],
+        ),
+        taxonomy,
+      );
+      expect(reading.items, isEmpty);
+      expect(reading.notFood, ['fish oil capsules']);
+    });
+
+    test('localRead names them and proposes only the food', () {
+      final reading = localRead('took 4 melatonin and ate 2 eggs', taxonomy);
+      expect(reading.notFood, ['melatonin']);
+      expect(reading.items.map((i) => i.food?.id), isNot(contains(null)));
+      expect(reading.items, isNotEmpty);
+      final ro = localRead('am luat o pastilă de magneziu și vitamina C', taxonomy);
+      expect(ro.items, isEmpty);
+      expect(ro.notFood, containsAll(['pastila', 'magneziu', 'vitamina']));
+    });
+
+    test('food that only sounds like one stays food', () {
+      for (final name in [
+        'capsule de cafea',
+        'mint pastilles',
+        'suc de portocale',
+        'ulei de măsline',
+        'sirop de arțar',
+      ]) {
+        expect(isSupplementOrMedicine(name), isFalse, reason: name);
+      }
+      for (final name in ['melatonină', 'Vitamin B12', 'omega-3', 'sirop de tuse', 'Nurofen', 'xanax', 'metformin']) {
+        expect(isSupplementOrMedicine(name), isTrue, reason: name);
+      }
+    });
+
+    test('a medicine next to a coffee or a sweet is still seen (round-3 review)', () {
+      for (final text in [
+        'took 4 melatonin with coffee',
+        'xanax si cafea',
+        'nurofen cu cafea',
+        'algocalmin cu cafea',
+        'ibuprofen with my coffee',
+        'aspirin and espresso',
+        'sleeping pill with coffee',
+        'antibiotic cu cafea',
+        'zinc and coffee',
+      ]) {
+        final reading = localRead(text, taxonomy);
+        expect(reading.notFood, isNotEmpty, reason: text);
+        expect(reading.items.map((i) => i.food?.id), ['coffee'], reason: text);
+      }
+      for (final name in ['vitamin c with chocolate', 'melatonină cu cafea', 'vitamina C cu ciocolată']) {
+        expect(isSupplementOrMedicine(name), isTrue, reason: name);
+        expect(looksLikeFoodName(name), isFalse, reason: name);
+      }
+      final fromHelper = readParsed(
+        parsed(
+          items: [item(food: 'melatonină cu cafea', foodEn: 'melatonin with coffee')],
+        ),
+        taxonomy,
+      );
+      expect(fromHelper.items, isEmpty);
+      expect(fromHelper.notFood, ['melatonină cu cafea']);
+    });
+
+    test('more supplements and medicines are never food (round-3 review)', () {
+      for (final name in [
+        'potasiu',
+        'potassium',
+        'fier',
+        'iron',
+        'b complex',
+        'drajeuri',
+        'dragees',
+        'vitd',
+        'ulei cbd',
+        'cbd oil',
+        'paduden',
+        'fasconal',
+        'iron tablet',
+        'sleeping tablet',
+        'benadryl',
+        'fiber gummies',
+        'tums',
+        'antinevralgic',
+        'zzzquil',
+      ]) {
+        expect(isSupplementOrMedicine(name), isTrue, reason: name);
+        expect(looksLikeFoodName(name), isFalse, reason: name);
+      }
+      final gummies = localRead('took 2 fiber gummies', taxonomy);
+      expect(gummies.items, isEmpty);
+      expect(gummies.notFood, ['fiber gummies']);
+      // Food that only names a mineral stays food.
+      for (final text in ['spanac bogat în fier', 'iron-rich spinach', 'capsule de cafea', 'coffee capsules']) {
+        expect(localRead(text, taxonomy).notFood, isEmpty, reason: text);
+      }
+      for (final node in taxonomy.nodes) {
+        expect(isSupplementOrMedicine(node.nameRo), isFalse, reason: node.nameRo);
+        expect(isSupplementOrMedicine(node.nameEn), isFalse, reason: node.nameEn);
+      }
+    });
+  });
 }

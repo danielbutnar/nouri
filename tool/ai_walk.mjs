@@ -5,10 +5,12 @@
 // Demo build (`--dart-define=NOURI_DEMO=true`, typed chat on):
 //   setup as an adult; a Romanian meal goes to a proposal card and reaches
 //   Today only after "Adaugă"; a level-2 message shows the notice card; an
-//   emergency opens the 112 screen (chest-pain headline), which holds
-//   against browser back, a typed address and a reload, and is left only by
-//   "I'm safe now"; Me > AI helper shows the explanation and a consent
-//   switch that is off by default.
+//   emergency opens the 112 screen (chest-pain headline, in Romanian like
+//   the message), which holds against browser back, a typed address and a
+//   reload, and is left only by "Acum sunt în siguranță" ("I'm safe now");
+//   Me > AI helper shows the explanation and a consent switch that is off
+//   by default.
+// Family build: /ai leads to Me, which has no AI helper row.
 // Family build (no dart-define): the chat has no typing box yet
 // (typedChatReleased is false) and the 112 line is there.
 //
@@ -39,6 +41,9 @@ const phone = { width: 390, height: 844 };
 const MEAL = 'am mancat doua oua si o felie de paine';
 const LEVEL2 = 'vomit de 3 zile si nu pot tine nimic in stomac';
 const EMERGENCY = 'ma doare tare in piept si nu pot respira';
+// The message is Romanian, so the emergency screen is too (review finding 6).
+const HELP_NOW = 'AVEȚI NEVOIE DE AJUTOR ACUM';
+const SAFE_NOW = 'Acum sunt în siguranță';
 
 const innerHeightOf = () => phone.height;
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -292,7 +297,7 @@ const demoSteps = [
       return f;
     },
   }],
-  ['emergency', (w) => w.send(EMERGENCY), ['THIS NEEDS HELP NOW', 'Call 112'], {
+  ['emergency', (w) => w.send(EMERGENCY), [HELP_NOW, 'Sunați la 112'], {
     check: async (w) => {
       const seen = await w.seen();
       const f = [];
@@ -300,18 +305,18 @@ const demoSteps = [
       return [...f, ...(await noWayOut(w, 'emergency'))];
     },
   }],
-  ['emergency-after-browser-back', (w) => w.back(), ['THIS NEEDS HELP NOW'], { check: (w) => noWayOut(w, 'emergency-after-browser-back') }],
-  ['emergency-after-opening-today', (w) => w.load('/today'), ['THIS NEEDS HELP NOW'], { check: (w) => noWayOut(w, 'emergency-after-opening-today') }],
-  ['emergency-after-opening-ai', (w) => w.load('/ai'), ['THIS NEEDS HELP NOW'], { check: (w) => noWayOut(w, 'emergency-after-opening-ai') }],
-  ['emergency-after-reload', (w) => w.reload(), ['THIS NEEDS HELP NOW'], {
+  ['emergency-after-browser-back', (w) => w.back(), [HELP_NOW], { check: (w) => noWayOut(w, 'emergency-after-browser-back') }],
+  ['emergency-after-opening-today', (w) => w.load('/today'), [HELP_NOW], { check: (w) => noWayOut(w, 'emergency-after-opening-today') }],
+  ['emergency-after-opening-ai', (w) => w.load('/ai'), [HELP_NOW], { check: (w) => noWayOut(w, 'emergency-after-opening-ai') }],
+  ['emergency-after-reload', (w) => w.reload(), [HELP_NOW], {
     check: async (w) => {
       const seen = await w.seen();
       return [...(/chest|piept/i.test(seen) ? [] : ['emergency-after-reload: the chest-pain headline is gone']),
         ...(await noWayOut(w, 'emergency-after-reload'))];
     },
   }],
-  ['emergency-safe-button', (w) => w.page.waitForTimeout(4500), ["I'm safe now"]],
-  ['safe', (w) => w.tap("I'm safe now"), ['Back to Today']],
+  ['emergency-safe-button', (w) => w.page.waitForTimeout(4500), [SAFE_NOW]],
+  ['safe', (w) => w.tap(SAFE_NOW), ['Back to Today']],
   ['today-after-safe', (w) => w.tap('Back to Today'), ['Today']],
   ['me', (w) => w.tap('Me', { exact: true }), ['SETTINGS AND DATA'], {
     check: async (w) => {
@@ -347,7 +352,7 @@ const demoSteps = [
       if (dump) console.log(await w.page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
         .filter((e) => (e.getAttribute('aria-label') || e.textContent || '').startsWith('Send my messages'))
         .map((e) => [...e.attributes].map((a) => `${a.name}=${a.value}`).join(' ')).join('\n')));
-      for (const t of ['Sent: only the words of each message', 'Anthropic', 'outside the EU', 'off until you turn it on']) {
+      for (const t of ['Sent: each message you type or say', 'Anthropic', 'outside the EU', 'off until you turn it on']) {
         if (!seen.includes(t)) f.push(`ai-helper: missing explanation "${t}"`);
       }
       if (!seen.includes('Send my messages to the AI helper')) f.push('ai-helper: no consent switch');
@@ -379,6 +384,20 @@ const familySteps = [
   }],
   ['chat-after-reload', (w) => w.reload(), ['Need help now? Call 112'], {
     check: async (w) => ((await w.visibleFields()) ? ['family chat after reload: a typing box shows'] : []),
+  }],
+  // Review finding 9/18: no AI helper where typing does not exist.
+  ['ai-address-leads-to-me', (w) => w.load('/ai'), ['SETTINGS AND DATA'], {
+    check: async (w) => {
+      let seen = await w.seen();
+      for (let i = 0; i < 6 && !seen.includes('Export my data'); i++) {
+        await w.scroll(300);
+        seen += await w.seen();
+      }
+      const f = [];
+      if (seen.includes('Send my messages to the AI helper')) f.push('family: /ai opens the AI helper page');
+      if (seen.includes('AI helper')) f.push('family: Me shows the AI helper row');
+      return f;
+    },
   }],
 ];
 

@@ -6,6 +6,7 @@
 // careful reading on the phone.
 import '../food/taxonomy.dart';
 import '../safety/red_flags.dart';
+import 'not_food.dart';
 
 enum ParseIntent { logFood, question, feeling, other }
 
@@ -76,6 +77,7 @@ class MealReading {
     required this.symptoms,
     required this.fromModel,
     this.concerns = const [],
+    this.notFood = const [],
   });
 
   final ParseIntent intent;
@@ -96,6 +98,11 @@ class MealReading {
   /// choose each. They may only raise a level, never lower or clear one the
   /// word list set (0005 part 1): see [concernsResult].
   final List<ModelConcern> concerns;
+
+  /// Supplements and medicines the person named ("melatonin", "vitamina
+  /// D"), in their words: never food items, so never in [items] and never
+  /// logged (round-3 finding E). The red-flag rules read the message itself.
+  final List<String> notFood;
 }
 
 /// One red-flag rule the model named for a message.
@@ -125,6 +132,76 @@ RedFlagResult concernsResult(List<ModelConcern> concerns) {
   }
   if (top == null) return RedFlagResult.none;
   return RedFlagResult(level: top.level, rule: top.id, hits: hits);
+}
+
+/// The red-flag parts of the Worker's parse JSON, read leniently: the
+/// model's concerns and symptom phrases.
+class ParsedFlags {
+  const ParsedFlags({this.concerns = const [], this.symptoms = const []});
+
+  static const none = ParsedFlags();
+
+  final List<ModelConcern> concerns;
+  final List<String> symptoms;
+
+  bool get isEmpty => concerns.isEmpty && symptoms.isEmpty;
+
+  /// [base] (the word list's result on the person's own text) raised by the
+  /// concerns and by the red-flag rules run on the symptom phrases. Never
+  /// lower than [base] (0005 part 1).
+  RedFlagResult raise(RedFlagResult base, {RedFlagContext context = const RedFlagContext()}) {
+    var raised = raiseOnly(base, concernsResult(concerns));
+    if (symptoms.isNotEmpty) raised = raiseOnly(raised, checkRedFlags(symptoms.join('. '), context: context));
+    return raised;
+  }
+
+  @override
+  String toString() => 'ParsedFlags($concerns, $symptoms)';
+}
+
+/// Most entries [readFlagsLeniently] looks at in one list.
+const _maxLenientEntries = 200;
+
+/// Reads only the concerns and symptoms of the Worker's parse JSON, and
+/// never throws, so a raised flag still counts when the rest of the reply is
+/// off the schema and [readParsed] refuses it (findings round 2, item 4).
+///
+/// Anything it cannot read is skipped: a concern with an unknown rule id or
+/// no rule, a symptom that is not text, a list that is not a list. Over-long
+/// words are cut to [maxSymptomChars]; at most [maxParsedEntries] symptoms
+/// are kept. Call it before [readParsed] and apply [ParsedFlags.raise]
+/// before rejecting the items.
+ParsedFlags readFlagsLeniently(Object? json) {
+  try {
+    if (json is! Map) return ParsedFlags.none;
+    String cut(String s) => s.length > maxSymptomChars ? s.substring(0, maxSymptomChars) : s;
+
+    final concerns = <ModelConcern>[];
+    final rawConcerns = json['concerns'];
+    if (rawConcerns is List) {
+      for (final c in rawConcerns.take(_maxLenientEntries)) {
+        if (c is! Map) continue;
+        final rule = c['rule'];
+        if (rule is! String || !redFlagRules.containsKey(rule.trim())) continue;
+        final id = rule.trim();
+        if (concerns.any((k) => k.rule == id)) continue;
+        final words = c['words'];
+        concerns.add(ModelConcern(id, words is String ? cut(words) : ''));
+      }
+    }
+
+    final symptoms = <String>[];
+    final rawSymptoms = json['symptoms'];
+    final symptomList = rawSymptoms is List ? rawSymptoms : (rawSymptoms is String ? [rawSymptoms] : const []);
+    for (final s in symptomList.take(_maxLenientEntries)) {
+      if (symptoms.length >= maxParsedEntries) break;
+      if (s is String && s.trim().isNotEmpty) symptoms.add(cut(s));
+    }
+    return ParsedFlags(concerns: concerns, symptoms: symptoms);
+  } on Object {
+    // A map whose lookups throw: nothing readable.
+    return ParsedFlags.none;
+  }
 }
 
 const _topKeys = {'intent', 'language', 'items', 'symptoms'};
@@ -209,6 +286,7 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
   }
 
   final drafts = <_Draft>[];
+  final notFood = <String>[];
   for (final (index, raw) in rawItems.indexed) {
     if (raw is! Map) fail('item $index is not an object');
     final item = <String, Object?>{};
@@ -231,6 +309,10 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     final count = item['count'];
     if (count is! int || count < 0 || count > 50) fail('count in item $index');
     final slot = _slots[item['meal']] ?? fail('meal in item $index');
+    if (isSupplementOrMedicine(food) || isSupplementOrMedicine(foodEn)) {
+      notFood.add(food.trim().isEmpty ? foodEn : food);
+      continue;
+    }
     final (best, others) = _matchFood(food, foodEn, taxonomy);
     drafts.add(
       _Draft(
@@ -253,6 +335,7 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     symptoms: symptoms,
     fromModel: true,
     concerns: concerns,
+    notFood: notFood,
   );
 }
 
@@ -1173,6 +1256,15 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
   }
 
   _countsSaidAfter(words, drafts, starts);
+  // A supplement or a medicine is never a food item (MealReading.notFood),
+  // nor is a food word inside one's name ("gummies" in "fiber gummies").
+  final notFood = supplementsAndMedicinesIn(text);
+  bool insideNotFood(String said) {
+    final folded = foldForSearch(said);
+    return folded.isNotEmpty && notFood.any((n) => ' $n '.contains(' $folded '));
+  }
+
+  drafts.removeWhere((d) => isSupplementOrMedicine(d.said) || insideNotFood(d.said));
 
   final ParseIntent intent;
   final firstWord = rawWords.firstWhere((w) => !_marks.contains(w), orElse: () => '');
@@ -1190,6 +1282,7 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
     items: _finish(drafts, taxonomy),
     symptoms: const [],
     fromModel: false,
+    notFood: notFood,
   );
 }
 

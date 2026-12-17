@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
 import '../../../data/storage/records.dart';
+import '../../chat_me/eating_check_in_state.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
@@ -359,6 +360,8 @@ class _EatingQuestionsStepState extends ConsumerState<EatingQuestionsStep> {
         ? base.retake(on: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!)
         : EatingScreen(takenOn: today, positive: positive, history: _history!, restrictsForOtherReasons: _restricts!);
     ref.read(profileProvider.notifier).save(profile.copyWith(eatingScreen: screen));
+    // The re-screen an open 4.4 check-in asked for (round 3, finding F).
+    ref.read(eatingCheckInProvider.notifier).answered();
     continueFrom(context, ref, SetupStep.eatingQuestions, editing: widget.editing);
   }
 

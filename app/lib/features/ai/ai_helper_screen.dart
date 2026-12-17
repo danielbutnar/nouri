@@ -20,8 +20,12 @@ abstract final class AiHelperCopy {
       '"ciorbă la prânz, două felii de pâine". It proposes what it understood; nothing is saved until you '
       'confirm. Calories and portion sizes still come from Nouri\'s own rules, never from the AI.';
   static const sent =
-      'Sent: only the words of each message, the time of day, and for replies the facts Nouri gives it. '
-      'Not your name, profile, medicines or history.';
+      'Sent: each message you type or say, exactly as you wrote it, and the time of day. Anything in the '
+      'message goes too, including medicines, symptoms or feelings you mention. For Nouri\'s answer after you '
+      'add food, only Nouri\'s own short facts about what was added. Not your name, your answers or your history.';
+  static const notCleared =
+      'Not used yet: Nouri is still checking Anthropic\'s terms for health information. Until then your '
+      'messages stay on your phone and Nouri reads them there.';
   static const where =
       'Where: through Nouri\'s own small server to Anthropic, the company that makes the Claude models. '
       'Anthropic processes it outside the EU (there is no EU-only option), under EU standard contractual '
@@ -29,12 +33,14 @@ abstract final class AiHelperCopy {
       'checks flag can be kept for up to 2 years.';
   static const health =
       'What you type can be health information (how you feel, what you eat). That is why this has its own '
-      'switch, off until you turn it on, and you can turn it off at any time. Nouri checks every message for '
-      'signs you need help on your phone first, before anything is sent, with or without the helper.';
+      'switch, off until you turn it on, and you can turn it off at any time. Turning it off also removes what '
+      'the helper read from today\'s chat on this phone. Nouri checks every message for signs you need help '
+      'on your phone first, before anything is sent, with or without the helper.';
   static const accuracy =
       'The helper is an AI, not a person, and it can misunderstand. Check what it proposes before you confirm.';
   static const without =
-      'With the helper off, Nouri reads messages on your phone with a simpler reader and answers with fixed words.';
+      'With the helper off, Nouri reads messages on your phone with a simpler reader. Either way, Nouri answers '
+      'with its own fixed words, never the AI\'s.';
   static const adultsOnly =
       'The AI helper is for adults (18 and over), so it is not offered here. The chat still works on your phone.';
   static const ageUnknown = 'The AI helper is for adults. Add your date of birth in your answers to see it.';
@@ -133,9 +139,11 @@ class _AiHelperScreenState extends ConsumerState<AiHelperScreen> {
                 NouriButton(label: 'Save', variant: NouriButtonVariant.secondary, expand: true, onPressed: _save),
                 Text(
                   settings.configured
-                      ? (settings.consented
-                            ? 'Ready: messages go to the helper.'
-                            : 'Set up. Turn on consent to use it.')
+                      ? (!settings.consented
+                            ? 'Set up. Turn on consent to use it.'
+                            : ref.watch(aiActiveProvider)
+                            ? 'Turned on. The address and code look right on this phone.'
+                            : AiHelperCopy.notCleared)
                       : 'Not set up yet.',
                   style: NouriText.caption.copyWith(color: NouriColors.textMuted),
                 ),

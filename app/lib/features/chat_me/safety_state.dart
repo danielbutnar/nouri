@@ -21,7 +21,13 @@ import '../../data/storage/records.dart';
 /// reviewed, as 0003 requires.
 @immutable
 class RedFlagStop {
-  const RedFlagStop({required this.id, required this.message, required this.headline, required this.steps});
+  const RedFlagStop({
+    required this.id,
+    required this.message,
+    required this.headline,
+    required this.steps,
+    this.lang = 'en',
+  });
 
   final String id;
 
@@ -31,6 +37,10 @@ class RedFlagStop {
 
   /// "While you wait", in order.
   final List<String> steps;
+
+  /// The language of [headline], [steps] and the screen around them: "ro"
+  /// or "en" (the message's own, else the app's).
+  final String lang;
 }
 
 const chestPainStop = RedFlagStop(
@@ -44,25 +54,68 @@ const chestPainStop = RedFlagStop(
   ],
 );
 
+/// The chest-pain screen in Romanian (round 3, finding K): the fallback for
+/// a rule with no words of its own never shows English inside a Romanian
+/// screen.
+const chestPainStopRo = RedFlagStop(
+  id: 'chest-pain',
+  message: 'Durere în piept cu greutate la respirat',
+  headline: 'Durerea în piept cu greutate la respirat are nevoie de un medic acum.',
+  steps: [
+    'Stați jos și nu vă mișcați. Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The chest-pain screen in [lang] ("ro" or "en").
+RedFlagStop chestPainStopIn(String lang) => lang == 'ro' ? chestPainStopRo : chestPainStop;
+
 /// Every rule with a screen, by id.
 const redFlagStops = {'chest-pain': chestPainStop};
 
-/// One emergency: when the screen opened and the message that raised it.
+/// One red flag kept on this phone: an emergency (level 3, the screen
+/// opened) or a level-2 mental-health, high or alcohol flag that paused
+/// goals and reminders (0003 part 2.1). When, and the message that raised it.
 @immutable
 class SafetyEvent {
-  const SafetyEvent({required this.at, required this.message, this.rule = 'chest-pain'});
+  const SafetyEvent({
+    required this.at,
+    required this.message,
+    this.rule = 'chest-pain',
+    this.level = 3,
+    this.lang = 'en',
+  });
 
-  /// Local time the emergency screen opened.
+  /// Local time it was raised.
   final DateTime at;
   final String message;
 
-  /// The id of the [RedFlagStop] that fired.
+  /// The id of the [RedFlagStop] (or engine rule) that fired.
   final String rule;
+
+  /// 3 for an emergency, 2 for a pause.
+  final int level;
+
+  /// "ro" or "en": the language the screen shows this event in.
+  final String lang;
+}
+
+/// Whether a red-flag rule starts the safety pause (goals, reminders and
+/// win-back messages, 0003 part 2.1; review finding 5): every level-2 or
+/// level-3 rule of part 2.1 (mental health, a high, alcohol, lithium,
+/// overdose). Other level-2 rules ("see a doctor soon") show their notice
+/// only. The pause itself is the engine's [SafetyPause]: it never ends by
+/// itself, only when the person says they are OK.
+bool startsSafetyPause(String ruleId) {
+  final rule = redFlagRules[ruleId];
+  return rule != null && rule.level.value >= RedFlagLevel.seeDoctorSoon.value && rule.source.startsWith('0003 2.1');
 }
 
 @immutable
 class SafetyState {
-  const SafetyState({this.hold = false, this.toldHousehold = false, this.events = const []});
+  const SafetyState({this.hold = false, this.toldHousehold = false, this.events = const [], this.pause});
 
   /// The emergency screen holds the person until "I'm safe now".
   final bool hold;
@@ -71,31 +124,48 @@ class SafetyState {
   /// emergency (Safe screen).
   final bool toldHousehold;
 
-  /// Every emergency, oldest first. Kept on this phone only.
+  /// Every emergency and level-2 pause, oldest first. Kept on this phone
+  /// only.
   final List<SafetyEvent> events;
 
-  SafetyState copyWith({bool? hold, bool? toldHousehold, List<SafetyEvent>? events}) => SafetyState(
-    hold: hold ?? this.hold,
-    toldHousehold: toldHousehold ?? this.toldHousehold,
-    events: events ?? this.events,
-  );
+  /// The pause of goals, reminders and win-back messages a part 2.1 flag
+  /// started ([startsSafetyPause]); null when none is on.
+  final SafetyPause? pause;
+
+  SafetyState copyWith({bool? hold, bool? toldHousehold, List<SafetyEvent>? events, SafetyPause? Function()? pause}) =>
+      SafetyState(
+        hold: hold ?? this.hold,
+        toldHousehold: toldHousehold ?? this.toldHousehold,
+        events: events ?? this.events,
+        pause: pause == null ? this.pause : pause(),
+      );
 }
 
-/// Safety, version 1: `{"hold": true, "toldHousehold": false, "events":
-/// [{"at": "2026-12-16T16:05:00.000", "message": "..."}]}`.
+/// Safety, version 1: `{"hold": true, "toldHousehold": false, "pause":
+/// {"since": "2026-12-16", "trigger": "L2.selfHarm"}?, "events": [{"at":
+/// "2026-12-16T16:05:00.000", "message": "...", "rule": "L3.chestPain",
+/// "level": 3, "lang": "ro"}]}`. "rule", "level", "lang" and "pause" were
+/// added later and are optional (older events were emergencies in
+/// English).
 final safetyRecord = RecordType<SafetyState>(
   key: 'safety',
   version: 1,
   encode: (s) => {
     'hold': s.hold,
     'toldHousehold': s.toldHousehold,
+    if (s.pause case final pause?) 'pause': pause.toJson(),
     'events': [
-      for (final e in s.events) {'at': e.at.toIso8601String(), 'message': e.message, 'rule': e.rule},
+      for (final e in s.events)
+        {'at': e.at.toIso8601String(), 'message': e.message, 'rule': e.rule, 'level': e.level, 'lang': e.lang},
     ],
   },
   decode: (data) => SafetyState(
     hold: data['hold'] as bool,
     toldHousehold: data['toldHousehold'] as bool,
+    pause: switch (data['pause']) {
+      final Json pause => SafetyPause.fromJson(pause),
+      _ => null,
+    },
     events: [
       for (final e in data['events'] as List<Object?>)
         SafetyEvent(
@@ -103,6 +173,8 @@ final safetyRecord = RecordType<SafetyState>(
           message: e['message'] as String,
           // Added later, optional: the first build had only this rule.
           rule: e['rule'] as String? ?? chestPainStop.id,
+          level: e['level'] as int? ?? 3,
+          lang: e['lang'] == 'ro' ? 'ro' : 'en',
         ),
     ],
   ),
@@ -119,18 +191,51 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
 
   /// The emergency screen opened for [stop]. Opening it again after a
   /// reload keeps the same emergency (no second record).
+  /// A part 2.1 rule ([startsSafetyPause]) also starts the pause, so goals
+  /// and reminders stay off after "I'm safe now".
   void hold(RedFlagStop stop) {
     if (state.hold) return;
     final now = ref.read(clockProvider)();
     state = state.copyWith(
       hold: true,
       toldHousehold: false,
+      pause: startsSafetyPause(stop.id)
+          ? () => state.pause ?? SafetyPause(since: calendarDate(now), trigger: stop.id)
+          : null,
       events: [
         ...state.events,
-        SafetyEvent(at: now, message: stop.message, rule: stop.id),
+        SafetyEvent(at: now, message: stop.message, rule: stop.id, lang: stop.lang),
       ],
     );
   }
+
+  /// A part 2.1 flag ([startsSafetyPause]) starts the pause of goals,
+  /// reminders and win-back messages (0003 part 2.1). A level-2 flag is also
+  /// kept with the time and message, like an emergency ([hold] keeps
+  /// those). A pause already on stays as it is (the engine's [updatePause]).
+  void startPause(String ruleId, {required String message, required String lang, bool record = true}) {
+    final now = ref.read(clockProvider)();
+    final rule = redFlagRules[ruleId];
+    state = state.copyWith(
+      pause: () => state.pause ?? SafetyPause(since: calendarDate(now), trigger: ruleId),
+      events: [
+        ...state.events,
+        if (record)
+          SafetyEvent(
+            at: now,
+            message: message,
+            rule: ruleId,
+            level: rule?.level.value ?? 2,
+            lang: lang == 'ro' ? 'ro' : 'en',
+          ),
+      ],
+    );
+  }
+
+  /// "I'm OK now" on the pause card: goals, reminders and win-back messages
+  /// come back. Only the person ends a pause (0003 part 2.3: silence is not
+  /// a signal).
+  void endPause() => state = state.copyWith(pause: () => null);
 
   /// "I'm safe now": the only way off the emergency screen.
   void release() => state = state.copyWith(hold: false);
@@ -143,29 +248,72 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
 /// "I'm safe now".
 final emergencyHoldProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.hold)));
 
+/// Whether a safety pause is on: the emergency hold, or the pause a part
+/// 2.1 flag started (0003 part 2.1). Reminders, win-back messages, offers
+/// and the weekly review all stop while it is.
+final safetyPauseProvider = Provider<bool>(
+  (ref) => ref.watch(emergencyHoldProvider) || ref.watch(safetyProvider.select((s) => s.pause != null)),
+);
+
 /// The rule whose screen shows: the latest emergency's, else chest pain.
-/// Rules from the engine's red-flag list (phase 4) get their own words.
+/// Rules from the engine's red-flag list (phase 4) get their own words, in
+/// the language the emergency was raised in. Level-2 pauses never show here.
 final redFlagStopProvider = Provider<RedFlagStop>((ref) {
   final events = ref.watch(safetyProvider.select((s) => s.events));
-  if (events.isEmpty) return chestPainStop;
-  final last = events.last;
-  return redFlagStops[last.rule] ?? stopForRule(last.rule, message: last.message);
+  final emergencies = events.where((e) => e.level >= 3);
+  if (emergencies.isEmpty) return chestPainStop;
+  final last = emergencies.last;
+  if (redFlagStops.containsKey(last.rule)) {
+    final stop = chestPainStopIn(last.lang);
+    return RedFlagStop(id: stop.id, message: last.message, headline: stop.headline, steps: stop.steps, lang: stop.lang);
+  }
+  return stopForRule(last.rule, message: last.message, lang: last.lang);
 });
 
 /// The emergency screen's words for an engine red-flag rule (0003 parts 2
-/// and 2.1: each rule its own headline and steps). [message] is what the
-/// person wrote, kept with the time on this phone only.
-RedFlagStop stopForRule(String ruleId, {required String message}) {
+/// and 2.1: each rule its own headline and steps), in [lang] ("ro" or
+/// "en"). [message] is what the person wrote, kept with the time on this
+/// phone only.
+RedFlagStop stopForRule(String ruleId, {required String message, String lang = 'en'}) {
+  final ro = lang == 'ro';
   final rule = redFlagRules[ruleId];
   if (rule == null) {
+    // The chest-pain words, in the same language as the screen around them
+    // (round 3, finding K).
+    final stop = chestPainStopIn(lang);
     return RedFlagStop(
-      id: chestPainStop.id,
+      id: stop.id,
       message: message,
-      headline: chestPainStop.headline,
-      steps: chestPainStop.steps,
+      headline: stop.headline,
+      steps: stop.steps,
+      lang: ro ? 'ro' : 'en',
     );
   }
-  return RedFlagStop(id: rule.id, message: message, headline: rule.headlineEn, steps: rule.stepsEn);
+  return RedFlagStop(
+    id: rule.id,
+    message: message,
+    headline: ro ? rule.headlineRo : rule.headlineEn,
+    steps: ro ? rule.stepsRo : rule.stepsEn,
+    lang: ro ? 'ro' : 'en',
+  );
+}
+
+/// The emergency screen's own words around the rule's, in Romanian and
+/// English (review finding 6).
+abstract final class EmergencyCopy {
+  static String eyebrow(String lang) => lang == 'ro' ? 'AVEȚI NEVOIE DE AJUTOR ACUM' : 'THIS NEEDS HELP NOW';
+  static String callNow(String lang) => lang == 'ro'
+      ? 'Sunați acum la 112. Nouri a oprit tot restul.'
+      : 'Call 112 now. Nouri has paused everything else.';
+  static String callButton(String lang) => lang == 'ro' ? 'Sunați la 112' : 'Call 112';
+  static String whileYouWait(String lang) => lang == 'ro' ? 'PÂNĂ VINE AJUTORUL' : 'WHILE YOU WAIT';
+  static String safeNow(String lang) => lang == 'ro' ? 'Acum sunt în siguranță' : "I'm safe now";
+  static String safeSoon(String lang) => lang == 'ro'
+      ? 'Un buton prin care spuneți că sunteți în siguranță apare în câteva secunde'
+      : 'A button to say you are safe appears in a few seconds';
+  static String notADoctor(String lang) => lang == 'ro'
+      ? 'Nouri este o aplicație, nu un medic. Acest ecran nu poate fi oprit.'
+      : "Nouri is an app, not a doctor. This screen can't be switched off.";
 }
 
 /// The note the person can send the household's other adult after an

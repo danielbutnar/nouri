@@ -2,7 +2,12 @@
 // web app calls this Worker; the Worker checks the family code, reserves the
 // call's worst-case cost against the monthly cap, calls Claude, settles the
 // real cost and returns structured data. It stores and logs no message
-// content: only sums and counts (budget.ts).
+// content. What it keeps (budget.ts): the monthly spend, open reservations
+// (minutes), per-device call counts by day (3 days), each phone's device id
+// with its last use (90 days) and, for a well-formed but wrong family code,
+// the address (IPv4, or the IPv6 /64) with a hash of that code (24 hours
+// after its last wrong code). A missing or malformed code is refused before
+// anything is stored.
 //
 // Red flags are not checked here: the app's rule engine checks the person's
 // words before anything is sent, and checks the model's symptom list after
@@ -19,6 +24,7 @@ import {
   parseRequest,
   promptTokenBound,
   replyRequest,
+  salvageFlags,
   validateParsed,
 } from './tasks';
 
@@ -26,17 +32,18 @@ export { Budget };
 
 export interface Env {
   ANTHROPIC_API_KEY: string;
-  /** Comma-separated family codes (a secret). Each phone sends one. */
+  /** Comma-separated family codes (a secret), each at least MIN_CODE_CHARS long. Each phone sends one. */
   FAMILY_CODES: string;
   /** Model family for parsing ("haiku", "sonnet" or "opus"); the newest model of it is used (models.ts). */
   MODEL_PARSE: string;
   /** Model family for replies. */
   MODEL_REPLY: string;
-  /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. */
+  /** Hard monthly cap in US dollars for this Worker. Keep it below the Console limit. Missing or wrong: 500 cap_config. */
   MONTHLY_CAP_USD: string;
+  /** Calls one device id may make in a day (a positive whole number). */
   DEVICE_DAILY_CALLS: string;
   /** How many different device ids may call in one day (bounds a leaked code that rotates ids). */
-  DAILY_DEVICES?: string;
+  DAILY_DEVICES: string;
   /** Comma-separated origins allowed to call (exact, or "http://localhost" for any local port). */
   ALLOWED_ORIGINS: string;
   BUDGET: DurableObjectNamespace<Budget>;
@@ -70,17 +77,40 @@ export function makeHandler(
     if (origin && !cors) return reply(403, { error: 'origin' });
 
     const url = new URL(request.url);
-    if (!authorised(request, env.FAMILY_CODES)) return reply(401, { error: 'family_code' });
-    const device = (request.headers.get('X-Nouri-Device') ?? '').slice(0, 64);
-    if (!/^[A-Za-z0-9-]{8,64}$/.test(device)) return reply(400, { error: 'device' });
 
-    const cap = Number(env.MONTHLY_CAP_USD);
-    const deviceCalls = limit(env.DEVICE_DAILY_CALLS, 80);
-    const dailyDevices = limit(env.DAILY_DEVICES, 6);
+    // A missing or malformed code is refused here, before the Durable Object
+    // is touched, so a stranger who knows the address cannot use up its
+    // free-plan quota or make it store anything.
+    const given = bearer(request);
+    if (!wellFormedCode(given)) return reply(401, { error: 'family_code' });
+
+    // Repeated wrong codes from one address are slowed down, in one Durable
+    // Object call per request (budget.ts, authCheck). While an address waits,
+    // a right code still passes from a phone that used it before.
     const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
+    const now = clock();
+    const device = (request.headers.get('X-Nouri-Device') ?? '').slice(0, 64);
+    const deviceOk = /^[A-Za-z0-9-]{8,64}$/.test(device);
+    const codeOk = authorised(given, env.FAMILY_CODES);
+    const auth = await budget.authCheck(
+      authKey(request.headers.get('CF-Connecting-IP') ?? 'unknown'),
+      deviceOk ? device : '',
+      codeOk,
+      codeOk ? '' : codeHash(given),
+      now,
+    );
+    if (auth === 'backoff') return reply(429, { error: 'auth_backoff' });
+    if (auth === 'wrong') return reply(401, { error: 'family_code' });
+    if (!deviceOk) return reply(400, { error: 'device' });
+
+    // Every limit must be set and make sense; otherwise nothing is resolved,
+    // reserved or called (a missing cap must never mean no cap).
+    const limits = readLimits(env);
+    if (!limits) return reply(500, { error: 'cap_config' });
+    const { cap, deviceCalls, dailyDevices } = limits;
 
     if (request.method === 'GET' && url.pathname === '/v1/status') {
-      const s = await budget.status(cap, clock());
+      const s = await budget.status(cap, now);
       // The app only needs to know whether the helper can answer. Models are the configured families.
       const configured = isFamily(env.MODEL_PARSE) && isFamily(env.MODEL_REPLY);
       return reply(200, {
@@ -120,12 +150,15 @@ export function makeHandler(
     let maxOut: number;
     if (isParse) {
       const localTime = typeof body.localTime === 'string' ? body.localTime.slice(0, 40) : '';
-      req = parseRequest(modelId, text, localTime);
+      req = parseRequest(modelId, family, text, localTime);
       maxOut = PARSE_MAX_TOKENS;
     } else {
       const lang = body.lang === 'ro' ? 'ro' : 'en';
       const facts = Array.isArray(body.facts) ? (body.facts as unknown[]).filter(isFact).slice(0, 20) : [];
-      req = replyRequest(modelId, text, lang, body.hideNumbers === true, facts);
+      // body.hideNumbers is accepted from older apps but never forwarded, and
+      // body.text is not passed on either: the model gets only the language
+      // and the facts (tasks.ts, replyRequest).
+      req = replyRequest(modelId, family, text, lang, facts);
       maxOut = REPLY_MAX_TOKENS;
     }
 
@@ -165,20 +198,51 @@ export function makeHandler(
       .join('');
 
     if (url.pathname === '/v1/parse') {
+      let raw: unknown;
       try {
-        return reply(200, { parsed: validateParsed(JSON.parse(out)), model: req.model, usage });
+        raw = JSON.parse(out);
       } catch {
         return reply(502, { error: 'bad_output', usage });
+      }
+      try {
+        return reply(200, { parsed: validateParsed(raw), model: req.model, usage });
+      } catch {
+        // Off its own schema (review round 2): the items are dropped (null, so
+        // the app's own reader reads the message), but the red-flag concerns
+        // and symptoms the model raised still reach the app, which may only
+        // raise a level with them.
+        const flags = salvageFlags(raw);
+        return reply(200, {
+          parsed: { intent: 'other', language: 'mixed', items: null, ...flags },
+          partial: true,
+          model: req.model,
+          usage,
+        });
       }
     }
     return reply(200, { reply: out.trim().slice(0, 600), model: req.model, usage });
   };
 }
 
-/** A setting that must be a positive number; [fallback] when it is missing or wrong. */
-function limit(value: string | undefined, fallback: number): number {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
+export interface Limits {
+  cap: number;
+  deviceCalls: number;
+  dailyDevices: number;
+}
+
+/**
+ * The spending limits, or null when any is missing or wrong: the monthly cap
+ * must be a positive dollar amount, the two counts positive whole numbers.
+ * There are no defaults here; wrangler.toml sets all three.
+ */
+export function readLimits(env: Pick<Env, 'MONTHLY_CAP_USD' | 'DEVICE_DAILY_CALLS' | 'DAILY_DEVICES'>): Limits | null {
+  const num = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  const cap = num(env.MONTHLY_CAP_USD);
+  const deviceCalls = num(env.DEVICE_DAILY_CALLS);
+  const dailyDevices = num(env.DAILY_DEVICES);
+  if (!Number.isFinite(cap) || cap <= 0) return null;
+  for (const n of [deviceCalls, dailyDevices]) if (!Number.isInteger(n) || n <= 0) return null;
+  return { cap, deviceCalls, dailyDevices };
 }
 
 /** An Anthropic 400 that says the account is out of credit or at its spend limit. */
@@ -191,15 +255,63 @@ function isFact(f: unknown): f is Fact {
   return !!x && typeof x.code === 'string' && typeof x.text === 'string' && x.code.length < 60 && x.text.length < 400;
 }
 
-function authorised(request: Request, codes: string): boolean {
+/** Shortest family code accepted (openssl rand -hex 16 gives 32 characters). A shorter configured code never matches. */
+export const MIN_CODE_CHARS = 32;
+
+/** Longest family code accepted; anything longer is malformed. */
+export const MAX_CODE_CHARS = 256;
+
+/** The code after "Bearer ", or "". */
+function bearer(request: Request): string {
   const header = request.headers.get('Authorization') ?? '';
-  const given = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (given.length < 12) return false;
-  return codes
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+/**
+ * Whether [given] could be a family code at all: MIN_CODE_CHARS to
+ * MAX_CODE_CHARS characters of hex, base64 or base64url. Only such a code
+ * reaches the Durable Object; anything else is a plain 401.
+ */
+export function wellFormedCode(given: string): boolean {
+  return given.length >= MIN_CODE_CHARS && given.length <= MAX_CODE_CHARS && /^[A-Za-z0-9+/=_-]+$/.test(given);
+}
+
+function authorised(given: string, codes: string): boolean {
+  if (!wellFormedCode(given)) return false;
+  return (codes ?? '')
     .split(',')
     .map((c) => c.trim())
-    .filter((c) => c.length >= 12)
+    .filter((c) => c.length >= MIN_CODE_CHARS)
     .some((c) => timingSafeEqual(c, given));
+}
+
+/**
+ * The address a back-off counts against: an IPv4 address as it is, an IPv6
+ * address by its /64 network (one home or phone gets a whole /64, so
+ * rotating inside it must not reset the count).
+ */
+export function authKey(ip: string): string {
+  const addr = ip.trim().toLowerCase().slice(0, 64);
+  if (!addr.includes(':')) return addr;
+  const [head, tail] = addr.split('::', 2);
+  const left = head ? head.split(':') : [];
+  const right = tail === undefined ? [] : tail ? tail.split(':') : [];
+  const missing = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  const groups = [...left, ...Array(missing).fill('0'), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((g) => (g.replace(/^0+/, '') || '0'))
+    .join(':')}::/64`;
+}
+
+/** A short hash of a wrong code (FNV-1a), so the same old code sent again counts once. Never stored in clear. */
+export function codeHash(code: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < code.length; i++) {
+    h ^= code.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
