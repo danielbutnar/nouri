@@ -3,7 +3,7 @@
 // as remembered, the food groups Nouri noticed in logged meals (for the
 // one personal line after a log), how the current habit went, and the
 // weekly review. Kept on this phone only (0009), for the last
-// [keptDays] days ("store the least", 0015 §8). The rules that read it are
+// [keptDays] days ("store the least", 0015 criterion 5 and decision 7). The rules that read it are
 // in the engine (behaviour.dart).
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';

@@ -6,6 +6,7 @@
 // without being listed.
 import '../../features/account/account_state.dart';
 import '../../features/chat_me/chat_state.dart';
+import '../../features/conditions/approaches_state.dart';
 import '../../features/chat_me/household_state.dart';
 import '../../features/chat_me/me_state.dart';
 import '../../features/chat_me/safety_state.dart';
@@ -27,6 +28,7 @@ import '../storage/records.dart';
 /// Every record type the app stores.
 final List<RecordType<Object?>> appRecordTypes = [
   accountInterestRecord,
+  approachesRecord,
   chatRecord,
   householdRecord,
   eaterCardsRecord,

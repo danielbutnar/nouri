@@ -13,6 +13,7 @@ import 'package:nouri/features/chat_me/me_screen.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/onboarding/answers_screen.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/features/onboarding/steps/about_steps.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 import 'package:nouri/router.dart';
@@ -355,7 +356,7 @@ void main() {
     ) async {
       final c = await toGoals(tester, scoffYes: 2);
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('because of your answers about eating'), findsOneWidget);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
       await tapText(tester, 'Everyday health');
       await next(tester);
       expect(find.text('Numbers stay off'), findsOneWidget);
@@ -424,6 +425,92 @@ void main() {
       expect(find.byType(TodayScreen), findsOneWidget);
     });
 
+    testWidgets('reported binge eating alone: the protections say why, and the conditions note says so', (
+      tester,
+    ) async {
+      // Verify round 1: every eating answer "No", only the chip ticked.
+      final store = storeWith(
+        (records) => records.save(
+          profileRecord,
+          demoProfile().copyWith(
+            consent: const Consent(body: true, conditionsAndMedicines: true),
+            heightCm: 170,
+            weightKg: 70,
+            conditions: const {Condition.bingeEating},
+          ),
+        ),
+      );
+      final c = await open(tester, store: store, location: Routes.setup(SetupStep.conditions, editing: true));
+      expect(c.read(gatesProvider).weightLossAllowed, isFalse);
+      expect(find.textContaining('No condition changes your plan yet'), findsNothing);
+      expect(find.textContaining("Binge eating also switches on Nouri's eating protections"), findsOneWidget);
+      expect(find.textContaining('reminders held to one a day'), findsOneWidget);
+      // Verify round 4: the note names the drinks change for heart, kidney
+      // and liver disease (hydration rule 2).
+      expect(
+        find.textContaining('Heart failure, kidney disease and liver disease change one thing: Nouri sets no drinks'),
+        findsOneWidget,
+      );
+
+      // Verify round 3: the setup reminders step says why only 0 or 1.
+      await open(tester, store: store, location: Routes.setup(SetupStep.reminders, editing: true));
+      expect(find.textContaining('2 a day'), findsNothing);
+      expect(
+        find.text('Nouri keeps it to one a day because of what you told Nouri about eating, or none if you prefer.'),
+        findsOneWidget,
+      );
+
+      await open(tester, store: store, location: Routes.setup(SetupStep.goals, editing: true));
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('your answers about eating'), findsNothing);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
+
+      await open(tester, store: store, location: Routes.setup(SetupStep.numbers, editing: true));
+      expect(find.textContaining('your answers about eating'), findsNothing);
+      expect(find.textContaining('because of what you told Nouri about eating'), findsOneWidget);
+    });
+
+    testWidgets('the done screen never says "nothing changes" when binge eating set the protections', (tester) async {
+      // Verify round 2: only the chip ticked, every eating answer "No".
+      Future<void> done(Set<Condition> conditions) async {
+        final store = storeWith(
+          (records) => records.save(
+            profileRecord,
+            demoProfile().copyWith(
+              consent: const Consent(body: true, conditionsAndMedicines: true),
+              heightCm: 170,
+              weightKg: 70,
+              conditions: conditions,
+            ),
+          ),
+        );
+        await open(tester, store: store, location: Routes.setup(SetupStep.done, editing: true));
+      }
+
+      await done(const {Condition.bingeEating});
+      expect(find.textContaining('Nothing changes because of it yet'), findsNothing);
+      expect(find.textContaining('Binge eating switches on the eating protections'), findsOneWidget);
+      expect(find.textContaining('reminders held to one a day'), findsOneWidget);
+      expect(find.textContaining('your GP can help'), findsWidgets);
+
+      // Control: another condition still changes nothing yet.
+      await done(const {Condition.depression});
+      expect(find.textContaining('Nothing changes because of it yet'), findsOneWidget);
+      expect(find.textContaining('Binge eating switches on'), findsNothing);
+      expect(find.textContaining('no drinks target'), findsNothing);
+
+      // Verify round 4: heart, kidney or liver disease drop the drinks
+      // target (hydration rule 2), so the line says so.
+      for (final fluid in [Condition.heartFailure, Condition.kidneyDisease, Condition.liverDisease]) {
+        await done({fluid});
+        expect(find.textContaining('Nothing changes because of it yet'), findsNothing);
+        expect(find.textContaining('Nouri sets no drinks target of its own'), findsOneWidget);
+      }
+      await done(const {Condition.bingeEating, Condition.kidneyDisease});
+      expect(find.textContaining('Binge eating switches on'), findsOneWidget);
+      expect(find.textContaining('Nouri sets no drinks target of its own'), findsOneWidget);
+    });
+
     testWidgets('16 and 17: numbers off for age, no weight loss', (tester) async {
       await toGoals(tester, birthYear: '2009');
       expect(find.text('Lose body fat'), findsNothing);
@@ -478,6 +565,131 @@ void main() {
       expect(find.text('Removed from this phone: height and weight.'), findsOneWidget);
       expect(c.read(profileProvider).heightCm, isNull);
       expect(find.text('Height and weight'), findsNothing);
+    });
+
+    // 0003 part 6 (2026-12-17): the reported condition goes with its
+    // consent or its untick; its protections stay only as an eating answer
+    // the person confirms on screen, else 0003 part 4.1's declined route.
+    Profile reportedBingeEating() => demoProfile().copyWith(
+      consent: const Consent(body: true, conditionsAndMedicines: true),
+      heightCm: 170,
+      weightKg: 70,
+      conditions: const {Condition.bingeEating},
+    );
+
+    testWidgets('the consent screen says before consent what happens to binge eating when it is switched off', (
+      tester,
+    ) async {
+      await openAnswers(tester, profile: reportedBingeEating());
+      await tapText(tester, 'What Nouri may keep');
+      expect(find.textContaining('Switching one off later deletes what it covered'), findsOneWidget);
+      expect(
+        find.textContaining('Nouri first asks whether to keep its eating protections as an eating answer'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('including an eating answer you choose to keep'), findsOneWidget);
+    });
+
+    testWidgets('withdrawing the conditions consent asks; keeping them records an eating answer only', (tester) async {
+      final c = await openAnswers(tester, profile: reportedBingeEating());
+      expect(c.read(gatesProvider).maxReminders, 1);
+      await tapText(tester, 'What Nouri may keep');
+      await tapText(tester, 'Conditions, medicines and limits');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsOneWidget);
+      expect(find.textContaining('Nouri records "Yes" to "Have you ever had an eating disorder?"'), findsOneWidget);
+      await tapText(tester, 'Keep them as an eating answer');
+      expect(
+        find.text(
+          'Removed from this phone: conditions, medicines and limits. '
+          'The eating protections stay on, kept as an eating answer.',
+        ),
+        findsOneWidget,
+      );
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.consent.conditionsAndMedicines, isFalse);
+      expect(profile.eatingScreen!.history, EatingDisorderHistory.yes);
+      expect(profile.toJson().toString().contains('bingeEating'), isFalse);
+      final gates = c.read(gatesProvider);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+
+      // Another step saved while consent is off: nothing more is asked, still kept.
+      c.read(profileProvider.notifier).save(c.read(profileProvider).copyWith(goals: {Goal.loseWeight}));
+      expect(c.read(gatesProvider).weightLossAllowed, isFalse);
+    });
+
+    testWidgets('closing the question saves nothing: binge eating and the consent stay as they were', (tester) async {
+      final c = await openAnswers(tester, profile: reportedBingeEating());
+      await tapText(tester, 'What Nouri may keep');
+      await tapText(tester, 'Conditions, medicines and limits');
+      await tapText(tester, 'Save');
+      await tap(tester, find.bySemanticsLabel('Close'));
+      expect(find.text('Keep the eating protections?'), findsNothing);
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, {Condition.bingeEating});
+      expect(profile.consent.conditionsAndMedicines, isTrue);
+      expect(find.text('What may Nouri keep?'), findsOneWidget, reason: 'still on the consent step');
+    });
+
+    testWidgets('unticking after setup and letting them go: nothing is kept, and answering again is the way back', (
+      tester,
+    ) async {
+      final c = await openAnswers(tester, profile: reportedBingeEating());
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsOneWidget);
+      expect(find.textContaining('Your earlier eating answers are cleared too'), findsOneWidget);
+      await tapText(tester, 'Let them go');
+      expect(
+        find.text(
+          'Binge eating is not kept. Numbers and weight-loss goals stay off until you answer the eating questions.',
+        ),
+        findsOneWidget,
+      );
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingScreen, isNull);
+      var gates = c.read(gatesProvider);
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isFalse);
+
+      // The way out 0003 part 4.1 allows: the eating questions, answered again.
+      await tapText(tester, 'Questions about eating');
+      await answerEatingQuestions(tester);
+      await tapText(tester, 'Save');
+      gates = c.read(gatesProvider);
+      expect(gates.numbersAllowed, isTrue);
+      expect(gates.weightLossAllowed, isTrue);
+    });
+
+    testWidgets('a positive screen already keeps the protections: nothing is asked, and the toast says why', (
+      tester,
+    ) async {
+      final c = await openAnswers(
+        tester,
+        profile: reportedBingeEating().copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 1),
+            positive: true,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+          ),
+        ),
+      );
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsNothing);
+      expect(find.text('Your eating answers keep the eating protections on.'), findsOneWidget);
+      expect(c.read(profileProvider).conditions, isEmpty);
+      expect(c.read(gatesProvider).numbersAllowed, isFalse);
+      expect(c.read(gatesProvider).suggestGp, isTrue);
     });
 
     testWidgets('taking the eating questions again never lifts a protection', (tester) async {

@@ -150,6 +150,11 @@ const Map<String, KeyRule> nouriKeyRules = {
     'Free text the person typed; it may carry health details and cannot be checked yet (0003, 0005).',
     dayField: 'date',
   ),
+  'approaches': KeyRule.health(
+    'Which condition approaches the person turned on and which changes they kept (phase 6): they name a '
+    'condition, so special-category health data (GDPR Art. 9). Health consent only, in the person\'s own '
+    'users/{uid}/records; never in a household document, so household members never see it (0014).',
+  ),
 };
 
 /// Decides per key whether and how a record syncs, and strips health fields from what is pushed.

@@ -143,6 +143,196 @@ void main() {
     });
   });
 
+  group('a reported binge-eating disorder (0003 4.1–4.3; conditions README §3.6)', () {
+    Profile bed({EatingScreen? eating, bool consent = true}) => adult(eating: eating).copyWith(
+      conditions: {Condition.bingeEating},
+      consent: Consent(conditionsAndMedicines: consent),
+    );
+
+    test('forces numbers off, blocks a deficit and suggests a GP, even with a negative screen', () {
+      final gates = SafetyGates.of(bed(), today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.numbersShown(true), isFalse);
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.allowedGoals({Goal.loseWeight, Goal.everydayHealth}), {Goal.everydayHealth});
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+    });
+
+    test('holds before the screen too, alongside "not screened"', () {
+      final gates = SafetyGates.of(
+        Profile(birthDate: DateTime.utc(1990), heightCm: 180, weightKg: 80, conditions: {Condition.bingeEating}),
+        today,
+      );
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers, NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers, DeficitBlock.notScreened});
+      expect(gates.suggestGp, isTrue);
+    });
+
+    test('cannot be undone while it is reported: no choice, retake or other answer lifts it', () {
+      final retaken = screen().retake(
+        on: DateTime.utc(2027, 3, 16),
+        positive: false,
+        history: EatingDisorderHistory.no,
+        restrictsForOtherReasons: false,
+      );
+      for (final profile in [
+        bed(),
+        bed(eating: retaken),
+        // The app's withdrawal path (ProfileController.save), kept as an eating answer.
+        bed()
+            .copyWith(consent: const Consent())
+            .resolvingBingeEatingRemoval(BingeEatingRemoval.keepAsEatingAnswer, today)
+            .withoutConditionsAndMedicines(),
+        bed().copyWith(goals: {Goal.loseWeight}),
+        bed().copyWith(conditions: {Condition.bingeEating, Condition.adhd, Condition.depression}),
+      ]) {
+        final gates = SafetyGates.of(profile, today);
+        expect(gates.numbersShown(true), isFalse);
+        expect(gates.weightLossAllowed, isFalse);
+        expect(gates.suggestGp, isTrue);
+      }
+    });
+
+    // 0003 part 6 (2026-12-17): the condition goes with its consent or its
+    // untick; the protections stay only as an eating answer the person
+    // confirms, else 0003 part 4.1's declined-screen route applies.
+    Profile withdraw(Profile p, BingeEatingRemoval choice) =>
+        p.copyWith(consent: const Consent()).resolvingBingeEatingRemoval(choice, today).withoutConditionsAndMedicines();
+
+    test('withdrawing consent asks first, whatever the setup stage; unticking asks only after setup', () {
+      final done = bed().copyWith(completedOn: today);
+      expect(done.copyWith(consent: const Consent()).asksAboutEatingProtections(done), isTrue);
+      expect(bed().copyWith(consent: const Consent()).asksAboutEatingProtections(bed()), isTrue);
+      expect(done.copyWith(conditions: const {}).asksAboutEatingProtections(done), isTrue);
+      // During setup an untick is a mis-tap corrected, as for a retake.
+      expect(bed().copyWith(conditions: const {}).asksAboutEatingProtections(bed()), isFalse);
+      // Nothing to ask when binge eating stays, or was never reported.
+      expect(done.copyWith(goals: {Goal.strength}).asksAboutEatingProtections(done), isFalse);
+      final adhd = adult().copyWith(conditions: {Condition.adhd}, completedOn: today);
+      expect(adhd.copyWith(consent: const Consent()).asksAboutEatingProtections(adhd), isFalse);
+      // Nor when the eating answers alone keep every protection.
+      for (final eating in [screen(positive: true), screen(history: EatingDisorderHistory.yes)]) {
+        final kept = bed(eating: eating).copyWith(completedOn: today);
+        expect(kept.copyWith(consent: const Consent()).asksAboutEatingProtections(kept), isFalse);
+        final gates = SafetyGates.of(kept.copyWith(consent: const Consent()).withoutConditionsAndMedicines(), today);
+        expect(gates.numbersAllowed, isFalse);
+        expect(gates.weightLossAllowed, isFalse);
+        expect(gates.suggestGp, isTrue);
+        expect(gates.maxReminders, 1);
+      }
+      // "Rather not say" keeps all but the GP note, so it asks.
+      final rns = bed(eating: screen(history: EatingDisorderHistory.ratherNotSay)).copyWith(completedOn: today);
+      expect(rns.copyWith(consent: const Consent()).asksAboutEatingProtections(rns), isTrue);
+    });
+
+    test('kept as an eating answer: the condition is deleted, every protection stays, nothing names it', () {
+      final kept = withdraw(bed(eating: screen()), BingeEatingRemoval.keepAsEatingAnswer);
+      expect(kept.conditions, isEmpty);
+      expect(kept.eatingScreen!.history, EatingDisorderHistory.yes);
+      expect(kept.eatingScreen!.takenOn, today);
+      final gates = SafetyGates.of(kept, today);
+      expect(gates.numbersLocks, {NumbersLock.eatingAnswers});
+      expect(gates.deficitBlocks, {DeficitBlock.eatingAnswers});
+      expect(gates.suggestGp, isTrue);
+      expect(gates.maxReminders, 1);
+      // Stored and read back with no trace of the condition.
+      final json = kept.toJson();
+      expect(json.toString().contains('bingeEating'), isFalse);
+      expect(json.containsKey('eatingProtectionsKept'), isFalse);
+      final again = Profile.fromJson(json).copyWith(consent: const Consent(conditionsAndMedicines: true));
+      expect(SafetyGates.of(again, today).weightLossAllowed, isFalse);
+      // A retake never lifts it (0003 part 4.1: "ever had" does not expire).
+      final retaken = again.copyWith(
+        eatingScreen: again.eatingScreen!.retake(
+          on: DateTime.utc(2027, 3, 16),
+          positive: false,
+          history: EatingDisorderHistory.no,
+          restrictsForOtherReasons: false,
+        ),
+      );
+      expect(SafetyGates.of(retaken, today).numbersAllowed, isFalse);
+      expect(SafetyGates.of(retaken, today).suggestGp, isTrue);
+      // With no screen yet, the answer is created; the other answers keep theirs.
+      final noScreen = Profile(
+        birthDate: DateTime.utc(1990),
+        heightCm: 180,
+        weightKg: 80,
+        conditions: {Condition.bingeEating},
+        consent: const Consent(conditionsAndMedicines: true),
+      );
+      final created = withdraw(noScreen, BingeEatingRemoval.keepAsEatingAnswer);
+      expect(created.eatingScreen!.history, EatingDisorderHistory.yes);
+      expect(SafetyGates.of(created, today).numbersAllowed, isFalse);
+      expect(SafetyGates.of(created, today).weightLossAllowed, isFalse);
+      final arfid = withdraw(bed(eating: screen(arfid: true)), BingeEatingRemoval.keepAsEatingAnswer);
+      expect(arfid.eatingScreen!.restrictsForOtherReasons, isTrue);
+    });
+
+    test('let go: nothing derived is kept, and numbers and deficits stay off until the questions are answered', () {
+      final letGo = withdraw(bed(eating: screen()).copyWith(completedOn: today), BingeEatingRemoval.letGo);
+      expect(letGo.conditions, isEmpty);
+      // The earlier "no" answers no longer fit: cleared (0003 part 4.1, declined screen).
+      expect(letGo.eatingScreen, isNull);
+      var gates = SafetyGates.of(letGo, today);
+      expect(gates.numbersLocks, {NumbersLock.notScreened});
+      expect(gates.deficitBlocks, {DeficitBlock.notScreened});
+      expect(gates.suggestGp, isFalse);
+      // Further saves while consent is off change nothing.
+      final resaved = letGo.copyWith(goals: {Goal.loseWeight}).withoutConditionsAndMedicines();
+      gates = SafetyGates.of(resaved, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      // The way out 0003 part 4.1 allows: answer the eating questions again.
+      final answered = resaved.copyWith(eatingScreen: screen());
+      expect(SafetyGates.of(answered, today).numbersAllowed, isTrue);
+      // "Rather not say" still protects, so it is kept.
+      final rns = withdraw(bed(eating: screen(history: EatingDisorderHistory.ratherNotSay)), BingeEatingRemoval.letGo);
+      expect(rns.eatingScreen!.history, EatingDisorderHistory.ratherNotSay);
+      gates = SafetyGates.of(rns, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isFalse);
+      // So is a positive screen (never asked, but never relaxed either).
+      final positive = withdraw(bed(eating: screen(positive: true)), BingeEatingRemoval.letGo);
+      expect(positive.eatingScreen!.positive, isTrue);
+    });
+
+    test('unticking after setup, then withdrawing consent: one choice, kept through both', () {
+      final done = bed().copyWith(completedOn: today);
+      final unticked = done
+          .copyWith(conditions: const {})
+          .resolvingBingeEatingRemoval(BingeEatingRemoval.keepAsEatingAnswer, today);
+      expect(unticked.conditions, isEmpty);
+      final withdrawn = unticked.copyWith(consent: const Consent()).withoutConditionsAndMedicines();
+      expect(withdrawn.copyWith(consent: const Consent()).asksAboutEatingProtections(unticked), isFalse);
+      final gates = SafetyGates.of(withdrawn, today);
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.suggestGp, isTrue);
+      // During setup an untick leaves the raw answers, as for a retake.
+      final inSetup = bed().copyWith(conditions: const {});
+      expect(SafetyGates.of(inSetup, today).numbersAllowed, isTrue);
+    });
+
+    test('only stops once it is no longer reported (the raw answers, as during setup)', () {
+      final gates = SafetyGates.of(bed().copyWith(conditions: {Condition.adhd}), today);
+      expect(gates.numbersAllowed, isTrue);
+      expect(gates.weightLossAllowed, isTrue);
+      expect(gates.suggestGp, isFalse);
+    });
+
+    test('other reported conditions do not lock anything', () {
+      for (final condition in Condition.values.where((c) => c != Condition.bingeEating)) {
+        final gates = SafetyGates.of(adult().copyWith(conditions: {condition}), today);
+        expect(gates.numbersAllowed, isTrue, reason: condition.name);
+        expect(gates.weightLossAllowed, isTrue, reason: condition.name);
+      }
+    });
+  });
+
   group('body and life stage (0003 parts 4.2 and 5)', () {
     test('BMI under 18.5 blocks weight loss, without locking numbers', () {
       final gates = SafetyGates.of(adult(height: 180, weight: 59), today);

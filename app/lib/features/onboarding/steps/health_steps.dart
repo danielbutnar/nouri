@@ -11,6 +11,7 @@ import '../../../data/storage/records.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
+import '../widgets/eating_protections_sheet.dart';
 import '../widgets/setup_page.dart';
 
 class ConditionsStep extends ConsumerStatefulWidget {
@@ -34,10 +35,19 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
 
   void _toggle(Condition c) => setState(() => _chosen.contains(c) ? _chosen.remove(c) : _chosen.add(c));
 
-  void _save() {
-    ref
-        .read(profileProvider.notifier)
-        .save(ref.read(profileProvider).copyWith(conditions: {..._chosen}, otherCondition: _other.text.trim()));
+  Future<void> _save() async {
+    final before = ref.read(profileProvider);
+    // Unticking binge eating after setup asks first whether to keep its
+    // eating protections as an eating answer (0003 part 6, 2026-12-17), and
+    // the toast says what happened: every change visible with its why (0015
+    // decision 2 and criterion 3; design choice, grade C).
+    final outcome = await saveAskingAboutEatingProtections(
+      context,
+      ref,
+      before.copyWith(conditions: {..._chosen}, otherCondition: _other.text.trim()),
+    );
+    if (outcome == null || !mounted) return;
+    if (eatingProtectionsToast(outcome) case final text?) ref.read(toastProvider.notifier).show(text);
     continueFrom(context, ref, SetupStep.conditions, editing: widget.editing);
   }
 
@@ -68,11 +78,20 @@ class _ConditionsStepState extends ConsumerState<ConditionsStep> {
         const SizedBox(height: NouriSpace.x16),
         SetupField(label: 'Something else (optional)', controller: _other, hint: 'In your own words'),
         const SizedBox(height: NouriSpace.x16),
+        // Binge eating sets the eating protections at once (gates.dart; 0003
+        // parts 4.1–4.3), and heart, kidney or liver disease drop the drinks
+        // target (hydration.dart rule 2), so the note says so: every change visible with
+        // its why (0015 decision 2 and criterion 3; design choice, grade C).
         const NouriNote(
           text:
-              'What Nouri does with this today: it keeps it on this phone, and nothing else. No condition changes '
-              'your plan yet, because Nouri\'s approach for each one is still being built and checked. When one is '
-              'ready, Nouri will show you exactly what would change and ask before switching it on.',
+              'What Nouri does with this today: it keeps it on this phone. Binge eating also switches on Nouri\'s '
+              'eating protections straight away: numbers stay off, no weight-loss goal, reminders held to one a '
+              'day, and a note that your GP can help. If you untick it later, Nouri asks whether to keep these '
+              'protections as an eating answer. Heart failure, kidney disease and liver disease change one '
+              'thing: Nouri sets no drinks target of its own and asks you to follow your clinician. No other '
+              'condition changes your plan yet, because Nouri\'s approach for each one is still being built and '
+              'checked. When one is ready, Nouri will show you exactly what would change and ask before switching '
+              'it on.',
         ),
       ],
     );

@@ -14,6 +14,7 @@ import '../../data/storage/records.dart';
 import '../../data/sync/sync_config.dart';
 import '../../design/design.dart';
 import '../../platform/notifications/reminder_delivery.dart';
+import '../../platform/notifications/reminder_notifications.dart';
 import '../../platform/push/push_controller.dart';
 import '../../router.dart';
 import '../chat_me/widgets/settings_rows.dart';
@@ -101,7 +102,7 @@ class _NextCard extends ConsumerWidget {
                 nextReminderNote(next, gated: schedule.context.gated),
                 style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
               ),
-            NouriNote(text: _deliveryNote(ref)),
+            const _DeliveryNote(),
           ],
         ),
       ),
@@ -109,9 +110,38 @@ class _NextCard extends ConsumerWidget {
   }
 }
 
-/// How reminders reach the person here. In a build with a push Worker (push_card.dart) the web app can get
-/// notifications too, so the note says where to turn them on, or that they are on; otherwise as before.
-String _deliveryNote(WidgetRef ref) {
+/// How reminders arrive on this device. When notifications are off for
+/// Nouri, it says so and offers the system settings (an offer: reminders
+/// still show on Today either way). Coming back from the settings is a
+/// resume, which reads the permission again and updates this note.
+class _DeliveryNote extends ConsumerWidget {
+  const _DeliveryNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifications = ref.watch(reminderNotificationsProvider);
+    final allowed = ref.watch(reminderDeliveryProvider.select((r) => r.allowed));
+    final off = notifications.delivers && allowed == false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: NouriSpace.x8,
+      children: [
+        NouriNote(text: _deliveryText(ref, notifications, allowed)),
+        if (off)
+          NouriButton(
+            label: 'Open notification settings',
+            onPressed: () => notifications.openSettings().ignore(),
+            size: NouriButtonSize.small,
+            variant: NouriButtonVariant.secondary,
+          ),
+      ],
+    );
+  }
+}
+
+/// The note's text. In a build with a push Worker (push_card.dart) the web app can get notifications too, so it
+/// says where to turn them on, or that they are on; otherwise the device's own delivery note.
+String _deliveryText(WidgetRef ref, ReminderNotifications notifications, bool? allowed) {
   final push = ref.watch(pushControllerProvider);
   if (push.offered && push.on) {
     return 'Reminders come as a notification on this phone at their time, and show on Today when you open Nouri.';
@@ -121,8 +151,9 @@ String _deliveryNote(WidgetRef ref) {
         'To get them as notifications on this phone, see "On this phone" below.';
   }
   return deliveryNote(
-    ref.watch(reminderNotificationsProvider),
+    notifications,
     accounts: ref.watch(firebaseConfigProvider.select((c) => c.enabled)),
+    allowed: allowed,
   );
 }
 
@@ -335,7 +366,7 @@ class _CountCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
             child: Text(
-              'Nouri keeps it to one a day for you, or none if you prefer.',
+              reminderCapNote(ref.watch(gatesProvider).numbersLocks),
               style: NouriText.caption.copyWith(color: NouriColors.textMuted),
             ),
           ),

@@ -91,6 +91,10 @@ class UserRecords {
     jsonEncode({'version': type.version, 'savedAt': _clock().toIso8601String(), 'data': type.encode(value)}),
   );
 
+  /// Removes [type]'s record from this device (consent withdrawn: the data
+  /// it covered goes, 0003 part 6).
+  Future<void> remove<T>(RecordType<T> type) => repository.delete(type.key);
+
   /// Removes every record from this device.
   Future<void> deleteAll() => repository.deleteAll();
 }

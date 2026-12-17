@@ -2,7 +2,7 @@
     <!-- Reminders (0012 "Delivery"): local notifications on inexact alarms,
          so no exact-alarm permission; Android 13+ asks for the notification
          permission when the person first has reminders on. Boot completed
-         lets the plugin set them again after a restart. -->
+         lets NouriBootReceiver set them again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
@@ -32,7 +32,12 @@
             </intent-filter>
         </activity>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+        <!-- Replaces the plugin's ScheduledNotificationBootReceiver: after a
+             reboot or update it drops one-shot reminders more than 2 hours
+             past due (0012: push time-to-live 2 hours), then lets the plugin
+             set the rest again. Tied to flutter_local_notifications 23.2.0
+             internals; see the class comment. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.NouriBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

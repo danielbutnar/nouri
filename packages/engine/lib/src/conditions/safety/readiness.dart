@@ -1,0 +1,211 @@
+// Which safety rules each wave-1 approach depends on, and how far each
+// rule is from done (0003 part 2.3 and 0015 decision 6: no approach ships
+// before the safety rule it depends on). Approaches are named only by the
+// reported [Condition], never by approach code. This file states plainly
+// what is missing, so nothing ships by accident.
+import '../../profile/profile.dart';
+import 'urgency.dart';
+
+/// What still blocks a safety rule, outside the engine.
+enum SafetyBlocker {
+  /// The app screens and taps for the rule are not built.
+  appFlowNotBuilt,
+
+  /// Nobody independent has checked the rule working in the app.
+  notIndependentlyVerified,
+
+  /// A person has not phoned each Romanian helpline (0003 part 2.2).
+  helplinesNotPhoned,
+
+  /// The binge-eating screen for weight goals is not chosen (gaps S1).
+  bingeEatingScreenNotChosen,
+
+  /// The 0003 part 4.4 check-in itself is not built.
+  checkInNotBuilt,
+
+  /// The free-text red-flag word list is not yet run on chat messages.
+  freeTextNotLiveInChat,
+
+  /// The rule needs an answer Nouri does not ask yet (past gastric bypass).
+  surgeryQuestionNotAsked,
+}
+
+/// The state of one safety rule group.
+class SafetyRuleReadiness {
+  const SafetyRuleReadiness({
+    required this.ruleId,
+    required this.implementedInEngine,
+    required this.appFlowBuilt,
+    required this.independentlyVerified,
+    required this.blockers,
+    required this.missing,
+  });
+
+  final String ruleId;
+
+  /// The rule exists in the engine, with tests.
+  final bool implementedInEngine;
+  final bool appFlowBuilt;
+  final bool independentlyVerified;
+
+  /// Everything outside the engine that still blocks the rule.
+  final Set<SafetyBlocker> blockers;
+
+  /// What is missing, in plain words.
+  final List<String> missing;
+
+  bool get ready => implementedInEngine && appFlowBuilt && independentlyVerified && blockers.isEmpty;
+}
+
+const _notBuilt = 'The app screens for this rule are not built.';
+const _notVerified = 'Nobody independent has checked it working in the app.';
+const _app = {SafetyBlocker.appFlowNotBuilt, SafetyBlocker.notIndependentlyVerified};
+
+/// Every rule group and its state today.
+const safetyReadiness = <String, SafetyRuleReadiness>{
+  SafetyRuleIds.mentalHealth: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.mentalHealth,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: {..._app, SafetyBlocker.freeTextNotLiveInChat, SafetyBlocker.helplinesNotPhoned},
+    missing: [
+      _notBuilt,
+      _notVerified,
+      'The free-text red flags do not run on chat messages yet.',
+      'The crisis line has not been phoned, so only 112 can be shown.',
+    ],
+  ),
+  SafetyRuleIds.alcohol: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.alcohol,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: {
+      ..._app,
+      SafetyBlocker.freeTextNotLiveInChat,
+      SafetyBlocker.helplinesNotPhoned,
+      SafetyBlocker.surgeryQuestionNotAsked,
+    },
+    missing: [
+      _notBuilt,
+      _notVerified,
+      'The free-text red flags do not run on chat messages yet.',
+      'The alcohol line has not been phoned, so only 112 can be shown.',
+      'Nouri does not ask about a past gastric bypass, so that check-in cannot fire.',
+    ],
+  ),
+  SafetyRuleIds.checkIn: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.checkIn,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: {..._app, SafetyBlocker.checkInNotBuilt},
+    missing: [_notBuilt, _notVerified, 'The triggers exist, but the 4.4 check-in they open is not built.'],
+  ),
+  SafetyRuleIds.bingeEatingScreen: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.bingeEatingScreen,
+    implementedInEngine: false,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: {..._app, SafetyBlocker.bingeEatingScreenNotChosen},
+    missing: ['The binge-eating screen has not been chosen (behaviour/gaps S1).', _notBuilt, _notVerified],
+  ),
+  SafetyRuleIds.edGateReportedBed: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.edGateReportedBed,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: _app,
+    missing: [_notBuilt, _notVerified],
+  ),
+  SafetyRuleIds.helplinesPhoned: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.helplinesPhoned,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: {..._app, SafetyBlocker.helplinesNotPhoned},
+    missing: [
+      'Nobody has phoned the Romanian crisis, alcohol, eating-disorder and quit-smoking lines.',
+      _notBuilt,
+      _notVerified,
+    ],
+  ),
+  SafetyRuleIds.quitSmokingAntipsychoticNote: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.quitSmokingAntipsychoticNote,
+    implementedInEngine: true,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: _app,
+    missing: [_notBuilt, _notVerified, 'Medicine names are an interim list until the 0007 medicine list exists.'],
+  ),
+  // Not written yet: it keys on medicines (0003 part 2.3), so it waits for
+  // the medicine classes to name insulin and the sulfonylureas.
+  SafetyRuleIds.alcoholGlucoseLoweringMedicine: SafetyRuleReadiness(
+    ruleId: SafetyRuleIds.alcoholGlucoseLoweringMedicine,
+    implementedInEngine: false,
+    appFlowBuilt: false,
+    independentlyVerified: false,
+    blockers: _app,
+    missing: [
+      'Area 05 rule 7 is not in the engine: on insulin or a sulfonylurea, alcohol gets a reminder about delayed '
+          'low blood sugar and a bedtime glucose check.',
+      _notBuilt,
+      _notVerified,
+    ],
+  ),
+};
+
+/// The safety rules each wave-1 approach depends on (0015 decision 6;
+/// conditions README §5 "No approach ships before its safety rule"; 0003
+/// part 2.3).
+const approachSafetyRules = <Condition, List<String>>{
+  // ADHD adds the binge-eating screen (README §4 "Safety screens are always
+  // the union"); stimulant misuse opens the 4.4 check-in (0003 part 4.4 a).
+  Condition.adhd: [SafetyRuleIds.checkIn, SafetyRuleIds.bingeEatingScreen],
+  // Depression waits for the mental-health red flags and a phoned crisis
+  // line (0015 decision 6; 0003 part 2.2).
+  Condition.depression: [SafetyRuleIds.mentalHealth, SafetyRuleIds.helplinesPhoned],
+  // Alcohol waits for the alcohol rules; "skip food to drink" opens the
+  // check-in (0003 part 4.4 b); alcohol on insulin or a sulfonylurea needs
+  // area 05 rule 7 (README §3.5 safety links).
+  Condition.alcohol: [
+    SafetyRuleIds.alcohol,
+    SafetyRuleIds.checkIn,
+    SafetyRuleIds.helplinesPhoned,
+    SafetyRuleIds.alcoholGlucoseLoweringMedicine,
+  ],
+  // Binge eating works inside the eating-disorder gate (README §3.6) and
+  // needs the screen chosen first (0015 decision 9).
+  Condition.bingeEating: [
+    SafetyRuleIds.edGateReportedBed,
+    SafetyRuleIds.bingeEatingScreen,
+    SafetyRuleIds.checkIn,
+    SafetyRuleIds.helplinesPhoned,
+  ],
+  // Quitting smoking on clozapine or olanzapine (README §3.8).
+  Condition.quittingSmoking: [SafetyRuleIds.quitSmokingAntipsychoticNote],
+};
+
+/// Whether the approach for [condition] may ship: it is a wave-1 approach
+/// and every safety rule it depends on is ready. False for any condition
+/// without an entry in [approachSafetyRules].
+bool mayShip(Condition condition) {
+  final rules = approachSafetyRules[condition];
+  if (rules == null) return false;
+  return rules.every((id) => safetyReadiness[id]?.ready ?? false);
+}
+
+/// What is missing before [condition]'s approach may ship, in plain words.
+List<String> missingFor(Condition condition) {
+  final rules = approachSafetyRules[condition];
+  if (rules == null) return const ['There is no wave-1 approach for this condition.'];
+  return [
+    for (final id in rules)
+      for (final line in safetyReadiness[id]?.missing ?? const ['Unknown safety rule.']) '$id: $line',
+  ];
+}
+
+/// The approaches on in the family build (the GitHub Pages build). Empty
+/// until each approach's safety rules are ready (0015 decision 6).
+const familyBuildApproaches = <Condition>{};
