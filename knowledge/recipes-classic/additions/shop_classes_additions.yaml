@@ -1,0 +1,9 @@
+# Additions to knowledge/shop/classes.yaml needed by the classic staples (phase 3b, 2026-12-17); same format as its
+# `classes`. Phase 3 merges them (and rebuilds shop.json) when it wires the staples in.
+classes:
+  - id: bors
+    name: {ro: "Borș", en: "Borș (fermented bran sour)"}
+    aisle: canned
+    perishable: true
+    typical_packs: [{label: "bottle", size: {value: 1, unit: l}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE'], include: ['\bbors\b'], exclude: ['supa', 'ciorba'], size_from_name: true}

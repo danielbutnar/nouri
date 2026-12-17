@@ -28,8 +28,8 @@
         "name": {"$ref": "#/$defs/text"},
         "url": {"type": "string", "pattern": "^https?://"},
         "licence": {
-          "enum": ["public-domain", "CC0-1.0", "Unlicense", "MIT", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "LicenseRef-none-private-use"],
-          "description": "SPDX id. Only the first six may be committed or deployed; CC-BY-SA recipes and LicenseRef-none-private-use (Food.com, no licence) live in the private store."
+          "enum": ["public-domain", "CC0-1.0", "Unlicense", "MIT", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "LicenseRef-none-private-use", "LicenseRef-nouri-own"],
+          "description": "SPDX id. The first six and LicenseRef-nouri-own (Nouri's own text of a classic dish, 0008 exception of 2026-12-17) may be committed or deployed; CC-BY-SA recipes and LicenseRef-none-private-use (Food.com, no licence) live in the private store."
         },
         "credit": {"$ref": "#/$defs/text"},
         "changed": {"type": "boolean"},
@@ -41,7 +41,7 @@
       "additionalProperties": false,
       "required": ["signal", "note"],
       "properties": {
-        "signal": {"enum": ["rated", "test-kitchen", "author-iterated", "editor-curated", "community-wiki"]},
+        "signal": {"enum": ["rated", "test-kitchen", "author-iterated", "editor-curated", "community-wiki", "classic-consensus"]},
         "note": {"$ref": "#/$defs/text"},
         "cook_tests": {
           "type": "array",
