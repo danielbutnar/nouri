@@ -116,6 +116,24 @@ int? dailyEnergyFloorOf(Profile profile, DateTime today) {
   );
 }
 
+/// The 0003 part 4.2 "no deficit at all" adults whose daily need is above
+/// the adult floor and not modelled: pregnant, breastfeeding, BMI under
+/// 18.5, or with eating answers ([LibraryEater.noDeficit]). They keep the
+/// floor ([dailyEnergyFloorOf]), but a whole day that reaches it is not
+/// shown as complete (`LibraryPlan.floorNotModelled`): 1,200 kcal is a
+/// deficit for almost anyone pregnant (independent review of the engine
+/// safety fixes, 2026-12-17).
+const noDeficitBlocks = {
+  DeficitBlock.pregnancy,
+  DeficitBlock.breastfeeding,
+  DeficitBlock.lowBodyWeight,
+  DeficitBlock.eatingAnswers,
+};
+
+/// Whether the person on [today] is a [noDeficitBlocks] adult.
+bool noDeficitOf(Profile profile, DateTime today) =>
+    SafetyGates.of(profile, today).deficitBlocks.any(noDeficitBlocks.contains);
+
 /// One eater at the table.
 class LibraryEater {
   const LibraryEater({
@@ -126,6 +144,7 @@ class LibraryEater {
     this.shareQuarters = 4,
     this.age,
     this.dailyEnergyFloor,
+    this.noDeficit = false,
   });
 
   /// Stable id (the household member's id).
@@ -165,6 +184,17 @@ class LibraryEater {
   /// plan with such an eater is never shown as a complete day, and its days
   /// are `LibraryPlan.floorNotModelled`, never "below".
   final int? dailyEnergyFloor;
+
+  /// A 0003 part 4.2 "no deficit at all" adult whose need is above the
+  /// floor and not modelled (BMI under 18.5, eating answers: [noDeficitOf]).
+  /// Pregnancy and breastfeeding count without it ([needNotModelled]).
+  final bool noDeficit;
+
+  /// Whether a whole day reaching [dailyEnergyFloor] still may not be shown
+  /// as complete for this eater: no floor (a child, an unknown age), or a
+  /// need above it that is not modelled ([noDeficit], pregnant or
+  /// breastfeeding). Such days are `LibraryPlan.floorNotModelled`.
+  bool get needNotModelled => dailyEnergyFloor == null || noDeficit || foodSafetyRules;
 
   /// The 0003 daily upper limits that apply to planned meals, per day, in
   /// the planner's units ([saltNutrient], [caffeineNutrient]).
@@ -262,6 +292,7 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
       shareQuarters: ownerMember == null ? owner.shareQuarters : quarters(ownerMember),
       age: owner.age,
       dailyEnergyFloor: owner.dailyEnergyFloor,
+      noDeficit: owner.noDeficit,
     ),
     for (final m in members)
       if (!identical(m, ownerMember) && !isInfant(m.age))
@@ -328,7 +359,13 @@ List<CatalogIngredient> caffeineSources(CatalogRecipe recipe, FoodTable table, {
 
 /// Words in a CIQUAL food name (English or French) that mean honey. A false
 /// match only refuses a dish for an infant.
-final _honeyWords = RegExp(r'(?<![a-zà-ÿ])(honey|miel)(?![a-zà-ÿ])', caseSensitive: false);
+/// Gingerbread (pain d'épices), nougat and baklava are made with honey
+/// though their names do not say it (independent review, 2026-12-17: CIQUAL
+/// "Pain d'épices", "Nougat tendre" and "Baklava" matched no word before).
+final _honeyWords = RegExp(
+  r"(?<![a-zà-ÿ])(honey|miel|gingerbread|pain d'[eé]pices|nougat|baklava|baklawa)(?![a-zà-ÿ])",
+  caseSensitive: false,
+);
 
 /// The ingredient lines of [recipe] that are or may hold honey: the food-list
 /// id `honey`, a food made of it, or a CIQUAL food named honey (or with no

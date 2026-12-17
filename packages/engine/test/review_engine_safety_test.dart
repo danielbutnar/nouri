@@ -222,15 +222,18 @@ void main() {
           dailyEnergyFloor: dailyEnergyFloorFor(sex: Sex.female, age: 30, pregnancy: Pregnancy.pregnant),
         ),
       ]);
-      expect(pregnant.floorNotModelled, isEmpty);
       expect(woman.floorNotModelled, isEmpty);
-      // Every fully planned day reaches 1,200 kcal or is marked; none is marked
-      // merely for being pregnant (before the fix: every planned day).
+      // Every fully planned day reaches 1,200 kcal or is marked "below"; none
+      // is "below" merely for being pregnant (before the fix: every planned
+      // day). Reviewer, 2026-12-17: a pregnant day at the adult floor is still
+      // not complete (her need is above it, 0003 part 4.2), so every day is
+      // floorNotModelled; this test first expected none to be.
       final planned = {
         for (final (d, day) in pregnant.days.indexed)
           if (day.meals.length == 3) d,
       };
       expect(planned, isNotEmpty);
+      expect(pregnant.floorNotModelled, containsAll(planned));
       expect(pregnant.belowDailyFloor.length, lessThan(planned.length));
       final raised = pregnant.days.expand((d) => d.meals).any((m) => m.step('w') > standardQuarters);
       final womanRaised = woman.days.expand((d) => d.meals).any((m) => m.step('w') > standardQuarters);

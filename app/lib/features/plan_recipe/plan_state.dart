@@ -221,6 +221,8 @@ final planEatersProvider = Provider<List<LibraryEater>>(
       // person (independent review of phase 3, findings 18 and 21).
       age: SafetyGates.of(ref.watch(profileProvider), ref.read(clockProvider)()).age,
       dailyEnergyFloor: dailyEnergyFloorOf(ref.watch(profileProvider), ref.read(clockProvider)()),
+      // 0003 part 4.2 "no deficit at all": a day at the floor is not complete.
+      noDeficit: noDeficitOf(ref.watch(profileProvider), ref.read(clockProvider)()),
     ),
   ),
 );

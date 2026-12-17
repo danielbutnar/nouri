@@ -514,16 +514,20 @@ class LibraryPlan {
 
   /// Day indices of a whole-day plan with an eater whose floor is not
   /// modelled ([LibraryEater.dailyEnergyFloor] null: a child, an unknown
-  /// age). Its own reason, never "below": what such a day may say has no
-  /// number and no "below" ([floorNotModelledNote]). Never shown as a
-  /// complete day either. Always empty for a plan of some meals only.
+  /// age) or whose need is above the floor and not modelled
+  /// ([LibraryEater.needNotModelled]: pregnant, breastfeeding, BMI under
+  /// 18.5, eating answers; a day at the adult floor would be a deficit 0003
+  /// part 4.2 does not allow them). Its own reason, never "below": what such
+  /// a day may say has no number and no "below" ([floorNotModelledNote]).
+  /// Never shown as a complete day either. Always empty for a plan of some
+  /// meals only.
   final Set<int> floorNotModelled;
 
-  /// What a [floorNotModelled] day may say: no number, no "below" (0003
-  /// part 4.2; 0012: no shaming wording).
+  /// What a [floorNotModelled] day may say: no number, no "below", nobody
+  /// named (0003 part 4.2; 0012: no shaming wording).
   static String floorNotModelledNote({bool romanian = false}) => romanian
-      ? 'Nouri nu calculează cât are nevoie un copil într-o zi, așa că ziua aceasta nu e socotită completă.'
-      : "Nouri doesn't work out how much a child needs in a day, so this day isn't counted as complete.";
+      ? 'Nouri nu calculează tot ce are nevoie fiecare într-o zi, așa că ziua aceasta nu e socotită completă.'
+      : "Nouri doesn't work out everything each person needs in a day, so this day isn't counted as complete.";
 
   /// The planner's own result (objective, iterations, whether it was exact).
   final PlannerResult? result;
@@ -785,9 +789,13 @@ LibraryPlanRun startLibraryPlan(
       },
   ];
   // A whole day with an eater whose floor is not modelled (a child, an
-  // unknown age) is never shown as complete, and never called below a
-  // floor: its days get their own reason ([LibraryPlan.floorNotModelled]).
-  final floorNotModelled = wholeDay && floors.any((f) => f == null);
+  // unknown age), or whose need is above the floor and not modelled
+  // ([LibraryEater.needNotModelled]: pregnant, breastfeeding, BMI under
+  // 18.5, eating answers; 0003 part 4.2 "no deficit at all"), is never
+  // shown as complete, and never called below a floor: its days get their
+  // own reason ([LibraryPlan.floorNotModelled]).
+  final floorNotModelled =
+      wholeDay && table.indexed.any((x) => floors[x.$1] == null || x.$2.noDeficit || x.$2.foodSafetyRules);
   // The main-meal energy goal, as the band portion steps aim at.
   final energyBand = goals.where((g) => g.id == 'energy_kcal').firstOrNull;
   final run = PlannerRun(
