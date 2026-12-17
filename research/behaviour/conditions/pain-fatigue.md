@@ -31,7 +31,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 2. **So the ME/CFS approach is unblocked, and "pace, don't push" gets tighter.** Nouri must not suggest *any* exercise or activity increase to someone with the ME/CFS approach on, not only "no step-ups after crashes". A slow build-up is allowed only in NG206's form: set by the person (ideally with their ME/CFS physiotherapist), flexible up or down, never on a fixed schedule, never proposed or timed by Nouri.
 3. **NG206 on diet: no special diet, eat well, drink enough, dietitian when weight moves or the diet is restrictive.** It found no evidence for any dietary strategy and made a research recommendation instead [P2]. Systematic reviews agree: no diet or supplement has shown a reliable benefit [P8], [P9] (C). Nouri never offers a diet or supplement as ME/CFS treatment.
 4. **NICE NG193 (chronic primary pain) is different: it encourages activity.** Offer supervised group exercise; encourage people to stay physically active [P3 1.2.1–1.2.2]. Exercise reduced pain in 23 studies with no harms except more drop-out [P4]. So **chronic pain does not get the ME/CFS activity ban.** It gets person-chosen, sustainable movement goals and flare-up days.
-5. **NG193 says nothing about diet**, and the diet-for-pain review is mostly uncontrolled studies [P5] (C). Nouri makes no diet-for-pain claim.
+5. **NG193 says nothing about diet**, and the diet-for-pain review pools pre-post designs and case reports with controlled studies (the abstract does not say how many were controlled) [P5] (C). Nouri makes no diet-for-pain claim.
 6. **NG193 advises against starting opioids, gabapentinoids and several other medicines for chronic primary pain** [P3 1.2.10] and says review, not abrupt stopping, for people already on them [P3 1.2.11–1.2.12]. This is clinician guidance. Under 0003 part 3 Nouri never repeats it as advice to stop.
 7. **Pain medicines and weight.** Gabapentinoid weight gain is now confirmed in pain patients too: mirogabalin raised the risk of weight gain versus placebo in 6 neuropathic-pain RCTs [P10] (A, no size in the abstract). **Opioids and weight in chronic pain: no usable evidence found** (two PubMed searches). Nouri gives no opioid weight explanation.
 8. **[O9] and [O10] re-checked: correct.** Never sell weight loss as pain relief.
@@ -73,7 +73,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 - **Scope.** Assessment of all chronic pain (over 3 months); management only of **chronic primary pain** (no underlying condition adequately explains the pain or its impact; fibromyalgia is one type). Pain explained by a condition (OA, low back pain, rheumatoid arthritis, endometriosis, IBS and others) follows that condition's own NICE guideline (1.1.20; those were **not opened**).
 - **Exercise (1.2.1–1.2.2):** offer a supervised group exercise programme, taking needs, preferences and abilities into account; encourage people to stay physically active for long-term health. Rationale: exercise reduced pain (23 studies) and improved quality of life (22 studies); no negative effects shown except more drop-out; activity after the programme should be "sustainable for the person" [P4]. **A.**
 - **Psychological therapy (1.2.3):** consider ACT or CBT for pain from trained professionals. Not for Nouri to deliver.
-- **Diet:** NG193 makes **no** diet recommendation for chronic primary pain. A review of whole-food diets for chronic pain reported an overall positive effect, no diet standing out, but most of its 43 studies were pre-post designs or case reports [P5]. **C.**
+- **Diet:** NG193 makes **no** diet recommendation for chronic primary pain. A review of whole-food diets for chronic pain reported an overall positive effect, no diet standing out, but its 43 studies include pre-post designs and case reports (the abstract does not give how many were controlled; review fix, 17 December 2026) [P5]. **C.**
 - **Medicines (1.2.7–1.2.12):** consider certain antidepressants; **do not initiate** antiepileptics including gabapentinoids, antipsychotics, benzodiazepines, ketamine, NSAIDs, **opioids** or paracetamol for chronic primary pain; for people already taking them, review through shared decision making, support reducing and stopping "if possible" when benefit is small, and discuss withdrawal problems. Rationale: no effectiveness evidence for opioids, and long-term use linked to dependence; gabapentinoids lacked benefit and carry misuse and dependence risks [P4]. **A guideline.** For Nouri this is **clinician guidance only**: 0003 part 3 forbids suggesting any change.
 - **Flare-ups (1.1.15, 1.1.22–1.1.23):** symptoms fluctuate; a cause may not be found; quality of life can improve even if pain does not.
 
@@ -84,7 +84,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 
 ### F6. Weight loss and pain: [O9] and [O10] verified (abstracts re-opened 17 December 2026)
 - **[O9]** 14 RCTs in adults with overweight and chronic MSK pain: 4.9 kg more weight loss and 7.3/100 less pain than control; the meta-regression slope between pain reduction and weight lost was shallow and not significant (P = 0.54). Qualitative synthesis: professionals should understand how pain limits weight control. **A** for the pooled effect (heterogeneity high, I² 95% for weight); **C** for "not in proportion" (between-study regression).
-- **[O10]** 22 RCTs: in OA, weight-loss interventions gave a moderate effect on pain (SMD −0.54) versus minimal care, very low credibility; in knee OA **not better than exercise only** for pain (SMD −0.13, CI crosses 0; low credibility) or disability; spinal pain inconclusive. **A** (low to very low credibility).
+- **[O10]** 22 RCTs: in OA, weight-loss interventions gave a moderate effect on pain (SMD −0.54) versus minimal care, very low credibility; in knee OA **not better than exercise only** for pain (SMD −0.13, CI crosses 0) or disability (the abstract rates this "low- to moderate-credibility"; review fix, 17 December 2026); spinal pain inconclusive. **A** (very low to moderate credibility).
 - **Verdict:** both match `other-and-model.md`. The rule "never promise weight loss will fix pain" stands.
 
 ### F7. Pain medicines and weight (the research 0015 waited for)
@@ -196,3 +196,21 @@ The block was "after the pain-medicine research". Gabapentinoid weight gain is n
 **Opened:** NG206 recommendations and rationale pages; NG193 recommendations and rationale pages; NG206 history page (no update after 2021 seen in the first part of the page); the PubMed abstracts above.
 
 **Not opened (unverified):** NG206 evidence reviews G and H; NICE NG226 (osteoarthritis), NG59 (low back pain), the NICE vitamin D guideline, the NHS Eatwell Guide; full texts of all papers; [P10]'s size of weight gain. Searched but not used: an opioid-androgen-deficiency narrative review (PMID 22786453; weight gain listed as a sign, no data) and opioid/sleep-apnoea and surgery papers (off topic).
+
+---
+
+## Review (independent, adversarial; 17 December 2026)
+
+**Verdict: sound, with two small corrections made.** The ME/CFS and chronic pain verdicts (both unblocked; ME/CFS stricter than the trials; pain keeps opt-in movement) follow from the evidence as reported. Every rule is a tightening of 0003; none loosens it.
+
+**Re-opened by the reviewer (PubMed abstracts):** [P5], [P6], [P7], [P8], [P9], [P10], [P11], [O9], [O10]. Numbers checked: [P10] 6 RCTs, n = 3,048, weight gain raised vs placebo, no size (matches); [P6] 9 studies, n = 873, very low confidence (matches); [P7] r = .290 overall, .410 multi-item (matches); [P8] 17 studies, insufficient evidence (matches); [P9] 14 studies, n = 809, 6 noted adverse effects (matches); [P11] 6 studies, quality good to poor, favours GET (matches); [O9] 4.9 kg, 7.3/100, P = 0.54 (matches).
+
+**Fixed:**
+1. [P5]: "most of its 43 studies were pre-post designs or case reports" went beyond the abstract, which says pre-post and case-report designs were included but not how many. Reworded in New here 5 and F4.
+2. [O10]: the knee-OA comparison with exercise alone is rated "low- to moderate-credibility" in the abstract, not "low". Reworded in F6.
+
+**Not re-checked by the reviewer:** the NICE NG206 and NG193 pages ([P1]–[P4]). nice.org.uk could not be opened from the review session (WebFetch returned 403). A web search corroborated, from secondary extracts only, that NG206 advises against programmes with fixed incremental increases (GET), that people should not push through symptoms, and that energy management is a self-management strategy with professional support. Recommendation numbers and the other quoted phrases rest on the authoring session alone.
+
+**Grades:** no over-grading found. Systematic reviews [P5]–[P9], [P11] are graded C for weak underlying designs, which is conservative. Quotes are short phrases; no copyrighted text beyond that.
+
+**Open:** a second reader should open NG206 1.11 and 1.12 and NG193 1.2 and confirm the recommendation numbers before the docs slice copies them into 0003.

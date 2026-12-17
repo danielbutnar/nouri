@@ -28,7 +28,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 
 ## New here
 
-1. **Gabapentinoids (pregabalin, gabapentin, mirogabalin) cause weight gain. The direction is consistent across RCT meta-analyses** [MW1], [MW3]. With pregabalin, 5.4–17.1% of people reported weight gain, more at higher doses [MW4]. It starts **after about 6–8 weeks** and then persists, unlike dizziness and sleepiness, which fade in the first month [MW5]. Swelling of the legs (peripheral oedema) comes with it [MW1], [MW3], so part of the change on the scale can be fluid, not fat.
+1. **Gabapentinoids (pregabalin, gabapentin, mirogabalin) cause weight gain. The direction is consistent across RCT meta-analyses** [MW1], [MW3]. With pregabalin, 5.4–17.1% of people reported weight gain, more at higher doses [MW4]. In the fibromyalgia trials it started **after about 6–8 weeks** and then persisted, unlike dizziness and sleepiness, which faded in the first month [MW5] (timing measured in fibromyalgia only). Swelling of the legs (peripheral oedema) comes with it [MW1], [MW3], so part of the change on the scale can be fluid, not fat.
 2. **For opioids taken for chronic pain there is no review of weight.** None was found. One pharmacovigilance cohort of 748 people found that women reported *loss* of appetite and weight change more often than men [MW19]. So Nouri cannot tell anyone which way an opioid painkiller will move their weight.
 3. **Methadone maintenance goes with clear weight gain.** BMI rose by 2.2–5.4 after at least a year (4 uncontrolled cohorts, n = 362) [MW12]. At 6 months the gain was about 1.9–10.6 kg (4.2–23.4 lb) [MW13]. In some cohorts the gain was larger in people who were *healthier* or had stopped using other drugs [MW15], [MW16]. Part of the gain is recovery. For buprenorphine the data are unclear: no change at 12 weeks in one trial re-analysis [MW12], gain in one inpatient study [MW17].
 4. **The SSRI appetite course, which was the open item:** with fluoxetine, weight fell a little in the first 4 weeks (−0.4 kg on average). Over a year, the gain on fluoxetine was the same as on placebo, and it tracked appetite returning as depression lifted [MW25]. Among SSRIs, paroxetine gains most [MW26], [MW20]. In 183,118 people, the 6-month differences against sertraline were small, from −0.07 to +0.41 kg [MW24]. So: early dip, later gain that is partly recovery, small on average, larger for some drugs and some people.
@@ -46,10 +46,10 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 
 | Finding | Source | Grade |
 |---|---|---|
-| Fibromyalgia: weight gain and peripheral oedema "consistently associated" with pregabalin at every dose (3 RCTs pooled, n = 2,040 screened). Gabapentin data "limited" | [MW1] | A (direction; no size given) |
+| Fibromyalgia: weight gain and peripheral oedema "consistently associated" with pregabalin at every dose (4 RCTs reviewed, n = 2,040; the 3 pregabalin RCTs pooled). Gabapentin data "limited" | [MW1] | A (direction; no size given) |
 | Mirogabalin (6 RCTs, n = 3,048): raised risk of weight gain and peripheral oedema vs placebo | [MW3] | A (direction) |
 | Pregabalin for epilepsy, 4 RCTs pooled (807 on drug): weight gain reported by 5.4–17.1%, rising with dose. Only 0.74% stopped because of it | [MW4] | B |
-| Pregabalin for pain, dose-response analysis: new weight gain begins 6–8 weeks in, then stays steady. Other side effects mostly resolve within month 1 | [MW5] | B (secondary analysis of RCTs) |
+| Pregabalin for pain, dose-response analysis (14 RCTs pooled by indication): in the **fibromyalgia** trials new weight gain began 6–8 weeks in, then stayed steady. Other side effects mostly resolved within month 1 | [MW5] | B (secondary analysis of RCTs) |
 | Long-term open-label pregabalin (3,877 person-years): weight gain among the common side effects | [MW6] | C |
 | Weight gain is among the reasons people stop pregabalin (2.5-year retention 32%, tertiary centre) | [MW7] | C |
 | Gabapentin: "up to 25%" gain, partly from oedema and gut effects (narrative) | [MW8], [MW9], [MW10] | C |
@@ -79,7 +79,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 | Health records, 12 months: compared with citalopram, amitriptyline and nortriptyline had a *lower* rate of gain | [MW21] | C (conflicts with [MW20]) |
 | Amitriptyline for neuropathic pain, Cochrane (17 RCTs): any adverse event 55% vs 36% (RR 1.5). The abstract gives no weight data | [MW22] | (no weight evidence at pain doses) |
 | Duloxetine for chronic pain, 16 studies pooled (n = 5,111): loss vs placebo in the acute phase. Over 3 months: up to +1.1 kg (fibromyalgia, back pain), −0.33 to −1.7 kg (diabetic nerve pain). ≥7% gain in 0.4–16%; ≥7% loss in 2.5–9.9% | [MW23] | B (sponsor-pooled; mixed designs) |
-| Duloxetine vs sertraline, 6 months: +0.34 kg (0.22–0.44); 10–15% higher risk of ≥5% gain | [MW24] | B (target-trial emulation, n = 183,118) |
+| Duloxetine vs sertraline, 6 months: +0.34 kg (0.22–0.44); 10–15% higher risk of ≥5% gain | [MW24] | C (one observational cohort analysed as a target-trial emulation, n = 183,118; review fix: was B) |
 
 ### F4. SSRIs: the appetite course (closes area 11 L2)
 
@@ -88,7 +88,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 | Fluoxetine, 1-year RCT: −0.4 kg in weeks 1–4. Later gain equal to placebo, linked to poor appetite at the start and to appetite recovering. "Most likely related to recovery" | [MW25] | B |
 | Paroxetine gained significantly. Fluoxetine: small loss, not significant. Sertraline: small gain, not significant. More people gained >7% on paroxetine (RCT, 139 completers) | [MW26] | B |
 | Fluoxetine's loss is limited to the acute phase. Most other antidepressants have negligible short-term effects | [MW20] | B |
-| 6 months vs sertraline: escitalopram +0.41 kg, paroxetine +0.37, citalopram +0.12, fluoxetine −0.07 (same), bupropion −0.22. Adherence at 6 months only 28–41% | [MW24] | B |
+| 6 months vs sertraline: escitalopram +0.41 kg, paroxetine +0.37, citalopram +0.12, fluoxetine −0.07 (same), bupropion −0.22. Adherence at 6 months only 28–41% | [MW24] | C (single observational cohort; review fix: was B) |
 | Cohort review (27 cohorts): most found about 5% gain with antidepressants | [MW27] | B/C |
 | Any antidepressant, 10 years: ≥5% gain RR 1.21 | area 11 [M33] | B/C |
 
@@ -112,7 +112,7 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 
 | Finding | Source | Grade |
 |---|---|---|
-| Valproate, long-term, adults: BMI +2.73 (1.77–3.69). Children: +0.58 (0.01–1.16) (28 studies) | [MW33] | B |
+| Valproate, long-term, adults: BMI +2.73 (1.77–3.69). Children: +0.58 (0.01–1.16) (28 studies of treated patients against healthy controls) | [MW33] | C (meta-analysis of observational comparisons, house rule; review fix: was B) |
 | Children, levetiracetam vs valproate (7 RCTs + 1 cohort): weight gain RR 0.22 (0.10–0.46) on levetiracetam, high certainty | [MW35] | A |
 | Juvenile myoclonic epilepsy: valproate vs levetiracetam weight gain or obesity RR 6.40 (mostly observational, serious risk of bias) | [MW34] | C |
 | Bipolar disorder: weight gain is "perhaps the most consistent" problem with valproate | [MW37] | C (review) |
@@ -137,14 +137,15 @@ General rule (C, design; tone from 0012 and mood-anxiety.md): name the medicine 
 |---|---|---|
 | Pregabalin, gabapentin | "Medicines like this one often bring some weight gain, usually after the first month or two. Some of it can be fluid, for example puffy ankles. That's common and not your fault." | A direction [MW1], [MW3]; B timing [MW5] |
 | Opioid painkillers | No class message about direction (no evidence). If the person reports less appetite or nausea, the normal low-appetite support applies. | none; C [MW19] |
-| Methadone, buprenorphine | "Many people put on weight in the first year of treatment. Part of that is the body recovering. Treatment comes first; food help is here if you want it." | C [MW12]–[MW16] |
+| Methadone | "Many people put on weight in the first year of treatment. Part of that is the body recovering. Treatment comes first; food help is here if you want it." | C [MW12]–[MW16] |
+| Buprenorphine | No direction message: no change at 12 weeks in one trial re-analysis [MW12], gain in one small inpatient study [MW17]; the evidence is unclear (review fix, 17 December 2026: the methadone message was applied to buprenorphine without evidence) | C, conflicting |
 | Amitriptyline, nortriptyline | "Some people notice more appetite on this kind of medicine." No size, no time frame. | B/C, conflicting [MW20], [MW21] |
-| Duloxetine | "Weight usually changes only a little on this medicine, sometimes down at first." | B [MW23], [MW24] |
-| SSRIs | "Appetite can dip in the first weeks, then come back as you feel better. A small gain later is common and often part of recovering." | B [MW25], [MW26], [MW24] |
+| Duloxetine | "Weight usually changes only a little on this medicine, sometimes down at first." | B [MW23]; C [MW24] |
+| SSRIs | "Appetite can dip in the first weeks, then come back as you feel better. A small gain later is common and often part of recovering." | B [MW25], [MW26]; C [MW24] |
 | Mirtazapine | "This medicine often increases appetite. Sometimes that's part of what it's for." | A [MW28]–[MW30] |
 | Long-term oral steroids | "Steroids often raise appetite. Over long use a small gain is common (about a kilo over two years at low doses)." The kilo appears only if numbers are on. | A [MW31]; B/C [MW32] |
 | Short steroid courses (weeks) | No weight message. Short courses did not change weight. | B/C [MW32] |
-| Valproate | "Weight gain is common with this medicine, especially over the long term." | B [MW33]; A [MW35] |
+| Valproate | "Weight gain is common with this medicine, especially over the long term." | C [MW33] (adults); A [MW35] (children, vs levetiracetam) |
 | Lamotrigine | No medicine message: it is weight-neutral. Weight change is handled like anyone else's. | B/C area 11 [M9] |
 
 Where a message names a medicine it adds once: "Please don't change how you take it. If the weight change bothers you, your prescriber can talk it through with you." (0003 part 3.)
@@ -178,7 +179,7 @@ These add triggers only. They tighten 0003 and loosen nothing. They are **propos
 ### 4. For the pain approach (0015 item 9)
 
 - The **medicine part of the pain approach is unblocked** by this file: the explanation, prescriber and no-deficit rules above are enough for it to ship. They are mostly grade C wording on grade A/B effects.
-- The pain approach as a whole still depends on the **pain-management guidance (NICE NG193), which was not opened** (403) and is not summarised here. Its behaviour parts (activity, pacing) belong to the pain research file, not this one.
+- The pain approach as a whole still depends on the **pain-management guidance (NICE NG193), which was not opened in this file** (403) and is not summarised here. *Superseded (review, 17 December 2026):* `pain-fatigue.md` reports NG193 opened in a sibling session ([P3], [P4]), including 1.2.10–1.2.12 on not starting opioids and gabapentinoids and on review rather than abrupt stopping. Its behaviour parts (activity, pacing) belong to that file.
 - Opioid painkillers get no direction message until evidence exists.
 
 ### 5. Engine notes (for phase 6b, grade C)
@@ -191,10 +192,10 @@ These add triggers only. They tighten 0003 and loosen nothing. They are **propos
 
 ## Premises (checked)
 
-1. *Medicine-linked weight change is real for gabapentinoids, mirtazapine, valproate, long-term steroids and methadone.* Checked: A for gabapentinoids (direction), mirtazapine, steroids (low dose); B for valproate; C for methadone.
+1. *Medicine-linked weight change is real for gabapentinoids, mirtazapine, valproate, long-term steroids and methadone.* Checked: A for gabapentinoids (direction), mirtazapine, steroids (low dose); A for valproate in children against levetiracetam [MW35], C in adults [MW33]; C for methadone.
 2. *For long-term opioid painkillers the direction is unknown.* Checked: no review found; one cohort only [MW19].
 3. *Part of medicine-linked gain is recovery or fluid, so it is not a target for restriction.* Partly checked: fluoxetine B [MW25]; methadone C [MW15], [MW16]; oedema A for co-occurrence [MW1], [MW3], but how much of the scale change is fluid is not measured (C).
-4. *Average effects are small next to individual variation.* Checked for antidepressants [MW20], [MW24] and low-dose steroids [MW31]. Not checked for gabapentinoids (no mean kg found).
+4. *Average effects are small next to individual variation.* Checked for antidepressants [MW20] (B), [MW24] (C) and low-dose steroids [MW31]. Not checked for gabapentinoids (no mean kg found).
 5. *Telling people about likely gain does not make them stop their medicine.* **No evidence found.** Weight gain is a reason people stop [MW7], [MW4]. So the wording always pairs the explanation with "please don't change how you take it" (C).
 6. *Nouri can identify the class from the medicine list.* Depends on 0007 and ATC coverage (not checked here).
 
@@ -203,7 +204,7 @@ These add triggers only. They tighten 0003 and loosen nothing. They are **propos
 1. Mean weight change on gabapentin and pregabalin in kg over 6–12 months (no pooled figure found in abstracts).
 2. Weight on long-term opioid painkillers: a cohort with a comparison group.
 3. Low-dose amitriptyline (10–50 mg for pain) and weight.
-4. NICE NG193 chronic pain: wording on medicines and on stopping them safely (site blocked here).
+4. NICE NG193 chronic pain: wording on medicines and on stopping them safely (site blocked here; answered in `pain-fatigue.md` F4 [P3], [P4], which a sibling session opened).
 5. Whether a "this may come from your medicine" message changes adherence, for better or worse.
 
 ---
@@ -256,3 +257,21 @@ Existing references reused: area 11 [M9] Pickrell 2013 (PMID 23236017), [M17]–
 - **Searched, nothing usable found:** long-term opioid therapy for chronic non-cancer pain and weight (4 query variants: "opioid weight gain systematic review", "long-term opioid therapy chronic noncancer pain weight", "prescription opioid use obesity weight gain", "opioid therapy chronic pain weight change"); a gabapentinoid meta-analysis giving mean kg; amitriptyline weight at pain doses.
 - **Not opened:** NICE NG193 (chronic pain; nice.org.uk returned 403); product labels (SmPC) for weight-gain frequency categories; any full text. The heart-failure and oedema review on pregabalin [MW11] was found only as a protocol. Advice that stopping opioids, gabapentinoids, antidepressants, steroids or antiseizure medicines suddenly can be harmful is general clinical knowledge, **not sourced in this file** (grade C, to verify).
 - **Excluded after reading:** neonatal opioid withdrawal reviews (wrong population), opioid antagonists for olanzapine gain (wrong question), bariatric opioid-use cohorts (opioid use after surgery, not weight on opioids).
+
+---
+
+## Review (independent, adversarial; 17 December 2026)
+
+**Verdict: sound after corrections.** The hard line of 0003 part 3 holds throughout. Every message pairs the explanation with "please don't change how you take it". No message names another drug, and no message justifies a deficit. All the triggers are tightenings.
+
+**Re-opened by the reviewer (PubMed abstracts):** [MW1], [MW3], [MW4], [MW5], [MW12], [MW16], [MW19], [MW24], [MW25], [MW29], [MW31], [MW33], [MW35]. These matched: [MW4] 5.4–17.1%, 0.74% withdrew; [MW12] BMI +2.2 to +5.4 (k = 4, n = 362), no buprenorphine change at 12 weeks; [MW16] weight gain characterised abstinent patients; [MW19] n = 748, women more appetite and weight change; [MW25] −0.4 kg in weeks 1–4, later gain equal to placebo; [MW29] RR 3.68 vs SSRIs; [MW31] +1.1 kg (0.4–1.8); [MW33] +2.73 BMI; [MW35] RR 0.22, high certainty.
+
+**Fixed:**
+1. [MW1]: the abstract says 4 RCTs were reviewed with 2,040 patients and 3 were pooled. The file said "n = 2,040 screened". Corrected.
+2. [MW5]: the 6–8-week onset of weight gain was reported for the **fibromyalgia** trials only. The file stated it for pain in general. Corrected in New here 1 and F1.
+3. [MW24] was over-graded. It is a single observational EHR cohort, analysed as a target-trial emulation. Under this file's own grading rule ("C = single observational study"), it is **C, not B**. Corrected in F3, F4, §1 and premise 4.
+4. [MW33] was over-graded. It is a meta-analysis of treated patients against healthy controls, which makes it observational. Under the house rule that a meta-analysis of observational studies is C, it is **C, not B**. Corrected in F7, §1 and premise 1. Valproate weight gain stays supported at A in children against levetiracetam [MW35].
+5. The **buprenorphine** message went beyond the evidence. The methadone message ("many people put on weight in the first year") also covered buprenorphine, but [MW12] found no change at 12 weeks and [MW17] is one small inpatient study. Buprenorphine now gets **no direction message**. The deficit pause still applies to it, because that pause is protective.
+6. The "NG193 not opened" lines (Method, §4, open question 4) contradicted the sibling file `pain-fatigue.md`, which reports opening it. These lines are now marked as superseded by that file, and the Method line is kept as history.
+
+**Open:** gabapentinoid mean kg; opioid weight in chronic pain; amitriptyline at pain doses; the level for swelling with breathlessness (unsourced). The ATC codes are unchecked.

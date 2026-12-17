@@ -26,13 +26,13 @@ For Daniel. Date: 17 December 2026. Plain English, short sentences.
 
 1. **Two citations claim more than their abstracts show.** [M18] supports lithium weight gain (OR 1.89), not "steady salt and fluid"; that rule rests on the label (area 06 A15), which is still unopened. [O32] is a within-arm analysis of 23 young people having CBT-AR, not evidence that CBT-AR beats a control.
 2. **One estimate is shakier than stated.** "About 1 in 9 autistic people have ARFID" [O1] comes from only 3 studies (95% CI 2.9–35.8%).
-3. **Bipolar routine.** One RCT found that social rhythm therapy given early meant longer time without a new episode, and that people who made their routines more regular relapsed less [Q2] (B). Later reviews are mixed: it did not reduce bipolar depression [Q4], and evidence for rhythm-targeted therapies is thin [Q3]. Across 39 RCTs, structured therapies cut recurrence (OR 0.56) [Q1] (A). **No trial has tested meal timing on its own in bipolar disorder**; a 2026 review says meal regularity "may be considered" but has not been shown to prevent relapse, and time-restricted eating is experimental [Q6] (C).
+3. **Bipolar routine.** One RCT found that social rhythm therapy given early meant longer time without a new episode, and that people who made their routines more regular relapsed less [Q2] (B). Later reviews are mixed: it did not reduce bipolar depression [Q4], and evidence for rhythm-targeted therapies is thin [Q3]. In a review of 39 RCTs, structured therapies cut recurrence (OR 0.56, from the 20 two-group trials with usable data) [Q1] (A). **No trial has tested meal timing on its own in bipolar disorder**; a 2026 review says meal regularity "may be considered" but has not been shown to prevent relapse, and time-restricted eating is experimental [Q6] (C).
 4. **Lithium and fasting.** Two Ramadan cohorts found no rise in blood lithium (n = 62; n = 250 in 30–36 °C heat) [Q8], [Q9] (C). One small cohort found 45% relapsed during Ramadan, mostly into mania, unrelated to lithium level [Q10] (C). A review concluded the evidence cannot say whether people should fast [Q11]. The risk is mood disruption as much as blood level.
 5. **ARFID treatment in adults.** A 2026 meta-analysis of psychological therapies in adolescents and adults found medium falls in ARFID symptoms (g 0.63) and large weight gain (g 1.26), but from pre–post data, mostly case studies and case series [Q12] (C). The first adult RCT is only at protocol stage [Q13].
 6. **Autistic adults.** Healthcare barriers are communication, sensory issues and planning [Q14], [Q15] (C). In one app study autistic adults liked a minimal, non-pushy interface and disliked generic tips, repeated logins and the strain of keeping up with app demands [Q16] (C). Figurative language is harder (g −0.57), metaphors most of all, but the gap was small and not significant when groups were matched for language ability [Q17] (C).
 7. **Health anxiety.** The core loop is worry and reassurance seeking [Q20]; reassurance is often ineffective and can make it worse [Q21] (C). People with health anxiety read ambiguous information as threatening (g 0.67) [Q23] (C). CBT treats it well (d 1.01) [Q22] (A). No study tested how an app should present possible causes.
 8. **Insomnia and meal timing.** No trial or systematic review on eating time as an insomnia treatment was found; a 2026 review protocol confirms the gap [Q25]. Late chronotypes eat later and less healthily (observational) [Q24] (C).
-9. **Memory problems and reminders.** In a pragmatic RCT (n = 1,078, 18 months), a reminder tablet app gave a modest quality-of-life gain but no better medication adherence, and about 40% dropped out [Q26] (B). In small trials, phone prompts raised on-time task completion from 56% to 93% [Q28] (C), and more use of a reminder app went with better everyday memory [Q27] (B).
+9. **Memory problems and reminders.** In a pragmatic RCT (n = 1,078, 18 months), a reminder tablet app gave a modest quality-of-life gain but no better medication adherence, and about 40% dropped out [Q26] (B). In small trials, phone prompts raised on-time completion of a lab task from 56% to 93% [Q28] (C), and more use of a reminder app went with better everyday memory [Q27] (B).
 
 ---
 
@@ -102,7 +102,7 @@ Status: **verified** (abstract matches claim and grade), **corrected** (claim or
 
 - **IPSRT.** RCT, n = 175, bipolar I: those given interpersonal and social rhythm therapy in the acute phase went longer without a new episode (p = .01); they had more regular social rhythms, and raising regularity went with fewer recurrences (p = .05) [Q2]. **B** (one trial; regularity link is correlational within the trial).
 - **Later reviews.** 19 RCTs of sleep and circadian-targeted treatments: evidence "limited", few trials each, and over half did not measure sleep or rhythm [Q3]. 22 RCTs: IPSRT showed no effect on bipolar depression; CBT and DBT had low-quality effects [Q4]. **A** (both low quality).
-- **What works best overall.** Component NMA, 39 RCTs, n = 3,863: structured therapies cut recurrence (OR 0.56); group or family psychoeducation with skills practice beat individual format (OR 0.12, wide CI); interpersonal therapy for depressive symptoms SMD −0.46 with CI crossing zero [Q1]. **A.** The authors later named "regulation of daily and nightly routines" as a core component for steadier depressive symptoms [Q5] (C, narrative).
+- **What works best overall.** Component NMA, 39 RCTs, n = 3,863: structured therapies cut recurrence (OR 0.56, 0.43–0.74, from the 20 two-group trials with usable data); group or family psychoeducation with skills practice beat individual format (OR 0.12, wide CI); interpersonal therapy for depressive symptoms SMD −0.46 with CI crossing zero [Q1]. **A.** The authors later named "regulation of daily and nightly routines" as a core component for steadier depressive symptoms [Q5] (C, narrative).
 - **Meal timing itself.** A 2026 structured review: direct bipolar evidence on meal timing is cross-sectional only (night eating, eveningness); regular meals "may be considered" within social-rhythm monitoring but are not shown to prevent relapse; time-restricted eating is "investigational" and only for specialist settings [Q6]. **C.** A 14-day pilot (n = 10) showed logging meal times in an app was feasible (94% acceptable); irregular eating went with more past manic episodes, not significant after correction [Q7]. **C.**
 
 **What it means for Nouri.** Fixed meal times stay an **opt-in** routine aid ("Would fixed meal times help?"), framed as part of a steady day, never as treatment or relapse prevention (no evidence). Nouri does not offer time-restricted eating or fasting plans inside the bipolar approach, on lithium or not ([Q6], [Q10]; C; a tightening). Pointing to psychoeducation from the person's care team fits the strongest evidence [Q1] (A). Meal-time logging is acceptable to people with bipolar disorder [Q7] (C), but irregular meals must never trigger a mood message by themselves (gaps P2: silence and patterns are not signals).
@@ -153,7 +153,7 @@ Status: **verified** (abstract matches claim and grade), **corrected** (claim or
 
 - **Pragmatic RCT, 18 months, n = 1,078 people with mild cognitive impairment:** a tablet app with medication and appointment reminders improved quality of life modestly (QoL-AD +0.75, CI 0.07–1.42); medication adherence and cognition did not differ; about 40% dropped out in both arms [Q26]. **B.**
 - **RCT, 4 weeks, n = 52, MCI or mild dementia:** reminder app vs voice recorder app; both groups reported better everyday prospective memory; more use went with better performance and daily functioning [Q27]. **B** (no no-app control).
-- **Crossover pilot, n = 10:** with phone prompts, on-time tasks rose from 56% to 93% and checking the clock fell 87%; carers learned to set it up easily; patients rated usability only fair [Q28]. **C.**
+- **Crossover pilot, n = 10, laboratory task (preparing a glass of water at four set times):** with phone prompts, on-time tasks rose from 56% to 93% and checking the clock fell 87%; carers learned to set it up easily; patients rated usability only fair [Q28]. **C.**
 - **Use in practice:** 54% of people with MCI used a smartphone daily, but only 9.8% used a memory app [Q29]. **C.**
 
 **What it means for Nouri.** Few fixed reminders are supported (B/C), but expect high drop-off and small effects; setup must be tiny. A trusted household helper may set reminders up, only with the person's consent (0014), since carers configured them well [Q28] (C). The "no reminder for a meal already logged" rule is design (C), consistent with reminders that reduce checking [Q28]. Choking or new confusion → level 2 (unchanged).
@@ -240,3 +240,19 @@ Existing references re-opened (abstracts): [M5], [M7], [M10], [M11], [M18], [M19
 - Eating or nutrition apps designed for autistic adults: searched, none found.
 - [M4], [M6], [M15]–[M17], [M20], [M21], [M29], [M30]: not re-opened (outside this check).
 - Full texts: none read. All numbers come from abstracts.
+
+---
+
+## Review (independent, adversarial; 17 December 2026)
+
+**Verdict: sound; the authoring session's own corrections in Part 1 were confirmed against the abstracts.** The [M18] finding holds: the abstract has nothing on salt or fluid, only urine concentrating ability −15%. [O13] holds too: it reports baseline-to-post d values and says nothing about harm.
+
+**Re-opened by the reviewer (PubMed abstracts):** [Q1], [Q2], [Q4], [Q9], [Q10], [Q12], [Q16], [Q17], [Q22], [Q23], [Q26], [Q28], [M18], [O13]. These matched: [Q2] p = .01 and .05; [Q4] IPSRT showed no effect on depression, CBT and DBT low quality; [Q9] 131 vs 119, 30–36 °C, "adequate hydration"; [Q10] n = 20, 45% relapsed, 71.4% manic, not related to lithium level; [Q12] g 0.63 and 1.26, mostly case studies and case series; [Q16] "non-coercive, intuitive, and minimalist", strain from the app's demands; [Q17] g −0.57, not significant when matched for language; [Q22] 14 RCTs, d 1.01; [Q23] g 0.67, 34 studies, n = 8,602; [Q26] n = 1,078, QoL-AD +0.75 (0.07–1.42), about 40% drop-out.
+
+**Fixed:**
+1. [Q1]: the recurrence OR 0.56 comes from the 20 two-group trials with usable data, not from all 39 RCTs. Corrected in New here 3 and §2.1.
+2. [Q28]: the 56% → 93% result was a **laboratory** task (preparing a glass of water at set times), not everyday meals. This is now said in New here 9 and §2.7. Grade C unchanged.
+
+**Grades:** no over-grading found. Quotes are short.
+
+**Open:** the lithium label and NICE CG185 have not been opened. The Orthodox-fast question has not been searched. The four correction notices have not been opened.
