@@ -172,10 +172,12 @@ void main() {
     });
 
     testWidgets('Today and the recipe cook one portion', (tester) async {
+      // 16 December is a free evening of the real plan (three cooking
+      // evenings a week), so the recipe is opened directly.
       final app = await _open(tester, Routes.today);
-      expect(_anyText('· 1 portion'), findsOneWidget);
-      await _open(tester, Routes.recipe('fasole'));
-      expect(app.read(servingsProvider('fasole')), isNot(0));
+      expect(find.text('A free evening'), findsOneWidget);
+      await _open(tester, Routes.recipe('carbonara'));
+      expect(app.read(servingsProvider('carbonara')), isNot(0));
       await tester.scrollUntilVisible(
         find.text('Cooking for you: 1 portion'),
         200,

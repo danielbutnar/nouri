@@ -66,6 +66,14 @@ class _RecipeFactsState extends ConsumerState<RecipeFacts> {
         value: Text('Not sourced yet', style: muted),
       );
     }
+    // A checked recipe with an ingredient the food table has no value for:
+    // the sum would be a floor, so no range is shown.
+    if (widget.dish.nutrientSource == null) {
+      return _Fact(
+        label: 'Per portion',
+        value: Text('Not known yet', style: muted),
+      );
+    }
     return NouriTap(
       onTap: () => setState(() => _showRange = !_showRange),
       selected: _showRange,

@@ -80,6 +80,23 @@ int plannerBound(PlannerInput input) {
   return slots * perServing * weight;
 }
 
+/// The cooking days the planner uses when none are given: [sessionsPerWeek]
+/// main meals per 7 days, spread evenly over each week of a [days]-day plan
+/// (a shorter last week gets its share, rounded half up).
+Set<int> defaultCookingDays(int days, int sessionsPerWeek) {
+  final out = <int>{};
+  final s = sessionsPerWeek;
+  for (var start = 0; start < days; start += 7) {
+    final length = days - start < 7 ? days - start : 7;
+    var n = (2 * s * length + 7) ~/ 14;
+    if (n > length) n = length;
+    for (var i = 0; i < n; i++) {
+      out.add(start + ((2 * i + 1) * length) ~/ (2 * n));
+    }
+  }
+  return out;
+}
+
 /// Plans [input]. Throws an [ArgumentError] when an input is out of range.
 PlannerResult planMeals(PlannerInput input) => _Planner(input).run();
 
@@ -214,19 +231,7 @@ class _Planner {
 
   // --- stage 1: expand slots ------------------------------------------------
 
-  Set<int> _defaultCookingDays() {
-    final days = <int>{};
-    final s = input.cookingSessionsPerWeek;
-    for (var start = 0; start < input.days; start += 7) {
-      final length = input.days - start < 7 ? input.days - start : 7;
-      var n = (2 * s * length + 7) ~/ 14;
-      if (n > length) n = length;
-      for (var i = 0; i < n; i++) {
-        days.add(start + ((2 * i + 1) * length) ~/ (2 * n));
-      }
-    }
-    return days;
-  }
+  Set<int> _defaultCookingDays() => defaultCookingDays(input.days, input.cookingSessionsPerWeek);
 
   void _expand() {
     final cooking = input.cookingDays ?? _defaultCookingDays();

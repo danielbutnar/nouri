@@ -83,7 +83,7 @@ class TodayScreen extends ConsumerWidget {
               ),
             const SizedBox(height: NouriSpace.x24),
             if (dinner == null)
-              const _OpenDinner()
+              _OpenDinner(why: ref.watch(tonightOpenProvider) ?? TonightOpen.nothingFits)
             else
               DinnerHero(
                 picture: dinner.picture,
@@ -177,33 +177,55 @@ class _Section extends StatelessWidget {
 /// When food preferences rule out every dinner Nouri knows: say so kindly
 /// and offer the way to the preferences, never a refused dish.
 class _OpenDinner extends StatelessWidget {
-  const _OpenDinner();
+  const _OpenDinner({required this.why});
+
+  final TonightOpen why;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
-    child: NouriDashedCard(
-      padding: const EdgeInsets.all(NouriSpace.x16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: NouriSpace.x8,
-        children: [
-          const Eyebrow('Tonight · dinner'),
-          Text('Dinner is still open', style: NouriText.title),
-          Text(
-            "None of Nouri's dinners fit your food preferences yet. More recipes are coming.",
-            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
-          ),
-          NouriButton(
-            label: 'Food preferences',
-            variant: NouriButtonVariant.secondary,
-            size: NouriButtonSize.small,
-            onPressed: () => context.push(Routes.food),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final (title, text, button, route) = switch (why) {
+      TonightOpen.free => (
+        'A free evening',
+        'Nouri plans three cooking evenings a week; tonight is an easy one: leftovers, something simple or eating '
+            'out. Want to cook? Pick a dinner.',
+        'Pick a dinner',
+        Routes.swap(0, MealSlot.dinner),
       ),
-    ),
-  );
+      TonightOpen.laterPlan => (
+        'No plan for tonight',
+        'Your plan starts on a later day.',
+        'See your plan',
+        Routes.plan,
+      ),
+      TonightOpen.nothingFits => (
+        'Dinner is still open',
+        "None of Nouri's dinners fit your food preferences yet. More recipes are coming.",
+        'Food preferences',
+        Routes.food,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
+      child: NouriDashedCard(
+        padding: const EdgeInsets.all(NouriSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: NouriSpace.x8,
+          children: [
+            const Eyebrow('Tonight · dinner'),
+            Text(title, style: NouriText.title),
+            Text(text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
+            NouriButton(
+              label: button,
+              variant: NouriButtonVariant.secondary,
+              size: NouriButtonSize.small,
+              onPressed: () => why == TonightOpen.nothingFits ? context.push(route) : context.go(route),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Water in the week grid: today's drinks against the engine's range.

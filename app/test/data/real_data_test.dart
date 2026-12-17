@@ -1,0 +1,231 @@
+// The family build on real data (phase 3, done criterion 6): the data files
+// load before any screen shows (no flash of demo content), the planner's
+// plan from the recipe catalogue is kept from one opening to the next and
+// survives ids that left the catalogue, a private recipe pack joins the
+// pool on this device, the recipe screen credits its source and licence,
+// and the shopping list is summed from the plan with no invented price.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:engine/engine.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/catalog.dart';
+import 'package:nouri/data/demo_dishes.dart';
+import 'package:nouri/data/demo_mode.dart';
+import 'package:nouri/data/demo_repository.dart';
+import 'package:nouri/data/private_data/private_data.dart';
+import 'package:nouri/data/storage/records.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/plan_recipe/plan_state.dart';
+import 'package:nouri/features/shop/shop_state.dart';
+import 'package:nouri/router.dart';
+
+import '../support/pump.dart' show phone;
+import '../support/seed.dart';
+
+/// The family build's state on [store], as a reload would open it.
+ProviderContainer _open(UserDataRepository store) {
+  final container = ProviderContainer(
+    overrides: [
+      clockProvider.overrideWithValue(() => demoNow),
+      userDataProvider.overrideWithValue(store),
+      demoContentProvider.overrideWithValue(false),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+/// Opens the family build on [location].
+Future<void> _pump(
+  WidgetTester tester,
+  String location, {
+  UserDataRepository? store,
+  List<Override> extra = const [],
+}) async {
+  tester.view
+    ..physicalSize = phone
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...testOverrides(store: store ?? setUpStore(), demo: false),
+        ...extra,
+      ],
+      child: NouriApp(initialLocation: location),
+    ),
+  );
+  // The loading screen's spinner never settles.
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// A bundle whose data files never arrive, or fail.
+class _SlowBundle extends CachingAssetBundle {
+  _SlowBundle({this.fail = false});
+
+  final bool fail;
+
+  @override
+  Future<ByteData> load(String key) =>
+      fail ? Future.error(FlutterError('Unable to load asset: $key')) : Completer<ByteData>().future;
+}
+
+/// A private recipe pack: copies of public recipes under new ids.
+String _privatePack(Map<String, String> ids) {
+  final public = jsonDecode(File('assets/data/recipes.json').readAsStringSync()) as Map<String, dynamic>;
+  return jsonEncode({
+    'format': 'nouri-recipes/1',
+    'private': true,
+    'notice': 'Made-up credits for a test',
+    'recipes': [
+      for (final r in public['recipes'] as List)
+        if (ids[(r as Map)['id']] case final id?)
+          {
+            ...r,
+            'id': id,
+            'source': {...r['source'] as Map, 'licence': 'CC-BY-SA-4.0', 'credit': 'Test Wikibooks, CC BY-SA 4.0'},
+          },
+    ],
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('plan on real data', () {
+    test('the planner plans from the catalogue; the plan is stored and comes back the same', () {
+      final store = setUpStore();
+      final app = _open(store);
+      final library = app.read(repositoryProvider).library!;
+      final days = app.read(planProvider);
+      expect(days.length, 7);
+      final dinners = [for (final d in days) d.meal(MealSlot.dinner)?.dishId];
+      expect(dinners.whereType<String>().length, 3, reason: 'three cooking evenings a week (0013 Q3)');
+      for (final id in dinners.whereType<String>()) {
+        expect(library.recipes, contains(id));
+        expect(demoDishes.keys, isNot(contains(id)), reason: 'no demo dish on real data');
+      }
+      expect((storedJson(store, 'plan')!['data']! as Map)['planned'], isNotNull);
+      final again = _open(store).read(planProvider);
+      expect([for (final d in again) d.meal(MealSlot.dinner)?.dishId], dinners);
+    });
+
+    test('stored ids that left the catalogue are dropped, never a crash', () {
+      final store = storeWith(
+        (records) => unawaited(
+          records.save(planRecord, (
+            start: DateTime.utc(2026, 12, 16),
+            length: 7,
+            swaps: {
+              0: {MealSlot.dinner: 'gone-swap'},
+            },
+            planned: {
+              for (var d = 0; d < 7; d++) d: {MealSlot.dinner: 'gone-$d'},
+            },
+          )),
+        ),
+      );
+      final app = _open(store);
+      final library = app.read(repositoryProvider).library!;
+      final meals = app.read(planProvider).expand((d) => d.meals).toList();
+      expect(meals, isNotEmpty);
+      expect(meals.map((m) => m.dishId), everyElement(isIn(library.recipes.keys)));
+      expect(app.read(repositoryProvider).dish('gone-swap').name, 'A dish no longer in Nouri');
+    });
+
+    test('a swap is kept and the rest of the plan stays', () {
+      final app = _open(setUpStore());
+      final before = [for (final d in app.read(planProvider)) d.meal(MealSlot.dinner)?.dishId];
+      final library = app.read(repositoryProvider).library!;
+      final pick = library.recipes.keys.firstWhere(
+        (id) => library.recipes[id]!.meals.contains(MealType.dinner) && !before.contains(id),
+      );
+      app.read(planSettingsProvider.notifier).swap(day: 0, slot: MealSlot.dinner, dishId: pick);
+      final after = [for (final d in app.read(planProvider)) d.meal(MealSlot.dinner)?.dishId];
+      expect(after[0], pick);
+      for (var d = 1; d < 7; d++) {
+        if (before[d] != null) expect(after[d], before[d], reason: 'day $d keeps its dinner');
+      }
+    });
+
+    test('the shopping list is summed from the fixed days, with no price', () {
+      final app = _open(setUpStore());
+      final cookings = app.read(planProvider).take(fixedDays).expand((d) => d.meals).length;
+      final lines = app.read(shoppingLinesProvider);
+      expect(lines.isEmpty, cookings == 0);
+      for (final line in lines) {
+        expect(line.packs.expand((p) => p.prices.values), isEmpty);
+      }
+      expect(app.read(listPricePackProvider), isNull);
+      expect(app.read(shoppingSummaryProvider).hasNoPrices || lines.isEmpty, isTrue);
+    });
+
+    test('a private recipe pack joins the pool on this device only', () async {
+      final store = setUpStore();
+      final app = _open(store);
+      await app.read(privateDataProvider.notifier).loadFile(_privatePack({'aglio-e-olio': 'private-aglio'}));
+      final library = app.read(repositoryProvider).library!;
+      expect(library.recipes, contains('private-aglio'));
+      expect(library.isPrivate('private-aglio'), isTrue);
+      expect(app.read(repositoryProvider).dishes, contains('private-aglio'));
+    });
+  });
+
+  group('screens on real data', () {
+    testWidgets('a loading screen until the data is in, never demo content', (tester) async {
+      await _pump(tester, Routes.plan, extra: [dataAssetBundleProvider.overrideWithValue(_SlowBundle())]);
+      expect(find.text('Getting your recipes ready'), findsOneWidget);
+      expect(find.text('Your plan'), findsNothing);
+      for (final dish in demoDishes.values) {
+        expect(find.text(dish.name), findsNothing);
+      }
+    });
+
+    testWidgets('a data file that cannot be read: one plain sentence', (tester) async {
+      await _pump(tester, Routes.plan, extra: [dataAssetBundleProvider.overrideWithValue(_SlowBundle(fail: true))]);
+      expect(find.textContaining('Nouri could not read its recipes and food data'), findsOneWidget);
+    });
+
+    testWidgets('Plan: real dishes, the free evenings and the honest note', (tester) async {
+      await _pump(tester, Routes.plan);
+      expect(find.textContaining('Three cooking evenings a week from checked recipes'), findsOneWidget);
+      expect(find.text('Something easy, leftovers or eating out'), findsWidgets);
+      for (final dish in demoDishes.values) {
+        expect(find.text(dish.name), findsNothing);
+      }
+    });
+
+    testWidgets('Recipe: credit, licence, the quality note and the CIQUAL citation', (tester) async {
+      await _pump(tester, Routes.recipe('aglio-e-olio'));
+      expect(find.text('Spaghete cu usturoi și ulei de măsline'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Source and quality'), 300);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Checked, not yet cooked: Nouri checked'), findsOneWidget);
+      expect(find.textContaining('From based.cooking'), findsOneWidget);
+      expect(find.textContaining('Licence: the Unlicense'), findsOneWidget);
+      expect(find.textContaining('Anses. 2025'), findsOneWidget);
+    });
+
+    testWidgets('Recipe: an id that left the catalogue says so', (tester) async {
+      await _pump(tester, Routes.recipe('no-such-recipe'));
+      expect(find.text('This recipe is no longer in Nouri'), findsOneWidget);
+    });
+
+    testWidgets('Shop: says plainly that there are no prices, and why', (tester) async {
+      await _pump(tester, Routes.shop);
+      expect(find.textContaining('No prices: none are loaded on this phone'), findsOneWidget);
+      expect(find.textContaining('Example'), findsNothing);
+    });
+  });
+}

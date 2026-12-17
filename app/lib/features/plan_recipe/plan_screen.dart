@@ -36,7 +36,17 @@ class PlanScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
           child: PlanLegend(),
         ),
-        // Every dish is an example until the recipe pipeline (0008) exists.
+        // On real data: what the recipes are and how the week is planned.
+        if (ref.watch(repositoryProvider).library != null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(
+              text:
+                  'Three cooking evenings a week from checked recipes of open collections; the other evenings stay '
+                  'free. Nobody has cooked these recipes for Nouri yet: each one says where it comes from.',
+            ),
+          ),
+        // In the demo every dish is an example.
         if (ref.watch(repositoryProvider).dishes.values.any((d) => d.isExample))
           const Padding(
             padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
@@ -96,8 +106,11 @@ class _DaySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(repositoryProvider);
     final day = plan[index];
+    // On real data the planner plans the main meal (0013 Q2: dinner;
+    // breakfasts and lunches are not planned and never shown as gaps).
+    final slots = repository.library == null ? plannedSlots : const [MealSlot.dinner];
     final meals = [
-      for (final slot in plannedSlots)
+      for (final slot in slots)
         if (day.meal(slot) case final meal?)
           PlannedMeal(meal: meal, dish: repository.dish(meal.dishId), leftover: isLeftover(plan, index, slot)),
     ];
@@ -119,9 +132,11 @@ class _DaySection extends ConsumerWidget {
             FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
           else
             MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item)),
+        for (final slot in slots)
+          if (day.free.contains(slot)) _FreeSlot(slot: slot, onPick: () => context.go(Routes.swap(index, slot))),
         if ([
-              for (final slot in plannedSlots)
-                if (day.meal(slot) == null) slot,
+              for (final slot in slots)
+                if (day.meal(slot) == null && !day.free.contains(slot)) slot,
             ]
             case final open when open.isNotEmpty)
           _OpenSlots(slots: open),
@@ -130,6 +145,41 @@ class _DaySection extends ConsumerWidget {
           child: ShoppingCard(),
         ),
       ],
+    );
+  }
+}
+
+/// A main meal left free on purpose (0013 Q3: three cooking evenings a
+/// week, the others easy or eaten out). Not a gap and not a failure: it
+/// says what it is and offers a dish for those who want to cook.
+class _FreeSlot extends StatelessWidget {
+  const _FreeSlot({required this.slot, required this.onPick});
+
+  final MealSlot slot;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriDashedCard(
+      padding: const EdgeInsets.all(NouriSpace.x16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x8,
+        children: [
+          Eyebrow('${slotLabel(slot)} · free evening'),
+          Text('Something easy, leftovers or eating out', style: NouriText.title),
+          Text(
+            'Nouri plans three cooking evenings a week, so the others stay light. Want to cook tonight?',
+            style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+          ),
+          NouriButton(
+            label: 'Pick a ${slotLabel(slot).toLowerCase()}',
+            variant: NouriButtonVariant.secondary,
+            size: NouriButtonSize.small,
+            onPressed: onPick,
+          ),
+        ],
+      ),
     );
   }
 }

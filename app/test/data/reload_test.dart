@@ -16,7 +16,7 @@ import 'package:nouri/features/chat_me/safe_screen.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 import 'package:nouri/router.dart';
 
-import '../features/today_log/today_log_test.dart' show tapLabel, tapText, water;
+import '../features/today_log/today_log_test.dart' show tapLabel, tapOn, tapText, water;
 import '../support/pump.dart';
 import '../support/seed.dart';
 
@@ -59,7 +59,11 @@ void main() {
     expect(find.text('Ovăz cu iaurt și fructe'), findsNothing, reason: 'the demo breakfast is not user data');
     expect(find.text('Add it if you like. A photo is enough.'), findsWidgets);
     expect(water(tester), '0');
-    expect(store.keys, ['profile'], reason: 'only the setup answers are stored');
+    expect(
+      store.keys,
+      unorderedEquals(['profile', 'plan']),
+      reason: 'only the setup answers and the plan Nouri made (kept so it stays the same) are stored',
+    );
   });
 
   testWidgets('a logged meal and the water count survive a reload', (tester) async {
@@ -131,8 +135,13 @@ void main() {
     await tapLabel(tester, '14 days');
     await tapText(tester, 'Apply to plan');
     await _load(tester, store, Routes.shop);
-    await tapLabel(tester, 'In the basket: Roșii');
-    expect(find.text('1 of 12 in the basket'), findsOneWidget);
+    // The real list for days 1 to 3 of the new plan: tick its first line.
+    final lines = find.bySemanticsLabel(RegExp(r'^In the basket: '));
+    expect(lines, findsWidgets);
+    await tapOn(tester, lines);
+    final ticked = find.textContaining(RegExp(r'^1 of [1-9][0-9]* in the basket$'));
+    expect(ticked, findsOneWidget);
+    final progress = (ticked.evaluate().single.widget as Text).data!;
     await _load(tester, store, Routes.me);
     await tapText(tester, 'Română');
 
@@ -140,7 +149,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r', (fixed|draft)$')), findsNWidgets(14));
     expect(find.text('Azi'), findsOneWidget, reason: 'the tab bar is in Romanian');
     await _load(tester, store, Routes.shop);
-    expect(find.text('1 of 12 in the basket'), findsOneWidget);
+    expect(find.text(progress), findsOneWidget);
   });
 
   testWidgets('an open app turns to the new day at midnight', (tester) async {

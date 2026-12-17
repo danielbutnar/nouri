@@ -127,7 +127,7 @@ class MonitorMapping {
 
 /// The shopping classes, from the decoded JSON of `shop.json`.
 class ShopCatalog {
-  ShopCatalog._(this._classes, this.aisles);
+  ShopCatalog._(this._classes, this.aisles, this.aisleNames);
 
   factory ShopCatalog.fromJson(Map<String, dynamic> json) {
     if (json['format'] != shopFormat) throw FormatException('Unknown shop format: ${json['format']}');
@@ -158,13 +158,21 @@ class ShopCatalog {
         monitor: MonitorMapping.fromJson(c['monitor'], id),
       );
     }
-    return ShopCatalog._(Map.unmodifiable(classes), List.unmodifiable(aisles));
+    final names = <String, ({String ro, String en})>{
+      for (final MapEntry(:key, :value) in ((json['aisle_names'] as Map?) ?? const {}).entries)
+        if (value case {'ro': final String ro, 'en': final String en}) key as String: (ro: ro, en: en),
+    };
+    return ShopCatalog._(Map.unmodifiable(classes), List.unmodifiable(aisles), Map.unmodifiable(names));
   }
 
   final Map<String, ShopClass> _classes;
 
   /// Aisles in shop-walk order.
   final List<String> aisles;
+
+  /// Aisle id → its names (`aisle_names` in shop.json); an aisle without
+  /// names is shown by its id.
+  final Map<String, ({String ro, String en})> aisleNames;
 
   Iterable<ShopClass> get classes => _classes.values;
   Set<String> get ids => _classes.keys.toSet();

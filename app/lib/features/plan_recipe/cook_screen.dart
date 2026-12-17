@@ -7,6 +7,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../today_log/today_log_state.dart';
 import 'recipe_format.dart';
+import 'recipe_screen.dart';
 import 'recipe_state.dart';
 import 'widgets/cook_parts.dart';
 
@@ -18,6 +19,7 @@ class CookScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hasRecipeProvider(dishId))) return const MissingRecipePage();
     final dish = ref.watch(repositoryProvider).dish(dishId);
     final steps = ref.watch(recipeProvider(dishId)).steps;
     final servings = ref.watch(servingsProvider(dishId));

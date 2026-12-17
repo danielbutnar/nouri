@@ -1,6 +1,9 @@
 // The plan the Plan tab shows: its length, start day, selected day and the
-// user's swaps. The days themselves come from the engine (buildPlan).
+// user's swaps. The days themselves come from the engine: on real data from
+// the planner (planFromLibrary, 0013 Q14), kept the same from one opening
+// to the next; in the demo from mockup A's weekly rotation (buildPlan).
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
@@ -10,11 +13,19 @@ import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../food_prefs/food_prefs_state.dart';
+import '../onboarding/profile_state.dart';
 import 'swap_ideas.dart';
 
 @immutable
 class PlanSettings {
-  const PlanSettings({required this.length, this.startOffset = 0, this.selectedDay = 0, this.swaps = const {}});
+  const PlanSettings({
+    required this.length,
+    this.startOffset = 0,
+    this.selectedDay = 0,
+    this.swaps = const {},
+    this.planned = const {},
+    this.days,
+  });
 
   /// Days in the plan, one of [planLengths].
   final int length;
@@ -28,30 +39,64 @@ class PlanSettings {
   /// The user's swaps by day (from the plan start) and slot.
   final Map<int, Map<MealSlot, String>> swaps;
 
-  PlanSettings copyWith({int? selectedDay, Map<int, Map<MealSlot, String>>? swaps}) => PlanSettings(
+  /// Real data only: what the planner put in each slot last time (recipe
+  /// id, or '' for a free evening), by day from the plan start. Kept, so the
+  /// plan does not change each time it is opened.
+  final Map<int, Map<MealSlot, String>> planned;
+
+  /// Real data only: the planner's days. Null in the demo.
+  final List<PlanDay>? days;
+
+  PlanSettings copyWith({
+    int? selectedDay,
+    Map<int, Map<MealSlot, String>>? swaps,
+    Map<int, Map<MealSlot, String>>? planned,
+    List<PlanDay>? days,
+  }) => PlanSettings(
     length: length,
     startOffset: startOffset,
     selectedDay: selectedDay ?? this.selectedDay,
     swaps: swaps ?? this.swaps,
+    planned: planned ?? this.planned,
+    days: days ?? this.days,
   );
 }
 
-/// The plan as stored: its first date, length and swaps. The selected day
-/// is not stored (the plan opens on its first day).
-typedef StoredPlan = ({DateTime start, int length, Map<int, Map<MealSlot, String>> swaps});
+/// The plan as stored: its first date, length, swaps and (real data) the
+/// planner's last choice per slot. The selected day is not stored (the plan
+/// opens on its first day).
+typedef StoredPlan = ({
+  DateTime start,
+  int length,
+  Map<int, Map<MealSlot, String>> swaps,
+  Map<int, Map<MealSlot, String>> planned,
+});
+
+Json _encodeSlots(Map<int, Map<MealSlot, String>> byDay) => {
+  for (final MapEntry(key: day, value: slots) in byDay.entries)
+    '$day': {for (final MapEntry(key: slot, value: dish) in slots.entries) slot.name: dish},
+};
+
+Map<int, Map<MealSlot, String>> _decodeSlots(Json? data) => {
+  for (final MapEntry(key: day, value: slots) in (data ?? const {}).entries)
+    int.parse(day): {
+      for (final MapEntry(key: slot, value: dish) in (slots as Json).entries)
+        MealSlot.values.byName(slot): dish as String,
+    },
+};
 
 /// Plan record, version 1: `{"start": "2026-12-16", "length": 7,
-/// "swaps": {"1": {"dinner": "pui"}}}` (swap keys: days from the start).
+/// "swaps": {"1": {"dinner": "pui"}}, "planned": {"0": {"dinner": ""},
+/// "1": {"dinner": "carbonara"}}}` (keys: days from the start; "planned"
+/// was added with real data and is optional; '' is a free evening).
 final planRecord = RecordType<StoredPlan>(
   key: 'plan',
   version: 1,
   encode: (plan) => {
     'start': isoDate(plan.start),
     'length': plan.length,
-    'swaps': {
-      for (final MapEntry(key: day, value: slots) in plan.swaps.entries)
-        '$day': {for (final MapEntry(key: slot, value: dish) in slots.entries) slot.name: dish},
-    },
+    'swaps': _encodeSlots(plan.swaps),
+    if (plan.planned.isNotEmpty) 'planned': _encodeSlots(plan.planned),
   },
   decode: (data) {
     final length = data['length'] as int;
@@ -59,13 +104,8 @@ final planRecord = RecordType<StoredPlan>(
     return (
       start: parseIsoDate(data['start'] as String),
       length: length,
-      swaps: {
-        for (final MapEntry(key: day, value: slots) in (data['swaps'] as Json).entries)
-          int.parse(day): {
-            for (final MapEntry(key: slot, value: dish) in (slots as Json).entries)
-              MealSlot.values.byName(slot): dish as String,
-          },
-      },
+      swaps: _decodeSlots(data['swaps'] as Json),
+      planned: _decodeSlots(data['planned'] as Json?),
     );
   },
 );
@@ -73,8 +113,15 @@ final planRecord = RecordType<StoredPlan>(
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
 /// The plan's settings, kept on the device. A plan saved on an earlier day
-/// rolls forward to start today (engine `rollPlan`), keeping each swap on
-/// its date.
+/// rolls forward to start today (engine `rollPlan`), keeping each swap (and
+/// each planned dish) on its date.
+///
+/// On real data the controller also makes the plan (planFromLibrary): when
+/// it opens, and again when the person swaps, changes the length, or
+/// changes something the plan depends on (food preferences, pregnancy, the
+/// private recipes). Each slot keeps its dish while that dish still exists
+/// and is allowed; a stored id that has left the catalogue is dropped, never
+/// an error.
 class PlanController extends Notifier<PlanSettings> {
   late DateTime _today;
 
@@ -82,32 +129,95 @@ class PlanController extends Notifier<PlanSettings> {
   PlanSettings build() {
     _today = ref.watch(currentDateProvider);
     final stored = ref.watch(userRecordsProvider).load(planRecord);
-    if (stored == null) return PlanSettings(length: ref.read(repositoryProvider).planLength);
-    final rolled = rollPlan(start: stored.start, swaps: stored.swaps, today: _today);
-    return PlanSettings(length: stored.length, startOffset: daysBetween(_today, rolled.start), swaps: rolled.swaps);
+    final library = ref.watch(repositoryProvider).library;
+    PlanSettings settings;
+    if (stored == null) {
+      settings = PlanSettings(length: ref.read(repositoryProvider).planLength);
+    } else {
+      final rolled = rollPlan(start: stored.start, swaps: stored.swaps, today: _today);
+      final planned = rollPlan(start: stored.start, swaps: stored.planned, today: _today).swaps;
+      settings = PlanSettings(
+        length: stored.length,
+        startOffset: daysBetween(_today, rolled.start),
+        swaps: rolled.swaps,
+        planned: planned,
+      );
+    }
+    if (library == null) return settings;
+    final made = _make(
+      settings,
+      library,
+      allows: ref.watch(dishAllowedProvider),
+      pregnant: ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant)),
+    );
+    // Keep what the planner chose, so the next opening shows the same plan.
+    if (stored == null || _key(made.planned) != _key(stored.planned)) _save(made);
+    return made;
   }
+
+  PlanSettings _make(
+    PlanSettings settings,
+    RecipeLibrary library, {
+    required bool Function(String) allows,
+    required bool pregnant,
+  }) {
+    final plan = planFromLibrary(
+      library,
+      start: addDays(_today, settings.startOffset),
+      length: settings.length,
+      swaps: settings.swaps,
+      planned: settings.planned,
+      allows: allows,
+      pregnant: pregnant,
+    );
+    return settings.copyWith(planned: plan.planned, days: plan.days);
+  }
+
+  /// The plan made again from [settings], on real data; unchanged in the demo.
+  PlanSettings _remade(PlanSettings settings) {
+    final library = ref.read(repositoryProvider).library;
+    if (library == null) return settings;
+    return _make(
+      settings,
+      library,
+      allows: ref.read(dishAllowedProvider),
+      pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
+    );
+  }
+
+  static String _key(Map<int, Map<MealSlot, String>> byDay) => jsonEncode(_encodeSlots(byDay));
 
   @override
   set state(PlanSettings value) {
     super.state = value;
     // Every change is saved; the selected day is not part of the record.
-    unawaited(
-      ref
-          .read(userRecordsProvider)
-          .save(planRecord, (start: addDays(_today, value.startOffset), length: value.length, swaps: value.swaps))
-          .catchError((Object error) => debugPrint('Nouri: could not save the plan ($error).')),
-    );
+    _save(value);
   }
+
+  void _save(PlanSettings value) => unawaited(
+    ref
+        .read(userRecordsProvider)
+        .save(planRecord, (
+          start: addDays(_today, value.startOffset),
+          length: value.length,
+          swaps: value.swaps,
+          planned: value.planned,
+        ))
+        .catchError((Object error) => debugPrint('Nouri: could not save the plan ($error).')),
+  );
 
   void select(int day) => state = state.copyWith(selectedDay: day.clamp(0, state.length - 1));
 
   /// Rebuilds the plan: a new length and start, the first day selected and
-  /// earlier swaps dropped (they belonged to other dates).
+  /// earlier swaps dropped (they belonged to other dates). On real data the
+  /// planner makes a new plan.
   void apply({required int length, required int startOffset}) =>
-      state = PlanSettings(length: length, startOffset: startOffset);
+      state = _remade(PlanSettings(length: length, startOffset: startOffset));
 
-  void swap({required int day, required MealSlot slot, required String dishId}) => state = state.copyWith(
-    swaps: withSwap(state.swaps, day: day, slot: slot, dishId: dishId),
+  void swap({required int day, required MealSlot slot, required String dishId}) => state = _remade(
+    state.copyWith(
+      swaps: withSwap(state.swaps, day: day, slot: slot, dishId: dishId),
+    ),
   );
 }
 
@@ -127,7 +237,9 @@ final planPools = {
 /// The plan's days, built by the engine. A dish with something the person
 /// avoids or dislikes is never planned (food_prefs_state.dart).
 final planProvider = Provider<List<PlanDay>>((ref) {
-  final repository = ref.watch(repositoryProvider);
+  final days = ref.watch(planSettingsProvider.select((s) => s.days));
+  if (days != null) return days;
+  final repository = ref.watch(repositoryProvider) as DemoRepository;
   final settings = ref.watch(planSettingsProvider);
   return buildPlan(
     start: ref.watch(planStartProvider),

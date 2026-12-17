@@ -1,6 +1,7 @@
 // Swap ideas from mockup A (DCLogic `pool` and `notes`): the dishes offered
 // for each kind of meal, and the one-line reason shown under each idea.
-// Demo content until the planner ranks real recipes (0013 Q14).
+// Demo content; on real data the ideas come from the recipe catalogue
+// (catalogSwapPool).
 import 'package:engine/engine.dart';
 
 const _breakfasts = ['ovaz', 'omleta', 'zacusca', 'papanasi'];
@@ -23,3 +24,26 @@ const swapReasons = {
   'ciorba': 'Pot for 3 days',
   'sarmale': 'Weekend cook',
 };
+
+/// The catalogue's dishes that can take [slot], in an order that changes
+/// with [date] (the engine's seed hash), so each day offers other ideas:
+/// recipes for that meal, pregnancy-safe ones only when [pregnant] (0003).
+/// On a weeknight, dishes within the weeknight time band come first (0013
+/// Q3: weekday sessions favour short recipes; longer cooks go to the
+/// weekend). Food preferences are applied by `swapOptions`.
+List<String> catalogSwapPool(RecipeLibrary library, MealSlot slot, DateTime date, {bool pregnant = false}) {
+  final seed = date.year * 10000 + date.month * 100 + date.day;
+  final weeknight = date.weekday <= DateTime.friday;
+  final ids = [
+    for (final id in library.recipes.keys)
+      if (library.plannerRecipe(id).meals.contains(slot) && (!pregnant || library.pregnancySafe(id))) id,
+  ];
+  int band(String id) => weeknight && library.recipes[id]!.minutes > defaultPlannerTuning.weeknightMaxMinutes ? 1 : 0;
+  final keys = {for (final id in ids) id: (band(id), seedHash(seed, id))};
+  return ids..sort((a, b) {
+    final (ba, ha) = keys[a]!;
+    final (bb, hb) = keys[b]!;
+    if (ba != bb) return ba.compareTo(bb);
+    return ha != hb ? ha.compareTo(hb) : a.compareTo(b);
+  });
+}

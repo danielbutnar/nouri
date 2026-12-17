@@ -14,13 +14,16 @@ import '../chat_me/me_state.dart';
 import 'log_demo.dart';
 import 'log_feedback.dart';
 
-/// Tonight's dinner: today's day of the plan, swaps included. When the plan
-/// starts later, the rotation still says what today's dinner is. Null when
-/// food preferences rule out every dinner Nouri knows.
+/// Tonight's dinner: today's day of the plan, swaps included. In the demo,
+/// when the plan starts later, the rotation still says what today's dinner
+/// is. Null when nothing is planned tonight: a free evening, a plan that
+/// starts later, or food preferences that rule out every dinner Nouri knows
+/// ([tonightOpenProvider] tells these apart).
 final tonightProvider = Provider<Meal?>((ref) {
   final repository = ref.watch(repositoryProvider);
   final today = ref.watch(currentDateProvider);
   final days = ref.watch(planProvider).where((day) => day.date == today);
+  if (repository is! DemoRepository) return days.isEmpty ? null : days.first.meal(MealSlot.dinner);
   final day = days.isNotEmpty
       ? days.first
       : buildPlan(
@@ -33,6 +36,30 @@ final tonightProvider = Provider<Meal?>((ref) {
           pools: planPools,
         ).single;
   return day.meal(MealSlot.dinner);
+});
+
+/// Why tonight has no dinner on the plan.
+enum TonightOpen {
+  /// A free evening (0013 Q3: three cooking evenings a week, the rest easy or
+  /// eaten out).
+  free,
+
+  /// The plan starts on a later day.
+  laterPlan,
+
+  /// Nothing Nouri knows fits the person's food preferences.
+  nothingFits,
+}
+
+/// Why [tonightProvider] is null; null when there is a dinner.
+final tonightOpenProvider = Provider<TonightOpen?>((ref) {
+  if (ref.watch(tonightProvider) != null) return null;
+  final today = ref.watch(currentDateProvider);
+  final days = ref.watch(planProvider).where((day) => day.date == today);
+  if (days.isEmpty) {
+    return ref.watch(repositoryProvider) is DemoRepository ? TonightOpen.nothingFits : TonightOpen.laterPlan;
+  }
+  return days.first.free.contains(MealSlot.dinner) ? TonightOpen.free : TonightOpen.nothingFits;
 });
 
 /// Which meal card on Today shows its ranges.

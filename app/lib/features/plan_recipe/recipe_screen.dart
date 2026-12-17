@@ -11,6 +11,7 @@ import '../food_prefs/food_prefs_state.dart';
 import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/recipe_parts.dart';
+import 'widgets/recipe_source.dart';
 
 /// A recipe: picture, facts, the household pot, ingredients scaled to the
 /// chosen servings, the method, and Start cooking.
@@ -24,8 +25,16 @@ class RecipeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dish = ref.watch(repositoryProvider).dish(dishId);
+    if (!ref.watch(hasRecipeProvider(dishId))) return const MissingRecipePage();
+    final repository = ref.watch(repositoryProvider);
+    final library = repository.library;
+    final dish = repository.dish(dishId);
     final recipe = ref.watch(scaledRecipeProvider(dishId));
+    final eyebrow = dish.isExample
+        ? 'Example recipe · from your plan'
+        : (library?.isPrivate(dishId) ?? false)
+        ? 'Private recipe · on this phone only'
+        : 'Recipe · from your plan';
     return Scaffold(
       body: Stack(
         children: [
@@ -41,9 +50,14 @@ class RecipeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: NouriSpace.x8,
                     children: [
-                      Eyebrow(dish.isExample ? 'Example recipe · from your plan' : 'Recipe · from your plan'),
+                      Eyebrow(eyebrow),
                       Semantics(header: true, child: Text(dish.name, style: NouriText.display)),
                       Text(dish.subtitle, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+                      if (library?.recipes[dishId] case final catalogued?)
+                        Text(
+                          '${qualityLabel(catalogued.quality)} · from ${catalogued.source.name}',
+                          style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                        ),
                     ],
                   ),
                 ),
@@ -75,6 +89,11 @@ class RecipeScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (library != null && library.recipes.containsKey(dishId))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, 0),
+                    child: RecipeSourceSection(library: library, recipeId: dishId),
+                  ),
                 const SizedBox(height: NouriSpace.x32),
               ],
             ),
@@ -209,6 +228,31 @@ class _PreferenceNote extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A recipe link or stored id that names a recipe Nouri no longer has: say
+/// so, with the way back, instead of failing.
+class MissingRecipePage extends StatelessWidget {
+  const MissingRecipePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return NouriBackPage(
+      eyebrow: 'Recipe',
+      title: 'This recipe is no longer in Nouri',
+      onBack: () => context.canPop() ? context.pop() : context.go(Routes.plan),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x12, NouriSpace.gutter, 0),
+          child: Text(
+            'It may have left the catalogue, or it was a private recipe that is no longer on this phone. '
+            'Your plan picks another dish.',
+            style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }

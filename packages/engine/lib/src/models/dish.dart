@@ -14,6 +14,7 @@ class Dish {
     required this.level,
     required this.perPortion,
     this.nutrientSource,
+    this.checked = false,
   });
 
   /// Stable id, for example `fasole`.
@@ -41,8 +42,13 @@ class Dish {
   /// mockup, so the app never shows them as real (see [sourcedRangesForPortion]).
   final String? nutrientSource;
 
+  /// A recipe from Nouri's checked catalogue (0008), not a mockup example.
+  /// Its numbers can still be unknown ([nutrientSource] null) when an
+  /// ingredient has no value in the food table.
+  final bool checked;
+
   /// True for example dishes, until the recipe pipeline (0008) replaces them.
-  bool get isExample => nutrientSource == null;
+  bool get isExample => !checked && nutrientSource == null;
 }
 
 /// A bowl or plate size the user picks when logging (step 2 of the photo flow).

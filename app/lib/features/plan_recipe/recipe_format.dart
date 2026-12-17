@@ -52,10 +52,19 @@ String kitchenQuantity(Amount amount) {
       return value >= 1000 ? '${formatDecimal(value / 1000)} $large' : '$number ${amount.unit.name}';
     case Unit.piece:
       return number;
-    case Unit.tbsp:
-      return '$number tbsp';
-    case Unit.clove || Unit.slice || Unit.sprig || Unit.jar:
-      final name = amount.unit.name;
-      return '$number ${value > 1 ? '${name}s' : name}';
+    default:
+      return '$number ${unitWord(amount.unit, value)}';
   }
+}
+
+/// A countable kitchen unit as written after its number: "tbsp", "tsp",
+/// "cloves", "leaf", "bunches", "pinch".
+String unitWord(Unit unit, double value) {
+  final many = value > 1;
+  return switch (unit) {
+    Unit.tbsp || Unit.tsp => unit.name,
+    Unit.leaf => many ? 'leaves' : 'leaf',
+    Unit.pinch || Unit.bunch => many ? '${unit.name}es' : unit.name,
+    _ => many ? '${unit.name}s' : unit.name,
+  };
 }

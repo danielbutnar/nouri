@@ -24,6 +24,13 @@
 // Steps marked `demo: true` or `demo: false` run in one build only; the
 // others check what each build must show.
 //
+// The family build runs on the real recipe catalogue (phase 3): on the
+// mockup's day the plan's first evening is a free one, so the walk picks a
+// dinner from the swap ideas and follows that dish (its name is read from
+// the screen) through the recipe, cooking mode, Today and the shopping list,
+// which is summed from the plan and has no prices (none are loaded).
+// Expected texts may be a function of the walker, for names read on the way.
+//
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
 // with its way back. The browser's history after "I'm safe now" cannot
@@ -125,7 +132,7 @@ const walk = [
 
   // Today and logging a meal by photo.
   ['today', (w) => w.tap('Start using Nouri'), [
-    'Today', 'Tonight, an example dish: Tocăniță de fasole', demo ? 'pot for 3' : '1 portion',
+    'Today', ...(demo ? ['Tonight, an example dish: Tocăniță de fasole', 'pot for 3'] : ['A free evening', 'Pick a dinner']),
     demo ? 'Tell Nouri what you ate' : 'Tell Nouri · typing comes later',
   ]],
   ['add', (w) => w.tap('Add a meal'), ['Take a photo'], { back: true }],
@@ -151,13 +158,17 @@ const walk = [
   }, ['LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses']],
 
   // Plan, swap, recipe and cooking.
-  ['plan', (w) => w.tap('Plan', { exact: true }), ['Your plan', '7 days · Change']],
+  ['plan', (w) => w.tap('Plan', { exact: true }), ['Your plan', '7 days · Change',
+    ...(demo ? [] : ['Three cooking evenings a week from checked recipes', 'Something easy, leftovers or eating out'])]],
   ['plan-length', (w) => w.tap('7 days · Change'), ['14 days', 'Apply to plan'], { back: true }],
   ['plan-length-14', (w) => w.tap('14 days', { exact: true }), ['Apply to plan'], { back: true }],
   ['plan-14', (w) => w.tap('Apply to plan'), ['14 days · Change', 'Tue 29 Dec, draft']],
-  ['swap', (w) => w.tap('Swap', { exact: true }), ['Pui cu orez'], { back: true }],
-  ['plan-swapped', (w) => w.tap('Pui cu orez'), ['DINNER · 19:00 Pui cu orez']],
-  ['recipe', (w) => w.tap('DINNER · 19:00 Pui cu orez'), ['EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez', 'Start cooking'], { back: true }],
+  ['swap', (w) => w.tap(demo ? 'Swap' : 'Pick a dinner', { exact: true }), demo ? ['Pui cu orez'] : ['Swap dinner, Wed 16 Dec', 'Three ideas that fit your week'], { back: true }],
+  ['plan-swapped', (w) => (demo ? w.tap('Pui cu orez') : w.pickIdea()), (w) => [`DINNER · 19:00 ${w.dish}`]],
+  ['recipe', (w) => w.tap(`DINNER · 19:00 ${w.dish}`), (w) => [
+    demo ? 'EXAMPLE RECIPE · FROM YOUR PLAN Pui cu orez' : `RECIPE · FROM YOUR PLAN ${w.dish}`,
+    ...(demo ? [] : ['Checked, not yet cooked · from']), 'Start cooking',
+  ], { back: true }],
   // The pot is 3 servings for the demo household, 1 for a person on their own.
   ['recipe-more-servings', async (w) => {
     await w.expect(demo ? 'Household pot: you 1,5 · Ana 1 · Mihai 0,5' : 'Cooking for you: 1 portion');
@@ -165,7 +176,13 @@ const walk = [
     await w.tap('More servings');
     await w.scroll(300);
   }, [demo ? '5 servings' : '3 servings'], { back: true }],
-  ['cook', (w) => w.tap('Start cooking'), [`PUI CU OREZ · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
+  // Credit, licence, the quality ladder and the food tables' citation.
+  ['recipe-source', async (w) => {
+    for (let i = 0; i < 6; i++) await w.scroll(1200);
+  }, [
+    'Source and quality', 'Checked, not yet cooked: Nouri checked', 'Licence:', 'Open the source', 'Anses. 2025',
+  ], { back: true, demo: false }],
+  ['cook', (w) => w.tap('Start cooking'), (w) => [`${w.dish.toUpperCase()} · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {
     await w.tap('Close cooking mode');
@@ -177,13 +194,20 @@ const walk = [
   ['stores', (w) => w.tap('Stores'), ['PRICES FOR THE SHOPPING LIST', 'ADD A STORE'], { back: true }],
   ['stores-added', (w) => w.tap('Carrefour'), ['Make Carrefour the default'], { back: true }],
   ['me-after-stores', (w) => w.tap('Back', { exact: true }), ['4 stores']],
-  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'Example list', 'in the basket', 'Example prices from 14 Dec at Lidl']],
+  ['shop', (w) => w.tap('Shop', { exact: true }), ['Shopping', 'in the basket', ...(demo
+    ? ['Example list', 'Example prices from 14 Dec at Lidl']
+    : ['Summed by Nouri from the recipes planned for days 1 to 3', 'No prices: none are loaded on this phone', 'No prices'])]],
   ['shop-store-picker', (w) => w.tap('Prices at Lidl. Change store'), ['Price the list at', 'Carrefour', 'Add or remove stores'], { back: true }],
-  ['shop-kaufland', (w) => w.tap('Kaufland'), ['Example prices from 14 Dec at Kaufland']],
+  ['shop-kaufland', (w) => w.tap('Kaufland'), [demo ? 'Example prices from 14 Dec at Kaufland' : 'No prices: none are loaded on this phone']],
   ['shop-ticked', async (w) => {
     await w.scroll(250);
-    await w.tap('In the basket: Roșii');
-    await w.tap('In the basket: Ceapă galbenă', { wait: 2500 });
+    if (demo) {
+      await w.tap('In the basket: Roșii');
+      await w.tap('In the basket: Ceapă galbenă', { wait: 2500 });
+    } else {
+      await w.tapAll('In the basket: ', 2, { prefix: true });
+      await w.page.waitForTimeout(2500);
+    }
   }, ['2 of']],
 
   // Me: food preferences, reminders, account, language.
@@ -242,7 +266,7 @@ const walk = [
   // Chat, and the emergency and safe screens (0003).
   ['today-again', async (w) => {
     await w.tap('Today', { exact: true });
-  }, ['LUNCH Just added Ciorbă de burtă', 'Tonight, an example dish: Pui cu orez']],
+  }, (w) => ['LUNCH Just added Ciorbă de burtă', demo ? 'Tonight, an example dish: Pui cu orez' : `Tonight: ${w.dish}`]],
   ['chat', (w) => w.tap('Tell Nouri'), ['Need help now? Call 112', ...(demo ? [] : [
     'Typing to Nouri arrives later', 'More than planned?', 'Add a meal on Today',
   ])], { back: true }],
@@ -282,10 +306,10 @@ const walk = [
   ['today-after-reload-2', async (w) => {
     await w.reload();
     await w.scroll(250);
-  }, [
-    'LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses', 'Tonight, an example dish: Pui cu orez',
+  }, (w) => [
+    'LUNCH Just added Ciorbă de burtă', 'WATER 3 of 7–8 glasses', demo ? 'Tonight, an example dish: Pui cu orez' : `Tonight: ${w.dish}`,
   ]],
-  ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Example prices from 14 Dec at Kaufland']],
+  ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', demo ? 'Example prices from 14 Dec at Kaufland' : 'No prices: none are loaded on this phone']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
   // Delete all data: setup starts again.
@@ -366,6 +390,17 @@ async function fingerTap(x, y) {
 function walker(page) {
   const w = {
     page,
+    // The dish the walk follows: the demo's swap, or the idea picked on real data.
+    dish: 'Pui cu orez',
+    // Taps the first swap idea on the sheet and remembers its dish name. An
+    // idea's label is "<name> <time> · <level> <line>", for example
+    // "Spaghete carbonara 25 min · Easy Spaghetti with ...".
+    async pickIdea() {
+      const ideas = (await buttons(page)).filter((b) => / \d+ (min|h)( \d+)? · /.test(b));
+      if (!ideas.length) throw new Error('No swap ideas on the sheet');
+      w.dish = ideas[0].split(/ \d+ (min|h)( \d+)? · /)[0];
+      await w.tap(ideas[0], { exact: true });
+    },
     // Taps the button labelled [name] (or starting with it). A finger can
     // only tap what is on screen and not covered, so when the button is
     // off screen or under a bar, the walk scrolls towards it first.
@@ -449,15 +484,17 @@ function walker(page) {
     },
     // Taps [count] buttons named exactly [name], top to bottom, each one not
     // yet selected, scrolling down when none is on screen.
-    async tapAll(name, count) {
+    // With `prefix`, buttons whose label starts with [name].
+    async tapAll(name, count, { prefix = false } = {}) {
       for (let tapped = 0, scrolls = 0; tapped < count; ) {
-        const handle = await page.evaluateHandle(({ name, bottom, stale }) => {
+        const handle = await page.evaluateHandle(({ name, bottom, stale, prefix }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim();
           const on = (e) => ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-current'].some((a) => e.getAttribute(a) === 'true');
-          const all = [...document.querySelectorAll('flt-semantics[role="button"]')].filter((e) => label(e) === name && !on(e));
+          const all = [...document.querySelectorAll('flt-semantics[role="button"]')]
+            .filter((e) => (prefix ? label(e).startsWith(name) : label(e) === name) && !on(e));
           // In a touch profile the boxes can lag behind a swipe (see scroll).
           return all.find((e) => e.getBoundingClientRect().bottom < bottom) ?? (stale ? all[0] : null) ?? null;
-        }, { name, bottom: device.hasTouch ? Infinity : phone.height - 100, stale: false });
+        }, { name, bottom: device.hasTouch ? Infinity : phone.height - 100, stale: false, prefix });
         const button = handle.asElement();
         if (button) {
           await activate(button);
@@ -587,7 +624,7 @@ try {
     try {
       if (act) await act(w);
       const seen = (await labels(page)).join('\n');
-      const missing = expected.filter((text) => !seen.includes(text));
+      const missing = (typeof expected === 'function' ? expected(w) : expected).filter((text) => !seen.includes(text));
       if (missing.length) failures.push(`${name}: missing ${missing.map((m) => `"${m}"`).join(', ')}`);
       if (opts.back) {
         const names = await buttons(page);

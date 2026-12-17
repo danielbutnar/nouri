@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/demo_shopping.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../../data/demo_repository.dart';
 import '../plan_recipe/plan_state.dart';
 import 'shop_copy.dart';
 import 'shop_state.dart';
@@ -25,16 +25,20 @@ class ShopScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(shoppingSummaryProvider);
     final controller = ref.read(shopChoicesProvider.notifier);
+    final real = ref.watch(repositoryProvider).library != null;
+    final pack = ref.watch(listPricePackProvider);
     // Lines to buy by aisle, in shop order; empty aisles are left out.
     final byAisle = {
-      for (final aisle in aisles) aisle: [...summary.toBuy.where((e) => e.line.aisle == aisle)],
+      for (final aisle in ref.watch(shopAislesProvider))
+        aisle.name: [...summary.toBuy.where((e) => e.line.aisle == aisle.id)],
     }..removeWhere((_, entries) => entries.isEmpty);
 
     void toast(String text) => ref.read(toastProvider.notifier).show(text, bottom: ToastOffset.shop);
 
     void pickStore(Store store) {
       ref.read(settingsProvider.notifier).setStore(store);
-      toast(storeToast(ref.read(shoppingSummaryProvider)));
+      final next = ref.read(shoppingSummaryProvider);
+      toast(real ? realStoreToast(next, pack) : storeToast(next));
     }
 
     final haveIt = ref.watch(shopChoicesProvider.select((c) => c.haveIt));
@@ -61,14 +65,19 @@ class ShopScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           children: [
             ScreenHeader(eyebrow: shopRange(ref.watch(planStartProvider)), title: 'Shopping'),
-            const _Section(
+            _Section(
               top: NouriSpace.x16,
-              child: NouriNote(text: exampleListNote),
+              child: NouriNote(
+                text: real
+                    ? realListNote(ref.watch(planProvider).take(fixedDays).fold(0, (n, day) => n + day.meals.length))
+                    : exampleListNote,
+              ),
             ),
             _Section(
               top: NouriSpace.x16,
               child: _StoreSwitch(
                 summary: summary,
+                note: real ? realPriceNote(summary, pack) : priceNote(summary),
                 stores: ref.watch(settingsProvider.select((s) => s.stores)),
                 onPick: pickStore,
                 onEditStores: () => context.push(Routes.stores),
@@ -139,9 +148,18 @@ const _maxSegments = 3;
 /// only. Two or three: mockup A's segmented control. More: one button that
 /// opens the picker sheet. "Add a store" leads to the store list.
 class _StoreSwitch extends StatelessWidget {
-  const _StoreSwitch({required this.summary, required this.stores, required this.onPick, required this.onEditStores});
+  const _StoreSwitch({
+    required this.summary,
+    required this.note,
+    required this.stores,
+    required this.onPick,
+    required this.onEditStores,
+  });
 
   final ShoppingSummary summary;
+
+  /// The dated price note under the switch.
+  final String note;
   final List<Store> stores;
   final ValueChanged<Store> onPick;
   final VoidCallback onEditStores;
@@ -185,7 +203,7 @@ class _StoreSwitch extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: NouriSpace.x12),
-                child: Text(priceNote(summary), style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                child: Text(note, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
               ),
             ),
             NouriTap(

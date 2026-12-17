@@ -33,7 +33,11 @@ class ShoppingCard extends ConsumerWidget {
                 children: [
                   const ButtonEyebrow('Shopping for days 1 to $fixedDays', color: NouriColors.onInkMuted),
                   Text(
-                    '${summary.itemCount} items · ${formatLei(summary.totalBani)}',
+                    summary.itemCount == 0
+                        ? 'Nothing to buy yet'
+                        : summary.hasNoPrices
+                        ? '${summary.itemCount} ${summary.itemCount == 1 ? 'item' : 'items'} · no prices'
+                        : '${summary.itemCount} items · ${formatLei(summary.totalBani)}',
                     style: NouriText.title.copyWith(color: NouriColors.surface),
                   ),
                 ],

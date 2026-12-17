@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:engine/engine.dart';
 
 import '../../common/format.dart';
+import '../plan_recipe/recipe_format.dart';
 
 /// Words after the amount where the unit alone does not say what it is
 /// ("4 onions", "400 g dry").
@@ -28,9 +29,8 @@ String formatAmount(Amount amount) {
       return '$rounded ${amount.unit.name}';
     case Unit.piece:
       return formatDecimal(value);
-    case Unit.tbsp || Unit.clove || Unit.slice || Unit.sprig || Unit.jar:
-      final name = amount.unit.name;
-      return '${formatDecimal(value)} ${value == 1 || amount.unit == Unit.tbsp ? name : '${name}s'}';
+    default:
+      return '${formatDecimal(value)} ${unitWord(amount.unit, value)}';
   }
 }
 
@@ -148,3 +148,43 @@ String linePrice(ShoppingEntry entry) => switch (entry.priceBani) {
   final bani? => formatLei(bani),
   null => 'No price',
 };
+
+/// The note at the top of Shop on real data: where the list comes from.
+String realListNote(int cookings) => cookings == 0
+    ? 'No cooking evening falls on days 1 to $fixedDays of your plan, so there is nothing to buy yet.'
+    : 'Summed by Nouri from the recipes planned for days 1 to $fixedDays, for your whole pot. Pack sizes are '
+          'typical sizes, not read at a shop.';
+
+/// The dated note under the store switch on real data. Prices come only
+/// from a price pack the person loaded (Me › Private data); the public app
+/// has none and says so, with why (0013 Q8: a price is never invented).
+String realPriceNote(ShoppingSummary summary, PricePack? pack) {
+  final store = storeName(summary.store);
+  if (summary.itemCount == 0) return 'Nothing to buy for these days.';
+  if (pack == null) {
+    return 'No prices: none are loaded on this phone. Nouri shows prices only from a price pack you load in '
+        'Me › Private data (from the Monitorul Prețurilor), and never guesses one.';
+  }
+  final source = pack.source.split(' (').first;
+  final collected = dayAndMonth(pack.collectedOn);
+  if (summary.hasNoPrices) {
+    return 'Your price pack ($source, collected $collected) has no prices from $store for this list, '
+        'so there is no total.';
+  }
+  final dated =
+      'Prices from $source, collected $collected, at $store'
+      '${summary.pricesFrom == null ? '' : ' (seen ${dayAndMonth(summary.pricesFrom!)})'}.';
+  if (!summary.isFullyPriced) {
+    final missing = summary.unpricedCount;
+    return '$dated ${missing == 1 ? '1 item has' : '$missing items have'} no price there, '
+        'so the total leaves ${missing == 1 ? 'it' : 'them'} out.';
+  }
+  return '$dated Amounts rounded up to whole packs.';
+}
+
+/// The toast after switching shops on real data.
+String realStoreToast(ShoppingSummary summary, PricePack? pack) {
+  final store = storeName(summary.store);
+  if (pack == null || summary.hasNoPrices) return 'No prices from $store';
+  return 'Prices from $store, collected ${dayAndMonth(pack.collectedOn)}';
+}

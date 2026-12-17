@@ -3,7 +3,7 @@
 /// Grams and millilitres are measurable; the rest are countable kitchen units
 /// whose weight comes from the knowledge base (0005: the engine converts
 /// portions and pieces to grams, never the model).
-enum Unit { g, ml, piece, tbsp, clove, slice, sprig, jar }
+enum Unit { g, ml, piece, tbsp, clove, slice, sprig, jar, tsp, cup, pinch, can, leaf, bunch }
 
 /// A quantity with its unit, for example 600 g or 2 pieces.
 class Amount {

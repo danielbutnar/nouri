@@ -89,10 +89,12 @@ void main() {
       expect(household.single.role, MemberRole.owner);
       expect(potPortions(household), 1);
       expect(app.read(emergencyHoldProvider), isFalse);
-      expect(store.documents, isEmpty);
+      // The plan Nouri made is kept, so the same dinners show tomorrow and
+      // the list stays what was shopped; nothing else until a change.
+      expect(store.keys, ['plan']);
 
       _addGlasses(app, 1);
-      expect(store.keys, ['water']);
+      expect(store.keys, unorderedEquals(['plan', 'water']));
       expect(app.read(userRecordsProvider).isFirstRun, isFalse);
     });
 
@@ -167,8 +169,10 @@ void main() {
       expect(app.read(todayProvider).lunch, isNotNull);
     });
 
+    // The demo's rotation plan; the planner's plan on real data is in
+    // real_data_test.dart.
     test('plan: length, start and swaps', () {
-      reload().read(planSettingsProvider.notifier)
+      reload(demo: true).read(planSettingsProvider.notifier)
         ..apply(length: 14, startOffset: 1)
         ..swap(day: 2, slot: MealSlot.dinner, dishId: 'pui')
         ..select(4);
@@ -179,7 +183,7 @@ void main() {
           '2': {'dinner': 'pui'},
         },
       });
-      final app = reload();
+      final app = reload(demo: true);
       final plan = app.read(planSettingsProvider);
       expect(plan.length, 14);
       expect(plan.startOffset, 1);
@@ -312,12 +316,12 @@ void main() {
     });
 
     test('a plan from an earlier day rolls forward and keeps each swap on its date', () {
-      reload().read(planSettingsProvider.notifier)
+      reload(demo: true).read(planSettingsProvider.notifier)
         ..apply(length: 7, startOffset: 0)
         ..swap(day: 1, slot: MealSlot.dinner, dishId: 'pui')
         ..swap(day: 4, slot: MealSlot.lunch, dishId: 'vinete');
       clock.now = DateTime(2026, 12, 18, 9);
-      final app = reload();
+      final app = reload(demo: true);
       final plan = app.read(planSettingsProvider);
       expect(app.read(planStartProvider), DateTime.utc(2026, 12, 18));
       expect(plan.length, 7);

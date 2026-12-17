@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/catalog.dart';
 import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/onboarding/profile_state.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
+import 'shell/data_loading.dart';
 import 'shell/responsive_frame.dart';
 
 /// The app. State lives in Riverpod providers (see data/demo_repository.dart
@@ -61,15 +63,20 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       // The mockup hides scrollbars on every scroll area (`scrollbar-width: none`).
       scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
       routerConfig: _router,
-      // Phone, tablet or desktop frame around every screen (responsive_frame.dart).
-      builder: (context, child) => ResponsiveFrame(
-        router: _router,
-        tabs: romanian ? shellTabsRomanian : shellTabs,
-        addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
-        navigationLabel: romanian ? 'Navigare' : 'Navigation',
-        setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
-        child: Stack(children: [?child, const ToastLayer()]),
-      ),
+      // Phone, tablet or desktop frame around every screen (responsive_frame.dart),
+      // once the data the screens run on is in (data/catalog.dart).
+      builder: (context, child) => switch (ref.watch(appDataProvider)) {
+        AsyncData() => ResponsiveFrame(
+          router: _router,
+          tabs: romanian ? shellTabsRomanian : shellTabs,
+          addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
+          navigationLabel: romanian ? 'Navigare' : 'Navigation',
+          setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
+          child: Stack(children: [?child, const ToastLayer()]),
+        ),
+        AsyncError() => const DataLoadingScreen(failed: true),
+        _ => const DataLoadingScreen(),
+      },
     );
   }
 }

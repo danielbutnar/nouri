@@ -9,11 +9,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../chat_me/household_state.dart';
+import '../chat_me/me_state.dart';
 
-/// The recipe as written, by dish id.
-final recipeProvider = Provider.family<Recipe, String>(
-  (ref, dishId) =>
-      ref.watch(repositoryProvider).recipes[dishId] ?? (throw ArgumentError.value(dishId, 'dishId', 'No such recipe')),
+/// The recipe as written, by dish id. A catalogue recipe's steps are in the
+/// app's language (Romanian or English).
+final recipeProvider = Provider.family<Recipe, String>((ref, dishId) {
+  final repository = ref.watch(repositoryProvider);
+  final library = repository.library;
+  if (library != null && library.recipes.containsKey(dishId)) {
+    final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
+    return library.recipe(dishId, romanian: romanian);
+  }
+  return repository.recipes[dishId] ?? (throw ArgumentError.value(dishId, 'dishId', 'No such recipe'));
+});
+
+/// Whether Nouri has a recipe for [dishId] (a link or a stored id can name
+/// one that has left the catalogue).
+final hasRecipeProvider = Provider.family<bool, String>(
+  (ref, dishId) => ref.watch(repositoryProvider).recipes.containsKey(dishId),
 );
 
 /// Servings chosen for a recipe; starts at the household pot.
