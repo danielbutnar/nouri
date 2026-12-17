@@ -202,7 +202,7 @@ Files in brackets are the reason it waits: a running phase is changing them.
 | **Phase 6b** | FSD-9 (Done step does not point to a ready approach), BPS-13 (no Undo when switching an approach off), BPS-14 with phase 4 (old free-text matcher) |
 | **Phase 7** | BC-9 native notification actions, A11Y-14 (desktop Tab order; `responsive_frame.dart` is free, but it is phase 7's area and A11Y-2 is already routed there) |
 | **This session, after phases 3, 5 and 8 merge** | BPS-5 (tu / dumneavoastră), the rest of FSD-5 / BPS-10 / A11Y-9 (Romanian for Me, Safe, Reminders; `MaterialApp.locale` in `app.dart`), A11Y-8 (UI boundaries below 3:1: the token change repaints `me_*`, setup and shop goldens that phases 3 and 5 rewrite) |
-| **Design (no phase yet)** | A11Y-15 (dark theme: 0011 says the dark palette is still to be designed), recording the 44 px target in 0011 (A11Y-12) |
+| **Design (no phase yet)** | A11Y-15 (dark theme: 0011 says the dark palette is still to be designed; held until the merges, it repaints goldens). A11Y-12: recorded in 0011 on 2026-12-17 (48 × 48 from the evidence); moving `NouriSize.touch` to 48 and adding `androidTapTargetGuideline` follows after phases 3, 5 and 8 merge |
 
 ### Review
 
