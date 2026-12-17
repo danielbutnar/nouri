@@ -492,7 +492,14 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   Future<void> _copy(String what, String text) async {
     final ok = await copyText(text);
     if (!mounted) return;
-    setState(() => _copied = ok ? '$what copied.' : "Couldn't copy. Select the text and copy it yourself.");
+    // No "select it yourself" (review round 1): the text cannot be selected in the web build, and selecting would copy
+    // through the same clipboard that just refused. The code is short enough to type, in any letter case, with or
+    // without the dashes (normalizeInviteCode).
+    setState(
+      () => _copied = ok
+          ? '$what copied.'
+          : "Couldn't copy here. The other person can type the code instead: Household › Join with a code.",
+    );
   }
 
   @override
@@ -509,10 +516,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             const NouriNote(text: 'Making an invite…')
           else ...[
             const Eyebrow('Code'),
-            // Selectable (review round 1): when the browser refuses the clipboard, the person selects and copies.
-            SelectableText(groupedInviteCode(invite.code), style: NouriText.title),
+            Text(groupedInviteCode(invite.code), style: NouriText.title),
             const Eyebrow('Link'),
-            SelectableText(invite.link(_base), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
+            Text(invite.link(_base), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
             Text(
               'Anyone with this code can join until ${_dateText(invite.expiresAt.toLocal())}. Send it only to the '
               'person you mean.',

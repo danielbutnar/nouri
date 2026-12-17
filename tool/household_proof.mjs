@@ -364,7 +364,7 @@ try {
   await a.tap('Save on this phone', { exact: true });
   check(await a.waitFor('Only on this phone', 5000), 'A: the eater card is kept on this phone');
   check(((await owner(`households/${hid}/eaters`))?.documents ?? []).length === 0, 'server: no eater card before sharing');
-  await a.tap('Delete from this phone', { exact: true });
+  await a.tap("Delete Mia's card from this phone", { exact: true });
   check(await a.waitFor("Delete Mia's card?", 5000), 'A: deleting the card asks first (F3)');
   await a.tap('Delete', { exact: true });
   check(!(await a.sees('Mia, 5-9')), 'A: the card is deleted from the phone');

@@ -6,8 +6,8 @@
 import 'dart:convert';
 
 import 'package:engine/engine.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show SelectableText;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -174,9 +174,16 @@ void main() {
     expect(find.textContaining('/#/join/${invite.code}'), findsOneWidget);
     expect(find.text('Copy the link'), findsOneWidget);
     expect(find.text('Copy the code'), findsOneWidget);
-    // Code and link can be selected by hand when the browser refuses the clipboard (review round 1).
-    expect(find.widgetWithText(SelectableText, groupedInviteCode(invite.code)), findsOneWidget);
-    expect(find.byType(SelectableText), findsNWidgets(2));
+    // A browser that refuses the clipboard: no "select it yourself" (the text cannot be selected); typing the code
+    // is the way (review round 1).
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') throw PlatformException(code: 'denied');
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await _tap(tester, find.text('Copy the link'));
+    expect(find.textContaining('The other person can type the code instead'), findsOneWidget);
+    expect(find.textContaining('Select the text'), findsNothing);
     expect(invite.expiresAt.difference(DateTime.now().toUtc()).inHours, closeTo(7 * 24, 1));
   });
 

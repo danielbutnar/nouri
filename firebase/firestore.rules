@@ -295,9 +295,9 @@ service cloud.firestore {
       // nothing but its own existence, so a household id can be used once.
       match /founded/{once} {
         allow read: if isMember(hid);
+        // Only with a new household doc in the same batch, whose own rule ties the id to its creator.
         allow create: if once == 'once'
           && signedIn()
-          && isHouseholdIdOf(hid, request.auth.uid)
           && !exists(householdPath(hid))
           && existsAfter(householdPath(hid))
           && incoming().keys().size() == 0;
