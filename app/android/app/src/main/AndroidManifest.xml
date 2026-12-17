@@ -33,7 +33,9 @@
         </activity>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <!-- A reminder's "Later" / "Not today" buttons run without opening
-             Nouri (platform/notifications, nouriNotificationBackgroundAnswer). -->
+             Nouri (platform/notifications, nouriNotificationBackgroundAnswer).
+             "Photo" opens MainActivity instead (showsUserInterface), so it
+             needs no receiver of its own. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- Replaces the plugin's ScheduledNotificationBootReceiver: after a
              reboot or update it drops one-shot reminders more than 2 hours
