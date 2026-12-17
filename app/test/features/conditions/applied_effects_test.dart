@@ -121,13 +121,62 @@ void main() {
       }
       // What the app really applies today (verified against lib/, not the
       // docs). A change joins this list only with its consumer.
-      expect(inUse, {
-        'depression.low-period-reminders',
-        'depression.words-in-low-period',
-        'binge.words-only',
-        'anxiety.numbers-worry',
-        'pacing.own-level',
-      });
+      expect(inUse, {'depression.low-period-reminders', 'anxiety.numbers-worry', 'pacing.own-level'});
+    });
+
+    test('a change whose words promise an unbuilt part is only partly in use (review of B4)', () {
+      final byId = {
+        for (final a in allApproaches)
+          for (final c in a.changes) c.id: c,
+      };
+      for (final MapEntry(key: id, value: words) in unbuiltPromises.entries) {
+        final change = byId[id];
+        expect(change, isNotNull, reason: id);
+        // The entry stays tied to the words it quotes.
+        expect(change!.summary, contains(words), reason: id);
+        for (final answers in answerSets) {
+          final choice = ApproachChoice(startedOn: today, answers: answers, onChanges: {id});
+          final status = changeStatus(change, choice, today: today, eatingDisorderGate: false);
+          expect(status, isNot(ChangeStatus.inUse), reason: id);
+          expect(status, isNot(ChangeStatus.safetyOn), reason: id);
+        }
+      }
+      final words = depressionApproach.change('depression.words-in-low-period')!;
+      final low = ApproachChoice(
+        startedOn: today,
+        answers: InsideAnswers(lowPeriodSince: today),
+      );
+      expect(changeStatus(words, low, today: today, eatingDisorderGate: false), ChangeStatus.partlyInUse);
+    });
+
+    test('"used when your answers fit" only for a change the app could use (review of B4)', () {
+      // Nothing reads the "up to 3" offer: unanswered, it is not built, not
+      // "on when it fits".
+      for (final change in [adhdApproach.change('adhd.up-to-three')!, memoryApproach.change('memory.up-to-three')!]) {
+        final status = changeStatus(change, ApproachChoice(startedOn: today), today: today, eatingDisorderGate: false);
+        expect(status, ChangeStatus.notBuilt, reason: change.id);
+      }
+      // Control: words only outside a low period can be used once it fits.
+      expect(
+        changeStatus(
+          depressionApproach.change('depression.words-in-low-period')!,
+          ApproachChoice(startedOn: today),
+          today: today,
+          eatingDisorderGate: false,
+        ),
+        ChangeStatus.onWhenFits,
+      );
+      for (final approach in allApproaches) {
+        for (final change in approach.changes) {
+          for (final answers in answerSets) {
+            final choice = ApproachChoice(startedOn: today, answers: answers, onChanges: {change.id});
+            final status = changeStatus(change, choice, today: today, eatingDisorderGate: false);
+            if (status != ChangeStatus.onWhenFits) continue;
+            final wiring = wiringOf(change.effectFor(answers), appliedEffects);
+            expect(wiring, isNot(EffectWiring.none), reason: '${change.id} says "used when your answers fit"');
+          }
+        }
+      }
     });
 
     test('with nothing applied, nothing is "in use" but the display-only line', () {
@@ -213,13 +262,33 @@ void main() {
 
     final lowPeriod = InsideAnswers(lowPeriodSince: today);
 
-    testWidgets('in use: words only in a low period hides the numbers', (tester) async {
+    testWidgets('in use: in a low period, no reminder step-up above 1', (tester) async {
+      await expectStatus(
+        tester,
+        profile: reporting({Condition.depression}),
+        approaches: ApproachState({Condition.depression: ApproachChoice(startedOn: today, answers: lowPeriod)}),
+        change: depressionApproach.change('depression.low-period-reminders')!,
+        words: ConditionsCopy.inUse,
+      );
+    });
+
+    testWidgets('partly in use: words only in a low period, but nothing names what went OK yet', (tester) async {
       await expectStatus(
         tester,
         profile: reporting({Condition.depression}),
         approaches: ApproachState({Condition.depression: ApproachChoice(startedOn: today, answers: lowPeriod)}),
         change: depressionApproach.change('depression.words-in-low-period')!,
-        words: ConditionsCopy.inUse,
+        words: ConditionsCopy.partlyInUse,
+      );
+    });
+
+    testWidgets('not built yet, unanswered: "up to 3" is not "used when your answers fit"', (tester) async {
+      await expectStatus(
+        tester,
+        profile: reporting({Condition.adhd}),
+        approaches: ApproachState({Condition.adhd: ApproachChoice(startedOn: today)}),
+        change: adhdApproach.change('adhd.up-to-three')!,
+        words: ConditionsCopy.notBuilt,
       );
     });
 

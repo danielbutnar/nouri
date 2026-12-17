@@ -378,7 +378,14 @@ void main() {
         of: find.text(adhdApproach.change('adhd.dose-anchors')!.summary, skipOffstage: false),
         matching: find.byType(SettingsSwitchRow),
       );
-      expect(find.descendant(of: row, matching: anyText('Not used with your answers above')), findsOneWidget);
+      // Not "used with your answers" either: nothing in the app reads dose
+      // anchors, so "on when it fits" would promise too much (review of
+      // audit B4 / BPS-1).
+      expect(
+        find.descendant(of: row, matching: anyText('On. Nouri will use this when the screen that needs it is built')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: row, matching: anyText('In use now')), findsNothing);
       await tapOn(tester, find.bySemanticsLabel('Starts working: Later'));
       // The answers fit now, but no meal or reminder code reads dose anchors
       // yet (audit B4 / BPS-1).

@@ -213,6 +213,21 @@ const appliedEffectConsumers = <AppliedEffect, String>{
 /// The effects in [appliedEffectConsumers].
 Set<AppliedEffect> get appliedEffects => appliedEffectConsumers.keys.toSet();
 
+/// Changes whose words promise more than their dimension values: the
+/// values are applied, but the part quoted here has no consumer yet, so
+/// the change says "Part of this is in use now", never "In use now"
+/// (review of audit B4 / BPS-1; 0015 decision 2 and criterion 3; design
+/// choice, grade C). Each entry is the English words of the unbuilt part,
+/// and a test checks they are still in the change's summary. Remove an
+/// entry only together with the code that does what it quotes.
+const unbuiltPromises = <String, String>{
+  // Words only is applied (numbersShownProvider); no feedback names one
+  // thing that went OK yet.
+  'depression.words-in-low-period': 'names one thing that went OK',
+  // Words only is applied; nothing counts regular-eating days yet.
+  'binge.words-only': 'counting regular-eating days instead of intake',
+};
+
 /// Where one change stands for the person, for the preview and the "How
 /// Nouri adapts to you" screen (README §7.2 and §7.4).
 enum ChangeStatus {
@@ -293,7 +308,18 @@ ChangeStatus changeStatus(
 }) {
   final effect = change.effectFor(choice.answers);
   final appliedNow = applied ?? appliedEffects;
-  final wiring = wiringOf(effect, appliedNow);
+  var wiring = wiringOf(effect, appliedNow);
+  // Words that promise an unbuilt part make an applied change partly used.
+  if (wiring == EffectWiring.all && unbuiltPromises.containsKey(change.id)) wiring = EffectWiring.partly;
+  // Whether Nouri could use the change once it applies. A change whose
+  // answers set nothing yet (no sleep window given) counts by its
+  // dimensions: only if the app applies a value of one of them.
+  final usable = switch (wiring) {
+    EffectWiring.all || EffectWiring.partly => true,
+    EffectWiring.none => false,
+    EffectWiring.setsNothing =>
+      change.displayOnly || change.dimensions.any({for (final e in appliedNow) e.dimension}.contains),
+  };
   // Trigger-food distance and food widening both go under the gate (0003
   // part 4; spec "New dimension values" D10).
   if (eatingDisorderGate && (effect.foodRange.triggerFoodDistance || effect.foodRange.widening)) {
@@ -309,7 +335,9 @@ ChangeStatus changeStatus(
     case null:
   }
   if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
-  if (!change.appliesTo(choice.answers, today)) return ChangeStatus.onWhenFits;
+  // "Used when your answers fit" is a promise too: a change nothing in the
+  // app applies is not built, whatever the answers (review of audit B4).
+  if (!change.appliesTo(choice.answers, today)) return usable ? ChangeStatus.onWhenFits : ChangeStatus.notBuilt;
   if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;
   if (merged != null) {
     final pace = effect.goal.pace;
@@ -322,18 +350,13 @@ ChangeStatus changeStatus(
     if (script != LapseScript.standard && merged.lapse.script != script) return ChangeStatus.heldBack;
   }
   // It applies now. Whether Nouri uses it depends on what the app applies
-  // ([appliedEffects]). A change whose answers set nothing yet (no sleep
-  // window given) counts by its dimensions: it can be used once answered
-  // only if the app applies a value of one of them.
+  // ([appliedEffects], [unbuiltPromises]).
   return switch (wiring) {
     EffectWiring.all => ChangeStatus.inUse,
     EffectWiring.partly => ChangeStatus.partlyInUse,
     EffectWiring.none => ChangeStatus.notBuilt,
     EffectWiring.setsNothing when change.displayOnly => ChangeStatus.inUse,
-    EffectWiring.setsNothing =>
-      change.dimensions.any({for (final e in appliedNow) e.dimension}.contains)
-          ? ChangeStatus.onWhenFits
-          : ChangeStatus.notBuilt,
+    EffectWiring.setsNothing => usable ? ChangeStatus.onWhenFits : ChangeStatus.notBuilt,
   };
 }
 
