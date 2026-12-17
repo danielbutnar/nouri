@@ -36,7 +36,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, {required bool helperOn}) a
   if (helperOn) {
     c
         .read(aiSettingsProvider.notifier)
-        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-0123456789abcdef0123');
     c.read(aiSettingsProvider.notifier).consent();
   }
   await tester.pumpWidget(

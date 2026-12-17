@@ -19,6 +19,7 @@ import {
   parseRequest,
   promptTokenBound,
   replyRequest,
+  salvageFlags,
   validateParsed,
 } from './tasks';
 
@@ -73,19 +74,23 @@ export function makeHandler(
     const url = new URL(request.url);
     const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
 
-    // Repeated wrong codes from one address are slowed down (budget.ts). While
-    // an address is held back, even a right code from it waits.
-    const ip = (request.headers.get('CF-Connecting-IP') ?? 'unknown').slice(0, 64);
+    // Repeated wrong codes from one address are slowed down, in one Durable
+    // Object call per request (budget.ts, authCheck). While an address waits,
+    // a right code still passes from a phone that used it before.
     const now = clock();
-    const gate = await budget.authGate(ip, now);
-    if (gate.blocked) return reply(429, { error: 'auth_backoff' });
-    if (!authorised(request, env.FAMILY_CODES)) {
-      await budget.authFailed(ip, now);
-      return reply(401, { error: 'family_code' });
-    }
-    if (gate.failures > 0) await budget.authOk(ip);
     const device = (request.headers.get('X-Nouri-Device') ?? '').slice(0, 64);
-    if (!/^[A-Za-z0-9-]{8,64}$/.test(device)) return reply(400, { error: 'device' });
+    const deviceOk = /^[A-Za-z0-9-]{8,64}$/.test(device);
+    const codeOk = authorised(request, env.FAMILY_CODES);
+    const auth = await budget.authCheck(
+      authKey(request.headers.get('CF-Connecting-IP') ?? 'unknown'),
+      deviceOk ? device : '',
+      codeOk,
+      codeOk ? '' : codeHash(request.headers.get('Authorization') ?? ''),
+      now,
+    );
+    if (auth === 'backoff') return reply(429, { error: 'auth_backoff' });
+    if (auth === 'wrong') return reply(401, { error: 'family_code' });
+    if (!deviceOk) return reply(400, { error: 'device' });
 
     // Every limit must be set and make sense; otherwise nothing is resolved,
     // reserved or called (a missing cap must never mean no cap).
@@ -180,10 +185,26 @@ export function makeHandler(
       .join('');
 
     if (url.pathname === '/v1/parse') {
+      let raw: unknown;
       try {
-        return reply(200, { parsed: validateParsed(JSON.parse(out)), model: req.model, usage });
+        raw = JSON.parse(out);
       } catch {
         return reply(502, { error: 'bad_output', usage });
+      }
+      try {
+        return reply(200, { parsed: validateParsed(raw), model: req.model, usage });
+      } catch {
+        // Off its own schema (review round 2): the items are dropped (null, so
+        // the app's own reader reads the message), but the red-flag concerns
+        // and symptoms the model raised still reach the app, which may only
+        // raise a level with them.
+        const flags = salvageFlags(raw);
+        return reply(200, {
+          parsed: { intent: 'other', language: 'mixed', items: null, ...flags },
+          partial: true,
+          model: req.model,
+          usage,
+        });
       }
     }
     return reply(200, { reply: out.trim().slice(0, 600), model: req.model, usage });
@@ -233,6 +254,35 @@ function authorised(request: Request, codes: string): boolean {
     .map((c) => c.trim())
     .filter((c) => c.length >= MIN_CODE_CHARS)
     .some((c) => timingSafeEqual(c, given));
+}
+
+/**
+ * The address a back-off counts against: an IPv4 address as it is, an IPv6
+ * address by its /64 network (one home or phone gets a whole /64, so
+ * rotating inside it must not reset the count).
+ */
+export function authKey(ip: string): string {
+  const addr = ip.trim().toLowerCase().slice(0, 64);
+  if (!addr.includes(':')) return addr;
+  const [head, tail] = addr.split('::', 2);
+  const left = head ? head.split(':') : [];
+  const right = tail === undefined ? [] : tail ? tail.split(':') : [];
+  const missing = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  const groups = [...left, ...Array(missing).fill('0'), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((g) => (g.replace(/^0+/, '') || '0'))
+    .join(':')}::/64`;
+}
+
+/** A short hash of a wrong code (FNV-1a), so the same old code sent again counts once. Never stored in clear. */
+export function codeHash(header: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < header.length; i++) {
+    h ^= header.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
 }
 
 function timingSafeEqual(a: string, b: string): boolean {

@@ -61,7 +61,7 @@ ProviderContainer _container(
   if (helperOn) {
     c
         .read(aiSettingsProvider.notifier)
-        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-0123456789abcdef0123');
     c.read(aiSettingsProvider.notifier).consent();
   }
   return c;
@@ -141,6 +141,14 @@ void main() {
       final proposal = _turns(c)[_proposalIndex(c)];
       expect(proposal.fromHelper, isTrue);
       expect(proposal.items.single.name, 'Blorpuri');
+    });
+
+    // Review round 2: the person's word must also read as a food.
+    test('a word the person wrote that is not a food is dropped', () async {
+      final client = FakeAiClient(parsed: _parse(items: [_item('sad', 'sad')]));
+      final c = _container(client);
+      await c.read(typedChatProvider.notifier).send('i feel sad and ate nothing');
+      expect(_turns(c).where((t) => t.kind == TurnKind.proposal && t.items.any((i) => i.name == 'Sad')), isEmpty);
     });
 
     test('a made-up name next to a real food: only the real one reaches the card', () async {
@@ -313,6 +321,51 @@ void main() {
       expect(_turns(c).where((t) => t.fromHelper), isEmpty);
       expect(_turns(c).first.text, 'doua oua');
     });
+
+    // Review round 2: a call already in flight must not add the helper's
+    // answer after the person turned it off.
+    test('withdrawn during the parse call: the phone reader answers', () async {
+      final client = _SlowClient();
+      final c = _container(client);
+      final sending = c.read(typedChatProvider.notifier).send('doua oua');
+      c.read(aiSettingsProvider.notifier).withdraw();
+      client.parsed.complete(_parse(items: [_item('ouă', 'eggs', count: 2)]));
+      await sending;
+      expect(_turns(c).where((t) => t.fromHelper), isEmpty);
+      expect(_turns(c)[_proposalIndex(c)].items, isNotEmpty);
+    });
+
+    test('withdrawn during the parse call: a raised flag still counts', () async {
+      final client = _SlowClient();
+      final c = _container(client);
+      final sending = c.read(typedChatProvider.notifier).send('grandpa had eggs and then took all his heart pills');
+      c.read(aiSettingsProvider.notifier).withdraw();
+      client.parsed.complete(
+        _parse(
+          concerns: [
+            {'rule': 'L3.overdose', 'words': 'took all his heart pills'},
+          ],
+        ),
+      );
+      await sending;
+      expect(c.read(emergencyHoldProvider), isTrue);
+    });
+
+    test('withdrawn during the reply call: the fixed template answers', () async {
+      final client = _SlowClient();
+      final c = _container(client);
+      final chat = c.read(typedChatProvider.notifier);
+      final sending = chat.send('doua oua');
+      client.parsed.complete(_parse(items: [_item('ouă', 'eggs', count: 2)]));
+      await sending;
+      final confirming = chat.confirm(_proposalIndex(c));
+      c.read(aiSettingsProvider.notifier).withdraw();
+      client.reply_.complete('Am notat ouăle.');
+      await confirming;
+      expect(_turns(c).where((t) => t.fromHelper), isEmpty);
+      expect(_turns(c).last.kind, TurnKind.nouri);
+      expect(_turns(c).last.text, isNot('Am notat ouăle.'));
+    });
   });
 
   group('finding 10: an odd error falls back', () {
@@ -326,7 +379,7 @@ void main() {
           const AiSettings(
             deviceId: 'd',
             endpoint: 'https://nouri-ai.example.workers.dev',
-            familyCode: 'family-code-123456',
+            familyCode: 'family-code-0123456789abcdef0123',
           ),
           client: MockClient((_) async => http.Response(jsonEncode(body), 500)),
         );

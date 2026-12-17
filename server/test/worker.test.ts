@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 import { AUTH_BASE_WAIT_MS, AUTH_FREE_FAILS, AUTH_MAX_WAIT_MS } from '../src/budget';
-import { type Env, MIN_CODE_CHARS, readLimits } from '../src/index';
+import { type Env, MIN_CODE_CHARS, authKey, readLimits } from '../src/index';
 import { createModelResolver, newestInFamily } from '../src/models';
 import { type Family, costUsd } from '../src/pricing';
 import {
@@ -129,9 +129,14 @@ describe('worker', () => {
     expect((await testHandler(cut.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
   });
 
-  it('rejects parse output that breaks the schema', async () => {
+  it('never passes on items that break the schema (they are dropped, the app reads the message itself)', async () => {
     const bad = recordingModel(message(JSON.stringify({ intent: 'log_food', language: 'ro', items: [{ food: 'x', kcal: 300 }], symptoms: [] })));
-    expect((await testHandler(bad.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv())).status).toBe(502);
+    const res = await testHandler(bad.call, () => NOW)(post('/v1/parse', { text: 'x' }), testEnv());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { parsed: { items: unknown; concerns: unknown[] }; partial: boolean };
+    expect(body.partial).toBe(true);
+    expect(body.parsed.items).toBeNull();
+    expect(body.parsed.concerns).toEqual([]);
   });
 
   it('settles nothing for a failed call and maps upstream errors', async () => {
@@ -415,6 +420,37 @@ describe('limits fail closed', () => {
 });
 
 // Review finding 15: thinking {type: 'disabled'} is a 400 on the current sonnet and opus models.
+describe('parse output off its own schema', () => {
+  // Review round 2: one bad item made the whole reply 502, and the app never
+  // saw a level-3 concern the model raised.
+  it('drops the items but keeps the red-flag concerns and symptoms', async () => {
+    const bad = JSON.stringify({
+      intent: 'log_food',
+      language: 'en',
+      items: [{ food: 'pills', food_en: 'pills', amount_words: '', count: 99, meal: 'whenever', when_words: '' }],
+      symptoms: ['took all my pills', 7],
+      concerns: [
+        { rule: 'L3.overdose', words: 'took all my pills' },
+        { rule: 'L9.made_up', words: 'x' },
+      ],
+    });
+    const model = recordingModel(message(bad));
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'took all my pills' }), testEnv());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { parsed: Record<string, unknown>; partial: boolean };
+    expect(body.partial).toBe(true);
+    expect(body.parsed.items).toBeNull();
+    expect(body.parsed.concerns).toEqual([{ rule: 'L3.overdose', words: 'took all my pills' }]);
+    expect(body.parsed.symptoms).toEqual(['took all my pills']);
+  });
+
+  it('answers bad_output when the text is not JSON at all', async () => {
+    const model = recordingModel(message('not json'));
+    const res = await testHandler(model.call, () => NOW)(post('/v1/parse', { text: 'ou' }), testEnv());
+    expect(res.status).toBe(502);
+  });
+});
+
 describe('thinking by family', () => {
   it('turns thinking off only for haiku, and leaves it out for sonnet and opus', () => {
     for (const build of [
@@ -443,9 +479,34 @@ describe('thinking by family', () => {
       expect(res.status).toBe(200);
       const req = model.calls[0];
       expect(reserved).toBeCloseTo(costUsd(family, promptTokenBound(req), req.max_tokens));
-      // Billed output (thinking included) can never pass max_tokens, so the real cost is within the reservation.
-      expect(costUsd(family, 10, req.max_tokens)).toBeLessThanOrEqual(reserved);
       expect(budget.status(8, NOW).spentUsd).toBeLessThanOrEqual(reserved);
+    }
+  });
+
+  // Review round 2: the worst case is a reply that spends its whole output on
+  // thinking and is cut off. It is answered 502 cut_off and settled at its
+  // real cost, which stays within the reservation.
+  it('settles a reply cut off after spending max_tokens on thinking within the reservation', async () => {
+    for (const family of ['haiku', 'sonnet', 'opus'] as Family[]) {
+      const budget = newBudget();
+      let reserved = 0;
+      let maxTokens = 0;
+      const call: Parameters<typeof testHandler>[0] = async (_env, r) => {
+        reserved = budget.status(8, NOW).reservedUsd;
+        maxTokens = r.max_tokens;
+        return message('', {
+          content: [{ type: 'thinking', thinking: '...', signature: 'sig' } as Anthropic.ThinkingBlock],
+          stop_reason: 'max_tokens',
+          usage: { input_tokens: 900, output_tokens: r.max_tokens } as Anthropic.Usage,
+        });
+      };
+      const res = await testHandler(call, () => NOW)(post('/v1/parse', { text: 'ou' }), testEnv(budget, { MODEL_PARSE: family }));
+      expect(res.status).toBe(502);
+      expect(((await res.json()) as { error: string }).error).toBe('cut_off');
+      const spent = budget.status(8, NOW);
+      expect(spent.reservedUsd).toBe(0);
+      expect(spent.spentUsd).toBeCloseTo(costUsd(family, 900, maxTokens));
+      expect(spent.spentUsd).toBeLessThanOrEqual(reserved);
     }
   });
 
@@ -473,29 +534,95 @@ describe('family codes', () => {
     const model = recordingModel(message(parsedJson));
     const handler = testHandler(model.call, () => now);
     const env = testEnv();
-    const wrong = (ip = '203.0.113.7') => post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'0'.repeat(32)}`, 'CF-Connecting-IP': ip });
-    const right = (ip = '203.0.113.7') => post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': ip });
+    let guess = 0;
+    const wrong = (ip = '203.0.113.7') =>
+      post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${String(guess++).padStart(32, '0')}`, 'CF-Connecting-IP': ip });
+    // A phone that has not sent a right code before.
+    const newPhone = (ip = '203.0.113.7') =>
+      post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': ip, 'X-Nouri-Device': 'device-new-1' });
 
     for (let i = 0; i < AUTH_FREE_FAILS; i++) expect((await handler(wrong(), env)).status).toBe(401);
-    // Now held back: even the right code waits, without a check, a reservation or a call.
-    const held = await handler(right(), env);
+    // Now held back: a right code from a new phone waits, without a reservation or a call.
+    const held = await handler(newPhone(), env);
     expect(held.status).toBe(429);
     expect(await held.json()).toEqual({ error: 'auth_backoff' });
     expect((await handler(wrong(), env)).status).toBe(429);
     expect(model.calls).toHaveLength(0);
     // Another address is not affected.
-    expect((await handler(right('198.51.100.1'), env)).status).toBe(200);
+    expect((await handler(post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': '198.51.100.1', 'X-Nouri-Device': 'device-other' }), env)).status).toBe(200);
 
     // After the first wait one more wrong code doubles it.
     now += AUTH_BASE_WAIT_MS;
     expect((await handler(wrong(), env)).status).toBe(401);
     now += AUTH_BASE_WAIT_MS;
-    expect((await handler(right(), env)).status).toBe(429);
+    expect((await handler(newPhone(), env)).status).toBe(429);
     now += AUTH_BASE_WAIT_MS;
-    expect((await handler(right(), env)).status).toBe(200);
+    expect((await handler(newPhone(), env)).status).toBe(200);
     // The right code cleared the count: the next wrong code is free again.
     expect((await handler(wrong(), env)).status).toBe(401);
-    expect((await handler(right(), env)).status).toBe(200);
+    expect((await handler(newPhone(), env)).status).toBe(200);
+  });
+
+  // Review round 2: the gate and the record were two calls, so a parallel
+  // burst all passed the gate before any failure was recorded.
+  it('counts a parallel burst of wrong codes one by one', async () => {
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const env = testEnv();
+    const statuses = await Promise.all(
+      Array.from({ length: 200 }, (_, i) =>
+        handler(
+          post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${String(i).padStart(32, '7')}`, 'CF-Connecting-IP': '1.2.3.4' }),
+          env,
+        ).then((r) => r.status),
+      ),
+    );
+    expect(statuses.filter((s) => s === 401)).toHaveLength(AUTH_FREE_FAILS);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(200 - AUTH_FREE_FAILS);
+  });
+
+  // Review round 2: a household shares one address; an old code on one phone
+  // or a guesser on the same network must not lock the family's phones out.
+  it('lets a phone that used a right code before through while its address waits, and keeps the count', async () => {
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const env = testEnv();
+    const ip = '203.0.113.9';
+    const family = () => post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': ip, 'X-Nouri-Device': 'device-family' });
+    expect((await handler(family(), env)).status).toBe(200);
+    for (let i = 0; i < AUTH_FREE_FAILS + 2; i++) {
+      await handler(post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${String(i).padStart(32, '5')}`, 'CF-Connecting-IP': ip }), env);
+    }
+    expect((await handler(family(), env)).status).toBe(200);
+    // The guesser still waits: the family's call did not clear the count.
+    const guess = post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'9'.repeat(32)}`, 'CF-Connecting-IP': ip });
+    expect((await handler(guess, env)).status).toBe(429);
+  });
+
+  it('counts the same old code sent again once', async () => {
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const env = testEnv();
+    const stale = () => post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'1'.repeat(32)}`, 'CF-Connecting-IP': '203.0.113.5' });
+    for (let i = 0; i < 20; i++) expect((await handler(stale(), env)).status).toBe(401);
+    const newPhone = post('/v1/parse', { text: 'ou' }, { 'CF-Connecting-IP': '203.0.113.5', 'X-Nouri-Device': 'device-new-2' });
+    expect((await handler(newPhone, env)).status).toBe(200);
+  });
+
+  it('counts an IPv6 address by its /64, so rotating inside it does not reset the wait', async () => {
+    expect(authKey('2001:db8:1:2:aaaa::1')).toBe('2001:db8:1:2::/64');
+    expect(authKey('2001:0db8:0001:0002:ffff:1:2:3')).toBe('2001:db8:1:2::/64');
+    expect(authKey('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(authKey('203.0.113.7')).toBe('203.0.113.7');
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const env = testEnv();
+    for (let i = 0; i < AUTH_FREE_FAILS; i++) {
+      const r = post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${String(i).padStart(32, '3')}`, 'CF-Connecting-IP': `2001:db8:1:2::${i + 1}` });
+      expect((await handler(r, env)).status).toBe(401);
+    }
+    const next = post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'4'.repeat(32)}`, 'CF-Connecting-IP': '2001:db8:1:2:9::9' });
+    expect((await handler(next, env)).status).toBe(429);
   });
 
   it('never waits longer than the maximum, and forgets old failures', () => {

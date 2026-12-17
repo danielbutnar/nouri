@@ -41,6 +41,10 @@ void main(List<String> args) {
       reply,
       allowed: allowed,
       hideNumbers: item['hideNumbers'] == true,
+      facts: [
+        for (final f in item['facts'] as List<Object?>? ?? const [])
+          (f as Map<String, Object?>)['text'] as String? ?? '',
+      ].join('\n'),
       lang: item['lang'] as String? ?? 'en',
     );
     if (check.ok) {

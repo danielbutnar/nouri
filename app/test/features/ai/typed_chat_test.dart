@@ -78,7 +78,7 @@ ProviderContainer _container(
   if (helperOn) {
     c
         .read(aiSettingsProvider.notifier)
-        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-0123456789abcdef0123');
     c.read(aiSettingsProvider.notifier).consent();
   }
   return c;

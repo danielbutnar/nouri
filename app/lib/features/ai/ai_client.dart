@@ -14,7 +14,9 @@ import 'ai_settings.dart';
 class AiUnavailable implements Exception {
   const AiUnavailable(this.reason);
 
-  /// `offline`, `family_code`, `monthly_cap`, `device_daily_cap`, `refused`,
+  /// `offline`, `family_code`, `auth_backoff` (too many wrong codes from this
+  /// network; the phone reads the message itself meanwhile), `monthly_cap`,
+  /// `device_daily_cap`, `refused`,
   /// `bad_output`, `upstream`, ...
   final String reason;
 

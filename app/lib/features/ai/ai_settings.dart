@@ -39,8 +39,14 @@ class AiSettings {
 
   bool get consented => consentAt != null;
 
-  /// Set up: an https address (or a local one for testing) and a code.
-  bool get configured => validEndpoint(endpoint) && familyCode.trim().length >= 12;
+  /// Set up: an https address (or a local one for testing) and a code of
+  /// at least [minFamilyCodeChars] characters, the shortest the helper's
+  /// server accepts (server/src/index.ts, MIN_CODE_CHARS). This is checked on
+  /// the phone only: a mistyped code still looks set up here.
+  bool get configured => validEndpoint(endpoint) && familyCode.trim().length >= minFamilyCodeChars;
+
+  /// The shortest family code the server accepts.
+  static const minFamilyCodeChars = 32;
 
   AiSettings copyWith({String? endpoint, String? familyCode, DateTime? Function()? consentAt}) => AiSettings(
     deviceId: deviceId,

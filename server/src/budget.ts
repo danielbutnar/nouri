@@ -36,12 +36,22 @@ export const AUTH_MAX_WAIT_MS = 60 * 60 * 1000;
 /** Failures older than this are forgotten. */
 export const AUTH_FORGET_MS = 24 * 3600 * 1000;
 
+/** A phone that once sent a right code is trusted this long after its last call. */
+export const KNOWN_DEVICE_MS = 90 * 24 * 3600 * 1000;
+
 export interface AuthGate {
   /** True while the address must wait. */
   blocked: boolean;
   /** Recent wrong codes from the address. */
   failures: number;
 }
+
+/**
+ * What one request's code means, decided in one Durable Object call so that
+ * parallel requests cannot all pass the gate before any failure is recorded:
+ * `ok` (go on), `wrong` (401) or `backoff` (429, the address must wait).
+ */
+export type AuthOutcome = 'ok' | 'wrong' | 'backoff';
 
 export interface BudgetStatus {
   month: string;
@@ -66,11 +76,54 @@ export class Budget extends DurableObject<object> {
     this.sql.exec(
       `CREATE TABLE IF NOT EXISTS auth_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, last INTEGER NOT NULL, until INTEGER NOT NULL)`,
     );
+    // The last wrong code from each address (a hash), so a phone that keeps
+    // sending one old code after FAMILY_CODES changed counts once.
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS auth_last (ip TEXT PRIMARY KEY, code TEXT NOT NULL)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS known_devices (device TEXT PRIMARY KEY, last INTEGER NOT NULL)`);
+  }
+
+  /**
+   * Checks and records one request in a single call (no await inside, so a
+   * burst of parallel requests is counted one by one). [key] is the address
+   * (authKey), [codeOk] whether its code is right, [codeHash] a hash of a
+   * wrong code. A right code passes and clears the count unless the address
+   * is waiting; while it waits, a right code passes only from a phone that
+   * sent a right code before, so a guesser or an old code on one phone
+   * cannot lock the family's other phones on the same network out, and it
+   * leaves the count as it is. Repeating the same wrong code counts once.
+   */
+  authCheck(key: string, device: string, codeOk: boolean, codeHash: string, now: number): AuthOutcome {
+    const gate = this.authGate(key, now);
+    if (codeOk) {
+      this.sql.exec(`DELETE FROM known_devices WHERE last < ?`, now - KNOWN_DEVICE_MS);
+      const known = !!device && this.sql.exec(`SELECT 1 FROM known_devices WHERE device = ?`, device).toArray().length > 0;
+      if (gate.blocked && !known) return 'backoff';
+      if (!gate.blocked) this.authOk(key);
+      if (device) {
+        this.sql.exec(
+          `INSERT INTO known_devices (device, last) VALUES (?, ?) ON CONFLICT(device) DO UPDATE SET last = excluded.last`,
+          device,
+          now,
+        );
+      }
+      return 'ok';
+    }
+    if (gate.blocked) return 'backoff';
+    const last = this.sql.exec(`SELECT code FROM auth_last WHERE ip = ?`, key).toArray();
+    if (gate.failures > 0 && last.length && last[0].code === codeHash) return 'wrong';
+    this.sql.exec(
+      `INSERT INTO auth_last (ip, code) VALUES (?, ?) ON CONFLICT(ip) DO UPDATE SET code = excluded.code`,
+      key,
+      codeHash,
+    );
+    this.authFailed(key, now);
+    return 'wrong';
   }
 
   /** Whether [ip] must wait before its code is checked, and how many recent wrong codes it sent. */
   authGate(ip: string, now: number): AuthGate {
     this.sql.exec(`DELETE FROM auth_fails WHERE last < ?`, now - AUTH_FORGET_MS);
+    this.sql.exec(`DELETE FROM auth_last WHERE ip NOT IN (SELECT ip FROM auth_fails)`);
     const rows = this.sql.exec(`SELECT n, until FROM auth_fails WHERE ip = ?`, ip).toArray();
     if (!rows.length) return { blocked: false, failures: 0 };
     return { blocked: Number(rows[0].until) > now, failures: Number(rows[0].n) };
@@ -94,6 +147,7 @@ export class Budget extends DurableObject<object> {
   /** A right code from [ip] clears its count. */
   authOk(ip: string): void {
     this.sql.exec(`DELETE FROM auth_fails WHERE ip = ?`, ip);
+    this.sql.exec(`DELETE FROM auth_last WHERE ip = ?`, ip);
   }
 
   /**

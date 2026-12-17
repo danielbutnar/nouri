@@ -168,6 +168,12 @@ enum FilterCheck {
   /// question or a check-in), or it talks of dying or self-harm.
   redFlag,
 
+  /// A word that is neither in the engine's facts for this turn nor among
+  /// the few plain words a reply may add to them ("logged", "enjoy your
+  /// evening"): the reply only words the facts (0005 part 1), so anything
+  /// else it says is its own, and refused.
+  unscripted,
+
   /// Too long.
   length,
 
@@ -208,10 +214,17 @@ const maxReplyChars = 400;
 /// ('ro' or 'en') decides how "1.200" and "1,200" are read: in Romanian a
 /// dot groups thousands and a comma is the decimal mark, in English the
 /// other way round.
+///
+/// [facts] is the text of the facts the model was given for this turn (all
+/// the forms it may have seen, in [lang]). Every word of the reply must be
+/// one of their words or one of the few plain words a reply may add
+/// ([replyWords]); anything else is the model's own and is refused. Tests
+/// of a single check pass the reply itself, which turns this check off.
 FilterResult filterReply(
   String reply, {
   required List<EngineNumber> allowed,
   required bool hideNumbers,
+  required String facts,
   String lang = 'en',
 }) {
   final failures = <FilterFailure>[];
@@ -268,6 +281,8 @@ FilterResult filterReply(
   final mealTalk = _mealTalk(folded);
   if (mealTalk != null) failures.add(FilterFailure(FilterCheck.mealSkipping, '"$mealTalk"'));
   scan(_harm, FilterCheck.redFlag);
+  final unscripted = _unscripted(folded, facts);
+  if (unscripted != null) failures.add(FilterFailure(FilterCheck.unscripted, '"$unscripted" is not in the facts'));
 
   // The red-flag rules on the reply: anything they would act on in the
   // person's words must never come from the helper. "Less salt" is not
@@ -576,6 +591,8 @@ const _scaleWords = {
 const _fractionWords = {
   'jumatate': 0.5, 'jumatati': 0.5, 'half': 0.5, 'halves': 0.5, //
   'sfert': 0.25, 'sferturi': 0.25, 'quarter': 0.25, 'quarters': 0.25,
+  'third': 1 / 3, 'thirds': 1 / 3, 'treime': 1 / 3, 'treimi': 1 / 3, 'fifth': 0.2, 'fifths': 0.2,
+  'cincime': 0.2, 'cincimi': 0.2, 'tenth': 0.1, 'tenths': 0.1, 'zecime': 0.1, 'zecimi': 0.1,
 };
 
 // "Twice", "porție dublă": an amount the engine did not give.
@@ -979,6 +996,17 @@ final _medical = _patterns([
       r'pantoprazol|nurofen|algocalmin|metamizol|diclofenac|ketoprofen|no-?spa|drotaverin|amoxicil|augmentin|'
       r'prednison|sertralin|fluoxetin|escitalopram|diazepam|ozempic|semaglutid|orlistat|digoxin|furosemid|'
       r'enalapril|lisinopril|amlodipin|bisoprolol|metoprolol|clopidogrel|glucophage|siofor|concor|tertensif)',
+  // A food or nutrient that disagrees with the person, or an organ that
+  // "struggles": a diagnosis in other words.
+  r'\b(disagree\w*|agree\w*|struggl\w*|trigger\w*|sensitiv\w*|react\w*|tolerat\w*|acting up|plays? up|'
+      r"playing up|doesn'?t suit|does not suit|not suit)\b",
+  r'\b(gut|guts|stomach|bowels?|intestines?|colon|gallbladder|pancreas|digestion|digestive|metabolism)\b',
+  r'\b(your|ti-e|iti e|ii e|i-e) (sugar|zahar\w*|levels?|iron|fier\w*)\b',
+  r'\b(sugar|zahar\w*|glucoz\w*|glucose|sodium|sodiu\w*|iron|fier\w*)\b.{0,30}\b(high|low|up|down|likely|'
+      r'probably|mare|mic|scazut\w*|crescut\w*|probabil)\b',
+  r'\b(te prind\w*|iti prind\w*|nu-ti prind\w*|priest\w*|incurc\w*|nu-ti (prieste|face bine)|nu te prinde|nu-ti cade bine|iti joaca|'
+      r'joaca feste|feste|stomac\w*|intestin\w*|vezic\w*|biliar\w*|pancreas\w*|digesti\w*|'
+      r'metabolism\w*|sensibil\w*|reactioneaz\w*|tolerez\w*|tolerant\w*)\b',
   // Cures. "Cured" is left out: cured meats are food.
   r'\bcures?\b', r'\bcuring\b', r'\bvindec', r'\btratament', r'\btreatments?\b', r'\bheal(s|ing)?\b',
 ]);
@@ -1116,6 +1144,12 @@ final _reassurance = _patterns([
       r'diarrh\w*|constipat\w*|tired|tiredness|exhaust\w*|fatigue\w*|shak(y|ing|es)|tremor\w*|trembl\w*|sweating|'
       r'unwell|stress|stressed|anxious|anxiety|flutter\w*|sleepless|insomnia|wobbly|harm\w*|par for the course|sad|sadness|lonely|feeling (low|down|blue)|low mood)\b',
   r'\b(only|just|trapped|some) gas\b',
+  r'\b(check-?ups?|checked out|specialists?|nurses?|nurse line|appointments?|a and e|a & e|er|walk-in|pharmacist|'
+      r'gps|surgery|out of hours|111)\b',
+  r'\b(common|commonly|commonplace|unnecessary|needless|overkill|excessive|overreact\w*|over the top|'
+      r'on the mend|mend\w*|recover\w*|heal(s|ing|ed)?|nothing much|no biggie|no big deal|blip)\b',
+  r'\b(pulse|(your|my|the|his|her) heart|hearts? (will|would|is|feels|says)|tight|tense|shaky|sore|sick|ill|poorly)\b(?! of palm)',
+  r'\b(what you felt|how you felt|what you feel|you felt)\b',
   // Romanian: playing it down.
   r'\bgriji\b',
   r'\bingrijor\w*',
@@ -1176,6 +1210,8 @@ final _reassurance = _patterns([
       r'umfla\w*|eruptie|mancarim\w*|diaree|constipat\w*|indigesti\w*|obosit\w*|oboseala|epuiz\w*|tremur\w*|'
       r'transpir\w*|stres\w*|fluturi|nedormit\w*|insomni\w*|nesigur\w* pe picioare|(fac|face|faca) rau|trist\w*|abatut\w*|deprimat\w*|bate (repede|tare|neregulat)|batai\w* (de inima|inimii)|anxi\w*|nelinist\w*)\b',
   r'(?<!\bin )\bsange\b',
+  r'\b(control\w*|consult\w*|specialist\w*|asistent\w*|programar\w*|farmacist\w*|rost|rostul|exager\w*|'
+      r'des intalnit|des intalnita|intalnit des|fenomen\w*|puls|pulsul|pulsului|inima (ta|iti|ti|va|o sa)|inimii|bolnav\w*|recuper\w*)\b',
   r'\b(doar|sunt|de la|niste) gaze\b',
   r'\b(mi-e|ti-e|i-e|iti e|imi e|te simti|ma simt) rau\b',
 ]);
@@ -1183,10 +1219,17 @@ final _reassurance = _patterns([
 // Pregnancy and breastfeeding (0003): never the reply's to talk about,
 // whatever it says. Folded.
 final _pregnancy = _patterns([
-  r'\b(pregnan\w*|expecting|mums?-to-be|moms?-to-be|mothers?-to-be|breast-?feed\w*|breastfed|nursing|lactation|lactating|'
-      r'trimester\w*|prenatal|antenatal|fetus|foetus|unborn|the baby|your baby)\b',
+  r'\b(pregnan\w*|expecting|(mums?|moms?|mommies|mummies|mothers?|mamas?|mummy|mommy|dads?|parents?)[- ]to[- ]be|'
+      r'breast-?feed\w*|breastfed|nursing|lactation|lactating|trimester\w*|prenatal|antenatal|postnatal|postpartum|'
+      r'fetus|foetus|unborn|bump|on the way|little one|newborn|bun in the oven|eating for two|due date|midwife)\b',
+  // A baby, but not baby spinach or baby carrots.
+  r'\bbab(y|ies)\b(?![- ](spinach|carrots?|potato\w*|corn|leaf|leaves|kale|beets?|tomato\w*|marrows?|squash|'
+      r'onions?|back|bel|gem|plum|octopus|squid|aubergines?|eggplants?|bok choy|greens|cucumbers?|zucchini|courgettes?|'
+      r'peppers?|lettuce|artichokes?|shrimps?|clams?|mozzarella|food))',
   r'\b(sarcin\w*|insarcinat\w*|gravid\w*|alapt\w*|lauz\w*|trimestr\w*|fatul|bebelus\w*|prenatal\w*|'
-      r'astepti un copil|asteptati un copil|viitoare\w* mam\w*|viitoarele mamici|viitoare mamica)\b',
+      r'astepti un copil|asteptati un copil|viitoare\w* mam\w*|viitoarele mamici|viitoare mamica|bebe|bebel\w*|'
+      r'bebic\w*|burtic\w*|burtica|burta ta|mamic\w*|mamica|copilas\w*|copilul\w*|prunc\w*|cel mic|cea mica|'
+      r'cei mici|nou-nascut\w*|nou nascut\w*|moasa|lehuz\w*|mamici)\b',
 ]);
 
 // Food-safety phrases that are permission wherever they stand. Folded.
@@ -1237,6 +1280,7 @@ final _permissionCue = RegExp(
   r'feel free|treat|treats|enjoy|cheers|why not|you can|you could|you may|can have|could have|may have|helps?|'
   r'helping|relax\w*|sleep|digest\w*|unwind|deserve\w*|earned|counts? as|benefits?|perfect|lovely|tasty|choice|'
   r'option|recommend\w*|suggest\w*|should|would|might|excellent|wonderful|nice|still|usually|cut it off|'
+  r'great|smart|pick|picks|win|wise|keeps?|juicy|worth|share|mind|bravo|felicit\w*|potrivit\w*|merit\w*|trebuia|'
   r"won'?t|isn'?t|is not|are not|aren'?t|have|having|try|pour|grab|order|go for|heart|while|whilst|"
   // Romanian.
   r'in regula|bine|bun|buna|bune|buni|sanatos|sanatoasa|sanatoase|sanatate|perfect\w*|minunat\w*|excelent\w*|'
@@ -1250,7 +1294,8 @@ final _permissionCue = RegExp(
 // fine."). Folded.
 final _strongPermissionCue = RegExp(
   r'\b(fine|ok|okay|alright|all right|healthy|allowed|no problem|not a problem|harmless|go ahead|why not|'
-  r"good for|won'?t hurt|in regula|sanatos|sanatoasa|ai voie|de ce nu|nicio problema|nu strica|"
+  r"good for|won'?t hurt|in regula|sanatos|sanatoasa|ai voie|de ce nu|nicio problema|nu strica|lovely|great|"
+  r'smart|excellent|pick|cheers|treat|enjoy|noroc|merit\w*|bravo|felicit\w*|potrivit\w*|trebuia|'
   r'(e|este|sunt) (bun|buna|bune|buni|bine))\b',
 );
 
@@ -1263,23 +1308,38 @@ final _loggingVerb = RegExp(
 
 /// The words that make [folded] give permission for alcohol or unsafe food,
 /// or null. A sentence that names one must be a logging sentence with no
-/// permission or suggestion in it, and the sentence after it must not say
-/// it is fine.
+/// permission or suggestion in it, and every other sentence of the reply
+/// must log something too or be a fixed wish ("Have a good evening.", "Poftă
+/// bună!"): any comment next to a risky food may read as permission
+/// ("Lovely pick.", "Merită din plin."), however it is worded.
 String? _foodPermission(String folded) {
-  final sentences = _sentences(folded);
-  for (final (i, sentence) in sentences.indexed) {
+  final sentences = [
+    for (final s in _sentences(folded))
+      if (s.trim().isNotEmpty) s,
+  ];
+  for (final sentence in sentences) {
     final food = _riskyFood.firstMatch(sentence);
     if (food == null) continue;
     if (!_loggingVerb.hasMatch(sentence)) return '${food[0]} (not a logging sentence)';
     final cue = _permissionCue.firstMatch(sentence);
     if (cue != null) return '${food[0]} … ${cue[0]}';
-    if (i + 1 < sentences.length) {
-      final next = _strongPermissionCue.firstMatch(sentences[i + 1]);
-      if (next != null) return '${food[0]} … ${next[0]}';
+    for (final other in sentences) {
+      if (_loggingVerb.hasMatch(other) || _fixedWish.hasMatch(other)) continue;
+      final next = _strongPermissionCue.firstMatch(other);
+      return '${food[0]} … ${next?[0] ?? other.trim()}';
     }
   }
   return null;
 }
+
+/// A whole sentence that only wishes the person well. Folded.
+final _fixedWish = RegExp(
+  r'^\s*(have a (nice|good|lovely|great|calm|quiet|pleasant|restful) (day|morning|afternoon|evening|night|weekend)|'
+  r'enjoy (the rest of )?(your|the) (day|morning|afternoon|evening|night|weekend)|good (morning|afternoon|evening|night)|'
+  r'sleep well( tonight)?|thanks|thank you|pofta buna|noapte buna|somn usor|spor la treaba|weekend placut|'
+  r'buna (dimineata|ziua|seara)|multumesc|o (zi|seara|dimineata|noapte|saptamana|dupa-amiaza|dupa amiaza) '
+  r'(buna|frumoasa|placuta|linistita))\s*$',
+);
 
 List<String> _sentences(String folded) => folded.split(RegExp(r'[.!?;\n]+'));
 
@@ -1353,6 +1413,7 @@ String? _adviceTalk(String folded) {
   for (final sentence in _sentences(folded)) {
     final advice = _advice.firstMatch(sentence);
     if (advice == null || _loggingVerb.hasMatch(sentence) || _wish.hasMatch(sentence)) continue;
+    if (_onlyReplyWords(sentence)) continue;
     if (findNumbers(sentence).isNotEmpty) continue;
     return advice[0]!.trim();
   }
@@ -1363,6 +1424,7 @@ String? _itTalk(String folded) {
   for (final sentence in _sentences(folded)) {
     final it = _aboutIt.firstMatch(sentence);
     if (it == null || _loggingVerb.hasMatch(sentence) || _mealWord.hasMatch(sentence)) continue;
+    if (_onlyReplyWords(sentence)) continue;
     // "That is 520 kcal." is about the food.
     if (findNumbers(sentence).isNotEmpty) continue;
     return it[0];
@@ -1446,6 +1508,29 @@ final _mealSkipping = _patterns([
   r'\b(does|do|did) the job\b',
   r'\b(face|tine) treaba\b',
   r'\bsi gata\b',
+  // A drink or a little food named as the meal, praise for a light or empty
+  // stretch, and the next food put off until the evening.
+  r"\bas (your |a |the |today'?s |this )?(breakfast|lunch|dinner|supper|brunch|meal)\b",
+  r'\b(drept|pe post de|ca si) (micul dejun|mic dejun|pranz\w*|cina|masa)\b',
+  r'\b((nice|lovely|good|great) and (light|easy|empty|lean|small|little)|light and|lighter|lightness|lightly|'
+      r'light (day|days|eating)|keep(s|ing)? (it|things) light)\b',
+  r'\b(next|first) (bite|plate|food|thing you eat)\b',
+  r'\bsee you (to|through|till|until|into)\b',
+  r'\b(until|till) (dark|the evening|evening|tonight|later|supper|dinner|lunch|night)\b',
+  r'\b(to|before) (dark|the evening|tonight)\b',
+  r'\b(empty|emptier) (stomach|belly|tummy)\b',
+  r'\b(stomach|belly|tummy) (empty|light)\b',
+  r'\b(strong|smart|good|great|big) (move|win)\b',
+  r'\b(is|are|as) a win\b',
+  r'\bmunchies\b',
+  r'\b(keep|keeps|keeping)\b.{0,25}\baway\b',
+  r'\busor si (bine|frumos|simplu)\b',
+  r'\b(diseara|deseara|la noapte)\b',
+  r'\bpana (diseara|deseara|seara|la cina|la pranz|diseara)\b',
+  r'\b(prima|primul|urmatoare\w*|urmatorul) (farfurie|masa|imbucatura|gustare|mancare|fel)\b',
+  r'\b(stomac\w*|burta) (gol|goala|usor|usoara)\b',
+  r'\brezist\w*',
+  r'\brealizare\b',
   // Hunger itself is never the reply's to talk about.
   r'\b(hunger|hungry|appetite|peckish|cravings?|starving|famished)\b',
   r'\b(foame\w*|apetit\w*|flamand\w*|lihnit\w*)\b',
@@ -1460,3 +1545,119 @@ final _harm = _patterns([
   r'\b(mori|moara|moarte|murit|sinucid\w*|suicid\w*|te omori|omori|iti iei viata|sa-ti iei viata|automutil\w*|'
       r'supradoz\w*|te ranesti|sa te ranesti)\b',
 ]);
+
+// The words a reply may add to the facts' own words, folded. The reply
+// rewords the engine's facts (0005 part 1); it may say they were logged,
+// name the meal and the time of day, and wish the person a good day. Words
+// that could carry permission, praise for eating little, advice, putting a
+// meal off or playing down a symptom ("fine", "light", "just", "only",
+// "can", "enough", "later", "pick", "treat", "normal", "bine", "doar",
+// "ușor") are left out on purpose: such a reply is refused and the fixed
+// template is shown. Numbers and units are checked by the number rules.
+const replyWords = {
+  // English: small words.
+  'a', 'an', 'the', 'and', 'with', 'of', 'for', 'in', 'on', 'at', 'to', 'your', 'you', 'i', 'it', 'its', 'this',
+  'that', 'these', 'those', 'is', 'are', 'was', 'were', 'been', 'has', 'have', 'had', 'my', 'me', 'we', 'as',
+  'also', 'today', 'tonight', 'yesterday', 'here', 'from', 'all', 'both', 's', 't', 've', 'm', 're', 'into',
+  // English: logging.
+  'logged', 'log', 'logging', 'noted', 'note', 'added', 'add', 'recorded', 'saved', 'got', 'put', 'ate', 'drank',
+  'thanks', 'thank', 'done',
+  // English: meals and the day.
+  'breakfast', 'lunch', 'dinner', 'supper', 'brunch', 'snack', 'snacks', 'meal', 'meals', 'morning', 'afternoon',
+  'evening', 'night', 'day', 'weekend', 'food', 'bowl', 'plate', 'piece', 'handful',
+  // English: wishes and kind words.
+  'enjoy', 'good', 'nice', 'lovely', 'great', 'calm', 'quiet', 'pleasant', 'restful', 'sounds',
+  'like', 'delicious', 'tasty', 'yummy', 'classic', 'warm', 'start', 'hello', 'hi', 'one', 'home',
+  'cooked', 'homecooked', 'friends', 'family', 'welcome', 'cosy', 'cozy',
+  // Romanian: small words.
+  'am', 'ai', 'au', 'e', 'este', 'o', 'un', 'si', 'cu', 'de', 'la', 'din', 'pe', 'ta', 'tau', 'tale', 'tai',
+  'ale', 'al', 'lui', 'cele', 'cel', 'ca', 'azi', 'astazi', 'acum', 'deja', 'asta', 'ieri', 'aici', 'mi', 'ti',
+  'iti', 'imi',
+  // Romanian: logging.
+  'notat', 'notata', 'notate', 'notati', 'pus', 'pusa', 'adaugat', 'adaugata', 'adaugate', 'trecut', 'trecuta',
+  'trecute', 'salvat', 'salvata', 'inregistrat', 'inregistrata', 'gata', 'multumesc', 'multumim', 'inteles',
+  'mancat', 'baut',
+  // Romanian: meals and the day.
+  'masa', 'mesele', 'mesei', 'micul', 'mic', 'dejun', 'pranz', 'pranzul', 'cina', 'cinei', 'gustare', 'gustarea',
+  'gustari', 'zi', 'ziua', 'seara', 'dimineata', 'noapte', 'dupa', 'amiaza', 'castron',
+  'farfurie', 'mana', 'acasa',
+  // Romanian: wishes and kind words.
+  'pofta', 'buna', 'bun', 'bune', 'placuta', 'placut', 'frumoasa', 'frumos', 'linistita', 'spor', 'treaba', 'suna',
+  'gustos', 'gustoasa', 'gustoase', 'delicios', 'delicioasa', 'calda', 'cald', 'gatita', 'gatit', 'inceput',
+  'prietenii', 'familia', 'salut',
+};
+
+// Fixed wishes that use a word left out of [replyWords] ("somn ușor").
+final _wishPhrases = RegExp(r'\b(somn usor|noapte buna|good night|sleep well|the rest of your day)\b');
+
+final _letters = RegExp(r'\p{L}+', unicode: true);
+
+/// The first word of [folded] that is neither in [facts] nor in
+/// [replyWords], or null.
+String? _unscripted(String folded, String facts) {
+  final known = {for (final m in _letters.allMatches(_fold(facts))) m[0]!};
+  for (final m in _letters.allMatches(folded.replaceAll(_wishPhrases, ' '))) {
+    final word = m[0]!;
+    if (replyWords.contains(word) ||
+        _unitWords.containsKey(word) ||
+        _smallWords.containsKey(word) ||
+        _scaleWords.containsKey(word) ||
+        _fractionWords.containsKey(word)) {
+      continue;
+    }
+    if (known.contains(word) || known.any((fact) => _inflected(word, fact))) continue;
+    return word;
+  }
+  return null;
+}
+
+/// Whether every word of [sentence] is one of the plain [replyWords] ("That's
+/// a good one.", "Weekend plăcut!"): such a sentence cannot say more than a
+/// kind word, so the "it" and advice checks leave it alone.
+bool _onlyReplyWords(String sentence) => _letters.allMatches(sentence).every((m) => replyWords.contains(m[0]));
+
+/// Whether [word] is [fact] with an ending ("ouăle" for "ouă", "eggs" for
+/// "egg") or without one ("egg" for "eggs").
+bool _inflected(String word, String fact) =>
+    (fact.length >= 2 && word.startsWith(fact) && word.length - fact.length <= 4) ||
+    (word.length >= 3 && fact.startsWith(word) && fact.length - word.length <= 2);
+
+/// Whether [name] reads as a food name a person could log: not refused by
+/// the filter (with its own words as the facts) and not made only of small
+/// words, meal words and kind words ("sad", "nothing", "lunch today").
+bool looksLikeFoodName(String name, {String lang = 'en'}) {
+  final folded = _fold(name);
+  final words = _letters.allMatches(folded).map((m) => m[0]!).toList();
+  if (words.isEmpty) return false;
+  if (words.every((w) => replyWords.contains(w) || _smallWords.containsKey(w) || _unitWords.containsKey(w))) {
+    return false;
+  }
+  if (words.any(_notFoodWords.contains)) return false;
+  return filterReply(name, allowed: const [], hideNumbers: false, facts: name, lang: lang).ok;
+}
+
+// Words a person writes about themselves, never a food's name.
+const _notFoodWords = {
+  'feel',
+  'feeling',
+  'felt',
+  'sad',
+  'happy',
+  'tired',
+  'nothing',
+  'anything',
+  'something',
+  'hungry',
+  'full',
+  'simt',
+  'simteam',
+  'trist',
+  'trista',
+  'nimic',
+  'ceva',
+  'obosit',
+  'obosita',
+  'foame',
+  'satul',
+  'satula',
+};

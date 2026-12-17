@@ -7,7 +7,7 @@ The only place the Anthropic API key lives (0005). The web app sends a message h
 - `GET /v1/status` → `{available, models}` (`models` are the configured families).
 - Every request needs `Authorization: Bearer <family code>` and `X-Nouri-Device: <device id>`, from an allowed origin. A family code must be at least 32 characters; shorter codes, sent or configured, never match.
 
-Errors the app handles: `401` wrong code, `429 auth_backoff` (too many wrong codes from one address: after 5, it waits 1 minute, then twice as long after each further wrong code, at most 1 hour; a right code clears it), `429 monthly_cap` / `device_daily_cap` / `daily_devices_cap`, `413` too long, `422` refused, `503 upstream_limit` (Anthropic credit or spend limit) / `upstream_busy` (also when the model list cannot be read), `502 upstream_request` (Anthropic refused the request itself) / `upstream`, `500 model_family` (`MODEL_PARSE` or `MODEL_REPLY` is not a known family), `500 cap_config` (`MONTHLY_CAP_USD` is missing or not a positive amount, or `DEVICE_DAILY_CALLS` or `DAILY_DEVICES` is missing or not a positive whole number; nothing is called until it is fixed). On any error the app falls back to taps and fixed templates.
+Errors the app handles: `401` wrong code, `429 auth_backoff` (too many different wrong codes from one address, an IPv6 address counted by its /64: after 5, it waits 1 minute, then twice as long after each further wrong code, at most 1 hour; the same old code sent again counts once; a right code clears it, and while the address waits a right code still works from a phone that used it before, so one phone with an old code cannot lock the others on the same network out; each request is checked and counted in one step, so parallel guesses are counted too), `429 monthly_cap` / `device_daily_cap` / `daily_devices_cap`, `413` too long, `422` refused, `503 upstream_limit` (Anthropic credit or spend limit) / `upstream_busy` (also when the model list cannot be read), `502 upstream_request` (Anthropic refused the request itself) / `upstream`, `500 model_family` (`MODEL_PARSE` or `MODEL_REPLY` is not a known family), `500 cap_config` (`MONTHLY_CAP_USD` is missing or not a positive amount, or `DEVICE_DAILY_CALLS` or `DAILY_DEVICES` is missing or not a positive whole number; nothing is called until it is fixed). On any error the app falls back to taps and fixed templates.
 
 ## Spending: three guards
 1. **This Worker's cap** (`MONTHLY_CAP_USD`, $8 in `wrangler.toml`; if it is missing or wrong the Worker refuses every call): each call reserves its worst case first (one input token per UTF-8 byte of the prompt plus a margin for what the API adds, and the full output allowance), so the cap cannot be passed even by calls at the same time. A crash, a timeout or a lost connection charges the reservation in full.
@@ -35,11 +35,11 @@ At Haiku prices a parse costs about $0.0003 (about 1,000 input and 150 output to
    ```
    `wrangler deploy` prints the Worker's address, e.g. `https://nouri-ai.<your-subdomain>.workers.dev`.
 4. **In Nouri** on each phone: Me › AI helper › paste the Worker address and the family code, then turn the helper on (each person gives their own consent).
-5. Check: Me › AI helper shows "Ready". Or, from your computer (put in your Worker address and family code):
+5. Check, from your computer (put in your Worker address and family code):
    ```bash
    curl -H "Authorization: Bearer <family code>" -H "X-Nouri-Device: check-0001" https://nouri-ai.<your-subdomain>.workers.dev/v1/status
    ```
-   It should print `{"available":true,...}`. `401` means the code does not match; `500 cap_config` means a limit in `wrangler.toml` is missing. Typed chat is not part of the app yet, so there is nothing to type.
+   It should print `{"available":true,...}`. This is the only check that reaches the Worker: Me › AI helper only checks on the phone that the address looks right and the code is at least 32 characters, so a mistyped code still looks set up there. `401` means the code does not match; `500 cap_config` means a limit in `wrangler.toml` is missing. Typed chat is not part of the app yet, so there is nothing to type.
 
 **To stop it at once:** Cloudflare › Workers › nouri-ai › Settings › Disable, or delete the key in the Console. Nouri keeps working on taps and fixed text.
 

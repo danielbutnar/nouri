@@ -141,7 +141,7 @@ class _AiHelperScreenState extends ConsumerState<AiHelperScreen> {
                       ? (!settings.consented
                             ? 'Set up. Turn on consent to use it.'
                             : ref.watch(aiActiveProvider)
-                            ? 'Ready: messages go to the helper.'
+                            ? 'Turned on. The address and code look right on this phone.'
                             : AiHelperCopy.notCleared)
                       : 'Not set up yet.',
                   style: NouriText.caption.copyWith(color: NouriColors.textMuted),

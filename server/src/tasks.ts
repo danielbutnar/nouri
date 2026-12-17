@@ -147,6 +147,31 @@ export function validateParsed(value: unknown): Parsed {
   return v;
 }
 
+/**
+ * The red-flag signals of a parse output that failed validateParsed, read
+ * leniently (review round 2): an off-schema item must not throw away a
+ * concern the model raised. Unknown rule ids, non-strings and anything over
+ * the limits are skipped, never guessed.
+ */
+export function salvageFlags(value: unknown): Pick<Parsed, 'symptoms' | 'concerns'> {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const symptoms = (Array.isArray(v.symptoms) ? v.symptoms : [])
+    .filter((s): s is string => typeof s === 'string' && s.length <= 500)
+    .slice(0, 30);
+  const concerns = (Array.isArray(v.concerns) ? v.concerns : [])
+    .filter(
+      (c): c is Parsed['concerns'][number] =>
+        !!c &&
+        typeof c === 'object' &&
+        RULE_IDS.includes((c as Record<string, unknown>).rule as string) &&
+        typeof (c as Record<string, unknown>).words === 'string' &&
+        ((c as Record<string, unknown>).words as string).length <= 300,
+    )
+    .map((c) => ({ rule: c.rule, words: c.words }))
+    .slice(0, 20);
+  return { symptoms, concerns };
+}
+
 export const REPLY_SYSTEM = `You write Nouri's short chat replies. Nouri is a private nutrition app for a Romanian family. You are an AI assistant, not a person, and never pretend otherwise.
 
 You get the person's message and FACTS from Nouri's rule engine. Write one or two short, warm, plain sentences in the language given (ro = Romanian with correct diacritics, en = English).

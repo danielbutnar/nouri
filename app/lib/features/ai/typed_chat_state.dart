@@ -277,6 +277,13 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     // flag away (review finding 4).
     final raised = readFlagsLeniently(json).raise(flags, context: context);
     if (_handleFlags(raised, text, lang)) return;
+    // The person turned the helper off during the call (review round 2):
+    // a raised flag still counts (it only makes Nouri more careful), but the
+    // helper's reading is not shown; the phone's reader answers instead.
+    if (!ref.read(aiActiveProvider)) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
     MealReading? reading;
     try {
       reading = readParsed(json, FoodTaxonomy.standard);
@@ -329,9 +336,11 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   }
 
   /// Whether [said] (folded) is in the person's own [folded] text.
+  /// It must also read as a food's name (review round 2): "sad" from "i
+  /// feel sad and ate nothing" is the person's word, not a food.
   static bool _wrote(String folded, String said) {
     final words = foldForSearch(said);
-    return words.isNotEmpty && folded.contains(' $words ');
+    return words.isNotEmpty && folded.contains(' $words ') && looksLikeFoodName(said);
   }
 
   /// A flag the helper raised after this chat was rebuilt (midnight, "Delete
@@ -522,9 +531,17 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
       // has nowhere to go (review finding 19).
       if (_rebuiltSince(generation)) return;
       state = state.copyWith(busy: false);
+      // Turned off during the call: the helper's words are not shown.
+      if (!ref.read(aiActiveProvider)) reply = null;
       if (reply != null) {
         final allowed = [for (final f in facts) ...f.numbers];
-        final check = filterReply(reply, allowed: allowed, hideNumbers: hideNumbers, lang: lang);
+        final check = filterReply(
+          reply,
+          allowed: allowed,
+          hideNumbers: hideNumbers,
+          facts: factText(facts, lang),
+          lang: lang,
+        );
         // The filter's hit rate is what 0005 asks to track; nothing of the
         // message is kept for it.
         stats.count(passed: check.ok);

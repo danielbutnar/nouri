@@ -7,8 +7,11 @@
 import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
+// The reply is its own facts here, so these lists test the phrase families
+// alone; output_filter_facts_test.dart checks the same kind of replies
+// against real facts.
 FilterResult _check(String reply, String lang, {List<EngineNumber> allowed = const []}) =>
-    filterReply(reply, allowed: allowed, hideNumbers: false, lang: lang);
+    filterReply(reply, allowed: allowed, hideNumbers: false, facts: reply, lang: lang);
 
 Set<FilterCheck> _kinds(FilterResult r) => {for (final f in r.failures) f.check};
 
