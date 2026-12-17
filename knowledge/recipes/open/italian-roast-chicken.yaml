@@ -13,6 +13,7 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "One chicken leg per person (the source allows one or two), written for 4 servings; a whole leg counted as 250 g."
     - "\"Or until done\" written as cooked right through, with no pink juices (safety rule 0003)."
+    - "Bone counted out of the nutrients: the legs are weighed as bought, with bone, and 73 % of that weight is edible (USDA SR28 05075, refuse 27 %), so energy and protein are summed over the edible part (2026-12-17)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 4
 minutes: 50
@@ -22,7 +23,7 @@ fast: none
 pregnancy_safe: true
 equipment: [oven, baking-dish]
 ingredients:
-  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1000, measure: {value: 4, unit: piece}, name: {ro: "pulpe întregi de pui", en: "whole chicken legs"}, optional: false}
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1000, measure: {value: 4, unit: piece}, name: {ro: "pulpe întregi de pui", en: "whole chicken legs"}, optional: false, edible: 0.73}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 8, measure: {value: 8, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2, measure: {value: 2, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 18.4, measure: {value: 20, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}

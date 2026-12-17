@@ -64,7 +64,7 @@ Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable
   }
   for (final (i, ing) in recipe.ingredients.indexed) {
     if (ing.optional && !withOptional) continue;
-    final values = table.nutrientsFor(ing.food, ing.grams / recipe.servings);
+    final values = table.nutrientsFor(ing.food, ing.edibleGrams / recipe.servings);
     // A stand-in without the real food's salt: its value is summed, and the
     // line counts as missing for salt and sodium, so the sum is a floor.
     if (ing.saltFloor) {

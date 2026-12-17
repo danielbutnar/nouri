@@ -35,6 +35,11 @@
 /// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
 ///    eater's main-meal energy within every daily upper limit (main meal
 ///    only; other meals keep the standard portion where the limits allow).
+///    Then the 0003 daily floor ([EaterRules.dailyEnergyFloor]), only when
+///    the plan holds the whole day ([PlannerInput.wholeDay]) and every meal
+///    of a day is planned: portions are raised one quarter at a time (first
+///    slot first) within every daily upper limit; a day still under the
+///    floor, or with unknown energy, is marked `belowDailyFloor`.
 /// 8. **Re-validate** every hard rule on the final plan; a slot that fails is
 ///    emptied (`failedRecheck`): a bug, never a refused dish.
 /// 9. **Reason codes** per slot.
@@ -223,6 +228,7 @@ class _Planner {
       range(e.minQuarters, 3, 6, 'minQuarters');
       range(e.maxQuarters, e.minQuarters, 6, 'maxQuarters');
       range(e.mainMealEnergy ?? 0, 0, v, 'mainMealEnergy');
+      range(e.dailyEnergyFloor ?? 0, 0, v, 'dailyEnergyFloor');
       for (final m in e.dailyMax.values) {
         range(m, 0, v, 'dailyMax');
       }
@@ -690,6 +696,66 @@ class _Planner {
       }
     }
 
+    // Stage 7b: the 0003 daily floor, when the plan holds the whole day.
+    // The food of day d: its cook slots and the leftovers eaten on it.
+    List<int> eatenOn(int d) => [
+      for (final i in slotsOfDay[d])
+        if (values[i] >= 0) i,
+      for (final MapEntry(key: t, value: i) in leftoverOf.entries)
+        if (slots[t].day == d) i,
+    ];
+    bool fullyPlanned(int d) => eatenOn(d).length == input.meals.length;
+    int? dayEnergy(EaterRules e, int d) {
+      var sum = 0;
+      for (final i in eatenOn(d)) {
+        final energy = recipes[values[i]].nutrients[tuning.energyNutrient];
+        if (energy == null) return null;
+        sum = _check(sum + energy * (portions[i][e.id] ?? e.minQuarters));
+      }
+      return sum;
+    }
+
+    if (input.wholeDay) {
+      for (final e in eaters) {
+        final floor = e.dailyEnergyFloor;
+        if (floor == null) continue;
+        for (var d = 0; d < input.days; d++) {
+          if (!fullyPlanned(d)) continue;
+          while ((dayEnergy(e, d) ?? floor * 4) < floor * 4) {
+            // Raise the first portion that can grow within every daily
+            // upper limit on each day it is eaten (a leftover shares its
+            // session's portion); stop when none can.
+            int? raise;
+            for (final i in eatenOn(d)) {
+              final q = portions[i][e.id] ?? e.minQuarters;
+              if (q >= e.maxQuarters) continue;
+              final days = {
+                cookSlots[i].day,
+                for (final MapEntry(key: t, value: j) in leftoverOf.entries)
+                  if (j == i) slots[t].day,
+              };
+              var fits = true;
+              for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
+                for (final day in days) {
+                  var load = 0;
+                  for (final j in eatenOn(day)) {
+                    load = _check(load + recipes[values[j]].nutrients[id]! * (portions[j][e.id] ?? e.minQuarters));
+                  }
+                  if (_check(load + recipes[values[i]].nutrients[id]!) > max * 4) fits = false;
+                }
+              }
+              if (fits) {
+                raise = i;
+                break;
+              }
+            }
+            if (raise == null) break;
+            portions[raise][e.id] = (portions[raise][e.id] ?? e.minQuarters) + 1;
+          }
+        }
+      }
+    }
+
     // Stage 8: re-validate every hard rule on the final plan.
     final failed = <int>{};
     for (final (i, s) in cookSlots.indexed) {
@@ -725,6 +791,21 @@ class _Planner {
       }
     }
 
+    // The 0003 daily floor on the final portions: a fully planned day of a
+    // whole-day plan under an eater's floor, or with unknown energy.
+    final belowFloor = <int>{};
+    if (input.wholeDay) {
+      for (var d = 0; d < input.days; d++) {
+        if (!fullyPlanned(d)) continue;
+        for (final e in eaters) {
+          final floor = e.dailyEnergyFloor;
+          if (floor == null) continue;
+          final energy = dayEnergy(e, d);
+          if (energy == null || energy < floor * 4) belowFloor.add(d);
+        }
+      }
+    }
+
     // Stage 9: reason codes.
     final runSlots = <int>{}, repeatSlots = <int>{};
     _caps(values, runSlots, repeatSlots);
@@ -752,7 +833,7 @@ class _Planner {
             kind: SlotKind.leftover,
             recipeId: recipes[values[twin]].id,
             portions: Map.unmodifiable(portions[twin]),
-            reasons: const [PlanReason.leftover],
+            reasons: [PlanReason.leftover, if (belowFloor.contains(s.day)) PlanReason.belowDailyFloor],
             leftoverFromDay: cookSlots[twin].day,
           ),
         );
@@ -785,6 +866,7 @@ class _Planner {
               if (r.preference > 0) PlanReason.liked,
               if (runSlots.contains(i)) PlanReason.relaxedVarietyRun,
               if (repeatSlots.contains(i)) PlanReason.relaxedRepeatNextDay,
+              if (belowFloor.contains(s.day)) PlanReason.belowDailyFloor,
             ]),
           ),
         );

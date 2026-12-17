@@ -28,7 +28,7 @@ dart pub get
 dart run tool/prices/collect.dart --uat "CLUJ-NAPOCA"
 ```
 
-- **`--uat`** is required. Use the town's name as the monitor writes it. If the name matches more than one place, or none, the run stops and lists what the monitor offered. Run it again with the exact name.
+- **`--uat`** is required. Use the town's name as the monitor writes it. The live monitor writes an area as "place, county" (for example `Municipiul Bucureşti, Bucuresti`, seen 2026-12-17); the place alone (`--uat "Municipiul Bucureşti"`) is enough when only one county has it, and diacritics in either spelling fold alike. If the name matches more than one place, or none, the run stops and lists what the monitor offered. Run it again with the exact name.
 - **Output.** The file goes to `~/.nouri/private/prices/YYYY-MM-DD.json`. The collector refuses any path inside this repository or inside any git working tree (`--out` cannot change that).
 - **Missing intermediate certificate.** The monitor's server leaves out its intermediate certificate, and some clients then fail with "unable to get local issuer certificate". If that happens:
   1. Find the issuer's address: `openssl s_client -connect monitorulpreturilor.info:443 </dev/null 2>/dev/null | openssl x509 -noout -text | grep "CA Issuers"`.
@@ -50,6 +50,7 @@ dart run tool/prices/collect.dart --uat "CLUJ-NAPOCA"
   | 6 | Technical block or network error (403, 429, 5xx, redirect, TLS) |
   | 7 | Output path refused |
   | 8 | Daily cap reached |
+  | 9 | No monitor product matched any class: no pack written, so the week's run is not taken |
 
 ### Schedule
 
@@ -199,13 +200,12 @@ The engine reads it with `PricePack.fromJson` (`lib/src/prices/price_pack.dart`)
 
 ## Blind spots
 
-- **The live API was never reached from the development environment.** monitorulpreturilor.info fails TLS there (the intermediate certificate is missing). Everything was tested only against hand-written fixtures in the shape the gov2-ro README and parsers document. The first live run on Daniel's machine is the real test. Check its `skipped` block and the price count. The following are inferred, not seen:
-  - the real robots.txt;
-  - the exact XML element names;
-  - the `csvprodids` / `csvnetworkids` syntax;
-  - the promo flag's values;
-  - the network names.
-- **Category paths** in `classes.yaml` come from a copy of the monitor's category list in the gov2-ro repository, not from the monitor. A renamed category shows up under "unresolved categories" in the pack.
+- **First live run, 2026-12-17, from the development environment** (area Municipiul Bucureşti, chosen only as a test area). TLS: the server still leaves out its intermediate; the missing certificate (Sectigo Public Server Authentication CA DV R36, SHA-256 8C:54:C3:34:…:EF:22:E0) was taken from a public copy and checked with `openssl verify` against the system root (Sectigo Public Server Authentication Root R46) and against the server's leaf before it was passed with `--ca-file`; verification stayed on. The collector now also honours the machine's `HTTPS_PROXY`. What came back:
+  - **robots.txt: HTTP 404** (no file), which RFC 9309 reads as "allow all"; recorded in the pack as `robots: {status: 404, group: none}`.
+  - Chains, the category tree and the product lists answered 200 in the documented element names. **All category paths of the 114 classes resolved** (no "unresolved categories").
+  - **Two shapes differed from the fixtures**, both fixed with tests (`test/price_collector_test.dart` group "the live shape", `test/price_uat_test.dart`): (1) every product's `Prodcateg/Id` was **empty**, so no product was attributed to a class and the run wrote a pack with **0 prices**; a product without a category now counts as in the categories it was asked for (its name must still match the class), and a run that matches no product stops without writing a pack (exit 9). (2) The area's `Name` is "place, county", so `--uat BUCURESTI` matched nothing; the place alone now matches when unique.
+  - **Not seen yet:** a price answer (`GetStoresForProductsByUat`), the `csvprodids` / `csvnetworkids` syntax there, the promo flag's values and the network names in a price answer, and whether the 114 classes' name rules pick the right products from real names. The 0-price pack of that run is in `~/.nouri/private/prices/2026-12-17.json` (private), so the weekly guard on that machine allows the next run from 2026-12-23. Requests that day: 33 by the collector (three runs: two stopped at the area name, one wrote the empty pack) and 2 by hand to read one area answer and one product answer for the diagnosis, all at least 5 s apart and under the daily cap of 60.
+- **Category paths** in `classes.yaml` come from a copy of the monitor's category list in the gov2-ro repository; on 2026-12-17 every one of them resolved against the live tree. A renamed category shows up under "unresolved categories" in the pack, and a class whose name rules match no product under "classes with no monitor product".
 - **The mapping patterns and the size parser** were checked on names we wrote, not on real monitor names. No shop-checked pack table exists yet (Q10's fallback is the typical sizes, which were not read at a shop).
 - **Carrefour, Mega Image and Profi.** Prices for these chains come from the Council's monitor, never from their sites. Whether their terms reach monitor data was not assessed beyond 0006.
 - ~~**Not yet used by any screen.**~~ Superseded: the shop screen uses `shoppingLinesFor` and the loaded pack (App on real data, done criterion 6), checked in the browser walk with a made-up pack. Still unchecked: a real collected pack on the iPhone (Safari's file chooser, Files and iCloud Drive).

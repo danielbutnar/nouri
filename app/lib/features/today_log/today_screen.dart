@@ -269,6 +269,7 @@ class _Breakfast extends ConsumerWidget {
         onMoreThanPlanned: () => showNouriSheet(context, const LapseSheet()),
         child: RangeDetails(
           ranges: sourcedRangesForPortion(dish, breakfast.portion),
+          example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
           note: 'Ranges from your meal card. Bowls vary, so Nouri never pretends to be exact.',
         ),
@@ -307,6 +308,7 @@ class _Lunch extends ConsumerWidget {
         onMoreThanPlanned: () => showNouriSheet(context, const LapseSheet()),
         child: RangeDetails(
           ranges: sourcedRangesForPortion(dish, lunch.portion),
+          example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
           note: 'From the ciorbă card, scaled to your bowl.',
         ),
@@ -335,6 +337,7 @@ class _Dinner extends ConsumerWidget {
         onMoreThanPlanned: () => showNouriSheet(context, const LapseSheet()),
         child: RangeDetails(
           ranges: sourcedRangesForPortion(dish, dinner.portion),
+          example: dish.isExample,
           numbersShown: ref.watch(numbersShownProvider),
           note: cooksForOthers(ref.watch(householdProvider))
               ? 'Your usual share of the pot. Bowls vary, so Nouri never pretends to be exact.'

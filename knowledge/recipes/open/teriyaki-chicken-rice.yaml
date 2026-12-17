@@ -13,9 +13,10 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "Chinese cooking wine left out: it is not sold in ordinary Romanian shops, and leaving it out keeps the dish free of alcohol."
     - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
-    - "The source's 500 g of legs (about 3) counted as 375 g of boned meat; cooked rice given as 350 g (300-400 g); oil as 20 ml (15-25 ml)."
+    - "The source's 500 g of legs (about 3) kept as bought (see below); cooked rice given as 350 g (300-400 g); oil as 20 ml (15-25 ml)."
     - "The batch (for 1-2 people) written as 2 servings."
     - "Soy sauce lowered from 42 ml to 28 ml; salt (2.5 g) left out: the other ingredients bring enough, so a serving has about 2.6 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+    - "The legs are now weighed as bought (500 g, what the shopping list buys) with an edible fraction of 0.73 (USDA SR28 05075, refuse 27 %), in place of the earlier hand conversion to 375 g of boned meat (2026-12-17)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 40
@@ -25,7 +26,7 @@ fast: none
 pregnancy_safe: true
 equipment: [pot, pan]
 ingredients:
-  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 375, measure: {value: 375, unit: g}, name: {ro: "pulpe de pui dezosate (din circa 500 g de pulpe)", en: "boned chicken legs (from about 500 g of legs)"}, optional: false}
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 500, measure: {value: 500, unit: g}, name: {ro: "pulpe de pui, dezosate acasă", en: "chicken legs, boned at home"}, optional: false, edible: 0.73}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 30.8, measure: {value: 28, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:31008, taxon: honey, shop: honey, g: 21.3, measure: {value: 15, unit: ml}, name: {ro: "miere", en: "honey"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 10, measure: {value: 10, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}

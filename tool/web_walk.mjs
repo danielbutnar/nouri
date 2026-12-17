@@ -42,6 +42,9 @@
 //
 // Usage (from the repo root, after a web build in app/):
 //   node tool/web_walk.mjs [--out-dir DIR] [--prefix walk-] [--dir app/build/web]
+// Screenshots go to the git-ignored build/web-walk/ by default, so a check run
+// never touches the committed screens. To record a phase's screens on purpose,
+// pass --out-dir docs/design/build-screens/<phase> (a folder of its own).
 //                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
@@ -60,7 +63,7 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : fallback;
 };
-const outDir = path.resolve(root, arg('--out-dir', 'docs/design/build-screens'));
+const outDir = path.resolve(root, arg('--out-dir', 'build/web-walk'));
 const prefix = arg('--prefix', '');
 const buildDir = path.resolve(root, arg('--dir', webRoot));
 const base = arg('--base', '/');

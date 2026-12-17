@@ -82,6 +82,10 @@ abstract final class CollectExit {
   static const blocked = 6;
   static const outputRefused = 7;
   static const dailyCap = 8;
+
+  /// No monitor product matched any shopping class: no pack is written, so
+  /// an empty pack never takes the week's run.
+  static const noProducts = 9;
 }
 
 /// Why a run ended early.
@@ -103,13 +107,36 @@ abstract interface class MonitorTransport {
   Future<void> close();
 }
 
+/// Whether the monitor's area [name] is the folded name [wanted]: the whole
+/// name, or its place before the county ("Municipiul Bucureşti, Bucuresti"
+/// is how the live monitor writes an area, seen on 2026-12-17).
+bool uatMatches(String name, String wanted) {
+  final folded = foldName(name);
+  return folded == wanted || foldName(folded.split(',').first) == wanted;
+}
+
+/// The one area [uats] names as [asked], or null when none or several do.
+/// The whole name wins over the place before the county.
+MonitorUat? pickUat(List<MonitorUat> uats, String asked) {
+  final wanted = foldName(asked);
+  final whole = uats.where((u) => foldName(u.name) == wanted).toList();
+  if (whole.length == 1) return whole.single;
+  if (whole.length > 1) return null;
+  final place = uats.where((u) => uatMatches(u.name, wanted)).toList();
+  return place.length == 1 ? place.single : null;
+}
+
 /// The real network: dart:io with certificate verification always on.
 /// [caFile] adds a PEM file of trusted certificates (for example the
 /// intermediate the monitor's server leaves out of its chain); it never
-/// turns verification off.
+/// turns verification off. The machine's own proxy settings
+/// (`HTTPS_PROXY`, `NO_PROXY`) are honoured, as for any other tool; TLS still
+/// runs end to end with the monitor through the proxy's tunnel.
 class HttpTransport implements MonitorTransport {
   HttpTransport({String? caFile}) : _client = HttpClient(context: _context(caFile)) {
-    _client.connectionTimeout = const Duration(seconds: 30);
+    _client
+      ..connectionTimeout = const Duration(seconds: 30)
+      ..findProxy = HttpClient.findProxyFromEnvironment;
   }
 
   static SecurityContext _context(String? caFile) {
@@ -269,18 +296,24 @@ Store? storeForNetwork(String? id, String? name) {
 
 /// Which classes a product belongs to: those whose categories hold
 /// [categoryId] and whose patterns match the folded [name].
+///
+/// The live monitor leaves a product's category empty (first live run,
+/// 2026-12-17), so a product without one counts as in any of [requested],
+/// the categories of the request that returned it; its name must still
+/// match the class.
 List<ShopClass> classesForProduct(
   String name,
   int? categoryId,
   ShopCatalog catalog,
-  Map<String, Set<int>> classCategories,
-) {
+  Map<String, Set<int>> classCategories, {
+  Set<int> requested = const {},
+}) {
   final folded = foldName(name);
+  final categories = categoryId != null ? {categoryId} : requested;
   return [
     for (final c in catalog.classes)
       if (c.monitor != null &&
-          categoryId != null &&
-          (classCategories[c.id]?.contains(categoryId) ?? false) &&
+          (classCategories[c.id]?.any(categories.contains) ?? false) &&
           c.monitor!.matchesName(folded))
         c,
   ];
@@ -460,17 +493,38 @@ class Collector {
     }
     final categoryIds = {for (final s in classCategories.values) ...s}.toList()..sort();
     final products = <int, MonitorProduct>{};
+    final requestedFor = <int, Set<int>>{};
+    var withoutCategory = 0;
     for (var i = 0; i < categoryIds.length; i += _categoryBatch) {
       final batch = categoryIds.skip(i).take(_categoryBatch).toSet();
       final answer = await _api('GetCatalogProductsByNameNetwork', {'CSVcategids': batch.join(',')});
       for (final p in parseProducts(answer.body)) {
-        if (batch.contains(p.categoryId)) products[p.id] = p;
+        if (p.name.trim().isEmpty) continue;
+        if (p.categoryId == null) {
+          withoutCategory++;
+          products[p.id] = p;
+          (requestedFor[p.id] ??= {}).addAll(batch);
+        } else if (batch.contains(p.categoryId)) {
+          products[p.id] = p;
+        }
       }
+    }
+    if (withoutCategory > 0) {
+      notes.add(
+        '$withoutCategory products came without a category; each counts as in the categories it was asked '
+        'for, and its name must match the class.',
+      );
     }
     final byClass = <String, List<MonitorProduct>>{};
     final ambiguous = <String>[];
     for (final p in products.values) {
-      final classes = classesForProduct(p.name, p.categoryId, catalog, classCategories);
+      final classes = classesForProduct(
+        p.name,
+        p.categoryId,
+        catalog,
+        classCategories,
+        requested: requestedFor[p.id] ?? const {},
+      );
       if (classes.length == 1) {
         (byClass[classes.single.id] ??= []).add(p);
       } else if (classes.length > 1) {
@@ -489,18 +543,30 @@ class Collector {
       }
     }
 
-    // 7. The area.
-    final uats = parseUats((await _api('GetUATByName', {'uatname': options.uat ?? ''})).body);
-    final wanted = foldName(options.uat ?? '');
-    final exact = uats.where((u) => foldName(u.name) == wanted).toList();
-    if (exact.length != 1) {
+    if (chosen.isEmpty) {
       throw CollectStop(
-        CollectExit.usage,
-        'The area "${options.uat}" matched ${exact.length} places: '
-        '${uats.take(12).map((u) => u.name).join(', ')}. Name it exactly with --uat.',
+        CollectExit.noProducts,
+        'No monitor product matched any shopping class (${products.length} products read from '
+        '${categoryIds.length} categories). Nothing written; the mapping or the answer\'s shape needs a look.',
       );
     }
-    final uat = exact.single;
+    final unmatched = [
+      for (final c in catalog.classes)
+        if (c.monitor != null && !byClass.containsKey(c.id)) c.id,
+    ];
+
+    // 7. The area.
+    final uats = parseUats((await _api('GetUATByName', {'uatname': options.uat ?? ''})).body);
+    final uat = pickUat(uats, options.uat ?? '');
+    if (uat == null) {
+      final wanted = foldName(options.uat ?? '');
+      final count = uats.where((u) => uatMatches(u.name, wanted)).length;
+      throw CollectStop(
+        CollectExit.usage,
+        'The area "${options.uat}" matched $count places: '
+        '${uats.take(12).map((u) => '"${u.name}"').join('; ')}. Name it exactly with --uat.',
+      );
+    }
 
     // 8. Prices for the chosen products in that area.
     final productIds = chosen.keys.toList()..sort();
@@ -607,6 +673,7 @@ class Collector {
         for (final k in skipped.keys.toList()..sort()) k: skipped[k],
         if (unresolved.isNotEmpty) 'unresolved categories': (unresolved.toList()..sort()),
         if (ambiguous.isNotEmpty) 'products matching two classes': (ambiguous..sort()),
+        if (unmatched.isNotEmpty) 'classes with no monitor product': unmatched,
       },
     };
     // The engine must accept what we write.

@@ -12,6 +12,7 @@ source:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "Salt and pepper given as amounts (the source says \"to taste\")."
+    - "Bone counted out of the nutrients: the thighs are weighed as bought, with bone, and 73 % of that weight is edible (USDA SR28 05075, refuse 27 %), so energy and protein are summed over the edible part (2026-12-17)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-06-18. No ratings."}
 servings: 8
 minutes: 95
@@ -21,7 +22,7 @@ fast: none
 pregnancy_safe: true
 equipment: [pan]
 ingredients:
-  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu os și piele", en: "bone-in, skin-on chicken thighs"}, optional: false}
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu os și piele", en: "bone-in, skin-on chicken thighs"}, optional: false, edible: 0.73}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
   - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 28, measure: {value: 2, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}

@@ -11,7 +11,7 @@ library;
 
 import 'dart:io';
 
-import 'package:engine/engine.dart' show foldForSearch;
+import 'package:engine/engine.dart' show bonelessIngredient, foldForSearch, minEdibleFraction;
 import 'package:yaml/yaml.dart';
 
 /// Thrown when the map or an input breaks a rule.
@@ -120,6 +120,7 @@ class MapEntry {
     required this.expands,
     this.standInSearched = const [],
     this.saltFloor = false,
+    this.edible,
   });
 
   final String id;
@@ -159,6 +160,11 @@ class MapEntry {
   /// The stand-in leaves out salt the real food has: recipe lines get
   /// `salt_floor: true`, so salt per serving is shown as a floor.
   final bool saltFloor;
+
+  /// Edible fraction of the weight as bought, for a food sold with bone;
+  /// null when it is all edible. Recipe lines get `edible:` unless the
+  /// source line says the bone is gone ([bonelessIngredient]).
+  final double? edible;
 
   bool get isStandIn => standInSearched.isNotEmpty;
 
@@ -227,7 +233,11 @@ class IngredientMap {
         expands: [for (final x in (m['expands'] as YamlList?) ?? YamlList()) x as String],
         standInSearched: [for (final x in (m['stand_in'] as YamlList?) ?? YamlList()) x as String],
         saltFloor: m['salt_floor'] == true,
+        edible: (m['edible'] as num?)?.toDouble(),
       );
+      if (entry.edible case final e? when e < minEdibleFraction || e >= 1) {
+        throw ImportError('ingredient map: $id has edible $e, not a fraction from $minEdibleFraction to below 1');
+      }
       if (entry.saltFloor && !entry.isStandIn) throw ImportError('ingredient map: $id has salt_floor but no stand_in');
       if (entry.ciqual == null && entry.expands.isEmpty) throw ImportError('ingredient map: $id has no ciqual code');
       for (final k in per.keys) {
@@ -508,6 +518,19 @@ class MappedLine {
   bool get toTaste => parsed.quantity == null;
 }
 
+/// The edible fraction a draft line gets: the map entry's, unless the
+/// source line says the bone is gone ("boneless chicken thighs").
+double? lineEdible(MappedLine line) {
+  final e = line.entry?.edible;
+  if (e == null || bonelessIngredient.hasMatch(line.parsed.raw)) return null;
+  return e;
+}
+
+String edibleText(MappedLine line) => switch (lineEdible(line)) {
+  final f? => ', edible: $f',
+  null => '',
+};
+
 /// Schema measure units for the unit words of the map.
 const _schemaUnit = {
   'g': 'g',
@@ -753,7 +776,8 @@ String candidateYaml(Candidate c, {List<String> problems = const []}) {
       '  - {food: ${e.ciqual == null ? 'TODO' : 'ciqual:${e.ciqual}'}, taxon: ${e.taxon ?? 'null'}, '
       'shop: ${e.shop ?? 'null'}, g: ${l.grams == null ? 'TODO' : _n(l.grams!)}, '
       'measure: {value: ${l.measureValue == null ? 'TODO' : _n(l.measureValue!)}, unit: ${l.measureUnit ?? 'TODO'}}, '
-      'name: {ro: ${_q(e.ro)}, en: ${_q(e.en)}}, optional: ${l.parsed.optional}${e.saltFloor ? ', salt_floor: true' : ''}}'
+      'name: {ro: ${_q(e.ro)}, en: ${_q(e.en)}}, optional: ${l.parsed.optional}${e.saltFloor ? ', salt_floor: true' : ''}'
+      '${edibleText(l)}}'
       '  # ${l.parsed.raw}',
     );
   }

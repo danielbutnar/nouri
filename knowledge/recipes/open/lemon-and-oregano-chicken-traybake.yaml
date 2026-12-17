@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "The oregano sprigs given as dried oregano (2 teaspoons); salt and pepper given as amounts."
     - "Marked not for pregnancy because of the wine (Nouri's conservative reading of 0003)."
+    - "The source's skin-on thighs read as bone-in, as skin-on thighs are sold. Bone counted out of the nutrients: the thighs (130 g each, a bone-in weight) are weighed as bought, with bone, and 73 % of that weight is edible (USDA SR28 05075, refuse 27 %), so energy and protein are summed over the edible part (2026-12-17)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-23. No ratings."}
 servings: 4
 minutes: 90
@@ -22,7 +23,7 @@ fast: none
 pregnancy_safe: false
 equipment: [oven, baking-dish]
 ingredients:
-  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu piele", en: "skin-on chicken thighs"}, optional: false}
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 1040, measure: {value: 8, unit: piece}, name: {ro: "pulpe superioare de pui, cu os și piele", en: "bone-in, skin-on chicken thighs"}, optional: false, edible: 0.73}
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 500, measure: {value: 500, unit: g}, name: {ro: "cartofi noi", en: "new potatoes"}, optional: false}
   - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 100, measure: {value: 100, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
   - {food: ciqual:20097, taxon: shallot, shop: shallot, g: 240, measure: {value: 8, unit: piece}, name: {ro: "eșalotă", en: "shallot"}, optional: false}

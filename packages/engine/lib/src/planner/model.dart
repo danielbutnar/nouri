@@ -117,6 +117,7 @@ class EaterRules {
     this.minQuarters = 3,
     this.maxQuarters = 6,
     this.mainMealEnergy,
+    this.dailyEnergyFloor,
     this.extra,
   });
 
@@ -149,6 +150,17 @@ class EaterRules {
   /// Target energy of the main meal for portion steps, in the unit of the
   /// tuning's energy nutrient; null keeps the standard portion.
   final int? mainMealEnergy;
+
+  /// The 0003 daily calorie floor (part 4.2: about 1,200 kcal a day for
+  /// women, 1,500 for men, unless a clinician set another value), in the
+  /// unit of the tuning's energy nutrient; null when none applies. It acts
+  /// only when the plan holds the whole day ([PlannerInput.wholeDay]) and a
+  /// day has every meal planned: portions are raised (within [maxQuarters]
+  /// and every [dailyMax]) until the day reaches it, and a day that still
+  /// cannot, or whose energy is not known, carries
+  /// [PlanReason.belowDailyFloor] on each of its slots, so no screen shows
+  /// it as a complete day.
+  final int? dailyEnergyFloor;
 
   /// Further hard rules (medicine rules, equipment), true when allowed.
   final bool Function(PlannerRecipe recipe, int day, MealSlot meal)? extra;
@@ -355,6 +367,7 @@ class PlannerInput {
     this.meals = const [MealSlot.dinner],
     this.cookingSessionsPerWeek = 3,
     this.cookingDays,
+    this.wholeDay = false,
     this.leftovers = true,
     this.eaters = const [],
     this.goals = const [],
@@ -378,6 +391,13 @@ class PlannerInput {
 
   /// Day indices to cook on; null spreads the sessions evenly.
   final Set<int>? cookingDays;
+
+  /// True when [meals] are everything the eaters eat in a day, so a fully
+  /// planned day is a day's intake and the 0003 daily floor
+  /// ([EaterRules.dailyEnergyFloor]) applies to it. False (the default) when
+  /// the plan holds only some meals (the app plans dinner only): the day's
+  /// other food is the person's own, so no planned sum is a day's intake.
+  final bool wholeDay;
 
   /// The person's leftover switch; acts only when the tuning enables leftovers.
   final bool leftovers;
@@ -433,6 +453,11 @@ enum PlanReason {
   relaxedVarietyRun,
   relaxedRepeatNextDay,
   failedRecheck,
+
+  /// The plan holds the whole day, and this day stays under an eater's 0003
+  /// daily floor at the largest portions the limits allow (or its energy is
+  /// not known): it must not be shown as a complete day.
+  belowDailyFloor,
 }
 
 /// One planned slot of the result.

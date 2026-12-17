@@ -13,11 +13,12 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Boneless skinless chicken read as chicken breast; the 19 oz can of stewed tomatoes as 540 g of canned tomatoes."
     - "Low-fat yogurt replaced by ordinary plain yogurt, which is easier to find."
+    - "Servings set at 4 (the source says 8): 907 g of chicken breast is about 225 g a person as a main meal; at 8 servings the dish was under the 250 kcal main-meal floor and was only ever a side dish, which the plan never shows (2026-12-17)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-09-11. No ratings."}
-servings: 8
+servings: 4
 minutes: 35
 level: easy
-meals: [side]
+meals: [dinner, lunch]
 fast: none
 pregnancy_safe: true
 equipment: [pot]

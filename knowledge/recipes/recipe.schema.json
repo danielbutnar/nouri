@@ -91,7 +91,8 @@
           },
           "name": {"$ref": "#/$defs/bilingual"},
           "optional": {"type": "boolean"},
-          "salt_floor": {"const": true, "description": "The food is a stand-in that leaves out salt the real food has (a brine or a cure): salt and sodium per serving are a floor."}
+          "salt_floor": {"const": true, "description": "The food is a stand-in that leaves out salt the real food has (a brine or a cure): salt and sodium per serving are a floor."},
+          "edible": {"type": "number", "minimum": 0.4, "exclusiveMaximum": 1, "description": "Edible fraction of g for a food bought with bone (CIQUAL values are per 100 g edible part): nutrients are summed over g x edible, the shopping list buys g. Required when the name says the food is bought with bone."}
         }
       }
     },

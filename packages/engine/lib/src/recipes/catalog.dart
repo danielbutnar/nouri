@@ -83,6 +83,27 @@ const knownEquipment = {
 };
 
 /// Units a household measure may be given in.
+/// The smallest edible fraction an ingredient line may give (`edible`).
+/// Lower would be a whole fish or a carcass, which no recipe line uses yet.
+const minEdibleFraction = 0.4;
+
+/// Names (EN, RO, PL) of a food bought with bone: such a line needs an
+/// `edible` fraction, unless [bonelessIngredient] says the bone is gone.
+final boneInIngredient = RegExp(
+  r'\bbone-in\b|\bon the bone\b|\bwith bone\b|\bcu os\b|\bz kości\b|\bz koscia\b'
+  r'|\bchicken (legs?|thighs?|drumsticks?|wings?)\b|\bpulp(e|ă)\s.*\bpui\b|\baripioare\b|\budk[aio]\b',
+  caseSensitive: false,
+);
+
+/// Words that say the bone was taken out ("boned chicken leg meat").
+final bonelessIngredient = RegExp(
+  r'\bboned\b|\bboneless\b|\bdezosat|\bfără os\b|\bbez kości|\bfillets?\b|\bfileu\b',
+  caseSensitive: false,
+);
+
+/// True when the line [name] is a food bought with bone that is not boned.
+bool namesBoneIn(String name) => boneInIngredient.hasMatch(name) && !bonelessIngredient.hasMatch(name);
+
 const knownMeasureUnits = {
   'g',
   'kg',
@@ -203,6 +224,7 @@ class CatalogIngredient {
     required this.name,
     required this.optional,
     this.saltFloor = false,
+    this.edible,
   });
 
   /// CIQUAL code (the food id everywhere, `ciqual:<code>` in YAML).
@@ -214,7 +236,9 @@ class CatalogIngredient {
   /// Shopping class id, or null for water.
   final String? shop;
 
-  /// Grams (edible part as bought, raw unless the food says cooked).
+  /// Grams as bought (raw unless the food says cooked): what the shopping
+  /// list buys. For a food bought with bone, this includes the bone; see
+  /// [edible].
   final double grams;
   final Measure measure;
   final Bilingual name;
@@ -225,6 +249,14 @@ class CatalogIngredient {
   /// recipe's salt and sodium are then a floor, never an exact number.
   final bool saltFloor;
 
+  /// The edible fraction of [grams] (0 < edible < 1) for a food bought with
+  /// parts nobody eats (bone-in chicken legs), whose CIQUAL values are per
+  /// 100 g edible part (0006). Null when the grams are all edible.
+  final double? edible;
+
+  /// The grams the nutrients are summed over: the edible part of [grams].
+  double get edibleGrams => grams * (edible ?? 1);
+
   Map<String, Object?> toJson() => {
     'food': 'ciqual:$food',
     'taxon': taxon,
@@ -234,6 +266,7 @@ class CatalogIngredient {
     'name': name.toJson(),
     'optional': optional,
     if (saltFloor) 'salt_floor': true,
+    if (edible != null) 'edible': _num(edible!),
   };
 }
 
@@ -319,6 +352,7 @@ class CatalogRecipe {
             name: bi(raw['name']),
             optional: raw['optional'] as bool,
             saltFloor: raw['salt_floor'] as bool? ?? false,
+            edible: (raw['edible'] as num?)?.toDouble(),
           ),
       ],
       steps: [
@@ -544,7 +578,7 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
         errors.add('$where: must be a map');
         continue;
       }
-      keys(raw, where, {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'}, {'salt_floor'});
+      keys(raw, where, {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'}, {'salt_floor', 'edible'});
       if (_foodCode(raw['food']) == null) errors.add('$where.food: must be ciqual:<code>, got "${raw['food']}"');
       for (final k in ['taxon', 'shop']) {
         final v = raw[k];
@@ -567,6 +601,18 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
       if (raw['optional'] is! bool) errors.add('$where.optional: must be true or false');
       if (raw.containsKey('salt_floor') && raw['salt_floor'] != true) {
         errors.add('$where.salt_floor: must be true when present');
+      }
+      final names = raw['name'];
+      if (!raw.containsKey('edible') &&
+          names is Map &&
+          [names['en'], names['ro']].any((n) => n is String && namesBoneIn(n))) {
+        errors.add('$where: a food bought with bone needs its edible fraction (edible), or a boned name');
+      }
+      if (raw.containsKey('edible')) {
+        final e = raw['edible'];
+        if (e is! num || !e.isFinite || e < minEdibleFraction || e >= 1) {
+          errors.add('$where.edible: must be the edible fraction, $minEdibleFraction to below 1');
+        }
       }
     }
   }

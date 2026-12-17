@@ -398,6 +398,67 @@ Crawl-delay: 3
     expect(stop.message, contains('TESTOPOLIS NORD'));
   });
 
+  group('the live shape (first live run, 2026-12-17)', () {
+    // The live monitor left every product's category empty and wrote the
+    // area as "place, county"; the fixtures below are ours, edited into
+    // that shape (no collected data).
+    String products({bool emptyCategory = true}) {
+      final xml = File('$_fixtures/GetCatalogProductsByNameNetwork.xml').readAsStringSync();
+      return emptyCategory
+          ? xml.replaceAll(
+              RegExp(r'<Prodcateg><Id>\d+</Id></Prodcateg>'),
+              '<Prodcateg><Id></Id><Name></Name></Prodcateg>',
+            )
+          : xml;
+    }
+
+    const uats =
+        '<UATs xmlns="http://schemas.datacontract.org/2004/07/pmonsvc.Models.Protos"><Items>'
+        '<UAT><Bounds /><Id>999</Id><Name>TESTOPOLIS, Testjudet</Name><RouteId>1</RouteId><Wkt></Wkt></UAT>'
+        '</Items></UATs>';
+
+    test('products without a category count in the categories asked for: the same prices as with one', () async {
+      final transport = _Transport(
+        overrides: {
+          'GetCatalogProductsByNameNetwork': (status: 200, body: products()),
+          'GetUATByName': (status: 200, body: uats),
+        },
+      );
+      expect(products(), isNot(contains('<Prodcateg><Id>9')));
+      final (_, result) = await run(options(), transport: transport);
+      final json = jsonDecode(File(result.outPath).readAsStringSync()) as Map<String, dynamic>;
+      final pack = PricePack.fromJson(json);
+      expect(json['area'], 'TESTOPOLIS, Testjudet');
+      expect(pack.productsAt(Store.kaufland, 'potato').single.bani, 829);
+      expect(
+        pack.productsFor('milk').values.expand((l) => l).map((p) => p.product),
+        isNot(contains('Lapte praf 400g')),
+        reason: 'the class name rules still keep look-alikes out',
+      );
+      expect((json['skipped'] as Map)['classes with no monitor product'], isA<List>());
+    });
+
+    test('no product matched: the run stops, writes no pack and does not take the week', () async {
+      final transport = _Transport(
+        overrides: {
+          'GetCatalogProductsByNameNetwork': (
+            status: 200,
+            body:
+                '<CatalogProducts xmlns="http://schemas.datacontract.org/2004/07/pmonsvc.Models.Protos"><Items>'
+                '<CatalogProduct><Id>1</Id><Name></Name><Prodcateg><Id></Id></Prodcateg></CatalogProduct>'
+                '<CatalogProduct><Id>2</Id><Name>Bere blonda 0.5l</Name><Prodcateg><Id></Id></Prodcateg></CatalogProduct>'
+                '</Items></CatalogProducts>',
+          ),
+        },
+      );
+      final stop = await stopOf(options(), transport: transport);
+      expect(stop.exitCode, CollectExit.noProducts);
+      expect(Directory('${tmp.path}/prices').listSync().whereType<File>(), isEmpty);
+      expect(lastRunDate('${tmp.path}/prices', today: _today), isNull);
+      expect(transport.seen.map((u) => u.path), isNot(contains(endsWith('GetStoresForProductsByUat'))));
+    });
+  });
+
   group('XML readers', () {
     test('prices: lei to bani exactly, dates in three forms, zero and dateless prices skipped', () {
       expect(parseBani('12.49'), 1249);

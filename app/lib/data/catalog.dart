@@ -112,7 +112,9 @@ class CatalogRepository extends NouriRepository {
   Dish dish(String id) => _dishes[id] ?? demoDishes[id] ?? missingDish(id);
 }
 
-/// A dish that is no longer in Nouri: no picture, no numbers.
+/// A dish that is no longer in Nouri: no picture, no numbers. It came from
+/// the checked catalogue, so it is never labelled an example dish; its
+/// numbers are simply not known (no [Dish.nutrientSource]).
 Dish missingDish(String id) => Dish(
   id: id,
   name: 'A dish no longer in Nouri',
@@ -121,4 +123,5 @@ Dish missingDish(String id) => Dish(
   minutes: 0,
   level: Level.easy,
   perPortion: const NutrientRanges(kcal: NumberRange(0, 0), proteinGrams: NumberRange(0, 0)),
+  checked: true,
 );

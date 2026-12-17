@@ -302,9 +302,17 @@ class RecipeLibrary {
 
 /// A plan made by the planner from a [RecipeLibrary].
 class LibraryPlan {
-  const LibraryPlan({required this.days, required this.planned});
+  const LibraryPlan({required this.days, required this.planned, this.belowDailyFloor = const {}, this.result});
 
   final List<PlanDay> days;
+
+  /// Day indices of a whole-day plan that stay under the 0003 daily floor
+  /// (or whose energy is not known): never shown as a complete day. Always
+  /// empty for a plan of some meals only (the app plans dinner only).
+  final Set<int> belowDailyFloor;
+
+  /// The planner's own result (objective, iterations, whether it was exact).
+  final PlannerResult? result;
 
   /// What each slot holds, to keep the plan the same from one opening to
   /// the next: day → slot → recipe id, or '' for a free slot.
@@ -376,6 +384,8 @@ LibraryPlan planFromLibrary(
   int cookingSessionsPerWeek = defaultCookingSessions,
   Map<MealSlot, String> times = defaultMealTimes,
   List<NutrientGoal> goals = mainMealGoals,
+  int? dailyEnergyFloor,
+  PlannerTuning tuning = defaultPlannerTuning,
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
   bool fits(String id, MealSlot slot, int day) {
@@ -424,6 +434,9 @@ LibraryPlan planFromLibrary(
       meals: meals,
       cookingSessionsPerWeek: cookingSessionsPerWeek,
       cookingDays: cookingDays,
+      // A day's intake only when breakfast, lunch and dinner are all planned;
+      // the app plans dinner only, so the person's own meals fill the day.
+      wholeDay: meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner}),
       recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id)],
       eaters: [
         EaterRules(
@@ -432,12 +445,14 @@ LibraryPlan planFromLibrary(
           allergens: {for (final a in rules.allAllergens) a.name},
           fastDays: {for (var d = 0; d < length; d++) d: ?rules.fastFor(addDays(start, d))},
           minQuarters: 4,
+          dailyEnergyFloor: dailyEnergyFloor,
           extra: (r, day, slot) => fits(r.id, slot, day),
         ),
       ],
       goals: goals,
       locked: locked,
       seed: start.year * 10000 + start.month * 100 + start.day,
+      tuning: tuning,
     ),
   );
   final byDay = <int, List<PlannedSlot>>{};
@@ -445,6 +460,11 @@ LibraryPlan planFromLibrary(
     (byDay[s.day] ??= []).add(s);
   }
   return LibraryPlan(
+    result: result,
+    belowDailyFloor: {
+      for (final s in result.slots)
+        if (s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
+    },
     days: [
       for (var d = 0; d < length; d++)
         PlanDay(

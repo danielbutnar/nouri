@@ -20,6 +20,13 @@
 #                 loose foods this is the weight of a loosely filled cup / 240
 #   taste_g       grams per serving used when a source says "to taste" or gives no amount; only seasonings,
 #                 herbs, spices and water have one
+#   edible        edible fraction of the weight as bought, for a food sold with bone (CIQUAL values are per 100 g
+#                 edible part, 0006): recipe lines get `edible:`, so nutrients are summed over the edible grams while
+#                 the shopping list keeps the grams as bought. The importer leaves it out when the source line says the
+#                 bone is gone (boned, boneless, dezosat, fillet). Chicken legs and thighs bought whole: 0.73, from USDA
+#                 SR28 FOOD_DES 05075 "Chicken, broilers or fryers, leg, meat and skin, raw", refuse 27 % (bone); SR28 is
+#                 public domain, read from the GitHub mirror maxsu/USDA-SR28 on 2026-12-17 (USDA's own SR28 download
+#                 was not reached from here). A piece (`per`) of such a food is its weight as bought, bone included.
 #   (baking powder has the wheat-flour id on purpose: many contain wheat starch, so it is counted as gluten.)
 #   expands       a combined line ("salt and pepper") that stands for several entries
 # Stand-ins where CIQUAL has no such food (reviewed): parsley root -> parsnip; Swiss chard -> chard leaf and stalk,
@@ -187,7 +194,7 @@ foods:
   - {id: egg, names: [egg, eggs, free range eggs, ou, oua, jajko, jajka, jaja], ro: ouă, en: eggs, ciqual: 22000, taxon: chicken-egg, shop: chicken-egg, per: {piece: 50}}
   - {id: egg-yolk, names: [egg yolk, egg yolks, galbenus, galbenusuri, zoltko, zoltka, zoltka jaj, zoltko jaja], ro: gălbenuș, en: egg yolk, ciqual: 22002, taxon: chicken-egg, shop: chicken-egg, per: {piece: 18}}
   # --- meat and fish
-  - {id: chicken-thighs, names: [chicken thighs, chicken thighs skin on, bone in skin on chicken thighs, chicken legs, chicken drumsticks, pulpe de pui, pulpe superioare de pui, udka z kurczaka, udka kurczaka], ro: pulpe de pui, en: chicken thighs, ciqual: 36002, taxon: chicken-legs, shop: chicken-legs, per: {piece: 130}}
+  - {id: chicken-thighs, names: [chicken thighs, chicken thighs skin on, bone in skin on chicken thighs, chicken legs, chicken drumsticks, pulpe de pui, pulpe superioare de pui, udka z kurczaka, udka kurczaka], ro: pulpe de pui, en: chicken thighs, ciqual: 36002, taxon: chicken-legs, shop: chicken-legs, per: {piece: 130}, edible: 0.73}
   - {id: chicken-breast, names: [chicken breast, chicken breasts, chicken fillet, piept de pui, piersi de pui, piers z kurczaka, piersi z kurczaka, filet z kurczaka, filet z piersi kurczaka], ro: piept de pui, en: chicken breast, ciqual: 36017, taxon: chicken-breast, shop: chicken-breast, per: {piece: 200}}
   - {id: beef-stew, names: [wolowina, beef, stewing beef, beef chuck, chuck roast, beef stew meat, carne de vita, vita, wolowina, mieso wolowe, gulaszowe wolowe], ro: carne de vită pentru tocană, en: stewing beef, ciqual: 6231, taxon: beef-stew-meat, shop: beef-stew-meat}
   - {id: beef-mince, names: [ground beef, beef mince, minced beef, ground beef meat, carne tocata de vita, wolowina mielona], ro: carne tocată de vită, en: minced beef, ciqual: 6254, taxon: beef-mince, shop: beef-mince}
