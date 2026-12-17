@@ -16,10 +16,14 @@
 //   Nouri shows it at its time while the app is running (the same as the
 //   banner, but visible when the window is in the background).
 import 'dart:async';
+import 'dart:convert';
+import 'dart:isolate';
+import 'dart:ui' show DartPluginRegistrant, IsolateNameServer;
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/reminders/reminder_copy.dart';
@@ -56,9 +60,17 @@ abstract interface class ReminderNotifications {
   /// they arrive while the app is closed.
   bool get schedulesAhead;
 
-  /// Sets up the platform's notification service. [onTap] runs when the
-  /// person taps a notification (the app opens on Today).
-  Future<void> initialize({required VoidCallback onTap});
+  /// Sets up the platform's notification service. [onAnswer] runs when the
+  /// person taps a notification (the app opens on Today) or one of its
+  /// buttons while Nouri is running or is started by it. [onStoredAnswers]
+  /// runs when a button's answer was written down for
+  /// [takeBackgroundAnswers] while Nouri runs (Android).
+  Future<void> initialize({required void Function(NotificationAnswer answer) onAnswer, VoidCallback? onStoredAnswers});
+
+  /// Answers given with a notification's buttons in the background
+  /// (Android: always, also while Nouri runs), oldest first; each is
+  /// returned once.
+  Future<List<NotificationAnswer>> takeBackgroundAnswers();
 
   /// Asks the person for permission to show notifications where the
   /// platform needs it (Android 13+, macOS, iOS). True when allowed.
@@ -97,7 +109,13 @@ class InAppOnlyNotifications implements ReminderNotifications {
   bool get schedulesAhead => false;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {}
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {}
+
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() async => const [];
 
   @override
   Future<bool> requestPermission() async => false;
@@ -118,6 +136,154 @@ class InAppOnlyNotifications implements ReminderNotifications {
   Future<void> cancelAllExcept(Iterable<Reminder> keep) async {}
 }
 
+/// A check-in reminder's buttons (0012 section 5: "Actions work from the
+/// notification"). "Later" counts as an answer and nothing else; "Not
+/// today" makes the rest of the day quiet and records a rest day, as on the
+/// banner. "Photo" and "Same as usual" are still to come (audit BC-9).
+const notificationActionLater = 'later';
+const notificationActionNotToday = 'not_today';
+
+/// What the person did with a notification.
+@immutable
+class NotificationAnswer {
+  const NotificationAnswer({required this.at, this.action, this.reminder});
+
+  /// [notificationActionLater], [notificationActionNotToday], or null for a
+  /// tap on the notification itself.
+  final String? action;
+
+  /// The reminder it was, when the notification said so.
+  final Reminder? reminder;
+
+  /// When the person answered (local time).
+  final DateTime at;
+
+  /// The day a "Not today" quiets: the day of the check-in it was pressed
+  /// on (pressed after midnight on a late check-in, that evening's day, not
+  /// the new one the person has not seen a prompt for), or the day it was
+  /// pressed when the notification did not say.
+  DateTime get quietDay => reminder?.date ?? calendarDate(at);
+
+  Map<String, Object?> toJson() => {'action': action, 'reminder': reminder?.toJson(), 'at': at.toIso8601String()};
+
+  static NotificationAnswer? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final at = DateTime.tryParse('${json['at']}');
+    if (at == null) return null;
+    return NotificationAnswer(action: json['action'] as String?, reminder: _reminderFrom(json['reminder']), at: at);
+  }
+}
+
+Reminder? _reminderFrom(Object? json) {
+  try {
+    final value = json is String ? jsonDecode(json) : json;
+    return value is Map ? Reminder.fromJson(value.cast<String, Object?>()) : null;
+  } on Object {
+    return null;
+  }
+}
+
+/// The notification payload: the reminder, as JSON.
+String notificationPayload(Reminder reminder) => jsonEncode(reminder.toJson());
+
+/// Reads a platform's response. A Windows button carries `<action>:<payload>`
+/// in its launch arguments, which arrive as both actionId and payload; the
+/// other platforms send the action id and the payload separately. Anything
+/// else is a tap on the notification itself.
+NotificationAnswer notificationAnswerFrom({String? actionId, String? payload, required DateTime at}) {
+  for (final action in [notificationActionLater, notificationActionNotToday]) {
+    if (actionId == action) return NotificationAnswer(action: action, reminder: _reminderFrom(payload), at: at);
+    if (actionId != null && actionId.startsWith('$action:')) {
+      return NotificationAnswer(action: action, reminder: _reminderFrom(actionId.substring(action.length + 1)), at: at);
+    }
+  }
+  return NotificationAnswer(reminder: _reminderFrom(payload), at: at);
+}
+
+/// Where Android's background handler leaves answers for the app, one key
+/// per answer (read and removed by
+/// [ReminderNotifications.takeBackgroundAnswers]), so two presses in quick
+/// succession never overwrite each other. Outside Nouri's `nouri.` records:
+/// the record store keeps a cache that would not see a key written by
+/// another isolate. They live only until the next sync, and "Delete all my
+/// data" removes them too (chat_me/widgets/sheets.dart).
+const backgroundAnswerPrefix = 'nouriAnswer.';
+
+/// The port the running app listens on (Android): a button press is handled
+/// in a background isolate even while Nouri is open, and is passed on here
+/// so the open app updates at once.
+const backgroundAnswerPort = 'nouri.notificationAnswers';
+
+/// Android runs this in a background isolate when a button is pressed (the
+/// buttons do not open the app). For "Not today" it first withdraws the
+/// rest of that day's reminders, then writes the answer down for the app
+/// and tells the app if it is running.
+@pragma('vm:entry-point')
+Future<void> nouriNotificationBackgroundAnswer(NotificationResponse response) async {
+  final answer = notificationAnswerFrom(actionId: response.actionId, payload: response.payload, at: DateTime.now());
+  if (answer.action == null) return;
+  try {
+    // A background engine has no Dart plugin registrations of its own
+    // (shared_preferences needs them).
+    DartPluginRegistrant.ensureInitialized();
+    if (answer.action == notificationActionNotToday) {
+      final plugin = FlutterLocalNotificationsPlugin();
+      for (final id in notificationIdsOn(answer.quietDay)) {
+        await plugin.cancel(id: id);
+      }
+    }
+  } on Object catch (error) {
+    debugPrint("Nouri: could not withdraw the day's reminders ($error).");
+  }
+  final key = '$backgroundAnswerPrefix${answer.at.microsecondsSinceEpoch}.${answer.action}';
+  try {
+    await SharedPreferencesAsync().setString(key, jsonEncode(answer.toJson()));
+  } on Object catch (error) {
+    debugPrint('Nouri: could not keep a notification answer ($error).');
+  }
+  IsolateNameServer.lookupPortByName(backgroundAnswerPort)?.send(key);
+}
+
+/// Listens for the background handler's word that an answer was written
+/// down ([backgroundAnswerPort]); the port replaces any left by an earlier
+/// run of the app (a restart keeps the name server).
+ReceivePort listenForStoredAnswers(VoidCallback onStoredAnswers) {
+  final port = ReceivePort();
+  IsolateNameServer.removePortNameMapping(backgroundAnswerPort);
+  IsolateNameServer.registerPortWithName(port.sendPort, backgroundAnswerPort);
+  port.listen((_) => onStoredAnswers());
+  return port;
+}
+
+/// Every notification id a day can have (its capture slots and win-back
+/// steps), as [notificationId] makes them.
+List<int> notificationIdsOn(DateTime date) {
+  final day = (date.year * 100 + date.month) * 100 + date.day;
+  return [for (var slot = 1; slot <= 4 + WinBackStep.values.length - 1; slot++) day * 10 + slot];
+}
+
+/// The answers the background handler left, oldest first; each is removed
+/// once read (only the keys read, so one written meanwhile is kept).
+Future<List<NotificationAnswer>> takeStoredAnswers({SharedPreferencesAsync? store}) async {
+  final preferences = store ?? SharedPreferencesAsync();
+  final keys = {
+    for (final key in await preferences.getKeys())
+      if (key.startsWith(backgroundAnswerPrefix)) key,
+  };
+  final answers = <NotificationAnswer>[];
+  for (final key in keys) {
+    final stored = await preferences.getString(key);
+    await preferences.remove(key);
+    if (stored == null) continue;
+    try {
+      if (NotificationAnswer.fromJson(jsonDecode(stored)) case final answer?) answers.add(answer);
+    } on Object {
+      // A broken entry is dropped.
+    }
+  }
+  return answers..sort((a, b) => a.at.compareTo(b.at));
+}
+
 const _androidChannelId = 'reminders';
 const _androidChannelName = 'Reminders';
 const _androidChannelDescription = 'The check-ins you chose in Nouri. Change how many in Me › Reminders.';
@@ -128,21 +294,45 @@ const _androidChannelDescription = 'The check-ins you chose in Nouri. Change how
 /// white blob there.
 const _androidIcon = 'ic_stat_nouri';
 
+/// Apple: the buttons of a check-in, opening Nouri to apply them (no
+/// background handler on Apple platforms; the native iPhone app is not
+/// built yet).
+const _darwinCaptureCategory = 'capture';
+final _darwinCategories = [
+  DarwinNotificationCategory(
+    _darwinCaptureCategory,
+    actions: [
+      DarwinNotificationAction.plain(
+        notificationActionLater,
+        'Later',
+        options: {DarwinNotificationActionOption.foreground},
+      ),
+      DarwinNotificationAction.plain(
+        notificationActionNotToday,
+        'Not today',
+        options: {DarwinNotificationActionOption.foreground},
+      ),
+    ],
+  ),
+];
+
 /// The plugin's settings for every platform this app is built for.
-const _initializationSettings = InitializationSettings(
-  android: AndroidInitializationSettings(_androidIcon),
+final _initializationSettings = InitializationSettings(
+  android: const AndroidInitializationSettings(_androidIcon),
   iOS: DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
     requestSoundPermission: false,
+    notificationCategories: _darwinCategories,
   ),
   macOS: DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
     requestSoundPermission: false,
+    notificationCategories: _darwinCategories,
   ),
-  linux: LinuxInitializationSettings(defaultActionName: 'Open Nouri'),
-  windows: WindowsInitializationSettings(
+  linux: const LinuxInitializationSettings(defaultActionName: 'Open Nouri'),
+  windows: const WindowsInitializationSettings(
     appName: 'Nouri',
     appUserModelId: 'App.Nouri.Nouri',
     // A fixed GUID for Nouri's toast activator (any GUID works, it only has
@@ -155,25 +345,43 @@ const _initializationSettings = InitializationSettings(
   ),
 );
 
-NotificationDetails _details() => NotificationDetails(
-  android: AndroidNotificationDetails(
-    _androidChannelId,
-    _androidChannelName,
-    channelDescription: _androidChannelDescription,
-    icon: _androidIcon,
-    // Default importance: it makes a sound but never pops over what the
-    // person is doing (no false urgency, 0012 section 5).
-    importance: Importance.defaultImportance,
-    priority: Priority.defaultPriority,
-    category: AndroidNotificationCategory.reminder,
-    timeoutAfter: notificationTimeToLive.inMilliseconds,
-    visibility: NotificationVisibility.public,
-  ),
-  iOS: const DarwinNotificationDetails(),
-  macOS: const DarwinNotificationDetails(),
-  linux: const LinuxNotificationDetails(),
-  windows: const WindowsNotificationDetails(),
-);
+/// The buttons a notification for [reminder] has, as (action id, label).
+/// Only a check-in has them; a welcome-back message opens Nouri, where its
+/// own choices are (0012 section 3).
+List<(String, String)> notificationButtons(Reminder reminder) => reminder.winBack != null
+    ? const []
+    : const [(notificationActionLater, 'Later'), (notificationActionNotToday, 'Not today')];
+
+/// The notification's look and buttons, the same buttons on every platform.
+NotificationDetails _details(Reminder reminder) {
+  final buttons = notificationButtons(reminder);
+  final payload = notificationPayload(reminder);
+  return NotificationDetails(
+    android: AndroidNotificationDetails(
+      _androidChannelId,
+      _androidChannelName,
+      channelDescription: _androidChannelDescription,
+      icon: _androidIcon,
+      // Default importance: it makes a sound but never pops over what the
+      // person is doing (no false urgency, 0012 section 5).
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      category: AndroidNotificationCategory.reminder,
+      timeoutAfter: notificationTimeToLive.inMilliseconds,
+      visibility: NotificationVisibility.public,
+      // Pressing one runs it without opening Nouri (background handler).
+      actions: [for (final (id, label) in buttons) AndroidNotificationAction(id, label)],
+    ),
+    iOS: DarwinNotificationDetails(categoryIdentifier: buttons.isEmpty ? null : _darwinCaptureCategory),
+    macOS: DarwinNotificationDetails(categoryIdentifier: buttons.isEmpty ? null : _darwinCaptureCategory),
+    linux: LinuxNotificationDetails(
+      actions: [for (final (id, label) in buttons) LinuxNotificationAction(key: id, label: label)],
+    ),
+    windows: WindowsNotificationDetails(
+      actions: [for (final (id, label) in buttons) WindowsAction(content: label, arguments: '$id:$payload')],
+    ),
+  );
+}
 
 /// Android, iOS, macOS and Windows: notifications scheduled with the system.
 class ScheduledNotifications implements ReminderNotifications {
@@ -182,6 +390,7 @@ class ScheduledNotifications implements ReminderNotifications {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _launchReported = false;
+  ReceivePort? _port;
 
   @override
   bool get delivers => true;
@@ -190,14 +399,33 @@ class ScheduledNotifications implements ReminderNotifications {
   bool get schedulesAhead => true;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {
-    await _plugin.initialize(settings: _initializationSettings, onDidReceiveNotificationResponse: (_) => onTap());
-    // The launch tap is reported once, even if initialize runs again.
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {
+    NotificationAnswer read(NotificationResponse? response) =>
+        notificationAnswerFrom(actionId: response?.actionId, payload: response?.payload, at: DateTime.now());
+    await _plugin.initialize(
+      settings: _initializationSettings,
+      onDidReceiveNotificationResponse: (response) => onAnswer(read(response)),
+      // Android: a button pressed while Nouri is closed.
+      onDidReceiveBackgroundNotificationResponse: nouriNotificationBackgroundAnswer,
+    );
+    // Android: a button pressed while Nouri is open is still handled in the
+    // background isolate, which says so here; the sync then takes it from
+    // the store with its time (only syncs take answers, one at a time).
+    if (_port == null && defaultTargetPlatform == TargetPlatform.android && onStoredAnswers != null) {
+      _port = listenForStoredAnswers(onStoredAnswers);
+    }
+    // The launch tap (or button) is reported once, even if initialize runs again.
     if (_launchReported) return;
     _launchReported = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp ?? false) onTap();
+    if (launch?.didNotificationLaunchApp ?? false) onAnswer(read(launch!.notificationResponse));
   }
+
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() => takeStoredAnswers();
 
   @override
   Future<bool> requestPermission() async {
@@ -261,11 +489,11 @@ class ScheduledNotifications implements ReminderNotifications {
     // daylight-saving change after scheduling is caught by the next sync
     // (every app start and resume), not by the system.
     scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
-    notificationDetails: _details(),
+    notificationDetails: _details(reminder),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     title: notificationTitle,
     body: message,
-    payload: reminder.kind,
+    payload: notificationPayload(reminder),
   );
 
   @override
@@ -299,9 +527,20 @@ class TimedNotifications implements ReminderNotifications {
   bool get schedulesAhead => false;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {
-    await _plugin.initialize(settings: _initializationSettings, onDidReceiveNotificationResponse: (_) => onTap());
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {
+    await _plugin.initialize(
+      settings: _initializationSettings,
+      onDidReceiveNotificationResponse: (response) =>
+          onAnswer(notificationAnswerFrom(actionId: response.actionId, payload: response.payload, at: _clock())),
+    );
   }
+
+  /// Linux runs a button's handler in the running app; nothing waits.
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() async => const [];
 
   @override
   Future<bool> requestPermission() async => true;
@@ -327,7 +566,13 @@ class TimedNotifications implements ReminderNotifications {
       _shown.add(id);
       unawaited(
         _plugin
-            .show(id: id, title: notificationTitle, body: message, notificationDetails: _details())
+            .show(
+              id: id,
+              title: notificationTitle,
+              body: message,
+              notificationDetails: _details(reminder),
+              payload: notificationPayload(reminder),
+            )
             .catchError((Object error) => debugPrint('Nouri: could not show a notification ($error).')),
       );
     });

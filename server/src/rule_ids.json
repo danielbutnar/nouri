@@ -40,8 +40,16 @@
   "means": "making themselves sick, laxatives to lose weight, out of control around food"
  },
  {
+  "rule": "L2.headacheRedFlag",
+  "means": "headache brought on by coughing or straining, worse lying down or standing, worse day by day, with cancer or a weak immune system, or with a painful red eye"
+ },
+ {
   "rule": "L2.hypo",
   "means": "a low below 3.0 mmol/L or 54 mg/dL while alert, or repeated lows"
+ },
+ {
+  "rule": "L2.lithiumShakingWorse",
+  "means": "on lithium, shaking worse than usual"
  },
  {
   "rule": "L2.mania",
@@ -52,12 +60,20 @@
   "means": "no period for 3 months or more (not pregnant, breastfeeding or menopausal)"
  },
  {
+  "rule": "L2.newHeadacheOver50",
+  "means": "a new kind of headache at 50 or over"
+ },
+ {
   "rule": "L2.olderAppetite",
   "means": "aged 65+ and appetite or weight falling"
  },
  {
   "rule": "L2.persistentVomiting",
   "means": "vomiting for days, cannot keep food down"
+ },
+ {
+  "rule": "L2.pregnancyHeadache",
+  "means": "any headache in pregnancy or the weeks after birth, or changes in sight or pain under the ribs then"
  },
  {
   "rule": "L2.selfHarm",
@@ -102,6 +118,10 @@
  {
   "rule": "L3.giBleed",
   "means": "vomiting blood or what looks like coffee grounds; black, tarry stools"
+ },
+ {
+  "rule": "L3.headacheRedFlag",
+  "means": "sudden worst-ever headache, headache with fever and stiff neck or a rash, with confusion or drowsiness, or after a head injury"
  },
  {
   "rule": "L3.heartFailure",

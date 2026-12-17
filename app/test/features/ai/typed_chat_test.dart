@@ -2,6 +2,7 @@
 // AI helper only with consent (else the phone's reader), propose before
 // logging, and replies only from the engine's fixed sentences (round 3:
 // the helper never words a reply).
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -9,6 +10,7 @@ import 'package:nouri/features/ai/ai_client.dart';
 import 'package:nouri/features/ai/ai_settings.dart';
 import 'package:nouri/features/ai/typed_chat_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/cut_down/cut_down_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 
@@ -96,6 +98,45 @@ void main() {
       expect(turns.last.level, 2);
       expect(client.sent, isEmpty);
       expect(c.read(emergencyHoldProvider), isFalse);
+    });
+
+    // 0003 parts 2.1 and 2.4 (phase 8, 2026-12-17): context only ever adds.
+    test('a caffeine "yes" medicine answer gives typed words the lithium rules', () async {
+      final client = FakeAiClient();
+      final c = _container(client);
+      final profile = c.read(profileProvider);
+      c
+          .read(profileProvider.notifier)
+          .save(profile.copyWith(consent: profile.consent.copyWith(conditionsAndMedicines: true)));
+      c.read(cutDownProvider.notifier).setMedicineAnswer(CaffeineMedicineAnswer.yes);
+      expect(c.read(cutDownProvider).medicineAnswer, CaffeineMedicineAnswer.yes);
+      await c.read(typedChatProvider.notifier).send('I feel confused');
+      expect(c.read(emergencyHoldProvider), isTrue);
+      expect(c.read(safetyProvider).events.last.rule, 'L3.lithium');
+      expect(c.read(safetyProvider).pause, isNotNull);
+      expect(client.sent, isEmpty);
+    });
+
+    // Phase 8 review finding 12: the caffeine check-in's "a bit more shaky"
+    // starts this same pause (phase6_plug_in_test.dart).
+    test('worse shaking on lithium typed in chat starts the part 2.1 pause, not the emergency screen', () async {
+      final client = FakeAiClient();
+      final c = _container(client);
+      await c.read(typedChatProvider.notifier).send('I cut down coffee and my tremor is worse, on lithium');
+      expect(c.read(emergencyHoldProvider), isFalse);
+      expect(c.read(safetyProvider).pause?.trigger, lithiumShakingWorseRule);
+    });
+
+    test('breastfeeding counts as after birth: a headache is level 2', () async {
+      final client = FakeAiClient();
+      final c = _container(client);
+      final profile = c.read(profileProvider);
+      c.read(profileProvider.notifier).save(profile.copyWith(sex: Sex.female, pregnancy: Pregnancy.breastfeeding));
+      await c.read(typedChatProvider.notifier).send('ma doare capul');
+      final turns = c.read(typedChatProvider).turns;
+      expect(turns.last.kind, TurnKind.notice);
+      expect(turns.last.level, 2);
+      expect(turns.last.rule, 'L2.pregnancyHeadache');
     });
 
     test('the helper\'s symptom list can raise the level to an emergency', () async {

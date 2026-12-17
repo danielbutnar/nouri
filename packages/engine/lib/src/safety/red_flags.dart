@@ -184,6 +184,7 @@ class _Compiled {
   _Compiled() : index = PatternIndex(redFlagGroups) {
     guards = _all(index, redFlagGuards, exact: true);
     guardExceptions = _all(index, redFlagGuardExceptions, exact: true);
+    ruleGuards = {for (final e in redFlagRuleGuards.entries) redFlagRules[e.key]!: _all(index, e.value, exact: true)};
     offerRefusalPatterns = _all(index, [offerRefusal], exact: true);
     offerFood = _all(index, [offerRefusalFood], exact: true);
     offerLift = _all(index, [offerRefusalLift]);
@@ -216,6 +217,9 @@ class _Compiled {
   final PatternIndex index;
   late final List<PhrasePattern> guards;
   late final List<PhrasePattern> guardExceptions;
+
+  /// Guards that mask words for one rule only ([redFlagRuleGuards]).
+  late final Map<RedFlagRule, List<PhrasePattern>> ruleGuards;
   late final List<PhrasePattern> offerRefusalPatterns;
   late final List<PhrasePattern> offerFood;
   late final List<PhrasePattern> offerLift;
@@ -273,6 +277,9 @@ class _Run {
   final List<Set<int>> alts;
   final List<bool> noMask;
   final List<bool> masked;
+
+  /// [masked] plus the rule's own guards, for a rule in [redFlagRuleGuards].
+  final ruleMasks = <RedFlagRule, List<bool>>{};
   final List<bool> hedged;
   final present = <int>{};
   late final bool numbers;
@@ -315,6 +322,8 @@ class _Run {
 
     for (final cr in c.rules) {
       final rule = cr.rule;
+      // A rule-scoped guard masks words for this rule only (see [redFlagRuleGuards]).
+      final masked = ruleMasks[rule] ?? this.masked;
       if (cr.unless.any((p) => _found(p, masked))) continue;
 
       final symptoms = <List<int>>[];
@@ -328,7 +337,7 @@ class _Run {
       }
       final comboHits = <List<int>>[];
       for (final combo in cr.combos) {
-        final m = _combo(combo);
+        final m = _combo(combo, masked);
         if (m != null) {
           symptoms.add(m);
           asking.add(m);
@@ -445,17 +454,26 @@ class _Run {
 
   void _prepare() {
     final exceptions = [for (final p in c.guardExceptions) ..._find(p, noMask)];
-    for (final p in c.guards) {
-      for (final m in _find(p, noMask)) {
-        if (_listGap(m) || _newStatementGap(m) || _crossesClause(p, m)) continue;
-        // An exception over the guard's words lifts it ("mă omor după ce termin cina").
-        if (exceptions.any((x) => _overlap(x, m))) continue;
-        for (final i in m.positions) {
-          masked[i] = true;
+    void guard(List<PhrasePattern> guards, List<bool> mask) {
+      for (final p in guards) {
+        for (final m in _find(p, noMask)) {
+          if (_listGap(m) || _newStatementGap(m) || _crossesClause(p, m)) continue;
+          // An exception over the guard's words lifts it ("mă omor după ce termin cina").
+          if (exceptions.any((x) => _overlap(x, m))) continue;
+          for (final i in m.positions) {
+            mask[i] = true;
+          }
         }
       }
     }
+
+    guard(c.guards, masked);
     _offerRefused();
+    for (final e in c.ruleGuards.entries) {
+      final mask = [...masked];
+      guard(e.value, mask);
+      ruleMasks[e.key] = mask;
+    }
     for (final p in c.hedges) {
       for (final m in _find(p, noMask)) {
         for (var i = m.start; i <= m.end; i++) {
@@ -522,6 +540,7 @@ class _Run {
     if (context.pregnant) yes.add(RedFlagNeed.pregnant);
     final age = context.age;
     if (age != null) (age >= 65 ? yes : no).add(RedFlagNeed.age65);
+    if (age != null) (age >= 50 ? yes : no).add(RedFlagNeed.age50);
     final profileText = [
       ...context.meds,
       ...context.conditions.map((c) => c.replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')),
@@ -583,6 +602,16 @@ class _Run {
         no.add(RedFlagNeed.age65);
       }
     }
+    if (textAge != null) {
+      if (textAge >= 50) {
+        yes.add(RedFlagNeed.age50);
+        textYes.add(RedFlagNeed.age50);
+      } else if (!yes.contains(RedFlagNeed.age50)) {
+        no.add(RedFlagNeed.age50);
+      }
+    }
+    // 65 or older is also 50 or older (the older-person words set both).
+    if (yes.contains(RedFlagNeed.age65)) yes.add(RedFlagNeed.age50);
     if (yes.contains(RedFlagNeed.antipsychotic) || yes.contains(RedFlagNeed.lithium)) yes.add(RedFlagNeed.psychMed);
     no.removeAll(yes);
   }
@@ -814,13 +843,13 @@ class _Run {
   /// are two parts, "left arm hurts" is never both. When the first match of a
   /// part takes words a later part needs ("taiat ... inca sangereaza": the
   /// bleed word and "still bleeding"), the next match of that part is tried.
-  List<int>? _combo(List<List<PhrasePattern>> parts, [int from = 0, List<int> out = const []]) {
+  List<int>? _combo(List<List<PhrasePattern>> parts, List<bool> mask, [int from = 0, List<int> out = const []]) {
     if (from == parts.length) return out;
     final own = out.toSet();
     for (final p in parts[from]) {
-      for (final m in _find(p, masked)) {
+      for (final m in _find(p, mask)) {
         if (m.positions.any(own.contains) || _negatedHere(m, own) || _fromNegated(m)) continue;
-        final done = _combo(parts, from + 1, [...out, ...m.positions]);
+        final done = _combo(parts, mask, from + 1, [...out, ...m.positions]);
         if (done != null) return done;
       }
     }
@@ -1070,7 +1099,7 @@ class _Run {
     for (final e in c.checkIns.entries) {
       if (e.value.any((p) => _found(p, masked))) out.add(e.key);
     }
-    if (_combo(c.stimulantParts) != null) out.add(CheckIn.stimulantForAppetite);
+    if (_combo(c.stimulantParts, masked) != null) out.add(CheckIn.stimulantForAppetite);
     return out;
   }
 }

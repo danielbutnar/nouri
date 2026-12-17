@@ -198,6 +198,7 @@ void main() {
       final app = await _open(
         tester,
         Routes.safe,
+        store: safeStore(base: setUpStore()),
         overrides: [
           dialerProvider.overrideWithValue((uri) async {
             opened.add(uri);
@@ -219,7 +220,12 @@ void main() {
     });
 
     testWidgets('when the phone cannot open the app, nothing is marked as done', (tester) async {
-      final app = await _open(tester, Routes.safe, overrides: [dialerProvider.overrideWithValue((uri) async => false)]);
+      final app = await _open(
+        tester,
+        Routes.safe,
+        store: safeStore(base: setUpStore()),
+        overrides: [dialerProvider.overrideWithValue((uri) async => false)],
+      );
       await _tap(tester, find.text('Tell someone'));
       await _tap(tester, find.text('Open my messages'));
       expect(
@@ -240,7 +246,7 @@ void main() {
         return null;
       });
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-      final app = await _open(tester, Routes.safe);
+      final app = await _open(tester, Routes.safe, store: safeStore(base: setUpStore()));
       await _tap(tester, find.text('Tell someone'));
       await _tap(tester, find.text('Copy the note'));
       expect(
@@ -325,7 +331,7 @@ void main() {
       ('family_safe', Routes.safe),
     ]) {
       testWidgets(name, (tester) async {
-        await _open(tester, location);
+        await _open(tester, location, store: location == Routes.safe ? safeStore(base: setUpStore()) : null);
         await precacheImages(tester);
         await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
       }, tags: ['golden']);

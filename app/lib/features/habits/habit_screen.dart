@@ -3,7 +3,8 @@
 // action ideas, and checks the plan says what to do rather than what to
 // avoid (research/behaviour/03 S1: replacement plans; the check is the
 // engine's avoidanceIn). The person can still save their own words: the
-// note advises, it does not block (05 S1, autonomy support).
+// note advises, it does not block (05 S1, autonomy support). Stopping the
+// plan also removes its cue reminder (phase 8; H "Reminders").
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,8 +12,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../../router.dart';
+import '../cut_down/cut_down_copy.dart';
+import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
+import '../reminders/reminders_state.dart';
 import '../today_log/widgets/add_parts.dart';
 import 'habit_state.dart';
 
@@ -51,7 +55,9 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
     final habit = ref.watch(habitProvider);
-    final goals = [for (final g in profile.goals) goalLabels[g]!];
+    // A goal the gates switch off (a stored weight-loss goal under any 0003
+    // deficit block) is not named back, as on "Your answers".
+    final goals = [for (final g in ref.watch(gatesProvider).allowedGoals(profile.goals)) goalLabels[g]!];
     final whys = [for (final w in profile.whys) whyLabels[w]!];
     return NouriBackPage(
       eyebrow: 'One small step',
@@ -117,6 +123,22 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                           }
                         : null,
                   ),
+                  if (habit != null && (ref.watch(shownCutDownGoalProvider)?.planIsGoal ?? false))
+                    Center(
+                      child: SizedBox(
+                        height: NouriSize.touch,
+                        child: NouriTap(
+                          onTap: () => context.push(Routes.cutDown),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              habitLinkLabel,
+                              style: NouriText.label.copyWith(color: NouriColors.paprikaText),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (habit != null)
                     NouriButton(
                       label: 'Stop this plan',
@@ -124,6 +146,8 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                       expand: true,
                       onPressed: () {
                         ref.read(habitProvider.notifier).remove();
+                        // The cue reminder is for this plan: it goes with it.
+                        ref.read(reminderRecordProvider.notifier).setCue(null);
                         _back();
                         ref
                             .read(toastProvider.notifier)

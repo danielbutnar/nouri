@@ -12,6 +12,9 @@ import '../ai/ai_settings.dart';
 import '../account/account_card.dart';
 import '../conditions/adapts_entry.dart';
 import '../conditions/approaches_state.dart';
+import '../cut_down/cut_down_copy.dart';
+import '../cut_down/cut_down_flags.dart';
+import '../cut_down/cut_down_state.dart';
 import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
@@ -359,6 +362,18 @@ class _FoodCard extends ConsumerWidget {
                 : Routes.setup(SetupStep.consent, editing: true),
           ),
         ),
+        // Only when this build shows a cutting-down goal; a goal of a kind it
+        // hides is kept, not named (phase 8 "Release").
+        if (ref.watch(visibleCutDownKindsProvider).isNotEmpty)
+          SettingsTapRow(
+            title: pickerTitle,
+            subtitle: switch (ref.watch(shownCutDownGoalProvider)?.kind) {
+              final kind? => kindName(kind),
+              null => meRowEmpty,
+            },
+            trailing: const RowChevron(),
+            onTap: () => context.push(Routes.cutDown),
+          ),
       ],
     );
   }

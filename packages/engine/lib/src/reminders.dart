@@ -35,6 +35,24 @@
 //   rise in eating-disorder flags after prompts pauses capture prompts. A
 //   level 2 or 3 safety event pauses everything (0003 part 2.1).
 //
+// - Cue reminder (phase 8, H "Reminders"; 0012 section 1): one optional
+//   reminder the person schedules for a habit plan, at a time and on the
+//   weekdays they choose. It shares the daily budget: user-scheduled
+//   outranks capture, so on a cue day the earliest capture slot in force
+//   gives way and the day's total never passes the cap (1 under the gate
+//   and in the start weeks, none at 0 a day). It keeps every other rule:
+//   quiet hours, "Not today", the chosen and safety pauses, silence
+//   (win-back only), a rise in eating-disorder flags, and its own pause
+//   after ignored prompts. It still runs on counted days and on
+//   [ReminderSettings.fewerDays] days: it is about the plan, not logging.
+//   Phase 6's approaches see it as user-scheduled: it counts inside the
+//   day's number ([ReminderSettings.perDay], which D4's offers set; the
+//   cap in [ReminderContext.offerCap] limits offers only, never what is
+//   planned from the person's own settings), D3's timing styles
+//   never move it, an ignored cue is never re-sent (D3 noRepeats) and
+//   quiet hours cover D3 neverLateAtNight. A safety pause (phase 6's
+//   pause, or the emergency hold) plans no cue.
+//
 // Safety messages are not reminders: they sit outside this budget and are
 // never produced here.
 import 'dates.dart';
@@ -137,6 +155,41 @@ String clockText(int minute) {
   return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 }
 
+/// A reminder the person schedules for their habit plan: when, and on which
+/// weekdays ([DateTime.monday] to [DateTime.sunday]).
+class CueReminder {
+  const CueReminder({required this.minute, required this.weekdays});
+
+  /// Minutes after local midnight.
+  final int minute;
+  final Set<int> weekdays;
+
+  bool runsOn(DateTime date) => weekdays.contains(date.weekday);
+
+  Map<String, Object?> toJson() => {
+    'minute': minute,
+    'weekdays': [
+      for (var d = DateTime.monday; d <= DateTime.sunday; d++)
+        if (weekdays.contains(d)) d,
+    ],
+  };
+
+  factory CueReminder.fromJson(Map<String, Object?> json) => CueReminder(
+    minute: (json['minute'] as int).clamp(0, 24 * 60 - 1),
+    weekdays: {
+      for (final d in json['weekdays'] as List<Object?>)
+        if (d is int && d >= DateTime.monday && d <= DateTime.sunday) d,
+    },
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CueReminder && minute == other.minute && _sameSet(weekdays, other.weekdays);
+
+  @override
+  int get hashCode => Object.hash(minute, Object.hashAllUnordered(weekdays));
+}
+
 /// What the person chose about reminders.
 class ReminderSettings {
   const ReminderSettings({
@@ -146,6 +199,7 @@ class ReminderSettings {
     this.quietEnd = defaultQuietEnd,
     this.winBack = true,
     this.fewerDays = false,
+    this.cue,
   });
 
   /// The capture slots for [count] prompts a day: dinner first, then lunch,
@@ -173,6 +227,10 @@ class ReminderSettings {
   /// A step-down from 1 a day: the prompt runs on [fewerDaysWeekdays] only.
   final bool fewerDays;
 
+  /// The person's cue reminder, if they set one. It uses the same daily
+  /// budget as the capture prompts.
+  final CueReminder? cue;
+
   int get perDay => slots.length;
 
   int mealMinute(CaptureSlot slot) => mealMinutes[slot] ?? defaultMealMinutes[slot]!;
@@ -193,6 +251,7 @@ class ReminderSettings {
     int? quietEnd,
     bool? winBack,
     bool? fewerDays,
+    CueReminder? Function()? cue,
   }) => ReminderSettings(
     slots: slots ?? this.slots,
     mealMinutes: mealMinutes ?? this.mealMinutes,
@@ -200,6 +259,7 @@ class ReminderSettings {
     quietEnd: quietEnd ?? this.quietEnd,
     winBack: winBack ?? this.winBack,
     fewerDays: fewerDays ?? this.fewerDays,
+    cue: cue == null ? this.cue : cue(),
   );
 
   /// [slot]'s meal moved to [minute], kept so that its prompt still falls on
@@ -218,6 +278,7 @@ class ReminderSettings {
     'quietEnd': quietEnd,
     'winBack': winBack,
     'fewerDays': fewerDays,
+    if (cue case final cue?) 'cue': cue.toJson(),
   };
 
   factory ReminderSettings.fromJson(Map<String, Object?> json) {
@@ -233,6 +294,10 @@ class ReminderSettings {
       quietEnd: json['quietEnd'] as int,
       winBack: json['winBack'] as bool,
       fewerDays: json['fewerDays'] as bool,
+      cue: switch (json['cue']) {
+        final Map<String, Object?> cue => CueReminder.fromJson(cue),
+        _ => null,
+      },
     );
   }
 
@@ -244,7 +309,8 @@ class ReminderSettings {
       quietStart == other.quietStart &&
       quietEnd == other.quietEnd &&
       winBack == other.winBack &&
-      fewerDays == other.fewerDays;
+      fewerDays == other.fewerDays &&
+      cue == other.cue;
 
   @override
   int get hashCode => Object.hash(
@@ -254,6 +320,7 @@ class ReminderSettings {
     quietEnd,
     winBack,
     fewerDays,
+    cue,
   );
 }
 
@@ -288,14 +355,21 @@ class ReminderContext {
   /// chose holds offers down (a low period: README §4 D4, mood table, C;
   /// 0015). No step-up offer goes above it, nor back from fewer days to
   /// every day. Null: no approach limits offers, and 0012 decides alone.
+  /// It limits offers only: planning reads the person's own
+  /// [ReminderSettings.perDay]. The person's own cue reminder is
+  /// user-scheduled and counts inside that day's number, never on top of
+  /// it: 1 a day (as a capped offer leaves it) with a cue set plans the cue
+  /// alone (phase 6 D4; phase 8 "Plug-in to phase 6").
   final int? offerCap;
 }
 
-/// One reminder: when, and what for. Exactly one of [slot] and [winBack]
-/// is set.
+/// One reminder: when, and what for. A capture prompt has a [slot], a
+/// win-back message a [winBack] step, and the person's cue reminder
+/// ([isCue]) neither.
 class Reminder {
-  const Reminder.capture(this.date, this.minute, CaptureSlot this.slot) : winBack = null;
-  const Reminder.winBack(this.date, this.minute, WinBackStep this.winBack) : slot = null;
+  const Reminder.capture(this.date, this.minute, CaptureSlot this.slot) : winBack = null, isCue = false;
+  const Reminder.winBack(this.date, this.minute, WinBackStep this.winBack) : slot = null, isCue = false;
+  const Reminder.cue(this.date, this.minute) : slot = null, winBack = null, isCue = true;
 
   /// Calendar date (UTC midnight, as everywhere in the engine).
   final DateTime date;
@@ -305,10 +379,15 @@ class Reminder {
   final CaptureSlot? slot;
   final WinBackStep? winBack;
 
+  /// The reminder the person scheduled for their habit plan.
+  final bool isCue;
+
   bool get isCapture => slot != null;
 
-  /// Stable name of what it is for: `dinner`, `winBack.day3`.
-  String get kind => slot?.name ?? 'winBack.${winBack!.name}';
+  /// Stable name of what it is for: `dinner`, `winBack.day3`, `cue`.
+  String get kind => isCue ? cueKind : slot?.name ?? 'winBack.${winBack!.name}';
+
+  static const cueKind = 'cue';
 
   /// The local clock time it is due.
   DateTime get at => DateTime(date.year, date.month, date.day, minute ~/ 60, minute % 60);
@@ -321,6 +400,7 @@ class Reminder {
     final date = parseIsoDate(json['date'] as String);
     final minute = json['minute'] as int;
     final kind = json['kind'] as String;
+    if (kind == cueKind) return Reminder.cue(date, minute);
     if (kind.startsWith('winBack.')) {
       return Reminder.winBack(date, minute, WinBackStep.values.byName(kind.substring('winBack.'.length)));
     }
@@ -411,6 +491,7 @@ class ReminderState {
     this.pausedUntil,
     this.offerAnsweredOn,
     this.beforeStepDown,
+    this.cue = const SlotRecord(),
   });
 
   /// Eating occasions logged per date (only dates with at least one).
@@ -433,6 +514,10 @@ class ReminderState {
   /// The settings before an accepted step-down, for a step-up offer.
   final ReminderSettings? beforeStepDown;
 
+  /// How the cue reminder is doing: ignored in a row, and its pauses. Kept
+  /// apart from the capture slots, so an ignored cue never pauses one.
+  final SlotRecord cue;
+
   /// How much history is kept.
   static const keptDays = 60;
 
@@ -448,6 +533,7 @@ class ReminderState {
     DateTime? Function()? pausedUntil,
     DateTime? Function()? offerAnsweredOn,
     ReminderSettings? Function()? beforeStepDown,
+    SlotRecord? cue,
   }) => ReminderState(
     occasions: occasions ?? this.occasions,
     shown: shown ?? this.shown,
@@ -456,6 +542,7 @@ class ReminderState {
     pausedUntil: pausedUntil == null ? this.pausedUntil : pausedUntil(),
     offerAnsweredOn: offerAnsweredOn == null ? this.offerAnsweredOn : offerAnsweredOn(),
     beforeStepDown: beforeStepDown == null ? this.beforeStepDown : beforeStepDown(),
+    cue: cue ?? this.cue,
   );
 
   /// Drops history older than [keptDays] before [today].
@@ -485,6 +572,7 @@ class ReminderState {
     if (pausedUntil case final date?) 'pausedUntil': isoDate(date),
     if (offerAnsweredOn case final date?) 'offerAnsweredOn': isoDate(date),
     if (beforeStepDown case final settings?) 'beforeStepDown': settings.toJson(),
+    'cue': cue.toJson(),
   };
 
   factory ReminderState.fromJson(Map<String, Object?> json) => ReminderState(
@@ -508,6 +596,10 @@ class ReminderState {
     beforeStepDown: switch (json['beforeStepDown']) {
       final Map<String, Object?> settings => ReminderSettings.fromJson(settings),
       _ => null,
+    },
+    cue: switch (json['cue']) {
+      final Map<String, Object?> record => SlotRecord.fromJson(record),
+      _ => const SlotRecord(),
     },
   );
 }
@@ -626,8 +718,20 @@ class ReminderSchedule {
     return null;
   }
 
+  /// The cue reminder on [date], if one is set for that weekday and is
+  /// neither in quiet hours nor paused after ignored prompts. The other
+  /// rules are [plannedFor]'s.
+  Reminder? _cueOn(DateTime date) {
+    final cue = settings.cue;
+    if (cue == null || !cue.runsOn(date) || state.cue.pausedOn(date)) return null;
+    if (settings.isQuiet(cue.minute % (24 * 60))) return null;
+    return Reminder.cue(date, cue.minute);
+  }
+
   /// The reminders planned for [date], in time order, given what is logged
-  /// so far. A day that is already counted has no capture prompt left.
+  /// so far. A day that is already counted has no capture prompt left. The
+  /// cue reminder, when planned, takes the place of the earliest capture
+  /// slot, so the day's total stays within [slotsOn].
   List<Reminder> plannedFor(DateTime date) {
     final start = context.startedOn;
     if (start == null || date.isBefore(start)) return const [];
@@ -643,13 +747,16 @@ class ReminderSchedule {
       return [Reminder.winBack(date, minute, step)];
     }
     if (context.eatingFlagsRose) return const [];
-    if (settings.fewerDays && !fewerDaysWeekdays.contains(date.weekday)) return const [];
-    if (state.counted(date)) return const [];
-    return [
-      for (final slot in slotsOn(date))
-        if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
-          Reminder.capture(date, settings.promptMinute(slot), slot),
-    ];
+    final cue = slotsOn(date).isEmpty ? null : _cueOn(date);
+    final captures = (settings.fewerDays && !fewerDaysWeekdays.contains(date.weekday)) || state.counted(date)
+        ? const <Reminder>[]
+        : [
+            for (final slot in slotsOn(date).skip(cue == null ? 0 : 1))
+              if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
+                Reminder.capture(date, settings.promptMinute(slot), slot),
+          ];
+    if (cue == null) return captures;
+    return [...captures, cue]..sort((a, b) => a.minute.compareTo(b.minute));
   }
 
   bool _wasShown(Reminder reminder) => state.shown.any((p) => p.reminder.sameAs(reminder));
@@ -770,17 +877,56 @@ class ReminderSchedule {
   /// waiting within its window is answered, and its slot starts afresh.
   ReminderState answered(DateTime now) {
     final slots = {...state.slots};
+    var cue = state.cue;
     final shown = <ShownPrompt>[];
     for (final p in state.shown) {
       final waiting = p.outcome == PromptOutcome.pending && !now.isBefore(p.shownAt);
       if (waiting && now.difference(p.shownAt) < responseWindow) {
         if (p.reminder.slot case final slot?) slots[slot] = const SlotRecord();
+        if (p.reminder.isCue) cue = const SlotRecord();
         shown.add(p.withOutcome(PromptOutcome.answered));
       } else {
         shown.add(p);
       }
     }
-    return state.copyWith(shown: shown, slots: slots);
+    return state.copyWith(shown: shown, slots: slots, cue: cue);
+  }
+
+  /// The person answered [reminder] itself at [now] (a button on its
+  /// notification): as [answered], and that prompt counts as answered even
+  /// when its 2 hours passed before the app heard of it (the device can
+  /// post late, and a press while Nouri is closed is read only when it
+  /// opens), or when it was already settled as ignored meanwhile. One not
+  /// yet recorded as shown (Linux shows it while Nouri runs, which records
+  /// nothing until the banner does) is recorded as shown at its time and
+  /// answered, if it was due. Its slot starts afresh.
+  ReminderState answeredPrompt(Reminder reminder, DateTime now) {
+    if (now.isBefore(reminder.at)) return answered(now);
+    final after = answered(now);
+    final slots = {...after.slots};
+    var changed = false;
+    var found = false;
+    final shown = <ShownPrompt>[];
+    for (final p in after.shown) {
+      if (!p.reminder.sameAs(reminder)) {
+        shown.add(p);
+        continue;
+      }
+      found = true;
+      if (p.outcome != PromptOutcome.answered && !now.isBefore(p.shownAt)) {
+        shown.add(p.withOutcome(PromptOutcome.answered));
+        changed = true;
+      } else {
+        shown.add(p);
+      }
+    }
+    if (!found && plannedFor(reminder.date).any(reminder.sameAs)) {
+      shown.add(ShownPrompt(reminder: reminder, shownAt: reminder.at, outcome: PromptOutcome.answered));
+      changed = true;
+    }
+    if (!changed) return after;
+    if (reminder.slot case final slot?) slots[slot] = const SlotRecord();
+    return after.copyWith(shown: shown, slots: slots).pruned(calendarDate(now));
   }
 
   /// [count] eating occasions are logged on [date] (the date's total) at
@@ -802,10 +948,12 @@ class ReminderSchedule {
   }
 
   /// Marks prompts whose window passed at [now] as ignored, and pauses a
-  /// slot after [ignoredBeforePause] in a row: [firstPauseDays] the first
-  /// time, [laterPauseDays] after that, with the offer to change it.
+  /// slot (or the cue reminder) after [ignoredBeforePause] in a row:
+  /// [firstPauseDays] the first time, [laterPauseDays] after that, with the
+  /// offer to change it.
   ReminderState settled(DateTime now) {
     final slots = {...state.slots};
+    var cue = state.cue;
     var changed = false;
     final shown = <ShownPrompt>[];
     for (final p in state.shown) {
@@ -815,33 +963,40 @@ class ReminderSchedule {
       }
       changed = true;
       shown.add(p.withOutcome(PromptOutcome.ignored));
+      if (p.reminder.isCue) cue = _ignoredOnce(cue, now);
       final slot = p.reminder.slot;
       if (slot == null) continue;
-      final record = slots[slot] ?? const SlotRecord();
-      final ignored = record.ignoredInRow + 1;
-      if (ignored < ignoredBeforePause) {
-        slots[slot] = SlotRecord(
-          ignoredInRow: ignored,
-          pauses: record.pauses,
-          pausedUntil: record.pausedUntil,
-          offerChange: record.offerChange,
-        );
-      } else {
-        final pauses = record.pauses + 1;
-        slots[slot] = SlotRecord(
-          pauses: pauses,
-          pausedUntil: addDays(calendarDate(now), pauses == 1 ? firstPauseDays : laterPauseDays),
-          offerChange: pauses > 1,
-        );
-      }
+      slots[slot] = _ignoredOnce(slots[slot] ?? const SlotRecord(), now);
     }
-    return changed ? state.copyWith(shown: shown, slots: slots) : state;
+    return changed ? state.copyWith(shown: shown, slots: slots, cue: cue) : state;
+  }
+
+  /// [record] after one more ignored prompt at [now].
+  static SlotRecord _ignoredOnce(SlotRecord record, DateTime now) {
+    final ignored = record.ignoredInRow + 1;
+    if (ignored < ignoredBeforePause) {
+      return SlotRecord(
+        ignoredInRow: ignored,
+        pauses: record.pauses,
+        pausedUntil: record.pausedUntil,
+        offerChange: record.offerChange,
+      );
+    }
+    final pauses = record.pauses + 1;
+    return SlotRecord(
+      pauses: pauses,
+      pausedUntil: addDays(calendarDate(now), pauses == 1 ? firstPauseDays : laterPauseDays),
+      offerChange: pauses > 1,
+    );
   }
 
   /// "Not today" on [date]: the rest of the day is quiet. A waiting prompt
-  /// counts as answered (it was a tap).
-  ReminderState notToday(DateTime date, DateTime now) =>
-      answered(now).copyWith(notToday: {...state.notToday, date}).pruned(date);
+  /// counts as answered (it was a tap); pressed on [reminder]'s
+  /// notification, that prompt does as in [answeredPrompt].
+  ReminderState notToday(DateTime date, DateTime now, {Reminder? reminder}) =>
+      (reminder == null ? answered(now) : answeredPrompt(reminder, now))
+          .copyWith(notToday: {...state.notToday, date})
+          .pruned(date);
 
   /// "Not today" undone.
   ReminderState undoNotToday(DateTime date) => state.copyWith(notToday: {...state.notToday}..remove(date));
@@ -857,6 +1012,17 @@ class ReminderSchedule {
         ...state.slots,
         slot: SlotRecord(ignoredInRow: r.ignoredInRow, pauses: r.pauses, pausedUntil: r.pausedUntil),
       },
+    );
+  }
+
+  /// The cue reminder runs again now, its count cleared.
+  ReminderState resumedCue() => state.copyWith(cue: const SlotRecord());
+
+  /// The person keeps the cue reminder as it is after the change offer.
+  ReminderState keptCue() {
+    final r = state.cue;
+    return state.copyWith(
+      cue: SlotRecord(ignoredInRow: r.ignoredInRow, pauses: r.pauses, pausedUntil: r.pausedUntil),
     );
   }
 
