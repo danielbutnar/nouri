@@ -22,6 +22,7 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/private_data/private_data.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/design/design.dart' show NouriSheet;
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
@@ -340,12 +341,19 @@ void main() {
     testWidgets('Plan length sheet: "Add breakfasts" plans a breakfast each day, shown on Plan', (tester) async {
       final store = setUpStore();
       await _pump(tester, Routes.planLength, store: store);
-      expect(find.text('Add breakfasts'), findsOneWidget);
-      expect(find.text('Main meal at lunch'), findsOneWidget);
-      expect(find.textContaining('breakfasts and snacks stay yours'), findsOneWidget);
-      await tester.tap(find.text('Add breakfasts'));
+      // The sheet's own controls (the What-to-plan card on Plan, under the
+      // sheet, has the same words).
+      Finder inSheet(Finder f) => find.descendant(of: find.byType(NouriSheet), matching: f);
+      expect(inSheet(find.text('Plan settings')), findsOneWidget);
+      expect(inSheet(find.text('Add breakfasts')), findsOneWidget);
+      expect(inSheet(find.text('Add lunch')), findsOneWidget);
+      expect(inSheet(find.text('Plan whole days')), findsOneWidget);
+      expect(inSheet(find.text('Dinner')), findsOneWidget);
+      expect(inSheet(find.text('Lunch')), findsOneWidget);
+      expect(inSheet(find.textContaining('breakfasts and snacks stay yours')), findsOneWidget);
+      await tester.tap(inSheet(find.text('Add breakfasts')));
       await tester.pump();
-      expect(find.textContaining('a breakfast each day'), findsOneWidget);
+      expect(inSheet(find.textContaining('a breakfast each day')), findsOneWidget);
       await tester.tap(find.text('Apply to plan'));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -435,7 +443,10 @@ void main() {
       });
       await _pump(tester, Routes.plan, store: store);
       final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
-      expect(find.text(breakfastLimitNote), findsOneWidget);
+      expect(
+        find.text('No breakfast fits your settings yet, so breakfasts stay yours. More recipes are coming.'),
+        findsOneWidget,
+      );
       for (var d = 0; d < app.read(planProvider).length; d++) {
         app.read(planSettingsProvider.notifier).select(d);
         await tester.pump();
@@ -444,7 +455,7 @@ void main() {
       }
       // Without breakfasts on, no such note.
       await _pump(tester, Routes.plan);
-      expect(find.text(breakfastLimitNote), findsNothing);
+      expect(find.byKey(const ValueKey('plan-supply-breakfast')), findsNothing);
     });
 
     testWidgets('Plan: medicines are not yet planner rules, and the plan says so to whoever typed one', (tester) async {

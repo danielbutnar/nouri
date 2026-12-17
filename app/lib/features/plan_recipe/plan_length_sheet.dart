@@ -10,8 +10,10 @@ import '../../design/design.dart';
 import 'plan_copy.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
+import 'widgets/what_to_plan.dart';
 
-/// Pick how many days to plan and the first day; Apply rebuilds the plan.
+/// Plan settings: how many days to plan, the first day and, on real data,
+/// what to plan (0013 Q2); Apply rebuilds the plan.
 class PlanLengthSheet extends ConsumerStatefulWidget {
   const PlanLengthSheet({super.key});
 
@@ -30,7 +32,7 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
     final today = ref.watch(currentDateProvider);
     final start = addDays(today, _startOffset);
     return NouriSheet(
-      title: 'Plan length',
+      title: ref.watch(romanianProvider) ? 'Setările planului' : 'Plan settings',
       children: [
         _Group(
           label: 'How many days',
@@ -50,25 +52,14 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
               ),
           ],
         ),
-        // Real data only: which meals the planner plans (0013 Q2). The demo's
-        // example week is fixed.
+        // Real data only: what to plan (0013 Q2), the What-to-plan card's
+        // controls, applied with the rest of the sheet. The demo's example
+        // week is fixed.
         if (ref.watch(repositoryProvider).library != null)
-          _Group(
-            label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).label,
-            children: [
-              _StartChip(
-                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).breakfasts,
-                selected: _meals.breakfasts,
-                onTap: () =>
-                    setState(() => _meals = PlanMeals(breakfasts: !_meals.breakfasts, mainAtLunch: _meals.mainAtLunch)),
-              ),
-              _StartChip(
-                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).lunch,
-                selected: _meals.mainAtLunch,
-                onTap: () =>
-                    setState(() => _meals = PlanMeals(breakfasts: _meals.breakfasts, mainAtLunch: !_meals.mainAtLunch)),
-              ),
-            ],
+          WhatToPlanControls(
+            meals: _meals,
+            romanian: ref.watch(romanianProvider),
+            onChanged: (meals) => setState(() => _meals = meals),
           ),
         NouriNote(text: _summary(start)),
         NouriButton(label: 'Apply to plan', expand: true, onPressed: () => _apply(start)),

@@ -65,6 +65,24 @@ enum TonightOpen {
   nothingFits,
 }
 
+/// Today's other planned meals on real data (0013 Q2): the other main meal
+/// and the breakfast, when the person switched them on, in the plan's slot
+/// order, each with today's day of the plan (for Swap). Empty in the demo
+/// (its Today shows the logs and tonight's dinner) and for a meal that is
+/// not on: what is not planned is never shown, and an empty planned slot is
+/// never a gap (the Plan's note says why).
+final alsoPlannedTodayProvider = Provider<List<({int day, Meal meal})>>((ref) {
+  if (ref.watch(repositoryProvider).library == null) return const [];
+  final today = ref.watch(currentDateProvider);
+  final days = ref.watch(planProvider);
+  final index = days.indexWhere((day) => day.date == today);
+  if (index < 0) return const [];
+  return [
+    for (final slot in ref.watch(planMealsProvider).slots.skip(1))
+      if (days[index].meal(slot) case final meal?) (day: index, meal: meal),
+  ];
+});
+
 /// Why [tonightProvider] is null; null when there is a main meal. The reason
 /// is read from the main meal's own slot.
 final tonightOpenProvider = Provider<TonightOpen?>((ref) {

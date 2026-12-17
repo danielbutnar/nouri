@@ -30,7 +30,16 @@ class PlanSettings {
     this.swaps = const {},
     this.planned = const {},
     this.days,
+    this.belowFloor = const {},
+    this.floorNotModelled = const {},
   });
+
+  /// Real data, whole days only: day indices whose planned meals stay under
+  /// an eater's 0003 daily floor (engine `LibraryPlan.belowDailyFloor`) or
+  /// with an eater whose need is not modelled (`floorNotModelled`). Such a
+  /// day is never shown as complete.
+  final Set<int> belowFloor;
+  final Set<int> floorNotModelled;
 
   /// Days in the plan, one of [planLengths].
   final int length;
@@ -57,6 +66,8 @@ class PlanSettings {
     Map<int, Map<MealSlot, String>>? swaps,
     Map<int, Map<MealSlot, String>>? planned,
     List<PlanDay>? days,
+    Set<int>? belowFloor,
+    Set<int>? floorNotModelled,
   }) => PlanSettings(
     length: length,
     startOffset: startOffset,
@@ -64,6 +75,8 @@ class PlanSettings {
     swaps: swaps ?? this.swaps,
     planned: planned ?? this.planned,
     days: days ?? this.days,
+    belowFloor: belowFloor ?? this.belowFloor,
+    floorNotModelled: floorNotModelled ?? this.floorNotModelled,
   );
 }
 
@@ -118,11 +131,14 @@ final planRecord = RecordType<StoredPlan>(
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
 /// Which meals Nouri plans (0013 Q2): one main meal a day, dinner by
-/// default, lunch in one tap; breakfasts only when the person adds them.
-/// Snacks are never planned, and nothing unplanned is shown as a gap.
+/// default or lunch; the other main meal "with one tap" ([second]);
+/// breakfasts only when the person adds them; whole days (all three) only
+/// when asked, never pushed. Snacks are never planned, and nothing unplanned
+/// is shown as a gap. One record per plan: the household's plan when a
+/// household exists (0013 Q11, 0014: any adult can change it).
 @immutable
 class PlanMeals {
-  const PlanMeals({this.breakfasts = false, this.mainAtLunch = false});
+  const PlanMeals({this.breakfasts = false, this.mainAtLunch = false, this.second = false});
 
   /// "Add breakfasts": a breakfast is planned each day too.
   final bool breakfasts;
@@ -130,25 +146,58 @@ class PlanMeals {
   /// "Main meal = lunch": the main meal is planned at lunch, not dinner.
   final bool mainAtLunch;
 
+  /// "Add lunch" (main meal at dinner) or "Add dinner" (main meal at lunch):
+  /// the other main meal is planned each day too.
+  final bool second;
+
+  /// The main meal's slot.
+  MealSlot get main => mainAtLunch ? MealSlot.lunch : MealSlot.dinner;
+
+  /// The other main meal's slot ([second]).
+  MealSlot get other => mainAtLunch ? MealSlot.dinner : MealSlot.lunch;
+
+  /// "Plan whole days": breakfast, lunch and dinner.
+  bool get wholeDays => second && breakfasts;
+
   /// The planner's slots, the main meal first.
-  List<MealSlot> get slots => [mainAtLunch ? MealSlot.lunch : MealSlot.dinner, if (breakfasts) MealSlot.breakfast];
+  List<MealSlot> get slots => [main, if (second) other, if (breakfasts) MealSlot.breakfast];
+
+  PlanMeals copyWith({bool? breakfasts, bool? mainAtLunch, bool? second}) => PlanMeals(
+    breakfasts: breakfasts ?? this.breakfasts,
+    mainAtLunch: mainAtLunch ?? this.mainAtLunch,
+    second: second ?? this.second,
+  );
+
+  /// "Plan whole days" switched [on] (both other meals on) or off (both off).
+  PlanMeals withWholeDays(bool on) => copyWith(second: on, breakfasts: on);
 
   @override
   bool operator ==(Object other) =>
-      other is PlanMeals && other.breakfasts == breakfasts && other.mainAtLunch == mainAtLunch;
+      other is PlanMeals &&
+      other.breakfasts == breakfasts &&
+      other.mainAtLunch == mainAtLunch &&
+      other.second == second;
 
   @override
-  int get hashCode => Object.hash(breakfasts, mainAtLunch);
+  int get hashCode => Object.hash(breakfasts, mainAtLunch, second);
+
+  @override
+  String toString() => 'PlanMeals(${slots.map((s) => s.name).join(', ')})';
 }
 
 /// Storage key `planMeals`, version 1: `{"breakfasts": true, "mainAtLunch":
-/// false}`. Absent until the person changes the default.
+/// false, "second": false}` ("second" added 2026-12-17 and optional, so a
+/// record stored before it reads as the main meal alone). Absent until the
+/// person changes the default.
 final planMealsRecord = RecordType<PlanMeals>(
   key: 'planMeals',
   version: 1,
-  encode: (meals) => {'breakfasts': meals.breakfasts, 'mainAtLunch': meals.mainAtLunch},
-  decode: (data) =>
-      PlanMeals(breakfasts: data['breakfasts'] as bool? ?? false, mainAtLunch: data['mainAtLunch'] as bool? ?? false),
+  encode: (meals) => {'breakfasts': meals.breakfasts, 'mainAtLunch': meals.mainAtLunch, 'second': meals.second},
+  decode: (data) => PlanMeals(
+    breakfasts: data['breakfasts'] as bool? ?? false,
+    mainAtLunch: data['mainAtLunch'] as bool? ?? false,
+    second: data['second'] as bool? ?? false,
+  ),
 );
 
 final planMealsProvider = NotifierProvider<PlanMealsController, PlanMeals>(PlanMealsController.new);
@@ -160,23 +209,90 @@ class PlanMealsController extends Notifier<PlanMeals> with PersistedNotifier<Pla
   @override
   PlanMeals build() => loadStored() ?? const PlanMeals();
 
+  /// Plans [meals] from now on. When the main meal moves (dinner to lunch or
+  /// back), the plan forgets what it kept for both slots: the main meal's
+  /// cooking days come from the kept main meals, so a lunch kept on every
+  /// day as the other meal would otherwise make every day a cooking day.
   void set(PlanMeals meals) {
-    if (meals != state) state = meals;
+    if (meals == state) return;
+    if (meals.main != state.main) _forget({state.main, meals.main});
+    state = meals;
+  }
+
+  /// Removes what the stored plan kept in [slots] (swaps stay: the person
+  /// chose them). Written before [state] changes, so the plan made next
+  /// reads the record without them (reads come from memory, 0009).
+  void _forget(Set<MealSlot> slots) {
+    final records = ref.read(userRecordsProvider);
+    final plan = records.load(planRecord);
+    if (plan == null || plan.planned.isEmpty) return;
+    unawaited(
+      records
+          .save(planRecord, (
+            start: plan.start,
+            length: plan.length,
+            swaps: plan.swaps,
+            planned: withoutSlots(plan.planned, slots),
+          ))
+          .catchError((Object error) => debugPrint('Nouri: could not save the plan ($error).')),
+    );
   }
 }
 
-/// Breakfasts are on, but few of Nouri's breakfasts fit the person's rules
-/// on the plan's days: a breakfast day stays empty, or one breakfast fills
-/// every day of a plan of three or more days. True only on real data.
-final breakfastsLimitedProvider = Provider<bool>((ref) {
-  if (!ref.watch(planMealsProvider.select((m) => m.breakfasts))) return false;
-  if (ref.watch(repositoryProvider.select((r) => r.library)) == null) return false;
+/// [byDay] without [slots] (a day left with nothing is dropped).
+Map<int, Map<MealSlot, String>> withoutSlots(Map<int, Map<MealSlot, String>> byDay, Set<MealSlot> slots) => {
+  for (final MapEntry(key: day, value: kept) in byDay.entries)
+    if ({
+          for (final MapEntry(key: slot, value: id) in kept.entries)
+            if (!slots.contains(slot)) slot: id,
+        }
+        case final rest when rest.isNotEmpty)
+      day: rest,
+};
+
+/// Whether the person (or the household) has chosen what to plan: the
+/// What-to-plan card opens in full until then (0013 Q2, "pre-filled on the
+/// first plan").
+final planMealsChosenProvider = Provider<bool>((ref) {
+  ref.watch(planMealsProvider);
+  return ref.watch(userRecordsProvider).load(planMealsRecord) != null;
+});
+
+/// The planned meals besides the main one (the other main meal, breakfasts)
+/// for which too few of Nouri's recipes fit the eaters' rules on the plan's
+/// days (engine [SlotSupply]): the plan says so plainly ("Only 3 breakfasts
+/// fit your settings, so some days repeat"), never pads them with another
+/// meal's dishes and never shows them as a gap (0013 Q2). The main meal has
+/// its own free days and "still open" card. Empty in the demo and while a
+/// plan is being made in slices.
+final slotSupplyProvider = Provider<List<SlotSupply>>((ref) {
+  final library = ref.watch(repositoryProvider.select((r) => r.library));
+  if (library == null) return const [];
+  final meals = ref.watch(planMealsProvider);
+  if (meals.slots.length < 2) return const [];
   final days = ref.watch(planProvider);
   // The few milliseconds while a plan is made in slices: nothing to judge.
-  if (days.every((day) => day.meals.isEmpty && day.free.isEmpty)) return false;
-  final breakfasts = [for (final day in days) day.meal(MealSlot.breakfast)?.dishId];
-  if (breakfasts.contains(null)) return true;
-  return days.length >= 3 && breakfasts.toSet().length == 1;
+  if (days.every((day) => day.meals.isEmpty && day.free.isEmpty)) return const [];
+  final eaters = ref.watch(planEatersProvider);
+  final overrides = ref.watch(foodOverridesProvider);
+  return [
+    for (final slot in meals.slots.skip(1))
+      if (SlotSupply(
+            slot: slot,
+            fitting: recipesFittingSlot(
+              library,
+              start: days.first.date,
+              length: days.length,
+              slot: slot,
+              eaters: eaters,
+              overrides: overrides,
+            ).length,
+            days: days.length,
+            emptyDays: days.where((day) => day.meal(slot) == null).length,
+          )
+          case final supply when supply.limited)
+        supply,
+  ];
 });
 
 /// Whether the planner runs in time slices, yielding to the screen between
@@ -312,8 +428,12 @@ class PlanController extends Notifier<PlanSettings> {
     store: store,
   );
 
-  static PlanSettings _made(PlanSettings settings, LibraryPlan plan) =>
-      settings.copyWith(planned: plan.planned, days: plan.days);
+  static PlanSettings _made(PlanSettings settings, LibraryPlan plan) => settings.copyWith(
+    planned: plan.planned,
+    days: plan.days,
+    belowFloor: plan.belowDailyFloor,
+    floorNotModelled: plan.floorNotModelled,
+  );
 
   /// The days shown while the first plan is being made in slices: the dates,
   /// nothing planned yet (a few milliseconds).

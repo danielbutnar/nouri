@@ -126,14 +126,25 @@ void main() {
             expect(library.plannerRecipe(id).fast.fits(need), isTrue, reason: '$id on ${isoDate(day.date)}');
           }
         }
-        // Today's data (2026-12-17): 3 breakfasts fit a vegan or an oil
-        // fast day and 2 a strict one (the loaf, plain oats, granola), so
-        // the plan varies them and fills every day; before, only the loaf
-        // fitted and the limit note was shown. The note when nothing fits is
-        // pinned by the coeliac vegan test below.
+        // Today's data: 4 breakfasts fit a vegan, and 4 the Nativity fast's
+        // strict and oil days together (the loaf, plain oats, granola, tofu
+        // with broccoli), so the plan varies them and fills every day. With
+        // fewer than the plan's 7 days some repeat, and since 2026-12-17 the
+        // plan says so with the count (0013 Q2, Daniel's "It shows only
+        // dinner" round): before, it said nothing unless a day was empty or
+        // one breakfast filled every day, so "Only 4 breakfasts fit your
+        // settings, so some days repeat" was never shown. The note when
+        // nothing fits is pinned by the coeliac vegan test below.
+        final reason = '${profile.eatingPattern} ${profile.fasting}';
         final planned = {for (final day in days) ?day.meal(MealSlot.breakfast)?.dishId};
-        expect(planned.length, greaterThan(1), reason: '${profile.eatingPattern} ${profile.fasting}');
-        expect(app.read(breakfastsLimitedProvider), isFalse, reason: '${profile.eatingPattern} ${profile.fasting}');
+        expect(planned.length, greaterThan(1), reason: reason);
+        expect([for (final day in days) day.meal(MealSlot.breakfast)], everyElement(isNotNull), reason: reason);
+        final supply = app.read(slotSupplyProvider).single;
+        expect(supply.slot, MealSlot.breakfast, reason: reason);
+        expect(supply.few, isTrue, reason: reason);
+        expect(supply.fitting, 4, reason: reason);
+        expect(supply.fitting, greaterThanOrEqualTo(planned.length), reason: reason);
+        expect(supply.emptyDays, 0, reason: reason);
       }
     });
 
@@ -141,7 +152,7 @@ void main() {
       final app = _open(withBreakfasts(demoProfile()));
       final breakfasts = {for (final d in app.read(planProvider)) ?d.meal(MealSlot.breakfast)?.dishId};
       expect(breakfasts.length, greaterThan(1));
-      expect(app.read(breakfastsLimitedProvider), isFalse);
+      expect(app.read(slotSupplyProvider), isEmpty);
     });
 
     test('no breakfast fits at all: the slots stay empty, never a gap, and the note is shown', () {
@@ -157,7 +168,8 @@ void main() {
       );
       final days = app.read(planProvider);
       expect([for (final d in days) ?d.meal(MealSlot.breakfast)], isEmpty);
-      expect(app.read(breakfastsLimitedProvider), isTrue);
+      expect(app.read(slotSupplyProvider).single.none, isTrue);
+      expect(app.read(slotSupplyProvider).single.slot, MealSlot.breakfast);
     });
   });
 

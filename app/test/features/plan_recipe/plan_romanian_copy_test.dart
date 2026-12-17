@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/design/design.dart' show NouriSheet;
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_copy.dart';
@@ -81,7 +82,16 @@ void main() {
         expect(realPlanNote(meals, romanian: true), contains('Nimeni nu a gătit încă'));
         expect(plannedMealsSummary(meals, romanian: true), isNot(plannedMealsSummary(meals)));
       }
-      expect(breakfastLimitNoteRo, isNot(breakfastLimitNote));
+      for (final supply in const [
+        SlotSupply(slot: MealSlot.breakfast, fitting: 0, days: 7, emptyDays: 7),
+        SlotSupply(slot: MealSlot.breakfast, fitting: 1, days: 7),
+        SlotSupply(slot: MealSlot.breakfast, fitting: 4, days: 7, emptyDays: 2),
+        SlotSupply(slot: MealSlot.lunch, fitting: 3, days: 7),
+        SlotSupply(slot: MealSlot.dinner, fitting: 0, days: 7, emptyDays: 7),
+        SlotSupply(slot: MealSlot.lunch, fitting: 20, days: 7, emptyDays: 1),
+      ]) {
+        expect(slotSupplyNote(supply, romanian: true), isNot(slotSupplyNote(supply)), reason: '$supply');
+      }
       expect(planMedicinesNoteRo, contains('medicamente'));
       for (final slot in const [MealSlot.dinner, MealSlot.lunch]) {
         for (final today in const [true, false]) {
@@ -102,7 +112,7 @@ void main() {
         openSlotsCopy(const [MealSlot.lunch, MealSlot.dinner], romanian: true).title,
         'Prânzul și cina sunt încă libere',
       );
-      expect(mealsChipsCopy(romanian: true).breakfasts, 'Adaugă micul dejun');
+      expect(whatToPlanCopy(const PlanMeals(), romanian: true).breakfasts, 'Adaugă micul dejun');
     });
   });
 
@@ -145,16 +155,27 @@ void main() {
         unawaited(records.save(planMealsRecord, const PlanMeals(breakfasts: true)));
       });
       await _pump(tester, Routes.plan, store);
-      expect(find.text(breakfastLimitNoteRo), findsOneWidget);
-      expect(find.text(breakfastLimitNote), findsNothing);
+      expect(
+        find.text(
+          'Încă niciun mic dejun nu se potrivește setărilor tale, așa că micul dejun rămâne al tău. Vin rețete noi.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('No breakfast fits'), findsNothing);
     });
 
     testWidgets('the length sheet\'s Meals chips and summary are in Romanian', (tester) async {
       await _pump(tester, Routes.planLength, _store(Language.romanian));
-      expect(find.text('Adaugă micul dejun'), findsOneWidget);
-      expect(find.text('Masa principală la prânz'), findsOneWidget);
+      Finder inSheet(Finder f) => find.descendant(of: find.byType(NouriSheet), matching: f);
+      expect(inSheet(find.text('Setările planului')), findsOneWidget);
+      expect(inSheet(find.text('Adaugă micul dejun')), findsOneWidget);
+      expect(inSheet(find.text('Adaugă prânzul')), findsOneWidget);
+      expect(inSheet(find.text('Planifică zile întregi')), findsOneWidget);
+      expect(inSheet(find.text('Cina')), findsOneWidget);
+      expect(inSheet(find.text('Prânzul')), findsOneWidget);
       expect(find.text('Add breakfasts'), findsNothing);
-      expect(find.textContaining(plannedMealsSummary(const PlanMeals(), romanian: true)), findsOneWidget);
+      expect(find.text('Add lunch'), findsNothing);
+      expect(inSheet(find.textContaining(plannedMealsSummary(const PlanMeals(), romanian: true))), findsOneWidget);
     });
   });
 }

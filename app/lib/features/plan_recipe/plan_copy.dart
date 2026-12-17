@@ -6,11 +6,17 @@
 // Behaviour evidence: the free main meals follow 0013 Q3 and
 // research/planning/03 (three cooking sessions a week; the other main meals
 // easy or eaten out, never a failure); breakfasts unplanned by default and an
-// unplanned meal never shown as a gap follow 0013 Q2. The breakfast limit
-// note, the medicines note and the "Meals" chips have no behaviour evidence
-// of their own: they are honest labels (0003: say what Nouri does not check;
-// 0013 Q2 for which meals are planned), plain design choices. Neutral words
-// that do not moralise food follow research/behaviour/02's ethical note.
+// unplanned meal never shown as a gap follow 0013 Q2. The What-to-plan words
+// follow 0013 Q2 too: the main meal pre-filled, the other main meal, the
+// breakfasts and whole days each one tap away and never pushed (Mills 2017,
+// PMID 28818089: the benefit sits with home-cooked main meals; every extra
+// input competes for limited effort, research/behaviour/02; whole days stay
+// opt-in, Wing 1996 came with weekly human support). The supply note, the
+// medicines note and the whole-day note have no behaviour evidence of their
+// own: they are honest labels (0003: say what Nouri does not check; never a
+// number or "below" about a day's food, 0012), plain design choices. Neutral
+// words that do not moralise food follow research/behaviour/02's ethical
+// note.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,28 +58,63 @@ String realPlanNote(PlanMeals meals, {bool romanian = false}) {
               'deschise; celelalte zile rămân libere.'
         : 'Trei seri de gătit pe săptămână, din rețete verificate din colecții deschise; celelalte seri rămân '
               'libere.';
+    final second = meals.second
+        ? ' În fiecare zi e planificat${meals.mainAtLunch ? 'ă și o cină' : ' și un prânz'}, cum ai cerut.'
+        : '';
     final breakfasts = meals.breakfasts ? ' În fiecare zi e planificat și un mic dejun, cum ai cerut.' : '';
-    return '$main$breakfasts Nimeni nu a gătit încă aceste rețete pentru Nouri: fiecare spune de unde vine.';
+    return '$main$second$breakfasts Nimeni nu a gătit încă aceste rețete pentru Nouri: fiecare spune de unde vine.';
   }
   final main = meals.mainAtLunch
       ? 'Three cooking days a week, the main meal at lunch, from checked recipes of open collections; the other '
             'days stay free.'
       : 'Three cooking evenings a week from checked recipes of open collections; the other evenings stay free.';
+  final second = meals.second
+      ? ' ${meals.mainAtLunch ? 'A dinner' : 'A lunch'} is planned each day too, as you asked.'
+      : '';
   final breakfasts = meals.breakfasts ? ' A breakfast is planned each day, as you asked.' : '';
-  return '$main$breakfasts Nobody has cooked these recipes for Nouri yet: each one says where it comes from.';
+  return '$main$second$breakfasts Nobody has cooked these recipes for Nouri yet: each one says where it comes from.';
 }
 
-/// The plan's note when breakfasts are on but few of Nouri's breakfasts fit
-/// the person's rules on the plan's days ([breakfastsLimitedProvider]).
-const breakfastLimitNote =
-    "Few of Nouri's breakfasts fit your food rules on these days yet (most have egg or milk, so few suit a fast "
-    'day or a vegan pattern). Breakfasts repeat or stay yours until more are in; an empty breakfast is not a gap.';
+/// The plan's note for a planned meal too few of Nouri's recipes fit
+/// ([SlotSupply], [slotSupplyProvider]): how many fit, that some days
+/// repeat, or that none fits yet and the meal stays the person's own. Never
+/// a gap, never padded with another meal's dishes (0013 Q2).
+String slotSupplyNote(SlotSupply supply, {bool romanian = false}) {
+  final n = supply.fitting;
+  final slot = supply.slot;
+  if (romanian) {
+    final (one, many, none, own, noneOfThem) = switch (slot) {
+      MealSlot.dinner || MealSlot.snack => ('o cină', 'cine', 'nicio cină', 'cina rămâne a ta', 'niciuna'),
+      MealSlot.breakfast => (
+        'un mic dejun',
+        'micuri dejunuri',
+        'niciun mic dejun',
+        'micul dejun rămâne al tău',
+        'niciunul',
+      ),
+      MealSlot.lunch => ('un prânz', 'prânzuri', 'niciun prânz', 'prânzul rămâne al tău', 'niciunul'),
+    };
+    if (supply.none) return 'Încă $none nu se potrivește setărilor tale, așa că $own. Vin rețete noi.';
+    final empty = supply.emptyDays > 0 ? ' În zilele în care nu se potrivește $noneOfThem, $own.' : '';
+    if (n >= supply.days) return 'În unele zile nu se potrivește $noneOfThem setărilor tale, așa că $own.';
+    if (n == 1) return 'Doar $one se potrivește setărilor tale, așa că se repetă.$empty';
+    final of = n % 100 >= 20 || n % 100 == 0 ? ' de' : '';
+    return 'Doar $n$of $many se potrivesc setărilor tale, așa că unele se repetă.$empty';
+  }
+  final name = slotLabel(slot).toLowerCase();
+  final plural = name == 'lunch' ? 'lunches' : '${name}s';
+  if (supply.none) return 'No $name fits your settings yet, so $plural stay yours. More recipes are coming.';
+  final empty = supply.emptyDays > 0 ? ' On days none fits, $name stays yours.' : '';
+  if (n >= supply.days) return 'On some days no $name fits your settings, so $name stays yours those days.';
+  if (n == 1) return 'Only 1 $name fits your settings, so it repeats.$empty';
+  return 'Only $n $plural fit your settings, so some days repeat.$empty';
+}
 
-/// [breakfastLimitNote] in Romanian.
-const breakfastLimitNoteRo =
-    'Deocamdată puține micuri dejunuri din Nouri se potrivesc regulilor tale în aceste zile (cele mai multe au ou '
-    'sau lapte, așa că puține merg într-o zi de post sau la o alimentație vegană). Micul dejun se repetă sau rămâne '
-    'al tău până apar mai multe; un mic dejun gol nu e un gol în plan.';
+/// A whole day ([PlanMeals.wholeDays]) that is not counted as complete:
+/// the engine's own words, no number and no "below" (0003 part 4.2; 0012).
+String incompleteDayNote({required bool notModelled, bool romanian = false}) => notModelled
+    ? LibraryPlan.floorNotModelledNote(romanian: romanian)
+    : LibraryPlan.incompleteDayNote(romanian: romanian);
 
 /// The plan's note for anyone who added medicines: no medicine is checked
 /// against the recipes yet.
@@ -162,21 +203,71 @@ String _openRo(MealSlot slot) => switch (slot) {
   MealSlot.breakfast || MealSlot.lunch => 'liber',
 };
 
-/// The plan length sheet's "Meals" group (0013 Q2): label and chips.
-({String label, String breakfasts, String lunch}) mealsChipsCopy({bool romanian = false}) => romanian
-    ? (label: 'Mese', breakfasts: 'Adaugă micul dejun', lunch: 'Masa principală la prânz')
-    : (label: 'Meals', breakfasts: 'Add breakfasts', lunch: 'Main meal at lunch');
+/// The What-to-plan card's and Plan settings' words (0013 Q2).
+typedef WhatToPlanCopy = ({
+  String title,
+  String mainMeal,
+  String dinner,
+  String lunch,
+  String addOther,
+  String addOtherNote,
+  String breakfasts,
+  String breakfastsNote,
+  String wholeDays,
+  String wholeDaysNote,
+  String household,
+  String change,
+});
 
-/// The plan length sheet's sentence on which meals are planned.
+/// [WhatToPlanCopy] for [meals] in the app's language: the second switch is
+/// "Add lunch" when the main meal is dinner, "Add dinner" when it is lunch.
+WhatToPlanCopy whatToPlanCopy(PlanMeals meals, {bool romanian = false}) => romanian
+    ? (
+        title: 'Ce planifică Nouri',
+        mainMeal: 'Masa principală',
+        dinner: 'Cina',
+        lunch: 'Prânzul',
+        addOther: meals.mainAtLunch ? 'Adaugă cina' : 'Adaugă prânzul',
+        addOtherNote: meals.mainAtLunch ? 'O cină în fiecare zi' : 'Un prânz în fiecare zi',
+        breakfasts: 'Adaugă micul dejun',
+        breakfastsNote: 'Un mic dejun în fiecare zi',
+        wholeDays: 'Planifică zile întregi',
+        wholeDaysNote: 'Micul dejun, prânzul și cina; gustările rămân ale tale',
+        household: 'Pentru toată gospodăria: orice adult îl poate schimba.',
+        change: 'Schimbă',
+      )
+    : (
+        title: 'What to plan',
+        mainMeal: 'Main meal',
+        dinner: 'Dinner',
+        lunch: 'Lunch',
+        addOther: meals.mainAtLunch ? 'Add dinner' : 'Add lunch',
+        addOtherNote: meals.mainAtLunch ? 'A dinner every day too' : 'A lunch every day too',
+        breakfasts: 'Add breakfasts',
+        breakfastsNote: 'A breakfast every day',
+        wholeDays: 'Plan whole days',
+        wholeDaysNote: 'Breakfast, lunch and dinner; snacks stay yours',
+        household: 'For the whole household: any adult can change it.',
+        change: 'Change',
+      );
+
+/// The sentence on which meals are planned (the What-to-plan card and Plan
+/// settings).
 String plannedMealsSummary(PlanMeals meals, {bool romanian = false}) {
   if (romanian) {
     final main = meals.mainAtLunch ? 'prânzul' : 'cina';
-    return meals.breakfasts
-        ? 'Nouri planifică masa principală ($main) și un mic dejun în fiecare zi.'
-        : 'Nouri planifică masa principală ($main); micul dejun și gustările rămân ale tale și nu apar ca goluri.';
+    if (meals.wholeDays) return 'Nouri planifică zile întregi: micul dejun, prânzul și cina. Gustările rămân ale tale.';
+    final also = [if (meals.second) meals.mainAtLunch ? 'o cină' : 'un prânz', if (meals.breakfasts) 'un mic dejun'];
+    if (also.isEmpty) {
+      return 'Nouri planifică masa principală ($main); micul dejun și gustările rămân ale tale și nu apar ca goluri.';
+    }
+    final rest = meals.breakfasts ? 'gustările rămân ale tale' : 'micul dejun și gustările rămân ale tale';
+    return 'Nouri planifică masa principală ($main) și ${also.join(' și ')} în fiecare zi; $rest.';
   }
   final main = meals.mainAtLunch ? 'lunch' : 'dinner';
-  return meals.breakfasts
-      ? 'Nouri plans the main meal ($main) and a breakfast each day.'
-      : 'Nouri plans the main meal ($main); breakfasts and snacks stay yours, never shown as gaps.';
+  if (meals.wholeDays) return 'Nouri plans whole days: breakfast, lunch and dinner. Snacks stay yours.';
+  final also = [if (meals.second) meals.mainAtLunch ? 'a dinner' : 'a lunch', if (meals.breakfasts) 'a breakfast'];
+  if (also.isEmpty) return 'Nouri plans the main meal ($main); breakfasts and snacks stay yours, never shown as gaps.';
+  final rest = meals.breakfasts ? 'snacks stay yours' : 'breakfasts and snacks stay yours';
+  return 'Nouri plans the main meal ($main) and ${also.join(' and ')} each day; $rest.';
 }

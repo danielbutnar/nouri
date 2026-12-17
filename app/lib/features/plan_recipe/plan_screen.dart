@@ -15,11 +15,18 @@ import 'plan_state.dart';
 import 'widgets/day_strip.dart';
 import 'widgets/meal_cards.dart';
 import 'widgets/shopping_card.dart';
+import 'widgets/what_to_plan.dart';
 
-export 'plan_copy.dart'
-    show breakfastLimitNote, breakfastLimitNoteRo, planMedicinesNote, planMedicinesNoteRo, realPlanNote;
+export 'plan_copy.dart' show planMedicinesNote, planMedicinesNoteRo, realPlanNote, slotSupplyNote;
 
-/// The Plan tab: the plan's dates, a day strip and the selected day's meals.
+/// The Plan tab: the plan's dates, a day strip, what to plan and the
+/// selected day's meals.
+///
+/// Behaviour evidence: 0013 Q2 and Q3 (one main meal a day, three cooking
+/// days, the free days never a failure; the other main meal, breakfasts and
+/// whole days one tap away on the What-to-plan card and never pushed: Mills
+/// 2017, PMID 28818089; research/behaviour/02 on effort); the notes are honest
+/// labels with no evidence of their own (plan_copy.dart).
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
@@ -42,20 +49,29 @@ class PlanScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
           child: PlanLegend(),
         ),
+        // On real data: which meals are planned (0013 Q2), changed here in
+        // one tap (Daniel, 2026-12-17: "It shows only dinner").
+        if (ref.watch(repositoryProvider).library != null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: WhatToPlanCard(),
+          ),
         // On real data: what the recipes are and how the week is planned.
         if (ref.watch(repositoryProvider).library != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
             child: NouriNote(text: realPlanNote(ref.watch(planMealsProvider), romanian: ref.watch(romanianProvider))),
           ),
-        // Few breakfasts fit a fast day or a vegan pattern yet: say so,
-        // rather than repeat one or leave breakfasts empty without a word.
-        if (ref.watch(repositoryProvider).library != null && ref.watch(breakfastsLimitedProvider))
+        // Too few of Nouri's recipes fit a planned breakfast or second main
+        // meal (a fast day, a vegan pattern, allergens): say so plainly,
+        // rather than repeat one or leave it empty without a word, and never
+        // fill it with another meal's dishes (0013 Q2).
+        for (final supply in ref.watch(slotSupplyProvider))
           Padding(
             padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
             child: NouriNote(
-              key: const ValueKey('plan-breakfast-limit'),
-              text: ref.watch(romanianProvider) ? breakfastLimitNoteRo : breakfastLimitNote,
+              key: ValueKey('plan-supply-${supply.slot.name}'),
+              text: slotSupplyNote(supply, romanian: ref.watch(romanianProvider)),
             ),
           ),
         // Medicines typed at setup are not yet planner rules (the 0007
@@ -158,6 +174,18 @@ class _DaySection extends ConsumerWidget {
             day.fixed ? const NouriTag('Fixed') : const NouriTag('Draft', style: TagStyle.draft),
           ],
         ),
+        // A whole day (0013 Q2, opt-in) that is not counted as complete
+        // (0003 part 4.2): the engine's words, no number, no "below".
+        if (repository.library != null &&
+            (ref.watch(planSettingsProvider.select((s) => s.belowFloor.contains(index))) ||
+                ref.watch(planSettingsProvider.select((s) => s.floorNotModelled.contains(index)))))
+          NouriNote(
+            key: const ValueKey('plan-incomplete-day'),
+            text: incompleteDayNote(
+              notModelled: ref.watch(planSettingsProvider.select((s) => s.floorNotModelled.contains(index))),
+              romanian: ref.watch(romanianProvider),
+            ),
+          ),
         for (final (position, item) in meals.indexed)
           if (position == 0)
             FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
@@ -172,7 +200,7 @@ class _DaySection extends ConsumerWidget {
               onPick: () => context.go(Routes.swap(index, slot)),
             ),
         // A breakfast with nothing that fits is never shown as a gap (0013
-        // Q2); the plan's note says why ([breakfastLimitNote]).
+        // Q2); the plan's note says why ([slotSupplyNote]).
         if ([
               for (final slot in slots)
                 if (slot != MealSlot.breakfast && day.meal(slot) == null && !day.free.contains(slot)) slot,

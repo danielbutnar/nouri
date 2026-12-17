@@ -14,6 +14,7 @@ import '../plan_recipe/plan_copy.dart';
 import '../plan_recipe/plan_portions.dart';
 import '../plan_recipe/plan_state.dart';
 import '../plan_recipe/recipe_format.dart';
+import '../plan_recipe/widgets/meal_cards.dart' show MealRowCard, PlannedMeal;
 import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
 import '../chat_me/chat_state.dart';
@@ -39,7 +40,9 @@ import 'widgets/week_cards.dart';
 /// (02 S2, C), shown only once its slot has come, and can be skipped
 /// without comment (02 S2); nothing reads as a missed task (0013 Q2). That
 /// the empty card waits for its slot (audit pre-pass FSD-8) is a design
-/// choice with no trial of its own.
+/// choice with no trial of its own. "Also on today's plan" lists only the
+/// meals the person switched on in What to plan (0013 Q2: one main meal by
+/// default, the rest one tap away, nothing unplanned shown as a gap).
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
@@ -123,6 +126,30 @@ class TodayScreen extends ConsumerWidget {
                   "Nouri's own checked recipes are still being written; until then its meals are examples.",
                   style: NouriText.caption.copyWith(color: NouriColors.textMuted),
                 ),
+              ),
+            // The other meals switched on in What to plan (0013 Q2).
+            if (ref.watch(alsoPlannedTodayProvider) case final planned when planned.isNotEmpty)
+              _Section(
+                title: ref.watch(romanianProvider) ? 'Tot în planul de azi' : "Also on today's plan",
+                children: [
+                  for (final (:day, :meal) in planned)
+                    MealRowCard(
+                      key: ValueKey('today-planned-${meal.slot.name}'),
+                      item: PlannedMeal(
+                        meal: meal,
+                        dish: repository.dish(meal.dishId),
+                        leftover: false,
+                        portion: ownPortionText(
+                          meal,
+                          ref.watch(planEatersProvider),
+                          romanian: ref.watch(romanianProvider),
+                        ),
+                        romanian: ref.watch(romanianProvider),
+                      ),
+                      onOpen: () => context.push(Routes.recipe(meal.dishId)),
+                      onSwap: () => context.go(Routes.swap(day, meal.slot)),
+                    ),
+                ],
               ),
             _Section(
               title: 'Earlier today',

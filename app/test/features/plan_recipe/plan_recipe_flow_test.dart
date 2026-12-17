@@ -142,7 +142,7 @@ void main() {
     testWidgets('opens on the current plan and Close keeps it', (tester) async {
       await pumpRoute(tester, Routes.plan);
       await _tap(tester, find.text('· Change'));
-      expect(find.text('Plan length'), findsOneWidget);
+      expect(find.text('Plan settings'), findsOneWidget);
       expect(
         find.text('7 days, Wed 16 Dec to Tue 22 Dec. Days 1 to 3 are fixed; days 4 to 7 stay drafts you can change.'),
         findsOneWidget,
@@ -151,7 +151,7 @@ void main() {
 
       await _tap(tester, find.bySemanticsLabel('3 days'));
       await _tap(tester, find.bySemanticsLabel('Close'));
-      expect(find.text('Plan length'), findsNothing);
+      expect(find.text('Plan settings'), findsNothing);
       expect(find.text('WED 16 DEC – TUE 22 DEC'), findsOneWidget);
     });
 
@@ -188,7 +188,7 @@ void main() {
       );
       await _tap(tester, find.text('Apply to plan'));
 
-      expect(find.text('Plan length'), findsNothing);
+      expect(find.text('Plan settings'), findsNothing);
       expect(_toast('Plan set to 14 days from Mon 21 Dec'), findsOneWidget);
       expect(find.text('MON 21 DEC – SUN 3 JAN'), findsOneWidget);
       expect(find.text('14'), findsOneWidget);
