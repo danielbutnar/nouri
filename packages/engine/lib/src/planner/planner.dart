@@ -10,7 +10,9 @@
 /// 2. **Hard filters per slot** (T1): every eater's [EaterRules.allows]
 ///    (allergens, avoid list, never-again, pregnancy, fast day, medicine rules)
 ///    and the meal type. Daily upper limits are checked per day at the
-///    smallest portion, so a feasible portion always exists. Hard rules are
+///    smallest portion, so a feasible portion always exists; weekly counts
+///    ([EaterRules.weeklyMax]: fish meals in pregnancy) over every 7 days
+///    running, a leftover counting as a serving. Hard rules are
 ///    never relaxed; a slot with no candidate stays empty (`nothingFits`).
 /// 3. **Integer sub-scores by tier** (Q7): nutrient goals by goal programming
 ///    (T3), the weeknight time band (above T4), use-soon pantry items (T4),
@@ -325,6 +327,9 @@ class _Planner {
       for (final m in e.dailyMax.values) {
         range(m, 0, v, 'dailyMax');
       }
+      for (final m in e.weeklyMax.values) {
+        range(m, 0, v, 'weeklyMax');
+      }
     }
   }
 
@@ -413,6 +418,36 @@ class _Planner {
           if (values[i] >= 0) sum = _check(sum + recipes[values[i]].nutrients[id]! * e.minQuarters);
         }
         if (sum > max * 4) return false;
+      }
+    }
+    return _weekFits(values, day);
+  }
+
+  /// Whether every 7-day window of the plan that holds [day] (the whole
+  /// plan when it is shorter) keeps each eater's [EaterRules.weeklyMax],
+  /// counting one serving per planned slot: the cook slots of [values] and
+  /// the leftovers of [leftoverOf] (slot index → cook slot index).
+  bool _weekFits(List<int> values, int day, [Map<int, int> leftoverOf = const {}]) {
+    for (final e in eaters) {
+      if (e.weeklyMax.isEmpty) continue;
+      final lastStart = input.days > 7 ? input.days - 7 : 0;
+      final from = day > 6 ? day - 6 : 0;
+      final to = day < lastStart ? day : lastStart;
+      for (var start = from; start <= to; start++) {
+        final end = start + 7 < input.days ? start + 7 : input.days;
+        for (final MapEntry(key: id, value: max) in e.weeklyMax.entries) {
+          var sum = 0;
+          for (var d = start; d < end; d++) {
+            for (final i in slotsOfDay[d]) {
+              if (values[i] >= 0) sum = _check(sum + recipes[values[i]].nutrients[id]!);
+            }
+          }
+          for (final MapEntry(key: t, value: i) in leftoverOf.entries) {
+            final d = slots[t].day;
+            if (d >= start && d < end) sum = _check(sum + recipes[values[i]].nutrients[id]!);
+          }
+          if (sum > max) return false;
+        }
       }
     }
     return true;
@@ -763,6 +798,11 @@ class _Planner {
           if (!plannerAllows(input, r, d, slots[target].meal)) continue;
           if (!_leftoverFits(values, values[i], d)) continue;
           leftoverOf[target] = i;
+          // A leftover is a serving too: it must keep every weekly count.
+          if (!_weekFits(values, d, leftoverOf)) {
+            leftoverOf.remove(target);
+            continue;
+          }
           usedInWeek[week] = (usedInWeek[week] ?? 0) + 1;
           break;
         }
@@ -928,6 +968,14 @@ class _Planner {
             ]);
           }
         }
+      }
+      // The weekly counts ([EaterRules.weeklyMax]), leftovers included.
+      if (!_weekFits(values, d, leftoverOf)) {
+        failed.addAll(slotsOfDay[d].where((i) => values[i] >= 0));
+        failed.addAll([
+          for (final MapEntry(key: t, value: i) in leftoverOf.entries)
+            if (slots[t].day == d) i,
+        ]);
       }
     }
 

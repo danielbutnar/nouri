@@ -223,7 +223,9 @@ void main() {
       expect(library.eaterAllows(sesame, 'plain-oats', monday), isTrue);
     });
 
-    test('a plan for an eater who avoids an allergen holds no label-check dish', () {
+    // Per allergen since the engine safety review (2026-12-17): a label-check
+    // dish is refused only for avoiders of an allergen it may carry.
+    test('a plan for an eater who avoids an allergen holds no dish that may carry it', () {
       final plan = planFromLibrary(
         library,
         start: monday,
@@ -231,7 +233,9 @@ void main() {
         rules: const DietRules(allergens: {Allergen.sesame}),
       );
       for (final m in plan.days.expand((d) => d.meals)) {
-        expect(recipeAllergensUnknown(library.recipes[m.dishId]!), isFalse, reason: m.dishId);
+        final r = library.recipes[m.dishId]!;
+        expect(recipeAllergensMayCarry(r), isNot(contains(Allergen.sesame)), reason: m.dishId);
+        expect(recipeAllergens(r, foods), isNot(contains(Allergen.sesame)), reason: m.dishId);
       }
     });
   });
@@ -244,7 +248,9 @@ void main() {
       expect(dailyEnergyFloorFor(sex: Sex.other, age: 30), 1500);
       expect(dailyEnergyFloorFor(sex: Sex.female, age: 15), isNull);
       expect(dailyEnergyFloorFor(sex: Sex.female), isNull);
-      expect(dailyEnergyFloorFor(sex: Sex.female, age: 30, pregnancy: Pregnancy.breastfeeding), isNull);
+      // Breastfeeding keeps the adult floor (engine safety review 2026-12-17:
+      // null took the floor away from someone 0003 allows no deficit).
+      expect(dailyEnergyFloorFor(sex: Sex.female, age: 30, pregnancy: Pregnancy.breastfeeding), 1200);
       final eaters = householdEaters(const [
         Member(id: 'a', name: 'A', initials: 'A', role: MemberRole.adult, portions: 1, age: 40),
         Member(id: 'k', name: 'K', initials: 'K', role: MemberRole.eaterCard, portions: 0.5, age: 6),
@@ -288,7 +294,9 @@ void main() {
         for (final (d, day) in whole.days.indexed)
           if (day.meals.isNotEmpty) d,
       };
-      expect(whole.belowDailyFloor, containsAll(planned));
+      // A child's floor is not modelled: its own reason, never "below"
+      // (engine safety review 2026-12-17); still never a complete day.
+      expect(whole.floorNotModelled, containsAll(planned));
       final dinner = planFromLibrary(
         library,
         start: monday,
@@ -296,6 +304,7 @@ void main() {
         eaters: const [LibraryEater(id: 'child')],
       );
       expect(dinner.belowDailyFloor, isEmpty, reason: 'dinner alone is not a day');
+      expect(dinner.floorNotModelled, isEmpty, reason: 'dinner alone is not a day');
     });
   });
 

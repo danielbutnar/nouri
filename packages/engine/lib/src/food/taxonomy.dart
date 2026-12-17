@@ -90,7 +90,12 @@ class FoodMatch {
 /// groups, subgroups and items, with Romanian and English names, search
 /// aliases and allergen links.
 class FoodTaxonomy {
-  FoodTaxonomy(Iterable<FoodNode> nodes, {Set<String> labelCheck = const {}}) : _labelCheck = labelCheck {
+  FoodTaxonomy(
+    Iterable<FoodNode> nodes, {
+    Set<String> labelCheck = const {},
+    Map<String, Set<Allergen>> mayCarry = const {},
+  }) : _labelCheck = labelCheck,
+       _mayCarry = mayCarry {
     for (final node in nodes) {
       if (_nodes.containsKey(node.id)) throw ArgumentError.value(node.id, 'nodes', 'Duplicate food id');
       _nodes[node.id] = node;
@@ -107,6 +112,12 @@ class FoodTaxonomy {
     for (final id in labelCheck) {
       if (!_nodes.containsKey(id)) throw ArgumentError.value(id, 'labelCheck', 'Unknown food');
     }
+    for (final id in mayCarry.keys) {
+      if (!_nodes.containsKey(id)) throw ArgumentError.value(id, 'mayCarry', 'Unknown food');
+      if (!_labelCheck.contains(id) && !ancestors(id).any((n) => _labelCheck.contains(n.id))) {
+        throw ArgumentError.value(id, 'mayCarry', 'Not a label-check food');
+      }
+    }
     for (final node in _nodes.values) {
       _search[node.id] = [
         for (final name in [node.nameRo, node.nameEn, ...node.aliases]) foldForSearch(name),
@@ -115,9 +126,18 @@ class FoodTaxonomy {
   }
 
   /// The list Nouri ships (taxonomy_data.dart). Built once.
-  static final FoodTaxonomy standard = FoodTaxonomy(standardFoodNodes, labelCheck: labelCheckFoodIds);
+  static final FoodTaxonomy standard = FoodTaxonomy(
+    standardFoodNodes,
+    labelCheck: labelCheckFoodIds,
+    mayCarry: labelCheckMayCarry,
+  );
 
   final Set<String> _labelCheck;
+  final Map<String, Set<Allergen>> _mayCarry;
+
+  /// The may-carry entries (`labelCheckMayCarry` for the standard list).
+  Map<String, Set<Allergen>> get mayCarryEntries => Map.unmodifiable(_mayCarry);
+  final Map<String, Set<Allergen>> _mayCarryCache = {};
 
   /// The label-check foods and groups ([allergensVary]).
   Set<String> get labelCheck => Set.unmodifiable(_labelCheck);
@@ -191,6 +211,35 @@ class FoodTaxonomy {
   /// avoids an allergen (independent review of phase 3, finding 9); the label
   /// is the only proof.
   bool allergensVary(String id) => _varyCache[id] ??= _computeVary(id, {});
+
+  /// The allergens [id] may carry because its product varies
+  /// ([allergensVary]); empty when it does not vary. For a label-check food,
+  /// the nearest `labelCheckMayCarry` entry of it and its groups, met before
+  /// any label-check food without one; with none, every allergen (an unknown
+  /// is never taken as absent, 0003). Plus what the foods it is made of may
+  /// carry, and lactose whenever milk.
+  Set<Allergen> mayCarry(String id) => _mayCarryCache[id] ??= Set.unmodifiable(_computeMayCarry(id, {}));
+
+  Set<Allergen> _computeMayCarry(String id, Set<String> seen) {
+    if (!seen.add(id)) return {};
+    final out = <Allergen>{};
+    for (final node in [this[id], ...ancestors(id)]) {
+      final entry = _mayCarry[node.id];
+      if (entry != null) {
+        out.addAll(entry);
+        break;
+      }
+      if (_labelCheck.contains(node.id)) {
+        out.addAll(Allergen.values);
+        break;
+      }
+    }
+    for (final part in this[id].contains) {
+      out.addAll(_computeMayCarry(part, seen));
+    }
+    if (out.contains(Allergen.milk)) out.add(Allergen.lactose);
+    return out;
+  }
 
   bool _computeVary(String id, Set<String> seen) {
     if (!seen.add(id)) return false;

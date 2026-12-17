@@ -10,6 +10,7 @@
 /// (0011 point 5), dishes per slot from the planner (0013 Q14).
 library;
 
+import '../food/allergens.dart';
 import '../food/food_table.dart';
 import '../food/taxonomy.dart';
 import '../models/amount.dart';
@@ -304,9 +305,11 @@ class RecipeLibrary {
 
   /// The note the recipe screen shows when [labelCheck] is not empty: which
   /// foods, that their allergens vary by brand, and that Nouri therefore
-  /// does not plan the dish for anyone who avoids an allergen (0003: an
-  /// unknown is never taken as absent). Null when nothing needs a check.
-  /// Food names come from the food list; an id not in it is shown as is.
+  /// does not plan the dish for anyone who avoids an allergen they may carry
+  /// (0003: an unknown is never taken as absent), naming those allergens
+  /// (`recipeAllergensMayCarry`, EU 14 only: lactose comes with milk) unless
+  /// they may carry any. Null when nothing needs a check. Food names come
+  /// from the food list; an id not in it is shown as is.
   String? labelCheckNote(String id, {bool romanian = false}) {
     final ids = labelCheck(id);
     if (ids.isEmpty) return null;
@@ -314,11 +317,19 @@ class RecipeLibrary {
       for (final f in ids)
         taxonomy.contains(f) ? (romanian ? taxonomy[f].nameRo : taxonomy[f].nameEn).toLowerCase() : f,
     ].join(', ');
-    return romanian
-        ? 'Verifică alergenii pe eticheta de la: $names. Ce conțin diferă de la o marcă la alta, așa că '
-              'Nouri nu planifică acest fel pentru cine evită un alergen.'
-        : 'Check the pack label for allergens: $names. What these carry differs by brand, so Nouri '
-              "doesn't plan this dish for anyone who avoids an allergen.";
+    final may = recipeAllergensMayCarry(_recipe(id), taxonomy: taxonomy);
+    final named = Allergen.values.every(may.contains)
+        ? ''
+        : [
+            for (final a in Allergen.values)
+              if (a.isEu14 && may.contains(a)) (romanian ? a.nameRo : a.shortName).toLowerCase(),
+          ].join(', ');
+    if (romanian) {
+      return 'Verifică alergenii pe eticheta de la: $names. Ce conțin diferă de la o marcă la alta, așa că '
+          'Nouri nu planifică acest fel pentru cine evită un alergen${named.isEmpty ? '' : ' pe care îl pot conține: $named'}.';
+    }
+    return 'Check the pack label for allergens: $names. What these carry differs by brand, so Nouri '
+        "doesn't plan this dish for anyone who avoids an allergen${named.isEmpty ? '' : ' they may carry: $named'}.";
   }
 
   /// Whether [id] keeps [rules] on [date]: eating pattern, allergens,
@@ -333,6 +344,7 @@ class RecipeLibrary {
       foods: {for (final i in r.ingredients) ?i.taxon},
       recipeAllergens: recipeAllergens(r, foods, taxonomy: taxonomy),
       allergensUnknown: recipeAllergensUnknown(r, taxonomy: taxonomy),
+      allergensMayCarry: recipeAllergensMayCarry(r, taxonomy: taxonomy),
     )) {
       return false;
     }
@@ -360,13 +372,17 @@ class RecipeLibrary {
   /// preferences, pregnancy-safe dishes in pregnancy and while breastfeeding
   /// ([LibraryEater.foodSafetyRules], 0003 part 5), their [DietRules]
   /// (eating pattern, the fast that date, allergens, conditions, the empty
-  /// medicine predicate), and the dish alone, at their share, within each
+  /// medicine predicate), no honey under 1 year ([honeySources]: infants are
+  /// left out of household planning, this is defence in depth), and the
+  /// dish alone, at their share, within each
   /// of their daily limits, its amount known (0003: an unknown amount is
   /// never under a limit). The planner also checks the limits over each
   /// day's planned meals together.
   bool eaterAllows(LibraryEater eater, String id, DateTime date, {Map<int, Map<String, double>> overrides = const {}}) {
     if (eater.allows != null && !eater.allows!(id)) return false;
     if (eater.foodSafetyRules && !pregnancySafe(id)) return false;
+    // No honey under 1 year (infant botulism; 0003 part 5, 2026-12-17).
+    if (isInfant(eater.age) && honeySources(_recipe(id), foods, taxonomy: taxonomy).isNotEmpty) return false;
     final nutrients = plannerRecipe(id, overrides: overrides).nutrients;
     for (final MapEntry(key: nutrient, value: max) in eater.plannerDailyMax.entries) {
       final value = nutrients[nutrient];
@@ -450,6 +466,8 @@ class RecipeLibrary {
         'protein_g': ?protein,
         saltNutrient: ?_saltMg(saltUpperBound(r, foods)),
         if (caffeineSources(r, foods, taxonomy: taxonomy).isEmpty) caffeineNutrient: 0,
+        // Fish or seafood, or contents not known (never taken as no fish).
+        fishServingsNutrient: contents(id).any((c) => c == FastContent.fish || c == FastContent.unknown) ? 1 : 0,
       },
       allergens: {for (final a in recipeAllergens(r, foods, taxonomy: taxonomy)) a.name},
       foods: {for (final i in r.ingredients) ?i.taxon},
@@ -479,15 +497,33 @@ class RecipeLibrary {
 
 /// A plan made by the planner from a [RecipeLibrary].
 class LibraryPlan {
-  const LibraryPlan({required this.days, required this.planned, this.belowDailyFloor = const {}, this.result});
+  const LibraryPlan({
+    required this.days,
+    required this.planned,
+    this.belowDailyFloor = const {},
+    this.floorNotModelled = const {},
+    this.result,
+  });
 
   final List<PlanDay> days;
 
-  /// Day indices of a whole-day plan that stay under the 0003 daily floor
-  /// (or whose energy is not known, or with an eater whose floor cannot be
-  /// derived, [LibraryEater.dailyEnergyFloor]): never shown as a complete day. Always
-  /// empty for a plan of some meals only (the app plans dinner only).
+  /// Day indices of a whole-day plan that stay under an eater's 0003 daily
+  /// floor, or whose energy is not known: never shown as a complete day.
+  /// Always empty for a plan of some meals only (the app plans dinner only).
   final Set<int> belowDailyFloor;
+
+  /// Day indices of a whole-day plan with an eater whose floor is not
+  /// modelled ([LibraryEater.dailyEnergyFloor] null: a child, an unknown
+  /// age). Its own reason, never "below": what such a day may say has no
+  /// number and no "below" ([floorNotModelledNote]). Never shown as a
+  /// complete day either. Always empty for a plan of some meals only.
+  final Set<int> floorNotModelled;
+
+  /// What a [floorNotModelled] day may say: no number, no "below" (0003
+  /// part 4.2; 0012: no shaming wording).
+  static String floorNotModelledNote({bool romanian = false}) => romanian
+      ? 'Nouri nu calculează cât are nevoie un copil într-o zi, așa că ziua aceasta nu e socotită completă.'
+      : "Nouri doesn't work out how much a child needs in a day, so this day isn't counted as complete.";
 
   /// The planner's own result (objective, iterations, whether it was exact).
   final PlannerResult? result;
@@ -748,9 +784,10 @@ LibraryPlanRun startLibraryPlan(
         (final own, final given) => own ?? given,
       },
   ];
-  // A whole day for an eater whose floor cannot be derived (a child, an
-  // unknown age, pregnancy, breastfeeding) is never shown as complete.
-  final floorUnknown = wholeDay && floors.any((f) => f == null);
+  // A whole day with an eater whose floor is not modelled (a child, an
+  // unknown age) is never shown as complete, and never called below a
+  // floor: its days get their own reason ([LibraryPlan.floorNotModelled]).
+  final floorNotModelled = wholeDay && floors.any((f) => f == null);
   // The main-meal energy goal, as the band portion steps aim at.
   final energyBand = goals.where((g) => g.id == 'energy_kcal').firstOrNull;
   final run = PlannerRun(
@@ -776,6 +813,9 @@ LibraryPlanRun startLibraryPlan(
             // The 0003 daily upper limits on this eater's own share; a dish
             // whose amount is not known is refused (0003).
             dailyMax: e.plannerDailyMax,
+            // Weekly counts (fish in pregnancy and breastfeeding, 0003 part 5),
+            // leftovers included.
+            weeklyMax: e.weeklyLimits,
             minQuarters: 4,
             // Portion steps reach [Meal.portions], so the recipe, Today and
             // Shop show and buy them: the main meal is raised a quarter at a
@@ -811,7 +851,11 @@ LibraryPlanRun startLibraryPlan(
       result: result,
       belowDailyFloor: {
         for (final s in result.slots)
-          if (floorUnknown || s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
+          if (s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
+      },
+      floorNotModelled: {
+        if (floorNotModelled)
+          for (final s in result.slots) s.day,
       },
       days: [
         for (var d = 0; d < length; d++)

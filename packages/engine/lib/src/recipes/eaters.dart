@@ -38,6 +38,19 @@ const saltNutrient = 'salt_mg';
 /// part of a day, so this is a ceiling on them, never an allowance.
 const pregnancyCaffeineMaxMg = 200;
 
+/// The planner's fish count: 1 per serving of a dish with fish or seafood
+/// (or a line whose contents are not known), else 0.
+const fishServingsNutrient = 'fish_servings';
+
+/// Fish and seafood in pregnancy and while breastfeeding: at most 3 planned
+/// servings in any 7 days running, leftovers included (0003 part 5 "fish
+/// limited to low-mercury kinds"; FDA/EPA 2017: "Eat 2–3 servings per week"
+/// from "Best choices" in pregnancy and breastfeeding; EFSA NDA 2014: "about
+/// 1–2 servings per week up to 3–4"; research/verification/v6-low-mercury-
+/// fish.md (A)). 3 is the top of the FDA/EPA range and within EFSA's. A
+/// ceiling on planned meals, never an allowance.
+const pregnancyFishMaxPerWeek = 3;
+
 /// Salt: less than 5 g a day for adults (WHO sodium and healthy-diet fact
 /// sheets, research/verification/p-kidney-who.md; EFSA 2019: 2.0 g sodium a
 /// day, the same for pregnancy and lactation; the main-meal limit of
@@ -70,28 +83,32 @@ int dailySaltMaxMgFor(int? age) => switch (age) {
 const dailyEnergyFloorWomenKcal = 1200;
 const dailyEnergyFloorMenKcal = 1500;
 
-/// One eater's 0003 daily calorie floor in kcal, or null when it cannot be
-/// derived: under 18 or of unknown age, pregnant or breastfeeding (0003 part
-/// 4.2: "no deficit at all"; their own need is not modelled, so no floor
-/// stands in for it). A woman gets [dailyEnergyFloorWomenKcal]; a man, any
-/// other answer or no answer the higher [dailyEnergyFloorMenKcal] (a floor
-/// is never lowered by a missing answer). A whole day for an eater without
-/// a floor is never shown as complete (`LibraryPlan.belowDailyFloor`).
+/// One eater's 0003 daily calorie floor in kcal, or null when it is not
+/// modelled: under 18 or of unknown age (a child's need is not an adult
+/// floor; the day is then marked `LibraryPlan.floorNotModelled`, never
+/// "below"). A woman gets [dailyEnergyFloorWomenKcal]; a man, any other
+/// answer or no answer the higher [dailyEnergyFloorMenKcal] (a floor is
+/// never lowered by a missing answer).
+///
+/// Pregnancy and breastfeeding keep the adult floor (independent review of
+/// phase 3, 2026-12-17: returning null for them, as for low body weight and
+/// eating answers in [dailyEnergyFloorOf], took the floor away from exactly
+/// the people 0003 part 4.2 allows no deficit at all, so their portions were
+/// never raised). 0003 asks more for them (energy rises by trimester, no
+/// deficit), never less; Nouri does not know the trimester, so the floor is
+/// the adult one, a minimum and not their need. [pregnancy] is kept for
+/// callers and changes nothing below the adult floor.
 int? dailyEnergyFloorFor({Sex? sex, int? age, Pregnancy pregnancy = Pregnancy.none}) {
   if (age == null || age < adultAge) return null;
-  if (pregnancy == Pregnancy.pregnant || pregnancy == Pregnancy.breastfeeding) return null;
   return sex == Sex.female ? dailyEnergyFloorWomenKcal : dailyEnergyFloorMenKcal;
 }
 
-/// [dailyEnergyFloorFor] for the person on [today]: also null when their
-/// safety gates block a deficit for low body weight or eating answers
-/// (0003 parts 4.1–4.2), as their need is not modelled either.
+/// [dailyEnergyFloorFor] for the person on [today]. Low body weight (BMI
+/// under 18.5) and eating answers (0003 parts 4.1–4.2: no deficit) keep the
+/// adult floor too; they never lose it (independent review of phase 3,
+/// 2026-12-17).
 int? dailyEnergyFloorOf(Profile profile, DateTime today) {
   final gates = SafetyGates.of(profile, today);
-  if (gates.deficitBlocks.contains(DeficitBlock.lowBodyWeight) ||
-      gates.deficitBlocks.contains(DeficitBlock.eatingAnswers)) {
-    return null;
-  }
   return dailyEnergyFloorFor(
     sex: profile.referenceValuesSex,
     age: gates.age,
@@ -144,8 +161,9 @@ class LibraryEater {
   final int? age;
 
   /// This eater's 0003 daily calorie floor in kcal ([dailyEnergyFloorFor]),
-  /// or null when it cannot be derived: a whole-day plan for an eater
-  /// without one is never shown as a complete day.
+  /// or null when it is not modelled (a child, an unknown age): a whole-day
+  /// plan with such an eater is never shown as a complete day, and its days
+  /// are `LibraryPlan.floorNotModelled`, never "below".
   final int? dailyEnergyFloor;
 
   /// The 0003 daily upper limits that apply to planned meals, per day, in
@@ -155,6 +173,12 @@ class LibraryEater {
     if (pregnancy == Pregnancy.pregnant || pregnancy == Pregnancy.breastfeeding)
       caffeineNutrient: pregnancyCaffeineMaxMg,
   };
+
+  /// The weekly counts that apply to planned meals, in the planner's units
+  /// (`EaterRules.weeklyMax`): fish servings in pregnancy and while
+  /// breastfeeding ([pregnancyFishMaxPerWeek]). One planned slot is one
+  /// serving whatever this eater's share.
+  Map<String, int> get weeklyLimits => {if (foodSafetyRules) fishServingsNutrient: pregnancyFishMaxPerWeek};
 
   /// [dailyLimits] as the planner's `EaterRules.dailyMax`, which counts one
   /// standard serving per planned slot (4 quarters): each limit times 4 over
@@ -174,16 +198,45 @@ List<Member?> householdEaterMembers(Iterable<Member> members) {
   return [
     ownerMember,
     for (final m in members)
-      if (!identical(m, ownerMember)) m,
+      if (!identical(m, ownerMember) && !isInfant(m.age)) m,
   ];
 }
+
+/// Under 1 year: milk feeding and first foods, which are outside what Nouri
+/// plans (0003 part 5, infants, added 2026-12-17). Infants are left out of
+/// planning entirely ([householdEaters], [householdEaterMembers]); a screen
+/// that lists them says [infantPlanningNote]. Honey is refused for them as
+/// well ([honeySources], defence in depth): it can carry Clostridium
+/// botulinum spores (infant botulism; NHS, "Foods to avoid giving babies and
+/// young children", reviewed 18 February 2026: "Do not give your child honey
+/// until they're over 1 year old"; research/verification/v7-infant-honey.md).
+const infantAgeYears = 1;
+
+/// Whether whole years [age] is under 1. An unknown age is not taken as an
+/// infant (named gap: a member recorded without an age).
+bool isInfant(int? age) => age != null && age < infantAgeYears;
+
+/// The members of [members] left out of planning as infants ([isInfant]).
+List<Member> infantMembers(Iterable<Member> members) => [
+  for (final m in members)
+    if (m.role != MemberRole.owner && m.id != ownerId && isInfant(m.age)) m,
+];
+
+/// What a screen says about an infant left out of planning: plain, no
+/// numbers, no advice beyond who to ask (0003: never diagnose).
+String infantPlanningNote({bool romanian = false}) => romanian
+    ? 'Nouri nu planifică mesele bebelușilor sub 1 an: alăptarea, laptele praf și primele alimente nu țin de Nouri. '
+          'Medicul pediatru sau medicul de familie vă poate ajuta cu ele.'
+    : "Nouri doesn't plan meals for babies under 1: milk feeding and first foods are outside what Nouri covers. "
+          'A paediatrician or health visitor can help with them.';
 
 /// Every household member as a [LibraryEater]: the owner is [owner] (their
 /// rules come from their profile and food preferences), with the owner's
 /// pot share; every other member gets their own recorded food facts
 /// ([Member.allergens], eating pattern, fasting, conditions, pregnancy) and
 /// share. The owner is first and always present, even when [members] has no
-/// owner.
+/// owner. A member under 1 ([isInfant]) is left out: Nouri does not plan
+/// for infants.
 ///
 /// Every eater gets a distinct id (the planner refuses duplicates): a member
 /// whose id is already taken, by the owner or another member, gets a suffix,
@@ -211,7 +264,7 @@ List<LibraryEater> householdEaters(Iterable<Member> members, {required LibraryEa
       dailyEnergyFloor: owner.dailyEnergyFloor,
     ),
     for (final m in members)
-      if (!identical(m, ownerMember))
+      if (!identical(m, ownerMember) && !isInfant(m.age))
         LibraryEater(
           id: unique(m.id),
           rules: DietRules(
@@ -267,6 +320,33 @@ List<CatalogIngredient> caffeineSources(CatalogRecipe recipe, FoodTable table, {
       if ((i.taxon != null && taxonHolds(i.taxon!, {})) ||
           switch (table.food(i.food)) {
             final food? => _caffeineWords.hasMatch('${food.nameEn ?? ''} ${food.nameFr}'),
+            null => true,
+          })
+        i,
+  ];
+}
+
+/// Words in a CIQUAL food name (English or French) that mean honey. A false
+/// match only refuses a dish for an infant.
+final _honeyWords = RegExp(r'(?<![a-zà-ÿ])(honey|miel)(?![a-zà-ÿ])', caseSensitive: false);
+
+/// The ingredient lines of [recipe] that are or may hold honey: the food-list
+/// id `honey`, a food made of it, or a CIQUAL food named honey (or with no
+/// CIQUAL food: unknown, so taken as honey). Refused for infants
+/// ([infantAgeYears]).
+List<CatalogIngredient> honeySources(CatalogRecipe recipe, FoodTable table, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  bool taxonHolds(String id, Set<String> seen) {
+    if (!seen.add(id) || !tax.contains(id)) return false;
+    if (id == 'honey' || tax.ancestors(id).any((n) => n.id == 'honey')) return true;
+    return tax[id].contains.any((c) => taxonHolds(c, seen));
+  }
+
+  return [
+    for (final i in recipe.ingredients)
+      if ((i.taxon != null && taxonHolds(i.taxon!, {})) ||
+          switch (table.food(i.food)) {
+            final food? => _honeyWords.hasMatch('${food.nameEn ?? ''} ${food.nameFr}'),
             null => true,
           })
         i,

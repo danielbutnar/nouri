@@ -136,6 +136,7 @@ class EaterRules {
     this.pregnant = false,
     this.fastDays = const {},
     this.dailyMax = const {},
+    this.weeklyMax = const {},
     this.minQuarters = 3,
     this.maxQuarters = 6,
     this.mainMealEnergy,
@@ -166,6 +167,15 @@ class EaterRules {
   /// Nutrient id → most allowed per day, summed over planned slots at the
   /// chosen portions (upper limits, 0003 and 0015).
   final Map<String, int> dailyMax;
+
+  /// Nutrient id → most allowed in any 7 days running of the plan (the
+  /// whole plan when it is shorter), summed over every planned slot this
+  /// eater eats from, cooked or leftover, one serving each whatever the
+  /// portion: a count, such as fish meals a week in pregnancy and while
+  /// breastfeeding (0003 part 5; at most 3: FDA/EPA 2–3 servings a week,
+  /// EFSA 1–2 up to 3–4). A missing value refuses the recipe. Days before
+  /// the plan's first day are not known to the planner.
+  final Map<String, int> weeklyMax;
 
   /// Portion bounds in quarters (3/4 .. 6/4 by default). Set [minQuarters] to 4
   /// where 0003 allows no deficit, so a plan never shrinks that eater's meal.
@@ -227,6 +237,10 @@ class EaterRules {
     if (fast != null && !recipe.fast.fits(fast)) return false;
     for (final id in dailyMax.keys) {
       if (!recipe.nutrients.containsKey(id)) return false;
+    }
+    for (final MapEntry(key: id, value: max) in weeklyMax.entries) {
+      final value = recipe.nutrients[id];
+      if (value == null || value > max) return false;
     }
     return extra?.call(recipe, day, meal) ?? true;
   }

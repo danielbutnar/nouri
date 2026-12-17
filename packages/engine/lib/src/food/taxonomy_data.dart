@@ -88,6 +88,56 @@ const labelCheckFoodIds = {
   'fish-fingers',
 };
 
+/// What a label-check food ([labelCheckFoodIds], or a food below a
+/// label-check group) MAY carry, by brand or recipe, on top of what it
+/// always carries: the allergens whose avoiders Nouri does not plan the dish
+/// for (independent review of phase 3, 2026-12-17: refusing every
+/// label-check dish to every avoider left a peanut avoider 24 of 67 mains
+/// and a two-week plan of one dish). The nearest entry up the food's groups
+/// applies; a label-check food with no entry (and every food not in the
+/// list) may carry any allergen, failing closed. Milk brings lactose.
+///
+/// Judgement, grade C (a Nouri choice, generous on purpose: an allergen is
+/// listed whenever a common product of that kind can hold it as an
+/// ingredient, so an avoider of it never gets the dish). Sources: the EU
+/// list itself (Regulation (EU) 1169/2011 Annex II, which also names wheat
+/// in soy sauce and mustard seed as allergens wherever used), and the
+/// ingredient patterns already recorded for [labelCheckFoodIds] above
+/// (stock cubes: wheat, milk, soy, mustard and celery; cured meats: milk
+/// protein, soy, mustard, gluten and celery). Added on judgement: eggs and
+/// sulphites in stock cubes, sauces and cured meats (egg white as a binder;
+/// sulphite preservatives and wine vinegar); gluten in mustard, ketchup and
+/// mayonnaise (wheat flour or starch, malt vinegar); peanuts and tree nuts
+/// in curry powder (ground spices have been recalled for undeclared peanut
+/// and almond); tree nuts in cured meats (pistachio mortadella, nut
+/// salami); seeds, nuts, lupin flour, milk, eggs and soy in bread and
+/// bakery. What no entry lists is never taken as safe by the label: the
+/// recipe screen still tells the cook to check every label-check food
+/// (`RecipeLibrary.labelCheckNote`), and precautionary "may contain"
+/// traces, which no ingredient list shows, are the label's to say. Not
+/// modelled, so left at "any allergen": ready dishes, breakfast cereals,
+/// spreads, pesto, hummus, falafel, plant drinks and the other label-check
+/// foods no launch recipe uses yet. Sources and judgement:
+/// docs/phases/phase-3-food-data.md, "Label-check foods: what each may carry".
+const labelCheckMayCarry = <String, Set<Allergen>>{
+  'stock-cube': {_gluten, _milk, _eggs, _soy, _celery, _mustard, _sulph},
+  'curry-powder': {_mustard, _celery, _gluten, _peanuts, _nuts, _sulph},
+  'mayonnaise': {_eggs, _mustard, _milk, _soy, _gluten, _celery, _sulph},
+  'mustard': {_mustard, _gluten, _celery, _eggs, _sulph},
+  'ketchup': {_celery, _mustard, _gluten, _sulph},
+  'soy-sauce': {_soy, _gluten, _sulph},
+  // Cured meats and sausages: the group, and the three the launch recipes use.
+  'cured-meat': {_milk, _eggs, _soy, _gluten, _mustard, _celery, _sulph, _nuts, _sesame},
+  'bacon': {_milk, _eggs, _soy, _gluten, _mustard, _celery, _sulph},
+  'ham': {_milk, _eggs, _soy, _gluten, _mustard, _celery, _sulph},
+  'smoked-sausage': {_milk, _eggs, _soy, _gluten, _mustard, _celery, _sulph},
+  'bread': {_gluten, _milk, _eggs, _soy, _sesame, _nuts, _peanuts, _lupin, _mustard, _sulph},
+  'cakes': {_gluten, _milk, _eggs, _soy, _sesame, _nuts, _peanuts, _lupin, _sulph},
+  'dark-chocolate': {_milk, _soy, _nuts, _peanuts, _gluten, _eggs, _sesame},
+  'milk-chocolate': {_milk, _soy, _nuts, _peanuts, _gluten, _eggs, _sesame},
+  'white-chocolate': {_milk, _soy, _nuts, _peanuts, _gluten, _eggs, _sesame},
+};
+
 class _Seed {
   const _Seed(this.id, this.ro, this.en, this.aka, this.allergens, this.not, this.has, this.children);
 

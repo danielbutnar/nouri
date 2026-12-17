@@ -263,14 +263,33 @@ Set<Allergen> recipeAllergens(CatalogRecipe recipe, FoodTable table, {FoodTaxono
 /// a label-check food whose allergens vary by product
 /// ([FoodTaxonomy.allergensVary]: a stock cube, a sausage, bread), or is not
 /// in the food list. [recipeAllergens] then lists only what is always
-/// carried, so the dish is refused for anyone who avoids an allergen (0003:
-/// an unknown is never taken as absent). Optional lines are included.
+/// carried, and [recipeAllergensMayCarry] what the products may add: the
+/// dish is refused for anyone who avoids one of those (0003: an unknown is
+/// never taken as absent). Optional lines are included.
 bool recipeAllergensUnknown(CatalogRecipe recipe, {FoodTaxonomy? taxonomy}) {
   final tax = taxonomy ?? FoodTaxonomy.standard;
   return recipe.ingredients.any((ing) {
     final taxon = ing.taxon;
     return taxon != null && (!tax.contains(taxon) || tax.allergensVary(taxon));
   });
+}
+
+/// The allergens [recipe] may carry beyond [recipeAllergens] because a
+/// line's product varies: the union of [FoodTaxonomy.mayCarry] over its
+/// label-check foods, and every allergen for a food-list id not in the list
+/// (an unknown is never taken as absent, 0003). Empty exactly when
+/// [recipeAllergensUnknown] is false. Optional lines are included. A dish is
+/// refused only for avoiders of these (independent review of phase 3,
+/// 2026-12-17: refusing it for every avoider left a peanut avoider one dish).
+Set<Allergen> recipeAllergensMayCarry(CatalogRecipe recipe, {FoodTaxonomy? taxonomy}) {
+  final tax = taxonomy ?? FoodTaxonomy.standard;
+  final out = <Allergen>{};
+  for (final ing in recipe.ingredients) {
+    final taxon = ing.taxon;
+    if (taxon == null) continue;
+    out.addAll(tax.contains(taxon) ? tax.mayCarry(taxon) : Allergen.values);
+  }
+  return out;
 }
 
 /// The food-list ids of [recipe] whose allergens Nouri cannot know, in
@@ -313,8 +332,9 @@ bool _isShellfish(String taxon, FoodTaxonomy tax) =>
 /// generic and mixed-species ids, fish with no food-list id) stays refused,
 /// failing closed (independent review of phase 3, finding 7). How much: the
 /// FDA/EPA advise 2–3 servings a week from "Best choices" in pregnancy and
-/// breastfeeding, EFSA 1–2 up to 3–4; the planner has no weekly cap on fish
-/// meals yet (docs/phases/phase-3-food-data.md, named gap).
+/// breastfeeding, EFSA 1–2 up to 3–4; the planner caps planned fish and
+/// seafood at 3 servings in any 7 days running, leftovers included
+/// (`pregnancyFishMaxPerWeek`, 2026-12-17).
 ///
 /// [coldSmokedFish]: the listeria rule of 0003 part 5 ("cold smoked fish"),
 /// by food-list id (smoked salmon; smoked mackerel, whose smoking method the

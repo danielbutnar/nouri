@@ -81,23 +81,30 @@ class DietRules {
   RecipeFast? fastFor(DateTime date) => fastOn(date, fasting);
 
   /// Whether a recipe with these [contents] (union of `fastContents` over its
-  /// lines), these food-list ids and [allergens] fits the pattern, the
+  /// lines), these food-list ids and [recipeAllergens] fits the pattern, the
   /// allergens and the conditions. The fast and the medicine rule depend on
-  /// the date and are checked by the caller. With [allergensUnknown] (a
-  /// label-check food: `recipeAllergensUnknown`) the dish is refused for
-  /// anyone who avoids an allergen or has a condition that rules one out:
-  /// an unknown is never taken as absent (0003).
+  /// the date and are checked by the caller. [allergensMayCarry] are the
+  /// allergens its label-check foods may carry (`recipeAllergensMayCarry`):
+  /// the dish is refused for anyone who avoids one of them, or has a
+  /// condition that rules one out, as an unknown is never taken as absent
+  /// (0003). [allergensUnknown] without [allergensMayCarry] means any
+  /// allergen may be there.
   bool fitsFoods({
     required Set<FastContent> contents,
     required Set<String> foods,
     required Set<Allergen> recipeAllergens,
     bool allergensUnknown = false,
+    Set<Allergen>? allergensMayCarry,
   }) {
     final excluded = patternExcludes[eatingPattern];
     if (excluded != null && contents.any(excluded.contains)) return false;
     if (eatingPattern == EatingPattern.vegan && foods.any(nonVeganFoods.contains)) return false;
     final avoid = allAllergens;
-    if (allergensUnknown && avoid.isNotEmpty) return false;
+    if (allergensMayCarry == null) {
+      if (allergensUnknown && avoid.isNotEmpty) return false;
+    } else if (allergensMayCarry.any(avoid.contains)) {
+      return false;
+    }
     return !recipeAllergens.any(avoid.contains);
   }
 }

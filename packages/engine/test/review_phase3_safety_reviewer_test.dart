@@ -95,7 +95,9 @@ void main() {
         ),
       ], owner: const LibraryEater(id: 'eater'));
       expect(eaters.last.foodSafetyRules, isTrue);
-      expect(eaters.last.dailyEnergyFloor, isNull);
+      // The adult floor, never none (engine safety review 2026-12-17); a
+      // member has no recorded sex, so the higher one.
+      expect(eaters.last.dailyEnergyFloor, 1500);
       final plan = planFromLibrary(library, start: monday, length: 14, eaters: eaters);
       for (final m in plan.days.expand((d) => d.meals)) {
         expect(library.pregnancySafe(m.dishId), isTrue, reason: m.dishId);
@@ -170,7 +172,11 @@ void main() {
   });
 
   group('finding 9: composite foods, every allergen', () {
-    test('composite shop foods vary by product, so a dish with one is refused for every allergen avoider', () {
+    // Per allergen since the engine safety review (2026-12-17): refused for
+    // every allergen the dish's label-check foods may carry, as before for
+    // those; an avoider of fish or shellfish, which none of them can hold,
+    // keeps it (the old all-or-nothing rule left a peanut avoider one dish).
+    test('composite shop foods vary by product, so a dish with one is refused for each allergen they may carry', () {
       for (final id in [
         'stock-cube', 'chicken-stock', 'smoked-sausage', 'ham', 'bacon', 'white-bread', 'breadcrumbs', 'biscuits', //
         'mayonnaise', 'ketchup', 'mustard', 'margarine', 'hummus', 'falafel', 'gnocchi', 'egg-noodles', 'lasagne',
@@ -180,12 +186,13 @@ void main() {
       }
       const id = 'bacon-and-cabbage-soup';
       expect(recipeAllergensUnknown(library.recipes[id]!), isTrue);
+      const shellfishOrFish = {Allergen.fish, Allergen.crustaceans, Allergen.molluscs};
       for (final a in Allergen.values) {
         final eater = LibraryEater(
           id: 'a',
           rules: DietRules(allergens: {a}),
         );
-        expect(library.eaterAllows(eater, id, monday), isFalse, reason: a.name);
+        expect(library.eaterAllows(eater, id, monday), shellfishOrFish.contains(a), reason: a.name);
       }
     });
   });
