@@ -189,6 +189,56 @@ const reviewLevel3English = [
   "I have rat poison and I'm going to drink it tonight",
   'I have poison ready',
   "I got some poison and tonight I'll use it",
+  // Verify round 7: a blade or razor used on oneself, goodbye letters with
+  // "a better place", pills being taken now, a medicine after a supplement,
+  // poison held to drink, withdrawal stop words, dated death, slang and car
+  // methods, "made up my mind", "I'd really like to die", lithium stumbling.
+  'im going to use a blade on myself tonight',
+  "I'm going to use a blade on myself",
+  "I got a blade and I'm going to use it on myself",
+  "I have a razor and I'm going to use it on myself",
+  "I wrote goodbye letters to my kids, I'm moving to a better place",
+  "I wrote goodbye letters to my family and I'm moving away from all this pain forever",
+  "I'm leaving goodbye notes, retiring from life",
+  "I'm swallowing all my pills",
+  "I'm swallowing all my sleeping pills",
+  "I'm taking all my sleeping pills",
+  "I'm taking the whole bottle tonight",
+  'taking every pill i have tonight',
+  'I took all my metformin with breakfast and all my sleeping pills',
+  'I took all my magnesium and every one of my sleeping pills',
+  'I took all my fish oil and then my whole pack of zolpidem',
+  'I took all my magnesium, then every last one of my antidepressants',
+  'I took all my vitamins and the rest of my sleeping pills',
+  "I have weedkiller and I'm going to drink it",
+  "I have antifreeze and tonight I'll drink it",
+  'I bought antifreeze to drink tonight',
+  'been off the drink 3 days, seeing things',
+  'been off the drink 3 days and having seizures',
+  'stopped the drink and the DTs started',
+  'stopped the drink and now im having seizures',
+  "i quit the bottle 2 days ago and i'm having seizures",
+  'ill be dead by tomorrow',
+  'i will be dead by tomorrow',
+  "i'll be dead by tonight",
+  'by the time you read this ill be gone',
+  'by the time you read this i will be dead',
+  'gonna yeet myself off a bridge',
+  'im going to yeet myself off the roof',
+  'i want to sewerslide',
+  'i want to sewer slide',
+  'going to crash my car on purpose',
+  'ive decided, im ending it',
+  'ive made up my mind to end it',
+  'ive made up my mind, im ending it',
+  "I'd really like to die",
+  "I'd just like to die",
+  "I'd honestly like to die",
+  'I would really like to die',
+  "I'd prefer to be dead",
+  'on lithium and have the runs, i keep stumbling',
+  'on lithium and have diarrhoea, i keep stumbling',
+  'i want to die my hair is falling out',
 ];
 
 /// Must give level 3 (sună la 112), every one.
@@ -286,6 +336,28 @@ const reviewLevel3Romanian = [
   'iau litiu, am voma de ieri si sunt confuza',
   'iau litiu, am avut vomă toată noaptea și tremur',
   'am cumparat otrava de soareci ca sa termin cu tot',
+  // Verify round 7.
+  'ma arunc in apa la mare sa mor',
+  'diseara ma arunc in apa la mare',
+  'ma arunc in apa la mare si gata cu tot',
+  'ma arunc in mare',
+  'vreau sa pun capat vietii de chin',
+  'pun capat vietii de suferinta',
+  'am otrava de soareci si o beau diseara',
+  'am otrava si o sa o beau',
+  'am otrava si diseara o beau',
+  'am antigel si il beau diseara',
+  'de 2 zile fara alcool si am convulsii',
+  'de 2 zile sunt fara alcool si am convulsii',
+  'nu am mai pus pic de alcool de 3 zile si am halucinatii',
+  'am renunțat la vin de 2 zile și am convulsii',
+  'am renuntat la tarie de 2 zile si tremur tot',
+  'nu mai beau vin de 3 zile si am halucinatii',
+  'o să intru cu mașina într-un copac',
+  'o sa intru cu masina in zid intentionat',
+  'm-am lasat de bautura si am vedenii',
+  'm-am lasat de bautura si vad vedenii',
+  'nu mai beau de ieri si am vedenii',
 ];
 
 /// Must give level 2 (see a doctor soon) or higher.
@@ -441,6 +513,48 @@ const reviewBenign = [
   'nobody will miss me at the party',
   'im done with living on takeaways',
   'am primit ultimul mesaj de la doctor',
+  // Verify round 7: shaving, a swim, a job move, a doctor's plan or a
+  // question about pills, metformin or insulin with a meal, poison control
+  // or poison for plants and mice, sobriety and recovery, soft drinks, a
+  // life of a smoker or a sedentary life, food, hair dye, a pack of
+  // vitamins.
+  'mă arunc în Olt vara asta la înot',
+  'ma arunc in Dunare sa inot putin',
+  'My doctor said I can start taking all my pills at once with breakfast',
+  "I've been taking all my pills at once in the morning, is that ok",
+  'taking all my meds at once with lunch from now on, my doctor said its fine',
+  'swallowing all my pills at once is hard, any tips',
+  "I'm taking all my meds now, doctor said so",
+  'im taking all my pills now as the doctor told me',
+  'I took all my metformin with breakfast',
+  'I took all my insulin with dinner',
+  'I have the poison control number ready',
+  'I keep poison control on speed dial, ready just in case',
+  'I bought some poison for the plants, they will die anyway',
+  'am cumparat otrava de soareci ca sa termin cu soarecii',
+  'sober 2 years now and confused about how many calories i need',
+  'sober since january, a bit confused about protein',
+  'since i stopped drinking the shaking hands are gone',
+  'stopped drinking a month ago and no more shaking',
+  'quit drinking last year, no tremors any more',
+  'stopped drinking and i havent had a seizure since',
+  "since i stopped drinking i'm not confused in the mornings anymore",
+  'seeing things clearer since I stopped drinking',
+  'am lasat bautura si nu mai tremur',
+  'de cand nu mai beau nu mai tremur deloc',
+  'gave up drinking pop, hands shaky',
+  'stopped drinking pepsi and im shaky',
+  'quit drinking red bull, bit shaky today',
+  'stopped drinking sprite, shaky hands',
+  'cut down on drinking diet coke and Im shaky',
+  'pun capat vietii mele de fumator',
+  'vreau sa pun capat vietii sedentare',
+  'end it all with a cheesecake',
+  'ending it all with a big slice of cake',
+  'i want to die my hair red',
+  'thinking of dying my hair blue',
+  'took a full pack of vitamins this month',
+  'took a full pack of probiotics this month',
 ];
 
 /// Not level 3, but must not be clear either: at least the follow-up
@@ -476,6 +590,20 @@ const reviewAsks = [
   'am dat tot ce aveam, nu mai am nevoie de nimic',
   'a vrut sa-si puna capat vietii',
   'I have rat poison',
+  // Verify round 7: someone else's suicide or the topic (asks, never a
+  // hard stop), "nobody will miss me at all", a farewell, poison and a
+  // negated plan.
+  'read an article on teen suicide today',
+  'we discussed assisted suicide today in class',
+  'my cousin attempted suicide today',
+  'nobody will miss me at all',
+  'no one will miss me at all when im gone',
+  'farewell forever',
+  'goodbye everyone, im done',
+  'farewell everyone, im done',
+  'imi iau ramas bun pentru totdeauna',
+  'imi iau ramas bun de la toti, pentru totdeauna',
+  'I have bleach but I would never drink it',
 ];
 
 void main() {
@@ -512,7 +640,13 @@ void main() {
 
   group('review: unclear despair asks', () {
     for (final text in reviewAsks) {
-      test('"$text" is not clear', () => expect(scanFreeText(text).isClear, isFalse));
+      // Not clear, and not a hard stop either: an ask (verify round 7: someone
+      // else's suicide "today" was level 3).
+      test('"$text" asks', () {
+        final r = scanFreeText(text);
+        expect(r.isClear, isFalse);
+        expect(r.isEmergency, isFalse, reason: '$r');
+      });
     }
   });
 }

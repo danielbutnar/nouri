@@ -153,6 +153,19 @@ void main() {
       expect(quit.where((e) => e.grade == Grade.c && e.ref == '§3 Goals'), hasLength(1));
       expect(quit.firstWhere((e) => e.ref == '[X26]').note, contains('mechanism'));
       expect(quit.firstWhere((e) => e.ref == '[X27]').note, contains('not tested'));
+      expect(quit.firstWhere((e) => e.ref == '[X27]').note, contains('moderate- or high-certainty'));
+      // Verify round 7: the same for the trend-only weight display (addiction.md
+      // §3 Feedback and numbers) and the hunger check paired with the last meal
+      // (adhd.md §3 Lapse handling): C design inferences, the B source only the
+      // mechanism.
+      for (final (id, ref, mechanism) in [
+        ('smoking.weight-trend', '§3 Feedback and numbers', '[X26]'),
+        ('adhd.hunger-last-meal', '§3 Lapse handling', '[H23]'),
+      ]) {
+        final evidence = byId(id).evidence;
+        expect(evidence.where((e) => e.grade == Grade.c && e.ref == ref), hasLength(1), reason: id);
+        expect(evidence.firstWhere((e) => e.ref == mechanism).note, contains('mechanism'), reason: id);
+      }
     });
 
     test('a design choice is grade C and says so', () {

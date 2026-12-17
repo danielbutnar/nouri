@@ -372,7 +372,18 @@ const adhdApproach = ConditionApproach(
       summary: 'The hunger check also asks "when did you last eat?".',
       summaryRo: 'Verificarea foamei te întreabă și „când ai mâncat ultima oară?”.',
       effect: Dimensions(bodySignals: BodySignalsDimension(hungerCheckWithLastMeal: true)),
-      evidence: [Evidence(file: _adhd, ref: '[H23]', grade: Grade.b, note: 'stimulants cut intake, not felt hunger')],
+      // adhd.md §3 Lapse handling gives the pairing no grade, so C (§3: "All
+      // grades below are C ... unless stated"); [H23] is the mechanism only
+      // (verify round 7).
+      evidence: [
+        Evidence(
+          file: _adhd,
+          ref: '§3 Lapse handling',
+          grade: Grade.c,
+          note: 'design inference: pairing the hunger check with the last meal is untested',
+        ),
+        Evidence(file: _adhd, ref: '[H23]', grade: Grade.b, note: 'mechanism: stimulants cut intake, not felt hunger'),
+      ],
     ),
   ],
 );
@@ -849,7 +860,7 @@ const quittingSmokingApproach = ConditionApproach(
       fromAnswers: _quitWindow,
       appliesWhen: _inQuitWindow,
       // addiction.md §3 Goals gives no grade, so C (§3: "All grades C unless
-      // stated"); §4.5 and the verification table: no trial tests a
+      // stated"); §5 item 5 and the premises table: no trial tests a
       // weight-neutral window. [X26] is the mechanism only and [X27] did not
       // test pausing a deficit (verify round 6).
       evidence: [
@@ -866,7 +877,8 @@ const quittingSmokingApproach = ConditionApproach(
           grade: Grade.a,
           note:
               'low certainty: detailed weight education without personalised planning may lower quitting; '
-              'no evidence weight support harms quitting; pausing a deficit was not tested',
+              'no moderate- or high-certainty evidence that weight interventions harm quitting; '
+              'pausing a deficit was not tested',
         ),
       ],
     ),
@@ -876,8 +888,17 @@ const quittingSmokingApproach = ConditionApproach(
       summary: 'Weight shows only as a smooth trend, with a note: some gain is common after quitting. Your heart is better off either way.',
       summaryRo: 'Greutatea apare doar ca tendință, cu o notă: o creștere e obișnuită după ce te lași. Inima ta câștigă oricum.',
       effect: Dimensions(feedback: FeedbackDimension(form: FeedbackForm.trend)),
+      // addiction.md §3 Feedback and numbers gives no grade, so C (§3: "All
+      // grades C ... unless stated"); [X26] is the mechanism only (verify
+      // round 7).
       evidence: [
-        Evidence(file: _add, ref: '[X26]', grade: Grade.b),
+        Evidence(
+          file: _add,
+          ref: '§3 Feedback and numbers',
+          grade: Grade.c,
+          note: 'design inference; trend-only display untested',
+        ),
+        Evidence(file: _add, ref: '[X26]', grade: Grade.b, note: 'mechanism: gain is common'),
         Evidence(file: _add, ref: '[X30]', grade: Grade.c),
       ],
     ),
