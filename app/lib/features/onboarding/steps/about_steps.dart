@@ -1,6 +1,8 @@
 // Setup steps about the person: language and form of address, what Nouri
 // is, birth date (the age gate), health-data consent, sex, height and
 // weight, country and city.
+import '../../spine/spine_copy.dart' show spineDefine;
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -101,6 +103,9 @@ class _WelcomeStepState extends ConsumerState<WelcomeStep> {
       title: widget.editing ? 'Your name' : 'Nouri helps you eat well, your way',
       lead: widget.editing
           ? null
+          : spineDefine
+          ? 'First it learns how you eat now, with light logging for about two weeks. Then you pick one small '
+                'step at a time, and it plans meals and shopping around that. It is not a doctor: '
           : 'It plans meals and shopping around you and helps you notice how you eat. It is not a doctor: '
                 'it cannot examine or test anything, and it never changes medicines. Fixed, checked rules decide '
                 'every number and every safety message.',

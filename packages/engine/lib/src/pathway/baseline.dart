@@ -57,11 +57,30 @@ enum BaselineItem {
 /// the person reported "Drinking less, or in recovery": that approach asks
 /// its own questions (0015), and a frequency tile is not how someone in
 /// recovery should be met (SG-20). [ageKnownAdult] is false when the age is
-/// unknown, which leaves it out too (tighten only).
-List<BaselineItem> baselineItemsAsked({required bool ageKnownAdult, required bool alcoholConditionReported}) => [
+/// unknown, which leaves it out too (tighten only). Under the eating-
+/// disorder gate, unanswered eating questions or under 18 ([noRestriction])
+/// the habit-goal tiles (sweet drinks, sweets, takeaway, late eating,
+/// alcohol) are not asked at all: no question frames a food as one to cut
+/// (gaps S2, C; 0003 part 4.1).
+List<BaselineItem> baselineItemsAsked({
+  required bool ageKnownAdult,
+  required bool alcoholConditionReported,
+  bool noRestriction = false,
+}) => [
   for (final item in BaselineItem.values)
-    if (item != BaselineItem.alcohol || askAlcohol(ageKnownAdult, alcoholConditionReported)) item,
+    if ((item != BaselineItem.alcohol || askAlcohol(ageKnownAdult, alcoholConditionReported)) &&
+        !(noRestriction && restrictionTiles.contains(item)))
+      item,
 ];
+
+/// The tiles about habit-goal foods, not asked under the gate.
+const restrictionTiles = {
+  BaselineItem.sugaryDrinks,
+  BaselineItem.sweets,
+  BaselineItem.takeaway,
+  BaselineItem.lateSnacks,
+  BaselineItem.alcohol,
+};
 
 /// Whether the alcohol tile is asked ([baselineItemsAsked]).
 bool askAlcohol(bool ageKnownAdult, bool alcoholConditionReported) => ageKnownAdult && !alcoholConditionReported;

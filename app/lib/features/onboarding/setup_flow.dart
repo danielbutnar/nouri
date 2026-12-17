@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../router.dart';
+import '../spine/spine_copy.dart' show spineDefine;
 import 'profile_state.dart';
 
 enum SetupStep {
@@ -27,6 +28,10 @@ enum SetupStep {
   medicines,
   limits,
   eatingQuestions,
+
+  /// "Where you are now" (phase 10, spine gap SG-2): optional, after the
+  /// eating questions, behind NOURI_SPINE until finished.
+  whereNow,
   goals,
   numbers,
   activity,
@@ -45,13 +50,15 @@ enum SetupStep {
 
 /// The steps that apply to [profile], in order: body questions only with
 /// the body consent, conditions, medicines and limits only with theirs,
-/// pregnancy for everyone not male at birth.
-List<SetupStep> stepsFor(Profile profile) => [
+/// pregnancy for everyone not male at birth, "Where you are now" only in a
+/// build with the spine screens ([spine]).
+List<SetupStep> stepsFor(Profile profile, {bool spine = spineDefine}) => [
   for (final step in SetupStep.values)
     if (switch (step) {
       SetupStep.body => profile.consent.body,
       SetupStep.conditions || SetupStep.medicines || SetupStep.limits => profile.consent.conditionsAndMedicines,
       SetupStep.pregnancy => profile.asksPregnancy,
+      SetupStep.whereNow => spine,
       _ => true,
     })
       step,

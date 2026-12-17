@@ -1,4 +1,7 @@
 import 'package:engine/engine.dart';
+
+import '../spine/path_cards.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,6 +91,8 @@ class TodayScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
                 child: WeeklyReviewCard(review: review),
               ),
+            // Phase 10, behind NOURI_SPINE: nothing shows when it is off.
+            const SpineTodayCards(),
             const SizedBox(height: NouriSpace.x24),
             if (dinner == null)
               _OpenDinner(

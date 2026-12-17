@@ -28,8 +28,8 @@ import 'pathway.dart';
 const stepGoalMaxDays = 6;
 
 /// How the active step went this week.
-class StepProgress {
-  const StepProgress({required this.done, required this.goal, this.baselineDays, required this.wordsOnly});
+class PathStepProgress {
+  const PathStepProgress({required this.done, required this.goal, this.baselineDays, required this.wordsOnly});
 
   /// Days done this week (ticks; "partly" is half).
   final double done;
@@ -59,7 +59,7 @@ class SpineReview {
   final WeeklyReview logging;
 
   /// The active step's week, when a step is active.
-  final StepProgress? step;
+  final PathStepProgress? step;
 
   /// The choices for next week, in order. "Lighter" whenever a step is
   /// active (easing is never held back); stretch only when the gates allow
@@ -82,7 +82,7 @@ SpineReview? spineReview({
     logging: review,
     step: active == null || week == null
         ? null
-        : StepProgress(
+        : PathStepProgress(
             done: week.done,
             goal: active.goal,
             baselineDays: active.step.baselineDays,

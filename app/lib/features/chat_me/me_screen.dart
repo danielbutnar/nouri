@@ -1,4 +1,7 @@
 import 'package:engine/engine.dart';
+
+import '../spine/path_cards.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +50,8 @@ class MeScreen extends StatelessWidget {
             const ScreenHeader(eyebrow: 'Settings and data', title: 'Me'),
             const SizedBox(height: NouriSpace.x16),
             const _ProfileCard(),
+            // Phase 10, behind NOURI_SPINE: nothing shows when it is off.
+            const YourPathCard(),
             const GroupLabel('How Nouri talks to you'),
             const _TalkCard(),
             const GroupLabel('Defaults you can change'),

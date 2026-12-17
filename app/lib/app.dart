@@ -8,6 +8,8 @@ import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/chat_me/safety_state.dart';
 import 'features/onboarding/profile_state.dart';
+import 'features/spine/spine_state.dart';
+import 'features/today_log/today_log_state.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
@@ -85,6 +87,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       if (!ref.read(appDataProvider).hasValue && !_followUp) return;
       if (_router.state.matchedLocation != Routes.emergency) _router.push(Routes.emergency);
     });
+    // The eating log keeps what Today's card holds, so a day is not lost at
+    // midnight (phase 10, spine gap SG-1; features/spine/spine_state.dart).
+    ref.listen(todayProvider, (_, day) => ref.read(eatingLogProvider.notifier).mirrorToday(day));
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
