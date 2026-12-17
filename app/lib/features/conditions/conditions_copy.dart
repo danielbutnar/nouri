@@ -43,6 +43,14 @@ abstract final class ConditionsCopy {
     ro: 'I-ai spus lui Nouri despre $ro. Vezi ce ar putea schimba Nouri.',
   );
   static const seeChanges = (en: 'See the changes', ro: 'Vezi schimbările');
+
+  // The end of setup points to each approach that is ready, without
+  // starting it: Start stays on the preview (audit FSD-9; 0015 decision 2;
+  // README §7.1-§7.2; design choice, grade C).
+  static Words ready(String en, String ro) => (
+    en: 'An approach for $en is ready: see what would change',
+    ro: 'O abordare pentru $ro e pregătită: vezi ce s-ar schimba',
+  );
   static const approachOn = (en: 'On', ro: 'Pornit');
 
   static Words because(String en, String ro) =>
