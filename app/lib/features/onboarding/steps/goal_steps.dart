@@ -314,7 +314,7 @@ class DoneStep extends ConsumerWidget {
       if (profile.limits.isNotEmpty) "Your clinician's limits are kept and will come before Nouri's defaults.",
       if (profile.asksPregnancy && profile.pregnancy != null && profile.pregnancy != Pregnancy.none)
         'Your midwife or doctor stays the guide for foods to avoid until the plan leaves them out.',
-      if (spineDefine) observeLine(quiet: ref.watch(pathGatesProvider).noRestriction),
+      if (spineDefine) ref.watch(spineCopyProvider).observeLine(quiet: ref.watch(pathGatesProvider).noRestriction),
       'The meals you will see are examples until Nouri\'s own recipes are ready.',
       'You can change any answer in Me, under "Your answers".',
     ];

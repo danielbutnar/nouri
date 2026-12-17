@@ -15,12 +15,13 @@ import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/export/data_export.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/onboarding/setup_flow.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/spine/path_cards.dart';
+import 'package:nouri/features/spine/spine_copy.dart';
 import 'package:nouri/features/spine/spine_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/today_log/day_notes_state.dart';
-import 'package:nouri/features/today_log/widgets/day_parts.dart' show HabitCard;
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
 
@@ -492,7 +493,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Did it happen today?'), findsNothing);
-      expect(find.text(HabitCard.pausedText), findsWidgets);
+      expect(find.text(SpineCopy.english.stepPaused), findsOneWidget);
     });
 
     test('a plan with a paused step goes to that step; a stopped plan clears it; a cut-down goal starts nothing', () {
@@ -521,6 +522,198 @@ void main() {
       addTearDown(busy.dispose);
       busy.read(pathwayProvider.notifier).planWritten(cue: 'c', action: 'a');
       expect(busy.read(pathwayProvider).active, isNull);
+    });
+  });
+
+  group('Romanian (0011 #9: tu and dumneavoastră)', () {
+    const en = SpineCopy.english;
+    const tu = SpineCopy(romanian: true);
+    const dv = SpineCopy(romanian: true, formal: true);
+
+    List<String> every(SpineCopy c) => [
+      c.whereNowTitle,
+      c.optional,
+      c.whereNowLead,
+      c.whereNowWhy,
+      c.mainMealQuestion,
+      for (final i in BaselineItem.values) c.question(i),
+      for (final d in Days.bands) c.band(d),
+      for (final m in MainMealAnswer.values) c.mainMeal(m),
+      for (final source in StepSource.values)
+        for (final kind in [
+          'regularMeals',
+          'homeBreakfast',
+          'fruitDaily',
+          'vegetablesAtMeals',
+          'waterForSweetDrink',
+          'fruitFirstDessert',
+          'plannedEveningSnack',
+          'ifThen',
+          'cooking',
+          'lunchToo',
+          'wholeDays',
+          'defaultSnacks',
+          'sweetDrinks',
+          'sweets',
+          'caffeine',
+          'fastFood',
+          'other',
+        ])
+          c.stepTitle(
+            StepCandidate(
+              id: '$source:$kind',
+              source: source,
+              kind: kind,
+              direction: StepDirection.add,
+              impact: .5,
+              ease: .5,
+            ),
+          ),
+      for (final g in [
+        const ProcessGoal.open(),
+        const ProcessGoal.days(1),
+        const ProcessGoal.days(3),
+        const ProcessGoal.days(7),
+        const ProcessGoal.atMost(0),
+        const ProcessGoal.atMost(2),
+      ])
+        for (final w in [true, false]) c.goalLine(g, wordsOnly: w),
+      c.gettingToKnowYou,
+      c.observeLine(quiet: true),
+      c.observeLine(quiet: false),
+      c.noticed,
+      c.looksRight,
+      c.changeAnswers,
+      c.oneSmallStep,
+      c.pickStepLead,
+      c.yourStep,
+      c.makePlan,
+      c.changePlan,
+      c.didItHappen,
+      for (final t in HabitTick.values) c.tick(t),
+      c.makeItEasier,
+      c.habitsTakeTime,
+      c.stepPaused,
+      c.easierTitle,
+      c.easierNextMeal,
+      c.easierHardPatch,
+      for (final a in EaseAction.values) c.ease(a),
+      c.putAside,
+      c.pickUpAgain,
+      c.yourWeek,
+      c.moreOften,
+      c.daysThisWeek(1),
+      c.daysThisWeek(2.5),
+      c.cookingNextWeek,
+      c.nextWeek,
+      for (final n in NextWeek.values) c.next(n),
+      c.fewerReminders,
+      c.notNow,
+      c.done,
+      c.yourPath,
+      for (final st in PathStage.values) c.stage(st, active: ifThenCandidate),
+      c.stage(PathStage.choosing, changeElsewhere: true),
+      c.climbed(2, wordsOnly: true),
+      c.climbed(2, wordsOnly: false),
+      c.whereNowButton(answered: true),
+      c.whereNowButton(answered: false),
+      for (final n in <Noticing>[
+        const UsualTime(MealSlot.lunch, 13 * 60),
+        const MainMealsMostly(home: true, count: 5, of: 6),
+        const MainMealsMostly(home: false, count: 5, of: 6),
+        const OftenEats(Usual(slot: MealSlot.breakfast, key: 'k', label: 'Ovăz', days: 4)),
+        for (final d in DrinkKind.values) DrinkHabit(d, 4),
+        const HabitMoment(CueMoment(part: DayPart.late, count: 3, cue: EatingCue.tired)),
+        const WhichIsCloser(BaselineItem.breakfast, Days(5, 6)),
+      ])
+        for (final w in [true, false]) c.noticing(n, wordsOnly: w),
+    ];
+
+    test('every string exists in Romanian, differs from English, and uses comma-below ș and ț', () {
+      final english = every(en);
+      for (final c in [tu, dv]) {
+        final ro = every(c);
+        expect(ro.length, english.length);
+        for (var i = 0; i < ro.length; i++) {
+          expect(ro[i].trim(), isNotEmpty);
+          expect(ro[i], isNot(contains('ş')), reason: ro[i]);
+          expect(ro[i], isNot(contains('ţ')), reason: ro[i]);
+        }
+        // Numbers and plan arrows can match; words must be translated.
+        final same = [
+          for (var i = 0; i < ro.length; i++)
+            if (ro[i] == english[i] && RegExp('[a-z]{3}').hasMatch(ro[i])) ro[i],
+        ];
+        expect(same, isEmpty);
+      }
+    });
+
+    test('dumneavoastră never says "tu" forms where the words change', () {
+      final formal = every(dv).join(' ');
+      for (final informal in [
+        ' ești ',
+        ' mănânci',
+        ' vrei ',
+        'Spune-i ',
+        'Fă-ți ',
+        ' ai spus',
+        'Pasul tău',
+        'Drumul tău',
+      ]) {
+        expect(formal, isNot(contains(informal)), reason: informal);
+      }
+    });
+
+    test('no banned words, in any language (0012 §5)', () {
+      final banned = RegExp(
+        r'\b(should|must|failed|missed|missing|trebuie|eșuat|ratat|ai ratat)\b',
+        caseSensitive: false,
+      );
+      for (final c in [en, tu, dv]) {
+        for (final line in every(c)) {
+          expect(banned.hasMatch(line), isFalse, reason: line);
+        }
+      }
+    });
+
+    test('words-only lines carry no digits', () {
+      for (final c in [en, tu, dv]) {
+        for (final g in [const ProcessGoal.days(3), const ProcessGoal.atMost(2)]) {
+          expect(c.goalLine(g, wordsOnly: true), isNot(matches(RegExp(r'\d'))));
+        }
+        expect(
+          c.noticing(const MainMealsMostly(home: true, count: 5, of: 6), wordsOnly: true),
+          isNot(matches(RegExp(r'\d'))),
+        );
+        expect(
+          c.noticing(const WhichIsCloser(BaselineItem.breakfast, Days(5, 6)), wordsOnly: true),
+          isNot(matches(RegExp(r'\d'))),
+        );
+        expect(c.climbed(3, wordsOnly: true), isNot(matches(RegExp(r'\d'))));
+      }
+    });
+
+    testWidgets('with Romanian chosen, the observe card speaks Romanian in the chosen form', (tester) async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(settingsRecord, demoSettings().copyWith(language: Language.romanian, address: Address.formal)),
+        );
+      });
+      tester.view
+        ..physicalSize = phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: store),
+            spineScreensProvider.overrideWithValue(true),
+          ],
+          child: const NouriApp(initialLocation: Routes.today),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(dv.observeLine(quiet: false)), findsOneWidget);
     });
   });
 

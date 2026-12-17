@@ -23,7 +23,6 @@ import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart' show showNouriSheet;
 import '../reminders/reminders_state.dart';
 import '../today_log/day_notes_state.dart';
-import '../today_log/widgets/day_parts.dart' show HabitCard;
 import '../chat_me/safety_state.dart';
 import 'spine_copy.dart';
 import 'spine_state.dart';
@@ -70,6 +69,7 @@ class ObserveCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     final quiet = ref.watch(pathGatesProvider.select((g) => g.noRestriction));
     return NouriCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
@@ -77,8 +77,8 @@ class ObserveCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('First, getting to know you'),
-          Text(observeLine(quiet: quiet), style: NouriText.body),
+          Eyebrow(c.gettingToKnowYou),
+          Text(c.observeLine(quiet: quiet), style: NouriText.body),
         ],
       ),
     );
@@ -94,6 +94,7 @@ class MirrorCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     void seen() => ref.read(mirrorSeenProvider.notifier).seen(mirror.observedDay);
     return NouriCard(
       padding: const EdgeInsets.all(NouriSpace.x16),
@@ -101,20 +102,20 @@ class MirrorCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('What Nouri has noticed'),
-          for (final line in mirror.lines) Text(noticingLine(line, wordsOnly: mirror.wordsOnly), style: NouriText.body),
+          Eyebrow(c.noticed),
+          for (final line in mirror.lines) Text(c.noticing(line, wordsOnly: mirror.wordsOnly), style: NouriText.body),
           Wrap(
             spacing: NouriSpace.x8,
             runSpacing: NouriSpace.x8,
             children: [
               NouriButton(
-                label: 'Looks right',
+                label: c.looksRight,
                 variant: NouriButtonVariant.secondary,
                 size: NouriButtonSize.small,
                 onPressed: seen,
               ),
               NouriButton(
-                label: 'Change my answers',
+                label: c.changeAnswers,
                 variant: NouriButtonVariant.secondary,
                 size: NouriButtonSize.small,
                 onPressed: () {
@@ -136,6 +137,7 @@ class PickStepCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     final gates = ref.watch(pathGatesProvider);
     final choices = offers(ref.watch(ladderProvider), gates);
     if (choices.isEmpty) return const SizedBox.shrink();
@@ -145,11 +147,11 @@ class PickStepCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('One small step'),
-          Text('Want to pick one thing to work on? Any of these is a good start.', style: NouriText.body),
+          Eyebrow(c.oneSmallStep),
+          Text(c.pickStepLead, style: NouriText.body),
           for (final step in choices)
             NouriButton(
-              label: stepTitle(step),
+              label: c.stepTitle(step),
               variant: NouriButtonVariant.secondary,
               size: NouriButtonSize.small,
               onPressed: () => startStep(ref, step),
@@ -177,6 +179,7 @@ class ActiveStepCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     final active = ref.watch(pathwayProvider.select((p) => p.active));
     if (active == null) return const SizedBox.shrink();
     // A safety pause (0003 part 2.1) pauses every goal: nothing to tick.
@@ -187,8 +190,8 @@ class ActiveStepCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: NouriSpace.x8,
           children: [
-            const Eyebrow('Your step'),
-            Text(HabitCard.pausedText, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+            Eyebrow(c.yourStep),
+            Text(c.stepPaused, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
           ],
         ),
       );
@@ -217,27 +220,27 @@ class ActiveStepCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('Your step'),
-          Text(stepTitle(active.step), style: NouriText.bodyStrong),
+          Eyebrow(c.yourStep),
+          Text(c.stepTitle(active.step), style: NouriText.bodyStrong),
           Text(
-            goalLine(active.goal, wordsOnly: gates.wordsOnly),
+            c.goalLine(active.goal, wordsOnly: gates.wordsOnly),
             style: NouriText.caption.copyWith(color: NouriColors.textMuted),
           ),
-          if (cue != null && action != null) Text('When I $cue, I will $action.', style: NouriText.body),
+          if (cue != null && action != null) Text(c.plan(cue, action), style: NouriText.body),
           NouriButton(
-            label: cue == null ? 'Make a plan for it' : 'Change the plan',
+            label: cue == null ? c.makePlan : c.changePlan,
             variant: NouriButtonVariant.secondary,
             size: NouriButtonSize.small,
             onPressed: () => context.push(Routes.habit()),
           ),
-          Text('Did it happen today?', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+          Text(c.didItHappen, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
           Wrap(
             spacing: NouriSpace.x8,
             runSpacing: NouriSpace.x8,
             children: [
               for (final t in HabitTick.values)
                 NouriChoiceChip(
-                  label: tickLabels[t]!,
+                  label: c.tick(t),
                   selected: tick == t,
                   onTap: () => ref.read(dayNotesProvider.notifier).tickHabit(t),
                 ),
@@ -245,29 +248,17 @@ class ActiveStepCard extends ConsumerWidget {
           ),
           if (hardPatch && makeEasierActions(ref.watch(pathwayProvider), gates).length > 1)
             NouriButton(
-              label: 'Make it easier',
+              label: c.makeItEasier,
               variant: NouriButtonVariant.secondary,
               size: NouriButtonSize.small,
               onPressed: () => showNouriSheet(context, const StepEaseSheet()),
             ),
-          Text(
-            "Habits usually take about two months, sometimes more. A day off doesn't reset anything.",
-            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
-          ),
+          Text(c.habitsTakeTime, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
         ],
       ),
     );
   }
 }
-
-/// How a day went with the step (the habit card's words).
-const tickLabels = {HabitTick.yes: 'Yes', HabitTick.partly: 'Partly', HabitTick.notToday: 'Not today'};
-
-const _easeLabels = {
-  EaseAction.keep: 'Keep it as it is',
-  EaseAction.smaller: 'Make it a bit smaller',
-  EaseAction.pause: 'Put it aside for now',
-};
 
 /// "Make it easier": what the merged lapse script allows for the step
 /// (0015 D7; 04 S3, S4). Nothing is marked against the person; never
@@ -277,18 +268,17 @@ class StepEaseSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     final gates = ref.watch(pathGatesProvider);
     final path = ref.watch(pathwayProvider);
     final actions = makeEasierActions(path, gates);
     return NouriSheet(
-      title: 'Make it easier?',
-      subtitle: gates.lapseScript == LapseScript.nextRegularMeal
-          ? 'Whatever happened, the next step is your next regular meal.'
-          : 'A hard patch is part of every change. Pick what fits this week.',
+      title: c.easierTitle,
+      subtitle: gates.lapseScript == LapseScript.nextRegularMeal ? c.easierNextMeal : c.easierHardPatch,
       children: [
         for (final a in actions)
           NouriButton(
-            label: _easeLabels[a]!,
+            label: c.ease(a),
             variant: a == EaseAction.keep ? NouriButtonVariant.secondary : NouriButtonVariant.primary,
             size: NouriButtonSize.medium,
             expand: true,
@@ -308,6 +298,7 @@ class PausedStepCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     final path = ref.watch(pathwayProvider);
     final paused = path.pausedStep;
     if (paused == null || path.active != null) return const SizedBox.shrink();
@@ -319,11 +310,11 @@ class PausedStepCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('Put aside for now'),
-          Text(stepTitle(paused.step), style: NouriText.bodyStrong),
+          Eyebrow(c.putAside),
+          Text(c.stepTitle(paused.step), style: NouriText.bodyStrong),
           if (resumed.active != null)
             NouriButton(
-              label: 'Pick it up again',
+              label: c.pickUpAgain,
               variant: NouriButtonVariant.secondary,
               size: NouriButtonSize.small,
               onPressed: () => ref.read(pathwayProvider.notifier).set(resumed),
@@ -353,6 +344,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
 
   @override
   Widget build(BuildContext context) {
+    final c = ref.watch(spineCopyProvider);
     final path = ref.watch(pathwayProvider);
     final gates = ref.watch(pathGatesProvider);
     final today = ref.watch(currentDateProvider);
@@ -374,8 +366,8 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('Your week · about a minute'),
-          if (active != null) Text(stepTitle(active.step), style: NouriText.title),
+          Eyebrow(c.yourWeek),
+          if (active != null) Text(c.stepTitle(active.step), style: NouriText.title),
           // The ticks answer "did it happen?", which a ceiling step does not
           // ask, so a reduction gets no progress line here (phase 8 words its
           // own); and a step needs a full week before "more than before".
@@ -383,14 +375,11 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
               !progress.goal.atMost &&
               !active!.startedOn.isAfter(addDays(today, -6)) &&
               progress.betterThanBaseline)
-            Text('More often than before you started. That is the step working.', style: NouriText.body),
+            Text(c.moreOften, style: NouriText.body),
           if (progress != null && !progress.wordsOnly && !progress.goal.atMost)
-            Text(
-              '${_days(progress.done)} this week.',
-              style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
-            ),
+            Text(c.daysThisWeek(progress.done), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
           Text(
-            review.movesCooking ? 'Cooking evenings next week:' : 'Next week:',
+            review.movesCooking ? c.cookingNextWeek : c.nextWeek,
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
           Wrap(
@@ -399,7 +388,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
             children: [
               for (final n in review.options)
                 NouriChoiceChip(
-                  label: _nextLabels[n]!,
+                  label: c.next(n),
                   selected: _next == n,
                   onTap: () => setState(() => _next = _next == n ? null : n),
                 ),
@@ -407,7 +396,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
           ),
           if (reminders > 1)
             NouriCheckChip(
-              label: 'Also one reminder fewer',
+              label: c.fewerReminders,
               checked: _fewerReminders,
               onTap: () => setState(() => _fewerReminders = !_fewerReminders),
             ),
@@ -416,7 +405,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
             children: [
               Expanded(
                 child: NouriButton(
-                  label: 'Not now',
+                  label: c.notNow,
                   variant: NouriButtonVariant.secondary,
                   size: NouriButtonSize.medium,
                   expand: true,
@@ -425,7 +414,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
               ),
               Expanded(
                 child: NouriButton(
-                  label: 'Done',
+                  label: c.done,
                   size: NouriButtonSize.medium,
                   expand: true,
                   onPressed: () {
@@ -448,15 +437,7 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
       ),
     );
   }
-
-  static String _days(double done) {
-    final whole = done == done.roundToDouble();
-    final n = whole ? done.round().toString() : done.toStringAsFixed(1);
-    return done == 1 ? '1 day' : '$n days';
-  }
 }
-
-const _nextLabels = {NextWeek.lighter: 'Lighter', NextWeek.same: 'Same', NextWeek.stretch: 'One step more'};
 
 /// "Your path" in Me: where you are now in one line, the current step, the
 /// steps climbed, and a way to change the answers.
@@ -465,6 +446,7 @@ class YourPathCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(spineCopyProvider);
     if (!ref.watch(spineScreensProvider)) return const SizedBox.shrink();
     final path = ref.watch(pathwayProvider);
     final gates = ref.watch(pathGatesProvider);
@@ -476,22 +458,22 @@ class YourPathCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: NouriSpace.x8,
         children: [
-          const Eyebrow('Your path'),
-          Text(switch (path.stage(ref.watch(currentDateProvider), gates)) {
-            PathStage.observing => 'Nouri is still getting to know how you eat.',
-            PathStage.choosing when ref.watch(changeElsewhereProvider) =>
-              'Your cutting-down goal is your one step for now.',
-            PathStage.choosing => 'Ready when you are to pick one small step.',
-            PathStage.stepping => 'Now: ${stepTitle(path.active!.step)}.',
-            PathStage.held => 'New steps wait for now. Nothing to do.',
-          }, style: NouriText.body),
+          Eyebrow(c.yourPath),
+          Text(
+            c.stage(
+              path.stage(ref.watch(currentDateProvider), gates),
+              active: path.active?.step,
+              changeElsewhere: ref.watch(changeElsewhereProvider),
+            ),
+            style: NouriText.body,
+          ),
           if (climbed > 0)
             Text(
-              gates.wordsOnly ? 'Steps you have made your own are kept here.' : 'Steps made your own: $climbed.',
+              c.climbed(climbed, wordsOnly: gates.wordsOnly),
               style: NouriText.caption.copyWith(color: NouriColors.textMuted),
             ),
           NouriButton(
-            label: answered ? 'Change where you are now' : 'Tell Nouri where you are now',
+            label: c.whereNowButton(answered: answered),
             variant: NouriButtonVariant.secondary,
             size: NouriButtonSize.small,
             onPressed: () => context.push(Routes.setup(SetupStep.whereNow, editing: true)),

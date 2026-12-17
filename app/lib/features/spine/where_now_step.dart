@@ -55,20 +55,19 @@ class _WhereNowStepState extends ConsumerState<WhereNowStep> {
   @override
   Widget build(BuildContext context) {
     final items = ref.watch(baselineItemsAskedProvider);
+    final c = ref.watch(spineCopyProvider);
     return SetupPage(
       step: SetupStep.whereNow,
       editing: widget.editing,
-      eyebrow: 'Optional',
-      title: 'Where you are now',
-      lead: 'In the past 7 days, on how many days did you have these? A rough guess is fine.',
-      why:
-          'Nouri starts from how you eat now, not from a diet. Your answers set where the first steps begin, '
-          'and what you log over the next two weeks fills in the rest. Days only, never amounts.',
+      eyebrow: c.optional,
+      title: c.whereNowTitle,
+      lead: c.whereNowLead,
+      why: c.whereNowWhy,
       onContinue: _save,
       onSkip: _skip,
       children: [
         for (final item in items) ...[
-          Text(baselineQuestions[item]!, style: NouriText.label),
+          Text(c.question(item), style: NouriText.label),
           const SizedBox(height: NouriSpace.x8),
           Wrap(
             spacing: NouriSpace.x8,
@@ -77,7 +76,7 @@ class _WhereNowStepState extends ConsumerState<WhereNowStep> {
               for (final days
                   in item == BaselineItem.homeCookedMains ? [for (var n = 0; n <= 7; n++) Days.exactly(n)] : Days.bands)
                 NouriChoiceChip(
-                  label: bandLabel(days),
+                  label: c.band(days),
                   selected: _days[item] == days,
                   onTap: () => setState(() => _days[item] == days ? _days.remove(item) : _days[item] = days),
                 ),
@@ -85,7 +84,7 @@ class _WhereNowStepState extends ConsumerState<WhereNowStep> {
           ),
           const SizedBox(height: NouriSpace.x16),
         ],
-        Text('Your main meal is usually', style: NouriText.label),
+        Text(c.mainMealQuestion, style: NouriText.label),
         const SizedBox(height: NouriSpace.x8),
         Wrap(
           spacing: NouriSpace.x8,
@@ -93,7 +92,7 @@ class _WhereNowStepState extends ConsumerState<WhereNowStep> {
           children: [
             for (final answer in MainMealAnswer.values)
               NouriChoiceChip(
-                label: mainMealLabels[answer]!,
+                label: c.mainMeal(answer),
                 selected: _mainMeal == answer,
                 onTap: () => setState(() => _mainMeal = _mainMeal == answer ? null : answer),
               ),
