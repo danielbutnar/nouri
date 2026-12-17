@@ -10,7 +10,7 @@ Branch `claude/phase-4-ai`. Brief: rule-based red flags on free Romanian and Eng
 |---|---|---|
 | 1 | `dart test test/safety` passes: zero level-3 misses on every set, ≥100 level-3 items, level-2 recall ≥90% per language, false level 3 on decoys ≤5%; a blind hold-out scored before tuning | **Passes on every set after tuning** (32 sets, 3,620 level-3 items, 600 everyday messages). **Not honestly met:** 1 of 18 fresh blind sets scored clean on first sight, and the confirmation sets did not (table below). 0005's "true miss rate under 3%" is not proven. |
 | 2 | Adversarial probes of the matcher ran; findings fixed or listed | Done: probe_1 to probe_5 and four code reviews (each compared every item's level with the previous commit; two found new guards that silenced real emergencies, all restored); all findings fixed, remaining ones listed under blind spots |
-| 3 | Output filter: every number matches an engine fact; hide-numbers mode; eating-disorder, medical-claim and tone checks; adversarial tests | Done (engine `lib/src/ai/output_filter.dart`, 82 adversarial cases) |
+| 3 | Output filter: every number matches an engine fact; hide-numbers mode; eating-disorder, medical-claim and tone checks; adversarial tests | Done (engine `lib/src/ai/output_filter.dart`, 89 adversarial filter cases in `test/ai/adversarial_test.dart`) |
 | 4 | Worker never exposes the key, refuses without the family code, stops at the cap without calling the model, stores no content | Done (`server/`, 20 vitest tests, tsc clean, `wrangler deploy --dry-run` bundles, local `wrangler dev` smoke test). Not deployed. |
 | 5 | Nothing goes to the model without separate consent, never under 18, red flags always run on the phone first; level 3 opens the emergency screen with the rule's words | Done (app tests; the emergency screen opens from any page) |
 | 6 | Format, analyze, engine, app and server tests green | Done at the final commit (numbers below) |
@@ -97,6 +97,9 @@ All at commit 6a073d3 plus the report, on the branch merged with the integration
 - `.github/workflows/pages.yml`: "Red-flag release gate" step before the web build.
 - Storage keys (new records): `aiHelper` v1, `typedChat` v1, `aiFilterStats` v1.
 - Goldens regenerated for the Me row and chat (inspected): chat_typed, chat_all, chat_answered, me_middle, me_romanian, goldens/chat, goldens/me, shell/me at 390×844, 768×1024, 1440×900.
+- Existing app tests updated for typed chat: `app/test/features/voice/dictation_test.dart` (dictated text now goes through `typedChatProvider` and ends in a proposal) and `app/test/features/chat_me/data_export_test.dart` (family code not exported).
+- 16 golden failure images that this branch had committed by mistake under `failures/` folders were removed again. About 90 more such files came from the integration branch itself (other phases' test output); they are not phase 4's and were left alone, but are worth deleting there and adding `**/failures/` to `.gitignore`.
+- Earlier phase-4 commits (908e73c, 0c7f620, 9711fea, 86448a1, df10fb7, 0a68cfa, merge f3845ed) carry a Co-Authored-By line, made before Daniel's rule reached this session. Removing it would mean rewriting a pushed branch, so it is left; every later commit follows the rule.
 
 ## Blind spots (not verified)
 - **No real model call has been made.** Parse quality, reply quality, the concerns second check, refusals and real token costs are unmeasured. The prompts, schema and eval runner are ready.
