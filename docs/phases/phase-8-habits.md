@@ -316,9 +316,45 @@ Two reviews (code and probes; a person-like walk of both web builds in Playwrigh
 
 **Blind spots.** No walk goes past midnight, raises a part 2.1 emergency, or runs the check-in in Romanian: those are widget tests only. The audit probes and the reviewers' Playwright drivers were not re-run. Romanian wording still needs a native review. No real phone, no screen reader.
 
+## Photo action on notifications (2026-12-17)
+
+**What.** A capture check-in notification now has three buttons: "Photo", "Later", "Not today" (in that order, 0012's order). "Photo" answers the prompt (engine `answeredPrompt`, the same path as "Later") and opens Nouri straight in the photo log flow (`/log/camera`, with the photo log reset), as the banner's "Photo" does. It is built on phase 7's answer mechanism (`NotificationAnswer`, `takeBackgroundAnswers`); "Later" and "Not today" behave exactly as before.
+
+**Why.** 0012 section 2 moment 2 and section 5: capture prompts carry one-tap actions "Same as usual / Photo / Later / Not today" that work from the notification. The photo is rung 4 of the capture ladder (research/behaviour/02 S2, C); one tap from the notification to the camera removes the steps between the cue and the action.
+
+**Where it is, and where not.** Only on capture check-ins (`Reminder.slot != null`). Welcome-back messages still have no buttons; the person's plan cue keeps phase 7's "Later" and "Not today" (it gets its own Apple category, `cue`, so "Photo" is not shown there). Safety and review messages are not notifications. The lock-screen text is unchanged: the title "Nouri" and the reminder's one generic line (0012 section 5, 0015 #7). The button adds no food or numbers.
+
+**Per platform.**
+- Android: an `AndroidNotificationAction` with `showsUserInterface`, so the press opens `MainActivity` (the plugin's launch intent) instead of the background receiver. The answer arrives as a foreground response, or as the launch details on a cold start. No manifest change was needed (the comment by `ActionBroadcastReceiver` says why).
+- iOS and macOS: "Photo" is added to the `capture` category as a foreground action. The plan cue moved to a new `cue` category with the old two buttons. The native iPhone build is still not built.
+- Windows: a toast button with launch arguments `photo:<reminder>`, using the plugin's default foreground activation.
+- Linux: the same button while Nouri runs. The app moves to the camera, but the window may stay behind other windows.
+- Web: no notifications; the banner's "Photo" (BC-9) is unchanged.
+- Opening a route: every platform hands the press to Dart, and the app then goes to `/log/camera` itself (`notificationPhotoProvider`, app.dart). No platform deep-links natively. The router's redirects still apply: an emergency hold or unfinished setup wins. The camera's close leads to Today.
+- A "Photo" press that reaches the app more than 10 minutes late (`photoActionWindow`) still answers its prompt but does not open the camera. This could happen if a press is written down and read at a later start. Opening the camera hours later would surprise the person.
+- `notificationDetailsVersion` is now 3, so check-ins scheduled before this update are set again once, with "Photo".
+
+**Labels.** English only ("Photo"), like the rest of the notification: phase 7's buttons and the reminder copy have no Romanian. When the reminder copy gets Romanian, the labels follow, and they need a native review (pending).
+
+**Tests** (`app/test/platform/reminder_delivery_test.dart`, 8 new or changed):
+- "Photo" is on capture check-ins only: never on win-back messages or the cue. The lock-screen line stays generic.
+- Each platform's way of reporting the press reads the same.
+- Pressed while Nouri runs: it answers the prompt and opens the photo flow, not Today, and records no rest day.
+- A cold start from the launch details does the same.
+- A cold start through `takeBackgroundAnswers` does the same.
+- A press read hours later answers the prompt but does not open the camera.
+- Check-ins from version 2 are set again.
+- A widget test checks that the running app shows `CameraScreen` after a "Photo" press. Removing the app.dart listener makes it fail (checked).
+
+**What waits.**
+- "Same as usual" is not built. The only usuals are mockup A's examples (`LogDemo.usuals`), so there is nothing real to repeat. It waits on real usual meals learned from the person's own logs.
+- Not checked on a device: no Android, Apple or Windows build ran a real notification. Whether Android 14+ lets the action start the activity from the notification shade is checked only against the plugin's code (it uses `PendingIntent.getActivity`, which is allowed from a notification action), not on a phone.
+- Noticed, not changed: the plan cue's notification offers "Not today", but its banner does not. That is phase 7's behaviour, kept as asked.
+
 ## Open questions and next steps
 1. ~~**Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.~~ *(Done 2026-12-17 by option one: see "Gate (c) on NICE CG150 and the caffeine release". Still open: open NICE CKS when it becomes reachable.)*
 2. ~~**Build the BEDS-7 screen** in both languages, with the item text in the private store, and feed `BingeScreen` from it.~~ *(2026-12-17: superseded; the screen is phase 6b's three questions, built there, and both phases read the one shared `BingeScreen` in `packages/engine/lib/src/profile/binge_screen.dart`.)* Feed `BingeScreen` from the shared screen once it merges. This, together with the 0003 4.4 check-in screen, unblocks the other three goals. It touches setup, so it belongs in its own slice or in the combined audit after phases 3–8 (directions 2026-12-17).
 3. **Phase 4 should review** the rules phase 8 added to its files (`L3/L2.headacheRedFlag`, `L2.pregnancyHeadache`, `L2.newHeadacheOver50`, `L2.lithiumShakingWorse`, the MAOI phrases).
 4. **Make one medicine table the source.** Phase 4's `safety/medicines.dart` and phase 6's `medicine_classes.dart` still both exist. A test keeps them in agreement on lithium and MAOI names.
 5. **Get a native-speaker review** of the new Romanian copy.
+6. **"Same as usual" on capture notifications and the banner** waits on real usual meals (today only `LogDemo.usuals`, mockup examples). Build it on the same notification answer path as "Photo" once usuals come from the person's own logs.

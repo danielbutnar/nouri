@@ -139,17 +139,34 @@ class InAppOnlyNotifications implements ReminderNotifications {
 /// A check-in reminder's buttons (0012 section 5: "Actions work from the
 /// notification"). "Later" counts as an answer and nothing else; "Not
 /// today" makes the rest of the day quiet and records a rest day, as on the
-/// banner. "Photo" and "Same as usual" are still to come (audit BC-9).
+/// banner. "Photo" (capture prompts only) answers the prompt and opens Nouri
+/// in the photo log flow, as the banner's "Photo" does: rung 4 of the
+/// capture ladder (0012 section 2 moment 2; research/behaviour/02 S2, C).
+///
+/// "Same as usual" is not built: the only usuals are mockup A's examples
+/// (LogDemo.usuals), so there is nothing real to repeat yet. It waits on
+/// real usual meals (docs/phases/phase-8-habits.md).
 const notificationActionLater = 'later';
 const notificationActionNotToday = 'not_today';
+const notificationActionPhoto = 'photo';
+
+/// Every action a notification button can carry.
+const notificationActions = [notificationActionPhoto, notificationActionLater, notificationActionNotToday];
+
+/// How recent a "Photo" press must be to open the camera. The button opens
+/// Nouri at once, so a press is normally heard within seconds; one that
+/// reaches the app much later (written down and read at a later start) still
+/// answers its prompt but does not open the camera out of nowhere.
+const photoActionWindow = Duration(minutes: 10);
 
 /// What the person did with a notification.
 @immutable
 class NotificationAnswer {
   const NotificationAnswer({required this.at, this.action, this.reminder});
 
-  /// [notificationActionLater], [notificationActionNotToday], or null for a
-  /// tap on the notification itself.
+  /// [notificationActionPhoto], [notificationActionLater],
+  /// [notificationActionNotToday], or null for a tap on the notification
+  /// itself.
   final String? action;
 
   /// The reminder it was, when the notification said so.
@@ -191,7 +208,7 @@ String notificationPayload(Reminder reminder) => jsonEncode(reminder.toJson());
 /// other platforms send the action id and the payload separately. Anything
 /// else is a tap on the notification itself.
 NotificationAnswer notificationAnswerFrom({String? actionId, String? payload, required DateTime at}) {
-  for (final action in [notificationActionLater, notificationActionNotToday]) {
+  for (final action in notificationActions) {
     if (actionId == action) return NotificationAnswer(action: action, reminder: _reminderFrom(payload), at: at);
     if (actionId != null && actionId.startsWith('$action:')) {
       return NotificationAnswer(action: action, reminder: _reminderFrom(actionId.substring(action.length + 1)), at: at);
@@ -214,8 +231,10 @@ const backgroundAnswerPrefix = 'nouriAnswer.';
 /// so the open app updates at once.
 const backgroundAnswerPort = 'nouri.notificationAnswers';
 
-/// Android runs this in a background isolate when a button is pressed (the
-/// buttons do not open the app). For "Not today" it first withdraws the
+/// Android runs this in a background isolate when "Later" or "Not today" is
+/// pressed (those buttons do not open the app; "Photo" opens it and arrives
+/// as a foreground answer instead, but one that came here would be written
+/// down the same way). For "Not today" it first withdraws the
 /// rest of that day's reminders, then writes the answer down for the app
 /// and tells the app if it is running.
 @pragma('vm:entry-point')
@@ -296,24 +315,22 @@ const _androidIcon = 'ic_stat_nouri';
 
 /// Apple: the buttons of a check-in, opening Nouri to apply them (no
 /// background handler on Apple platforms; the native iPhone app is not
-/// built yet).
+/// built yet). A capture check-in has "Photo" too; the person's own plan
+/// cue keeps only "Later" and "Not today", so it has its own category.
 const _darwinCaptureCategory = 'capture';
+const _darwinCueCategory = 'cue';
 final _darwinCategories = [
-  DarwinNotificationCategory(
-    _darwinCaptureCategory,
-    actions: [
-      DarwinNotificationAction.plain(
-        notificationActionLater,
-        'Later',
-        options: {DarwinNotificationActionOption.foreground},
-      ),
-      DarwinNotificationAction.plain(
-        notificationActionNotToday,
-        'Not today',
-        options: {DarwinNotificationActionOption.foreground},
-      ),
-    ],
-  ),
+  for (final (category, reminder) in [
+    (_darwinCaptureCategory, Reminder.capture(DateTime.utc(2000), 0, CaptureSlot.dinner)),
+    (_darwinCueCategory, Reminder.cue(DateTime.utc(2000), 0)),
+  ])
+    DarwinNotificationCategory(
+      category,
+      actions: [
+        for (final (id, label) in notificationButtons(reminder))
+          DarwinNotificationAction.plain(id, label, options: {DarwinNotificationActionOption.foreground}),
+      ],
+    ),
 ];
 
 /// The plugin's settings for every platform this app is built for.
@@ -347,10 +364,26 @@ final _initializationSettings = InitializationSettings(
 
 /// The buttons a notification for [reminder] has, as (action id, label).
 /// Only a check-in has them; a welcome-back message opens Nouri, where its
-/// own choices are (0012 section 3).
-List<(String, String)> notificationButtons(Reminder reminder) => reminder.winBack != null
-    ? const []
-    : const [(notificationActionLater, 'Later'), (notificationActionNotToday, 'Not today')];
+/// own choices are (0012 section 3). "Photo" is on capture check-ins only
+/// (0012 section 2 moment 2 and section 5 list it for capture prompts): never
+/// on a welcome-back message or the person's plan cue, whose banner has no
+/// photo either. Labels are English only, as the rest of the notification is
+/// (the reminder copy has no Romanian yet).
+List<(String, String)> notificationButtons(Reminder reminder) {
+  if (reminder.winBack != null) return const [];
+  return [
+    if (reminder.slot != null) (notificationActionPhoto, 'Photo'),
+    (notificationActionLater, 'Later'),
+    (notificationActionNotToday, 'Not today'),
+  ];
+}
+
+/// The Apple category for [reminder]'s buttons, null when it has none.
+String? _darwinCategory(Reminder reminder) => notificationButtons(reminder).isEmpty
+    ? null
+    : reminder.slot != null
+    ? _darwinCaptureCategory
+    : _darwinCueCategory;
 
 /// The notification's look and buttons, the same buttons on every platform.
 NotificationDetails _details(Reminder reminder) {
@@ -369,14 +402,21 @@ NotificationDetails _details(Reminder reminder) {
       category: AndroidNotificationCategory.reminder,
       timeoutAfter: notificationTimeToLive.inMilliseconds,
       visibility: NotificationVisibility.public,
-      // Pressing one runs it without opening Nouri (background handler).
-      actions: [for (final (id, label) in buttons) AndroidNotificationAction(id, label)],
+      // "Later" and "Not today" run without opening Nouri (background
+      // handler); "Photo" opens it (the camera needs the app), and its
+      // answer arrives like a tap, with the action id.
+      actions: [
+        for (final (id, label) in buttons)
+          AndroidNotificationAction(id, label, showsUserInterface: id == notificationActionPhoto),
+      ],
     ),
-    iOS: DarwinNotificationDetails(categoryIdentifier: buttons.isEmpty ? null : _darwinCaptureCategory),
-    macOS: DarwinNotificationDetails(categoryIdentifier: buttons.isEmpty ? null : _darwinCaptureCategory),
+    iOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory(reminder)),
+    macOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory(reminder)),
     linux: LinuxNotificationDetails(
       actions: [for (final (id, label) in buttons) LinuxNotificationAction(key: id, label: label)],
     ),
+    // Windows buttons keep the plugin's default foreground activation, so
+    // "Photo" starts or brings up Nouri; each carries `<action>:<reminder>`.
     windows: WindowsNotificationDetails(
       actions: [for (final (id, label) in buttons) WindowsAction(content: label, arguments: '$id:$payload')],
     ),

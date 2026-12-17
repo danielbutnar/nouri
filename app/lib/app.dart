@@ -8,6 +8,7 @@ import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/chat_me/safety_state.dart';
 import 'features/onboarding/profile_state.dart';
+import 'features/today_log/today_log_state.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
@@ -87,6 +88,14 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     });
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
+    // "Photo" on a check-in notification opens the photo log flow, as the
+    // banner's "Photo" does (0012 section 2 moment 2). The router's redirects
+    // still apply (an emergency hold or unfinished setup wins), and the
+    // camera's close leads to Today.
+    ref.listen(notificationPhotoProvider, (_, _) {
+      ref.read(photoLogProvider.notifier).reset();
+      _router.go(Routes.camera);
+    });
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
     return MaterialApp.router(
       title: 'Nouri',
