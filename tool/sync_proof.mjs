@@ -132,7 +132,10 @@ function device(page, name) {
           const r = found.getBoundingClientRect();
           const x = r.left + r.width / 2;
           const y = r.top + Math.min(r.height / 2, 20);
-          return { x, y, visible: y > 0 && y < innerHeight - 10, below: y >= innerHeight / 2 };
+          // On screen and above the tab bar, when there is one (a row behind the bar got the bar's tap; review round 4).
+          const tab = [...document.querySelectorAll('flt-semantics[role="button"]')].find((e) => text(e) === 'Today');
+          const bottom = tab && tab !== found ? tab.getBoundingClientRect().top - 4 : innerHeight - 10;
+          return { x: x, y, visible: y > 0 && y < bottom, below: y >= innerHeight / 2 };
         }, { label, exact, last });
         if (hit && (hit.visible || scrolls >= 8)) {
           await page.mouse.click(hit.x, hit.y);

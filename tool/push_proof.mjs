@@ -122,14 +122,17 @@ function device(page) {
           if (!found) return null;
           const r = found.getBoundingClientRect();
           const y = r.top + Math.min(r.height / 2, 20);
-          return { x: r.left + r.width / 2, y, visible: y > 0 && y < innerHeight - 10, below: y >= innerHeight / 2 };
+          // On screen and above the tab bar, when there is one (a row behind the bar got the bar's tap; review round 4).
+          const tab = [...document.querySelectorAll('flt-semantics[role="button"]')].find((e) => text(e) === 'Today');
+          const bottom = tab && tab !== found ? tab.getBoundingClientRect().top - 4 : innerHeight - 10;
+          return { x: r.left + r.width / 2, y, visible: y > 0 && y < bottom, below: y >= innerHeight / 2 };
         }, { label, exact });
-        if (hit && (hit.visible || scrolls >= 10)) {
+        if (hit && (hit.visible || scrolls >= 20)) {
           await page.mouse.click(hit.x, hit.y);
           await page.waitForTimeout(wait);
           return;
         }
-        if (!hit && scrolls >= 10) throw new Error(`no button "${label}"`);
+        if (!hit && scrolls >= 20) throw new Error(`no button "${label}"`);
         await d.scroll(hit?.below === false ? -250 : 250);
       }
     },
