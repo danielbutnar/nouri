@@ -273,5 +273,62 @@ void main() {
       expect(pops, hasLength(1));
       expect(tester.takeException(), isNull);
     });
+
+    // The Android build targets SDK 36, where the back is predictive by
+    // default: the engine takes the back only once the framework says it can
+    // handle one (SystemNavigator.setFrameworkHandlesBack), and then sends a
+    // back gesture (startBackGesture, commitBackGesture), not popRoute.
+    testWidgets('the predictive back gesture closes an open sheet too', (tester) async {
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        calls.add(call);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final store = demoStore();
+      await _pump(tester, store: store, bundle: _GatedBundle(failing: true));
+      bool? handlesBack() =>
+          calls
+                  .lastWhere(
+                    (c) => c.method == 'SystemNavigator.setFrameworkHandlesBack',
+                    orElse: () => const MethodCall('none', false),
+                  )
+                  .arguments
+              as bool?;
+
+      for (final (button, sheet) in [
+        ('Export my data', find.byType(ExportSheet)),
+        ('Delete all my data on this phone', find.byType(DeleteSheet)),
+      ]) {
+        await tester.tap(find.text(button));
+        await _frames(tester, 5);
+        expect(sheet, findsOneWidget, reason: button);
+        // The engine is told the app takes this back, so the system does not close it.
+        expect(handlesBack(), isTrue, reason: button);
+        await _backGesture(tester, 'startBackGesture', const {
+          'touchOffset': [5.0, 300.0],
+          'progress': 0.0,
+          'swipeEdge': 0,
+        });
+        await _backGesture(tester, 'commitBackGesture');
+        await _frames(tester, 5);
+        expect(sheet, findsNothing, reason: button);
+        expect(calls.where((c) => c.method == 'SystemNavigator.pop'), isEmpty, reason: button);
+        // With the sheet closed the system takes the back again.
+        expect(handlesBack(), isFalse, reason: button);
+      }
+      expect(store.documents, isNotEmpty);
+      expect(tester.takeException(), isNull);
+    });
   });
+}
+
+/// A back gesture message from the engine (flutter/backgesture).
+Future<void> _backGesture(WidgetTester tester, String method, [Object? arguments]) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    SystemChannels.backGesture.name,
+    SystemChannels.backGesture.codec.encodeMethodCall(MethodCall(method, arguments)),
+    (_) {},
+  );
 }
