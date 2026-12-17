@@ -40,6 +40,29 @@ void main() {
     expect(storedApproaches(store), isNull);
   });
 
+  testWidgets('eating-disorder gate: the link opens the preview and leaves every protection as it was', (tester) async {
+    // Reported binge eating sets the eating protections at once (0003
+    // parts 4.1-4.3). The link only opens the preview: it must not start
+    // the approach or move any gate (0003 is tightened, never loosened).
+    final store = storeFor(unfinished(reporting({Condition.bingeEating})));
+    final c = await openApp(tester, done, store: store, enabled: allEleven);
+    final before = c.read(gatesProvider);
+    expect(before.numbersAllowed, isFalse);
+    expect(before.weightLossAllowed, isFalse);
+    expect(find.textContaining('Binge eating switches on the eating protections'), findsOneWidget);
+    const link = 'An approach for binge eating is ready: see what would change';
+    expect(find.text(link), findsOneWidget);
+
+    await tapOn(tester, find.text(link));
+    expect(location(tester), Routes.adaptsPreview(Condition.bingeEating));
+    final after = c.read(gatesProvider);
+    expect(after.numbersLocks, before.numbersLocks);
+    expect(after.deficitBlocks, before.deficitBlocks);
+    expect(after.suggestGp, before.suggestGp);
+    expect(c.read(approachesProvider).choices, isEmpty);
+    expect(storedApproaches(store), isNull);
+  });
+
   testWidgets('flag on, in Romanian', (tester) async {
     final store = storeFor(
       unfinished(reporting({Condition.adhd})),
