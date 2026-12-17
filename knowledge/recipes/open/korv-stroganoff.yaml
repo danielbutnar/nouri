@@ -9,6 +9,7 @@ source:
   credit: "based.cooking, author not named (public domain, Unlicense)"
   changed: true
   changes:
+    - "Soy sauce (1 tbsp) left out: the smoked sausage brings enough salt, so a serving has about 3.0 g of salt (Nouri never plans a main meal above 3 g, three fifths of the 5 g a day limit)."
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "Swedish falukorv is not sold in Romania; Romanian smoked sausage (cârnați afumați) is used instead."
@@ -28,7 +29,6 @@ ingredients:
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 66, measure: {value: 4, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
   - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 250, measure: {value: 250, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
   - {food: ciqual:19024, taxon: milk, shop: milk, g: 103, measure: {value: 100, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
-  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 16.5, measure: {value: 1, unit: tbsp}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:11013, taxon: mustard, shop: mustard, g: 15.8, measure: {value: 1, unit: tbsp}, name: {ro: "muștar de Dijon", en: "Dijon mustard"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 3, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
 steps:
@@ -38,8 +38,8 @@ steps:
   - ro: "Prăjește cârnații și ceapa în ulei cam 10 minute. Adaugă pasta de tomate și mai gătește un minut."
     en: "Fry the sausage and onion in the oil for about 10 minutes. Add the tomato paste and cook for another minute."
     timer_min: 11
-  - ro: "Adaugă smântâna lichidă, laptele, sosul de soia și muștarul și lasă să fiarbă încet cel puțin 5 minute."
-    en: "Stir in the cream, milk, soy sauce and mustard and simmer for at least 5 minutes."
+  - ro: "Adaugă smântâna lichidă, laptele și muștarul și lasă să fiarbă încet cel puțin 5 minute."
+    en: "Stir in the cream, milk and mustard and simmer for at least 5 minutes."
     timer_min: 5
   - ro: "Pune mult piper și, dacă e nevoie, sare. Servește cu orez fiert."
     en: "Season with plenty of pepper, and salt if needed. Serve with boiled rice."

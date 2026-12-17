@@ -23,7 +23,7 @@ pregnancy_safe: false
 equipment: [pot, pan]
 ingredients:
   - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 320, measure: {value: 320, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
-  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 90, measure: {value: 5, unit: piece}, name: {ro: "gălbenuș", en: "egg yolk"}, optional: false}
+  - {food: ciqual:22002, taxon: chicken-egg, shop: chicken-egg, g: 90, measure: {value: 5, unit: piece}, name: {ro: "gălbenuș", en: "egg yolk"}, optional: false}
   - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 150, measure: {value: 150, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
   - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 35, measure: {value: 35, unit: g}, name: {ro: "parmezan", en: "Parmesan"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}

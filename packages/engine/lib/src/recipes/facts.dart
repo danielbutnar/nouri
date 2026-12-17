@@ -44,6 +44,9 @@ class ServingNutrient {
   bool get isComplete => missingFrom.isEmpty;
 }
 
+/// The nutrients a `salt_floor` line leaves as a floor.
+const saltNutrients = ['salt_g', 'sodium_mg'];
+
 /// Nutrients for one serving of [recipe], keyed by nutrient id. Optional
 /// lines are left out unless [withOptional].
 Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable table, {bool withOptional = false}) {
@@ -62,6 +65,13 @@ Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable
   for (final (i, ing) in recipe.ingredients.indexed) {
     if (ing.optional && !withOptional) continue;
     final values = table.nutrientsFor(ing.food, ing.grams / recipe.servings);
+    // A stand-in without the real food's salt: its value is summed, and the
+    // line counts as missing for salt and sodium, so the sum is a floor.
+    if (ing.saltFloor) {
+      for (final id in saltNutrients) {
+        missing[id]?.add(i);
+      }
+    }
     for (final v in values.values) {
       switch (v.kind) {
         case NutrientValueKind.value:
@@ -74,7 +84,7 @@ Map<String, ServingNutrient> nutrientsPerServing(CatalogRecipe recipe, FoodTable
           sums[v.nutrient] ??= 0;
           below[v.nutrient]!.add(i);
         case NutrientValueKind.missing:
-          missing[v.nutrient]!.add(i);
+          if (!ing.saltFloor || !saltNutrients.contains(v.nutrient)) missing[v.nutrient]!.add(i);
       }
     }
   }
@@ -321,6 +331,50 @@ const maxSaltPerServing = 10.0;
 /// Energy per serving above which a recipe is taken as a typing or scaling
 /// error (servings wrong by a factor). Grade C.
 const maxEnergyPerServing = 2500;
+
+/// The least energy one serving needs to be planned as a main meal (dinner
+/// or lunch, 0013 Q2): 250 kcal, about an eighth of a 2,000 kcal day. A
+/// grade C design choice: below it a dish is a side or a starter (a
+/// vegetable stir-fry, a clear soup), and planning it alone as the day's
+/// main meal would leave the person short (0003 never plans a deficit it
+/// does not allow). The public build refuses a dinner- or lunch-tagged
+/// recipe below it; a private recipe below it is kept but not planned as a
+/// main meal.
+const mainMealMinKcal = 250;
+
+/// The most salt one main-meal serving may have: 3 g, three fifths of the
+/// WHO adult limit of 5 g a day (research/areas/07: Romanian salt intake is
+/// high, and hypertension makes salt rules matter more). A grade C design
+/// choice. The public build refuses a recipe above it ([launchSetErrors];
+/// [maxSaltPerServing] only catches typing errors), and the planner never
+/// plans a main meal above it (`RecipeLibrary.saltAllows`). Launch recipes
+/// whose source salted more were lowered toward 2 g a serving, each change
+/// recorded in the recipe's `source.changes`.
+const mainMealMaxSalt = 3.0;
+
+/// What the public launch set asks of a recipe beyond consistency (0013 Q2
+/// and Q7, phase 3 done criterion 2): a dinner or lunch serving has at
+/// least [mainMealMinKcal] (else it is tagged `side`), and no serving has more
+/// than [mainMealMaxSalt] g of salt. Empty when it passes. Private
+/// packs are not held to it (the planner still never plans a light dish as
+/// a main meal, and aims salt low).
+List<String> launchSetErrors(CatalogRecipe recipe, FoodTable table) {
+  final errors = <String>[];
+  final per = nutrientsPerServing(recipe, table);
+  final energy = per['energy_kcal']?.amount;
+  final main = recipe.meals.where((m) => m == MealType.dinner || m == MealType.lunch).toList();
+  if (main.isNotEmpty && energy != null && energy < mainMealMinKcal) {
+    errors.add(
+      'meals: ${main.map((m) => m.name).join(', ')} needs at least $mainMealMinKcal kcal a serving, '
+      'this has ${energy.round()} (tag it side)',
+    );
+  }
+  final salt = per['salt_g']?.amount;
+  if (salt != null && salt > mainMealMaxSalt) {
+    errors.add('salt: ${salt.toStringAsFixed(2)} g a serving is above $mainMealMaxSalt g');
+  }
+  return errors;
+}
 
 /// Every consistency error of [recipe] against the food table, the food
 /// list and the shopping classes (0008 point 3: a recipe tagged "strict

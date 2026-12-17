@@ -118,6 +118,8 @@ class MapEntry {
     required this.density,
     required this.tasteGramsPerServing,
     required this.expands,
+    this.standInSearched = const [],
+    this.saltFloor = false,
   });
 
   final String id;
@@ -149,6 +151,16 @@ class MapEntry {
 
   /// Entry ids a combined line stands for ("salt and pepper").
   final List<String> expands;
+
+  /// For a stand-in (no exact CIQUAL food): the CIQUAL names searched for
+  /// the exact food, lower case. Empty for an exact food.
+  final List<String> standInSearched;
+
+  /// The stand-in leaves out salt the real food has: recipe lines get
+  /// `salt_floor: true`, so salt per serving is shown as a floor.
+  final bool saltFloor;
+
+  bool get isStandIn => standInSearched.isNotEmpty;
 
   bool get toTasteAllowed => tasteGramsPerServing != null;
 }
@@ -213,7 +225,10 @@ class IngredientMap {
         density: (m['density'] as num?)?.toDouble(),
         tasteGramsPerServing: (m['taste_g'] as num?)?.toDouble(),
         expands: [for (final x in (m['expands'] as YamlList?) ?? YamlList()) x as String],
+        standInSearched: [for (final x in (m['stand_in'] as YamlList?) ?? YamlList()) x as String],
+        saltFloor: m['salt_floor'] == true,
       );
+      if (entry.saltFloor && !entry.isStandIn) throw ImportError('ingredient map: $id has salt_floor but no stand_in');
       if (entry.ciqual == null && entry.expands.isEmpty) throw ImportError('ingredient map: $id has no ciqual code');
       for (final k in per.keys) {
         if (!units.count.values.contains(k)) throw ImportError('ingredient map: $id has unknown counted unit $k');
@@ -738,7 +753,7 @@ String candidateYaml(Candidate c, {List<String> problems = const []}) {
       '  - {food: ${e.ciqual == null ? 'TODO' : 'ciqual:${e.ciqual}'}, taxon: ${e.taxon ?? 'null'}, '
       'shop: ${e.shop ?? 'null'}, g: ${l.grams == null ? 'TODO' : _n(l.grams!)}, '
       'measure: {value: ${l.measureValue == null ? 'TODO' : _n(l.measureValue!)}, unit: ${l.measureUnit ?? 'TODO'}}, '
-      'name: {ro: ${_q(e.ro)}, en: ${_q(e.en)}}, optional: ${l.parsed.optional}}'
+      'name: {ro: ${_q(e.ro)}, en: ${_q(e.en)}}, optional: ${l.parsed.optional}${e.saltFloor ? ', salt_floor: true' : ''}}'
       '  # ${l.parsed.raw}',
     );
   }

@@ -178,6 +178,7 @@ List<CatalogRecipe> checkRecipes(
       errors.add('${f.path}: a permissive recipe belongs in knowledge/recipes/open/, not in a private pack');
     }
     errors.addAll(checkRecipe(recipe, table, shopClasses: shopIds).map((e) => '${f.path}: $e'));
+    if (publicOnly) errors.addAll(launchSetErrors(recipe, table).map((e) => '${f.path}: $e'));
     recipes.add(recipe);
   }
   if (errors.isNotEmpty) throw RecipeBuildError(errors);

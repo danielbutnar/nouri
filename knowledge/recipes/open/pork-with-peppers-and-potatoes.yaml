@@ -14,6 +14,7 @@ source:
     - "Pork belly replaced by pork neck (ceafă), a fatty cut sold everywhere in Romania."
     - "The source's one batch written as 2 servings; soy sauce given as 8 ml (6-10 ml)."
     - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Salt lowered from 7 g to 2.5 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 25
@@ -29,7 +30,7 @@ ingredients:
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 10, measure: {value: 10, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
   - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 5, measure: {value: 5, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 12, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 7, measure: {value: 7, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2.5, measure: {value: 2.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 8.8, measure: {value: 8, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 11, measure: {value: 12, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
   - {food: ciqual:4090, taxon: potato, shop: potato-starch, g: 5, measure: {value: 5, unit: g}, name: {ro: "amidon de cartofi", en: "potato starch"}, optional: false}
@@ -38,11 +39,11 @@ steps:
   - ro: "Taie ardeii bucăți, cartofii felii de 2 mm, carnea felii de 4 mm și ceapa verde bucățele; toacă ghimbirul și usturoiul. Amestecă amidonul cu 15 ml de apă."
     en: "Cut the peppers into pieces, the potatoes into 2 mm slices, the pork into 4 mm slices and the spring onion into short lengths; chop the ginger and garlic. Mix the starch with 15 ml of water."
     timer_min: 0
-  - ro: "Încinge bine uleiul, pune carnea și călește până nu mai e roșie. Adaugă 3 ml de sos de soia și 2 g de sare."
-    en: "Heat the oil well, add the pork and stir-fry until no longer red. Add 3 ml of the soy sauce and 2 g of the salt."
+  - ro: "Încinge bine uleiul, pune carnea și călește până nu mai e roșie. Adaugă 3 ml de sos de soia și 1 g de sare."
+    en: "Heat the oil well, add the pork and stir-fry until no longer red. Add 3 ml of the soy sauce and 1 g of the salt."
     timer_min: 3
-  - ro: "Dă focul puțin mai mic, adaugă ceapa, ghimbirul și usturoiul pentru 5 secunde, apoi cartofii. Mărește focul, pune restul de soia și 2 g de sare și călește până cartofii sunt fierți și ușor rumeniți."
-    en: "Lower the heat a little, add the onion, ginger and garlic for 5 seconds, then the potatoes. Turn the heat up, add the rest of the soy sauce and 2 g of salt and stir-fry until the potatoes are cooked and lightly browned."
+  - ro: "Dă focul puțin mai mic, adaugă ceapa, ghimbirul și usturoiul pentru 5 secunde, apoi cartofii. Mărește focul, pune restul de soia și 1 g de sare și călește până cartofii sunt fierți și ușor rumeniți."
+    en: "Lower the heat a little, add the onion, ginger and garlic for 5 seconds, then the potatoes. Turn the heat up, add the rest of the soy sauce and 1 g of salt and stir-fry until the potatoes are cooked and lightly browned."
     timer_min: 8
   - ro: "La foc mare adaugă ardeii și restul de sare și călește un minut. Toarnă amidonul cu apă pe marginea tigăii, la foc mic, și amestecă până se leagă sosul."
     en: "Over high heat add the peppers and the rest of the salt and stir-fry for a minute. Pour the starch mixture round the edge of the pan over low heat and stir until the sauce thickens."

@@ -28,7 +28,7 @@ ingredients:
   - {food: ciqual:21504, taxon: lamb, shop: lamb, g: 800, measure: {value: 800, unit: g}, name: {ro: "carne tocată de miel", en: "minced lamb"}, optional: false}
   - {food: ciqual:20084, taxon: peas, shop: peas, g: 100, measure: {value: 100, unit: g}, name: {ro: "mazăre verde", en: "peas"}, optional: false}
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
-  - {food: ciqual:25947, taxon: beef-stock, shop: stock-cube, g: 300, measure: {value: 300, unit: ml}, name: {ro: "supă de vită", en: "beef stock"}, optional: false}
+  - {food: ciqual:25930, taxon: beef-stock, shop: stock-cube, g: 300, measure: {value: 300, unit: ml}, name: {ro: "supă de vită", en: "beef stock"}, optional: false}
   - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
   - {food: ciqual:16400, taxon: butter, shop: butter, g: 30, measure: {value: 30, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
   - {food: ciqual:19024, taxon: milk, shop: milk, g: 206, measure: {value: 200, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}

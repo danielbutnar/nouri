@@ -12,6 +12,7 @@ source:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "Optional nutmeg and dill kept as optional; salt set at a pinch or two, since the stock is already salted."
+    - "Salt (1 g) left out: the other ingredients bring enough, so a serving has about 2.6 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-18. No ratings."}
 servings: 2
 minutes: 50
@@ -28,7 +29,6 @@ ingredients:
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
   - {food: ciqual:11019, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper alb", en: "white pepper"}, optional: false}
   - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 180, measure: {value: 180, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 2, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11048, taxon: nutmeg, shop: nutmeg, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "nucșoară", en: "nutmeg"}, optional: true}
   - {food: ciqual:11093, taxon: dill, shop: dill, g: 2, measure: {value: 0.5, unit: tbsp}, name: {ro: "mărar", en: "dill"}, optional: true}
 steps:
@@ -44,7 +44,7 @@ steps:
   - ro: "Ia oala de pe foc, scoate dafinul și pasează supa până ajunge cât de fină vrei."
     en: "Take the pot off the heat, remove the bay leaf and blend the soup to the texture you like."
     timer_min: 0
-  - ro: "Amestecă smântâna lichidă și sarea și servește."
-    en: "Stir in the cream and the salt and serve."
+  - ro: "Amestecă smântâna lichidă, gustă (supa de pui e deja sărată) și servește."
+    en: "Stir in the cream, taste (the stock is already salted) and serve."
     timer_min: 0
 romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

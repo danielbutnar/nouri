@@ -13,6 +13,7 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "Blanching time (not given) written as about one minute."
     - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Salt lowered from 5 g to 1 g, so a serving has about 2.0 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 1
 minutes: 15
@@ -25,7 +26,7 @@ ingredients:
   - {food: ciqual:20059, taxon: spinach, shop: spinach, g: 350, measure: {value: 350, unit: g}, name: {ro: "spanac", en: "spinach"}, optional: false}
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 1, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 100, measure: {value: 100, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
 steps:
   - ro: "Taie rădăcinile spanacului, spală-l și opărește-l în apă clocotită cam un minut; scurge-l."

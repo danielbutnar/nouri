@@ -13,17 +13,18 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "Sesame oil left out: it is not sold in every Romanian shop."
     - "Warm water given as 120 ml (1-1.5 times the volume of the eggs); the optional vinegar kept as optional; Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "Salt lowered from 3 g to 0.5 g, so a serving has about 2.0 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 1
 minutes: 25
 level: easy
-meals: [breakfast, dinner]
+meals: [breakfast, side]
 fast: none
 pregnancy_safe: true
 equipment: [pot, steamer]
 ingredients:
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 3, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 8.8, measure: {value: 8, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:11018, taxon: vinegar, shop: vinegar, g: 2, measure: {value: 2, unit: ml}, name: {ro: "oțet alb", en: "white vinegar"}, optional: true}
   - {food: ciqual:18066, taxon: null, shop: null, g: 120, measure: {value: 120, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}

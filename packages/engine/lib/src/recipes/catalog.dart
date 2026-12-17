@@ -62,7 +62,8 @@ enum FastType {
 }
 
 /// Meal slots a recipe suits (0013 Q2: one main meal a day, dinner first).
-enum MealType { dinner, lunch, breakfast, snack }
+/// [side]: a side dish or starter, never planned on its own as a meal.
+enum MealType { dinner, lunch, breakfast, snack, side }
 
 /// Kitchen equipment a recipe needs beyond hob, pot and pan.
 const knownEquipment = {
@@ -201,6 +202,7 @@ class CatalogIngredient {
     required this.measure,
     required this.name,
     required this.optional,
+    this.saltFloor = false,
   });
 
   /// CIQUAL code (the food id everywhere, `ciqual:<code>` in YAML).
@@ -218,6 +220,11 @@ class CatalogIngredient {
   final Bilingual name;
   final bool optional;
 
+  /// True when [food] is a stand-in that leaves out salt the real food has
+  /// (sauerkraut's brine, a smoked cure; ingredient map `salt_floor`): the
+  /// recipe's salt and sodium are then a floor, never an exact number.
+  final bool saltFloor;
+
   Map<String, Object?> toJson() => {
     'food': 'ciqual:$food',
     'taxon': taxon,
@@ -226,6 +233,7 @@ class CatalogIngredient {
     'measure': measure.toJson(),
     'name': name.toJson(),
     'optional': optional,
+    if (saltFloor) 'salt_floor': true,
   };
 }
 
@@ -310,6 +318,7 @@ class CatalogRecipe {
             ),
             name: bi(raw['name']),
             optional: raw['optional'] as bool,
+            saltFloor: raw['salt_floor'] as bool? ?? false,
           ),
       ],
       steps: [
@@ -535,7 +544,7 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
         errors.add('$where: must be a map');
         continue;
       }
-      keys(raw, where, {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'});
+      keys(raw, where, {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'}, {'salt_floor'});
       if (_foodCode(raw['food']) == null) errors.add('$where.food: must be ciqual:<code>, got "${raw['food']}"');
       for (final k in ['taxon', 'shop']) {
         final v = raw[k];
@@ -556,6 +565,9 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
       }
       bilingual(raw['name'], '$where.name');
       if (raw['optional'] is! bool) errors.add('$where.optional: must be true or false');
+      if (raw.containsKey('salt_floor') && raw['salt_floor'] != true) {
+        errors.add('$where.salt_floor: must be true when present');
+      }
     }
   }
 

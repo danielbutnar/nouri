@@ -15,6 +15,7 @@ source:
     - "The first step's burnt onion \"to flavour the oil\" left out; tomato paste (used in the method, not listed) added at 2 tablespoons."
     - "Salt lowered from 2 tablespoons for the full pot to 2 teaspoons for 4 servings."
     - "Optional raisins and spices left out."
+    - "Salt lowered from 12 g to 6.5 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-17. No ratings."}
 servings: 4
 minutes: 135
@@ -31,7 +32,7 @@ ingredients:
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
   - {food: ciqual:18066, taxon: null, shop: null, g: 260, measure: {value: 260, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
   - {food: ciqual:9100, taxon: rice, shop: rice, g: 260, measure: {value: 260, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6.5, measure: {value: 6.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
 steps:
   - ro: "Încinge uleiul într-o oală cu fund gros. Pune carnea tăiată bucăți mari și rumenește-o bine, apoi adaugă un praf de sare."

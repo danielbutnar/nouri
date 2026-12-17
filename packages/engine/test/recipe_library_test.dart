@@ -111,7 +111,9 @@ void main() {
     test('planner recipes: integers, an unknown nutrient left out, never 0', () {
       for (final id in library.recipes.keys) {
         final p = library.plannerRecipe(id);
-        expect(p.meals, isNotEmpty);
+        // A side dish takes no slot of its own; every other recipe takes one.
+        final sideOnly = library.recipes[id]!.meals.every((m) => m == MealType.side);
+        expect(p.meals.isEmpty, sideOnly, reason: id);
         if (library.dish(id).nutrientSource == null) {
           expect(p.nutrients.containsKey('energy_kcal') && p.nutrients.containsKey('protein_g'), isFalse);
         }

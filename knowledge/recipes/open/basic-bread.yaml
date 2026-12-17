@@ -16,7 +16,7 @@ quality: {signal: author-iterated, note: "The author's base recipe for all the b
 servings: 10
 minutes: 780
 level: weekend
-meals: [breakfast, lunch]
+meals: [breakfast, side]
 fast: strict
 pregnancy_safe: true
 equipment: [oven]

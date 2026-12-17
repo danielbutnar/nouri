@@ -23,6 +23,7 @@ import '../planner/planner.dart';
 import '../portions.dart';
 import '../prices/plan_shopping.dart';
 import 'catalog.dart';
+import 'diet_rules.dart';
 import 'facts.dart';
 import 'recipe_pack.dart';
 import 'shop_classes.dart';
@@ -61,11 +62,12 @@ Amount measureAmount(Measure measure) => switch (measure.unit) {
   final unit => Amount(measure.value, Unit.values.byName(unit)),
 };
 
-MealSlot _slotOf(MealType meal) => switch (meal) {
+MealSlot? _slotOf(MealType meal) => switch (meal) {
   MealType.dinner => MealSlot.dinner,
   MealType.lunch => MealSlot.lunch,
   MealType.breakfast => MealSlot.breakfast,
   MealType.snack => MealSlot.snack,
+  MealType.side => null,
 };
 
 RecipeFast _fastOf(FastType fast) => switch (fast) {
@@ -145,6 +147,7 @@ class RecipeLibrary {
   bool isPrivate(String id) => privateIds.contains(id);
 
   final _perServing = <String, Map<String, ServingNutrient>>{};
+  final _contents = <String, Set<FastContent>>{};
   final _dishes = <String, Dish>{};
   final _planner = <String, PlannerRecipe>{};
 
@@ -208,6 +211,38 @@ class RecipeLibrary {
     );
   }
 
+  /// What the ingredients of [id] hold that an eating pattern or a fast
+  /// cares about (optional lines included: the app cannot know they are
+  /// left out).
+  Set<FastContent> contents(String id) =>
+      _contents[id] ??= {for (final i in _recipe(id).ingredients) ...fastContents(i, foods, taxonomy: taxonomy)};
+
+  /// Whether [id] keeps [rules] on [date]: eating pattern, allergens,
+  /// conditions, the fast that date requires and the medicine rule.
+  bool keeps(String id, DietRules rules, DateTime date) {
+    final r = _recipe(id);
+    final planner = plannerRecipe(id);
+    final fast = rules.fastFor(date);
+    if (fast != null && !planner.fast.fits(fast)) return false;
+    if (!rules.fitsFoods(
+      contents: contents(id),
+      foods: {for (final i in r.ingredients) ?i.taxon},
+      recipeAllergens: recipeAllergens(r, foods, taxonomy: taxonomy),
+    )) {
+      return false;
+    }
+    return rules.medicine?.call(r, date) ?? true;
+  }
+
+  /// Whether one serving of [id] is within [mainMealMaxSalt] g of salt. A
+  /// floor (a line without a salt value, or a `salt_floor` stand-in) above
+  /// the limit is surely above it and is refused; a floor below it cannot be
+  /// told apart and is allowed (the recipe screen shows it as a floor).
+  bool saltAllows(String id) {
+    final salt = perServing(id)['salt_g']?.amount;
+    return salt == null || salt <= mainMealMaxSalt;
+  }
+
   /// Pregnancy-safe: hand-set and checked against the computed hazards
   /// (0003, 0008).
   bool pregnancySafe(String id) {
@@ -228,9 +263,15 @@ class RecipeLibrary {
 
     final energy = whole('energy_kcal');
     final protein = whole('protein_g');
+    // A dish below the main-meal minimum is never planned as a main meal.
+    bool fitsSlot(MealSlot slot) =>
+        (slot != MealSlot.dinner && slot != MealSlot.lunch) || energy == null || energy >= mainMealMinKcal;
     return PlannerRecipe(
       id: r.id,
-      meals: {for (final m in r.meals) _slotOf(m)},
+      meals: {
+        for (final m in r.meals)
+          if (_slotOf(m) case final slot? when fitsSlot(slot)) slot,
+      },
       minutes: r.minutes,
       nutrients: {'energy_kcal': ?energy, 'protein_g': ?protein},
       allergens: {for (final a in recipeAllergens(r, foods, taxonomy: taxonomy)) a.name},
@@ -279,7 +320,10 @@ const defaultCookingSessions = 3;
 /// third of a 2,000 kcal day give or take, and protein spread over meals
 /// (research/planning/03 §4.3; 0013 Q7 puts nutrients first among the soft
 /// tiers). Without them the planner would happily serve a side salad as
-/// dinner. They are soft: nothing is refused for missing them.
+/// dinner. They are soft: nothing is refused for missing them. Salt is a
+/// hard limit instead ([mainMealMaxSalt], see [RecipeLibrary.saltAllows]): as
+/// a soft goal on this tier it outweighed variety (the lowest tier), and the
+/// planner served the one dish that met every goal three times a week.
 const mainMealGoals = [
   NutrientGoal(id: 'energy_kcal', min: 450, max: 850),
   NutrientGoal(id: 'protein_g', min: 20, max: 60, weight: 10),
@@ -313,8 +357,10 @@ bool keepsCookingRhythm(int day, Set<int> cooking, int sessionsPerWeek) {
 /// recipe are planned again. Ids that no longer exist are dropped, never an
 /// error.
 ///
-/// Hard rules: [allows] (the person's food preferences) and, when
-/// [pregnant], pregnancy-safe recipes only. Portions never go below the
+/// Hard rules: [allows] (the person's food preferences), when [pregnant]
+/// pregnancy-safe recipes only, and [rules] (eating pattern, the fast each
+/// date requires, avoided allergens, conditions, medicine rule). A dish
+/// below [mainMealMinKcal] is never the main meal. Portions never go below the
 /// standard one (`minQuarters` 4), so no plan makes a deficit 0003 does
 /// not allow. Same inputs, same plan: the seed is the start date.
 LibraryPlan planFromLibrary(
@@ -325,17 +371,19 @@ LibraryPlan planFromLibrary(
   Map<int, Map<MealSlot, String>> planned = const {},
   bool Function(String id)? allows,
   bool pregnant = false,
+  DietRules rules = DietRules.none,
   List<MealSlot> meals = const [MealSlot.dinner],
   int cookingSessionsPerWeek = defaultCookingSessions,
   Map<MealSlot, String> times = defaultMealTimes,
   List<NutrientGoal> goals = mainMealGoals,
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
-  bool fits(String id, MealSlot slot) {
-    final recipe = library.recipes[id];
-    if (recipe == null || !recipe.meals.map(_slotOf).contains(slot)) return false;
+  bool fits(String id, MealSlot slot, int day) {
+    if (library.recipes[id] == null || !library.plannerRecipe(id).meals.contains(slot)) return false;
+    if (slot == meals.first && !library.saltAllows(id)) return false;
     if (allows != null && !allows(id)) return false;
-    return !pregnant || library.pregnancySafe(id);
+    if (pregnant && !library.pregnancySafe(id)) return false;
+    return library.keeps(id, rules, addDays(start, day));
   }
 
   final main = meals.first;
@@ -344,7 +392,7 @@ LibraryPlan planFromLibrary(
     for (final slot in meals) {
       final swap = swaps[d]?[slot];
       final kept = planned[d]?[slot];
-      final id = swap != null && fits(swap, slot) ? swap : (kept != null && fits(kept, slot) ? kept : null);
+      final id = swap != null && fits(swap, slot, d) ? swap : (kept != null && fits(kept, slot, d) ? kept : null);
       if (id != null) (locked[d] ??= {})[slot] = id;
     }
   }
@@ -377,7 +425,16 @@ LibraryPlan planFromLibrary(
       cookingSessionsPerWeek: cookingSessionsPerWeek,
       cookingDays: cookingDays,
       recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id)],
-      eaters: [EaterRules(id: 'eater', pregnant: pregnant, minQuarters: 4, extra: (r, _, slot) => fits(r.id, slot))],
+      eaters: [
+        EaterRules(
+          id: 'eater',
+          pregnant: pregnant,
+          allergens: {for (final a in rules.allAllergens) a.name},
+          fastDays: {for (var d = 0; d < length; d++) d: ?rules.fastFor(addDays(start, d))},
+          minQuarters: 4,
+          extra: (r, day, slot) => fits(r.id, slot, day),
+        ),
+      ],
       goals: goals,
       locked: locked,
       seed: start.year * 10000 + start.month * 100 + start.day,

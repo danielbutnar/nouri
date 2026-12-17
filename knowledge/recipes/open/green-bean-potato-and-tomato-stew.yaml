@@ -14,6 +14,7 @@ source:
     - "Five-spice powder and oyster sauce left out: neither is sold in every Romanian shop."
     - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
     - "Oil given as 12 ml (10-15 ml); the optional hot peppers kept as optional chilli peppers; water given as \"enough to cover\", as in the source."
+    - "Salt lowered from 12 g to 2 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 45
@@ -27,7 +28,7 @@ ingredients:
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 340, measure: {value: 2, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 240, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
   - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 60, measure: {value: 4, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: true}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 12, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 2, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 13.2, measure: {value: 12, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
   - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 5, measure: {value: 5, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
   - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 2, measure: {value: 2, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}

@@ -13,11 +13,12 @@ source:
     - "Amounts per serving multiplied out for the servings given; grams kept from the source."
     - "Oil given as 15 ml (the middle of 10-20 ml)."
     - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+    - "Salt lowered from 6 g to 3.5 g, so a serving has about 2.0 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
 servings: 2
 minutes: 15
 level: easy
-meals: [dinner, lunch]
+meals: [side]
 fast: none
 pregnancy_safe: true
 equipment: [pan]
@@ -26,7 +27,7 @@ ingredients:
   - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 100, measure: {value: 100, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: true}
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3.5, measure: {value: 3.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
 steps:
   - ro: "Spală roșia și taie-o bucăți mici."
     en: "Wash the tomato and cut it into small pieces."

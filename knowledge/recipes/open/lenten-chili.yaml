@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Can sizes converted to drained grams; half a teaspoon of salt added (the source seasons \"to taste\")."
     - "Chilli powder and crushed red pepper given as hot paprika or chilli flakes, the Romanian shop equivalents."
+    - "Salt (3 g) left out: the other ingredients bring enough, so a serving has about 2.8 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-18. No ratings."}
 servings: 4
 minutes: 45
@@ -35,7 +36,6 @@ ingredients:
   - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 3, measure: {value: 1, unit: tsp}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
   - {food: ciqual:20180, taxon: onion, shop: garlic-powder, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "ceapă granulată", en: "onion powder"}, optional: false}
   - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia iute", en: "hot chilli powder"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
 steps:
   - ro: "Toacă ceapa și usturoiul."
     en: "Chop the onion and mince the garlic."
@@ -46,8 +46,8 @@ steps:
   - ro: "Adaugă pasata, roșiile din conservă, porumbul, fasolea scursă și orezul fiert, și dă focul la mediu."
     en: "Add the passata, canned tomatoes, sweetcorn, drained beans and cooked rice, and turn the heat up to medium."
     timer_min: 0
-  - ro: "Pune condimentele și sarea, gustă și potrivește după plac."
-    en: "Add the spices and salt, taste and adjust."
+  - ro: "Pune condimentele, gustă și potrivește după plac (fasolea din conservă e deja sărată)."
+    en: "Add the spices, taste and adjust (canned beans are already salted)."
     timer_min: 0
   - ro: "Fierbe 20-30 de minute, amestecând din când în când. Lasă câteva minute să se răcească puțin și servește în boluri."
     en: "Cook for 20-30 minutes, stirring now and then. Let it cool for a few minutes and serve in bowls."

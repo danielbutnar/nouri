@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Butter for frying (in the steps, no amount) counted as 3 tablespoons; parsley, marjoram, cumin and salt given as amounts."
     - "The eggs are fried until the whites and yolks are set (safety rule 0003)."
+    - "Salt (3 g) left out: the other ingredients bring enough, so a serving has about 2.4 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-09. No ratings."}
 servings: 5
 minutes: 50
@@ -32,7 +33,6 @@ ingredients:
   - {food: ciqual:11034, taxon: oregano, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "maghiran", en: "marjoram"}, optional: false}
   - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
   - {food: ciqual:16400, taxon: butter, shop: butter, g: 43.2, measure: {value: 3, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
 steps:
   - ro: "Spală cartofii și fierbe-i în coajă până sunt moi."
     en: "Scrub the potatoes and boil them in their skins until tender."
@@ -46,8 +46,8 @@ steps:
   - ro: "Adaugă carnea și baconul și prăjește până devin crocante și carnea e pătrunsă."
     en: "Add the pork and bacon and fry until crisp and the pork is cooked through."
     timer_min: 10
-  - ro: "Adaugă ceapa, usturoiul, pătrunjelul, maghiranul, chimionul și sarea și amestecă."
-    en: "Stir in the onion, garlic, parsley, marjoram, cumin and salt."
+  - ro: "Adaugă ceapa, usturoiul, pătrunjelul, maghiranul și chimionul și amestecă."
+    en: "Stir in the onion, garlic, parsley, marjoram and cumin."
     timer_min: 3
   - ro: "Prăjește ouăle separat până se întăresc albușul și gălbenușul și pune câte unul deasupra fiecărei porții."
     en: "Fry the eggs separately until the whites and yolks are set and put one on top of each serving."
