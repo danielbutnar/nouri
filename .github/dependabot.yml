@@ -1,0 +1,18 @@
+# Keeps the pinned GitHub Actions (full commit SHAs, version in a comment)
+# up to date: Dependabot proposes new releases as one grouped pull request
+# against the integration branch (main changes only when a tested build is
+# promoted). A release must be 7 days old first, so a hijacked tag is not
+# picked up the same day. Dependabot reads this file from the default
+# branch (main), so it takes effect once promoted.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: claude/focused-hawking-xurfby
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

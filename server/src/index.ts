@@ -2,7 +2,12 @@
 // web app calls this Worker; the Worker checks the family code, reserves the
 // call's worst-case cost against the monthly cap, calls Claude, settles the
 // real cost and returns structured data. It stores and logs no message
-// content: only sums and counts (budget.ts).
+// content. What it keeps (budget.ts): the monthly spend, open reservations
+// (minutes), per-device call counts by day (3 days), each phone's device id
+// with its last use (90 days) and, for a well-formed but wrong family code,
+// the address (IPv4, or the IPv6 /64) with a hash of that code (24 hours
+// after its last wrong code). A missing or malformed code is refused before
+// anything is stored.
 //
 // Red flags are not checked here: the app's rule engine checks the person's
 // words before anything is sent, and checks the model's symptom list after
@@ -72,20 +77,26 @@ export function makeHandler(
     if (origin && !cors) return reply(403, { error: 'origin' });
 
     const url = new URL(request.url);
-    const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
+
+    // A missing or malformed code is refused here, before the Durable Object
+    // is touched, so a stranger who knows the address cannot use up its
+    // free-plan quota or make it store anything.
+    const given = bearer(request);
+    if (!wellFormedCode(given)) return reply(401, { error: 'family_code' });
 
     // Repeated wrong codes from one address are slowed down, in one Durable
     // Object call per request (budget.ts, authCheck). While an address waits,
     // a right code still passes from a phone that used it before.
+    const budget = env.BUDGET.get(env.BUDGET.idFromName('family'));
     const now = clock();
     const device = (request.headers.get('X-Nouri-Device') ?? '').slice(0, 64);
     const deviceOk = /^[A-Za-z0-9-]{8,64}$/.test(device);
-    const codeOk = authorised(request, env.FAMILY_CODES);
+    const codeOk = authorised(given, env.FAMILY_CODES);
     const auth = await budget.authCheck(
       authKey(request.headers.get('CF-Connecting-IP') ?? 'unknown'),
       deviceOk ? device : '',
       codeOk,
-      codeOk ? '' : codeHash(request.headers.get('Authorization') ?? ''),
+      codeOk ? '' : codeHash(given),
       now,
     );
     if (auth === 'backoff') return reply(429, { error: 'auth_backoff' });
@@ -144,7 +155,9 @@ export function makeHandler(
     } else {
       const lang = body.lang === 'ro' ? 'ro' : 'en';
       const facts = Array.isArray(body.facts) ? (body.facts as unknown[]).filter(isFact).slice(0, 20) : [];
-      // body.hideNumbers is accepted from older apps but never forwarded (tasks.ts, replyRequest).
+      // body.hideNumbers is accepted from older apps but never forwarded, and
+      // body.text is not passed on either: the model gets only the language
+      // and the facts (tasks.ts, replyRequest).
       req = replyRequest(modelId, family, text, lang, facts);
       maxOut = REPLY_MAX_TOKENS;
     }
@@ -245,10 +258,26 @@ function isFact(f: unknown): f is Fact {
 /** Shortest family code accepted (openssl rand -hex 16 gives 32 characters). A shorter configured code never matches. */
 export const MIN_CODE_CHARS = 32;
 
-function authorised(request: Request, codes: string): boolean {
+/** Longest family code accepted; anything longer is malformed. */
+export const MAX_CODE_CHARS = 256;
+
+/** The code after "Bearer ", or "". */
+function bearer(request: Request): string {
   const header = request.headers.get('Authorization') ?? '';
-  const given = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (given.length < MIN_CODE_CHARS) return false;
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+/**
+ * Whether [given] could be a family code at all: MIN_CODE_CHARS to
+ * MAX_CODE_CHARS characters of hex, base64 or base64url. Only such a code
+ * reaches the Durable Object; anything else is a plain 401.
+ */
+export function wellFormedCode(given: string): boolean {
+  return given.length >= MIN_CODE_CHARS && given.length <= MAX_CODE_CHARS && /^[A-Za-z0-9+/=_-]+$/.test(given);
+}
+
+function authorised(given: string, codes: string): boolean {
+  if (!wellFormedCode(given)) return false;
   return (codes ?? '')
     .split(',')
     .map((c) => c.trim())
@@ -276,10 +305,10 @@ export function authKey(ip: string): string {
 }
 
 /** A short hash of a wrong code (FNV-1a), so the same old code sent again counts once. Never stored in clear. */
-export function codeHash(header: string): string {
+export function codeHash(code: string): string {
   let h = 0x811c9dc5;
-  for (let i = 0; i < header.length; i++) {
-    h ^= header.charCodeAt(i);
+  for (let i = 0; i < code.length; i++) {
+    h ^= code.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return h.toString(16);

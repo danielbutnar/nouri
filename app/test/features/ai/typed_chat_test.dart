@@ -1,6 +1,7 @@
 // The typed-chat pipeline (phase 4): red flags first on the phone, then the
 // AI helper only with consent (else the phone's reader), propose before
-// logging, and helper replies only when they pass the output filter.
+// logging, and replies only from the engine's fixed sentences (round 3:
+// the helper never words a reply).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -15,32 +16,17 @@ import '../../support/seed.dart';
 
 /// A helper that records what it was sent and answers from fixed data.
 class FakeAiClient implements AiClient {
-  FakeAiClient({this.parsed, this.replyText = 'Am pus asta pe Azi.', this.fail = false});
+  FakeAiClient({this.parsed, this.fail = false});
 
   Map<String, Object?>? parsed;
-  String replyText;
   bool fail;
   final sent = <String>[];
-  final facts = <List<AiFact>>[];
 
   @override
   Future<Map<String, Object?>> parse(String text, {required String localTime}) async {
     sent.add('parse:$text');
     if (fail) throw const AiUnavailable('offline');
     return parsed ?? _parse(items: const []);
-  }
-
-  @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async {
-    sent.add('reply:$text');
-    this.facts.add(facts);
-    if (fail) throw const AiUnavailable('offline');
-    return replyText;
   }
 }
 
@@ -187,36 +173,20 @@ void main() {
   });
 
   group('propose, confirm, reply', () {
-    test('nothing is logged before Add; Add logs and the helper words a filtered reply', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Am adăugat ouăle.',
-      );
+    test('nothing is logged before Add; Add logs and the reply is the engine\'s own sentence', () async {
+      final client = FakeAiClient(parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]));
       final c = _container(client);
       final before = c.read(todayProvider).extras.length;
       await c.read(typedChatProvider.notifier).send('doua oua fierte la micul dejun');
       final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
       expect(c.read(todayProvider).extras.length, before);
-      await c.read(typedChatProvider.notifier).confirm(index);
+      c.read(typedChatProvider.notifier).confirm(index);
       expect(c.read(todayProvider).extras.length, before + 1);
       final last = c.read(typedChatProvider).turns.last;
-      expect(last.fromHelper, isTrue);
-      expect(last.text, 'Am adăugat ouăle.');
-    });
-
-    test('a helper reply with an invented number is replaced by the fixed template', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Gata, asta înseamnă cam 140 kcal.',
-      );
-      final c = _container(client);
-      await c.read(typedChatProvider.notifier).send('doua oua');
-      final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
-      await c.read(typedChatProvider.notifier).confirm(index);
-      final last = c.read(typedChatProvider).turns.last;
       expect(last.fromHelper, isFalse);
-      expect(last.text, isNot(contains('140')));
-      expect(c.read(filterStatsProvider).failed, 1);
+      expect(last.text, 'Am notat: 2 × Ouă de găină.');
+      // Template-only (round 3, finding C): only the reading was asked for.
+      expect(client.sent, ['parse:doua oua fierte la micul dejun']);
     });
 
     test('"Not this" logs nothing', () async {
@@ -246,37 +216,36 @@ void main() {
       final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
       final proposal = c.read(typedChatProvider).turns[index];
       expect(proposal.items.first.count, 2);
-      await c.read(typedChatProvider.notifier).confirm(index);
+      c.read(typedChatProvider.notifier).confirm(index);
       final last = c.read(typedChatProvider).turns.last;
       expect(last.text, startsWith('Am notat: 2 × '));
       expect(last.text, isNot(contains('Nu te pot ajuta')));
     });
 
-    test('the template keeps the count when the helper\'s reply fails the filter', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Ai mâncat o duzină de ouă, adică 12.',
-      );
-      final c = _container(client);
-      await c.read(typedChatProvider.notifier).send('doua oua');
+    // Round 3, finding G: an English message gets an English reply, with
+    // the food list's English names.
+    test('an English message: the card and the reply name the food in English', () async {
+      final c = _container(FakeAiClient(), helperOn: false);
+      await c.read(typedChatProvider.notifier).send('I had two eggs and a slice of bread');
       final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
-      await c.read(typedChatProvider.notifier).confirm(index);
+      final proposal = c.read(typedChatProvider).turns[index];
+      expect(proposal.lang, 'en');
+      expect(proposal.items.first.label('en'), startsWith('2 × '));
+      c.read(typedChatProvider.notifier).confirm(index);
       final last = c.read(typedChatProvider).turns.last;
-      expect(last.fromHelper, isFalse);
-      expect(last.text, startsWith('Am notat: 2 × '));
+      expect(last.text, startsWith('Logged: 2 × '));
+      expect(last.text, isNot(contains("can't help")));
+      expect(last.text, isNot(matches(RegExp('[ăâîșț]'))));
     });
 
-    test('a helper reply may repeat the logged count', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Am notat cele două ouă.',
-      );
-      final c = _container(client);
-      await c.read(typedChatProvider.notifier).send('doua oua');
-      final index = c.read(typedChatProvider).turns.lastIndexWhere((t) => t.kind == TurnKind.proposal);
-      await c.read(typedChatProvider.notifier).confirm(index);
-      expect(c.read(typedChatProvider).turns.last.fromHelper, isTrue);
-      expect(client.facts.single.single.text, contains('2 ×'));
+    test('the item keeps both names, and an older stored item reads back', () {
+      const item = ProposedItem(nameEn: 'Eggs', nameRo: 'Ouă', picture: 'oua', count: 2, size: 'small');
+      expect(item.label('en'), '2 × Eggs (small)');
+      expect(item.label('ro'), '2 × Ouă (porție mică)');
+      final back = ProposedItem.fromJson(item.toJson());
+      expect(back.label('ro'), item.label('ro'));
+      final old = ProposedItem.fromJson({'name': 'Ouă', 'picture': 'oua', 'count': 0, 'size': ''});
+      expect(old.name('en'), 'Ouă');
     });
 
     // Review finding: a proposal from the model's reading carried no AI mark.

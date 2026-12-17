@@ -1,6 +1,8 @@
 // Talks to the AI helper (server/src/index.ts). It returns the model's
-// structured reading of a message, or a short reply worded from the
-// engine's facts. Every failure becomes an [AiUnavailable], and the caller
+// structured reading of a message, nothing else: since round 3 every reply
+// is the engine's own fixed sentences (facts.dart, templateReply), so the
+// app never calls the Worker's /v1/reply (finding C; that endpoint is
+// unused). Every failure becomes an [AiUnavailable], and the caller
 // falls back to the phone's own reader and fixed words: the helper is an
 // extra, never a dependency (0005 part 1).
 import 'dart:async';
@@ -24,14 +26,9 @@ class AiUnavailable implements Exception {
   String toString() => 'AiUnavailable($reason)';
 }
 
-/// One fact for the reply, as the helper takes it.
-typedef AiFact = ({String code, String text});
-
 abstract interface class AiClient {
   /// The parse JSON: `{intent, language, items, symptoms}`.
   Future<Map<String, Object?>> parse(String text, {required String localTime});
-
-  Future<String> reply(String text, {required String lang, required bool hideNumbers, required List<AiFact> facts});
 }
 
 class HttpAiClient implements AiClient {
@@ -48,26 +45,6 @@ class HttpAiClient implements AiClient {
     final parsed = body['parsed'];
     if (parsed is! Map<String, Object?>) throw const AiUnavailable('bad_output');
     return parsed;
-  }
-
-  @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async {
-    final body = await _post('/v1/reply', {
-      'text': text,
-      'lang': lang,
-      'hideNumbers': hideNumbers,
-      'facts': [
-        for (final f in facts) {'code': f.code, 'text': f.text},
-      ],
-    });
-    final reply = body['reply'];
-    if (reply is! String || reply.trim().isEmpty) throw const AiUnavailable('bad_output');
-    return reply;
   }
 
   Future<Map<String, Object?>> _post(String path, Map<String, Object?> payload) async {

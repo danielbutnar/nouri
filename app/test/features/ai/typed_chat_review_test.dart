@@ -70,28 +70,15 @@ ProviderContainer _container(
 /// A helper whose parse answer arrives only when the test says so.
 class _SlowClient implements AiClient {
   final parsed = Completer<Map<String, Object?>>();
-  final reply_ = Completer<String>();
 
   @override
   Future<Map<String, Object?>> parse(String text, {required String localTime}) => parsed.future;
-
-  @override
-  Future<String> reply(String text, {required String lang, required bool hideNumbers, required List<AiFact> facts}) =>
-      reply_.future;
 }
 
 /// A helper that throws something other than [AiUnavailable].
 class _OddClient implements AiClient {
   @override
   Future<Map<String, Object?>> parse(String text, {required String localTime}) async => throw StateError('odd');
-
-  @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async => throw const FormatException('odd');
 }
 
 List<ChatTurn> _turns(ProviderContainer c) => c.read(typedChatProvider).turns;
@@ -99,9 +86,9 @@ List<ChatTurn> _turns(ProviderContainer c) => c.read(typedChatProvider).turns;
 int _proposalIndex(ProviderContainer c) => _turns(c).lastIndexWhere((t) => t.kind == TurnKind.proposal);
 
 void main() {
-  group('findings 1 and 14: the helper words only the "Add" reply, from the facts alone', () {
+  group('findings 1 and 14, round 3 C: the helper never words a reply', () {
     test('no food found: the fixed words answer and the helper is not asked to word them', () async {
-      final client = FakeAiClient(parsed: _parse(), replyText: 'That sounds normal, no need to see a doctor.');
+      final client = FakeAiClient(parsed: _parse());
       final c = _container(client);
       await c.read(typedChatProvider.notifier).send('can you tell me a joke about the weather?');
       expect(client.sent.where((s) => s.startsWith('reply:')), isEmpty);
@@ -109,17 +96,14 @@ void main() {
       expect(_turns(c).last.fromHelper, isFalse);
     });
 
-    test('a plain meal: the reply request carries only the facts', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Am notat ouăle.',
-      );
+    test('a plain meal: no reply request at all, the engine\'s sentence answers', () async {
+      final client = FakeAiClient(parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]));
       final c = _container(client);
       await c.read(typedChatProvider.notifier).send('doua oua fierte la micul dejun');
-      await c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
-      final reply = client.sent.singleWhere((s) => s.startsWith('reply:'));
-      expect(reply, isNot(contains('micul dejun')));
-      expect(reply, 'reply:${client.facts.single.map((f) => f.text).join('\n')}');
+      c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
+      expect(client.sent.where((s) => !s.startsWith('parse:')), isEmpty);
+      expect(_turns(c).last.text, 'Am notat: 2 × Ouă de găină.');
+      expect(_turns(c).last.fromHelper, isFalse);
     });
   });
 
@@ -130,7 +114,7 @@ void main() {
       await c.read(typedChatProvider.notifier).send('am mancat doua oua');
       final proposal = _turns(c)[_proposalIndex(c)];
       expect(proposal.fromHelper, isFalse);
-      expect(proposal.items.map((i) => i.name), isNot(contains(contains('Ignore'))));
+      expect(proposal.items.map((i) => i.name('ro')), isNot(contains(contains('Ignore'))));
       expect(proposal.items, isNotEmpty);
     });
 
@@ -140,7 +124,7 @@ void main() {
       await c.read(typedChatProvider.notifier).send('am mancat niste blorpuri la pranz');
       final proposal = _turns(c)[_proposalIndex(c)];
       expect(proposal.fromHelper, isTrue);
-      expect(proposal.items.single.name, 'Blorpuri');
+      expect(proposal.items.single.name('ro'), 'Blorpuri');
     });
 
     // Review round 2: the person's word must also read as a food.
@@ -148,7 +132,7 @@ void main() {
       final client = FakeAiClient(parsed: _parse(items: [_item('sad', 'sad')]));
       final c = _container(client);
       await c.read(typedChatProvider.notifier).send('i feel sad and ate nothing');
-      expect(_turns(c).where((t) => t.kind == TurnKind.proposal && t.items.any((i) => i.name == 'Sad')), isEmpty);
+      expect(_turns(c).where((t) => t.kind == TurnKind.proposal && t.items.any((i) => i.name('en') == 'Sad')), isEmpty);
     });
 
     test('a made-up name next to a real food: only the real one reaches the card', () async {
@@ -309,13 +293,10 @@ void main() {
 
   group('finding 8: withdrawing consent removes the helper\'s words', () {
     test('helper turns go, the person\'s own words and Today\'s log stay', () async {
-      final client = FakeAiClient(
-        parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]),
-        replyText: 'Am notat ouăle.',
-      );
+      final client = FakeAiClient(parsed: _parse(items: [_item('ouă', 'eggs', count: 2)]));
       final c = _container(client);
       await c.read(typedChatProvider.notifier).send('doua oua');
-      await c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
+      c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
       expect(_turns(c).where((t) => t.fromHelper), isNotEmpty);
       c.read(aiSettingsProvider.notifier).withdraw();
       expect(_turns(c).where((t) => t.fromHelper), isEmpty);
@@ -350,22 +331,6 @@ void main() {
       await sending;
       expect(c.read(emergencyHoldProvider), isTrue);
     });
-
-    test('withdrawn during the reply call: the fixed template answers', () async {
-      final client = _SlowClient();
-      final c = _container(client);
-      final chat = c.read(typedChatProvider.notifier);
-      final sending = chat.send('doua oua');
-      client.parsed.complete(_parse(items: [_item('ouă', 'eggs', count: 2)]));
-      await sending;
-      final confirming = chat.confirm(_proposalIndex(c));
-      c.read(aiSettingsProvider.notifier).withdraw();
-      client.reply_.complete('Am notat ouăle.');
-      await confirming;
-      expect(_turns(c).where((t) => t.fromHelper), isEmpty);
-      expect(_turns(c).last.kind, TurnKind.nouri);
-      expect(_turns(c).last.text, isNot('Am notat ouăle.'));
-    });
   });
 
   group('finding 10: an odd error falls back', () {
@@ -394,7 +359,7 @@ void main() {
       final c = _container(_OddClient());
       await c.read(typedChatProvider.notifier).send('am mancat doua oua');
       expect(_turns(c)[_proposalIndex(c)].fromHelper, isFalse);
-      await c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
+      c.read(typedChatProvider.notifier).confirm(_proposalIndex(c));
       expect(_turns(c).last.fromHelper, isFalse);
       expect(_turns(c).last.text, startsWith('Am notat'));
       expect(c.read(typedChatProvider).busy, isFalse);
@@ -448,20 +413,28 @@ void main() {
       expect(c.read(typedChatProvider).busy, isFalse);
     });
 
-    test('"Delete all my data" during the reply call: no throw', () async {
+    test('"Delete all my data" during the parse call: a raised L3 still holds the 112 screen', () async {
+      // Round 3, finding I: the safety state is read again after the call,
+      // not reused from before the reset.
       final client = _SlowClient();
       final c = _container(client);
-      final chat = c.read(typedChatProvider.notifier);
-      final sending = chat.send('doua oua');
-      client.parsed.complete(_parse(items: [_item('ouă', 'eggs', count: 2)]));
-      await sending;
-      final confirming = chat.confirm(_proposalIndex(c));
+      // The app listens to the hold (app.dart), so the safety state rebuilds
+      // as soon as the records are reset.
+      c.listen(emergencyHoldProvider, (_, _) {});
+      final sending = c.read(typedChatProvider.notifier).send('grandpa had soup');
       await c.read(userRecordsProvider).deleteAll();
       c.invalidate(userRecordsProvider);
       expect(c.read(typedChatProvider).turns, isEmpty);
-      client.reply_.complete('Am notat ouăle.');
-      await confirming;
-      expect(c.read(typedChatProvider).turns, isEmpty);
+      client.parsed.complete(
+        _parse(
+          concerns: [
+            {'rule': 'L3.overdose', 'words': 'all his pills'},
+          ],
+        ),
+      );
+      await sending;
+      expect(c.read(emergencyHoldProvider), isTrue);
+      expect(c.read(safetyProvider).events.last.rule, 'L3.overdose');
     });
   });
 }

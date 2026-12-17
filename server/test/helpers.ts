@@ -47,6 +47,32 @@ export function testEnv(budget = newBudget(), over: Partial<Env> = {}): Env {
   };
 }
 
+/**
+ * A Durable Object namespace that counts every touch of the Budget: each
+ * get() and each method call on the stub.
+ */
+export function countingBudget(budget = newBudget()) {
+  const counter = { touches: 0 };
+  const stub = new Proxy(budget, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]) => {
+        counter.touches++;
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+  const ns = {
+    idFromName: () => 'id',
+    get: () => {
+      counter.touches++;
+      return stub;
+    },
+  } as unknown as DurableObjectNamespace<Budget>;
+  return { ns, counter };
+}
+
 export function message(text: string, over: Partial<Anthropic.Message> = {}): Anthropic.Message {
   return {
     id: 'msg_test',

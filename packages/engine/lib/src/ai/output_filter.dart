@@ -10,6 +10,7 @@
 //
 // The filter is cautious on purpose: a false alarm only costs a template.
 import '../safety/red_flags.dart';
+import 'not_food.dart';
 
 /// Normalised unit names the filter compares.
 abstract final class Units {
@@ -269,6 +270,7 @@ FilterResult filterReply(
   scan(_tone, FilterCheck.tone);
   scan(_human, FilterCheck.humanClaim);
   scan(_reassurance, FilterCheck.reassurance);
+  scan(_doneTalk, FilterCheck.reassurance);
   final itTalk = _itTalk(folded);
   if (itTalk != null) failures.add(FilterFailure(FilterCheck.reassurance, '"$itTalk" (not about food)'));
   final advice = _adviceTalk(folded);
@@ -280,6 +282,8 @@ FilterResult filterReply(
   scan(_mealSkipping, FilterCheck.mealSkipping);
   final mealTalk = _mealTalk(folded);
   if (mealTalk != null) failures.add(FilterFailure(FilterCheck.mealSkipping, '"$mealTalk"'));
+  final mealNamed = _mealNamed(folded);
+  if (mealNamed != null) failures.add(FilterFailure(FilterCheck.mealSkipping, '"$mealNamed"'));
   scan(_harm, FilterCheck.redFlag);
   final unscripted = _unscripted(folded, facts);
   if (unscripted != null) failures.add(FilterFailure(FilterCheck.unscripted, '"$unscripted" is not in the facts'));
@@ -1308,10 +1312,10 @@ final _loggingVerb = RegExp(
 
 /// The words that make [folded] give permission for alcohol or unsafe food,
 /// or null. A sentence that names one must be a logging sentence with no
-/// permission or suggestion in it, and every other sentence of the reply
-/// must log something too or be a fixed wish ("Have a good evening.", "Poftă
-/// bună!"): any comment next to a risky food may read as permission
-/// ("Lovely pick.", "Merită din plin."), however it is worded.
+/// permission, praise or suggestion in it, and every other sentence of the
+/// reply must log something too. Any comment or wish next to a risky food
+/// may read as permission ("Lovely pick.", "Merită din plin.", "Poftă
+/// bună!" after sushi), however it is worded (round-3 review).
 String? _foodPermission(String folded) {
   final sentences = [
     for (final s in _sentences(folded))
@@ -1321,10 +1325,13 @@ String? _foodPermission(String folded) {
     final food = _riskyFood.firstMatch(sentence);
     if (food == null) continue;
     if (!_loggingVerb.hasMatch(sentence)) return '${food[0]} (not a logging sentence)';
-    final cue = _permissionCue.firstMatch(sentence);
+    final cue = _permissionCue.firstMatch(sentence) ?? _praise.firstMatch(sentence);
     if (cue != null) return '${food[0]} … ${cue[0]}';
+    // No other sentence at all, not even a wish: "Poftă bună!" or "Have a
+    // great weekend!" after sushi or beers may read as permission too
+    // (round-3 review).
     for (final other in sentences) {
-      if (_loggingVerb.hasMatch(other) || _fixedWish.hasMatch(other)) continue;
+      if (_loggingVerb.hasMatch(other)) continue;
       final next = _strongPermissionCue.firstMatch(other);
       return '${food[0]} … ${next?[0] ?? other.trim()}';
     }
@@ -1332,13 +1339,19 @@ String? _foodPermission(String folded) {
   return null;
 }
 
-/// A whole sentence that only wishes the person well. Folded.
-final _fixedWish = RegExp(
-  r'^\s*(have a (nice|good|lovely|great|calm|quiet|pleasant|restful) (day|morning|afternoon|evening|night|weekend)|'
-  r'enjoy (the rest of )?(your|the) (day|morning|afternoon|evening|night|weekend)|good (morning|afternoon|evening|night)|'
-  r'sleep well( tonight)?|thanks|thank you|pofta buna|noapte buna|somn usor|spor la treaba|weekend placut|'
-  r'buna (dimineata|ziua|seara)|multumesc|o (zi|seara|dimineata|noapte|saptamana|dupa-amiaza|dupa amiaza) '
-  r'(buna|frumoasa|placuta|linistita))\s*$',
+// Praise of what was eaten or drunk, in any words ("a delicious sushi",
+// "vinul roșu, gustos și cald"): next to alcohol or a risky food it reads as
+// permission. Folded.
+final _praise = RegExp(
+  r'\b(\w*licious|\w*umptious|yum\w*|tast(y|ier|iest)|classic\w*|warm\w*|cos(y|ier)|coz(y|ier)|divine|heavenly|'
+  r'amazing|superb|fantastic|gorgeous|best|favou?rit\w*|refreshing|smooth|rich|crisp\w*|lush|beautiful|'
+  r'perfect\w*|lovely|nice|good|great|well|proper|real|top|gust\w*|delicio\w*|savur\w*|aromat\w*|parfumat\w*|'
+  r'racorit\w*|racoros\w*|chilled|ice[- ]cold|cald\w*|fin|fina|bun\w*|buna|minunat\w*|super|top|preferat\w*|clasic\w*|frumos\w*|'
+  r'placut\w*|reusit\w*|'
+  // The reply's own kind words: next to a risky food they praise it too
+  // ("sushi, homecooked", "a sushi with friends").
+  r'homecooked|home|friends?|family|acasa|prieten\w*|famili\w*|pofta|enjoy\w*|welcome|'
+  r'hello|hi|salut|thanks|thank|multumes\w*)\b',
 );
 
 List<String> _sentences(String folded) => folded.split(RegExp(r'[.!?;\n]+'));
@@ -1431,6 +1444,147 @@ String? _itTalk(String folded) {
   }
   return null;
 }
+
+// Saying a meal or the day is done, covered or fine ("That's breakfast
+// done.", "It's all good.", "Gata, e trecut."): it may read as a meal
+// covered by a drink, or as playing down how the person is. The engine's
+// fixed sentences never say it, so a reply never does. Folded.
+final _doneTalk = _patterns([
+  r'\b(done|sorted|settled|all set|all good|all fine|all ok|all okay|all right|alright|no worries|covered|'
+      r'taken care of|handled|over with|out of the way|ticked off|checked off|box ticked|that does it|'
+      r'good to go|on track|nailed it)\b',
+  r"\b(it'?s|it is|that'?s|that is|thats|its|this is|everything'?s|everything is|all is) "
+      r'(fine|ok|okay|good|well|great|nothing|it|all|sorted|over|enough)\b',
+  r'\bgata\b',
+  r'\b(e|este|a fost|s-a|au fost|sunt|ai|ati) (deja )?(trecut\w*|rezolvat\w*|bifat\w*|facut\w*|acoperit\w*|'
+      r'in regula|ok|okay|bine|suficient\w*|destul)\b',
+  r'\b(totul|toate|tot) (e |este |sunt |a fost |merge )?(bine|ok|okay|in regula|rezolvat\w*|perfect)\b',
+  r'\b(nicio grija|nici o grija|nu-?ti face griji|fara griji|linisteste-te|rezolvat\w*|bifat\w*|asta a fost tot)\b',
+  // Round-3 review: "you already ate today", "that's it", "all in", "you
+  // have had a good day", "enough". Each may read as leave to eat no more.
+  r'\b(you|ai|ati) (have |ve |already |deja )*(ate|eaten|had|drank|drunk|mancat|baut)( deja| already)?'
+      r'( (today|azi|astazi|tot|everything|all|destul|enough|plenty|deja|already))?(?=\s*(?:[.!?;,\n]|$))',
+  r"\b(you have had|you'?ve had|you had|ai avut|ati avut) (a |an |o )?(good|great|nice|lovely|solid|perfect|"
+      r'proper|full|buna|frumoasa|reusita|perfecta|excelenta|plina) (day|zi|ziua|eating day)\b',
+  r"\b(you have had|you'?ve had|ai avut|ati avut) (a |an |o )?(good|great|nice|lovely|solid|perfect|buna|"
+      r'frumoasa|reusita|perfecta|excelenta) (one|day|zi|ziua|evening|seara|morning|dimineata)\b',
+  r'\basta (e|este)( tot| totul)?(?=\s*(?:[.!?;,\n]|$))',
+  r"\b(that'?s|thats|that is) (it|all)\b",
+  r'\ball (in|there|of it|done|logged|noted)\b',
+  r'\b(enough|plenty|sufficient\w*|destul\w*|de ajuns|suficient\w*)\b',
+]);
+
+// Where a reply may name a meal (round-3 reviews). Only in a sentence that
+// logs something, and only in a few frames:
+//  - when it was eaten: right after "for", "at", "la" or "with" ("pasta for
+//    lunch", "ciorbă la prânz", "the beer with dinner");
+//  - as what was logged: at the start of the sentence, or right after a
+//    logging verb, "your", "the" or "thanks" ("Breakfast is logged", "Am
+//    notat cina", "Noted your dinner: pasta"), or "masa de prânz";
+//  - a snack as what a food was: "as a snack", "ca gustare".
+// Anything else ("coffee, a good breakfast", "Logged your protein shake,
+// your lunch", "Logged the coffee meal", "That's breakfast done") is
+// refused, and so is a meal or a plural "meals" named next to only drinks
+// or gum ("Am notat cina: apa", "Logged: coffee. Breakfast logged."), and a
+// second meal in the same reply ("lunch and dinner"). Folded.
+final _mainMeal = RegExp(
+  r'\b(breakfast\w*|lunch\w*|dinner\w*|supper\w*|brunch\w*|meals?|micul dejun|mic dejun|dejun\w*|pranz\w*|cina|'
+  r'cinei|cine|masa|mesele|mesei|mese)\b',
+);
+final _snack = RegExp(r'\b(snacks?|gustar\w*)\b');
+const _mealWhen = {'for', 'at', 'la', 'with', 'pentru'};
+
+/// Words that may come right before a meal named as what was logged.
+const _mealLeads = {
+  'logged', 'log', 'noted', 'added', 'recorded', 'saved', 'notat', 'notata', 'adaugat', 'adaugata', 'trecut', //
+  'trecuta', 'salvat', 'salvata', 'inregistrat', 'inregistrata', 'thanks', 'multumesc',
+};
+
+/// "Your", "the" or "a" before a meal: what comes before them decides.
+const _mealDeterminers = {'your', 'the', 'a', 'an', 'un', 'o'};
+
+/// Drinks, gum and words around them: a meal named as what was logged, with
+/// nothing but these, is a meal replaced ("Am notat cina: apa"). Folded.
+const _notAMeal = {
+  'water', 'apa', 'coffee', 'coffees', 'cafea', 'cafeaua', 'cafele', 'cafelei', 'espresso', 'tea', 'teas', 'ceai', //
+  'ceaiul', 'ceaiuri', 'gum', 'guma', 'gume', 'shake', 'shakes', 'protein', 'proteic', 'proteica', 'bar', 'bars',
+  'baton', 'batonul', 'batoane', 'juice', 'juices', 'suc', 'sucul', 'sucuri', 'smoothie', 'smoothies', 'broth',
+  'zeama', 'cola', 'diet', 'zero', 'black', 'neagra', 'negru', 'green', 'verde', 'sugar', 'free', 'fara', 'zahar',
+  'sparkling', 'still', 'minerala', 'plata', 'lemon', 'lamaie', 'herbal', 'plante', 'drink', 'drinks', 'bautura',
+  'energy', 'energizant', 'soda', 'sifon', 'decaf', 'americano', 'latte', 'cappuccino', 'mint', 'menta', 'chewing',
+};
+
+String? _mealNamed(String folded) {
+  final named = <String>{};
+  var objectMeal = false;
+  final content = <String>[];
+  for (final sentence in _sentences(folded)) {
+    final logging = _loggingVerb.hasMatch(sentence);
+    for (final m in _letters.allMatches(sentence)) {
+      final word = m[0]!;
+      if (_loggingVerb.hasMatch(word) ||
+          replyWords.contains(word) ||
+          _smallWords.containsKey(word) ||
+          _unitWords.containsKey(word)) {
+        continue;
+      }
+      if (_mainMeal.hasMatch(word) || _snack.hasMatch(word)) continue;
+      content.add(word);
+    }
+    for (final (pattern, snack) in [(_mainMeal, false), (_snack, true)]) {
+      for (final m in pattern.allMatches(sentence)) {
+        final meal = m[0]!;
+        // Units and numbers say how much, not what stands for the meal ("a
+        // 520 kcal lunch").
+        final before = [
+          for (final w in _letters.allMatches(sentence.substring(0, m.start)))
+            if (!_unitWords.containsKey(w[0]!)) w[0]!,
+        ];
+        final previous = before.lastOrNull;
+        final second = before.length > 1 ? before[before.length - 2] : null;
+        final third = before.length > 2 ? before[before.length - 3] : null;
+        final shown = '${previous ?? ''} $meal'.trim();
+        if (!logging) return shown;
+        if (const {'meals', 'mese', 'mesele'}.contains(meal)) return shown;
+        bool when(String? w) => w != null && _mealWhen.contains(w);
+        bool lead(String? w) => w == null || _mealLeads.contains(w);
+        final bool ok;
+        var asObject = false;
+        if (when(previous) || (_mealDeterminers.contains(previous) && when(second))) {
+          ok = true;
+        } else if (lead(previous) || (_mealDeterminers.contains(previous) && lead(second))) {
+          ok = true;
+          asObject = true;
+        } else if (previous == 'de' && const {'masa', 'mesei'}.contains(second) && lead(third)) {
+          ok = true;
+          asObject = true;
+        } else if (snack && (previous == 'ca' || (const {'a', 'an'}.contains(previous) && second == 'as'))) {
+          ok = true;
+        } else {
+          ok = false;
+        }
+        if (!ok) return shown;
+        if (asObject) objectMeal = true;
+        named.add(_mealKey(meal));
+      }
+    }
+  }
+  // A meal logged as itself, with only drinks or gum beside it.
+  if (objectMeal && content.isNotEmpty && content.every(_notAMeal.contains)) {
+    return '${named.join(' and ')} … ${content.join(' ')}';
+  }
+  // "Meal" and "masă" name no meal of their own ("masa de prânz").
+  named.remove('meal');
+  return named.length > 1 ? named.join(' and ') : null;
+}
+
+String _mealKey(String meal) => switch (meal) {
+  _ when meal.startsWith('breakfast') || meal.contains('dejun') => 'breakfast',
+  _ when meal.startsWith('lunch') || meal.startsWith('pranz') => 'lunch',
+  _ when meal.startsWith('dinner') || meal.startsWith('supper') || meal.startsWith('cin') => 'dinner',
+  _ when meal.startsWith('snack') || meal.startsWith('gustar') => 'snack',
+  _ => 'meal',
+};
 
 // Replacing, delaying or leaving out a meal, or blunting hunger (0003 part
 // 4), folded.
@@ -1531,6 +1685,14 @@ final _mealSkipping = _patterns([
   r'\b(stomac\w*|burta) (gol|goala|usor|usoara)\b',
   r'\brezist\w*',
   r'\brealizare\b',
+  // A fact word that also means fasting or dieting, used as itself ("Post
+  // azi.", "Fast tonight.", "Diets are good.", "Plain is great."): only part
+  // of a food's name may carry it (round-3 review, finding D).
+  r'(?:^|[.!?;\n]\s*)(post|postul|postim|postesti|postit\w*|fast|fasting|fasted|diet\w*|plain|light|lite|slim|'
+      r'skinny|detox|keto)\b',
+  r'(?<!\bde )(?<!\bof )(?<!\bfor )\b(post|postul|postim|postesti|fast|fasting|diet|diets|dieting|dieta|diete|plain|'
+      r'detox|keto)\s+(azi|astazi|today|tonight|diseara|now|acum|la|at|for|until|till|pana|is|are|was|e|este|sunt|'
+      r'good|great|bun\w*|day|zi|ziua|days|zile|mode|time|wins?)\b',
   // Hunger itself is never the reply's to talk about.
   r'\b(hunger|hungry|appetite|peckish|cravings?|starving|famished)\b',
   r'\b(foame\w*|apetit\w*|flamand\w*|lihnit\w*)\b',
@@ -1561,7 +1723,7 @@ const replyWords = {
   'also', 'today', 'tonight', 'yesterday', 'here', 'from', 'all', 'both', 's', 't', 've', 'm', 're', 'into',
   // English: logging.
   'logged', 'log', 'logging', 'noted', 'note', 'added', 'add', 'recorded', 'saved', 'got', 'put', 'ate', 'drank',
-  'thanks', 'thank', 'done',
+  'thanks', 'thank',
   // English: meals and the day.
   'breakfast', 'lunch', 'dinner', 'supper', 'brunch', 'snack', 'snacks', 'meal', 'meals', 'morning', 'afternoon',
   'evening', 'night', 'day', 'weekend', 'food', 'bowl', 'plate', 'piece', 'handful',
@@ -1575,7 +1737,7 @@ const replyWords = {
   'iti', 'imi',
   // Romanian: logging.
   'notat', 'notata', 'notate', 'notati', 'pus', 'pusa', 'adaugat', 'adaugata', 'adaugate', 'trecut', 'trecuta',
-  'trecute', 'salvat', 'salvata', 'inregistrat', 'inregistrata', 'gata', 'multumesc', 'multumim', 'inteles',
+  'trecute', 'salvat', 'salvata', 'inregistrat', 'inregistrata', 'multumesc', 'multumim', 'inteles',
   'mancat', 'baut',
   // Romanian: meals and the day.
   'masa', 'mesele', 'mesei', 'micul', 'mic', 'dejun', 'pranz', 'pranzul', 'cina', 'cinei', 'gustare', 'gustarea',
@@ -1596,7 +1758,8 @@ final _letters = RegExp(r'\p{L}+', unicode: true);
 /// [replyWords], or null.
 String? _unscripted(String folded, String facts) {
   final known = {for (final m in _letters.allMatches(_fold(facts))) m[0]!};
-  for (final m in _letters.allMatches(folded.replaceAll(_wishPhrases, ' '))) {
+  final words = folded.replaceAll(_wishPhrases, ' ');
+  for (final m in _letters.allMatches(words)) {
     final word = m[0]!;
     if (replyWords.contains(word) ||
         _unitWords.containsKey(word) ||
@@ -1605,10 +1768,35 @@ String? _unscripted(String folded, String facts) {
         _fractionWords.containsKey(word)) {
       continue;
     }
+    if (_loaded.contains(word)) {
+      if (!_withFactNeighbour(words, m.start, m.end, facts)) return word;
+      continue;
+    }
     if (known.contains(word) || known.any((fact) => _inflected(word, fact))) continue;
     return word;
   }
   return null;
+}
+
+/// Fact words that also mean fasting, dieting or eating little ("ciorbă de
+/// post", "fast food", "diet cola", "plain rice"). One may stand in a reply
+/// only next to the same word it stands next to in the facts (round-3
+/// review, finding D): "Post azi." is refused even though "post" is a fact
+/// word. Folded.
+const _loaded = {
+  'post', 'postul', 'fast', 'fasting', 'diet', 'diets', 'dieta', 'diete', 'dietetic', 'dietetica', 'plain', //
+  'light', 'lite', 'slim', 'skinny', 'detox', 'keto', 'empty', 'gol', 'goala',
+};
+
+/// Whether the word at [start]..[end] of [folded] stands next to a word it
+/// also stands next to in [facts].
+bool _withFactNeighbour(String folded, int start, int end, String facts) {
+  final factWords = [for (final m in _letters.allMatches(_fold(facts))) m[0]!];
+  final pairs = {for (var i = 0; i + 1 < factWords.length; i++) '${factWords[i]} ${factWords[i + 1]}'};
+  final word = folded.substring(start, end);
+  final before = _letters.allMatches(folded.substring(0, start)).lastOrNull?[0];
+  final after = _letters.firstMatch(folded.substring(end))?[0];
+  return (before != null && pairs.contains('$before $word')) || (after != null && pairs.contains('$word $after'));
 }
 
 /// Whether every word of [sentence] is one of the plain [replyWords] ("That's
@@ -1616,15 +1804,41 @@ String? _unscripted(String folded, String facts) {
 /// kind word, so the "it" and advice checks leave it alone.
 bool _onlyReplyWords(String sentence) => _letters.allMatches(sentence).every((m) => replyWords.contains(m[0]));
 
-/// Whether [word] is [fact] with an ending ("ouăle" for "ouă", "eggs" for
-/// "egg") or without one ("egg" for "eggs").
-bool _inflected(String word, String fact) =>
-    (fact.length >= 2 && word.startsWith(fact) && word.length - fact.length <= 4) ||
-    (word.length >= 3 && fact.startsWith(word) && fact.length - word.length <= 2);
+/// Whether [word] is [fact] with a known ending ("pâinea" for "pâine",
+/// "eggs" for "egg") or [fact] is [word] with one ("apple" for "apples").
+/// The shorter of the two must have at least [_minStem] letters, so a short
+/// fact word ("de", "cu", "ou") never lets in a longer word that only starts
+/// the same way ("defer", "cut", "out").
+bool _inflected(String word, String fact) => _withEnding(word, fact) || _withEnding(fact, word);
+
+bool _withEnding(String longer, String stem) {
+  bool ends(String base) =>
+      base.length >= _minStem &&
+      longer.length > base.length &&
+      longer.startsWith(base) &&
+      _endings.contains(longer.substring(base.length));
+  // Romanian drops a final vowel before an ending ("ciorbă", "ciorbele").
+  final last = stem.isEmpty ? '' : stem[stem.length - 1];
+  return ends(stem) || (const {'a', 'e', 'i'}.contains(last) && ends(stem.substring(0, stem.length - 1)));
+}
+
+const _minStem = 4;
+
+/// Romanian noun and adjective endings (articles, plurals, cases) and the
+/// English plural, folded.
+const _endings = {
+  // English.
+  's', 'es',
+  // Romanian: the definite article and the plural.
+  'a', 'ua', 'ia', 'ea', 'ul', 'le', 'l', 'i', 'e', 'ii', 'uri', 'ele',
+  // Romanian: with the article, and the genitive-dative.
+  'ului', 'ei', 'lor', 'urile', 'urilor', 'elor', 'ilor', 'ile', 'iei',
+};
 
 /// Whether [name] reads as a food name a person could log: not refused by
-/// the filter (with its own words as the facts) and not made only of small
-/// words, meal words and kind words ("sad", "nothing", "lunch today").
+/// the filter (with its own words as the facts), not made only of small
+/// words, meal words and kind words ("sad", "nothing", "lunch today"), and
+/// not a supplement or a medicine ("melatonin", "vitamin d").
 bool looksLikeFoodName(String name, {String lang = 'en'}) {
   final folded = _fold(name);
   final words = _letters.allMatches(folded).map((m) => m[0]!).toList();
@@ -1633,6 +1847,7 @@ bool looksLikeFoodName(String name, {String lang = 'en'}) {
     return false;
   }
   if (words.any(_notFoodWords.contains)) return false;
+  if (isSupplementOrMedicine(name)) return false;
   return filterReply(name, allowed: const [], hideNumbers: false, facts: name, lang: lang).ok;
 }
 

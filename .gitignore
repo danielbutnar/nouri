@@ -58,3 +58,11 @@ app/assets/private/*
 
 # Flutter golden test failure output
 **/failures/
+
+# Android signing keys (tool/new-android-key.ps1 makes Nouri's on Daniel's
+# PC): only in his password manager and the android-release environment's
+# secrets, never in git.
+*.pfx
+*.p12
+*.jks
+*.keystore
