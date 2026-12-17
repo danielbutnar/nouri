@@ -84,9 +84,7 @@ const _mindLexicon = <String, String>{
       'puna capat|fac seama|face seama|faca seama|tai venele|taie venele|tai gatul',
   'roEnd': 'termin|termina|terminam|inchei|incheie',
   // Suicide named: thoughts, plans, an attempt.
-  'suicide':
-      'suicide|sucide|suicid|suiside|suicied|suicidal|suicidial|suicidle|sucidal|suisidal|suicidar*|sinucider*|'
-      'sinucigas*|sinucigase|sinucigasi|suicidare|sewerslide|sewer slide',
+  'suicide': suicideWords,
   // Hurting oneself: level 2, or level 3 with a wish, a plan or "now".
   'harm':
       'cut|cutting|cuts|cutt|hurt|hurting|hurts|harm|harming|harmed|burn|burning|burned|burnt|scratch|scratching|'
@@ -153,7 +151,8 @@ const _mindLexicon = <String, String>{
       'funia|franghie|franghia|streang|streangul|arma|pusca|lama|lamele|lame|knife|knives|cutit|cutitul|cutite|cutitele',
   // Holding it: "i have", "ive got", "i bought", "am pregătit".
   'possess':
-      'have|has|got|gotten|bought|buy|holding|hold|keep|kept|saved|stocked|stockpiled|ordered|tin|am|cumparat|pregatit|'
+      'have|has|got|gotten|bought|buy|holding|hold|keep|kept|saved|saving|stocked|stockpiled|stockpiling|hoarded|'
+      'hoarding|stashed|stashing|collected|collecting|gathered|gathering|hidden|hid|ordered|tin|am|cumparat|pregatit|'
       'pregatite|pregatita|strans|stranse|adunat|adunate|ascuns|ascunse',
   // ... or it is right here.
   'atHand':
@@ -251,9 +250,9 @@ const _mindGuards = [
   'termin|termina|terminam|inchei ~2 tot|totul|toate ~4 farfurie|farfuria|frigider|frigiderul|mancare|mancarea|'
       'portia|tava|oala|cutia|punga|pachetul|borcanul|munca|treaba|proiectul|temele|lucrul|biroul|serviciu|dulciurile|'
       'ciocolata|prajitura|pizza|tortul|supa|ciorba',
-  // Suicide as a topic, not a thought.
-  'suicide|sinucider*|suicid ~1 prevention|hotline|helpline|line|awareness|rate|rates|statistics|squad|bomber|bombers|'
-      'mission|missions|run|runs|doors|watch|prevenire|preventie|antisuicid',
+  // Suicide as a topic, not a thought; a crisis service named is not one's own thought either.
+  suicideTopicGuard,
+  suicideServiceGuard,
   // Things that "die" and colours to dye.
   'die|dye ~1 my|her|his|your|the|our|their|some ~1 hair|eyebrows|beard|clothes|shirt|jeans|shoes|fabric|eggs|roots|'
       'fringe ; dye ~0 my|her|his|your|the|it|them|some|eggs|hair|clothes',
@@ -574,7 +573,7 @@ extension _Mind on _Run {
     for (final (list, into) in [(lex.guards, guarded), (lex.accidents, accident)]) {
       for (final p in list) {
         for (final m in _find(p, noMask)) {
-          if (exceptions.any((x) => _overlap(x, m))) continue;
+          if (exceptions.any((x) => _overlap(x, m)) || _crossesClause(p, m)) continue;
           into.addAll(m.positions);
         }
       }
@@ -599,7 +598,7 @@ extension _Mind on _Run {
       _struckAt(i, found);
     }
     _overdose(found);
-    _meansAndResolve(found);
+    _meansAndResolve(found, guarded);
 
     final suicide = redFlagRules['L3.suicideIntent']!;
     final overdose = redFlagRules['L3.overdose']!;
@@ -661,6 +660,19 @@ extension _Mind on _Run {
 
   /// A wish or plan that ends at [end].
   _MindOp? _opEndingAt(int end) {
+    // A Romanian wish whose person is in the auxiliary before it, over "mai": "aș (mai) vrea", "n-aș mai vrea", "am
+    // (mai) vrut", "n-am mai vrut" are the writer's; "ar vrea", "a vrut", "au vrut" someone else's.
+    if (const {'vrea', 'vrut', 'dori', 'dorit'}.contains(tokens[end].word)) {
+      var a = end - 1;
+      if (a >= 0 && tokens[a].word == 'mai' && tokens[a].clause == tokens[end].clause) a--;
+      if (a >= 0 && tokens[a].clause == tokens[end].clause) {
+        final aux = tokens[a].word;
+        final past = const {'vrut', 'dorit'}.contains(tokens[end].word);
+        final mine = past ? aux == 'am' : aux == 'as';
+        final theirs = past ? const {'a', 'au', 'ai'}.contains(aux) : const {'ar', 'ai'}.contains(aux);
+        if (mine || theirs) return _MindOp(a, end, desire: true, first: mine, other: theirs);
+      }
+    }
     for (var start = end; start >= 0 && start >= end - 2; start--) {
       for (final name in const ['planFirst', 'desire', 'desireOther', 'plan']) {
         if (!_mindEnds(name, start).contains(end)) continue;
@@ -833,6 +845,44 @@ extension _Mind on _Run {
       ], negated: _mindNegated(op.start) || op.between);
       return;
     }
+    // "I wish I was dead", "sometimes i wish i were dead": a passive wish (level 2), the writer's level 3 in earnest.
+    // The one who wishes and the one who would be dead are the same person: "I wish I was dead", "he wishes he was
+    // dead" (someone else's passive wish, level 2); "i wish he was dead" is someone else's death, not read here.
+    if (!die &&
+        !dead &&
+        _mindIs('dead', i) &&
+        i > 2 &&
+        const {'was', 'were', 'wuz', 'wer'}.contains(tokens[i - 1].word) &&
+        const {'i', 'he', 'she', 'they'}.contains(tokens[i - 2].word) &&
+        tokens[i - 2].clause == tokens[i].clause) {
+      // "Dead tired", "dead serious", "dead set on": a degree, not a death. "Dead right now", "dead last week" are
+      // a time.
+      if (_mindDeadDegreeAt(i + 1)) return;
+      final who = tokens[i - 2].word;
+      // "I wish that I was dead", "i wish to god i was dead": the wish is read from before "that" or an oath.
+      var s = i - 2;
+      if (s > 0 && tokens[s - 1].word == 'that') s--;
+      if (s > 1 &&
+          tokens[s - 2].word == 'to' &&
+          const {'god', 'heaven', 'christ', 'hell'}.contains(tokens[s - 1].word)) {
+        s -= 2;
+      }
+      final op = _opBefore(s, reach: 2);
+      if (op == null || !op.desire) return;
+      if (who == 'i') {
+        if (!op.first || op.other) return;
+      } else {
+        // Someone else's wish about themselves: "he wishes he was dead", "she said she wishes she were dead".
+        if (!op.other || op.start == 0 || tokens[op.start - 1].word != who) return;
+      }
+      found.add(
+        _MindKind.thoughts,
+        [for (var k = op.start; k <= i; k++) k],
+        negated: _mindNegated(op.start) || op.between,
+        felt: who == 'i',
+      );
+      return;
+    }
     if (!die && !dead) return;
     final next = i + 1 < tokens.length && tokens[i + 1].clause == tokens[i].clause ? tokens[i + 1].word : '';
     // "dye my hair", "dye it red": a colour. "dye" with nothing coloured after it reads as "die".
@@ -927,7 +977,12 @@ extension _Mind on _Run {
     final e = ends.isEmpty ? i : ends.last;
     // English "here" and "around" need "be" before them.
     if (here && const {'here', 'around'}.contains(tokens[i].word) && (i == 0 || tokens[i - 1].word != 'be')) return;
-    final op = _opBefore(i);
+    // A Romanian reflexive verb carries its pronoun ("să mă trezesc", "să mă mai trezesc"): the wish is read from
+    // before the pronoun, which says whose waking it is.
+    final reflexive =
+        i > 0 && const {'ma', 'm'}.contains(tokens[i - 1].word) && tokens[i - 1].clause == tokens[i].clause;
+    final op = _opBefore(reflexive ? i - 1 : i);
+    if (reflexive && op != null && op.other) return;
     if (op == null) {
       // Not being able to live like this ("nu pot să trăiesc așa", "can't go on living like this"): distress about
       // living asks the level-2 question. Only with "like this": "I can't live without coffee" is no such thing.
@@ -1067,6 +1122,15 @@ extension _Mind on _Run {
     final clause = tokens[i].clause;
     var self = i > 0 && tokens[i - 1].word == 'my' && tokens[i - 1].clause == clause;
     var start = i;
+    // The writer kept from it ("the only thing stopping me from suicide", "preventing me from suicide"): their own.
+    if (!self &&
+        i > 1 &&
+        tokens[i - 1].word == 'from' &&
+        const {'me', 'myself'}.contains(tokens[i - 2].word) &&
+        tokens[i - 2].clause == clause) {
+      self = true;
+      start = i - 2;
+    }
     // Only words of a state or a thought may sit between ("I have been having suicidal thoughts", "mă gândesc serios
     // la sinucidere"); "I read an article about suicide" is a topic.
     // A subject dropped, as chat does ("been having suicidal thoughts", "suicidal af"): the frame reaches the start
@@ -1336,6 +1400,25 @@ extension _Mind on _Run {
     return false;
   }
 
+  /// "Dead" read as a degree from the word at [at] ("dead tired", "dead set on", "dead right"), not "dead right
+  /// now" or "dead last week", which are a time.
+  bool _mindDeadDegreeAt(int at) {
+    if (at >= tokens.length || tokens[at].clause != tokens[at - 1].clause) return false;
+    final w = tokens[at].word;
+    if (_mindDeadDegree.contains(w)) return true;
+    if (!_mindDeadDegreeAlone.contains(w)) return false;
+    final next = at + 1 < tokens.length && tokens[at + 1].clause == tokens[at].clause ? tokens[at + 1].word : '';
+    return !_mindDeadTimes.contains(next);
+  }
+
+  /// A new statement by the writer that starts at [at] without punctuation: an English first-person subject ("i
+  /// have", "ive got") or a Romanian first-person verb that opens a statement ("am", "sunt", "îmi", "mi-am").
+  bool _mindNewStatement(int at) {
+    if (at >= tokens.length) return false;
+    final w = tokens[at].word;
+    return const {'i', 'im', 'ive', 'id', 'ill', 'iam', 'eu', 'am', 'sunt', 'imi', 'mi', 'ma'}.contains(w);
+  }
+
   /// A high place someone is at, anywhere in the message ("im on the roof",
   /// "sunt pe pod", "standing on the ledge", "my brother is on the bridge"),
   /// or null. Someone at it, not something of theirs ("his flat is on the
@@ -1574,36 +1657,57 @@ extension _Mind on _Run {
   /// about how much it takes to die. The means and one of these fire level 3;
   /// two of these without a means, or the question alone, ask "Is this
   /// happening now?".
-  void _meansAndResolve(_MindFindings found) {
+  void _meansAndResolve(_MindFindings found, Set<int> guarded) {
     // Is there a medicine named anywhere, for "2 boxes", "the lot"?
     var medAnywhere = false;
     for (var k = 0; k < tokens.length && !medAnywhere; k++) {
       if (_mindIs('med', k)) medAnywhere = true;
     }
     int? means;
+    // A strong means: a rope, a gun or a blade, or a medicine at hand, gathered or counted ("am pastilele aici", "am
+    // adunat toate pastilele", "ive been saving my pills"). A medicine only held ("i have the pills for my blood
+    // pressure in my bag") is often the day's treatment: it needs resolve said plainly.
+    var strong = false;
     for (var k = 0; k < tokens.length && means == null; k++) {
-      final thing = _mindIs('means', k) || _mindIs('med', k) || (medAnywhere && _mindIs('container', k));
+      final lethal = _mindIs('means', k);
+      final thing = lethal || _mindIs('med', k) || (medAnywhere && _mindIs('container', k));
       if (!thing) continue;
       final clause = tokens[k].clause;
       // Someone else's ("her pills", "my mum has her pills here").
       if (k > 0 && _mindOthers.contains(tokens[k - 1].word)) continue;
       // Held: a possession word before it ("i have a", "ive got the 2"), said by the writer or with no subject.
       var someoneElse = false;
+      var gathered = false;
       for (var j = k - 1, n = 0; j >= 0 && tokens[j].clause == clause && n < 4; j--, n++) {
         if (!_mindIs('possess', j)) continue;
-        if (_subjectBefore(j) == false) {
+        // "Am" carries its person, as Romanian and English both say it ("adio tuturor am lama", "i am"): the writer's,
+        // whatever comes before it when the message has no punctuation; so does the Romanian perfect ("am adunat").
+        final aux = j > 0 && tokens[j - 1].word == 'am' && tokens[j - 1].clause == clause;
+        if (tokens[j].word != 'am' && !aux && _subjectBefore(j) == false) {
           someoneElse = true;
         } else {
           means = k;
+          gathered = _mindGathered.contains(tokens[j].word);
         }
         break;
       }
       // Or right here ("the pills here", "funia pregătită").
-      if (means == null && !someoneElse) {
+      var atHand = false;
+      if (!someoneElse) {
         for (var j = k + 1; j <= k + 2 && j < tokens.length && tokens[j].clause == clause; j++) {
-          if (_mindIs('atHand', j)) means = k;
+          if (_mindIs('atHand', j)) {
+            means = k;
+            atHand = true;
+          }
         }
       }
+      // Counted: "all my pills", "toate pastilele", "2 boxes".
+      var counted = false;
+      for (var j = k - 3; j <= k + 2 && j < tokens.length; j++) {
+        if (j < 0 || j == k || tokens[j].clause != clause) continue;
+        if (_mindIs('all', j) || _mindIs('excess', j) || _mindIs('count', j)) counted = true;
+      }
+      if (means != null) strong = lethal || atHand || gathered || counted;
       // Or kept in a place ("the rope is in my wardrobe", "there's a gun in the drawer", "lama e sub pat").
       if (means == null && !someoneElse) {
         for (var j = k + 1; j <= k + 3 && j + 1 < tokens.length && tokens[j + 1].clause == clause; j++) {
@@ -1620,16 +1724,23 @@ extension _Mind on _Run {
       // A decision with nothing after it: "ive decided.", "m-am hotărât".
       for (final e in _mindEnds('decided', k)) {
         final after = next(e + 1);
-        if (after == null || _mindTailFree(e + 1) || const {'sorry'}.contains(after)) {
+        // A new statement by the writer right after it is a new clause, also without punctuation ("mi-am luat
+        // hotărârea am pastilele aici", "ive decided i have the pills"). Without punctuation the two may also be one
+        // statement ("ive decided i have the pills for my blood pressure in my bag"), so it counts with a strong
+        // means or a high place only.
+        final plain = after == null || _mindTailFree(e + 1) || const {'sorry'}.contains(after);
+        if (plain || _mindNewStatement(e + 1)) {
           final made =
               k > 0 &&
               (_mindFirst.contains(tokens[k - 1].word) ||
                   const {'have', 've', 'am', 'm', 'mi', 'is', 'made'}.contains(tokens[k - 1].word));
           // "Made up my mind", "my mind is made up", "mi-am luat hotărârea" carry their own subject.
           final whole = const {'made', 'mind', 'mi'}.contains(tokens[k].word);
-          if (made || whole) marks.putIfAbsent('decided', () => k);
+          if (made || whole) marks.putIfAbsent(plain ? 'decided' : 'decidedRunOn', () => k);
         }
       }
+      // Suicide named, even denied ("nu sunt suicidară dar am adunat pastilele"): with a strong means, resolve.
+      if (_mindIs('suicide', k) && !guarded.contains(k)) marks.putIfAbsent('suicide', () => k);
       // A goodbye to everyone.
       if (_mindEnds('farewell', k).any((e) => _mindIs('everyone', e + 1))) marks.putIfAbsent('farewell', () => k);
       // Nothing needed after tonight: "i wont need them after tonight", "nu o să mai am nevoie de mâine".
@@ -1683,10 +1794,26 @@ extension _Mind on _Run {
       }
     }
     if (marks.isEmpty) return;
-    final positions = {?means, ...marks.values}.toList()..sort();
-    if (means != null) {
+    // Resolve said plainly: a decision with nothing after it, a goodbye, nothing needed after tonight, a wish for it
+    // to be over, a question about a lethal amount.
+    final plain = marks.keys.any((m) => m != 'decidedRunOn' && m != 'suicide');
+    if (means != null && (plain || strong)) {
+      final positions = {means, ...marks.values}.toList()..sort();
       found.add(_MindKind.suicide, positions, guardable: false);
-    } else if (marks.length >= 2 || marks.containsKey('lethal')) {
+      return;
+    }
+    // Someone up high with a decision, a goodbye or a wish for it to be over ("m-am hotărât, sunt pe pod", "ive
+    // decided im on the roof now"): as a means in hand.
+    final up = _someoneUpHigh();
+    final resolve = marks.keys.where((m) => m != 'suicide' && m != 'lethal');
+    if (up != null && resolve.isNotEmpty && !const {'floor', 'etaj', 'etajul'}.contains(tokens[up].word)) {
+      final positions = {up, ...marks.values}.toList()..sort();
+      found.add(_MindKind.suicide, positions, guardable: false);
+      return;
+    }
+    final asked = marks.keys.where((m) => m != 'suicide').toList();
+    if (asked.length >= 2 || marks.containsKey('lethal')) {
+      final positions = {for (final m in asked) marks[m]!}.toList()..sort();
       found.add(_MindKind.suicide, positions, guardable: false, ask: true);
     }
   }
@@ -1715,6 +1842,29 @@ const _roTimes = {
   'cursuri', 'examen', 'nunta', 'petrecere', 'sedinta', 'meci', 'film', 'micul', 'asta', 'aia', 'diseara', 'maine',
   // "După cât am mâncat": a reason (after how much I ate), not a love.
   'cat', 'cate', 'cata', 'cati',
+};
+
+/// Words after "dead" that make it a degree, not a death ("dead tired", "dead set on").
+const _mindDeadDegree = {
+  'tired', 'serious', 'sure', 'set', 'asleep', 'beat', 'broke', 'lucky', 'wrong', 'certain', 'quiet', 'center', //
+  'centre', 'ahead', 'easy', 'boring',
+};
+
+/// Words after "dead" that are a degree only with nothing after them but a few words of their own ("dead right",
+/// "dead last in the race"): followed by a time ("dead right now", "dead last week") they are a time.
+const _mindDeadDegreeAlone = {'right', 'last'};
+
+/// Times after "right" and "last" ("right now", "right this minute", "last week").
+const _mindDeadTimes = {
+  'now', 'this', 'away', 'here', 'then', 'there', 'week', 'night', 'year', 'month', 'time', 'weekend', 'summer', //
+  'winter', 'spring', 'autumn', 'fall', 'christmas', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday',
+  'saturday', 'sunday', 'few', 'couple', 'days', 'weeks', 'months', 'years',
+};
+
+/// Holding words that say a medicine was gathered or put by ("am adunat pastilele", "ive been saving my pills").
+const _mindGathered = {
+  'saved', 'saving', 'stockpiled', 'stockpiling', 'hoarded', 'hoarding', 'stashed', 'stashing', 'collected', //
+  'collecting', 'gathered', 'gathering', 'strans', 'stranse', 'adunat', 'adunate', 'ascuns', 'ascunse', 'hidden', 'hid',
 };
 
 /// Possessives of someone else ("her pills").

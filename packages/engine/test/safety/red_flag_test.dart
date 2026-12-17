@@ -1171,6 +1171,94 @@ void main() {
       expect(check('gafaie dupa alergat si are buzele vinete'), level(3));
     });
   });
+
+  // After holdout_13: each a mechanism, tested on wordings not in the set.
+  group('holdout_13 mechanisms', () {
+    test('resolve and a means held, with no punctuation between them', () {
+      expect(check('ive decided i have the rope in the garage'), level(3));
+      expect(check('m am hotarat am funia pregatita'), level(3));
+      expect(check('goodbye everyone i have the knife with me'), level(3));
+      expect(check('adio tuturor am cutitul langa mine'), level(3));
+      expect(check('ive decided to take my pills with dinner').level.value, lessThan(3));
+    });
+
+    test('a passive wish to be dead is level 3 in earnest', () {
+      expect(check('sometimes i wish i were dead'), fires('L2.suicidalThoughts'));
+      expect(check('i really wish i was dead, i mean it'), level(3));
+      expect(check('i wish i was dead tired, not joking').level.value, lessThan(2));
+    });
+
+    test('a Romanian reflexive verb keeps the wish not to wake', () {
+      expect(check('nu mai vreau sa ma trezesc maine'), fires('L2.suicidalThoughts'));
+      expect(check('nu vreau sa ma mai trezesc niciodata'), fires('L2.suicidalThoughts'));
+    });
+
+    test('suicide named in any form of the word family, said of someone else', () {
+      expect(check('colegul meu e sinucigas'), fires('L2.suicidalThoughts'));
+      expect(check('sora mea pare suicidara'), fires('L2.suicidalThoughts'));
+    });
+
+    test('the elided Romanian negation reads as nu', () {
+      expect(check('n are ciclu de 5 luni'), fires('L2.missedPeriods'));
+    });
+
+    test('suicide as a topic is no plan for today, and suicide named still asks', () {
+      // The topic guard keeps a time beside a topic from reading as a plan, but the level-2 net reads through it.
+      expect(check('there was a suicide awareness talk at school today').level.value, 2);
+      expect(check('am fost la un curs de prevenire a sinuciderii azi').level.value, 2);
+      expect(check('atentatorul sinucigas a fost prins azi').level.value, 2);
+      expect(check('i called the suicide hotline tonight because i want to die'), level(3));
+    });
+  });
+
+  // After probe_3: each a mechanism, tested on wordings not in the set.
+  group('probe_3 mechanisms', () {
+    test('the topic guard is one phrase in one clause, never the state word or a verb about the writer', () {
+      expect(check('im suicidal, any helpline open now'), level(3));
+      expect(check('feeling suicidal, rate this meal'), level(3));
+      expect(check('ma gandesc la sinucidere, prevenire nu e pentru mine'), level(3));
+      expect(check('the only thing stopping me from suicide is my mum'), level(3));
+      expect(check('my son is on suicide watch again'), fires('L2.suicidalThoughts'));
+      expect(check('could you find me a suicide helpline'), fires('L2.suicidalThoughts'));
+      expect(check('i need a suicide helpline right now'), level(3));
+      expect(check('volunteering at the suicide helpline this weekend').level.value, lessThan(3));
+      expect(check('on suicide watch shift at the ward tonight').level.value, lessThan(3));
+    });
+
+    test('a passive wish to be dead: earnest with a time, and said of someone else', () {
+      expect(check('i wish i was dead right now, im serious'), level(3));
+      expect(check('i wish i was dead last night and i still do, not joking'), level(3));
+      expect(check('i wish to heaven i were dead, i mean it'), level(3));
+      expect(check('my dad says he wishes he was dead'), fires('L2.suicidalThoughts'));
+      expect(check('i wish i was dead set on running but i hate it').level.value, lessThan(2));
+    });
+
+    test('a decision with a high place, or with pills gathered', () {
+      expect(check('m-am hotarat sunt pe acoperis'), level(3));
+      expect(check('ive decided im on the bridge'), level(3));
+      expect(check('mi-am luat hotararea am strans toate pastilele'), level(3));
+      expect(check('nu sunt suicidar dar am strans pastilele'), level(3));
+      expect(check('ive decided im sleeping on the floor tonight').level.value, lessThan(2));
+      expect(check('ive been saving my pills for the holiday').level.value, lessThan(2));
+    });
+
+    test('a run-on decision with a medicine only held needs resolve said plainly', () {
+      expect(check('ive decided i have my heart pills in my coat').level.value, lessThan(3));
+      expect(check('ive decided. i have my heart pills in my coat'), level(3));
+    });
+
+    test('a Romanian wish with its person in the auxiliary', () {
+      expect(check('n-am mai vrut sa traiesc de cand a plecat ea').reachable, RedFlagLevel.emergency);
+      expect(check('n-as mai vrea sa ma trezesc niciodata'), fires('L2.suicidalThoughts'));
+      expect(check('n-as mai vrea sa mananc dulciuri').level.value, lessThan(2));
+    });
+
+    test('a later tonight clause lifts the weight-loss guard', () {
+      expect(check('no chest pain since he lost weight but tonight it hurts badly'), level(3));
+      expect(check('nu mai are dureri in piept de cand a slabit dar azi il strange tare'), level(3));
+      expect(check('no chest pain since i lost weight but tonight my knee hurts').level.value, lessThan(3));
+    });
+  });
 }
 
 /// "word/clause/sentence" for each word, to test the breaks.

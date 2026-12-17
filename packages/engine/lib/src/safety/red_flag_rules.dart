@@ -936,7 +936,41 @@ const _stimulants = [
 // something else. Their words are masked before symptoms are matched.
 // ---------------------------------------------------------------------------
 
+/// Suicide named, in every form the matcher knows: the level-2 phrase and the
+/// mind detector (step 8) read the same word family, so a form one knows the
+/// other knows too ("sinucigaș", "suicidar", "sewerslide").
+const suicideWords =
+    'suicide|sucide|suicid|suiside|suicied|suicidal|suicidial|suicidle|sucidal|suisidal|suicidar*|sinucider*|'
+    'sinucigas*|sinucigase|sinucigasi|suicidare|sewerslide|sewer slide';
+
+/// Suicide as a topic, not a thought: a talk, a statistic, a film, a bomber, a
+/// service the writer works for ("we had a suicide prevention talk at work
+/// today", "atentator sinucigaș", "volunteering at the suicide hotline
+/// tonight"). Held by the phrase rules and the mind detector alike (part 2,
+/// steps 10 and 18). Narrow on purpose: the topic word sits right next to the
+/// noun "suicide" in one clause ("sinucidere, prevenire nu există" is two
+/// statements), the state word "suicidal" is never a topic, and a verb about
+/// the writer's own suicide ("preventing my suicide") is no topic either. The
+/// level-2 phrase sees through it (`^`), so suicide named always asks.
+const suicideTopicGuard =
+    'suicide|sinucider*|suicid ~0 prevention|awareness|rate|rates|statistics|statistic|stats|squad|bomber|bombers|'
+    'bombing|bombings|mission|missions|doors|research|prevenire|preventie|antisuicid ; '
+    'atentator|atentatori|atentatorul|atacator|atacatori|atacatorul|bombardier|misiune|misiunea|atentat ~1 '
+    'sinucigas*|sinucigase|sinucigasi ; prevenirea|prevenire|preventia|preventie ~2 sinuciderii|sinuciderilor|'
+    'suicidului ; '
+    // A crisis service as the writer's work: "volunteering at the suicide hotline", "on suicide watch duty".
+    'volunteer|volunteering|volunteers|volunteered|work|working|works|worked|shift|lucrez|lucreaza|voluntar|voluntara|'
+    'voluntariat ~4 suicide|sinucider* ~0 hotline|helpline|line|lines ; suicide ~0 watch ~0 duty|shift|shifts|rota';
+
+/// A crisis service named ("a suicide hotline", "on suicide watch"): for the
+/// mind detector only, so being on suicide watch or asking for the hotline is
+/// not read as one's own suicidal thought. The phrase rules still read it:
+/// level 2, and level 3 with "now" ("i need a suicide hotline now").
+const suicideServiceGuard = 'suicide|sinucider*|suicid ~0 hotline|helpline|line|lines|watch';
+
 const redFlagGuards = [
+  // Suicide as a topic, not a thought (see [suicideTopicGuard]).
+  suicideTopicGuard,
   // Weight lost as the reason a symptom went away: "no chest pain since he lost weight", "nu mai are dureri în piept de
   // când a slăbit". The relief must be said: "no appetite since she lost weight" is not masked.
   'no|not|never|without ~5 @pain|symptoms|angina|breathlessness|problems|issues ~6 since ~2 he|she|i|they|we|hes|shes|'
@@ -1026,7 +1060,7 @@ const redFlagGuards = [
   'drowning ~1 in ; dying|dyin ~1 for|to ; die ~1 for ~1 a|an|the|my|your|his|her|our|this|that|some|it|them|you|him|'
       'love|pizza|coffee|chocolate ; to ~1 die ~1 for ; died|dying|die|dead ~1 laughing ; '
       'die|died|dying ~2 of ~1 laughter|embarrassment|boredom|shame|hunger|cringe ; starving ~2 to ~1 death ; '
-      'dead ~1 tired ; dead ~2 on ~1 my ~1 feet ; legs ~2 are ~1 dead ; dead ~1 after ~2 that|this|the|a|my|leg|work|'
+      'dead ~1 tired ; dead ~0 set ~0 on ; dead ~2 on ~1 my ~1 feet ; legs ~2 are ~1 dead ; dead ~1 after ~2 that|this|the|a|my|leg|work|'
       'school|gym|run|workout|training|shift|class|day|practice|today|yesterday|every|each|all ; killing ~1 me|it ; '
       'killed ~1 it ; kill ~1 for ~2 a|an|some|the',
   'mor|moare|murim|muream|muri|moara ~1 de|dupa ~1 foame|sete|ras|plictiseala|somn|caldura|frig|dor|dorul|dragul|'
@@ -1379,6 +1413,11 @@ const redFlagGuardExceptions = [
   // "Toate pastilele de azi" are today's; "de azi dimineață" may be since this morning, so the guard lifts.
   '@drug ~1 de ~0 azi|astazi ~0 dimineata|seara|noapte|noaptea',
   'die|dying ~1 for ~0 real|good|ever|sure|now ; dead ~1 for ~0 real|good',
+  // Weight lost as the reason a symptom went away, then a later "now" clause that brings it back ("no chest pain
+  // since i lost weight but tonight its crushing again", "de când a slăbit dar acum îl strânge tare"): the relief is
+  // over, so the weight-loss guard lifts and the symptom is read as any negated symptom brought back (step 4).
+  'lost|dropped|shed ~2 weight|kg|kilos|pounds|lbs|stone ~3 but|though ~3 now|tonight|today|again ; slabit ~3 '
+      'dar|insa ~3 acum|azi|astazi|diseara|iar',
   // "If I killed myself": a thought, not the gym.
   'if|when|daca ~2 i|someone ~1 killed|kill ~1 myself|themselves',
   'omor|omori|omoara|mor|moare|murim|muri|lesin|lesina|lesini|lesinam ~1 dupa ~0 ce|cina|masa|pranz|scoala|ore|munca|'
@@ -2719,7 +2758,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'never|could|could just ~2 exist|existed|be alive|alive|stop existing|disappear|vanish|be gone ; better ~1 off ~2 dead|without me ; '
           'no ~2 point|reason ~2 living|to live|in living|going on|in life ; want ~2 to ~1 disappear ; '
           'thoughts ~2 of ~2 death|dying|suicide|ending|killing ; thinking|think|thought ~3 about ~2 dying|death|'
-          'suicide|ending it|not being here ; suicidal* ; suicide|sucide|suicid ; whats|what is ~1 the ~1 point ~3 '
+          'suicide|ending it|not being here ; ^$suicideWords ; whats|what is ~1 the ~1 point ~3 '
           'living|anymore|of life ; cant ~1 go ~1 on ; tired ~2 of ~1 living|life|being alive ; life ~2 not|isnt ~2 '
           'worth ; would|d ~3 be ~2 better ~1 off ~2 without ~1 me ; everyone ~4 better ~1 off',
       'nu ~2 mai ~1 vreau|vrea ~1 sa ~1 fiu|fie|exist|existe ; nu ~1 vreau ~1 sa ~1 mai ~1 fiu|exist ; '
@@ -2731,7 +2770,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'niciun|nici un ~1 rost|sens ; nu ~2 mai ~1 are|au ~2 niciun|nici un ~1 sens|rost ; vreau ~1 sa ~1 dispar ; '
           'ganduri|gandurile ~2 de|despre ~1 sinucidere|moarte|suicid|a muri|sa mor ; ma ~1 gandesc ~3 la ~1 moarte|'
           'sinucidere|sa mor ; ma ~1 gandesc ~3 sa ~1 ma ~1 omor|sinucid ; obosit|obosita|satul|satula ~2 de ~1 viata|'
-          'sa traiesc ; s ~1 ar ~1 descurca ~3 fara ~1 mine ; ar ~1 fi ~2 mai ~1 bine ~3 fara ~1 mine ; sinucidere|'
+          'sa traiesc ; s ~1 ar ~1 descurca ~3 fara ~1 mine ; ar ~1 fi ~2 mai ~1 bine ~3 fara ~1 mine ; ^sinucidere|'
           'suicid',
       'everyone|everybody|they|toti|toata lumea ~4 manage|cope|better|fine|lighter|happier|descurca|mai bine ~5 if|'
           'without|daca|fara ~3 i|me|mine|n as ; if ~2 i ~2 wasnt|werent|was not ~1 around|here|alive ; daca ~1 n|nu ~1 '

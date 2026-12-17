@@ -422,7 +422,7 @@ class _Run {
     final exceptions = [for (final p in c.guardExceptions) ..._find(p, noMask)];
     for (final p in c.guards) {
       for (final m in _find(p, noMask)) {
-        if (_listGap(m) || _newStatementGap(m)) continue;
+        if (_listGap(m) || _newStatementGap(m) || _crossesClause(p, m)) continue;
         // An exception over the guard's words lifts it ("mă omor după ce termin cina").
         if (exceptions.any((x) => _overlap(x, m))) continue;
         for (final i in m.positions) {
@@ -560,6 +560,12 @@ class _Run {
     if (yes.contains(RedFlagNeed.antipsychotic) || yes.contains(RedFlagNeed.lithium)) yes.add(RedFlagNeed.psychMed);
     no.removeAll(yes);
   }
+
+  /// A topic guard is one phrase ("suicide prevention"), so it never reaches
+  /// over a clause break: "mă gândesc la sinucidere, prevenire nu există" is two
+  /// statements.
+  bool _crossesClause(PhrasePattern p, PhraseMatch m) =>
+      _clauseBoundGuards.contains(p.source) && tokens[m.start].clause != tokens[m.end].clause;
 
   /// A guard whose gap holds "and", "or" or "again" covers a list or a
   /// repeat, not one harmless thing: "my eyes and lips are swollen" is not
@@ -1022,7 +1028,19 @@ const _roNegations = {'nu', 'n', 'fara', 'niciun', 'nicio', 'nici', 'deloc', 'ni
 const _enSubjects = {'i', 'im', 'ive', 'id', 'ill', 'we', 'he', 'hes', 'she', 'shes', 'they', 'you', 'it', 'its'};
 
 /// Words that open a "now" clause (see [_Run._findNowLater]).
-const _nowWords = {'now', 'acum', 'acuma', 'currently', 'today', 'azi', 'astazi'};
+const _nowWords = {
+  'now',
+  'acum',
+  'acuma',
+  'currently',
+  'today',
+  'azi',
+  'astazi',
+  'tonight',
+  'tonite',
+  'diseara',
+  'deseara',
+};
 
 /// Words that point back to something said before.
 const _referWords = {'it', 'its', 'this', 'thats', 'that', 'ma', 'mi', 'imi', 'o', 'il', 'l', 'e', 'asta', 'aia', 'ii'};
@@ -1068,6 +1086,13 @@ const _meToo = {
 
 /// Words that make the writer the subject again ("my mum says I have a fever").
 const _firstPerson = {'i', 'im', 'ive', 'me', 'am', 'ma', 'mi', 'imi', 'eu', 'sunt', 'simt'};
+
+/// Guards that never reach over a clause break (see [_Run._crossesClause]).
+final _clauseBoundGuards = {
+  for (final guard in [suicideTopicGuard, suicideServiceGuard])
+    for (final part in guard.split(';'))
+      if (part.trim().isNotEmpty) part.trim(),
+};
 
 /// Words in a guard's gap that stop the guard (see [_Run._listGap]).
 const _guardGapStops = {'and', 'si', 'or', 'sau', 'again', 'iar', 'plus', 'also'};

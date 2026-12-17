@@ -287,9 +287,12 @@ const _noTypo = {
 };
 
 /// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc",
-/// "vr sa mor").
+/// "vr sa mor"), and the Romanian negation elided before a vowel: "n-am",
+/// "n-are", "n-a" fold to "n am", and a pattern's "nu" reads it ("n-am
+/// menstruație de 4 luni" as "nu am menstruație").
 const _aliases = {
   'pt': 'pentru', 'ptr': 'pentru', 'pnt': 'pentru', 'tb': 'trebuie', 'trb': 'trebuie', 'vr': 'vreau', 'rn': 'now', //
+  'n': 'nu',
 };
 
 /// The compiled lexicon: every alternative word of every pattern, with
