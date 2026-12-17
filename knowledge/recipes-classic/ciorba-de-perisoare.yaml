@@ -1,0 +1,71 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: ciorba-de-perisoare
+name: {ro: "Ciorbă de perișoare", en: "Romanian sour meatball soup (ciorbă de perișoare)"}
+subtitle: {ro: "Perișoare de porc și vită cu orez, fierte într-o zeamă de legume acrită cu borș și înverzită cu leuștean", en: "Pork and beef meatballs with rice, simmered in a vegetable broth soured with borș and finished with lovage"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#ciorba-de-perisoare"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
+    - "Salt set at 6 g for the pot (2 g in the meatballs, 4 g in the broth; about 1 g a serving) where the versions say salt to taste."
+    - "Borș set at 750 ml bought: 500 ml goes in, then up to 250 ml more to taste, inside the 0.5-1 l of the versions that give an amount; bought borș is often salted, so its salt is not counted and salt is shown as a floor."
+    - "No egg-yolk liaison (two versions stir yolks into the sour cream to finish the soup): Nouri gives no lightly cooked egg; sour cream is offered at the table instead, as an optional line."
+    - "Food-safety step added: the meatballs simmer until the centre of the biggest one reaches 71 °C."
+    - "Tagged as a side, not a main meal: the borș's own salt is unknown (no CIQUAL food for borș), so salt a serving is only a floor and cannot be shown to be under the 3 g main-meal limit (0003)."
+    - "Raw rice in the meatballs, as Sanda Marin and one other version do; the bread, semolina or cornmeal, cooked rice, and rice or potatoes in the broth used by the other versions are left out."
+    - "Borș instead of the lemon juice, vinegar or citric acid of one version, as three of the five versions sour with borș."
+    - "Cooling step added: leftovers go into shallow containers and into the fridge within 2 hours, so a big pot of meat soup does not cool slowly."
+quality: {signal: classic-consensus, note: "One of the best-known Romanian soups, cooked in homes and served in nearly every Romanian restaurant. The versions read: Sanda Marin's Carte de bucate (the standard Romanian cookbook since 1936), Gina Bradea (Romanian TV cook), LaLena.ro (long-running Romanian recipe site), Chef's Pencil (rated 4.92 from 50 votes) and Cristina's Kitchen (rated 5 from 5 votes); they agree on minced pork, beef or both bound with egg, a root-vegetable broth and a sour finish; most put rice in the meatballs and finish with green herbs such as lovage."}
+servings: 6
+minutes: 85
+level: medium
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [hob, pot, grater]
+ingredients:
+  - {food: ciqual:28001, taxon: pork-mince, shop: pork-mince, g: 300, measure: {value: 300, unit: g}, name: {ro: "carne tocată de porc", en: "minced pork"}, optional: false}
+  - {food: ciqual:6254, taxon: beef-mince, shop: beef-mince, g: 200, measure: {value: 200, unit: g}, name: {ro: "carne tocată de vită", en: "minced beef"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 50, measure: {value: 50, unit: g}, name: {ro: "orez", en: "short-grain rice"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 50, measure: {value: 1, unit: piece}, name: {ro: "ou", en: "egg"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 200, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 10, measure: {value: 10, unit: g}, name: {ro: "mărar", en: "dill"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 30, measure: {value: 30, unit: g}, name: {ro: "pătrunjel verde", en: "parsley"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 200, measure: {value: 200, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:20181, taxon: parsnip, shop: parsnip, g: 100, measure: {value: 100, unit: g}, name: {ro: "păstârnac", en: "parsnip"}, optional: false}
+  - {food: ciqual:20055, taxon: celeriac, shop: celeriac, g: 100, measure: {value: 100, unit: g}, name: {ro: "țelină rădăcină", en: "celeriac"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 300, measure: {value: 300, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 2500, measure: {value: 2.5, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:18066, taxon: wheat-flour, shop: bors, g: 750, measure: {value: 750, unit: ml}, name: {ro: "borș", en: "borș (fermented bran sour)"}, optional: false, salt_floor: true}
+  - {food: ciqual:11014, taxon: lovage, shop: lovage, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "leuștean", en: "lovage"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 120, measure: {value: 120, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: true}
+steps:
+  - ro: "Clătește orezul în apă rece până iese limpede și lasă-l la scurs. Dă pe răzătoare 50 g din ceapă; restul de ceapă toac-o mărunt. Toacă mărarul și jumătate din pătrunjel."
+    en: "Rinse the rice in cold water until it runs clear and leave it to drain. Grate 50 g of the onion; finely chop the rest. Chop the dill and half the parsley."
+    timer_min: 0
+  - ro: "Amestecă într-un bol carnea de porc și de vită, orezul, oul, ceapa rasă, mărarul, pătrunjelul tocat, 2 g de sare și jumătate din piper. Frământă bine cu mâna, cam 2 minute, ca să se lege, apoi pune bolul la frigider cât fierb legumele."
+    en: "In a bowl, mix the pork and beef, the rice, the egg, the grated onion, the dill, the chopped parsley, 2 g of the salt and half the pepper. Knead well by hand for about 2 minutes so it binds, then put the bowl in the fridge while the vegetables cook."
+    timer_min: 0
+  - ro: "Dă pe răzătoarea mare morcovii, păstârnacul și țelina; taie ardeiul cubulețe mici. Încinge uleiul în oală și înmoaie ceapa tocată la foc mic 5 minute, fără să se rumenească. Adaugă legumele rase și ardeiul și mai lasă 3 minute."
+    en: "Coarsely grate the carrots, parsnip and celeriac; cut the pepper into small dice. Heat the oil in the pot and soften the chopped onion on low heat for 5 minutes without browning. Add the grated vegetables and the pepper and cook 3 minutes more."
+    timer_min: 8
+  - ro: "Toarnă cei 2,5 l de apă și adaugă restul de 4 g de sare. Adu la fierbere și lasă să fiarbă încet, cu capacul pus pe jumătate, până se înmoaie legumele."
+    en: "Pour in the 2.5 l of water and add the remaining 4 g of salt. Bring to the boil and simmer gently, lid half on, until the vegetables are soft."
+    timer_min: 20
+  - ro: "Cu mâinile ude, fă din carne bile cât o nucă (ies cam 30). Lasă-le pe rând în zeama care fierbe încet, fără să amesteci câteva minute, ca să se întărească. Fierbe la foc mic, cu capacul pe jumătate, până orezul din ele e moale și mijlocul celei mai mari perișoare ajunge la 71 °C."
+    en: "With wet hands, roll the meat into balls the size of a walnut (about 30). Drop them one at a time into the gently simmering broth and do not stir for a few minutes, so they set. Simmer on low heat, lid half on, until the rice inside is soft and the centre of the biggest meatball reaches 71 °C."
+    timer_min: 30
+  - ro: "Rade sau toacă mărunt roșiile, fără coajă, și pune-le în oală. Toarnă 500 ml de borș și dă un clocot de 5 minute. Gust-o: dacă o vrei mai acră, adaugă până la 250 ml de borș și mai dă-i un clocot."
+    en: "Grate or finely chop the tomatoes, without their skins, and add them to the pot. Pour in 500 ml of the borș and let it boil for 5 minutes. Taste it: if you want it more sour, add up to 250 ml more borș and bring it back to the boil."
+    timer_min: 5
+  - ro: "Ia oala de pe foc, pune leușteanul tocat, restul de pătrunjel și restul de piper și lasă ciorba acoperită 10 minute. Servește fierbinte, cu smântână pe masă pentru cine vrea. Răcește repede ce rămâne, în vase mici și puțin adânci, și pune-l la frigider în cel mult 2 ore de la gătit. Ține 3 zile la frigider sau 3 luni la congelator; încălzește-o până dă în clocot."
+    en: "Take the pot off the heat, add the chopped lovage, the rest of the parsley and the rest of the pepper, and leave the soup covered for 10 minutes. Serve hot, with sour cream on the table for anyone who wants it. Cool leftovers quickly in small, shallow containers and put them in the fridge within 2 hours of cooking. They keep 3 days in the fridge or 3 months in the freezer; reheat until boiling."
+    timer_min: 10
+romania: {available: true, note: "Mixed minced pork and beef, borș (in bottles in every supermarket, or from the market), soup roots and lovage are sold everywhere; lovage is fresh in summer, frozen or dried the rest of the year."}
