@@ -463,6 +463,287 @@ The completeness check after round 4 listed gaps against the done criteria and o
 
 **Shared files touched in this round:** none (only `tool/sync_proof.mjs`, `packages/sync/test/account_emulator_test.dart`, this file and the phase 5 screenshots, all owned by this phase).
 
+## Slice S5: account at setup and consent per kind (design)
+Design only (2026-12-17). Nothing here is built yet. It is binding on the S5 build and its review. Sources:
+- Daniel's direction of 2026-12-17, "Setup asks about the account" (docs/directions.md).
+- 0003 part 6, 0009, 0014 decision 7, and this spec's "Consent".
+- The open items it closes:
+  - "Before the first live build" item 1 (health per kind).
+  - A3's "first sync of a device that already went through setup".
+  - F3's kept invite.
+- Behaviour evidence comes from the research/behaviour/ files 01, 05 and the new note `account-and-consent-timing.md` (K1–K9). K1–K9 are grade C for Nouri; no study tests any of this in a health app.
+
+### S5.0 Decisions, each with its evidence
+| # | Decision | Evidence |
+|---|---|---|
+| D1 | **An account is never required.** Local-only stays the default. Both new screens are skippable, and "New to Nouri" and "Later" cost nothing. | K1 (18% abandon a purchase when an account is required; shopping, C), K2 (login walls, expert, C), 01 S11 (short, value-first onboarding, B/C), area 09 rule 16 (keep on device unless the person opts in). |
+| D2 | **Both screens exist only when the build has `NOURI_FIREBASE` = `emulator` or `live`.** The default and demo builds are unchanged, screen for screen. | 0009 ("swap later" seam); this spec's done criterion 6. No behaviour evidence is needed: the live site has no backend yet. |
+| D3 | **The start offers "I already use Nouri on another device", right after Language.** This is a restore, not a second setup. | No direct study. The reasons: a second setup doubles the burden (01 S11); the A3 gap means a second setup's answers win conflicting fields; repeating the eating questions on every device adds burden for no protection (answersElsewhere already protects). The choice follows Language because every later screen is in the chosen language, and the choice decides which screens follow. |
+| D4 | **The account offer comes at the end of setup, after Reminders and before "You're set".** | K3 (account creation after the task is done, C); 05 S4 (social features after week 2, not in onboarding, so a household is only named as a reason); D1. |
+| D5 | **Health consent becomes one switch per kind (5 kinds), all off by default, with no "share all".** The same model and widget serve the end-of-setup step, the restore sheet and Me › Account. | 0003 part 6 ("separate switches per kind", binding); K7–K9 (people want per-kind choices, and willingness differs by kind, C); K4–K6 (defaults stick; a pre-selected "all" raises sharing and regret; granular controls lower sharing, B/C). K5: one versus three purposes made no difference to decisions, so five switches are not expected to change behaviour by themselves. |
+| D6 | **Migration never shares more.** The old "Health answers" on becomes all five kinds, which is exactly the set shared before. Off becomes none. A one-time notice asks the person to review the kinds. A device on an old version never syncs more than the new account choice allows. | 0003 (tighten only). No behaviour evidence needed. |
+| D7 | **Age, consent and the eating questions are never skipped silently after a restore.** The age gate is re-checked and stated. The consent step is always shown. Eating answers are either restored and stated, protected as "answered on another device" and stated, or asked. | 0003 parts 4.1, 6; 0002 #4. Safety rules, not behaviour evidence. |
+
+### S5.1 Screens in order
+**Default build and demo build (`NOURI_FIREBASE` unset or `off`):** no change. The flow stays Language → Welcome → Birth date → Consent → … → Reminders → You're set. `stepsFor` gets `accounts: false` and returns today's list. Goldens and the 76/86-step web walks stay as they are. A typed `/setup/start` or `/setup/account` redirects to Welcome or You're set respectively.
+
+**Build with accounts, "New to Nouri":**
+Language → **Start** (new) → Welcome → Birth date → Consent → Sex → … → Reminders → **Account** (new, skippable) → You're set → (join screen if an invite waits) → Today.
+
+**Build with accounts, "I already use Nouri on another device":**
+Language → **Start** → sign-in sheet (Google or email; the existing sheets with `signInWhere`) → **Bring your data to this phone** (consent sheet, per kind) → **Restoring** (progress, then its result) → **Consent** (always; pre-set from the account's profile, with a "from your account" line) → only the steps whose answers are missing on this phone (S5.4) → **You're set**, with a "From your account" block → (join screen if an invite waits) → Today. The Account step is skipped (already signed in).
+
+`SetupStep` gets `start` (after `language`) and `account` (after `reminders`). Neither is in `editableSteps`. `start` is not skippable (it is itself the choice). `account` is skippable, and its skip is "Later".
+
+### S5.2 Copy
+Romanian copy is in the *tu* form. The *dumneavoastră* form follows the app's address switch. It is given for the two new step screens, and the sheet strings follow the same conversion (ai → ați, poți → puteți, ta → dumneavoastră). Product voice is as in setup today: one question per screen, with a "Why" line (05 S1).
+
+**Start step** (`SetupStep.start`; behaviour evidence D3, D1)
+| Element | English | Română (tu) | Română (dvs.) |
+|---|---|---|---|
+| eyebrow | Bun venit · Welcome | Bun venit · Welcome | Bun venit · Welcome |
+| title | Have you used Nouri before? | Ai mai folosit Nouri? | Ați mai folosit Nouri? |
+| option 1 | New to Nouri | Sunt nou în Nouri | Sunt nou în Nouri |
+| option 1 line | Set up this phone. About 2 minutes. | Configurezi telefonul acesta. Durează cam 2 minute. | Configurați telefonul acesta. Durează cam 2 minute. |
+| option 2 | I already use Nouri on another device | Folosesc deja Nouri pe alt dispozitiv | Folosesc deja Nouri pe alt dispozitiv |
+| option 2 line | Sign in to bring your answers here instead of setting up again. | Te conectezi și îți aduci răspunsurile aici, fără să o iei de la capăt. | Vă conectați și vă aduceți răspunsurile aici, fără să o luați de la capăt. |
+| why | so you don't answer everything twice. Signing in is only for people who already keep Nouri in an account; everything works without one. | ca să nu răspunzi de două ori la toate. Conectarea e doar pentru cine își ține deja Nouri într-un cont; totul merge și fără cont. | ca să nu răspundeți de două ori la toate. Conectarea e doar pentru cine își ține deja Nouri într-un cont; totul merge și fără cont. |
+| note (only with a waiting invite) | You opened a household invite. It waits until setup is done, whichever you choose. | Ai deschis o invitație într-o gospodărie. Te așteaptă până termini configurarea, orice alegi. | Ați deschis o invitație într-o gospodărie. Vă așteaptă până terminați configurarea, orice alegeți. |
+| signed in already (back from a later step) | Signed in as {email}. · Bring my data here · Set up this phone instead · Sign out | Conectat ca {email}. · Adu datele mele aici · Configurez telefonul de la zero · Deconectează-mă | Conectat ca {email}. · Aduceți datele mele aici · Configurez telefonul de la zero · Deconectați-mă |
+
+The two options are `OptionRowCard`s, one semantics node each. Neither is pre-selected (05 S1). Tapping option 2 opens the sign-in sheet, which has two rows: "Continue with Google" / "Continuă cu Google", and "Sign in with email" / "Conectează-te cu emailul", with `signInWhere` under them. The email sheet opens on **Sign in**, not "New account": the person said they already use Nouri. "New account" stays reachable from it. If they make a new account anyway, the account has no data (S5.3 case b).
+
+**Bring your data to this phone** (the `SyncConsentSheet` in restore mode; behaviour evidence D5, 05 S1)
+- Title: "Bring your data to this phone?" / "Îți aduci datele pe telefonul acesta?"
+- Subtitle: "These are your account's sync choices. Change any of them here; they then change on every device." / "Acestea sunt alegerile de sincronizare ale contului tău. Le poți schimba aici; se schimbă atunci pe toate dispozitivele."
+- The switches follow the per-kind model (S5.5). Everyday data is pre-set from the account, as A3 does on a second device. Each health kind is pre-set from the account, since this is the person's own earlier choice and not a default; each is labelled "On in your account" / "Pornit în contul tău". A kind that is off in the account starts off.
+- Buttons: "Bring my data" / "Adu datele" (primary), and "Set up this phone instead" / "Configurez telefonul de la zero" (secondary).
+- Account sync is off (case b): the sheet is replaced by the message in S5.3.
+
+**Restoring** (a setup page with no "Why"; it shows only while a run is under way)
+- "Getting your answers from your account…" / "Îți aducem răspunsurile din cont…"
+- On failure: "Couldn't reach your account. Nothing on this phone changed." / "Nu am putut ajunge la contul tău. Nimic nu s-a schimbat pe telefon." Buttons: "Try again" / "Încearcă din nou", and "Set up this phone instead" / "Configurez telefonul de la zero".
+
+**Consent step after a restore:** the existing screen and copy, plus one line above the switches: "Set as in your account. Change them here if you like: this decides what this phone keeps." / "Setate ca în contul tău. Le poți schimba aici: asta decide ce păstrează telefonul acesta."
+
+**A step asked again because its kind does not sync:** one line under the title, "Your account doesn't share this kind of answer, so this phone asks for it. It stays on this phone." / "Contul tău nu sincronizează acest fel de răspuns, așa că telefonul acesta îl cere. Rămâne pe telefonul acesta."
+
+**You're set, "From your account" block** (only after a restore; check-mark rows in the existing style):
+- "Your answers came from your account. Change any of them in Me, under "Your answers"." / "Răspunsurile tale au venit din cont. Le poți schimba în Eu, la „Răspunsurile tale”."
+- Age: "Nouri is for people 16 and over: checked with the birth date in your account." / "Nouri e pentru persoane de la 16 ani: verificat cu data nașterii din cont." (The year is not repeated on screen; the birth date is in Your answers.)
+- Eating answers restored: "Your eating answers came from your account. Nouri shows no score or result." / "Răspunsurile despre alimentație au venit din cont. Nouri nu arată niciun scor sau rezultat."
+- Eating answers on another device only (`answersElsewhere`): "You answered the eating questions on another device, and those answers stay there. This phone keeps every protection: numbers off, no weight-loss goal, one reminder a day. To change that, turn on "Eating answers" in Me › Account." / "Ai răspuns la întrebările despre alimentație pe alt dispozitiv, iar răspunsurile rămân acolo. Telefonul acesta păstrează toate protecțiile: fără cifre, fără obiectiv de slăbit, un singur memento pe zi. Ca să schimbi asta, pornește „Răspunsuri despre alimentație” în Eu › Cont."
+- Household (when the account is in one): "You are in the household {name}." / "Ești în gospodăria {name}."
+- Data newer than this version (case g): "Some of your data was saved by a newer Nouri and waits until this one is updated." / "Unele date au fost salvate de o versiune mai nouă de Nouri și așteaptă actualizarea acesteia."
+
+**Account step** (`SetupStep.account`; behaviour evidence D4, D1, D5)
+| Element | English | Română (tu) | Română (dvs.) |
+|---|---|---|---|
+| title | Keep your data in an account? | Îți păstrezi datele într-un cont? | Vă păstrați datele într-un cont? |
+| lead | Optional. With an account you can use Nouri on another device or share a household. Without one, everything stays on this phone. | Opțional. Cu un cont poți folosi Nouri pe alt dispozitiv sau într-o gospodărie. Fără cont, totul rămâne pe telefonul acesta. | Opțional. Cu un cont puteți folosi Nouri pe alt dispozitiv sau într-o gospodărie. Fără cont, totul rămâne pe telefonul acesta. |
+| card: "Can go to your account" | Everyday data, only if you switch sync on: your name, birth date, place and goals; meals, plan, shopping list, household choices, settings, water, habits and reminders. | Date de zi cu zi, doar dacă pornești sincronizarea: numele, data nașterii, locul și obiectivele; mesele, planul, lista de cumpărături, alegerile din gospodărie, setările, apa, obiceiurile și mementourile. | (dvs.: „porniți”) |
+| card: "Health answers" | Off unless you switch on each kind yourself: body; conditions and medicines; eating answers; food preferences, allergies and beliefs; day notes and chat. | Oprite, dacă nu pornești tu fiecare fel: corpul; afecțiuni și medicamente; răspunsuri despre alimentație; preferințe, alergii și convingeri; notițele zilei și chatul. | (dvs.: „porniți”) |
+| card: "Never leaves this phone" | Safety notes, the eating check-in, the AI helper's family code, eater cards you have not shared, and this phone's notifications. | Notițele de siguranță, verificarea despre alimentație, codul de familie al asistentului AI, fișele de masă nedistribuite și notificările telefonului. | same |
+| where | `signInWhere` (existing) | Conectarea (emailul sau contul Google) e procesată în SUA de Google. Ce sincronizezi sau împarți într-o gospodărie e stocat în UE, la Varșovia. | (dvs.: „sincronizați”, „împărțiți”) |
+| buttons | Continue with Google · Use email · Later (Me › Account) | Continuă cu Google · Folosește emailul · Mai târziu (Eu › Cont) | Continuați cu Google · Folosiți emailul · Mai târziu (Eu › Cont) |
+| why | so you can choose now, while your answers are fresh. Nothing is sent until you sign in and switch sync on. | ca să poți alege acum, cât răspunsurile sunt proaspete. Nu se trimite nimic până nu te conectezi și pornești sincronizarea. | ca să puteți alege acum… până nu vă conectați și porniți sincronizarea. |
+| with a waiting invite (note above the buttons) | To join the household you were invited to, you need an account. "Later" keeps the invite in Me. | Ca să intri în gospodăria în care ai fost invitat, ai nevoie de un cont. „Mai târziu” păstrează invitația în Eu. | Ca să intrați în gospodăria în care ați fost invitat, aveți nevoie de un cont. „Mai târziu” păstrează invitația în Eu. |
+| already signed in (came from Start, chose "Set up this phone instead") | Signed in as {email}. Sync is off. · Turn on sync… · Later (Me › Account) | Conectat ca {email}. Sincronizarea e oprită. · Pornește sincronizarea… · Mai târziu (Eu › Cont) | (dvs.: „Porniți”) |
+
+"Later" is a secondary button of equal size, placed directly under the two sign-in buttons on the same screen (K6: the way out sits on the first layer). Signing in here opens the same `SyncConsentSheet` (S5.5) with everything off. "Not now" on that sheet leaves the person signed in with sync off, and the step continues to You're set.
+
+**Me › Account, notice after migration (D6)**: "Health answers are now chosen kind by kind. Yours are all still on, as before. Check them" / "Răspunsurile despre sănătate se aleg acum pe tipuri. Ale tale sunt toate pornite, ca înainte. Verifică-le". The button "Check" opens the sheet. The notice shows once per device and only while all five are on from a migration.
+
+### S5.3 What each choice does (state, storage, sync)
+New device-only record `setupRestore` (in `nouriKeyRules` as device-only, with a reason: it describes this phone's setup and names an account; listed in `record_versions.dart`): `{uid, stage: signingIn|consent|restoring|restored|failed|declined, restoredAt?, notSynced: [kind…], newerKeys: [key…], household?: name}`. A reload during the restore resumes at its stage. It is deleted at "Start using Nouri", "Delete all my data" and sign-out with removal.
+
+- **"New to Nouri":** nothing is stored except that setup moves on. There is no network call. After that, setup runs as in the default build.
+- **"I already use Nouri" → signed in:** the session is stored under `nouri-account.session`, as today. F2's owner rule applies: records made before sign-in, which here means only Language's `settings`, become this account's. `setupRestore.stage = consent`. The household service starts (it watches the uid). The account's consent is read with `readConsent` and `deleting`. No records are read yet.
+- **"Bring my data":** `turnOn(consent, start: FirstSyncChoice.account)`. The account's records replace this phone's whole, as F2's "Use my account's data" does, with two exceptions:
+  1. `settings.language` and `settings.address`, chosen seconds ago on this phone, are written back after the run as an ordinary edit. The newest choice wins, and it syncs.
+  2. The first-sync question is not asked: the person already chose "from my account". `startFromAccount` is kept until a run gets through (F2), so a reload or offline moment cannot fall back to "local wins". This closes the A3 gap.
+  The consent written to the account is what the sheet shows (D5). Then `ref.invalidate(userRecordsProvider)`. `setupRestore.stage = restored` with `notSynced` = the health kinds off.
+- **"Set up this phone instead"** (Start, the sheet or a failure): the person stays signed in, sync stays off on this phone (`deviceOn` false), `startFromAccount` is cleared and `setupRestore.stage = declined`. Setup continues at Welcome. The Account step then shows the signed-in variant. Turning sync on later goes through F2's first-sync question as today.
+- **Account step, sign-in:** as Me's sign-in. On "Turn on sync" with the consent sheet, `turnOn(consent)`; the phone is new to the account, so F2's question applies if the account already has differing data. "Later" stores nothing.
+
+**Cases at restore:**
+- **(a) Account with sync on and a complete profile:** the normal path above.
+- **(b) Account with sync off, or a new account:** nothing is read and nothing is written. Screen: "Your account has no Nouri data yet. Sync may be off on your other device: turn it on there (Me › Account), then choose Try again. Or set up this phone now." / "Contul tău nu are încă date Nouri. Poate sincronizarea e oprită pe celălalt dispozitiv: pornește-o acolo (Eu › Cont), apoi alege Încearcă din nou. Sau configurează telefonul acum." The buttons are "Try again" and "Set up this phone". Sync is not switched on for the account from here: that would be a new account consent given on behalf of the other device's data.
+- **(c) Account with sync on but no profile, or a profile without `completedOn`:** "Your account has no setup answers yet, so this phone asks them. What you already synced is here." / "Contul tău nu are încă răspunsuri de configurare, așa că telefonul acesta le cere. Ce ai sincronizat deja e aici." Sync stays on. Full setup follows, with Consent always shown. Answers sync as edits.
+- **(d) Offline or failing:** sign-in offline fails in the sheet as today and nothing changes. A run that fails after sign-in (offline, `failed` or `conflictsLeft`) shows the Restoring failure. The phone keeps only Language's settings, because `syncPreferringRemote` writes nothing locally until its pull succeeds (to be proven: S5.7 test U5). "Try again" retries. "Set up this phone instead" declines as above.
+- **(e) Account in a household:** after the run, `currentHousehold()` reads the household's name (best effort, kept in `setupRestore.household` and `nouri-account.household` as round 2 does). It is shown on You're set. No new household consent is needed: the membership and its consent are the account's (0014 decision 7, given at join). A removed-member marker shows round 3's note after setup.
+- **(f) Pending invite** (F3, the `pendingInvite` record) through either path:
+  - The Start note says it waits.
+  - On the restore path the person is signed in, so You're set's "Start using Nouri" opens the join screen with its consent (nothing is written before agreeing).
+  - On the "New" path with the Account step skipped, the join screen says the invite is kept and Me shows it, as F3 does.
+  - Already in another household (e): the join screen's existing `inOtherHousehold` message ("leave first").
+  - Removed from that household: round 2's message.
+  - The invite is never consumed by the restore itself.
+- **(g) Newer format:** the engine leaves newer remote records untouched (`newerRemote`) and lists them in `setupRestore.newerKeys`.
+  - If `profile` is among them, the restore cannot cover setup. Screen: "Your account's answers were saved by a newer version of Nouri. Reload to update this one." / "Răspunsurile din cont au fost salvate de o versiune mai nouă de Nouri. Reîncarcă pentru a o actualiza pe aceasta." Buttons: "Reload" (web: `window.location.reload()`; native: the store page) and "Set up this phone anyway". The second carries the note "Your account's answers stay as they are. This phone's answers stay on this phone until Nouri is updated."; sync stays on, and the engine never overwrites the newer profile.
+  - Other keys: the restore goes on and You're set names it (S5.2).
+- **(h) Account being deleted (`deleting: true`):** "This account is being deleted, so nothing can be brought from it. Set up this phone, or sign in with another account." / "Contul acesta este în curs de ștergere, așa că nu se poate aduce nimic din el. Configurează telefonul sau conectează-te cu alt cont." The person is signed out on "Set up this phone".
+- **(i) Account gone or session ended mid-restore:** round 4's handling applies (A3 `accountGone`). Setup returns to Start with the 8-second toast.
+- **(j) Age re-check:** the restored `birthDate` is checked against today with `minimumAge` before any other step. It cannot fail for a person who passed setup, but the check runs anyway. If it fails, `TooYoungScreen` shows, all records on this phone are deleted (not the account), and the person is signed out.
+
+### S5.4 Steps skipped and steps always asked after a restore
+A step is **covered** when the answer it asks for is on this phone after the restore. A step is **asked** otherwise, in setup order, with the "asked again" line when the reason is a kind that does not sync. A new function `stepsAfterRestore(profile, settings, notSynced)` makes the list, and `stepsFor` uses it while `setupRestore.stage == restored`.
+
+| Step | After a restore |
+|---|---|
+| language | Already answered on this phone (kept, S5.3). |
+| start | Done. |
+| welcome (name) | Covered (everyday). |
+| birthDate | **Never asked, never silent:** re-checked (case j) and stated on You're set. Asked only if missing (case c). |
+| consent | **Always shown**, pre-set from the account's `profile.consent` with the "from your account" line. Local storage consent is this phone's decision (0003 part 6). Switching one off here runs the existing withdrawal, including the binge-eating question (0003 part 6, 2026-12-17). |
+| sex | Covered if the Body kind synced; otherwise asked (skippable). |
+| body | Covered if the Body kind synced and local body consent is on; otherwise asked if the consent is on. |
+| place | Covered (everyday). |
+| pregnancy | **Required.** Covered only if the Body kind synced and the answer is there; otherwise asked (it is required), because food safety needs it on this phone. |
+| eating (pattern, fasting) | Covered if the Food kind synced; otherwise asked (skippable). |
+| avoid | Covered if the Food kind synced (`foodPreferences`); otherwise shown. |
+| conditions, medicines, limits | Covered if the Conditions kind synced; otherwise asked when local consent is on, because medicine and condition food rules (0003 part 3) need them here. They stay skippable as today. |
+| eatingQuestions | **Never skipped silently.** Covered and stated if the Eating kind synced and the screen is there. Not asked, protected and stated if `answersElsewhere` (round 1: numbers off, no deficit, one reminder; Me does not offer the questions). Asked (required, with "Not now") if no screen exists anywhere (`!answeredAnywhere`). |
+| goals, activity | Covered (everyday). Goals are shown filtered by this phone's gates, as today. |
+| numbers | Covered (`settings.numbers`, everyday). This phone's gates still decide (`numbersShownProvider`). You're set states the result in its existing first line. |
+| reminders | Covered (`settings`). The gate cap applies here. |
+| account | Skipped (signed in). |
+| done | Always shown, with the "From your account" block. |
+
+Example: an account with Everyday only and no health kinds, on a person who is not male at birth. After the restore, this phone asks for Consent, Sex, Body (if consented), Pregnancy, Eating, Avoid, Conditions, Medicines and Limits (if consented), then You're set. The eating questions are not asked (answered elsewhere, protected, stated).
+
+### S5.5 Health consent per kind: the model
+**Kinds** (`HealthKind` in `packages/sync`, closed vocabulary, in display order):
+
+| Kind | English label · line | Română | What it covers (policy.dart) |
+|---|---|---|---|
+| `body` | Body · Sex, height, weight, pregnancy | Corpul · Sexul, înălțimea, greutatea, sarcina | profile `sex`, `referenceSex`, `heightCm`, `weightKg`, `pregnancy` |
+| `conditions` | Conditions and medicines · Conditions, medicines, your clinician's limits and the approaches you chose | Afecțiuni și medicamente · Afecțiuni, medicamente, limitele date de medic și abordările alese | profile `conditions`, `otherCondition`, `medicines`, `noMedicines`, `limits`, `noLimits`; record `approaches` |
+| `eating` | Eating answers · Your answers to the eating questions (never a score) | Răspunsuri despre alimentație · Răspunsurile la întrebările despre alimentație (niciodată un scor) | profile `eatingScreen` |
+| `food` | Food, allergies and beliefs · Food preferences and allergies, eating pattern, fasting | Mâncare, alergii și convingeri · Preferințe și alergii, tipul de alimentație, postul | profile `eatingPattern`, `fasting`; record `foodPreferences` |
+| `notes` | Day notes and chat · How your days went and what you typed | Notițele zilei și chatul · Cum ți-au mers zilele și ce ai scris | records `days`, `chat`, `typedChat` |
+
+Why these five: they are the kinds the app holds today, grouped the way 0003 part 6's examples group them (conditions and medicines together; weight with body). Every health field and record maps to exactly one kind, and `policy_test.dart` fails on any health field or health key without a kind. Five is the smallest grouping that keeps Art. 9 categories with different sensitivity apart: belief (fasting, pattern) is separate from body and from eating-disorder answers; K8 found willingness differs by category. No "Health answers" master switch and no "all" button (K5).
+
+**Rules of the model:**
+- `SyncConsent {everyday: bool, health: Set<HealthKind>}`. A health kind needs `everyday`; switching everyday off clears every kind (as today).
+- A kind whose data this phone may not keep (local consent off: `body` covers height and weight only, `conditions` all of it) still shows, with the line "Not kept on this phone. Change it in Your answers › What may Nouri keep." The switch then only says the kind may sync when there is data. Nothing is ever kept because of a sync switch.
+- **Turning a kind on** (Me › Account) opens a one-kind confirm, like A3's `addingHealth`: "Sync {kind} too?" with its line and "They are health data, so they sync only if you say yes here."
+- **Turning a kind off** removes that kind from the account: its records become documents deleted (as `withdrawHealthConsent` does now), and the profile is re-pushed without that kind's fields. It stays on every device. Toast: "{Kind} no longer syncs. Deleted from your account, kept on your devices."
+- The **same widget** (`HealthKindSwitches` inside `SyncConsentSheet`) and the same copy constants (`healthKindTitle`, `healthKindLine` replace `healthSummary`) serve the Account step, the restore sheet and Me › Account. One widget test pins each kind's words to `nouriKeyRules` (as review of A3 did for the summaries).
+
+**Engine and policy (packages/sync), a tightening of the existing path:**
+- `KeyRule.health(reason, kind:)`. `KeyRule.everyday(…, healthFields: {field: kind})` becomes a map from field to kind.
+- `syncs(key, consent)`: a health key syncs only when its kind is in `consent.health`.
+- `redact` strips the fields of kinds not consented.
+- `payload` adds the markers (below).
+- `keepLocalHealth` keeps this phone's fields of every kind not consented.
+- The pull cursor rule of the A2 review is per kind: it stays before a record skipped only because its kind is off.
+- `withdrawHealthConsent(Set<HealthKind> removed)` removes the server docs of those kinds' records and re-pushes stripped profiles.
+
+**Markers** (backward-safe): a pushed profile without every kind keeps `"@healthOmitted": true` as its last top-level field, with the same meaning old clients read: "some health fields are left out, not deleted". It adds `"@healthSent": [kinds…]` just before it. A merging device keeps its own fields for every kind not in `@healthSent`. A record with `@healthOmitted: true` and no `@healthSent` (an old client) counts as no kinds sent. An old client reading a new record sees `@healthOmitted: true`, keeps all its own health fields and deletes nothing. With all five kinds, neither marker is written (as today with health on).
+
+**Account document:** `users/{uid}` gains `healthKinds: [string]` (closed vocabulary, at most 5). `healthSyncConsent` stays and is written `true` only when all five kinds are on. An old client therefore syncs health only when the person agreed to every kind, and otherwise behaves as "health off" (it strips everything and marks it, a tightening).
+
+**Rules (`firestore.rules`):**
+- `healthKinds` allow-listed.
+- `healthKindOf(key)` maps the health record keys: `days`, `chat`, `typedChat` → `notes`; `foodPreferences` → `food`; `approaches` → `conditions`.
+- A live health record is written only when its kind is in `healthKinds`, or when `healthKinds` is absent and `healthSyncConsent == true` (a document from before S5).
+- A `profile` is written when the account has all five kinds, or when its data ends with `"@healthSent":[…],"@healthOmitted":true}` and every kind named in that list is in `healthKinds` (regex over the trailing list; a quote inside a JSON string is escaped, so it cannot be forged, the same argument as round 3).
+- As today, the rules cannot see whether fields were really stripped (B1 "not enforceable"). That stays the client's job, tested in the engine.
+- New mutants: each kind mapping, the `healthKinds` allow-list, and the "all five" shortcut.
+
+**Migration (D6):**
+- `readConsent` maps a document with `healthSyncConsent: true` and no `healthKinds` to all five kinds, and a document with false or nothing to none.
+- The first `writeConsent` from a new client writes both fields. The device's stored `SyncState.consent` (`saved['consent']`) maps the same way.
+- The migration notice (S5.2) shows once per device when the mapping produced all five.
+- Nothing is shared that was not shared before: all five equals the old switch's coverage (`healthSummary` today names exactly these fields and records). No live data exists yet (nothing is live), so the path is proven in tests only.
+
+### S5.6 Interaction with existing protections
+- **F2 shared phone:** a restore on a phone with another account's records cannot happen inside setup (setup is finished on such a phone). Records from an unfinished setup with no owner become the signing-in account's (F2), and the restore replaces them.
+- **Round 1 `answersElsewhere`:** unchanged. The restore relies on it when the Eating kind is off. The You're set line makes it visible (D7).
+- **Push (F4):** reminders are not subscribed during setup. Me › Reminders offers them after setup, as today.
+- **The router:** `/setup/start` and `/setup/account` exist only with accounts, and `_redirect` sends them to Welcome or You're set without. `keepInviteFromLocation` is unchanged, so a join link opened on Start, on the sign-in sheet or mid-restore is kept. One line in `router.dart` (the redirect for the two steps in a default build), plus the enum values.
+
+### S5.7 Test plan
+**Unit (packages/sync):**
+- U1 `policy_test`: every health field and key has exactly one kind; the copy words match the kinds.
+- U2 `redact`, `payload` and `keepLocalHealth` per kind (each of the 32 kind sets on a full profile: the payload holds exactly the consented kinds and the markers).
+- U3 merge: a new device with kinds {body} merges a record from an old client (`@healthOmitted: true` only) and keeps its own eating screen; an old client's merge of a new `@healthSent` record deletes nothing (simulated with the A2-era merge function kept as a test fixture).
+- U4 `withdrawHealthConsent({conditions})` removes `approaches` and the profile's conditions fields from the server and keeps body fields.
+- U5 `syncPreferringRemote` offline leaves local records untouched.
+- U6 migration: `readConsent` true → all five, false → none; `writeConsent` writes `healthSyncConsent` only for all five.
+- U7 the pull cursor per kind.
+
+**Emulator** (`sync_emulator_test`, `account_emulator_test`):
+- E1 two devices with different kind sets push alternately and never delete each other's fields.
+- E2 with kinds {food}, a `days` write is refused and a `foodPreferences` write is accepted.
+- E3 a profile whose `@healthSent` names a kind the account lacks is refused.
+- E4 an old-format account document syncs with all kinds and nothing more.
+- Rules `users.test.js`: the kind mapping, the `healthKinds` allow-list, the trailing-list regex, old documents; new mutants.
+
+**App unit and widget:**
+- W1 `stepsFor(accounts: false)` equals today's list (default build unchanged).
+- W2 Start → New → … → Account → Later → You're set: nothing stored for an account, no request.
+- W3 Start → I already use → sign in (fake auth, `MemorySyncAccount` with a full profile and Everyday only) → sheet pre-set → restore → Consent shown pre-set → the asked steps are exactly those in the S5.4 example → You're set shows the age, the "eating answers on another device" line and the protections (numbers off, reminders 1).
+- W4 the same with all kinds on: only Consent, then You're set with "Your eating answers came from your account".
+- W5 cases b, c, d (offline, nothing changed, try again succeeds), e (household name), f (invite opened before setup, Sign in → join screen after You're set; New + Later → invite kept on Me), g (newer profile: reload offered, nothing overwritten), h, j.
+- W6 a reload at each `setupRestore` stage resumes there.
+- W7 language chosen on this phone survives the restore.
+- W8 Me › Account per-kind switches: on asks per kind; off deletes only that kind; the migration notice shows once.
+- W9 every new choice is one semantics node, and tap targets pass the iOS and labelled-tap guidelines.
+
+**Goldens** (new, both languages where the copy is new):
+- `setup_start.png`, `setup_start_ro.png`
+- `setup_account.png`, `setup_account_ro.png`, `setup_account_invite.png`
+- `sync_consent_kinds.png` (Me), `sync_consent_restore.png`
+- `setup_done_restored.png`, `setup_restore_failed.png`
+- The existing setup and Me goldens stay unchanged in the default build (a test renders them with `accounts: false`).
+
+**Browser proofs:**
+- `tool/sync_proof.mjs` gets context **F**, a new device for A's account (A syncs Everyday plus `body` and `food`, then F runs Start → I already use Nouri → email):
+  - no setup question before Consent;
+  - Consent pre-set;
+  - the eating questions not asked, and the protection line on You're set;
+  - Pregnancy asked only if A's profile lacks it;
+  - F's Today shows A's meal;
+  - the server's profile has `@healthSent: ["body","food"]` and no `eatingScreen`;
+  - no first-sync question;
+  - A's data unchanged on the server except language if F chose another.
+- Context **G**: Firestore cut off after sign-in → the failure screen, local storage holds only settings, then back online → Try again restores.
+- Context **H**: a join link on a fresh browser → Start → I already use Nouri (B's account) → You're set → join screen → join.
+- Context **I**: New → Account step → Google (emulator chooser) → consent sheet with all kinds off → turn on Everyday only → server holds no health field.
+- A per-kind check on A: turning `notes` off deletes `days` and `chat` from the server and keeps them on both browsers.
+
+**Web walk:**
+- Default build (`--no-demo`, 76 steps) and demo build (86): unchanged; they assert that no Start or Account step appears.
+- Emulator build: a new walk mode (`--accounts`, emulators up) covers Start → New → … → Account → Later → Today, and Start → I already use → back.
+- All at 390x844 under `/nouri/`, no console errors.
+
+**Checks:** as CLAUDE.md lists (format, analyze ×3, engine, sync with emulators, app, rules with mutants, push Worker, proofs, walks).
+
+### S5.8 Risks and blind spots
+- **The per-kind split touches the merge and withdrawal paths, where A2 found data-loss bugs.** Mitigations:
+  - build it as its own sub-slice (S5a: packages/sync, rules and migration) before the screens (S5b);
+  - U2/U3 over all 32 kind sets;
+  - the random merge test (A2 review, 3,000 merges) extended with random kind sets;
+  - an independent review before S5b.
+- **Pre-set switches on the restore sheet can look like pre-ticking.** They are the person's own account choices (A3 already does this on a second device), and they are labelled "On in your account". Every kind can be switched off before anything comes. A stricter option, all kinds off on a new device, would withdraw the account's consent when the person only wanted Everyday on this phone, because consent is the account's. A per-device health consent was rejected as a bigger change. To be checked in the review.
+- **Old clients:** a tab left open on an old version reads `healthSyncConsent` false (unless all five) and syncs no health. This is a tightening. Its alternating pushes against a new device are bounded as today. Not testable live.
+- **Google at setup start** relies on Google Identity Services in a live build, which has never been seen (Blind spots). The emulator chooser is proven only.
+- **The restore replaces whole records** (F2 residual): a field that only this phone's unfinished setup held is dropped. On a phone that has done only Language, that loses nothing but `settings`, which S5.3 handles.
+- **Romanian copy** is drafted by Claude: not reviewed by a native speaker, and the *dvs.* variants of the sheets are derived, not listed in full. The app's Romanian is "still being written" (Language step).
+- **Evidence is thin:**
+  - no study of restore-at-start;
+  - K1–K3 are shopping and usability sources, read only through search summaries (baymard.com, nngroup.com and arxiv.org are blocked from this session);
+  - K5 and K6 are cookie-consent studies;
+  - K7–K9 are pilots in US clinical settings.
+  The research note says so.
+- **Setup length:** the Start screen adds one screen for everyone in a build with accounts, and the Account step one more (D1 says each extra screen costs completion: K1, 01 S11). Both are one tap. The Start screen also saves the whole setup for returning people. Not measured.
+- **Nothing live:** the region, Google, and the `healthKinds` rule cost (one more field read in the same `get()`) are seen on the emulator only.
+
+**Shared files S5 will touch** (expected): `router.dart` (two redirects), `setup_flow.dart`, `setup_screen.dart`, `about_steps.dart`, `goal_steps.dart` (Done block), `account_sheets.dart`, `me_screen.dart` (migration notice only), `firebase/firestore.rules`, `packages/sync/lib/src/{policy,account,engine}.dart`, `record_versions.dart` (`setupRestore`), `tool/sync_proof.mjs`, `tool/web_walk.mjs` (`--accounts`). Also `docs/decisions/0009-storage-sync.md`, whose open line becomes "split per kind, as built" once built. Not `docs/directions.md` (no new direction).
+
 ## Shared files touched
 Derived on 2026-12-17 from `git diff --stat $(git merge-base HEAD origin/claude/focused-hawking-xurfby) HEAD` (merge base fd3329e, the phase 4 merge). Files only this phase owns (`packages/sync/`, `firebase/`, `workers/push/`, `app/lib/data/sync/`, `app/lib/features/account/` beyond the card, `app/lib/features/household/`, `app/lib/platform/push/`, `app/lib/features/shop/shared_list.dart`, `tool/*_proof.mjs`, `tool/firebase/`, `docs/design/push-worker.md`, `docs/design/build-screens/phase5/`, their tests) are not listed. Every file below that another phase also owns, and why it was touched:
 
@@ -546,12 +827,12 @@ Not questions for Daniel (decided from the evidence, or Claude's work):
 - The Cloudflare and Google processing terms are read by Claude before the push Worker is deployed (design doc section 13); Daniel is asked only if they cannot be met.
 
 **Before the first live build (Claude's work, blocking `NOURI_FIREBASE=live` on `main`):**
-1. **Split the "Health answers" switch per kind, or remove it** (health stays on each device). 0003 part 6 asks for separate switches per kind; deferred in review round 1 as a deviation, not a decision.
+1. **Split the "Health answers" switch per kind, or remove it** (health stays on each device). 0003 part 6 asks for separate switches per kind; deferred in review round 1 as a deviation, not a decision. **Designed in "Slice S5" (S5.5): five kinds, all off by default, migration never shares more; not built.**
 2. **Check Google sign-in against the live project** (the `requestUri` above) and fix it if refused (pass the page's origin).
 3. **A privacy notice** next to the consent step (0009 "Consequences": "a privacy notice and a consent step"); the consent copy exists, a notice does not.
 
 **Follow-up work (decided from the evidence; not Daniel's):**
-- The direction of 2026-12-17 "Setup asks about the account" ("I already use Nouri on another device → Sign in" at the start, an optional "Save to an account" at the end; recorded on the integration branch after these slices were built) is **not built** in this phase. It also closes the "first sync of a phone that already did setup" gap.
+- The direction of 2026-12-17 "Setup asks about the account" ("I already use Nouri on another device → Sign in" at the start, an optional "Save to an account" at the end; recorded on the integration branch after these slices were built) is **not built** in this phase. It also closes the "first sync of a phone that already did setup" gap. **Designed in "Slice S5" (2026-12-17); not built.**
 - An authenticated `POST /push/export` and a `reminderServer` export section (design doc section 13), before the Worker holds anyone's data.
 - An owner screen to list and lift removal blocks; Me's row after a removal; shared pantry and plan screens; the system share sheet.
 - Native sign-in (Android and iOS app ids and signing keys, 0009; Sign in with Apple waits on "Waiting on Daniel" item 5); a separate, app-restricted API key for native builds (the web key below is restricted to the site).
