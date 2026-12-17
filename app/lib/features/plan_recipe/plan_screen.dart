@@ -40,13 +40,9 @@ class PlanScreen extends ConsumerWidget {
         ),
         // On real data: what the recipes are and how the week is planned.
         if (ref.watch(repositoryProvider).library != null)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-            child: NouriNote(
-              text:
-                  'Three cooking evenings a week from checked recipes of open collections; the other evenings stay '
-                  'free. Nobody has cooked these recipes for Nouri yet: each one says where it comes from.',
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(text: realPlanNote(ref.watch(planMealsProvider))),
           ),
         // Medicines typed at setup are not yet planner rules (the 0007
         // medicine list is not in), so the plan says so to anyone who typed
@@ -75,6 +71,17 @@ class PlanScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The plan's note on real data: what is planned (0013 Q2, Q3) and that no
+/// recipe has been cooked for Nouri yet.
+String realPlanNote(PlanMeals meals) {
+  final main = meals.mainAtLunch
+      ? 'Three cooking days a week, the main meal at lunch, from checked recipes of open collections; the other '
+            'days stay free.'
+      : 'Three cooking evenings a week from checked recipes of open collections; the other evenings stay free.';
+  final breakfasts = meals.breakfasts ? ' A breakfast is planned each day, as you asked.' : '';
+  return '$main$breakfasts Nobody has cooked these recipes for Nouri yet: each one says where it comes from.';
 }
 
 /// The plan's note for anyone who added medicines: no medicine is checked
@@ -123,9 +130,10 @@ class _DaySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(repositoryProvider);
     final day = plan[index];
-    // On real data the planner plans the main meal (0013 Q2: dinner;
-    // breakfasts and lunches are not planned and never shown as gaps).
-    final slots = repository.library == null ? plannedSlots : const [MealSlot.dinner];
+    // On real data the planner plans the main meal (0013 Q2: dinner, or
+    // lunch in one tap) and breakfasts only when the person added them;
+    // what is not planned is never shown as a gap.
+    final slots = repository.library == null ? plannedSlots : ref.watch(planMealsProvider).slots;
     final meals = [
       for (final slot in slots)
         if (day.meal(slot) case final meal?)

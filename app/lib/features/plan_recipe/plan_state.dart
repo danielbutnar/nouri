@@ -114,6 +114,54 @@ final planRecord = RecordType<StoredPlan>(
 
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
+/// Which meals Nouri plans (0013 Q2): one main meal a day, dinner by
+/// default, lunch in one tap; breakfasts only when the person adds them.
+/// Snacks are never planned, and nothing unplanned is shown as a gap.
+@immutable
+class PlanMeals {
+  const PlanMeals({this.breakfasts = false, this.mainAtLunch = false});
+
+  /// "Add breakfasts": a breakfast is planned each day too.
+  final bool breakfasts;
+
+  /// "Main meal = lunch": the main meal is planned at lunch, not dinner.
+  final bool mainAtLunch;
+
+  /// The planner's slots, the main meal first.
+  List<MealSlot> get slots => [mainAtLunch ? MealSlot.lunch : MealSlot.dinner, if (breakfasts) MealSlot.breakfast];
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanMeals && other.breakfasts == breakfasts && other.mainAtLunch == mainAtLunch;
+
+  @override
+  int get hashCode => Object.hash(breakfasts, mainAtLunch);
+}
+
+/// Storage key `planMeals`, version 1: `{"breakfasts": true, "mainAtLunch":
+/// false}`. Absent until the person changes the default.
+final planMealsRecord = RecordType<PlanMeals>(
+  key: 'planMeals',
+  version: 1,
+  encode: (meals) => {'breakfasts': meals.breakfasts, 'mainAtLunch': meals.mainAtLunch},
+  decode: (data) =>
+      PlanMeals(breakfasts: data['breakfasts'] as bool? ?? false, mainAtLunch: data['mainAtLunch'] as bool? ?? false),
+);
+
+final planMealsProvider = NotifierProvider<PlanMealsController, PlanMeals>(PlanMealsController.new);
+
+class PlanMealsController extends Notifier<PlanMeals> with PersistedNotifier<PlanMeals> {
+  @override
+  RecordType<PlanMeals> get record => planMealsRecord;
+
+  @override
+  PlanMeals build() => loadStored() ?? const PlanMeals();
+
+  void set(PlanMeals meals) {
+    if (meals != state) state = meals;
+  }
+}
+
 /// Whether the planner runs in time slices, yielding to the screen between
 /// them (0013 Q14): on the web, where the engine shares the screen's one
 /// thread. The plan is the same either way (engine `LibraryPlanRun`); on the
@@ -175,6 +223,7 @@ class PlanController extends Notifier<PlanSettings> {
       pregnant: ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant)),
       rules: ref.watch(dietRulesProvider),
       overrides: ref.watch(foodOverridesProvider),
+      meals: ref.watch(planMealsProvider).slots,
     );
     // Keep what the planner chose, so the next opening shows the same plan.
     bool changed(PlanSettings made) => stored == null || _key(made.planned) != _key(stored.planned);
@@ -198,6 +247,7 @@ class PlanController extends Notifier<PlanSettings> {
     required bool pregnant,
     required DietRules rules,
     required Map<int, Map<String, double>> overrides,
+    required List<MealSlot> meals,
   }) => startLibraryPlan(
     library,
     start: addDays(_today, settings.startOffset),
@@ -208,6 +258,7 @@ class PlanController extends Notifier<PlanSettings> {
     pregnant: pregnant,
     rules: rules,
     overrides: overrides,
+    meals: meals,
   );
 
   static PlanSettings _made(PlanSettings settings, LibraryPlan plan) =>
@@ -252,6 +303,7 @@ class PlanController extends Notifier<PlanSettings> {
       pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
       rules: ref.read(dietRulesProvider),
       overrides: ref.read(foodOverridesProvider),
+      meals: ref.read(planMealsProvider).slots,
     );
     if (ref.read(planInSlicesProvider)) {
       _inSlices(run, save: (_) => true);

@@ -171,6 +171,35 @@ void main() {
       expect(app.read(shoppingSummaryProvider).hasNoPrices || lines.isEmpty, isTrue);
     });
 
+    test('which meals (0013 Q2): dinner by default; breakfasts and lunch as the main meal only when asked', () {
+      expect(const PlanMeals().slots, [MealSlot.dinner]);
+      final store = storeWith((records) => unawaited(records.save(planMealsRecord, const PlanMeals(breakfasts: true))));
+      final app = _open(store);
+      expect(app.read(planMealsProvider).slots, [MealSlot.dinner, MealSlot.breakfast]);
+      final library = app.read(repositoryProvider).library!;
+      final days = app.read(planProvider);
+      final breakfasts = [for (final d in days) ?d.meal(MealSlot.breakfast)?.dishId];
+      expect(breakfasts, isNotEmpty, reason: 'breakfast recipes are now planned');
+      for (final id in breakfasts) {
+        expect(library.plannerRecipe(id).meals, contains(MealSlot.breakfast));
+      }
+      // Fixed-day breakfasts are shopped too.
+      final cooked = {
+        for (final c in fixedDayCookings(days.take(fixedDays).toList(), library, const [4])) c.recipe.id,
+      };
+      expect(cooked.intersection(breakfasts.toSet()), isNotEmpty);
+
+      app.read(planMealsProvider.notifier).set(const PlanMeals(mainAtLunch: true));
+      expect((storedJson(store, 'planMeals')!['data']! as Map)['mainAtLunch'], isTrue);
+      final lunchDays = app.read(planProvider);
+      expect([for (final d in lunchDays) ?d.meal(MealSlot.dinner)], isEmpty, reason: 'the main meal moved to lunch');
+      final lunches = [for (final d in lunchDays) ?d.meal(MealSlot.lunch)?.dishId];
+      expect(lunches, isNotEmpty);
+      for (final id in lunches) {
+        expect(library.saltAllows(id), isTrue, reason: 'the main-meal salt limit holds at lunch');
+      }
+    });
+
     test('a private recipe pack joins the pool on this device only', () async {
       final store = setUpStore();
       final app = _open(store);
@@ -204,6 +233,29 @@ void main() {
       for (final dish in demoDishes.values) {
         expect(find.text(dish.name), findsNothing);
       }
+    });
+
+    testWidgets('Plan length sheet: "Add breakfasts" plans a breakfast each day, shown on Plan', (tester) async {
+      final store = setUpStore();
+      await _pump(tester, Routes.planLength, store: store);
+      expect(find.text('Add breakfasts'), findsOneWidget);
+      expect(find.text('Main meal at lunch'), findsOneWidget);
+      expect(find.textContaining('breakfasts and snacks stay yours'), findsOneWidget);
+      await tester.tap(find.text('Add breakfasts'));
+      await tester.pump();
+      expect(find.textContaining('a breakfast each day'), findsOneWidget);
+      await tester.tap(find.text('Apply to plan'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(app.read(planMealsProvider), const PlanMeals(breakfasts: true));
+      expect(storedJson(store, 'planMeals'), isNotNull);
+      expect(find.textContaining('A breakfast is planned each day'), findsOneWidget);
+      final selected = app.read(planProvider)[app.read(planSettingsProvider).selectedDay];
+      final breakfast = selected.meal(MealSlot.breakfast);
+      expect(breakfast, isNotNull);
+      expect(find.text(app.read(repositoryProvider).dish(breakfast!.dishId).name), findsWidgets);
     });
 
     testWidgets('Plan: medicines are not yet planner rules, and the plan says so to whoever typed one', (tester) async {

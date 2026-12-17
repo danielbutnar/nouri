@@ -1,16 +1,34 @@
 // Which public recipes the app can show (phase 3 completeness review,
-// 2026-12-17). On real data the app plans dinner only, and the swap ideas
-// take recipes for the slot being swapped, so a recipe without the dinner
-// meal type is never shown: the side dishes (under the 250 kcal main-meal
-// floor, or a part of a meal), breakfasts, snacks and sweets. Nothing yet
-// pairs a side with a main. This test pins that list, so a recipe leaving
-// or joining it is a deliberate change recorded in
-// docs/phases/phase-3-food-data.md (Recipes, "Not shown in the app").
+// 2026-12-17). On real data the app plans one main meal a day (dinner, or
+// lunch in one tap) and, when the person adds them, breakfasts (0013 Q2);
+// the swap ideas take recipes for the slot being swapped. So a recipe with
+// no main-meal or breakfast slot is never shown: the side dishes (under the
+// 250 kcal main-meal floor, or a part of a meal) and the snacks and sweets
+// (0013 Q2: snacks are never planned). Nothing yet pairs a side with a main.
+// This test pins both lists, so a recipe leaving or joining one is a
+// deliberate change recorded in docs/phases/phase-3-food-data.md (Recipes,
+// "Not shown in the app").
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:engine/engine.dart';
 import 'package:test/test.dart';
+
+/// Shown only when the person adds breakfasts (Plan length sheet, "Add
+/// breakfasts"; 0013 Q2 keeps breakfasts unplanned by default).
+const _breakfastOnly = {
+  'basic-bread',
+  'french-crepes',
+  'frittata',
+  'kaiserschmarrn',
+  'milk-oats-with-fried-egg',
+  'overnight-oats',
+  'risengroed',
+  'soft-scrambled-eggs',
+  'steamed-egg-custard',
+  'sultana-and-walnut-loaf',
+  'two-ingredient-pancakes',
+};
 
 const _neverShown = {
   // Side dishes only.
@@ -19,12 +37,9 @@ const _neverShown = {
   'garlic-celery-stir-fry', 'hamburger-patties-all-beef', 'lentejas', 'perfect-potato-salad', 'pumpkin-soup',
   'red-lentil-dahl', 'roast-aubergine-with-garlic', 'spaghetti-sauce', 'stracciatella-soup', 'tabouleh',
   'tomato-and-egg-stir-fry', 'turkish-red-lentil-soup', 'ukrainian-borscht',
-  // Side and breakfast or snack.
-  'basic-bread', 'beer-bread', 'frittata', 'steamed-egg-custard', 'turmeric-flatbread',
-  // Breakfast or snack (sweets included): breakfast and snacks are not planned on real data yet.
-  'apple-crumble', 'carrot-cake', 'french-crepes', 'hummus-with-yogurt-and-lemon', 'kaiserschmarrn',
-  'milk-oats-with-fried-egg', 'overnight-oats', 'plesniak', 'quarkbaellchen', 'risengroed', 'sernik',
-  'soft-scrambled-eggs', 'sultana-and-walnut-loaf', 'two-ingredient-pancakes',
+  // Snacks and sweets only (two are also sides): snacks are never planned.
+  'apple-crumble', 'beer-bread', 'carrot-cake', 'hummus-with-yogurt-and-lemon', 'plesniak', 'quarkbaellchen',
+  'sernik', 'turmeric-flatbread',
 };
 
 void main() {
@@ -36,14 +51,20 @@ void main() {
     public: RecipePack.fromJson(json('recipes.json')),
   );
 
-  test('the public recipes without a dinner slot are exactly the documented list', () {
+  test('the public recipes without a dinner slot are exactly the documented lists', () {
     final noDinner = {
       for (final id in library.recipes.keys)
         if (!library.plannerRecipe(id).meals.contains(MealSlot.dinner)) id,
     };
-    expect(noDinner, _neverShown);
+    expect(noDinner, {..._neverShown, ..._breakfastOnly});
+    final noSlot = {
+      for (final id in noDinner)
+        if (!library.plannerRecipe(id).meals.any((m) => m != MealSlot.snack)) id,
+    };
+    expect(noSlot, _neverShown);
     expect(library.recipes.length, 111);
-    expect(_neverShown.length, 40, reason: '40 of 111 public recipes are never shown in the app yet');
+    expect(_breakfastOnly.length, 11, reason: '11 breakfasts are shown once the person adds breakfasts');
+    expect(_neverShown.length, 29, reason: '29 of 111 public recipes are never shown in the app yet');
   });
 
   test('a side dish is never planned for any slot', () {
@@ -61,6 +82,22 @@ void main() {
       final plan = planFromLibrary(library, start: DateTime.utc(2026, 12, 16).add(Duration(days: 13 * k)), length: 14);
       placed.addAll(plan.days.expand((d) => d.meals).map((m) => m.dishId));
     }
+    expect(placed.intersection(_neverShown), isEmpty);
+  });
+
+  test('with breakfasts added, 28 plans of 14 days place breakfasts from the list and never a side or snack', () {
+    final placed = <String>{};
+    for (var k = 0; k < 28; k++) {
+      final plan = planFromLibrary(
+        library,
+        start: DateTime.utc(2026, 12, 16).add(Duration(days: 13 * k)),
+        length: 14,
+        meals: const [MealSlot.dinner, MealSlot.breakfast],
+      );
+      placed.addAll([for (final d in plan.days) ?d.meal(MealSlot.breakfast)?.dishId]);
+    }
+    expect(placed, isNotEmpty);
+    expect(placed.difference(_breakfastOnly), isEmpty);
     expect(placed.intersection(_neverShown), isEmpty);
   });
 
