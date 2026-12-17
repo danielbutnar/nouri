@@ -41,9 +41,35 @@ const _lactose = Allergen.lactose;
 /// celery are common), bread and bakery, cakes and biscuits, chocolate bars,
 /// breakfast cereals, and ready sauces and spice mixes. A group covers every
 /// food below it. Independent review of phase 3, finding 9: the stock cube
-/// declared only celery and the smoked sausage nothing.
+/// declared only celery and the smoked sausage nothing. Its independent
+/// review added the other composite shop foods whose recipe varies by brand
+/// (ready sauces and spreads, filled or egg pasta, processed cheese, ice
+/// cream, margarine (often with whey or buttermilk), plant drinks (oat:
+/// gluten unless labelled), chips and ready mash, and every ready dish).
 const labelCheckFoodIds = {
   'stock-cube',
+  'baked-beans',
+  'hummus',
+  'falafel',
+  'egg-noodles',
+  'lasagne',
+  'gnocchi',
+  'fries',
+  'mashed-potato',
+  'processed-cheese',
+  'fruit-yogurt',
+  'ice-cream',
+  'marzipan',
+  'hazelnut-spread',
+  'margarine',
+  'horseradish-sauce',
+  'mujdei',
+  'zacusca',
+  'ajvar',
+  'tzatziki',
+  'hot-chocolate',
+  'plant-drinks',
+  'dishes',
   'curry-powder',
   'cured-meat',
   'bread',

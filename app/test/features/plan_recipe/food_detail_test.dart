@@ -110,6 +110,31 @@ void main() {
         _onion: {'potassium_mg': 250.0},
       });
     });
+
+    test('a stored value the engine refuses is dropped on load and refused on save (review of finding 22)', () {
+      // Before: 150 g of salt in 100 g loaded and then made the engine throw
+      // in every plan; folate in µg had no bound at all.
+      final store = MemoryUserDataRepository();
+      final records = UserRecords(store, clock: () => DateTime.utc(2026, 12, 17));
+      store.documents['foodOverrides'] = jsonEncode({
+        'version': 1,
+        'savedAt': '2026-12-17T00:00:00.000Z',
+        'data': {
+          'foods': {
+            '$_onion': {'salt_g': 150, 'potassium_mg': 250, 'folate_ug': 2e8, 'energy_kcal': 950},
+          },
+        },
+      });
+      expect(records.load(foodOverridesRecord), {
+        _onion: {'potassium_mg': 250.0},
+      });
+      expect(parseOwnValue('200000000', '\u00b5g'), isNull);
+      final container = ProviderContainer(overrides: [userDataProvider.overrideWithValue(store)]);
+      addTearDown(container.dispose);
+      final overrides = container.read(foodOverridesProvider.notifier);
+      expect(() => overrides.set(_onion, 'salt_g', 150), throwsArgumentError);
+      expect(() => overrides.set(_onion, 'folate_ug', 2e8), throwsArgumentError);
+    });
   });
 
   testWidgets('recipe: per-serving tags with honest labels, and no price without a pack', (tester) async {

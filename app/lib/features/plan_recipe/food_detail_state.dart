@@ -27,7 +27,10 @@ final foodOverridesRecord = RecordType<FoodOverrides>(
     for (final MapEntry(key: code, value: values) in (data['foods'] as Json).entries)
       int.parse(code): {
         for (final MapEntry(:key, :value) in (values as Json).entries)
-          if (value is num && value.isFinite && value >= 0) key: value.toDouble(),
+          // A stored value the engine would refuse (FoodTable.nutrientsFor
+          // throws on it) is dropped, never used: an import or an old store
+          // cannot break planning (independent review of phase 3, finding 22).
+          if (value is num && isPlausibleOwnValueFor(key, value.toDouble())) key: value.toDouble(),
       },
   },
 );
@@ -46,7 +49,9 @@ class FoodOverridesController extends Notifier<FoodOverrides> with PersistedNoti
 
   /// Stores [value] per 100 g as the person's own [nutrient] of [code].
   void set(int code, String nutrient, double value) {
-    if (!value.isFinite || value < 0) throw ArgumentError.value(value, 'value', 'Must be a finite amount ≥ 0');
+    if (!isPlausibleOwnValueFor(nutrient, value)) {
+      throw ArgumentError.value(value, 'value', 'Not a plausible amount per 100 g');
+    }
     state = {
       ...state,
       code: {...of(code), nutrient: value},

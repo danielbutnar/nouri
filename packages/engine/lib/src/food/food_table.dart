@@ -292,13 +292,30 @@ class FoodTable {
 /// 100,000,000 mcg), 900 kcal (pure fat); null for a unit without a bound.
 /// The engine owns these bounds (independent review of phase 3, finding 22):
 /// the app's entry field and [FoodTable.nutrientsFor] use the same ones.
+/// Micrograms are spelt as the food table spells them (`µg`, U+00B5) or as
+/// `μg`, `ug` or `mcg`: before the review of this slice only `ug` was
+/// bounded, so every vitamin in µg had no upper bound at all.
 double? maxPer100g(String unit) => switch (unit) {
   'g' => 100,
   'mg' => 100000,
-  'ug' => 100000000,
+  'ug' || '\u00b5g' || '\u03bcg' || 'mcg' => 100000000,
   'kcal' => 900,
   _ => null,
 };
+
+/// The unit of the food table's nutrient [id], read from its suffix
+/// (`salt_g`, `sodium_mg`, `folate_ug`, `energy_kcal`), or null for an id
+/// without one. For a stored value whose food table is not at hand.
+String? unitOfNutrientId(String id) {
+  for (final unit in const ['kcal', 'mg', 'ug', 'g']) {
+    if (id.endsWith('_$unit')) return unit;
+  }
+  return null;
+}
+
+/// [isPlausibleOwnValue] for the nutrient [id] ([unitOfNutrientId]); an id
+/// without a known unit is plausible only when finite and at least 0.
+bool isPlausibleOwnValueFor(String id, double value) => isPlausibleOwnValue(value, unitOfNutrientId(id) ?? '');
 
 /// Whether [value] can be a person's own amount per 100 g in [unit]: finite,
 /// at least 0 and within [maxPer100g].
