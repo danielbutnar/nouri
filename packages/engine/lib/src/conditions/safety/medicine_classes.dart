@@ -13,7 +13,8 @@ import 'fold.dart';
 import 'urgency.dart';
 import 'messages.dart';
 
-/// The classes the wave-1 safety rules use.
+/// The classes the safety rules use (wave 1, then wave 2 from
+/// medicines-weight.md F1–F7 and §5).
 enum MedicineClass {
   /// Lithium (mood-anxiety.md F9 [M18]; the lithium red flag, 0003 part 2.1).
   lithium,
@@ -30,7 +31,60 @@ enum MedicineClass {
   /// Any of lithium, antipsychotics or antidepressants: the "psychiatric
   /// medicine" of the level-1 appetite rule (0003 part 2.1).
   psychiatric,
+
+  /// Pregabalin, gabapentin, mirogabalin (medicines-weight.md F1).
+  gabapentinoid,
+
+  /// Opioid painkillers (medicines-weight.md F2). No weight note: no
+  /// evidence on direction ([MW19], C).
+  opioidPainkiller,
+
+  /// Methadone and buprenorphine for opioid dependence (medicines-weight.md
+  /// F2). Only methadone gets a weight note ([isMethadone]).
+  opioidDependenceTreatment,
+
+  /// Tricyclics: amitriptyline, nortriptyline and others (F3). Also
+  /// [antidepressant].
+  tricyclic,
+
+  /// SSRIs (F4). Also [antidepressant].
+  ssri,
+
+  /// Mirtazapine (F5). Also [antidepressant].
+  mirtazapine,
+
+  /// Duloxetine (F3). Also [antidepressant].
+  duloxetine,
+
+  /// Oral corticosteroids (F6). Whether use is long term (≥ 3 months, area
+  /// 11 I2) needs a start date; the name alone cannot say.
+  oralSteroid,
+
+  /// Valproate (F7). An antiseizure medicine.
+  valproate,
+
+  /// Lamotrigine (F7): weight-neutral, no weight note. An antiseizure
+  /// medicine.
+  lamotrigine,
 }
+
+/// The classes the [MedicineClass.psychiatric] row covers.
+const _psychiatricClasses = {MedicineClass.lithium, MedicineClass.antipsychotic, MedicineClass.antidepressant};
+
+/// The wave-2 classes whose appetite or weight change is worth raising
+/// with the prescriber (medicines-weight.md §2, first row).
+const weightChangingClasses = {
+  MedicineClass.gabapentinoid,
+  MedicineClass.opioidPainkiller,
+  MedicineClass.opioidDependenceTreatment,
+  MedicineClass.tricyclic,
+  MedicineClass.ssri,
+  MedicineClass.mirtazapine,
+  MedicineClass.duloxetine,
+  MedicineClass.oralSteroid,
+  MedicineClass.valproate,
+  MedicineClass.lamotrigine,
+};
 
 const _lithium = ['lithium', 'litiu', 'priadel', 'camcolit', 'liskonum', 'lithiofor', 'quilonum'];
 
@@ -136,6 +190,90 @@ const _antidepressants = [
   'milnacipran',
 ];
 
+const _gabapentinoids = ['pregabalin', 'lyrica', 'gabapentin', 'neurontin', 'mirogabalin', 'tarlige'];
+
+const _opioidPainkillers = [
+  'morfin',
+  'morphin',
+  'sevredol',
+  'oxycodon',
+  'oxicodon',
+  'oxycontin',
+  'oxynorm',
+  'targin',
+  'hydromorphon',
+  'hidromorfon',
+  'fentanyl',
+  'fentanil',
+  'durogesic',
+  'tramadol',
+  'tramal',
+  'zaldiar',
+  'tapentadol',
+  'palexia',
+  'codein',
+  'dihydrocodein',
+  'tilidin',
+  'pethidin',
+  'petidin',
+];
+
+const _methadone = ['methadon', 'metadon'];
+
+const _opioidDependenceTreatment = [..._methadone, 'buprenorphin', 'buprenorfin', 'suboxone', 'subutex', 'espranor'];
+
+const _tricyclics = [
+  'amitriptilin',
+  'amitriptylin',
+  'nortriptilin',
+  'nortriptylin',
+  'clomipramin',
+  'anafranil',
+  'imipramin',
+  'dosulepin',
+  'doxepin',
+  'trimipramin',
+];
+
+const _ssris = [
+  'sertralin',
+  'zoloft',
+  'asentra',
+  'fluoxetin',
+  'prozac',
+  'paroxetin',
+  'seroxat',
+  'paxil',
+  'citalopram',
+  'escitalopram',
+  'cipralex',
+  'lexapro',
+  'fluvoxamin',
+];
+
+const _mirtazapine = ['mirtazapin', 'remeron', 'mirzaten'];
+
+const _duloxetine = ['duloxetin', 'cymbalta', 'yentreve'];
+
+// Inhaled and skin steroids (budesonide, fluticasone, hydrocortisone
+// cream) are left out: the rule is about steroids taken by mouth.
+const _oralSteroids = [
+  'prednison',
+  'prednisolon',
+  'methylprednisolon',
+  'metilprednisolon',
+  'medrol',
+  'dexamethason',
+  'dexametazon',
+  'decortin',
+  'encorton',
+  'deflazacort',
+];
+
+const _valproate = ['valpro', 'depakin', 'depakot', 'convulex', 'orfiril', 'epilim'];
+
+const _lamotrigine = ['lamotrigin', 'lamictal'];
+
 List<String> _words(String text) =>
     foldDiacritics(text).split(RegExp('[^a-z0-9]+')).where((w) => w.isNotEmpty).toList();
 
@@ -148,13 +286,58 @@ Set<MedicineClass> classesOf(String name) {
     if (_hasAny(name, _antipsychotics)) MedicineClass.antipsychotic,
     if (_hasAny(name, _stimulants)) MedicineClass.stimulant,
     if (_hasAny(name, _antidepressants)) MedicineClass.antidepressant,
+    if (_hasAny(name, _gabapentinoids)) MedicineClass.gabapentinoid,
+    if (_hasAny(name, _opioidPainkillers)) MedicineClass.opioidPainkiller,
+    if (_hasAny(name, _opioidDependenceTreatment)) MedicineClass.opioidDependenceTreatment,
+    if (_hasAny(name, _tricyclics)) MedicineClass.tricyclic,
+    if (_hasAny(name, _ssris)) MedicineClass.ssri,
+    if (_hasAny(name, _mirtazapine)) MedicineClass.mirtazapine,
+    if (_hasAny(name, _duloxetine)) MedicineClass.duloxetine,
+    if (_hasAny(name, _oralSteroids)) MedicineClass.oralSteroid,
+    if (_hasAny(name, _valproate)) MedicineClass.valproate,
+    if (_hasAny(name, _lamotrigine)) MedicineClass.lamotrigine,
   };
-  if (classes.any((c) => c != MedicineClass.stimulant)) classes.add(MedicineClass.psychiatric);
+  // Every tricyclic, SSRI, mirtazapine and duloxetine is an antidepressant
+  // (the wave-1 list may miss a name the wave-2 lists hold; adding it only
+  // widens the level-1 appetite rule, a tightening).
+  if (classes.any(
+    (c) =>
+        c == MedicineClass.tricyclic ||
+        c == MedicineClass.ssri ||
+        c == MedicineClass.mirtazapine ||
+        c == MedicineClass.duloxetine,
+  )) {
+    classes.add(MedicineClass.antidepressant);
+  }
+  if (classes.any(_psychiatricClasses.contains)) classes.add(MedicineClass.psychiatric);
   return classes;
 }
 
 /// The classes of every medicine in [names].
 Set<MedicineClass> classesOfAll(Iterable<String> names) => {for (final name in names) ...classesOf(name)};
+
+/// Whether [name] is methadone (the one opioid-dependence treatment with a
+/// weight note; buprenorphine has none, medicines-weight.md review fix 5).
+bool isMethadone(String name) => _hasAny(name, _methadone);
+
+/// Every name stem the lists hold, for tests that check safety copy never
+/// names a medicine.
+List<String> get medicineNameStems => [
+  ..._lithium,
+  ..._antipsychotics,
+  ..._stimulants,
+  ..._antidepressants,
+  ..._gabapentinoids,
+  ..._opioidPainkillers,
+  ..._opioidDependenceTreatment,
+  ..._tricyclics,
+  ..._ssris,
+  ..._mirtazapine,
+  ..._duloxetine,
+  ..._oralSteroids,
+  ..._valproate,
+  ..._lamotrigine,
+];
 
 /// Whether [name] is clozapine or olanzapine.
 bool isClozapineOrOlanzapine(String name) => _hasAny(name, _clozapineOrOlanzapine);

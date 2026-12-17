@@ -54,6 +54,36 @@ abstract final class SafetyRuleIds {
   /// README §3.5; addiction.md §3 cross-links).
   static const alcoholGlucoseLoweringMedicine = 'alcohol-glucose-lowering-medicine';
 
+  // Wave 2 (docs/phases/phase-6b-conditions-design.md, "New safety rules").
+  // Each is a tightening of 0003; none loosens anything.
+
+  /// On lithium: no fasting, time-restricted, very-low-calorie or low-salt
+  /// plans; a fasting day gets "check with your prescriber first"
+  /// (lithium_plans.dart).
+  static const lithiumDietPlans = 'lithium-diet-plans';
+
+  /// Possible causes held in the "worth checking" list only at level 0–1,
+  /// only when spotted from logs, only on the person's answer
+  /// (possible_causes.dart).
+  static const possibleCausesHoldGuard = 'possible-causes-hold-guard';
+
+  /// Swallowing trouble, new confusion, or forgetting meals with weight
+  /// loss: level 2 (memory_rules.dart).
+  static const memoryRedFlags = 'memory-red-flags';
+
+  /// Medicines that change appetite or weight: neutral notes, prescriber
+  /// triggers, no deficit from a medicine (medicine_weight.dart).
+  static const medicineWeight = 'medicine-weight';
+
+  /// ME/CFS: "a dietitian who knows ME/CFS can help" (pacing_rules.dart).
+  static const mecfsDietitianNote = 'mecfs-dietitian-note';
+
+  /// No reminder inside the person's own sleep window (sleep_window.dart).
+  static const sleepWindowQuiet = 'sleep-window-quiet';
+
+  /// Food widening only when it is safe (arfid_rules.dart).
+  static const arfidWideningGuard = 'arfid-widening-guard';
+
   static const all = [
     mentalHealth,
     alcohol,
@@ -63,6 +93,13 @@ abstract final class SafetyRuleIds {
     helplinesPhoned,
     quitSmokingAntipsychoticNote,
     alcoholGlucoseLoweringMedicine,
+    lithiumDietPlans,
+    possibleCausesHoldGuard,
+    memoryRedFlags,
+    medicineWeight,
+    mecfsDietitianNote,
+    sleepWindowQuiet,
+    arfidWideningGuard,
   ];
 }
 
@@ -100,6 +137,11 @@ abstract final class SafetyFiles {
   static const addiction = 'research/behaviour/conditions/addiction.md';
   static const adhd = 'research/behaviour/conditions/adhd.md';
   static const other = 'research/behaviour/conditions/other-and-model.md';
+  static const painFatigue = 'research/behaviour/conditions/pain-fatigue.md';
+  static const medicinesWeight = 'research/behaviour/conditions/medicines-weight.md';
+  static const wave2 = 'research/behaviour/conditions/wave2-evidence.md';
+  static const gaps = 'research/behaviour/gaps.md';
+  static const medicinesArea = 'research/areas/11-more-medicines-and-support.md';
 }
 
 /// One thing a safety rule found.

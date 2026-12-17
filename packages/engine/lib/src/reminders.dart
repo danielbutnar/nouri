@@ -267,6 +267,7 @@ class ReminderContext {
     this.safetyPause = false,
     this.eatingFlagsRose = false,
     this.offerCap,
+    this.extraQuiet = const [],
   });
 
   /// The day reminders start (setup finished). Null: no reminders yet.
@@ -289,6 +290,24 @@ class ReminderContext {
   /// 0015). No step-up offer goes above it, nor back from fewer days to
   /// every day. Null: no approach limits offers, and 0012 decides alone.
   final int? offerCap;
+
+  /// More quiet windows, as (start, end) minutes after midnight, consulted
+  /// with the settings' quiet hours: a prompt inside one is dropped, not
+  /// moved. The start is inside a window and the end is not; a window may
+  /// wrap past midnight; one whose start equals its end covers nothing.
+  /// Plain time windows only (the person's own sleep window, phase 6b
+  /// `sleep-window-quiet`); empty in the family build.
+  final List<(int, int)> extraQuiet;
+
+  /// Whether [minute] (taken modulo a day) is inside an [extraQuiet] window.
+  bool extraQuietCovers(int minute) {
+    final m = minute % (24 * 60);
+    for (final (start, end) in extraQuiet) {
+      if (start == end) continue;
+      if (start < end ? m >= start && m < end : m >= start || m < end) return true;
+    }
+    return false;
+  }
 }
 
 /// One reminder: when, and what for. Exactly one of [slot] and [winBack]
@@ -639,7 +658,7 @@ class ReminderSchedule {
     if (silent >= silenceDays) {
       final step = winBackStepOn(date);
       final minute = settings.promptMinute(CaptureSlot.dinner);
-      if (step == null || !settings.winBack || settings.isQuiet(minute % (24 * 60))) return const [];
+      if (step == null || !settings.winBack || _quiet(minute)) return const [];
       return [Reminder.winBack(date, minute, step)];
     }
     if (context.eatingFlagsRose) return const [];
@@ -647,10 +666,13 @@ class ReminderSchedule {
     if (state.counted(date)) return const [];
     return [
       for (final slot in slotsOn(date))
-        if (!state.slot(slot).pausedOn(date) && !settings.isQuiet(settings.promptMinute(slot) % (24 * 60)))
+        if (!state.slot(slot).pausedOn(date) && !_quiet(settings.promptMinute(slot)))
           Reminder.capture(date, settings.promptMinute(slot), slot),
     ];
   }
+
+  /// The settings' quiet hours or a [ReminderContext.extraQuiet] window.
+  bool _quiet(int minute) => settings.isQuiet(minute % (24 * 60)) || context.extraQuietCovers(minute);
 
   bool _wasShown(Reminder reminder) => state.shown.any((p) => p.reminder.sameAs(reminder));
 
