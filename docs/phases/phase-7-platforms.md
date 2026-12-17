@@ -275,7 +275,7 @@ How it works:
   Not fixed: answers stored under e126e06's old key are never read. That build was never on `main`, so no install has them.
 - Not seen on a device: every button on every platform. Android's background isolate, the port and the per-key store are tested here with in-memory stand-ins only.
 
-**A11Y-14: desktop and tablet Tab order, and the double stop on Today (7840888; review fixes f4f8fd6 and a third commit).**
+**A11Y-14: desktop and tablet Tab order, and the double stop on Today (7840888; review fixes f4f8fd6 and 8f030d1).**
 - Decided: the navigation first (Add, then the four tabs), then the page, then round again. This is the reading order (WCAG 2.4.3), like a web page.
   - No "Skip to content": the navigation is five stops, and Shift+Tab reaches the page's end at once. The reasons are in `responsive_frame.dart`.
   - The navigation is one `FocusTraversalGroup`.
