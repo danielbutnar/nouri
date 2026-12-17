@@ -84,6 +84,14 @@ const lithiumShakingWorseRule = 'L2.lithiumShakingWorse';
 /// What the check-in keeps with the time for that answer.
 const lithiumShakingWorseMessage = 'Lithium with shaking a bit worse than usual during a caffeine change';
 
+/// The same, kept in Romanian when the app is in Romanian, so a record
+/// marked "ro" never carries English. Native review pending.
+const lithiumShakingWorseMessageRo = 'Litiu cu tremur puțin mai puternic decât de obicei în timpul reducerii cafeinei';
+
+/// [lithiumShakingWorseMessage] in [lang] ("ro" or "en").
+String lithiumShakingWorseMessageIn(String lang) =>
+    lang == 'ro' ? lithiumShakingWorseMessageRo : lithiumShakingWorseMessage;
+
 /// The chest-pain screen in Romanian (round 3, finding K): the fallback for
 /// a rule with no words of its own never shows English inside a Romanian
 /// screen.
@@ -198,7 +206,13 @@ bool startsSafetyPause(String ruleId) {
 
 @immutable
 class SafetyState {
-  const SafetyState({this.hold = false, this.toldHousehold = false, this.events = const [], this.pause});
+  const SafetyState({
+    this.hold = false,
+    this.toldHousehold = false,
+    this.events = const [],
+    this.pause,
+    this.releasedAt,
+  });
 
   /// The emergency screen holds the person until "I'm safe now".
   final bool hold;
@@ -215,20 +229,32 @@ class SafetyState {
   /// started ([startsSafetyPause]); null when none is on.
   final SafetyPause? pause;
 
-  SafetyState copyWith({bool? hold, bool? toldHousehold, List<SafetyEvent>? events, SafetyPause? Function()? pause}) =>
-      SafetyState(
-        hold: hold ?? this.hold,
-        toldHousehold: toldHousehold ?? this.toldHousehold,
-        events: events ?? this.events,
-        pause: pause == null ? this.pause : pause(),
-      );
+  /// When "I'm safe now" last ended the hold; null before any release. An
+  /// emergency raised before midnight and released after it still opens the
+  /// Safe screen on the day of release (audit pre-pass round 2, B1).
+  final DateTime? releasedAt;
+
+  SafetyState copyWith({
+    bool? hold,
+    bool? toldHousehold,
+    List<SafetyEvent>? events,
+    SafetyPause? Function()? pause,
+    DateTime? Function()? releasedAt,
+  }) => SafetyState(
+    hold: hold ?? this.hold,
+    toldHousehold: toldHousehold ?? this.toldHousehold,
+    events: events ?? this.events,
+    pause: pause == null ? this.pause : pause(),
+    releasedAt: releasedAt == null ? this.releasedAt : releasedAt(),
+  );
 }
 
 /// Safety, version 1: `{"hold": true, "toldHousehold": false, "pause":
 /// {"since": "2026-12-16", "trigger": "L2.selfHarm"}?, "events": [{"at":
 /// "2026-12-16T16:05:00.000", "message": "...", "rule": "L3.chestPain",
-/// "level": 3, "lang": "ro"}]}`. "rule", "level", "lang" and "pause" were
-/// added later and are optional (older events were emergencies in
+/// "level": 3, "lang": "ro"}], "releasedAt": "2026-12-16T16:20:00.000"?}`.
+/// "rule", "level", "lang", "pause" and "releasedAt" were added later and
+/// are optional (older events were emergencies in
 /// English).
 final safetyRecord = RecordType<SafetyState>(
   key: 'safety',
@@ -237,6 +263,7 @@ final safetyRecord = RecordType<SafetyState>(
     'hold': s.hold,
     'toldHousehold': s.toldHousehold,
     if (s.pause case final pause?) 'pause': pause.toJson(),
+    if (s.releasedAt case final at?) 'releasedAt': at.toIso8601String(),
     'events': [
       for (final e in s.events)
         {'at': e.at.toIso8601String(), 'message': e.message, 'rule': e.rule, 'level': e.level, 'lang': e.lang},
@@ -247,6 +274,10 @@ final safetyRecord = RecordType<SafetyState>(
     toldHousehold: data['toldHousehold'] as bool,
     pause: switch (data['pause']) {
       final Json pause => SafetyPause.fromJson(pause),
+      _ => null,
+    },
+    releasedAt: switch (data['releasedAt']) {
+      final String at => DateTime.parse(at),
       _ => null,
     },
     events: [
@@ -321,7 +352,11 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
   void endPause() => state = state.copyWith(pause: () => null);
 
   /// "I'm safe now": the only way off the emergency screen.
-  void release() => state = state.copyWith(hold: false);
+  /// The time is kept so the Safe screen opens on the day of release.
+  void release() {
+    final now = ref.read(clockProvider)();
+    state = state.copyWith(hold: false, releasedAt: () => now);
+  }
 
   void tellHousehold() => state = state.copyWith(toldHousehold: true);
 }
@@ -387,7 +422,10 @@ RedFlagStop stopForRule(String ruleId, {required String message, String lang = '
 }
 
 /// The emergency screen's own words around the rule's, in Romanian and
-/// English (review finding 6).
+/// English (review finding 6). Romanian: always dumneavoastră, whatever the
+/// person's form of address (Me › Language), because a bystander or a
+/// dispatcher's helper may read this screen with the person; the Safe
+/// screen that follows uses the person's own form. Native review pending.
 abstract final class EmergencyCopy {
   static String eyebrow(String lang) => lang == 'ro' ? 'AVEȚI NEVOIE DE AJUTOR ACUM' : 'THIS NEEDS HELP NOW';
   static String callNow(String lang) => lang == 'ro'
@@ -434,15 +472,20 @@ SafetyEvent? latestEmergency(SafetyState state) {
 }
 
 /// Whether the Safe screen ("Glad you're safe") may open at [now]: only
-/// after "I'm safe now" ended a real emergency raised today (audit pre-pass
-/// B1). With no emergency, an older one, or a hold still on, it would make
-/// claims that are not true ("No reminders until tomorrow", "What happened
-/// and the time are kept") and "Tell someone" would record a note for no
-/// event, so the router sends the address to Today.
+/// after "I'm safe now" ended a real emergency, on the day it was released
+/// (or, for a record with no release time, the day it was raised; audit
+/// pre-pass B1, round 2: an emergency raised at 23:50 and released at 00:10
+/// still opens it). With no emergency, an older one, or a hold still on, it
+/// would make claims that are not true ("No reminders until tomorrow",
+/// "What happened and the time are kept") and "Tell someone" would record a
+/// note for no event, so the router sends the address to Today.
 bool safeScreenOpens(SafetyState state, DateTime now) {
   if (state.hold) return false;
   final last = latestEmergency(state);
-  return last != null && calendarDate(last.at) == calendarDate(now);
+  if (last == null) return false;
+  final released = state.releasedAt;
+  if (released != null && !released.isBefore(last.at)) return calendarDate(released) == calendarDate(now);
+  return calendarDate(last.at) == calendarDate(now);
 }
 
 /// The latest emergency, for the Safe screen's language (its event's own,

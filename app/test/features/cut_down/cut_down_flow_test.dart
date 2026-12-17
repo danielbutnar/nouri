@@ -566,6 +566,45 @@ void main() {
       expect(app.read(cutDownProvider).checkIns.single.answer, HeadacheAnswer.veryBad);
     });
 
+    // A yes to a level-3 question opens Continue at once: 112 never waits
+    // behind the questions still to come (audit pre-pass round 2).
+    testWidgets('a yes to the first (thunderclap) question opens 112 without answering the rest', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal()),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.veryBad)));
+      // Before any answer Continue is off.
+      final button = find.widgetWithText(NouriButton, continueLabel);
+      await tester.ensureVisible(button);
+      expect(tester.widget<NouriButton>(button).onPressed, isNull);
+      await tap(tester, find.text(yesLabel));
+      expect(tester.widget<NouriButton>(button).onPressed, isNotNull);
+      await tap(tester, find.text(continueLabel));
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).hold, isTrue);
+      expect(app.read(safetyProvider).events.last.rule, headacheRedFlagStop.id);
+    });
+
+    testWidgets('a level-2 yes alone does not skip the remaining questions', (tester) async {
+      await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal()),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.veryBad)));
+      final row = find
+          .ancestor(of: find.text(redFlagQuestion(RedFlag.worseDayByDay)), matching: find.byType(Column))
+          .first;
+      await tap(tester, find.descendant(of: row, matching: find.text(yesLabel)));
+      final button = find.widgetWithText(NouriButton, continueLabel);
+      await tester.ensureVisible(button);
+      expect(tester.widget<NouriButton>(button).onPressed, isNull);
+    });
+
     // The check-in opens the 112 screen in the app's language (phase 8,
     // 2026-12-17): a Romanian app never gets the English screen.
     testWidgets('in a Romanian app the red flag opens the Romanian emergency screen', (tester) async {

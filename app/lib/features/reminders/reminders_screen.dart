@@ -57,16 +57,18 @@ class RemindersScreen extends ConsumerWidget {
         ],
         // Bell 2023 measured app opens in an app for drinking less, not
         // logging, and found no longer use (0012 premises; audit pre-pass
-        // BC-6). The page names no condition word (0015 #7; the
+        // BC-6). Bell tested whether a daily prompt was sent, not one a day
+        // against more, so the text says "a reminder"; nothing tunes the
+        // numbers per person (round 2). The page names no condition word (0015 #7; the
         // conditions build test), so it says "a behaviour-change app".
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
           child: Text(
-            'Why it works this way: one reminder a day makes opening the app in the next hour more likely '
+            'Why it works this way: a reminder makes opening the app in the next hour more likely '
             '(Bell 2023, a behaviour-change app, not a food one); it did not keep people using it longer. '
             'Schedules that ease off work better than fixed ones (Head 2013). A reminder to someone already '
             'logging can backfire, so Nouri skips it then. Every number here is a starting choice, to be tuned '
-            'on your own use (0012).',
+            'as Nouri learns what works (0012).',
             style: NouriText.caption.copyWith(color: NouriColors.textMuted),
           ),
         ),

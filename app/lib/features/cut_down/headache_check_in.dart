@@ -101,6 +101,38 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       (!_asksBirth || _birth != null) &&
       (!(_answer?.any ?? false) || (_painRelievers != null && _overAWeek != null));
 
+  /// The engine's level on phase 6's urgency scale (0003 part 2) for the
+  /// answers given so far; a question not yet answered counts as no.
+  Urgency _urgency(CutDownAccess access) {
+    final goal = ref.read(cutDownProvider).goal;
+    final today = ref.read(currentDateProvider);
+    return headacheUrgency(
+      answer: _answer!,
+      redFlags: {
+        for (final e in _flags.entries)
+          if (e.value) e.key,
+      },
+      pregnantOrPostpartum: pregnantOrPostpartum(ref.read(profileProvider), gaveBirthRecently: _birth ?? false),
+      maoi: access.maoi,
+      lithium: access.lithium,
+      age: ref.read(gatesProvider).age,
+      // Before any step (or after stopping all at once) the days count from
+      // the start, so a lasting headache still reaches level 1.
+      daysSinceLastStep: goal == null
+          ? 0
+          : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
+      inWindow: _inWindow,
+      overAWeek: _overAWeek ?? false,
+      painRelievers10Days: _painRelievers ?? false,
+    );
+  }
+
+  /// Whether the answers so far already reach 112: a yes to a level-3
+  /// question (a sudden, very bad headache, 0003 part 2.4) opens Continue at
+  /// once, never behind the questions still to come (audit pre-pass round
+  /// 2). More yeses can only raise the level, so nothing is missed.
+  bool _levelThree(CutDownAccess access) => _answer != null && _urgency(access) == Urgency.emergency;
+
   void _continue(CutDownAccess access) {
     final profile = ref.read(profileProvider);
     final goal = ref.read(cutDownProvider).goal;
@@ -111,23 +143,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     };
     final pregnant = pregnantOrPostpartum(profile, gaveBirthRecently: _birth ?? false);
     final inWindow = _inWindow;
-    // The engine's level on phase 6's urgency scale (0003 part 2).
-    final urgency = headacheUrgency(
-      answer: _answer!,
-      redFlags: yes,
-      pregnantOrPostpartum: pregnant,
-      maoi: access.maoi,
-      lithium: access.lithium,
-      age: ref.read(gatesProvider).age,
-      // Before any step (or after stopping all at once) the days count from
-      // the start, so a lasting headache still reaches level 1.
-      daysSinceLastStep: goal == null
-          ? 0
-          : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
-      inWindow: inWindow,
-      overAWeek: _overAWeek ?? false,
-      painRelievers10Days: _painRelievers ?? false,
-    );
+    final urgency = _urgency(access);
     final level = urgency.index;
     final controller = ref.read(cutDownProvider.notifier);
     controller.recordCheckIn(_answer!);
@@ -142,7 +158,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     final lang = ref.read(settingsProvider).language == Language.romanian ? 'ro' : 'en';
     void pauseForShaking() => ref
         .read(safetyProvider.notifier)
-        .startPause(lithiumShakingWorseRule, message: lithiumShakingWorseMessage, lang: lang);
+        .startPause(lithiumShakingWorseRule, message: lithiumShakingWorseMessageIn(lang), lang: lang);
     if (urgency == Urgency.emergency) {
       // The lithium stop text for every lithium reason at 112: confusion,
       // unsteady walking, large, jerky shaking (with or without vomiting or
@@ -272,7 +288,11 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
             onChanged: (v) => setState(() => _painRelievers = v),
           ),
         ],
-        NouriButton(label: continueLabel, expand: true, onPressed: _answered(access) ? () => _continue(access) : null),
+        NouriButton(
+          label: continueLabel,
+          expand: true,
+          onPressed: _answered(access) || _levelThree(access) ? () => _continue(access) : null,
+        ),
       ],
     ];
   }

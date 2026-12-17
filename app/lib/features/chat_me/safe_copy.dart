@@ -6,19 +6,25 @@
 // What the first row says depends on what is really paused (audit pre-pass
 // BPS-3): after a part 2.1 emergency (0003) the pause of reminders,
 // welcome-back messages and goals has no end date and only the person ends
-// it, in Me › Reminders ("I'm OK now", SafetyController.endPause); after
+// it, in Me › Reminder times and pauses ("I'm OK now",
+// SafetyController.endPause); after
 // any other emergency only today is quiet (the emergency screen pauses
 // today's prompts, as "Not today" does, 0012 §3).
 import 'me_state.dart';
 
 class SafeCopy {
-  const SafeCopy({required this.lang, this.address = Address.informal});
+  const SafeCopy({required this.lang, this.address = Address.informal, this.meTab = 'Me'});
 
   /// "ro" or "en": the emergency's own language.
   final String lang;
 
   /// How Nouri addresses the person in Romanian.
   final Address address;
+
+  /// The Me tab's label as the tab bar shows it in the app's own language
+  /// ("Me" or "Eu", shell/app_shell.dart), which can differ from the
+  /// emergency's language.
+  final String meTab;
 
   bool get _ro => lang == 'ro';
   bool get _formal => address == Address.formal;
@@ -38,18 +44,19 @@ class SafeCopy {
 
   /// What is paused: today only, or (after a part 2.1 emergency, [paused])
   /// reminders, welcome-back messages and goals until the person turns them
-  /// back on. The Reminders screen is English only, so its names are quoted
-  /// as they appear.
+  /// back on. The Me row ("Reminder times and pauses") and the Reminders
+  /// screen are English only, so their names are quoted as they appear; the
+  /// tab is named as the tab bar shows it ([meTab]).
   String quiet({required bool paused}) => paused
       ? _pick(
           'Reminders, welcome-back messages and goals stay paused until you turn them back on: '
-          "Me › Reminders › “I'm OK now”. Nothing to log today.",
+          "$meTab › Reminder times and pauses › “I'm OK now”. Nothing to log today.",
           formal:
               'Mementourile, mesajele de revenire și obiectivele rămân oprite până le porniți din nou: '
-              'Eu › Reminders › „I\'m OK now”. Nimic de notat azi.',
+              '$meTab › Reminder times and pauses › „I\'m OK now”. Nimic de notat azi.',
           informal:
               'Mementourile, mesajele de revenire și obiectivele rămân oprite până le pornești din nou: '
-              'Eu › Reminders › „I\'m OK now”. Nimic de notat azi.',
+              '$meTab › Reminder times and pauses › „I\'m OK now”. Nimic de notat azi.',
         )
       : _pick(
           'No reminders until tomorrow. Nothing to log today.',

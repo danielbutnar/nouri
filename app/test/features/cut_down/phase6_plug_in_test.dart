@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/conditions/approaches_state.dart';
 import 'package:nouri/features/cut_down/cut_down_copy.dart';
@@ -564,6 +565,27 @@ void main() {
         expect(find.text(levelTwoLine), findsOneWidget);
       },
     );
+
+    testWidgets('in a Romanian app the kept record of a bit more shaky is Romanian, words and all', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeWith((records) {
+          unawaited(records.save(profileRecord, withMedicines(['Lithium'])));
+          unawaited(
+            records.save(cutDownRecord, CutDownRecord(goal: caffeine(), doctorKnowsFor: const {MedicineClass.lithium})),
+          );
+          unawaited(records.save(settingsRecord, demoSettings().copyWith(language: Language.romanian)));
+        }),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild)});
+      final event = app.read(safetyProvider).events.last;
+      expect(event.rule, lithiumShakingWorseRule);
+      expect(event.lang, 'ro');
+      expect(event.message, lithiumShakingWorseMessageRo);
+    });
 
     testWidgets('no shaking: no pause', (tester) async {
       final app = await open(tester, Routes.today, store: lithium());

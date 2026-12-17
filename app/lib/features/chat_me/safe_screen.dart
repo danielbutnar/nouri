@@ -74,6 +74,8 @@ final _safeCopyProvider = Provider.autoDispose<SafeCopy>(
   (ref) => SafeCopy(
     lang: ref.watch(latestEmergencyProvider)?.lang ?? 'en',
     address: ref.watch(settingsProvider.select((s) => s.address)),
+    // The tab bar's own label for Me (shell/app_shell.dart).
+    meTab: ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian ? 'Eu' : 'Me',
   ),
 );
 

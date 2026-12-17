@@ -13,11 +13,15 @@ import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safe_copy.dart';
 import 'package:nouri/features/chat_me/safe_screen.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/reminders/reminder_banner.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
+import 'package:nouri/features/today_log/widgets/tell_nouri_bar.dart';
 import 'package:nouri/router.dart';
 
 import '../../support/pump.dart';
@@ -28,6 +32,7 @@ Future<ProviderContainer> _open(
   String location, {
   required UserDataRepository store,
   List<Override> overrides = const [],
+  DateTime? now,
 }) async {
   tester.view
     ..physicalSize = phone
@@ -35,7 +40,7 @@ Future<ProviderContainer> _open(
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
-      ...testOverrides(store: store),
+      ...testOverrides(store: store, now: now),
       ...overrides,
     ],
   );
@@ -133,6 +138,65 @@ void main() {
       final pause = SafetyEvent(at: demoNow, message: 'y', rule: lithiumShakingWorseRule, level: 2);
       expect(safeScreenOpens(SafetyState(events: [today, pause]), demoNow), isTrue);
     });
+
+    test('safeScreenOpens: released after midnight opens on the day of release only (round 2)', () {
+      final lateNight = SafetyEvent(at: DateTime(2026, 12, 15, 23, 50), message: 'x');
+      final afterMidnight = DateTime(2026, 12, 16, 0, 10);
+      final released = SafetyState(events: [lateNight], releasedAt: afterMidnight);
+      expect(safeScreenOpens(released, afterMidnight), isTrue);
+      expect(safeScreenOpens(released, DateTime(2026, 12, 16, 23, 59)), isTrue);
+      expect(safeScreenOpens(released, DateTime(2026, 12, 17, 0, 1)), isFalse);
+      // A release older than the latest emergency (an earlier one) does not
+      // count: the latest emergency's own day decides.
+      final older = SafetyState(
+        events: [SafetyEvent(at: demoNow, message: 'y')],
+        releasedAt: DateTime(2026, 12, 1),
+      );
+      expect(safeScreenOpens(older, demoNow), isTrue);
+      expect(safeScreenOpens(older, demoNow.add(const Duration(days: 1))), isFalse);
+    });
+
+    test('the release time is kept and read back; older records have none', () {
+      final at = DateTime(2026, 12, 16, 0, 10);
+      final state = SafetyState(
+        events: [SafetyEvent(at: demoNow, message: 'x')],
+        releasedAt: at,
+      );
+      final json = safetyRecord.encode(state);
+      expect(json['releasedAt'], at.toIso8601String());
+      expect(safetyRecord.decode(json).releasedAt, at);
+      expect(safetyRecord.encode(const SafetyState()).containsKey('releasedAt'), isFalse);
+      expect(safetyRecord.decode({'hold': false, 'toldHousehold': false, 'events': <Object?>[]}).releasedAt, isNull);
+    });
+
+    testWidgets('raised at 23:50, "I\'m safe now" at 00:10: the Safe screen, and today is quiet too', (tester) async {
+      final afterMidnight = DateTime(2026, 12, 16, 0, 10);
+      final app = await _open(
+        tester,
+        Routes.emergency,
+        now: afterMidnight,
+        store: _storeWithSafety(
+          SafetyState(
+            hold: true,
+            events: [
+              SafetyEvent(at: DateTime(2026, 12, 15, 23, 50), message: chestPainStop.message, rule: chestPainStop.id),
+            ],
+          ),
+        ),
+      );
+      expect(_location(tester), Routes.emergency);
+      await tester.pump(NouriDurations.safeButtonDelay);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text("I'm safe now"));
+      expect(_location(tester), Routes.safe);
+      expect(app.read(safetyProvider).releasedAt, afterMidnight);
+      expect(find.text('No reminders until tomorrow. Nothing to log today.'), findsOneWidget);
+      // The new day is paused as well, so "until tomorrow" is true.
+      expect(app.read(todayProvider).paused, isTrue);
+      await _tap(tester, find.text('Back to Today'));
+      expect(find.byType(PausedNotice), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+    });
   });
 
   group('what is paused, said truthfully (BPS-3)', () {
@@ -152,7 +216,7 @@ void main() {
       expect(
         find.text(
           'Reminders, welcome-back messages and goals stay paused until you turn them back on: '
-          "Me › Reminders › “I'm OK now”. Nothing to log today.",
+          "Me › Reminder times and pauses › “I'm OK now”. Nothing to log today.",
         ),
         findsOneWidget,
       );
@@ -162,6 +226,74 @@ void main() {
       final app = await _open(tester, Routes.reminders, store: safeStore(pause: _lithiumPause));
       await _tap(tester, find.text("I'm OK now"));
       expect(app.read(safetyProvider).pause, isNull);
+    });
+  });
+
+  group('Today after an emergency (round 2)', () {
+    testWidgets('control: on an ordinary evening the 19:30 check-in shows, with one "Not today"', (tester) async {
+      await _open(tester, Routes.today, now: DateTime(2026, 12, 16, 19, 40), store: demoStore());
+      expect(find.textContaining('19:30'), findsOneWidget);
+      expect(find.text('Add a meal'), findsOneWidget);
+      // The banner's own "Not today"; the header's is hidden meanwhile.
+      expect(find.text('Not today'), findsOneWidget);
+    });
+
+    testWidgets('no Undo and no reminder banner, even at a reminder\'s time', (tester) async {
+      // 19:40: the 19:30 check-in would be due on an ordinary day.
+      final evening = DateTime(2026, 12, 16, 19, 40);
+      final app = await _open(
+        tester,
+        Routes.emergency,
+        now: evening,
+        store: _storeWithSafety(
+          SafetyState(
+            hold: true,
+            events: [SafetyEvent(at: evening, message: chestPainStop.message, rule: chestPainStop.id)],
+          ),
+        ),
+      );
+      await tester.pump(NouriDurations.safeButtonDelay);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text("I'm safe now"));
+      await _tap(tester, find.text('Back to Today'));
+      expect(_location(tester), Routes.today);
+      expect(find.text('Prompts paused until tomorrow. Nouri stays quiet, nothing is lost.'), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.byType(ReminderBanner), findsOneWidget);
+      expect(find.textContaining('19:30'), findsNothing);
+      expect(find.text('Add a meal'), findsNothing);
+      expect(app.read(todayProvider).paused, isTrue);
+    });
+
+    testWidgets('after a part 2.1 emergency the notice says the pause lasts until "I\'m OK now"', (tester) async {
+      final app = await _open(
+        tester,
+        Routes.emergency,
+        store: _storeWithSafety(
+          SafetyState(
+            hold: true,
+            pause: _lithiumPause,
+            events: [SafetyEvent(at: demoNow, message: lithiumCaffeineStop.message, rule: lithiumCaffeineStop.id)],
+          ),
+        ),
+      );
+      await tester.pump(NouriDurations.safeButtonDelay);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text("I'm safe now"));
+      await _tap(tester, find.text('Back to Today'));
+      expect(app.read(safetyPauseRecordProvider), isNotNull);
+      expect(
+        find.text(
+          'Reminders, welcome-back messages and goals are paused after what you told Nouri. Turn them back on '
+          "in Me › Reminder times and pauses › “I'm OK now”.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('until tomorrow'), findsNothing);
+      expect(find.text('Undo'), findsNothing);
+      // The row it names is on Me.
+      await _tap(tester, find.text('Me'));
+      expect(find.text('Reminder times and pauses', skipOffstage: false), findsOneWidget);
     });
   });
 
@@ -218,7 +350,7 @@ void main() {
       expect(
         find.text(
           'Mementourile, mesajele de revenire și obiectivele rămân oprite până le pornești din nou: '
-          'Eu › Reminders › „I\'m OK now”. Nimic de notat azi.',
+          'Eu › Reminder times and pauses › „I\'m OK now”. Nimic de notat azi.',
         ),
         findsOneWidget,
       );
@@ -232,6 +364,21 @@ void main() {
         store: safeStore(settings: demoSettings().copyWith(language: Language.romanian)),
       );
       expect(find.text("Glad you're safe."), findsOneWidget);
+    });
+
+    testWidgets('the Me tab is named as the tab bar shows it: Romanian emergency, English app', (tester) async {
+      await _open(
+        tester,
+        Routes.safe,
+        store: safeStore(
+          lang: 'ro',
+          rule: lithiumCaffeineStopRo.id,
+          message: lithiumCaffeineStopRo.message,
+          pause: _lithiumPause,
+        ),
+      );
+      expect(find.textContaining('Me › Reminder times and pauses › „I\'m OK now”'), findsOneWidget);
+      expect(find.textContaining('Eu ›'), findsNothing);
     });
 
     test('the household note in both languages', () {

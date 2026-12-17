@@ -121,6 +121,11 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                   child: _safeShown
                       ? NouriTap(
                           onTap: () {
+                            // Today is quiet on the day of release too, so
+                            // the Safe screen's "No reminders until
+                            // tomorrow" holds after midnight (audit
+                            // pre-pass round 2, B1).
+                            ref.read(todayProvider.notifier).pause();
                             ref.read(safetyProvider.notifier).release();
                             context.go(Routes.safe);
                           },
