@@ -105,3 +105,41 @@ ListAmount listAmount(Amount amount) {
   }
   return ListAmount(rounded, amount.unit);
 }
+
+/// The smallest nutrient amount written out ([nutrientDisplayAmount]): two
+/// decimals.
+const nutrientSmallestShown = 0.01;
+
+/// A nutrient amount rounded the way the app shows it (the engine owns the
+/// number, the app only writes it out): whole numbers from 100, one decimal
+/// from 10, two below. An amount above 0 that would round to 0 is
+/// [NutrientDisplayAmount.belowSmallest] ("< 0,01"), never shown as 0.
+class NutrientDisplayAmount {
+  const NutrientDisplayAmount(this.value, {this.belowSmallest = false});
+
+  /// The rounded value; [nutrientSmallestShown] when [belowSmallest].
+  final double value;
+
+  /// Above 0 but under the smallest amount written out.
+  final bool belowSmallest;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NutrientDisplayAmount && other.value == value && other.belowSmallest == belowSmallest;
+
+  @override
+  int get hashCode => Object.hash(value, belowSmallest);
+
+  @override
+  String toString() => belowSmallest ? 'NutrientDisplayAmount(< $value)' : 'NutrientDisplayAmount($value)';
+}
+
+/// [value] rounded for display (see [NutrientDisplayAmount]). Negative or
+/// non-finite values are refused: a nutrient amount is never below 0.
+NutrientDisplayAmount nutrientDisplayAmount(double value) {
+  if (!value.isFinite || value < 0) throw ArgumentError.value(value, 'value', 'A nutrient amount is finite and >= 0');
+  final scale = value >= 100 ? 1 : (value >= 10 ? 10 : 100);
+  final rounded = (value * scale).round() / scale;
+  if (rounded == 0 && value > 0) return const NutrientDisplayAmount(nutrientSmallestShown, belowSmallest: true);
+  return NutrientDisplayAmount(rounded);
+}

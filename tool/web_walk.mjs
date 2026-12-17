@@ -409,6 +409,22 @@ const walk = [
     await w.tap('Shop', { exact: true });
   }, ['Prices from Walk test pack, collected 14 Dec, at Kaufland'], { demo: false }],
 
+  // Which meals (0013 Q2), family build only: "Add breakfasts" and "Main
+  // meal at lunch" on the Plan length sheet. The plan's note and Today then
+  // follow the lunch slot: never "evenings", "tonight" or an open dinner.
+  ['plan-meals-sheet', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.tap('7 days · Change');
+    await w.tap('Add breakfasts');
+    await w.tap('Main meal at lunch');
+  }, ['Apply to plan', 'a breakfast each day'], { back: true, demo: false }],
+  ['plan-lunch-breakfasts', (w) => w.tap('Apply to plan'), [
+    'Three cooking days a week, the main meal at lunch', 'A breakfast is planned each day', 'BREAKFAST',
+  ], { demo: false, absent: ['cooking evenings', 'free evening'] }],
+  ['today-lunch-main', (w) => w.tap('Today', { exact: true }), ['TODAY · LUNCH'], {
+    demo: false, absent: ['Dinner is still open', 'Tonight · dinner', 'TONIGHT'],
+  }],
+
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
     await w.tap('Me', { exact: true });
@@ -797,6 +813,9 @@ try {
       const seen = (await labels(page)).join('\n');
       const missing = (typeof expected === 'function' ? expected(w) : expected).filter((text) => !seen.includes(text));
       if (missing.length) failures.push(`${name}: missing ${missing.map((m) => `"${m}"`).join(', ')}`);
+      // Texts that must not be on screen (a false label).
+      const present = (opts.absent ?? []).filter((text) => seen.includes(text));
+      if (present.length) failures.push(`${name}: should not show ${present.map((m) => `"${m}"`).join(', ')}`);
       if (opts.back) {
         const names = await buttons(page);
         if (!names.some((n) => BACK.includes(n) || /^(Back|Close)/.test(n))) failures.push(`${name}: no way back`);
@@ -809,7 +828,7 @@ try {
         const made = ['Ana', 'Mihai', 'pot for 3', 'Tell Ana'].filter((t) => new RegExp(`\\b${t}\\b`).test(seen));
         if (made.length) failures.push(`${name}: mockup household in the family build: ${made.join(', ')}`);
       }
-      if (dump || missing.length) console.log(`--- ${name}\n${seen}\n--- buttons: ${(await buttons(page)).join(' | ')}`);
+      if (dump || missing.length || present.length) console.log(`--- ${name}\n${seen}\n--- buttons: ${(await buttons(page)).join(' | ')}`);
     } catch (err) {
       failures.push(`${name}: ${err.message}`);
       console.log(`--- ${name} (error)\n${(await labels(page)).join('\n')}`);

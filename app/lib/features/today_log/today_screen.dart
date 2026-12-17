@@ -83,13 +83,18 @@ class TodayScreen extends ConsumerWidget {
               ),
             const SizedBox(height: NouriSpace.x24),
             if (dinner == null)
-              _OpenDinner(why: ref.watch(tonightOpenProvider) ?? TonightOpen.nothingFits)
+              _OpenDinner(
+                why: ref.watch(tonightOpenProvider) ?? TonightOpen.nothingFits,
+                slot: ref.watch(mainSlotProvider),
+              )
             else
               DinnerHero(
                 picture: dinner.picture,
                 name: dinner.name,
                 meta: '${dishMeta(dinner)} · $pot',
                 example: dinner.isExample,
+                lunch: tonight!.slot == MealSlot.lunch,
+                time: tonight.time,
                 onTap: () => context.push(Routes.recipe(dinner.id)),
               ),
             if (dinner?.isExample ?? false)
@@ -174,32 +179,42 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// When food preferences rule out every dinner Nouri knows: say so kindly
-/// and offer the way to the preferences, never a refused dish.
+/// Today's main meal (dinner, or lunch when the person moved it, 0013 Q2) is
+/// not planned: a free day, a plan that starts later, or food preferences
+/// that rule out every main meal Nouri knows. Says which kindly and offers
+/// the way on, never a refused dish.
 class _OpenDinner extends StatelessWidget {
-  const _OpenDinner({required this.why});
+  const _OpenDinner({required this.why, required this.slot});
 
   final TonightOpen why;
 
+  /// The main meal's slot: dinner or lunch.
+  final MealSlot slot;
+
   @override
   Widget build(BuildContext context) {
+    final lunch = slot == MealSlot.lunch;
+    final meal = slotLabel(slot).toLowerCase();
     final (title, text, button, route) = switch (why) {
       TonightOpen.free => (
-        'A free evening',
-        'Nouri plans three cooking evenings a week; tonight is an easy one: leftovers, something simple or eating '
-            'out. Want to cook? Pick a dinner.',
-        'Pick a dinner',
-        Routes.swap(0, MealSlot.dinner),
+        lunch ? 'A free day' : 'A free evening',
+        lunch
+            ? 'Nouri plans three cooking days a week, the main meal at lunch; today is an easy one: leftovers, '
+                  'something simple or eating out. Want to cook? Pick a lunch.'
+            : 'Nouri plans three cooking evenings a week; tonight is an easy one: leftovers, something simple or '
+                  'eating out. Want to cook? Pick a dinner.',
+        'Pick a $meal',
+        Routes.swap(0, slot),
       ),
       TonightOpen.laterPlan => (
-        'No plan for tonight',
+        lunch ? 'No plan for today' : 'No plan for tonight',
         'Your plan starts on a later day.',
         'See your plan',
         Routes.plan,
       ),
       TonightOpen.nothingFits => (
-        'Dinner is still open',
-        "None of Nouri's dinners fit your food preferences yet. More recipes are coming.",
+        '${slotLabel(slot)} is still open',
+        "None of Nouri's ${meal}s fit your food preferences yet. More recipes are coming.",
         'Food preferences',
         Routes.food,
       ),
@@ -212,7 +227,7 @@ class _OpenDinner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: NouriSpace.x8,
           children: [
-            const Eyebrow('Tonight · dinner'),
+            Eyebrow(lunch ? 'Today · lunch' : 'Tonight · dinner'),
             Text(title, style: NouriText.title),
             Text(text, style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
             NouriButton(

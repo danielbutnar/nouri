@@ -93,15 +93,16 @@ const nutrientNames = {
 /// The unit as written: `ug` → mcg (the app's fonts have no µ sign).
 String unitLabel(String unit) => unit == 'ug' ? 'mcg' : unit;
 
-/// A table amount as text: whole numbers from 100, one decimal from 10, two
-/// below, with a decimal comma ("12,5 g"); a value above 0 that rounds to
-/// 0 is "< 0,01".
-String formatNutrientAmount(double value, String unit) {
-  final digits = value >= 100 ? 0 : (value >= 10 ? 1 : 2);
-  final rounded = double.parse(value.toStringAsFixed(digits));
+/// A table amount as text, rounded by the engine ([nutrientDisplayAmount]:
+/// whole numbers from 100, one decimal from 10, two below) with a decimal
+/// comma ("12,5 g"); a value above 0 that rounds to 0 is "< 0,01". With
+/// [lessThan] (a value below a detection limit) it reads "< 12,5 g", and an
+/// amount too small to write still reads "< 0,01", never "< < 0,01".
+String formatNutrientAmount(double value, String unit, {bool lessThan = false}) {
+  final shown = nutrientDisplayAmount(value);
   // A measured amount too small to write is not shown as 0.
-  if (rounded == 0 && value > 0) return '< 0,01 ${unitLabel(unit)}';
-  return '${formatDecimal(rounded)} ${unitLabel(unit)}';
+  if (shown.belowSmallest) return '< ${formatDecimal(shown.value)} ${unitLabel(unit)}';
+  return '${lessThan ? '< ' : ''}${formatDecimal(shown.value)} ${unitLabel(unit)}';
 }
 
 /// The most a value per 100 g can be: 100 g of anything (100 g, 100,000 mg,
@@ -157,6 +158,6 @@ String valueLabel(NutrientValue v) => switch (v.kind) {
   NutrientValueKind.value when v.isUserValue => '${formatDecimal(v.amount!)} ${unitLabel(v.unit)}',
   NutrientValueKind.value => formatNutrientAmount(v.amount!, v.unit),
   NutrientValueKind.trace => 'Traces',
-  NutrientValueKind.lessThan => '< ${formatNutrientAmount(v.amount!, v.unit)}',
+  NutrientValueKind.lessThan => formatNutrientAmount(v.amount!, v.unit, lessThan: true),
   NutrientValueKind.missing => 'Not known',
 };

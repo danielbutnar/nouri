@@ -101,6 +101,61 @@ void main() {
     }
   });
 
+  group('"Add breakfasts" with diet rules (0013 Q2)', () {
+    MemoryUserDataRepository withBreakfasts(Profile profile) => storeWith((records) {
+      unawaited(records.save(profileRecord, profile));
+      unawaited(records.save(planMealsRecord, const PlanMeals(breakfasts: true)));
+    });
+
+    test('a vegan and a strict faster in the Nativity fast: only fitting breakfasts, and the limit is said', () {
+      const animal = {FastContent.meat, FastContent.fish, FastContent.dairy, FastContent.egg, FastContent.unknown};
+      for (final profile in [
+        demoProfile().copyWith(eatingPattern: EatingPattern.vegan),
+        demoProfile().copyWith(fasting: Fasting.orthodoxStrict),
+      ]) {
+        final app = _open(withBreakfasts(profile), now: DateTime(2026, 12, 14, 9));
+        final library = app.read(repositoryProvider).library!;
+        final days = app.read(planProvider);
+        for (final day in days) {
+          final id = day.meal(MealSlot.breakfast)?.dishId;
+          if (id == null) continue;
+          if (profile.eatingPattern == EatingPattern.vegan) {
+            expect(library.contents(id).intersection(animal), isEmpty, reason: id);
+          }
+          if (fastOn(day.date, profile.fasting) case final need?) {
+            expect(library.plannerRecipe(id).fast.fits(need), isTrue, reason: '$id on ${isoDate(day.date)}');
+          }
+        }
+        // Today's data: one breakfast (a slow loaf) fits, so the plan
+        // repeats it or leaves days empty, and the Plan says so.
+        expect(app.read(breakfastsLimitedProvider), isTrue, reason: '${profile.eatingPattern} ${profile.fasting}');
+      }
+    });
+
+    test('an omnivore outside a fast gets varied breakfasts, with no limit note', () {
+      final app = _open(withBreakfasts(demoProfile()));
+      final breakfasts = {for (final d in app.read(planProvider)) ?d.meal(MealSlot.breakfast)?.dishId};
+      expect(breakfasts.length, greaterThan(1));
+      expect(app.read(breakfastsLimitedProvider), isFalse);
+    });
+
+    test('no breakfast fits at all: the slots stay empty, never a gap, and the note is shown', () {
+      // Vegan and coeliac: the one fitting breakfast (a wheat loaf) is out.
+      final app = _open(
+        withBreakfasts(
+          demoProfile().copyWith(
+            eatingPattern: EatingPattern.vegan,
+            consent: const Consent(conditionsAndMedicines: true),
+            conditions: {Condition.coeliacDisease},
+          ),
+        ),
+      );
+      final days = app.read(planProvider);
+      expect([for (final d in days) ?d.meal(MealSlot.breakfast)], isEmpty);
+      expect(app.read(breakfastsLimitedProvider), isTrue);
+    });
+  });
+
   test('pieces carry their word on the recipe screen', () {
     expect(kitchenQuantity(const Amount.pieces(1.5)), '1,5 pieces');
     expect(kitchenQuantity(const Amount.pieces(1)), '1 piece');

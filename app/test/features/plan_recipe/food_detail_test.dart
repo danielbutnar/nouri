@@ -87,6 +87,13 @@ void main() {
       expect(formatNutrientAmount(0, 'mg'), '0 mg');
     });
 
+    test('below a detection limit: "< limit", and a limit under 0,005 is "< 0,01", never "< < 0,01"', () {
+      expect(formatNutrientAmount(12.345, 'g', lessThan: true), '< 12,3 g');
+      expect(formatNutrientAmount(0.004, 'mg', lessThan: true), '< 0,01 mg');
+      const tiny = NutrientValue(nutrient: 'vit_d_ug', unit: 'ug', kind: NutrientValueKind.lessThan, amount: 0.001);
+      expect(valueLabel(tiny), '< 0,01 mcg');
+    });
+
     test('the foodOverrides record round-trips and drops foods with no value', () {
       final store = MemoryUserDataRepository();
       final records = UserRecords(store, clock: () => DateTime.utc(2026, 12, 17));
@@ -167,6 +174,18 @@ void main() {
     await _settle(tester);
     expect(find.text('FOOD · PER 100 G EDIBLE PART'), findsOneWidget);
     expect(find.textContaining('code $_onion'), findsOneWidget);
+    // Titled by the recipe line's own names (Romanian, English gloss), as
+    // the row tapped; the food tables' names follow, English first.
+    final onion = app
+        .read(repositoryProvider)
+        .library!
+        .recipes[_sarma]!
+        .ingredients
+        .firstWhere((i) => i.food == _onion);
+    expect(find.text(onion.name.ro), findsWidgets);
+    expect(find.text(onion.name.en), findsOneWidget);
+    final food = app.read(repositoryProvider).library!.foods.food(_onion)!;
+    expect(find.text('In CIQUAL: ${food.nameEn} · ${food.nameFr} (code $_onion)'), findsOneWidget);
     expect(find.textContaining('CIQUAL 2025'), findsWidgets);
     final table = app.read(repositoryProvider).library!.foods;
     final potassium = table.nutrientsFor(_onion, 100)['potassium_mg']!;

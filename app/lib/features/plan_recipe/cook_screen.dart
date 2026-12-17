@@ -1,3 +1,4 @@
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,7 +87,8 @@ class CookScreen extends ConsumerWidget {
                   child: UpNextCard(
                     label: isLast ? 'Last step' : 'Up next · step ${cook.step + 2}',
                     text: isLast
-                        ? "Serve it. Nouri puts dinner on today's card when you tap Done."
+                        ? "Serve it. Nouri puts ${ref.watch(mainSlotProvider) == MealSlot.lunch ? 'lunch' : 'dinner'} "
+                              "on today's card when you tap Done."
                         : steps[cook.step + 1].text,
                   ),
                 ),

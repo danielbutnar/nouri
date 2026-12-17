@@ -98,6 +98,23 @@ class PlannerRecipe {
 
   /// Pantry items marked "use soon" that this recipe uses.
   final Set<String> useSoon;
+
+  /// This recipe with [costBani] as its cost per serving (null: unknown).
+  PlannerRecipe withCost(int? costBani) => PlannerRecipe(
+    id: id,
+    meals: meals,
+    minutes: minutes,
+    costBani: costBani,
+    nutrients: nutrients,
+    allergens: allergens,
+    foods: foods,
+    fast: fast,
+    pregnancySafe: pregnancySafe,
+    containsRice: containsRice,
+    preference: preference,
+    varietyKey: varietyKey,
+    useSoon: useSoon,
+  );
 }
 
 /// One eater's hard rules (tier T1). The planner never trades these off.

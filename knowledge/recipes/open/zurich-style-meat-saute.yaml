@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Butter for frying (in the steps, no amount) counted as 2 tablespoons; salt and pepper (not listed) added as amounts."
     - "Lean beef topside used for \"beef, finely sliced\"."
+    - "\"Serve with rösti or potatoes\" (a choice) added as an optional line of potatoes, 200 g a serving: not in the numbers or the shopping list."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2023-01-06. No ratings."}
 servings: 4
 minutes: 30
@@ -32,6 +33,7 @@ ingredients:
   - {food: ciqual:16400, taxon: butter, shop: butter, g: 28.8, measure: {value: 2, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
   - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 800, measure: {value: 800, unit: g}, name: {ro: "cartofi sau rösti, pentru servit", en: "potatoes or rösti, to serve"}, optional: true}
 steps:
   - ro: "Taie carnea fâșii subțiri și ciupercile felii. Toacă ceapa."
     en: "Slice the beef into thin strips and the mushrooms thinly. Chop the onion."

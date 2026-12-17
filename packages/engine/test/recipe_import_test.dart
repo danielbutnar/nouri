@@ -404,6 +404,49 @@ Intro text.
       expect(pack.recipes.keys, ['by-sa-lentejas']);
     });
 
+    test('a main meal under 250 kcal or above 3 g salt a serving becomes a side in the pack, and is reported', () {
+      final source = Directory('${tmp.path}/by-sa')..createSync();
+      // Lentejas: 228 kcal a serving, so as a dinner it is too light.
+      File('${source.path}/by-sa-lentejas.yaml')
+          .writeAsStringSync(bySaRecipe('CC-BY-SA-4.0').replaceFirst('meals: [side]', 'meals: [dinner, lunch]'));
+      // Lenten chili (591 kcal, 2.8 g salt a serving) with 20 g of salt added: too salty.
+      File('${source.path}/by-sa-lenten-chili.yaml').writeAsStringSync(
+        File('$repo/knowledge/recipes/open/lenten-chili.yaml')
+            .readAsStringSync()
+            .replaceFirst('id: lenten-chili', 'id: by-sa-lenten-chili')
+            .replaceFirst(RegExp(r'licence: \S+'), 'licence: CC-BY-SA-4.0')
+            .replaceFirst(RegExp(r'credit: ".*"'), 'credit: "Test authors, CC BY-SA 4.0"')
+            .replaceFirst(
+              'ingredients:\n',
+              'ingredients:\n  - {food: ciqual:11017, taxon: null, shop: salt, g: 20, measure: {value: 20, unit: g}, '
+                  'name: {ro: "sare", en: "salt"}, optional: false}\n',
+            ),
+      );
+      // Lenten chili as written: a fine main meal, kept.
+      File('${source.path}/by-sa-chili-kept.yaml').writeAsStringSync(
+        File('$repo/knowledge/recipes/open/lenten-chili.yaml')
+            .readAsStringSync()
+            .replaceFirst('id: lenten-chili', 'id: by-sa-chili-kept')
+            .replaceFirst(RegExp(r'licence: \S+'), 'licence: CC-BY-SA-4.0')
+            .replaceFirst(RegExp(r'credit: ".*"'), 'credit: "Test authors, CC BY-SA 4.0"'),
+      );
+      File('${source.path}/NOTICE.md').writeAsStringSync('These recipe files are CC BY-SA 4.0.');
+      final out = '${tmp.path}/packs/pack.json';
+      final retagged = <String>[];
+      expect(buildPrivatePack(repo: repo, source: source.path, out: out, retagged: retagged), 3);
+      expect(retagged, hasLength(2));
+      expect(retagged.join('\n'), contains('by-sa-lentejas (dinner, lunch → side: 228 kcal a serving, under 250)'));
+      expect(retagged.join('\n'), contains('by-sa-lenten-chili'));
+      expect(retagged.join('\n'), contains('g salt a serving, above 3.0 g'));
+      final pack = RecipePack.fromJson(jsonDecode(File(out).readAsStringSync()) as Map<String, dynamic>);
+      expect(pack.recipes['by-sa-lentejas']!.meals, [MealType.side]);
+      expect(pack.recipes['by-sa-lentejas']!.source.changes.last, contains('a side dish, not a main meal'));
+      expect(pack.recipes['by-sa-lenten-chili']!.meals, isNot(contains(MealType.dinner)));
+      expect(pack.recipes['by-sa-chili-kept']!.meals, contains(MealType.dinner));
+      // The private store's files are not changed.
+      expect(File('${source.path}/by-sa-lentejas.yaml').readAsStringSync(), contains('meals: [dinner, lunch]'));
+    });
+
     test('refuses an output path inside the repo', () {
       final source = Directory('${tmp.path}/by-sa')..createSync();
       File('${source.path}/NOTICE.md').writeAsStringSync('x');

@@ -22,10 +22,13 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/private_data/private_data.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/food_prefs/food_prefs_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_screen.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
 
 import '../support/pump.dart' show phone;
@@ -200,6 +203,105 @@ void main() {
       }
     });
 
+    test('main meal at lunch (0013 Q2): Today reads lunch, and its open reason comes from the lunch slot', () {
+      // A week of dates: each opens with a new plan starting that day, so
+      // both a cooking day and a free day are met.
+      final seen = <TonightOpen?>{};
+      for (var d = 0; d < 7; d++) {
+        final store = storeWith(
+          (records) => unawaited(records.save(planMealsRecord, const PlanMeals(mainAtLunch: true))),
+        );
+        final now = demoNow.add(Duration(days: d));
+        final app = ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(() => now),
+            userDataProvider.overrideWithValue(store),
+            demoContentProvider.overrideWithValue(false),
+          ],
+        );
+        addTearDown(app.dispose);
+        expect(app.read(mainSlotProvider), MealSlot.lunch);
+        final today = app.read(planProvider).first;
+        final main = app.read(tonightProvider);
+        final why = app.read(tonightOpenProvider);
+        seen.add(why);
+        if (today.meal(MealSlot.lunch) case final lunch?) {
+          expect(main?.dishId, lunch.dishId, reason: 'day $d: the planned lunch is today\'s main meal');
+          expect(main?.slot, MealSlot.lunch);
+          expect(why, isNull);
+        } else {
+          expect(main, isNull);
+          expect(today.free, contains(MealSlot.lunch));
+          expect(why, TonightOpen.free, reason: 'day $d: a free lunch is a free day, never "nothing fits"');
+        }
+      }
+      expect(seen, contains(TonightOpen.free), reason: 'a free day was seen');
+      // A lunch picked for today (the free day's "Pick a lunch") is today's
+      // main meal.
+      final store = storeWith(
+        (records) => unawaited(records.save(planMealsRecord, const PlanMeals(mainAtLunch: true))),
+      );
+      final app = _open(store);
+      final library = app.read(repositoryProvider).library!;
+      final pick = library.recipes.keys.firstWhere((id) => library.plannerRecipe(id).meals.contains(MealSlot.lunch));
+      app.read(planSettingsProvider.notifier).swap(day: 0, slot: MealSlot.lunch, dishId: pick);
+      expect(app.read(tonightProvider)?.dishId, pick);
+      expect(app.read(tonightProvider)?.slot, MealSlot.lunch);
+      expect(app.read(tonightOpenProvider), isNull);
+    });
+
+    test('"Done cooking" logs the main meal on its own slot', () {
+      final store = storeWith(
+        (records) => unawaited(records.save(planMealsRecord, const PlanMeals(mainAtLunch: true))),
+      );
+      final app = _open(store);
+      app.read(todayProvider.notifier).logDinnerFromCooking('aglio-e-olio');
+      expect(app.read(todayProvider).lunch?.dishId, 'aglio-e-olio');
+      expect(app.read(todayProvider).dinner, isNull);
+      app.read(planMealsProvider.notifier).set(const PlanMeals());
+      app.read(todayProvider.notifier).logDinnerFromCooking('aglio-e-olio');
+      expect(app.read(todayProvider).dinner?.dishId, 'aglio-e-olio');
+    });
+
+    test('a loaded price pack reaches the planner\'s budget tier (0013 Q14 T5), at the chosen chain', () async {
+      final app = _open(setUpStore());
+      final library = app.read(repositoryProvider).library!;
+      final store = app.read(settingsProvider).store;
+      final pack = {
+        'format': 'nouri-prices/1',
+        'source': 'Walk test pack',
+        'sourceUrl': 'https://monitorulpreturilor.info/',
+        'collectedOn': '2026-12-14',
+        'robotsCheckedOn': '2026-12-14',
+        'robotsAllowed': true,
+        'stores': {
+          store.name: {
+            for (final id in library.shop.ids)
+              id: [
+                {'product': 'Test $id 1 kg', 'sizeValue': 1000, 'sizeUnit': 'g', 'bani': 1000, 'seenOn': '2026-12-13'},
+              ],
+          },
+        },
+      };
+      await app.read(privateDataProvider.notifier).loadFile(jsonEncode(pack));
+      final prices = app.read(privateDataProvider).pricePack!;
+      app.read(planSettingsProvider.notifier).apply(length: 7, startOffset: 0);
+      final expected = planFromLibrary(
+        library,
+        start: app.read(planStartProvider),
+        length: 7,
+        allows: app.read(dishAllowedProvider),
+        rules: app.read(dietRulesProvider),
+        prices: prices,
+        store: store,
+      );
+      String ids(List<PlanDay> days) => [for (final d in days) d.meal(MealSlot.dinner)?.dishId].join(',');
+      expect(ids(app.read(planProvider)), ids(expected.days));
+      const tuning = defaultPlannerTuning;
+      final budget = 1 + tuning.relaxOrder.length + tuning.tiers.indexWhere((t) => t.id == 'budget');
+      expect(expected.result!.objective[budget], isNegative, reason: 'the plan was scored on cost');
+    });
+
     test('a private recipe pack joins the pool on this device only', () async {
       final store = setUpStore();
       final app = _open(store);
@@ -256,6 +358,93 @@ void main() {
       final breakfast = selected.meal(MealSlot.breakfast);
       expect(breakfast, isNotNull);
       expect(find.text(app.read(repositoryProvider).dish(breakfast!.dishId).name), findsWidgets);
+    });
+
+    testWidgets('Today with the main meal at lunch: the planned lunch or a free day, never an open dinner', (
+      tester,
+    ) async {
+      final store = storeWith(
+        (records) => unawaited(records.save(planMealsRecord, const PlanMeals(mainAtLunch: true))),
+      );
+      await _pump(tester, Routes.today, store: store);
+      final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(find.textContaining('Dinner is still open'), findsNothing);
+      expect(find.textContaining("None of Nouri's dinners"), findsNothing);
+      expect(find.textContaining('TONIGHT'), findsNothing);
+      expect(find.text('Tonight · dinner'), findsNothing);
+      final main = app.read(tonightProvider);
+      if (main != null) {
+        expect(find.text('TODAY · LUNCH AT ${main.time}'), findsOneWidget);
+        expect(find.text(app.read(repositoryProvider).dish(main.dishId).name), findsWidgets);
+      } else {
+        expect(find.text('A free day'), findsOneWidget);
+        expect(find.text('TODAY · LUNCH'), findsOneWidget);
+        expect(find.text('Pick a lunch'), findsOneWidget);
+      }
+      // Once a lunch is picked for today, Today shows it.
+      final library = app.read(repositoryProvider).library!;
+      final pick = library.recipes.keys.firstWhere((id) => library.plannerRecipe(id).meals.contains(MealSlot.lunch));
+      app.read(planSettingsProvider.notifier).swap(day: 0, slot: MealSlot.lunch, dishId: pick);
+      await tester.pump();
+      expect(find.text('TODAY · LUNCH AT ${app.read(tonightProvider)!.time}'), findsOneWidget);
+      expect(find.text(app.read(repositoryProvider).dish(pick).name), findsWidgets);
+    });
+
+    testWidgets('Plan with the main meal at lunch: free days, never "free evening" or "tonight"', (tester) async {
+      final store = storeWith(
+        (records) => unawaited(records.save(planMealsRecord, const PlanMeals(mainAtLunch: true))),
+      );
+      await _pump(tester, Routes.plan, store: store);
+      final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(find.textContaining('Three cooking days a week, the main meal at lunch, from checked'), findsOneWidget);
+      expect(find.textContaining('cooking evenings'), findsNothing);
+      final days = app.read(planProvider);
+      var freeDays = 0;
+      for (var d = 0; d < days.length; d++) {
+        app.read(planSettingsProvider.notifier).select(d);
+        await tester.pump();
+        expect(find.textContaining('free evening'), findsNothing, reason: 'day $d');
+        expect(find.textContaining('evening'), findsNothing, reason: 'day $d');
+        expect(find.textContaining('tonight'), findsNothing, reason: 'day $d');
+        expect(find.textContaining('is still open'), findsNothing, reason: 'day $d');
+        if (days[d].free.contains(MealSlot.lunch)) {
+          freeDays++;
+          expect(find.text('LUNCH · FREE DAY'), findsOneWidget, reason: 'day $d');
+          expect(find.textContaining(d == 0 ? 'Want to cook today?' : 'Want to cook that day?'), findsOneWidget);
+          expect(find.text('Pick a lunch'), findsOneWidget);
+        }
+      }
+      expect(freeDays, greaterThan(0));
+    });
+
+    testWidgets('Plan with breakfasts and no breakfast that fits: the limit note, never "Breakfast is still open"', (
+      tester,
+    ) async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            profileRecord,
+            demoProfile().copyWith(
+              eatingPattern: EatingPattern.vegan,
+              consent: const Consent(conditionsAndMedicines: true),
+              conditions: {Condition.coeliacDisease},
+            ),
+          ),
+        );
+        unawaited(records.save(planMealsRecord, const PlanMeals(breakfasts: true)));
+      });
+      await _pump(tester, Routes.plan, store: store);
+      final app = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(find.text(breakfastLimitNote), findsOneWidget);
+      for (var d = 0; d < app.read(planProvider).length; d++) {
+        app.read(planSettingsProvider.notifier).select(d);
+        await tester.pump();
+        expect(find.textContaining('Breakfast is still open'), findsNothing, reason: 'day $d');
+        expect(find.textContaining('breakfast is still open'), findsNothing, reason: 'day $d');
+      }
+      // Without breakfasts on, no such note.
+      await _pump(tester, Routes.plan);
+      expect(find.text(breakfastLimitNote), findsNothing);
     });
 
     testWidgets('Plan: medicines are not yet planner rules, and the plan says so to whoever typed one', (tester) async {

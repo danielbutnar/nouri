@@ -340,8 +340,17 @@ class RecipeLibrary {
 
   /// The recipe as the planner sees it: integers only. Nutrients are
   /// whole kcal and whole grams per serving, and only when every line has a
-  /// value (an unknown is never 0).
-  PlannerRecipe plannerRecipe(String id) => _planner[id] ??= () {
+  /// value (an unknown is never 0). With [prices], its cost per serving
+  /// ([costPerServing] at [store], or the chains' median) is the budget
+  /// tier's cost (0013 Q14 T5); null when a line has no price, and always
+  /// null without a price pack.
+  PlannerRecipe plannerRecipe(String id, {PricePack? prices, Store? store}) {
+    final recipe = _plannerRecipe(id);
+    if (prices == null) return recipe;
+    return recipe.withCost(costPerServing(id, prices, store: store)?.bani);
+  }
+
+  PlannerRecipe _plannerRecipe(String id) => _planner[id] ??= () {
     final r = _recipe(id);
     final per = perServing(id);
     int? whole(String nutrient) {
@@ -496,6 +505,10 @@ class LibraryPlanRun {
 /// recipe are planned again. Ids that no longer exist are dropped, never an
 /// error.
 ///
+/// With [prices] (a loaded price pack; [store] the person's chain, or the
+/// chains' median), each recipe's cost per serving feeds the budget tier
+/// (0013 Q14 T5); without one every cost is unknown and the tier is flat.
+///
 /// Hard rules: [allows] (the person's food preferences), when [pregnant]
 /// pregnancy-safe recipes only, and [rules] (eating pattern, the fast each
 /// date requires, avoided allergens, conditions, medicine rule). A dish
@@ -523,6 +536,8 @@ LibraryPlan planFromLibrary(
   int? dailyEnergyFloor,
   PlannerTuning tuning = defaultPlannerTuning,
   Map<int, Map<String, double>> overrides = const {},
+  PricePack? prices,
+  Store? store,
 }) => startLibraryPlan(
   library,
   start: start,
@@ -539,6 +554,8 @@ LibraryPlan planFromLibrary(
   dailyEnergyFloor: dailyEnergyFloor,
   tuning: tuning,
   overrides: overrides,
+  prices: prices,
+  store: store,
 ).complete();
 
 /// Starts [planFromLibrary] as a [LibraryPlanRun] (same inputs, same plan)
@@ -559,6 +576,8 @@ LibraryPlanRun startLibraryPlan(
   int? dailyEnergyFloor,
   PlannerTuning tuning = defaultPlannerTuning,
   Map<int, Map<String, double>> overrides = const {},
+  PricePack? prices,
+  Store? store,
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
   bool fits(String id, MealSlot slot, int day) {
@@ -610,7 +629,7 @@ LibraryPlanRun startLibraryPlan(
       // A day's intake only when breakfast, lunch and dinner are all planned;
       // the app plans dinner only, so the person's own meals fill the day.
       wholeDay: meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner}),
-      recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id)],
+      recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id, prices: prices, store: store)],
       eaters: [
         EaterRules(
           id: 'eater',

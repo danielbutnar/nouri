@@ -62,9 +62,19 @@ class FoodDetailScreen extends ConsumerWidget {
     final tableValues = table.nutrientsFor(code, 100);
     final usesUsda = food.cells.values.any((c) => c.source?.startsWith('usda:') ?? false);
     final muted = NouriText.caption.copyWith(color: NouriColors.textSecondary);
+    // The title is the recipe line's own name, as the row the person
+    // tapped shows it: Romanian, with the English gloss under it (the design's
+    // ingredient rows); the food tables' names follow.
+    final line = ref
+        .watch(repositoryProvider)
+        .library
+        ?.recipes[dishId]
+        ?.ingredients
+        .where((i) => i.food == code)
+        .firstOrNull;
     return NouriBackPage(
       eyebrow: 'Food · per 100 g edible part',
-      title: food.nameEn ?? food.nameFr,
+      title: line?.name.ro ?? food.nameEn ?? food.nameFr,
       onBack: back,
       children: [
         Padding(
@@ -73,7 +83,8 @@ class FoodDetailScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: NouriSpace.x8,
             children: [
-              Text('In CIQUAL: ${food.nameFr} (code ${food.code})', style: muted),
+              if (line != null) Text(line.name.en, style: NouriText.body.copyWith(color: NouriColors.textMuted)),
+              Text('In CIQUAL: ${[?food.nameEn, food.nameFr].join(' · ')} (code ${food.code})', style: muted),
               NouriNote(
                 text: !numbers
                     ? 'Numbers are off, so no amounts are shown. Each nutrient says where its value comes from.'

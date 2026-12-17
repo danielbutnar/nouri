@@ -12,7 +12,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
+import '../../data/private_data/private_data.dart';
 import '../../data/storage/records.dart';
+import '../chat_me/me_state.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
 import 'food_detail_state.dart';
@@ -162,6 +164,20 @@ class PlanMealsController extends Notifier<PlanMeals> with PersistedNotifier<Pla
   }
 }
 
+/// Breakfasts are on, but few of Nouri's breakfasts fit the person's rules
+/// on the plan's days: a breakfast day stays empty, or one breakfast fills
+/// every day of a plan of three or more days. True only on real data.
+final breakfastsLimitedProvider = Provider<bool>((ref) {
+  if (!ref.watch(planMealsProvider.select((m) => m.breakfasts))) return false;
+  if (ref.watch(repositoryProvider.select((r) => r.library)) == null) return false;
+  final days = ref.watch(planProvider);
+  // The few milliseconds while a plan is made in slices: nothing to judge.
+  if (days.every((day) => day.meals.isEmpty && day.free.isEmpty)) return false;
+  final breakfasts = [for (final day in days) day.meal(MealSlot.breakfast)?.dishId];
+  if (breakfasts.contains(null)) return true;
+  return days.length >= 3 && breakfasts.toSet().length == 1;
+});
+
 /// Whether the planner runs in time slices, yielding to the screen between
 /// them (0013 Q14): on the web, where the engine shares the screen's one
 /// thread. The plan is the same either way (engine `LibraryPlanRun`); on the
@@ -187,7 +203,8 @@ final dietRulesProvider = Provider<DietRules>(
 /// On real data the controller also makes the plan (planFromLibrary): when
 /// it opens, and again when the person swaps, changes the length, or
 /// changes something the plan depends on (food preferences, pregnancy, eating
-/// pattern, fasting, conditions, the private recipes). Each slot keeps its dish while that dish still exists
+/// pattern, fasting, conditions, the private recipes, a loaded price pack and
+/// the chosen chain: the budget tier, 0013 Q14 T5). Each slot keeps its dish while that dish still exists
 /// and is allowed; a stored id that has left the catalogue is dropped, never
 /// an error. On the web ([planInSlicesProvider]) the planner runs in time
 /// slices, yielding to the screen between them (0013 Q14): the dates show at
@@ -224,6 +241,8 @@ class PlanController extends Notifier<PlanSettings> {
       rules: ref.watch(dietRulesProvider),
       overrides: ref.watch(foodOverridesProvider),
       meals: ref.watch(planMealsProvider).slots,
+      prices: ref.watch(privateDataProvider.select((p) => p.pricePack)),
+      store: ref.watch(settingsProvider.select((s) => s.store)),
     );
     // Keep what the planner chose, so the next opening shows the same plan.
     bool changed(PlanSettings made) => stored == null || _key(made.planned) != _key(stored.planned);
@@ -248,6 +267,8 @@ class PlanController extends Notifier<PlanSettings> {
     required DietRules rules,
     required Map<int, Map<String, double>> overrides,
     required List<MealSlot> meals,
+    required PricePack? prices,
+    required Store store,
   }) => startLibraryPlan(
     library,
     start: addDays(_today, settings.startOffset),
@@ -259,6 +280,8 @@ class PlanController extends Notifier<PlanSettings> {
     rules: rules,
     overrides: overrides,
     meals: meals,
+    prices: prices,
+    store: store,
   );
 
   static PlanSettings _made(PlanSettings settings, LibraryPlan plan) =>
@@ -304,6 +327,8 @@ class PlanController extends Notifier<PlanSettings> {
       rules: ref.read(dietRulesProvider),
       overrides: ref.read(foodOverridesProvider),
       meals: ref.read(planMealsProvider).slots,
+      prices: ref.read(privateDataProvider).pricePack,
+      store: ref.read(settingsProvider).store,
     );
     if (ref.read(planInSlicesProvider)) {
       _inSlices(run, save: (_) => true);

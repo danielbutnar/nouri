@@ -218,6 +218,33 @@ void main() {
       expect(library.costPerServing(recipe.id, two)!.bani, (usedGrams * 2 / recipe.servings).round());
     });
 
+    test('the planner\'s budget tier (0013 Q14 T5) gets the cost per serving from a loaded pack, none without', () {
+      final everyClass = <String, Object?>{for (final r in library.recipes.values) ...allAt(r, 1000)};
+      final pack = PricePack.fromJson(_pack({'lidl': everyClass}));
+      for (final id in library.recipes.keys) {
+        expect(library.plannerRecipe(id).costBani, isNull, reason: id);
+        expect(
+          library.plannerRecipe(id, prices: pack, store: Store.lidl).costBani,
+          library.costPerServing(id, pack, store: Store.lidl)!.bani,
+          reason: id,
+        );
+      }
+      expect(library.plannerRecipe(recipe.id, prices: pack, store: Store.lidl).costBani, isPositive);
+      // The cached recipe is not changed by a priced read.
+      expect(library.plannerRecipe(recipe.id).costBani, isNull);
+
+      const tuning = defaultPlannerTuning;
+      final budget = 1 + tuning.relaxOrder.length + tuning.tiers.indexWhere((t) => t.id == 'budget');
+      final start = DateTime.utc(2026, 12, 16);
+      final unpriced = planFromLibrary(library, start: start, length: 7);
+      final priced = planFromLibrary(library, start: start, length: 7, prices: pack, store: Store.lidl);
+      expect(unpriced.result!.objective[budget], 0, reason: 'no pack: every cost unknown, the tier is flat');
+      expect(priced.result!.objective[budget], isNegative, reason: 'a loaded pack gives the tier a cost');
+      // A pack whose chain has no prices leaves the tier flat again.
+      final elsewhere = planFromLibrary(library, start: start, length: 7, prices: pack, store: Store.kaufland);
+      expect(elsewhere.result!.objective[budget], 0);
+    });
+
     test('a priced piece without a piece weight is not guessed', () {
       final r = library.recipes['sarma-sour-cabbage-rolls']!;
       final line = r.ingredients.firstWhere((i) => i.shop != null && shop[i.shop!]!.gramsPerPiece == null);

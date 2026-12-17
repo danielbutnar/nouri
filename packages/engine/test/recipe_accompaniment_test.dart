@@ -17,7 +17,18 @@ Map<String, dynamic> _json(String name) =>
     jsonDecode(File('$_repo/app/assets/data/$name').readAsStringSync()) as Map<String, dynamic>;
 
 /// Starches a source names as what a dish is served or eaten with.
-const _starches = ['rice', 'bread', 'pasta', 'spaghetti', 'noodles', 'tortillas', 'polenta', 'couscous'];
+const _starches = [
+  'rice',
+  'bread',
+  'pasta',
+  'spaghetti',
+  'noodles',
+  'tortillas',
+  'polenta',
+  'couscous',
+  'potatoes',
+  'rösti',
+];
 
 /// "Serve with boiled rice", "served with rice", "for tacos or rice",
 /// "eaten with plain rice": the starch words named after it.
@@ -50,7 +61,14 @@ void main() {
             ];
             if (named.isEmpty) continue;
             expect(
-              named.any((s) => lines.any((l) => l.contains(s) || (s == 'spaghetti' && l.contains('pasta')))),
+              named.any(
+                (s) => lines.any(
+                  (l) =>
+                      l.contains(s) ||
+                      (s == 'spaghetti' && l.contains('pasta')) ||
+                      (s == 'rösti' && l.contains('potato')),
+                ),
+              ),
               isTrue,
               reason: '"${m.group(0)}" names ${named.join('/')} but no ingredient line has it',
             );
@@ -96,6 +114,27 @@ void main() {
         .singleWhere((i) => i.nameEn.startsWith('canned peas'));
     expect(peas.nameEn, 'canned peas, drained$optionalNoteEn');
     expect(peas.name, 'mazăre din conservă, scursă $optionalNoteRo');
+  });
+
+  test('Zurich-style sauté: "serve with rösti or potatoes" is an optional, labelled potato line', () {
+    final library = RecipeLibrary(
+      foods: FoodTable.fromJson(_json('foods.json')),
+      shop: ShopCatalog.fromJson(_json('shop.json')),
+      public: RecipePack.fromJson(_json('recipes.json')),
+    );
+    final saute = library.recipe('zurich-style-meat-saute');
+    final potatoes = saute.ingredients.singleWhere((i) => i.nameEn.startsWith('potatoes or rösti'));
+    expect(
+      library.recipes['zurich-style-meat-saute']!.ingredients.singleWhere((i) => i.food == 4008).optional,
+      isTrue,
+      reason: 'a choice, so not counted (the phase\'s accompaniments rule)',
+    );
+    expect(potatoes.nameEn, 'potatoes or rösti, to serve$optionalNoteEn');
+    expect(potatoes.name, 'cartofi sau rösti, pentru servit $optionalNoteRo');
+    final raw = files.firstWhere((f) => f.stem == 'zurich-style-meat-saute').map;
+    final line = (raw['ingredients'] as List).cast<Map>().singleWhere((i) => i['food'] == 'ciqual:4008');
+    expect(line['g'], 200 * (raw['servings'] as int), reason: '200 g a serving');
+    expect(((raw['source'] as Map)['changes'] as List).join(' '), contains('optional line of potatoes'));
   });
 
   group('meat boned at home is bought with bone', () {

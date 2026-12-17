@@ -262,6 +262,9 @@ foods:
   - {id: tomato-juice, names: [tomato juice, sok pomidorowy, suc de tomate], ro: suc de roșii, en: tomato juice, ciqual: 2053, taxon: tomato, shop: tomato-juice, density: 1.03}
   - {id: white-bread, names: [white bread, stale white bread, bread, paine, paine alba, chleb bialy], ro: pâine albă, en: white bread, ciqual: 7001, taxon: white-bread, shop: white-bread, per: {slice: 30}}
   - {id: flatbread, names: [flatbread, flatbreads, pita, pitta, pita bread, lipie, lipii], ro: lipie, en: flatbread (pita), ciqual: 7180, taxon: white-bread, shop: white-bread, per: {piece: 60}}
+  # Wholemeal bread (2026-12-17, completeness critic: the line "brown bread, to serve" had no entry). Shopping class: the
+  # one bread class there is (white-bread) until a wholemeal class exists.
+  - {id: wholemeal-bread, names: [brown bread, wholemeal bread, whole meal bread, whole wheat bread, wholewheat bread, paine integrala, chleb razowy], ro: pâine integrală, en: wholemeal bread, ciqual: 7110, taxon: wholemeal-bread, shop: white-bread, per: {slice: 30}}
   - {id: filo, names: [filo pastry, filo, phyllo, foi de placinta, ciasto fyllo], ro: foi de plăcintă, en: filo pastry, ciqual: 23445, taxon: wheat-flour, shop: filo, per: {piece: 25}}
   - {id: smoked-ribs, names: [smoked ribs, smoked pork ribs, coaste afumate, zeberka wedzone], ro: coaste de porc afumate, en: smoked pork ribs, ciqual: 28400, taxon: pork-ribs, shop: pork-ribs, stand_in: ["spare-ribs, smoked", "smoked ribs", "ribs, smoked"], salt_floor: true}
   # --- batch d (2026-12-16): small high-signal sets (hadley/recipes, recetario, the-bread-code, przepisy-programisty).

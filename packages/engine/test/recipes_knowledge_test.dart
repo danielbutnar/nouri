@@ -175,6 +175,28 @@ void main() {
       }
     });
 
+    test('every recipe line\'s food comes from a reviewed entry (same CIQUAL food, food-list id and class)', () {
+      // A line whose food, food-list id and shopping class are not those of
+      // one reviewed entry was mapped by hand outside the review. Listed
+      // exemptions (none today) would need their reason written here.
+      const exemptions = <String>{};
+      final reviewed = {
+        for (final e in map.entries.values)
+          if (e.expands.isEmpty) 'ciqual:${e.ciqual}|${e.taxon}|${e.shop}',
+      };
+      final unreviewed = [
+        for (final f in files)
+          for (final i in (f.map['ingredients'] as List).cast<Map>())
+            if (!reviewed.contains('${i['food']}|${i['taxon']}|${i['shop']}') &&
+                !exemptions.contains('${f.stem}: ${(i['name'] as Map)['en']}'))
+              '${f.stem}: ${(i['name'] as Map)['en']} (${i['food']}, ${i['taxon']}, ${i['shop']})',
+      ];
+      expect(unreviewed, isEmpty);
+      // The line the completeness critic found now has its reviewed entry.
+      expect(map.find('brown bread')?.ciqual, 7110);
+      expect(map.find('wholemeal bread')?.taxon, 'wholemeal-bread');
+    });
+
     test('names are unique across entries (no name can mean two foods)', () {
       // IngredientMap.parse throws on a repeated name; reaching here proves it.
       expect(map.entries.length, greaterThan(100));
