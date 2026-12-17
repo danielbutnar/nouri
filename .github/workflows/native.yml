@@ -478,8 +478,19 @@ jobs:
 
   # The newest builds from main on one pre-release, and each v* tag as its
   # own release. Uses only the workflow's own token.
+  #
+  # On main a platform that failed, was cancelled or never got a runner
+  # (a macOS runner once queued for 15 minutes) does not block the others:
+  # the release runs as long as the run itself was not cancelled and at
+  # least one platform built, downloads only the successful jobs'
+  # artifacts, and carries the previous files for the rest, saying so
+  # (tool/ci/publish-native-release.sh). A v* tag needs every platform.
   release:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      !cancelled() &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) &&
+      (needs.android.result == 'success' || needs.linux.result == 'success' ||
+      needs.windows.result == 'success' || needs.macos.result == 'success')
     needs: [android, linux, windows, macos]
     runs-on: ubuntu-latest
     permissions:
@@ -488,43 +499,38 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-          sparse-checkout: .github/release-notes.md
+          sparse-checkout: |
+            .github/release-notes.md
+            tool/ci/publish-native-release.sh
           sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      # One download per successful job, so nothing from a failed job (for
+      # example the Windows setup log) is ever published.
+      - if: needs.android.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
+          name: nouri-android
           path: dist
-          merge-multiple: true
+      - if: needs.linux.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: nouri-linux
+          path: dist
+      - if: needs.windows.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: nouri-windows
+          path: dist
+      - if: needs.macos.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: nouri-macos
+          path: dist
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: |
-          rm -f dist/*.png
-          read -r kind cert < dist/android-signing.txt
-          rm -f dist/android-signing.txt
-          # Checksums, so a download can be checked against what CI built.
-          (cd dist && sha256sum -- * > SHA256SUMS.txt)
-          cat dist/SHA256SUMS.txt
-          ls -l dist
-          if [ "$kind" = fixed ]; then
-            signing="Signed with Nouri's own key (certificate SHA-256 \`$cert\`). From now on a newer APK installs over the older one and keeps your data. **Once only:** if Nouri on your phone came from an older test build signed with a temporary key, Android refuses this one (\"App not installed\" or \"conflicts with an existing package\"). Uninstall that old Nouri first; this deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
-          else
-            signing="**This APK is signed with a temporary key, not Nouri's own.** Android refuses to install it over an earlier Nouri (\"App not installed\"); you would have to uninstall Nouri first, which deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
-          fi
-          if [ "$kind" = fixed ]; then
-            signing_ro="Acest APK e semnat cu cheia proprie a lui Nouri; de acum, un APK nou se instalează peste cel vechi și își păstrează datele. O singură dată: dacă ai un Nouri de test mai vechi, semnat cu o cheie temporară, dezinstalează-l întâi (datele lui de pe telefon se pierd)."
-          else
-            signing_ro="Atenție: acest APK e semnat cu o cheie temporară. Nu se poate instala peste un Nouri existent; ar trebui să-l dezinstalezi întâi, iar datele de pe telefon se pierd."
-          fi
-          export SHA="${GITHUB_SHA::7}" ANDROID_SIGNING="$signing" ANDROID_SIGNING_RO="$signing_ro"
-          python3 -c 'import os,sys; t=open(".github/release-notes.md").read(); sys.stdout.write(t.replace("{SHA}", os.environ["SHA"]).replace("{ANDROID_SIGNING_RO}", os.environ["ANDROID_SIGNING_RO"]).replace("{ANDROID_SIGNING}", os.environ["ANDROID_SIGNING"]))' > notes.md
-          cat notes.md
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            # A re-run finds the release already there and replaces its files.
-            gh release create "$GITHUB_REF_NAME" dist/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes-file notes.md --prerelease \
-              || gh release upload "$GITHUB_REF_NAME" dist/* --repo "$REPO" --clobber
-          else
-            gh release delete native-latest --repo "$REPO" --yes --cleanup-tag || true
-            gh release create native-latest dist/* --repo "$REPO" --target "$GITHUB_SHA" \
-              --title "Nouri: latest native builds" --notes-file notes.md --prerelease
-          fi
+          RESULT_ANDROID: ${{ needs.android.result }}
+          RESULT_LINUX: ${{ needs.linux.result }}
+          RESULT_WINDOWS: ${{ needs.windows.result }}
+          RESULT_MACOS: ${{ needs.macos.result }}
+        run: bash tool/ci/publish-native-release.sh
