@@ -107,7 +107,7 @@ RedFlagStop chestPainStopIn(String lang) => lang == 'ro' ? chestPainStopRo : che
 const headacheRedFlagStopRo = RedFlagStop(
   id: 'headache',
   message: 'Durere de cap cu un semn de alarmă',
-  headline: 'O durere de cap ca aceasta are nevoie de un medic acum.',
+  headline: 'O astfel de durere de cap are nevoie de un medic acum.',
   steps: [
     'Nu conduceți singur.',
     'Descuiați ușa, ca să poată intra ajutorul.',
@@ -121,7 +121,8 @@ const headacheRedFlagStopRo = RedFlagStop(
 const lithiumCaffeineStopRo = RedFlagStop(
   id: 'lithium-caffeine',
   message: 'Litiu cu confuzie, mers nesigur sau tremur puternic',
-  headline: 'Confuzia, mersul nesigur sau tremurul mare, sacadat, când luați litiu au nevoie de un medic acum.',
+  headline:
+      'Confuzia, mersul nesigur sau tremurul puternic, cu smucituri, când luați litiu au nevoie de un medic acum.',
   steps: [
     'Nu conduceți singur.',
     'Descuiați ușa, ca să poată intra ajutorul.',

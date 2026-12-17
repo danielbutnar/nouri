@@ -565,6 +565,31 @@ void main() {
       // Only the first answer is kept, never the red-flag answers.
       expect(app.read(cutDownProvider).checkIns.single.answer, HeadacheAnswer.veryBad);
     });
+
+    // The check-in opens the 112 screen in the app's language (phase 8,
+    // 2026-12-17): a Romanian app never gets the English screen.
+    testWidgets('in a Romanian app the red flag opens the Romanian emergency screen', (tester) async {
+      final store = storeWith((records) {
+        unawaited(records.save(profileRecord, knownMedicines()));
+        unawaited(records.save(cutDownRecord, caffeineGoal()));
+        unawaited(records.save(settingsRecord, demoSettings().copyWith(language: Language.romanian)));
+      });
+      final app = await open(tester, Routes.today, store: store);
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.veryBad)));
+      await tap(tester, find.text(yesLabel));
+      final questions = find.text(noLabel).evaluate().length;
+      for (var i = 1; i < questions; i++) {
+        await tap(tester, find.text(noLabel).at(i));
+      }
+      await tap(tester, find.text(continueLabel));
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.lang, 'ro');
+      expect(app.read(safetyProvider).events.last.rule, headacheRedFlagStopRo.id);
+      expect(find.text(headacheRedFlagStopRo.headline), findsOneWidget);
+      expect(find.text(EmergencyCopy.callButton('ro')), findsOneWidget);
+      expect(find.text(headacheRedFlagStop.headline), findsNothing);
+    });
   });
 
   group('the check-in', () {

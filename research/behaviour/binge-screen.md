@@ -1,5 +1,7 @@
 # Which binge-eating screen Nouri uses
 
+> **Superseded in part, 2026-12-17.** This file's "Decision: BEDS-7" is replaced by phase 6b's reconciled decision: Nouri's own three DSM-5-based questions, one binge-eating gate for both phases (phase 6b's deficit block and phase 8's counted sweets, sweet-drink and fast-food goals), the BEDS-7 out on licence (anything the app shows is compiled into the public Pages bundle, so the private store does not keep permission-bound item text away from friends; the form is © Shire, now Takeda, with no terms found). See research/behaviour/conditions/binge-screen.md "Reconciled decision" (phase 6b, branch `claude/phase-6b-conditions`, commit de42f9f). Phase 6b adopted three tightenings from this file (purging, when the questions are asked, R2). Everything below is kept as the record of how the BEDS-7 was weighed; the lines that stated the choice are struck through and dated.
+
 Scope: choosing the binge-eating screen that `gaps.md` S1 asks for ("BEDS-7 or equivalent") and that `habits.md` needs before the sweets, sweet-drink and fast-food goals can ship ("The binge-eating screen does not exist yet"). This file compares the candidates from primary sources, decides which one Nouri uses, and says exactly what is still open. It does not redo the binge-eating pathway (gaps S1; conditions/README §3.6) or the gate rows (habits.md "Who gets what").
 
 This file builds on, and does not redo:
@@ -18,7 +20,7 @@ Citations: plain numbers [1]–[28] are this file's References. "gaps [G10]" is 
 
 ## Summary (one screen)
 
-1. **Decision: Nouri uses the BEDS-7** (7-item Binge-Eating Disorder Screener; Herman 2016) [1], **asked and scored exactly as published**, in English as published and in Romanian as a careful translation marked unvalidated, the same rule 0003 part 4.1 set for the SCOFF. **Nothing waits on Daniel.**
+1. ~~**Decision: Nouri uses the BEDS-7** (7-item Binge-Eating Disorder Screener; Herman 2016) [1], **asked and scored exactly as published**, in English as published and in Romanian as a careful translation marked unvalidated, the same rule 0003 part 4.1 set for the SCOFF.~~ *(Superseded 2026-12-17 by phase 6b's reconciled decision: Nouri's own three DSM-5-based questions, one gate for both phases, BEDS-7 out on licence; see the note at the top.)* **Nothing waits on Daniel.**
 2. **Why the BEDS-7.** In Nouri the screen is a gate whose harm is a *miss*: a person with binge-eating disorder (BED) getting a counted "stop sweets" goal. The BEDS-7 was built to minimise misses and missed none: 16 of 16 people with BED by clinical interview screened positive (sensitivity 100%; 95% CI about 81–100%, our calculation) [1]. A 2026 systematic review found it is still "the only brief screening tool with established diagnostic accuracy to identify BED in adults" [4]. **B** (one small interview study, industry-funded).
 3. **Its weakness is specificity:** 29 of 75 people without BED screened negative (38.7%; 95% CI about 29–50%, our calculation) in a sample that over-recruited people with binge-like eating [1]. Most positives will not have BED. In Nouri a false positive costs the *counted* sweets or fast-food goal, which becomes the add-and-swap form; the app, the goal and every other feature stay. That is an acceptable price for a gate that 0003 lets Nouri tighten but never loosen. **C** (design judgement).
 4. **The alternatives are worse for this job.** The Binge Eating Scale is 16 multi-statement items with sensitivity 0.51–0.98 at its usual cut-off of 17 (4 of the 6 BES studies in the review optimised sensitivity at that cut-off) [4]. The QEWP-5 is free but missed about half of BED cases in both interview studies (sensitivity 0.41 and 0.49) [13, 14]. The EDE-Q is 28 items and its binge item agrees poorly with interview [4, 16]. The newer BED-Q (9 items, sensitivity 0.91, specificity 0.81, freely available) has one study, in older adults with type 2 diabetes, and its published numbers do not reconcile (see Unverified) [6]. It is the named fallback.
@@ -68,7 +70,9 @@ Accuracy is against a clinical interview unless the row says otherwise. Sens = s
 
 ## Recommendation
 
-### R1. Use the BEDS-7, asked and scored exactly as published
+### R1. ~~Use the BEDS-7, asked and scored exactly as published~~
+
+*Superseded 2026-12-17: the screen is Nouri's own three DSM-5-based questions (see the note at the top). R1 is kept as the record of the comparison.*
 
 **What.** The 7 published items in the published order and response options; positive by the published algorithm and nothing else. From Herman's Table 4 [1]: positive when item 1 (episodes of excessive overeating in the last 3 months) = yes, **and** item 2 (distress about them) = yes, **and** items 3–6 (felt no control; kept eating when not hungry; embarrassed by the amount; disgusted or guilty afterwards) are each "sometimes", "often" or "always", **and** item 7 (made yourself vomit to control weight or shape) is "never or rarely" or "sometimes". Every other answer pattern is negative. The published form's instruction reads "If the response to Q2 is 'Yes' and a shaded box is checked for each of the items Q3 through Q7, the screening result is positive" (web snippet).
 
@@ -104,13 +108,13 @@ Store `positive | negative | declined` with the date; never the answers, never a
 ## How it plugs into habits.md and phase 6
 
 **habits.md and the phase 8 design.**
-- The engine already takes `BingeScreen {notAvailable, declined, negative, positive}`, and `cutDownShippable(kind, bingeScreenExists:)` is false for sweets, sweet drinks and fast food (phase-8-habits-design.md). Once the BEDS-7 is built in both languages, the app passes the real result and `bingeScreenExists` becomes true. Nothing else in the gate table changes.
+- The engine already takes `BingeScreen {notAvailable, declined, negative, positive}`, and `cutDownShippable(kind, bingeScreenExists:)` is false for sweets, sweet drinks and fast food (phase-8-habits-design.md). Once the BEDS-7 is built in both languages *(2026-12-17: read "the screen"; the BEDS-7 is superseded, see the note at the top)*, the app passes the real result and `bingeScreenExists` becomes true. Nothing else in the gate table changes.
 - A suggested engine shape, mirroring `profile/scoff.dart`: a pure `beds7Positive(Beds7Answers)` taking two booleans and five `Beds7Frequency {neverOrRarely, sometimes, often, always}` values, plus `beds7VomitingReported(answers)` for R3. Tests cover each algorithm row of Herman's Table 4, the item-7 "often/always → negative" edge, and the R3 tightening.
 - Triggers (the union, all already in other files): choosing a sweets, sweet-drink or fast-food goal (habits.md); choosing a weight goal (gaps S1); ≥2 "lost control" tags in 14 days (gaps S1; habits.md "More fixed rules"); loss-of-control words in free text (phase 8 `lostControlIn`); self-reported ADHD or stimulant medicine (gaps P5; habits.md row "Stimulants for ADHD"); "food addiction" said (conditions/README §3.6); a drinking lapse with a binge (conditions/README D7). Re-screen at 3 months while a counted goal or weight goal is active (gaps S1).
 - habits.md [100] and its "Choosing the instrument" paragraph are answered by this file (R1, R2).
 
 **Phase 6 (condition approaches, `claude/phase-6-conditions`).**
-- `readiness.dart` lists "binge-eating screen chosen (gaps S1)" as an external blocker for the binge-eating approach. **Chosen: BEDS-7.** The remaining blockers are the screen built in both languages and the helplines phoned (directions "Waiting on Daniel" #3).
+- `readiness.dart` lists "binge-eating screen chosen (gaps S1)" as an external blocker for the binge-eating approach. ~~**Chosen: BEDS-7.**~~ *(2026-12-17: superseded; chosen: Nouri's own three questions, see the note at the top.)* The remaining blockers are the screen built in both languages and the helplines phoned (directions "Waiting on Daniel" #3).
 - `screens.dart` (PHQ-2, GAD-2, AUDIT-C: "Scores are gates only… Romanian versions marked unvalidated") is the natural home for the BEDS-7 types if phase 6 merges first; otherwise `profile/` next to the SCOFF. Either way the type exposes `positive`, never a number.
 - "Safety screens are always the union" (conditions/README): the BEDS-7 adds to the SCOFF; neither replaces the other. A reported `Condition.bingeEating` already counts as positive without asking (habits.md; phase 6 `gates.dart`).
 

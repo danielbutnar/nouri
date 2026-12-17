@@ -354,7 +354,7 @@ class CutDownAccess {
     // "no", 18 or over, and for sweets and fast food a negative binge-eating
     // screen. Anything else is not negative, and "none" is never offered.
     final gateNegative =
-        !notScreened && screen != null && !eatingPositive && adult && (caffeine || bingeScreen == BingeScreen.negative);
+        !notScreened && screen != null && !eatingPositive && adult && (caffeine || bingeScreenCleared(bingeScreen));
     if (!gateNegative) flags.add(CutDownFlag.noNone);
 
     // Row: SCOFF not taken or declined (H "Who gets what" row 2). The lapse

@@ -2,8 +2,8 @@
 // keys on age, pregnancy, body size or the eating questions is here, so the
 // app only reads the outcome. The gates never diagnose: they switch
 // protections on and say which kind of answer did it, never a score.
-import '../cut_down/kinds.dart' show BingeScreen;
 import '../dates.dart';
+import 'binge_screen.dart';
 import 'profile.dart';
 
 /// Age groups with their own rules.
@@ -97,10 +97,13 @@ class SafetyGates {
 
   ///
   /// [bingeScreen] is the binge-eating screen for weight goals (0003 part
-  /// 4.1; research/behaviour/binge-screen.md chose the BEDS-7). It is not
-  /// built yet, so every build passes [BingeScreen.notAvailable] (the
+  /// 4.1; research/behaviour/binge-screen.md chose the BEDS-7, superseded
+  /// 2026-12-17 by phase 6b's reconciled decision in
+  /// research/behaviour/conditions/binge-screen.md: Nouri's own three
+  /// DSM-5-based questions, one gate for both phases). It is not built yet
+  /// on this branch, so every build passes [BingeScreen.notAvailable] (the
   /// default) and a weight-loss goal is never offered: only a negative
-  /// answer lifts [DeficitBlock.bingeScreenMissing].
+  /// answer lifts [DeficitBlock.bingeScreenMissing] ([bingeScreenCleared]).
   factory SafetyGates.of(Profile profile, DateTime today, {BingeScreen bingeScreen = BingeScreen.notAvailable}) {
     final date = calendarDate(today);
     final age = profile.birthDate == null ? null : ageOn(profile.birthDate!, date);

@@ -17,6 +17,14 @@
 //   screen exists in both languages (H "The binge-eating screen does not
 //   exist yet"; 0003 part 2.3).
 
+// The binge-eating screen (H "Who gets what", gaps S1): its result enum,
+// BingeScreen, lives in profile/binge_screen.dart (shared with phase 6b's
+// gate, one screen for both phases) and is re-exported here, so the cut-down
+// code reads it from kinds as before. Phase 8 uses it as a gate only: sweets,
+// sweet drinks and fast food need [BingeScreen.negative]; until the screen
+// is built the app passes [BingeScreen.notAvailable].
+export '../profile/binge_screen.dart';
+
 /// What a count is per: a day for drinks, sweet moments and cups, a week
 /// for fast-food occasions (H S1, "Less fast food": occasions per week, the
 /// unit of the cohorts and the household RCT [42, 43, 48]; C).
@@ -47,10 +55,6 @@ enum CutDownKind {
 /// valid; B, adjacent). [stopOne] is for a single named item only, never a
 /// food group, and only with a negative eating-disorder gate (H S2; C).
 enum CutDownMode { reduce, stopOne }
-
-/// The binge-eating screen (H "Who gets what", gaps S1). It does not exist
-/// yet, so the app passes [notAvailable] today.
-enum BingeScreen { notAvailable, declined, negative, positive }
 
 /// "Sugar" was picked: which goal starts (H "Two goals, one module"; C).
 /// For "both", drinks start and sweets wait in the queue, because the

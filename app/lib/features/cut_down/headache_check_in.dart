@@ -137,9 +137,12 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     // two places wins (0003 part 2.1, phase 8 review 2026-12-17). At 112 the
     // lithium screen's own hold starts the pause instead.
     final shakingMild = access.lithium && yes.contains(RedFlag.lithiumShakingMild);
+    // The emergency screen and the kept record follow the app's language:
+    // a Romanian app never opens an English 112 screen (round 3, finding K).
+    final lang = ref.read(settingsProvider).language == Language.romanian ? 'ro' : 'en';
     void pauseForShaking() => ref
         .read(safetyProvider.notifier)
-        .startPause(lithiumShakingWorseRule, message: lithiumShakingWorseMessage, lang: 'en');
+        .startPause(lithiumShakingWorseRule, message: lithiumShakingWorseMessage, lang: lang);
     if (urgency == Urgency.emergency) {
       // The lithium stop text for every lithium reason at 112: confusion,
       // unsteady walking, large, jerky shaking (with or without vomiting or
@@ -155,7 +158,9 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       Navigator.of(context).pop();
       if (shakingMild && !lithiumStop) pauseForShaking();
       // The emergency screen pauses the rest; holding first keeps this rule.
-      ref.read(safetyProvider.notifier).hold(lithiumStop ? lithiumCaffeineStop : headacheRedFlagStop);
+      ref
+          .read(safetyProvider.notifier)
+          .hold(appStopIn(lithiumStop ? lithiumCaffeineStop.id : headacheRedFlagStop.id, lang));
       router.go(Routes.emergency);
       return;
     }
