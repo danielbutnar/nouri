@@ -416,7 +416,10 @@ void main() {
       expect(find.text('What do you want from Nouri?'), findsOneWidget);
       expect(c.read(profileProvider).eatingScreen, isNull);
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('until the eating questions are answered'), findsOneWidget);
+      // The binge-eating screen is not built, so answering the eating
+      // questions would not bring the goal back: the reason says "for now".
+      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
+      expect(find.textContaining('Weight-loss goals are off until the eating questions are answered'), findsNothing);
       await tapText(tester, 'Skip');
       expect(find.text('Numbers stay off until the eating questions are answered.'), findsOneWidget);
       await next(tester);
@@ -651,7 +654,8 @@ void main() {
       await tapText(tester, 'Let them go');
       expect(
         find.text(
-          'Binge eating is not kept. Numbers and weight-loss goals stay off until you answer the eating questions.',
+          'Binge eating is not kept. Numbers stay off until you answer the eating questions, and weight-loss goals '
+          'stay off for now.',
         ),
         findsOneWidget,
       );

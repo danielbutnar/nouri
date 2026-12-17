@@ -86,8 +86,8 @@ Future<ProviderContainer> openAt(
 }
 
 const bingeReason =
-    'Weight-loss goals are off for now: Nouri asks a few more questions about eating first, and those are not '
-    'ready yet. Nouri helps with everything else.';
+    'Weight-loss goals are off for now: Nouri will ask a few more questions about eating first, and those are '
+    'not ready yet. Nouri helps with everything else.';
 
 void main() {
   group('BC-1: no weight-loss goal without the binge-eating screen (0003 part 4.1)', () {
@@ -127,7 +127,9 @@ void main() {
       }
     });
 
-    testWidgets('a stored weight-loss goal is withheld: not selected, not named back, dropped on save', (tester) async {
+    testWidgets('a stored weight-loss goal is withheld: not selected, not named back, kept in storage on save', (
+      tester,
+    ) async {
       final c = await openAt(
         tester,
         Routes.setup(SetupStep.goals, editing: true),
@@ -138,16 +140,48 @@ void main() {
       await tester.ensureVisible(find.text('Save').first);
       await tester.tap(find.text('Save').first);
       await tester.pumpAndSettle();
-      expect(c.read(profileProvider).goals, {Goal.everydayHealth});
+      // Kept stored so it can come back once the binge-eating screen allows
+      // it; still withheld from everything that reads goals.
+      expect(c.read(profileProvider).goals, {Goal.loseWeight, Goal.everydayHealth});
+      expect(c.read(gatesProvider).allowedGoals(c.read(profileProvider).goals), {Goal.everydayHealth});
     });
 
-    testWidgets('"Your answers" does not name a stored weight-loss goal', (tester) async {
+    testWidgets('no eating answers yet: the reason is still the binge-eating screen, not "until answered"', (
+      tester,
+    ) async {
+      final c = await openAt(
+        tester,
+        Routes.setup(SetupStep.goals, editing: true),
+        profile: Profile(
+          birthDate: DateTime.utc(1990, 5, 1),
+          sex: Sex.male,
+          heightCm: 180,
+          weightKg: 80,
+          consent: const Consent(body: true),
+          completedOn: DateTime.utc(2026, 12, 16),
+        ),
+      );
+      expect(
+        c.read(gatesProvider).deficitBlocks,
+        containsAll({DeficitBlock.notScreened, DeficitBlock.bingeScreenMissing}),
+      );
+      expect(find.text(bingeReason), findsOneWidget);
+      expect(find.textContaining('until the eating questions are answered'), findsNothing);
+    });
+
+    testWidgets('"Your answers" does not name a stored weight-loss goal, but says why it is off', (tester) async {
       await openAt(tester, Routes.me, profile: screenedAdult(goals: {Goal.loseWeight, Goal.everydayHealth}));
       await tester.ensureVisible(find.text('Your answers'));
       await tester.tap(find.text('Your answers'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Lose body fat'), findsNothing);
-      expect(find.text('Everyday health'), findsOneWidget);
+      expect(
+        find.text(
+          'Everyday health · weight-loss goal off for now: Nouri will ask a few more questions about eating first, '
+          'and those are not ready yet',
+        ),
+        findsOneWidget,
+      );
     });
   });
 
@@ -164,7 +198,21 @@ void main() {
       expect(find.text('How many reminders a day?'), findsOneWidget);
       expect(find.text(deliveryNote(const InAppOnlyNotifications())), findsOneWidget);
       expect(find.textContaining('Reminders show inside Nouri: a short note on Today'), findsOneWidget);
+      // True for the website only: the Android app notifies with no server.
+      expect(find.textContaining('This website cannot send notifications'), findsOneWidget);
+      expect(find.textContaining('Nouri server'), findsNothing);
+      expect(find.textContaining('this time'), findsNothing);
       expect(find.textContaining('cannot send reminders'), findsNothing);
+    });
+
+    testWidgets('"No reminders": no delivery note, since nothing is delivered', (tester) async {
+      await openAt(tester, Routes.setup(SetupStep.reminders, editing: true));
+      await tester.tap(find.text('No reminders'));
+      await tester.pumpAndSettle();
+      expect(find.text(deliveryNote(const InAppOnlyNotifications())), findsNothing);
+      await tester.tap(find.text('1 a day, at dinner'));
+      await tester.pumpAndSettle();
+      expect(find.text(deliveryNote(const InAppOnlyNotifications())), findsOneWidget);
     });
 
     testWidgets('a native device: notifications at their time', (tester) async {

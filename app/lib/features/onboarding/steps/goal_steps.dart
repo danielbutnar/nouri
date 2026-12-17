@@ -30,7 +30,15 @@ class _GoalsStepState extends ConsumerState<GoalsStep> {
   late final Set<Why> _whys = {...ref.read(profileProvider).whys};
 
   void _save() {
-    ref.read(profileProvider.notifier).save(ref.read(profileProvider).copyWith(goals: {..._goals}, whys: {..._whys}));
+    final profile = ref.read(profileProvider);
+    // A weight-loss goal chosen before it was withheld stays stored, so it
+    // can come back once the binge-eating screen allows it (0003 part 4.1;
+    // review of prepass BC-1). Every reader filters goals through
+    // SafetyGates.allowedGoals, so nothing offers or claims it meanwhile.
+    final withheld = profile.goals.contains(Goal.loseWeight) && !ref.read(gatesProvider).weightLossAllowed;
+    ref
+        .read(profileProvider.notifier)
+        .save(profile.copyWith(goals: {..._goals, if (withheld) Goal.loseWeight}, whys: {..._whys}));
     continueFrom(context, ref, SetupStep.goals, editing: widget.editing);
   }
 
@@ -245,12 +253,15 @@ class RemindersStep extends ConsumerWidget {
             style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
           ),
         ],
-        const SizedBox(height: NouriSpace.x16),
-        // How reminders really arrive on this device, as on the Reminders
-        // page (reminder_copy.dart deliveryNote; audit prepass BC-4). A
-        // true description of delivery, so no behaviour evidence is needed
-        // for it; the count above follows 0012 "Reminders".
-        const ReminderDeliveryNote(),
+        // With "No reminders" there is nothing to deliver, so no note.
+        if (chosen > 0) ...[
+          const SizedBox(height: NouriSpace.x16),
+          // How reminders really arrive on this device, as on the Reminders
+          // page (reminder_copy.dart deliveryNote; audit prepass BC-4). A
+          // true description of delivery, so no behaviour evidence is needed
+          // for it; the count above follows 0012 "Reminders".
+          const ReminderDeliveryNote(),
+        ],
       ],
     );
   }

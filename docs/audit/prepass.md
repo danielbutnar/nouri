@@ -33,7 +33,7 @@ Fixed on this branch: **FSD-2** (the photo meal was lost if the app closed on th
 - **Breaks:** 0002 #4 (minimum age 16) and 0003 part 5 (the under-18 numbers lock).
 - **Fix:** `complete()` and Done send the person to the first unanswered required step (birth date missing or under 16, pregnancy when asked, eating questions, numbers). `_redirect` sends any later `/setup/*` back to the birth date while it is null. In `SafetyGates`, treat an unknown age like a minor (a tightening). The too-young screen replaces history. Add tests: `Profile.empty` with only `completedOn` never reaches Today, and a null age locks numbers.
 
-### BC-1. A weight-loss goal is offered with no binge-eating screen, which 0003 part 4.1 says is always asked for weight goals
+### BC-1. A weight-loss goal is offered with no binge-eating screen, which 0003 part 4.1 says is always asked for weight goals **Fixed on claude/phase-8-habits (2026-12-17).**
 - **Area:** engine-shared (`packages/engine/lib/src/profile/gates.dart`), with copy in onboarding.
 - **Evidence:** `gates.dart:123-133`: the deficit blocks are age, pregnancy, breastfeeding, body size and eating answers, and none is for the binge screen. `weightLossAllowed` (`:157`) is "no blocks", so `goal_steps.dart:39-42` offers "Lose body fat" to an adult with a negative SCOFF. 0003 line 73: "the eating-disorder history question and the binge-eating screen for weight goals are always asked". Probe: `behaviour-core/s2_gated.mjs`.
 - **Fix:** add a deficit block (for example `bingeScreenMissing`) that withholds `loseWeight` until a binge-eating screen exists and has been answered. This tightens 0003, which is allowed. Choosing the screen itself (gaps S1) is a separate evidence decision. The reason text must not name a diagnosis. Engine test: a negative SCOFF plus "no" history still gives `weightLossAllowed == false` until the screen is answered.
@@ -44,7 +44,7 @@ Fixed on this branch: **FSD-2** (the photo meal was lost if the app closed on th
 - **Breaks:** 0012's counted day (≥2 eating occasions, any mode; 01 S1, 02 S1). The reminder rule "skipped when you have logged two meals" reads the same count.
 - **Fix:** stamp each item and meal with the clock's `HH:mm` (`clockProvider`) when it is logged. Keep `LogDemo` times only for seeded demo days and goldens. Test: two usuals at 08:30 and 19:15 give "Second meal today, so today counts" and 1 of 7.
 
-### BC-4. The setup Reminders step says "Nouri cannot send reminders yet", but reminders do arrive
+### BC-4. The setup Reminders step says "Nouri cannot send reminders yet", but reminders do arrive **Fixed on claude/phase-8-habits (2026-12-17).**
 - **Area:** phases-1-2 (`goal_steps.dart:247-252`, changed by phase 5 too).
 - **Evidence:** the const note says "Nouri cannot send reminders yet: that needs a small server that is not built." But `reminder_banner.dart` shows due reminders on Today in every build, and `reminder_notifications.dart:179-190` delivers native notifications on Android, iOS, macOS and Windows. `reminder_copy.dart:75-90` `deliveryNote()` already has the true wording for each platform. Probe: `behaviour-core/s1_counted.mjs` (prints the step).
 - **Fix:** use `deliveryNote(ref.watch(reminderNotificationsProvider))` on the setup step, as the Reminders page does. Add widget tests for the web and native wording.

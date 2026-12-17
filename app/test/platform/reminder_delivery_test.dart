@@ -512,7 +512,10 @@ void main() {
   });
 
   test('the Reminders page says how reminders arrive on this device', () {
-    expect(deliveryNote(const InAppOnlyNotifications()), contains('need a Nouri server'));
+    expect(
+      deliveryNote(const InAppOnlyNotifications()),
+      contains('This website cannot send notifications; the Nouri app for Android can.'),
+    );
     expect(deliveryNote(FakeNotifications()), contains('notification at their time'));
     expect(deliveryNote(FakeNotifications(schedulesAhead: false)), contains('while Nouri is open'));
     expect(deliveryNote(FakeNotifications(), allowed: true), contains('notification at their time'));
@@ -525,7 +528,10 @@ void main() {
     expect(off, isNot(matches(RegExp(r'\b(should|must|need to|failed|missed|miss)\b', caseSensitive: false))));
     expect(deliveryNote(FakeNotifications(schedulesAhead: false), allowed: false), contains('Notifications are off'));
     // The web never had native delivery, so nothing is "off" there.
-    expect(deliveryNote(const InAppOnlyNotifications(), allowed: false), contains('need a Nouri server'));
+    expect(
+      deliveryNote(const InAppOnlyNotifications(), allowed: false),
+      contains('This website cannot send notifications'),
+    );
   });
 
   test('the demo repository has a breakfast to copy', () => expect(DemoRepository().bowls, isNotEmpty));

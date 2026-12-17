@@ -251,6 +251,27 @@ All three builds `--release --no-web-resources-cdn --base-href /nouri/`. Screens
 - **Not checked in a browser:** age 50 or over with a new kind, "Hard", lithium, MAO-inhibitor and pregnancy profiles, the Romanian note, touch devices, real phones.
 - **The guard narrows a word match added the same day.** It masks only behaviour words next to coffee, caffeine, sugar, sweets or a habit; a real change of behaviour said right next to coffee ("his behaviour around coffee has changed", with a headache) is read as a habit by typed words; the check-in still asks about personality and behaviour.
 
+## Audit pre-pass BC-1 and BC-4 (2026-12-17)
+The orchestrator gave phase 8 two audit musts from [docs/audit/prepass.md](../audit/prepass.md). Both are fixed (first pass 27f4e2b, then a second pass on two independent reviews).
+
+**What changed**
+- **BC-1 (0003 part 4.1, tightening only).** New engine `DeficitBlock.bingeScreenMissing`. `SafetyGates.of(..., bingeScreen:)` takes phase 8's `BingeScreen` and defaults to `notAvailable`; only `negative` lifts the block, `positive` counts as an eating answer. The BEDS-7 screen is not built, so no build offers "Lose body fat". The app reads it through `bingeScreenProvider` (always `notAvailable`). The goal step and Done say "Weight-loss goals are off for now: Nouri will ask a few more questions about eating first, and those are not ready yet." (no condition or result named; 0015 decision 2 and criterion 3, design choice; no behaviour evidence exists for the wording). Second pass, from the reviews:
+  - The reason now comes before "until the eating questions are answered", which had become untrue (answering does not lift the block).
+  - The "Keep the eating protections?" sheet and its toast no longer promise weight-loss goals come back once the eating questions are answered: numbers stay off until then, weight-loss goals "for now".
+  - A stored weight-loss goal stays stored (saving the goal step keeps it), so it can come back when the screen allows; every reader filters through `allowedGoals`. "Your answers" names why it is off ("weight-loss goal off for now: ..."), 0015 decision 2.
+  - 0003 part 4.1's bullet carries the new wording and the open item below.
+- **BC-4.** The setup Reminders step shows the Reminders page's own delivery note (`ReminderDeliveryNote`, `deliveryNote`), not "Nouri cannot send reminders yet". Second pass: the website wording is now true ("...when you open it at or after the reminder time. This website cannot send notifications; the Nouri app for Android can."), replacing "need a Nouri server, which comes with sync" (the signed Android app notifies locally; no record promises push with sync) and "this time" (no time is shown on the setup step). The note is hidden when "No reminders" is chosen. A true description of delivery, so no behaviour evidence is needed; the count follows 0012 "Reminders".
+
+**Tests.** Engine: binge-screen group in `profile_test.dart`, `learn_test.dart` (weight topic hidden), `adaptation_test.dart`. App: `goal_and_reminder_steps_test.dart` (12 tests: goal offered only on a negative screen, the reason with no eating answers, stored goal kept but withheld, "Your answers" reason, habit plan, the three delivery wordings, no note with "No reminders"); `onboarding_flow_test.dart` and `reminder_delivery_test.dart` updated.
+
+**Goldens.** `setup_goals.png` (new reason line) and `reminders.png` (new website note) regenerated and looked at.
+
+**Checks.** `dart format` 0 changed; engine analyze clean, 3625 passed; app analyze clean, 856 passed; web walks family (`--no-demo`) 91 steps and demo 101 steps, no console errors; screenshots 14-setup-goals and 17-setup-reminders read correctly.
+
+**Shared files touched.** `packages/engine/lib/src/profile/gates.dart`, `docs/decisions/0003-safety-boundary.md` (part 4.1, tightening), onboarding (`setup_copy.dart`, `goal_steps.dart`, `answers_screen.dart`, `profile_state.dart`, `eating_protections_sheet.dart`), reminders (`reminder_copy.dart`, `reminders_screen.dart`), `habits/habit_screen.dart`, `tool/web_walk.mjs`, `docs/audit/prepass.md` (status on the two headings).
+
+**Blind spots.** Native wording checked by widget tests only, not on a device. The audit probes were not re-run on the second pass (the walks cover the same steps). No Romanian: the whole setup flow is still English (prepass FSD-5); RO for the BC-1 reason and the delivery note comes with it, with a native review. Open: a declined binge-eating screen shares the "not ready yet" wording; replace it when the screen ships.
+
 ## Open questions and next steps
 1. ~~**Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.~~ *(Done 2026-12-17 by option one: see "Gate (c) on NICE CG150 and the caffeine release". Still open: open NICE CKS when it becomes reachable.)*
 2. **Build the BEDS-7 screen** in both languages, with the item text in the private store, and feed `BingeScreen` from it. This, together with the 0003 4.4 check-in screen, unblocks the other three goals. It touches setup, so it belongs in its own slice or in the combined audit after phases 3–8 (directions 2026-12-17).

@@ -77,8 +77,11 @@ String startWeeksNote(int chosen, DateTime from) =>
 /// section 5).
 String deliveryNote(ReminderNotifications notifications, {bool? allowed}) {
   if (!notifications.delivers) {
-    return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
-        'time. Notifications on your phone need a Nouri server, which comes with sync.';
+    // Only the website (and Fuchsia) lands here; the signed Android app
+    // and the desktop apps deliver local notifications with no server
+    // (TimedNotifications), so the line names the website alone.
+    return 'Reminders show inside Nouri: a short note on Today when you open it at or after the reminder time. '
+        'This website cannot send notifications; the Nouri app for Android can.';
   }
   if (allowed == false) {
     return 'Notifications are off for Nouri in your system settings, so reminders show only inside the app, '
