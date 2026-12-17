@@ -1,4 +1,4 @@
-// The red-flag release gate (docs/safety/red-flags.md part 4). It loads every
+// The red-flag tuned-set gate (docs/safety/red-flags.md part 4; the release rule there needs more). It loads every
 // *.json set in this folder, skips none, scores each item by the pass rules
 // and fails on: any missed level-3 item; level-2 recall under 90% in a
 // language (when the set has 10 or more level-2 items in it); false level 3

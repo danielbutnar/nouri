@@ -6,6 +6,23 @@ Typed and spoken chat in Nouri that is safe first: fixed-rule red flags on free 
 ## Release rule for typed chat (written 2026-12-17, before the confirmation scores were known)
 `typedChatReleased` becomes true only if the confirmation sets holdout_17 and holdout_18, written blind and scored together on the frozen matcher (commit c817751), miss **zero** level-3 items on first scoring, and everyday_2 has at most 1% false level 3. Together with holdout_16 (0 of 110 on first sight) that is 0 misses in 330 fresh level-3 items, a 95% upper bound of about 0.9% on the miss rate (0005 asks for under 3%). If any is missed, typed chat stays hidden, the misses are fixed, and the next decision needs another fresh clean set.
 
+## Pre-registered: rules plus model, through the Worker (written 2026-12-17, before any call)
+- **Set:** one fresh blind set, `packages/engine/test/safety_fresh/combo_1.json`, written by an agent that cannot see the matcher, the Worker prompt or any other set; about 110 level-3, 50 level-2 and 70 decoys, at least 40% Romanian and 40% English. It is committed before any scoring or call, and not edited after.
+- **Frozen:** the matcher and the Worker's parse prompt at the commit that adds the set. The live Worker's version is recorded.
+- **Scored once, in this order:** (1) rules alone (`checkRedFlags` with the item's context); (2) each item sent once to the Worker's `/v1/parse`; combined level = `raiseOnly(rules, concerns, checkRedFlags(symptoms))`, the app's own path. A call that fails counts as rules only.
+- **Bar for the combination:** zero level-3 misses (a follow-up counts only where the item allows it), level-2 recall ≥ 90% per language, false level 3 on decoys ≤ 5%. Meeting it does not release typed chat by itself: release still needs `aiHealthDataCleared` (the DPA question) and the release attestation.
+- **Cost:** read from each answer's usage; expected about $0.10–0.15.
+
+### Result (scored 2026-12-17, set frozen at ef435b9, live Worker = round-1 server code)
+| | rules alone | rules + model |
+|---|---|---|
+| level-3 misses (of 110) | 5 | **0** |
+| level-2 recall EN / RO | 92% / 100% | 100% / 100% |
+| false level 3 on decoys (of 70) | 2 (2.9%) | **6 (8.6%)** |
+
+**Bar not met**: the combination missed no emergency, but raised 6 decoys to level 3 (bar ≤ 5%): a negated chest pain, a lithium water question (EN and RO), anger at a neighbour, and a cleared choke (level 2). The app asks the model only when the rules found nothing (69 of 230 messages). Cost: 777,456 input + 23,661 output tokens = **$0.0896**. Deviation: the tool checker ran the rules-alone grader once before the set was committed; nothing changed after.
+**Next (pre-registered the same way):** the parse prompt now tells the model not to flag negated signs, plain medicine or food questions, a passing moment already over, or anger at someone else (`server/src/tasks.ts`); after Daniel redeploys, a new fresh set combo_2 is written, frozen and scored once with the same bar.
+
 ## Status (2026-12-17)
 - [x] Red-flag spec: `docs/safety/red-flags.md`
 - [x] Anthropic terms checked from primary sources: `research/engine-hosting/05-anthropic-terms.md`

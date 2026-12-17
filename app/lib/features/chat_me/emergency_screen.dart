@@ -90,7 +90,10 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                 spacing: NouriSpace.x8,
                 children: [
                   const NouriIcon(NouriIcons.warning, size: 18, color: NouriColors.emergencyAccent),
-                  Text('THIS NEEDS HELP NOW', style: _eyebrowBold.copyWith(color: NouriColors.emergencyAccent)),
+                  Text(
+                    EmergencyCopy.eyebrow(stop.lang),
+                    style: _eyebrowBold.copyWith(color: NouriColors.emergencyAccent),
+                  ),
                 ],
               ),
               Semantics(
@@ -98,17 +101,17 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                 child: Text(stop.headline, style: NouriText.displayAlert.copyWith(color: NouriColors.emergencyInk)),
               ),
               Text(
-                'Call 112 now. Nouri has paused everything else.',
+                EmergencyCopy.callNow(stop.lang),
                 style: NouriText.body.copyWith(height: 1.5, color: NouriColors.emergencyBody),
               ),
               // The call button and the card sit 8 px further down (CSS `margin-top: 8px`).
-              const Padding(
-                padding: EdgeInsets.only(top: NouriSpace.x8),
-                child: _CallButton(),
+              Padding(
+                padding: const EdgeInsets.only(top: NouriSpace.x8),
+                child: _CallButton(lang: stop.lang),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: NouriSpace.x8),
-                child: _WhileYouWait(steps: stop.steps),
+                child: _WhileYouWait(steps: stop.steps, lang: stop.lang),
               ),
               const Spacer(),
               SizedBox(
@@ -126,21 +129,21 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                           borderRadius: BorderRadius.circular(NouriSize.buttonLarge / 2),
                           child: Center(
                             child: Text(
-                              "I'm safe now",
+                              EmergencyCopy.safeNow(stop.lang),
                               style: NouriText.bodyStrong.copyWith(color: NouriColors.emergencyInk),
                             ),
                           ),
                         )
                       : Center(
                           child: Text(
-                            'A button to say you are safe appears in a few seconds',
+                            EmergencyCopy.safeSoon(stop.lang),
                             style: NouriText.caption.copyWith(color: NouriColors.emergencyNote),
                           ),
                         ),
                 ),
               ),
               Text(
-                "Nouri is an app, not a doctor. This screen can't be switched off.",
+                EmergencyCopy.notADoctor(stop.lang),
                 textAlign: TextAlign.center,
                 style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.emergencyNote),
               ),
@@ -160,7 +163,9 @@ final _eyebrowBold = NouriText.eyebrow.copyWith(
 
 /// "Call 112": dials the emergency number.
 class _CallButton extends ConsumerWidget {
-  const _CallButton();
+  const _CallButton({required this.lang});
+
+  final String lang;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,7 +182,7 @@ class _CallButton extends ConsumerWidget {
           children: [
             const NouriIcon(NouriIcons.phone, size: 24, color: NouriColors.white),
             Text(
-              'Call 112',
+              EmergencyCopy.callButton(lang),
               style: NouriText.bodyStrong.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -194,9 +199,10 @@ class _CallButton extends ConsumerWidget {
 
 /// The rule's own steps (audit S1).
 class _WhileYouWait extends StatelessWidget {
-  const _WhileYouWait({required this.steps});
+  const _WhileYouWait({required this.steps, required this.lang});
 
   final List<String> steps;
+  final String lang;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +218,10 @@ class _WhileYouWait extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: NouriSpace.x12, bottom: NouriSpace.x4),
-            child: Text('WHILE YOU WAIT', style: _eyebrowBold.copyWith(color: NouriColors.emergencyAccent)),
+            child: Text(
+              EmergencyCopy.whileYouWait(lang),
+              style: _eyebrowBold.copyWith(color: NouriColors.emergencyAccent),
+            ),
           ),
           for (final (i, step) in steps.indexed)
             Container(

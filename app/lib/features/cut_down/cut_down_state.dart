@@ -985,7 +985,7 @@ final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, 
     today: ref.watch(currentDateProvider),
     why: record.why,
     medicineAnswer: record.medicineAnswer,
-    safetyPause: ref.watch(safetyPauseProvider),
+    safetyPause: ref.watch(safetyPauseRecordProvider),
     adaptation: ref.watch(adaptationProvider),
   );
 });

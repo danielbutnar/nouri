@@ -45,6 +45,12 @@ class Fact {
 /// Every number in [facts]: the `allowed` list for [filterReply].
 List<EngineNumber> numbersOf(Iterable<Fact> facts) => [for (final fact in facts) ...fact.numbers];
 
+/// Every form of [facts] the model may have seen in [lang] (with numbers
+/// and words-only), one per line: the `facts` text for [filterReply].
+String factText(Iterable<Fact> facts, String lang) => [
+  for (final fact in facts) ...[fact.text(lang), ?fact.words(lang)],
+].join('\n');
+
 /// How many food names [factLogged] lists before "and more".
 const loggedNamesShown = 8;
 
@@ -127,7 +133,7 @@ String fallbackFor(List<Fact> facts, {required bool hideNumbers, String lang = '
   for (final fact in facts) {
     final line = hideNumbers ? fact.words(lang) : fact.text(lang);
     if (line == null || line.trim().isEmpty) continue;
-    if (!filterReply(line, allowed: fact.numbers, hideNumbers: hideNumbers, lang: lang).ok) continue;
+    if (!filterReply(line, allowed: fact.numbers, hideNumbers: hideNumbers, facts: line, lang: lang).ok) continue;
     if ([...lines, line].join('\n').runes.length > maxReplyChars) break;
     lines.add(line);
   }
@@ -151,6 +157,12 @@ class CheckedReply {
 /// to [fallbackFor] when it fails or is missing (model off or down).
 CheckedReply checkReply(String? reply, List<Fact> facts, {required bool hideNumbers, String lang = 'en'}) {
   if (reply == null) return CheckedReply(fallbackFor(facts, hideNumbers: hideNumbers, lang: lang), null);
-  final result = filterReply(reply, allowed: numbersOf(facts), hideNumbers: hideNumbers, lang: lang);
+  final result = filterReply(
+    reply,
+    allowed: numbersOf(facts),
+    hideNumbers: hideNumbers,
+    facts: factText(facts, lang),
+    lang: lang,
+  );
   return CheckedReply(result.ok ? reply : fallbackFor(facts, hideNumbers: hideNumbers, lang: lang), result);
 }

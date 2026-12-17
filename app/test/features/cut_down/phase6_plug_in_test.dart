@@ -272,7 +272,7 @@ void main() {
           record: CutDownRecord(goal: caffeine()),
         ),
       );
-      expect(app.read(safetyPauseProvider), isNull);
+      expect(app.read(safetyPauseRecordProvider), isNull);
       expect(app.read(reminderContextProvider).safetyPause, isFalse);
       expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.paused));
       expect(find.text(nextStepLabel, skipOffstage: false), findsOneWidget);
@@ -288,7 +288,7 @@ void main() {
           profile: withMedicines(const []),
           record: CutDownRecord(goal: caffeine()),
         ),
-        extra: [safetyPauseProvider.overrideWithValue(pause)],
+        extra: [safetyPauseRecordProvider.overrideWithValue(pause)],
       );
       final access = app.read(cutDownAccessProvider(CutDownKind.caffeine));
       expect(access.form, CutDownForm.paused);
@@ -318,7 +318,7 @@ void main() {
             ),
           ),
         ),
-        extra: [safetyPauseProvider.overrideWithValue(pause)],
+        extra: [safetyPauseRecordProvider.overrideWithValue(pause)],
       );
       expect(find.text(safetyPauseLine, skipOffstage: false), findsOneWidget);
       expect(find.text(lostControlPauseLine, skipOffstage: false), findsNothing);

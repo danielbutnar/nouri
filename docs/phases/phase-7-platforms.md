@@ -73,19 +73,69 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
 
 | Job | Output | Launch check |
 |---|---|---|
-| android | `nouri-android.apk` (31 MB). Release build signed with the debug key; no keystore in the repo. | `aapt` confirms `app.nouri.nouri`, label "Nouri", POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the scheduled-notification receiver and `NouriBootReceiver` (and that the plugin's own boot receiver is absent). A first step fails if `flutter_local_notifications` in `pubspec.lock` is not 23.2.0 |
-| linux | `nouri-linux-x64.tar.gz` (17 MB) | Runs under Xvfb for 20 s; screenshot uploaded |
-| windows | `nouri-windows-x64.zip` (19 MB), unsigned. Carries `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll` (copied from the runner), so it runs on a PC without the VC++ redistributable | `nouri.exe` still running after 20 s |
-| macos | `nouri-macos.zip` (25 MB), `Nouri.app` ad-hoc signed (Flutter's default "-" identity), not notarised. Sandboxed; it needs no network entitlement because the app makes no network calls | Binary still running after 20 s |
+| android | `nouri-android.apk` (31 MB). Signed with Nouri's fixed release key once the repository secrets exist, else the debug key (see section 6); no keystore in the repo. | `aapt` confirms `app.nouri.nouri`, label "Nouri", POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, the scheduled-notification receiver and `NouriBootReceiver` (and that the plugin's own boot receiver is absent). A first step fails if `flutter_local_notifications` in `pubspec.lock` is not 23.2.0 |
+| linux | `nouri-x86_64.AppImage` and `nouri-linux-x64.tar.gz` (17 MB) | Runs under Xvfb for 20 s; screenshot uploaded |
+| windows | `nouri-windows-setup.exe` (19 MB) and `nouri-windows-x64.zip` (19 MB), unsigned. Carries `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll` (copied from the runner), so it runs on a PC without the VC++ redistributable | `nouri.exe` still running after 20 s |
+| macos | `nouri-macos.dmg` and `nouri-macos.zip` (25 MB), `Nouri.app` ad-hoc signed (Flutter's default "-" identity), not notarised. Sandboxed; it needs no network entitlement because the app makes no network calls | Binary still running after 20 s |
 
 - The Android job installs the NDK first, with retries. The first run failed on a truncated NDK download on the runner.
 - **Release job:** on `main` it replaces a `native-latest` pre-release; on `v*` tags it creates a pre-release (a re-run uploads with `--clobber` instead of failing). It uses only `github.token` with `contents: write`. The aim is that Daniel can download the APK on his phone from the Releases page without signing in.
   - Runs on `main` and on tags are never cancelled part-way (`cancel-in-progress` is false there), because a cancel between deleting and recreating `native-latest` would leave no release. Other branches still cancel older runs.
   - The release notes say how to open each build: on macOS 15 and later right-click › Open no longer bypasses Gatekeeper, so they point to Privacy & Security › Open Anyway.
-- **Runtime needs:** Linux needs GTK 3 and, for reminders, a running notification service (any common desktop has both). It is built on `ubuntu-latest`, so it needs a glibc at least that new (open question 9). Windows needs nothing extra. macOS needs 12.0 or later.
+- **Runtime needs:** Linux needs GTK 3 and, for reminders, a running notification service (any common desktop has both). Since round 3 it is built on Ubuntu 22.04 and checked to need glibc 2.35 or older. Windows needs nothing extra. macOS needs 12.0 or later.
 - **iOS project:** not built. `ios/Runner/AppDelegate.swift` sets the `UNUserNotificationCenter` delegate, as the plugin's iOS setup asks, so a future iPhone build hears taps and shows reminders while open.
 - Platform folders were generated with `flutter create --platforms=linux,windows,macos`.
 - Window title is "Nouri" and the default window is 1280x860. The Android label is "Nouri".
+
+### 6. Round 3: one download per platform that works on the first try (2026-12-17)
+Daniel's real test (Windows 11, Romanian locale): he double-clicked `nouri.exe` inside `nouri-windows-x64.zip` without extracting it, and Windows said "flutter_windows.dll was not found". The zip was complete; Windows simply cannot load the DLLs from inside a zip. Each platform now has one file that cannot fail that way. The zip and tar.gz stay as "advanced" downloads.
+
+| Platform | First-try download | What CI checks on every run |
+|---|---|---|
+| Windows | `nouri-windows-setup.exe`. Inno Setup (`app/windows/installer/nouri.iss`), installs per user into `%LOCALAPPDATA%\Programs\Nouri` with no administrator prompt. Adds a Start-menu shortcut, an optional desktop shortcut, an uninstaller and Nouri's icon, and ends with "Launch Nouri" | Silent install; checks `nouri.exe`, `flutter_windows.dll`, `vcruntime140.dll`, `data\app.so` and the Start-menu shortcut. Starts the **installed** app and checks it is still running after 20 s, then a silent uninstall removes it. `dumpbin` reads every exe's and dll's imports, and any Visual C++ runtime DLL they need is bundled |
+| Linux | `nouri-x86_64.AppImage` (`app/linux/packaging/`), built on Ubuntu 22.04 | The newest glibc symbol used must be 2.35 or older. appimagetool is pinned to 1.9.0 by sha256. The AppImage is started (through FUSE when the runner allows it) and must still be running after 20 s |
+| macOS | `nouri-macos.dmg`, with an Applications link to drag onto | Mounted read-only; Nouri is started from the image and must still be running after 20 s. Creating and unmounting the image is retried, because the runners sometimes report "Resource busy" |
+| Android | `nouri-android.apk`, already one file | `apksigner` certificate check. With the release key in the secrets, a different key fails the build (expected SHA-256 `82403a93…a4e9c7`) |
+
+- **Zip (advanced):** files now sit in a `Nouri` folder with `CITESTE-MA - README.txt` (EN and RO): extract first, then More info › Run anyway.
+- **One Windows identity:** `windows/runner/main.cpp` sets the AppUserModelID `App.Nouri.Nouri` whichever way Nouri is started, so it has one taskbar group and the same identity as its notifications. The Start shortcut also carries the toast activator, so clicking a reminder can start Nouri when it is closed.
+- **Uninstall:** a running Nouri is closed and the notification registry keys are removed. The person's data under `%APPDATA%` is kept, so a reinstall still has it.
+- **Android signing:**
+  - The runner's debug key is new on every CI run. So until now no APK could update an earlier one: Android refuses, and uninstalling first deletes the data.
+  - `build.gradle.kts` now signs with Nouri's fixed release key when `android/key.properties` exists. CI writes that file from two repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
+  - Without the secrets, CI falls back to the debug key: a warning on `main` and branches, an error on `v*` tags. The release text then says plainly that the APK cannot update an earlier one.
+  - The build number is the workflow run number, so each APK is newer than the last.
+  - The key was generated in this session (PKCS12, RSA 4096, alias `nouri`, CN=Nouri, valid 100 years). It is kept only in `android-signing-key/`, which is excluded from git. **It needs Daniel to add the two secrets** (steps in the round-3 hand-off to the orchestrator).
+- **Release text** (`.github/release-notes.md`, filled in by the release job): for each platform, which file to download and the first-run steps, with a Romanian line.
+  - It names the installer first and the zip as "advanced".
+  - It covers the browser download warnings (Edge, Chrome), SmartScreen's Run anyway, Android's "install unknown apps" and Play Protect.
+  - It explains the one-time uninstall when moving from a temporary-key APK to Nouri's own key.
+  - It covers Gatekeeper on macOS 14 and on macOS 15+, and the Linux versions the AppImage runs on.
+- **Icons:** Nouri's "N" icon on Android, macOS, Windows (`.ico`, 7 sizes) and Linux. These were Flutter's placeholders before. `tool/render_app_icons.mjs` renders them all, and the web icons came out byte-identical.
+- **Independent review:** three reviewers, one each for Windows, Linux/macOS and Android/release. They found no blocker; every finding is fixed (commit 4ca63f7):
+  - the glibc floor;
+  - the one-time key switch;
+  - browser warnings;
+  - the macOS image flake;
+  - the AppUserModelID;
+  - uninstall clean-up;
+  - finding ISCC;
+  - checking the runtime DLLs;
+  - the wording.
+
+  The first CI run then caught a bug they missed: the certificate check read the label instead of the digest. It is fixed in 368d360.
+
+- **Round 3 checks:** Native builds run 50021914941 at ebca2e9 is green on all four jobs; CI run 50021915045 is green. Evidence from the job logs:
+  - **Windows:** the installer was built with the runner's own Inno Setup 6. It installed silently, the installed Nouri was still running after 20 s, and the uninstall removed it. Its imports are exactly the three runtime DLLs that ship.
+  - **Linux:** needs glibc 2.34. appimagetool 1.9.0 passed its sha256 check. The AppImage was started directly through FUSE, the way a person starts it, and was still running after 20 s.
+  - **macOS:** the dmg was created, mounted and Nouri started from it.
+  - **Android:** the certificate was read correctly. It is the debug key for now, because the secrets are not set.
+  - The release job runs only on `main` and tags. Its text was rendered locally from `.github/release-notes.md`; it has not run in CI yet.
+- **Round 3 blind spots:**
+  - No real Windows PC: SmartScreen, Edge's download warning and the Romanian Windows wording are from documentation and reviewers, not seen.
+  - No phone: the install, Play Protect, and the "App not installed" refusal when the key changes.
+  - No Mac: Gatekeeper's Open Anyway on the dmg.
+  - The fixed key has signed nothing yet: it waits on the secrets.
 
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
@@ -157,8 +207,12 @@ Triggered by a push to `main`, to this branch or to a `v*` tag, or by hand.
 6. **Notification actions:** "Same as usual / Photo / Later / Not today" from 0012 section 5. They need the plugin's action receiver and an engine path for each action.
 7. **Desktop design:** a fuller desktop pass, such as two panes (plan list next to recipe) or Today with the week beside it, would need its own design A study. This phase gives a sound frame, not new screen compositions.
 8. **Sheets on desktop:** the dimmed barrier covers only the column, so the navigation stays usable while a sheet is open; using it closes the sheet. This was left on purpose.
-9. **Linux glibc:** the bundle is built on `ubuntu-latest`, so older distributions (for example Ubuntu 22.04) may refuse to start it. Building on the oldest supported runner image (`ubuntu-22.04`) would widen that; not changed here because it could not be tried (Native builds owner).
+9. **Linux glibc:** done in round 3. Built on `ubuntu-22.04`, and CI fails if the bundle needs a glibc newer than 2.35.
 10. **"Call 112" on a desktop build (0003 owner):** the emergency button ignores `launchUrl`'s result. A desktop usually has no phone app for `tel:`, so the tap can do nothing with no message. The number stays visible on the button, but a line such as "Call 112 from any phone" when the link fails would be safer. This is the emergency screen's code, outside phase 7, so it is recorded, not changed.
 11. **Romanian notification text:** the notification title and body, the channel name and the delivery notes are English only, like the rest of the reminder copy (localisation owner).
 12. **An iOS compile check:** `flutter build ios --no-codesign` on the macOS runner is free and would catch iOS project errors before the Apple Developer decision. Not added, because the brief lists only Android, Windows, Linux and macOS (Native builds owner).
 13. **Daniel, only when he wants it:** a native iPhone app still waits on the Apple Developer decision (directions.md "Waiting on Daniel" #5). Nothing else in this phase needs him.
+14. **Daniel (needs his GitHub account):** add the two repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, and keep a backup of the key. The exact steps went to the orchestrator for "Waiting on Daniel". Until then every APK is debug-signed and cannot update the one before it.
+15. **Data import:** Me › Export my data writes a backup, but nothing reads one back. The one-time key switch, or any reinstall on Android, loses the phone's data. An import is the fix (data and privacy owner, 0003 part 6).
+16. **Android developer verification:** Google is rolling out a rule that sideloaded apps on certified Android phones must come from a verified developer, enforced in some countries from 2026 and everywhere from 2027 (from a reviewer's memory, not checked). It would need a free registration tied to this key's certificate, which is a Daniel account item. Check before 2027.
+17. **Smart App Control:** Windows 11 PCs with Smart App Control on (clean installs) block unsigned programs with no "Run anyway". Daniel's PC is not in that state, but family PCs may be. The only fixes are code signing, which is paid, or turning Smart App Control off.

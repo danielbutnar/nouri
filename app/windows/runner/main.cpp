@@ -1,5 +1,6 @@
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
+#include <shobjidl.h>
 #include <windows.h>
 
 #include "flutter_window.h"
@@ -12,6 +13,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
     CreateAndAttachConsole();
   }
+
+  // One identity for Nouri however it is started (Start menu, desktop icon,
+  // the installer's "Launch Nouri", the zip): the same taskbar group and
+  // the AppUserModelID its reminder notifications use
+  // (lib/platform/notifications/reminder_notifications.dart, installer/nouri.iss).
+  ::SetCurrentProcessExplicitAppUserModelID(L"App.Nouri.Nouri");
 
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.

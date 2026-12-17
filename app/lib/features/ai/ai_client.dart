@@ -14,7 +14,9 @@ import 'ai_settings.dart';
 class AiUnavailable implements Exception {
   const AiUnavailable(this.reason);
 
-  /// `offline`, `family_code`, `monthly_cap`, `device_daily_cap`, `refused`,
+  /// `offline`, `family_code`, `auth_backoff` (too many wrong codes from this
+  /// network; the phone reads the message itself meanwhile), `monthly_cap`,
+  /// `device_daily_cap`, `refused`,
   /// `bad_output`, `upstream`, ...
   final String reason;
 
@@ -29,7 +31,10 @@ abstract interface class AiClient {
   /// The parse JSON: `{intent, language, items, symptoms}`.
   Future<Map<String, Object?>> parse(String text, {required String localTime});
 
-  Future<String> reply(String text, {required String lang, required bool hideNumbers, required List<AiFact> facts});
+  /// A reply worded from [facts] in [lang]. Whether numbers are hidden is
+  /// never sent (it would tell the provider an eating-screen gate is on,
+  /// 0003): when they are, [facts] already have no numbers.
+  Future<String> reply(String text, {required String lang, required List<AiFact> facts});
 }
 
 class HttpAiClient implements AiClient {
@@ -49,16 +54,10 @@ class HttpAiClient implements AiClient {
   }
 
   @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async {
+  Future<String> reply(String text, {required String lang, required List<AiFact> facts}) async {
     final body = await _post('/v1/reply', {
       'text': text,
       'lang': lang,
-      'hideNumbers': hideNumbers,
       'facts': [
         for (final f in facts) {'code': f.code, 'text': f.text},
       ],
@@ -95,7 +94,10 @@ class HttpAiClient implements AiClient {
       throw const AiUnavailable('bad_output');
     }
     if (decoded is! Map<String, Object?>) throw const AiUnavailable('bad_output');
-    if (res.statusCode != 200) throw AiUnavailable(decoded['error'] as String? ?? 'http_${res.statusCode}');
+    if (res.statusCode != 200) {
+      final error = decoded['error'];
+      throw AiUnavailable(error is String && error.isNotEmpty ? error : 'http_${res.statusCode}');
+    }
     return decoded;
   }
 }

@@ -1,8 +1,11 @@
 import 'package:engine/src/ai/ai.dart';
 import 'package:test/test.dart';
 
+// Each test here checks one rule, so the reply is its own facts: the
+// "only the facts' words" check (output_filter_facts_test.dart) stays out
+// of the way.
 FilterResult check(String reply, {List<EngineNumber> allowed = const [], bool hide = false, String lang = 'en'}) =>
-    filterReply(reply, allowed: allowed, hideNumbers: hide, lang: lang);
+    filterReply(reply, allowed: allowed, hideNumbers: hide, facts: reply, lang: lang);
 
 Set<FilterCheck> checks(FilterResult r) => {for (final f in r.failures) f.check};
 

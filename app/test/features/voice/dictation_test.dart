@@ -124,11 +124,31 @@ void main() {
     expect(c.read(todayProvider).extras, isEmpty);
   });
 
-  test('typed messages survive in the chat record; version 1 records gain an empty list', () {
-    final data = chatRecord.migrate({'date': '2026-12-16', 'sentCoffee': false, 'sentWater': false}, 1);
-    expect(chatRecord.decode(data).typed, isEmpty);
-    final chat = ChatState(date: DateTime.utc(2026, 12, 16), typed: const ['Un măr']);
-    expect(chatRecord.decode(chatRecord.encode(chat)).typed, ['Un măr']);
+  // Review finding 22: the demo's dead typed path is gone; typed chat keeps
+  // its own record (typed_chat_state.dart).
+  test('the chat record no longer keeps typed messages; older records drop them', () {
+    final v3 = chatRecord.migrate({
+      'date': '2026-12-16',
+      'lunch': 'notAMeal',
+      'bread': 'oneSlice',
+      'sentCoffee': false,
+      'sentWater': false,
+      'typed': ['Un măr'],
+    }, 3);
+    expect(v3.containsKey('typed'), isFalse);
+    // Version 3 already kept the lunch answer apart from the bread one.
+    expect(chatRecord.decode(v3).lunch, LunchAnswer.notAMeal);
+    final v1 = chatRecord.migrate({
+      'date': '2026-12-16',
+      'bread': 'oneSlice',
+      'sentCoffee': false,
+      'sentWater': false,
+    }, 1);
+    expect(chatRecord.decode(v1).lunch, LunchAnswer.yes);
+    final chat = ChatState(date: DateTime.utc(2026, 12, 16), sentCoffee: true);
+    final encoded = chatRecord.encode(chat);
+    expect(encoded.containsKey('typed'), isFalse);
+    expect(chatRecord.decode(encoded).sentCoffee, isTrue);
   });
 
   test('the hint promises no language until the Romanian phrase test passes (l5)', () {
