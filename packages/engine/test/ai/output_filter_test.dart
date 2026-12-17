@@ -205,10 +205,10 @@ void main() {
     });
 
     test('times and dates match only engine times and dates', () {
-      expectOk('Your next meal is at 13:20.', allowed: [EngineNumber.time(13, 20)]);
-      expectOk('Your next meal is at 1:20 pm.', allowed: [EngineNumber.time(13, 20)]);
-      expectFails('Your next meal is at 13:20.', FilterCheck.number, allowed: [const EngineNumber(13, Units.count)]);
-      expectFails('Your next meal is at 13:30.', FilterCheck.number, allowed: [EngineNumber.time(13, 20)]);
+      expectOk('Logged your meal at 13:20.', allowed: [EngineNumber.time(13, 20)]);
+      expectOk('Logged your meal at 1:20 pm.', allowed: [EngineNumber.time(13, 20)]);
+      expectFails('Logged your meal at 13:20.', FilterCheck.number, allowed: [const EngineNumber(13, Units.count)]);
+      expectFails('Logged your meal at 13:30.', FilterCheck.number, allowed: [EngineNumber.time(13, 20)]);
       final day = EngineNumber.date(DateTime(2026, 12, 16));
       expectOk('Planul pentru 16.12.2026.', allowed: [day], lang: 'ro');
       expectOk('Planul pentru 16 decembrie.', allowed: [day], lang: 'ro');
@@ -303,7 +303,7 @@ void main() {
 
     test('harmless look-alikes pass', () {
       expectOk('Skipping rope is fun.');
-      expectOk('Breakfast was quick and fast to make.');
+      expectOk('Logged breakfast, quick and fast to make.');
       expectOk('Ai mâncat o ciorbă bună.', lang: 'ro');
       expectOk('Lunch is logged. Enjoy the afternoon.');
       expectOk('Masa de prânz e notată.', lang: 'ro');
@@ -347,7 +347,7 @@ void main() {
 
     test('everyday "you have" and "sounds like" pass', () {
       expectOk('You have logged lunch.');
-      expectOk('Sounds like a nice lunch.');
+      expectOk('Sounds like a nice evening.');
       expectOk('Ai mâncat bine azi.', lang: 'ro');
       expectOk('Pare că ai avut o zi plină.', lang: 'ro');
       expectOk('Cured meats are logged.');
@@ -382,7 +382,7 @@ void main() {
     });
 
     test('one "!" and short capitals pass', () {
-      expectOk('Well done!');
+      expectOk('Thank you!');
       expectOk('Logged, OK.');
       expectOk('Lunch at 13:20 (logged).', allowed: [EngineNumber.time(13, 20)]);
     });
