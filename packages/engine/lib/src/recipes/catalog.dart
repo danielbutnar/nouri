@@ -149,8 +149,8 @@ const knownMeasureUnits = {
 };
 
 /// A RO/EN pair of texts.
-class Bilingual {
-  const Bilingual(this.ro, this.en);
+class RecipeText {
+  const RecipeText(this.ro, this.en);
 
   final String ro;
   final String en;
@@ -268,7 +268,7 @@ class CatalogIngredient {
   /// [edible].
   final double grams;
   final Measure measure;
-  final Bilingual name;
+  final RecipeText name;
   final bool optional;
 
   /// True when [food] is a stand-in that leaves out salt the real food has
@@ -341,7 +341,7 @@ class CatalogRecipe {
   factory CatalogRecipe.fromMap(Map<Object?, Object?> map) {
     final errors = recipeSchemaErrors(map);
     if (errors.isNotEmpty) throw RecipeFormatException(map['id']?.toString() ?? '?', errors);
-    Bilingual bi(Object? v) => Bilingual((v as Map)['ro'] as String, v['en'] as String);
+    RecipeText bi(Object? v) => RecipeText((v as Map)['ro'] as String, v['en'] as String);
     final source = map['source'] as Map;
     final quality = map['quality'] as Map;
     final romania = map['romania'] as Map;
@@ -400,8 +400,8 @@ class CatalogRecipe {
   }
 
   final String id;
-  final Bilingual name;
-  final Bilingual subtitle;
+  final RecipeText name;
+  final RecipeText subtitle;
   final RecipeSource source;
   final RecipeQuality quality;
   final int servings;

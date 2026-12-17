@@ -147,8 +147,8 @@ void main() {
   group('gramsByShopClass and cookingsForFixedDays', () {
     CatalogRecipe recipe(String id, int servings, List<(String?, double, bool)> ingredients) => CatalogRecipe(
       id: id,
-      name: Bilingual(id, id),
-      subtitle: const Bilingual('', ''),
+      name: RecipeText(id, id),
+      subtitle: const RecipeText('', ''),
       source: const RecipeSource(
         name: 'test',
         url: 'https://example.org',
@@ -173,7 +173,7 @@ void main() {
             shop: shop,
             grams: g,
             measure: Measure(g, 'g'),
-            name: const Bilingual('x', 'x'),
+            name: const RecipeText('x', 'x'),
             optional: optional,
           ),
       ],
