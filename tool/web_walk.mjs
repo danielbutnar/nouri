@@ -497,6 +497,15 @@ const walk = [
     await w.tap(`DINNER · 19:00 ${w.privateDish}`);
     for (let i = 0; i < 6; i++) await w.scroll(1200);
   }, ['A private recipe: it stays on this phone and is never in the public app.'], { back: true, demo: false, privateData: true }],
+  // Without the private steps (the preview: --no-private-data), the plan is
+  // still made 7 days long and applied, as plan-private does, so the steps
+  // after it find the same plan.
+  ['plan-7-days', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.tap('14 days · Change');
+    await w.tap('7 days', { exact: true });
+    await w.tap('Apply to plan');
+  }, ['7 days · Change'], { demo: false, withoutPrivateData: true }],
   // With the price pack loaded, the recipe's cost per serving is dated and
   // sourced (0013 Q8), at the chain chosen on Shop.
   ['recipe-private-cost', (w) => w.scrollToText('Per serving', -400), [
@@ -614,6 +623,7 @@ const walk = [
   }, ['Language', '1 of 15']],
 ].filter(([, , , opts = {}]) => (opts.demo === undefined || opts.demo === demo) &&
     (privateData || !opts.privateData) &&
+    (!privateData || !opts.withoutPrivateData) &&
   (opts.cutDown === undefined || opts.cutDown === cutDown));
 
 // Made-up private packs for the walk, written at run time to a fresh

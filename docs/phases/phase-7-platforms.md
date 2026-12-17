@@ -333,10 +333,19 @@ How it works:
     - no other workflow passes any preview flag;
     - the preview is marked and privacy-checked.
   - `app/test/features/conditions/conditions_build_test.dart`: the family step, the preview step, and the list against `inPreview`. Each guard fails when broken (checked).
+- **Enforced at runtime too.** An independent check of Daniel's five conditions found the first guards only matched text: four edits to `pages.yml` passed them, namely a copy of the preview over the family output, a define spelled by a GitHub expression, one from a repository variable, and one from a define file. Two fixes:
+  - **In the app.** The preview build cuts the flags down to what `inPreview` and `cutDownInPreview` allow, whatever the flags name (`conditionsForBuild`, `cutDownForBuild`). A local test build without `NOURI_PREVIEW` keeps every flagged approach.
+  - **In the guards.**
+    - The family command must be one exact string.
+    - Build steps take no `${{ }}`, no variable, no define file and no `env`.
+    - Only the preview's copy step writes into the family output.
+    - The mark script must contain the noindex line.
+    - Each of the four edits now fails the tests.
+  - The preview also ignores bundled private packs.
 - **Checks** (merged integration branch):
   - format, analyze, engine and app tests;
   - the family walk (`--no-demo`);
-  - the preview walk (`--dir app/build/web/preview --base /nouri/preview/ --no-demo --key-prefix nouriPreview. --no-private-data`);
+  - the preview walk (`--dir app/build/web/preview --base /nouri/preview/ --no-demo --key-prefix nouriPreview. --no-private-data`; without the private steps it still makes the plan 7 days long, as they do);
   - `check_private` on the preview alone and on both together;
   - a same-origin Playwright probe: banner only in the preview, separate records both ways, noindex, no Private data row in the preview, the Romanian banner, no console errors.
 - **Reviews.**
