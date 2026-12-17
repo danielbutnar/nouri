@@ -133,14 +133,15 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
 
   /// A notification's "Later" or a tap on it at [at] (which may be a while
   /// ago, when Nouri was closed): it counts as an answer then.
-  void answerAt(DateTime at) => _setState(_schedule.answered(at));
+  void answerAt(DateTime at, {Reminder? reminder}) =>
+      _setState(reminder == null ? _schedule.answered(at) : _schedule.answeredPrompt(reminder, at));
 
-  /// A notification's "Not today" at [at] for [date]: as the banner's "Not
-  /// today", recorded when it was pressed. Today's card shows the pause when
-  /// [date] is today.
-  void notTodayAt(DateTime date, DateTime at) {
+  /// A notification's "Not today" at [at] for [date] (pressed on
+  /// [reminder]'s notification): as the banner's "Not today", recorded when
+  /// it was pressed. Today's card shows the pause when [date] is today.
+  void notTodayAt(DateTime date, DateTime at, {Reminder? reminder}) {
     if (date == ref.read(currentDateProvider)) ref.read(todayProvider.notifier).pause();
-    _setState(_schedule.notToday(date, at));
+    _setState(_schedule.notToday(date, at, reminder: reminder));
   }
 
   /// Yesterday (or another past [date]) remembered with [count] eating

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/clipboard.dart';
 import '../../../data/storage/records.dart';
 import '../../../design/design.dart';
+import '../../../platform/notifications/reminder_delivery.dart';
 import '../../reminders/reminders_state.dart';
 import '../export/data_export.dart';
 
@@ -75,8 +76,14 @@ class DeleteSheet extends ConsumerWidget {
 }
 
 /// Removes every record from the device, then rebuilds every slice from
-/// the now empty store (first-run state).
+/// the now empty store (first-run state). Answers given from notifications
+/// and not yet read (kept outside the records) go too.
 Future<void> deleteAllUserData(WidgetRef ref) async {
+  try {
+    await ref.read(reminderNotificationsProvider).takeBackgroundAnswers();
+  } on Object catch (error) {
+    debugPrint('Nouri: could not remove answers given from notifications ($error).');
+  }
   await ref.read(userRecordsProvider).deleteAll();
   ref.invalidate(userRecordsProvider);
 }

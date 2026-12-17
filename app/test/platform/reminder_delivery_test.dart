@@ -10,6 +10,7 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/reminders/reminder_copy.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
@@ -17,6 +18,7 @@ import 'package:nouri/platform/notifications/reminder_delivery.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:nouri/platform/notifications/reminder_notifications.dart';
 import 'package:nouri/router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -675,6 +677,101 @@ void main() {
       final taken = await device.takeBackgroundAnswers();
       expect(taken.map((a) => (a.action, a.reminder)), [(notificationActionLater, dinner16)]);
       expect(await device.takeBackgroundAnswers(), isEmpty);
+    });
+
+    test('each answer is kept under its own key; the app takes one or all, and nothing else', () async {
+      final memory = InMemorySharedPreferencesAsync.empty();
+      SharedPreferencesAsyncPlatform.instance = memory;
+      final store = SharedPreferencesAsync();
+      await store.setString('nouri.profile', '{}');
+      final payload = notificationPayload(dinner16);
+      for (final action in [notificationActionLater, notificationActionNotToday]) {
+        await nouriNotificationBackgroundAnswer(
+          NotificationResponse(
+            notificationResponseType: NotificationResponseType.selectedNotificationAction,
+            actionId: action,
+            payload: payload,
+          ),
+        );
+      }
+      final keys = (await store.getKeys()).where((k) => k.startsWith(backgroundAnswerPrefix)).toList()..sort();
+      expect(keys, hasLength(2));
+      final one = await takeStoredAnswers(only: keys.first);
+      expect(one.single.action, notificationActionLater);
+      final rest = await takeStoredAnswers();
+      expect(rest.single.action, notificationActionNotToday);
+      expect(await store.getKeys(), {'nouri.profile'});
+    });
+
+    test('a check-in withdrawn by a "Not today" pressed while closed is not counted as ignored', () async {
+      final saved = demoStore();
+      unawaited(UserRecords(saved).save(profileRecord, demoProfile().copyWith(completedOn: DateTime.utc(2026, 10, 1))));
+      final first = open(with_: saved);
+      await settle(first);
+      first.read(reminderRecordProvider.notifier).setPerDay(3);
+      await settle(first);
+      final today = [
+        for (final r in device.scheduled.keys)
+          if (r.date == DateTime.utc(2026, 12, 16)) r,
+      ]..sort((a, b) => a.at.compareTo(b.at));
+      expect(today.length, greaterThanOrEqualTo(2), reason: '$today');
+      final (earlier, later) = (today.first, today.last);
+      first.dispose();
+      // "Not today" on the earlier one; the app opens again 3 hours after the later one.
+      now = later.at.add(const Duration(hours: 3));
+      final closed = FakeNotifications()
+        ..background.add(
+          NotificationAnswer(
+            action: notificationActionNotToday,
+            reminder: earlier,
+            at: earlier.at.add(const Duration(minutes: 10)),
+          ),
+        );
+      final container = open(notifications: closed, with_: saved);
+      await settle(container);
+      final state = container.read(reminderRecordProvider).state;
+      expect(state.shown.firstWhere((p) => p.reminder == earlier).outcome, PromptOutcome.answered);
+      expect(state.shown.where((p) => p.reminder == later), isEmpty);
+      expect(state.slots[later.slot]?.ignoredInRow ?? 0, 0);
+    });
+
+    test('Later read after the prompt was already settled as ignored still answers it', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      // Opened at 23:00: the 19:30 check-in arrived and, unanswered, is ignored.
+      now = DateTime(2026, 12, 16, 23);
+      final container = open(with_: saved);
+      await settle(container);
+      ShownPrompt prompt() =>
+          container.read(reminderRecordProvider).state.shown.firstWhere((p) => p.reminder == dinner16);
+      expect(prompt().outcome, PromptOutcome.ignored);
+      // Then the answer pressed at 21:20 reaches the app (Android hands it over late).
+      device.background.add(
+        NotificationAnswer(action: notificationActionLater, reminder: dinner16, at: DateTime(2026, 12, 16, 21, 20)),
+      );
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(prompt().outcome, PromptOutcome.answered);
+      expect(container.read(reminderRecordProvider).state.slots[CaptureSlot.dinner]?.ignoredInRow ?? 0, 0);
+    });
+
+    test('check-ins scheduled before the buttons existed are set again once, with them', () async {
+      final saved = demoStore();
+      unawaited(
+        UserRecords(saved).save(
+          deliveryRecord,
+          DeliveryRecord(scheduled: [dinner16], askedPermission: true, allowed: true, detailsVersion: 1),
+        ),
+      );
+      final container = open(with_: saved);
+      await settle(container);
+      expect(device.scheduled.keys, contains(dinner16));
+      expect(container.read(reminderDeliveryProvider).detailsVersion, notificationDetailsVersion);
+      // The next sync leaves it alone.
+      device.scheduled.clear();
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(device.scheduled, isEmpty);
     });
   });
 }

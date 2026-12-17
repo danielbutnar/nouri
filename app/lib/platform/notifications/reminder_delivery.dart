@@ -68,7 +68,12 @@ List<Reminder> upcomingReminders(ReminderSchedule schedule, DateTime now) {
 /// change it in the system settings).
 @immutable
 class DeliveryRecord {
-  const DeliveryRecord({this.scheduled = const [], this.askedPermission = false, this.allowed});
+  const DeliveryRecord({
+    this.scheduled = const [],
+    this.askedPermission = false,
+    this.allowed,
+    this.detailsVersion = notificationDetailsVersion,
+  });
 
   /// Reminders handed to the device: those still to come, and those that
   /// arrived less than [notificationTimeToLive] ago and are still due (so
@@ -81,15 +86,26 @@ class DeliveryRecord {
   /// resume or a schedule change). Null before it was asked.
   final bool? allowed;
 
-  DeliveryRecord copyWith({List<Reminder>? scheduled, bool? askedPermission, bool? allowed}) => DeliveryRecord(
-    scheduled: scheduled ?? this.scheduled,
-    askedPermission: askedPermission ?? this.askedPermission,
-    allowed: allowed ?? this.allowed,
-  );
+  /// The [notificationDetailsVersion] the [scheduled] ones were set with.
+  final int detailsVersion;
+
+  DeliveryRecord copyWith({List<Reminder>? scheduled, bool? askedPermission, bool? allowed, int? detailsVersion}) =>
+      DeliveryRecord(
+        scheduled: scheduled ?? this.scheduled,
+        askedPermission: askedPermission ?? this.askedPermission,
+        allowed: allowed ?? this.allowed,
+        detailsVersion: detailsVersion ?? this.detailsVersion,
+      );
 }
 
+/// How notifications are built: 1 before they had buttons and carried the
+/// reminder, 2 since (audit BC-9). Ones set with an older version are set
+/// again once, so a reminder scheduled before an update gets its buttons.
+const notificationDetailsVersion = 2;
+
 /// Notifications, version 1:
-/// `{"scheduled": [<reminder>...], "askedPermission": bool, "allowed": bool?}`.
+/// `{"scheduled": [<reminder>...], "askedPermission": bool, "allowed": bool?,
+/// "detailsVersion": int}` ("detailsVersion" added later; missing means 1).
 final deliveryRecord = RecordType<DeliveryRecord>(
   key: 'notifications',
   version: 1,
@@ -97,11 +113,13 @@ final deliveryRecord = RecordType<DeliveryRecord>(
     'scheduled': [for (final reminder in r.scheduled) reminder.toJson()],
     'askedPermission': r.askedPermission,
     'allowed': r.allowed,
+    'detailsVersion': r.detailsVersion,
   },
   decode: (data) => DeliveryRecord(
     scheduled: [for (final item in data['scheduled'] as List<Object?>) Reminder.fromJson(item as Json)],
     askedPermission: data['askedPermission'] as bool,
     allowed: data['allowed'] as bool?,
+    detailsVersion: data['detailsVersion'] as int? ?? 1,
   ),
 );
 
@@ -240,32 +258,10 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     // between may not have been shown, and is not counted as ignored.
     final arrived = allowedBefore != false && state.allowed != false;
 
-    // 1. What arrived while the app was away counts as shown at its time,
-    // if it was still due then and notifications were allowed. Due is
-    // judged on the schedule before any of them is recorded, so a slot
-    // paused by settling one of them does not hide the others.
-    final before = ref.read(reminderScheduleProvider);
-    bool due(Reminder r) => before.plannedFor(r.date).any(r.sameAs);
-    final inList = <Reminder>[];
-    for (final reminder in state.scheduled) {
-      if (reminder.at.isAfter(now)) continue;
-      final stillDue = due(reminder);
-      if (notifications.schedulesAhead && arrived && stillDue) reminders.delivered(reminder, settle: false);
-      // One that did not arrive is dropped here, so a later sync (once they
-      // are on again) cannot count it either.
-      if (stillDue && arrived && now.difference(reminder.at) < notificationTimeToLive) {
-        inList.add(reminder);
-      } else {
-        if (!ref.mounted) return;
-        await notifications.cancel(reminder);
-      }
-    }
-    if (!ref.mounted) return;
     // Taps and buttons: the ones pressed while Nouri was closed (Android
     // keeps them for the app), then the ones heard while it runs, each
-    // applied at the time it was pressed. A tap or "Later" is an answer;
-    // "Not today" quiets that day, as the banner's does, and step 3 then
-    // withdraws the rest of the day's notifications.
+    // applied at the time it was pressed (step 1b). Read first, because a
+    // "Not today" withdrew the rest of its day's notifications at once.
     List<NotificationAnswer> background = const [];
     try {
       background = await notifications.takeBackgroundAnswers();
@@ -275,16 +271,52 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     if (!ref.mounted) return;
     final answers = [...background, ...session.answers]..sort((a, b) => a.at.compareTo(b.at));
     session.answers.clear();
+    // "Not today" counts for the day it was pressed, as on the banner.
+    bool quieted(Reminder r) => answers.any(
+      (a) => a.action == notificationActionNotToday && calendarDate(a.at) == r.date && !a.at.isAfter(r.at),
+    );
+
+    // 1. What arrived while the app was away counts as shown at its time,
+    // if it was still due then and notifications were allowed. Due is
+    // judged on the schedule before any of them is recorded, so a slot
+    // paused by settling one of them does not hide the others; one after a
+    // "Not today" on its day was withdrawn and never arrived.
+    final before = ref.read(reminderScheduleProvider);
+    bool due(Reminder r) => before.plannedFor(r.date).any(r.sameAs) && !quieted(r);
+    final inList = <Reminder>[];
+    final gone = <Reminder>[];
+    for (final reminder in state.scheduled) {
+      if (reminder.at.isAfter(now)) continue;
+      final stillDue = due(reminder);
+      if (notifications.schedulesAhead && arrived && stillDue) reminders.delivered(reminder, settle: false);
+      // One that did not arrive is dropped here, so a later sync (once they
+      // are on again) cannot count it either.
+      if (stillDue && arrived && now.difference(reminder.at) < notificationTimeToLive) {
+        inList.add(reminder);
+      } else {
+        gone.add(reminder);
+      }
+    }
+    // 1b. The answers, with no wait in between, so nothing settles a prompt
+    // before its answer is in. A tap or "Later" is an answer; "Not today"
+    // quiets that day, as the banner's does, and step 3 then withdraws the
+    // rest of the day's notifications. One that names its reminder answers
+    // that prompt even if it was read late (engine answeredPrompt).
     for (final answer in answers) {
       if (answer.action == notificationActionNotToday) {
-        reminders.notTodayAt(answer.reminder?.date ?? calendarDate(answer.at), answer.at);
+        reminders.notTodayAt(calendarDate(answer.at), answer.at, reminder: answer.reminder);
       } else {
-        reminders.answerAt(answer.at);
+        reminders.answerAt(answer.at, reminder: answer.reminder);
       }
     }
     // Only now are prompts whose 2 hours passed settled (ignored), so an
     // answer pressed in time is never counted as ignored.
     reminders.refresh();
+    for (final reminder in gone) {
+      if (!ref.mounted) return;
+      await notifications.cancel(reminder);
+    }
+    if (!ref.mounted) return;
 
     // 2. What is still to come.
     var wanted = upcomingReminders(ref.read(reminderScheduleProvider), now);
@@ -299,7 +331,7 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
 
     // 3. Cancel what is no longer due; schedule what is new. Timers do not
     // survive a restart, so without scheduling ahead everything is set again.
-    final already = notifications.schedulesAhead
+    final already = notifications.schedulesAhead && state.detailsVersion == notificationDetailsVersion
         ? {
             for (final r in state.scheduled)
               if (r.at.isAfter(now)) r,
@@ -328,6 +360,8 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
       }
     }
     if (!ref.mounted) return;
-    if (!listEquals(state.scheduled, scheduled)) state = state.copyWith(scheduled: scheduled);
+    if (!listEquals(state.scheduled, scheduled) || state.detailsVersion != notificationDetailsVersion) {
+      state = state.copyWith(scheduled: scheduled, detailsVersion: notificationDetailsVersion);
+    }
   }
 }

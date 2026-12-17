@@ -17,7 +17,8 @@
 //   banner, but visible when the window is in the background).
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show DartPluginRegistrant;
+import 'dart:isolate';
+import 'dart:ui' show DartPluginRegistrant, IsolateNameServer;
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
@@ -188,38 +189,48 @@ NotificationAnswer notificationAnswerFrom({String? actionId, String? payload, re
   return NotificationAnswer(reminder: _reminderFrom(payload), at: at);
 }
 
-/// Where Android's background handler leaves answers for the app (read and
-/// removed by [ReminderNotifications.takeBackgroundAnswers]). Under Nouri's
-/// own `nouri.` prefix, so "Delete all my data" and the export see it.
-const backgroundAnswersKey = 'nouri.notificationAnswers';
+/// Where Android's background handler leaves answers for the app, one key
+/// per answer (read and removed by
+/// [ReminderNotifications.takeBackgroundAnswers]), so two presses in quick
+/// succession never overwrite each other. Outside Nouri's `nouri.` records:
+/// the record store keeps a cache that would not see a key written by
+/// another isolate. They live only until the next sync, and "Delete all my
+/// data" removes them too (chat_me/widgets/sheets.dart).
+const backgroundAnswerPrefix = 'nouriAnswer.';
 
-/// Android runs this in a background isolate when a button is pressed while
-/// Nouri is closed. It writes the answer down for the app and, for "Not
-/// today", withdraws the rest of that day's reminders at once.
+/// The port the running app listens on (Android): a button press is handled
+/// in a background isolate even while Nouri is open, and is passed on here
+/// so the open app updates at once.
+const backgroundAnswerPort = 'nouri.notificationAnswers';
+
+/// Android runs this in a background isolate when a button is pressed (the
+/// buttons do not open the app). For "Not today" it first withdraws the
+/// rest of that day's reminders, then writes the answer down for the app
+/// and tells the app if it is running.
 @pragma('vm:entry-point')
 Future<void> nouriNotificationBackgroundAnswer(NotificationResponse response) async {
-  // A background engine has no Dart plugin registrations of its own
-  // (shared_preferences needs them).
-  DartPluginRegistrant.ensureInitialized();
   final answer = notificationAnswerFrom(actionId: response.actionId, payload: response.payload, at: DateTime.now());
   if (answer.action == null) return;
-  final preferences = SharedPreferencesAsync();
-  final stored = await preferences.getString(backgroundAnswersKey);
-  final list = <Object?>[];
   try {
-    if (stored != null) list.addAll(jsonDecode(stored) as List<Object?>);
-  } on Object {
-    // A broken list is replaced.
-  }
-  list.add(answer.toJson());
-  await preferences.setString(backgroundAnswersKey, jsonEncode(list));
-  if (answer.action == notificationActionNotToday) {
-    final date = answer.reminder?.date ?? calendarDate(answer.at);
-    final plugin = FlutterLocalNotificationsPlugin();
-    for (final id in notificationIdsOn(date)) {
-      await plugin.cancel(id: id);
+    // A background engine has no Dart plugin registrations of its own
+    // (shared_preferences needs them).
+    DartPluginRegistrant.ensureInitialized();
+    if (answer.action == notificationActionNotToday) {
+      final plugin = FlutterLocalNotificationsPlugin();
+      for (final id in notificationIdsOn(calendarDate(answer.at))) {
+        await plugin.cancel(id: id);
+      }
     }
+  } on Object catch (error) {
+    debugPrint("Nouri: could not withdraw the day's reminders ($error).");
   }
+  final key = '$backgroundAnswerPrefix${answer.at.microsecondsSinceEpoch}.${answer.action}';
+  try {
+    await SharedPreferencesAsync().setString(key, jsonEncode(answer.toJson()));
+  } on Object catch (error) {
+    debugPrint('Nouri: could not keep a notification answer ($error).');
+  }
+  IsolateNameServer.lookupPortByName(backgroundAnswerPort)?.send(key);
 }
 
 /// Every notification id a day can have (its capture slots and win-back
@@ -229,17 +240,29 @@ List<int> notificationIdsOn(DateTime date) {
   return [for (var slot = 1; slot <= 4 + WinBackStep.values.length - 1; slot++) day * 10 + slot];
 }
 
-Future<List<NotificationAnswer>> _takeStoredAnswers() async {
-  final preferences = SharedPreferencesAsync();
-  final stored = await preferences.getString(backgroundAnswersKey);
-  if (stored == null) return const [];
-  await preferences.remove(backgroundAnswersKey);
-  try {
-    final list = jsonDecode(stored) as List<Object?>;
-    return [for (final item in list) ?NotificationAnswer.fromJson(item)]..sort((a, b) => a.at.compareTo(b.at));
-  } on Object {
-    return const [];
+/// The answers the background handler left, oldest first; each is removed
+/// once read (only the keys read, so one written meanwhile is kept). With
+/// [only], just that key.
+Future<List<NotificationAnswer>> takeStoredAnswers({SharedPreferencesAsync? store, String? only}) async {
+  final preferences = store ?? SharedPreferencesAsync();
+  final keys = only != null
+      ? {only}
+      : {
+          for (final key in await preferences.getKeys())
+            if (key.startsWith(backgroundAnswerPrefix)) key,
+        };
+  final answers = <NotificationAnswer>[];
+  for (final key in keys) {
+    final stored = await preferences.getString(key);
+    await preferences.remove(key);
+    if (stored == null) continue;
+    try {
+      if (NotificationAnswer.fromJson(jsonDecode(stored)) case final answer?) answers.add(answer);
+    } on Object {
+      // A broken entry is dropped.
+    }
   }
+  return answers..sort((a, b) => a.at.compareTo(b.at));
 }
 
 const _androidChannelId = 'reminders';
@@ -348,6 +371,7 @@ class ScheduledNotifications implements ReminderNotifications {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _launchReported = false;
+  ReceivePort? _port;
 
   @override
   bool get delivers => true;
@@ -365,6 +389,24 @@ class ScheduledNotifications implements ReminderNotifications {
       // Android: a button pressed while Nouri is closed.
       onDidReceiveBackgroundNotificationResponse: nouriNotificationBackgroundAnswer,
     );
+    // Android: a button pressed while Nouri is open is still handled in the
+    // background isolate, which passes it on here (taken from the store, so
+    // the next sync does not apply it a second time).
+    if (_port == null && defaultTargetPlatform == TargetPlatform.android) {
+      final port = _port = ReceivePort();
+      IsolateNameServer.removePortNameMapping(backgroundAnswerPort);
+      IsolateNameServer.registerPortWithName(port.sendPort, backgroundAnswerPort);
+      port.listen((key) async {
+        if (key is! String) return;
+        try {
+          for (final answer in await takeStoredAnswers(only: key)) {
+            onAnswer(answer);
+          }
+        } on Object catch (error) {
+          debugPrint('Nouri: could not read a notification answer ($error).');
+        }
+      });
+    }
     // The launch tap (or button) is reported once, even if initialize runs again.
     if (_launchReported) return;
     _launchReported = true;
@@ -373,7 +415,7 @@ class ScheduledNotifications implements ReminderNotifications {
   }
 
   @override
-  Future<List<NotificationAnswer>> takeBackgroundAnswers() => _takeStoredAnswers();
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() => takeStoredAnswers();
 
   @override
   Future<bool> requestPermission() async {
