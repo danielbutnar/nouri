@@ -229,8 +229,8 @@ class RemindersStep extends ConsumerWidget {
       editing: editing,
       title: 'How many reminders a day?',
       why:
-          'one reminder helps most people log a meal soon after; more is your choice, never Nouri\'s. Safety '
-          'messages are separate and always come.',
+          'one reminder makes opening the app in the next hour more likely (Bell 2023, a behaviour-change app, not a food one); it did not '
+          'keep people using it longer. More is your choice, never Nouri\'s. Safety messages are separate and always come.',
       onContinue: () => continueFrom(context, ref, SetupStep.reminders, editing: editing),
       children: [
         OptionList(

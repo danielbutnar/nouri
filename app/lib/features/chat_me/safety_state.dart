@@ -405,15 +405,48 @@ abstract final class EmergencyCopy {
 
 /// The note the person can send the household's other adult after an
 /// emergency, in their own message app (audit S2: Nouri never says a note
-/// was sent when it sent nothing).
-String householdNote() => "I had a health scare and I'm OK now. Can you check on me?";
+/// was sent when it sent nothing), in the emergency's language [lang] ("ro"
+/// or "en"; audit pre-pass B6). It is the person's own words to someone
+/// close, so it has no form of address of Nouri's: the Romanian uses "tu",
+/// as people write to family. Romanian: native review pending.
+String householdNote([String lang = 'en']) => lang == 'ro'
+    ? 'Am avut o problemă de sănătate care m-a speriat și acum sunt bine. Poți să vezi ce fac?'
+    : "I had a health scare and I'm OK now. Can you check on me?";
 
 /// A message-app link with [note] filled in; the person picks who and sends.
 Uri smsLink(String note) => Uri.parse('sms:?&body=${Uri.encodeComponent(note)}');
 
-/// An email link with [note] filled in; the person picks who and sends.
-Uri mailLink(String note) =>
-    Uri.parse('mailto:?subject=${Uri.encodeComponent('Checking in')}&body=${Uri.encodeComponent(note)}');
+/// An email link with [note] filled in, its subject in [lang]; the person
+/// picks who and sends. Romanian: native review pending.
+Uri mailLink(String note, [String lang = 'en']) => Uri.parse(
+  'mailto:?subject=${Uri.encodeComponent(lang == 'ro' ? 'Vești de la mine' : 'Checking in')}'
+  '&body=${Uri.encodeComponent(note)}',
+);
+
+/// The latest emergency (level 3) kept on this phone, or null. Level-2
+/// pauses never count: they open no emergency screen.
+SafetyEvent? latestEmergency(SafetyState state) {
+  for (final e in state.events.reversed) {
+    if (e.level >= 3) return e;
+  }
+  return null;
+}
+
+/// Whether the Safe screen ("Glad you're safe") may open at [now]: only
+/// after "I'm safe now" ended a real emergency raised today (audit pre-pass
+/// B1). With no emergency, an older one, or a hold still on, it would make
+/// claims that are not true ("No reminders until tomorrow", "What happened
+/// and the time are kept") and "Tell someone" would record a note for no
+/// event, so the router sends the address to Today.
+bool safeScreenOpens(SafetyState state, DateTime now) {
+  if (state.hold) return false;
+  final last = latestEmergency(state);
+  return last != null && calendarDate(last.at) == calendarDate(now);
+}
+
+/// The latest emergency, for the Safe screen's language (its event's own,
+/// audit pre-pass B6).
+final latestEmergencyProvider = Provider<SafetyEvent?>((ref) => latestEmergency(ref.watch(safetyProvider)));
 
 /// Whether the person told Ana after the latest emergency (Safe screen).
 final toldHouseholdProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.toldHousehold)));

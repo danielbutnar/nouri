@@ -6,17 +6,33 @@ import '../../common/clipboard.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import 'household_state.dart';
+import 'me_state.dart';
+import 'safe_copy.dart';
 import 'safety_state.dart';
 import 'widgets/sheets.dart';
 
-/// After "I'm safe now": a calm follow-up. No reminders today, an offer to
-/// tell someone (the household's other adult in the demo build), and a
-/// record kept for the doctor.
+/// After "I'm safe now": a calm follow-up. What is paused and how it ends,
+/// an offer to tell someone (the household's other adult in the demo
+/// build), and a record kept for the doctor. It opens only after today's
+/// emergency (router, [safeScreenOpens]) and speaks the emergency's
+/// language, in the person's form of address ([SafeCopy]).
+///
+/// Behaviour evidence: research/behaviour/05 S3 sets "one-tap route to human
+/// help and crisis lines (Romania: 112)" as a design rule of a bounded coach
+/// (S3 is B for short-term help from chatbots, C long-term; the rule itself
+/// is not tested), and the 112 line here repeats it. 0012 §1 keeps safety
+/// messages (0003's only) outside the reminder budget, and 0012 §3's "Not
+/// today" day-pause is the mechanism behind "No reminders until tomorrow"
+/// (grade C design choice). "Tell someone" leans on 05 S4 (close ties help,
+/// B, for weight, never forced): not about emergencies. No behaviour study
+/// tests a follow-up screen after an emergency; the rest (what is paused,
+/// the kept record) follows 0003, not behaviour evidence.
 class SafeScreen extends ConsumerWidget {
   const SafeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final copy = ref.watch(_safeCopyProvider);
     return Scaffold(
       backgroundColor: NouriColors.paper,
       body: Padding(
@@ -40,23 +56,26 @@ class SafeScreen extends ConsumerWidget {
                 child: const NouriIcon(NouriIcons.heart, size: 26, color: NouriColors.oliveDeep),
               ),
             ),
-            Semantics(
-              header: true,
-              child: Text("Glad you're safe.", style: NouriText.display.copyWith(letterSpacing: 0)),
-            ),
-            Text(
-              "If it comes back, call 112 straight away. It's worth telling your doctor this week, even if it has passed.",
-              style: NouriText.body.copyWith(color: NouriColors.textSecondary),
-            ),
+            Semantics(header: true, child: Text(copy.headline, style: NouriText.display.copyWith(letterSpacing: 0))),
+            Text(copy.body, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
             const _FollowUpCard(),
             const Spacer(),
-            NouriButton(label: 'Back to Today', expand: true, onPressed: () => context.go(Routes.today)),
+            NouriButton(label: copy.backToToday, expand: true, onPressed: () => context.go(Routes.today)),
           ],
         ),
       ),
     );
   }
 }
+
+/// The Safe screen's words: the latest emergency's language, and the
+/// person's form of address for Romanian.
+final _safeCopyProvider = Provider.autoDispose<SafeCopy>(
+  (ref) => SafeCopy(
+    lang: ref.watch(latestEmergencyProvider)?.lang ?? 'en',
+    address: ref.watch(settingsProvider.select((s) => s.address)),
+  ),
+);
 
 class _FollowUpCard extends ConsumerWidget {
   const _FollowUpCard();
@@ -65,15 +84,18 @@ class _FollowUpCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final adult = ref.watch(householdAdultProvider);
     final told = ref.watch(toldHouseholdProvider);
+    final copy = ref.watch(_safeCopyProvider);
+    // A part 2.1 emergency (0003) started a pause with no end date.
+    final paused = ref.watch(safetyProvider.select((s) => s.pause != null));
     return NouriCard(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _FollowUpRow(
+          _FollowUpRow(
             icon: NouriIcons.clock,
             padding: NouriSpace.x16,
-            child: Text('No reminders until tomorrow. Nothing to log today.'),
+            child: Text(copy.quiet(paused: paused)),
           ),
           const CardDivider(),
           _FollowUpRow(
@@ -84,20 +106,15 @@ class _FollowUpCard extends ConsumerWidget {
                     constraints: const BoxConstraints(minHeight: NouriSize.touch),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        adult == null
-                            ? 'Your note is ready for you to send. Nouri sends nothing itself.'
-                            : 'Your note to ${adult.name} is ready for you to send. Nouri sends nothing itself.',
-                        style: const TextStyle(color: NouriColors.oliveDeep),
-                      ),
+                      child: Text(copy.told(adult?.name), style: const TextStyle(color: NouriColors.oliveDeep)),
                     ),
                   )
                 : Row(
                     spacing: NouriSpace.x12,
                     children: [
-                      Expanded(child: Text(adult == null ? 'Let someone you trust know?' : 'Let ${adult.name} know?')),
+                      Expanded(child: Text(copy.ask(adult?.name))),
                       NouriButton(
-                        label: adult == null ? 'Tell someone' : 'Tell ${adult.name}',
+                        label: copy.tell(adult?.name),
                         variant: NouriButtonVariant.dark,
                         size: NouriButtonSize.small,
                         onPressed: () => showNouriSheet(context, _TellSheet(name: adult?.name)),
@@ -106,11 +123,7 @@ class _FollowUpCard extends ConsumerWidget {
                   ),
           ),
           const CardDivider(),
-          const _FollowUpRow(
-            icon: NouriIcons.document,
-            padding: NouriSpace.x16,
-            child: Text('What happened and the time are kept on this phone, so you can show your doctor.'),
-          ),
+          _FollowUpRow(icon: NouriIcons.document, padding: NouriSpace.x16, child: Text(copy.kept)),
         ],
       ),
     );
@@ -130,7 +143,8 @@ class _TellSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final note = householdNote();
+    final copy = ref.watch(_safeCopyProvider);
+    final note = householdNote(copy.lang);
     final safety = ref.read(safetyProvider.notifier);
     final toast = ref.read(toastProvider.notifier);
     final dial = ref.read(dialerProvider);
@@ -145,39 +159,33 @@ class _TellSheet extends ConsumerWidget {
       if (opened) {
         done();
       } else {
-        toast.show("Your phone couldn't open it. Copy the note instead.", bottom: ToastOffset.page, failed: true);
+        toast.show(copy.couldNotOpen, bottom: ToastOffset.page, failed: true);
       }
     }
 
     return NouriSheet(
-      title: name == null ? 'A note to send' : 'A note for $name',
-      subtitle: name == null
-          ? 'Send it to someone you trust, yourself. Nouri shares nothing.'
-          : 'You send it yourself. Nouri shares nothing.',
+      title: copy.sheetTitle(name),
+      subtitle: copy.sheetSubtitle(name),
       children: [
         NouriNote(text: '„$note”'),
-        NouriButton(label: 'Open my messages', expand: true, onPressed: () => open(smsLink(note))),
+        NouriButton(label: copy.openMessages, expand: true, onPressed: () => open(smsLink(note))),
         NouriButton(
-          label: 'Open my email',
+          label: copy.openEmail,
           variant: NouriButtonVariant.secondary,
           expand: true,
-          onPressed: () => open(mailLink(note)),
+          onPressed: () => open(mailLink(note, copy.lang)),
         ),
         NouriButton(
-          label: 'Copy the note',
+          label: copy.copyNote,
           variant: NouriButtonVariant.secondary,
           expand: true,
           onPressed: () async {
             if (!await copyText(note)) {
-              toast.show(
-                "Your phone didn't allow the copy. Write the note yourself.",
-                bottom: ToastOffset.page,
-                failed: true,
-              );
+              toast.show(copy.couldNotCopy, bottom: ToastOffset.page, failed: true);
               return;
             }
             done();
-            toast.show('Copied. Paste it in a message to ${name ?? 'them'}.', bottom: ToastOffset.page);
+            toast.show(copy.copied(name), bottom: ToastOffset.page);
           },
         ),
       ],

@@ -125,6 +125,36 @@ MemoryUserDataRepository emergencyStore() {
   return store;
 }
 
+/// The demo day after "I'm safe now" ended today's emergency: what the
+/// Safe screen needs to open (the router sends it to Today otherwise, audit
+/// pre-pass B1). [rule], [lang] and [pause] stand for the emergency that
+/// fired (a part 2.1 one starts a pause). [base] is the store to add it to
+/// (default: the demo day; the family build's tests pass [setUpStore]).
+MemoryUserDataRepository safeStore({
+  MemoryUserDataRepository? base,
+  String rule = 'chest-pain',
+  String message = 'Chest pain with trouble breathing',
+  String lang = 'en',
+  SafetyPause? pause,
+  Settings? settings,
+  bool toldHousehold = false,
+}) {
+  final store = base ?? demoStore();
+  final records = UserRecords(store, clock: () => demoNow);
+  unawaited(
+    records.save(
+      safetyRecord,
+      SafetyState(
+        toldHousehold: toldHousehold,
+        pause: pause,
+        events: [SafetyEvent(at: demoNow, message: message, rule: rule, lang: lang)],
+      ),
+    ),
+  );
+  if (settings != null) unawaited(records.save(settingsRecord, settings));
+  return store;
+}
+
 /// Overrides every test app uses: the fixed clock and [store] (default: the
 /// demo day).
 ///

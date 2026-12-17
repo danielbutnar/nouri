@@ -14,9 +14,11 @@ import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/features/reminders/reminders_screen.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/add_sheet.dart';
+import 'package:nouri/features/today_log/camera_screen.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/features/today_log/widgets/day_parts.dart';
@@ -116,6 +118,28 @@ void main() {
   });
 
   group('Reminders page', () {
+    // Bell 2023 measured app opens in an alcohol app, not logging, and found
+    // no longer use (0012 premises; audit pre-pass BC-6).
+    testWidgets('the "why" says what Bell 2023 measured, here and in setup', (tester) async {
+      await open(tester, Routes.reminders);
+      final why = find.textContaining(
+        'makes opening the app in the next hour more likely (Bell 2023, a behaviour-change app, not a food one); '
+        'it did not keep people using it longer.',
+      );
+      await tester.scrollUntilVisible(why, 200);
+      expect(why, findsOneWidget);
+      expect(find.textContaining('raises logging'), findsNothing);
+      await open(tester, Routes.setup(SetupStep.reminders, editing: true));
+      expect(
+        find.textContaining(
+          'makes opening the app in the next hour more likely (Bell 2023, a behaviour-change app, not a food one); it did '
+          'not keep people using it longer.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('log a meal soon after'), findsNothing);
+    });
+
     testWidgets('how many a day: 0 to 3, slots follow', (tester) async {
       final c = await open(tester, Routes.reminders);
       await tap(tester, find.text('2'));
@@ -415,6 +439,28 @@ void main() {
       await tap(tester, find.text('Un măr'));
       expect(c.read(reminderScheduleProvider).state.occasions[DateTime.utc(2026, 12, 16)], 2);
       expect(find.text('10-second check-in?'), findsNothing);
+    });
+
+    // The decided one-tap "Photo" (0012 §2 and §5; audit pre-pass BC-9).
+    // "Same as usual" waits for real usuals (the Add sheet's are examples).
+    testWidgets('Photo answers it and opens the photo flow; no "Same as usual" yet', (tester) async {
+      final c = await open(tester, Routes.today, now: dinnerTime);
+      expect(find.text('10-second check-in?'), findsOneWidget);
+      expect(find.text('Same as usual'), findsNothing);
+      await tap(tester, find.descendant(of: find.byType(Wrap), matching: find.text('Photo')));
+      expect(find.byType(CameraScreen), findsOneWidget);
+      expect(c.read(reminderScheduleProvider).state.shown.single.outcome, PromptOutcome.answered);
+    });
+
+    testWidgets('a welcome-back banner has no Photo', (tester) async {
+      final store = demoStore();
+      unawaited(
+        UserRecords(store).save(profileRecord, demoProfile().copyWith(completedOn: DateTime.utc(2026, 12, 13))),
+      );
+      unawaited(UserRecords(store).save(todayRecord(DemoRepository().bowls), demoDay(DateTime(2026, 12, 10))));
+      await open(tester, Routes.today, now: dinnerTime, store: store);
+      expect(find.text("Here's a 10-second way to log today."), findsOneWidget);
+      expect(find.descendant(of: find.byType(Wrap), matching: find.text('Photo')), findsNothing);
     });
 
     testWidgets('Not today quiets the rest of the day and is stored', (tester) async {

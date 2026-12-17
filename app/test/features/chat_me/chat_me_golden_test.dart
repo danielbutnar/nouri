@@ -59,7 +59,7 @@ void main() {
   });
 
   testWidgets('safe, the note for Ana', (tester) async {
-    await pumpRoute(tester, Routes.safe);
+    await pumpRoute(tester, Routes.safe, store: safeStore());
     await _tap(tester, find.text('Tell Ana'));
     await _golden(tester, 'safe_tell_sheet');
   });
@@ -67,7 +67,7 @@ void main() {
   testWidgets('safe, Ana told', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await pumpRoute(tester, Routes.safe);
+    await pumpRoute(tester, Routes.safe, store: safeStore());
     await _tap(tester, find.text('Tell Ana'));
     await _tap(tester, find.text('Copy the note'));
     await tester.pump(const Duration(seconds: 5));
