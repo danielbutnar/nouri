@@ -22,6 +22,13 @@ Future<void> tapAll(WidgetTester tester, List<String> taps) async {
   await tester.pumpAndSettle();
 }
 
+/// The mockup's lunch photo and snack times: a log is stamped with the
+/// clock and goes on the clock's slot (audit pre-pass FSD-4, BC-3).
+final _clockAt = {
+  'today_lunch_logged': DateTime(2026, 12, 16, 13, 20),
+  'today_snack_added': DateTime(2026, 12, 16, 13, 40),
+};
+
 void main() {
   final states = <String, (String, List<String>)>{
     'today_lunch_logged': ('/log/portion', ['Confirm: large bowl', 'Back to Today', 'Ciorbă de burtă']),
@@ -36,7 +43,7 @@ void main() {
   };
   for (final MapEntry(key: name, value: (location, taps)) in states.entries) {
     testWidgets(name, (tester) async {
-      await pumpRoute(tester, location);
+      await pumpRoute(tester, location, now: _clockAt[name]);
       await tapAll(tester, taps);
       await expectLater(find.byType(NouriApp), matchesGoldenFile('goldens/$name.png'));
     });

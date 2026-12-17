@@ -125,7 +125,7 @@ MemoryUserDataRepository emergencyStore() {
 }
 
 /// Overrides every test app uses: the fixed clock and [store] (default: the
-/// demo day).
+/// demo day). [clock] replaces the fixed clock with one the test moves.
 ///
 /// [demo] picks the build: true (the default) shows mockup A's demo content
 /// (the household of three, the typed chat), as the goldens do; false is
@@ -135,8 +135,9 @@ List<Override> testOverrides({
   DateTime? now,
   DemoRepository? repository,
   bool demo = true,
+  DateTime Function()? clock,
 }) => [
-  clockProvider.overrideWithValue(() => now ?? demoNow),
+  clockProvider.overrideWithValue(clock ?? () => now ?? demoNow),
   demoContentProvider.overrideWithValue(demo),
   userDataProvider.overrideWithValue(store ?? demoStore()),
   if (repository != null) repositoryProvider.overrideWithValue(repository),

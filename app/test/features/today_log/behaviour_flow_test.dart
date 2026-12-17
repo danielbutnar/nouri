@@ -311,7 +311,8 @@ void main() {
 
   group('logging with less effort', () {
     testWidgets('an empty lunch can be skipped; it leaves the card without a word', (tester) async {
-      final container = await _open(tester);
+      // At 13:20, once lunch has come (audit pre-pass FSD-8).
+      final container = await _open(tester, now: DateTime(2026, 12, 16, 13, 20));
       expect(find.text('Add it if you like. A photo is enough.'), findsOneWidget);
       await tapText(tester, 'Skip');
       expect(container.read(todayProvider).lunchSkipped, isTrue);
@@ -319,7 +320,8 @@ void main() {
     });
 
     testWidgets('once the bowl is learned, the second photo is one tap: no size and no learned page', (tester) async {
-      final container = await _open(tester);
+      // At 13:20: the photo goes on lunch (audit pre-pass BC-3).
+      final container = await _open(tester, now: DateTime(2026, 12, 16, 13, 20));
       expect(container.read(settingsProvider).bowlLearned, isFalse);
       // First photo: the guess, the size, then what Nouri learned.
       await tapText(tester, 'Photo');

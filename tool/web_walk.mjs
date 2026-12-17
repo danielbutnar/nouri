@@ -160,7 +160,12 @@ const walk = [
     'Today', ...(demo ? ['Tonight, an example dish: Tocăniță de fasole', 'pot for 3'] : ['A free evening', 'Pick a dinner']),
     demo ? 'Tell Nouri what you ate' : 'Tell Nouri · typing comes later',
   ]],
-  ['add', (w) => w.tap('Add a meal'), ['Take a photo'], { back: true }],
+  // Lunchtime: a log is stamped with the clock and goes on the clock's
+  // slot (audit pre-pass FSD-4, BC-3), so the photo is logged at 13:20.
+  ['add', async (w) => {
+    await w.page.context().clock.setFixedTime(new Date(2026, 11, 16, 13, 20));
+    await w.tap('Add a meal');
+  }, ['Take a photo'], { back: true }],
   ['camera', (w) => w.tap('Take a photo'), ['Take photo', 'Example photo: the camera comes later'], { back: true }],
   ['guess', (w) => w.tap('Take photo', { wait: 2500 }), ['Ciorbă de burtă', "That's right", 'An example: photo recognition comes later'], { back: true }],
   ['portion', (w) => w.tap("That's right"), ['How big was the bowl?'], { back: true }],

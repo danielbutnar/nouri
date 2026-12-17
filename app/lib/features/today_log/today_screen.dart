@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/widgets/sheets.dart';
@@ -30,6 +31,15 @@ import 'widgets/week_cards.dart';
 
 /// Today: tonight's dinner, what was eaten earlier, the week, and the
 /// "Tell Nouri" bar (mockup A, Today).
+///
+/// Behaviour evidence: a day counts at 2 eating occasions, any way they are
+/// logged, and each log is stamped with its own time so the count is true
+/// (0012; research/behaviour/01 S1 and 02 S1; audit pre-pass FSD-4); the
+/// empty meal card is one of the capture ladder's low-effort ways on
+/// (02 S2, C), shown only once its slot has come, and can be skipped
+/// without comment (02 S2); nothing reads as a missed task (0013 Q2). That
+/// the empty card waits for its slot (audit pre-pass FSD-8) is a design
+/// choice with no trial of its own.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
@@ -121,9 +131,13 @@ class TodayScreen extends ConsumerWidget {
                   : null,
               children: [
                 if (state.breakfast != null) const _Breakfast(),
-                if (state.lunch != null || !state.lunchSkipped) const _Lunch(),
+                // The empty lunch card shows once lunch has come (audit
+                // pre-pass FSD-8): not at 07:00, before it.
+                if (state.lunch != null ||
+                    (!state.lunchSkipped && slotAt(ref.read(clockProvider)()) != MealSlot.breakfast))
+                  const _Lunch(),
                 if (state.dinner != null) const _Dinner(),
-                if (state.extras.isNotEmpty) ExtrasCard(items: state.extras),
+                if (state.extras.isNotEmpty) ExtrasCard(items: state.extras, romanian: ref.watch(romanianProvider)),
                 if (state.breakfast == null && state.lunch == null && state.lunchSkipped && state.dinner == null)
                   if (state.extras.isEmpty)
                     Text(
@@ -323,7 +337,7 @@ class _Breakfast extends ConsumerWidget {
       picture: dish.picture,
       eyebrow: 'Breakfast · ${breakfast.time}',
       name: breakfast.name,
-      meta: 'From your usuals',
+      meta: _meta(ref, breakfast, MealSlot.breakfast),
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.breakfast)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.breakfast),
       details: MealDetails(
@@ -363,7 +377,7 @@ class _Lunch extends ConsumerWidget {
       eyebrow: 'Lunch',
       tag: 'Just added',
       name: lunch.name,
-      meta: '${bowlName(lunch.portion)} · from your photo · ${lunch.time}',
+      meta: _meta(ref, lunch, MealSlot.lunch, time: true),
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.lunch)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.lunch),
       details: MealDetails(
@@ -391,9 +405,7 @@ class _Dinner extends ConsumerWidget {
       picture: dish.picture,
       eyebrow: 'Dinner · ${dinner.time}',
       name: dinner.name,
-      meta: cooksForOthers(ref.watch(householdProvider))
-          ? 'Your share of the pot · from cooking'
-          : 'Your portion · from cooking',
+      meta: _meta(ref, dinner, MealSlot.dinner),
       expanded: ref.watch(todayProvider.select((s) => s.expanded == TodayMeal.dinner)),
       onToggle: () => ref.read(todayProvider.notifier).toggle(TodayMeal.dinner),
       details: MealDetails(
@@ -410,6 +422,28 @@ class _Dinner extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The line under a meal on Today, by how it was logged: "Usual bowl · from
+/// your photo · 13:20 · with bread, hot pepper" (the photo's sides are kept,
+/// audit pre-pass BC-8), "From your usuals", "Your portion · from cooking".
+/// [time] adds the time for a card whose eyebrow does not show it.
+String _meta(WidgetRef ref, LoggedMeal meal, MealSlot slot, {bool time = false}) {
+  final romanian = ref.watch(romanianProvider);
+  final sides = sideNames(meal.sides, romanian: romanian);
+  return switch (meal.sourceIn(slot)) {
+    MealSource.usual => 'From your usuals',
+    MealSource.cooking =>
+      cooksForOthers(ref.watch(householdProvider))
+          ? 'Your share of the pot · from cooking'
+          : 'Your portion · from cooking',
+    MealSource.photo => [
+      bowlName(meal.portion),
+      'from your photo',
+      if (time) meal.time,
+      if (sides.isNotEmpty) '${romanian ? 'cu' : 'with'} ${sides.join(', ')}',
+    ].join(' · '),
+  };
 }
 
 /// "Yesterday, roughly": the short recall, one tap away (audit A3).

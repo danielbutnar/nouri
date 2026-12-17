@@ -16,7 +16,8 @@ const phone = Size(390, 844);
 /// [repository] replaces the demo content (for example with sourced numbers);
 /// [store] replaces the demo day ([emergencyStore] for the emergency screen);
 /// [size] sets the window (phone by default); [demo] false opens the
-/// family build instead of the demo.
+/// family build instead of the demo; [now] sets the clock (the demo's
+/// 09:00 by default).
 Future<void> pumpRoute(
   WidgetTester tester,
   String location, {
@@ -24,6 +25,7 @@ Future<void> pumpRoute(
   UserDataRepository? store,
   Size size = phone,
   bool demo = true,
+  DateTime? now,
 }) async {
   tester.view
     ..physicalSize = size
@@ -31,7 +33,7 @@ Future<void> pumpRoute(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: testOverrides(repository: repository, store: store, demo: demo),
+      overrides: testOverrides(repository: repository, store: store, demo: demo, now: now),
       child: NouriApp(initialLocation: location),
     ),
   );

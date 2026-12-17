@@ -67,13 +67,17 @@ class _AddSheetState extends ConsumerState<AddSheet> {
 
   void _toggle(AddMode mode) => setState(() => _mode = _mode == mode ? null : mode);
 
-  /// Adds [items] to today, closes the sheet on Today and names the last
-  /// item, with Nouri's one line back (log_feedback.dart).
+  /// Adds [items] to today at the clock's time (audit pre-pass FSD-4: a
+  /// usual at 08:30 and one at 19:15 are two eating occasions), closes the
+  /// sheet on Today and names the last item, with Nouri's one line back
+  /// (log_feedback.dart).
   void _add(List<LoggedItem> items) {
     if (items.isEmpty) return;
+    final today = ref.read(todayProvider.notifier);
+    final time = today.now();
     ref
         .read(logFeedbackProvider)
-        .log(log: () => ref.read(todayProvider.notifier).addItems(items), added: 'Added: ${items.last.name}');
+        .log(log: () => today.addItems([for (final item in items) item.at(time)]), added: 'Added: ${items.last.name}');
     context.go(Routes.today);
   }
 

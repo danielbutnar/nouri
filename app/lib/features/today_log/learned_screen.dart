@@ -1,10 +1,13 @@
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../plan_recipe/plan_copy.dart';
 import 'log_demo.dart';
 import 'today_log_state.dart';
 
@@ -95,6 +98,13 @@ class LearnedScreen extends ConsumerWidget {
                   _TodayCardPreview(
                     picture: dish.picture,
                     name: log.name,
+                    // Where the photo went: the clock's slot, or its own
+                    // entry when that slot already held a meal (audit
+                    // pre-pass BC-3).
+                    where: switch (log.placed ?? _wouldGo(ref)) {
+                      MealSlot.snack => ref.watch(romanianProvider) ? 'masă separată' : 'its own entry',
+                      final slot => slotName(slot, romanian: ref.watch(romanianProvider)).toLowerCase(),
+                    },
                     line: [bowlName(log.portion), if (sides.isNotEmpty) sides.join(', ')].join(' · '),
                   ),
                   const SizedBox(height: NouriSpace.x4),
@@ -125,6 +135,13 @@ class LearnedScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Where a photo confirmed now would go (the page opened by link, before a
+/// confirm): the clock's slot, or its own entry when that slot is taken.
+MealSlot _wouldGo(WidgetRef ref) {
+  final slot = slotAt(ref.read(clockProvider)());
+  return ref.watch(todayProvider).meal(slot) == null ? slot : MealSlot.snack;
 }
 
 /// The meal photo in a circle with an olive tick badge.
@@ -164,10 +181,13 @@ class _PhotoWithTick extends StatelessWidget {
 
 /// The lunch as it will show on today's card.
 class _TodayCardPreview extends StatelessWidget {
-  const _TodayCardPreview({required this.picture, required this.name, required this.line});
+  const _TodayCardPreview({required this.picture, required this.name, required this.line, required this.where});
 
   final String picture;
   final String name;
+
+  /// "lunch", or "its own entry".
+  final String where;
 
   /// "Large bowl · bread, hot pepper".
   final String line;
@@ -189,7 +209,7 @@ class _TodayCardPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: NouriSpace.x2,
               children: [
-                const Eyebrow("On today's card · lunch"),
+                Eyebrow("On today's card · $where"),
                 Text(name, style: NouriText.bodyStrong),
                 Text(line, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
               ],

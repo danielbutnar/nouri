@@ -47,6 +47,9 @@ Future<void> _load(
   await tester.pumpAndSettle();
 }
 
+/// When the mockup's lunch photo is taken.
+final _lunchTime = DateTime(2026, 12, 16, 13, 20);
+
 void main() {
   late MemoryUserDataRepository store;
 
@@ -54,7 +57,8 @@ void main() {
   setUp(() => store = setUpStore());
 
   testWidgets('after setup: an empty day, nothing logged, no water yet', (tester) async {
-    await _load(tester, store, Routes.today);
+    // At 13:20, so the empty lunch card has come (audit pre-pass FSD-8).
+    await _load(tester, store, Routes.today, clock: () => _lunchTime);
     expect(find.text('WEDNESDAY 16 DECEMBER'), findsOneWidget);
     expect(find.text('Ovăz cu iaurt și fructe'), findsNothing, reason: 'the demo breakfast is not user data');
     expect(find.text('Add it if you like. A photo is enough.'), findsWidgets);
@@ -67,7 +71,9 @@ void main() {
   });
 
   testWidgets('a logged meal and the water count survive a reload', (tester) async {
-    await _load(tester, store, Routes.today);
+    // The photo is stamped with the clock and goes on its slot (audit
+    // pre-pass FSD-4, BC-3): at 13:20, lunch at 13:20, sides kept (BC-8).
+    await _load(tester, store, Routes.today, clock: () => _lunchTime);
     await tapLabel(tester, 'One more glass');
     await tapLabel(tester, 'One more glass');
     await tapLabel(tester, 'Add a meal');
@@ -76,11 +82,11 @@ void main() {
     await tapText(tester, "That's right");
     await tapText(tester, 'Confirm: large bowl');
     await tapText(tester, 'Back to Today');
-    expect(find.text('Large bowl · from your photo · 13:20'), findsOneWidget);
+    expect(find.text('Large bowl · from your photo · 13:20 · with bread, hot pepper'), findsOneWidget);
 
-    await _load(tester, store, Routes.today);
+    await _load(tester, store, Routes.today, clock: () => _lunchTime);
     expect(find.text('Ciorbă de burtă'), findsOneWidget);
-    expect(find.text('Large bowl · from your photo · 13:20'), findsOneWidget);
+    expect(find.text('Large bowl · from your photo · 13:20 · with bread, hot pepper'), findsOneWidget);
     expect(water(tester), '2');
   });
 

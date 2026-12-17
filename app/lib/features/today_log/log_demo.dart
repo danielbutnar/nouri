@@ -4,23 +4,52 @@
 // replace it behind the same state (today_log_state.dart).
 import 'package:engine/engine.dart';
 
-/// A logged snack or small item ("Iaurt cu miere").
+/// A logged snack or small item ("Iaurt cu miere"), or a photo meal whose
+/// slot already held a meal (audit pre-pass BC-3: never replaced silently).
 class LoggedItem {
-  const LoggedItem({required this.name, required this.picture, required this.time});
+  const LoggedItem({required this.name, required this.picture, required this.time, this.sides = const []});
 
   final String name;
 
   /// Illustration id, for example `iaurt`.
   final String picture;
 
-  /// Local clock time, "HH:mm".
+  /// Local clock time, "HH:mm". The demo's constants carry
+  /// [LogDemo.addTime]; a log is stamped with the clock's time ([at]) when
+  /// it is added (audit pre-pass FSD-4).
   final String time;
 
-  Map<String, Object?> toJson() => {'name': name, 'picture': picture, 'time': time};
+  /// Ids of the photo's sides kept with it ([LogDemo.sides]); empty for a
+  /// snack.
+  final List<String> sides;
 
-  static LoggedItem fromJson(Map<String, Object?> json) =>
-      LoggedItem(name: json['name'] as String, picture: json['picture'] as String, time: json['time'] as String);
+  /// This item logged at [time].
+  LoggedItem at(String time) => LoggedItem(name: name, picture: picture, time: time, sides: sides);
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'picture': picture,
+    'time': time,
+    if (sides.isNotEmpty) 'sides': sides,
+  };
+
+  static LoggedItem fromJson(Map<String, Object?> json) => LoggedItem(
+    name: json['name'] as String,
+    picture: json['picture'] as String,
+    time: json['time'] as String,
+    sides: [for (final id in json['sides'] as List<Object?>? ?? const []) id as String],
+  );
 }
+
+/// "HH:mm" of [time]: the stamp a log gets when it is added.
+String clockHHmm(DateTime time) => '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+/// The names of the side ids [ids], in tray order, in the app's language
+/// ("bread, hot pepper"; "pâine, ardei iute"). Unknown ids are left out.
+List<String> sideNames(Iterable<String> ids, {bool romanian = false}) => [
+  for (final side in LogDemo.sides)
+    if (ids.contains(side.id)) romanian ? side.ro : side.name,
+];
 
 /// Something Nouri can add with one tap: a usual, or what a recogniser found.
 class LogSuggestion {
@@ -45,7 +74,9 @@ class LogSuggestion {
 enum AddMode { say, scan, type }
 
 abstract final class LogDemo {
-  /// When the demo's lunch photo was taken and when items get added.
+  /// When the demo's lunch photo was taken and when the demo's items were
+  /// added: only for seeded demo days, the chat's scripted photo and
+  /// goldens. A real log is stamped with the clock (audit pre-pass FSD-4).
   static const lunchTime = '13:20';
   static const addTime = '13:40';
 
@@ -65,9 +96,9 @@ abstract final class LogDemo {
 
   /// Sides spotted next to the bowl, and whether the recogniser ticked them.
   static const sides = [
-    (id: 'bread', label: 'Bread slice', name: 'bread', spotted: true),
-    (id: 'pepper', label: 'Hot pepper', name: 'hot pepper', spotted: true),
-    (id: 'smantana', label: 'Extra smântână', name: 'extra smântână', spotted: false),
+    (id: 'bread', label: 'Bread slice', name: 'bread', ro: 'pâine', spotted: true),
+    (id: 'pepper', label: 'Hot pepper', name: 'hot pepper', ro: 'ardei iute', spotted: true),
+    (id: 'smantana', label: 'Extra smântână', name: 'extra smântână', ro: 'smântână în plus', spotted: false),
   ];
 
   static const usuals = [

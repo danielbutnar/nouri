@@ -303,9 +303,12 @@ class EmptyMealCard extends StatelessWidget {
 
 /// Snacks and small items added today, one row each.
 class ExtrasCard extends StatelessWidget {
-  const ExtrasCard({super.key, required this.items});
+  const ExtrasCard({super.key, required this.items, this.romanian = false});
 
   final List<LoggedItem> items;
+
+  /// Side names in Romanian.
+  final bool romanian;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +330,20 @@ class ExtrasCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(NouriRadius.image),
                     ),
                   ),
-                  Expanded(child: Text(item.name, style: NouriText.bodyStrong)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.name, style: NouriText.bodyStrong),
+                        // A photo's sides, kept with it (audit pre-pass BC-8).
+                        if (item.sides.isNotEmpty)
+                          Text(
+                            '${romanian ? 'cu' : 'with'} ${sideNames(item.sides, romanian: romanian).join(', ')}',
+                            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                          ),
+                      ],
+                    ),
+                  ),
                   Text('Snack · ${item.time}', style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
                 ],
               ),

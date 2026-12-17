@@ -45,6 +45,10 @@ Future<void> tapText(WidgetTester tester, String text) => tapOn(tester, find.tex
 
 Future<void> tapLabel(WidgetTester tester, String label) => tapOn(tester, find.bySemanticsLabel(label));
 
+/// The app's provider container.
+ProviderContainer container(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
+
 /// The number on the water card.
 String water(WidgetTester tester) => tester.widget<WaterCard>(find.byType(WaterCard)).count;
 
@@ -53,6 +57,13 @@ Future<void> showWater(WidgetTester tester) async {
   await tester.scrollUntilVisible(find.byType(WaterCard), 200, scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();
 }
+
+/// When the mockup's lunch photo is taken (a log is stamped with the clock's
+/// time, audit pre-pass FSD-4, and goes on the clock's slot, BC-3).
+final lunchNow = DateTime(2026, 12, 16, 13, 20);
+
+/// When the mockup's snacks are added.
+final snackNow = DateTime(2026, 12, 16, 13, 40);
 
 void main() {
   group('Today', () {
@@ -134,7 +145,8 @@ void main() {
     });
 
     testWidgets('Add on the empty lunch opens the Add sheet', (tester) async {
-      await pumpRoute(tester, '/today');
+      // At 13:20: the empty lunch card shows once lunch has come (FSD-8).
+      await pumpRoute(tester, '/today', now: lunchNow);
       await tapText(tester, 'Add');
       expect(find.byType(AddSheet), findsOneWidget);
     });
@@ -148,7 +160,7 @@ void main() {
 
   group('Add sheet', () {
     testWidgets('a usual adds a snack to Today with one tap', (tester) async {
-      await pumpRoute(tester, '/today/add');
+      await pumpRoute(tester, '/today/add', now: snackNow);
       await tapText(tester, 'Un măr');
       expect(find.byType(AddSheet), findsNothing);
       // The one personal line back (audit T4): breakfast and this make today count.
@@ -157,7 +169,7 @@ void main() {
     });
 
     testWidgets('Say it shows what Nouri heard and adds both items', (tester) async {
-      await pumpRoute(tester, '/today/add');
+      await pumpRoute(tester, '/today/add', now: snackNow);
       await tapText(tester, 'Say it');
       expect(find.text('EXAMPLE · HEARD YOU SAY'), findsOneWidget);
       // In the field the keyboard's microphone types into, and on the match.
@@ -253,7 +265,7 @@ void main() {
 
   group('Photo flow', () {
     testWidgets('photo, guess, portion and learned put lunch on Today', (tester) async {
-      await pumpRoute(tester, '/today/add', repository: SourcedDemoRepository());
+      await pumpRoute(tester, '/today/add', repository: SourcedDemoRepository(), now: lunchNow);
       await tapText(tester, 'Take a photo');
       expect(find.byType(CameraScreen), findsOneWidget);
       expect(find.byType(AddSheet), findsNothing);
@@ -303,7 +315,10 @@ void main() {
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(find.text('Lunch added: Ciorbă rădăuțeană. Second meal today, so today counts.'), findsOneWidget);
       expect(find.text('Just added'), findsOneWidget);
-      expect(find.text('Usual bowl · from your photo · 13:20'), findsOneWidget);
+      // The tray's sides are kept with the meal and shown (audit pre-pass
+      // BC-8); before, the ticks changed only the preview.
+      expect(find.text('Usual bowl · from your photo · 13:20 · with bread, extra smântână'), findsOneWidget);
+      expect(container(tester).read(todayProvider).lunch?.sides, ['bread', 'smantana']);
       expect(find.text('Add it if you like. A photo is enough.'), findsNothing);
 
       // The new lunch opens its ranges, scaled to the bowl by the engine.
@@ -314,7 +329,7 @@ void main() {
 
     testWidgets('the lunch is saved when the Learned screen says "Saved", before Back to Today', (tester) async {
       // Audit pre-pass FSD-2: closing the app on the Learned screen lost the meal.
-      await pumpRoute(tester, '/log/portion');
+      await pumpRoute(tester, '/log/portion', now: lunchNow);
       final container = ProviderScope.containerOf(tester.element(find.byType(PortionScreen)));
       expect(container.read(todayProvider).lunch, isNull);
       await tapText(tester, 'Confirm: large bowl');
@@ -323,7 +338,7 @@ void main() {
     });
 
     testWidgets('a large bowl shows the engine ranges for a large bowl', (tester) async {
-      await pumpRoute(tester, '/log/portion', repository: SourcedDemoRepository());
+      await pumpRoute(tester, '/log/portion', repository: SourcedDemoRepository(), now: lunchNow);
       await tapText(tester, 'Confirm: large bowl');
       await tapText(tester, 'Back to Today');
       await tapText(tester, 'Ciorbă de burtă');
