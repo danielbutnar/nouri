@@ -42,8 +42,8 @@ class SpineCopy {
   String get optional => _w('Optional', 'Opțional');
   String get whereNowLead => _w(
     'In the past 7 days, on how many days did you have these? A rough guess is fine.',
-    'În ultimele 7 zile, în câte zile ai avut acestea? E bine și o estimare.',
-    'În ultimele 7 zile, în câte zile ați avut acestea? E bine și o estimare.',
+    'În câte dintre ultimele 7 zile ai avut fiecare dintre acestea? Ajunge și o estimare.',
+    'În câte dintre ultimele 7 zile ați avut fiecare dintre acestea? Ajunge și o estimare.',
   );
   String get whereNowWhy => _w(
     'Nouri starts from how you eat now, not from a diet. Your answers set where the first steps begin, and what you '
@@ -68,11 +68,11 @@ class SpineCopy {
     BaselineItem.caffeine => _w('Coffee, or another caffeine drink', 'Cafea sau altă băutură cu cofeină'),
     BaselineItem.sugaryDrinks => _w(
       'Sweet drinks (fizzy drinks, juice, iced tea)',
-      'Băuturi dulci (sucuri acidulate, suc de fructe, ice tea)',
+      'Băuturi dulci (sucuri acidulate, suc de fructe, ceai rece la sticlă)',
     ),
     BaselineItem.sweets => _w('Sweets or pastries', 'Dulciuri sau patiserie'),
     BaselineItem.takeaway => _w('Fast food or takeaway', 'Fast-food sau mâncare la pachet'),
-    BaselineItem.lateSnacks => _w('Eating late in the evening', 'Mâncat seara târziu'),
+    BaselineItem.lateSnacks => _w('Eating late in the evening', 'Mâncatul seara târziu'),
     BaselineItem.alcohol => _w('Alcohol', 'Alcool'),
   };
 
@@ -137,11 +137,7 @@ class SpineCopy {
   /// This week's goal in words. Words only: no number at all.
   String goalLine(ProcessGoal goal, {required bool wordsOnly}) {
     if (goal.open) {
-      return _w(
-        'As many days as feels right',
-        'Câte zile simți că se potrivește',
-        'Câte zile simțiți că se potrivește',
-      );
+      return _w('As many days as feels right', 'Câte zile ți se pare potrivit', 'Câte zile vi se pare potrivit');
     }
     if (wordsOnly) {
       return goal.atMost
@@ -160,7 +156,7 @@ class SpineCopy {
 
   // Today's cards.
 
-  String get gettingToKnowYou => _w('First, getting to know you', 'Mai întâi, te cunoaștem', 'Mai întâi, vă cunoaștem');
+  String get gettingToKnowYou => _w('First, getting to know you', 'Mai întâi, facem cunoștință');
 
   /// The observe-first expectation (SG-9; 01 S11). Under the gate nothing
   /// about how much to log.
@@ -168,23 +164,23 @@ class SpineCopy {
       ? _w(
           'For about two weeks Nouri just learns how you eat. Log what is easy; there is nothing to complete. '
               'Then you can pick one small step, if you want.',
-          'Cam două săptămâni, Nouri doar învață cum mănânci. Notează ce îți vine ușor; nu e nimic de completat. '
-              'Apoi poți alege un pas mic, dacă vrei.',
-          'Cam două săptămâni, Nouri doar învață cum mâncați. Notați ce vă vine ușor; nu e nimic de completat. '
-              'Apoi puteți alege un pas mic, dacă doriți.',
+          'Timp de cam două săptămâni, Nouri doar învață cum mănânci. Notează ce îți vine ușor; nu e nimic de '
+              'completat. Apoi poți alege un pas mic, dacă vrei.',
+          'Timp de cam două săptămâni, Nouri doar învață cum mâncați. Notați ce vă vine ușor; nu e nimic de '
+              'completat. Apoi puteți alege un pas mic, dacă doriți.',
         )
       : _w(
-          'For about two weeks Nouri just learns how you eat. Two meals on most days is enough. Then you pick one '
-              'small step at a time.',
-          'Cam două săptămâni, Nouri doar învață cum mănânci. Două mese în cele mai multe zile sunt de ajuns. Apoi '
-              'alegi câte un pas mic.',
-          'Cam două săptămâni, Nouri doar învață cum mâncați. Două mese în cele mai multe zile sunt de ajuns. Apoi '
-              'alegeți câte un pas mic.',
+          'For about two weeks Nouri just learns how you eat. Logging two meals on most days is enough. Then you '
+              'pick one small step at a time.',
+          'Timp de cam două săptămâni, Nouri doar învață cum mănânci. E de ajuns să notezi două mese în cele mai '
+              'multe zile. Apoi alegi câte un pas mic.',
+          'Timp de cam două săptămâni, Nouri doar învață cum mâncați. E de ajuns să notați două mese în cele mai '
+              'multe zile. Apoi alegeți câte un pas mic.',
         );
 
   String get noticed => _w('What Nouri has noticed', 'Ce a observat Nouri');
   String get looksRight => _w('Looks right', 'Așa e');
-  String get changeAnswers => _w('Change my answers', 'Schimb răspunsurile', 'Schimbați răspunsurile');
+  String get changeAnswers => _w('Change my answers', 'Schimb răspunsurile');
   String get oneSmallStep => _w('One small step', 'Un pas mic');
   String get pickStepLead => _w(
     'Want to pick one thing to work on? Any of these is a good start.',
@@ -206,12 +202,12 @@ class SpineCopy {
   String get makeItEasier => _w('Make it easier', 'Fă-l mai ușor', 'Faceți-l mai ușor');
   String get habitsTakeTime => _w(
     "Habits usually take about two months, sometimes more. A day off doesn't reset anything.",
-    'Obiceiurile se formează de obicei în cam două luni, uneori mai mult. O zi liberă nu șterge nimic.',
+    'Un obicei se formează de obicei în cam două luni, uneori mai mult. O zi de pauză nu anulează nimic.',
   );
   String get stepPaused => _w(
     'Your step is paused for now, after what you told Nouri. Nothing to tick today.',
-    'Pasul tău e oprit deocamdată, după ce i-ai spus lui Nouri. Nimic de bifat azi.',
-    'Pasul dumneavoastră e oprit deocamdată, după ce i-ați spus lui Nouri. Nimic de bifat azi.',
+    'Pasul tău e oprit deocamdată, pe baza a ce i-ai spus lui Nouri. Nimic de bifat azi.',
+    'Pasul dumneavoastră e oprit deocamdată, pe baza a ce i-ați spus lui Nouri. Nimic de bifat azi.',
   );
   String get easierTitle => _w('Make it easier?', 'Îl facem mai ușor?');
   String get easierNextMeal => _w(
@@ -227,10 +223,10 @@ class SpineCopy {
   String ease(EaseAction action) => switch (action) {
     EaseAction.keep => _w('Keep it as it is', 'Rămâne cum e'),
     EaseAction.smaller => _w('Make it a bit smaller', 'Puțin mai mic'),
-    EaseAction.pause => _w('Put it aside for now', 'Îl las deoparte deocamdată', 'Îl lăsați deoparte deocamdată'),
+    EaseAction.pause => _w('Put it aside for now', 'Îl las deoparte deocamdată'),
   };
   String get putAside => _w('Put aside for now', 'Lăsat deoparte deocamdată');
-  String get pickUpAgain => _w('Pick it up again', 'Reiau pasul', 'Reluați pasul');
+  String get pickUpAgain => _w('Pick it up again', 'Reiau pasul');
 
   // The weekly review.
 
@@ -270,8 +266,8 @@ class SpineCopy {
     ),
     PathStage.choosing when changeElsewhere => _w(
       'Your cutting-down goal is your one step for now.',
-      'Obiectivul tău de a reduce e singurul tău pas deocamdată.',
-      'Obiectivul dumneavoastră de a reduce e singurul pas deocamdată.',
+      'Obiectivul tău de a consuma mai puțin e singurul pas deocamdată.',
+      'Obiectivul dumneavoastră de a consuma mai puțin e singurul pas deocamdată.',
     ),
     PathStage.choosing => _w(
       'Ready when you are to pick one small step.',
@@ -287,9 +283,13 @@ class SpineCopy {
           'Pașii care au devenit ai tăi rămân aici.',
           'Pașii care au devenit ai dumneavoastră rămân aici.',
         )
-      : _w('Steps made your own: $count.', 'Pași deveniți obișnuință: $count.');
+      : _w('Steps made your own: $count.', 'Pași deveniți obiceiuri: $count.');
   String whereNowButton({required bool answered}) => answered
-      ? _w('Change where you are now', 'Schimbă unde ești acum', 'Schimbați unde vă aflați acum')
+      ? _w(
+          'Change where you are now',
+          'Schimbă răspunsurile de la „Unde ești acum”',
+          'Schimbați răspunsurile de la „Unde vă aflați acum”',
+        )
       : _w(
           'Tell Nouri where you are now',
           'Spune-i lui Nouri unde ești acum',
@@ -302,7 +302,15 @@ class SpineCopy {
     MealSlot.breakfast => _w('Breakfast', 'Micul dejun'),
     MealSlot.lunch => _w('Lunch', 'Prânzul'),
     MealSlot.dinner => _w('Dinner', 'Cina'),
-    MealSlot.snack => _w('A snack', 'O gustare'),
+    MealSlot.snack => _w('A snack', 'Gustarea'),
+  };
+
+  /// A slot after "one of your usual …" / "apare des …".
+  String _usualIn(MealSlot slot) => switch (slot) {
+    MealSlot.breakfast => _w('breakfasts', 'la micul dejun'),
+    MealSlot.lunch => _w('lunches', 'la prânz'),
+    MealSlot.dinner => _w('dinners', 'la cină'),
+    MealSlot.snack => _w('snacks', 'ca gustare'),
   };
 
   String _part(DayPart part) => switch (part) {
@@ -317,11 +325,11 @@ class SpineCopy {
     EatingCue.atHome => _w('at home', 'acasă'),
     EatingCue.atWork => _w('at work', 'la serviciu'),
     EatingCue.out => _w('when out', 'în oraș'),
-    EatingCue.alone => _w('when alone', 'când ești singur', 'când sunteți singur'),
+    EatingCue.alone => _w('when alone', 'fără companie'),
     EatingCue.withOthers => _w('with others', 'cu alții'),
-    EatingCue.tired => _w('when tired', 'când ești obosit', 'când sunteți obosit'),
-    EatingCue.stressed => _w('when stressed', 'când ești stresat', 'când sunteți stresat'),
-    EatingCue.bored => _w('when bored', 'când te plictisești', 'când vă plictisiți'),
+    EatingCue.tired => _w('when tired', 'pe fond de oboseală'),
+    EatingCue.stressed => _w('when stressed', 'pe fond de stres'),
+    EatingCue.bored => _w('when bored', 'din plictiseală'),
     EatingCue.treat => _w('as a treat', 'ca răsfăț'),
   };
 
@@ -335,6 +343,14 @@ class SpineCopy {
     DrinkKind.alcohol => _w('A drink with alcohol', 'O băutură cu alcool'),
     DrinkKind.other => _w('A drink', 'O băutură'),
   };
+
+  /// "every day" or "on 3–4 days a week".
+  String _onDays(Days d) => d.low == 7
+      ? _w('every day', 'în fiecare zi')
+      : _w('on ${band(d)} days a week', 'în ${band(d)} zile pe săptămână');
+
+  /// A Romanian count before a plural noun: "de" from 20 ("21 de mese").
+  String _de(int n) => n % 100 >= 20 || (n % 100 == 0 && n > 0) ? '$n de' : '$n';
 
   /// One mirror line in plain words. [wordsOnly] leaves out every count.
   String noticing(Noticing n, {required bool wordsOnly}) => switch (n) {
@@ -351,25 +367,28 @@ class SpineCopy {
                   )
                 : _w(
                     'Most of your main meals were eaten out or ready-made.',
-                    'Cele mai multe mese principale au fost în oraș sau gata făcute.',
+                    'Cele mai multe mese principale au fost luate în oraș sau gata preparate.',
                   ))
           : (home
                 ? _w(
                     '$count of $of main meals were made at home.',
-                    '$count din $of mese principale au fost gătite acasă.',
+                    '$count din ${_de(of)} mese principale au fost gătite acasă.',
                   )
                 : _w(
                     '$count of $of main meals were eaten out or ready-made.',
-                    '$count din $of mese principale au fost în oraș sau gata făcute.',
+                    '$count din ${_de(of)} mese principale au fost luate în oraș sau gata preparate.',
                   )),
     OftenEats(:final usual) => _w(
-      '${usual.label} is one of your usual ${_slot(usual.slot).toLowerCase()}s.',
-      '${usual.label} apare des la ${_slot(usual.slot).toLowerCase()}.',
+      '${usual.label} is one of your usual ${_usualIn(usual.slot)}.',
+      '${usual.label} apare des ${_usualIn(usual.slot)}.',
     ),
     DrinkHabit(:final kind, :final days) =>
       wordsOnly
-          ? _w('${_drink(kind)} is part of most days.', '${_drink(kind)} face parte din cele mai multe zile.')
-          : _w('${_drink(kind)} on $days of the days you logged.', '${_drink(kind)} în $days din zilele notate.'),
+          ? _w('${_drink(kind)} is part of most days.', '${_drink(kind)} apare în cele mai multe zile.')
+          : _w(
+              '${_drink(kind)} on $days of the days you logged.',
+              '${_drink(kind)} apare în $days dintre zilele notate.',
+            ),
     HabitMoment(:final moment) => _w(
       'Sweet things and snacks come most often ${_part(moment.part)}'
           '${moment.cue == null ? '' : ', often ${_cue(moment.cue!)}'}.',
@@ -386,12 +405,11 @@ class SpineCopy {
                   'Ce e mai aproape de adevăr?',
             )
           : _w(
-              'You said ${question(item).toLowerCase()} on ${band(said).toLowerCase()} days a week; the log shows '
-                  'fewer. Which is closer?',
-              'Ai spus „${question(item).toLowerCase()}” în ${band(said).toLowerCase()} zile pe săptămână; notările '
-                  'arată mai puține. Ce e mai aproape de adevăr?',
-              'Ați spus „${question(item).toLowerCase()}” în ${band(said).toLowerCase()} zile pe săptămână; notările '
-                  'arată mai puține. Ce e mai aproape de adevăr?',
+              'You said ${question(item).toLowerCase()} ${_onDays(said)}; the log shows fewer. Which is closer?',
+              'Ai spus „${question(item).toLowerCase()}” ${_onDays(said)}; notările arată mai puține zile. '
+                  'Ce e mai aproape de adevăr?',
+              'Ați spus „${question(item).toLowerCase()}” ${_onDays(said)}; notările arată mai puține zile. '
+                  'Ce e mai aproape de adevăr?',
             ),
   };
 }

@@ -236,7 +236,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(ObserveCard), findsOneWidget);
-      expect(find.textContaining('Two meals on most days is enough'), findsOneWidget);
+      expect(find.textContaining('two meals on most days is enough'), findsOneWidget);
       GoRouter.of(tester.element(find.byType(ObserveCard))).go(Routes.me);
       await tester.pumpAndSettle();
       expect(find.text('Tell Nouri where you are now'), findsOneWidget);
@@ -674,6 +674,24 @@ void main() {
           expect(banned.hasMatch(line), isFalse, reason: line);
         }
       }
+    });
+
+    test('mirror lines read right after their slot, every-day answers and counts from 20 (review fixes)', () {
+      const said7 = WhichIsCloser(BaselineItem.breakfast, Days(7, 7));
+      expect(en.noticing(said7, wordsOnly: false), contains('breakfast every day;'));
+      expect(tu.noticing(said7, wordsOnly: false), contains('în fiecare zi;'));
+      expect(tu.noticing(said7, wordsOnly: false), isNot(contains('zi zile')));
+      const lunch = OftenEats(Usual(slot: MealSlot.lunch, key: 'k', label: 'Supa', days: 4));
+      expect(en.noticing(lunch, wordsOnly: false), 'Supa is one of your usual lunches.');
+      expect(tu.noticing(lunch, wordsOnly: false), 'Supa apare des la prânz.');
+      expect(
+        tu.noticing(const MainMealsMostly(home: true, count: 18, of: 21), wordsOnly: false),
+        startsWith('18 din 21 de mese'),
+      );
+      expect(
+        tu.noticing(const MainMealsMostly(home: true, count: 5, of: 6), wordsOnly: false),
+        startsWith('5 din 6 mese'),
+      );
     });
 
     test('words-only lines carry no digits', () {
