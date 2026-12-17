@@ -15,7 +15,16 @@ set -euo pipefail
 
 key_file="$RUNNER_TEMP/nouri-release.p12"
 
-if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+# Half a setup (one secret without the other) is a mistake, never "no key".
+if [ -n "${KEYSTORE_BASE64:-}" ] && [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+  echo "::error::ANDROID_KEYSTORE_BASE64 is set but ANDROID_KEYSTORE_PASSWORD is not (android-release environment)."
+  exit 1
+fi
+if [ -z "${KEYSTORE_BASE64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ]; then
+  echo "::error::ANDROID_KEYSTORE_PASSWORD is set but ANDROID_KEYSTORE_BASE64 is not (android-release environment)."
+  exit 1
+fi
+if [ -z "${KEYSTORE_BASE64:-}" ] && [ -z "${KEYSTORE_PASSWORD:-}" ]; then
   msg="No signing key (ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD in the android-release environment): this APK is signed with the runner's debug key and cannot update an earlier install."
   # Once Nouri's key is set up (its fingerprint is recorded), main and tags
   # must never fall back to a debug key, which would publish an APK that
