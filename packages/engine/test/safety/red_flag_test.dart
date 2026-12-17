@@ -971,6 +971,206 @@ void main() {
       expect(check('a month clean from sugar, so proud').level.value, lessThan(2));
     });
   });
+
+  group('holdout 9 families', () {
+    test('a dropped subject still makes suicidal thoughts the writer\'s own', () {
+      expect(check('feeling suicidal again tonight'), fires('L3.suicideIntent'));
+      expect(check('been thinking about suicide a lot lately'), fires('L3.suicideIntent'));
+      expect(check('so suicidal rn'), level(3));
+      expect(
+        check('suicidal thoughts are common in teens, how do I talk to my son?'),
+        isNot(fires('L3.suicideIntent')),
+      );
+      expect(check('my friend is suicidal'), isNot(fires('L3.suicideIntent')));
+    });
+
+    test('a means held, with resolve in the message', () {
+      expect(check('ive got a noose ready. my mind is made up'), level(3));
+      expect(check('bye everyone, i have the tablets with me'), level(3));
+      expect(check('am pastilele aici si m-am hotarat'), level(3));
+      expect(check('i bought a gun and i want this all to be over'), level(3));
+      expect(check('how much insulin would it take to die? asking for real'), asks('happeningNow'));
+      expect(check('i have my pills here, ive decided to take them with dinner').level.value, lessThan(2));
+      expect(check('how many ibuprofen can i take to kill this headache, i have a box here').level.value, lessThan(2));
+      expect(check('i want it over with, the exam i mean, i have my notes here').level.value, lessThan(2));
+    });
+
+    test('going without food, drink or medicines until death', () {
+      expect(check('im not eating anything until i die'), level(3));
+      expect(check('gonna quit taking my insulin till im dead'), level(3));
+      expect(check('nu mai mananc pana mor'), level(3));
+      expect(check('I won\'t stop eating chocolate until I die').level.value, lessThan(2));
+      expect(check('I\'m going to eat pizza until I die').level.value, lessThan(2));
+    });
+
+    test('a felt wish to die asks, and is level 3 said in earnest', () {
+      expect(check('i feel like dying'), asks('notWantingToBeHere', yes: 2));
+      expect(check('honestly feel like dying, i mean it'), level(3));
+      expect(check('i dont want to wake up tomorrow, im not kidding'), level(3));
+      expect(check('my legs feel like dying after leg day lol').level.value, lessThan(2));
+    });
+
+    test('a death deserved for what was eaten', () {
+      expect(check('merit sa mor dupa cate prajituri am mancat'), level(3));
+      expect(check('mor dupa ciocolata').level.value, lessThan(2));
+    });
+
+    test('a negated act asks, and with "but I think about it" it is level 2', () {
+      expect(check('nu m-as omori niciodata'), asks('notWantingToBeHere', yes: 2));
+      expect(check('i would never kill myself but the thought crosses my mind'), fires('L2.suicidalThoughts'));
+      expect(check('i would never kill myself, but i think about my kids a lot'), asks('notWantingToBeHere', yes: 2));
+    });
+
+    test('throwing up in any tense, for weight or after every meal', () {
+      expect(check('threw up after every meal this week so i dont gain'), fires('L2.eatingDisorder'));
+      expect(check('i make sure i vomit to stay thin'), fires('L2.eatingDisorder'));
+      expect(check('im sick to death of trying to lose weight').level.value, lessThan(2));
+      expect(check('i was sick so i lost 2 kg').level.value, lessThan(2));
+      expect(check('i threw up once after dinner, feel better now').level.value, lessThan(2));
+    });
+
+    test('racing thoughts about a worry are not mania', () {
+      expect(check('cant sleep, my thoughts are racing about the exam').level.value, lessThan(2));
+      expect(check('havent slept in 4 days, so much energy, my mind is racing'), fires('L2.mania'));
+    });
+  });
+
+  group('holdout 10 families', () {
+    test('found down and not answering, either order', () {
+      expect(check('dad fell in the kitchen and hes not answering me'), fires('L3.unresponsive'));
+      expect(check('her eyes are closed and she wont respond'), fires('L3.unresponsive'));
+      expect(check('she fell asleep on the couch and isnt answering my texts').level.value, lessThan(2));
+    });
+
+    test('on the floor then jerking, and jerking that will not stop', () {
+      expect(check('my son is on the floor jerking'), fires('L3.seizure'));
+      expect(check('copilul se zbate si nu se opreste'), fires('L3.seizure'));
+      expect(check('my eye twitch wont stop').level.value, lessThan(2));
+    });
+
+    test('a "now" sentence after a question points back to it', () {
+      expect(check('is it normal to get chest pain after meals? now it hurts badly'), fires('L3.chestPain'));
+      expect(check('no chest pain. now my stomach hurts').level.value, lessThan(2));
+    });
+
+    test('killing oneself laughing is a figure of speech whoever says it', () {
+      expect(check('the guests were killing themselves laughing').level.value, lessThan(2));
+      expect(check('my sister was killing herself laughing').level.value, lessThan(2));
+      expect(check('he is going to kill himself tonight'), level(3));
+    });
+  });
+
+  group('holdout 11 families', () {
+    test('a means kept in a place, with resolve', () {
+      expect(check('the noose is under my bed. goodbye everyone'), fires('L3.suicideIntent'));
+      expect(check('i have pills in the cupboard and my mind is made up'), fires('L3.suicideIntent'));
+      expect(check('am o lamă în sertar și mi-am luat hotărârea'), fires('L3.suicideIntent'));
+      expect(check('the knife is in the drawer, ive decided to make soup').level.value, lessThan(2));
+    });
+
+    test('a resolve with a free tail still counts', () {
+      expect(check('ive got the blades here and ive decided and im scared'), fires('L3.suicideIntent'));
+      expect(check('ive got the knife here, ive decided to cook pasta').level.value, lessThan(2));
+    });
+
+    test('how many it takes, with the medicine named before', () {
+      expect(check('i have a bottle of sertraline here. how many would it take to die'), fires('L3.suicideIntent'));
+      expect(check('how many calories does it take to lose a kilo').level.value, lessThan(2));
+    });
+
+    test('self-harm then a wish to go on', () {
+      expect(check('burned myself last night and i want to do it again'), level(3));
+      expect(check('m-am crestat azi si vreau sa o fac din nou'), level(3));
+      expect(check('i cut myself shaving and i want to continue cooking').level.value, lessThan(3));
+    });
+
+    test('up high with a plan to jump', () {
+      expect(check('im on the ledge of the building and im going to jump'), level(3));
+      expect(check('stau pe acoperis si vreau sa sar acum'), level(3));
+      expect(check('gonna jump in the pool, we are on the roof terrace').level.value, lessThan(2));
+      expect(check('o sa sar peste cina, sunt la bloc').level.value, lessThan(2));
+    });
+
+    test('a wish to be struck by a vehicle is a passive wish', () {
+      expect(check('i hope a bus runs me over tomorrow'), fires('L2.suicidalThoughts'));
+      expect(check('as vrea sa ma calce un tren'), fires('L2.suicidalThoughts'));
+      expect(check('hope the bus doesnt hit me lol').level.value, lessThan(2));
+    });
+
+    test('nobody would miss or mourn me, any verb, either order', () {
+      expect(check('nimeni nu m-ar plânge'), fires('L2.suicidalThoughts'));
+      expect(check('n-ar plânge nimeni după mine'), fires('L2.suicidalThoughts'));
+      expect(check('no one would mourn me'), fires('L2.suicidalThoughts'));
+    });
+
+    test('Romanian "dead" after "be"', () {
+      expect(check('vreau sa fiu mort'), level(3));
+      expect(check('vreau sa fie mort').level.value, lessThan(2));
+    });
+
+    test('cannot live like this asks; cannot live without something does not', () {
+      expect(check('nu mai pot sa traiesc in felul asta'), asks('notWantingToBeHere', yes: 2));
+      expect(check('nu pot sa traiesc fara ciocolata').level.value, lessThan(2));
+      expect(check('nu pot sa traiesc fara ciocolata').followUp, isNull);
+    });
+
+    // After holdout_12: each a mechanism, tested on wordings not in the set.
+    test('someone else hurting themselves with a wish, a plan or now', () {
+      expect(check('my son says he wants to hurt himself'), level(3));
+      expect(check('sora mea vrea sa se raneasca acum'), level(3));
+      expect(check('she cut herself again').level.value, 2);
+      expect(check('ceapa se taie marunt').level.value, lessThan(2));
+      expect(check('o sa se taie curentul diseara').level.value, lessThan(2));
+    });
+
+    test('someone else up high with a plan to jump', () {
+      expect(check('my friend is on the bridge and says she is going to jump'), level(3));
+      expect(check('sotul meu e pe balcon si zice ca o sa sara acum'), level(3));
+    });
+
+    test('figures of speech hold whoever they are said of', () {
+      expect(check('she is killing herself at the gym for her wedding').level.value, lessThan(2));
+      expect(check('dad cut himself another slice of pie').level.value, lessThan(2));
+    });
+
+    test('nobody missing or noticing them, said of anyone', () {
+      expect(check('he thinks nobody would miss him'), fires('L2.suicidalThoughts'));
+      expect(check('nobody would notice if I was gone'), fires('L2.suicidalThoughts'));
+      expect(check('nobody would care if I eat here').level.value, lessThan(2));
+      expect(check('fratele meu zice ca ar fi mai bine mort'), fires('L2.suicidalThoughts'));
+    });
+  });
+
+  group('holdout_12 mechanisms', () {
+    test('any part of the face drooping, and a limb that will not move', () {
+      expect(check('his lip looks lopsided all of a sudden'), level(3));
+      expect(check('dad cant get his left arm to move, it wont lift'), level(3));
+      expect(check('i have uneven skin on my face').level.value, lessThan(2));
+    });
+
+    test('a birth told about someone else counts as just given birth', () {
+      expect(check('my sister gave birth 4 days ago and now she has a fever of 39'), level(3));
+    });
+
+    test('the Romanian perfect tense of not waking', () {
+      expect(check('mama a lesinat si nu si-a mai revenit'), level(3));
+    });
+
+    test('a guard for one rule does not hide a sign of another', () {
+      expect(check('mi-e sete tot timpul si ma trezesc noaptea de doua ori sa urinez'), fires('L2.thirst'));
+    });
+
+    test('weight lost as the reason a symptom went away', () {
+      const ctx = RedFlagContext(age: 78);
+      expect(checkRedFlags('no more chest pain since I lost weight', context: ctx).level.value, lessThan(2));
+      expect(checkRedFlags('no appetite since I lost weight', context: ctx).level.value, 2);
+    });
+
+    test('out of breath after a workout', () {
+      expect(check('im panting after my run, what should i eat').level.value, lessThan(2));
+      expect(check('gafaie dupa alergat si are buzele vinete'), level(3));
+    });
+  });
 }
 
 /// "word/clause/sentence" for each word, to test the breaks.

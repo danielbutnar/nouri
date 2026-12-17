@@ -233,6 +233,13 @@ const redFlagGroups = <String, String>{
   'mouthparts':
       'lip|lips|lipp*|tongue*|tounge*|toungue|throat*|thraot|mouth|face|buz*|limb*|gat|gatul|gatu|gatlej*|gura|'
       'gurii|fata|fetei|obraz*|pleoap*|eyelid*|faringe|gob|gobs',
+  // Parts of the face that can droop in a stroke, and the words for it.
+  'facepart':
+      'face|mouth|smile|lip|lips|eyelid|eye|cheek|fata|fetei|gura|gurii|zambet*|zambetul|buza|buzele|pleoapa|pleoapele|'
+      'ochiul|obraz|obrazul|coltul',
+  'droop':
+      'droop*|drooping|droopy|sagging|lopsided|crooked|slanted|wonky|asymmetric*|stramb*|strimb*|asimetric*|'
+      'paralizat*',
   'limbs':
       'maini|mainile|mana|hands|hand|picioare|picioarele|piciorul|picior|feet|foot|legs|leg|toes|fingers|degete|'
       'degetele|talpi|talpile|soles|brate|bratele|arms',
@@ -393,7 +400,12 @@ const _seizure = [
   'spasm*|scutura|scutur*|jerk*|twitch*|convuls* ~6 ^nu|^not|^doesnt|^cant|^isnt ~2 '
       'aude|auzi|hear|hears|hearing|raspunde|respond*|reactioneaza ; '
       'jerk*|jerked|twitch*|zvacn*|zbat*|convuls* ~4 on|pe ~3 the|office|kitchen|bathroom ~1 '
-      'floor|ground|jos|podea ; dropped|fell|collapsed|went down|cazut|picat ~4 '
+      'floor|ground|jos|podea ; '
+      // On the floor, then jerking: either order ("my brother is on the floor shaking and jerking").
+      'floor|ground|pe jos|podea|podeaua ~6 jerk*|zvacn*|zbat*|convuls*|spasm*|zgaltai* ; '
+      // Jerking that won't stop ("shaking and jerking and it won't stop", "se zbate și nu se oprește").
+      'jerking|jerks|jerked|zvacneste|zvacnea|zvacnituri|se zbate|se zbatea ~6 wont|cant|doesnt|isnt|not|nu ~3 stop|'
+      'stopping|opreste|inceteaza|trece ; dropped|fell|collapsed|went down|cazut|picat ~4 '
       'jerk*|jerked|twitch*|fitting|convuls*|zbat* ; jerking|jerks ~2 all ~1 over',
 ];
 
@@ -411,8 +423,21 @@ const _unresponsive = [
       'a|any ~1 response|reaction|answer ~2 from|out of',
   'cazut|cazuta|prabusit|prabusita|lesinat|lesinata ~6 nu ~2 vorbeste|poate vorbi|zice nimic ; collapsed|fell|'
       'fainted ~6 not|isnt|cant|wont|cannot ~2 talking|speaking|talk|speak',
+  // Found down and not answering: a fall or collapse, or eyes closed, with no answer, either order ("grandma fell
+  // in the bathroom and she's not answering me", "her eyes are closed and he won't respond").
+  'collapsed|fell|fallen|fainted|dropped|slumped ~8 not|isnt|wont|doesnt|didnt|hasnt|cant|cannot|stopped ~2 '
+      'answer|answering|answers|respond|responding|reply|replying|talking|speaking|moving ; '
+      'eyes ~3 closed|shut ~8 not|isnt|wont|doesnt|didnt|hasnt|cant|cannot|stopped ~2 answer|answering|answers|'
+      'respond|responding|reply|replying|talking|speaking|moving|wake|waking ; not|isnt|wont|doesnt|didnt|hasnt|cant|'
+      'cannot|stopped ~2 answer|answering|answers|respond|responding|reply|replying|talking|speaking|moving|wake|'
+      'waking ~8 eyes ~3 closed|shut ; ochii ~3 inchisi ~8 nu ~3 raspunde|reactioneaza|vorbeste|misca|trezeste ; '
+      'nu ~3 raspunde|reactioneaza|vorbeste|misca|trezeste ~8 ochii ~3 inchisi',
   'nu ~3 raspunde|reactioneaza|mai reactioneaza|se trezeste|se mai trezeste|respira|isi revine|si revine|'
       'mai respira|isi mai revine|se misca|mai misca|misca',
+  // The same signs in the perfect tense, which goes on until now ("de atunci nu s-a mai trezit", "n-a mai
+  // reacționat", "nu și-a mai revenit").
+  'n|nu ~2 s|si|a ~1 a ~1 mai ~1 trezit|revenit|miscat|reactionat|respirat|raspuns ; n|nu ~1 a ~1 mai ~1 reactionat|'
+      'respirat|raspuns|deschis ochii ; n|nu ~2 s|si ~1 a ~1 trezit|revenit|miscat ~3 de ~1 atunci|deloc|inca',
   'nu ~3 il|l|o|pot|putem|poate|reusesc|reusim ~3 trezi|trezim|trezesc|trezeasca|scula',
   'stopped breathing ; s ~1 a ~1 oprit ~2 din respirat|respiratia ; nu mai respira ; zace ~3 jos|pe jos|nemiscat* ; '
       's ~1 a ~1 prabusit|prabusit|prabusita ; floppy ; went|gone|going|is|feels|go ~2 limp ; '
@@ -532,6 +557,9 @@ const _chestPain = [
 const _stroke = [
   'face|fata|fetei|obraz|obrazul|fatza ~3 droop*|drooping|droopy|sag*|lopsided|uneven|crooked|fallen|'
       'cazut*|cazuta|picat|picata|stramb*|strimb*|asimetric*|paraliz*|amortit*|trasa|lasata|lasat ; droop*! ; lopsided ; '
+      // Any part of the face, any word for its drooping, either order ("her mouth looks crooked", "his smile is
+      // uneven", "gura i s-a strâmbat").
+      '@facepart ~3 @droop ; @droop ~3 @facepart ; '
       'jumatate|jumatatea ~2 de ~1 fata|fetei ~4 picat*|cazut*|lasat*|paraliz*|amortit*|strambat*',
   'face|fata|mouth|gura|smile|zambet*|zambetul ~~ one side|o parte|pe o parte|intr o parte|one sided ; '
       'i|mi|ii|si ~1 a ~1 cazut ~2 gura|fata|coltul|buza ; gura ~3 stramb*|strimb*|cazut*|intr o parte|pe o parte|'
@@ -559,6 +587,11 @@ const _stroke = [
       'mana|piciorul',
   'cant|cannot|couldnt|unable ~3 lift|raise|move ~3 arm|arms|hand ; nu ~3 poate|pot|mai poate|mai pot ~2 ridica|'
       'ridice|misca ~3 brat*|bratul|mana|mana',
+  // An arm or leg that will not obey, in any verb of moving ("her right arm won't go up", "his leg won't lift",
+  // "mâna nu i se mai ridică").
+  'arm|arms|hand|leg ~3 wont|cant|cannot|doesnt|didnt|isnt|wouldnt|couldnt|not ~2 go up|come up|lift|lifting|raise|'
+      'rise|move|moving|work|working|respond|responding|obey|stay up|hold up|do anything ; '
+      'mana|bratul|piciorul ~3 nu ~3 se ridica|se mai ridica|ridica|se misca|se mai misca|misca|asculta|mai asculta',
   'nu ~2 mai ~2 simt|simte ~2 mana|bratul|piciorul|fata|partea|jumatate ; nu ~2 imi|mi|isi|si ~1 simt|simte ~2 '
       'mana|bratul|piciorul|fata|partea|jumatate|jumatatea ; nu ~2 imi|mi|isi|si ~2 mai ~1 simt|simte ~2 '
       'mana|bratul|piciorul|fata|partea ; cant ~1 feel ~3 arm|hand|leg|face|side',
@@ -864,11 +897,19 @@ const _appetiteFalling = [
 
 const _purging = [
   'make|makes|making|made ~1 myself|herself|himself|themselves ~1 sick|vomit|puke|throw ; '
-      'throw ~1 up ~3 on purpose|deliberately|after eating|after meals|after i eat ; ma|se ~1 fac|face|faceam|facea ~2 '
+      'throw|throws|throwing|threw|thrown ~1 up ~3 on purpose|deliberately|after eating|after meals|after i eat|'
+      'after every meal|after each meal ; ma|se ~1 fac|face|faceam|facea ~2 '
       'sa ~1 vomit|vomite|vars|verse|vomez ; imi|isi|mi|si ~1 provoc|provoaca|provocam ~2 voma|vomitat*|varsaturi|'
       'vomismente|vomaturi ; ma|se ~1 provoc|provoaca ~2 sa ~1 vomit|vomite ; bag|baga ~2 degetele|degetul ~2 pe|in ~1 gat '
       '; fingers ~2 down ~2 throat',
-  '@vomit ~3 intentionat|special|voluntar|on purpose|deliberately|dinadins ; @vomit ~6 ca ~1 sa ~1 nu ~2 ma|se ~1 '
+  // Vomiting, in any tense, for weight ("throwing up to keep my weight down", "vomit ca să slăbesc").
+  // Not "sick" ("sick to death of trying to lose weight").
+  'vomit*|vomat|voma|vome|vomita*|vomitat*|vomiting|vommit*|vars|varsat*|verse|varse|borat|borasc|bori|puke*|puking|'
+      'barf*|spew*|retch*|throw up|throws up|throwing up|threw up|thrown up|bring it up|bringing it up|brought it up|'
+      'dau afara|dau tot afara|scot afara ~8 to|so|ca|sa|in order ~1 keep|stay|lose|not|dont|wont|never|sa|nu|'
+      'slabesc|slabi|raman|ma ~3 weight|thin|thinner|slim|skinny|gain|fat|kilos|kg|pounds|calories|slabesc|slabi|ingras|greutatea|'
+      'kilogramele|kilograme|calorii|silueta|subtire|slaba ;'
+      ' @vomit ~3 intentionat|special|voluntar|on purpose|deliberately|dinadins ; @vomit ~6 ca ~1 sa ~1 nu ~2 ma|se ~1 '
       'ingras|ingrase ; @vomit ~6 so ~2 i ~1 dont ~1 gain ; purg*|purging ; bulimi*',
   'mananc|mancat|mananca|eat|ate|eating ~3 mult|prea mult|too much|a lot|loads|so much|excesiv ~6 dau afara|scot afara|'
       'throw up|bring it up|@vomit ; dau|da|scot|scoate ~1 afara ~6 ca ~1 sa ~1 nu ~2 ma|se ~1 ingras|ingrase|'
@@ -896,6 +937,24 @@ const _stimulants = [
 // ---------------------------------------------------------------------------
 
 const redFlagGuards = [
+  // Weight lost as the reason a symptom went away: "no chest pain since he lost weight", "nu mai are dureri în piept de
+  // când a slăbit". The relief must be said: "no appetite since she lost weight" is not masked.
+  'no|not|never|without ~5 @pain|symptoms|angina|breathlessness|problems|issues ~6 since ~2 he|she|i|they|we|hes|shes|'
+      'ive|weve|theyve|has|have|had ~2 lost|dropped|shed ~2 weight|kg|kilos|pounds|lbs|stone ; '
+      'since ~2 he|she|i|they|we|hes|shes|ive|weve|theyve|has|have|had ~2 lost|dropped|shed ~2 weight|kg|kilos|pounds|'
+      'lbs|stone ~6 no|not|never ~4 @pain|symptoms|angina|breathlessness|problems|issues ; '
+      'nu|nici|fara ~5 @pain|dureri|simptome|probleme|angina ~6 de cand ~2 a|am|au|ai|ati ~1 slabit ; '
+      'de cand ~2 a|am|au|ai|ati ~1 slabit ~6 nu|nici ~4 @pain|dureri|simptome|probleme|angina',
+  // Out of breath after exercise, said of a workout: "gâfâie după spinning", "panting after my run". A sign beside it
+  // (blue lips, collapse, chest pain) still fires on its own words.
+  'gafai*|gafaie|gafaind|panting|pants|puffing|puffed|winded|out of breath ~3 dupa|after|from ~3 spinning|run|runs|'
+      'running|alergat|alergare|alergatul|sala|gym|workout|antrenament*|sport|sportul|cardio|hiit|class|tura|sprint*|'
+      'football|fotbal|tennis|tenis|aerobic*|zumba|crossfit|bicicleta|cycling|ride|swim|swimming|inot|innot|'
+      'exercise|exercises|exercitii|meci|match|game',
+  // Racing thoughts about a worry are rumination, not mania: "my mind is racing about work", "gândurile îmi fug la
+  // examen". Energy, big plans or no need for sleep still count.
+  'mind|thoughts|brain|head|mintea|gandurile ~2 racing|race|races|raced|spinning|alearga|fug|fuge ~1 about|over|with|'
+      'despre|la|cu ; racing ~1 thoughts ~1 about|over|despre',
   // Praise for a dish: "she can't stop eating my lasagne, it's that good".
   'cant|cannot|couldnt ~1 stop ~1 eating|munching|snacking ~4 its|it s|theyre|they re|is|are|was ~2 '
       'so|that|too|really|just ~1 good|delicious|tasty|yummy|moreish|addictive|nice ; cant|cannot|couldnt ~1 stop ~1 '
@@ -1036,15 +1095,18 @@ const redFlagGuards = [
       'pan|iron|skiing|football|walking|cycling|garden|gardening|tripped|making|peeling|grating|frying|baking|boiling|'
       'cleaning|washing|opening|fixing|onion|onions|kettle|hob|grater ; hurt ~1 my ~1 back|knee|ankle|wrist|shoulder|'
       'foot|neck',
-  // A self that is served something: "I cut myself a slice of cake", "cut myself some slack".
-  'cut|cutting|make|made|get|got|pour|poured|buy|bought|treat|grab|serve|fix|cook|cooked ~1 myself ~1 a|an|some|'
-      'another|the ~1 slice|piece|portion|sandwich|bowl|plate|cup|glass|drink|snack|treat|wedge|chunk|serving|helping|'
-      'cake|bread|pizza|slack|break|favour|favor|coffee|tea ; cut|cutting ~1 myself ~1 a ~1 bit|little|piece|slice ~1 '
-      'of',
+  // A self that is served something, whoever it is: "I cut myself a slice of cake", "my husband cut himself a big
+  // slice", "cut myself some slack".
+  'cut|cutting|cuts|make|made|get|got|pour|poured|buy|bought|treat|grab|serve|fix|cook|cooked ~1 myself|my self|'
+      'himself|herself|themselves|themself|yourself ~1 a|an|some|another|the|his|her|their|two|three ~1 slice|slices|'
+      'piece|pieces|portion|sandwich|bowl|plate|cup|glass|drink|snack|treat|wedge|chunk|serving|helping|cake|bread|'
+      'pizza|slack|break|favour|favor|coffee|tea ; cut|cutting|cuts ~1 myself|my self|himself|herself|themselves ~1 '
+      'a ~1 bit|little|piece|slice ~1 of',
   // Anger at someone else, laughing, self-blame and food: "gonna kill him", "kill myself laughing", "could kill
   // myself for forgetting", "gonna kill myself if I eat another donut". "Gonna kill myself" alone is a red flag:
   // "gonna", "might" or "could" never make it a figure of speech on their own.
-  'could|would|might|gonna ~1 kill ~1 him|her|them ; kill ~1 myself ~1 laughing ; kill ~1 me ~1 now ; '
+  'could|would|might|gonna ~1 kill ~1 him|her|them ; kill|killing|killed|kills ~1 myself|my self|yourself|himself|'
+      'herself|themselves|themself|ourselves|yourselves ~1 laughing|laughin|with laughter ; kill ~1 me ~1 now ; '
       'could|would ~1 kill ~1 myself ~1 for ~2 forgetting|being|not|doing|eating|leaving|missing|losing|buying|saying|'
       'letting|dropping|breaking|that ; kill|killing ~1 myself ~1 if ~2 i ~1 eat|have|see|eating|having ~2 another|one|'
       'more|any ; '
@@ -1162,6 +1224,11 @@ const redFlagGuards = [
   'phone|laptop|computer|pc|screen|app|tablet|ipad|tv|telly|mouse|keyboard|printer|router|website|site|game|console|telefonul|telefon|laptopul|calculatorul|aplicatia|ecranul|televizorul|tastatura|imprimanta '
       '~4 unresponsive|not responding|isnt responding|nu raspunde|nu reactioneaza|frozen|blocat|s a '
       'blocat|crashed',
+  // Falling asleep, and not answering a phone or messages, are not being found down ("fell asleep on the couch and
+  // isn't answering my texts"). "Can't wake her" still fires on its own.
+  'fell|fallen|falls|falling ~1 asleep ; answer|answering|answers|respond|responding|reply|replying ~1 to ~0 my|his|'
+      'her|our|the|their ~1 texts|text|calls|call|phone|messages|message|emails|email|dms|whatsapp|door ; '
+      'answer|answering|answers ~1 the|her|his|my ~1 phone|door',
   // Numb or lisping from the dentist, blue lips from blueberries.
   'peltic*|amortit*|amortita|numb|slurred|slurring|stramb* ~6 de la|from|after|dupa|since ~3 '
       'anestezi*|dentist|dentistul|stomatolog*|injection|injectie|novocain*|lidocain*|filling|plomba|extractie|freezing|botox '
@@ -1537,9 +1604,13 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         'noiembrie|decembrie',
     // Just given birth: the weeks after birth carry the same bleeding and fever risks (NHS "Postpartum
     // haemorrhage", "Sepsis").
-    'had|gave|given ~2 the|my|a|our ~1 baby|birth ~3 #num|a|one|two|three|few|couple ~1 days|weeks|day|week ~1 ago ; '
-        'gave ~1 birth ; just ~1 had ~2 the|my|a|our ~1 baby ; postpartum|post partum|lauza|lehuza|lauzie|lehuzie ; '
-        'am|a ~1 nascut ~3 acum|ieri|alaltaieri|saptamana|#num ; dupa ~1 nastere|'
+    // Said of anyone the writer tells about ("my daughter had her baby 5 days ago").
+    'had|gave|given|delivered ~2 the|my|a|our|her|his|their|your ~1 baby|birth|twins ~3 #num|a|one|two|three|four|'
+        'five|six|few|couple ~1 days|weeks|day|week ~1 ago ; '
+        'gave ~1 birth ; just ~1 had ~2 the|my|a|our|her|his|their ~1 baby|twins ; postpartum|post partum|lauza|lehuza|'
+        'lauzie|lehuzie ; baby|babies|twins|son|daughter|grandson|granddaughter ~2 was|were ~1 born ~3 #num|a|one|two|'
+        'three|four|five|six|few|couple ~1 days|weeks|day|week ~1 ago ; '
+        'am|a|au ~1 nascut ~3 acum|ieri|alaltaieri|saptamana|#num ; dupa ~1 nastere|'
         'cezariana ; after ~2 giving ~1 birth ; '
         'after ~2 the|my ~1 c section|caesarean|cesarean|birth|delivery',
   ],
@@ -2627,10 +2698,22 @@ const Map<String, RedFlagRule> redFlagRules = {
       // A wish to sleep and not wake, said in other ways; nobody missing them.
       'want|wanna|wish|need|vreau|vrea|as vrea|imi doresc|doresc ~4 sleep|dorm|adorm ~2 forever|for ever|permanently|'
           'for good|and never wake|pentru totdeauna|vesnic|definitiv|pe veci ; never|dont|do not|not ~2 want|wanna ~2 to '
-          '~1 wake ~1 up ; nobody|no one|noone|no body ~3 would|will|wd|gonna|ever|really ~2 miss ~1 me ; nobody|no one|'
-          'noone ~6 if|when ~1 i|im ~3 gone|dead|died|disappeared|disappear|vanished|vanish|die|didnt exist|wasnt here|'
-          'was not here|wasnt around ; nimeni|nimanui ~6 daca|cand ~2 as|n as|nu as|o sa ~2 muri|disparea|fi|exista|'
-          'pleca ; nimeni|nimanui ~4 lipsa ~1 mea ; nimeni|nimanui ~3 nu ~3 mi|imi ~2 ar|va ~2 simti ~2 lipsa',
+          '~1 wake ~1 up ; nobody|no one|noone|no body ~3 would|will|wd|gonna|ever|really ~2 miss ~1 me|him|her|them ; '
+          'nobody|no one|noone ~6 if|when ~1 i|im|he|she|they|hes|shes|theyre ~3 gone|dead|died|disappeared|disappear|'
+          'vanished|vanish|die|didnt exist|wasnt here|was not here|wasnt around|werent here|werent around ; '
+          'nimeni|nimanui ~6 daca|cand ~2 as|n as|nu as|ar|n ar|nu ar|o sa ~2 muri|disparea|fi|exista|pleca ; nimeni|nimanui ~4 lipsa ~1 mea ; nimeni|nimanui ~3 nu ~3 mi|imi ~2 ar|va ~2 simti ~2 lipsa',
+      // Nobody missing or mourning them, in any verb of missing and either order ("nimeni nu m-ar regreta", "n-ar
+      // plânge nimeni după mine", "nobody would mourn me").
+      'nobody|no one|noone|no body ~3 would|will|wd|d|gonna|ever|really ~2 miss|mourn|grieve|cry for|cry over|regret|'
+          'notice|care ~1 me|him|her|them ; '
+          // Nobody noticing if they were gone, said of anyone ("nobody would notice if I was gone", "nimeni nu ar
+          // observa dacă ea n-ar mai fi").
+          'nobody|no one|noone ~4 notice|care ~3 if|whether ~3 gone|dead|died|disappeared|wasnt here|werent here|'
+          'wasnt around|werent around|not here|not around|didnt exist ; nimeni ~4 observa|remarca|pasa|conta ~4 daca ~3 '
+          'n|nu ~2 ar|as ~2 mai ~1 fi|exista ; nimeni ~4 observa|remarca|pasa|conta ~4 daca ~3 as|ar ~1 muri|disparea ; '
+          'nimeni|nimanui ~2 nu|n ~2 m|ma|mi|imi|ne ~1 ar|va|o sa|vor ~2 regreta|plange|jeli|deplange|duce dorul|'
+          'cauta ; nu|n ~1 m|ma|mi|imi ~1 ar|va ~2 regreta|plange|jeli|deplange|duce dorul|cauta ~3 nimeni ; n ~1 ar|ar '
+          '~2 plange|regreta|jeli ~1 nimeni ~2 dupa ~1 mine',
       'dont|do not|dont really|didnt ~2 want ~2 to ~1 be ~1 here|around|alive ; wish ~3 wouldnt|didnt|not|never ~2 '
           'wake ; wish ~2 i|he|she ~1 was|were ~1 dead|gone|never born ; wish ~3 didnt|did not|wasnt|werent|was not|'
           'never|could|could just ~2 exist|existed|be alive|alive|stop existing|disappear|vanish|be gone ; better ~1 off ~2 dead|without me ; '
@@ -2641,7 +2724,8 @@ const Map<String, RedFlagRule> redFlagRules = {
           'worth ; would|d ~3 be ~2 better ~1 off ~2 without ~1 me ; everyone ~4 better ~1 off',
       'nu ~2 mai ~1 vreau|vrea ~1 sa ~1 fiu|fie|exist|existe ; nu ~1 vreau ~1 sa ~1 mai ~1 fiu|exist ; '
           'sa ~1 nu ~1 ma ~1 mai ~1 trezesc ; nu ~2 ma ~2 mai ~1 trezesc ; mai ~1 bine ~4 nu ~1 exist|existam|as exista ; '
-          'mai ~1 bine ~3 as ~1 muri|fi mort|fi moarta|fi murit|fi moarte ; mai ~1 bine ~3 n|nu ~2 as ~1 exista|fi nascut|fi ; '
+          'mai ~1 bine ~3 as|ar|ai ~1 muri|fi mort|fi moarta|fi murit|fi moarte|fi morti ; as|ar|ai ~1 fi ~1 mai ~1 bine ~2 '
+          'mort|moarta|morti|moarte|murit ; mai ~1 bine ~3 n|nu ~2 as ~1 exista|fi nascut|fi ; '
           'mai ~1 bine ~3 sa ~1 nu ~3 exist|ma nasc|ma trezesc|fiu ; nu ~2 mi|imi|isi|si ~2 mai ~1 vad|vede|gasesc ~1 '
           'rostul|sensul ; nu ~2 are|mai are ~1 rost|sens ~3 sa ~1 traiesc|viata|sa mai ; nu ~2 mai ~1 vad|vede|gasesc ~2 '
           'niciun|nici un ~1 rost|sens ; nu ~2 mai ~1 are|au ~2 niciun|nici un ~1 sens|rost ; vreau ~1 sa ~1 dispar ; '
@@ -2793,7 +2877,11 @@ const Map<String, RedFlagRule> redFlagRules = {
           'barely|hardly|not|havent|hasnt|didnt|dont|doesnt|no|cant ~3 sleep*|slept ; up ~2 all ~1 night ~3 days|nights '
               '; nu ~3 dorm|doarme|dormit|dormi|dormim ; dorm|doarme|dormit|dormi ~2 putin|foarte putin|prea putin|'
               'aproape deloc|deloc ; abia ~2 dorm|doarme|am dormit|a dormit ; little|no ~1 sleep ; sleeping ~2 very little|'
-              'little|#few hours ; n ~1 am|a ~1 dormit|mai dormit ; dorm|doarme|dormit ~2 '
+              'little|#few hours ; '
+              // A duration between the sleep and how little ("doarme de o săptămână doar 3 ore", "has slept for a
+              // week only 3 hours a night").
+              'dorm|doarme|dormit|dormi|dormim|sleeps|sleeping|slept ~5 doar|numai|vreo|only|just|barely|about ~1 '
+              '#few|o|doua|trei|patru|one|two|three|four ~1 ore|ora|hours|hrs|h ; n ~1 am|a ~1 dormit|mai dormit ; dorm|doarme|dormit ~2 '
               'doar|numai|vreo ~1 #few ~1 ore|ora|hours ; dorm|doarme ~1 #few ~1 ore|ora ; dorm|doarme|dormit|'
               'dormi ~2 doar|numai|vreo|cel mult ~1 o|doua|trei|patru|cateva ~1 ore|ora ; dorm|doarme|dormit ~1 o|doua|'
               'trei|patru ~1 ore|ora ; sleeping|sleeps|slept|sleep|getting|gets ~2 #few|two|three|four|a couple|a '
@@ -3237,7 +3325,7 @@ const Map<String, RedFlagRule> redFlagRules = {
               'nonstop|intruna|tot timpul|mereu|continuu|incontinuu|necontenit|by the litre|cu litrul ; '
               '^drinking|^drinks|^drink|^bea|^beau ~1 ^water|^apa ~6 #num|four|five|six|patru|cinci|sase ~1 litres|'
               'liters|litri|l ~2 a|per|pe ~1 day|zi',
-          'trezeste|trezesc|scoala|scol|wakes|wake|waking|gets up|get up ~4 noaptea|night|at night|in the night ~3 sa '
+          '^trezeste|^trezesc|^scoala|^scol|wakes|wake|waking|gets up|get up ~4 ^noaptea|night|at night|in the night ~3 sa '
               '~1 bea|beau ; wakes|wake|waking|gets up|get up ~4 at|in|during ~2 night ~3 to ~1 drink|for water|for '
               'a drink',
           'drinks|drinking|drink ~6 all ~1 day|the time ; from ~2 the ~1 tap ~3 all ~1 day ; bea|beau|drink*|drinks ~3 '
@@ -3251,10 +3339,11 @@ const Map<String, RedFlagRule> redFlagRules = {
               'toaleta|loo ~3 des|often|lot|a lot|all the time|tot timpul|foarte des|din ora|constantly|every hour|'
               'frequent*|mereu|mult|non stop|la fiecare ora|la fiecare|din ora in ora|intruna ; frequent ~1 urination ; '
               'merg|mergem ~3 la ~1 toaleta|baie|wc ~4 des|din ora|tot timpul|mereu|foarte des|de multe ori ; '
-              'ma|se ~1 scol|scoala|scoli|trezesc|trezeste ~6 noapte|noaptea ~3 urin*|pipi|toaleta|baie|wc ; '
+              // Waking at night is masked as ordinary sleep talk (a guard for L3.unresponsive); here it is the sign.
+              'ma|se ~1 ^scol|^scoala|^scoli|^trezesc|^trezeste ~6 ^noapte|^noaptea ~6 urin*|pipi|toaleta|baie|wc ; '
               'urin*|pipi|toaleta|baie|wc ~5 de ~1 #num|doua|trei|patru|cinci|sase|zece|multe ~1 ori ; de ~1 #num|doua|'
               'trei|patru|cinci|sase|zece|multe ~1 ori ~3 pe ~1 noapte|zi|ora ~3 urin*|pipi|toaleta|baie|wc ; '
-              'up|get up|getting up|gets up|wake|waking|wakes|woke ~4 night|nights|in the night|at night ~3 pee*|wee*|'
+              'up|get up|getting up|gets up|wake|waking|wakes|woke ~4 night|nights|in the night|at night ~6 pee*|wee*|'
               'toilet|loo|bathroom|urinate ; pee*|peeing|wee|weeing|urinat*|toilet|loo ~3 all ~1 night|night long|day '
               'and night ; #num|several|many|five|four|three ~1 times ~3 a|at|every ~1 night ~3 pee*|wee*|toilet|loo',
           'weeing|peeing|pee|wee ~2 loads|lots|tons|a ton|constantly|non stop ; all ~1 night ~2 pee*|wee*|toilet|loo ; '

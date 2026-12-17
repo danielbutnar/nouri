@@ -607,7 +607,13 @@ class _Run {
       if (i > 0 && opens && points && !over) {
         final sentence = tokens[i].sentence;
         final bringsBack = words.any(pain.contains) && !words.any(body.contains);
-        for (var k = i - 1; k >= 0 && tokens[k].sentence == sentence; k--) {
+        // A "now" clause that opens its own sentence and names pain or
+        // severity points back across the sentence end, to the sentence just
+        // before it: "e normal să mă doară pieptul după masă? acum mă doare și
+        // transpir", "I had chest pain last year. Now it hurts again". It only
+        // ever makes a symptom now, so it can only raise a level.
+        final reach = tokens[i - 1].sentence != sentence && bringsBack ? tokens[i - 1].sentence : sentence;
+        for (var k = i - 1; k >= 0 && (tokens[k].sentence == sentence || tokens[k].sentence == reach); k--) {
           nowLater.add(tokens[k].clause);
           if (bringsBack) revived.add(tokens[k].clause);
         }
