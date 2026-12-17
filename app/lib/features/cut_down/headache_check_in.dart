@@ -10,7 +10,14 @@
 //   check-in (SNNOOP10 [108], C; lithium [14, 15], C).
 // - Level 3 holds the emergency screen (0003 part 2). Level 2 sees a doctor
 //   soon (same day in pregnancy) and the step holds; level 1 talks to the
-//   GP. Only at level 0 does the ordinary withdrawal wording follow.
+//   GP. Only at level 0 does the ordinary withdrawal wording follow, and
+//   only inside the withdrawal window: after a step, and within 2 days of
+//   it or already reported for it (ICHD-3 8.3.1 B and C1;
+//   research/behaviour/headache-check.md L1, L2). Outside it "a bit" asks
+//   the full red-flag list and the answer is level 1.
+// - With any headache: "most days for more than a week?" (C2b across
+//   steps, L10) and "a pain reliever on 10 or more days in the last month?"
+//   (ICHD-3 8.2, L11).
 // - In pregnancy and the 6 weeks after birth a headache is never explained
 //   as withdrawal: the fixed text replaces the check-in, and no step is
 //   held or named (H pregnancy row: "hold this step" is not the answer).
@@ -48,11 +55,25 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
   var _held = false;
   bool? _birth;
   bool? _painRelievers;
+  bool? _overAWeek;
   int? _level;
 
   /// The engine's finding for the answers, for the level-2 wording.
   SafetyFinding? _found;
   _After? _after;
+
+  /// Inside the withdrawal window today (L1, L2). Read before this check-in
+  /// is recorded, so it never counts itself as an earlier report. No goal
+  /// counts as outside: the withdrawal wording needs a step.
+  bool get _inWindow {
+    final goal = ref.read(cutDownProvider).goal;
+    if (goal == null) return false;
+    return caffeineWithdrawalWindow(
+      goal: goal,
+      record: ref.read(cutDownProvider),
+      today: ref.read(currentDateProvider),
+    );
+  }
 
   List<RedFlag> _questions(CutDownAccess access) {
     final profile = ref.read(profileProvider);
@@ -61,11 +82,14 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       lithium: access.lithium,
       pregnancyAsked: profile.asksPregnancy,
       maoi: access.maoi,
-      unusual: _unusual ?? false,
+      // Outside the window "a bit" asks the full list too (L2).
+      unusual: (_unusual ?? false) || !_inWindow,
     );
   }
 
-  bool get _asksScreening => _answer != null && asksScreening(_answer!);
+  /// The one screening question after "a bit", only inside the window:
+  /// outside it the full list is asked anyway.
+  bool get _asksScreening => _answer != null && asksScreening(_answer!) && _inWindow;
 
   bool get _asksBirth => (_answer?.any ?? false) && asksAboutBirth(ref.read(profileProvider));
 
@@ -73,7 +97,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       (!_asksScreening || _unusual != null) &&
       _questions(access).every(_flags.containsKey) &&
       (!_asksBirth || _birth != null) &&
-      (!(_answer?.any ?? false) || _painRelievers != null);
+      (!(_answer?.any ?? false) || (_painRelievers != null && _overAWeek != null));
 
   void _continue(CutDownAccess access) {
     final profile = ref.read(profileProvider);
@@ -84,6 +108,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         if (e.value) e.key,
     };
     final pregnant = pregnantOrPostpartum(profile, gaveBirthRecently: _birth ?? false);
+    final inWindow = _inWindow;
     // The engine's level on phase 6's urgency scale (0003 part 2).
     final urgency = headacheUrgency(
       answer: _answer!,
@@ -97,7 +122,9 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       daysSinceLastStep: goal == null
           ? 0
           : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
-      painRelieversMostDays: _painRelievers ?? false,
+      inWindow: inWindow,
+      overAWeek: _overAWeek ?? false,
+      painRelievers10Days: _painRelievers ?? false,
     );
     final level = urgency.index;
     final controller = ref.read(cutDownProvider.notifier);
@@ -134,7 +161,9 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       daysSinceLastStep: goal == null
           ? 0
           : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
-      painRelieversMostDays: _painRelievers ?? false,
+      inWindow: inWindow,
+      overAWeek: _overAWeek ?? false,
+      painRelievers10Days: _painRelievers ?? false,
     );
     setState(() {
       _level = level;
@@ -206,12 +235,14 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
             onChanged: (v) => setState(() => _flags[flag] = v),
           ),
         if (_asksBirth) _YesNo(question: birthQuestion, value: _birth, onChanged: (v) => setState(() => _birth = v)),
-        if (answer.any)
+        if (answer.any) ...[
+          _YesNo(question: overAWeekQuestion, value: _overAWeek, onChanged: (v) => setState(() => _overAWeek = v)),
           _YesNo(
             question: painRelieversQuestion,
             value: _painRelievers,
             onChanged: (v) => setState(() => _painRelievers = v),
           ),
+        ],
         NouriButton(label: continueLabel, expand: true, onPressed: _answered(access) ? () => _continue(access) : null),
       ],
     ];
@@ -240,7 +271,24 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         if (_held) Text(stepHeldLine, style: NouriText.body),
         done,
       ],
-      1 => [const NouriNote(text: levelOneLine), const NouriNote(text: painRelieverLine), done],
+      1 => [
+        // The line for the engine's first level-1 reason (headache.dart
+        // _trigger): outside the window, a new medicine, or a long headache
+        // or frequent pain relievers.
+        NouriNote(
+          text: switch (_found?.messageKey) {
+            CutDownSafetyMessages.headacheNotUsualPattern => notUsualPatternLine,
+            CutDownSafetyMessages.headacheNewMedicine => newMedicineLine,
+            _ => levelOneLine,
+          },
+        ),
+        // A frequent pain reliever is named too when it is not the first
+        // reason, so that answer is never dropped.
+        if ((_painRelievers ?? false) && _found?.messageKey != CutDownSafetyMessages.headacheAskGp)
+          const NouriNote(text: levelOneLine),
+        const NouriNote(text: painRelieverLine),
+        done,
+      ],
       _ when answer == HeadacheAnswer.fine => [Text(fineLine, style: NouriText.body), done],
       _ => [
         Text(commonLine, style: NouriText.body),

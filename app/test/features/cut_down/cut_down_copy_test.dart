@@ -87,6 +87,10 @@ void main() {
       for (final m in MaintenanceMode.values) maintenanceLabel(m),
       for (final a in HeadacheAnswer.values) headacheAnswerLabel(a),
       for (final f in RedFlag.values) redFlagQuestion(f),
+      // The Romanian for the check-in questions (headache-check.md).
+      for (final f in RedFlag.values) redFlagQuestionRo(f),
+      painRelieversQuestionRo,
+      overAWeekQuestionRo,
       for (final mgShown in [true, false]) ...[
         dayAmount(mg: 113.6, atLeast: true, cups: 3, mgShown: mgShown),
         caffeineToday(mg: 200, atLeast: false, cups: 1, mgShown: mgShown),
@@ -183,5 +187,25 @@ void main() {
     ]) {
       expect(bannedIn(text).where((w) => w != 'out of control'), isEmpty, reason: text);
     }
+  });
+
+  test('the headache check-in wording (research/behaviour/headache-check.md L3–L11)', () {
+    // L9: NHS 999's two conditions, no "within a minute" or "worst ever".
+    expect(redFlagQuestion(RedFlag.thunderclap), 'Did it start suddenly and is it extremely painful?');
+    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('minute')));
+    // L3: each sign alone; bright light at level 3.
+    expect(redFlagQuestion(RedFlag.feverStiffNeckOrRash), contains('bright light'));
+    expect(redFlagQuestion(RedFlag.feverStiffNeckOrRash), isNot(contains(' with ')));
+    // L11: ICHD-3 8.2's 10 days a month, in the question and both level-1 copies.
+    expect(painRelieversQuestion, contains('10 or more days'));
+    expect(levelOneLine, cutDownSafetyCopy[CutDownSafetyMessages.headacheAskGp]!.en);
+    expect(notUsualPatternLine, cutDownSafetyCopy[CutDownSafetyMessages.headacheNotUsualPattern]!.en);
+    expect(newMedicineLine, cutDownSafetyCopy[CutDownSafetyMessages.headacheNewMedicine]!.en);
+    // Every question has its Romanian, distinct from the English.
+    for (final f in RedFlag.values) {
+      expect(redFlagQuestionRo(f), isNot(redFlagQuestion(f)), reason: f.name);
+      expect(redFlagQuestionRo(f), isNotEmpty, reason: f.name);
+    }
+    expect(painRelieversQuestionRo, contains('10'));
   });
 }

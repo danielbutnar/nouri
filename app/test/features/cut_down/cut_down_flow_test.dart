@@ -551,6 +551,132 @@ void main() {
       expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
     });
 
+    // research/behaviour/headache-check.md (fact-checked 2026-12-17).
+    Future<ProviderContainer> checkInOn(WidgetTester tester, CutDownRecord record, HeadacheAnswer answer) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: record),
+      );
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(answer)));
+      return app;
+    }
+
+    CutDownRecord baselineWeek() {
+      final record = caffeineGoal(week: 0);
+      return CutDownRecord(
+        medicineAnswer: record.medicineAnswer,
+        goal: CutDownGoal(
+          kind: CutDownKind.caffeine,
+          startedOn: addDays(today, -3),
+          baseline: record.goal!.baseline,
+          caffeineEnd: record.goal!.caffeineEnd,
+        ),
+      );
+    }
+
+    testWidgets('L1: the baseline week gets no withdrawal line, and "a bit" asks the full list', (tester) async {
+      await checkInOn(tester, baselineWeek(), HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+      expect(find.text(keepStepLabel), findsNothing);
+    });
+
+    testWidgets('L1: "hard" in the baseline week is level 1 too, never the withdrawal line', (tester) async {
+      await checkInOn(tester, baselineWeek(), HeadacheAnswer.hard);
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('L2: a headache first reported on day 5 after a step: level 1 and the full list', (tester) async {
+      await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -5)), HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsNothing);
+      for (final flag in [
+        RedFlag.thunderclap,
+        RedFlag.feverStiffNeckOrRash,
+        RedFlag.fever,
+        RedFlag.confusionOrFainting,
+        RedFlag.neurologicalSigns,
+        RedFlag.headInjury,
+        RedFlag.coughStrainOrPosture,
+        RedFlag.worseDayByDay,
+        RedFlag.newKind,
+        RedFlag.painfulRedEye,
+        RedFlag.vomiting,
+        RedFlag.jawOrScalp,
+        RedFlag.cancerOrWeakImmunity,
+        RedFlag.newMedicine,
+      ]) {
+        expect(find.text(redFlagQuestion(flag), skipOffstage: false), findsOneWidget, reason: flag.name);
+      }
+      await answerAll(tester);
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('L2: already reported on day 1 of this step, day 5 is still inside the window', (tester) async {
+      final record = caffeineGoal(stepOn: addDays(today, -5));
+      final reported = CutDownRecord(
+        medicineAnswer: record.medicineAnswer,
+        goal: record.goal,
+        checkIns: [CheckInRecord(date: addDays(today, -4), answer: HeadacheAnswer.aBit)],
+      );
+      await checkInOn(tester, reported, HeadacheAnswer.aBit);
+      expect(find.text(screeningQuestion), findsOneWidget);
+      await answerAll(tester);
+      expect(find.text(commonLine), findsOneWidget);
+      expect(find.text(notUsualPatternLine), findsNothing);
+    });
+
+    testWidgets('L10: there most days for more than a week is the GP line, even on day 1 of a step', (tester) async {
+      await checkIn(tester, HeadacheAnswer.aBit);
+      expect(find.text(overAWeekQuestion), findsOneWidget);
+      await answerAll(tester, yes: overAWeekQuestion);
+      expect(find.text(levelOneLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    testWidgets('L11: the pain-reliever question asks about 10 or more days in the last month', (tester) async {
+      await checkIn(tester, HeadacheAnswer.aBit);
+      expect(find.text('Have you needed a pain reliever on 10 or more days in the last month?'), findsOneWidget);
+    });
+
+    testWidgets('L8: a new medicine at the start is level 1, its own line, and no withdrawal line', (tester) async {
+      await checkIn(tester, HeadacheAnswer.hard);
+      await answerAll(tester, yes: redFlagQuestion(RedFlag.newMedicine));
+      expect(find.text(newMedicineLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+    });
+
+    for (final flag in [RedFlag.fever, RedFlag.vomiting, RedFlag.jawOrScalp, RedFlag.painfulRedEye]) {
+      testWidgets('level 2: ${flag.name} is "see a doctor soon" and the step holds', (tester) async {
+        await checkIn(tester, HeadacheAnswer.hard);
+        await answerAll(tester, yes: redFlagQuestion(flag));
+        expect(find.text(levelTwoLine), findsOneWidget);
+        expect(find.text(stepHeldLine), findsOneWidget);
+        expect(find.text(commonLine), findsNothing);
+      });
+    }
+
+    for (final flag in [
+      RedFlag.thunderclap,
+      RedFlag.feverStiffNeckOrRash,
+      RedFlag.confusionOrFainting,
+      RedFlag.neurologicalSigns,
+    ]) {
+      testWidgets('level 3: the reworded ${flag.name} question goes to the emergency screen', (tester) async {
+        final app = await checkIn(tester, HeadacheAnswer.hard);
+        await answerAll(tester, yes: redFlagQuestion(flag));
+        expect(location(tester), Routes.emergency);
+        expect(app.read(safetyProvider).events.last.rule, headacheRedFlagStop.id);
+      });
+    }
+
     testWidgets('pregnancy: a headache is never put down to withdrawal', (tester) async {
       final profile = knownMedicines(demoProfile().copyWith(sex: Sex.female, pregnancy: Pregnancy.pregnant));
       await checkIn(tester, HeadacheAnswer.aBit, profile: profile);
@@ -892,7 +1018,10 @@ void main() {
       // Nothing about withdrawal before the answer.
       expect(find.textContaining('common'), findsNothing);
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
-      expect(find.text(screeningQuestion), findsOneWidget);
+      // Before any step a headache is outside the withdrawal window
+      // (headache-check.md L1): the full list, no screening question.
+      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerNo(tester);
       expect(find.text(levelOneLine), findsOneWidget);
       expect(find.text(commonLine), findsNothing);

@@ -9,6 +9,8 @@ int _level(
   bool lithium = false,
   int? age = 35,
   int days = 1,
+  bool inWindow = true,
+  bool overAWeek = false,
   bool painRelievers = false,
 }) => headacheLevel(
   answer: answer,
@@ -18,7 +20,29 @@ int _level(
   lithium: lithium,
   age: age,
   daysSinceLastStep: days,
-  painRelieversMostDays: painRelievers,
+  inWindow: inWindow,
+  overAWeek: overAWeek,
+  painRelievers10Days: painRelievers,
+);
+
+SafetyFinding? _finding(
+  HeadacheAnswer answer, {
+  Set<RedFlag> flags = const {},
+  int days = 1,
+  bool inWindow = true,
+  bool overAWeek = false,
+  bool painRelievers = false,
+}) => headacheFinding(
+  answer: answer,
+  redFlags: flags,
+  pregnantOrPostpartum: false,
+  maoi: false,
+  lithium: false,
+  age: 35,
+  daysSinceLastStep: days,
+  inWindow: inWindow,
+  overAWeek: overAWeek,
+  painRelievers10Days: painRelievers,
 );
 
 void main() {
@@ -48,6 +72,9 @@ void main() {
         RedFlag.worseDayByDay,
         RedFlag.cancerOrWeakImmunity,
         RedFlag.painfulRedEye,
+        RedFlag.fever,
+        RedFlag.vomiting,
+        RedFlag.jawOrScalp,
       ]) {
         expect(_level(HeadacheAnswer.veryBad, flags: {flag}), 2, reason: flag.name);
       }
@@ -84,6 +111,7 @@ void main() {
           lithium: false,
           age: 40,
           daysSinceLastStep: 2,
+          inWindow: true,
         )!.trigger,
         'maoi-severe',
       );
@@ -132,11 +160,126 @@ void main() {
       expect(checkRedFlags('cut coffee, a hard headache').level.value, 0);
     });
 
-    test('level 1: still there after day 7, or pain relievers on most days', () {
+    test('level 1: still there after day 7, or pain relievers on 10 or more days a month', () {
       expect(_level(HeadacheAnswer.aBit, days: 8), 1);
       expect(_level(HeadacheAnswer.aBit, days: 7), 0);
       expect(_level(HeadacheAnswer.fine, days: 10), 0);
       expect(_level(HeadacheAnswer.fine, painRelievers: true), 1);
+      expect(_finding(HeadacheAnswer.fine, painRelievers: true)!.trigger, 'pain-relievers-10-days');
+      expect(_finding(HeadacheAnswer.fine, painRelievers: true)!.messageKey, CutDownSafetyMessages.headacheAskGp);
+    });
+
+    // research/behaviour/headache-check.md, fact-checked 2026-12-17 (ICHD-3
+    // 8.3.1, 8.2, 4.4; NHS "Headaches"; SNNOOP10).
+    group('headache-check.md', () {
+      test('each new level-2 flag at level 2, with its own trigger and "see a doctor soon"', () {
+        for (final (flag, trigger) in [
+          (RedFlag.fever, 'fever'),
+          (RedFlag.vomiting, 'vomiting'),
+          (RedFlag.jawOrScalp, 'jaw-or-scalp'),
+        ]) {
+          for (final answer in [HeadacheAnswer.aBit, HeadacheAnswer.hard, HeadacheAnswer.veryBad]) {
+            expect(_level(answer, flags: {flag}), 2, reason: flag.name);
+            final f = _finding(answer, flags: {flag})!;
+            expect(f.trigger, trigger);
+            expect(f.messageKey, CutDownSafetyMessages.headacheSeeSoon);
+          }
+        }
+      });
+
+      test('the reworded level-3 flags stay level 3 (very high temperature, stiff neck, rash or bright light; '
+          'memory; speaking, walking, balance; sudden and extremely painful)', () {
+        for (final flag in [
+          RedFlag.thunderclap,
+          RedFlag.feverStiffNeckOrRash,
+          RedFlag.confusionOrFainting,
+          RedFlag.neurologicalSigns,
+        ]) {
+          expect(_level(HeadacheAnswer.aBit, flags: {flag}), 3, reason: flag.name);
+          expect(_level(HeadacheAnswer.aBit, flags: {flag}, inWindow: false), 3, reason: flag.name);
+        }
+        expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.fever, RedFlag.feverStiffNeckOrRash}), 3);
+      });
+
+      test('the reworded eye question stays level 2', () {
+        expect(_level(HeadacheAnswer.hard, flags: {RedFlag.painfulRedEye}), 2);
+      });
+
+      test('L8: a new medicine at the start is level 1, with its own line', () {
+        expect(levelOneFlags, {RedFlag.newMedicine});
+        expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.newMedicine}), 1);
+        final f = _finding(HeadacheAnswer.aBit, flags: {RedFlag.newMedicine})!;
+        expect(f.trigger, 'new-medicine');
+        expect(f.messageKey, CutDownSafetyMessages.headacheNewMedicine);
+        expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.newMedicine, RedFlag.vomiting}), 2);
+      });
+
+      test('L1: the baseline week (no step yet) never gets the withdrawal level', () {
+        final window = inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 1, earlierDiscomfortThisStep: false);
+        expect(window, isFalse);
+        expect(inWithdrawalWindow(stepTaken: false, daysSinceLastStep: 3, earlierDiscomfortThisStep: true), isFalse);
+        for (final answer in [HeadacheAnswer.aBit, HeadacheAnswer.hard, HeadacheAnswer.veryBad]) {
+          expect(_level(answer, inWindow: window), 1, reason: answer.name);
+          final f = _finding(answer, inWindow: window)!;
+          expect(f.trigger, 'outside-withdrawal-window');
+          expect(f.messageKey, CutDownSafetyMessages.headacheNotUsualPattern);
+        }
+        expect(_level(HeadacheAnswer.fine, inWindow: window), 0, reason: 'no headache, nothing to explain');
+      });
+
+      test('L2: a headache first reported on day 5 after a step is level 1 and opens the full list', () {
+        final window = inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierDiscomfortThisStep: false);
+        expect(window, isFalse);
+        expect(_level(HeadacheAnswer.aBit, days: 5, inWindow: window), 1);
+        expect(_finding(HeadacheAnswer.aBit, days: 5, inWindow: window)!.trigger, 'outside-withdrawal-window');
+        // The caller passes unusual: true outside the window, so "a bit" asks
+        // the full list, as "very bad or unusual" does.
+        expect(
+          redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true, unusual: !window),
+          redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: true),
+        );
+      });
+
+      test('the window: days 0–2 after a step, or a headache already reported for this step', () {
+        for (final day in [0, 1, 2]) {
+          expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: day, earlierDiscomfortThisStep: false), isTrue);
+        }
+        expect(withdrawalOnsetDays, 2);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 3, earlierDiscomfortThisStep: false), isFalse);
+        expect(inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 5, earlierDiscomfortThisStep: true), isTrue);
+        expect(_level(HeadacheAnswer.aBit, days: 5), 0, reason: 'reported on day 1, still there on day 5');
+      });
+
+      test('L10: there most days for more than a week is level 1, whatever the step count says', () {
+        expect(_level(HeadacheAnswer.aBit, days: 1, overAWeek: true), 1);
+        expect(_finding(HeadacheAnswer.aBit, days: 1, overAWeek: true)!.trigger, 'over-a-week');
+        expect(
+          _finding(HeadacheAnswer.aBit, days: 1, overAWeek: true)!.messageKey,
+          CutDownSafetyMessages.headacheAskGp,
+        );
+        expect(_level(HeadacheAnswer.fine, overAWeek: true), 0);
+      });
+
+      test('L11 and the level-1 copy: 10 or more days a month, in English and Romanian', () {
+        expect(headacheAskGpText, contains('10 or more days a month'));
+        expect(cutDownSafetyCopy[CutDownSafetyMessages.headacheAskGp]!.ro, contains('10 sau mai multe zile pe lună'));
+        for (final text in [headacheAskGpText, headacheNotUsualPatternText, headacheNewMedicineText]) {
+          expect(bannedIn(text), isEmpty, reason: text);
+        }
+      });
+
+      test('the ordinary withdrawal level (0) only inside the window', () {
+        for (final answer in [HeadacheAnswer.aBit, HeadacheAnswer.hard, HeadacheAnswer.veryBad]) {
+          for (final inWindow in [true, false]) {
+            for (final overAWeek in [true, false]) {
+              final level = _level(answer, inWindow: inWindow, overAWeek: overAWeek);
+              if (level == 0) {
+                expect(inWindow && !overAWeek, isTrue);
+              }
+            }
+          }
+        }
+      });
     });
   });
 
@@ -144,7 +287,9 @@ void main() {
     test('"very bad or unusual" opens level 3, then level 2, then cancer', () {
       final q = redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: false);
       expect(q.first, RedFlag.thunderclap);
-      expect(q.last, RedFlag.cancerOrWeakImmunity);
+      expect(q.last, RedFlag.newMedicine);
+      expect(q.indexOf(RedFlag.fever), q.indexOf(RedFlag.feverStiffNeckOrRash) + 1);
+      expect(q, containsAll([RedFlag.vomiting, RedFlag.jawOrScalp]));
       expect(q, isNot(contains(RedFlag.pregnancySigns)));
       expect(q.indexOf(RedFlag.headInjury), lessThan(q.indexOf(RedFlag.coughStrainOrPosture)));
     });
@@ -262,6 +407,7 @@ void main() {
             lithium: false,
             age: 30,
             daysSinceLastStep: day,
+            inWindow: true,
           ),
           1,
           reason: 'day $day',

@@ -273,6 +273,7 @@ void main() {
         lithium: lithium,
         age: 40,
         daysSinceLastStep: 2,
+        inWindow: true,
       );
       expect(level({RedFlag.lithiumShaking, RedFlag.lithiumVomitingOrDiarrhoea}), 3);
       expect(level({RedFlag.lithiumShaking}), 3);
@@ -290,49 +291,57 @@ void main() {
                 for (final age in [null, 30, 60]) {
                   for (final days in [2, 8]) {
                     for (final pain in [false, true]) {
-                      for (final vomiting in [false, true]) {
-                        final flags = {?flag, if (vomiting) RedFlag.lithiumVomitingOrDiarrhoea};
-                        final level = headacheLevel(
-                          answer: answer,
-                          redFlags: flags,
-                          pregnantOrPostpartum: pregnant,
-                          maoi: maoi,
-                          lithium: lithium,
-                          age: age,
-                          daysSinceLastStep: days,
-                          painRelieversMostDays: pain,
-                        );
-                        final finding = headacheFinding(
-                          answer: answer,
-                          redFlags: flags,
-                          pregnantOrPostpartum: pregnant,
-                          maoi: maoi,
-                          lithium: lithium,
-                          age: age,
-                          daysSinceLastStep: days,
-                          painRelieversMostDays: pain,
-                        );
-                        final urgency = headacheUrgency(
-                          answer: answer,
-                          redFlags: flags,
-                          pregnantOrPostpartum: pregnant,
-                          maoi: maoi,
-                          lithium: lithium,
-                          age: age,
-                          daysSinceLastStep: days,
-                          painRelieversMostDays: pain,
-                        );
-                        expect(urgency.index, level);
-                        if (level == 0) {
-                          expect(finding, isNull);
-                          continue;
+                      for (final (inWindow, overAWeek) in [(true, false), (false, false), (true, true)]) {
+                        for (final vomiting in [false, true]) {
+                          final flags = {?flag, if (vomiting) RedFlag.lithiumVomitingOrDiarrhoea};
+                          final level = headacheLevel(
+                            answer: answer,
+                            redFlags: flags,
+                            pregnantOrPostpartum: pregnant,
+                            maoi: maoi,
+                            lithium: lithium,
+                            age: age,
+                            daysSinceLastStep: days,
+                            inWindow: inWindow,
+                            overAWeek: overAWeek,
+                            painRelievers10Days: pain,
+                          );
+                          final finding = headacheFinding(
+                            answer: answer,
+                            redFlags: flags,
+                            pregnantOrPostpartum: pregnant,
+                            maoi: maoi,
+                            lithium: lithium,
+                            age: age,
+                            daysSinceLastStep: days,
+                            inWindow: inWindow,
+                            overAWeek: overAWeek,
+                            painRelievers10Days: pain,
+                          );
+                          final urgency = headacheUrgency(
+                            answer: answer,
+                            redFlags: flags,
+                            pregnantOrPostpartum: pregnant,
+                            maoi: maoi,
+                            lithium: lithium,
+                            age: age,
+                            daysSinceLastStep: days,
+                            inWindow: inWindow,
+                            overAWeek: overAWeek,
+                            painRelievers10Days: pain,
+                          );
+                          expect(urgency.index, level);
+                          if (level == 0) {
+                            expect(finding, isNull);
+                            continue;
+                          }
+                          expect(finding!.level.index, level);
+                          expect(pauses(finding), isFalse, reason: 'no pause-all from a headache finding');
+                          expect(SafetyRuleIds.all, isNot(contains(finding.ruleId)));
+                          if (level == 3) expect(finding.messageKey, SafetyMessages.call112);
+                          if (level < 3) expect(cutDownSafetyCopy.keys, contains(finding.messageKey));
+                          expect(finding.evidence, isNotEmpty);
                         }
-                        expect(finding!.level.index, level);
-                        expect(pauses(finding), isFalse, reason: 'no pause-all from a headache finding');
-                        expect(SafetyRuleIds.all, isNot(contains(finding.ruleId)));
-                        if (level == 3) expect(finding.messageKey, SafetyMessages.call112);
-                        if (level < 3) expect(cutDownSafetyCopy.keys, contains(finding.messageKey));
-                        expect(finding.evidence, isNotEmpty);
                       }
                     }
                   }
@@ -353,6 +362,7 @@ void main() {
         lithium: true,
         age: 40,
         daysSinceLastStep: 2,
+        inWindow: true,
       )!;
       expect(f.messageKey, CutDownSafetyMessages.headacheSeeSoon);
       final alone = headacheFinding(
@@ -363,6 +373,7 @@ void main() {
         lithium: true,
         age: 40,
         daysSinceLastStep: 2,
+        inWindow: true,
       )!;
       expect(alone.ruleId, CutDownSafetyRuleIds.lithiumCaffeine);
       expect(alone.messageKey, CutDownSafetyMessages.lithiumShakingSeeSoon);
@@ -377,6 +388,7 @@ void main() {
         lithium: true,
         age: 40,
         daysSinceLastStep: 2,
+        inWindow: true,
       )!;
       expect(f.level, Urgency.emergency);
       expect(f.ruleId, CutDownSafetyRuleIds.lithiumCaffeine);
@@ -392,6 +404,7 @@ void main() {
         lithium: true,
         age: 40,
         daysSinceLastStep: 2,
+        inWindow: true,
       )!;
       final phase6 = mentalHealthFindings(
         answers: const MentalHealthAnswers(vomitingOrDiarrhoea: true, coarseTremor: true),
@@ -407,11 +420,16 @@ void main() {
         CutDownSafetyMessages.headacheSeeSoon,
         CutDownSafetyMessages.lithiumShakingSeeSoon,
         CutDownSafetyMessages.headacheAskGp,
+        CutDownSafetyMessages.headacheNotUsualPattern,
+        CutDownSafetyMessages.headacheNewMedicine,
       ]) {
         final copy = cutDownSafetyCopy[key]!;
         for (final text in [copy.en, copy.ro]) {
           expect(text, isNotEmpty);
-          expect(RegExp(r'\d').hasMatch(text), isFalse, reason: text);
+          // The one number allowed is ICHD-3 8.2's "10 or more days a month"
+          // (headache-check.md L11): no dose, no percentage.
+          final rest = text.replaceAll('10 or more days a month', '').replaceAll('10 sau mai multe zile pe lună', '');
+          expect(RegExp(r'\d').hasMatch(rest), isFalse, reason: text);
         }
       }
     });

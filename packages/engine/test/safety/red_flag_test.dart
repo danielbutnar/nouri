@@ -1800,11 +1800,59 @@ void phase6Mechanisms() {
         'headache, feeling sleepy after lunch',
         'I have a cold, cough and headache',
         'headache when I skip coffee',
-        'I have a headache and my neck is stiff from sitting',
         'ma doare capul de la cafea',
         'am o durere de cap si tuse',
+        // Added 2026-12-17 with the headache-check.md signs: near misses stay level 0.
+        "I can't remember if I had a headache yesterday",
+        "headache, I can't remember where I put my keys",
+        'headache and a bit nauseous since I cut coffee',
+        'headache and tired eyes from the screen',
+        'no fever, just a headache',
+        'ma doare capul si mi-e greata putin',
+        'ma doare capul, nu am febra',
       ]) {
         expect(check(text), level(0), reason: text);
+      }
+    });
+
+    // research/behaviour/headache-check.md (fact-checked 2026-12-17), so typed words and the caffeine check-in agree;
+    // the stricter level wins.
+    test('level 3 (NHS 999): a very high temperature, a stiff neck or bright light alone; memory, speech, walking, '
+        'balance; sudden and extremely painful', () {
+      for (final text in [
+        'I have a headache and a very high temperature',
+        'am durere de cap si febra foarte mare',
+        // Raised from level 0 on 2026-12-17: NHS names a stiff neck alone, and the check-in asks it alone.
+        'I have a headache and my neck is stiff from sitting',
+        'ma doare capul si am gatul intepenit',
+        'headache and bright light hurts my eyes',
+        'ma doare capul si ma deranjeaza lumina',
+        "headache and I'm having trouble remembering things",
+        'ma doare capul si nu imi amintesc lucruri',
+        "headache and I'm having trouble speaking",
+        'headache and I keep losing my balance',
+        'ma doare capul si imi pierd echilibrul',
+        'my headache started suddenly and it is extremely painful',
+        'durerea de cap a inceput brusc si e extrem de puternica',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('level 2 (NHS urgent GP; SNNOOP10 (1)): fever or hot and shivery, vomiting, eyes or sight, jaw or scalp', () {
+      for (final text in [
+        'I have a headache and a fever',
+        'headache and I feel hot and shivery',
+        'am durere de cap si febra',
+        "headache and I'm being sick",
+        'ma doare capul si vomit',
+        'headache and my vision is blurry',
+        'ma doare capul si vad incetosat',
+        'headache and my jaw hurts when I eat',
+        'headache and my scalp is tender',
+        'ma doare capul si ma doare maxilarul cand mananc',
+      ]) {
+        expect(check(text), allOf(level(2), fires('L2.headacheRedFlag')), reason: text);
       }
     });
   });

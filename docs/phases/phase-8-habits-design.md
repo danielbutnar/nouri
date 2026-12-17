@@ -22,6 +22,7 @@ The plan is offered after 1–2 weeks of cue chips, for the biggest cue (H S4). 
 - (a) Its rules are in the engine.
 - (b) The rows below are added to 0003 as tightenings, dated, in the same commit. CLAUDE.md allows tightening the boundary, never loosening it.
 - (c) NICE CKS headache red flags and ICHD-3 8.3.1 have been opened, and `headache.dart`'s levels checked against them. The date of the check goes in 0003 (H "Caffeine withdrawal headache", H "Unverified"). This is a research step, not one for Daniel.
+  - **Status 2026-12-17: half done, still open.** ICHD-3 8.3.1, 8.3, 8.2 and 4.4 were opened and `headache.dart` checked against them, with the NHS "Headaches" page and the SNNOOP10 abstract (research/behaviour/headache-check.md, fact-checked: failed with fixes). Every fix is built (withdrawal wording only inside the withdrawal window; the over-a-week question; pain relievers on 10 or more days a month; the reworded and new red flags; a new medicine at level 1), with phase 4's typed-words rules raised to match, and the check is dated in 0003 part 2.4. **NICE CKS is still unopened** (host not reachable from the research session), so (c) is not met: `headacheLevelsChecked` stays false and caffeine stays behind the flag.
 
 Until (c) is done, caffeine also stays behind the flag.
 
@@ -194,7 +195,7 @@ Notes from H "Who gets what":
   - Under 18: a logged energy drink gets the fixed line.
 
 ### `headache.dart`: red flags before any withdrawal message (0003 part 2.1 rows)
-`int headacheLevel({answers, pregnantOrPostpartum, maoi, lithium, age, daysSinceLastStep, painRelieversMostDays})` returns 0–3. The levels follow H "Caffeine withdrawal headache" (SNNOOP10).
+`int headacheLevel({answers, pregnantOrPostpartum, maoi, lithium, age, daysSinceLastStep, inWindow, overAWeek, painRelievers10Days})` returns 0–3 *(parameters updated 2026-12-17 after research/behaviour/headache-check.md: `inWindow` from `inWithdrawalWindow`, the over-a-week answer, and pain relievers on 10 or more days a month)*. The levels follow H "Caffeine withdrawal headache" (SNNOOP10).
 
 Check-in answers:
 - fine / a bit

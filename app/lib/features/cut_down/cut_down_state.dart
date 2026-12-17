@@ -1243,6 +1243,21 @@ List<TaperWeek> taperOf(CutDownGoal goal, CutDownAccess access, int bedtime) => 
         energyDrinksFirst: access.has(CutDownFlag.energyDrinksFirst),
       );
 
+/// Whether a headache reported on [today] is inside the withdrawal window
+/// (headache.dart `inWithdrawalWindow`; research/behaviour/headache-check.md
+/// L1, L2): a step was taken (the baseline week cuts nothing), and it is
+/// within 2 days of it or a headache was already reported for this step
+/// (the same check-ins [caffeineProgress] counts as discomfort). Read before
+/// the new check-in is recorded.
+bool caffeineWithdrawalWindow({required CutDownGoal goal, required CutDownRecord record, required DateTime today}) {
+  final stepOn = goal.stepOn;
+  return inWithdrawalWindow(
+    stepTaken: stepOn != null,
+    daysSinceLastStep: stepOn == null ? 0 : daysBetween(stepOn, today),
+    earlierDiscomfortThisStep: stepOn != null && record.checkIns.any((c) => !c.date.isBefore(stepOn) && c.answer.any),
+  );
+}
+
 /// The engine's view of a caffeine [goal] on [today].
 CaffeineProgress caffeineProgress({
   required CutDownGoal goal,

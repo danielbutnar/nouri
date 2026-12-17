@@ -730,11 +730,18 @@ String headacheAnswerLabel(HeadacheAnswer answer) => switch (answer) {
   HeadacheAnswer.veryBad => 'Very bad or unusual',
 };
 
+/// The red-flag questions (headache.dart; worded from NHS "Headaches" and
+/// SNNOOP10 as research/behaviour/headache-check.md L3–L9 set out, checked
+/// 2026-12-17). Romanian: [redFlagQuestionRo].
 String redFlagQuestion(RedFlag flag) => switch (flag) {
-  RedFlag.thunderclap => 'Did it start suddenly and peak within about a minute, the worst ever?',
-  RedFlag.feverStiffNeckOrRash => 'Do you have a fever with a stiff neck, or a rash?',
-  RedFlag.confusionOrFainting => 'Any confusion, drowsiness, fainting or a seizure?',
-  RedFlag.neurologicalSigns => 'Any new weakness, numbness, slurred speech, or double or lost vision?',
+  RedFlag.thunderclap => 'Did it start suddenly and is it extremely painful?',
+  RedFlag.feverStiffNeckOrRash =>
+    'Do you have a very high temperature, a stiff neck, a rash, or does bright light bother '
+        'your eyes?',
+  RedFlag.fever => 'Do you have a fever, or feel hot and shivery?',
+  RedFlag.confusionOrFainting => 'Any confusion, trouble remembering things, drowsiness, fainting or a seizure?',
+  RedFlag.neurologicalSigns =>
+    'Any new weakness, numbness, trouble speaking, walking or keeping your balance, or double or lost vision?',
   RedFlag.headInjury => 'Did it start after a head injury?',
   RedFlag.pregnancySigns => 'Any changes in your sight, swelling of your face or hands, or pain under your ribs?',
   RedFlag.coughStrainOrPosture =>
@@ -742,7 +749,10 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.worseDayByDay => 'Is it getting worse day by day?',
   RedFlag.newKind => 'Is this a new kind of headache for you?',
   RedFlag.cancerOrWeakImmunity => 'Have you had cancer or a weakened immune system?',
-  RedFlag.painfulRedEye => 'Is one eye red and painful?',
+  RedFlag.painfulRedEye => 'Is one eye red and painful, or is anything new wrong with your eyes or sight?',
+  RedFlag.vomiting => 'Are you being sick (vomiting)?',
+  RedFlag.jawOrScalp => 'Does your jaw hurt when you eat, or is your scalp sore or tender?',
+  RedFlag.newMedicine => 'Did you start a new medicine just before this headache began?',
   RedFlag.lithiumConfusion => 'Are you confused, or is your thinking muddled?',
   RedFlag.lithiumUnsteady => 'Is your walking unsteady?',
   RedFlag.lithiumShaking => 'Any large, jerky shaking, worse than usual?',
@@ -756,15 +766,62 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
 /// The one screening question after "a bit" (the engine's asksScreening).
 const screeningQuestion = 'Is anything about it new, unusual or getting worse?';
 const birthQuestion = 'Have you given birth in the last 6 weeks?';
-const painRelieversQuestion = 'Do you need a pain reliever on most days?';
+
+/// ICHD-3 8.2's lower threshold (headache-check.md L11).
+const painRelieversQuestion = 'Have you needed a pain reliever on 10 or more days in the last month?';
+
+/// ICHD-3 8.3.1 C2b across steps (headache-check.md L10): asked with any
+/// headache, as the step count restarts at each step.
+const overAWeekQuestion = 'Has this headache been there most days for more than a week?';
 const levelTwoLine =
     'Please see a doctor soon about this headache, today if you can. It is not something to put down to less '
     'coffee.';
-const levelOneLine =
-    'A headache that lasts this long, or needing a pain reliever most days, is worth a talk with your GP.';
+
+/// The engine's level-1 lines (cutDownSafetyCopy, English).
+const levelOneLine = headacheAskGpText;
+const notUsualPatternLine = headacheNotUsualPatternText;
+const newMedicineLine = headacheNewMedicineText;
 const commonLine =
     "That's common in the first couple of days, and for most people it passes within a few days to a week.";
 const fineLine = 'Good. Keep going at your pace.';
+
+/// Romanian for the check-in questions (the cutting-down screens are in
+/// English for now; these wait for the screens' Romanian, and, as the
+/// rest of Nouri's Romanian, for a native speaker's review).
+String redFlagQuestionRo(RedFlag flag) => switch (flag) {
+  RedFlag.thunderclap => 'A început brusc și este extrem de dureroasă?',
+  RedFlag.feverStiffNeckOrRash =>
+    'Aveți febră foarte mare, gâtul înțepenit, o erupție pe piele, sau vă deranjează ochii lumina puternică?',
+  RedFlag.fever => 'Aveți febră, sau vă simțiți înfierbântat și cu frisoane?',
+  RedFlag.confusionOrFainting => 'Aveți confuzie, greutăți în a vă aminti lucruri, somnolență, leșin sau o criză?',
+  RedFlag.neurologicalSigns =>
+    'Aveți o slăbiciune nouă, amorțeală, greutăți la vorbit, la mers sau în a vă ține echilibrul, ori vedeți '
+        'dublu sau nu mai vedeți?',
+  RedFlag.headInjury => 'A început după o lovitură la cap?',
+  RedFlag.pregnancySigns => 'Aveți tulburări de vedere, umflături pe față sau pe mâini, ori durere sub coaste?',
+  RedFlag.coughStrainOrPosture =>
+    'O declanșează tusea, strănutul, efortul sau sportul, ori e mai rea culcat sau în picioare?',
+  RedFlag.worseDayByDay => 'Se înrăutățește de la o zi la alta?',
+  RedFlag.newKind => 'Este un fel nou de durere de cap pentru dumneavoastră?',
+  RedFlag.cancerOrWeakImmunity => 'Ați avut cancer sau aveți imunitatea slăbită?',
+  RedFlag.painfulRedEye => 'Aveți un ochi roșu și dureros, sau ceva nou în neregulă cu ochii sau cu vederea?',
+  RedFlag.vomiting => 'Vărsați (vomitați)?',
+  RedFlag.jawOrScalp => 'Vă doare maxilarul când mâncați, sau vă doare ori e sensibilă pielea capului?',
+  RedFlag.newMedicine => 'Ați început un medicament nou chiar înainte să înceapă această durere de cap?',
+  RedFlag.lithiumConfusion => 'Sunteți confuz sau aveți gândurile încâlcite?',
+  RedFlag.lithiumUnsteady => 'Mergeți nesigur pe picioare?',
+  RedFlag.lithiumShaking => 'Aveți un tremur mare, sacadat, mai rău decât de obicei?',
+  RedFlag.lithiumShakingMild => 'Tremurați puțin mai mult decât de obicei?',
+  RedFlag.lithiumVomitingOrDiarrhoea => 'Ați vărsat sau ați avut diaree în ultimele zile?',
+  RedFlag.maoiHeartOrNeck => 'Vă bate inima foarte tare, sau aveți gâtul înțepenit?',
+  RedFlag.pregnancyFever =>
+    'Dacă sunteți însărcinată sau ați născut în ultimele 6 săptămâni: aveți febră sau vă simțiți ca la gripă?',
+};
+
+/// Romanian for [painRelieversQuestion] and [overAWeekQuestion] (native
+/// review pending, as above).
+const painRelieversQuestionRo = 'Ați avut nevoie de un calmant în 10 sau mai multe zile în ultima lună?';
+const overAWeekQuestionRo = 'Durerea de cap a fost prezentă în cele mai multe zile, mai mult de o săptămână?';
 const stepHeldLine = 'Nouri holds this step for now.';
 const keepStepLabel = 'Keep going';
 
@@ -941,8 +998,11 @@ const cutDownFixedStrings = [
   screeningQuestion,
   birthQuestion,
   painRelieversQuestion,
+  overAWeekQuestion,
   levelTwoLine,
   levelOneLine,
+  notUsualPatternLine,
+  newMedicineLine,
   commonLine,
   fineLine,
   stepHeldLine,

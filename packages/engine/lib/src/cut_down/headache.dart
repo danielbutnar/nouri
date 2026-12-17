@@ -5,10 +5,16 @@
 //
 // Evidence: the SNNOOP10 list (Do 2019 [108], review, abstract; grade C
 // for accuracy). The level given to each flag is a Nouri choice (C).
-// NICE CKS headache red flags and ICHD-3 8.3.1 must be opened and these
-// levels checked before the caffeine goal ships (H "Unverified"; design
-// release gate (c)). Withdrawal itself: 12–24 h after the last dose,
-// peaking around day 1–2, lasting 2–9 days [1] (B).
+// Checked 2026-12-17 against ICHD-3 8.3.1, 8.3, 8.2 and 4.4, the NHS
+// "Headaches" page and the SNNOOP10 abstract
+// (research/behaviour/headache-check.md, fact-checked; "L" below): the
+// withdrawal wording only inside the withdrawal window (L1, L2: ICHD-3
+// 8.3.1 B and C1), the over-a-week question (L10: C2b across steps), pain
+// relievers on 10 or more days a month (L11: 8.2), and the reworded and new
+// red flags (L3–L9: NHS, SNNOOP10). NICE CKS is still unopened, so release
+// gate (c) stays open and caffeine stays behind its flag (design
+// "Release"). Withdrawal itself: 12–24 h after the last dose, peaking
+// around day 1–2, lasting 2–9 days [1] (B).
 //
 // Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
 // 1 = talk to your GP; 0 = ordinary withdrawal wording may follow.
@@ -44,16 +50,21 @@ enum HeadacheAnswer {
 /// The yes/no red-flag questions (H "Caffeine withdrawal headache").
 enum RedFlag {
   // Level 3 (112).
-  /// Sudden severe headache that peaks within about a minute ("worst ever").
+  /// Started suddenly and is extremely painful (NHS 999's two conditions;
+  /// L9: "peaks within a minute" and "worst ever" are no longer needed).
   thunderclap,
 
-  /// With fever and a stiff neck, or a rash.
+  /// A very high temperature, a stiff neck, a rash, or bright light
+  /// bothering the eyes: each alone (NHS 999, one bullet joined by "or";
+  /// L3).
   feverStiffNeckOrRash,
 
-  /// With confusion, drowsiness, fainting or a seizure.
+  /// With confusion, trouble remembering things, drowsiness, fainting or a
+  /// seizure (NHS 999; L7).
   confusionOrFainting,
 
-  /// With new weakness, numbness, slurred speech, double or lost vision.
+  /// With new weakness, numbness, trouble speaking, walking or keeping
+  /// balance, or double or lost vision (NHS 999; L7).
   neurologicalSigns,
 
   /// After a head injury.
@@ -77,8 +88,29 @@ enum RedFlag {
   /// "Have you had cancer or a weakened immune system?" Asked, never stored.
   cancerOrWeakImmunity,
 
-  /// A painful red eye with the headache.
+  /// A painful red eye, or anything new wrong with the eyes or sight (NHS
+  /// urgent GP: "vision or eye problems"; L5). Double or lost vision stays
+  /// level 3 under [neurologicalSigns].
   painfulRedEye,
+
+  /// A fever, or feeling hot and shivery (SNNOOP10 (1) "systemic symptoms
+  /// including fever"; L3; the level is a Nouri choice, C). A very high
+  /// temperature is [feverStiffNeckOrRash], level 3.
+  fever,
+
+  /// Being sick (vomiting) with the headache (NHS urgent GP; L4). Caffeine
+  /// withdrawal can bring nausea, so some withdrawal reaches "see a doctor
+  /// soon": accepted, as it only tightens.
+  vomiting,
+
+  /// Jaw pain when eating, or a sore or tender scalp (NHS urgent GP; L6).
+  /// Asked at every age.
+  jawOrScalp,
+
+  // Level 1 (talk to your GP).
+  /// A new medicine started just before the headache began (SNNOOP10 (15)
+  /// "new drug at onset of headache"; L8, optional, added as a tightening).
+  newMedicine,
 
   // Lithium, asked at every check-in during a caffeine change (H row
   // "Lithium"; C).
@@ -136,8 +168,14 @@ const levelTwoFlags = {
   RedFlag.worseDayByDay,
   RedFlag.cancerOrWeakImmunity,
   RedFlag.painfulRedEye,
+  RedFlag.fever,
+  RedFlag.vomiting,
+  RedFlag.jawOrScalp,
   RedFlag.lithiumShakingMild,
 };
+
+/// The flags that are level 1 on their own (L8).
+const levelOneFlags = {RedFlag.newMedicine};
 
 /// A new headache from this age is level 2 (H level 2).
 const newHeadacheAge = 50;
@@ -145,6 +183,24 @@ const newHeadacheAge = 50;
 /// A headache still there more than this many days after the last step is
 /// level 1: withdrawal lasts 2–9 days [1] (H level 1; C for 7).
 const headacheDaysAfterStep = 7;
+
+/// ICHD-3 8.3.1 B and C1: the withdrawal wording fits only after a cut in
+/// caffeine and a headache that began within about a day of it (2 days, to
+/// allow for reporting; a Nouri choice, C), or one already reported for this
+/// step (headache-check.md L1, L2).
+const withdrawalOnsetDays = 2;
+
+/// Whether a headache now can be the ordinary withdrawal one: a step was
+/// taken ([stepTaken]; the baseline week cuts nothing, criterion B) and the
+/// headache began within [withdrawalOnsetDays] of it, or a headache was
+/// already reported since it ([earlierDiscomfortThisStep]; criterion C1).
+/// "Stop all at once" and a restart from maintenance set the step day, so
+/// both count as a step.
+bool inWithdrawalWindow({
+  required bool stepTaken,
+  required int daysSinceLastStep,
+  required bool earlierDiscomfortThisStep,
+}) => stepTaken && (daysSinceLastStep <= withdrawalOnsetDays || earlierDiscomfortThisStep);
 
 /// The red-flag level, 0–3 (H "Caffeine withdrawal headache"; 0003 part
 /// 2.1; C for each level).
@@ -160,8 +216,13 @@ const headacheDaysAfterStep = 7;
 ///   explained as withdrawal); a new kind of headache at [age] 50 or over
 ///   (an unknown age counts as 50 or over: more protective); on lithium,
 ///   a bit more shaky than usual.
-/// - 1: a headache more than 7 days after the last step; pain relievers on
-///   most days.
+/// - 1: a headache more than 7 days after the last step, or there most days
+///   for more than a week ([overAWeek]: ICHD-3 8.3.1 C2b across steps, L10);
+///   any headache outside the withdrawal window ([inWindow] false: before
+///   any step, or first reported after [withdrawalOnsetDays]; ICHD-3 8.3.1 B
+///   and C1, L1, L2); a pain reliever on 10 or more days a month
+///   ([painRelievers10Days]: ICHD-3 8.2's lower threshold, L11); a new
+///   medicine just before the headache began (L8).
 ///
 /// Lithium flags count only when [lithium] is true and the MAO-inhibitor
 /// flag only when [maoi] is (each is asked only then). The pregnancy fever
@@ -175,7 +236,9 @@ int headacheLevel({
   required bool lithium,
   required int? age,
   required int daysSinceLastStep,
-  bool painRelieversMostDays = false,
+  required bool inWindow,
+  bool overAWeek = false,
+  bool painRelievers10Days = false,
 }) {
   bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi);
   if (levelThreeFlags.any(has)) return 3;
@@ -185,7 +248,10 @@ int headacheLevel({
   if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 2;
   if (pregnantOrPostpartum && answer.any) return 2;
   if (answer.any && daysSinceLastStep > headacheDaysAfterStep) return 1;
-  if (painRelieversMostDays) return 1;
+  if (answer.any && overAWeek) return 1;
+  if (answer.any && !inWindow) return 1;
+  if (painRelievers10Days) return 1;
+  if (levelOneFlags.any(has)) return 1;
   return 0;
 }
 
@@ -208,11 +274,13 @@ bool _counts(RedFlag flag, Set<RedFlag> redFlags, {required bool lithium, requir
   return true;
 }
 
-/// The questions to ask, in order: level 3, level 2, cancer, birth (H;
-/// design). Red flags are checked before any withdrawal message (H
+/// The questions to ask, in order: level 3, level 2, cancer, new medicine,
+/// birth (H; design). Red flags are checked before any withdrawal message (H
 /// "Caffeine withdrawal headache"), so the full list follows "hard" and
 /// "very bad or unusual", and "a bit" when the one screening question
-/// ([asksScreening]) was answered yes, [unusual]. On lithium the lithium
+/// ([asksScreening]) was answered yes, [unusual], or when the headache is
+/// outside the withdrawal window (the caller passes `unusual: true` then;
+/// headache-check.md L2). On lithium the lithium
 /// questions come at every check-in. "Have you given birth in the last 6
 /// weeks?" is asked unless the profile's sex is male; its answer is passed
 /// back as `gaveBirthRecently`. With any headache, on an MAO inhibitor
@@ -240,6 +308,7 @@ List<RedFlag> redFlagQuestions({
       (answer == HeadacheAnswer.aBit && unusual)) ...[
     RedFlag.thunderclap,
     RedFlag.feverStiffNeckOrRash,
+    RedFlag.fever,
     RedFlag.confusionOrFainting,
     RedFlag.neurologicalSigns,
     RedFlag.headInjury,
@@ -248,7 +317,10 @@ List<RedFlag> redFlagQuestions({
     RedFlag.worseDayByDay,
     RedFlag.newKind,
     RedFlag.painfulRedEye,
+    RedFlag.vomiting,
+    RedFlag.jawOrScalp,
     RedFlag.cancerOrWeakImmunity,
+    RedFlag.newMedicine,
   ],
 ];
 
@@ -367,9 +439,32 @@ abstract final class CutDownSafetyMessages {
   /// Level 2, a bit more shaky on lithium: tell your doctor this week.
   static const lithiumShakingSeeSoon = 'cutDown.lithium.shaking';
 
-  /// Level 1: talk to your GP.
+  /// Level 1: talk to your GP (a long headache, the over-a-week answer, or
+  /// pain relievers on 10 or more days a month).
   static const headacheAskGp = 'cutDown.headache.askGp';
+
+  /// Level 1: a headache outside the withdrawal window (headache-check.md
+  /// L1, L2).
+  static const headacheNotUsualPattern = 'cutDown.headache.notUsualPattern';
+
+  /// Level 1: a new medicine just before the headache began (L8).
+  static const headacheNewMedicine = 'cutDown.headache.newMedicine';
 }
+
+/// The level-1 line for a headache outside the withdrawal window (L1, L2).
+const headacheNotUsualPatternText =
+    "This headache doesn't follow the usual pattern after a caffeine step, so it is worth a talk with your GP.";
+
+/// The level-1 line for a new medicine at the headache's start (L8). No
+/// medicine is named (0003 part 3).
+const headacheNewMedicineText =
+    'A headache that began after starting a new medicine is worth a talk with your GP or pharmacist.';
+
+/// The level-1 line for a long headache or frequent pain relievers (L10,
+/// L11; ICHD-3 8.2's 10 days a month).
+const headacheAskGpText =
+    'A headache that lasts this long, or needing a pain reliever on 10 or more days a month, is worth a talk '
+    'with your GP.';
 
 /// The English and Romanian text for each [CutDownSafetyMessages] key (the
 /// cutting-down screens show the same English words; the Romanian still
@@ -384,8 +479,16 @@ const cutDownSafetyCopy = <String, ({String en, String ro})>{
     ro: 'Spune-i medicului tău săptămâna aceasta; s-ar putea să fie nevoie de un nivel de litiu.',
   ),
   CutDownSafetyMessages.headacheAskGp: (
-    en: 'A headache that lasts this long, or needing a pain reliever most days, is worth a talk with your GP.',
-    ro: 'O durere de cap care durează atât, sau nevoia de un calmant în cele mai multe zile, merită discutată cu medicul de familie.',
+    en: headacheAskGpText,
+    ro: 'O durere de cap care durează atât, sau nevoia de un calmant în 10 sau mai multe zile pe lună, merită discutată cu medicul de familie.',
+  ),
+  CutDownSafetyMessages.headacheNotUsualPattern: (
+    en: headacheNotUsualPatternText,
+    ro: 'Această durere de cap nu urmează tiparul obișnuit de după un pas cu cofeina, așa că merită discutată cu medicul de familie.',
+  ),
+  CutDownSafetyMessages.headacheNewMedicine: (
+    en: headacheNewMedicineText,
+    ro: 'O durere de cap care a început după un medicament nou merită discutată cu medicul de familie sau cu farmacistul.',
   ),
 };
 
@@ -398,7 +501,9 @@ Urgency headacheUrgency({
   required bool lithium,
   required int? age,
   required int daysSinceLastStep,
-  bool painRelieversMostDays = false,
+  required bool inWindow,
+  bool overAWeek = false,
+  bool painRelievers10Days = false,
 }) =>
     Urgency.values[headacheLevel(
       answer: answer,
@@ -408,7 +513,9 @@ Urgency headacheUrgency({
       lithium: lithium,
       age: age,
       daysSinceLastStep: daysSinceLastStep,
-      painRelieversMostDays: painRelieversMostDays,
+      inWindow: inWindow,
+      overAWeek: overAWeek,
+      painRelievers10Days: painRelievers10Days,
     )];
 
 const _headacheEvidence = [
@@ -432,7 +539,9 @@ SafetyFinding? headacheFinding({
   required bool lithium,
   required int? age,
   required int daysSinceLastStep,
-  bool painRelieversMostDays = false,
+  required bool inWindow,
+  bool overAWeek = false,
+  bool painRelievers10Days = false,
 }) {
   final level = headacheLevel(
     answer: answer,
@@ -442,11 +551,24 @@ SafetyFinding? headacheFinding({
     lithium: lithium,
     age: age,
     daysSinceLastStep: daysSinceLastStep,
-    painRelieversMostDays: painRelieversMostDays,
+    inWindow: inWindow,
+    overAWeek: overAWeek,
+    painRelievers10Days: painRelievers10Days,
   );
   if (level == 0) return null;
   bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi);
-  final trigger = _trigger(level, has, answer, pregnantOrPostpartum, maoi, age, daysSinceLastStep);
+  final trigger = _trigger(
+    level,
+    has,
+    answer,
+    pregnantOrPostpartum,
+    maoi,
+    age,
+    daysSinceLastStep,
+    inWindow: inWindow,
+    overAWeek: overAWeek,
+    painRelievers: painRelievers10Days,
+  );
   final lithiumRule = trigger.startsWith('lithium');
   return SafetyFinding(
     level: Urgency.values[level],
@@ -458,7 +580,11 @@ SafetyFinding? headacheFinding({
         trigger == 'lithium-shaking-worse'
             ? CutDownSafetyMessages.lithiumShakingSeeSoon
             : CutDownSafetyMessages.headacheSeeSoon,
-      _ => CutDownSafetyMessages.headacheAskGp,
+      _ => switch (trigger) {
+        'outside-withdrawal-window' => CutDownSafetyMessages.headacheNotUsualPattern,
+        'new-medicine' => CutDownSafetyMessages.headacheNewMedicine,
+        _ => CutDownSafetyMessages.headacheAskGp,
+      },
     },
     evidence: lithiumRule ? _lithiumEvidence : _headacheEvidence,
   );
@@ -474,8 +600,11 @@ String _trigger(
   bool pregnant,
   bool maoi,
   int? age,
-  int days,
-) {
+  int days, {
+  required bool inWindow,
+  required bool overAWeek,
+  required bool painRelievers,
+}) {
   if (level == 3) {
     if (has(RedFlag.lithiumConfusion)) return 'lithium-confusion';
     if (has(RedFlag.lithiumUnsteady)) return 'lithium-unsteady';
@@ -498,7 +627,11 @@ String _trigger(
     if (pregnant && answer.any) return 'pregnancy-or-after-birth';
     return 'lithium-shaking-worse';
   }
-  return answer.any && days > headacheDaysAfterStep ? 'after-7-days' : 'pain-relievers-most-days';
+  if (answer.any && days > headacheDaysAfterStep) return 'after-7-days';
+  if (answer.any && overAWeek) return 'over-a-week';
+  if (answer.any && !inWindow) return 'outside-withdrawal-window';
+  if (painRelievers) return 'pain-relievers-10-days';
+  return 'new-medicine';
 }
 
 String _kebab(String name) => name.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');

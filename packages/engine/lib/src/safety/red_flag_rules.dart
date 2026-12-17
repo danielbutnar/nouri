@@ -816,6 +816,81 @@ const _headInjury = [
       'lovit|lovita ~2 la ~1 cap ; traumatism ~2 cranian|craniocerebral|la cap',
 ];
 
+// Added 2026-12-17 by phase 8 (0003 part 2.4, tightening only), so typed words and the caffeine check-in agree
+// after the ICHD-3 / NHS / SNNOOP10 check (research/behaviour/headache-check.md L3–L9). With a headache, level 3:
+// a very high temperature, a stiff neck or bright light bothering the eyes, each alone (NHS 999, one bullet joined
+// by "or"); trouble remembering things, speaking, walking or keeping balance (NHS 999); started suddenly and
+// extremely painful (NHS 999). Level 2: a fever or feeling hot and shivery (SNNOOP10 (1)); being sick (NHS urgent
+// GP); eye or sight problems (NHS urgent GP); jaw pain when eating or a sore or tender scalp (NHS urgent GP).
+
+/// A very high temperature, in words (2.4 level 3 with a headache). A plain "fever" is [_feverOrShivery], level 2.
+const _veryHighTemperature = [
+  'very|really|extremely|super ~1 high ~1 temperature|temp|fever ; temperatura|febra ~2 foarte|extrem de ~1 mare|'
+      'ridicata ; febra ~1 foarte ~1 mare',
+];
+
+/// Bright light bothering the eyes (2.4 level 3 with a headache, NHS 999).
+const _brightLight = [
+  'light|lights|bright light|brightness ~3 hurt*|bother*|painful|unbearable ; sensitive ~2 to ~1 light ; '
+      'cant|cannot ~2 stand|bear|look at|handle ~3 light|lights|bright light|brightness ; photophobia|fotofobie ; '
+      'lumina ~3 deranjeaza|supara|doare|ma doare|ma orbeste|insuportabila ; deranjeaza|supara|orbeste ~2 lumina ; '
+      'sensibil* ~2 la ~1 lumina ; nu ~2 suport ~2 lumina',
+];
+
+/// Trouble remembering things (2.4 level 3 with a headache, NHS 999). "Can't remember" alone is left out: "I
+/// can't remember if I had coffee" is not a sign.
+const _memoryTrouble = [
+  'trouble|problems|difficulty|struggling ~2 remembering|to remember ; cant|cannot ~2 remember ~1 things|anything|'
+      'stuff|what ; memory ~2 loss|problems|going|is gone|blank* ; forgetting ~2 things|everything ; '
+      'nu ~2 imi ~1 amintesc|aduc aminte ~2 lucruri|nimic ; nu ~2 mai ~1 tin ~1 minte ; uit ~1 tot|totul|lucruri ; '
+      'probleme ~2 cu ~1 memoria ; pierderi ~2 de ~1 memorie',
+];
+
+/// Trouble speaking, walking or keeping balance (2.4 level 3 with a headache, NHS 999).
+const _speakWalkBalance = [
+  'trouble|difficulty|problems|struggling|hard ~2 speaking|talking|walking|balancing|to speak|to talk|to walk ; '
+      'trouble|difficulty|problems|struggling|hard ~2 keeping ~2 balance ; cant|cannot ~2 speak|talk|walk ~1 properly|straight|right|normally ; losing|lost|lose ~2 '
+      'my|his|her|the ~1 balance ; off ~1 balance ; nu ~2 pot|poate ~2 merge|vorbi ~1 bine|drept|normal ; imi|isi '
+      '~1 pierd|pierde ~1 echilibrul ; greu ~2 sa|de ~1 vorbesc|merg|vorbit|mers',
+];
+
+/// "Started suddenly and is extremely painful" (2.4 level 3 with a headache, NHS 999's own words).
+const _suddenExtreme = [
+  'sudden*|suddenly|all of a sudden|abrupt* ~5 extremely|very|really|incredibly|so ~1 painful|bad|severe ; '
+      'brusc|subit|dintr o data ~5 extrem|foarte|tare|groaznic ~2 de ~1 dureroasa|dureros|puternica|rau|tare',
+];
+
+/// A fever, or feeling hot and shivery (2.4 level 2 with a headache, SNNOOP10 (1)).
+const _feverOrShivery = [
+  ..._feverWords,
+  'hot ~2 and ~1 shivery|shivering|cold ; shivery|shivering|chills|rigors ; frisoane ; tremur ~2 de ~1 frig ; '
+      'cald ~2 si ~1 frig',
+];
+
+/// Being sick with a headache (2.4 level 2, NHS urgent GP).
+const _headacheVomiting = [
+  ..._vomiting,
+  'vomit|vomita|vomitat|vomitam|vars|varsa|varsat|am varsat ; dau ~1 la ~1 rate',
+];
+
+/// Eye or sight problems with a headache (2.4 level 2, NHS urgent GP). Double or lost vision is L3.stroke.
+const _eyeOrSight = [
+  'blurry|blurred|blurring|changes ~2 in ~1 my ~1 vision|sight|eyesight ; blurry|blurred|blurring|flashing|'
+      'changed|changes|problems|trouble ~2 vision|sight|eyesight|seeing ; seeing ~2 spots|stars|flashes|zigzag*|'
+      'zig zag* ; vision|sight|eyesight ~3 blurry|blurred|wrong|strange|weird|odd|funny|off|changed ; something ~3 '
+      'wrong ~3 eyes|eye|sight|eyesight|vision ; eye|eyes ~2 hurt*|pain*|sore|swollen|aching ; '
+      'vedere|vederea ~3 incetosata|tulbure|neclara|ciudata|schimbata ; vad ~3 incetosat|neclar|stelute|puncte|pete|'
+      'fulgere ; ochii|ochiul ~3 dor|doare|umflat*|umflati',
+];
+
+/// Jaw pain when eating, or a sore or tender scalp (2.4 level 2 with a headache, NHS urgent GP).
+const _jawOrScalp = [
+  'jaw ~3 hurts|hurt|hurting|pain*|aches|aching|sore ~4 eat|eating|chew*|when ; pain|ache ~2 in ~1 my|the ~1 jaw '
+      '~4 eat|eating|chew* ; scalp ~3 sore|tender|hurts|hurting|painful|sensitive ; tender|sore|painful ~1 scalp ; '
+      'maxilar*|falca ~4 doare|dor|durere ~4 mananc|mestec ; doare|dor ~2 maxilarul|falca ~4 mananc|mestec|cand ; '
+      'scalpul|pielea capului ~3 doare|sensibil*|dureros|dureroasa ; doare ~2 scalpul|pielea capului',
+];
+
 // SNNOOP10 level-2 signs said with a headache (2.4 level 2).
 
 /// Brought on by coughing, sneezing, straining or exercise.
@@ -3254,13 +3329,15 @@ const Map<String, RedFlagRule> redFlagRules = {
   'L3.headacheRedFlag': RedFlagRule(
     id: 'L3.headacheRedFlag',
     level: RedFlagLevel.emergency,
-    source: '0003 2.4; habits.md [108] (SNNOOP10)',
+    source: '0003 2.4; habits.md [108] (SNNOOP10); headache-check.md (NHS "Headaches", ICHD-3 4.4)',
     headlineEn:
-        'A sudden, very bad headache, or a headache with fever and a stiff neck or rash, with confusion or '
-        'drowsiness, or after a head injury, needs help now. Call 112 now.',
+        'A sudden, very bad headache, or a headache with a very high temperature, a stiff neck, a rash or bright '
+        'light bothering your eyes, with confusion, drowsiness or trouble remembering, speaking, walking or keeping '
+        'your balance, or after a head injury, needs help now. Call 112 now.',
     headlineRo:
-        'O durere de cap bruscă și foarte puternică, sau o durere de cap cu febră și gât înțepenit ori erupție, cu '
-        'confuzie sau somnolență, ori după o lovitură la cap, are nevoie de ajutor acum. Sunați la 112 acum.',
+        'O durere de cap bruscă și foarte puternică, sau o durere de cap cu febră foarte mare, gât înțepenit, '
+        'erupție sau ochi deranjați de lumină, cu confuzie, somnolență sau greutăți la amintit, vorbit, mers ori '
+        'în a vă ține echilibrul, ori după o lovitură la cap, are nevoie de ajutor acum. Sunați la 112 acum.',
     stepsEn: _l3StepsEn,
     stepsRo: _l3StepsRo,
     phrases: _suddenHeadache,
@@ -3270,6 +3347,13 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([_anyHeadache, _headacheDrowsy]),
       RedFlagCombo([_anyHeadache, _headacheConfused]),
       RedFlagCombo([_anyHeadache, _headInjury]),
+      // Added 2026-12-17 (headache-check.md L3, L7, L9; tightening only).
+      RedFlagCombo([_anyHeadache, _veryHighTemperature]),
+      RedFlagCombo([_anyHeadache, _stiffNeck]),
+      RedFlagCombo([_anyHeadache, _brightLight]),
+      RedFlagCombo([_anyHeadache, _memoryTrouble]),
+      RedFlagCombo([_anyHeadache, _speakWalkBalance]),
+      RedFlagCombo([_anyHeadache, _suddenExtreme]),
     ],
   ),
 
@@ -4074,7 +4158,7 @@ const Map<String, RedFlagRule> redFlagRules = {
   'L2.headacheRedFlag': RedFlagRule(
     id: 'L2.headacheRedFlag',
     level: RedFlagLevel.seeDoctorSoon,
-    source: '0003 2.4; habits.md [108] (SNNOOP10)',
+    source: '0003 2.4; habits.md [108] (SNNOOP10); headache-check.md (NHS "Headaches")',
     headlineEn: 'A headache like this is worth checking with a doctor soon, today if you can.',
     headlineRo: 'O astfel de durere de cap merită verificată curând la medic, azi dacă puteți.',
     stepsEn: _l2StepsEn,
@@ -4085,6 +4169,11 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([_anyHeadache, _worseDayByDay]),
       RedFlagCombo([_anyHeadache, _cancerOrWeakImmunity]),
       RedFlagCombo([_anyHeadache, _painfulRedEye]),
+      // Added 2026-12-17 (headache-check.md L3, L4, L5, L6; tightening only).
+      RedFlagCombo([_anyHeadache, _feverOrShivery]),
+      RedFlagCombo([_anyHeadache, _headacheVomiting]),
+      RedFlagCombo([_anyHeadache, _eyeOrSight]),
+      RedFlagCombo([_anyHeadache, _jawOrScalp]),
     ],
   ),
   'L2.newHeadacheOver50': RedFlagRule(
