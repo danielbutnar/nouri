@@ -147,7 +147,8 @@ class _PotCard extends ConsumerWidget {
     final members = ref.watch(householdProvider);
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : ref.watch(repositoryProvider).dish(tonight.dishId);
-    final pot = formatDecimal(potPortions(members));
+    final portions = potPortions(members);
+    final pot = formatDecimal(portions);
     final controller = ref.read(householdProvider.notifier);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
@@ -231,7 +232,8 @@ class _PotCard extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: NouriSpace.x8),
                     child: Text(
-                      "Tonight's recipe and the shopping list scale to $pot portions. Only the pot changes: "
+                      "Tonight's recipe and the shopping list scale to $pot ${portions == 1 ? 'portion' : 'portions'}. "
+                      'Only the pot changes: '
                       'what each adult logs stays their own.',
                       style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
                     ),

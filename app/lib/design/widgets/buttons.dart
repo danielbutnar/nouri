@@ -49,9 +49,14 @@ class NouriButton extends StatelessWidget {
     this.trailingIcon,
     this.expand = false,
     this.horizontalPadding = 16,
+    this.semanticLabel,
   });
 
   final String label;
+
+  /// What a screen reader says instead of [label], when the label alone does not say whom or what the button acts
+  /// on ("Remove Mara from the household" for a row's "Remove").
+  final String? semanticLabel;
   final VoidCallback? onPressed;
   final NouriButtonVariant variant;
   final NouriButtonSize size;
@@ -92,7 +97,7 @@ class NouriButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: NouriSpace.x8,
               children: [
-                Text(label, style: style, maxLines: 1),
+                Text(label, style: style, maxLines: 1, semanticsLabel: semanticLabel),
                 if (trailingIcon case final icon?) NouriIcon(icon, size: 18, color: foreground),
               ],
             ),

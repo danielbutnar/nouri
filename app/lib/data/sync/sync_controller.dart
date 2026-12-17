@@ -213,6 +213,14 @@ final syncTimingProvider = Provider<SyncTiming>((ref) => const SyncTiming());
 
 final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
 
+/// This phone syncs now: sync is on ([SyncState.active]) and someone is signed in. After "Sign out, keep my data here"
+/// (or a session that ended) the choice stays for the next sign-in, but nothing syncs, so what the screens say and
+/// what "Delete all my data" does are about this phone only (review round 1: the copy still said "synced" and the
+/// delete always failed).
+final syncingHereProvider = Provider<bool>(
+  (ref) => ref.watch(syncControllerProvider.select((s) => s.active)) && ref.watch(accountStatusProvider) is SignedIn,
+);
+
 class SyncController extends Notifier<SyncState> {
   SyncStorage? _storage;
   AuthRepository? _auth;
@@ -726,11 +734,16 @@ class SyncController extends Notifier<SyncState> {
     return SyncActionResult.done;
   }
 
-  /// "Delete all my data" while signed in without sync: this phone only. The bases go too.
+  /// "Delete all my data" on this phone only (signed in without sync, or signed out). The bases go too. Signed out,
+  /// sync is off for this phone afterwards: signing in again asks before anything syncs (review round 1).
   Future<void> forgetBases() async {
     final storage = _storage;
     if (storage == null) return;
     await clearStore(storage.meta);
+    if (_uid == null && state.deviceOn) {
+      _set(state.copyWith(deviceOn: false, phase: SyncPhase.off));
+      await _save();
+    }
     // Nothing of anyone's is left here: the phone is the signed-in account's again (F2).
     final uid = _uid;
     await storage.writeAccount('dataOwner', uid);

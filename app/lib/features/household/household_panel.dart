@@ -365,6 +365,7 @@ class _MembersCard extends ConsumerWidget {
                     if (m.uid == view.uid)
                       NouriButton(
                         label: 'Labels',
+                        semanticLabel: 'Your labels in the household',
                         size: NouriButtonSize.small,
                         variant: NouriButtonVariant.secondary,
                         onPressed: () => showNouriSheet(context, LabelSheet(current: m.labels)),
@@ -372,6 +373,7 @@ class _MembersCard extends ConsumerWidget {
                     else if (view.isOwner)
                       NouriButton(
                         label: 'Remove',
+                        semanticLabel: 'Remove ${m.name} from the household',
                         size: NouriButtonSize.small,
                         variant: NouriButtonVariant.secondary,
                         onPressed: () => showNouriSheet(context, RemoveSheet(member: m)),
@@ -507,9 +509,10 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             const NouriNote(text: 'Making an invite…')
           else ...[
             const Eyebrow('Code'),
-            Text(groupedInviteCode(invite.code), style: NouriText.title),
+            // Selectable (review round 1): when the browser refuses the clipboard, the person selects and copies.
+            SelectableText(groupedInviteCode(invite.code), style: NouriText.title),
             const Eyebrow('Link'),
-            Text(invite.link(_base), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
+            SelectableText(invite.link(_base), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
             Text(
               'Anyone with this code can join until ${_dateText(invite.expiresAt.toLocal())}. Send it only to the '
               'person you mean.',
@@ -706,11 +709,16 @@ class _EaterCards extends ConsumerWidget {
   }
 }
 
+/// The eater card's `fasting` yes/no, in the neutral words research/household 3.4 prescribes.
+const eaterMeatFreeDays = 'Avoids meat on some days';
+
 String eaterFacts(EaterCardData c) {
   final parts = [
     if (c.allergies.isNotEmpty) 'Allergies: ${c.allergies.join(', ')}',
     if (c.avoid.isNotEmpty) 'Skips: ${c.avoid.join(', ')}',
-    if (c.fasting) 'Keeps fasting days',
+    // A neutral wording: "fasting" can reveal religious belief (Art. 9; research/household 3.4 mitigation, review
+    // round 1). The stored field stays a yes/no.
+    if (c.fasting) eaterMeatFreeDays,
   ];
   return parts.isEmpty ? 'No food facts yet' : parts.join(' · ');
 }
@@ -763,6 +771,7 @@ class _EaterTile extends ConsumerWidget {
           if (!shared && mine) ...[
             NouriButton(
               label: 'Share with the household',
+              semanticLabel: "Share ${card.nickname}'s card with the household",
               size: NouriButtonSize.small,
               variant: NouriButtonVariant.secondary,
               onPressed: () => showNouriSheet(context, ShareEaterSheet(card: card)),
@@ -771,6 +780,7 @@ class _EaterTile extends ConsumerWidget {
             // phone again (0003 part 6, data minimisation; review of A4).
             NouriButton(
               label: 'Delete from this phone',
+              semanticLabel: "Delete ${card.nickname}'s card from this phone",
               size: NouriButtonSize.small,
               variant: NouriButtonVariant.secondary,
               onPressed: () => showNouriSheet(context, DeleteEaterSheet(card: card)),
@@ -778,6 +788,7 @@ class _EaterTile extends ConsumerWidget {
           ] else if (shared)
             NouriButton(
               label: 'Stop sharing',
+              semanticLabel: "Stop sharing ${card.nickname}'s card",
               size: NouriButtonSize.small,
               variant: NouriButtonVariant.secondary,
               onPressed: () => sync.unshareEater(card.id),
@@ -803,7 +814,7 @@ class DeleteEaterSheet extends ConsumerWidget {
       showClose: false,
       children: [
         Text(
-          'The card, with its allergies, foods skipped and fasting days, is removed from this phone. It is not '
+          'The card, with its allergies, foods skipped and meat-free days, is removed from this phone. It is not '
           'shared with the household, so this is its only copy. This can\'t be undone.',
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
@@ -902,11 +913,7 @@ class _EaterCardSheetState extends ConsumerState<EaterCardSheet> {
         ),
         SetupField(label: 'Allergies (comma between)', controller: _allergies, hint: 'peanuts, egg'),
         SetupField(label: 'Skips (comma between)', controller: _avoid, hint: 'raw onion'),
-        NouriCheckChip(
-          label: 'Keeps fasting days',
-          checked: _fasting,
-          onTap: () => setState(() => _fasting = !_fasting),
-        ),
+        NouriCheckChip(label: eaterMeatFreeDays, checked: _fasting, onTap: () => setState(() => _fasting = !_fasting)),
         NouriButton(label: 'Save on this phone', expand: true, onPressed: _save),
       ],
     ),

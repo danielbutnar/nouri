@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:engine/engine.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show SelectableText;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,7 @@ import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/shop/shared_list.dart';
 import 'package:nouri/features/shop/shop_state.dart';
+import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/router.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 
@@ -172,6 +174,9 @@ void main() {
     expect(find.textContaining('/#/join/${invite.code}'), findsOneWidget);
     expect(find.text('Copy the link'), findsOneWidget);
     expect(find.text('Copy the code'), findsOneWidget);
+    // Code and link can be selected by hand when the browser refuses the clipboard (review round 1).
+    expect(find.widgetWithText(SelectableText, groupedInviteCode(invite.code)), findsOneWidget);
+    expect(find.byType(SelectableText), findsNWidgets(2));
     expect(invite.expiresAt.difference(DateTime.now().toUtc()).inHours, closeTo(7 * 24, 1));
   });
 
@@ -242,6 +247,10 @@ void main() {
     final open = await households.as('a').invite(hid);
     await households.as('b').invite(hid);
     await _open(tester, _phone(firebase, households, 'a'), Routes.household);
+    // The row's button says whom it removes (review round 1).
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel('Remove Bogdan from the household'), findsOneWidget);
+    semantics.dispose();
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove'));
     expect(find.text('Remove Bogdan?'), findsOneWidget);
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove').last);
@@ -262,6 +271,35 @@ void main() {
     );
   });
 
+  testWidgets('Delete all my data in a household: Me says what stays; while syncing it leaves the household '
+      '(review round 1)', (tester) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    await households.as('b').shareEater(hid, const EaterCardData(id: 'ion', nickname: 'Ion', ageBand: '10-15'));
+    final device = FakeDevice(firebase, demo: false, store: setUpStore());
+    final app = await _open(tester, [
+      ...device.overrides(),
+      householdServiceProvider.overrideWithValue(households.as('b')),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.me);
+    await device.auth.createAccount(email: 'bogdan@example.org', password: 'secret12');
+    await app.read(syncControllerProvider.notifier).ready();
+    await app.read(householdSyncProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    // Signed in, sync off: on this phone only, and the account and household stay.
+    expect(find.text('Delete all my data on this phone'), findsOneWidget);
+    expect(find.text('On this phone only; your account and household stay'), findsOneWidget);
+    await app.read(syncControllerProvider.notifier).turnOn(const SyncConsent(everyday: true));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Delete all my data'));
+    expect(find.textContaining('If you are in a household, you leave it'), findsOneWidget);
+    await _tap(tester, find.widgetWithText(NouriButton, 'Delete'));
+    expect((await households.as('a').members(hid)).map((m) => m.name), ['Ana']);
+    expect(households.eatersOf(hid), isEmpty);
+    expect(await households.as('b').currentHouseholdId(), isNull);
+    expect(device.store.keys, isEmpty);
+  });
+
   testWidgets('eater card: kept on this phone until the cook confirms the person agreed', (tester) async {
     final hid = await anaHousehold();
     final a = await _open(tester, _phone(firebase, households, 'a'), Routes.household);
@@ -275,6 +313,11 @@ void main() {
     expect(a.read(userRecordsProvider).load(eaterCardsRecord)!.single.allergies, ['peanuts']);
     // The pot counts her.
     expect(a.read(householdProvider).map((m) => m.role), [MemberRole.owner, MemberRole.eaterCard]);
+    // Each card's buttons say whose card they act on (review round 1).
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel("Share Mia's card with the household"), findsOneWidget);
+    expect(find.bySemanticsLabel("Delete Mia's card from this phone"), findsOneWidget);
+    semantics.dispose();
 
     await _tap(tester, find.text('Share with the household'));
     expect(find.textContaining('or their parent agreed'), findsWidgets);

@@ -4,6 +4,10 @@
 // note that they would like sign-in when it arrives. In a build with a
 // backend (`NOURI_FIREBASE`), the same rows sign in for real; sync then asks
 // for consent separately (phase 5 spec, "Consent") and shows its status here.
+//
+// Behaviour evidence: none specific to an account screen; sign-in and sync follow decisions 0009 and 0014 and the
+// legal rules of 0003 part 6. Sync is opt-in and off by default (research area 09 R16; research/behaviour/05 S1
+// autonomy: a real choice, explained) (review round 1).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

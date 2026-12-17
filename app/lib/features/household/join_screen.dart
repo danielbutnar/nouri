@@ -4,6 +4,10 @@
 // document is written (0014 decision 7; GDPR Art. 9, research/household
 // §3.3). The rules let nobody read the household before joining, so the
 // screen can name it only afterwards (review of B1).
+//
+// Behaviour evidence: research/behaviour/05 S4 (support from people the person chooses, with explicit consent and
+// only behaviour-level sharing, never numbers) and S1 (autonomy: joining is a choice, nothing pre-ticked); the
+// consent itself is a legal requirement (0014 decision 7, GDPR Art. 9) (review round 1).
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

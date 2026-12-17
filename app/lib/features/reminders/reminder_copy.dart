@@ -67,11 +67,17 @@ String startWeeksNote(int chosen, DateTime from) =>
     'For your first two weeks Nouri sends just one a day, at dinner, so reminders stay light while you '
     'settle in. Your $chosen a day start on ${formatShortDate(from)}.';
 
-/// How reminders reach the person on this device (Reminders page).
-String deliveryNote(ReminderNotifications notifications) {
+/// How reminders reach the person on this device (Reminders page). With
+/// [accounts] (a build with sign-in and sync but no push Worker), the note
+/// does not tie notifications to sync, which is already there (review
+/// round 1).
+String deliveryNote(ReminderNotifications notifications, {bool accounts = false}) {
   if (!notifications.delivers) {
-    return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
-        'time. Notifications on your phone need a Nouri server, which comes with sync.';
+    return accounts
+        ? 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
+              'time. Notifications on your phone are not available in this version.'
+        : 'Reminders show inside Nouri: a short note on Today when you open the app at or after this '
+              'time. Notifications on your phone need a Nouri server, which comes with sync.';
   }
   if (!notifications.schedulesAhead) {
     return 'Reminders show inside Nouri, and as a notification at their time while Nouri is open.';

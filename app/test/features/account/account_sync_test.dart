@@ -337,6 +337,27 @@ void main() {
     });
   }
 
+  testWidgets('signed out keeping the data: Me says "only on this phone", and Delete deletes on this phone '
+      '(review round 1)', (tester) async {
+    final device = FakeDevice(server, demo: false);
+    final app = await _open(tester, device);
+    await _signedUpSyncing(app, device);
+    await tester.pumpAndSettle();
+    await app.read(syncControllerProvider.notifier).signOut(removeData: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Private and free · only on this phone'), findsOneWidget);
+    expect(find.text('Delete all my data on this phone'), findsOneWidget);
+    expect(find.text('On this phone only; what was synced stays in your account'), findsOneWidget);
+    await _tap(tester, find.text('Delete all my data on this phone'));
+    expect(find.textContaining('What was synced stays in your account'), findsOneWidget);
+    await _tap(tester, find.text('Delete'));
+    expect(find.text('Deleted. Nothing of yours is left on this phone.'), findsOneWidget);
+    expect(device.store.keys, isEmpty);
+    // Sync stays off for this phone: signing in again asks first.
+    expect(app.read(syncControllerProvider).deviceOn, isFalse);
+    expect(server.records(uid()), isNotEmpty, reason: 'the account copy is not touched');
+  });
+
   testWidgets('delete the account: confirm with the password, honest 180-day text, then everywhere', (tester) async {
     final device = FakeDevice(server);
     final app = await _open(tester, device);

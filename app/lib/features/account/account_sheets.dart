@@ -251,6 +251,9 @@ class FirstSyncSheet extends StatelessWidget {
 }
 
 /// Sign in with email and password, create an account, or reset the password. Pops `true` once signed in.
+/// Behaviour evidence: none specific to sign-in forms; it follows the account decision (0009, 0014) and the legal
+/// rules for accounts. Plain errors and the same answer for any email on reset are security practice, not behaviour
+/// science (review round 1).
 class EmailSignInSheet extends ConsumerStatefulWidget {
   const EmailSignInSheet({super.key});
 
@@ -381,6 +384,8 @@ class _EmailSignInSheetState extends ConsumerState<EmailSignInSheet> {
 }
 
 /// "Confirm your email": send the link again, or check that it was opened.
+/// Behaviour evidence: none; account security practice. The nudge is a choice the person can leave for later
+/// (research/behaviour/05 S1 autonomy: real choices, "not now" always one of them).
 class VerifyEmailSheet extends ConsumerStatefulWidget {
   const VerifyEmailSheet({super.key, required this.email});
 
@@ -470,6 +475,9 @@ class _SheetSwitches extends StatelessWidget {
 
 /// The sync consent step (0003 part 6; phase 5 spec, "Consent"): separate from sign-in, off until switched on, two
 /// switches, and the plain facts. [addingHealth]: only the health switch is being added to sync that is already on.
+/// Behaviour evidence: research/behaviour/05 S1 (autonomy support: a real choice with its rationale, nothing
+/// pre-ticked) and research area 09 R16 (opt-in); the consent itself is a legal requirement (0003 part 6, GDPR
+/// Art. 9).
 class SyncConsentSheet extends ConsumerStatefulWidget {
   const SyncConsentSheet({
     super.key,
@@ -614,6 +622,8 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
 }
 
 /// Switching sync off: the copy in the account is deleted; every device keeps its own.
+/// Behaviour evidence: none specific; withdrawing consent as easily as giving it is a legal requirement (0003 part 6,
+/// GDPR Art. 7(3)).
 class SyncOffSheet extends ConsumerStatefulWidget {
   const SyncOffSheet({super.key});
 
@@ -690,6 +700,8 @@ Future<void> switchHealthOff(BuildContext context, WidgetRef ref) async {
 }
 
 /// "Sign out?": keep this phone's data, or remove it.
+/// Behaviour evidence: none; data control (0003 part 6). Two explicit options, neither preselected
+/// (research/behaviour/05 S1 autonomy).
 class SignOutSheet extends ConsumerStatefulWidget {
   const SignOutSheet({super.key});
 
@@ -748,6 +760,7 @@ class _SignOutSheetState extends ConsumerState<SignOutSheet> {
 }
 
 /// "Delete your account?": everywhere, after confirming it is the person (recent login).
+/// Behaviour evidence: none; a legal requirement (0003 part 6, GDPR Art. 17) and account security (recent login).
 class DeleteAccountSheet extends ConsumerStatefulWidget {
   const DeleteAccountSheet({super.key, required this.status});
 

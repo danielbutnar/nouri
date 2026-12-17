@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
+import '../../data/sync/sync_config.dart';
 import '../../data/sync/sync_controller.dart';
 import '../../design/design.dart';
 import '../../router.dart';
@@ -76,9 +77,7 @@ class _ProfileCard extends ConsumerWidget {
     final members = ref.watch(householdProvider);
     final owner = members.firstWhere((m) => m.role == MemberRole.owner);
     final shared = sharedWith(members);
-    final where = ref.watch(syncControllerProvider.select((s) => s.active))
-        ? 'synced to your account'
-        : 'only on this phone';
+    final where = ref.watch(syncingHereProvider) ? 'synced to your account' : 'only on this phone';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
       child: NouriCard(
@@ -262,6 +261,9 @@ class _DefaultsCard extends ConsumerWidget {
           title: 'Household',
           subtitle: cooksForOthers(members)
               ? '${_nameList(names)} · pot portions'
+              : ref.watch(firebaseConfigProvider.select((c) => c.enabled))
+              // A build with accounts invites from the household screen (review round 1).
+              ? 'Just you · invite others from here'
               : 'Just you · inviting others comes with sync',
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.household),
@@ -330,7 +332,8 @@ class _DataCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final syncing = ref.watch(syncControllerProvider.select((s) => s.active));
+    final syncing = ref.watch(syncingHereProvider);
+    final elsewhere = dataElsewhere(ref);
     return SettingsCard(
       rows: [
         // No Garmin connection exists yet: a plain statement, not a switch
@@ -358,9 +361,7 @@ class _DataCard extends ConsumerWidget {
         ),
         SettingsTapRow(
           title: syncing ? 'Delete all my data' : 'Delete all my data on this phone',
-          subtitle: syncing
-              ? 'Here, in your account and on your other devices'
-              : 'Kept only here; nothing is stored anywhere else',
+          subtitle: syncing ? 'Here, in your account and on your other devices' : dataElsewhereSubtitle(elsewhere),
           titleColor: NouriColors.paprikaText,
           trailing: const RowChevron(color: NouriColors.paprikaText),
           onTap: () => showNouriSheet(context, const DeleteSheet()),

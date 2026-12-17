@@ -669,7 +669,8 @@ const specificLabels = [
   'No fish',
   'No raw fish',
   'Vegetarian',
-  'Fasting days',
+  // Neutral wording (research/household 3.4: "fasting" can reveal religious belief; review round 1).
+  'Meat-free days',
   'Less salt',
   'Not spicy',
 ];

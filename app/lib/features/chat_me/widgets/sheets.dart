@@ -11,6 +11,7 @@ import '../../../data/storage/records.dart';
 import '../../../data/sync/sync_controller.dart';
 import '../../../design/design.dart';
 import '../../../platform/push/push_controller.dart';
+import '../../account/account_state.dart';
 import '../../household/household_sync.dart';
 import '../../reminders/reminders_state.dart';
 import '../export/data_export.dart';
@@ -48,25 +49,34 @@ class SheetScroll extends StatelessWidget {
 
 /// "Delete all my data on this phone?": keep or delete. Delete removes
 /// every record Nouri stored on this device (GDPR-style control, 0014) and
-/// starts again from the first-run state. While sync is on, it also deletes
-/// the copy in the account and, on their next sync, on the person's other
-/// devices (0003 part 6; phase 5 spec, "Deletes"); that needs a connection,
-/// and without one nothing is deleted.
+/// starts again from the first-run state. While this phone syncs, it also
+/// deletes the copy in the account and, on their next sync, on the person's
+/// other devices (0003 part 6; phase 5 spec, "Deletes"), and the person
+/// leaves their household, which takes the eater cards they shared and their
+/// invites with them (review round 1: those stayed on the server); that
+/// needs a connection, and without one nothing is deleted. On this phone
+/// only, the sheet says what stays elsewhere (the account, the household)
+/// and where to remove it (review round 1).
 class DeleteSheet extends ConsumerWidget {
   const DeleteSheet({super.key});
+
+  static const _what =
+      'Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, '
+      'reminders, food preferences, household choices, eater cards, account notes and safety notes';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navigator = Navigator.of(context);
-    final syncing = ref.watch(syncControllerProvider).active;
+    final syncing = ref.watch(syncingHereProvider);
+    final stays = dataElsewhereText(dataElsewhere(ref));
     return NouriSheet(
       title: 'Delete all my data?',
       showClose: false,
       children: [
         Text(
           syncing
-              ? "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, eater cards, account notes and safety notes are removed from this phone, from your account and from your other devices when they next sync. Nouri then starts setup again. This can't be undone."
-              : "Your setup answers, meals, day notes, your plan, water, chat messages, plans, shopping ticks, settings, reminders, food preferences, household choices, eater cards, account notes and safety notes are removed from this phone. Nouri then starts setup again. This can't be undone.",
+              ? "$_what are removed from this phone, from your account and from your other devices when they next sync. If you are in a household, you leave it, and the eater cards you shared and your invites go too. Nouri then starts setup again. This can't be undone."
+              : "$_what are removed from this phone. Nouri then starts setup again. This can't be undone.${stays == null ? '' : ' $stays'}",
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         Row(
@@ -96,13 +106,17 @@ class DeleteSheet extends ConsumerWidget {
                     return;
                   }
                   if (syncing) {
+                    if (!await leaveHouseholdForDelete(ref)) {
+                      toast.show("Couldn't leave the household, so nothing was deleted. Try again when you're online.");
+                      return;
+                    }
                     final result = await ref.read(syncControllerProvider.notifier).deleteEverywhere();
                     toast.show(
                       result == SyncActionResult.done
                           ? 'Deleted here and in your account. Your other devices delete it when they next sync.'
                           : result == SyncActionResult.offline
-                          ? "No connection, so nothing was deleted. Try again when you're online."
-                          : "Couldn't delete it everywhere, so nothing was deleted. Try again.",
+                          ? "No connection, so nothing more was deleted. Try again when you're online."
+                          : "Couldn't delete it everywhere, so nothing more was deleted. Try again.",
                     );
                     return;
                   }
@@ -116,6 +130,51 @@ class DeleteSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// What a delete on this phone only leaves elsewhere (review round 1: "Kept only here" was shown while signed in,
+/// even in a household).
+enum DataElsewhere { none, account, accountAndHousehold, syncedCopy }
+
+DataElsewhere dataElsewhere(WidgetRef ref) {
+  final signedIn = ref.watch(accountStatusProvider) is SignedIn;
+  final sync = ref.watch(syncControllerProvider);
+  final household = ref.watch(householdSyncProvider.select((v) => v.id != null));
+  if (signedIn) return household ? DataElsewhere.accountAndHousehold : DataElsewhere.account;
+  if (sync.deviceOn || sync.lastSynced != null) return DataElsewhere.syncedCopy;
+  return DataElsewhere.none;
+}
+
+/// The sheet's sentence about [where], or null when nothing is stored elsewhere.
+String? dataElsewhereText(DataElsewhere where) => switch (where) {
+  DataElsewhere.none => null,
+  DataElsewhere.account => 'Your account stays, with anything synced to it before: Delete my account removes it.',
+  DataElsewhere.accountAndHousehold =>
+    'Your account and your household membership stay: Delete my account and Leave the household remove them.',
+  DataElsewhere.syncedCopy => 'What was synced stays in your account: sign in and use Delete my account to remove it.',
+};
+
+/// The Me row's subtitle for a delete on this phone only.
+String dataElsewhereSubtitle(DataElsewhere where) => switch (where) {
+  DataElsewhere.none => 'Kept only here; nothing is stored anywhere else',
+  DataElsewhere.account => 'On this phone only; your account stays',
+  DataElsewhere.accountAndHousehold => 'On this phone only; your account and household stay',
+  DataElsewhere.syncedCopy => 'On this phone only; what was synced stays in your account',
+};
+
+/// Before "Delete all my data" everywhere: leaves the household the person is in, which deletes the eater cards they
+/// shared and their invites (HouseholdService.leave). True when there is none, or it is done.
+Future<bool> leaveHouseholdForDelete(WidgetRef ref) async {
+  final service = ref.read(householdServiceProvider);
+  if (service == null) return true;
+  try {
+    final hid = await service.currentHouseholdId();
+    if (hid != null) await service.leave(hid);
+  } on Object {
+    return false;
+  }
+  ref.invalidate(householdSyncProvider);
+  return true;
 }
 
 /// Removes every record from the device, then rebuilds every slice from
@@ -156,7 +215,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   @override
   void initState() {
     super.initState();
-    if (ref.read(syncControllerProvider).active || ref.read(householdServiceProvider) != null) {
+    if (ref.read(syncingHereProvider) || ref.read(householdServiceProvider) != null) {
       _pulling = true;
       // After this frame: the pull changes sync's state, which may not change while the tree builds.
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_pull()));
@@ -167,15 +226,13 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
     final households = ref.read(householdServiceProvider);
     final now = ref.read(clockProvider);
     final (report, household) = await (
-      ref.read(syncControllerProvider).active
-          ? ref.read(syncControllerProvider.notifier).syncNow()
-          : Future<SyncReport?>.value(),
+      ref.read(syncingHereProvider) ? ref.read(syncControllerProvider.notifier).syncNow() : Future<SyncReport?>.value(),
       households == null ? Future<Map<String, Object?>?>.value() : householdExport(households, now()),
     ).wait;
     if (!mounted) return;
     setState(() {
       _pulling = false;
-      _pullFailed = ref.read(syncControllerProvider).active && (report == null || report.outcome != SyncOutcome.ok);
+      _pullFailed = ref.read(syncingHereProvider) && (report == null || report.outcome != SyncOutcome.ok);
       _household = household;
     });
   }
@@ -183,7 +240,7 @@ class _ExportSheetState extends ConsumerState<ExportSheet> {
   @override
   Widget build(BuildContext context) {
     final records = ref.watch(userRecordsProvider);
-    final syncing = ref.watch(syncControllerProvider).active;
+    final syncing = ref.watch(syncingHereProvider);
     final now = ref.read(clockProvider)();
     final text = exportText(records.repository, now, household: _household);
     final name = exportFileName(now);

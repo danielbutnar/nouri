@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/format.dart';
 import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
+import '../../data/sync/sync_config.dart';
 import '../../design/design.dart';
 import '../../platform/notifications/reminder_delivery.dart';
 import '../../platform/push/push_controller.dart';
@@ -119,7 +120,10 @@ String _deliveryNote(WidgetRef ref) {
     return 'Reminders show inside Nouri: a short note on Today when you open the app at or after this time. '
         'To get them as notifications on this phone, see "On this phone" below.';
   }
-  return deliveryNote(ref.watch(reminderNotificationsProvider));
+  return deliveryNote(
+    ref.watch(reminderNotificationsProvider),
+    accounts: ref.watch(firebaseConfigProvider.select((c) => c.enabled)),
+  );
 }
 
 String _capitalised(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
