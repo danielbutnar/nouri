@@ -131,7 +131,9 @@ void main() {
     final uid = auth.session!.uid;
     await account.writeConsent(const SyncConsent(everyday: true, health: true));
     final epochBefore = (await server('users/$uid'))!.fields['syncConsentAt'];
-    await account.records.commit([RemoteWrite.put('plan', version: 1, savedAt: '', data: '{"a":1}', ifAbsent: true)]);
+    await account.records.commit([
+      const RemoteWrite.put('plan', version: 1, savedAt: '', data: '{"a":1}', ifAbsent: true),
+    ]);
 
     // Listing the records fails (offline half-way): consent was switched off and marked deleting just before.
     final flaky = _FailingClient((r) => r.method == 'GET' && r.url.path.endsWith('/records'));

@@ -20,6 +20,12 @@
 // Mara's into Daniel's account (also after "Keep it on this phone only"),
 // and "Remove this phone's data" then sync brings Daniel's data in its place.
 //
+// Final round (DC3; 0003 part 6): "Export my data" on A, after B added a glass of water that A has not pulled (A is
+// not brought to the front and does not press "Sync now"), downloads a file whose water record is the account's,
+// with B's glass: the export's own pull brought it. Then Google sign-in through the emulator build's test account
+// chooser on two more contexts, D and E: the chooser says it is a test build, the consent step follows, nothing is
+// stored before consent, the emulator holds one google.com account (no password) and both devices sync to it.
+//
 // The server side is checked over the emulator's REST API with its owner
 // token (rules bypassed): what A pushed has no health fields, and nothing of
 // the person is left after the deletion. Screenshots go to
@@ -32,7 +38,7 @@
 //   tool/firebase/emulators.sh exec "node tool/sync_proof.mjs"     (or with emulators already running)
 // NOURI_PROOF_BUILD picks another build directory; NOURI_PROOF_PORT a fixed web server port.
 import { createRequire } from 'node:module';
-import { mkdir, readdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import { baseUrl, root, serve } from './web_serve.mjs';
@@ -80,6 +86,15 @@ async function accounts() {
   const body = await r.json();
   return body.userInfo ?? body.users ?? [];
 }
+// Every sign-in account with [mail] (the emulator's lookup, owner token).
+async function usersWith(mail) {
+  const r = await fetch(`${auth}/identitytoolkit.googleapis.com/v1/projects/${project}/accounts:lookup`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer owner', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: [mail] }),
+  });
+  return (await r.json()).users ?? [];
+}
 async function uidOf(mail) {
   const r = await fetch(`${auth}/identitytoolkit.googleapis.com/v1/projects/${project}/accounts:lookup`, {
     method: 'POST',
@@ -91,6 +106,20 @@ async function uidOf(mail) {
 }
 
 // The profile name stored on a device (shared_preferences on the web keeps each value JSON-encoded).
+// The `data` of a record stored on a device (JSON-encoded, maybe twice, like the profile above).
+async function storedData(page, key) {
+  let value = await page.evaluate((k) => localStorage.getItem(k), key);
+  try {
+    while (typeof value === 'string') value = JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+  return value?.data;
+}
+// JSON text with object keys sorted, to compare two copies of a record whatever their key order.
+const canonical = (v) => JSON.stringify(v, (_, x) =>
+  x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1))) : x);
+
 async function storedName(page) {
   let value = await page.evaluate(() => localStorage.getItem('nouri.profile'));
   try {
@@ -170,18 +199,31 @@ function device(page, name) {
       }
     },
     async type(index, text) {
-      const boxes = [];
-      for (const e of await page.$$('input, textarea')) {
-        const box = await e.boundingBox();
-        if (box?.width) boxes.push(box);
+      for (let attempt = 1; ; attempt++) {
+        const fields = [];
+        for (const e of await page.$$('input, textarea')) {
+          const box = await e.boundingBox();
+          // On screen only: a field scrolled out of view above a sheet would otherwise be field 0.
+          if (box?.width && box.y + box.height > 0 && box.y < viewport.height) fields.push({ e, box });
+        }
+        fields.sort((p, q) => p.box.y - q.box.y || p.box.x - q.box.x);
+        const field = fields[index];
+        if (!field) throw new Error(`${name}: no text field ${index}`);
+        const { box } = field;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForTimeout(400);
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type(text);
+        await page.waitForTimeout(600);
+        // The text must be in the field (a click right after a sheet opened sometimes does not focus it).
+        const value = await page.evaluate(() => document.activeElement?.value ?? null);
+        if (value === text || attempt >= 3) {
+          if (value !== text) console.log(`     (${name}: field ${index} holds "${value}" after ${attempt} tries)`);
+          return;
+        }
+        console.log(`     (${name}: field ${index} did not take the text, try ${attempt + 1})`);
+        await page.waitForTimeout(800);
       }
-      const box = boxes.sort((a, b) => a.y - b.y || a.x - b.x)[index];
-      if (!box) throw new Error(`${name}: no text field ${index}`);
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await page.waitForTimeout(400);
-      await page.keyboard.press('ControlOrMeta+A');
-      await page.keyboard.type(text);
-      await page.waitForTimeout(600);
     },
     async sees(text) {
       return (await labels(page)).join('\n').includes(text);
@@ -259,7 +301,7 @@ const server = await serve({ dir: buildDir, base, port: Number(process.env.NOURI
 const browser = await chromium.launch();
 try {
   await mkdir(outDir, { recursive: true });
-  for (const f of await readdir(outDir)) if (/^[abc]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
+  for (const f of await readdir(outDir)) if (/^[abcde]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
   await emulatorReset();
 
   const open = async (name) => {
@@ -453,7 +495,41 @@ try {
   check(JSON.parse((await serverRecords(maraUid)).profile?.data?.stringValue ?? '{}').name === 'Mara', "server: Mara's account is untouched");
   check(!(await c.page.evaluate(() => Object.values(localStorage).join('\n'))).includes('"Mara"'), "C: nothing of Mara's left on the phone");
 
+  // ---- Export my data on A covers every device (DC3; 0003 part 6). B adds a glass after A's last sync; A is not
+  // brought to the front (no focus sync) and does not press "Sync now": only the export's own pull can bring it. ----
+  await b.page.bringToFront();
+  await b.tap('Today', { exact: true });
+  await b.scroll(400);
+  await b.tap('One more glass', { exact: true, wait: 1000 });
+  check(await b.waitFor('WATER 2 of'), 'B: a second glass of water');
+  await b.page.waitForTimeout(6000); // debounce (3 s) and the push
+  const serverWater = JSON.parse((await serverRecords(uid)).water?.data?.stringValue ?? 'null');
+  check(serverWater !== null, "server: B's water record is in the account");
+  check(canonical(await storedData(a.page, 'nouri.water')) !== canonical(serverWater),
+    "A: before the export, A does not hold B's second glass (the export's pull is what brings it)");
+  await openAccount(a);
+  await a.tap('Export my data');
+  check(await a.waitFor('records on this phone', 15000), 'A: the export sheet finished getting the latest from the account');
+  await a.expect('with the latest from your other devices', 'A: the export says it covers the other devices');
+  check(!(await a.sees("Couldn't reach your account")), 'A: the pull before the export did not fail');
+  await a.shot('export');
+  const [download] = await Promise.all([
+    a.page.waitForEvent('download', { timeout: 10000 }),
+    a.tap('Download the file', { exact: true }),
+  ]);
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  check(/^nouri-export-\d{4}-\d\d-\d\d\.json$/.test(download.suggestedFilename()) && exported.format === 'nouri-export',
+    `A: downloaded a Nouri export (${download.suggestedFilename()})`);
+  check(canonical(exported.records?.['nouri.water']?.data) === canonical(serverWater),
+    "A's export: the water record is the account's, with B's second glass");
+  check(JSON.stringify(exported.records?.['nouri.today'] ?? {}).includes('Ciorb'), "A's export: the meal is in it");
+  check(Object.keys(exported.records ?? {}).every((k) => k.startsWith('nouri.')),
+    "A's export: only nouri.* records (no session, no sync bases)");
+  check(!JSON.stringify(exported).includes('refresh'), "A's export: no sign-in token in the file");
+  check(await a.waitFor('Download started'), 'A: says the download started');
+
   // ---- A deletes the account ----
+  await a.page.bringToFront(); // typing the password needs the page in front (the export above ran with A behind B)
   await a.tap('Delete my account');
   await a.expect('Google removes your sign-in data from its own backups within 180 days', 'A: the 180-day text');
   await a.type(0, password);
@@ -479,6 +555,46 @@ try {
     'B: no sync bases or session left');
   check(await b.waitFor('1 of 15', 8000), 'B: setup starts again (its profile was synced, so it was removed)');
   await b.shot('setup-again');
+
+  // ---- Google sign-in (DC3): the emulator build's test account chooser, on two devices of one person ----
+  const googleMail = 'ana.test@example.com';
+  const g1 = await open('D');
+  await setup(g1, 'Ana');
+  await openAccount(g1);
+  await g1.tap('Sign in with Google');
+  check(await g1.waitFor('Choose a test Google account', 6000), 'D: the emulator build shows its test account chooser');
+  await g1.expect('Emulator build only', 'D: the chooser says it is the emulator build');
+  await g1.expect('No real Google account is used', 'D: the chooser says no real Google account is used');
+  await g1.shot('google-chooser');
+  await g1.tap(googleMail, { exact: true, wait: 3000 });
+  check(await g1.waitFor('Sync between your devices?', 8000), 'D: the consent step follows Google sign-in');
+  const googleUid = await uidOf(googleMail);
+  check(Boolean(googleUid), 'emulator: the Google account exists');
+  const providers = ((await usersWith(googleMail))[0]?.providerUserInfo ?? []).map((p) => p.providerId);
+  check(providers.includes('google.com') && !providers.includes('password'),
+    'emulator: the account signs in with google.com, no password');
+  const googleDoc = await serverUser(googleUid);
+  check(googleDoc === null, `server: nothing stored for the Google account before consent${googleDoc ? ` (found ${JSON.stringify(googleDoc)})` : ''}`);
+  await g1.tap('Turn on sync', { exact: true, wait: 4000 });
+  check(await g1.waitFor('Synced at'), 'D: synced');
+  await g1.expect('Signed in with Google', 'D: Me says signed in with Google');
+  await g1.expect(googleMail);
+  await g1.shot('google-synced');
+  check(JSON.parse((await serverRecords(googleUid)).profile?.data?.stringValue ?? '{}').name === 'Ana',
+    "server: D's profile is in the Google account");
+
+  const g2 = await open('E');
+  await setup(g2, 'Ana');
+  await openAccount(g2);
+  await g2.tap('Sign in with Google');
+  await g2.tap(googleMail, { exact: true, wait: 3000 });
+  check(await g2.waitFor('Sync between your devices?', 8000), 'E: the consent step follows Google sign-in');
+  check((await usersWith(googleMail)).length === 1 && (await uidOf(googleMail)) === googleUid, 'emulator: the same Google account, not a second one');
+  await g2.tap('Turn on sync', { exact: true, wait: 4000 });
+  if (await g2.waitFor('Your account already has data', 3000)) await g2.tap("Use my account's data", { wait: 4000 });
+  check(await g2.waitFor('Synced at'), 'E: synced to the same Google account');
+  await g2.expect('Signed in with Google', 'E: Me says signed in with Google');
+  await g2.shot('google-second-device');
 } finally {
   await browser.close();
   server.close();
