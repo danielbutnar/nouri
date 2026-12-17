@@ -317,5 +317,7 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **done and merged 2026-12-17 (7ef88c1 + consent fix), live** |
 | 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB | **done and merged 2026-12-16 (7b55f94 + round 2 dd2cfe7), live; branch tree identical to integration at c0cc264** |
 | 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
+| Audit: whole-app flow audit + behaviour-science audit | integration branch | — | **queued: after phases 3–8 are merged, before phase 9; then regroup with Daniel** (2026-12-17) |
+| 9 Learn: profile-based education with study summaries and links (research first) | not started | — | **queued: starts after phases 3–8 are merged** (Daniel, 2026-12-17) |
 
 **Final step after all phases are merged (Daniel approved 2026-12-16):** rewrite the history of `main` and every remaining branch to remove every `Co-Authored-By: Claude` line and every `Claude-Session:` line (Daniel, 2026-12-16: the session link stays until then for coordination), then force-push. Close or retire the phase branches first. Check that GitHub no longer lists Claude as a contributor.
