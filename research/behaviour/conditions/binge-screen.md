@@ -15,7 +15,7 @@ Two sessions chose different screens for the same gate (0003 part 4.1; gaps S1; 
 5. **Consistency.** One stored result feeds both gates, so the two phases cannot diverge, and the two `BingeScreen` enums (phase 8's `cut_down/kinds.dart` and §2 below) become one type.
 
 ### How items are stored
-**Public repo, both languages.** The three questions are Nouri's own wording; they go in `packages/engine/lib/src/profile/binge_screen.dart` (English now, Romanian once translated) and in the app copy. No third-party item text is added anywhere: **no BEDS-7, BES or QEWP-5 wording in the repo, the private store or the Pages bundle**. ~~"If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the private store"~~ (§1.8; superseded by this section: the private store does not keep text out of the public Pages bundle, so permission-bound item text needs written permission before it reaches any build friends use). Q1 paraphrases the DSM-5 description of loss of control; low risk, not legal advice, rewordable if ever questioned (§1.8).
+**Public repo, both languages.** The three questions are Nouri's own wording; they go in `packages/engine/lib/src/profile/binge_questions.dart` (English now, Romanian once translated) and in the app copy. No third-party item text is added anywhere: **no BEDS-7, BES or QEWP-5 wording in the repo, the private store or the Pages bundle**. ~~"If a later decision chooses the BEDS-7, BES or QEWP-5, their item text goes to the private store"~~ (§1.8; superseded by this section: the private store does not keep text out of the public Pages bundle, so permission-bound item text needs written permission before it reaches any build friends use). Q1 paraphrases the DSM-5 description of loss of control; low risk, not legal advice, rewordable if ever questioned (§1.8).
 
 ### Gate rule
 Stored value, one per profile, `BingeScreen` (engine contract below). Only **negative** clears.
@@ -62,7 +62,7 @@ enum BingeScreen { notAvailable, declined, negative, positive }
 bool bingeScreenCleared(BingeScreen s) => s == BingeScreen.negative;
 ```
 
-Also in that file:
+In a separate new file `packages/engine/lib/src/profile/binge_questions.dart` (agreed with phase 8, 17 December 2026: `binge_screen.dart` stays the two-declaration file, byte-identical on both branches):
 - `const bingeLostControlQuestion`, `bingeUpsetQuestion`, `bingeHowOftenQuestion` (English, §1.3); Romanian constants only after the translation.
 - `enum BingeAnswer { yes, no, ratherNotSay }` and `enum BingeFrequency { lessThanMonthly, oneToThreeMonthly, weeklyOrMore, ratherNotSay }`.
 - `BingeScreen bingeScreenResult({required BingeAnswer lostControl, BingeAnswer? upset, BingeFrequency? howOften, required bool scoffSick})`: §1.4 exactly, with "rather not say" rows returning `declined`; `scoffSick == true` returns `positive` (T1). Throws `ArgumentError` if `lostControl == yes` and `upset` or `howOften` is null. It never returns `notAvailable` (that is the absence of answers).
