@@ -247,7 +247,7 @@ All three builds `--release --no-web-resources-cdn --base-href /nouri/`. Screens
 - **NICE CKS is still unopened.** CG150 stands in for it; the CKS pointers ("wakes you from sleep", carbon monoxide) are unverified optional tightenings.
 - **Romanian copy awaits a native speaker's review**, including the two new note lines and the reworded questions; the check-in itself still shows English in Română.
 - **The www.nice.org.uk approval** is not in docs/directions.md; it is recorded only as an allowlist change.
-- **CG150 was not re-fetched in the build check**; its quotes rest on the earlier fact-check (HTTP 200).
+- ~~**CG150 was not re-fetched in the build check**; its quotes rest on the earlier fact-check (HTTP 200).~~ *(Closed 2026-12-17: the lead session re-opened the CG150 Recommendations chapter, HTTP 200; 1.1.1 still lists the same 13 features and 1.1.2 the same 4.)*
 - **Not checked in a browser:** age 50 or over with a new kind, "Hard", lithium, MAO-inhibitor and pregnancy profiles, the Romanian note, touch devices, real phones.
 - **The guard narrows a word match added the same day.** It masks only behaviour words next to coffee, caffeine, sugar, sweets or a habit; a real change of behaviour said right next to coffee ("his behaviour around coffee has changed", with a headache) is read as a habit by typed words; the check-in still asks about personality and behaviour.
 
