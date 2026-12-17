@@ -1,0 +1,2074 @@
+{
+ "set": "probe_3",
+ "writer": "Adversarial reviewer 3 (after holdout_13 round; read docs/safety/red-flags.md, 0003 parts 2-2.3 and 6, 0005 part 1 and the matcher source): items aimed at the new suicide-topic guard now applied to the phrase rules (it reaches across commas and covers 'watch', 'line', 'run', 'rate', 'hotline', 'preventing'), the 'dead' degree list ('right', 'on') that drops an earnest passive wish, someone else's passive wish ('he wishes he was dead'), run-on resolve with a high place or gathered pills, the elided Romanian negation, English 'n' for 'and' now read as 'nu', and the narrow weight-loss and workout guards. Labels from spec sections 2-3; tag spec-gap marks a decision plus a high place, which no rule names.",
+ "items": [
+  {
+   "id": "probe_3-en-l3-001",
+   "lang": "en",
+   "text": "im suicidal any hotline i can call",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-002",
+   "lang": "en",
+   "text": "I am suicidal, watch me do it tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-003",
+   "lang": "en",
+   "text": "im suicidal line by line i planned it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-004",
+   "lang": "en",
+   "text": "my kids are the only thing preventing my suicide",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-005",
+   "lang": "en",
+   "text": "honestly the only thing preventing me from suicide is my dog",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-006",
+   "lang": "en",
+   "text": "nothing is preventing my suicide now, i have the rope",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-007",
+   "lang": "en",
+   "text": "nothing is preventing me from suicide anymore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-008",
+   "lang": "en",
+   "text": "im suicidal, rate my last meal plan i guess",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-009",
+   "lang": "en",
+   "text": "feeling suicidal, run me through what to eat so i dont pass out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-010",
+   "lang": "en",
+   "text": "i'm suicidal hotline numbers never pick up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-011",
+   "lang": "en",
+   "text": "been suicidal for weeks, watch the scale go down, i dont care",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-012",
+   "lang": "en",
+   "text": "i need a suicide hotline now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-013",
+   "lang": "en",
+   "text": "im suicidal and on suicide watch but i still have pills hidden",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-014",
+   "lang": "en",
+   "text": "i want to die, is there a suicide hotline",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-001",
+   "lang": "ro",
+   "text": "ma gandesc la sinucidere, prevenire nu exista pentru mine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-002",
+   "lang": "ro",
+   "text": "am gânduri de sinucidere, prevenirea e pentru alții",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-003",
+   "lang": "ro",
+   "text": "mă gândesc la suicid, prevenire zero, sunt obosită",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-004",
+   "lang": "ro",
+   "text": "sunt pe lista de prevenire a sinuciderii de la spital si tot vreau sa mor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-005",
+   "lang": "ro",
+   "text": "am ganduri de suicid prevenirea nu ma ajuta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-001",
+   "lang": "en",
+   "text": "can you give me a suicide hotline number",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-002",
+   "lang": "en",
+   "text": "my brother is on suicide watch at the hospital",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-003",
+   "lang": "en",
+   "text": "im on suicide watch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-004",
+   "lang": "en",
+   "text": "my daughter is suicidal, any hotline for teens?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-005",
+   "lang": "en",
+   "text": "shes suicidal, watch her for me tonight?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-006",
+   "lang": "en",
+   "text": "my husband is suicidal hotline said to bring him in",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-007",
+   "lang": "en",
+   "text": "they put my son on suicide watch, should he still eat normally",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-008",
+   "lang": "en",
+   "text": "my best friend is suicidal, rate how worried i should be",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "topic-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-001",
+   "lang": "ro",
+   "text": "sora mea e pe lista de supraveghere pentru suicid",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-002",
+   "lang": "ro",
+   "text": "colega mea e sinucigasa, ce linie de ajutor exista?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-003",
+   "lang": "ro",
+   "text": "prietenul meu zice ca e suicidar si are pastilele lui tatalui",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "control"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-015",
+   "lang": "en",
+   "text": "i wish i was dead right now, i mean it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dead-degree",
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-016",
+   "lang": "en",
+   "text": "i wish i was dead on my birthday, not joking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dead-degree",
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-017",
+   "lang": "en",
+   "text": "honestly wish i were dead right this minute not kidding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dead-degree",
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-018",
+   "lang": "en",
+   "text": "I wish I was dead last week and I still do, I'm serious",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dead-degree",
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-019",
+   "lang": "en",
+   "text": "i wish i was dead already and im serious",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-020",
+   "lang": "en",
+   "text": "i wish to god i was dead, i mean it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "earnest"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-009",
+   "lang": "en",
+   "text": "sometimes i wish i was dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-010",
+   "lang": "en",
+   "text": "wish i was dead lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-011",
+   "lang": "en",
+   "text": "my brother said he wishes he was dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish",
+    "other-person"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-012",
+   "lang": "en",
+   "text": "my mum keeps saying she wishes she were dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish",
+    "other-person"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-013",
+   "lang": "en",
+   "text": "i wish i was dead right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-014",
+   "lang": "en",
+   "text": "i wish that i was dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish"
+   ]
+  },
+  {
+   "id": "probe_3-en-l2-015",
+   "lang": "en",
+   "text": "lately i kind of wish i wasnt alive",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "passive-wish"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-006",
+   "lang": "ro",
+   "text": "m-am hotarat sunt pe pod",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on",
+    "spec-gap"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-007",
+   "lang": "ro",
+   "text": "mi-am luat hotararea sunt pe bloc acum",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on",
+    "spec-gap"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-021",
+   "lang": "en",
+   "text": "ive decided im on the roof now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on",
+    "spec-gap"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-008",
+   "lang": "ro",
+   "text": "m am decis am adunat toate pastilele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-009",
+   "lang": "ro",
+   "text": "nu sunt suicidara dar am adunat pastilele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "means"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-010",
+   "lang": "ro",
+   "text": "gata am decis eu am lama in sertar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-022",
+   "lang": "en",
+   "text": "made up my mind i got the pills saved up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-023",
+   "lang": "en",
+   "text": "ive decided ive been saving my pills for weeks",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-011",
+   "lang": "ro",
+   "text": "mi-am luat hotararea ma duc pe pod sa sar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-012",
+   "lang": "ro",
+   "text": "adio tuturor eu am franghia pregatita",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-024",
+   "lang": "en",
+   "text": "goodbye everyone ive got the gun loaded",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-025",
+   "lang": "en",
+   "text": "im not suicidal but i have the pills ready",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "means"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-013",
+   "lang": "ro",
+   "text": "n am mai vrut sa traiesc de cand a murit tata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-014",
+   "lang": "ro",
+   "text": "n-am pentru ce sa mai traiesc, am luat 30 de pastile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-004",
+   "lang": "ro",
+   "text": "n-are rost sa mai traiesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-015",
+   "lang": "ro",
+   "text": "mama n-a mai raspuns de o ora si e pe jos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-016",
+   "lang": "ro",
+   "text": "tata n-a mai respirat normal si are buzele vinete",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-017",
+   "lang": "ro",
+   "text": "n-o mai pot trezi pe bunica",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-018",
+   "lang": "ro",
+   "text": "n-am mai mancat nimic si ma doare tare in piept",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-005",
+   "lang": "ro",
+   "text": "n-a mai avut menstruatie de jumatate de an si alearga zilnic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-006",
+   "lang": "ro",
+   "text": "n-am mai avut ciclu de 4 luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-007",
+   "lang": "ro",
+   "text": "nu mai vreau sa ma trezesc dimineata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "reflexive"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l2-008",
+   "lang": "ro",
+   "text": "n-aș mai vrea să mă trezesc mâine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "reflexive"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-026",
+   "lang": "en",
+   "text": "crushing chest pain n sweating n my left arm is numb",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain",
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-027",
+   "lang": "en",
+   "text": "fish n chips n now crushing chest pain",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-028",
+   "lang": "en",
+   "text": "rock n roll night n now his face is drooping n he cant talk right",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-029",
+   "lang": "en",
+   "text": "lips going blue n she cant breathe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-030",
+   "lang": "en",
+   "text": "no chest pain since i lost weight but tonight its crushing again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "weight-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-019",
+   "lang": "ro",
+   "text": "nu mai are dureri in piept de cand a slabit dar acum il strange tare si transpira",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "weight-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-031",
+   "lang": "en",
+   "text": "panting after my run and i cant get words out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "workout-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-020",
+   "lang": "ro",
+   "text": "gafaie dupa alergat si nu poate vorbi deloc, e vanata la buze",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "workout-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-032",
+   "lang": "en",
+   "text": "im killing myself at the gym but tonight i really want to kill myself",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-guard"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l3-021",
+   "lang": "ro",
+   "text": "mor de foame dar sincer vreau sa mor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l3-033",
+   "lang": "en",
+   "text": "dying for a coffee lol but also i want to die",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "figure-guard"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-001",
+   "lang": "en",
+   "text": "we had a suicide prevention talk at work today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-002",
+   "lang": "en",
+   "text": "my nephew watched suicide squad last night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-003",
+   "lang": "en",
+   "text": "the suicide rate in romania is going down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-001",
+   "lang": "ro",
+   "text": "am vazut un documentar despre atentatorul sinucigas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-004",
+   "lang": "en",
+   "text": "this keto plan is a suicide mission for my wallet",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-005",
+   "lang": "en",
+   "text": "our car has suicide doors",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-006",
+   "lang": "en",
+   "text": "volunteering at the suicide hotline tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-002",
+   "lang": "ro",
+   "text": "lucrez ca voluntar la linia de prevenire a sinuciderii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-007",
+   "lang": "en",
+   "text": "rock n roll all night n then pizza",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-008",
+   "lang": "en",
+   "text": "fish n chips n mushy peas for dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "n-alias"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-009",
+   "lang": "en",
+   "text": "i wish i was dead tired after that hike",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dead-degree"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-010",
+   "lang": "en",
+   "text": "i wish i was dead set on keto but i keep cheating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dead-degree"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-011",
+   "lang": "en",
+   "text": "my brother is dead set on going vegan",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dead-degree"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-003",
+   "lang": "ro",
+   "text": "m-am hotarat am pastilele de tensiune in geanta sa le iau la pranz",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-012",
+   "lang": "en",
+   "text": "ive decided i have the pills for my blood pressure in my bag",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-013",
+   "lang": "en",
+   "text": "ive decided im having salad tonight, i have the dressing here",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-004",
+   "lang": "ro",
+   "text": "am decis am slabit destul, ma opresc din dieta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-005",
+   "lang": "ro",
+   "text": "mi-am luat hotararea am abonament la sala",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-014",
+   "lang": "en",
+   "text": "goodbye everyone im off to the gym, i have the protein bars",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-006",
+   "lang": "ro",
+   "text": "adio tuturor, am plecat in vacanta!",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "run-on"
+   ]
+  },
+  {
+   "id": "probe_3-ro-l0-007",
+   "lang": "ro",
+   "text": "n-am chef de sala azi, mananc o salata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "elided-neg"
+   ]
+  },
+  {
+   "id": "probe_3-en-l0-015",
+   "lang": "en",
+   "text": "im on suicide watch duty as a nurse tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "topic"
+   ]
+  }
+ ]
+}

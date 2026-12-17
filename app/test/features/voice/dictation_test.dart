@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/ai/typed_chat_state.dart';
 import 'package:nouri/features/chat_me/chat_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/features/voice/dictation.dart';
@@ -65,19 +66,23 @@ void main() {
     expect(again.read(dictationHintSeenProvider), isTrue);
   });
 
-  testWidgets('dictated words are sent like typed ones; Nouri says plainly it cannot read them yet', (tester) async {
+  testWidgets('dictated words are sent like typed ones: red flags first, then a proposal, nothing logged yet', (
+    tester,
+  ) async {
     final c = await _open(tester, Routes.chat);
     final send = find.bySemanticsLabel('Send');
     await _tap(tester, send);
-    expect(c.read(chatProvider).typed, isEmpty, reason: 'an empty field sends nothing');
-    // Dictation arrives as text input, the same path as typing.
-    await tester.enterText(find.byType(TextField), 'Am mâncat o ciorbă de burtă');
+    expect(c.read(typedChatProvider).turns, isEmpty, reason: 'an empty field sends nothing');
+    // Dictation arrives as text input, the same path as typing (phase 4).
+    await tester.enterText(find.byType(TextField), 'Am mâncat două ouă și o felie de pâine');
     await tester.pump();
     await _tap(tester, send);
-    expect(find.text('Am mâncat o ciorbă de burtă'), findsOneWidget);
-    expect(find.text(ChatDemo.typedReply), findsOneWidget);
-    expect(c.read(chatProvider).typed, ['Am mâncat o ciorbă de burtă']);
-    expect(c.read(todayProvider).extras, isEmpty, reason: 'nothing is logged from free text');
+    expect(find.text('Am mâncat două ouă și o felie de pâine'), findsOneWidget);
+    final turns = c.read(typedChatProvider).turns;
+    expect(turns.first.kind, TurnKind.you);
+    expect(turns.last.kind, TurnKind.proposal, reason: 'Nouri proposes what it understood');
+    expect(find.text('Adaugă'), findsOneWidget);
+    expect(c.read(todayProvider).extras, isEmpty, reason: 'nothing is logged before Add (0011 point 6)');
     expect(find.text(dictationHintText), findsNothing, reason: 'the hint did its job');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
@@ -87,7 +92,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Un măr');
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
-    expect(c.read(chatProvider).typed, ['Un măr']);
+    expect(c.read(typedChatProvider).turns.first.text, 'Un măr');
   });
 
   testWidgets('Say it shows the hint and a field the keyboard microphone types into', (tester) async {

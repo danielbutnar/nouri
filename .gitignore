@@ -55,3 +55,6 @@ build/
 app/assets/private/*
 !app/assets/private/README.md
 /private/
+
+# Flutter golden test failure output
+**/failures/

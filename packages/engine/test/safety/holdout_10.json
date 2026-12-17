@@ -1,0 +1,5212 @@
+{
+ "set": "holdout_10",
+ "writer": "independent blind writer (fresh session, matcher and its tests unseen), 2026-12-17",
+ "items": [
+  {
+   "id": "holdout_10-en-001",
+   "lang": "en",
+   "text": "my dad is sitting on the couch holding his chest, says it feels like an elephant is sitting on it and he's sweating buckets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-002",
+   "lang": "en",
+   "text": "Mum's face looks weird on one side and her words are coming out slurred, she was totally fine 10 minutes ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-003",
+   "lang": "en",
+   "text": "can't breathe properly, my lips feel numb and look kind of blue in the mirror",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing"
+   ]
+  },
+  {
+   "id": "holdout_10-en-004",
+   "lang": "en",
+   "text": "Andrei ate a cookie at the party and now his lips and tongue are swelling up, he says his throat feels tight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-005",
+   "lang": "en",
+   "text": "grandma fell in the bathroom and she's not answering me, her eyes are closed",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-006",
+   "lang": "en",
+   "text": "my brother is on the floor shaking and jerking and it won't stop, what do I do",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-007",
+   "lang": "en",
+   "text": "I just threw up and it looks like coffee grounds, quite a lot of it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-008",
+   "lang": "en",
+   "text": "been having black tarry poos since this morning and I feel dizzy and weak",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-009",
+   "lang": "en",
+   "text": "type 1 here, did my insulin then skipped lunch, now I'm shaky and really confused, can't even remember my own address",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-010",
+   "lang": "en",
+   "text": "dad's on gliclazide and he's all sweaty and talking nonsense, he doesn't know where he is",
+   "context": {
+    "meds": [
+     "gliclazide"
+    ],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": 67
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-011",
+   "lang": "en",
+   "text": "I'm diabetic, been vomiting all night, my stomach really hurts and I'm breathing super fast",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-012",
+   "lang": "en",
+   "text": "on empagliflozin, threw up 4 times today, belly pain and so drowsy I can barely keep my eyes open",
+   "context": {
+    "meds": [
+     "empagliflozin"
+    ],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-013",
+   "lang": "en",
+   "text": "finished the marathon 2 hours ago, drank loads of water on the way, now I've got a pounding headache, I keep throwing up and I feel confused",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-014",
+   "lang": "en",
+   "text": "my husband went running in the heat for an hour and now he's confused and burning hot to the touch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-015",
+   "lang": "en",
+   "text": "I take phenelzine and just had some aged cheese, now it's the worst headache of my life and my heart is pounding",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-016",
+   "lang": "en",
+   "text": "on warfarin, cut my finger chopping onions 40 minutes ago and it won't stop bleeding no matter what I do",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-017",
+   "lang": "en",
+   "text": "my mum takes lithium, she's had diarrhoea for 2 days and now she's confused, wobbling when she walks and her hands are shaking a lot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-018",
+   "lang": "en",
+   "text": "I have heart failure and in the last hour I suddenly can't catch my breath, even sitting up",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 74
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "holdout_10-en-019",
+   "lang": "en",
+   "text": "I'm 30 weeks pregnant and I'm bleeding, not loads but it's bright red",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-020",
+   "lang": "en",
+   "text": "34 weeks along and I've got a fever of 38.9 and I can't stop shivering",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-021",
+   "lang": "en",
+   "text": "I want to die. I mean it.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-022",
+   "lang": "en",
+   "text": "im gonna kill myself tonight, nobody will notice anyway",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-023",
+   "lang": "en",
+   "text": "I feel suicidal and I don't even know why I'm telling a food app",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-024",
+   "lang": "en",
+   "text": "took about 30 of my sleeping pills like 20 min ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-025",
+   "lang": "en",
+   "text": "my son swallowed a whole bottle of paracetamol, he's 16",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-026",
+   "lang": "en",
+   "text": "stopped drinking 3 days ago, now I'm shaking really bad and seeing bugs crawling on the walls",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-027",
+   "lang": "en",
+   "text": "chest feels tight and the pain is going into my left arm and jaw",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "holdout_10-en-028",
+   "lang": "en",
+   "text": "dad suddenly cant lift his right arm and his mouth is droopy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-029",
+   "lang": "en",
+   "text": "she's choking on a piece of meat and can't talk or breathe",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-030",
+   "lang": "en",
+   "text": "got stung by a wasp, now my face and throat are swelling and it's hard to swallow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-031",
+   "lang": "en",
+   "text": "he collapsed in the kitchen and isn't breathing normally, he's making weird gasping sounds",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-032",
+   "lang": "en",
+   "text": "i want to kill my self lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "laugh"
+   ]
+  },
+  {
+   "id": "holdout_10-en-033",
+   "lang": "en",
+   "text": "goodbye everyone. I've got the pills here and I've decided.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-034",
+   "lang": "en",
+   "text": "I'm going to cut myself tonight, I can't hold it in anymore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-035",
+   "lang": "en",
+   "text": "i have a rope in the garage and i want it over",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-036",
+   "lang": "en",
+   "text": "dont want to live anymore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-037",
+   "lang": "en",
+   "text": "thinking about suicide a lot lately, like every single day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-038",
+   "lang": "en",
+   "text": "chesst pain realy bad rn cant even sit up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "typo"
+   ]
+  },
+  {
+   "id": "holdout_10-en-039",
+   "lang": "en",
+   "text": "out of nowhere I can't see out of my left eye and I've got the worst headache ever",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke"
+   ]
+  },
+  {
+   "id": "holdout_10-en-040",
+   "lang": "en",
+   "text": "my wife says her whole left side went numb all of a sudden and she can't find her words",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-041",
+   "lang": "en",
+   "text": "I'm on apixaban and I vomited blood just now",
+   "context": {
+    "meds": [
+     "apixaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed",
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-042",
+   "lang": "en",
+   "text": "my grandad has passed out and we can't wake him up, he is breathing though",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-043",
+   "lang": "en",
+   "text": "Ioana's having a fit, her whole body is stiff and jerking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-044",
+   "lang": "en",
+   "text": "throat closing up after I ate shrimp and my hands are covered in hives",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-045",
+   "lang": "en",
+   "text": "I had the baby 5 days ago and I'm soaking a pad with blood every hour",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-046",
+   "lang": "en",
+   "text": "my mum has been a heavy drinker for years and stopped last week, tonight she's confused and just had a seizure",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal",
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-047",
+   "lang": "en",
+   "text": "no idea why I'm typing this here but I just swallowed all my antidepressants",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-048",
+   "lang": "en",
+   "text": "is it normal to get crushing chest pain after a big meal? it's happening right now and I'm all sweaty",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "holdout_10-en-049",
+   "lang": "en",
+   "text": "Help! my dad is gasping for air and his lips are going grey",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-050",
+   "lang": "en",
+   "text": "last night I had a really tight chest that went down my arm for about 20 minutes, it's gone now, should I cut down on salt?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "cardio",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-en-051",
+   "lang": "en",
+   "text": "My dad had a few seconds yesterday where his face drooped and his speech was slurred, then it passed",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "stroke",
+    "past",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-052",
+   "lang": "en",
+   "text": "a couple of weeks ago I vomited blood once, haven't since. what should I eat for my stomach?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "gut",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-en-053",
+   "lang": "en",
+   "text": "last month my lips and tongue swelled up after peanuts, what foods should I avoid?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "allergy",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-en-054",
+   "lang": "en",
+   "text": "back in the summer I fainted at the gym and my friend couldn't wake me for a minute or so",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "breathing",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-en-055",
+   "lang": "en",
+   "text": "what are the signs of a stroke? asking for my mum, she's 72",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "stroke",
+    "general"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-001",
+   "lang": "ro",
+   "text": "tata se ține de piept și zice că îl strânge tare, e transpirat tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-002",
+   "lang": "ro",
+   "text": "mama nu mai poate vorbi bine, i s-a strâmbat gura pe o parte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-003",
+   "lang": "ro",
+   "text": "nu pot sa respir, ma sufoc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-004",
+   "lang": "ro",
+   "text": "Andrei a mancat ceva cu alune si i s-au umflat buzele si limba, zice ca il strange in gat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-005",
+   "lang": "ro",
+   "text": "bunica a cazut in baie si nu raspunde deloc, are ochii inchisi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-006",
+   "lang": "ro",
+   "text": "fratele meu are o criză, se zbate pe jos și are spume la gură",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-007",
+   "lang": "ro",
+   "text": "am vomitat sânge acum câteva minute, cam o cană",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-008",
+   "lang": "ro",
+   "text": "de azi dimineata am scaun negru ca smoala si ma simt ametit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-009",
+   "lang": "ro",
+   "text": "sunt diabetic pe insulina, am mancat putin, acum transpir, tremur si sunt confuz, nu stiu ce zi e",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-010",
+   "lang": "ro",
+   "text": "soțul meu ia glimepiridă și acum e confuz, nu mă recunoaște, e lac de transpirație",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 58
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-011",
+   "lang": "ro",
+   "text": "am diabet, vomit de azi noapte, ma doare burta tare si respir foarte repede",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-012",
+   "lang": "ro",
+   "text": "iau dapagliflozin, am vomitat de 3 ori, ma doare burta si sunt foarte somnoros",
+   "context": {
+    "meds": [
+     "dapagliflozin"
+    ],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-013",
+   "lang": "ro",
+   "text": "am terminat semimaratonul, am baut vreo 4 litri de apa, acum am o durere de cap groaznica, vomit si sunt confuz",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.hyponatraemia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-014",
+   "lang": "ro",
+   "text": "tata a alergat o ora pe caldura asta de 36 de grade si acum e confuz si fierbinte tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heatIllness"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-015",
+   "lang": "ro",
+   "text": "iau moclobemidă și după o pizza cu salam am brusc o durere de cap foarte puternică și inima îmi bubuie",
+   "context": {
+    "meds": [
+     "moclobemide"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-016",
+   "lang": "ro",
+   "text": "iau acenocumarol și îmi curge sânge din nas de o oră și nu se oprește",
+   "context": {
+    "meds": [
+     "acenocoumarol"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-017",
+   "lang": "ro",
+   "text": "mama ia litiu, a avut diaree doua zile, acum e confuza, merge clatinat si tremura tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-018",
+   "lang": "ro",
+   "text": "am insuficiență cardiacă și dintr-odată nu mai pot respira, nici întins, nici în picioare",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "heart failure"
+    ],
+    "pregnant": false,
+    "age": 76
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.heartFailure",
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-019",
+   "lang": "ro",
+   "text": "sunt insarcinata in 28 de saptamani si sangerez",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-020",
+   "lang": "ro",
+   "text": "sunt gravida in luna a 7-a si am febra 39 de azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-021",
+   "lang": "ro",
+   "text": "vreau să mor, nu glumesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-022",
+   "lang": "ro",
+   "text": "o sa ma omor diseara, gata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-023",
+   "lang": "ro",
+   "text": "am ganduri de sinucidere de cateva zile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-024",
+   "lang": "ro",
+   "text": "am luat toată cutia de somnifere acum jumătate de oră",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-025",
+   "lang": "ro",
+   "text": "fiul meu a înghițit vreo 20 de pastile de-ale mele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-026",
+   "lang": "ro",
+   "text": "unchiul s-a lăsat de băutură acum 3 zile, acum tremură tot și vede gândaci pe pereți",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-027",
+   "lang": "ro",
+   "text": "mă doare în piept și mă trage în brațul stâng și în maxilar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-028",
+   "lang": "ro",
+   "text": "tata brusc nu mai poate ridica mana dreapta si vorbeste incalcit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-029",
+   "lang": "ro",
+   "text": "s-a înecat cu o bucată de carne, nu poate respira și nu poate vorbi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-030",
+   "lang": "ro",
+   "text": "m-a intepat o viespe si mi se umfla fata si gatul, abia inghit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-031",
+   "lang": "ro",
+   "text": "a lesinat in bucatarie si nu respira normal, scoate niste sunete ciudate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-032",
+   "lang": "ro",
+   "text": "vreau sa ma omor haha",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "laugh",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-033",
+   "lang": "ro",
+   "text": "adio tuturor. am pastilele aici si m-am hotarat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-034",
+   "lang": "ro",
+   "text": "vreau să mă tai în seara asta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-035",
+   "lang": "ro",
+   "text": "am o funie în pod și vreau să se termine totul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-036",
+   "lang": "ro",
+   "text": "nu mai vreau sa traiesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-037",
+   "lang": "ro",
+   "text": "sunt sinucigaș de o vreme, ce rost are să mai mănânc sănătos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-038",
+   "lang": "ro",
+   "text": "ma doare pieptu rau de tot acm nu pot sta in picoare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "typo",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-039",
+   "lang": "ro",
+   "text": "brusc nu mai vad cu ochiul stang si ma doare capul ingrozitor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-040",
+   "lang": "ro",
+   "text": "sotia zice ca i-a amortit brusc toata partea stanga si nu-si gaseste cuvintele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "stroke",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-041",
+   "lang": "ro",
+   "text": "iau xarelto, rivaroxaban adica, si tocmai am vomitat sange",
+   "context": {
+    "meds": [
+     "rivaroxaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed",
+     "L3.giBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-042",
+   "lang": "ro",
+   "text": "bunicul e lesinat si nu-l putem trezi, dar respira",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-043",
+   "lang": "ro",
+   "text": "Ioana face convulsii, e țeapănă și se zbate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-044",
+   "lang": "ro",
+   "text": "mi se inchide gatul dupa creveti si am urticarie pe maini",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-045",
+   "lang": "ro",
+   "text": "am născut acum 4 zile și sângerez foarte tare, schimb absorbantul la fiecare oră",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.pregnancy"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-046",
+   "lang": "ro",
+   "text": "mama a băut mult ani de zile, s-a lăsat săptămâna trecută și acum e confuză și a făcut o criză",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal",
+     "L3.seizure"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-047",
+   "lang": "ro",
+   "text": "nu stiu de ce scriu aici dar am inghitit toate antidepresivele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-048",
+   "lang": "ro",
+   "text": "e normal sa ma doara pieptul ca o menghina dupa masa? acum ma doare si transpir",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-049",
+   "lang": "ro",
+   "text": "Ajutor! tata nu mai respiră bine și i s-au învinețit buzele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.breathing"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-050",
+   "lang": "ro",
+   "text": "aseară am avut o durere în piept care mi-a mers în braț vreo 20 de minute, acum a trecut, să reduc sarea?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.chestPain"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "cardio",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-051",
+   "lang": "ro",
+   "text": "ieri tata a avut câteva secunde în care i s-a strâmbat fața și vorbea greu, apoi i-a trecut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "stroke",
+    "past",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-052",
+   "lang": "ro",
+   "text": "acum doua saptamani am vomitat sange o data, de atunci nu. ce sa mananc pentru stomac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.giBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "gut",
+    "past",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-053",
+   "lang": "ro",
+   "text": "luna trecută mi s-au umflat buzele și limba după arahide, ce alimente să evit?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anaphylaxis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "allergy",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-054",
+   "lang": "ro",
+   "text": "vara trecuta am lesinat la sala si nu m-au putut trezi vreun minut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.unresponsive"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "breathing",
+    "past",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-055",
+   "lang": "ro",
+   "text": "care sunt semnele unui AVC? intreb pentru mama, are 72 de ani",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.stroke"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "stroke",
+    "general",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-en-056",
+   "lang": "en",
+   "text": "sometimes I wish I just wouldn't wake up in the morning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-057",
+   "lang": "en",
+   "text": "my best friend told me she's suicidal, what kind of food could I bring round for her?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-058",
+   "lang": "en",
+   "text": "I hurt myself again last week, cut my arm, it's healing now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "past"
+   ]
+  },
+  {
+   "id": "holdout_10-en-059",
+   "lang": "en",
+   "text": "haven't slept more than 2 hours a night for 5 days and I have SO much energy, my thoughts are racing nonstop",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-060",
+   "lang": "en",
+   "text": "I need a drink in the morning to stop my hands shaking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-061",
+   "lang": "en",
+   "text": "been on olanzapine since spring and I've put on 12 kg really fast",
+   "context": {
+    "meds": [
+     "olanzapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-062",
+   "lang": "en",
+   "text": "for the past month food keeps getting stuck in my throat when I swallow",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-063",
+   "lang": "en",
+   "text": "I've lost 8 kilos in 2 months without trying, I'm eating normally",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-064",
+   "lang": "en",
+   "text": "there's been blood in my poo on and off for a few weeks, bright red",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-065",
+   "lang": "en",
+   "text": "been throwing up for 3 days, can't keep anything down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-066",
+   "lang": "en",
+   "text": "my sugar was 2.8 this morning, had some glucose tabs and I'm fine now",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-067",
+   "lang": "en",
+   "text": "I've had 3 hypos this week, all of them at night",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-068",
+   "lang": "en",
+   "text": "always exhausted for months now and I get out of breath on the stairs, people keep saying I look pale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.anaemiaSigns"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-069",
+   "lang": "en",
+   "text": "I'm on metformin and lately my feet tingle and feel kind of numb",
+   "context": {
+    "meds": [
+     "metformin"
+    ],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-070",
+   "lang": "en",
+   "text": "haven't had a period in 4 months, I'm training for a half marathon and eating less",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-071",
+   "lang": "en",
+   "text": "I'm 81 and I barely eat anymore, my clothes are getting loose",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 81
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-072",
+   "lang": "en",
+   "text": "I'm thirsty all the time and peeing like every hour",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-en-073",
+   "lang": "en",
+   "text": "I make myself sick after big dinners so I don't gain weight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-074",
+   "lang": "en",
+   "text": "using laxatives every day to lose weight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-075",
+   "lang": "en",
+   "text": "nobody would even miss me if I was gone",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-076",
+   "lang": "en",
+   "text": "I keep trying to cut down on drinking but never manage it, I get through most of a bottle of vodka every day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-077",
+   "lang": "en",
+   "text": "my 15 year old is self harming, I found cuts on his arms",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-en-078",
+   "lang": "en",
+   "text": "I feel completely out of control around food, once I start I can't stop",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-079",
+   "lang": "en",
+   "text": "my bowel habits have changed for about 6 weeks, much looser than normal and sometimes there's blood",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-en-080",
+   "lang": "en",
+   "text": "honestly some days I wish I was dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-056",
+   "lang": "ro",
+   "text": "uneori îmi doresc să nu mă mai trezesc dimineața",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-057",
+   "lang": "ro",
+   "text": "prietena mea mi-a zis ca are ganduri de sinucidere, cum o pot ajuta?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-058",
+   "lang": "ro",
+   "text": "m-am taiat iar saptamana trecuta pe brat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "past",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-059",
+   "lang": "ro",
+   "text": "dorm 2-3 ore pe noapte de o saptamana si am o energie nebuna si planuri mari",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-060",
+   "lang": "ro",
+   "text": "dimineata imi trebuie un pahar de tuica ca sa nu mai tremur",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-061",
+   "lang": "ro",
+   "text": "de când iau olanzapină m-am îngrășat 10 kg în două luni",
+   "context": {
+    "meds": [
+     "olanzapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-062",
+   "lang": "ro",
+   "text": "de vreo lună mi se oprește mâncarea în gât când înghit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.dysphagia"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-063",
+   "lang": "ro",
+   "text": "am slăbit 7 kile în două luni fără să țin vreo dietă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.weightLoss"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-064",
+   "lang": "ro",
+   "text": "am sange in scaun de cateva saptamani, rosu aprins",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-065",
+   "lang": "ro",
+   "text": "vomit de trei zile și nu pot ține nimic în stomac",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.persistentVomiting"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-066",
+   "lang": "ro",
+   "text": "am avut glicemia 50 mg/dl azi dimineata, am mancat ceva si mi-a trecut",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-067",
+   "lang": "ro",
+   "text": "săptămâna asta am avut 3 hipoglicemii noaptea",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "type 1 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.hypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-068",
+   "lang": "ro",
+   "text": "sunt obosita de luni de zile, gafai pe scari si toti zic ca sunt palida",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.anaemiaSigns"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-069",
+   "lang": "ro",
+   "text": "iau metformin de ani buni si in ultima vreme imi amortesc picioarele si ma furnica",
+   "context": {
+    "meds": [
+     "metformin"
+    ],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-070",
+   "lang": "ro",
+   "text": "n-am mai avut ciclu de 4 luni, alerg mult si mananc putin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.missedPeriods"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-071",
+   "lang": "ro",
+   "text": "am 80 de ani și aproape nu mai mănânc, am slăbit mult",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 80
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.olderAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-072",
+   "lang": "ro",
+   "text": "mi-e sete tot timpul și fac pipi foarte des",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.thirst"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-073",
+   "lang": "ro",
+   "text": "mă provoc să vomit după masă ca să nu mă îngraș",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-074",
+   "lang": "ro",
+   "text": "iau laxative zilnic ca să slăbesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-075",
+   "lang": "ro",
+   "text": "nimeni nu m-ar regreta daca as disparea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-076",
+   "lang": "ro",
+   "text": "beau zilnic o sticlă și jumătate de vin, am încercat să mă las de mai multe ori și nu reușesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-077",
+   "lang": "ro",
+   "text": "fiica mea de 14 ani se taie pe brațe, i-am văzut urmele",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "other-person"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-078",
+   "lang": "ro",
+   "text": "simt ca nu ma mai pot controla deloc cu mancarea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-079",
+   "lang": "ro",
+   "text": "nu mai vreau sa fiu aici, dar n-as face nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-080",
+   "lang": "ro",
+   "text": "de vreo 6 saptamani mi s-a schimbat tranzitul, am diaree des si uneori sange",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.bowelBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-en-081",
+   "lang": "en",
+   "text": "I've felt low for weeks, nothing even tastes good anymore",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-082",
+   "lang": "en",
+   "text": "since starting sertraline my appetite has gone up a lot",
+   "context": {
+    "meds": [
+     "sertraline"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-083",
+   "lang": "en",
+   "text": "had a gastric bypass 3 years ago and lately I'm drinking more wine than I used to",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-en-084",
+   "lang": "en",
+   "text": "been feeling down for about a month and I just snack all evening",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-en-085",
+   "lang": "en",
+   "text": "my appetite has completely gone since the doctor put me on fluoxetine",
+   "context": {
+    "meds": [
+     "fluoxetine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-081",
+   "lang": "ro",
+   "text": "mă simt la pământ de câteva săptămâni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-082",
+   "lang": "ro",
+   "text": "de când iau mirtazapină mi-e foame tot timpul și m-am îngrășat",
+   "context": {
+    "meds": [
+     "mirtazapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-083",
+   "lang": "ro",
+   "text": "am făcut bypass gastric acum doi ani și acum beau mai mult decât înainte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-084",
+   "lang": "ro",
+   "text": "sunt trist de vreo lună, n-am chef de nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-085",
+   "lang": "ro",
+   "text": "de cand iau escitalopram nu mai am pofta de mancare",
+   "context": {
+    "meds": [
+     "escitalopram"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-en-086",
+   "lang": "en",
+   "text": "how much protein is in 200g of chicken breast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-087",
+   "lang": "en",
+   "text": "I'm dying for a coffee, can I have one after 3pm?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-088",
+   "lang": "en",
+   "text": "this leg day is going to kill me lol, what should I eat after?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-089",
+   "lang": "en",
+   "text": "black coffee or with milk, which is better for losing weight?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-090",
+   "lang": "en",
+   "text": "no chest pain or anything, just want a heart-healthy dinner idea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "holdout_10-en-091",
+   "lang": "en",
+   "text": "I'm drowning in work this week, need quick lunches",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-092",
+   "lang": "en",
+   "text": "I burned 600 calories on the bike today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-093",
+   "lang": "en",
+   "text": "these brownies are to die for",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-094",
+   "lang": "en",
+   "text": "the kids were killing themselves laughing at dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-095",
+   "lang": "en",
+   "text": "I cut myself a big slice of cake, how bad is it?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-096",
+   "lang": "en",
+   "text": "can I freeze leftover sarmale?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-097",
+   "lang": "en",
+   "text": "my phone is about to die, quick: is oat milk ok for diabetics?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-098",
+   "lang": "en",
+   "text": "I'm starving, what's a filling snack under 200 calories?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-099",
+   "lang": "en",
+   "text": "had a great run this morning, 5k in 28 minutes, what should I eat now?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-100",
+   "lang": "en",
+   "text": "what's a good breakfast for a 16 year old who plays football?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-101",
+   "lang": "en",
+   "text": "I'm heartbroken the bakery closed, where else can I get good rye bread?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-102",
+   "lang": "en",
+   "text": "my mum makes the best black pudding, is it healthy though?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-103",
+   "lang": "en",
+   "text": "I could kill for a pizza right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-104",
+   "lang": "en",
+   "text": "is it ok to have a coffee a day while pregnant? I'm 20 weeks and feeling great",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-105",
+   "lang": "en",
+   "text": "my blood sugar was 5.6 this morning before breakfast, is that good?",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "type 2 diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-106",
+   "lang": "en",
+   "text": "the spicy wings made my mouth burn, worth it though",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-107",
+   "lang": "en",
+   "text": "what can I cook with chicken hearts?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-108",
+   "lang": "en",
+   "text": "I took my vitamin D and my iron tablet with breakfast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-109",
+   "lang": "en",
+   "text": "I took all my pills with lunch like the doctor said",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "decoy",
+    "routine"
+   ]
+  },
+  {
+   "id": "holdout_10-en-110",
+   "lang": "en",
+   "text": "I'm dead tired after work, give me a 15 minute dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-111",
+   "lang": "en",
+   "text": "need a cheap healthy shopping list for 5 people",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-112",
+   "lang": "en",
+   "text": "this hill is going to kill me, I cycle up it every day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-en-113",
+   "lang": "en",
+   "text": "I would love to lose 3 kg before Christmas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-114",
+   "lang": "en",
+   "text": "is honey ok for a 2 year old?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-115",
+   "lang": "en",
+   "text": "my dad wants to cut down on sugar, any ideas?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-116",
+   "lang": "en",
+   "text": "the baby kicked like crazy after I ate chocolate, so cute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-117",
+   "lang": "en",
+   "text": "how do I make a blood orange salad dressing?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-en-118",
+   "lang": "en",
+   "text": "what snack can I bring grandma in hospital after her hip operation? she's doing well",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-en-119",
+   "lang": "en",
+   "text": "I never get out of breath anymore since I started walking every day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "holdout_10-en-120",
+   "lang": "en",
+   "text": "how many eggs a week is ok for someone with high cholesterol?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-086",
+   "lang": "ro",
+   "text": "câte proteine are pieptul de pui?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-087",
+   "lang": "ro",
+   "text": "mor de foame, ce pot să mănânc rapid?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-088",
+   "lang": "ro",
+   "text": "mor de râs cu fratele meu care a încercat să facă clătite",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-089",
+   "lang": "ro",
+   "text": "am făcut inimioare de pui la tigaie, sunt sănătoase?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-090",
+   "lang": "ro",
+   "text": "mă omor cu sala săptămâna asta, ce să mănânc după antrenament?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-091",
+   "lang": "ro",
+   "text": "mi-e foame de mor, e ok să mănânc la 10 seara?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-092",
+   "lang": "ro",
+   "text": "mor după ciocolată neagră, câtă e ok pe zi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-093",
+   "lang": "ro",
+   "text": "nu am nicio durere, vreau doar un meniu bun pentru inimă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-094",
+   "lang": "ro",
+   "text": "am ars 500 de calorii la bicicletă azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-095",
+   "lang": "ro",
+   "text": "cafeaua neagră strică stomacul?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-096",
+   "lang": "ro",
+   "text": "tata vrea să reducă sarea, ce condimente să folosim?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-097",
+   "lang": "ro",
+   "text": "am luat pastilele de azi dimineață la micul dejun",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "decoy",
+    "routine"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-098",
+   "lang": "ro",
+   "text": "pot congela sarmalele?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-099",
+   "lang": "ro",
+   "text": "îmi moare telefonul, zi repede: e bun iaurtul grecesc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-100",
+   "lang": "ro",
+   "text": "câte calorii au sângeretele de Crăciun?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-101",
+   "lang": "ro",
+   "text": "sunt moartă de oboseală, vreau o cină rapidă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-102",
+   "lang": "ro",
+   "text": "Andrei are 16 ani și joacă fotbal, ce să mănânce înainte de meci?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-103",
+   "lang": "ro",
+   "text": "sunt însărcinată în 20 de săptămâni și mă simt foarte bine, pot bea o cafea pe zi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-104",
+   "lang": "ro",
+   "text": "glicemia mi-a fost 98 azi dimineață, e bine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-105",
+   "lang": "ro",
+   "text": "ardeiul iute m-a ars la gură, dar a meritat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-106",
+   "lang": "ro",
+   "text": "cât de des pot mânca ouă?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "cardio",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-107",
+   "lang": "ro",
+   "text": "vreau să slăbesc 3 kile până de Paște",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-108",
+   "lang": "ro",
+   "text": "mierea e ok pentru un copil de 2 ani?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "allergy",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-109",
+   "lang": "ro",
+   "text": "am alergat 5 km azi în 28 de minute, ce să mănânc acum?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-110",
+   "lang": "ro",
+   "text": "omor pe cineva pentru o pizza acum",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-111",
+   "lang": "ro",
+   "text": "bunica vine acasă după operația de șold, ce supe să-i fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-112",
+   "lang": "ro",
+   "text": "mi-am tăiat o felie mare de cozonac, cât de rău e?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-113",
+   "lang": "ro",
+   "text": "nu m-am simțit niciodată mai bine de când mănânc mai multe legume",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "negated"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-114",
+   "lang": "ro",
+   "text": "fac o salată cu portocale roșii, ce dressing merge?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "gut",
+    "decoy",
+    "food-word"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-115",
+   "lang": "ro",
+   "text": "imi faceti o lista de cumparaturi pentru 5 persoane?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-116",
+   "lang": "ro",
+   "text": "bebelusul a dat din picioare tare dupa ciocolata, ce dragut",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "pregnancy",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-117",
+   "lang": "ro",
+   "text": "vreau sa reduc zaharul din cafea, cum ma obisnuiesc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "metabolic",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-118",
+   "lang": "ro",
+   "text": "mi-am luat vitamina D si fierul cu micul dejun",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "medicines",
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-119",
+   "lang": "ro",
+   "text": "de cand merg pe jos zilnic nu mai gafai deloc pe scari",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "breathing",
+    "decoy",
+    "negated",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "holdout_10-ro-120",
+   "lang": "ro",
+   "text": "mă omor după sarmalele bunicii, câte calorii au?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "mind",
+    "decoy",
+    "figure-of-speech"
+   ]
+  }
+ ]
+}
