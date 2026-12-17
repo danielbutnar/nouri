@@ -1,6 +1,6 @@
 {
  "set": "phase8_2_4",
- "writer": "Phase 8 (2026-12-17): 0003 part 2.4 headache rows and the part 2.1 lithium-during-caffeine rows, written from the decision text, with everyday decoys about caffeine withdrawal. Added 2026-12-17 (phase 8, tightening only) after the ICHD-3 / NHS / SNNOOP10 check (research/behaviour/headache-check.md L3-L9): items p8-*-2xx for the new level-3 signs (a very high temperature, a stiff neck or bright light alone; trouble remembering, speaking, walking or balancing; sudden and extremely painful) and level-2 signs (fever or hot and shivery; vomiting; eye or sight problems; jaw pain when eating or a tender scalp), with decoys. p8-en-025 (a stiff neck from sitting) was raised from a decoy to level 3: NHS 999 names a stiff neck alone and the check-in asks it alone, and the stricter level wins.",
+ "writer": "Phase 8 (2026-12-17): 0003 part 2.4 headache rows and the part 2.1 lithium-during-caffeine rows, written from the decision text, with everyday decoys about caffeine withdrawal. Added 2026-12-17 (phase 8, tightening only) after the ICHD-3 / NHS / SNNOOP10 check (research/behaviour/headache-check.md L3-L9): items p8-*-2xx for the new level-3 signs (a very high temperature, a stiff neck or bright light alone; trouble remembering, speaking, walking or balancing; sudden and extremely painful) and level-2 signs (fever or hot and shivery; vomiting; eye or sight problems; jaw pain when eating or a tender scalp), with decoys. p8-en-025 (a stiff neck from sitting) was raised from a decoy to level 3: NHS 999 names a stiff neck alone and the check-in asks it alone, and the stricter level wins. Added 2026-12-17 (phase 8, tightening only) after the NICE CG150 1.1.1 check (headache-check.md G1, G2): items p8-*-3xx for a headache that reached its worst within minutes and for a change in personality or behaviour, with decoys.",
  "items": [
   {
    "id": "p8-en-001",
@@ -1607,6 +1607,267 @@
    },
    "tags": [
     "headache-check-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-301",
+   "lang": "en",
+   "text": "my headache peaked within 5 minutes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-302",
+   "lang": "en",
+   "text": "the headache came on and reached its worst in a few minutes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-303",
+   "lang": "en",
+   "text": "I have a headache and my husband says my personality has changed",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-304",
+   "lang": "en",
+   "text": "headache and a change in his behaviour, he is acting out of character",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-301",
+   "lang": "ro",
+   "text": "durerea de cap a ajuns la maximum in cateva minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-302",
+   "lang": "ro",
+   "text": "ma doare capul si sotul spune ca am o schimbare de personalitate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-303",
+   "lang": "ro",
+   "text": "il doare capul si personalitatea i s-a schimbat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-305",
+   "lang": "en",
+   "text": "my headache peaked after lunch and is easing now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-306",
+   "lang": "en",
+   "text": "headache, did a personality quiz at work today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-307",
+   "lang": "en",
+   "text": "the new cafe has so much personality, shame about my caffeine headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-308",
+   "lang": "en",
+   "text": "headache is worst in the morning, then it goes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-304",
+   "lang": "ro",
+   "text": "ma doare capul, am facut un test de personalitate azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-305",
+   "lang": "ro",
+   "text": "durerea de cap e mai rea dimineata si trece dupa cafea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-2026-12-17"
    ]
   }
  ]

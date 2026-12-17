@@ -773,14 +773,18 @@ String headacheAnswerLabel(HeadacheAnswer answer) => switch (answer) {
 
 /// The red-flag questions (headache.dart; worded from NHS "Headaches" and
 /// SNNOOP10 as research/behaviour/headache-check.md L3–L9 set out, checked
-/// 2026-12-17). Romanian: [redFlagQuestionRo].
+/// 2026-12-17; thunderclap, confusionOrFainting and newKind widened to NICE
+/// CG150 1.1.1 the same day, G1–G3). Romanian: [redFlagQuestionRo].
 String redFlagQuestion(RedFlag flag) => switch (flag) {
-  RedFlag.thunderclap => 'Did it start suddenly and is it extremely painful?',
+  RedFlag.thunderclap =>
+    'Did it start suddenly, and either reach its worst within about 5 minutes or is it extremely painful?',
   RedFlag.feverStiffNeckOrRash =>
     'Do you have a very high temperature, a stiff neck, a rash, or does bright light bother '
         'your eyes?',
   RedFlag.fever => 'Do you have a fever, or feel hot and shivery?',
-  RedFlag.confusionOrFainting => 'Any confusion, trouble remembering things, drowsiness, fainting or a seizure?',
+  RedFlag.confusionOrFainting =>
+    'Any confusion, trouble remembering things, a change in personality or behaviour, drowsiness, fainting or a '
+        'seizure?',
   RedFlag.neurologicalSigns =>
     'Any new weakness, numbness, trouble speaking, walking or keeping your balance, or double or lost vision?',
   RedFlag.headInjury => 'Did it start after a head injury?',
@@ -788,7 +792,7 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.coughStrainOrPosture =>
     'Does coughing, sneezing, straining or exercise bring it on, or is it worse lying down or standing?',
   RedFlag.worseDayByDay => 'Is it getting worse day by day?',
-  RedFlag.newKind => 'Is this a new kind of headache for you?',
+  RedFlag.newKind => 'Is this a new kind of headache for you, or very different from your usual headaches?',
   RedFlag.cancerOrWeakImmunity => 'Have you had cancer or a weakened immune system?',
   RedFlag.painfulRedEye => 'Is one eye red and painful, or is anything new wrong with your eyes or sight?',
   RedFlag.vomiting => 'Are you being sick (vomiting)?',
@@ -804,8 +808,6 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
     'If you are pregnant or gave birth in the last 6 weeks: do you have a fever, or feel flu-like?',
 };
 
-/// The one screening question after "a bit" (the engine's asksScreening).
-const screeningQuestion = 'Is anything about it new, unusual or getting worse?';
 const birthQuestion = 'Have you given birth in the last 6 weeks?';
 
 /// ICHD-3 8.2's lower threshold (headache-check.md L11).
@@ -843,13 +845,18 @@ const fineLine = 'Good. Keep going at your pace.';
 
 /// Romanian for the check-in questions (the cutting-down screens are in
 /// English for now; these wait for the screens' Romanian, and, as the
-/// rest of Nouri's Romanian, for a native speaker's review).
+/// rest of Nouri's Romanian, for a native speaker's review). The thunderclap,
+/// confusionOrFainting and newKind lines were reworded for NICE CG150 on
+/// 2026-12-17 (G1–G3): native review pending.
 String redFlagQuestionRo(RedFlag flag) => switch (flag) {
-  RedFlag.thunderclap => 'A început brusc și este extrem de dureroasă?',
+  RedFlag.thunderclap =>
+    'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie este extrem de dureroasă?',
   RedFlag.feverStiffNeckOrRash =>
     'Aveți febră foarte mare, gâtul înțepenit, o erupție pe piele, sau vă deranjează ochii lumina puternică?',
   RedFlag.fever => 'Aveți febră, sau aveți senzație de căldură și frisoane?',
-  RedFlag.confusionOrFainting => 'Aveți confuzie, greutăți în a vă aminti lucruri, somnolență, leșin sau o criză?',
+  RedFlag.confusionOrFainting =>
+    'Aveți confuzie, greutăți în a vă aminti lucruri, o schimbare de personalitate sau de comportament, somnolență, '
+        'leșin sau o criză?',
   RedFlag.neurologicalSigns =>
     'Aveți o slăbiciune nouă, amorțeală, greutăți la vorbit, la mers sau în a vă ține echilibrul, ori vedeți '
         'dublu sau nu mai vedeți?',
@@ -858,7 +865,8 @@ String redFlagQuestionRo(RedFlag flag) => switch (flag) {
   RedFlag.coughStrainOrPosture =>
     'O declanșează tusea, strănutul, efortul sau sportul, ori e mai rea culcat sau în picioare?',
   RedFlag.worseDayByDay => 'Se înrăutățește de la o zi la alta?',
-  RedFlag.newKind => 'Este un fel nou de durere de cap pentru dumneavoastră?',
+  RedFlag.newKind =>
+    'Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?',
   RedFlag.cancerOrWeakImmunity => 'Ați avut cancer sau aveți imunitatea slăbită?',
   RedFlag.painfulRedEye => 'Aveți un ochi roșu și dureros, sau ceva nou în neregulă cu ochii sau cu vederea?',
   RedFlag.vomiting => 'Aveți vărsături (vomitați)?',
@@ -1051,7 +1059,6 @@ const cutDownFixedStrings = [
   noLabel,
   continueLabel,
   doneLabel,
-  screeningQuestion,
   birthQuestion,
   painRelieversQuestion,
   overAWeekQuestion,

@@ -11,7 +11,11 @@
 // withdrawal wording only inside the withdrawal window (L1, L2: ICHD-3
 // 8.3.1 B and C1), the over-a-week question (L10: C2b across steps), pain
 // relievers on 10 or more days a month (L11: 8.2), and the reworded and new
-// red flags (L3–L9: NHS, SNNOOP10). NICE CKS is still unopened, so release
+// red flags (L3–L9: NHS, SNNOOP10). Checked the same day against NICE
+// CG150 1.1.1 (standing in for NICE CKS; headache-check.md G1–G4, tightening
+// only): the sudden-headache and confusion questions widened, a new or
+// changed headache under 50 is level 1, and "a bit" asks the full list.
+// NICE CKS is still unopened, so release
 // gate (c) stays open and caffeine stays behind its flag (design
 // "Release"). Withdrawal itself: 12–24 h after the last dose, peaking
 // around day 1–2, lasting 2–9 days [1] (B).
@@ -50,8 +54,11 @@ enum HeadacheAnswer {
 /// The yes/no red-flag questions (H "Caffeine withdrawal headache").
 enum RedFlag {
   // Level 3 (112).
-  /// Started suddenly and is extremely painful (NHS 999's two conditions;
-  /// L9: "peaks within a minute" and "worst ever" are no longer needed).
+  /// Started suddenly, and either reached its worst within about 5 minutes
+  /// or is extremely painful: NHS 999's two conditions (L9: "peaks within a
+  /// minute" and "worst ever" are no longer needed) joined by "or" to NICE
+  /// CG150 1.1.1's "sudden-onset headache reaching maximum intensity within
+  /// 5 minutes", which needs no severity (headache-check.md G1).
   thunderclap,
 
   /// A very high temperature, a stiff neck, a rash, or bright light
@@ -59,8 +66,9 @@ enum RedFlag {
   /// L3).
   feverStiffNeckOrRash,
 
-  /// With confusion, trouble remembering things, drowsiness, fainting or a
-  /// seizure (NHS 999; L7).
+  /// With confusion, trouble remembering things, a change in personality or
+  /// behaviour, drowsiness, fainting or a seizure (NHS 999; L7; NICE CG150
+  /// 1.1.1 "change in personality", headache-check.md G2).
   confusionOrFainting,
 
   /// With new weakness, numbness, trouble speaking, walking or keeping
@@ -82,7 +90,10 @@ enum RedFlag {
   /// Gets worse day by day.
   worseDayByDay,
 
-  /// A new kind of headache (level 2 at 50 or over).
+  /// A new kind of headache, or very different from the usual ones: level 2
+  /// at 50 or over (or an unknown age), level 1 under 50 (NICE CG150 1.1.1
+  /// "a substantial change in the characteristics of their headache", at
+  /// every age; headache-check.md G3).
   newKind,
 
   /// "Have you had cancer or a weakened immune system?" Asked, never stored.
@@ -161,7 +172,8 @@ const levelThreeFlags = {
   RedFlag.pregnancyFever,
 };
 
-/// The flags that are level 2 on their own ([RedFlag.newKind] needs age).
+/// The flags that are level 2 on their own ([RedFlag.newKind] needs age: 50
+/// or over, else level 1).
 const levelTwoFlags = {
   RedFlag.pregnancySigns,
   RedFlag.coughStrainOrPosture,
@@ -230,9 +242,11 @@ bool inWithdrawalWindow({
 ///   for more than a week ([overAWeek]: ICHD-3 8.3.1 C2b across steps, L10);
 ///   any headache outside the withdrawal window ([inWindow] false: before
 ///   any step, or first reported after [withdrawalOnsetDays]; ICHD-3 8.3.1 B
-///   and C1, L1, L2); a pain reliever on 10 or more days a month
-///   ([painRelievers10Days]: ICHD-3 8.2's lower threshold, L11); a new
-///   medicine just before the headache began (L8).
+///   and C1, L1, L2); a new kind of headache, or one very different from
+///   the usual ones, under 50 (NICE CG150 1.1.1, headache-check.md G3); a
+///   pain reliever on 10 or more days a month ([painRelievers10Days]:
+///   ICHD-3 8.2's lower threshold, L11); a new medicine just before the
+///   headache began (L8).
 ///
 /// Lithium flags count only when [lithium] is true and the MAO-inhibitor
 /// flag only when [maoi] is (each is asked only then). The pregnancy fever
@@ -260,6 +274,7 @@ int headacheLevel({
   if (answer.any && daysSinceLastStep > headacheDaysAfterStep) return 1;
   if (answer.any && overAWeek) return 1;
   if (answer.any && !inWindow) return 1;
+  if (has(RedFlag.newKind)) return 1;
   if (painRelievers10Days) return 1;
   if (levelOneFlags.any(has)) return 1;
   return 0;
@@ -286,11 +301,13 @@ bool _counts(RedFlag flag, Set<RedFlag> redFlags, {required bool lithium, requir
 
 /// The questions to ask, in order: level 3, level 2, cancer, new medicine,
 /// birth (H; design). Red flags are checked before any withdrawal message (H
-/// "Caffeine withdrawal headache"), so the full list follows "hard" and
-/// "very bad or unusual", and "a bit" when the one screening question
-/// ([asksScreening]) was answered yes, [unusual], or when the headache is
-/// outside the withdrawal window (the caller passes `unusual: true` then;
-/// headache-check.md L2). On lithium the lithium
+/// "Caffeine withdrawal headache"), so the full list follows any headache:
+/// "a bit", "hard" and "very bad or unusual", at every point of the window
+/// (NICE CG150 1.1.1's stem applies to any headache; headache-check.md G4,
+/// 2026-12-17, which replaced "a bit"'s one screening question: a mild
+/// headache after a knock, with a fever or that came on suddenly need not
+/// seem "new or unusual"; no behaviour evidence was found against asking
+/// the full list, which was a Nouri choice, C). On lithium the lithium
 /// questions come at every check-in. "Have you given birth in the last 6
 /// weeks?" is asked unless the profile's sex is male; its answer is passed
 /// back as `gaveBirthRecently`. With any headache, on an MAO inhibitor
@@ -302,7 +319,6 @@ List<RedFlag> redFlagQuestions({
   required bool lithium,
   required bool pregnancyAsked,
   bool maoi = false,
-  bool unusual = false,
 }) => [
   if (lithium) ...[
     RedFlag.lithiumConfusion,
@@ -313,9 +329,7 @@ List<RedFlag> redFlagQuestions({
   ],
   if (maoi && answer.any) RedFlag.maoiHeartOrNeck,
   if (pregnancyAsked && answer.any) RedFlag.pregnancyFever,
-  if (answer == HeadacheAnswer.hard ||
-      answer == HeadacheAnswer.veryBad ||
-      (answer == HeadacheAnswer.aBit && unusual)) ...[
+  if (answer.any) ...[
     RedFlag.thunderclap,
     RedFlag.feverStiffNeckOrRash,
     RedFlag.fever,
@@ -333,12 +347,6 @@ List<RedFlag> redFlagQuestions({
     RedFlag.newMedicine,
   ],
 ];
-
-/// "A bit" gets one screening question first ("Is anything about it new,
-/// unusual or getting worse?"); a yes opens the full red-flag list (C: a
-/// mild headache is not asked eleven questions, but none is explained as
-/// withdrawal unasked).
-bool asksScreening(HeadacheAnswer answer) => answer == HeadacheAnswer.aBit;
 
 /// Days since the last caffeine step, for [headacheLevel]: from [stepOn],
 /// or from the goal's [startedOn] before any step, so a headache that lasts
@@ -454,7 +462,7 @@ abstract final class CutDownSafetyMessages {
   static const headacheAskGp = 'cutDown.headache.askGp';
 
   /// Level 1: a headache outside the withdrawal window (headache-check.md
-  /// L1, L2).
+  /// L1, L2), or a new or very different kind under 50 (G3).
   static const headacheNotUsualPattern = 'cutDown.headache.notUsualPattern';
 
   /// Level 1: a new medicine just before the headache began (L8).
@@ -591,7 +599,7 @@ SafetyFinding? headacheFinding({
             ? CutDownSafetyMessages.lithiumShakingSeeSoon
             : CutDownSafetyMessages.headacheSeeSoon,
       _ => switch (trigger) {
-        'outside-withdrawal-window' => CutDownSafetyMessages.headacheNotUsualPattern,
+        'outside-withdrawal-window' || 'new-kind' => CutDownSafetyMessages.headacheNotUsualPattern,
         'new-medicine' => CutDownSafetyMessages.headacheNewMedicine,
         _ => CutDownSafetyMessages.headacheAskGp,
       },
@@ -640,6 +648,7 @@ String _trigger(
   if (answer.any && days > headacheDaysAfterStep) return 'after-7-days';
   if (answer.any && overAWeek) return 'over-a-week';
   if (answer.any && !inWindow) return 'outside-withdrawal-window';
+  if (has(RedFlag.newKind)) return 'new-kind';
   if (painRelievers) return 'pain-relievers-10-days';
   return 'new-medicine';
 }

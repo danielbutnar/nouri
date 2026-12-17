@@ -860,6 +860,26 @@ const _suddenExtreme = [
       'brusc|subit|dintr o data ~5 extrem|foarte|tare|groaznic ~2 de ~1 dureroasa|dureros|puternica|rau|tare',
 ];
 
+// Added 2026-12-17 by phase 8 (0003 part 2.4, tightening only) after the NICE CG150 1.1.1 check
+// (research/behaviour/headache-check.md G1, G2), so typed words and the check-in agree. With a headache, level 3.
+
+/// Reached its worst within minutes (CG150 1.1.1 "sudden-onset headache reaching maximum intensity within 5
+/// minutes"; G1). Needs a number of minutes or seconds after "within" or "in": "peaked after lunch" is not it.
+const _peakInMinutes = [
+  'peak|peaks|peaked|peaking|maxed|max|maximum|worst ~4 within|in ~3 minute|minutes|mins|min|seconds|second',
+  'maxim|maximum|maximul|apogeu|cel mai rau|cea mai rea|cea mai puternica ~4 in ~3 minute|minut|secunde|'
+      'cateva minute',
+];
+
+/// A change in personality or behaviour (CG150 1.1.1 "change in personality"; G2). "Acting weird" alone is left
+/// out: it is said of children and pets beside an ordinary headache.
+const _personalityChange = [
+  'personality ~1 change|changes|changed ; change|changes|changed ~4 personality|behaviour|behavior ; '
+      'personality|behaviour|behavior ~3 has|is|seems|have ~2 changed|different ; out ~1 of ~1 character',
+  'schimbare|schimbari|schimbat ~3 de ~1 personalitate|comportament ; personalitatea|comportamentul ~4 '
+      'schimbat|schimbata|diferit|diferita ; a ~1 schimbat ~2 personalitatea|comportamentul',
+];
+
 /// A fever, or feeling hot and shivery (2.4 level 2 with a headache, SNNOOP10 (1)).
 const _feverOrShivery = [
   ..._feverWords,
@@ -3426,6 +3446,9 @@ const Map<String, RedFlagRule> redFlagRules = {
       RedFlagCombo([_anyHeadache, _memoryTrouble]),
       RedFlagCombo([_anyHeadache, _speakWalkBalance]),
       RedFlagCombo([_anyHeadache, _suddenExtreme]),
+      // Added 2026-12-17 (headache-check.md G1, G2: NICE CG150 1.1.1; tightening only).
+      RedFlagCombo([_anyHeadache, _peakInMinutes]),
+      RedFlagCombo([_anyHeadache, _personalityChange]),
     ],
   ),
 

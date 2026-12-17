@@ -84,10 +84,90 @@ void main() {
       expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.worseDayByDay, RedFlag.headInjury}), 3);
     });
 
-    test('a new kind of headache at 50 or over is level 2; under 50 it is not; unknown age counts as 50+', () {
+    test('a new kind of headache at 50 or over is level 2; under 50 level 1 (G3); unknown age counts as 50+', () {
       expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.newKind}, age: 50), 2);
-      expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.newKind}, age: 49), 0);
+      expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.newKind}, age: 49), 1);
       expect(_level(HeadacheAnswer.veryBad, flags: {RedFlag.newKind}, age: null), 2);
+    });
+
+    group('NICE CG150 1.1.1 (headache-check.md G3, G4)', () {
+      SafetyFinding? newKindFinding(int? age, {HeadacheAnswer answer = HeadacheAnswer.aBit}) => headacheFinding(
+        answer: answer,
+        redFlags: {RedFlag.newKind},
+        pregnantOrPostpartum: false,
+        maoi: false,
+        lithium: false,
+        age: age,
+        daysSinceLastStep: 1,
+        inWindow: true,
+      );
+
+      test('G3: a new or very different headache under 50 is level 1 with the not-usual-pattern line', () {
+        for (final age in [18, 35, 49]) {
+          for (final answer in [HeadacheAnswer.aBit, HeadacheAnswer.hard, HeadacheAnswer.veryBad]) {
+            expect(
+              _level(answer, flags: {RedFlag.newKind}, age: age),
+              1,
+              reason: '$age ${answer.name}',
+            );
+            final f = newKindFinding(age, answer: answer)!;
+            expect(f.level, Urgency.askDoctor);
+            expect(f.trigger, 'new-kind');
+            expect(f.messageKey, CutDownSafetyMessages.headacheNotUsualPattern);
+          }
+        }
+      });
+
+      test('G3: at 50 or over, or with no age, it stays level 2', () {
+        for (final age in [50, 70, null]) {
+          expect(
+            _level(HeadacheAnswer.aBit, flags: {RedFlag.newKind}, age: age),
+            2,
+            reason: '$age',
+          );
+          final f = newKindFinding(age)!;
+          expect(f.trigger, 'new-at-50');
+          expect(f.messageKey, CutDownSafetyMessages.headacheSeeSoon);
+        }
+      });
+
+      test('G4: "a bit" on day 1 after a step lists every full-list flag', () {
+        final window = inWithdrawalWindow(stepTaken: true, daysSinceLastStep: 1);
+        expect(window, isTrue);
+        final q = redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true);
+        expect(q, [
+          RedFlag.pregnancyFever,
+          RedFlag.thunderclap,
+          RedFlag.feverStiffNeckOrRash,
+          RedFlag.fever,
+          RedFlag.confusionOrFainting,
+          RedFlag.neurologicalSigns,
+          RedFlag.headInjury,
+          RedFlag.pregnancySigns,
+          RedFlag.coughStrainOrPosture,
+          RedFlag.worseDayByDay,
+          RedFlag.newKind,
+          RedFlag.painfulRedEye,
+          RedFlag.vomiting,
+          RedFlag.jawOrScalp,
+          RedFlag.cancerOrWeakImmunity,
+          RedFlag.newMedicine,
+        ]);
+        expect(q, redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: true));
+        expect(
+          redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false),
+          redFlagQuestions(answer: HeadacheAnswer.hard, lithium: false, pregnancyAsked: false),
+        );
+      });
+
+      test('G4: "a bit" on day 1 with a head injury is 112', () {
+        expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.headInjury}, days: 1), 3);
+      });
+
+      test('G4 with G3: "a bit" on day 1 with a new kind of headache under 50 is level 1', () {
+        expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.newKind}, age: 35, days: 1), 1);
+        expect(newKindFinding(35)!.messageKey, CutDownSafetyMessages.headacheNotUsualPattern);
+      });
     });
 
     test('pregnant or postpartum: any headache is level 2, never withdrawal', () {
@@ -232,10 +312,10 @@ void main() {
         expect(window, isFalse);
         expect(_level(HeadacheAnswer.aBit, days: 5, inWindow: window), 1);
         expect(_finding(HeadacheAnswer.aBit, days: 5, inWindow: window)!.trigger, 'outside-withdrawal-window');
-        // The caller passes unusual: true outside the window, so "a bit" asks
-        // the full list, as "very bad or unusual" does.
+        // "A bit" asks the full list, as "very bad or unusual" does (G4: at
+        // every point of the window, so outside it too).
         expect(
-          redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true, unusual: !window),
+          redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true),
           redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: true),
         );
       });
@@ -313,13 +393,10 @@ void main() {
       );
     });
 
-    test('"a bit" asks one screening question; a yes opens the full list', () {
-      expect(asksScreening(HeadacheAnswer.aBit), isTrue);
-      expect(asksScreening(HeadacheAnswer.hard), isFalse);
-      expect(redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false), isEmpty);
+    test('"a bit" asks the full list, with no screening question first (G4)', () {
       expect(
-        redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false, unusual: true),
-        contains(RedFlag.worseDayByDay),
+        redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false),
+        containsAll([RedFlag.thunderclap, RedFlag.headInjury, RedFlag.worseDayByDay, RedFlag.newKind]),
       );
     });
 
@@ -343,8 +420,10 @@ void main() {
 
     test('any headache asks the MAOI question on an MAOI, and the fever question unless male', () {
       final q = redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true, maoi: true);
-      expect(q, [RedFlag.maoiHeartOrNeck, RedFlag.pregnancyFever]);
-      expect(redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false), isEmpty);
+      expect(q.take(3), [RedFlag.maoiHeartOrNeck, RedFlag.pregnancyFever, RedFlag.thunderclap]);
+      final male = redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false);
+      expect(male, isNot(contains(RedFlag.maoiHeartOrNeck)));
+      expect(male, isNot(contains(RedFlag.pregnancyFever)));
     });
 
     test('the birth question unless male; breastfeeding stands in for postpartum', () {

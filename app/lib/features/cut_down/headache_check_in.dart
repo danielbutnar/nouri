@@ -5,17 +5,17 @@
 //
 // - Red flags are never explained as withdrawal: nothing about withdrawal
 //   shows before the answer (the subtitle is neutral); the red-flag
-//   questions follow "hard" and "very bad or unusual", "a bit" gets one
-//   screening question that opens them, and lithium's come at every
-//   check-in (SNNOOP10 [108], C; lithium [14, 15], C).
+//   questions follow any headache ("a bit" included, at every point of the
+//   window: NICE CG150 1.1.1, headache-check.md G4), and lithium's come at
+//   every check-in (SNNOOP10 [108], C; lithium [14, 15], C).
 // - Level 3 holds the emergency screen (0003 part 2). Level 2 sees a doctor
 //   soon (same day in pregnancy) and the step holds; level 1 talks to the
 //   GP. Only at level 0 does the ordinary withdrawal wording follow, and
 //   only inside the withdrawal window: after a step, and within 2 days of
 //   it or already reported for it (ICHD-3 8.3.1 B and C1;
 //   research/behaviour/headache-check.md L1, L2); a report first made
-//   outside the window never carries a later one into it. Outside it "a
-//   bit" asks the full red-flag list and the answer is level 1.
+//   outside the window never carries a later one into it. Outside it the
+//   answer is level 1.
 // - With any headache: "most days for more than a week?" (C2b across
 //   steps, L10) and "a pain reliever on 10 or more days in the last month?"
 //   (ICHD-3 8.2, L11).
@@ -50,8 +50,6 @@ enum _After { hold, back, keepGoing }
 class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
   HeadacheAnswer? _answer;
 
-  /// The screening answer after "a bit" (asksScreening).
-  bool? _unusual;
   final _flags = <RedFlag, bool>{};
   var _held = false;
   bool? _birth;
@@ -83,19 +81,12 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       lithium: access.lithium,
       pregnancyAsked: profile.asksPregnancy,
       maoi: access.maoi,
-      // Outside the window "a bit" asks the full list too (L2).
-      unusual: (_unusual ?? false) || !_inWindow,
     );
   }
-
-  /// The one screening question after "a bit", only inside the window:
-  /// outside it the full list is asked anyway.
-  bool get _asksScreening => _answer != null && asksScreening(_answer!) && _inWindow;
 
   bool get _asksBirth => (_answer?.any ?? false) && asksAboutBirth(ref.read(profileProvider));
 
   bool _answered(CutDownAccess access) =>
-      (!_asksScreening || _unusual != null) &&
       _questions(access).every(_flags.containsKey) &&
       (!_asksBirth || _birth != null) &&
       (!(_answer?.any ?? false) || (_painRelievers != null && _overAWeek != null));
@@ -229,16 +220,11 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
             NouriChoiceChip(
               label: headacheAnswerLabel(a),
               selected: answer == a,
-              onTap: () => setState(() {
-                _answer = a;
-                _unusual = null;
-              }),
+              onTap: () => setState(() => _answer = a),
             ),
         ],
       ),
       if (answer != null) ...[
-        if (_asksScreening)
-          _YesNo(question: screeningQuestion, value: _unusual, onChanged: (v) => setState(() => _unusual = v)),
         if (_questions(access).isNotEmpty) const Eyebrow(redFlagsEyebrow),
         for (final flag in _questions(access))
           _YesNo(

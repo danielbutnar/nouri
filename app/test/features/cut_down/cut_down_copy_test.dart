@@ -261,9 +261,41 @@ void main() {
   });
 
   test('the headache check-in wording (research/behaviour/headache-check.md L3–L11)', () {
-    // L9: NHS 999's two conditions, no "within a minute" or "worst ever".
-    expect(redFlagQuestion(RedFlag.thunderclap), 'Did it start suddenly and is it extremely painful?');
-    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('minute')));
+    // L9 and G1: NHS 999's two conditions joined by "or" to NICE CG150
+    // 1.1.1's peak within 5 minutes; no "within a minute" or "worst ever".
+    expect(
+      redFlagQuestion(RedFlag.thunderclap),
+      'Did it start suddenly, and either reach its worst within about 5 minutes or is it extremely painful?',
+    );
+    expect(
+      redFlagQuestionRo(RedFlag.thunderclap),
+      'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie este extrem de dureroasă?',
+    );
+    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('minute ')));
+    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('worst ever')));
+    // G2: CG150 1.1.1 "change in personality", in the level-3 question.
+    expect(
+      redFlagQuestion(RedFlag.confusionOrFainting),
+      'Any confusion, trouble remembering things, a change in personality or behaviour, drowsiness, fainting or a '
+      'seizure?',
+    );
+    expect(
+      redFlagQuestionRo(RedFlag.confusionOrFainting),
+      'Aveți confuzie, greutăți în a vă aminti lucruri, o schimbare de personalitate sau de comportament, somnolență, '
+      'leșin sau o criză?',
+    );
+    expect(levelThreeFlags, containsAll([RedFlag.thunderclap, RedFlag.confusionOrFainting]));
+    // G3: CG150 1.1.1 "a substantial change in the characteristics".
+    expect(
+      redFlagQuestion(RedFlag.newKind),
+      'Is this a new kind of headache for you, or very different from your usual headaches?',
+    );
+    expect(
+      redFlagQuestionRo(RedFlag.newKind),
+      'Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?',
+    );
+    // G4: no screening question is left in the copy.
+    expect(cutDownFixedStrings, isNot(contains('Is anything about it new, unusual or getting worse?')));
     // L3: each sign alone; bright light at level 3.
     expect(redFlagQuestion(RedFlag.feverStiffNeckOrRash), contains('bright light'));
     expect(redFlagQuestion(RedFlag.feverStiffNeckOrRash), isNot(contains(' with ')));

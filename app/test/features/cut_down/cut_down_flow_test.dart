@@ -30,6 +30,10 @@ import '../../support/seed.dart';
 
 const allKinds = {CutDownKind.sweetDrinks, CutDownKind.sweets, CutDownKind.fastFood};
 
+/// The screening question "a bit" used to get before G4 (headache-check.md,
+/// NICE CG150 section): never shown now.
+const _oldScreeningQuestion = 'Is anything about it new, unusual or getting worse?';
+
 Future<ProviderContainer> open(
   WidgetTester tester,
   String location, {
@@ -669,7 +673,7 @@ void main() {
 
     testWidgets('L1: the baseline week gets no withdrawal line, and "a bit" asks the full list', (tester) async {
       await checkInOn(tester, baselineWeek(), HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(notUsualNoStepLine), findsOneWidget);
@@ -686,7 +690,7 @@ void main() {
 
     testWidgets('L2: a headache first reported on day 5 after a step: level 1 and the full list', (tester) async {
       await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -5)), HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       for (final flag in [
         RedFlag.thunderclap,
         RedFlag.feverStiffNeckOrRash,
@@ -718,7 +722,9 @@ void main() {
         checkIns: [CheckInRecord(date: addDays(today, -4), answer: HeadacheAnswer.aBit)],
       );
       await checkInOn(tester, reported, HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsOneWidget);
+      // G4: "a bit" asks the full list inside the window too.
+      expect(find.text(_oldScreeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(commonLine), findsOneWidget);
       expect(find.text(notUsualPatternLine), findsNothing);
@@ -732,7 +738,7 @@ void main() {
         CheckInRecord(date: addDays(today, -1), answer: HeadacheAnswer.aBit),
       ]);
       await checkInOn(tester, reported, HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(notUsualPatternLine), findsOneWidget);
@@ -744,14 +750,16 @@ void main() {
         CheckInRecord(date: addDays(today, -3), answer: HeadacheAnswer.aBit),
       ]);
       await checkInOn(tester, reported, HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       await answerAll(tester);
       expect(find.text(notUsualPatternLine), findsOneWidget);
     });
 
     testWidgets('the window edge: 2 days after a step is inside', (tester) async {
       await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -2)), HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsOneWidget);
+      // G4: "a bit" asks the full list inside the window too.
+      expect(find.text(_oldScreeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(commonLine), findsOneWidget);
       expect(find.text(notUsualPatternLine), findsNothing);
@@ -759,7 +767,7 @@ void main() {
 
     testWidgets('the window edge: 3 days after a step is outside', (tester) async {
       await checkInOn(tester, caffeineGoal(stepOn: addDays(today, -3)), HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(notUsualPatternLine), findsOneWidget);
@@ -771,6 +779,21 @@ void main() {
       await answerAll(tester, yes: redFlagQuestion(RedFlag.newMedicine));
       expect(find.text(notUsualPatternLine), findsOneWidget);
       expect(find.text(newMedicineLine), findsOneWidget);
+    });
+
+    // NICE CG150 1.1.1 (headache-check.md G3, G4): "a bit" on day 1 asks the
+    // full list, and its answers count.
+    testWidgets('G4: "a bit" on day 1 with a head injury is 112', (tester) async {
+      await checkIn(tester, HeadacheAnswer.aBit);
+      await answerAll(tester, yes: redFlagQuestion(RedFlag.headInjury));
+      expect(location(tester), Routes.emergency);
+    });
+
+    testWidgets('G3: "a bit" on day 1 with a new kind of headache, under 50: the GP line', (tester) async {
+      await checkIn(tester, HeadacheAnswer.aBit);
+      await answerAll(tester, yes: redFlagQuestion(RedFlag.newKind));
+      expect(find.text(notUsualPatternLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
     });
 
     testWidgets('stopping all at once: day 1 is inside the window', (tester) async {
@@ -787,7 +810,9 @@ void main() {
         ),
       );
       await checkInOn(tester, stopped, HeadacheAnswer.aBit);
-      expect(find.text(screeningQuestion), findsOneWidget);
+      // G4: "a bit" asks the full list inside the window too.
+      expect(find.text(_oldScreeningQuestion), findsNothing);
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerAll(tester);
       expect(find.text(commonLine), findsOneWidget);
     });
@@ -1236,14 +1261,14 @@ void main() {
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
       // Before any step a headache is outside the withdrawal window
       // (headache-check.md L1): the full list, no screening question.
-      expect(find.text(screeningQuestion), findsNothing);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
       expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsOneWidget);
       await answerNo(tester);
       expect(find.text(levelOneLine), findsOneWidget);
       expect(find.text(commonLine), findsNothing);
     });
 
-    testWidgets('"a bit" and unusual: the red flags come before any withdrawal line', (tester) async {
+    testWidgets('G4: "a bit" on day 1 asks every red flag, and no screening question', (tester) async {
       await open(
         tester,
         Routes.today,
@@ -1251,10 +1276,10 @@ void main() {
       );
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
-      expect(find.text(redFlagQuestion(RedFlag.worseDayByDay)), findsNothing);
-      final row = find.ancestor(of: find.text(screeningQuestion), matching: find.byType(Column)).first;
-      await tap(tester, find.descendant(of: row, matching: find.text(yesLabel)));
-      expect(find.text(redFlagQuestion(RedFlag.worseDayByDay)), findsOneWidget);
+      expect(find.text(_oldScreeningQuestion), findsNothing);
+      for (final flag in redFlagQuestions(answer: HeadacheAnswer.veryBad, lithium: false, pregnancyAsked: false)) {
+        expect(find.text(redFlagQuestion(flag), skipOffstage: false), findsOneWidget, reason: flag.name);
+      }
     });
 
     testWidgets('"hard" asks the red flags too', (tester) async {
