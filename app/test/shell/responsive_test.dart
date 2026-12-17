@@ -230,13 +230,14 @@ void main() {
   });
 
   for (final route in [Routes.add(Routes.today), Routes.planLength]) {
-    testWidgets('a sheet opened by its address ($route, as on a reload): Tab does not jump behind it', (tester) async {
+    testWidgets('a sheet opened by its address ($route, as on a reload): Tab goes into it and stays', (tester) async {
       await openAt(tester, route, desktop);
       expect(find.byType(NouriSheet), findsOneWidget);
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 20; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
-        expect(focusInSidebar(), isFalse, reason: 'Tab ${i + 1}');
+        final focused = FocusManager.instance.primaryFocus!.context!;
+        expect(focused.findAncestorWidgetOfExactType<NouriSheet>(), isNotNull, reason: 'Tab ${i + 1}');
       }
     });
   }
@@ -254,6 +255,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(focusInSidebar(), isFalse);
     expect(FocusManager.instance.primaryFocus is FocusScopeNode, isFalse);
+  });
+
+  testWidgets('a page chosen with the mouse right after one chosen by keyboard starts at the top', (tester) async {
+    await openAt(tester, Routes.today, desktop);
+    final plan = find.descendant(of: find.byType(NouriSidebar), matching: find.text('Plan'));
+    Focus.of(tester.element(plan)).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(NouriSidebar), matching: find.text('Shop')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<NouriSidebar>(find.byType(NouriSidebar)).currentIndex, Routes.tabs.indexOf(Routes.shop));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(focusInSidebar(), isTrue);
   });
 
   testWidgets('the rail and the sidebar fit a short window (a phone on its side)', (tester) async {

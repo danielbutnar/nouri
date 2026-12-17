@@ -167,6 +167,8 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
   /// first page); the frame then follows after that frame.
   void _onNavigated() {
     if (!mounted) return;
+    final primary = FocusManager.instance.primaryFocus;
+    _choseInNavigation = primary != null && primary.ancestors.contains(_navigationFocus);
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() {});
@@ -227,9 +229,15 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
         return KeyEventResult.ignored;
       }
     }
+    // Focus on a page under a sheet (one opened by its address, as on a
+    // reload, leaves focus on the page): Tab goes into the sheet.
+    if (routes.any((route) => !route.isCurrent)) {
+      final popup = _openPopupScope();
+      if (popup == null) return KeyEventResult.ignored;
+      (popup.traversalDescendants.firstOrNull ?? popup).requestFocus();
+      return KeyEventResult.handled;
+    }
     if (keyboard.isShiftPressed || primary is! FocusScopeNode || _choseInNavigation) return KeyEventResult.ignored;
-    // A page under a sheet or another page is not where Tab starts.
-    if (routes.any((route) => !route.isCurrent)) return KeyEventResult.ignored;
     final first = _navigationFocus.traversalDescendants.firstOrNull;
     if (first == null) return KeyEventResult.ignored;
     first.requestFocus();
@@ -251,8 +259,23 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     return routes;
   }
 
-  /// Whether the last control focused was in the navigation (so a page
-  /// opened from there was chosen by keyboard).
+  /// The focus scope of the sheet or dialog open on top, if there is one:
+  /// the outermost scope of a current popup route.
+  static FocusScopeNode? _openPopupScope() {
+    for (final node in FocusManager.instance.rootScope.descendants) {
+      final at = node.context;
+      if (node is! FocusScopeNode || at == null || !at.mounted) continue;
+      final route = ModalRoute.of(at);
+      if (route is! PopupRoute || !route.isCurrent) continue;
+      final outer = node.enclosingScope?.context;
+      if (outer != null && outer.mounted && ModalRoute.of(outer) == route) continue;
+      return node;
+    }
+    return null;
+  }
+
+  /// Whether the page now open was chosen in the navigation by keyboard:
+  /// the last control focused was there when it opened.
   bool _choseInNavigation = false;
 
   void _onFocusChanged() {
