@@ -74,8 +74,8 @@ void main() {
     expect(_inLine('Roșii', '1 kg, loose'), findsOneWidget);
     expect(_inLine('Roșii', 'Recipes need 750 g'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', '2 loose onions, about 300 g'), findsOneWidget);
-    expect(_inLine('Ceapă galbenă', 'You have 2 at home, subtracted'), findsOneWidget);
-    expect(_inLine('Mere', '6 for snacks'), findsOneWidget);
+    expect(_inLine('Ceapă galbenă', 'You have 2 onions at home, subtracted'), findsOneWidget);
+    expect(_inLine('Mere', '6 apples for snacks'), findsOneWidget);
 
     await reveal(tester, find.text('Iaurt grecesc'));
     expect(_inLine('Iaurt grecesc', '2 × 400 g tub'), findsOneWidget);
@@ -168,7 +168,7 @@ void main() {
     await _dismissToast(tester);
     await tapOn(tester, find.bySemanticsLabel('I have it: Ceapă galbenă'));
     expect(_toast('Ceapă galbenă covered at home'), findsOneWidget);
-    expect(_inLine('Ceapă galbenă', 'You have 2 at home, subtracted'), findsOneWidget);
+    expect(_inLine('Ceapă galbenă', 'You have 2 onions at home, subtracted'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', '1,49 lei'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '152,67 lei', total: '152,67 lei');
 

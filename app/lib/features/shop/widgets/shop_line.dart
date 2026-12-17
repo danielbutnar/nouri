@@ -194,7 +194,7 @@ class _TickButton extends StatelessWidget {
   }
 }
 
-/// "You have 2 at home, subtracted" with "Ran out", or, once it ran out,
+/// "You have 2 onions at home, subtracted" with "Ran out", or, once it ran out,
 /// "Not at home, so the full amount is listed" with "I have it".
 class _HomeNote extends StatelessWidget {
   const _HomeNote({required this.entry, required this.onToggle});

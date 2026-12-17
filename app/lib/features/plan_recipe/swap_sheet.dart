@@ -48,7 +48,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final ideas = swapOptions(
       pool: library == null
           ? swapPool(widget.slot)
-          : catalogSwapPool(library, widget.slot, day.date, pregnant: pregnant),
+          : catalogSwapPool(library, widget.slot, day.date, pregnant: pregnant, rules: ref.watch(dietRulesProvider)),
       current: current,
       allows: ref.watch(dishAllowedProvider),
       score: ref.watch(dishLikesProvider),

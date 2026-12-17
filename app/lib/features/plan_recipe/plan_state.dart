@@ -112,14 +112,26 @@ final planRecord = RecordType<StoredPlan>(
 
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
+/// The person's own hard rules for planned dishes (0013 Q14 hard filters;
+/// 0002 #9 Orthodox fasting): their eating pattern and fasting answer, their
+/// conditions (kept only with consent; coeliac disease rules out gluten) and
+/// the allergens they avoid. No medicine rule yet: the bundled medicine list
+/// (0007) is not in, so the engine's medicine predicate stays empty.
+final dietRulesProvider = Provider<DietRules>(
+  (ref) => DietRules.of(
+    ref.watch(profileProvider),
+    allergens: ref.watch(foodPreferencesProvider.select((p) => p.allergens.keys.toSet())),
+  ),
+);
+
 /// The plan's settings, kept on the device. A plan saved on an earlier day
 /// rolls forward to start today (engine `rollPlan`), keeping each swap (and
 /// each planned dish) on its date.
 ///
 /// On real data the controller also makes the plan (planFromLibrary): when
 /// it opens, and again when the person swaps, changes the length, or
-/// changes something the plan depends on (food preferences, pregnancy, the
-/// private recipes). Each slot keeps its dish while that dish still exists
+/// changes something the plan depends on (food preferences, pregnancy, eating
+/// pattern, fasting, conditions, the private recipes). Each slot keeps its dish while that dish still exists
 /// and is allowed; a stored id that has left the catalogue is dropped, never
 /// an error.
 class PlanController extends Notifier<PlanSettings> {
@@ -149,6 +161,7 @@ class PlanController extends Notifier<PlanSettings> {
       library,
       allows: ref.watch(dishAllowedProvider),
       pregnant: ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant)),
+      rules: ref.watch(dietRulesProvider),
     );
     // Keep what the planner chose, so the next opening shows the same plan.
     if (stored == null || _key(made.planned) != _key(stored.planned)) _save(made);
@@ -160,6 +173,7 @@ class PlanController extends Notifier<PlanSettings> {
     RecipeLibrary library, {
     required bool Function(String) allows,
     required bool pregnant,
+    required DietRules rules,
   }) {
     final plan = planFromLibrary(
       library,
@@ -169,6 +183,7 @@ class PlanController extends Notifier<PlanSettings> {
       planned: settings.planned,
       allows: allows,
       pregnant: pregnant,
+      rules: rules,
     );
     return settings.copyWith(planned: plan.planned, days: plan.days);
   }
@@ -182,6 +197,7 @@ class PlanController extends Notifier<PlanSettings> {
       library,
       allows: ref.read(dishAllowedProvider),
       pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
+      rules: ref.read(dietRulesProvider),
     );
   }
 

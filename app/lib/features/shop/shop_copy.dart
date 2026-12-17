@@ -9,14 +9,21 @@ import '../plan_recipe/recipe_format.dart';
 
 /// Words after the amount where the unit alone does not say what it is
 /// ("4 onions", "400 g dry").
-const _needNouns = {'ceapa': 'onions', 'oua': 'eggs', 'pastrav': 'fish', 'pui': 'pieces', 'fasole': 'dry'};
+const _needNouns = {
+  'ceapa': 'onions',
+  'oua': 'eggs',
+  'pastrav': 'fish',
+  'pui': 'pieces',
+  'fasole': 'dry',
+  'mere': 'apples',
+};
 
 /// Lines planned as snacks rather than for a recipe.
 const _snackLines = {'mere'};
 
 /// An amount as the list shows it (prototype `qty()`): grams and millilitres
-/// rounded to 10 (to 5 below 100), kilos and litres from 1000 up; pieces as
-/// a bare number; other kitchen units with their name.
+/// rounded to 10 (to 5 below 100), kilos and litres from 1000 up; pieces and
+/// other kitchen units with their name ("3 pieces", "2 tbsp").
 String formatAmount(Amount amount) {
   final value = amount.value;
   switch (amount.unit) {
@@ -27,26 +34,29 @@ String formatAmount(Amount amount) {
         return '$big ${amount.unit == Unit.g ? 'kg' : 'l'}';
       }
       return '$rounded ${amount.unit.name}';
-    case Unit.piece:
-      return formatDecimal(value);
     default:
       return '${formatDecimal(value)} ${unitWord(amount.unit, value)}';
   }
 }
 
-String _needAmount(ShoppingLine line) {
+/// [amount] of [line] with the line's own noun where it has one: "4 onions",
+/// not "4 pieces onions"; "400 g dry".
+String _withNoun(ShoppingLine line, Amount amount) {
   final noun = _needNouns[line.id];
-  return noun == null ? formatAmount(line.need) : '${formatAmount(line.need)} $noun';
+  if (noun == null) return formatAmount(amount);
+  return '${amount.unit == Unit.piece ? formatDecimal(amount.value) : formatAmount(amount)} $noun';
 }
 
-/// "Recipes need 750 g", "6 for snacks".
+String _needAmount(ShoppingLine line) => _withNoun(line, line.need);
+
+/// "Recipes need 750 g", "6 apples for snacks".
 String needText(ShoppingLine line) =>
     _snackLines.contains(line.id) ? '${_needAmount(line)} for snacks' : 'Recipes need ${_needAmount(line)}';
 
 /// The note under a line with something at home.
 String homeNote(ShoppingEntry entry) => entry.ranOut
     ? 'Not at home, so the full amount is listed'
-    : 'You have ${formatAmount(entry.line.atHome!)} at home, subtracted';
+    : 'You have ${_withNoun(entry.line, entry.line.atHome!)} at home, subtracted';
 
 /// "You have 1 l; recipes need 300 ml".
 String coveredNote(ShoppingLine line) => 'You have ${formatAmount(line.atHome!)}; recipes need ${_needAmount(line)}';
