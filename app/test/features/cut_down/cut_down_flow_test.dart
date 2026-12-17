@@ -178,8 +178,13 @@ void main() {
       await next(tester);
       expect(find.text(reflection(CutDownKind.caffeine)), findsOneWidget);
       await next(tester);
-      // Medicines are not known: one tap, only the answer is kept.
+      // Medicines are not known: one tap, only the answer is kept. Without
+      // the conditions-and-medicines consent Nouri asks for it first and
+      // keeps nothing until then (0003 part 6).
       expect(find.text(medicineQuestion), findsOneWidget);
+      expect(find.text('None of these'), findsNothing);
+      await tap(tester, find.text(medicineConsentLabel));
+      expect(app.read(profileProvider).consent.conditionsAndMedicines, isTrue);
       await tap(tester, find.text('None of these'));
       expect(app.read(cutDownProvider).medicineAnswer, CaffeineMedicineAnswer.noneOfThese);
       await next(tester);
@@ -404,6 +409,7 @@ void main() {
       final app = await open(tester, Routes.cutDownKind(CutDownKind.caffeine));
       await next(tester);
       await next(tester);
+      await tap(tester, find.text(medicineConsentLabel));
       await tap(tester, find.text('Yes'));
       await next(tester);
       expect(find.text(doctorLine), findsOneWidget);
@@ -412,7 +418,7 @@ void main() {
       await tap(tester, find.text(nextLabel)); // disabled: nothing happens
       expect(find.text(doctorLine), findsOneWidget);
       await tap(tester, find.text(doctorKnowsLabel));
-      expect(app.read(cutDownProvider).doctorKnows, isTrue);
+      expect(app.read(cutDownProvider).doctorKnowsFor, containsAll(doctorFirstClasses));
       expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.waitsForDoctor));
       await next(tester);
       expect(find.text(doctorLine), findsNothing);
@@ -523,7 +529,11 @@ void main() {
         unawaited(
           records.save(
             cutDownRecord,
-            CutDownRecord(goal: record.goal, medicineAnswer: record.medicineAnswer, doctorKnows: true),
+            CutDownRecord(
+              goal: record.goal,
+              medicineAnswer: record.medicineAnswer,
+              doctorKnowsFor: const {MedicineClass.lithium},
+            ),
           ),
         );
       });
@@ -777,7 +787,7 @@ void main() {
         edits: {today: 2},
         celebrations: {today},
         nameDay: DateTime.utc(2026, 6, 29),
-        doctorKnows: true,
+        doctorKnowsFor: const {MedicineClass.lithium},
         medicineAnswer: CaffeineMedicineAnswer.yesDoctorKnows,
         bedtimeMinute: 22 * 60,
         why: CaffeineWhy.sleep,

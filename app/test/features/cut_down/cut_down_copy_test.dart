@@ -15,8 +15,16 @@ import 'package:nouri/features/cut_down/cut_down_copy.dart';
 /// 0012 section 5 (reminder_copy_test.dart keeps the same list).
 const _wordsOf0012 = ['should', 'must', 'failed', 'missed', 'we miss you', "i'm sad", 'streak'];
 
+/// Every word any wave-1 condition approach bans (phase 6 D8, combined as
+/// D8 combines them): cutting-down copy passes them all, so it reads the
+/// same whichever approaches are on (phase 8 "Plug-in to phase 6").
+final _everyApproachTone = ToneDimension.combine([
+  for (final approach in wave1Approaches)
+    for (final change in approach.changes) change.effectFor(InsideAnswers.none).tone,
+]);
+
 void _check(String text) {
-  expect(bannedIn(text), isEmpty, reason: text);
+  expect(bannedIn(text, tone: _everyApproachTone), isEmpty, reason: text);
   final lower = text.toLowerCase();
   for (final word in _wordsOf0012) {
     expect(RegExp('\\b${RegExp.escape(word)}\\b').hasMatch(lower), isFalse, reason: '"$word" in: $text');
@@ -28,6 +36,10 @@ void main() {
     for (final d in CaffeineDrink.values)
       for (final b in Brew.values) DrinkAt(d, minute: 900, brew: b),
   ];
+
+  test('the approach tone holds every banned word of wave 1', () {
+    expect(_everyApproachTone.words, containsAll(['willpower', 'voință', 'challenge', 'relapse', 'detox']));
+  });
 
   test('the fixed strings', () {
     expect(cutDownFixedStrings, isNotEmpty);
@@ -55,6 +67,7 @@ void main() {
         insightLine(const CueInsight(fromMinute: 840, toMinute: 960, cue: CueChip.atWork), k),
         estimateQuestion(k),
       ],
+      ...pauseLines(CutDownPauseReason.values.toSet()),
       for (final mgShown in [true, false]) ...[
         for (final f in CutDownForm.values) ?formLine(f, mgShown: mgShown),
         for (final n in CutDownNote.values) noteLine(n, mgShown: mgShown),

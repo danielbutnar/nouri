@@ -39,6 +39,7 @@ import 'cut_down_copy.dart';
 import 'cut_down_state.dart';
 import 'headache_check_in.dart';
 import 'lapse_sheet.dart';
+import 'medicine_question.dart';
 
 class CutDownCard extends ConsumerWidget {
   const CutDownCard({super.key});
@@ -115,7 +116,13 @@ class _CountBodyState extends ConsumerState<_CountBody> {
     final controller = ref.read(cutDownProvider.notifier);
     final toast = ref.read(toastProvider.notifier);
     final lapse = _Link(moreThanPlannedLabel, onTap: () => showNouriSheet(context, CutDownLapseSheet(kind: kind)));
-    if (access.form == CutDownForm.paused) return const NouriNote(text: lostControlPauseLine);
+    if (access.form == CutDownForm.paused) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x8,
+        children: [for (final line in pauseLines(access.pauseReasons)) NouriNote(text: line)],
+      );
+    }
     if (!access.counts) return Align(alignment: Alignment.centerLeft, child: lapse);
     final p = countProgress(goal: goal, record: record, access: access, today: today);
     final latest = record.events.lastWhere(
@@ -290,12 +297,33 @@ class _CaffeineBody extends ConsumerWidget {
     final minute = minuteOfDay(ref.read(clockProvider)());
     void checkIn() => showNouriSheet(context, const HeadacheCheckIn());
     if (access.form == CutDownForm.waitsForDoctor) {
+      // A goal restarted from maintenance asks the medicine question again
+      // here (answers are forgotten when a caffeine goal ends).
+      if (access.asksMedicineQuestion) return const CaffeineMedicineQuestion();
+      final doctorFirst = access.medicines.where(doctorFirstClasses.contains);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: NouriSpace.x8,
         children: [
           const NouriNote(text: doctorLine),
-          _Link(doctorKnowsLabel, onTap: controller.setDoctorKnows),
+          _Link(doctorKnowsLabel, onTap: () => controller.setDoctorKnows(doctorFirst)),
+        ],
+      );
+    }
+    // Phase 6's safety pause (or any caffeine pause): the step holds, no
+    // advice to reverse it, and the check-in stays open: red flags are never
+    // paused.
+    if (access.form == CutDownForm.paused) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x8,
+        children: [
+          for (final line in pauseLines(access.pauseReasons)) NouriNote(text: line),
+          if (p.checkInDue != null) ...[const NouriNote(text: checkInDueLine), _Link(checkInLabel, onTap: checkIn)],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Link(somethingWrongLabel, onTap: checkIn),
+          ),
         ],
       );
     }
@@ -337,7 +365,10 @@ class _CaffeineBody extends ConsumerWidget {
           ),
           if (overDailyLimit(day.mg, limit.mgPerDay)) const _Caption(overLimitLine),
         ],
-        if (p.rise) NouriNote(text: access.maoi ? riseMaoiLine : riseCypLine),
+        if (p.rise) NouriNote(text: access.maoi ? riseMaoiLine : (access.lithium ? riseLithiumLine : riseCypLine)),
+        // On lithium a sudden rise asks the lithium questions (0003 part
+        // 2.1: any caffeine change, a sudden rise included).
+        if (p.rise && access.lithium) _Link(checkInLabel, onTap: checkIn),
         if (goal.stopAll)
           const _Caption(stopAllCardLine)
         else if (access.form != CutDownForm.fixedLimit && p.plan.isNotEmpty) ...[

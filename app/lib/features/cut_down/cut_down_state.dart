@@ -16,8 +16,11 @@
 // - The cue reminder lives only in the reminders record (design E17).
 //
 // Stored: the goal, the queued kind, the counted events and caffeine taps,
-// celebration days and the name day, "My doctor knows", the one-tap medicine
-// answer (never a medicine name; 0003 part 6), bedtime, why, the queued
+// celebration days and the name day, "My doctor knows" (for the medicine
+// classes it was given for), the one-tap medicine answer (never a medicine
+// name; 0003 part 6: both are covered by the conditions-and-medicines
+// consent, never stored without it and deleted with it, and asked again
+// for each new caffeine goal), bedtime, why, the queued
 // plan, the check-in answers (never the red-flag answers: asked, never
 // stored), maintenance and a short history. Delete all and Export cover it
 // with every other `nouri.*` record.
@@ -27,6 +30,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
+import '../chat_me/safety_state.dart';
+import '../conditions/approaches_state.dart';
 import '../onboarding/profile_state.dart';
 import '../reminders/reminders_state.dart';
 import 'cut_down_flags.dart';
@@ -258,7 +263,7 @@ class CutDownRecord {
     this.edits = const {},
     this.celebrations = const {},
     this.nameDay,
-    this.doctorKnows = false,
+    this.doctorKnowsFor = const {},
     this.medicineAnswer,
     this.bedtimeMinute,
     this.why,
@@ -292,8 +297,10 @@ class CutDownRecord {
   final Set<DateTime> celebrations;
   final DateTime? nameDay;
 
-  /// "My doctor knows" (H rows clozapine, lithium, theophylline).
-  final bool doctorKnows;
+  /// "My doctor knows" (H rows clozapine, lithium, theophylline), for the
+  /// doctor-first classes it was tapped for: a medicine added later is not
+  /// covered, and the plan waits again (safety review, phase 8 merge).
+  final Set<MedicineClass> doctorKnowsFor;
   final CaffeineMedicineAnswer? medicineAnswer;
 
   /// Usual bedtime, asked once, optional (design: default 23:00).
@@ -315,7 +322,7 @@ class CutDownRecord {
     Map<DateTime, int>? edits,
     Set<DateTime>? celebrations,
     DateTime? Function()? nameDay,
-    bool? doctorKnows,
+    Set<MedicineClass>? doctorKnowsFor,
     CaffeineMedicineAnswer? Function()? medicineAnswer,
     int? Function()? bedtimeMinute,
     CaffeineWhy? Function()? why,
@@ -332,7 +339,7 @@ class CutDownRecord {
     edits: edits ?? this.edits,
     celebrations: celebrations ?? this.celebrations,
     nameDay: nameDay == null ? this.nameDay : nameDay(),
-    doctorKnows: doctorKnows ?? this.doctorKnows,
+    doctorKnowsFor: doctorKnowsFor ?? this.doctorKnowsFor,
     medicineAnswer: medicineAnswer == null ? this.medicineAnswer : medicineAnswer(),
     bedtimeMinute: bedtimeMinute == null ? this.bedtimeMinute : bedtimeMinute(),
     why: why == null ? this.why : why(),
@@ -507,7 +514,7 @@ final cutDownRecord = RecordType<CutDownRecord>(
     'edits': _dateMapJson(r.edits),
     'celebrations': [for (final d in r.celebrations.toList()..sort()) isoDate(d)],
     'nameDay': r.nameDay == null ? null : isoDate(r.nameDay!),
-    'doctorKnows': r.doctorKnows,
+    'doctorKnowsFor': [for (final c in r.doctorKnowsFor) c.name],
     'medicineAnswer': r.medicineAnswer?.name,
     'bedtimeMinute': r.bedtimeMinute,
     'why': r.why?.name,
@@ -554,7 +561,11 @@ final cutDownRecord = RecordType<CutDownRecord>(
       final String s => parseIsoDate(s),
       _ => null,
     },
-    doctorKnows: data['doctorKnows'] as bool? ?? false,
+    // An old "doctorKnows": true named no medicine: it is not carried over,
+    // so the plan asks again (more protective).
+    doctorKnowsFor: {
+      for (final name in _each(data['doctorKnowsFor'], (n) => n as String)) ?_byName(MedicineClass.values, name),
+    },
     medicineAnswer: _byName(CaffeineMedicineAnswer.values, data['medicineAnswer']),
     bedtimeMinute: data['bedtimeMinute'] as int?,
     why: _byName(CaffeineWhy.values, data['why']),
@@ -612,7 +623,12 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
   RecordType<CutDownRecord> get record => cutDownRecord;
 
   @override
-  CutDownRecord build() => loadStored() ?? const CutDownRecord();
+  CutDownRecord build() {
+    final stored = loadStored() ?? const CutDownRecord();
+    // Medicine answers are kept only under the consent (0003 part 6).
+    if (ref.read(profileProvider).consent.conditionsAndMedicines) return stored;
+    return stored.copyWith(medicineAnswer: () => null, doctorKnowsFor: const {});
+  }
 
   DateTime get _today => ref.read(currentDateProvider);
 
@@ -664,6 +680,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
       );
     }
     if (state.maintenance != null) state = state.copyWith(maintenance: () => null);
+    if (goal?.kind == CutDownKind.caffeine) forgetMedicineAnswers();
     ref.read(reminderRecordProvider.notifier).setCue(null);
   }
 
@@ -742,9 +759,25 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 
   void setNameDay(DateTime? date) => state = state.copyWith(nameDay: () => date);
 
-  void setDoctorKnows() => state = state.copyWith(doctorKnows: true);
+  /// "My doctor knows", for the doctor-first [classes] in force now.
+  void setDoctorKnows(Iterable<MedicineClass> classes) =>
+      state = state.copyWith(doctorKnowsFor: {...state.doctorKnowsFor, ...classes});
 
-  void setMedicineAnswer(CaffeineMedicineAnswer answer) => state = state.copyWith(medicineAnswer: () => answer);
+  /// The one-tap medicine answer. Kept only under the conditions-and-
+  /// medicines consent (0003 part 6): without it nothing is stored, and
+  /// the plan keeps waiting.
+  void setMedicineAnswer(CaffeineMedicineAnswer answer) {
+    if (!ref.read(profileProvider).consent.conditionsAndMedicines) return;
+    state = state.copyWith(medicineAnswer: () => answer);
+  }
+
+  /// Forgets the medicine answer and "My doctor knows": when the consent
+  /// is withdrawn (0003 part 6), when a caffeine goal ends, and at the
+  /// start of each new caffeine setup, so each goal asks again.
+  void forgetMedicineAnswers() {
+    if (state.medicineAnswer == null && state.doctorKnowsFor.isEmpty) return;
+    state = state.copyWith(medicineAnswer: () => null, doctorKnowsFor: const {});
+  }
 
   void setWhy(CaffeineWhy why) => state = state.copyWith(why: () => why);
 
@@ -878,6 +911,7 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
         CutDownHistory(kind: goal.kind, from: goal.startedOn, to: _today, reached: true),
       ],
     );
+    if (goal.kind == CutDownKind.caffeine) forgetMedicineAnswers();
   }
 
   /// "About how many this week?" in maintenance.
@@ -919,18 +953,30 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 /// What a goal of [kind] may be for this person (the engine's eligibility,
 /// fed from the profile, the gates and what this record holds). The binge-
 /// eating screen does not exist yet (`BingeScreen.notAvailable`).
+///
+/// Phase 6 feeds it too: its safety pause (safetyPauseProvider) pauses
+/// every kind, and the approaches' adaptation (adaptationProvider: none in
+/// the family build) can only tighten it. "My doctor knows" counts only
+/// when it covers every doctor-first class in force now.
 final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, kind) {
   final record = ref.watch(cutDownProvider);
+  final profile = ref.watch(profileProvider);
+  final doctorFirst = effectiveMedicineClasses(
+    profile,
+    answer: record.medicineAnswer,
+  ).where(doctorFirstClasses.contains).toSet();
   return CutDownAccess.of(
-    profile: ref.watch(profileProvider),
+    profile: profile,
     gates: ref.watch(gatesProvider),
     kind: kind,
     bingeScreen: BingeScreen.notAvailable,
     lostControlDates: record.lostControlDays,
-    doctorKnows: record.doctorKnows,
+    doctorKnows: doctorFirst.isNotEmpty && record.doctorKnowsFor.containsAll(doctorFirst),
     today: ref.watch(currentDateProvider),
     why: record.why,
     medicineAnswer: record.medicineAnswer,
+    safetyPause: ref.watch(safetyPauseProvider),
+    adaptation: ref.watch(adaptationProvider),
   );
 });
 
@@ -1034,7 +1080,7 @@ CountProgress countProgress({
   final weeksOnStep = weeks.where((w) => !w.start.isBefore(stepFrom)).length;
   final low = access.notes.contains(CutDownNote.treatLowNeverCounts) && lowLoggedSince(record.events, stepFrom);
   final offerOpen = offerOpenOn(goal.offerFrom, today);
-  final fastHolds = access.has(CutDownFlag.fastHoldsSteps);
+  final fastHolds = access.stepsHeld;
   final advanceMet =
       weeklyGoal != null &&
       advanceOffered(
@@ -1213,8 +1259,11 @@ CaffeineProgress caffeineProgress({
   final fixed = access.form == CutDownForm.fixedLimit;
   final waiting = access.form == CutDownForm.waitsForDoctor;
   final next = goal.week < schedule.length ? schedule[goal.week] : null;
-  // Inside a long fast no new step starts (which covers its last week).
-  final fastHolds = access.has(CutDownFlag.fastHoldsSteps);
+  // Inside a long fast, or while an approach asks for no new goals, no new
+  // step starts (which covers a fast's last week).
+  final fastHolds = access.stepsHeld;
+  // A paused goal (phase 6's safety pause) offers no next step either.
+  final paused = access.form == CutDownForm.paused;
   final dayMg = <DateTime, double>{
     for (final day in suddenRiseDays(today))
       if (drinksOn(record.taps, day) case final drinks when drinks.isNotEmpty) day: dayCaffeine(drinks).mg,
@@ -1225,7 +1274,7 @@ CaffeineProgress caffeineProgress({
     todayDrinks: drinksOn(record.taps, today),
     // A hard or very bad check-in paused the offer for a week
     // (recordCheckIn), as a hold does.
-    nextOffered: !fixed && !waiting && !fastHolds && offerOpen && next != null && !reached,
+    nextOffered: !fixed && !waiting && !paused && !fastHolds && offerOpen && next != null && !reached,
     nextOverStep: next?.overStep ?? false,
     // A fixed limit (pregnancy, breastfeeding) has no steps: a headache
     // there is never tied to one (H pregnancy row).

@@ -49,6 +49,9 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
   bool? _birth;
   bool? _painRelievers;
   int? _level;
+
+  /// The engine's finding for the answers, for the level-2 wording.
+  SafetyFinding? _found;
   _After? _after;
 
   List<RedFlag> _questions(CutDownAccess access) {
@@ -80,7 +83,8 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         if (e.value) e.key,
     };
     final pregnant = pregnantOrPostpartum(profile, gaveBirthRecently: _birth ?? false);
-    final level = headacheLevel(
+    // The engine's level on phase 6's urgency scale (0003 part 2).
+    final urgency = headacheUrgency(
       answer: _answer!,
       redFlags: yes,
       pregnantOrPostpartum: pregnant,
@@ -94,11 +98,17 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
           : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
       painRelieversMostDays: _painRelievers ?? false,
     );
+    final level = urgency.index;
     final controller = ref.read(cutDownProvider.notifier);
     controller.recordCheckIn(_answer!);
-    if (level == 3) {
+    if (urgency == Urgency.emergency) {
+      // The lithium stop text for every lithium reason at 112: confusion,
+      // unsteady walking, or shaking after vomiting or diarrhoea.
       final lithiumStop =
-          access.lithium && (yes.contains(RedFlag.lithiumConfusion) || yes.contains(RedFlag.lithiumUnsteady));
+          access.lithium &&
+          (yes.contains(RedFlag.lithiumConfusion) ||
+              yes.contains(RedFlag.lithiumUnsteady) ||
+              (yes.contains(RedFlag.lithiumShaking) && yes.contains(RedFlag.lithiumVomitingOrDiarrhoea)));
       final router = GoRouter.of(context);
       Navigator.of(context).pop();
       // The emergency screen pauses the rest; holding first keeps this rule.
@@ -110,8 +120,21 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     // the fixed limit: no step there, and the headache is not tied to one.
     final hold = level == 2 && !pregnant && access.form != CutDownForm.fixedLimit;
     if (hold) controller.hold();
+    final found = headacheFinding(
+      answer: _answer!,
+      redFlags: yes,
+      pregnantOrPostpartum: pregnant,
+      maoi: access.maoi,
+      lithium: access.lithium,
+      age: ref.read(gatesProvider).age,
+      daysSinceLastStep: goal == null
+          ? 0
+          : daysSinceCaffeineStep(stepOn: goal.stepOn, startedOn: goal.startedOn, today: today),
+      painRelieversMostDays: _painRelievers ?? false,
+    );
     setState(() {
       _level = level;
+      _found = found;
       _held = hold;
       _after =
           holdPreselected(
@@ -201,10 +224,12 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
           NouriNote(text: pregnancyOrPostpartumHeadacheText(profile)),
           const NouriNote(text: pregnancyReliefText),
           if (_flags[RedFlag.lithiumShaking] ?? false) const NouriNote(text: lithiumShakingText),
-        ] else if (_flags[RedFlag.lithiumShaking] ?? false)
-          const NouriNote(text: lithiumShakingText)
-        else
-          const NouriNote(text: levelTwoLine),
+        ] else ...[
+          // "See a doctor soon" is dropped only when lithium shaking is the
+          // sole level-2 reason (the engine names a non-lithium reason first).
+          if (_found?.messageKey != CutDownSafetyMessages.lithiumShakingSeeSoon) const NouriNote(text: levelTwoLine),
+          if (access.lithium && (_flags[RedFlag.lithiumShaking] ?? false)) const NouriNote(text: lithiumShakingText),
+        ],
         if (_held) Text(stepHeldLine, style: NouriText.body),
         done,
       ],

@@ -6,6 +6,7 @@
 // All of it is stored on the device, so a reload cannot skip the emergency
 // screen: while the hold is on, the router opens the emergency screen
 // whatever the address says, until "I'm safe now".
+import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -166,6 +167,16 @@ class SafetyController extends Notifier<SafetyState> with PersistedNotifier<Safe
 /// router refuses every way out (browser back and reloads included) except
 /// "I'm safe now".
 final emergencyHoldProvider = Provider<bool>((ref) => ref.watch(safetyProvider.select((s) => s.hold)));
+
+/// Phase 6's level-2 mental-health pause (0003 part 2.1: "pause all goals,
+/// reminders and win-back messages"; engine SafetyPause). Nothing in the
+/// app stores one yet: phase 6's pause flow (the level-2 screen, "I've got
+/// support") is not built, so this is null in every build until it is. It
+/// already feeds the cutting-down goal (paused, caffeine too) and the
+/// reminder schedule (ReminderContext.safetyPause), so the pause reaches
+/// them the day a store is added (docs/phases/phase-8-habits-design.md,
+/// "Plug-in to phase 6").
+final safetyPauseProvider = Provider<SafetyPause?>((ref) => null);
 
 /// The rule whose screen shows: the latest emergency's, else chest pain.
 final redFlagStopProvider = Provider<RedFlagStop>((ref) {

@@ -224,6 +224,7 @@ String? flagLine(CutDownFlag flag) => switch (flag) {
   CutDownFlag.conditionLimitSwaps => "Swaps here keep to your condition's limits.",
   CutDownFlag.homeFraming => 'Ideas for home and family.',
   CutDownFlag.fastHoldsSteps => 'During the fast your current step holds; nothing new starts until it ends.',
+  CutDownFlag.approachHoldsSteps => approachHoldsLine,
   _ => null,
 };
 
@@ -664,6 +665,37 @@ const riseMaoiLine =
     'if you feel unwell, see a doctor.';
 const riseCypLine = 'Your caffeine went up a lot today. With your medicine it stays in your body longer.';
 
+/// On lithium a sudden rise opens the lithium check-in (0003 part 2.1).
+const riseLithiumLine = 'Your caffeine went up a lot today. On lithium, a quick check-in is worth it.';
+
+// Pauses and holds (phase 6 plug-in).
+
+/// Phase 6's safety pause: no reason is named.
+const safetyPauseLine = 'Your goal is paused for now. Nothing is counted and nothing new is asked of you.';
+
+/// The hydration watch (0003 part 5).
+const hydrationPauseLine = 'Counting is paused for now, so drinking enough comes first.';
+
+/// An approach's low period (phase 6 D1 noNewGoals).
+const approachHoldsLine = 'For now your current step holds; nothing new starts.';
+const approachNoNewGoalLine = 'For now Nouri starts no new goal. It will be here when you want it.';
+
+/// The lines for a paused goal, one per reason (lost control first: it
+/// routes to a GP).
+List<String> pauseLines(Set<CutDownPauseReason> reasons) => [
+  if (reasons.contains(CutDownPauseReason.lostControl)) lostControlPauseLine,
+  if (reasons.contains(CutDownPauseReason.safetyPause)) safetyPauseLine,
+  if (reasons.contains(CutDownPauseReason.hydration)) hydrationPauseLine,
+  if (reasons.contains(CutDownPauseReason.fourFour) || reasons.isEmpty) 'Counting is paused for now.',
+];
+
+// The medicine question without the consent (0003 part 6).
+
+const medicineConsentLine =
+    'To ask about your medicines, Nouri needs your yes to keep conditions, medicines and limits. '
+    'Switching it off later deletes them, and this answer too.';
+const medicineConsentLabel = 'Keep conditions, medicines and limits';
+
 // The lapse sheet (04 S3; H "Lapses").
 
 const lapseTitle = 'Had more than planned?';
@@ -712,7 +744,8 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.painfulRedEye => 'Is one eye red and painful?',
   RedFlag.lithiumConfusion => 'Are you confused, or is your thinking muddled?',
   RedFlag.lithiumUnsteady => 'Is your walking unsteady?',
-  RedFlag.lithiumShaking => 'Is your shaking worse than usual?',
+  RedFlag.lithiumShaking => 'Any large, jerky shaking, worse than usual?',
+  RedFlag.lithiumVomitingOrDiarrhoea => 'Have you been sick or had diarrhoea in the last few days?',
 };
 
 /// The one screening question after "a bit" (the engine's asksScreening).
@@ -734,6 +767,13 @@ const keepStepLabel = 'Keep going';
 /// over every value of their inputs there).
 const cutDownFixedStrings = [
   notAvailableLine,
+  riseLithiumLine,
+  safetyPauseLine,
+  hydrationPauseLine,
+  approachHoldsLine,
+  approachNoNewGoalLine,
+  medicineConsentLine,
+  medicineConsentLabel,
   dietDrinkNote,
   pickerEyebrow,
   pickerTitle,

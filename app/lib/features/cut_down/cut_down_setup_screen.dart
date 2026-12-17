@@ -36,6 +36,7 @@ import '../today_log/widgets/add_parts.dart';
 import 'cut_down_copy.dart';
 import 'cut_down_flags.dart';
 import 'cut_down_state.dart';
+import 'medicine_question.dart';
 
 enum _Step { words, reflection, medicine, doctor, why, notes, baseline, goal, taper, swap, environment, plan, cue }
 
@@ -87,6 +88,22 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   bool get _caffeine => kind == CutDownKind.caffeine;
 
   @override
+  void initState() {
+    super.initState();
+    // Each new caffeine goal asks the medicine question and "My doctor
+    // knows" again: an old answer may not cover a medicine added since
+    // (safety review, phase 8 merge). Not while a goal is active: setup
+    // then only says one goal at a time.
+    if (_caffeine) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(cutDownProvider).goal == null) {
+          ref.read(cutDownProvider.notifier).forgetMedicineAnswers();
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
     for (final c in [_words, _item, _cue, _action]) {
       c.dispose();
@@ -134,9 +151,9 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   /// person would notice (the doctor line has its own page).
   List<String> _notes(CutDownAccess access) => [
     if (formLine(access.form, mgShown: _mgShown(access)) case final line?
-        when access.form != CutDownForm.waitsForDoctor)
+        when access.form != CutDownForm.waitsForDoctor && access.form != CutDownForm.paused)
       line,
-    if (access.form == CutDownForm.paused) lostControlPauseLine,
+    if (access.form == CutDownForm.paused) ...pauseLines(access.pauseReasons),
     for (final note in access.notes)
       if (note != CutDownNote.doctorFirst && note != CutDownNote.tellTeamBeforeCut)
         noteLine(note, mgShown: _mgShown(access)),
@@ -159,6 +176,17 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     }
     if (record.goal case final goal?) return _OneAtATime(kind: kind, active: goal.kind);
     final access = ref.watch(cutDownAccessProvider(kind));
+    // An approach's low period (phase 6 D1 noNewGoals): no new goal starts.
+    if (access.has(CutDownFlag.approachHoldsSteps)) {
+      return NouriBackPage(
+        eyebrow: setupEyebrow,
+        title: pickerTitle,
+        onBack: () => context.go(Routes.cutDown),
+        children: [
+          const _Body(children: [_Line(approachNoNewGoalLine)]),
+        ],
+      );
+    }
     final steps = _steps(access);
     if (!steps.contains(_step)) _step = steps.first;
     final last = _step == steps.last;
@@ -224,6 +252,9 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     final text = _words.text;
     final insulin = insulinOmissionIn(text).isNotEmpty;
     final skipMeals = skipMealsWithCaffeineIn(text).isNotEmpty;
+    // One decision with phase 6's 0003 part 4.4 triggers (d) and (e), so it
+    // carries the SCOFF re-screen.
+    final checkIn = checkInTriggers(CheckInInputs(insulinOmission: insulin, caffeineForAppetite: skipMeals));
     final lostControl = !_caffeine && lostControlIn(text).isNotEmpty;
     final swapsFirst = access.form == CutDownForm.swapFirst;
     return [
@@ -236,30 +267,19 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         NouriNote(
           text: swapsFirst ? '$lostControlLine ${formLine(CutDownForm.swapFirst, mgShown: false)}' : lostControlLine,
         ),
-      if (insulin || skipMeals) ...[
+      if (checkIn.opens) ...[
         const Eyebrow(checkInTitle),
         NouriNote(text: insulin ? insulinCheckInLine : appetiteCheckInLine),
-        const _RescreenButton(),
+        if (checkIn.scoffRescreen) const _RescreenButton(),
       ],
     ];
   }
 
   // 2. Safety first.
 
-  List<Widget> _medicinePage() {
-    final answer = ref.watch(cutDownProvider).medicineAnswer;
-    final controller = ref.read(cutDownProvider.notifier);
-    return [
-      const _Line(medicineQuestion),
-      for (final a in CaffeineMedicineAnswer.values)
-        NouriChoiceChip(
-          label: medicineAnswerLabel(a),
-          selected: answer == a,
-          onTap: () => controller.setMedicineAnswer(a),
-        ),
-      const NouriNote(text: medicineNote),
-    ];
-  }
+  /// The one-tap question, behind the conditions-and-medicines consent
+  /// (medicine_question.dart; 0003 part 6).
+  List<Widget> _medicinePage() => const [CaffeineMedicineQuestion()];
 
   List<Widget> _doctorPage(CutDownAccess access) => [
     const NouriNote(
@@ -273,7 +293,8 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         label: doctorKnowsLabel,
         variant: NouriButtonVariant.secondary,
         expand: true,
-        onPressed: ref.read(cutDownProvider.notifier).setDoctorKnows,
+        onPressed: () =>
+            ref.read(cutDownProvider.notifier).setDoctorKnows(access.medicines.where(doctorFirstClasses.contains)),
       ),
       NouriButton(
         label: notNowLabel,

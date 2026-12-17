@@ -1,0 +1,330 @@
+// Phase 8 plugged into phase 6 in the app (docs/phases/phase-8-habits-design.md,
+// "Plug-in to phase 6"): the safety pause, the approaches' adaptation, the
+// medicine answers under the consent (0003 part 6), "My doctor knows" per
+// medicine, and the lithium and level-2 check-in wording.
+import 'dart:async';
+
+import 'package:engine/engine.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/conditions/approaches_state.dart';
+import 'package:nouri/features/cut_down/cut_down_copy.dart';
+import 'package:nouri/features/cut_down/cut_down_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/reminders/reminders_state.dart';
+import 'package:nouri/router.dart';
+
+import '../../support/pump.dart';
+import '../../support/seed.dart';
+
+final today = DateTime.utc(2026, 12, 16);
+
+Future<ProviderContainer> open(
+  WidgetTester tester,
+  String location, {
+  required UserDataRepository store,
+  List<Override> extra = const [],
+}) async {
+  tester.view
+    ..physicalSize = phone
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [
+      ...testOverrides(store: store, cutDown: const {CutDownKind.caffeine, CutDownKind.sweets}),
+      ...extra,
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      key: UniqueKey(),
+      container: container,
+      child: NouriApp(initialLocation: location),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<void> tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+String location(WidgetTester tester) =>
+    GoRouter.of(tester.element(find.byType(Navigator).first)).routerDelegate.currentConfiguration.last.matchedLocation;
+
+MemoryUserDataRepository store({required Profile profile, CutDownRecord? record}) => storeWith((records) {
+  unawaited(records.save(profileRecord, profile));
+  if (record != null) unawaited(records.save(cutDownRecord, record));
+});
+
+Profile withMedicines(List<String> medicines, {bool consent = true}) => demoProfile().copyWith(
+  consent: Consent(conditionsAndMedicines: consent),
+  medicines: medicines,
+  noMedicines: medicines.isEmpty,
+);
+
+CutDownGoal caffeine({DateTime? stepOn, int week = 1}) => CutDownGoal(
+  kind: CutDownKind.caffeine,
+  startedOn: addDays(today, -20),
+  baseline: [for (final slot in DaySlot.values) DrinkAt.atSlot(CaffeineDrink.filterCoffee, slot)],
+  caffeineEnd: const CaffeineEndGoal.lessCoffee(2),
+  week: week,
+  stepOn: stepOn ?? addDays(today, -8),
+);
+
+/// Answers every yes/no row "No", except the rows whose question is in [yes].
+Future<void> answer(WidgetTester tester, {Set<String> yes = const {}}) async {
+  final rows = find.text(noLabel).evaluate().length;
+  for (var i = 0; i < rows; i++) {
+    await tap(tester, find.text(noLabel).at(i));
+  }
+  for (final question in yes) {
+    await tester.ensureVisible(find.text(question));
+    await tester.pumpAndSettle();
+    final row = find.ancestor(of: find.text(question), matching: find.byType(Column)).first;
+    await tap(tester, find.descendant(of: row, matching: find.text(yesLabel)));
+  }
+  await tap(tester, find.text(continueLabel));
+}
+
+void main() {
+  group('medicine answers under the consent (0003 part 6)', () {
+    testWidgets('withdrawing the consent forgets the answer and "My doctor knows"; the plan waits', (tester) async {
+      final profile = withMedicines(['Lithium']);
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: profile,
+          record: CutDownRecord(
+            goal: caffeine(),
+            medicineAnswer: CaffeineMedicineAnswer.yesDoctorKnows,
+            doctorKnowsFor: const {MedicineClass.lithium},
+          ),
+        ),
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.waitsForDoctor));
+      app.read(profileProvider.notifier).save(profile.copyWith(consent: const Consent()));
+      await tester.pumpAndSettle();
+      final record = app.read(cutDownProvider);
+      expect(record.medicineAnswer, isNull);
+      expect(record.doctorKnowsFor, isEmpty);
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, CutDownForm.waitsForDoctor);
+    });
+
+    testWidgets('without the consent no answer is stored, and a stored one is dropped on load', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: demoProfile(),
+          record: const CutDownRecord(
+            medicineAnswer: CaffeineMedicineAnswer.noneOfThese,
+            doctorKnowsFor: {MedicineClass.clozapine},
+          ),
+        ),
+      );
+      expect(app.read(cutDownProvider).medicineAnswer, isNull);
+      expect(app.read(cutDownProvider).doctorKnowsFor, isEmpty);
+      app.read(cutDownProvider.notifier).setMedicineAnswer(CaffeineMedicineAnswer.noneOfThese);
+      expect(app.read(cutDownProvider).medicineAnswer, isNull);
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, CutDownForm.waitsForDoctor);
+    });
+
+    testWidgets('"My doctor knows" covers only the medicines it was given for', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(['Lithium']),
+          record: CutDownRecord(goal: caffeine(), doctorKnowsFor: const {MedicineClass.lithium}),
+        ),
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.waitsForDoctor));
+      app.read(profileProvider.notifier).save(withMedicines(['Lithium', 'Teofilină']));
+      await tester.pumpAndSettle();
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, CutDownForm.waitsForDoctor);
+      expect(find.text(doctorLine), findsOneWidget);
+      await tap(tester, find.text(doctorKnowsLabel));
+      expect(app.read(cutDownProvider).doctorKnowsFor, {MedicineClass.lithium, MedicineClass.theophylline});
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.waitsForDoctor));
+    });
+
+    testWidgets('a caffeine goal that ends forgets the answers, so the next one asks again', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(['Lithium']),
+          record: CutDownRecord(
+            goal: caffeine(),
+            medicineAnswer: CaffeineMedicineAnswer.noneOfThese,
+            doctorKnowsFor: const {MedicineClass.lithium},
+          ),
+        ),
+      );
+      app.read(cutDownProvider.notifier).stop();
+      expect(app.read(cutDownProvider).medicineAnswer, isNull);
+      expect(app.read(cutDownProvider).doctorKnowsFor, isEmpty);
+    });
+
+    testWidgets('a new caffeine setup asks again', (tester) async {
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.caffeine),
+        store: store(
+          profile: withMedicines(const []),
+          record: const CutDownRecord(
+            medicineAnswer: CaffeineMedicineAnswer.noneOfThese,
+            doctorKnowsFor: {MedicineClass.lithium},
+          ),
+        ),
+      );
+      expect(app.read(cutDownProvider).medicineAnswer, isNull);
+      expect(app.read(cutDownProvider).doctorKnowsFor, isEmpty);
+    });
+  });
+
+  group("phase 6's safety pause", () {
+    final pause = SafetyPause(since: today, trigger: 'test');
+
+    testWidgets('the family build has none: reminders and goals as before', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(goal: caffeine()),
+        ),
+      );
+      expect(app.read(safetyPauseProvider), isNull);
+      expect(app.read(reminderContextProvider).safetyPause, isFalse);
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.paused));
+      expect(find.text(nextStepLabel, skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('caffeine pauses: no next step, the cue and reminders stop, "Something feels wrong" stays', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(goal: caffeine()),
+        ),
+        extra: [safetyPauseProvider.overrideWithValue(pause)],
+      );
+      final access = app.read(cutDownAccessProvider(CutDownKind.caffeine));
+      expect(access.form, CutDownForm.paused);
+      expect(access.pauseReasons, {CutDownPauseReason.safetyPause});
+      expect(app.read(reminderContextProvider).safetyPause, isTrue);
+      expect(app.read(cutDownCuePausedProvider), isTrue);
+      expect(find.text(safetyPauseLine, skipOffstage: false), findsOneWidget);
+      expect(find.text(lostControlPauseLine, skipOffstage: false), findsNothing);
+      expect(find.text(nextStepLabel, skipOffstage: false), findsNothing);
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      expect(find.text(headacheAnswerLabel(HeadacheAnswer.fine)), findsOneWidget);
+    });
+
+    testWidgets('a counted goal shows the safety line, not the lost-control one', (tester) async {
+      await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(
+            goal: CutDownGoal(
+              kind: CutDownKind.sweets,
+              startedOn: addDays(today, -3),
+              usualPerWeek: 14,
+              steps: [GoalStep(from: addDays(today, -3), weekly: 11)],
+              end: const EndGoal.oneADay(),
+            ),
+          ),
+        ),
+        extra: [safetyPauseProvider.overrideWithValue(pause)],
+      );
+      expect(find.text(safetyPauseLine, skipOffstage: false), findsOneWidget);
+      expect(find.text(lostControlPauseLine, skipOffstage: false), findsNothing);
+    });
+  });
+
+  group("phase 6's adaptation", () {
+    testWidgets('a low period (D1 noNewGoals) starts no new goal', (tester) async {
+      final profile = demoProfile().copyWith(
+        consent: const Consent(conditionsAndMedicines: true),
+        conditions: const {Condition.depression},
+        noMedicines: true,
+      );
+      final adaptation = Adaptation.resolve(
+        profile: profile,
+        gates: SafetyGates.of(profile, today),
+        state: ApproachState({
+          Condition.depression: ApproachChoice(
+            startedOn: addDays(today, -30),
+            answers: InsideAnswers(appetite: Appetite.same, lowPeriodSince: addDays(today, -2)),
+          ),
+        }),
+        enabled: const {Condition.depression},
+        today: today,
+      );
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.caffeine),
+        store: store(profile: profile),
+        extra: [adaptationProvider.overrideWithValue(adaptation)],
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).stepsHeld, isTrue);
+      expect(find.text(approachNoNewGoalLine), findsOneWidget);
+      expect(find.text(nextLabel), findsNothing);
+    });
+  });
+
+  group('the check-in on lithium', () {
+    MemoryUserDataRepository lithium() => store(
+      profile: withMedicines(['Lithium']),
+      record: CutDownRecord(goal: caffeine(), doctorKnowsFor: const {MedicineClass.lithium}),
+    );
+
+    testWidgets('shaking after vomiting or diarrhoea is 112, with the lithium stop', (tester) async {
+      final app = await open(tester, Routes.today, store: lithium());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      expect(find.text(redFlagQuestion(RedFlag.lithiumVomitingOrDiarrhoea)), findsOneWidget);
+      await answer(
+        tester,
+        yes: {redFlagQuestion(RedFlag.lithiumShaking), redFlagQuestion(RedFlag.lithiumVomitingOrDiarrhoea)},
+      );
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
+    });
+
+    testWidgets('shaking alone: the lithium line only; with another level-2 reason, both lines', (tester) async {
+      await open(tester, Routes.today, store: lithium());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShaking)});
+      expect(find.text(lithiumShakingText), findsOneWidget);
+      expect(find.text(levelTwoLine), findsNothing);
+      await tap(tester, find.text(doneLabel));
+
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShaking), redFlagQuestion(RedFlag.worseDayByDay)});
+      expect(find.text(lithiumShakingText), findsOneWidget);
+      expect(find.text(levelTwoLine), findsOneWidget);
+    });
+  });
+}

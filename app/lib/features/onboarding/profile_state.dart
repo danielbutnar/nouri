@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
 import '../conditions/approaches_state.dart';
+import '../cut_down/cut_down_state.dart';
 
 /// The profile, version 1: [Profile.toJson].
 final profileRecord = RecordType<Profile>(
@@ -63,6 +64,10 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
     void logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
     if (withdrawn) {
       unawaited(records.remove(approachesRecord).catchError(logged));
+      // The caffeine medicine answer and "My doctor knows" are medicine data
+      // the consent covers: they go with it (0003 part 6). Clearing them is
+      // never less safe: the caffeine plan waits and asks again.
+      ref.read(cutDownProvider.notifier).forgetMedicineAnswers();
       return;
     }
     final stored = records.load(approachesRecord);
