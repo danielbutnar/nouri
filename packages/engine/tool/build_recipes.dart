@@ -9,7 +9,8 @@
 /// `app/assets/data/foods.json`; writes `app/assets/data/recipes.json` and
 /// `app/assets/data/shop.json`. Every recipe is checked (schema, food codes,
 /// food-list ids, shopping classes, fast-day and pregnancy tags); a recipe
-/// whose licence is not permissive (public domain, CC0, Unlicense, MIT, CC BY)
+/// whose licence is not permissive (public domain, CC0, Unlicense, MIT, CC BY,
+/// and Nouri's own for the 11 classic staples only: `classicStapleIds`)
 /// stops the build, so a share-alike recipe can never reach the public build.
 library;
 

@@ -42,6 +42,8 @@ const _examples = <(String, String, String, String)>[
   (_cons, 'Pastă de tomate 24% 140 g', 'BUC', 'tomato-paste'),
   (_cons, 'Bulion 0,5 L', 'BUC', 'tomato-paste'),
   (_ab, 'Borș natural 1 L', 'BUC', 'bors'),
+  (_ab, 'Borș pentru ciorbă 1 L', 'BUC', 'bors'),
+  (_ab, 'Borș de putină 2 L', 'BUC', 'bors'),
   (_l, 'Ardei gras roșu', 'KG', 'bell-pepper'),
   (_l, 'Ardei iute', 'KG', 'chili-pepper'),
   (_l, 'Dovlecei', 'KG', 'courgette'),
@@ -189,6 +191,15 @@ const _examples = <(String, String, String, String)>[
 /// Names that must not land in any class.
 const _outside = <(String, String)>[
   (_ab, 'Ciorbă de burtă cu borș 400 g'),
+  // Not the liquid borș the classic soups use (independent review, 2026-12-17): souring powders, beet borș and
+  // ready soups that Moldovans call borș.
+  (_ab, 'Borș Magic 70 g'),
+  (_ab, 'Borș praf 50 g'),
+  (_ab, 'Borș instant 3 plicuri 60 g'),
+  (_ab, 'Borș de sfeclă roșie 1 L'),
+  (_ab, 'Borș de pui 400 g'),
+  (_ab, 'Borș cu legume 400 g'),
+  (_ab, 'Supă cu borș 400 g'),
   ('LACTATE > LAPTE', 'Lapte praf 400 g'),
   ('LACTATE > LAPTE', 'Lapte de soia 1 L'),
   ('OUA > OUA DE GAINA', 'Ouă de prepeliță 18 buc'),

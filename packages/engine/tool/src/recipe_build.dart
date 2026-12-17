@@ -173,6 +173,41 @@ num round3(double v) {
   return r == r.roundToDouble() && r.abs() < 1e15 ? r.toInt() : r;
 }
 
+/// The only recipes that may carry `LicenseRef-nouri-own`: the 11 classic
+/// Romanian staples of Daniel's exception (docs/directions.md 2026-12-17;
+/// 0008 "Exception"), which "does not open in-house recipes in general".
+const classicStapleIds = {
+  'ardei-umpluti',
+  'bors-de-legume',
+  'ciorba-de-perisoare',
+  'ciulama-de-pui',
+  'ghiveci-de-legume',
+  'iahnie-de-fasole',
+  'mancare-de-fasole-verde',
+  'plachie-de-peste',
+  'salata-de-vinete',
+  'varza-calita',
+  'zacusca',
+};
+
+/// Why [recipe] may not carry Nouri's own licence: only the 11
+/// [classicStapleIds] may, labelled "Classic recipe, Nouri's version" with
+/// the `classic-consensus` signal and a link to their references. Empty for
+/// every other licence.
+List<String> nouriOwnErrors(CatalogRecipe recipe) {
+  if (recipe.source.licence != 'LicenseRef-nouri-own') return const [];
+  return [
+    if (!classicStapleIds.contains(recipe.id))
+      'licence LicenseRef-nouri-own is only for the 11 classic staples (0008 exception), not for ${recipe.id}',
+    if (recipe.source.name != "Classic recipe, Nouri's version")
+      "licence LicenseRef-nouri-own needs source.name \"Classic recipe, Nouri's version\"",
+    if (recipe.quality.signal != QualitySignal.classicConsensus)
+      'licence LicenseRef-nouri-own needs quality.signal classic-consensus',
+    if (!recipe.source.url.endsWith('knowledge/recipes-classic/REFERENCES.md#${recipe.id}'))
+      'licence LicenseRef-nouri-own needs source.url at its section of knowledge/recipes-classic/REFERENCES.md',
+  ];
+}
+
 /// Checks [files] and returns their recipes. With [publicOnly] a recipe
 /// whose licence is not in [permissiveLicences] is an error: the public
 /// build can never carry a share-alike or unlicensed recipe.
@@ -205,6 +240,7 @@ List<CatalogRecipe> checkRecipes(
     if (!publicOnly && recipe.source.isPermissive) {
       errors.add('${f.path}: a permissive recipe belongs in knowledge/recipes/open/, not in a private pack');
     }
+    errors.addAll(nouriOwnErrors(recipe).map((e) => '${f.path}: $e'));
     errors.addAll(checkRecipe(recipe, table, shopClasses: shopIds).map((e) => '${f.path}: $e'));
     if (publicOnly) errors.addAll(launchSetErrors(recipe, table).map((e) => '${f.path}: $e'));
     recipes.add(recipe);

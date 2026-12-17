@@ -2,7 +2,10 @@
 
 The recipes in this folder come from collections that allow copying, changing and publishing without share-alike
 (decision 0002, audit answer C: only public domain, CC0, Unlicense, MIT and CC BY may be committed or deployed). The
-build tool (`packages/engine/tool/build_recipes.dart`) refuses any other licence.
+one exception is the 11 classic Romanian staples written as "classic recipe, Nouri's version" under Nouri's own licence
+(`LicenseRef-nouri-own`; Daniel's direction of 2026-12-17, 0008; last section below). The build tool
+(`packages/engine/tool/build_recipes.dart`) refuses any other licence, and refuses Nouri's own licence on any recipe
+but those 11.
 
 Every recipe was changed by Nouri: translated into Romanian, rewritten in Nouri's own words, and converted to grams;
 each file lists its changes in `source.changes`. Every recipe is "checked, not yet cooked" until a person

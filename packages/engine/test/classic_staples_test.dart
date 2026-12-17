@@ -75,6 +75,48 @@ void main() {
       expect(section, contains('REFERENCES.md#$id'), reason: '$id: link to its references');
     }
     expect(section, contains('LicenseRef-nouri-own'));
+    // No other recipe in the open set carries Nouri's own licence (the exception "does not open in-house recipes in
+    // general"); the build allows it for these 11 only.
+    expect(classicStapleIds, _dishes.keys.toSet());
+    expect({
+      for (final f in readRecipeDir(_dir))
+        if ((f.map['source'] as Map)['licence'] == 'LicenseRef-nouri-own') f.stem,
+    }, _dishes.keys.toSet());
+  });
+
+  group('the build allows LicenseRef-nouri-own only for the 11, labelled (independent review, 2026-12-17)', () {
+    final zacusca = files.singleWhere((f) => f.stem == 'zacusca').map;
+    Map<String, Object?> copy() => jsonDecode(jsonEncode(zacusca)) as Map<String, Object?>;
+    List<String> errorsFor(Map<String, Object?> recipe) {
+      final tmp = Directory.systemTemp.createTempSync('nouri_own_');
+      try {
+        File('${tmp.path}/${recipe['id']}.yaml').writeAsStringSync(jsonEncode(recipe));
+        checkRecipes(readRecipeDir(tmp.path), table: table, shopIds: shop.ids, publicOnly: true);
+        return const [];
+      } on RecipeBuildError catch (e) {
+        return e.errors;
+      } finally {
+        tmp.deleteSync(recursive: true);
+      }
+    }
+
+    test('a staple as committed passes', () => expect(errorsFor(copy()), isEmpty));
+    test('an in-house recipe that is not one of the 11 is refused', () {
+      final r = copy()..['id'] = 'nouri-house-spread';
+      (r['source'] as Map)['url'] = 'https://example.org/knowledge/recipes-classic/REFERENCES.md#nouri-house-spread';
+      expect(errorsFor(r).join(), contains('only for the 11 classic staples'));
+    });
+    test('a staple without the classic-consensus signal is refused', () {
+      final r = copy();
+      (r['quality'] as Map)['signal'] = 'editor-curated';
+      expect(errorsFor(r).join(), contains('classic-consensus'));
+    });
+    test('a staple without the label or its references link is refused', () {
+      final r = copy();
+      (r['source'] as Map)['name'] = 'Nouri';
+      (r['source'] as Map)['url'] = 'https://example.org/zacusca';
+      expect(errorsFor(r).join(), allOf(contains('source.name'), contains('REFERENCES.md')));
+    });
   });
 
   test('the additions are sound: shopping classes build, new map foods exist, stand-ins have no exact food', () {
