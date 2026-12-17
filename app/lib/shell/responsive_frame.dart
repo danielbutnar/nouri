@@ -16,6 +16,7 @@
 // screen get the column without navigation: there is nowhere else to go
 // until they are done (0003 part 2).
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,6 +133,9 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
   /// focusables besides the page) comes in from the second frame.
   bool _firstFrameDone = false;
 
+  /// Holds the rail's or sidebar's controls, so Tab can start there.
+  final _navigationFocus = FocusNode(debugLabel: 'Navigation', canRequestFocus: false, skipTraversal: true);
+
   @override
   void initState() {
     super.initState();
@@ -153,6 +157,7 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
   @override
   void dispose() {
     widget.router.routerDelegate.removeListener(_onNavigated);
+    _navigationFocus.dispose();
     super.dispose();
   }
 
@@ -177,6 +182,37 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     final navigatorContext = widget.router.routerDelegate.navigatorKey.currentContext;
     if (navigatorContext == null) return;
     FocusScope.of(navigatorContext).traversalEdgeBehavior = TraversalEdgeBehavior.parentScope;
+  }
+
+  /// Tab order on a tablet and a desktop follows the reading order (WCAG
+  /// 2.4.3): the navigation on the left (Add, then the four tabs), then
+  /// the page, then round again. A page that has just opened has focus on
+  /// its route, not on a control, and Flutter would start Tab inside the
+  /// page; so the first Tab from there goes to the navigation's first
+  /// control instead, as a web page starts at its top. Shift+Tab from there
+  /// still goes to the page's last control, the end of the same loop.
+  /// Ignored while a sheet or a dialog is open over the page (focus on a
+  /// popup or on a page that is not the top route): Tab stays with it.
+  ///
+  /// No "Skip to content" control (WCAG 2.4.1): the navigation is five
+  /// stops, Shift+Tab reaches the page's end at once, and screen readers
+  /// get the navigation as a labelled group and each page's title as a
+  /// heading. A skip control would need its own route-aware focus logic
+  /// for a gain of four key presses; revisit if the navigation grows.
+  KeyEventResult _startTabInTheNavigation(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent || event.logicalKey != LogicalKeyboardKey.tab) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed || keyboard.isControlPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary is! FocusScopeNode) return KeyEventResult.ignored;
+    final route = primary.context == null ? null : ModalRoute.of(primary.context!);
+    if (route != null && (route is PopupRoute || !route.isCurrent)) return KeyEventResult.ignored;
+    final first = _navigationFocus.traversalDescendants.firstOrNull;
+    if (first == null) return KeyEventResult.ignored;
+    first.requestFocus();
+    return KeyEventResult.handled;
   }
 
   @override
@@ -215,60 +251,73 @@ class _ResponsiveFrameState extends State<ResponsiveFrame> {
     void add() => router.go(Routes.add(Routes.tabs[current ?? 0]));
     final tabs = widget.tabs;
     final addLabel = widget.addLabel;
-    return ColoredBox(
-      color: NouriColors.paper,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (navigation)
-            // Above the Navigator there is no Material, so give the
-            // navigation its own (text style, ink).
-            Material(
-              type: MaterialType.transparency,
-              child: size == NouriLayoutSize.desktop
-                  ? NouriSidebar(
-                      tabs: tabs,
-                      currentIndex: current,
-                      onSelect: select,
-                      onAdd: add,
-                      addLabel: addLabel,
-                      label: widget.navigationLabel,
-                    )
-                  : NouriRail(
-                      tabs: tabs,
-                      currentIndex: current,
-                      onSelect: select,
-                      onAdd: add,
-                      addLabel: addLabel,
-                      label: widget.navigationLabel,
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: navigation ? _startTabInTheNavigation : null,
+      child: ColoredBox(
+        color: NouriColors.paper,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (navigation)
+              // One traversal group: it sits left of the page and both are
+              // full height, so the reading order puts the whole navigation
+              // first, then the page (WCAG 2.4.3). Above the Navigator there
+              // is no Material, so give the navigation its own (text style,
+              // ink).
+              FocusTraversalGroup(
+                child: Focus(
+                  focusNode: _navigationFocus,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: size == NouriLayoutSize.desktop
+                        ? NouriSidebar(
+                            tabs: tabs,
+                            currentIndex: current,
+                            onSelect: select,
+                            onAdd: add,
+                            addLabel: addLabel,
+                            label: widget.navigationLabel,
+                          )
+                        : NouriRail(
+                            tabs: tabs,
+                            currentIndex: current,
+                            onSelect: select,
+                            onAdd: add,
+                            addLabel: addLabel,
+                            label: widget.navigationLabel,
+                          ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: column,
+                  decoration: size == NouriLayoutSize.desktop
+                      ? const BoxDecoration(
+                          color: NouriColors.paper,
+                          border: Border.symmetric(vertical: BorderSide(color: NouriColors.lineRule)),
+                        )
+                      : null,
+                  child: MediaQuery(
+                    data: media.copyWith(size: Size(column, media.size.height)),
+                    child: NouriLayout(
+                      size: size,
+                      sideNavigation: navigation,
+                      // A semantics boundary of its own: the routes' modal
+                      // barriers block the semantics of everything painted
+                      // before them up to the nearest boundary, which without
+                      // this would include the navigation beside the column.
+                      child: Semantics(container: true, child: ClipRect(child: widget.child)),
                     ),
-            ),
-          Expanded(
-            child: Center(
-              child: Container(
-                width: column,
-                decoration: size == NouriLayoutSize.desktop
-                    ? const BoxDecoration(
-                        color: NouriColors.paper,
-                        border: Border.symmetric(vertical: BorderSide(color: NouriColors.lineRule)),
-                      )
-                    : null,
-                child: MediaQuery(
-                  data: media.copyWith(size: Size(column, media.size.height)),
-                  child: NouriLayout(
-                    size: size,
-                    sideNavigation: navigation,
-                    // A semantics boundary of its own: the routes' modal
-                    // barriers block the semantics of everything painted
-                    // before them up to the nearest boundary, which without
-                    // this would include the navigation beside the column.
-                    child: Semantics(container: true, child: ClipRect(child: widget.child)),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

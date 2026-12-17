@@ -38,7 +38,7 @@ class TodayScreen extends ConsumerWidget {
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final pot = potText(ref.watch(householdProvider));
 
-    return Stack(
+    return _ListUnderBar(
       children: [
         ListView(
           padding: EdgeInsets.zero,
@@ -145,6 +145,28 @@ class TodayScreen extends ConsumerWidget {
           bottom: NouriSpace.x16,
           child: TellNouriBar(onTap: () => context.push(Routes.chat), typing: ref.watch(chatTypingProvider)),
         ),
+      ],
+    );
+  }
+}
+
+/// The day's list with the fade and the Tell Nouri bar floating over it
+/// ([children]: the list first, then the layers above it). The list is one
+/// focus traversal group, so Tab takes all of it before the bar. Without
+/// the group the bar is sorted among the list's controls by where it
+/// floats, and as Tab scrolls the list under it the bar comes round twice
+/// (audit A11Y-14; WCAG 2.4.3 focus order).
+class _ListUnderBar extends StatelessWidget {
+  const _ListUnderBar({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        FocusTraversalGroup(child: children.first),
+        ...children.skip(1),
       ],
     );
   }
