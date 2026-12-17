@@ -150,6 +150,8 @@ const _examples = <(String, String, String, String)>[
   (_ab, 'Hribi uscați 30 g', 'BUC', 'wild-mushrooms'),
   (_cond, 'Ienibahar boabe 15 g', 'BUC', 'allspice'),
   (_cond, 'Cuișoare 10 g', 'BUC', 'cloves'),
+  (_cond, 'Cardamom măcinat 10 g', 'BUC', 'cardamom'),
+  (_ab, 'Sirop de arțar 250 ml', 'BUC', 'maple-syrup'),
   ('PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'Păstrăv curcubeu', 'KG', 'trout'),
   ('PESTE/FRUCTE DE MARE > PROASPETE > PESTE', 'Crap întreg', 'KG', 'carp'),
   ('LACTATE > LAPTE', 'Chefir 1,5% 330 g', 'BUC', 'kefir'),

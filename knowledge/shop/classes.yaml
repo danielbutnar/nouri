@@ -732,6 +732,12 @@ classes:
     perishable: false
     typical_packs: [{label: "jar", size: {value: 400, unit: g}}]
     monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['\bmiere\b'], exclude: ['turta', 'biscuit', 'bomboan', 'cereale'], size_from_name: true}
+  - id: maple-syrup
+    name: {ro: "Sirop de arțar", en: "Maple syrup"}
+    aisle: dry-goods
+    perishable: false
+    typical_packs: [{label: "bottle", size: {value: 250, unit: ml}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['sirop de artar', '\bmaple\b'], exclude: ['cereale', 'biscuit', 'aroma'], size_from_name: true, g_per_ml: 1.32}
   - id: baking-powder
     name: {ro: "Praf de copt și bicarbonat", en: "Baking powder and soda"}
     aisle: dry-goods
@@ -818,6 +824,12 @@ classes:
     perishable: false
     typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
     monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bcuisoare\b'], exclude: [], size_from_name: true}
+  - id: cardamom
+    name: {ro: "Cardamom", en: "Cardamom"}
+    aisle: spices
+    perishable: false
+    typical_packs: [{label: "sachet", size: {value: 10, unit: g}}]
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI'], include: ['\bcardamom\b'], exclude: ['ceai', 'cafea'], size_from_name: true}
   - id: trout
     name: {ro: "Păstrăv", en: "Trout"}
     aisle: fish

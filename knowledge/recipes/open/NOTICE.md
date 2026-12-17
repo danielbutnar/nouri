@@ -24,6 +24,7 @@ domain dedication; LICENSE.md in the repository, read 2026-12-16). No attributio
 | Finnish salmon soup (`finnish-salmon-soup`) | https://based.cooking/finnish-salmon-soup/ | based.cooking, recipe by tara-brennan (public domain, Unlicense) |
 | French crêpes (`french-crepes`) | https://based.cooking/french-crepes/ | based.cooking, recipe by aeredren (public domain, Unlicense) |
 | Pepper and onion frittata (`frittata`) | https://based.cooking/frittata/ | based.cooking, recipe by aj (public domain, Unlicense) |
+| Homemade granola with walnuts and raisins (`granola`) | https://based.cooking/granola/ | based.cooking, recipe by hanlex (public domain, Unlicense) |
 | Greek salad (`greek-salad`) | https://based.cooking/greek-salad/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
 | Chickpea and sweet potato soup with paprika (`gypsy-soup`) | https://based.cooking/gypsy-soup/ | based.cooking, recipe by joel-maxuel (public domain, Unlicense) |
 | Kaiserschmarrn (`kaiserschmarrn`) | https://based.cooking/kaiserschmarrn/ | based.cooking, recipe by Felix Steiner (public domain, Unlicense) |
@@ -32,6 +33,7 @@ domain dedication; LICENSE.md in the repository, read 2026-12-16). No attributio
 | Lentil and vegetable soup (`lentejas`) | https://based.cooking/lentejas/ | based.cooking, recipe by nacchofer31 (public domain, Unlicense) |
 | Lenten bean chili (`lenten-chili`) | https://based.cooking/lenten-chili/ | based.cooking, recipe by yorge-z (public domain, Unlicense) |
 | Overnight oats with banana and peanut butter (`overnight-oats`) | https://based.cooking/overnight-oats/ | based.cooking, recipe by Maxwell Stelmack (public domain, Unlicense) |
+| Oats cooked in water (`plain-oats`) | https://based.cooking/oats/ | based.cooking, recipe by martin-chrzanowski (public domain, Unlicense) |
 | Pasta alla Norma (`pasta-alla-norma`) | https://based.cooking/pasta-alla-norma/ | based.cooking, recipe by james-kent (public domain, Unlicense) |
 | Lamb pilaf with carrots (`pilaf`) | https://based.cooking/pilaf/ | based.cooking, recipe by Roman Mirzayev (public domain, Unlicense) |
 | Potato and leek soup (`potato-leek-soup`) | https://based.cooking/potato-leek-soup/ | based.cooking, recipe by cactar (public domain, Unlicense) |

@@ -107,7 +107,7 @@ void main() {
       unawaited(records.save(planMealsRecord, const PlanMeals(breakfasts: true)));
     });
 
-    test('a vegan and a strict faster in the Nativity fast: only fitting breakfasts, and the limit is said', () {
+    test('a vegan and a strict faster in the Nativity fast: only fitting breakfasts, varied, every day filled', () {
       const animal = {FastContent.meat, FastContent.fish, FastContent.dairy, FastContent.egg, FastContent.unknown};
       for (final profile in [
         demoProfile().copyWith(eatingPattern: EatingPattern.vegan),
@@ -126,9 +126,14 @@ void main() {
             expect(library.plannerRecipe(id).fast.fits(need), isTrue, reason: '$id on ${isoDate(day.date)}');
           }
         }
-        // Today's data: one breakfast (a slow loaf) fits, so the plan
-        // repeats it or leaves days empty, and the Plan says so.
-        expect(app.read(breakfastsLimitedProvider), isTrue, reason: '${profile.eatingPattern} ${profile.fasting}');
+        // Today's data (2026-12-17): 3 breakfasts fit a vegan or an oil
+        // fast day and 2 a strict one (the loaf, plain oats, granola), so
+        // the plan varies them and fills every day; before, only the loaf
+        // fitted and the limit note was shown. The note when nothing fits is
+        // pinned by the coeliac vegan test below.
+        final planned = {for (final day in days) ?day.meal(MealSlot.breakfast)?.dishId};
+        expect(planned.length, greaterThan(1), reason: '${profile.eatingPattern} ${profile.fasting}');
+        expect(app.read(breakfastsLimitedProvider), isFalse, reason: '${profile.eatingPattern} ${profile.fasting}');
       }
     });
 
@@ -140,7 +145,7 @@ void main() {
     });
 
     test('no breakfast fits at all: the slots stay empty, never a gap, and the note is shown', () {
-      // Vegan and coeliac: the one fitting breakfast (a wheat loaf) is out.
+      // Vegan and coeliac: the fitting breakfasts (a wheat loaf, two oat dishes) are out.
       final app = _open(
         withBreakfasts(
           demoProfile().copyWith(

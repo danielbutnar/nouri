@@ -78,9 +78,9 @@ class RecipeScreen extends ConsumerWidget {
                   // the repository's dishes already use them.
                   child: RecipeFacts(dish: dish),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-                  child: HouseholdPotButton(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+                  child: HouseholdPotButton(dishId: dishId),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, 0),

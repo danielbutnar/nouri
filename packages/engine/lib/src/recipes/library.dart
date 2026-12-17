@@ -24,6 +24,7 @@ import '../portions.dart';
 import '../prices/plan_shopping.dart';
 import '../models/shopping.dart';
 import '../prices/price_pack.dart';
+import '../scaling.dart';
 import '../profile/profile.dart';
 import 'catalog.dart';
 import 'computed_tags.dart';
@@ -704,6 +705,8 @@ LibraryPlanRun startLibraryPlan(
   // the app plans one main meal (and breakfasts when added), so the person's
   // own meals fill the day.
   final wholeDay = meals.toSet().containsAll(const {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner});
+  // The main-meal energy goal, as the band portion steps aim at.
+  final energyBand = goals.where((g) => g.id == 'energy_kcal').firstOrNull;
   final run = PlannerRun(
     PlannerInput(
       days: length,
@@ -727,15 +730,16 @@ LibraryPlanRun startLibraryPlan(
             // whose amount is not known is refused (0003).
             dailyMax: e.plannerDailyMax,
             minQuarters: 4,
-            // [PlanDay] and [Meal] carry no portion, and the recipe, Today and
-            // Shop show and buy the standard serving (Shop: the household's
-            // [potQuarters]). So outside a whole day the planner keeps every
-            // portion at 4/4 and never chooses a dish for a portion nobody
-            // sees (completeness critic, 2026-12-17). No `mainMealEnergy` is
-            // passed either. A whole day may raise portions toward the 0003
-            // floor; whole days are not offered in the app (0013 Q2), and
-            // their portions must reach [PlanDay] before they are.
-            maxQuarters: wholeDay ? 6 : 4,
+            // Portion steps reach [Meal.portions], so the recipe, Today and
+            // Shop show and buy them: the main meal is raised a quarter at a
+            // time (to 6/4) when one serving is under the main-meal energy
+            // band ([mainMealGoals]); a dish in the band keeps 4/4. A larger
+            // portion never passes the per-serving main-meal salt limit
+            // ([mainMealMaxSalt]) nor a daily upper limit (0003).
+            maxQuarters: 6,
+            mainMealEnergy: energyBand?.min,
+            mainMealEnergyMax: energyBand?.max,
+            mainMealMax: {saltNutrient: (mainMealMaxSalt * 1000).floor()},
             // The person's floor (the first eater); others' energy is theirs to plan.
             dailyEnergyFloor: i == 0 ? dailyEnergyFloor : null,
             extra: (r, day, slot) => common(r.id, slot) && eaterFits(e, r.id, day),
@@ -766,7 +770,15 @@ LibraryPlanRun startLibraryPlan(
             meals: [
               for (final s in byDay[d] ?? const <PlannedSlot>[])
                 if (s.recipeId case final id? when s.kind == SlotKind.cook || s.kind == SlotKind.leftover)
-                  Meal(slot: s.meal, dishId: id, time: times[s.meal] ?? ''),
+                  Meal(
+                    slot: s.meal,
+                    dishId: id,
+                    time: times[s.meal] ?? '',
+                    portions: {
+                      for (final MapEntry(:key, :value) in s.portions.entries)
+                        if (value != standardQuarters) key: value,
+                    },
+                  ),
             ],
             free: {
               for (final s in byDay[d] ?? const <PlannedSlot>[])
@@ -802,3 +814,44 @@ List<PlannedCooking> fixedDayCookings(List<PlanDay> days, RecipeLibrary library,
     for (final meal in day.meals)
       if (library.recipes[meal.dishId] case final recipe?) PlannedCooking(recipe: recipe, portionQuarters: quarters),
 ];
+
+/// What eater [shareQuarters] eats at the planner's portion [step], in
+/// quarters of a serving: share × step / 4, rounded up to a whole quarter
+/// (a 1,5 share at 5/4 is 7,5 → 8 quarters), so nothing shown or bought is
+/// less than the plan's portion.
+int eatenQuarters(int shareQuarters, int step) => (shareQuarters * step + 3) ~/ 4;
+
+/// Each eater's quarters of [meal] ([eatenQuarters] of their share and the
+/// meal's step for them), in [eaters] order: the pot of that cooking.
+List<int> mealPotQuarters(Meal meal, List<LibraryEater> eaters) => [
+  for (final e in eaters) eatenQuarters(e.shareQuarters, meal.step(e.id)),
+];
+
+/// Whole servings to cook for a pot of [quarters] (one entry per eater):
+/// the sum rounded up, kept within [minServings] and [maxServings], as
+/// `servingsForPot` does for the household's shares.
+int servingsForQuarters(Iterable<int> quarters) =>
+    ((quarters.fold(0, (a, b) => a + b) + 3) ~/ 4).clamp(minServings, maxServings);
+
+/// [fixedDayCookings] at the plan's own portions: each meal of the fixed
+/// days for [eaters] at the step the planner chose for each of them
+/// ([mealPotQuarters]), so the list sums the chosen portions (a main meal
+/// raised to 5/4 buys a quarter more).
+List<PlannedCooking> fixedDayCookingsFor(List<PlanDay> days, RecipeLibrary library, List<LibraryEater> eaters) => [
+  for (final day in days.take(fixedDays))
+    for (final meal in day.meals)
+      if (library.recipes[meal.dishId] case final recipe?)
+        PlannedCooking(recipe: recipe, portionQuarters: mealPotQuarters(meal, eaters)),
+];
+
+/// The first planned meal of [dishId] in [days] (the plan from today on),
+/// or null: the recipe screen opens a dish by its id and shows the portion
+/// the plan chose for it.
+Meal? plannedMealOf(List<PlanDay> days, String dishId) {
+  for (final day in days) {
+    for (final meal in day.meals) {
+      if (meal.dishId == dishId) return meal;
+    }
+  }
+  return null;
+}

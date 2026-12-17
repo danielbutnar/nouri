@@ -9,6 +9,7 @@ import '../../../router.dart';
 import '../../chat_me/household_state.dart';
 import '../../onboarding/profile_state.dart';
 import '../plan_copy.dart';
+import '../plan_portions.dart';
 import '../recipe_format.dart';
 
 /// Time, level and the per-portion energy range in three ruled columns.
@@ -120,9 +121,14 @@ class _Fact extends StatelessWidget {
 }
 
 /// "Household pot: you 1,5 · Ana 1 · Mihai 0,5" (or "Cooking for you: 1
-/// portion" for a household of one), opening the household.
+/// portion" for a household of one), opening the household. For a dish the
+/// plan raised to a larger portion ([dishId] on the plan), the person's own
+/// portion is said instead ("1¼ portions for you").
 class HouseholdPotButton extends ConsumerWidget {
-  const HouseholdPotButton({super.key});
+  const HouseholdPotButton({super.key, this.dishId});
+
+  /// The recipe's dish; null shows the household's shares only.
+  final String? dishId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,9 +136,10 @@ class HouseholdPotButton extends ConsumerWidget {
     final shares = [
       for (final m in members) '${m.role == MemberRole.owner ? 'you' : m.name} ${formatDecimal(m.portions)}',
     ];
+    final own = dishId == null ? null : ref.watch(ownPortionTextProvider(dishId!));
     final label = cooksForOthers(members)
-        ? 'Household pot: ${shares.join(' · ')}'
-        : 'Cooking for you: ${potText(members)}';
+        ? 'Household pot: ${shares.join(' · ')}${own == null ? '' : ' · plan: $own'}'
+        : own ?? 'Cooking for you: ${potText(members)}';
     return NouriTap(
       onTap: () => context.push(Routes.household),
       color: NouriColors.oliveTint,

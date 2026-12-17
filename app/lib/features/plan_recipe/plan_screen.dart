@@ -10,6 +10,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../onboarding/profile_state.dart';
 import 'plan_copy.dart';
+import 'plan_portions.dart';
 import 'plan_state.dart';
 import 'widgets/day_strip.dart';
 import 'widgets/meal_cards.dart';
@@ -136,7 +137,12 @@ class _DaySection extends ConsumerWidget {
     final meals = [
       for (final slot in slots)
         if (day.meal(slot) case final meal?)
-          PlannedMeal(meal: meal, dish: repository.dish(meal.dishId), leftover: isLeftover(plan, index, slot)),
+          PlannedMeal(
+            meal: meal,
+            dish: repository.dish(meal.dishId),
+            leftover: isLeftover(plan, index, slot),
+            portion: ownPortionText(meal, ref.watch(planEatersProvider), romanian: ref.watch(romanianProvider)),
+          ),
     ];
     void open(PlannedMeal item) => context.push(Routes.recipe(item.dish.id));
     void swap(PlannedMeal item) => context.go(Routes.swap(index, item.meal.slot));

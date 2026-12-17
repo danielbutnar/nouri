@@ -20,9 +20,11 @@ const _breakfastOnly = {
   'basic-bread',
   'french-crepes',
   'frittata',
+  'granola',
   'kaiserschmarrn',
   'milk-oats-with-fried-egg',
   'overnight-oats',
+  'plain-oats',
   'risengroed',
   'soft-scrambled-eggs',
   'steamed-egg-custard',
@@ -66,9 +68,9 @@ void main() {
         if (!library.plannerRecipe(id).meals.any((m) => m != MealSlot.snack)) id,
     };
     expect(noSlot, _neverShown);
-    expect(library.recipes.length, 111);
-    expect(_breakfastOnly.length, 11, reason: '11 breakfasts are shown once the person adds breakfasts');
-    expect(_neverShown.length, 32, reason: '32 of 111 public recipes are never shown in the app yet');
+    expect(library.recipes.length, 113);
+    expect(_breakfastOnly.length, 13, reason: '13 breakfasts are shown once the person adds breakfasts');
+    expect(_neverShown.length, 32, reason: '32 of 113 public recipes are never shown in the app yet');
   });
 
   test('a side dish is never planned for any slot', () {

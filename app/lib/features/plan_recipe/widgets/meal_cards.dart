@@ -7,10 +7,17 @@ import 'button_eyebrow.dart';
 
 /// What a plan card shows about one meal.
 class PlannedMeal {
-  const PlannedMeal({required this.meal, required this.dish, required this.leftover});
+  const PlannedMeal({required this.meal, required this.dish, required this.leftover, this.portion});
 
   final Meal meal;
   final Dish dish;
+
+  /// "1¼ portions for you" when the plan raised the person's portion
+  /// (`ownPortionText`); null otherwise.
+  final String? portion;
+
+  /// The dish line: time and level, and the plan's portion when it moved.
+  String get meta => portion == null ? dishMeta(dish) : '${dishMeta(dish)} · $portion';
 
   /// Last night's dinner again; the card says so instead of the dish line.
   final bool leftover;
@@ -50,7 +57,7 @@ class FeaturedMealCard extends StatelessWidget {
                     ButtonEyebrow(item.eyebrow),
                     Text(item.dish.name, style: NouriText.title),
                     Text(item.subtitle, style: _subtitleStyle),
-                    Text(dishMeta(item.dish), style: _metaStyle),
+                    Text(item.meta, style: _metaStyle),
                   ],
                 ),
               ),
@@ -107,7 +114,7 @@ class MealRowCard extends StatelessWidget {
                           ButtonEyebrow(item.eyebrow),
                           Text(item.dish.name, style: NouriText.bodyStrong.inButton),
                           Text(item.subtitle, style: _subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(dishMeta(item.dish), style: _metaStyle),
+                          Text(item.meta, style: _metaStyle),
                         ],
                       ),
                     ),

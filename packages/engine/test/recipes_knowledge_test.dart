@@ -151,6 +151,7 @@ void main() {
         'coconut-milk', // the food-list id is coconut; the milk is bought in cans
         'pudding-powder', // no food-list id; a baking mix sold on its own
         'potato-starch', // the food-list id is potato; the starch is bought as a baking staple, not as flour
+        'maple-syrup', // the food-list id is syrup (any syrup); maple syrup is bought as its own bottle
       };
       for (final id in shop.ids) {
         expect(known.contains(id) || ownIds.contains(id), isTrue, reason: '$id is neither a food-list id nor listed');

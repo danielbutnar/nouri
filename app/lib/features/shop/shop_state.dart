@@ -13,7 +13,6 @@ import '../../data/demo_repository.dart';
 import '../../data/demo_shopping.dart';
 import '../../data/private_data/private_data.dart';
 import '../../data/storage/records.dart';
-import '../chat_me/household_state.dart';
 import '../chat_me/me_state.dart';
 import '../plan_recipe/plan_state.dart';
 
@@ -81,8 +80,10 @@ class ShopController extends Notifier<ShopChoices> with PersistedNotifier<ShopCh
 }
 
 /// The lines the plan's fixed days need. On real data: grams per shopping
-/// class summed by the engine over the cooked main meals of days 1 to 3,
-/// for the whole household pot, offered in typical packs, with prices only
+/// class summed by the engine over the planned meals of days 1 to 3, for
+/// the whole household pot at the portions the plan chose for each eater
+/// (engine `fixedDayCookingsFor`: a main meal raised to 5/4 buys a quarter
+/// more), offered in typical packs, with prices only
 /// from a price pack the person loaded (never invented, 0013 Q8). In the
 /// demo: mockup A's example list, filtered to the planned dishes.
 final shoppingLinesProvider = Provider<List<ShoppingLine>>((ref) {
@@ -99,7 +100,7 @@ final shoppingLinesProvider = Provider<List<ShoppingLine>>((ref) {
       ],
     );
   }
-  final cookings = fixedDayCookings(plan, library, potQuarters(ref.watch(householdProvider)));
+  final cookings = fixedDayCookingsFor(plan, library, ref.watch(planEatersProvider));
   return shoppingLinesFor(
     gramsByShopClass(cookings),
     catalog: library.shop,

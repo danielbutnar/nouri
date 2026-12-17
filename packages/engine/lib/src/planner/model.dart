@@ -139,6 +139,8 @@ class EaterRules {
     this.minQuarters = 3,
     this.maxQuarters = 6,
     this.mainMealEnergy,
+    this.mainMealEnergyMax,
+    this.mainMealMax = const {},
     this.dailyEnergyFloor,
     this.extra,
   });
@@ -170,8 +172,23 @@ class EaterRules {
   final int maxQuarters;
 
   /// Target energy of the main meal for portion steps, in the unit of the
-  /// tuning's energy nutrient; null keeps the standard portion.
+  /// tuning's energy nutrient; null keeps the standard portion. With
+  /// [mainMealEnergyMax] it is the lower end of a band: a portion whose
+  /// energy is anywhere in [mainMealEnergy]..[mainMealEnergyMax] meets it,
+  /// so a dish already in the band keeps the standard portion.
   final int? mainMealEnergy;
+
+  /// Upper end of the main-meal energy band (null: [mainMealEnergy] is a
+  /// single target). At least [mainMealEnergy].
+  final int? mainMealEnergyMax;
+
+  /// Nutrient id → most allowed in one main meal at the chosen portion, per
+  /// standard serving (checked as value × quarters ≤ max × 4, like
+  /// [dailyMax]): a larger portion of the main meal never passes a per-meal
+  /// limit that one standard serving had to pass (0003: tightened, never
+  /// loosened). A missing value under such a limit refuses the recipe at
+  /// the main meal.
+  final Map<String, int> mainMealMax;
 
   /// The 0003 daily calorie floor (part 4.2: about 1,200 kcal a day for
   /// women, 1,500 for men, unless a clinician set another value), in the

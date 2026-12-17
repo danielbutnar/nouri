@@ -40,8 +40,9 @@
 ///    session's second portion goes to the next free main meal within the
 ///    fridge window (2 days, rice 1), keeping at least one free slot a week.
 /// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
-///    eater's main-meal energy within every daily upper limit (main meal
-///    only; other meals keep the standard portion where the limits allow).
+///    eater's main-meal energy (a target, or a band) within every daily
+///    upper limit and every per-main-meal limit (main meal only; other meals
+///    keep the standard portion where the limits allow).
 ///    Then the 0003 daily floor ([EaterRules.dailyEnergyFloor]), only when
 ///    the plan holds the whole day ([PlannerInput.wholeDay]) and every meal
 ///    of a day is planned: portions are raised one quarter at a time (first
@@ -207,7 +208,21 @@ List<(int day, MealSlot meal)> plannerCookSlots(PlannerInput input) => [
 
 /// Whether every eater's per-slot hard rules allow [recipe] on [day] at [meal].
 bool plannerAllows(PlannerInput input, PlannerRecipe recipe, int day, MealSlot meal) =>
-    recipe.meals.contains(meal) && input.eaters.every((e) => e.allows(recipe, day, meal));
+    recipe.meals.contains(meal) &&
+    input.eaters.every(
+      (e) => e.allows(recipe, day, meal) && (meal != input.meals.first || _mainMealFits(e, recipe, e.minQuarters)),
+    );
+
+/// Whether [recipe] at [quarters] of a serving keeps every per-main-meal
+/// limit of [e] ([EaterRules.mainMealMax]); a missing value is never under a
+/// limit.
+bool _mainMealFits(EaterRules e, PlannerRecipe recipe, int quarters) {
+  for (final MapEntry(key: id, value: max) in e.mainMealMax.entries) {
+    final value = recipe.nutrients[id];
+    if (value == null || value * quarters > max * 4) return false;
+  }
+  return true;
+}
 
 class _Slot {
   _Slot(this.day, this.mealIndex, this.meal, {required this.lockedId});
@@ -299,6 +314,10 @@ class _Planner {
       range(e.minQuarters, 3, 6, 'minQuarters');
       range(e.maxQuarters, e.minQuarters, 6, 'maxQuarters');
       range(e.mainMealEnergy ?? 0, 0, v, 'mainMealEnergy');
+      if (e.mainMealEnergyMax case final max?) range(max, e.mainMealEnergy ?? 0, v, 'mainMealEnergyMax');
+      for (final m in e.mainMealMax.values) {
+        range(m, 0, v, 'mainMealMax');
+      }
       range(e.dailyEnergyFloor ?? 0, 0, v, 'dailyEnergyFloor');
       for (final m in e.dailyMax.values) {
         range(m, 0, v, 'dailyMax');
@@ -779,11 +798,19 @@ class _Planner {
             if (_check(dayLoad(s.day, id, except: i) + per) > max * 4) fits = false;
             if (twinDay != null && _check(dayLoad(twinDay, id, except: i) + per) > max * 4) fits = false;
           }
+          if (s.main && !_mainMealFits(e, r, q)) fits = false;
           if (!fits) continue;
           final energy = r.nutrients[tuning.energyNutrient];
           // Only the main meal aims at the main-meal energy; other meals keep the standard portion.
           final target = s.main ? e.mainMealEnergy : null;
-          final miss = target == null || energy == null ? 0 : _check(energy * q - target * 4).abs();
+          final high = e.mainMealEnergyMax ?? target;
+          final miss = target == null || energy == null
+              ? 0
+              : _check(energy * q) < target * 4
+              ? _check(target * 4 - energy * q)
+              : _check(energy * q) > high! * 4
+              ? _check(energy * q - high * 4)
+              : 0;
           // Closest to the energy target, then closest to a standard portion, then smaller.
           final key = _check(miss * 8 + (q - 4).abs());
           if (bestQ == null || key < bestKey) {
@@ -828,6 +855,7 @@ class _Planner {
             for (final i in eatenOn(d)) {
               final q = portions[i][e.id] ?? e.minQuarters;
               if (q >= e.maxQuarters) continue;
+              if (cookSlots[i].main && !_mainMealFits(e, recipes[values[i]], q + 1)) continue;
               final days = {
                 cookSlots[i].day,
                 for (final MapEntry(key: t, value: j) in leftoverOf.entries)
@@ -864,6 +892,7 @@ class _Planner {
       for (final e in eaters) {
         final q = portions[i][e.id]!;
         if (q < e.minQuarters || q > e.maxQuarters) failed.add(i);
+        if (s.main && !_mainMealFits(e, r, q)) failed.add(i);
       }
     }
     for (final MapEntry(key: t, value: i) in leftoverOf.entries) {

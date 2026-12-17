@@ -10,6 +10,8 @@ import '../../router.dart';
 import '../chat_me/widgets/sheets.dart';
 import '../onboarding/profile_state.dart';
 import '../plan_recipe/plan_copy.dart';
+import '../plan_recipe/plan_portions.dart';
+import '../plan_recipe/plan_state.dart';
 import '../plan_recipe/recipe_format.dart';
 import '../reminders/reminder_banner.dart';
 import '../reminders/reminders_state.dart';
@@ -38,6 +40,10 @@ class TodayScreen extends ConsumerWidget {
     final tonight = ref.watch(tonightProvider);
     final dinner = tonight == null ? null : repository.dish(tonight.dishId);
     final pot = potText(ref.watch(householdProvider));
+    // The person's portion when the plan raised it ("1¼ portions for you").
+    final ownPortion = tonight == null
+        ? null
+        : ownPortionText(tonight, ref.watch(planEatersProvider), romanian: ref.watch(romanianProvider));
 
     return Stack(
       children: [
@@ -93,7 +99,7 @@ class TodayScreen extends ConsumerWidget {
               DinnerHero(
                 picture: dinner.picture,
                 name: dinner.name,
-                meta: '${dishMeta(dinner)} · $pot',
+                meta: '${dishMeta(dinner)} · ${ownPortion ?? pot}',
                 example: dinner.isExample,
                 lunch: tonight!.slot == MealSlot.lunch,
                 time: tonight.time,
