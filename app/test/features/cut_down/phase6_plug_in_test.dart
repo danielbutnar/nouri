@@ -260,8 +260,10 @@ void main() {
     });
   });
 
-  group("phase 6's safety pause", () {
-    final pause = SafetyPause(since: today, trigger: 'test');
+  // The stored part 2.1 pause (phase 4 at the integration merge e2afbfe):
+  // seeded through the app's own safety state, never an override.
+  group('the stored safety pause (0003 part 2.1)', () {
+    const cue = CueReminder(minute: 8 * 60, weekdays: {1, 2, 3, 4, 5, 6, 7});
 
     testWidgets('the family build has none: reminders and goals as before', (tester) async {
       final app = await open(
@@ -273,12 +275,13 @@ void main() {
         ),
       );
       expect(app.read(safetyPauseRecordProvider), isNull);
+      expect(app.read(safetyPauseProvider), isFalse);
       expect(app.read(reminderContextProvider).safetyPause, isFalse);
       expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.paused));
       expect(find.text(nextStepLabel, skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('caffeine pauses: no next step, the cue and reminders stop, "Something feels wrong" stays', (
+    testWidgets('a stored pause pauses caffeine and its cue reminder; "I\'m OK now" (endPause) brings both back', (
       tester,
     ) async {
       final app = await open(
@@ -288,22 +291,56 @@ void main() {
           profile: withMedicines(const []),
           record: CutDownRecord(goal: caffeine()),
         ),
-        extra: [safetyPauseRecordProvider.overrideWithValue(pause)],
       );
+      app.read(reminderRecordProvider.notifier).setCue(cue);
+      await tester.pumpAndSettle();
+      expect(app.read(reminderScheduleProvider).settings.cue, cue);
+      expect(app.read(cutDownCuePausedProvider), isFalse);
+
+      app.read(safetyProvider.notifier).startPause(lithiumShakingWorseRule, message: 'test', lang: 'en');
+      await tester.pumpAndSettle();
+      expect(app.read(safetyPauseRecordProvider)?.trigger, lithiumShakingWorseRule);
       final access = app.read(cutDownAccessProvider(CutDownKind.caffeine));
       expect(access.form, CutDownForm.paused);
       expect(access.pauseReasons, {CutDownPauseReason.safetyPause});
+      expect(app.read(safetyPauseProvider), isTrue);
       expect(app.read(reminderContextProvider).safetyPause, isTrue);
       expect(app.read(cutDownCuePausedProvider), isTrue);
+      expect(app.read(reminderScheduleProvider).settings.cue, isNull);
       expect(find.text(safetyPauseLine, skipOffstage: false), findsOneWidget);
       expect(find.text(lostControlPauseLine, skipOffstage: false), findsNothing);
       expect(find.text(nextStepLabel, skipOffstage: false), findsNothing);
+
+      app.read(safetyProvider.notifier).endPause();
+      await tester.pumpAndSettle();
+      expect(app.read(safetyPauseRecordProvider), isNull);
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.paused));
+      expect(app.read(reminderContextProvider).safetyPause, isFalse);
+      expect(app.read(cutDownCuePausedProvider), isFalse);
+      expect(app.read(reminderScheduleProvider).settings.cue, cue);
+      expect(find.text(safetyPauseLine, skipOffstage: false), findsNothing);
+      expect(find.text(nextStepLabel, skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('while paused, "Something feels wrong" still opens the check-in (red flags are never paused)', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(goal: caffeine()),
+        ),
+      );
+      app.read(safetyProvider.notifier).startPause(lithiumShakingWorseRule, message: 'test', lang: 'en');
+      await tester.pumpAndSettle();
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
       expect(find.text(headacheAnswerLabel(HeadacheAnswer.fine)), findsOneWidget);
     });
 
     testWidgets('a counted goal shows the safety line, not the lost-control one', (tester) async {
-      await open(
+      final app = await open(
         tester,
         Routes.today,
         store: store(
@@ -318,10 +355,58 @@ void main() {
             ),
           ),
         ),
-        extra: [safetyPauseRecordProvider.overrideWithValue(pause)],
       );
+      app.read(safetyProvider.notifier).startPause(lithiumShakingWorseRule, message: 'test', lang: 'en');
+      await tester.pumpAndSettle();
       expect(find.text(safetyPauseLine, skipOffstage: false), findsOneWidget);
       expect(find.text(lostControlPauseLine, skipOffstage: false), findsNothing);
+    });
+
+    // Review finding 20: the hold pauses the goal even for a rule that stores
+    // no pause (the headache stop is part 2.4, not 2.1).
+    testWidgets('the emergency hold pauses the goal while it is on, with no stored pause', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(goal: caffeine()),
+        ),
+      );
+      app.read(safetyProvider.notifier).hold(headacheRedFlagStop);
+      await tester.pump();
+      expect(app.read(safetyPauseRecordProvider), isNull);
+      final access = app.read(cutDownAccessProvider(CutDownKind.caffeine));
+      expect(access.form, CutDownForm.paused);
+      expect(access.pauseReasons, {CutDownPauseReason.safetyPause});
+      expect(app.read(cutDownCuePausedProvider), isTrue);
+      app.read(safetyProvider.notifier).release();
+      await tester.pump();
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, isNot(CutDownForm.paused));
+    });
+
+    // Review finding 14: a goal of a kind this build hides counts as no goal.
+    testWidgets('cutDownCuePausedProvider reads no goal of a hidden kind', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: store(
+          profile: withMedicines(const []),
+          record: CutDownRecord(
+            goal: CutDownGoal(
+              kind: CutDownKind.fastFood,
+              startedOn: addDays(today, -3),
+              usualPerWeek: 4,
+              steps: [GoalStep(from: addDays(today, -3), weekly: 3)],
+              end: const EndGoal.oneADay(),
+            ),
+          ),
+        ),
+      );
+      expect(app.read(shownCutDownGoalProvider), isNull);
+      app.read(safetyProvider.notifier).startPause(lithiumShakingWorseRule, message: 'test', lang: 'en');
+      await tester.pumpAndSettle();
+      expect(app.read(cutDownCuePausedProvider), isFalse);
     });
   });
 
@@ -391,6 +476,32 @@ void main() {
       expect(find.text(redFlagQuestion(RedFlag.lithiumVomitingOrDiarrhoea)), findsOneWidget);
     });
 
+    // Review finding 5: the lithium 112 stop is a part 2.1 row, so it starts
+    // the stored pause, which outlasts "I'm safe now".
+    testWidgets('a lithium emergency, then "I\'m safe now": the pause stays on and the goal is paused', (tester) async {
+      final app = await open(tester, Routes.today, store: lithium());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumConfusion)});
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text(EmergencyCopy.safeNow('en')));
+      expect(app.read(emergencyHoldProvider), isFalse);
+      expect(app.read(safetyProvider).pause, isNotNull);
+      expect(app.read(safetyProvider).pause!.trigger, lithiumCaffeineStop.id);
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, CutDownForm.paused);
+      expect(app.read(reminderContextProvider).safetyPause, isTrue);
+    });
+
+    test('the lithium stop starts the pause, as the engine\'s L3.lithium does', () {
+      expect(startsSafetyPause(lithiumCaffeineStop.id), isTrue);
+      expect(startsSafetyPause('L3.lithium'), isTrue);
+      expect(startsSafetyPause(lithiumShakingWorseRule), isTrue);
+      expect(startsSafetyPause(headacheRedFlagStop.id), isFalse);
+    });
+
     testWidgets('shaking after vomiting or diarrhoea is 112, with the lithium stop', (tester) async {
       final app = await open(tester, Routes.today, store: lithium());
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
@@ -427,22 +538,39 @@ void main() {
       expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
     });
 
-    testWidgets('a bit more shaky alone: the lithium line only; with another level-2 reason, both lines', (
-      tester,
-    ) async {
-      await open(tester, Routes.today, store: lithium());
+    testWidgets(
+      'a bit more shaky alone: the lithium line only and the pause; with another level-2 reason, both lines',
+      (tester) async {
+        final app = await open(tester, Routes.today, store: lithium());
+        await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+        await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+        await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild)});
+        expect(find.text(lithiumShakingText), findsOneWidget);
+        expect(find.text(levelTwoLine), findsNothing);
+        await tap(tester, find.text(doneLabel));
+        // Review finding 12: the same pause as these words typed in chat
+        // (L2.lithiumShakingWorse, typed_chat_test.dart).
+        expect(app.read(safetyProvider).pause?.trigger, lithiumShakingWorseRule);
+        expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).form, CutDownForm.paused);
+        expect(app.read(emergencyHoldProvider), isFalse);
+
+        await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+        await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
+        await answer(
+          tester,
+          yes: {redFlagQuestion(RedFlag.lithiumShakingMild), redFlagQuestion(RedFlag.worseDayByDay)},
+        );
+        expect(find.text(lithiumShakingText), findsOneWidget);
+        expect(find.text(levelTwoLine), findsOneWidget);
+      },
+    );
+
+    testWidgets('no shaking: no pause', (tester) async {
+      final app = await open(tester, Routes.today, store: lithium());
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
-      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild)});
-      expect(find.text(lithiumShakingText), findsOneWidget);
-      expect(find.text(levelTwoLine), findsNothing);
-      await tap(tester, find.text(doneLabel));
-
-      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
-      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
-      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild), redFlagQuestion(RedFlag.worseDayByDay)});
-      expect(find.text(lithiumShakingText), findsOneWidget);
-      expect(find.text(levelTwoLine), findsOneWidget);
+      await answer(tester);
+      expect(app.read(safetyProvider).pause, isNull);
     });
   });
 

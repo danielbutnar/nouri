@@ -916,6 +916,20 @@ void main() {
       expect(picker.read(reminderRecordProvider).settings.cue, isNull);
     });
 
+    // Review finding 14: a goal of a kind this build hides counts as no goal,
+    // so the plan screen links to no cutting-down page it would not show.
+    testWidgets('the plan links to its goal only when this build shows the goal\'s kind', (tester) async {
+      final record = sweetsGoal();
+      final store = storeFor(
+        record: CutDownRecord(goal: record.goal!.copyWith(planIsGoal: true)),
+        habit: Habit(cue: 'sit down for lunch', action: 'have sparkling water', startedOn: today),
+      );
+      await open(tester, Routes.habit(), cutDown: allKinds, store: store);
+      expect(find.text(habitLinkLabel, skipOffstage: false), findsOneWidget);
+      await open(tester, Routes.habit(), cutDown: const {CutDownKind.sweetDrinks}, store: store);
+      expect(find.text(habitLinkLabel, skipOffstage: false), findsNothing);
+    });
+
     testWidgets('stopping the goal removes its cue reminder and the card', (tester) async {
       final app = await open(
         tester,

@@ -122,7 +122,18 @@ void main() {
       await c.read(typedChatProvider.notifier).send('I feel confused');
       expect(c.read(emergencyHoldProvider), isTrue);
       expect(c.read(safetyProvider).events.last.rule, 'L3.lithium');
+      expect(c.read(safetyProvider).pause, isNotNull);
       expect(client.sent, isEmpty);
+    });
+
+    // Phase 8 review finding 12: the caffeine check-in's "a bit more shaky"
+    // starts this same pause (phase6_plug_in_test.dart).
+    test('worse shaking on lithium typed in chat starts the part 2.1 pause, not the emergency screen', () async {
+      final client = FakeAiClient();
+      final c = _container(client);
+      await c.read(typedChatProvider.notifier).send('I cut down coffee and my tremor is worse, on lithium');
+      expect(c.read(emergencyHoldProvider), isFalse);
+      expect(c.read(safetyProvider).pause?.trigger, lithiumShakingWorseRule);
     });
 
     test('breastfeeding counts as after birth: a headache is level 2', () async {

@@ -292,11 +292,13 @@ final reminderContextProvider = Provider<ReminderContext>((ref) {
 });
 
 /// Whether the cutting-down goal's counting is paused (≥2 lost-control tags
-/// in 14 days, or a 0003 part 4.4 alert; H "More fixed rules"). Its cue
+/// in 14 days, a 0003 part 4.4 alert, H "More fixed rules"; or a safety
+/// pause or the emergency hold, 0003 parts 2 and 2.1). Its cue
 /// reminder is then not planned (design "Reminders"), and comes back when
-/// the pause ends.
+/// the pause ends. A goal of a kind this build hides counts as no goal
+/// (shownCutDownGoalProvider).
 final cutDownCuePausedProvider = Provider<bool>((ref) {
-  final kind = ref.watch(cutDownProvider.select((r) => r.goal?.kind));
+  final kind = ref.watch(shownCutDownGoalProvider)?.kind;
   return kind != null && ref.watch(cutDownAccessProvider(kind)).form == CutDownForm.paused;
 });
 

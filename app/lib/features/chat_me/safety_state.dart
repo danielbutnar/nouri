@@ -76,12 +76,23 @@ const lithiumCaffeineStop = RedFlagStop(
   steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
 );
 
+/// The engine rule for a bit more shaky than usual on lithium during a
+/// caffeine change (0003 part 2.1, level 2): the check-in's yes starts the
+/// same pause as these words typed in chat.
+const lithiumShakingWorseRule = 'L2.lithiumShakingWorse';
+
+/// What the check-in keeps with the time for that answer.
+const lithiumShakingWorseMessage = 'Lithium with shaking a bit worse than usual during a caffeine change';
+
 /// Every rule with a screen, by id.
 const redFlagStops = {
   'chest-pain': chestPainStop,
   'headache': headacheRedFlagStop,
   'lithium-caffeine': lithiumCaffeineStop,
 };
+
+/// The app's own [RedFlagStop] ids that are part 2.1 rows (0003).
+const _part21Stops = {'lithium-caffeine'};
 
 /// One red flag kept on this phone: an emergency (level 3, the screen
 /// opened) or a level-2 mental-health, high or alcohol flag that paused
@@ -116,7 +127,13 @@ class SafetyEvent {
 /// overdose). Other level-2 rules ("see a doctor soon") show their notice
 /// only. The pause itself is the engine's [SafetyPause]: it never ends by
 /// itself, only when the person says they are OK.
+///
+/// The app's own part 2.1 screens count too: [lithiumCaffeineStop] (lithium
+/// with confusion, unsteady walking or bad shaking during a caffeine change)
+/// is the same row as the engine's `L3.lithium`, so it pauses just as the
+/// typed words do (phase 8 review, 2026-12-17).
 bool startsSafetyPause(String ruleId) {
+  if (_part21Stops.contains(ruleId)) return true;
   final rule = redFlagRules[ruleId];
   return rule != null && rule.level.value >= RedFlagLevel.seeDoctorSoon.value && rule.source.startsWith('0003 2.1');
 }

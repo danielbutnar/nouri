@@ -965,12 +965,21 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 /// fed from the profile, the gates and what this record holds). The binge-
 /// eating screen does not exist yet (`BingeScreen.notAvailable`).
 ///
-/// Phase 6 feeds it too: its safety pause (safetyPauseProvider) pauses
-/// every kind, and the approaches' adaptation (adaptationProvider: none in
+/// Phase 4 and phase 6 feed it too: the stored part 2.1 safety pause
+/// (safetyPauseRecordProvider), which typed chat, the emergency screen and
+/// this goal's own lithium check-in start for real, pauses every kind until
+/// the person says they are OK (safetyProvider.notifier.endPause); the
+/// emergency hold (0003 part 2) pauses it too while the emergency screen is
+/// open, even for a rule that starts no stored pause (the headache stop), so
+/// the goal never counts behind that screen. The approaches' adaptation (adaptationProvider: none in
 /// the family build) can only tighten it. "My doctor knows" counts only
 /// when it covers every typed doctor-first class in force now; the classes
 /// a one-tap "yes" stands for are covered only by "Yes, and my doctor
 /// knows" (the engine reads the answer).
+/// The pause trigger the goal reads while only the emergency hold is on
+/// (never stored, never shown).
+const emergencyHoldTrigger = 'emergency-hold';
+
 final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, kind) {
   final record = ref.watch(cutDownProvider);
   final profile = ref.watch(profileProvider);
@@ -985,7 +994,11 @@ final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, 
     today: ref.watch(currentDateProvider),
     why: record.why,
     medicineAnswer: record.medicineAnswer,
-    safetyPause: ref.watch(safetyPauseRecordProvider),
+    safetyPause:
+        ref.watch(safetyPauseRecordProvider) ??
+        (ref.watch(emergencyHoldProvider)
+            ? SafetyPause(since: ref.watch(currentDateProvider), trigger: emergencyHoldTrigger)
+            : null),
     adaptation: ref.watch(adaptationProvider),
   );
 });

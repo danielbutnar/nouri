@@ -130,6 +130,15 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     final level = urgency.index;
     final controller = ref.read(cutDownProvider.notifier);
     controller.recordCheckIn(_answer!);
+    // A bit more shaky on lithium is a part 2.1 row: the same pause of
+    // goals and reminders as the same words typed in chat
+    // (`L2.lithiumShakingWorse`, [startsSafetyPause]); the stricter of the
+    // two places wins (0003 part 2.1, phase 8 review 2026-12-17). At 112 the
+    // lithium screen's own hold starts the pause instead.
+    final shakingMild = access.lithium && yes.contains(RedFlag.lithiumShakingMild);
+    void pauseForShaking() => ref
+        .read(safetyProvider.notifier)
+        .startPause(lithiumShakingWorseRule, message: lithiumShakingWorseMessage, lang: 'en');
     if (urgency == Urgency.emergency) {
       // The lithium stop text for every lithium reason at 112: confusion,
       // unsteady walking, large, jerky shaking (with or without vomiting or
@@ -143,6 +152,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
               (yes.contains(RedFlag.lithiumShakingMild) && yes.contains(RedFlag.lithiumVomitingOrDiarrhoea)));
       final router = GoRouter.of(context);
       Navigator.of(context).pop();
+      if (shakingMild && !lithiumStop) pauseForShaking();
       // The emergency screen pauses the rest; holding first keeps this rule.
       ref.read(safetyProvider.notifier).hold(lithiumStop ? lithiumCaffeineStop : headacheRedFlagStop);
       router.go(Routes.emergency);
@@ -152,6 +162,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     // the fixed limit: no step there, and the headache is not tied to one.
     final hold = level == 2 && !pregnant && access.form != CutDownForm.fixedLimit;
     if (hold) controller.hold();
+    if (shakingMild) pauseForShaking();
     final found = headacheFinding(
       answer: _answer!,
       redFlags: yes,

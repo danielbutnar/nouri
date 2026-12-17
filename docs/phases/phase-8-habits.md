@@ -76,6 +76,7 @@ Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. 
 - **Part 2.1:**
   - Lithium during any caffeine change. Confusion or unsteady walking is level 3. Large, jerky shaking is level 3. A bit more shaky after vomiting or diarrhoea is level 3. Milder worse shaking is level 2.
   - Bullets in 0003's header change log record each addition.
+  - Status note (2026-12-17, after the integration merge e2afbfe): the check-in's lithium answers start the same part 2.1 pause as typed words (the lithium 112 stop and "a bit more shaky than usual", `L2.lithiumShakingWorse`); the emergency hold also pauses the goal while it is on.
 - **New part 2.4, headache red flags:**
   - Level 3: thunderclap, very high temperature, stiff neck, rash, bright light, confusion, memory, drowsiness, fainting or seizure, focal signs including speech or walking, head injury, fever in pregnancy or after birth, MAOI severe headache or pounding heart or stiff neck.
   - Level 2: any new or severe headache in pregnancy or within 6 weeks of birth (same day), the SNNOOP10 signs, fever, vomiting, eye or sight problems, jaw or scalp.

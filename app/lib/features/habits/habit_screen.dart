@@ -121,7 +121,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                           }
                         : null,
                   ),
-                  if (habit != null && (ref.watch(cutDownProvider).goal?.planIsGoal ?? false))
+                  if (habit != null && (ref.watch(shownCutDownGoalProvider)?.planIsGoal ?? false))
                     Center(
                       child: SizedBox(
                         height: NouriSize.touch,

@@ -53,6 +53,7 @@ Fixed rules, checked first like every red flag above; they cannot be switched of
 
 - Romanian PHQ-2, GAD-2 and AUDIT-C have no validated versions; they are used as unvalidated gates, marked as such, with the original wording available, as for the SCOFF (part 4.1). Screen answers are gates, never scores shown to the person.
 - Nouri never counsels a crisis and builds no in-app safety plan; it says that a GP or crisis line can help make one (mood-anxiety.md, [M8], [M9], [M14]).
+- *Lithium rows, one behaviour everywhere (added 2026-12-17 by phase 8, tightening only; a status note, no row changed):* typed words reaching `L3.lithium` or `L2.lithiumShakingWorse` pause all goals, reminders and win-back messages (the level-2 pause above), because both are part 2.1 rules. The caffeine check-in now does the same, as the stricter of the two places wins: its lithium 112 stop starts the same pause, which outlasts "I'm safe now", and a yes to "a bit more shaky than usual" holds the step and starts the pause too. Only the person ends it.
 
 ### 2.2 Helpline numbers (added 2026-12-16 from 0015, accepted by Daniel)
 - **Only 112 ships** until a person has phoned each Romanian helpline or service (crisis line, alcohol, eating disorders, quit-smoking) and confirmed its number and hours. 9% of depression apps gave a wrong helpline number (design/05 A6.2); the numbers in research area 11 section M come from search summaries only, and the TelVerde Antisuicid hours conflict.
