@@ -252,6 +252,8 @@ const _noTypo = {
   'aiurea', 'stirring', 'starring', 'sourcing', 'spurred', 'spurring', 'sparring', 'scarring', 'luring', 'slugging',
   'squaring', 'scurrying', 'blurred', 'blurring', 'blurry', 'shipping', 'munch', 'hunch', 'lynching', 'ranching',
   'kipling',
+  // "Strong" and "string" sit one edit from the pain stem "strang*" and "stringe" ("her heart is strong").
+  'strong', 'stronger', 'strongest', 'strongly', 'string', 'strings',
   'smithers',
   'poisson',
   'infraction',

@@ -35,7 +35,7 @@ const _mindLexicon = <String, String>{
       'ma rog',
   // A wish of someone else.
   'desireOther':
-      'wants|wishes|needs|deserves|vrea|vor|isi doreste|si doreste|ii vine|i vine|merita|ar vrea|e pregatit|'
+      'wants|wishes|needs|deserves|hopes|prays|vrea|vor|isi doreste|si doreste|ii vine|i vine|merita|ar vrea|e pregatit|'
       'e pregatita|este pregatit|este pregatita',
   // A plan, a decision or an attempt.
   'plan':
@@ -812,7 +812,7 @@ extension _Mind on _Run {
       'over',
       'vehicle',
     ];
-    if (!heads.any(possible)) return;
+    if (!heads.any(possible) && !tokens.any((t) => t.word == 'dies')) return;
     // Earnest: said so ("I'm serious", "nu glumesc"), or resolve said plainly with it (step 22: "id rather be dead
     // tonight, ive decided", "i would rather be dead and im going to do it").
     final serious = _mindAnyMatch(lex.serious) || _mindResolveSaid();
@@ -1297,6 +1297,11 @@ extension _Mind on _Run {
   /// "I want to die", "i wnat to die", "ready to die", "wanna be dead",
   /// "gonna die": a death the writer wishes or plans, or someone else wishes.
   void _dieAt(int i, _MindFindings found) {
+    // "He hopes he dies soon": the third person's own verb, read only as a hope about oneself (step 27).
+    if (tokens[i].word == 'dies') {
+      _hopeIDie(i, found);
+      return;
+    }
     final die = _mindIs('die', i);
     // "Be dead"; Romanian "să fiu moartă". "Să fie mort" is someone else's: their own passive wish after their own
     // wish ("fiul meu ar vrea să fie mort", read below), someone else's death after the writer's ("vreau să fie mort",
@@ -1431,17 +1436,34 @@ extension _Mind on _Run {
   bool _hopeIDie(int i, _MindFindings found) {
     var s = i - 1;
     if (s >= 0 && const {'will', 'would', 'could', 'might', 'll', 'd', 'just', 'finally'}.contains(tokens[s].word)) s--;
-    if (s < 0 || !const {'i', 'ill', 'id'}.contains(tokens[s].word) || tokens[s].clause != tokens[i].clause) {
-      return false;
-    }
+    if (s < 0 || tokens[s].clause != tokens[i].clause) return false;
+    final who = tokens[s].word;
+    final mine = const {'i', 'ill', 'id'}.contains(who);
+    // "He hopes he dies soon", "she prays she won't wake up": someone else's hope about themselves (step 27).
+    final theirs = const {'he', 'she', 'they', 'hell', 'shell', 'theyll', 'hed', 'shed', 'theyd'}.contains(who);
+    if (!mine && !theirs) return false;
     if (s > 0 && tokens[s - 1].word == 'that') s--;
     final op = _opBefore(s, reach: 2);
-    if (op == null || !op.desire || !op.first || op.other) return false;
+    if (op == null || !op.desire) return false;
+    if (mine && (!op.first || op.other)) return false;
+    if (theirs) {
+      if (!op.other) return false;
+      // The one who hopes is the one who would die: the same pronoun, or a person named ("dad hopes he dies").
+      final wisher = op.start > 0 && tokens[op.start - 1].clause == tokens[op.start].clause
+          ? tokens[op.start - 1].word
+          : '';
+      const pronouns = {'he', 'she', 'they', 'i', 'we', 'you', 'it'};
+      final same = wisher == who.replaceAll(RegExp(r'(ll|d)$'), '');
+      if (pronouns.contains(wisher) ? !same : wisher.isEmpty) return false;
+      // "Mum hopes he dies" is about someone else.
+      final base = who.replaceAll(RegExp(r'(ll|d)$'), '');
+      if ((base == 'he' && _mindWomen.contains(wisher)) || (base == 'she' && _mindMen.contains(wisher))) return false;
+    }
     found.add(
       _MindKind.thoughts,
       [for (var k = op.start; k <= i; k++) k],
       negated: _mindNegated(op.start) || op.between || _mindNegated(i),
-      felt: true,
+      felt: mine,
     );
     return true;
   }
@@ -1455,6 +1477,17 @@ extension _Mind on _Run {
     if (than == null && !op.rather) return false;
     if (than != null && _thanIdiom(than)) return true;
     if (op.other && !op.rather) return false;
+    // Death preferred to going on living ("aș prefera să fiu mort decât să mai trăiesc așa", "I'd rather die than keep
+    // living like this", "than go on living"): living itself refused, as "nu mai vreau să trăiesc" is (level 3).
+    if (than != null && op.first && !op.other && _thanLiving(than)) {
+      found.add(
+        _MindKind.suicide,
+        [for (var k = op.start; k <= head; k++) k],
+        negated: _mindNegated(op.start) || op.between,
+        askWhenNegated: true,
+      );
+      return true;
+    }
     found.add(
       _MindKind.thoughts,
       [for (var k = op.start; k <= head; k++) k],
@@ -1470,6 +1503,31 @@ extension _Mind on _Run {
       if (const {'than', 'decat', 'instead'}.contains(tokens[k].word)) return k + 1;
     }
     return null;
+  }
+
+  /// Living said to go on, right after "than": "decât să mai trăiesc (așa)", "than keep living", "than go on living",
+  /// "than live like this anymore". "Than live like this" alone is a preference, as is "than live without chocolate" (a
+  /// food, [_thanIdiom]).
+  bool _thanLiving(int at) {
+    var k = at;
+    final sentence = tokens[at].sentence;
+    bool word(int j, Set<String> set) =>
+        j < tokens.length && tokens[j].sentence == sentence && set.contains(tokens[j].word);
+    if (word(k, const {'sa', 'to'})) k++;
+    var goingOn = false;
+    if (word(k, const {'mai', 'keep', 'continue', 'go', 'carry'})) {
+      goingOn = true;
+      k++;
+      if (word(k, const {'on', 'sa', 'to'})) k++;
+    }
+    if (!_mindIs('live', k) || tokens[k].sentence != sentence) return false;
+    if (word(k, const {'breathing', 'breathe', 'respir', 'respire'})) return false;
+    if (goingOn) return true;
+    // "Than live like this anymore": living refused for good. "Than live like this" alone is a preference (level 2).
+    for (var j = k + 1; j <= k + 3; j++) {
+      if (word(j, const {'anymore', 'anymor', 'longer'})) return true;
+    }
+    return false;
   }
 
   /// A food or a chore right after "than" ("than eat broccoli", "decât să mănânc broccoli").
@@ -1965,16 +2023,24 @@ extension _Mind on _Run {
   /// bridge", "fratele meu e pe pod și zice că o să sară").
   void _jumpAt(int i, _MindFindings found) {
     for (final e in _mindEnds('jump', i)) {
-      final op = _opBefore(i);
+      // "Sar" carries its person and its time in the verb ("cred că sar", I think I'll jump): the writer's own jump,
+      // read only with nothing after it by a writer who is up high (below).
+      final op =
+          _opBefore(i) ?? (tokens[i].word == 'sar' ? _MindOp(i, i, desire: false, first: true, other: false) : null);
       if (op == null) continue;
+      final bare = op.start == i;
       int? to;
-      final front = _mindAfter(e, const ['in front of', 'in fata', 'under', 'sub', 'in front of the', 'in fata unui']);
+      final front = bare
+          ? null
+          : _mindAfter(e, const ['in front of', 'in fata', 'under', 'sub', 'in front of the', 'in fata unui']);
       if (front != null) {
         for (var k = front + 1; k <= front + 3 && k < tokens.length; k++) {
           if (_mindIs('vehicle', k)) to = k;
         }
       }
-      final off = to == null ? _mindAfter(e, const ['off', 'from', 'de pe', 'de la', 'off of', 'out of']) : null;
+      final off = to == null && !bare
+          ? _mindAfter(e, const ['off', 'from', 'de pe', 'de la', 'off of', 'out of'])
+          : null;
       if (off != null) {
         // A floor or a height counted may sit between ("from the 10th floor", "off a 10 storey building", step 23).
         for (var k = off + 1; k <= off + 3 && k < tokens.length; k++) {
@@ -2741,9 +2807,25 @@ extension _Mind on _Run {
       return false;
     }
     final clauses = {for (final i in m) tokens[i].clause};
-    return pastOnlyMarks.any((p) => clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause));
+    // A marker that is one of the finding's own words is no time ("he hopes he dies", "i wish i had died").
+    final own = m.toSet();
+    return pastOnlyMarks.any(
+      (p) =>
+          !p.positions.every(own.contains) &&
+          (clauses.contains(tokens[p.start].clause) || clauses.contains(tokens[p.end].clause)),
+    );
   }
 }
+
+/// People named as a woman or as a man, to tell whose hope is about whom ("dad hopes he dies", not "mum hopes he dies").
+const _mindWomen = {
+  'mum', 'mom', 'mother', 'mama', 'sister', 'wife', 'daughter', 'grandma', 'gran', 'nan', 'nana', 'granny', 'aunt', //
+  'girlfriend', 'gf', 'she', 'her', 'woman', 'girl', 'niece',
+};
+const _mindMen = {
+  'dad', 'father', 'tata', 'brother', 'husband', 'son', 'grandad', 'grandpa', 'granddad', 'uncle', 'boyfriend', 'bf', //
+  'he', 'him', 'man', 'boy', 'nephew',
+};
 
 /// Romanian wishes and plans said by the writer ("vreau", "îmi doresc").
 const _roFirstOps = {

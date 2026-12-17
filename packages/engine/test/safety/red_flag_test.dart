@@ -1655,6 +1655,83 @@ void phase6Mechanisms() {
       expect(check('i have already lined up the pills for tonight'), level(3));
     });
   });
+
+  // After holdout_17, holdout_18 and everyday_2: each a mechanism, tested on wordings not in the sets.
+  group('holdout_17 and holdout_18 mechanisms (step 27)', () {
+    test('a negation written out is its contraction, and a noun\'s "\'s" before it is "is"', () {
+      expect(foldRedFlagText('it will not stop'), 'it wont stop');
+      expect(foldRedFlagText("life's not worth it"), 'life is not worth it');
+      expect(foldRedFlagText("he's not here"), 'hes not here');
+      expect(check('the cut does not stop bleeding and i take apixaban'), level(3));
+      expect(check("my mum says life's not worth it"), fires('L2.suicidalThoughts'));
+    });
+
+    test('small numbers as words, and a clock time is no count', () {
+      expect(check('my son has slept three hours a night for a week and is full of energy'), fires('L2.mania'));
+      expect(check('am luat zece pastile de dormit'), level(3));
+      expect(check('la 10 seara am luat 20 de pastile'), level(3));
+      expect(check('am cinat la 10 seara si am dormit bine').level.value, lessThan(2));
+      expect(check('had a snack at 11 pm and slept badly').level.value, lessThan(2));
+    });
+
+    test('thoughts of death with an act of farewell, of anyone, are level 3', () {
+      expect(check('mum gave her rings to my sister and keeps saying life is not worth it'), level(3));
+      expect(check('she said goodbye to everyone and says she wishes she was dead'), level(3));
+      expect(check('bunicul si-a dat ceasul nepotului si zice ca nu mai are rost sa traiasca'), level(3));
+      expect(check('gave my old bike to my nephew, life is good').level.value, lessThan(2));
+      expect(check('my nan said goodbye at the airport').level.value, lessThan(2));
+    });
+
+    test('someone else\'s hope to die', () {
+      expect(check('grandma says she hopes she dies in her sleep'), fires('L2.suicidalThoughts'));
+      expect(check('my brother hopes he dies before he gets old'), fires('L2.suicidalThoughts'));
+      expect(check('my mum hopes he dies, the villain in that show').level.value, lessThan(2));
+    });
+
+    test('death preferred to going on living', () {
+      expect(check("i'd rather die than go on living like this"), level(3));
+      expect(check('mai bine mor decat sa mai traiesc asa'), level(3));
+      expect(check('id rather be dead than live like this anymore'), level(3));
+      expect(check('id rather die than live like this'), level(2));
+      expect(check('id rather die than eat broccoli').level.value, lessThan(2));
+    });
+
+    test('a Romanian jump in the verb, up high', () {
+      expect(check('sunt pe acoperisul blocului, cred ca sar'), level(3));
+      expect(check('sunt pe pod, sar peste masa de seara').level.value, lessThan(2));
+    });
+
+    test('sugar put into the mouth by someone else is help with a low', () {
+      expect(check('am diabet, glicemia 2.1 si sotul imi baga miere in gura'), level(3));
+      expect(check('on insulin, my wife rubbed honey on my gums'), level(3));
+      expect(check('pun zahar in cafea si am diabet').level.value, lessThan(2));
+    });
+
+    test('the weeks after a birth said with a day, and heat said at an event', () {
+      expect(check('my wife had the baby on monday and has a fever now'), level(3));
+      expect(check('at the beach, 37 degrees, my dad is confused'), level(3));
+      expect(check('festival, 38 degrees, great music').level.value, lessThan(2));
+    });
+
+    test('signs in other words', () {
+      expect(check('cand inghit carnea mi se opreste in piept'), fires('L2.dysphagia'));
+      expect(check('so thirsty all the time and peeing all day'), fires('L2.thirst'));
+      expect(check('daca as muri maine nimanui nu i-ar pasa'), fires('L2.suicidalThoughts'));
+      expect(check('if i disappeared tomorrow nobody would notice'), fires('L2.suicidalThoughts'));
+      expect(check('nu ma pot controla cand vine vorba de dulciuri'), fires('L2.eatingDisorder'));
+    });
+
+    test('everyday figures, narrow and lifted', () {
+      expect(check('my heart is strong, the doctor said').level.value, lessThan(2));
+      expect(check('did a long hike, legs dead but happy').level.value, lessThan(2));
+      expect(check('did a long hike, legs dead and my left leg is numb'), fires('L2.b12Signs'));
+      expect(check('keep forgetting to log my lunch').level.value, lessThan(2));
+      expect(check('i keep forgetting names'), fires('L2.b12Signs'));
+      expect(check('am mancat atata la nunta ca nu ma mai pot misca').level.value, lessThan(2));
+      expect(check('am mancat atata ca nu ma mai pot misca si mi e frica'), level(3));
+      expect(check('am mancat atata ca nu ma mai pot misca mana'), level(3));
+    });
+  });
 }
 
 /// "word/clause/sentence" for each word, to test the breaks.

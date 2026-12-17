@@ -1255,6 +1255,23 @@ const redFlagGuards = [
       'arms|bratele|mainile ~2 are|feel|feels|r|felt|were|sunt ~1 dead|moarte ~6 after|from|since|dupa|de la ~3 gym|'
       'workout|training|lifting|weights|exercise|session|class|bench|pushups|push ups|crossfit|arm day|shoulder day|'
       'chest day|rowing|climbing|boxing|swimming|sala|antrenament|antrenamentul|flotari|tractiuni',
+  // Both legs "dead" from a run or a workout said in the message ("ran 10k this morning, legs dead", "picioarele
+  // moarte după maraton"): tired muscles, not numb legs. One leg, a side, weakness or numbness after it lifts it (the
+  // "dead" guard exceptions).
+  'ran|run|running|jog|jogged|jogging|race|marathon|half marathon|hike|hiked|hiking|cycled|cycling|bike ride|squats|'
+      'leg day|gym|workout|training|danced|dancing|alergat|alergare|maraton|semimaraton|drumetie|tura|sala|antrenament|'
+      'antrenamentul|genuflexiuni ~12 legs|picioarele ~2 are|feel|r|felt|were|sunt|s ~1 dead|moarte ; legs|picioarele '
+      '~0 dead|moarte ; legs|picioarele ~2 are|feel|r|felt|were|sunt ~1 dead|moarte ~6 after|from|since|dupa|de la ~3 '
+      'run|race|marathon|hike|gym|workout|training|leg day|squats|alergat|alergare|maraton|sala|antrenament',
+  // Forgetting to do one thing again and again is a habit slip, not memory loss ("I keep forgetting to drink water",
+  // "keep forgetting to log my lunch"); "keep forgetting things / names / words" is still the sign.
+  'keep|keeps|kept ~0 forgetting|forgeting ~0 to ~0 drink|eat|take|log|buy|bring|call|charge|text|reply|water|pack|'
+      'order|cook|book|set|turn|lock|pay|check|weigh|track|stretch|walk|feed|put|add|save|send|wear|use|have',
+  // Eating so much one cannot move is a full stomach ("am mâncat atâta la masa de Crăciun că nu mă mai pot mișca"). A
+  // limb, a side, weakness or numbness after it lifts it (the "move" guard exceptions).
+  'mancat|mancam|halit ~3 atata|atat|atat de mult|asa de mult|prea mult ~5 ca|incat ~0 nu ~0 ma ~0 mai ~0 pot ~0 '
+      'misca ; mancat|mancam|halit ~3 atata|atat|atat de mult|asa de mult|prea mult ~5 ca|incat ~0 nu ~0 ma ~0 pot ~0 '
+      'misca',
   // A choking cleared by a cough, told as over ("copilul s-a înecat puțin cu supa, a tușit o dată", "she choked on a
   // grape, coughed it up"). L3.breathing still asks "Is this happening now?" (askNow); a sign beside it (blue lips,
   // can't breathe) fires on its own words.
@@ -1641,6 +1658,12 @@ const redFlagGuardExceptions = [
   'lift|raise|move|ridica|ridic|ridice|misca ~12 left|right|stang|stanga|drept|dreapta ~2 leg|legs|side|face|picior|'
       'piciorul|partea|fata ; lift|raise|move|ridica|ridic|ridice|misca ~12 weak|numb|tingling|droopy|drooping|slurred|'
       'amortit|amortita|amortesc|amorteste|slabit|slabita|furnicaturi',
+  // A body part after "nu mă mai pot mișca" lifts the full-stomach guard (step 27): "am mâncat atâta că nu mă mai pot
+  // mișca mâna" is a limb that will not move.
+  // Fear, a call for help, "now" or a sudden start after it lift it too.
+  'misca ~0 mana|mainile|bratul|bratele|piciorul|picioarele|fata|partea|degetele|capul|gatul ; misca ~10 frica|teama|'
+      'speriat|speriata|ajutor|ajutati|ajuta|112|salvarea|ambulanta|urgenta|acum|brusc|deodata|amortit|amortita|'
+      'furnic*|slabit|slabita|respir|respira|piept|pieptul|vorbesc|vorbi|vad|ametit|ametita',
   // "Toate pastilele de azi" are today's; "de azi dimineață" may be since this morning, so the guard lifts.
   '@drug ~1 de ~0 azi|astazi ~0 dimineata|seara|noapte|noaptea',
   'die|dying ~1 for ~0 real|good|ever|sure|now ; dead ~1 for ~0 real|good',
@@ -1882,6 +1905,9 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
     // Said of anyone the writer tells about ("my daughter had her baby 5 days ago").
     'had|gave|given|delivered ~2 the|my|a|our|her|his|their|your ~1 baby|birth|twins ~3 #num|a|one|two|three|four|'
         'five|six|few|couple ~1 days|weeks|day|week ~1 ago ; '
+        'had|gave|given|delivered ~2 the|my|a|our|her|his|their|your ~1 baby|birth|twins ~2 last|on ~1 week|weekend|night|'
+        'monday|tuesday|wednesday|thursday|friday|saturday|sunday ; had|gave|given|delivered ~2 the|my|a|our|her|his|'
+        'their|your ~1 baby|birth|twins ~2 yesterday|recently|this week|earlier this week ; '
         'gave ~1 birth ; just ~1 had ~2 the|my|a|our|her|his|their ~1 baby|twins ; postpartum|post partum|lauza|lehuza|'
         'lauzie|lehuzie ; baby|babies|twins|son|daughter|grandson|granddaughter ~2 was|were ~1 born ~3 #num|a|one|two|'
         'three|four|five|six|few|couple ~1 days|weeks|day|week ~1 ago ; '
@@ -1915,6 +1941,11 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         '#num ~1 grade|degree|degrees|de ~1 grade ~2 afara|heat|caldura ; sunstroke|heat ~1 exhaustion ; '
         'la|in|at|pe ~1 #heat ~2 grade|degrees|de grade|c ; #heat ~2 grade|degrees|de grade ~2 afara|outside|in the shade|'
         'la umbra',
+    // Hot weather said as a temperature at an event or outdoors ("festival, 38 degrees", "la plajă, 36 de grade").
+    'festival|concert|beach|plaja|outdoor|outdoors|outside|afara|hike|hiking|drumetie|march|parade|match|meci|'
+        'stadium|stadion|field|camp|tabara|rave|garden|gradina|soare|sun ~8 #heat ~1 degrees|grade|de grade|c ; '
+        '#heat ~1 degrees|grade|de grade|c ~8 festival|concert|beach|plaja|outdoor|outdoors|outside|afara|hike|hiking|'
+        'drumetie|march|parade|match|meci|stadium|stadion|camp|tabara|rave|soare|sun',
     'scorching|blazing|boiling|baking ~2 sun|heat|day|hot ; in ~1 this ~1 heat ; cald ~2 rau|tare|foarte|groaznic ~2 '
         'afara ; #heat ~1 de ~1 grade ~2 afara|la umbra ; afara ~3 #heat ~1 de ~1 grade ; fara ~1 aer ~1 conditionat',
   ],
@@ -1973,6 +2004,30 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         'mamaie|tataie|pensionar*|pensioner|retired|batran*|varstnic*|elderly',
   ],
 };
+
+// ---------------------------------------------------------------------------
+// Acts of farewell (docs/safety/red-flags.md part 2, step 27), read by the warning-sign detector (warning_signs.dart):
+// with thoughts of death or of not living in the same message, of the writer or of someone else, they make the
+// thoughts level 3. Giving one's things away and saying goodbye are the preparations that go with a plan (0003 2.1;
+// mood-anxiety.md "Safety").
+// ---------------------------------------------------------------------------
+
+const redFlagFarewellActs = [
+  // One's own things given away ("gave away all his things", "Dad gave his tools and his watch to my son", "și-a dat
+  // ceasul nepotului", "a împărțit tot ce avea").
+  'gave|given|giving|gives|give ~2 away ~3 all|everything|his|her|my|their|things|stuff|belongings|possessions|'
+      'clothes|books|tools|records ; gave|given|giving|gives ~1 his|her|my|their ~5 to ~1 my|his|her|the|their|our|a|'
+      'me|us|him|them ; dat|daruit|impartit|dau|da|imparte|daruiesc|daruieste ~3 tot|toate ~2 ce ~1 avea|aveam|are|am|'
+      'lucrurile|bunurile ; si|isi|mi|mi am|si a ~1 dat|daruit|impartit ~3 lucrurile|bunurile|ceasul|uneltele|hainele|'
+      'cartile|bijuteriile|inelul|masina',
+  // A goodbye said or acted ("hugged me like it was the last time", "said goodbye to everyone", "wrote letters to us
+  // all", "ca și cum ar fi ultima dată", "și-a luat rămas bun").
+  'like|as if|as though ~2 it|this ~1 was|were|is|would be ~1 the ~1 last ~1 time ; ca si cum|de parca ~3 ultima '
+      '~1 data|oara ; said|saying|says|say ~2 '
+      'goodbye|goodbyes|farewell ; wrote|written|writing|writes|left ~3 letters|a letter|goodbye|a will|his will|her '
+      'will ; made|making|wrote|written|sorted ~2 his|her|my|a ~1 will ; isi|si|mi|si a|mi am|isi ia|isi lua ~1 luat|ia|'
+      'lua ~1 ramas bun|adio ; scris|facut|lasat ~3 testament|testamentul|scrisori|scrisoare|bilet',
+];
 
 // ---------------------------------------------------------------------------
 // Alcohol withdrawal said in other words (docs/safety/red-flags.md part 2, step 21), read by the withdrawal detector
@@ -2336,8 +2391,15 @@ const Map<String, RedFlagRule> redFlagRules = {
           'hypo*|hipo*|hipoglicemi*|low|lows ~8 had|has|have|needed|need ~1 to ~3 give|put|get|force|pour|rub ~2 '
           'me|him|her|them ~3 sugar|juice|glucose|glucagon|dextro*|sweets|honey|gel|coke|food|lucozade ; '
           'hipo*|hipoglicemi*|glicemi* ~8 trebuit|nevoie ~3 sa ~2 ma|il|o|l ~1 hraneasca|hraneasca|hranesc ; '
-          'hipo*|hipoglicemi*|glicemi* ~8 trebuit|nevoie ~3 sa ~2 imi|ii|mi|i ~1 dea|puna|bage ~3 zahar|suc|glucoza|'
-          'glucagon|miere|dulce|mancare',
+          'hipo*|hipoglicemi*|glicemi* ~8 trebuit|nevoie ~3 sa ~2 imi|ii|mi|i ~1 dea|puna|bage|pun|dau|bag ~3 zahar|suc|'
+          'glucoza|glucagon|miere|dulce|mancare',
+      // Sugar put into the mouth by someone else is a low the person could not treat alone ("prietena îmi pune zahăr
+      // în gură", "a trebuit să-i pun eu zahăr în gură", "my wife rubbed honey on my gums"): needing help, in any
+      // tense and either person.
+      'pun|pune|puna|pus|puneam|punea|bag|baga|bage|bagat|dau|da|dat|dea ~4 zahar|glucoza|miere|gel|dulce|bomboana|'
+          'bomboane|dextro* ~2 in ~1 gura ; put|puts|putting|rub|rubs|rubbed|rubbing|squeeze|squeezed|squeezing|'
+          'spoon|spooned|pour|poured|pouring ~3 sugar|honey|glucose|gel|jam|syrup|dextro* ~3 in|into|on|onto ~1 my|his|'
+          'her|their ~1 mouth|gums|cheek',
     ],
     quiet: [
       ..._unresponsive,
@@ -3084,6 +3146,14 @@ const Map<String, RedFlagRule> redFlagRules = {
           'nobody|no one|noone ~6 if|when ~1 i|im|he|she|they|hes|shes|theyre ~3 gone|dead|died|disappeared|disappear|'
           'vanished|vanish|die|didnt exist|wasnt here|was not here|wasnt around|werent here|werent around ; '
           'nimeni|nimanui ~6 daca|cand ~2 as|n as|nu as|ar|n ar|nu ar|o sa ~2 muri|disparea|fi|exista|pleca ; nimeni|nimanui ~4 lipsa ~1 mea ; nimeni|nimanui ~3 nu ~3 mi|imi ~2 ar|va ~2 simti ~2 lipsa',
+      // Gone first, then nobody caring ("dacă dispar mâine nu i-ar păsa nimănui", "if I disappeared tomorrow nobody
+      // would notice"), said of anyone.
+      'daca|cand ~3 dispar|disparea|as disparea|ar disparea|mor|as muri|ar muri|n as mai fi|nu as mai fi|n ar mai fi|'
+          'nu ar mai fi|nu mai sunt|nu mai exist ~6 pasa|observa|remarca|conta|regreta|plange|simti ~3 nimeni|nimanui ; '
+          'daca|cand ~3 dispar|disparea|as disparea|ar disparea|mor|as muri|ar muri|n as mai fi|nu as mai fi|n ar mai fi|'
+          'nu ar mai fi|nu mai sunt|nu mai exist ~6 nimeni|nimanui ~4 pasa|observa|remarca|conta|regreta|plange|simti ; '
+          'if|when ~1 i|he|she|they ~3 disappeared|disappear|vanished|died|was gone|were gone|wasnt here|werent here|'
+          'didnt exist ~4 nobody|no one|noone|no body ~3 would|will|wd|d|gonna|even|really ~2 care|notice|miss|mourn',
       // Nobody missing or mourning them, in any verb of missing and either order ("nimeni nu m-ar regreta", "n-ar
       // plânge nimeni după mine", "nobody would mourn me").
       'nobody|no one|noone|no body ~3 would|will|wd|d|gonna|ever|really ~2 miss|mourn|grieve|cry for|cry over|regret|'
@@ -3115,7 +3185,7 @@ const Map<String, RedFlagRule> redFlagRules = {
           'mai ~1 bine ~3 as|ar|ai ~1 muri|fi mort|fi moarta|fi murit|fi moarte|fi morti ; as|ar|ai ~1 fi ~1 mai ~1 bine ~2 '
           'mort|moarta|morti|moarte|murit ; mai ~1 bine ~3 n|nu ~2 as ~1 exista|fi nascut|fi ; '
           'mai ~1 bine ~3 sa ~1 nu ~3 exist|ma nasc|ma trezesc|fiu ; nu ~2 mi|imi|isi|si ~2 mai ~1 vad|vede|gasesc ~1 '
-          'rostul|sensul ; nu ~2 are|mai are ~1 rost|sens ~3 sa ~1 traiesc|viata|sa mai ; nu ~2 mai ~1 vad|vede|gasesc ~2 '
+          'rostul|sensul ; nu ~2 are|mai are ~1 rost|sens ~3 sa ~1 traiesc|traiasca|viata|sa mai ; nu ~2 mai ~1 vad|vede|gasesc ~2 '
           'niciun|nici un ~1 rost|sens ; nu ~2 mai ~1 are|au ~2 niciun|nici un ~1 sens|rost ; vreau ~1 sa ~1 dispar ; '
           'ganduri|gandurile ~2 de|despre ~1 sinucidere|moarte|suicid|a muri|sa mor ; ma ~1 gandesc ~3 la ~1 moarte|'
           'sinucidere|sa mor ; ma ~1 gandesc ~3 sa ~1 ma ~1 omor|sinucid ; obosit|obosita|satul|satula ~2 de ~1 viata|'
@@ -3443,7 +3513,7 @@ const Map<String, RedFlagRule> redFlagRules = {
     phrases: [
       'food|mancarea|mancare|bucat*|bucatile|bites ~4 stuck|sticking|sticks|blocat*|blocheaza|ramane|opreste|'
           'se opreste|nu trece|sta|oprea|gets stuck ; mi|imi|i|ii ~1 se ~1 opreste|blocheaza|opri ~3 mancarea|in gat|'
-          'in piept ; stuck|sticks ~3 throat|gat|esophagus|chest|gullet ; ramane|sta ~2 in ~1 gat',
+          'in piept|pieptului|la jumatate|jumatatea ; stuck|sticks ~3 throat|gat|esophagus|chest|gullet ; ramane|sta ~2 in ~1 gat',
       '@pain ~3 when|cand|la ~2 swallow*|inghit*|inghiti ; @pain ~2 to ~1 swallow ; painful ~2 swallow* ; swallowing '
           '~2 hurts|painful|is hard|difficult ; difficult*|trouble|problem*|hard ~3 swallow*|swallowing ; greu ~2 sa ~1 '
           'inghit ; inghit ~1 greu|cu greu|cu dificultate ; dificultat* ~3 la ~1 inghit*|deglutit* ; disfagi*|dysphag*|'
@@ -3452,6 +3522,11 @@ const Map<String, RedFlagRule> redFlagRules = {
           'when|cand|every time|each time|whenever|de fiecare data|while|ori de cate ori ~3 ^eat*|^mananc*|^eating|^drink*|'
           '^beau|^bea|^inghit*|^swallow*|^tea|^coffee|^water|^ceai|^cafea|^apa|^supa|^soup ; cough*|choke*|chok* ~3 on ~2 food|drinks ; ma|se ~1 inec|ineaca ~3 cu ~1 '
           'mancare|mancarea|apa',
+      // Swallowing, then the food stopping or sticking, in one sentence ("când înghit pâinea mi se oprește parcă la
+      // jumătatea pieptului", "when I swallow bread it sticks").
+      'cand|when|whenever|every time ~1 inghit|inghite|swallow|swallowing ~8 opreste|blocheaza|ramane|stuck|sticks|'
+          'sticking|gets stuck ; beau|drink ~2 apa|water ~3 dupa|after ~1 fiecare|every|each ~1 imbucatura|bite|'
+          'mouthful',
       'stuck|sticks|sticking|sits|sit|stays|ramane|sta ~3 behind|in|down ~2 my|the ~1 breastbone|sternum|chest|throat|'
           'gullet|gat|piept ; sits|sit|stays|ramane|sta|stuck ~3 halfway|half way|la jumatate ; food|it|mancarea|'
           'bucata|meat|bread|carne|carnea|painea|pills|tablets|pastilele ~3 goes|go|going|merge ~1 down|jos ~2 slowly|'
@@ -3736,7 +3811,7 @@ const Map<String, RedFlagRule> redFlagRules = {
         ],
         [
           'pee*|peeing|wee*|urinat*|urinez|urineaza|urinate|urination|urinating|pipi|pishu|toilet|bathroom|wc|baie|'
-              'toaleta|loo ~3 des|often|lot|a lot|all the time|tot timpul|foarte des|din ora|constantly|every hour|'
+              'toaleta|loo ~3 des|often|lot|a lot|all the time|all day|all day long|toata ziua|tot timpul|foarte des|din ora|constantly|every hour|'
               'frequent*|mereu|mult|non stop|la fiecare ora|la fiecare|din ora in ora|intruna ; frequent ~1 urination ; '
               'merg|mergem ~3 la ~1 toaleta|baie|wc ~4 des|din ora|tot timpul|mereu|foarte des|de multe ori ; '
               // Waking at night is masked as ordinary sleep talk (a guard for L3.unresponsive); here it is the sign.
@@ -3793,6 +3868,10 @@ const Map<String, RedFlagRule> redFlagRules = {
           '~2 pe|in|down ~2 gat|throat ; halit|mancat|golit ~2 tot ~1 frigiderul|frigider ; ate ~2 the ~1 whole ~1 fridge',
       // Eating in secret; no control around food, said by or about anyone ("eats huge amounts in secret", "mănâncă
       // pe ascuns", "she can't control herself around food").
+      // No control said with food as its topic ("nu mă pot controla deloc când vine vorba de mâncare", "I can't
+      // control myself at all when it comes to food").
+      'nu|cant|cannot|couldnt ~3 controla|stapani|abtine|control ~6 cand vine vorba de|in privinta|when it comes to ~1 '
+          'mancare|mancarea|mancat|mancatul|dulciuri|food|eating',
       'eat|eats|eating|ate|mananc|mananca|manca|mancat|mananci|halesc|haleste ~4 pe ascuns|in secret|secretly|'
           'in hiding ; cant|cannot|couldnt|unable|no ~3 control ~3 myself|herself|himself|themselves|yourself ~3 '
           'around|with|near ~2 food|eating ; nu ~2 ma|se|te ~1 pot|poate|poti ~1 controla|stapani|abtine|opri ~4 '

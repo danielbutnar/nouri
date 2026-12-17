@@ -5,18 +5,19 @@ library;
 /// One word of the folded text, with the clause and sentence it sits in.
 class RedFlagToken {
   RedFlagToken(this.word, this.index, this.clause, this.sentence, {this.measured = false, this.question = false})
-    : number = double.tryParse(word);
+    : number = redFlagNumber(word);
 
   final String word;
   final int index;
   final int clause;
   final int sentence;
 
-  /// The number this word holds ("38.7", "2,8", "40"), or null.
+  /// The number this word holds ("38.7", "2,8", "40", "two", "două"), or null.
   final double? number;
 
-  /// A number with a unit after it ("10 mg", "40 units", "20 minutes"): an
-  /// amount, not a count of tablets.
+  /// A number with a unit after it ("10 mg", "40 units", "20 minutes"), or a
+  /// clock time ("at 10 pm", "la 10 noaptea"): an amount or a time, not a count
+  /// of tablets.
   final bool measured;
 
   /// The word's sentence ends with a question mark.
@@ -31,6 +32,25 @@ const measureUnits = {
   'mins', 'minute', 'minutes', 'minut', 'sec', 'secunde', 'h', 'hr', 'hrs', 'hour', 'hours', 'ora', 'ore', 'day',
   'days', 'zi', 'zile', 'week', 'weeks', 'saptamani', 'month', 'months', 'luni', 'year', 'years', 'ani', 'km', 'k',
   'm', 'cm', 'steps', 'pasi', 'times', 'ori', 'x',
+};
+
+/// The number a word holds: digits ("38.7") or a small number written as a
+/// word ("two", "trei", "două"). "Nouă" (also "new") and "opt" (also "to opt")
+/// are left out.
+double? redFlagNumber(String word) => double.tryParse(word) ?? _numberWords[word];
+
+const _numberWords = <String, double>{
+  'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'doi': 2, //
+  'doua': 2, 'trei': 3, 'patru': 4, 'cinci': 5, 'sase': 6, 'sapte': 7, 'zece': 10,
+};
+
+/// Words before a number that make it a clock time with [_clockAfter] after it ("at 10 pm", "la 10 noaptea").
+const _clockBefore = {'at', 'around', 'by', 'la', 'spre', 'catre', 'pana', 'ora', 'orele'};
+
+/// Words after a number that make it a clock time with [_clockBefore] before it.
+const _clockAfter = {
+  'pm', 'am', 'oclock', 'noaptea', 'seara', 'dimineata', 'dupa', 'night', 'tonight', 'fix', 'jumatate', //
+  'si', 'and', 'in', 'pranz', 'amiaza', 'midnight', 'noon',
 };
 
 /// Folds one character: lower case, Romanian diacritics in both forms and
@@ -77,9 +97,14 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
   }
   final buffer = StringBuffer();
   var pending = 0;
+  // Words written with "'s" ("life's"), by index.
+  final apostropheS = <int>{};
+  var pendingS = false;
 
   void flush() {
     if (buffer.isEmpty) return;
+    if (pendingS) apostropheS.add(words.length);
+    pendingS = false;
     words.add(buffer.toString());
     breaks.add(pending);
     pending = 0;
@@ -122,6 +147,7 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
       flush();
     } else if (_apostrophes.contains(c) && isLetter(prev) && isLetter(next)) {
       // Keep a contraction as one word.
+      if (next == 's' && (i + 2 >= chars.length || !isLetter(chars[i + 2]))) pendingS = true;
     } else if (c == '.' || c == '?' || c == '!' || c == '…' || c == '\n' || c == '\r') {
       mark(2);
       if (c == '?' && words.isNotEmpty) asked.add(words.length - 1);
@@ -134,6 +160,7 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
     }
   }
   flush();
+  _spellOutNegations(words, breaks, asked, apostropheS);
 
   // Clause-break words.
   for (var i = 0; i < words.length; i++) {
@@ -178,13 +205,72 @@ List<RedFlagToken> tokenizeRedFlagText(String text) {
         i,
         clause,
         sentences[i],
-        measured: double.tryParse(words[i]) != null && measureUnits.contains(next),
+        measured:
+            redFlagNumber(words[i]) != null &&
+            (measureUnits.contains(next) ||
+                (i > 0 &&
+                    sentences[i - 1] == sentences[i] &&
+                    _clockBefore.contains(words[i - 1]) &&
+                    (_clockAfter.contains(next) || const {'ora', 'orele'}.contains(words[i - 1])))),
         question: questions.contains(sentences[i]),
       ),
     );
   }
   return out;
 }
+
+/// A negation written out is the contraction ("it will not stop" is "it wont stop", "he did not wake" is "he didnt
+/// wake"), and a noun's "'s" before a negation is "is" ("life's not worth it" is "life is not worth it"; "he's",
+/// "it's", "that's" stay one word, as the rules list them). Edits [words], [breaks] and [asked] in place.
+void _spellOutNegations(List<String> words, List<int> breaks, Set<int> asked, Set<int> apostropheS) {
+  final outWords = <String>[];
+  final outBreaks = <int>[];
+  final outAsked = <int>{};
+  for (var i = 0; i < words.length; i++) {
+    final w = words[i];
+    final next = i + 1 < words.length && breaks[i + 1] == 0 ? words[i + 1] : '';
+    if (next == 'not' && _contracted.containsKey(w)) {
+      outWords.add(_contracted[w]!);
+      outBreaks.add(breaks[i]);
+      if (asked.contains(i) || asked.contains(i + 1)) outAsked.add(outWords.length - 1);
+      i++;
+      continue;
+    }
+    if (apostropheS.contains(i) &&
+        const {'not', 'never', 'no'}.contains(next) &&
+        w.length > 2 &&
+        !_pronounS.contains(w)) {
+      outWords.add(w.substring(0, w.length - 1));
+      outBreaks.add(breaks[i]);
+      outWords.add('is');
+      outBreaks.add(0);
+      if (asked.contains(i)) outAsked.add(outWords.length - 1);
+      continue;
+    }
+    outWords.add(w);
+    outBreaks.add(breaks[i]);
+    if (asked.contains(i)) outAsked.add(outWords.length - 1);
+  }
+  words
+    ..clear()
+    ..addAll(outWords);
+  breaks
+    ..clear()
+    ..addAll(outBreaks);
+  asked
+    ..clear()
+    ..addAll(outAsked);
+}
+
+/// An auxiliary before "not" and its contraction.
+const _contracted = {
+  'will': 'wont', 'would': 'wouldnt', 'could': 'couldnt', 'should': 'shouldnt', 'can': 'cant', 'do': 'dont', //
+  'does': 'doesnt', 'did': 'didnt', 'is': 'isnt', 'are': 'arent', 'was': 'wasnt', 'were': 'werent', 'has': 'hasnt',
+  'have': 'havent', 'had': 'hadnt',
+};
+
+/// Words with "'s" that the rules list as one word ("he's" is "hes").
+const _pronounS = {'hes', 'shes', 'its', 'thats', 'theres', 'whats', 'whos', 'wheres', 'heres', 'lets', 'hows'};
 
 /// Digits written for letters inside a word ("k1ll", "d1e").
 const _leet = {'1': 'i', '3': 'e', '0': 'o', '4': 'a', '5': 's', '7': 't'};

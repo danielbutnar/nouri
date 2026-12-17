@@ -14,6 +14,7 @@ export 'red_flag_rules.dart'
 
 part 'means.dart';
 part 'mind.dart';
+part 'warning_signs.dart';
 part 'withdrawal.dart';
 
 /// What the app knows about the person: medicines by active ingredient,
@@ -205,6 +206,7 @@ class _Compiled {
     stimulantParts = [for (final part in redFlagStimulantCombo.parts) _all(index, part)];
     mind = _MindLex(index);
     withdrawal = {for (final e in redFlagWithdrawal.entries) e.key: _all(index, e.value)};
+    farewell = _all(index, redFlagFarewellActs);
     cues = {for (final e in redFlagCues.entries) redFlagRules[e.key]!: _all(index, e.value)};
     urgency = _all(index, redFlagUrgency, exact: true);
   }
@@ -236,6 +238,7 @@ class _Compiled {
   late final List<List<PhrasePattern>> stimulantParts;
   late final _MindLex mind;
   late final Map<String, List<PhrasePattern>> withdrawal;
+  late final List<PhrasePattern> farewell;
   late final Map<RedFlagRule, List<PhrasePattern>> cues;
   late final List<PhrasePattern> urgency;
 }
@@ -393,6 +396,8 @@ class _Run {
     _mindScan(fired, candidates);
     // Alcohol withdrawal said in other words: a stop from drinking and a sign.
     _withdrawalScan(fired);
+    // Thoughts of death with an act of farewell: level 3.
+    _farewellScan(fired);
     _cueFallback(fired, candidates);
 
     final hypo = _hypoNumber();
