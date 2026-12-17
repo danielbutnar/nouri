@@ -8,6 +8,7 @@ import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../onboarding/profile_state.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 import 'widgets/day_strip.dart';
@@ -47,6 +48,15 @@ class PlanScreen extends ConsumerWidget {
                   'free. Nobody has cooked these recipes for Nouri yet: each one says where it comes from.',
             ),
           ),
+        // Medicines typed at setup are not yet planner rules (the 0007
+        // medicine list is not in), so the plan says so to anyone who typed
+        // one, instead of looking as if it had checked them (0003).
+        if (ref.watch(repositoryProvider).library != null &&
+            ref.watch(profileProvider.select((p) => p.medicines.isNotEmpty)))
+          const Padding(
+            padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+            child: NouriNote(key: ValueKey('plan-medicines-note'), text: planMedicinesNote),
+          ),
         // In the demo every dish is an example.
         if (ref.watch(repositoryProvider).dishes.values.any((d) => d.isExample))
           const Padding(
@@ -66,6 +76,12 @@ class PlanScreen extends ConsumerWidget {
     );
   }
 }
+
+/// The plan's note for anyone who added medicines: no medicine is checked
+/// against the recipes yet.
+const planMedicinesNote =
+    'You added medicines. Nouri does not check recipes against medicines yet, so this plan does not take yours '
+    'into account. Your doctor or pharmacist can tell you about any food to watch with them.';
 
 /// "7 days · Change": opens the plan length sheet.
 class _LengthButton extends StatelessWidget {

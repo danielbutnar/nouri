@@ -22,6 +22,8 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/private_data/private_data.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/plan_recipe/plan_screen.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/router.dart';
@@ -202,6 +204,22 @@ void main() {
       for (final dish in demoDishes.values) {
         expect(find.text(dish.name), findsNothing);
       }
+    });
+
+    testWidgets('Plan: medicines are not yet planner rules, and the plan says so to whoever typed one', (tester) async {
+      await _pump(tester, Routes.plan);
+      expect(find.byKey(const ValueKey('plan-medicines-note')), findsNothing, reason: 'no medicines typed');
+      final store = storeWith(
+        (records) => unawaited(
+          records.save(
+            profileRecord,
+            demoProfile().copyWith(consent: const Consent(conditionsAndMedicines: true), medicines: const ['warfarin']),
+          ),
+        ),
+      );
+      await _pump(tester, Routes.plan, store: store);
+      expect(find.text(planMedicinesNote), findsOneWidget);
+      expect(planMedicinesNote, contains('does not check recipes against medicines yet'));
     });
 
     testWidgets('Recipe: credit, licence, the quality note and the CIQUAL citation', (tester) async {
