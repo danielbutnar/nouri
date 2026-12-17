@@ -149,6 +149,10 @@ String numbersLockReason(Set<NumbersLock> locks) {
   if (locks.contains(NumbersLock.age)) {
     return 'Numbers stay off under 18. Nouri focuses on energy, growth and sport, never weight.';
   }
+  // Audit pre-pass FSD-1: without a birth date Nouri keeps the care it keeps under 18.
+  if (locks.contains(NumbersLock.ageUnknown)) {
+    return 'Numbers stay off until Nouri knows your birth date (Me › Your answers).';
+  }
   if (locks.contains(NumbersLock.answersElsewhere)) return answersElsewhereNote;
   return 'Numbers stay off until the eating questions are answered.';
 }
@@ -166,8 +170,11 @@ const answersElsewhereNote =
 /// reported binge-eating disorder sets that gate too, so the reason names
 /// "what you told Nouri", as [numbersLockReason] does (0015 decision 2 and
 /// criterion 3: every change visible with its why; design choice, grade C).
-String reminderCapReason(Set<NumbersLock> locks) =>
-    locks.contains(NumbersLock.eatingAnswers) ? 'because of what you told Nouri about eating' : 'under 18';
+String reminderCapReason(Set<NumbersLock> locks) => locks.contains(NumbersLock.eatingAnswers)
+    ? 'because of what you told Nouri about eating'
+    : (locks.contains(NumbersLock.ageUnknown) && !locks.contains(NumbersLock.age)
+          ? 'until it knows your birth date'
+          : 'under 18');
 
 /// The sentence shown wherever the reminder count is held to one a day.
 String reminderCapNote(Set<NumbersLock> locks) =>

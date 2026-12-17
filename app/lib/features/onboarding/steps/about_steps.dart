@@ -1,6 +1,8 @@
 // Setup steps about the person: language and form of address, what Nouri
 // is, birth date (the age gate), health-data consent, sex, height and
 // weight, country and city.
+import 'dart:async';
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,9 +14,11 @@ import '../../../router.dart';
 import '../../chat_me/me_state.dart';
 import '../../chat_me/widgets/sheets.dart';
 import '../../chat_me/widgets/settings_rows.dart';
+import '../../account/account_state.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
+import '../setup_restore.dart';
 import '../widgets/eating_protections_sheet.dart';
 import '../widgets/setup_page.dart';
 
@@ -176,9 +180,18 @@ class _BirthDateStepState extends ConsumerState<BirthDateStep> {
     if (ageOn(date, today) < minimumAge) {
       // Nothing is kept about someone under 16 (0002 #4): the name typed on
       // the step before goes too. When editing, the stored answers are left
-      // as they were.
-      if (!widget.editing) ref.read(profileProvider.notifier).save(Profile.empty);
-      context.go(Routes.setupTooYoung(editing: widget.editing));
+      // as they were. Someone who signed in during setup is signed out and
+      // this phone's records go (S5.3 case j, design review R7).
+      if (!widget.editing) {
+        if (ref.read(setupRestoreProvider) != null || ref.read(accountStatusProvider) is SignedIn) {
+          unawaited(ref.read(setupRestoreProvider.notifier).leaveUnderSixteen());
+        } else {
+          ref.read(profileProvider.notifier).save(Profile.empty);
+        }
+      }
+      // Replaces this entry in the browser's history (audit pre-pass FSD-1): Back does not return to a step after
+      // the birth date, and the router sends any later step back here while no date is kept.
+      Router.neglect(context, () => context.go(Routes.setupTooYoung(editing: widget.editing)));
       return;
     }
     ref.read(profileProvider.notifier).save(ref.read(profileProvider).copyWith(birthDate: date));

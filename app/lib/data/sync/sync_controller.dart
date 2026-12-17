@@ -279,6 +279,10 @@ class SyncController extends Notifier<SyncState> {
   /// The person chose "Use my account's data" for this phone's first sync (F2); kept until a first sync gets through.
   bool _startFromAccount = false;
 
+  /// "Use my account's data" (or a restore at the start of setup, S5b) has not got through yet: the account's records
+  /// are not on this phone.
+  bool get accountFirstPending => _startFromAccount;
+
   @override
   SyncState build() {
     final config = ref.watch(firebaseConfigProvider);

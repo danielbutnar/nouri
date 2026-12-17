@@ -293,6 +293,8 @@ function device(page, name) {
 async function setup(d, name = 'Daniel') {
   await d.tap('English', { exact: true });
   await d.tap('Continue', { exact: true });
+  // S5b: the emulator build asks first whether this is a new setup.
+  await d.tap('New to Nouri');
   await d.type(0, name);
   await d.tap('Continue', { exact: true });
   await d.type(0, '1');
@@ -322,6 +324,8 @@ async function setup(d, name = 'Daniel') {
   await d.tap('Continue', { exact: true });
   await d.tap('Skip', { exact: true });
   await d.tap('Continue', { exact: true });
+  // S5b: the optional account step at the end; this proof signs in from Me.
+  await d.tap('Later (Me › Account)');
   await d.tap('Start using Nouri');
   check(await d.sees('Today'), `${d.name}: setup finished, Today shows`);
 }
@@ -651,7 +655,8 @@ try {
     `B: the synced copy is removed (left: ${bKeys.join(', ') || 'nothing'})`);
   check(bKeys.every((k) => !k.startsWith('nouri-sync.') && !k.startsWith('nouri-account.session')),
     'B: no sync bases or session left');
-  check(await b.waitFor('1 of 15', 8000), 'B: setup starts again (its profile was synced, so it was removed)');
+  // 17 steps since S5b: the emulator build adds Start and the Account step to the default build's 15.
+  check(await b.waitFor('1 of 17', 8000), 'B: setup starts again (its profile was synced, so it was removed)');
   await b.shot('setup-again');
 
   // ---- Google sign-in (DC3): the emulator build's test account chooser, on two devices of one person ----

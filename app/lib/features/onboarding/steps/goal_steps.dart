@@ -4,16 +4,16 @@
 // Nouri will do with the answers.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nouri_sync/nouri_sync.dart' show HealthKind;
 
 import '../../../design/design.dart';
-import '../../../router.dart';
 import '../../chat_me/me_state.dart';
-import '../../household/pending_invite.dart';
+import '../../household/household_sync.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
 import '../setup_flow.dart';
+import '../setup_restore.dart';
 import '../widgets/setup_page.dart';
 
 class GoalsStep extends ConsumerStatefulWidget {
@@ -301,18 +301,16 @@ class DoneStep extends ConsumerWidget {
       'The meals you will see are examples until Nouri\'s own recipes are ready.',
       'You can change any answer in Me, under "Your answers".',
     ];
+    final fromAccount = restoredLines(ref);
     return SetupPage(
       step: SetupStep.done,
       editing: false,
       title: name.isEmpty ? "You're set" : "You're set, $name",
       lead: 'Here is what Nouri will do with your answers.',
       continueLabel: 'Start using Nouri',
-      onContinue: () {
-        ref.read(profileProvider.notifier).complete();
-        // A household join link opened before setup opens now, with its consent screen (F3).
-        final invite = ref.read(pendingInviteProvider);
-        context.go(invite == null ? Routes.today : Routes.join(invite));
-      },
+      // Ends setup only when every required answer is here (audit pre-pass FSD-1); then a household join link
+      // opened before setup opens, with its consent screen (F3).
+      onContinue: () => finishSetup(context, ref),
       children: [
         NouriCard(
           padding: const EdgeInsets.all(NouriSpace.x16),
@@ -335,6 +333,12 @@ class DoneStep extends ConsumerWidget {
             ],
           ),
         ),
+        if (fromAccount.isNotEmpty) ...[
+          const SizedBox(height: NouriSpace.x16),
+          Text('From your account', style: NouriText.bodyStrong),
+          const SizedBox(height: NouriSpace.x8),
+          _CheckLines(fromAccount),
+        ],
         if (gates.suggestGp) ...[
           const SizedBox(height: NouriSpace.x16),
           const NouriNote(text: gpNote, leading: gpNoteIcon),
@@ -342,4 +346,60 @@ class DoneStep extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _CheckLines extends StatelessWidget {
+  const _CheckLines(this.lines);
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) => NouriCard(
+    padding: const EdgeInsets.all(NouriSpace.x16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x12,
+      children: [
+        for (final line in lines)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: NouriSpace.x12,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: NouriIcon(NouriIcons.check, size: 18, strokeWidth: 2.2, color: NouriColors.olive),
+              ),
+              Expanded(child: Text(line, style: NouriText.body)),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+/// You're set after a restore at Start (S5.2 "From your account"): where the answers came from, the age checked,
+/// the eating answers restored or kept on another device with every protection here (D7: never silent), the
+/// household, and a language that now changes on the other devices too. Empty without a restore.
+List<String> restoredLines(WidgetRef ref) {
+  final restore = ref.watch(setupRestoreProvider);
+  if (restore == null || !restore.restored) return const [];
+  final profile = ref.watch(profileProvider);
+  final household = ref.watch(lastHouseholdProvider);
+  final language = ref.watch(settingsProvider.select((s) => s.language));
+  return [
+    'Your answers came from your account. Change any of them in Me, under "Your answers".',
+    'Nouri is for people 16 and over: checked with the birth date in your account.',
+    if (profile.eatingScreen != null && !restore.notSynced.contains(HealthKind.conditions))
+      'Your eating answers came from your account. Nouri shows no score or result.'
+    // Unless the first card already says it (its numbers line is the same protection).
+    else if (profile.answersElsewhere &&
+        numbersLockReason(ref.watch(gatesProvider).numbersLocks) != answersElsewhereNote)
+      'You answered the eating questions on another device, and those answers stay there. This phone keeps every '
+          'protection: numbers off, no weight-loss goal, one reminder a day. If you want them here too, Me › Account '
+          'can sync "Conditions, medicines and eating answers".',
+    if (household != null) 'You are in the household $household.',
+    if (restore.languageChanged)
+      'Nouri is in ${language == Language.romanian ? 'Română' : 'English'} on this phone. Your other devices switch '
+          'to it too; change it in Me › Settings.',
+  ];
 }

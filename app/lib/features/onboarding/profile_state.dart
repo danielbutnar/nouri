@@ -79,8 +79,16 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
     );
   }
 
-  /// Setup is finished: the app opens on Today from now on.
-  void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
+  /// Setup is finished: the app opens on Today from now on. Refused (false) without a birth date of 16 or over, or
+  /// without a pregnancy answer where it is asked (audit pre-pass FSD-1: setup cannot end without the age step).
+  bool complete() {
+    final today = calendarDate(ref.read(clockProvider)());
+    final born = state.birthDate;
+    if (born == null || ageOn(born, today) < minimumAge) return false;
+    if (state.asksPregnancy && state.pregnancy == null) return false;
+    state = state.copyWith(completedOn: today);
+    return true;
+  }
 }
 
 /// The protections the answers switch on, as of today.

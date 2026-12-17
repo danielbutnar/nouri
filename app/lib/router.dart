@@ -28,6 +28,7 @@ import 'features/food_prefs/widgets/food_picker.dart';
 import 'features/onboarding/answers_screen.dart';
 import 'features/onboarding/profile_state.dart';
 import 'features/onboarding/setup_flow.dart';
+import 'features/onboarding/setup_restore.dart';
 import 'features/onboarding/setup_screen.dart';
 import 'features/onboarding/steps/about_steps.dart';
 import 'features/plan_recipe/cook_screen.dart';
@@ -265,14 +266,30 @@ bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
 ///   it opens stay reachable), so the app never runs on someone else's
 ///   defaults. Once it is finished, setup opens only to change an answer.
 ///   A join link opened before then is kept and opened when setup ends.
+///   While the birth date is missing, no later step opens (audit FSD-1).
 String? _redirect(ProviderContainer container, GoRouterState state) {
   final location = state.matchedLocation;
   if (container.read(emergencyHoldProvider)) return location == Routes.emergency ? null : Routes.emergency;
   final inSetup = location.startsWith('/setup/');
-  if (!container.read(profileProvider).isComplete) {
+  final step = inSetup ? SetupStep.values.asNameMap()[location.substring('/setup/'.length)] : null;
+  // Start and Account exist only in a build with accounts (S5.1): elsewhere they lead to Welcome and You're set.
+  if (!container.read(setupAccountsProvider)) {
+    if (step == SetupStep.start) return Routes.setup(SetupStep.welcome);
+    if (step == SetupStep.account) return Routes.setup(SetupStep.done);
+  }
+  // Setup is done only on this phone's own "Start using Nouri": a restored profile's completedOn does not count
+  // while a setup with an account is under way here (S5.6, design review R1).
+  if (!container.read(setupDoneProvider)) {
     // A household join link is kept through setup and opened once it is finished (F3).
     keepInviteFromLocation(container, location);
-    return inSetup || location.startsWith('/food') ? null : setupStart;
+    if (!inSetup && !location.startsWith('/food')) return setupStartFor(container);
+    // No step after the birth date opens without one (audit pre-pass FSD-1): the browser's back button, a typed
+    // address or a reload after the under-16 screen lands on the birth date, never on Consent or You're set.
+    final birthDate = container.read(profileProvider).birthDate;
+    if (step != null && step.index > SetupStep.birthDate.index && birthDate == null) {
+      return Routes.setup(SetupStep.birthDate);
+    }
+    return null;
   }
   if (inSetup && !_editing(state)) return pendingJoinLocation(container) ?? Routes.today;
   // No hold, no emergency: a typed address, a bookmark or the browser's

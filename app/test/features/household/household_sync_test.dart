@@ -854,6 +854,8 @@ void main() {
     expect(c.read(userRecordsProvider).load(pendingInviteRecord), invite.code);
     // Setup reaches its last step and the person taps "Start using Nouri".
     c.read(profileProvider.notifier).save(Profile.fromJson({...demoProfile().toJson(), 'completedOn': null}));
+    // The numbers choice was made on the way (audit FSD-1: You're set ends setup only once it was).
+    c.read(setupPassedProvider.notifier).add(SetupStep.numbers);
     _router(tester).go(Routes.setup(SetupStep.done));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Start using Nouri'));

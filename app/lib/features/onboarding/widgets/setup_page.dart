@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
-import '../profile_state.dart';
 import '../setup_flow.dart';
+import '../setup_restore.dart';
 
 /// One setup step as a full page.
 class SetupPage extends ConsumerWidget {
@@ -24,7 +24,12 @@ class SetupPage extends ConsumerWidget {
     this.onSkip,
     this.eyebrow,
     this.fullWidth,
+    this.actions,
   });
+
+  /// Buttons that replace Continue and Skip at the bottom (the Start and Account steps, S5.2), one under another;
+  /// an empty list shows no bottom bar.
+  final List<Widget>? actions;
 
   final SetupStep step;
 
@@ -54,11 +59,18 @@ class SetupPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
-    final steps = stepsFor(profile);
+    final steps = ref.watch(setupStepsProvider);
     final index = steps.indexOf(step);
-    final canGoBack = editing || previousStep(profile, step) != null;
+    final canGoBack = editing || previousStep(steps, step) != null;
     final skip = editing ? null : onSkip;
+    final restore = editing ? null : ref.watch(setupRestoreProvider);
+    // After a restore at Start (S5.2): Consent says its switches came from the account; a step asked because its kind
+    // does not sync says why it is asked again.
+    final restoreNote = restore == null || !restore.restored
+        ? null
+        : (step == SetupStep.consent
+              ? consentFromAccountNote
+              : (restore.setupFromAccount && restore.notSynced.contains(stepKind(step)) ? askedAgainNote : null));
     return Scaffold(
       backgroundColor: NouriColors.paper,
       body: Column(
@@ -121,6 +133,10 @@ class SetupPage extends ConsumerWidget {
                           const SizedBox(height: NouriSpace.x8),
                           Text(text, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
                         ],
+                        if (restoreNote case final text?) ...[
+                          const SizedBox(height: NouriSpace.x12),
+                          NouriNote(text: text),
+                        ],
                         const SizedBox(height: NouriSpace.x24),
                         ...children,
                       ],
@@ -136,42 +152,66 @@ class SetupPage extends ConsumerWidget {
               ),
             ),
           ),
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: NouriColors.paper,
-              border: Border(top: BorderSide(color: NouriColors.lineRule)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                NouriSpace.gutter,
-                NouriSpace.x12,
-                NouriSpace.gutter,
-                NouriInsets.bottom(context),
+          if (actions case final buttons?)
+            if (buttons.isNotEmpty)
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: NouriColors.paper,
+                  border: Border(top: BorderSide(color: NouriColors.lineRule)),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    NouriSpace.gutter,
+                    NouriSpace.x12,
+                    NouriSpace.gutter,
+                    NouriInsets.bottom(context),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: NouriSpace.x12,
+                    children: buttons,
+                  ),
+                ),
+              )
+            else
+              SizedBox(height: NouriInsets.bottom(context))
+          else
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: NouriColors.paper,
+                border: Border(top: BorderSide(color: NouriColors.lineRule)),
               ),
-              child: Row(
-                spacing: NouriSpace.x12,
-                children: [
-                  if (skip != null)
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  NouriSpace.gutter,
+                  NouriSpace.x12,
+                  NouriSpace.gutter,
+                  NouriInsets.bottom(context),
+                ),
+                child: Row(
+                  spacing: NouriSpace.x12,
+                  children: [
+                    if (skip != null)
+                      Expanded(
+                        child: NouriButton(
+                          label: 'Skip',
+                          variant: NouriButtonVariant.secondary,
+                          expand: true,
+                          onPressed: skip,
+                        ),
+                      ),
                     Expanded(
+                      flex: skip == null ? 1 : 2,
                       child: NouriButton(
-                        label: 'Skip',
-                        variant: NouriButtonVariant.secondary,
+                        label: continueLabel ?? (editing ? 'Save' : 'Continue'),
                         expand: true,
-                        onPressed: skip,
+                        onPressed: onContinue,
                       ),
                     ),
-                  Expanded(
-                    flex: skip == null ? 1 : 2,
-                    child: NouriButton(
-                      label: continueLabel ?? (editing ? 'Save' : 'Continue'),
-                      expand: true,
-                      onPressed: onContinue,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -49,6 +49,27 @@ void main() {
       expect(gates.maxReminders, 1);
     });
 
+    test('an unknown age counts like a minor: numbers locked, no deficit, one reminder (audit FSD-1)', () {
+      // Profile.empty with only completedOn: what a setup that skipped the age step left behind.
+      final gates = SafetyGates.of(Profile.empty.copyWith(completedOn: today), today);
+      expect(gates.age, isNull);
+      expect(gates.numbersLocks, contains(NumbersLock.ageUnknown));
+      expect(gates.numbersAllowed, isFalse);
+      expect(gates.numbersShown(true), isFalse);
+      expect(gates.deficitBlocks, contains(DeficitBlock.age));
+      expect(gates.weightLossAllowed, isFalse);
+      expect(gates.maxReminders, 1);
+      // Even with every other answer given and negative: only the birth date is missing.
+      final noDate = SafetyGates.of(
+        Profile(sex: Sex.male, heightCm: 180, weightKg: 80, eatingScreen: screen(), completedOn: today),
+        today,
+      );
+      expect(noDate.numbersLocks, {NumbersLock.ageUnknown});
+      expect(noDate.deficitBlocks, {DeficitBlock.age});
+      expect(noDate.maxReminders, 1);
+      expect(SafetyGates.of(adult(), today).numbersAllowed, isTrue);
+    });
+
     test('65 and over are older adults', () {
       expect(SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 16)), today).ageGroup, AgeGroup.older);
       expect(SafetyGates.of(adult(birthDate: DateTime.utc(1961, 12, 17)), today).ageGroup, AgeGroup.adult);

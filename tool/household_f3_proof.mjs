@@ -219,6 +219,8 @@ function device(page, name) {
 async function setup(d, who) {
   await d.tap('English', { exact: true });
   await d.tap('Continue', { exact: true });
+  // S5b: the emulator build asks first whether this is a new setup.
+  await d.tap('New to Nouri');
   await d.type(0, who);
   await d.tap('Continue', { exact: true });
   await d.type(0, '1');
@@ -248,6 +250,8 @@ async function setup(d, who) {
   await d.tap('Continue', { exact: true });
   await d.tap('Skip', { exact: true });
   await d.tap('Continue', { exact: true });
+  // S5b: the optional account step at the end; this proof signs in from Me.
+  await d.tap('Later (Me › Account)');
   await d.tap('Start using Nouri', { wait: 2500 });
 }
 

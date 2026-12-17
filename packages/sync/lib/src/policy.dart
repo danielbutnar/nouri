@@ -218,6 +218,10 @@ const Map<String, KeyRule> nouriKeyRules = {
     'A household invite code opened on this device before setup or sign-in was done (F3): a secret for one '
     'household, meant for the person on this device; it is forgotten once used or set aside.',
   ),
+  'setupRestore': KeyRule.deviceOnly(
+    'Where this device is in a setup that signed in at its start (S5b, spec S5.3): it describes this device\'s setup '
+    'and names an account, and it is deleted when setup ends here, so it never leaves the device.',
+  ),
   'household': KeyRule.everyday('Pot shares and plan visibility per member: food logistics, no health answers.'),
   'profile': KeyRule.everyday(
     'Name, place, goals and consent sync as everyday data; each health answer stays on the device unless its kind is '

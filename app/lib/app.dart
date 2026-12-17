@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/chat_me/safety_state.dart';
-import 'features/onboarding/profile_state.dart';
+import 'features/onboarding/setup_restore.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'platform/push/push_controller.dart';
 import 'router.dart';
@@ -52,7 +52,7 @@ class _NouriAppState extends ConsumerState<NouriApp> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
+    ref.listen(setupDoneProvider, (_, _) => _setupChanged.ping());
     // A pause that starts while the plan builder is open moves the person
     // off it (round 3, finding L).
     ref.listen(safetyPauseProvider, (_, _) => _setupChanged.ping());
@@ -83,7 +83,7 @@ class _NouriAppState extends ConsumerState<NouriApp> {
         tabs: romanian ? shellTabsRomanian : shellTabs,
         addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
         navigationLabel: romanian ? 'Navigare' : 'Navigation',
-        setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
+        setupComplete: ref.watch(setupDoneProvider),
         emergencyHold: ref.watch(emergencyHoldProvider),
         child: Stack(children: [?child, const ToastLayer()]),
       ),

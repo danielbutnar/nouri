@@ -25,6 +25,10 @@ enum NumbersLock {
   /// Under 18.
   age,
 
+  /// The birth date is not known (audit pre-pass FSD-1): treated like under 18, so a setup that skipped the age step
+  /// never shows numbers, offers a deficit or more than one reminder a day (0002 #4, 0003 part 5; a tightening).
+  ageUnknown,
+
   /// A positive screen, an eating-disorder history, "rather not say", or a
   /// reported binge-eating disorder.
   eatingAnswers,
@@ -119,6 +123,8 @@ class SafetyGates {
     final eatingAnswers =
         reportedBingeEating || (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
     final young = group == AgeGroup.minor || group == AgeGroup.under16;
+    // An unknown age counts like a minor's (audit pre-pass FSD-1): no numbers, no deficit, one reminder a day.
+    final ageUnknown = age == null;
     final height = profile.heightCm;
     final weight = profile.weightKg;
     return SafetyGates._(
@@ -126,6 +132,7 @@ class SafetyGates {
       ageGroup: group,
       numbersLocks: {
         if (young) NumbersLock.age,
+        if (ageUnknown) NumbersLock.ageUnknown,
         if (eatingAnswers) NumbersLock.eatingAnswers,
         if (screen == null && !profile.eatingAnswered) NumbersLock.notScreened,
         if (profile.answersElsewhere) NumbersLock.answersElsewhere,
@@ -181,6 +188,7 @@ class SafetyGates {
   /// round 1).
   int get maxReminders =>
       numbersLocks.contains(NumbersLock.age) ||
+          numbersLocks.contains(NumbersLock.ageUnknown) ||
           numbersLocks.contains(NumbersLock.eatingAnswers) ||
           numbersLocks.contains(NumbersLock.answersElsewhere)
       ? 1

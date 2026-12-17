@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'setup_flow.dart';
 import 'steps/about_steps.dart';
+import 'steps/account_steps.dart';
 import 'steps/food_steps.dart';
 import 'steps/goal_steps.dart';
 import 'steps/health_steps.dart';
@@ -18,6 +19,7 @@ class SetupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (step) {
     SetupStep.language => LanguageStep(editing: editing),
+    SetupStep.start => StartStep(editing: editing),
     SetupStep.welcome => WelcomeStep(editing: editing),
     SetupStep.birthDate => BirthDateStep(editing: editing),
     SetupStep.consent => ConsentStep(editing: editing),
@@ -35,6 +37,7 @@ class SetupScreen extends StatelessWidget {
     SetupStep.numbers => NumbersStep(editing: editing),
     SetupStep.activity => ActivityStep(editing: editing),
     SetupStep.reminders => RemindersStep(editing: editing),
+    SetupStep.account => AccountStep(editing: editing),
     SetupStep.done => const DoneStep(),
   };
 }
