@@ -27,7 +27,7 @@ class EmergencyScreen extends ConsumerStatefulWidget {
   static final emergencyCall = Uri(scheme: 'tel', path: '112');
 
   /// What the demo red-flag message said; kept with the time (Safe screen:
-  /// "Your message and the time are kept on this phone").
+  /// "What happened and the time are kept on this phone").
   static const demoMessage = 'Chest pain with trouble breathing';
 
   /// The rule the demo message fires.
@@ -121,6 +121,11 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                   child: _safeShown
                       ? NouriTap(
                           onTap: () {
+                            // Today is quiet on the day of release too, so
+                            // the Safe screen's "No reminders until
+                            // tomorrow" holds after midnight (audit
+                            // pre-pass round 2, B1).
+                            ref.read(todayProvider.notifier).pause();
                             ref.read(safetyProvider.notifier).release();
                             context.go(Routes.safe);
                           },

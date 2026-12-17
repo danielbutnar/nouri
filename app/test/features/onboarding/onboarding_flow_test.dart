@@ -168,8 +168,11 @@ void main() {
       await answerEatingQuestions(tester);
       await next(tester);
 
-      // A screened adult with a height and weight may choose weight loss.
-      expect(find.text('Lose body fat'), findsOneWidget);
+      // A screened adult with a height and weight is still not offered weight
+      // loss: the binge-eating screen 0003 part 4.1 asks for weight goals is
+      // not built yet (audit prepass BC-1).
+      expect(find.text('Lose body fat'), findsNothing);
+      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
       await tapText(tester, 'Strength');
       await tapText(tester, 'Energy');
       await next(tester);
@@ -270,9 +273,10 @@ void main() {
       expect(find.text('Skip'), findsNothing);
       await answerEatingQuestions(tester);
       await next(tester);
-      // No height and weight: weight loss cannot be checked, so it is not offered.
+      // No height and weight, and no binge-eating screen yet (prepass BC-1):
+      // not offered, and the reason is the one height and weight would not fix.
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('Weight-loss goals are off without your height and weight'), findsOneWidget);
+      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
       await tapText(tester, 'Skip');
       expect(find.text('Skip'), findsNothing, reason: 'numbers need an answer');
       await tapText(tester, 'No numbers');
@@ -414,7 +418,10 @@ void main() {
       expect(find.text('What do you want from Nouri?'), findsOneWidget);
       expect(c.read(profileProvider).eatingScreen, isNull);
       expect(find.text('Lose body fat'), findsNothing);
-      expect(find.textContaining('until the eating questions are answered'), findsOneWidget);
+      // The binge-eating screen is not built, so answering the eating
+      // questions would not bring the goal back: the reason says "for now".
+      expect(find.textContaining('Weight-loss goals are off for now'), findsOneWidget);
+      expect(find.textContaining('Weight-loss goals are off until the eating questions are answered'), findsNothing);
       await tapText(tester, 'Skip');
       expect(find.text('Numbers stay off until the eating questions are answered.'), findsOneWidget);
       await next(tester);
@@ -664,7 +671,8 @@ void main() {
       await tapText(tester, 'Let them go');
       expect(
         find.text(
-          'Binge eating is not kept. Numbers and weight-loss goals stay off until you answer the eating questions.',
+          'Binge eating is not kept. Numbers stay off until you answer the eating questions, and weight-loss goals '
+          'stay off for now.',
         ),
         findsOneWidget,
       );
@@ -682,7 +690,8 @@ void main() {
       await tapText(tester, 'Save');
       gates = c.read(gatesProvider);
       expect(gates.numbersAllowed, isTrue);
-      expect(gates.weightLossAllowed, isTrue);
+      // Only the binge-eating screen, not built yet, still holds weight loss (prepass BC-1).
+      expect(gates.deficitBlocks, {DeficitBlock.bingeScreenMissing});
     });
 
     testWidgets('a "rather not say" to the binge-eating questions is kept on letting go, and the sheet says so', (

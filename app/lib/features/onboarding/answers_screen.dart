@@ -153,10 +153,18 @@ String _summary(SetupStep step, Profile p, SafetyGates gates) => switch (step) {
       'Answered ${formatFullDate(s.takenOn)} · the last three are not answered yet',
     final s => 'Answered ${formatFullDate(s.takenOn)} · take them again',
   },
-  SetupStep.goals =>
-    gates.allowedGoals(p.goals).isEmpty
-        ? _notGiven
-        : joinAnd([for (final g in gates.allowedGoals(p.goals)) goalLabels[g]!]),
+  // A stored weight-loss goal that is withheld is not named, but its why is
+  // (0015 decision 2 and criterion 3, every change visible with its why;
+  // design choice, grade C, no behaviour evidence for the wording; review of
+  // prepass BC-1).
+  SetupStep.goals => [
+    if (gates.allowedGoals(p.goals).isEmpty)
+      _notGiven
+    else
+      joinAnd([for (final g in gates.allowedGoals(p.goals)) goalLabels[g]!]),
+    if (p.goals.contains(Goal.loseWeight) && !gates.weightLossAllowed)
+      'weight-loss goal off ${weightLossBlockReason(gates.deficitBlocks)}',
+  ].join(' · '),
   SetupStep.activity => p.activity == null ? _notGiven : activityLabels[p.activity]!,
   _ => '',
 };

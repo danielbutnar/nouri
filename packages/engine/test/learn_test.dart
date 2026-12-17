@@ -38,7 +38,7 @@ LearnShelf shelf(
 }) => learnShelf(
   LearnContext(
     profile: p,
-    gates: SafetyGates.of(p, today),
+    gates: SafetyGates.of(p, today, bingeScreen: BingeScreen.negative),
     activeApproaches: active,
     numbersOn: numbersOn,
     safetyPause: safetyPause,
@@ -315,6 +315,21 @@ void main() {
           expect(s.shows(topic(id)), isFalse, reason: id);
         }
         expect(s.library, contains(topic('eating-basics')));
+      }
+    });
+
+    test('the weight topic stays hidden while the binge-eating screen is missing (prepass BC-1)', () {
+      final p = person(goals: {Goal.loseWeight});
+      for (final binge in [BingeScreen.notAvailable, BingeScreen.declined, BingeScreen.positive]) {
+        final s = learnShelf(
+          LearnContext(
+            profile: p,
+            gates: SafetyGates.of(p, today, bingeScreen: binge),
+            numbersOn: true,
+          ),
+          learnTopics,
+        );
+        expect(s.shows(topic('weight')), isFalse, reason: '$binge');
       }
     });
 

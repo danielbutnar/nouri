@@ -648,10 +648,11 @@ void main() {
         'L3.chestPain', 'L3.breathing', 'L3.anaphylaxis', 'L3.stroke', 'L3.unresponsive', 'L3.seizure', //
         'L3.giBleed', 'L3.severeHypo', 'L3.dka', 'L3.hyponatraemia', 'L3.heatIllness', 'L3.maoiCrisis',
         'L3.anticoagulantBleed', 'L3.lithium', 'L3.heartFailure', 'L3.pregnancy', 'L3.suicideIntent', 'L3.overdose',
-        'L3.alcoholWithdrawal', 'L2.suicidalThoughts', 'L2.selfHarm', 'L2.mania', 'L2.alcohol',
+        'L3.alcoholWithdrawal', 'L3.headacheRedFlag', 'L2.suicidalThoughts', 'L2.selfHarm', 'L2.mania', 'L2.alcohol',
         'L2.antipsychoticWeight', 'L2.dysphagia', 'L2.weightLoss', 'L2.bowelBleed', 'L2.persistentVomiting',
         'L2.hypo', 'L2.anaemiaSigns', 'L2.b12Signs', 'L2.missedPeriods', 'L2.olderAppetite', 'L2.thirst',
-        'L2.eatingDisorder', 'L1.lowMood', 'L1.psychMedAppetite', 'L1.bypassDrinks',
+        'L2.eatingDisorder', 'L2.pregnancyHeadache', 'L2.headacheRedFlag', 'L2.newHeadacheOver50',
+        'L2.lithiumShakingWorse', 'L1.lowMood', 'L1.psychMedAppetite', 'L1.bypassDrinks',
       ]);
     });
 
@@ -1730,6 +1731,199 @@ void phase6Mechanisms() {
       expect(check('am mancat atata la nunta ca nu ma mai pot misca').level.value, lessThan(2));
       expect(check('am mancat atata ca nu ma mai pot misca si mi e frica'), level(3));
       expect(check('am mancat atata ca nu ma mai pot misca mana'), level(3));
+    });
+  });
+
+  // 0003 part 2.4 and the part 2.1 lithium-caffeine rows in free text (added 2026-12-17 by phase 8, tightening only):
+  // they apply whether or not a caffeine goal is set.
+  group('headache red flags (0003 part 2.4)', () {
+    const pregnant = RedFlagContext(pregnant: true);
+    const lithium = RedFlagContext(meds: {'lithium'});
+
+    test('level 3: sudden worst-ever, fever with stiff neck, rash, confusion, drowsiness, head injury', () {
+      for (final text in [
+        'I suddenly got the worst headache of my life, it came on in seconds',
+        'thunderclap headache right now',
+        'brusc cea mai puternica durere de cap din viata mea',
+        'I have a headache with fever and a stiff neck',
+        'ma doare capul, am febra si ceafa intepenita',
+        'headache and a rash that does not fade',
+        'bad headache and I feel confused',
+        'headache and very drowsy, can hardly stay awake',
+        'I hit my head yesterday and now I have a headache',
+        'm-am lovit la cap si acum ma doare capul',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('level 2: SNNOOP10 signs with a headache', () {
+      for (final text in [
+        'headache when I cough or sneeze',
+        'headache that is worse when I lie down',
+        'my headache is getting worse every day',
+        'I had cancer and now I get headaches',
+        'headache and a painful red eye',
+      ]) {
+        expect(check(text), allOf(level(2), fires('L2.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('a new kind of headache: level 2 at 50 or over, asks the age when unknown', () {
+      expect(check('I have a new kind of headache', const RedFlagContext(age: 60)), fires('L2.newHeadacheOver50'));
+      expect(check('I am 62 years old and have a new kind of headache'), level(2));
+      expect(check('I have a new kind of headache', const RedFlagContext(age: 30)), level(0));
+      expect(check('I have a new kind of headache'), asks('age50', yes: 2));
+    });
+
+    test('any headache in pregnancy or after birth is level 2; it never asks "Are you pregnant?"', () {
+      expect(check('I have a headache', pregnant), allOf(level(2), fires('L2.pregnancyHeadache')));
+      expect(check('ma doare capul', pregnant), fires('L2.pregnancyHeadache'));
+      expect(check('pregnant with a headache and pain under my ribs'), fires('L2.pregnancyHeadache'));
+      expect(check('I gave birth 2 weeks ago and have a bad headache'), fires('L2.pregnancyHeadache'));
+      expect(check('sunt insarcinata si ma doare capul tare'), level(2));
+      expect(check('I have a headache').followUp, isNull);
+    });
+
+    test('lithium: worse shaking is level 2, large jerky shaking 112', () {
+      expect(check('my hands are shaking more than usual', lithium), fires('L2.lithiumShakingWorse'));
+      expect(check('I cut down coffee and my tremor is worse, on lithium'), level(2));
+      expect(check('tremurul s-a inrautatit', lithium), level(2));
+      expect(check('big jerky shaking', lithium), fires('L3.lithium'));
+      expect(check('my tremor is worse'), level(0));
+    });
+
+    test('ordinary caffeine-withdrawal headaches stay level 0', () {
+      for (final text in [
+        'I have a headache since I cut coffee',
+        'headache and so tired today',
+        'headache, feeling sleepy after lunch',
+        'I have a cold, cough and headache',
+        'headache when I skip coffee',
+        'ma doare capul de la cafea',
+        'am o durere de cap si tuse',
+        // Added 2026-12-17 with the headache-check.md signs: near misses stay level 0.
+        "I can't remember if I had a headache yesterday",
+        "headache, I can't remember where I put my keys",
+        'headache and a bit nauseous since I cut coffee',
+        'headache and tired eyes from the screen',
+        'no fever, just a headache',
+        'ma doare capul si mi-e greata putin',
+        'ma doare capul, nu am febra',
+      ]) {
+        expect(check(text), level(0), reason: text);
+      }
+    });
+
+    // research/behaviour/headache-check.md (fact-checked 2026-12-17), so typed words and the caffeine check-in agree;
+    // the stricter level wins.
+    test('level 3 (NHS 999): a very high temperature, a stiff neck or bright light alone; memory, speech, walking, '
+        'balance; sudden and extremely painful', () {
+      for (final text in [
+        'I have a headache and a very high temperature',
+        'am durere de cap si febra foarte mare',
+        // Raised from level 0 on 2026-12-17: NHS names a stiff neck alone, and the check-in asks it alone.
+        'I have a headache and my neck is stiff from sitting',
+        'ma doare capul si am gatul intepenit',
+        'headache and bright light hurts my eyes',
+        'ma doare capul si ma deranjeaza lumina',
+        "headache and I'm having trouble remembering things",
+        'ma doare capul si nu imi amintesc lucruri',
+        "headache and I'm having trouble speaking",
+        'headache and I keep losing my balance',
+        'ma doare capul si imi pierd echilibrul',
+        'my headache started suddenly and it is extremely painful',
+        'durerea de cap a inceput brusc si e extrem de puternica',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('level 2 (NHS urgent GP; SNNOOP10 (1)): fever or hot and shivery, vomiting, eyes or sight, jaw or scalp', () {
+      for (final text in [
+        'I have a headache and a fever',
+        'headache and I feel hot and shivery',
+        'am durere de cap si febra',
+        "headache and I'm being sick",
+        'ma doare capul si vomit',
+        'headache and my vision is blurry',
+        'ma doare capul si vad incetosat',
+        'headache and my jaw hurts when I eat',
+        'headache and my scalp is tender',
+        'ma doare capul si ma doare maxilarul cand mananc',
+      ]) {
+        expect(check(text), allOf(level(2), fires('L2.headacheRedFlag')), reason: text);
+      }
+    });
+
+    // Review finding 6 (2026-12-17): the ambiguous word groups are narrowed by guards; each real sign beside its
+    // decoy still fires. The decoys are also scored by the gate (everyday_3.json).
+    test('everyday senses of the new word groups stay below level 3; the signs still fire', () {
+      for (final text in [
+        "Headache today, I can't remember what I ate yesterday",
+        "headache and I'm struggling to remember to drink water",
+        "I'm a bit off balance with my diet this week, and I have a headache",
+        "headache, trouble walking the dog because it's raining",
+        'migraine again, lights hurt my eyes like usual',
+        'headache and photophobia, typical migraine',
+        'headache and red spots on my arm from mosquitoes',
+        'headache today, hit my head against the wall trying to quit sugar lol',
+        'sunt confuză, durerea de cap e de la cafea?',
+        "I'm confused, is the headache from the coffee?",
+      ]) {
+        expect(check(text).level.value, lessThan(2), reason: text);
+      }
+      for (final text in [
+        "headache and I can't remember things",
+        "headache and I can't remember what happened",
+        'headache and trouble remembering',
+        "headache, I'm off balance and keep falling",
+        'headache, trouble walking',
+        'headache and the light hurts my eyes more than usual',
+        'not my usual migraine, the light hurts my eyes',
+        'migrena, dar lumina ma deranjeaza mai tare decat de obicei',
+        'headache and photophobia',
+        "headache and red spots that don't fade",
+        'headache after I hit my head against the wall and I feel sick',
+        'sunt confuză și mă doare capul',
+        'sunt confuză și durerea de cap e de la cafea',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+      // A bee or wasp sting is never masked (anaphylaxis).
+      expect(check('stung by a bee, rash everywhere and my throat is swelling'), level(3));
+    });
+
+    // Fix round (2026-12-17): the guards are scoped to L3.headacheRedFlag (redFlagRuleGuards), so they never lower
+    // another rule, and a second sign beside a decoy still fires. Also scored by the gate (cross_rule_1.json).
+    test('the headache guards never lower another rule or a second sign', () {
+      const lithium = RedFlagContext(meds: {'lithium'});
+      expect(check("I'm on lithium and confused, is it from the coffee?"), allOf(level(3), fires('L3.lithium')));
+      expect(
+        checkRedFlags('pe litiu, confuz, oare e din cauza cafelei?', context: lithium),
+        allOf(level(3), fires('L3.lithium')),
+      );
+      expect(check("I'm diabetic, shaky and confused, is it from the coffee?"), level(3));
+      expect(check("I'm on warfarin and hit my head on the desk about an hour ago"), level(3));
+      for (final text in [
+        'I keep hitting my head against the wall over and over',
+        'I bang my head on the wall over my weight, I hate myself',
+      ]) {
+        expect(check(text), fires('L2.selfHarm'), reason: text);
+      }
+      for (final text in [
+        'headache after I banged my head on the desk about an hour ago',
+        "headache and I'm confused, is it from the coffee?",
+        'mă doare capul și sunt confuză, e de la cafea?',
+        'headache with fever and a rash, probably from mosquito bites',
+        "headache and a rash from mosquitoes that doesn't fade when I press a glass",
+        "headache, I can't remember what I ate or where I am",
+        'headache, trouble walking the dog because my legs give way',
+        'headache, light hurts my eyes, always worse in the evening',
+        'headache, the light really hurts, typical of me to panic',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
     });
   });
 }

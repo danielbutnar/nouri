@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/storage/records.dart';
 import 'design/design.dart';
 import 'features/chat_me/chat_screen.dart';
 import 'features/chat_me/chat_state.dart';
@@ -20,6 +21,8 @@ import 'features/chat_me/safety_state.dart';
 import 'features/conditions/adapts_screen.dart';
 import 'features/conditions/approach_preview_screen.dart';
 import 'features/conditions/conditions_flags.dart';
+import 'features/cut_down/cut_down_screen.dart';
+import 'features/cut_down/cut_down_setup_screen.dart';
 import 'features/food_prefs/food_screens.dart';
 import 'features/habits/habit_screen.dart';
 import 'features/food_prefs/widgets/food_picker.dart';
@@ -93,6 +96,10 @@ abstract final class Routes {
 
   /// The current habit's plan builder; [cue] starts it ("feel tired").
   static String habit({String? cue}) => cue == null ? '/habit' : '/habit?cue=${Uri.encodeQueryComponent(cue)}';
+
+  /// Cutting down (phase 8): the picker, and one goal's setup.
+  static const cutDown = '/cut-down';
+  static String cutDownKind(CutDownKind kind) => '/cut-down/${kind.name}';
 
   /// "Yesterday, roughly": a short recall of yesterday's meals.
   static const recall = '/recall';
@@ -232,6 +239,11 @@ GoRouter _createRouter({required String initialLocation, Listenable? refreshList
     _page(Routes.reminders, (_) => const RemindersScreen()),
     _page(Routes.aiHelper, (_) => const AiHelperScreen()),
     _page('/habit', (state) => HabitScreen(cue: state.uri.queryParameters['cue'])),
+    _page(Routes.cutDown, (_) => const CutDownScreen()),
+    _page('/cut-down/:kind', (state) {
+      final kind = CutDownKind.values.asNameMap()[state.pathParameters['kind']];
+      return kind == null ? const CutDownScreen() : CutDownSetupScreen(key: ValueKey(kind), kind: kind);
+    }),
     _page(Routes.recall, (_) => const RecallScreen()),
     _page(Routes.food, (_) => const FoodPreferencesScreen()),
     _page(Routes.foodAvoid, (_) => const FoodPreferencesScreen(initialMode: FoodPickerMode.avoid)),
@@ -257,7 +269,8 @@ bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
 ///   screen: a reload or a typed address cannot skip it. The hold is stored
 ///   on the device (safety_state.dart).
 ///   Without a hold the emergency address leads to Today: only a red flag
-///   ([openEmergency]) starts one.
+///   ([openEmergency]) starts one. The Safe screen opens only after today's
+///   emergency was ended with "I'm safe now" ([safeScreenOpens]).
 /// - While a safety pause is on, the plan builder (/habit) leads to Today.
 /// - Until setup is finished, every address leads to setup (the food pages
 ///   it opens stay reachable), so the app never runs on someone else's
@@ -273,6 +286,12 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
   // No hold, no emergency: a typed address, a bookmark or the browser's
   // history after "I'm safe now" must not make one up.
   if (location == Routes.emergency) return Routes.today;
+  // The Safe screen follows a real emergency only: today's, after "I'm safe
+  // now" (audit pre-pass B1). Otherwise its words are untrue and "Tell
+  // someone" would record a note for no event.
+  if (location == Routes.safe && !safeScreenOpens(container.read(safetyProvider), container.read(clockProvider)())) {
+    return Routes.today;
+  }
   if (location == Routes.adapts || location.startsWith('${Routes.adapts}/')) return _adaptsRedirect(container, state);
   // While a safety pause is on (0003 part 2.1), goals stay paused: the plan
   // builder does not open, so no new goal plan can be set (round 3, finding

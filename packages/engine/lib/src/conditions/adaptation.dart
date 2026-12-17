@@ -11,6 +11,12 @@ import 'approach_state.dart';
 import 'approaches.dart';
 import 'dimensions.dart';
 
+/// The eating-disorder gate applies (0003 part 4): an eating answer locks
+/// numbers or blocks a deficit. One test, shared with the cutting-down
+/// goals (cut_down/eligibility.dart), so both read the gate the same way.
+bool eatingDisorderGateOn(SafetyGates gates) =>
+    gates.numbersLocks.contains(NumbersLock.eatingAnswers) || gates.deficitBlocks.contains(DeficitBlock.eatingAnswers);
+
 /// One active approach and the changes that apply today.
 class ActiveApproach {
   const ActiveApproach({required this.approach, required this.choice, required this.changes});
@@ -183,7 +189,7 @@ class Adaptation {
     active: const [],
     lines: const [],
     deficitPaused: null,
-    eatingDisorderGate: _edGate(gates),
+    eatingDisorderGate: eatingDisorderGateOn(gates),
   );
 
   /// Resolves [state] for [profile] on [today]. [enabled] is the set of
@@ -197,7 +203,7 @@ class Adaptation {
     required Set<Condition> enabled,
     required DateTime today,
   }) {
-    final ed = _edGate(gates);
+    final ed = eatingDisorderGateOn(gates);
     if (!profile.consent.conditionsAndMedicines) return Adaptation.none(gates);
     final settled = settledBySafety(profile, gates);
     final active = <ActiveApproach>[];

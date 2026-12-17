@@ -321,6 +321,7 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 9 Learn: profile-based education with study summaries and links (research first) | claude/phase-9-learn | session_01Ug2BDieYwrEBSC9eVU6H8C | **research and content done 2026-12-17** (research/learn/, 28 topics in packages/engine/lib/src/learn/, 0016 Proposed; report docs/phases/phase-9-learn.md); app screens wait for the regroup |
 | 3b Classic Romanian staples (11 dishes, 0008 exception) | claude/phase-3b-staples | session_01Ug2BDhmNgD5cQCjPbTothG | **started 2026-12-17, split from phase 3 round 2** |
 | 3c Dish and food pictures (Daniel's iPhone test: "No photos") | claude/phase-3c-pictures | session_01Ug2BDhmNgD5cQCjPbTothG | **started 2026-12-17: openly licensed pictures for recipes and shop items, research first** |
+| 10 The spine: learn real eating, one current step (Daniel 2026-12-17) | claude/phase-10-spine | session_01Ug2BDegdbU7PBc9JdVirbR | **started 2026-12-17 from docs/audit/spine-gaps.md (28 gaps); engine first** |
 | 6b Condition approaches wave 2 (0015) | claude/phase-6b-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **started 2026-12-17, flagged off** |
 | Audit pre-pass over merged work | claude/audit-prepass | session_01Ug2BDfg7d51uoF1bU2EwSE | **done 2026-12-17: 49 verified findings (11 must) in docs/audit/prepass.md, routed to the owning phases; checklist in docs/audit/checklist.md** |
 

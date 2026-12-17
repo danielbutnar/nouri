@@ -18,6 +18,7 @@ import '../../data/storage/records.dart';
 import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/me_state.dart';
 import '../conditions/approaches_state.dart';
+import '../cut_down/cut_down_state.dart';
 
 /// The profile, version 1: [Profile.toJson].
 final profileRecord = RecordType<Profile>(
@@ -64,6 +65,10 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
     void logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
     if (withdrawn) {
       unawaited(records.remove(approachesRecord).catchError(logged));
+      // The caffeine medicine answer and "My doctor knows" are medicine data
+      // the consent covers: they go with it (0003 part 6). Clearing them is
+      // never less safe: the caffeine plan waits and asks again.
+      ref.read(cutDownProvider.notifier).forgetMedicineAnswers();
       return;
     }
     final stored = records.load(approachesRecord);
@@ -83,9 +88,26 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
   void complete() => state = state.copyWith(completedOn: calendarDate(ref.read(clockProvider)()));
 }
 
+/// The binge-eating screen for weight goals (0003 part 4.1): the stored
+/// answer to Nouri's own three questions (phase 6b's reconciled decision,
+/// research/behaviour/conditions/binge-screen.md, one gate for both phases;
+/// it superseded research/behaviour/binge-screen.md's BEDS-7). No screen, a
+/// screen saved before the questions existed, "Not now" and "Rather not
+/// say" all read as not cleared: only [BingeScreen.negative] lifts the
+/// deficit block, so a weight-loss goal is offered only then (audit prepass
+/// BC-1, SG-21). Phase 8 moves the read into gates.dart itself. Tests
+/// override it.
+final bingeScreenProvider = Provider<BingeScreen>(
+  (ref) => ref.watch(profileProvider.select((p) => p.eatingScreen?.binge)) ?? BingeScreen.notAvailable,
+);
+
 /// The protections the answers switch on, as of today.
 final gatesProvider = Provider<SafetyGates>(
-  (ref) => SafetyGates.of(ref.watch(profileProvider), ref.watch(clockProvider)()),
+  (ref) => SafetyGates.of(
+    ref.watch(profileProvider),
+    ref.watch(clockProvider)(),
+    bingeScreen: ref.watch(bingeScreenProvider),
+  ),
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a

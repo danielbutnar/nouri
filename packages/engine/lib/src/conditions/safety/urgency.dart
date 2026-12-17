@@ -31,7 +31,7 @@ abstract final class SafetyRuleIds {
   /// 0003 part 2.1 alcohol red flags.
   static const alcohol = 'alcohol-red-flags';
 
-  /// 0003 part 4.4 check-in and its added triggers (a–c).
+  /// 0003 part 4.4 check-in and its added triggers (a–e).
   static const checkIn = 'check-in-4.4';
 
   /// The binge-eating screen for weight goals (0003 part 4.1; gaps S1).

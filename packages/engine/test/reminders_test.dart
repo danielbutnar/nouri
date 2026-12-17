@@ -573,6 +573,205 @@ void main() {
     });
   });
 
+  group('cue reminder (phase 8: one shared budget)', () {
+    /// A 15:00 cue every day of the week.
+    const everyDay = CueReminder(minute: 15 * 60, weekdays: {1, 2, 3, 4, 5, 6, 7});
+    ReminderSettings withCue(int perDay, [CueReminder cue = everyDay]) =>
+        ReminderSettings(slots: ReminderSettings.slotsFor(perDay), cue: cue);
+    List<String> kinds(ReminderSchedule s, [DateTime? date]) => [for (final r in s.plannedFor(date ?? day0)) r.kind];
+
+    test('no cue unless the person sets one', () {
+      expect(const ReminderSettings().cue, isNull);
+      expect(kinds(pastStart()), ['dinner']);
+    });
+
+    test('user-scheduled outranks capture: the earliest slot gives way, the total stays within the day', () {
+      expect(kinds(pastStart(settings: withCue(1))), ['cue']);
+      expect(kinds(pastStart(settings: withCue(2))), ['cue', 'dinner']);
+      expect(kinds(pastStart(settings: withCue(3))), ['lunch', 'cue', 'dinner']);
+      expect(pastStart(settings: withCue(1)).plannedFor(day0).single, Reminder.cue(day0, 15 * 60));
+    });
+
+    test('perDay 0, 1, 2, 3 x gated x start weeks: never more than the cap', () {
+      for (final n in [0, 1, 2, 3]) {
+        for (final gated in [false, true]) {
+          for (final start in [true, false]) {
+            final s = schedule(
+              settings: withCue(n),
+              state: ReminderState(occasions: {addDays(day0, -1): 1}),
+              startedOn: start ? day0 : addDays(day0, -startWeeksDays),
+              gated: gated,
+            );
+            final cap = n == 0 ? 0 : (gated || start ? 1 : n);
+            final planned = s.plannedFor(day0);
+            expect(planned, hasLength(cap), reason: '$n a day, gated $gated, start weeks $start');
+            if (n > 0) expect(planned.where((r) => r.isCue), hasLength(1));
+            if (n > 0 && (gated || start)) expect(planned.single.isCue, isTrue, reason: 'the cue is the single one');
+          }
+        }
+      }
+    });
+
+    test('phase 6 D4: at 1 a day (a capped offer) the cue counts inside it, never on top', () {
+      for (final start in [true, false]) {
+        final s = schedule(
+          settings: withCue(1),
+          state: ReminderState(occasions: {addDays(day0, -1): 1}),
+          startedOn: start ? day0 : addDays(day0, -startWeeksDays),
+          offerCap: 1,
+        );
+        expect(s.plannedFor(day0).single, Reminder.cue(day0, 15 * 60), reason: 'start weeks $start');
+      }
+    });
+
+    test('phase 6 D4: the approach cap limits offers only; planning follows the person\'s own number', () {
+      final state = ReminderState(occasions: {addDays(day0, -1): 1});
+      final s = schedule(settings: withCue(3), state: state, startedOn: addDays(day0, -40), offerCap: 1);
+      final planned = s.plannedFor(day0);
+      expect(planned, hasLength(3), reason: 'the cap never removes what the person set');
+      expect(planned.where((r) => r.isCue), hasLength(1), reason: 'the cue is one of the 3, not a 4th');
+      expect(
+        schedule(settings: withCue(3), state: state, startedOn: addDays(day0, -40)).plannedFor(day0),
+        planned,
+        reason: 'offerCap does not change planning',
+      );
+    });
+
+    test('phase 6 D4: a step-up offer never counts the cue as an extra reminder', () {
+      const before = ReminderSettings(slots: {CaptureSlot.lunch, CaptureSlot.dinner}, cue: everyDay);
+      final now = withCue(1);
+      final state = loggedOn([addDays(day0, -1), addDays(day0, -9)]).copyWith(beforeStepDown: () => before);
+      final capped = schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 1);
+      expect(capped.offer(day0), isNull);
+      final uncapped = schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 2);
+      final offer = uncapped.offer(day0)!;
+      expect(offer.kind, ReminderOfferKind.stepUp);
+      expect(offer.settings.perDay, 2, reason: 'the cue is not a slot');
+      expect(
+        schedule(settings: offer.settings, state: state, startedOn: addDays(day0, -40)).plannedFor(day0),
+        hasLength(2),
+      );
+    });
+
+    test('gated, start weeks or 0 a day: the gate and 0 hold whatever the approach cap (offers only)', () {
+      for (final cap in [null, 1, 2, 3]) {
+        expect(schedule(settings: withCue(0), offerCap: cap).plannedFor(day0), isEmpty);
+        expect(
+          schedule(settings: withCue(3), gated: true, offerCap: cap, startedOn: addDays(day0, -40)).plannedFor(day0),
+          hasLength(lessThanOrEqualTo(1)),
+        );
+      }
+    });
+
+    test('only on the chosen weekdays; other days keep the capture slots', () {
+      // day0 is a Wednesday.
+      final s = pastStart(
+        settings: withCue(1, const CueReminder(minute: 15 * 60, weekdays: {DateTime.thursday})),
+      );
+      expect(kinds(s), ['dinner']);
+      expect(kinds(s, addDays(day0, 1)), ['cue']);
+    });
+
+    test('dropped, not moved, in quiet hours; the capture slot then stays', () {
+      final s = pastStart(
+        settings: withCue(1, const CueReminder(minute: 22 * 60 + 30, weekdays: {3})),
+      );
+      expect(kinds(s), ['dinner']);
+    });
+
+    test('still runs on counted days and on fewer-days days', () {
+      final counted = schedule(
+        settings: withCue(2),
+        state: loggedOn([day0]),
+        startedOn: addDays(day0, -startWeeksDays),
+      );
+      expect(kinds(counted), ['cue']);
+      final fewer = pastStart(settings: withCue(1).copyWith(fewerDays: true));
+      expect(fewerDaysWeekdays.contains(DateTime.thursday), isFalse);
+      expect(kinds(fewer, addDays(day0, 1)), ['cue']);
+    });
+
+    test('Not today, a chosen pause, a safety pause and a rise in eating-disorder flags stop it', () {
+      final s = pastStart(settings: withCue(2));
+      expect(schedule(settings: withCue(2), state: s.notToday(day0, at(day0, 9))).plannedFor(day0), isEmpty);
+      expect(schedule(settings: withCue(2), state: s.pausedFor(day0, 7)).plannedFor(day0), isEmpty);
+      expect(schedule(settings: withCue(2), safetyPause: true).plannedFor(day0), isEmpty);
+      expect(schedule(settings: withCue(2), eatingFlagsRose: true).plannedFor(day0), isEmpty);
+    });
+
+    test('silence: from day 3 only the win-back ladder runs', () {
+      final s = schedule(settings: withCue(2), startedOn: addDays(day0, -30), state: loggedOn([addDays(day0, -3)]));
+      expect(kinds(s), ['winBack.day3']);
+      expect(kinds(s, addDays(day0, 1)), isEmpty);
+    });
+
+    test('due and next handle it', () {
+      final s = pastStart(settings: withCue(2));
+      expect(s.next(at(day0, 9)), Reminder.cue(day0, 15 * 60));
+      expect(s.active(at(day0, 15, 10)), Reminder.cue(day0, 15 * 60));
+      expect(s.active(at(day0, 17)), isNull);
+      expect(s.next(at(day0, 16))?.slot, CaptureSlot.dinner);
+    });
+
+    test('5 ignored pause the cue for 7 days and never a capture slot', () {
+      var state = ReminderState(occasions: {for (var k = -1; k < 60; k++) addDays(day0, k): 1});
+      for (var k = 0; k < ignoredBeforePause; k++) {
+        final date = addDays(day0, k);
+        final s = schedule(settings: withCue(2), state: state, startedOn: addDays(day0, -startWeeksDays));
+        final due = s.active(at(date, 15))!;
+        expect(due.isCue, isTrue);
+        state = schedule(state: s.showed(due, at(date, 15))).settled(at(date, 17, 1));
+      }
+      expect(state.cue.pausedUntil, addDays(day0, ignoredBeforePause - 1 + firstPauseDays));
+      expect(state.slots, isEmpty);
+      final s = schedule(settings: withCue(2), state: state, startedOn: addDays(day0, -startWeeksDays));
+      expect(kinds(s, addDays(day0, 5)), ['lunch', 'dinner']);
+      expect(kinds(s, addDays(day0, 4 + firstPauseDays)), ['cue', 'dinner']);
+    });
+
+    test('after the second pause: keep clears the offer; resume clears the pause', () {
+      final state = ReminderState(cue: SlotRecord(pauses: 2, pausedUntil: addDays(day0, 14), offerChange: true));
+      final kept = schedule(settings: withCue(1), state: state).keptCue();
+      expect(kept.cue.offerChange, isFalse);
+      expect(kept.cue.pausedUntil, addDays(day0, 14));
+      expect(kept.cue.pauses, 2);
+      final resumed = schedule(settings: withCue(1), state: state).resumedCue();
+      expect(resumed.cue.pausedUntil, isNull);
+      expect(resumed.cue.offerChange, isFalse);
+      expect(resumed.slots, isEmpty);
+    });
+
+    test('a tap within 2 hours answers it and clears its count', () {
+      final s = pastStart(settings: withCue(1));
+      var state = s.showed(s.active(at(day0, 15))!, at(day0, 15));
+      state = state.copyWith(cue: const SlotRecord(ignoredInRow: 3));
+      state = schedule(settings: withCue(1), state: state).answered(at(day0, 15, 30));
+      expect(state.shown.last.outcome, PromptOutcome.answered);
+      expect(state.cue.ignoredInRow, 0);
+    });
+
+    test('a step-down and a copy keep it', () {
+      expect(steppedDown(withCue(2))!.cue, everyDay);
+      expect(withCue(1).copyWith(winBack: false).cue, everyDay);
+      expect(withCue(1).copyWith(cue: () => null).cue, isNull);
+      expect(withCue(1), isNot(const ReminderSettings()));
+    });
+
+    test('JSON: round-trips with and without the cue, and old records still load', () {
+      for (final settings in [withCue(2), const ReminderSettings()]) {
+        expect(ReminderSettings.fromJson(settings.toJson()), settings);
+      }
+      final old = const ReminderSettings().toJson()..remove('cue');
+      expect(const ReminderSettings().toJson().containsKey('cue'), isFalse);
+      expect(ReminderSettings.fromJson(old).cue, isNull);
+      expect(Reminder.fromJson(Reminder.cue(day0, 900).toJson()), Reminder.cue(day0, 900));
+      final state = ReminderState(cue: SlotRecord(pauses: 1, pausedUntil: addDays(day0, 3)));
+      expect(ReminderState.fromJson(state.toJson()).toJson(), state.toJson());
+      final oldState = const ReminderState().toJson()..remove('cue');
+      expect(ReminderState.fromJson(oldState).cue.pausedUntil, isNull);
+    });
+  });
+
   group('storage', () {
     test('state and settings round-trip through JSON', () {
       var s = schedule(state: loggedOn([day0], count: 1));

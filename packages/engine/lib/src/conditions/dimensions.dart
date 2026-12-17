@@ -288,7 +288,9 @@ class QuietWindow {
   String toString() => 'QuietWindow($startMinute–$endMinute)';
 }
 
-/// D3. Reminder style.
+/// D3. Reminder style. The timing styles (event anchors, fixed times, best
+/// time of day) never move a reminder the person scheduled themselves (a
+/// cutting-down cue, reminders.dart); its time is theirs.
 class ReminderStyleDimension {
   const ReminderStyleDimension({
     this.anchorToEvents = false,
@@ -416,7 +418,8 @@ class ReminderStyleDimension {
 const defaultReminderOffer = 1;
 
 /// D4. How many reminders a day Nouri may offer. It is only an offer: the
-/// default stays 1 and the person picks.
+/// default stays 1 and the person picks. The person's own cue reminder
+/// (reminders.dart) counts inside that number, never on top.
 class ReminderCountDimension {
   const ReminderCountDimension({this.offerUpTo = defaultReminderOffer, this.lowPeriod = false});
 

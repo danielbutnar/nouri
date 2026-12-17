@@ -1,6 +1,8 @@
 // Me › Reminders: how many a day, when, the quiet hours, welcome-back
 // messages, pauses and offers, and an honest line on how reminders reach
-// the person today (in-app only until Nouri has a server; 0012 "Delivery").
+// the person today (in-app only until Nouri has a server; 0012 "Delivery"),
+// and the plan's cue reminder when one is set (phase 8: removable at any
+// time, H "Reminders").
 // Every rule comes from 0012 "Reminders, decided from the evidence"; the
 // engine applies them (packages/engine/lib/src/reminders.dart).
 import 'package:engine/engine.dart';
@@ -44,6 +46,7 @@ class RemindersScreen extends ConsumerWidget {
         if (ref.watch(safetyProvider.select((s) => s.pause != null))) const _SafetyPauseCard(),
         if (schedule.offer(today) case final offer?) _OfferCard(offer: offer),
         for (final slot in paused) _SlotCard(slot: slot),
+        if (ref.watch(reminderSettingsProvider.select((s) => s.cue)) != null) const _CueCard(),
         const GroupLabel('How many a day'),
         const _CountCard(),
         if (settings.perDay > 0) ...[
@@ -52,13 +55,20 @@ class RemindersScreen extends ConsumerWidget {
           const GroupLabel('After a quiet spell'),
           const _QuietSpellCard(),
         ],
+        // Bell 2023 measured app opens in an app for drinking less, not
+        // logging, and found no longer use (0012 premises; audit pre-pass
+        // BC-6). Bell tested whether a daily prompt was sent, not one a day
+        // against more, so the text says "a reminder"; nothing tunes the
+        // numbers per person (round 2). The page names no condition word (0015 #7; the
+        // conditions build test), so it says "a behaviour-change app".
         Padding(
           padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x24, NouriSpace.gutter, 0),
           child: Text(
-            'Why it works this way: one reminder a day raises logging in the hour after it (Bell 2023), and '
-            'schedules that ease off work better than fixed ones (Head 2013). A reminder to someone already '
+            'Why it works this way: a reminder makes opening the app in the next hour more likely '
+            '(Bell 2023, a behaviour-change app, not a food one); it did not keep people using it longer. '
+            'Schedules that ease off work better than fixed ones (Head 2013). A reminder to someone already '
             'logging can backfire, so Nouri skips it then. Every number here is a starting choice, to be tuned '
-            'on your own use (0012).',
+            'as Nouri learns what works (0012).',
             style: NouriText.caption.copyWith(color: NouriColors.textMuted),
           ),
         ),
@@ -95,7 +105,7 @@ class _NextCard extends ConsumerWidget {
                 nextReminderNote(next, gated: schedule.context.gated),
                 style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
               ),
-            const _DeliveryNote(),
+            const ReminderDeliveryNote(),
           ],
         ),
       ),
@@ -103,12 +113,13 @@ class _NextCard extends ConsumerWidget {
   }
 }
 
-/// How reminders arrive on this device. When notifications are off for
+/// How reminders arrive on this device (here and on the setup Reminders
+/// step, audit prepass BC-4). When notifications are off for
 /// Nouri, it says so and offers the system settings (an offer: reminders
 /// still show on Today either way). Coming back from the settings is a
 /// resume, which reads the permission again and updates this note.
-class _DeliveryNote extends ConsumerWidget {
-  const _DeliveryNote();
+class ReminderDeliveryNote extends ConsumerWidget {
+  const ReminderDeliveryNote({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -232,6 +243,118 @@ class _SlotCard extends ConsumerWidget {
               ]
             : [('Resume now', false, () => controller.resume(slot))],
       ),
+    );
+  }
+}
+
+/// The plan's cue reminder (phase 8; 0012): its time and a way to remove it
+/// at any time (H "Reminders"), whatever happened to the goal. After
+/// ignored prompts it rests; after the second rest, move it, switch it off
+/// or keep it (0012 ignored-prompt rule). While a cutting-down goal's
+/// counting is paused, it is not sent.
+class _CueCard extends ConsumerWidget {
+  const _CueCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cue = ref.watch(reminderSettingsProvider.select((s) => s.cue));
+    final record = ref.watch(reminderScheduleProvider.select((s) => s.state.cue));
+    final goalPaused = ref.watch(cutDownCuePausedProvider);
+    final today = ref.watch(currentDateProvider);
+    final controller = ref.read(reminderRecordProvider.notifier);
+    if (cue == null) return const SizedBox.shrink();
+    final until = record.pausedUntil == null ? '' : ' until ${formatShortDate(record.pausedUntil!)}';
+    final resting = record.pausedOn(today) || record.offerChange;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
+      child: resting
+          ? _PromptCard(
+              text: record.offerChange
+                  ? 'Your plan reminder at ${clockText(cue.minute)} has gone unanswered for a while, so it '
+                        'rests$until. Move the time, switch it off, or keep it?'
+                  : 'Your plan reminder at ${clockText(cue.minute)} rests$until, after a few went unanswered.',
+              actions: record.offerChange
+                  ? [
+                      ('Keep it', true, controller.keepCue),
+                      ('Switch off', false, () => controller.setCue(null)),
+                      (
+                        'Move the time',
+                        false,
+                        () {
+                          controller.keepCue();
+                          showNouriSheet(context, const _MoveCueSheet()).ignore();
+                        },
+                      ),
+                    ]
+                  : [('Resume now', false, controller.resumeCue), ('Switch off', false, () => controller.setCue(null))],
+            )
+          : NouriCard(
+              padding: const EdgeInsets.all(NouriSpace.x16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: NouriSpace.x8,
+                children: [
+                  const Eyebrow('Plan reminder'),
+                  Text('Before your moment: ${clockText(cue.minute)}', style: NouriText.title),
+                  if (goalPaused)
+                    Text(
+                      'Not sent while counting is paused.',
+                      style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
+                    ),
+                  Wrap(
+                    spacing: NouriSpace.x8,
+                    runSpacing: NouriSpace.x8,
+                    children: [
+                      NouriButton(
+                        label: 'Move the time',
+                        size: NouriButtonSize.small,
+                        variant: NouriButtonVariant.secondary,
+                        onPressed: () => showNouriSheet(context, const _MoveCueSheet()).ignore(),
+                      ),
+                      NouriButton(
+                        label: 'Remove the reminder',
+                        size: NouriButtonSize.small,
+                        variant: NouriButtonVariant.secondary,
+                        onPressed: () => controller.setCue(null),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// "Move the time" for the plan reminder, 15 minutes at a step.
+class _MoveCueSheet extends ConsumerWidget {
+  const _MoveCueSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cue = ref.watch(reminderSettingsProvider.select((s) => s.cue));
+    final controller = ref.read(reminderRecordProvider.notifier);
+    return NouriSheet(
+      title: 'Plan reminder',
+      subtitle: 'It says only "Your ${clockText(cue?.minute ?? 0)} plan"',
+      children: [
+        if (cue != null)
+          _TimeRow(
+            title: 'At ${clockText(cue.minute)}',
+            subtitle: 'Before your moment',
+            what: 'plan reminder',
+            onEarlier: () => controller.moveCue(-15),
+            onLater: () => controller.moveCue(15),
+          ),
+        NouriButton(
+          label: 'Done',
+          expand: true,
+          onPressed: () {
+            controller.resumeCue();
+            Navigator.of(context).pop();
+          },
+        ),
+      ],
     );
   }
 }

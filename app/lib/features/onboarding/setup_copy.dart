@@ -173,6 +173,18 @@ String weightLossBlockReason(Set<DeficitBlock> blocks) {
   if (blocks.contains(DeficitBlock.pregnancy)) return 'during pregnancy';
   if (blocks.contains(DeficitBlock.breastfeeding)) return 'while breastfeeding';
   if (blocks.contains(DeficitBlock.lowBodyWeight)) return 'at your current height and weight';
+  // 0003 part 4.1: the binge-eating screen for weight goals is always asked,
+  // and it is not built yet (audit prepass BC-1). The line names no
+  // condition and no result, only that a few questions come first (0003
+  // part 4.1: screens are gates, never shown as a result). Every change
+  // visible with its why (0015 decision 2 and criterion 3; design choice,
+  // grade C); no behaviour evidence exists for the wording itself.
+  // It comes before notScreened: answering the eating questions does not
+  // lift this block, so "until the eating questions are answered" would be
+  // untrue (review of BC-1).
+  if (blocks.contains(DeficitBlock.bingeScreenMissing)) {
+    return 'for now: Nouri will ask a few more questions about eating first, and those are not ready yet';
+  }
   if (blocks.contains(DeficitBlock.notScreened)) return 'until the eating questions are answered';
   return 'without your height and weight, which Nouri needs to keep it safe';
 }
