@@ -7,6 +7,7 @@
 // Request bodies are built here so the Worker and the eval runner send
 // exactly the same prompts.
 import type Anthropic from '@anthropic-ai/sdk';
+import type { Family } from './pricing';
 import RULES from './rule_ids.json' with { type: 'json' };
 
 /** Nouri's red-flag rule ids (docs/safety/red-flags.md), shared with the engine (a Dart test keeps them equal). */
@@ -85,11 +86,30 @@ export interface Parsed {
   concerns: { rule: string; words: string }[];
 }
 
-export function parseRequest(model: string, text: string, localTime: string): Anthropic.MessageCreateParamsNonStreaming {
+/**
+ * The thinking setting for [family]. Only the haiku family accepts thinking
+ * turned off (at effort high or below, and we send low). The current sonnet
+ * and opus models answer 400 to {type: 'disabled'}, so for them the field is
+ * left out and they think adaptively at low effort. Thinking tokens are output
+ * tokens and max_tokens bounds them with the text, so the worst-case
+ * reservation (the full max_tokens at the output price) still holds; a reply
+ * that runs out of room ends as max_tokens, which the Worker answers with
+ * 502 cut_off and the app shows its template.
+ */
+export function thinkingFor(family: Family): Pick<Anthropic.MessageCreateParamsNonStreaming, 'thinking'> {
+  return family === 'haiku' ? { thinking: { type: 'disabled' } } : {};
+}
+
+export function parseRequest(
+  model: string,
+  family: Family,
+  text: string,
+  localTime: string,
+): Anthropic.MessageCreateParamsNonStreaming {
   return {
     model,
     max_tokens: PARSE_MAX_TOKENS,
-    thinking: { type: 'disabled' },
+    ...thinkingFor(family),
     output_config: { effort: 'low', format: { type: 'json_schema', schema: PARSE_SCHEMA as unknown as Record<string, unknown> } },
     system: PARSE_SYSTEM,
     messages: [
@@ -127,12 +147,37 @@ export function validateParsed(value: unknown): Parsed {
   return v;
 }
 
+/**
+ * The red-flag signals of a parse output that failed validateParsed, read
+ * leniently (review round 2): an off-schema item must not throw away a
+ * concern the model raised. Unknown rule ids, non-strings and anything over
+ * the limits are skipped, never guessed.
+ */
+export function salvageFlags(value: unknown): Pick<Parsed, 'symptoms' | 'concerns'> {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const symptoms = (Array.isArray(v.symptoms) ? v.symptoms : [])
+    .filter((s): s is string => typeof s === 'string' && s.length <= 500)
+    .slice(0, 30);
+  const concerns = (Array.isArray(v.concerns) ? v.concerns : [])
+    .filter(
+      (c): c is Parsed['concerns'][number] =>
+        !!c &&
+        typeof c === 'object' &&
+        RULE_IDS.includes((c as Record<string, unknown>).rule as string) &&
+        typeof (c as Record<string, unknown>).words === 'string' &&
+        ((c as Record<string, unknown>).words as string).length <= 300,
+    )
+    .map((c) => ({ rule: c.rule, words: c.words }))
+    .slice(0, 20);
+  return { symptoms, concerns };
+}
+
 export const REPLY_SYSTEM = `You write Nouri's short chat replies. Nouri is a private nutrition app for a Romanian family. You are an AI assistant, not a person, and never pretend otherwise.
 
 You get the person's message and FACTS from Nouri's rule engine. Write one or two short, warm, plain sentences in the language given (ro = Romanian with correct diacritics, en = English).
 
 Hard rules:
-- Use only the facts. Every number you write must appear in the facts exactly (same value, same unit). If "numbers: hidden", write no numbers at all, not even ones the person wrote.
+- Use only the facts. Every number you write must appear in the facts exactly (same value, same unit). Never write any other number, not even one the person wrote, and never spell one out in words. When the facts have no numbers, write no numbers at all.
 - Never give medical advice, never name a possible illness, never comment on medicines or doses, never tell anyone to eat less, skip meals, burn off food or "make up for it".
 - No praise for eating little, no guilt, no "good/bad food", no exclamation marks in a row, no emoji.
 - If the facts do not answer the message, say kindly that you can't help with that here, and point to the taps in the chat.
@@ -145,24 +190,31 @@ export interface Fact {
   text: string;
 }
 
+/**
+ * The reply request. Whether the person sees numbers is not sent: saying
+ * "numbers hidden" would tell the provider that an eating-screen gate is on
+ * for this person (0003). The app already sends number-free facts when numbers
+ * are hidden, the prompt allows only numbers that are in the facts, and the
+ * app's output filter checks the reply again.
+ */
 export function replyRequest(
   model: string,
+  family: Family,
   text: string,
   lang: 'ro' | 'en',
-  hideNumbers: boolean,
   facts: Fact[],
 ): Anthropic.MessageCreateParamsNonStreaming {
   const factLines = facts.map((f) => `- [${f.code}] ${f.text}`).join('\n') || '- (none)';
   return {
     model,
     max_tokens: REPLY_MAX_TOKENS,
-    thinking: { type: 'disabled' },
+    ...thinkingFor(family),
     output_config: { effort: 'low' },
     system: REPLY_SYSTEM,
     messages: [
       {
         role: 'user',
-        content: `Language: ${lang}\nnumbers: ${hideNumbers ? 'hidden' : 'shown'}\nFACTS:\n${factLines}\n<message>\n${text}\n</message>`,
+        content: `Language: ${lang}\nFACTS:\n${factLines}\n<message>\n${text}\n</message>`,
       },
     ],
   };

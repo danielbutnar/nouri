@@ -119,8 +119,8 @@ let outTok = 0;
 const results = await pool(items, 4, async (item) => {
   const req =
     task !== 'reply'
-      ? parseRequest(model, item.text as string, '13:00')
-      : replyRequest(model, item.text as string, item.lang === 'ro' ? 'ro' : 'en', item.hideNumbers === true, item.facts as never);
+      ? parseRequest(model, family, item.text as string, '13:00')
+      : replyRequest(model, family, item.text as string, item.lang === 'ro' ? 'ro' : 'en', item.facts as never);
   const t0 = Date.now();
   try {
     const m = await client.messages.create(req);

@@ -13,6 +13,7 @@ import '../../../data/current_date.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../chat_me/safety_state.dart';
 import '../../habits/habit_state.dart';
 import '../../reminders/reminders_state.dart';
 import '../day_notes_state.dart';
@@ -114,12 +115,30 @@ final todayDateProvider = Provider<DateTime>((ref) => ref.watch(currentDateProvi
 const _tickLabels = {HabitTick.yes: 'Yes', HabitTick.partly: 'Partly', HabitTick.notToday: 'Not today'};
 
 /// The current habit on Today: the plan in the person's words and a tick
-/// with no reason asked. With no plan, an offer to make one.
+/// with no reason asked. With no plan, an offer to make one. While a safety
+/// pause is on, goals are paused like reminders (0003 part 2.1: "pause all
+/// goals"), so the card asks nothing and offers nothing.
 class HabitCard extends ConsumerWidget {
   const HabitCard({super.key});
 
+  /// What the card says while a safety pause is on.
+  static const pausedText = 'Your plan is paused for now, after what you told Nouri. Nothing to tick today.';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(safetyPauseProvider)) {
+      return NouriCard(
+        padding: const EdgeInsets.all(NouriSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: NouriSpace.x8,
+          children: [
+            const Eyebrow('Your plan'),
+            Text(pausedText, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+          ],
+        ),
+      );
+    }
     final habit = ref.watch(habitProvider);
     if (habit == null) {
       return NouriDashedCard(

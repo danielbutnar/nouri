@@ -9,8 +9,10 @@
 //    phone's own reader). The helper's symptom list is checked by the same
 //    rules again: it can raise the level, never lower it.
 // 3. Propose, then confirm (0011 point 6): nothing is logged before "Add".
-// 4. A short reply worded by the helper from the engine's facts, shown only
-//    if it passes the output filter; otherwise the fixed template.
+// 4. After "Add", a short reply worded by the helper from the engine's
+//    facts alone (never the message again), shown only if it passes the
+//    output filter; otherwise the fixed template. When no food is found,
+//    only the fixed words answer: the helper is never asked to word them.
 //
 // The day's chat is kept on this phone, like Today's log.
 import 'package:engine/engine.dart';
@@ -184,8 +186,21 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   @override
   RecordType<TypedChat> get record => typedChatRecord;
 
+  /// Counts rebuilds (midnight, "Delete all my data"), so an answer that
+  /// arrives after one is not added to the new chat (review finding 19).
+  int _generation = 0;
+
+  /// Whether this chat was disposed or rebuilt since [generation].
+  bool _rebuiltSince(int generation) {
+    if (!ref.mounted) return true;
+    // Reading the state runs a rebuild that is due but has not run yet.
+    final date = state.date;
+    return generation != _generation || date != ref.read(currentDateProvider);
+  }
+
   @override
   TypedChat build() {
+    _generation++;
     final date = ref.watch(currentDateProvider);
     final stored = loadStored();
     return stored != null && stored.date == date ? stored.copyWith(busy: false) : TypedChat(date: date);
@@ -222,54 +237,128 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     _add(ChatTurn(kind: TurnKind.you, text: text, lang: lang));
 
     // 1. Red flags first, on the phone, before anything is sent.
-    final flags = checkRedFlags(text, context: _context());
+    final context = _context();
+    final flags = checkRedFlags(text, context: context);
     if (_handleFlags(flags, text, lang)) return;
 
+    // 2. Reading: the helper if on, else the phone's reader.
+    if (!ref.read(aiActiveProvider)) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
+    // Everything the helper's answer may need is taken before the wait: a
+    // midnight or "Delete all my data" during the call rebuilds this chat,
+    // and a raised flag must still reach the safety state (review finding
+    // 19).
+    final safety = ref.read(safetyProvider.notifier);
+    final client = ref.read(aiClientProvider);
+    final generation = _generation;
     state = state.copyWith(busy: true);
+    Map<String, Object?>? json;
     try {
-      // 2. Reading: the helper if on, else the phone's reader.
-      MealReading? reading;
-      var readByHelper = false;
-      final helper = ref.read(aiActiveProvider);
-      if (helper) {
-        try {
-          final json = await ref.read(aiClientProvider).parse(text, localTime: _clockTime());
-          reading = readParsed(json, FoodTaxonomy.standard);
-          // The helper may raise the level, never lower it (0005 part 1):
-          // its symptom phrases go through the same rules, and the red-flag
-          // rules it names count as a raise.
-          var raised = raiseOnly(flags, concernsResult(reading.concerns));
-          if (reading.symptoms.isNotEmpty) {
-            raised = raiseOnly(raised, checkRedFlags(reading.symptoms.join('. '), context: _context()));
-          }
-          if (_handleFlags(raised, text, lang)) return;
-          readByHelper = true;
-        } on AiUnavailable {
-          reading = null;
-        } on FormatException {
-          reading = null;
-        }
+      json = await client.parse(text, localTime: _clockTime());
+    } on Object {
+      // AiUnavailable, or anything else the call throws (review finding 10):
+      // the phone's reader takes over.
+      json = null;
+    }
+    if (_rebuiltSince(generation)) {
+      if (json != null) _applyDetached(safety, readFlagsLeniently(json).raise(flags, context: context), text, lang);
+      return;
+    }
+    state = state.copyWith(busy: false);
+    if (json == null) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
+    // The helper may raise the level, never lower it (0005 part 1): the
+    // red-flag rules it names and its symptom phrases count, read leniently
+    // before the items, so an off-schema item list cannot throw a raised
+    // flag away (review finding 4).
+    final raised = readFlagsLeniently(json).raise(flags, context: context);
+    if (_handleFlags(raised, text, lang)) return;
+    // The person turned the helper off during the call (review round 2):
+    // a raised flag still counts (it only makes Nouri more careful), but the
+    // helper's reading is not shown; the phone's reader answers instead.
+    if (!ref.read(aiActiveProvider)) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
+    MealReading? reading;
+    try {
+      reading = readParsed(json, FoodTaxonomy.standard);
+    } on Object {
+      reading = null;
+    }
+    if (reading == null) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
+    // A food the helper named that is not in Nouri's list is kept only if
+    // the person wrote it (review finding 3): the model's own words never
+    // reach the proposal card or Today unchecked. When none is left, the
+    // phone's reader reads the message instead.
+    final kept = _proposedItems(reading, text, readByHelper: true);
+    if (kept.isEmpty && reading.items.isNotEmpty) {
+      _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
+      return;
+    }
+    _propose(reading, text, lang, readByHelper: true);
+  }
+
+  /// The proposal for [reading], or the fixed "no food" words when there is
+  /// none. The helper is never asked to word that answer (review findings 1
+  /// and 14): the fixed words are all Nouri says.
+  void _propose(MealReading reading, String text, String lang, {required bool readByHelper}) {
+    final items = _proposedItems(reading, text, readByHelper: readByHelper);
+    if (items.isEmpty) {
+      _add(ChatTurn(kind: TurnKind.nouri, text: TypedChatCopy.noFood(lang), lang: lang));
+      return;
+    }
+    _add(
+      ChatTurn(
+        kind: TurnKind.proposal,
+        text: TypedChatCopy.proposal(lang),
+        items: items,
+        fromHelper: readByHelper,
+        lang: lang,
+      ),
+    );
+  }
+
+  List<ProposedItem> _proposedItems(MealReading reading, String text, {required bool readByHelper}) {
+    final folded = ' ${foldForSearch(text)} ';
+    return [
+      for (final item in reading.items)
+        if (item.food != null || (item.said.trim().isNotEmpty && (!readByHelper || _wrote(folded, item.said))))
+          _proposed(item),
+    ];
+  }
+
+  /// Whether [said] (folded) is in the person's own [folded] text.
+  /// It must also read as a food's name (review round 2): "sad" from "i
+  /// feel sad and ate nothing" is the person's word, not a food.
+  static bool _wrote(String folded, String said) {
+    final words = foldForSearch(said);
+    return words.isNotEmpty && folded.contains(' $words ') && looksLikeFoodName(said);
+  }
+
+  /// A flag the helper raised after this chat was rebuilt (midnight, "Delete
+  /// all my data"): the chat has no turn to show it in, but the emergency
+  /// hold and the safety pause still apply (review finding 19).
+  static void _applyDetached(SafetyController safety, RedFlagResult flags, String text, String lang) {
+    final rule = flags.rule;
+    if (rule == null) return;
+    try {
+      if (flags.level == RedFlagLevel.emergency) {
+        safety.hold(stopForRule(rule, message: text, lang: lang));
+      } else if (flags.level == RedFlagLevel.seeDoctorSoon && startsSafetyPause(rule)) {
+        safety.startPause(rule, message: text, lang: lang);
       }
-      reading ??= localRead(text, FoodTaxonomy.standard);
-      final items = [
-        for (final item in reading.items)
-          if (item.food != null || item.said.trim().isNotEmpty) _proposed(item),
-      ];
-      if (items.isEmpty) {
-        await _reply(text, lang, [factCantHelp()], fallback: TypedChatCopy.noFood(lang));
-        return;
-      }
-      _add(
-        ChatTurn(
-          kind: TurnKind.proposal,
-          text: TypedChatCopy.proposal(lang),
-          items: items,
-          fromHelper: readByHelper,
-          lang: lang,
-        ),
-      );
-    } finally {
-      state = state.copyWith(busy: false);
+    } on Object catch (error) {
+      // The safety state was rebuilt too ("Delete all my data"): nothing is
+      // left to hold.
+      debugPrint('Nouri: a raised flag arrived after the data was reset ($error).');
     }
   }
 
@@ -278,20 +367,11 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
   /// answer).
   bool _handleFlags(RedFlagResult flags, String text, String lang) {
     if (flags.level == RedFlagLevel.emergency) {
-      _emergency(flags.rule!, text);
+      _emergency(flags.rule!, text, lang);
       return true;
     }
     if (flags.level.value >= RedFlagLevel.askDoctor.value) {
-      final rule = redFlagRules[flags.rule]!;
-      _add(
-        ChatTurn(
-          kind: TurnKind.notice,
-          text: lang == 'ro' ? rule.headlineRo : rule.headlineEn,
-          level: flags.level.value,
-          rule: rule.id,
-          lang: lang,
-        ),
-      );
+      _notice(redFlagRules[flags.rule]!, flags.level.value, text, lang);
       return true;
     }
     if (flags.followUp case final followUp?) {
@@ -314,9 +394,28 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     return false;
   }
 
-  /// Holds the emergency screen for [ruleId] (the chat screen opens it).
-  void _emergency(String ruleId, String text) {
-    ref.read(safetyProvider.notifier).hold(stopForRule(ruleId, message: text));
+  /// The rule's own words at level 1 or 2. A level-2 mental-health, high or
+  /// alcohol flag also pauses goals, reminders and win-back messages (0003
+  /// part 2.1; review finding 5).
+  void _notice(RedFlagRule rule, int level, String text, String lang) {
+    _add(
+      ChatTurn(
+        kind: TurnKind.notice,
+        text: lang == 'ro' ? rule.headlineRo : rule.headlineEn,
+        level: level,
+        rule: rule.id,
+        lang: lang,
+      ),
+    );
+    if (level >= RedFlagLevel.seeDoctorSoon.value && startsSafetyPause(rule.id)) {
+      ref.read(safetyProvider.notifier).startPause(rule.id, message: text, lang: lang);
+    }
+  }
+
+  /// Holds the emergency screen for [ruleId] (the chat screen opens it), in
+  /// the message's language (review finding 6).
+  void _emergency(String ruleId, String text, String lang) {
+    ref.read(safetyProvider.notifier).hold(stopForRule(ruleId, message: text, lang: lang));
   }
 
   /// The person answered the engine's tap question at [index].
@@ -339,21 +438,26 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     }
     final rule = redFlagRules[turn.rule];
     if (rule == null) return;
+    // The record keeps the message that raised the question (shown to a
+    // doctor), not a later one, and never fails to open the screen.
+    final asked = state.turns.sublist(0, index).lastWhere((t) => t.kind == TurnKind.you, orElse: () => turn).text;
     if (turn.level >= RedFlagLevel.emergency.value) {
-      // The record keeps the message that raised the question (shown to a
-      // doctor), not a later one, and never fails to open the screen.
-      final asked = state.turns.sublist(0, index).lastWhere((t) => t.kind == TurnKind.you, orElse: () => turn).text;
-      _emergency(rule.id, asked);
+      _emergency(rule.id, asked, lang);
       return;
     }
-    _add(
-      ChatTurn(
-        kind: TurnKind.notice,
-        text: lang == 'ro' ? rule.headlineRo : rule.headlineEn,
-        level: turn.level,
-        rule: rule.id,
-        lang: lang,
-      ),
+    _notice(rule, turn.level, asked, lang);
+  }
+
+  /// The AI helper was turned off: its words and readings leave this
+  /// phone's chat too (review finding 8). What the person wrote, and what
+  /// they added to Today, stay.
+  void forgetHelperTurns() {
+    if (state.turns.every((t) => !t.fromHelper)) return;
+    state = state.copyWith(
+      turns: [
+        for (final t in state.turns)
+          if (!t.fromHelper) t,
+      ],
     );
   }
 
@@ -388,48 +492,63 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     ref.read(todayProvider.notifier).addItems([
       for (final item in turn.items) LoggedItem(name: item.label, picture: item.picture, time: time),
     ]);
-    final asked = state.turns.sublist(0, index).lastWhere((t) => t.kind == TurnKind.you, orElse: () => turn).text;
-    state = state.copyWith(busy: true);
-    try {
-      await _reply(asked, turn.lang, [
-        factLogged([for (final i in turn.items) i.nameAndSize], counts: [for (final i in turn.items) i.count]),
-      ]);
-    } finally {
-      state = state.copyWith(busy: false);
-    }
+    await _reply(turn.lang, [
+      factLogged([for (final i in turn.items) i.nameAndSize], counts: [for (final i in turn.items) i.count]),
+    ]);
   }
 
   /// Adds Nouri's reply: worded by the helper when it is on and the words
-  /// pass the output filter, else the fixed template for [facts].
-  Future<void> _reply(String text, String lang, List<Fact> facts, {String? fallback}) async {
+  /// pass the output filter, else the fixed template for [facts]. The helper
+  /// gets only the facts, never the person's message again (review finding
+  /// 14).
+  Future<void> _reply(String lang, List<Fact> facts) async {
     final hideNumbers = !ref.read(numbersShownProvider);
-    final template = fallback ?? fallbackFor(facts, hideNumbers: hideNumbers, lang: lang);
-    if (ref.read(aiActiveProvider)) {
+    final template = fallbackFor(facts, hideNumbers: hideNumbers, lang: lang);
+    // In hide-numbers mode the model gets the words-only form, so it never
+    // sees the numbers (facts.dart, Fact.toJson).
+    final aiFacts = [
+      for (final f in facts)
+        if ((hideNumbers ? f.words(lang) : f.text(lang)) case final text?) (code: f.code, text: text),
+    ];
+    if (ref.read(aiActiveProvider) && aiFacts.isNotEmpty) {
+      final client = ref.read(aiClientProvider);
+      final stats = ref.read(filterStatsProvider.notifier);
+      final generation = _generation;
+      state = state.copyWith(busy: true);
+      String? reply;
       try {
-        final reply = await ref
-            .read(aiClientProvider)
-            .reply(
-              text,
-              lang: lang,
-              hideNumbers: hideNumbers,
-              // In hide-numbers mode the model gets the words-only form, so
-              // it never sees the numbers (facts.dart, Fact.toJson).
-              facts: [
-                for (final f in facts)
-                  if ((hideNumbers ? f.words(lang) : f.text(lang)) case final text?) (code: f.code, text: text),
-              ],
-            );
+        reply = await client.reply(
+          aiFacts.map((f) => f.text).join('\n'),
+          lang: lang,
+          hideNumbers: hideNumbers,
+          facts: aiFacts,
+        );
+      } on Object {
+        // AiUnavailable or anything else (review finding 10): the template.
+        reply = null;
+      }
+      // Rebuilt during the call (midnight, "Delete all my data"): the reply
+      // has nowhere to go (review finding 19).
+      if (_rebuiltSince(generation)) return;
+      state = state.copyWith(busy: false);
+      // Turned off during the call: the helper's words are not shown.
+      if (!ref.read(aiActiveProvider)) reply = null;
+      if (reply != null) {
         final allowed = [for (final f in facts) ...f.numbers];
-        final check = filterReply(reply, allowed: allowed, hideNumbers: hideNumbers, lang: lang);
+        final check = filterReply(
+          reply,
+          allowed: allowed,
+          hideNumbers: hideNumbers,
+          facts: factText(facts, lang),
+          lang: lang,
+        );
         // The filter's hit rate is what 0005 asks to track; nothing of the
         // message is kept for it.
-        ref.read(filterStatsProvider.notifier).count(passed: check.ok);
+        stats.count(passed: check.ok);
         if (check.ok) {
           _add(ChatTurn(kind: TurnKind.nouri, text: reply.trim(), fromHelper: true, lang: lang));
           return;
         }
-      } on AiUnavailable {
-        // Fall through to the template.
       }
     }
     _add(ChatTurn(kind: TurnKind.nouri, text: template, lang: lang));

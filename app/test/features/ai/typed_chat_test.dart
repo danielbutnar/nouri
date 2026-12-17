@@ -59,18 +59,26 @@ Map<String, Object?> _item(String food, String en, {int count = 0, String amount
   'when_words': '',
 };
 
-ProviderContainer _container(FakeAiClient client, {bool helperOn = true, UserDataRepository? store}) {
+ProviderContainer _container(
+  FakeAiClient client, {
+  bool helperOn = true,
+  bool healthDataCleared = true,
+  UserDataRepository? store,
+}) {
   final c = ProviderContainer(
     overrides: [
       ...testOverrides(store: store ?? setUpStore(), demo: false),
       aiClientProvider.overrideWithValue(client),
+      // The release constant is off (review finding 11); these tests check
+      // what happens once it is on.
+      aiHealthDataClearedProvider.overrideWithValue(healthDataCleared),
     ],
   );
   addTearDown(c.dispose);
   if (helperOn) {
     c
         .read(aiSettingsProvider.notifier)
-        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-123456');
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-0123456789abcdef0123');
     c.read(aiSettingsProvider.notifier).consent();
   }
   return c;
