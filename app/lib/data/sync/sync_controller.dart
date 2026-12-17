@@ -334,14 +334,25 @@ class SyncController extends Notifier<SyncState> {
     if (engine == null || account == null || auth == null) return const SyncReport(SyncOutcome.signedOut);
     final uid = _uid;
     if (state.active) _set(state.copyWith(phase: SyncPhase.syncing));
-    final checked = await _check(auth);
-    if (checked != null) return checked;
-    if (_uid != uid) return const SyncReport(SyncOutcome.signedOut);
+    // The account check (accounts:lookup) is there so a run never pushes into an account deleted elsewhere whose id
+    // token is still valid. While this phone's sync is off nothing is pushed, so the run skips it (review of A3: one
+    // request per run for nothing) and asks only when reading the consent fails for want of a session. A session that
+    // already ended is asked about at once, as before, with no request to Firestore.
+    final checkFirst = state.deviceOn || auth.status is! SignedIn;
+    if (checkFirst) {
+      final checked = await _check(auth);
+      if (checked != null) return checked;
+      if (_uid != uid) return const SyncReport(SyncOutcome.signedOut);
+    }
 
     final SyncConsent consent;
     try {
       consent = await account.readConsent();
     } on Object catch (e) {
+      if (!checkFirst && _sessionProblem(e)) {
+        final checked = await _check(auth);
+        if (checked != null) return checked;
+      }
       final offline = e is FirestoreException && e.kind == FirestoreErrorKind.network;
       _set(
         state.copyWith(
@@ -382,6 +393,13 @@ class SyncController extends Notifier<SyncState> {
     _afterEngine(report);
     return report;
   }
+
+  /// Whether [error] (from a request) means the session ended: the token refresh failed (account deleted, session
+  /// revoked), there is no session, or the server refused the token.
+  static bool _sessionProblem(Object error) =>
+      error is AuthException ||
+      error is StateError ||
+      (error is FirestoreException && error.kind == FirestoreErrorKind.unauthenticated);
 
   /// Asks Firebase Auth about the account. Null when it is fine; otherwise handles what it found and returns the
   /// run's report.

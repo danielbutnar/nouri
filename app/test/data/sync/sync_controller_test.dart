@@ -58,7 +58,8 @@ class _GatedAccount implements SyncAccount {
   Future<void> writeConsent(SyncConsent consent) => inner.writeConsent(consent);
 
   @override
-  Future<void> deleteEverything() => inner.deleteEverything();
+  Future<void> deleteEverything({Future<void> Function()? beforeDelete}) =>
+      inner.deleteEverything(beforeDelete: beforeDelete);
 }
 
 class _GatedRemote implements SyncRemote {
@@ -152,6 +153,37 @@ void main() {
     expect(a.state.phase, SyncPhase.off);
     expect(server.records(uid()), isEmpty);
     expect(server.account(uid()).stored, isNull);
+  });
+
+  test('while this phone\'s sync is off, a run does not ask Firebase Auth about the account (review of A3)', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    final before = a.device.auth.checks;
+    await a.syncNow();
+    await a.syncNow();
+    expect(a.device.auth.checks, before, reason: 'no accounts:lookup while nothing can be pushed');
+    expect(a.state.phase, SyncPhase.off);
+    // Sync on: every run checks first, so nothing is pushed into an account deleted elsewhere.
+    await a.sync.turnOn(_everyday);
+    expect(a.device.auth.checks, greaterThan(before));
+  });
+
+  test('a phone signed in with sync off still learns of the deletion once its session fails', () async {
+    final a = _Phone(FakeDevice(server));
+    await a.signUp();
+    await a.sync.turnOn(_everyday);
+    final b = _Phone(FakeDevice(server));
+    await b.signIn();
+    await b.syncNow();
+    expect(b.state.deviceOn, isFalse);
+    final id = uid();
+    expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+    expect(await a.sync.deleteAccount(removeLocal: false), SignInResult.done);
+    // B's id token outlives the account by up to an hour; then the refresh fails (live: USER_NOT_FOUND).
+    server.account(id).failWith = const AuthException(AuthErrorKind.accountGone, 'USER_NOT_FOUND');
+    await b.syncNow();
+    expect(b.state.notice, AccountNotice.accountGone);
+    expect(b.device.auth.status, isA<LocalOnly>());
   });
 
   test('turning sync on stores consent for the account and pushes everyday data without health fields', () async {

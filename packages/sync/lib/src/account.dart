@@ -26,9 +26,15 @@ abstract interface class SyncAccount {
   Future<void> writeConsent(SyncConsent consent);
 
   /// Deletes everything the person has on the server, before the auth account itself is deleted (Spark has no Cloud
-  /// Functions, 0009): every record, their member document in a household (and the household when they were its
-  /// last member), then the account document.
-  Future<void> deleteEverything();
+  /// Functions, 0009): every record; the household (their member document with the labels they shared, the eater
+  /// cards they confirmed, their id in the shared plan; the whole household when they were its last member,
+  /// subcollections first); every invite they made, in any household; then the account document.
+  ///
+  /// [beforeDelete] runs first, while the id token is still good: the push Worker's `/push/unsubscribe
+  /// {everything: true}` (docs/design/push-worker.md section 11; B2: "account deletion must call it first"). When it
+  /// throws, nothing is deleted and the error reaches the caller, so the person can try again; the auth account must
+  /// not be deleted then either.
+  Future<void> deleteEverything({Future<void> Function()? beforeDelete});
 }
 
 /// [SyncAccount] over Firestore.
@@ -70,26 +76,43 @@ class FirestoreSyncAccount implements SyncAccount {
   }
 
   @override
-  Future<void> deleteEverything() async {
+  Future<void> deleteEverything({Future<void> Function()? beforeDelete}) async {
+    if (beforeDelete != null) await beforeDelete();
     final user = await client.get(_user);
     final docs = await client.listDocuments('$_user/records');
     final deletes = [for (final d in docs) FirestoreWrite.delete(d.path)];
     for (var i = 0; i < deletes.length; i += 500) {
       await client.commit(deletes.sublist(i, i + 500 > deletes.length ? deletes.length : i + 500));
     }
+    final households = HouseholdClient(client, uid: uid);
     final household = user?.fields['householdId'];
-    if (household is String && household.isNotEmpty) await _leaveHousehold(household);
-    if (user != null) await client.commit([FirestoreWrite.delete(_user)]);
+    if (household is String && household.isNotEmpty) await _leaveHousehold(households, household);
+    // Invites made in a household the person was removed from, or left with an older version (rules: each person
+    // may list their own).
+    await _household(households.revokeMyInvites);
+    // Read again: leaving cleared householdId (the rules refuse deleting a doc that still names a household the
+    // person is in).
+    if (user != null && await client.get(_user) != null) await client.commit([FirestoreWrite.delete(_user)]);
   }
 
   /// Leaves the household ([HouseholdClient.leave]: the last member out also deletes everything under it, then the
   /// household document). A person the owner already removed is no longer a member and has nothing left to delete.
-  Future<void> _leaveHousehold(String hid) async {
+  Future<void> _leaveHousehold(HouseholdClient households, String hid) async {
     try {
-      await HouseholdClient(client, uid: uid).leave(hid);
+      await households.leave(hid);
     } on HouseholdException catch (e) {
       if (e.kind == HouseholdErrorKind.refused || e.kind == HouseholdErrorKind.notMember) return;
       // The Firestore error itself, so the caller tells "offline" from "failed" as for the records (review of A4).
+      if (e.cause case final FirestoreException cause) throw cause;
+      rethrow;
+    }
+  }
+
+  /// Runs a household step, passing a Firestore error through as itself (offline vs failed, as above).
+  Future<void> _household(Future<void> Function() step) async {
+    try {
+      await step();
+    } on HouseholdException catch (e) {
       if (e.cause case final FirestoreException cause) throw cause;
       rethrow;
     }
@@ -128,9 +151,16 @@ class MemorySyncAccount implements SyncAccount {
     stored = SyncConsent(everyday: consent.everyday, health: consent.everyday && consent.health);
   }
 
+  /// Set by [deleteEverything] when its `beforeDelete` ran (and before anything was deleted).
+  bool ranBeforeDelete = false;
+
   @override
-  Future<void> deleteEverything() async {
+  Future<void> deleteEverything({Future<void> Function()? beforeDelete}) async {
     _check();
+    if (beforeDelete != null) {
+      await beforeDelete();
+      ranBeforeDelete = true;
+    }
     records.docs.clear();
     stored = null;
     deleted = true;

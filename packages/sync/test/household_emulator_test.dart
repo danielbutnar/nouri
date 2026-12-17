@@ -326,32 +326,121 @@ void main() {
     expect((await a.household.listItems(hid)).single.name, 'Lapte');
   });
 
-  test('the owner removes a member: open invites are revoked and the old code no longer works', () async {
-    if (!await fresh()) return;
-    final (a, b, hid) = await twoPeople();
-    final c = await person('carol@example.org');
-    final spare = await b.household.invite(hid); // made by someone who stays
-    final forC = await a.household.invite(hid);
-    await c.household.join(
-      forC.code,
-      me: const MemberProfile(name: 'Carol', initials: 'C'),
-    );
+  test(
+    'the owner removes a member: a removed marker keeps them out whatever invite they hold, until lifted (F1)',
+    () async {
+      if (!await fresh()) return;
+      final (a, b, hid) = await twoPeople();
+      final c = await person('carol@example.org');
+      final spare = await b.household.invite(hid); // made by someone who stays
+      final forC = await a.household.invite(hid);
+      await c.household.join(
+        forC.code,
+        me: const MemberProfile(name: 'Carol', initials: 'C'),
+      );
+      final fromC = await c.household.invite(hid);
 
-    // Only the owner removes.
-    await expectLater(b.household.remove(hid, c.uid), refused);
-    await a.household.remove(hid, c.uid);
-    expect([for (final m in await a.household.members(hid)) m.name], ['Ana', 'Bogdan']);
-    await expectLater(c.household.listItems(hid), refused);
-    expect(await c.household.currentHouseholdId(), isNull);
-    expect(await server('invites/${spare.code}'), isNull);
-    expect(await a.household.invites(hid), isEmpty);
-    await expectLater(c.household.join(spare.code, me: bogdan), throwsA(refusedWith(HouseholdErrorKind.inviteInvalid)));
-    // C leaving afterwards (e.g. from another device) just tidies their account.
-    await c.household.leave(hid);
-    // And deleting C's account still works although C can no longer read the household.
-    await FirestoreSyncAccount(c.client, uid: c.uid, device: 'c').deleteEverything();
-    expect(await server('users/${c.uid}'), isNull);
-  });
+      // Only the owner removes.
+      await expectLater(b.household.remove(hid, c.uid), refused);
+      await a.household.remove(hid, c.uid);
+      expect([for (final m in await a.household.members(hid)) m.name], ['Ana', 'Bogdan']);
+      await expectLater(c.household.listItems(hid), refused);
+      expect(await c.household.currentHouseholdId(), isNull);
+      // The marker holds the server time and nothing else; only the owner sees it.
+      final marker = await server('households/$hid/removed/${c.uid}');
+      expect(marker!.fields.keys, ['removedAt']);
+      expect(marker.fields['removedAt'], isA<DateTime>());
+      expect(await a.household.removedMembers(hid), [c.uid]);
+      await expectLater(b.household.removedMembers(hid), refused);
+      // C's own invite went; B's stays open for whoever B meant it for, yet does not let C back in.
+      expect(await server('invites/${fromC.code}'), isNull);
+      expect(await server('invites/${spare.code}'), isNotNull);
+      await expectLater(
+        c.household.join(spare.code, me: bogdan),
+        throwsA(refusedWith(HouseholdErrorKind.inviteInvalid)),
+      );
+      final fresh2 = await a.household.invite(hid);
+      await expectLater(
+        c.household.join(fresh2.code, me: bogdan),
+        throwsA(refusedWith(HouseholdErrorKind.inviteInvalid)),
+      );
+      expect(await serverList('households/$hid/members'), hasLength(2));
+      // B cannot lift it; the owner can, and then C may join again.
+      await expectLater(b.household.liftRemoval(hid, c.uid), refused);
+      await a.household.liftRemoval(hid, c.uid);
+      expect(
+        await c.household.join(
+          spare.code,
+          me: const MemberProfile(name: 'Carol', initials: 'C'),
+        ),
+        hid,
+      );
+    },
+  );
+
+  test(
+    'a removed person may join another household without tidying first (stale index), and delete the account',
+    () async {
+      if (!await fresh()) return;
+      final (a, b, hid) = await twoPeople();
+      final c = await person('carol@example.org');
+      final other = await c.household.create(
+        name: 'Altă casă',
+        me: const MemberProfile(name: 'Carol', initials: 'C'),
+      );
+      final toOther = await c.household.invite(other);
+      await a.household.remove(hid, b.uid);
+      // The owner cannot write B's account document: it still names the old household, which no longer binds B.
+      expect((await server('users/${b.uid}'))!.fields['householdId'], hid);
+      expect(await b.household.join(toOther.code, me: bogdan), other);
+      expect((await server('users/${b.uid}'))!.fields['householdId'], other);
+      await FirestoreSyncAccount(b.client, uid: b.uid, device: 'b').deleteEverything();
+      expect(await server('users/${b.uid}'), isNull);
+      expect(await server('households/$other/members/${b.uid}'), isNull);
+    },
+  );
+
+  test(
+    'the rules refuse a second membership written by hand (a modified client), and a member doc alone (F1)',
+    () async {
+      if (!await fresh()) return;
+      final (a, b, hid) = await twoPeople();
+      final c = await person('carol@example.org');
+      final other = await c.household.create(
+        name: 'Altă casă',
+        me: const MemberProfile(name: 'Carol', initials: 'C'),
+      );
+      final toOther = await c.household.invite(other);
+      Matcher denied() =>
+          throwsA(isA<FirestoreException>().having((e) => e.kind, 'kind', FirestoreErrorKind.permissionDenied));
+      final memberDoc = FirestoreWrite.set(
+        'households/$other/members/${b.uid}',
+        {...bogdan.fields(), 'role': 'adult', 'invite': toOther.code},
+        serverTimestamps: const ['joinedAt', 'consentAt'],
+      );
+      // The member doc alone (the A4 client check skipped): refused.
+      await expectLater(b.client.commit([memberDoc]), denied());
+      // With the index moved to the other household while still in the first: refused.
+      await expectLater(
+        b.client.commit([
+          memberDoc,
+          FirestoreWrite.merge('users/${b.uid}', {'householdId': other}),
+        ]),
+        denied(),
+      );
+      // Clearing the index first, or deleting the account document, while still a member: refused.
+      await expectLater(
+        b.client.commit([
+          FirestoreWrite.merge('users/${b.uid}', {'householdId': null}),
+        ]),
+        denied(),
+      );
+      await expectLater(b.client.commit([FirestoreWrite.delete('users/${b.uid}')]), denied());
+      expect(await serverList('households/$other/members'), hasLength(1));
+      expect((await server('users/${b.uid}'))!.fields['householdId'], hid);
+      expect(await a.household.members(hid), hasLength(2));
+    },
+  );
 
   test('an invite stops working when its maker leaves', () async {
     if (!await fresh()) return;
@@ -382,12 +471,84 @@ void main() {
 
   test('account deletion of the last member removes the household and its contents', () async {
     if (!await fresh()) return;
-    final a = await person('ana@example.org');
-    final hid = await a.household.create(name: 'Acasă', me: ana);
+    final (a, b, hid) = await twoPeople();
     await a.household.shareEater(hid, const EaterCardData(id: 'mia', nickname: 'Mia', ageBand: '5-9'));
+    await a.household.remove(hid, b.uid); // leaves a removed marker behind
     await FirestoreSyncAccount(a.client, uid: a.uid, device: 'a').deleteEverything();
     expect(await server('households/$hid'), isNull);
-    expect(await serverList('households/$hid/eaters'), isEmpty);
+    for (final c in ['members', 'list', 'pantry', 'eaters', 'plan', 'removed']) {
+      expect(await serverList('households/$hid/$c'), isEmpty, reason: c);
+    }
     expect(await server('users/${a.uid}'), isNull);
+  });
+
+  test('account deletion of a member who stays behind others: their traces leave the household (F1)', () async {
+    if (!await fresh()) return;
+    final a = await person('ana@example.org');
+    final b = await person('bogdan@example.org');
+    final c = await person('carol@example.org');
+    // First B is in C's household, makes an invite there, and is removed: B can no longer read that household.
+    final other = await c.household.create(
+      name: 'Altă casă',
+      me: const MemberProfile(name: 'Carol', initials: 'C'),
+    );
+    await b.household.join((await c.household.invite(other)).code, me: bogdan);
+    final oldInvite = await b.household.invite(other);
+    await c.household.remove(other, b.uid);
+    // Then B joins A's household.
+    final hid = await a.household.create(name: 'Acasă', me: ana);
+    await b.household.join((await a.household.invite(hid)).code, me: bogdan);
+    await a.household.shareEater(hid, const EaterCardData(id: 'mia', nickname: 'Mia', ageBand: '5-9'));
+    await b.household.shareEater(hid, const EaterCardData(id: 'ion', nickname: 'Ion', ageBand: '10-15'));
+    // A shared plan entry naming both members and both cards (no plan screen yet: written as a client would).
+    await a.client.commit([
+      FirestoreWrite.set('households/$hid/plan/p1', {
+        'date': '2026-12-20',
+        'slot': 'dinner',
+        'dishId': 'ciorba',
+        'eaters': [a.uid, b.uid, 'mia', 'ion'],
+        'servings': 4,
+      }),
+    ]);
+    final fromB = await b.household.invite(hid);
+
+    var hookSawRecords = false;
+    await b.client.commit([
+      FirestoreWrite.set(
+        'users/${b.uid}/records/water',
+        {'version': 1, 'savedAt': '', 'data': '{}', 'deleted': false, 'device': 'b'},
+        serverTimestamps: const ['serverUpdatedAt'],
+      ),
+    ]);
+    await FirestoreSyncAccount(b.client, uid: b.uid, device: 'b').deleteEverything(
+      beforeDelete: () async {
+        // The push unsubscribe runs first, while everything (and the id token) is still there.
+        hookSawRecords = (await serverList('users/${b.uid}/records')).isNotEmpty;
+      },
+    );
+    expect(hookSawRecords, isTrue);
+    expect(await server('users/${b.uid}'), isNull);
+    expect(await serverList('users/${b.uid}/records'), isEmpty);
+    expect(await server('households/$hid/members/${b.uid}'), isNull);
+    expect([for (final e in await a.household.eaters(hid)) e.id], ['mia']);
+    expect((await server('households/$hid/plan/p1'))!.fields['eaters'], [a.uid, 'mia']);
+    expect(await server('invites/${fromB.code}'), isNull);
+    expect(await server('invites/${oldInvite.code}'), isNull);
+    expect(await a.household.members(hid), hasLength(1));
+  });
+
+  test('account deletion: a failing push unsubscribe stops it before anything is deleted', () async {
+    if (!await fresh()) return;
+    final (_, b, hid) = await twoPeople();
+    await expectLater(
+      FirestoreSyncAccount(
+        b.client,
+        uid: b.uid,
+        device: 'b',
+      ).deleteEverything(beforeDelete: () async => throw StateError('push Worker unreachable')),
+      throwsStateError,
+    );
+    expect(await server('users/${b.uid}'), isNotNull);
+    expect(await server('households/$hid/members/${b.uid}'), isNotNull);
   });
 }

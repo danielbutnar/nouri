@@ -6,13 +6,23 @@
 /// times (`createdAt`, `joinedAt`, `consentAt`, `updatedAt`) are always the REQUEST_TIME transform; no device clock
 /// decides order (0009).
 ///
+/// What the security rules enforce and this client writes accordingly (firebase/firestore.rules; F1):
+/// - one household per person: `users/{uid}.householdId` names it, and is written in the same commit as the member
+///   document on create and join, and cleared in the same commit as the member document on leave;
+/// - a removal writes `households/{hid}/removed/{uid}` with it: the removed person cannot rejoin, with any invite,
+///   until the owner lifts it ([HouseholdService.liftRemoval]).
+///
 /// Rules this client follows because the security rules cannot enforce them (phase 5 spec, B1 and its review):
 /// - household ids are `{creator uid}_{20 random [A-Za-z0-9]}`;
 /// - invite codes are 128-bit random, RFC 4648 base32, upper case, no padding (26 characters), valid 7 days;
-/// - removing a member revokes every open invite of the household (a removed member could otherwise rejoin);
 /// - the last member out deletes the subcollections before the household document (Firestore keeps
 ///   subcollections of a deleted document);
-/// - one household per person: `users/{uid}.householdId` names it.
+/// - removing a member deletes the invites that member made (dead anyway: an invite stops working when its maker
+///   leaves) and keeps the others: since F1 the removed marker, not revocation, keeps the person out, and the people
+///   others invited are not turned away for it;
+/// - leaving deletes the leaver's own invites, the eater cards they shared (their confirmation of consent was the
+///   basis for sharing them, and they can no longer answer for it inside the household), and their id from the
+///   shared plan's eater lists.
 library;
 
 import 'dart:math';
@@ -375,8 +385,18 @@ abstract interface class HouseholdService {
   /// deletes the household with everything in it.
   Future<void> leave(String hid);
 
-  /// The owner removes [memberUid] and revokes the household's open invites.
+  /// The owner removes [memberUid]: their member document goes, with a removed marker that keeps them from
+  /// rejoining until [liftRemoval], and the invites they made.
   Future<void> remove(String hid, String memberUid);
+
+  /// The people the owner removed from [hid] (owner only; ids, no names: the member document is gone).
+  Future<List<String>> removedMembers(String hid);
+
+  /// The owner lets [memberUid] join again with an invite.
+  Future<void> liftRemoval(String hid, String memberUid);
+
+  /// Deletes every invite this person made, in any household (account deletion).
+  Future<void> revokeMyInvites();
 
   /// Changes the person's own name, initials and labels (role, joinedAt, consentAt and invite stay).
   Future<void> updateMe(String hid, MemberProfile me);
@@ -487,18 +507,19 @@ class HouseholdClient implements HouseholdService {
     }
   }
 
-  /// Sets `users/{uid}.householdId` (creating the account document if needed; rules allow-list this field).
-  Future<void> _setUserHousehold(String? hid) async {
-    final existing = await client.get(_user);
-    if (existing == null && hid == null) return;
-    await client.commit([
-      FirestoreWrite.merge(
-        _user,
-        {'householdId': hid},
-        serverTimestamps: [if (existing == null) 'createdAt'],
-        precondition: Precondition.exists(existing != null),
-      ),
-    ]);
+  /// The write that sets `users/{uid}.householdId` to [hid] (creating the account document if [existing] is null).
+  /// The rules accept it only in the commit that creates or deletes the matching member document (F1).
+  FirestoreWrite _userWrite(String? hid, FirestoreDocument? existing) => FirestoreWrite.merge(
+    _user,
+    {'householdId': hid},
+    serverTimestamps: [if (existing == null) 'createdAt'],
+    precondition: Precondition.exists(existing != null),
+  );
+
+  /// Clears a `householdId` that still names [hid] although the person is out (removed by the owner).
+  Future<void> _clearStale(String hid, FirestoreDocument? user) async {
+    if (user == null || user.fields['householdId'] != hid) return;
+    await client.commit([_userWrite(null, user)]);
   }
 
   @override
@@ -520,6 +541,7 @@ class HouseholdClient implements HouseholdService {
   @override
   Future<String> create({required String name, required MemberProfile me}) => _guard(() async {
     if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
+    final user = await client.get(_user);
     final hid = newHouseholdId(uid, _random);
     await client.commit([
       FirestoreWrite.set(
@@ -534,8 +556,8 @@ class HouseholdClient implements HouseholdService {
         serverTimestamps: const ['joinedAt', 'consentAt'],
         precondition: const Precondition.exists(false),
       ),
+      _userWrite(hid, user),
     ]);
-    await _setUserHousehold(hid);
     return hid;
   });
 
@@ -626,6 +648,7 @@ class HouseholdClient implements HouseholdService {
     final current = await currentHouseholdId();
     if (current == hid) throw const HouseholdException(HouseholdErrorKind.alreadyMember);
     if (current != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
+    final user = await client.get(_user);
     try {
       await client.commit([
         FirestoreWrite.set(
@@ -634,51 +657,84 @@ class HouseholdClient implements HouseholdService {
           serverTimestamps: const ['joinedAt', 'consentAt'],
           precondition: const Precondition.exists(false),
         ),
+        _userWrite(hid, user),
       ]);
     } on FirestoreException catch (e) {
       if (e.kind == FirestoreErrorKind.conflict) throw HouseholdException(HouseholdErrorKind.alreadyMember, e);
-      // Expired between the read and the write, revoked, or its maker left.
+      // Expired between the read and the write, revoked, its maker left, or the owner removed this person (the rules
+      // answer all of these alike, so nobody learns which).
       if (e.kind == FirestoreErrorKind.permissionDenied) throw HouseholdException(HouseholdErrorKind.inviteInvalid, e);
       rethrow;
     }
-    await _setUserHousehold(hid);
     return hid;
   });
 
   @override
   Future<void> leave(String hid) => _guard(() async {
     final self = '${_hh(hid)}/members/$uid';
+    final user = await client.get(_user);
     final List<FirestoreDocument> members;
     try {
       members = await client.listDocuments('${_hh(hid)}/members');
     } on FirestoreException catch (e) {
       // Already out (removed by the owner): only the account document is left to tidy.
       if (e.kind != FirestoreErrorKind.permissionDenied) rethrow;
-      await _setUserHousehold(null);
+      await _clearStale(hid, user);
+      return;
+    }
+    if (!members.any((m) => m.path == self)) {
+      await _clearStale(hid, user);
       return;
     }
     final others = members.where((m) => m.path != self).toList();
     final invites = await _inviteDocs(hid);
+    // The member document and the one-household index go together (rules, F1).
+    final last = <FirestoreWrite>[
+      FirestoreWrite.delete(self),
+      if (user != null && user.fields['householdId'] == hid) _userWrite(null, user),
+    ];
     if (others.isEmpty) {
       // The last one out: everything under the household first (subcollections outlive their parent), while this
-      // person is still a member and may delete them; then the household and the member document together.
+      // person is still a member and may delete them; then the household, the member document and the index
+      // together. Nobody else can create a household at this id (rules: ids start with the creator's uid).
       final deletes = <FirestoreWrite>[
         for (final d in invites) FirestoreWrite.delete(d.path),
-        for (final c in const ['list', 'pantry', 'eaters', 'plan'])
+        for (final c in const ['list', 'pantry', 'eaters', 'plan', 'removed'])
           for (final d in await client.listDocuments('${_hh(hid)}/$c')) FirestoreWrite.delete(d.path),
       ];
       await _commitAll(deletes);
-      await client.commit([FirestoreWrite.delete(_hh(hid)), FirestoreWrite.delete(self)]);
+      await client.commit([FirestoreWrite.delete(_hh(hid)), ...last]);
     } else {
-      // This person's own open invites stop working anyway once they leave (rules); remove them too.
+      // This person's own open invites stop working anyway once they leave (rules); remove them too. The eater cards
+      // they shared go (their confirmation of consent put them there), and their id leaves the shared plan.
+      final eaters = await client.listDocuments('${_hh(hid)}/eaters');
+      final mine = {
+        for (final d in eaters)
+          if (d.fields['consentBy'] == uid) d.id,
+      };
+      final plan = await client.listDocuments('${_hh(hid)}/plan');
       await _commitAll([
         for (final d in invites)
           if (d.fields['createdBy'] == uid) FirestoreWrite.delete(d.path),
-        FirestoreWrite.delete(self),
+        for (final d in eaters)
+          if (mine.contains(d.id)) FirestoreWrite.delete(d.path),
+        for (final d in plan)
+          if (_withoutEaters(d, {uid, ...mine}) case final eaters?)
+            FirestoreWrite.merge(d.path, {'eaters': eaters}, precondition: Precondition.updateTime(d.updateTime)),
       ]);
+      await client.commit(last);
     }
-    await _setUserHousehold(null);
   });
+
+  /// The plan entry's eater list without [gone], or null when none of them is in it.
+  static List<Object?>? _withoutEaters(FirestoreDocument d, Set<String> gone) {
+    final eaters = d.fields['eaters'];
+    if (eaters is! List || !eaters.any(gone.contains)) return null;
+    return [
+      for (final e in eaters)
+        if (!gone.contains(e)) e,
+    ];
+  }
 
   Future<void> _commitAll(List<FirestoreWrite> writes) async {
     for (var i = 0; i < writes.length; i += 400) {
@@ -689,13 +745,33 @@ class HouseholdClient implements HouseholdService {
   @override
   Future<void> remove(String hid, String memberUid) => _guard(() async {
     if (memberUid == uid) return leave(hid);
-    // Revoke every open invite of the household (review of B1): the removed member may hold one made by someone who
-    // is still in, and could otherwise come straight back.
+    // The removed marker goes with the removal (rules, F1): it keeps the person out whatever invite they hold, so the
+    // invites others made stay open. The ones the removed person made are dead (their maker is out) and go too.
     final invites = await _inviteDocs(hid);
     await _commitAll([
-      for (final d in invites) FirestoreWrite.delete(d.path),
-      FirestoreWrite.delete('${_hh(hid)}/members/$memberUid'),
+      for (final d in invites)
+        if (d.fields['createdBy'] == memberUid) FirestoreWrite.delete(d.path),
     ]);
+    await client.commit([
+      FirestoreWrite.set('${_hh(hid)}/removed/$memberUid', const {}, serverTimestamps: const ['removedAt']),
+      FirestoreWrite.delete('${_hh(hid)}/members/$memberUid', precondition: const Precondition.exists(true)),
+    ]);
+  });
+
+  @override
+  Future<List<String>> removedMembers(String hid) => _guard(() async {
+    return [for (final d in await client.listDocuments('${_hh(hid)}/removed')) d.id];
+  });
+
+  @override
+  Future<void> liftRemoval(String hid, String memberUid) => _guard(() async {
+    await client.commit([FirestoreWrite.delete('${_hh(hid)}/removed/$memberUid')]);
+  });
+
+  @override
+  Future<void> revokeMyInvites() => _guard(() async {
+    final mine = await client.runQuery(collection: 'invites', where: FieldFilter('createdBy', FilterOp.equal, uid));
+    await _commitAll([for (final d in mine) FirestoreWrite.delete(d.path)]);
   });
 
   @override

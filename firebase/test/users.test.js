@@ -64,7 +64,11 @@ describe('users/{uid} doc', () => {
   test('another user cannot update it', async () => {
     await assertFails(updateDoc(doc(as(env, 'bob'), 'users/alice'), { healthSyncConsent: true }));
   });
-  test('owner deletes own user doc; others cannot', async () => {
+  test('owner deletes own user doc once out of the household; others cannot', async () => {
+    await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice')));
+    // Still a member of h1: the doc is the one-household index (F1), so it stays until she leaves.
+    await assertFails(deleteDoc(doc(as(env, 'alice'), 'users/alice')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/alice')));
     await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice')));
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice')));
   });

@@ -23,17 +23,18 @@ import 'account_state.dart';
 import 'google_sign_in.dart';
 
 /// What "Everyday data" covers (packages/sync policy.dart, everyday keys, and the profile fields that are not health
-/// answers: name, birth date, sex, place, goals, activity, eating pattern). Review of A3: the profile's everyday part
-/// was not named, so the consent did not say that the name and birth date go to the account.
+/// answers: name, birth date, place, goals, activity). Review of A3: the profile's everyday part was not named, so the
+/// consent did not say that the name and birth date go to the account.
 const everydaySummary =
-    'Your name, birth date, sex, place and goals; meals, plan, shopping list, household choices, settings, water, '
+    'Your name, birth date, place and goals; meals, plan, shopping list, household choices, settings, water, '
     'habits and reminders';
 
 /// What "Health answers" covers (policy.dart: health records and the profile's health fields). Review of A3: pregnancy,
-/// limits and fasting are health fields too and are named.
+/// limits and fasting are health fields too and are named. F1: sex (with the reference sex) and the eating pattern
+/// moved here, since they can reveal gender identity or belief (GDPR Art. 9).
 const healthSummary =
-    'Height and weight, pregnancy, conditions, medicines and limits, eating answers, fasting, food preferences and '
-    'allergies, day notes, chat';
+    'Sex, height and weight, pregnancy, conditions, medicines and limits, eating answers, eating pattern and fasting, '
+    'food preferences and allergies, day notes, chat';
 
 /// One line for a failed account action.
 String resultMessage(SignInResult result) => switch (result) {

@@ -131,8 +131,7 @@ void main() {
         {'name': 'Ana', 'initials': 'A', 'role': 'owner', 'labels': <Object?>[]},
         serverTimestamps: const ['joinedAt', 'consentAt'],
       ),
-    ]);
-    await client.commit([
+      // The one-household index goes in the same commit (rules, F1).
       FirestoreWrite.set('users/$uid', {'householdId': hid}, serverTimestamps: const ['createdAt']),
     ]);
     await account.deleteEverything();

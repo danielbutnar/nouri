@@ -1,5 +1,6 @@
 /// An in-memory household server with the same access rules as firebase/firestore.rules, for tests (the app's
-/// included): membership, owner-only removal, invites that expire and stop working when their maker leaves.
+/// included): membership, owner-only removal with a removed marker that blocks rejoining (F1), one household per
+/// person, invites that expire and stop working when their maker leaves.
 library;
 
 import 'dart:math';
@@ -17,6 +18,12 @@ class _Household {
   final Map<String, String> eaterConsentBy = {};
   final Map<String, SharedListItem> list = {};
   final Map<String, SharedPantryItem> pantry = {};
+
+  /// Shared plan entries: id to the eater ids (members or eater cards) who eat it.
+  final Map<String, List<String>> planEaters = {};
+
+  /// People the owner removed (`households/{hid}/removed/{uid}`).
+  final Set<String> removed = {};
 }
 
 /// The shared state; [as] gives one person's view of it.
@@ -52,6 +59,18 @@ class MemoryHouseholdServer {
 
   /// Test helper: the open invites.
   Map<String, HouseholdInvite> get invites => Map.unmodifiable(_invites);
+
+  /// Test helper: the people removed from [hid].
+  Set<String> removedFrom(String hid) => Set.unmodifiable(_households[hid]?.removed ?? const <String>{});
+
+  /// Test helper: the members of [hid] (as an admin would read them).
+  Set<String> membersOf(String hid) => Set.unmodifiable(_households[hid]?.members.keys ?? const <String>[]);
+
+  /// Test helper: puts a shared plan entry eaten by [eaters] (the client has no plan screen yet).
+  void putPlanEntry(String hid, String id, List<String> eaters) => _households[hid]!.planEaters[id] = [...eaters];
+
+  /// Test helper: the eaters of each plan entry of [hid].
+  Map<String, List<String>> planOf(String hid) => Map.unmodifiable(_households[hid]?.planEaters ?? const {});
 }
 
 class _MemoryHousehold implements HouseholdService {
@@ -165,6 +184,8 @@ class _MemoryHousehold implements HouseholdService {
     }
     if (h.members.containsKey(uid)) throw const HouseholdException(HouseholdErrorKind.alreadyMember);
     if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
+    // Removed by the owner: refused like a bad invite (the rules answer alike).
+    if (h.removed.contains(uid)) throw const HouseholdException(HouseholdErrorKind.inviteInvalid);
     h.members[uid] = HouseholdMember(
       uid: uid,
       name: me.name,
@@ -187,7 +208,22 @@ class _MemoryHousehold implements HouseholdService {
     }
     h.members.remove(uid);
     server._invites.removeWhere((_, i) => i.householdId == hid && (h.members.isEmpty || i.createdBy == uid));
-    if (h.members.isEmpty) server._households.remove(hid);
+    if (h.members.isEmpty) {
+      server._households.remove(hid);
+    } else {
+      // The eater cards this person confirmed consent for go, and their id leaves the plan (household.dart).
+      final mine = {
+        for (final e in h.eaterConsentBy.entries)
+          if (e.value == uid) e.key,
+      };
+      for (final id in mine) {
+        h.eaters.remove(id);
+        h.eaterConsentBy.remove(id);
+      }
+      for (final entry in h.planEaters.entries) {
+        entry.value.removeWhere((e) => e == uid || mine.contains(e));
+      }
+    }
     server.userHousehold[uid] = null;
   }
 
@@ -196,8 +232,33 @@ class _MemoryHousehold implements HouseholdService {
     if (memberUid == uid) return leave(hid);
     final h = _member(hid);
     if (!_isOwner(h)) throw const HouseholdException(HouseholdErrorKind.refused);
-    server._invites.removeWhere((_, i) => i.householdId == hid);
+    if (!h.members.containsKey(memberUid)) throw const HouseholdException(HouseholdErrorKind.notMember);
+    server._invites.removeWhere((_, i) => i.householdId == hid && i.createdBy == memberUid);
     h.members.remove(memberUid);
+    h.removed.add(memberUid);
+  }
+
+  /// The owner, or any member once the owner has left (rules: `ownerGone`).
+  bool _mayManageRemoved(_Household h) => _isOwner(h) || !h.members.containsKey(h.info.createdBy);
+
+  @override
+  Future<List<String>> removedMembers(String hid) async {
+    final h = _member(hid);
+    if (!_mayManageRemoved(h)) throw const HouseholdException(HouseholdErrorKind.refused);
+    return h.removed.toList();
+  }
+
+  @override
+  Future<void> liftRemoval(String hid, String memberUid) async {
+    final h = _member(hid);
+    if (!_mayManageRemoved(h)) throw const HouseholdException(HouseholdErrorKind.refused);
+    h.removed.remove(memberUid);
+  }
+
+  @override
+  Future<void> revokeMyInvites() async {
+    _tick();
+    server._invites.removeWhere((_, i) => i.createdBy == uid);
   }
 
   @override

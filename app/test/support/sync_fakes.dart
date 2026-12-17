@@ -140,8 +140,12 @@ class FakeAuthRepository implements AuthRepository {
     return SignInResult.done;
   }
 
+  /// Number of [check] calls (`accounts:lookup` in the real repository).
+  int checks = 0;
+
   @override
   Future<AccountCheck> check() async {
+    checks++;
     final a = _account;
     if (a == null) return AccountCheck.signedOut;
     if (server.offline) return AccountCheck.offline;

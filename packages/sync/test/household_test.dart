@@ -134,15 +134,51 @@ void main() {
       await expectLater(c.join(fromB.code, me: me), throwsA(isA<HouseholdException>()));
     });
 
-    test('only the owner removes; removal revokes invites', () async {
+    test('only the owner removes; the removed person cannot rejoin until the owner lifts it (F1)', () async {
       final hid = await a.create(name: 'Home', me: me);
       await b.join((await a.invite(hid)).code, me: me);
       await c.join((await a.invite(hid)).code, me: me);
-      await b.invite(hid);
+      final open = await a.invite(hid);
+      await c.invite(hid);
       await expectLater(b.remove(hid, 'c'), throwsA(isA<HouseholdException>()));
       await a.remove(hid, 'c');
-      expect(server.invites, isEmpty);
+      // The invites c made are gone; the owner's stay open for the people they were meant for.
+      expect(server.invites.values.map((i) => i.createdBy), everyElement('a'));
+      expect(server.invites, contains(open.code));
       expect(await c.currentHouseholdId(), isNull);
+      expect(server.removedFrom(hid), {'c'});
+      await expectLater(
+        c.join(open.code, me: me),
+        throwsA(isA<HouseholdException>().having((e) => e.kind, 'kind', HouseholdErrorKind.inviteInvalid)),
+      );
+      await expectLater(b.removedMembers(hid), throwsA(isA<HouseholdException>()), reason: 'owner only');
+      await expectLater(b.liftRemoval(hid, 'c'), throwsA(isA<HouseholdException>()), reason: 'owner only');
+      expect(await a.removedMembers(hid), ['c']);
+      await a.liftRemoval(hid, 'c');
+      expect(await c.join(open.code, me: me), hid);
+    });
+
+    test('leaving takes the eater cards the leaver confirmed and their id in the plan with them (F1)', () async {
+      final hid = await a.create(name: 'Home', me: me);
+      await b.join((await a.invite(hid)).code, me: me);
+      await a.shareEater(hid, const EaterCardData(id: 'kidA', nickname: 'Mia', ageBand: '5-9'));
+      await b.shareEater(hid, const EaterCardData(id: 'kidB', nickname: 'Ion', ageBand: '10-15'));
+      server.putPlanEntry(hid, 'p1', ['a', 'b', 'kidA', 'kidB']);
+      await b.leave(hid);
+      expect(server.eatersOf(hid).keys, ['kidA']);
+      expect(server.planOf(hid)['p1'], ['a', 'kidA']);
+    });
+
+    test('revokeMyInvites deletes every invite the person made, in any household', () async {
+      final first = await a.create(name: 'Home', me: me);
+      await b.join((await a.invite(first)).code, me: me);
+      await b.invite(first);
+      await a.remove(first, 'b');
+      final other = await c.create(name: 'Other', me: me);
+      await b.join((await c.invite(other)).code, me: me);
+      await b.invite(other);
+      await b.revokeMyInvites();
+      expect(server.invites.values.where((i) => i.createdBy == 'b'), isEmpty);
     });
 
     test('one household per person: no second create or join while in one (review of A4)', () async {

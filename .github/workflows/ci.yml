@@ -39,7 +39,7 @@ jobs:
         run: dart analyze --fatal-infos
         working-directory: packages/sync
 
-      # Unit tests; the emulator-tagged tests skip here (no emulators in CI yet).
+      # Unit tests; the emulator-tagged tests skip here and run in the sync-emulator job.
       - name: Sync tests
         run: dart test
         working-directory: packages/sync
@@ -81,6 +81,34 @@ jobs:
       - name: Rules tests
         run: npm test
         working-directory: firebase
+
+  # packages/sync against the Firebase emulators with the real rules (the emulator-tagged tests; phase 5 F1).
+  sync-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - name: Install Firebase CLI
+        run: npm ci
+        working-directory: firebase
+      - name: Get packages (workspace)
+        run: flutter pub get
+      - name: Sync emulator tests
+        run: tool/firebase/emulators.sh test
 
   # Reminder push Worker (phase 5 slice B2, workers/push/): node:test, no dependencies.
   push-worker:

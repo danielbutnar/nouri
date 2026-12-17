@@ -7,6 +7,7 @@ rules_version = '2';
 //
 // Layout
 //   users/{uid}                     private: {createdAt, syncConsentAt, healthSyncConsent, householdId?}
+//                                   householdId is also the one-household index the rules check (below)
 //   users/{uid}/records/{key}       private: {version, savedAt, data, deleted, serverUpdatedAt, device}
 //   households/{hid}                {name, createdBy, createdAt, hidePrices}
 //   households/{hid}/members/{uid}  {name, initials, role: owner|adult, labels, joinedAt, consentAt, invite?}
@@ -14,6 +15,7 @@ rules_version = '2';
 //   households/{hid}/list/{itemId}  {name, amount, category, ticked, price?, updatedAt, deleted}
 //   households/{hid}/pantry/{itemId} {name, category, state, updatedAt, deleted}
 //   households/{hid}/plan/{id}      {date, slot, dishId, eaters, servings}
+//   households/{hid}/removed/{uid}  {removedAt}   the owner removed this person: no rejoin until lifted
 //   invites/{code}                  {householdId, createdBy, expiresAt}
 //
 // Field contract the clients must follow (types are checked below):
@@ -31,7 +33,10 @@ rules_version = '2';
 // (0014 decision 8, confirmed by Daniel 2026-12-16).
 //
 // Cost: every household rule does one exists() on the caller's member doc; joins add one get() of
-// the invite. Well inside the 10/20 document-access limits (research/household/README.md section 4.2).
+// the invite, of the maker's member doc, of the person's user doc (after the write), of the removed
+// marker, and at the user doc rule one exists() on the member doc in the household it named before
+// (F1): about 8 distinct documents for a join batch. Inside the 10/20 document-access limits
+// (research/household/README.md section 4.2).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -56,6 +61,39 @@ service cloud.firestore {
 
     function invitePath(code) {
       return /databases/$(database)/documents/invites/$(code);
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function removedPath(hid, uid) {
+      return /databases/$(database)/documents/households/$(hid)/removed/$(uid);
+    }
+
+    // `users/{uid}.householdId` of a user doc's data, null when absent or empty.
+    function householdOf(data) {
+      return data.get('householdId', null) == '' ? null : data.get('householdId', null);
+    }
+
+    // One household per person, enforced here (F1; the A4 review found it enforced by the client only).
+    // `users/{uid}.householdId` is the index: a member doc can only be created in the same write that
+    // points the person's user doc at that household, and the user doc can only move away from a
+    // household once the person's member doc there is gone (left, or removed by the owner). A removal
+    // leaves the removed person's householdId pointing at a household where they have no member doc
+    // (the owner cannot write their private tree); such a stale value counts as free, checked with
+    // one exists() on that member doc.
+    function releasedAfter(hid, uid) {
+      return hid == null || !existsAfter(memberPath(hid, uid));
+    }
+
+    function claimedAfter(hid, uid) {
+      return hid == null || existsAfter(memberPath(hid, uid));
+    }
+
+    // The household's owner has left (the remaining adults are equals; phase spec "Account deletion").
+    function ownerGone(hid) {
+      return isMember(hid) && !exists(memberPath(hid, get(householdPath(hid)).data.createdBy));
     }
 
     // Membership = existence of households/{hid}/members/{auth.uid} (phase spec).
@@ -100,8 +138,17 @@ service cloud.firestore {
     // are denied, because a recursive allow would bypass the records field checks below.
 
     match /users/{uid} {
-      allow read, delete: if isSelf(uid);
-      allow create, update: if isSelf(uid) && validUser();
+      allow read: if isSelf(uid);
+      // A new user doc may name a household only together with the member doc there (a join or a
+      // create in the same batch).
+      allow create: if isSelf(uid) && validUser() && claimedAfter(householdOf(incoming()), uid);
+      // householdId moves only from a household the person is out of (after this write) to one they are
+      // in (after this write): never two at once, never a member doc without the index pointing at it.
+      allow update: if isSelf(uid) && validUser()
+        && (householdOf(incoming()) == householdOf(resource.data)
+          || (releasedAfter(householdOf(resource.data), uid) && claimedAfter(householdOf(incoming()), uid)));
+      // Deleting the doc would drop the index: only once the person is out of their household.
+      allow delete: if isSelf(uid) && releasedAfter(householdOf(resource.data), uid);
 
       function validUser() {
         let d = incoming();
@@ -109,7 +156,9 @@ service cloud.firestore {
           && d.createdAt is timestamp
           && (!('syncConsentAt' in d) || d.syncConsentAt == null || d.syncConsentAt is timestamp)
           && (!('healthSyncConsent' in d) || d.healthSyncConsent is bool)
-          && (!('householdId' in d) || d.householdId == null || isText(d.householdId, 1, 128));
+          // Household ids are `{uid}_{random}` alphanumerics; the pattern also keeps a value from adding
+          // path segments where the rules build a path from it.
+          && (!('householdId' in d) || d.householdId == null || d.householdId.matches('^[A-Za-z0-9_]{1,128}$'));
       }
 
       // One synced record per key (phase spec "Sync"). `data` is the record's JSON text; a tombstone
@@ -178,6 +227,9 @@ service cloud.firestore {
 
         allow create: if isSelf(uid) && validMember() && incoming().joinedAt == request.time
           && incoming().consentAt == request.time
+          // One household per person (F1): the same write points users/{uid}.householdId here, and the
+          // user doc rule allows that only when the person is in no other household.
+          && existsAfter(userPath(uid)) && householdOf(getAfter(userPath(uid)).data) == hid
           && (foundingOwner() || joiningWithInvite());
 
         // A member writes only their own member doc, and cannot change role, joinedAt or invite.
@@ -186,8 +238,10 @@ service cloud.firestore {
           && (incoming().consentAt == resource.data.consentAt || incoming().consentAt == request.time);
 
         // Anyone may leave (delete their own doc; others are not told why, research H6).
-        // The owner may remove others.
-        allow delete: if isSelf(uid) || (isOwner(hid) && request.auth.uid != uid);
+        // The owner may remove others, always together with a removed/{uid} marker (F1), so the removed
+        // person cannot come back with an invite someone else still holds open.
+        allow delete: if isSelf(uid)
+          || (isOwner(hid) && request.auth.uid != uid && existsAfter(removedPath(hid, uid)));
 
         function validMember() {
           let d = incoming();
@@ -215,6 +269,8 @@ service cloud.firestore {
         function joiningWithInvite() {
           let d = incoming();
           return d.role == 'adult'
+            // Not removed by the owner (F1), until the owner lifts it.
+            && !exists(removedPath(hid, uid))
             && ('invite' in d)
             && isInviteCode(d.invite)
             && exists(invitePath(d.invite))
@@ -224,6 +280,20 @@ service cloud.firestore {
             // left or was removed cannot use, or hand out, an invite they made earlier to get back in.
             && exists(memberPath(hid, get(invitePath(d.invite)).data.createdBy));
         }
+      }
+
+      // People the owner removed (F1): `{removedAt}` and nothing else (no reason, no name: research H6;
+      // data minimisation). Written by the owner in the same batch as the removal (see the members
+      // delete rule); the owner lifts it by deleting it. Members are not shown who was removed rather
+      // than left (H6), so only the owner reads it; once the owner has left, the remaining adults are
+      // equals and may read and lift it, and the last one out deletes it with the household.
+      match /removed/{uid} {
+        allow read, delete: if isOwner(hid) || ownerGone(hid);
+        allow create: if isOwner(hid)
+          && request.auth.uid != uid
+          && exists(memberPath(hid, uid))
+          && hasShape(['removedAt'], [])
+          && incoming().removedAt == request.time;
       }
 
       // Eater cards: food facts only for under-16s and people who don't use Nouri (0014 decisions 1
@@ -310,7 +380,10 @@ service cloud.firestore {
       // Members may list their own household's invites, and only with a query on householdId
       // (review of B1): removing a member must revoke the open invites they could reuse, and the
       // owner cannot revoke what they cannot find. Everyone else still cannot list.
-      allow list: if signedIn() && isMember(resource.data.householdId);
+      // Each person may also list the invites they made themself (`where createdBy == uid`), wherever
+      // they are now (F1: account deletion revokes them, also in a household that removed them).
+      allow list: if signedIn()
+        && (resource.data.createdBy == request.auth.uid || isMember(resource.data.householdId));
 
       // Created by a member of that household, for at most 7 days. A 10-minute allowance covers the
       // creating device's clock running ahead of the server's (expiresAt is computed on the device).
@@ -327,9 +400,13 @@ service cloud.firestore {
       // Never extended or retargeted.
       allow update: if false;
 
-      // Revoked by its creator or the household owner.
+      // Revoked by its creator or the household owner; a dead invite (its maker is no longer a member, so
+      // it opens nothing) may be cleaned up by any member, so the last one out can empty the household.
       allow delete: if signedIn()
-        && (resource.data.createdBy == request.auth.uid || isOwner(resource.data.householdId));
+        && (resource.data.createdBy == request.auth.uid
+          || isOwner(resource.data.householdId)
+          || (isMember(resource.data.householdId)
+            && !exists(memberPath(resource.data.householdId, resource.data.createdBy))));
     }
   }
 }

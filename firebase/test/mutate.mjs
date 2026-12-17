@@ -3,7 +3,7 @@
 //   npm run test:mutants
 // (Not a node:test file on purpose: it is not matched by test/*.test.js.)
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const original = readFileSync(join(root, 'firestore.rules'), 'utf8');
 // [what the mutant does, text to find, replacement]. Each text must occur in the rules.
 const mutants = [
   ['allow-lists accept extra keys', 'incoming().keys().hasAll(required) && incoming().keys().hasOnly(required.concat(optional))', 'incoming().keys().hasAll(required)'],
-  ['users readable by any signed-in user', 'allow read, delete: if isSelf(uid);\n      allow create, update: if isSelf(uid) && validUser();', 'allow read, delete: if signedIn();\n      allow create, update: if isSelf(uid) && validUser();'],
+  ['users readable by any signed-in user', 'match /users/{uid} {\n      allow read: if isSelf(uid);', 'match /users/{uid} {\n      allow read: if signedIn();'],
   ['records readable by any signed-in user', "match /records/{key} {\n        allow read, delete: if isSelf(uid);", "match /records/{key} {\n        allow read, delete: if signedIn();"],
   ['records written by anyone signed in', "allow create, update: if isSelf(uid) && key.matches", "allow create, update: if signedIn() && key.matches"],
   ['tombstone may keep data', "&& (d.deleted == false || d.data == '')", ''],
@@ -25,19 +25,19 @@ const mutants = [
   ['any member deletes household', 'allow delete: if isOwner(hid)\n', 'allow delete: if isMember(hid)\n'],
   ['members readable by anyone signed in', "match /members/{uid} {\n        allow read: if isMember(hid);", "match /members/{uid} {\n        allow read: if signedIn();"],
   ['member may change own role', "affectedKeys().hasOnly(['name', 'initials', 'labels', 'consentAt'])", "affectedKeys().hasOnly(['name', 'initials', 'labels', 'consentAt', 'role'])"],
-  ['any member removes others', '(isOwner(hid) && request.auth.uid != uid)', '(isMember(hid) && request.auth.uid != uid)'],
+  ['any member removes others', '|| (isOwner(hid) && request.auth.uid != uid && existsAfter(removedPath(hid, uid)));', '|| (isMember(hid) && request.auth.uid != uid);'],
   ['join ignores expiry', '&& get(invitePath(d.invite)).data.expiresAt > request.time\n', '\n'],
   ['join ignores household', '&& get(invitePath(d.invite)).data.householdId == hid\n', '\n'],
   ['join as someone else', 'allow create: if isSelf(uid) && validMember()', 'allow create: if signedIn() && validMember()'],
   ['join may claim owner', "return d.role == 'adult'", "return d.role in ['adult', 'owner']"],
   ['founding owner on existing household', '&& !exists(householdPath(hid))\n', '\n'],
-  ['consent from device clock', '&& incoming().consentAt == request.time\n          && (foundingOwner', '&& (foundingOwner'],
+  ['consent from device clock', '&& incoming().consentAt == request.time\n          // One household', '// One household'],
     ['expired invites readable', '&& (resource.data.expiresAt > request.time || isMember(resource.data.householdId));', ';'],
   ['invite by non-member', '&& isMember(incoming().householdId)\n', '\n'],
   ['invite longer than 7 days', "duration.value(7 * 24 * 60 + 10, 'm')", "duration.value(30, 'd')"],
   ['short invite codes', "code.matches('^[A-Z2-7]{26}$')", "code.size() > 0"],
   ['invites extendable', 'allow update: if false;', 'allow update: if signedIn();'],
-  ['any member revokes invites', '(resource.data.createdBy == request.auth.uid || isOwner(resource.data.householdId))', '(resource.data.createdBy == request.auth.uid || isMember(resource.data.householdId))'],
+  ['any member revokes invites', '|| isOwner(resource.data.householdId)\n', '|| isMember(resource.data.householdId)\n'],
   ['eater consent in another name', '&& d.consentBy == request.auth.uid', '&& d.consentBy is string'],
   ['eater consent from device clock', '&& d.consentAt == request.time;', '&& d.consentAt is timestamp;'],
   ['list writable by anyone signed in', 'allow create, update: if isMember(hid) && validListItem();', 'allow create, update: if signedIn() && validListItem();'],
@@ -51,8 +51,25 @@ const mutants = [
   ['household id not tied to its creator', '&& isHouseholdIdOf(hid, request.auth.uid)\n', '\n'],
   ['household id check without uid guard', "return uid.matches('^[A-Za-z0-9]{1,128}$') && hid.matches", 'return hid.matches'],
   ['join with an invite whose maker left', '&& exists(memberPath(hid, get(invitePath(d.invite)).data.createdBy));', ';'],
-  ['any signed-in user lists invites', 'allow list: if signedIn() && isMember(resource.data.householdId);', 'allow list: if signedIn();'],
-  ['nobody lists invites (owner cannot revoke)', 'allow list: if signedIn() && isMember(resource.data.householdId);', 'allow list: if false;'],
+  ['any signed-in user lists invites', 'allow list: if signedIn()\n        && (resource.data.createdBy == request.auth.uid || isMember(resource.data.householdId));', 'allow list: if signedIn();'],
+  ['nobody lists invites (owner cannot revoke)', 'allow list: if signedIn()\n        && (resource.data.createdBy == request.auth.uid || isMember(resource.data.householdId));', 'allow list: if false;'],
+  // Added by F1 (one household per person, removed means removed).
+  ['join ignores the removed marker', '&& !exists(removedPath(hid, uid))\n', '\n'],
+  ['owner removes without a marker', '&& request.auth.uid != uid && existsAfter(removedPath(hid, uid)));', '&& request.auth.uid != uid);'],
+  ['member doc without the one-household index', '&& existsAfter(userPath(uid)) && householdOf(getAfter(userPath(uid)).data) == hid\n', '\n'],
+  ['index moves while still a member', '|| (releasedAfter(householdOf(resource.data), uid) && claimedAfter', '|| (claimedAfter'],
+  ['index update names any household', '&& claimedAfter(householdOf(incoming()), uid)));', '));'],
+  ['index create names any household', 'validUser() && claimedAfter(householdOf(incoming()), uid);', 'validUser();'],
+  ['user doc deletable while a member', 'allow delete: if isSelf(uid) && releasedAfter(householdOf(resource.data), uid);', 'allow delete: if isSelf(uid);'],
+  ['householdId any text', "d.householdId.matches('^[A-Za-z0-9_]{1,128}$')", 'd.householdId is string'],
+  ['markers readable by every member', 'allow read, delete: if isOwner(hid) || ownerGone(hid);', 'allow read, delete: if isMember(hid);'],
+  ['marker written by any member', "allow create: if isOwner(hid)\n          && request.auth.uid != uid", "allow create: if isMember(hid)\n          && request.auth.uid != uid"],
+  ['marker for a non-member', '&& exists(memberPath(hid, uid))\n          && hasShape', '&& hasShape'],
+  ['marker with extra fields', "hasShape(['removedAt'], [])", "incoming().keys().hasAll(['removedAt'])"],
+  ['marker time from device clock', 'incoming().removedAt == request.time', 'incoming().removedAt is timestamp'],
+  ['owner always counted as gone', 'return isMember(hid) && !exists(memberPath(hid, get(householdPath(hid)).data.createdBy));', 'return isMember(hid);'],
+  ['anyone lists anyone\'s invites by maker', 'resource.data.createdBy == request.auth.uid || isMember', 'resource.data.createdBy is string || isMember'],
+  ['live invites deletable by any member', '&& !exists(memberPath(resource.data.householdId, resource.data.createdBy))));', '));'],
   ['catch-all open', "    // ---------- invites ----------", "    match /{p=**} { allow read, write: if signedIn(); }\n    // ---------- invites ----------"],
 ];
 
@@ -79,6 +96,10 @@ for (const [name, from, to] of mutants) {
 console.log(`\n${mutants.length - survived}/${mutants.length} mutants killed`);
 process.exit(survived === 0 ? 0 : 1);
 
+// Every *.test.js file (F1: a fixed list left a new file out, so its cases killed no mutant).
 function testFiles() {
-  return ['households', 'invites', 'shared', 'users'].map((n) => `test/${n}.test.js`);
+  return readdirSync(join(root, 'test'))
+    .filter((n) => n.endsWith('.test.js'))
+    .sort()
+    .map((n) => `test/${n}`);
 }

@@ -72,7 +72,13 @@ const Map<String, KeyRule> nouriKeyRules = {
   'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").'),
   'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),
   'shop': KeyRule.everyday('Shopping list choices and ticks (spec: everyday data, "list").'),
-  'settings': KeyRule.everyday('App settings (spec: everyday data, "settings").'),
+  'settings': KeyRule.everyday(
+    'App settings (spec: everyday data, "settings"). Checked field by field for GDPR Art. 9 categories (F1): numbers '
+    'on or off, language, form of address, reminders per day, stores, usual bowl and the Garmin switch reveal no '
+    'health, belief, origin or sex-life data. "numbers" stays everyday on purpose: when the eating-safety protection '
+    '(0003 parts 4 and 5) keeps numbers off, syncing that "off" is what keeps a second device from showing them; '
+    'putting it behind "Health answers" would loosen 0003 on that device.',
+  ),
   'foodPreferences': KeyRule.health(
     'Liked and avoided foods with the reason for each avoid (allergy, intolerance, medical advice, religion or ethics) '
     'and the allergen list: health data and religious belief (GDPR Art. 9; the spec itself calls allergies Art. 9 '
@@ -103,8 +109,18 @@ const Map<String, KeyRule> nouriKeyRules = {
     'Name, place, goals and consent sync as everyday data; the health answers stay on the device unless the '
     '"Health answers" switch is on (spec: "profile body and conditions fields"). Pregnancy, the eating screen and '
     'fasting are added to the body and conditions fields: pregnancy and screening are health data, fasting can '
-    'reveal religious belief (GDPR Art. 9), so they are treated the stricter way (0003: tighten, never loosen).',
+    'reveal religious belief (GDPR Art. 9), so they are treated the stricter way (0003: tighten, never loosen). '
+    'F1 (review of A3) adds sex, referenceSex and eatingPattern: a sex of "other" and the reference sex chosen with '
+    'it can reveal gender identity or an intersex condition (health data; sex life and orientation are Art. 9 '
+    'too), and a vegetarian or vegan pattern can reveal a religious or philosophical belief (Art. 9). Checked and '
+    'kept everyday, field by field: name, birth date, country and city (identity and place, not an Art. 9 '
+    'category), the two consent flags (which answers the person agreed to give, not the answers), goals and whys '
+    '(what the person wants from Nouri, not a health state), activity and trains (how active, a lifestyle answer '
+    'the energy estimate uses, not a diagnosis), completedOn (a date).',
     healthFields: {
+      'sex',
+      'referenceSex',
+      'eatingPattern',
       'heightCm',
       'weightKg',
       'conditions',

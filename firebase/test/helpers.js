@@ -99,7 +99,8 @@ export function record(extra = {}) {
 //       and CODE_EXPIRED (expired yesterday).
 //   h2: dave (owner); invite CODE_H2 (valid).
 //   carol: signed in, in no household.
-//   users/alice and users/bob each have a private doc and one record.
+//   users/alice and users/bob each have a private doc (householdId h1) and one record; users/dave
+//   names h2 (the one-household index, F1).
 export async function seed(env) {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
@@ -123,11 +124,45 @@ export async function seed(env) {
     b.set(doc(db, `invites/${CODE_EXPIRED}`), { householdId: 'h1', createdBy: 'alice', expiresAt: inDays(-1) });
     b.set(doc(db, `invites/${CODE_H2}`), { householdId: 'h2', createdBy: 'dave', expiresAt: inDays(3) });
     for (const uid of ['alice', 'bob']) {
-      b.set(doc(db, `users/${uid}`), { createdAt: Timestamp.now(), syncConsentAt: Timestamp.now(), healthSyncConsent: false });
+      b.set(doc(db, `users/${uid}`), {
+        createdAt: Timestamp.now(),
+        syncConsentAt: Timestamp.now(),
+        healthSyncConsent: false,
+        householdId: 'h1',
+      });
       b.set(doc(db, `users/${uid}/records/nouri.today`), { ...record(), serverUpdatedAt: Timestamp.now() });
     }
+    // dave's one-household index (F1); carol has no user doc yet.
+    b.set(doc(db, 'users/dave'), { createdAt: Timestamp.now(), householdId: 'h2' });
     await b.commit();
   });
+}
+
+// A join or create as the rules want it (F1): the member doc and users/{uid}.householdId in one batch.
+// `user`: 'create' (no user doc yet), 'merge' (the doc exists) or null (member doc alone).
+export function joinBatch(db, hid, uid, memberData, { user = 'create', household = null } = {}) {
+  const b = writeBatch(db);
+  if (household) b.set(doc(db, `households/${hid}`), household);
+  b.set(doc(db, `households/${hid}/members/${uid}`), memberData);
+  if (user === 'create') b.set(doc(db, `users/${uid}`), { createdAt: Timestamp.now(), householdId: hid });
+  if (user === 'merge') b.set(doc(db, `users/${uid}`), { householdId: hid }, { merge: true });
+  return b.commit();
+}
+
+// The owner removes a member as the rules want it (F1): member doc deleted with a removed/{uid} marker.
+export function removeBatch(db, hid, uid, { marker = true } = {}) {
+  const b = writeBatch(db);
+  b.delete(doc(db, `households/${hid}/members/${uid}`));
+  if (marker) b.set(doc(db, `households/${hid}/removed/${uid}`), { removedAt: serverTimestamp() });
+  return b.commit();
+}
+
+// Leaving as the client does it: member doc deleted and the index cleared in one batch.
+export function leaveBatch(db, hid, uid) {
+  const b = writeBatch(db);
+  b.delete(doc(db, `households/${hid}/members/${uid}`));
+  b.set(doc(db, `users/${uid}`), { householdId: null }, { merge: true });
+  return b.commit();
 }
 
 export const as = (env, uid) => env.authenticatedContext(uid).firestore();

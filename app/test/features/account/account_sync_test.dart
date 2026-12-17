@@ -77,9 +77,15 @@ void main() {
     for (final word in ['fasting', 'food preferences', 'allergies', 'day notes', 'chat']) {
       expect(health, contains(word));
     }
+    // F1: sex (and the reference sex) and the eating pattern are health fields now; they are named there, not in
+    // the everyday summary.
+    for (final word in ['sex', 'eating pattern']) {
+      expect(health, contains(word));
+      expect(everydaySummary.toLowerCase(), isNot(contains(word)));
+    }
     final everyday = everydaySummary.toLowerCase();
     // The profile's everyday part goes to the account too.
-    for (final word in ['name', 'birth date', 'sex', 'place', 'goals', 'meals', 'plan', 'shopping', 'household']) {
+    for (final word in ['name', 'birth date', 'place', 'goals', 'meals', 'plan', 'shopping', 'household']) {
       expect(everyday, contains(word));
     }
     for (final word in ['settings', 'water', 'habits', 'reminders']) {

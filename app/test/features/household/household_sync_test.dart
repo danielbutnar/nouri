@@ -236,17 +236,30 @@ void main() {
     expect((await households.as('a').members(hid)).map((m) => m.name), ['Ana']);
   });
 
-  testWidgets('the owner removes a member; open invites are cancelled', (tester) async {
+  testWidgets('the owner removes a member, who cannot come back with an open invite (F1)', (tester) async {
     final hid = await anaHousehold();
     await bJoins(hid);
-    await households.as('a').invite(hid);
+    final open = await households.as('a').invite(hid);
+    await households.as('b').invite(hid);
     await _open(tester, _phone(firebase, households, 'a'), Routes.household);
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove'));
     expect(find.text('Remove Bogdan?'), findsOneWidget);
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove').last);
     expect(find.text('Bogdan'), findsNothing);
-    expect(households.invites, isEmpty);
+    // Bogdan's own invite went; Ana's stay open for others but do not let Bogdan back in.
+    expect(households.invites.keys, contains(open.code));
+    expect(households.invites.values.map((i) => i.createdBy), everyElement('a'));
+    expect(households.removedFrom(hid), {'b'});
     expect(await households.as('b').currentHouseholdId(), isNull);
+    await expectLater(
+      households
+          .as('b')
+          .join(
+            open.code,
+            me: const MemberProfile(name: 'Bogdan', initials: 'B'),
+          ),
+      throwsA(isA<HouseholdException>()),
+    );
   });
 
   testWidgets('eater card: kept on this phone until the cook confirms the person agreed', (tester) async {

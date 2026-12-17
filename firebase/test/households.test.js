@@ -14,7 +14,20 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { FORBIDDEN, anon, as, assertFails, assertSucceeds, eaterCard, makeEnv, member, put, seed } from './helpers.js';
+import {
+  FORBIDDEN,
+  anon,
+  as,
+  assertFails,
+  assertSucceeds,
+  eaterCard,
+  leaveBatch,
+  makeEnv,
+  member,
+  put,
+  removeBatch,
+  seed,
+} from './helpers.js';
 
 // Household ids are `{creator uid}_{random}` (review of B1).
 const H3 = 'carol_k3J9xQ2mVb7Lp4Rt';
@@ -39,10 +52,13 @@ const household = (uid, extra = {}) => ({
   ...extra,
 });
 
-function createHousehold(db, hid, uid, { home = household(uid), owner = member('owner') } = {}) {
+// With the creator's one-household index (F1): `user` 'create' (no user doc yet), 'merge' or null.
+function createHousehold(db, hid, uid, { home = household(uid), owner = member('owner'), user = 'create' } = {}) {
   const b = writeBatch(db);
   if (home) b.set(doc(db, `households/${hid}`), home);
   if (owner) b.set(doc(db, `households/${hid}/members/${uid}`), owner);
+  if (user === 'create') b.set(doc(db, `users/${uid}`), { createdAt: Timestamp.now(), householdId: hid });
+  if (user === 'merge') b.set(doc(db, `users/${uid}`), { householdId: hid }, { merge: true });
   return b.commit();
 }
 
@@ -51,7 +67,7 @@ describe('create a household', () => {
     await assertSucceeds(createHousehold(as(env, 'carol'), H3, 'carol'));
   });
   test('household alone (no owner doc) is refused', async () => {
-    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null, user: null }));
   });
   test('owner doc alone (no household) is refused', async () => {
     await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { home: null }));
@@ -69,7 +85,7 @@ describe('create a household', () => {
     await assertFails(createHousehold(as(env, 'carol'), 'h1', 'carol'));
     await assertSucceeds(createHousehold(as(env, 'carol'), H3, 'carol'));
     // Not even its own creator: a create over an existing doc is refused.
-    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null }));
+    await assertFails(createHousehold(as(env, 'carol'), H3, 'carol', { owner: null, user: 'merge' }));
   });
   test('the household id must start with the creator\'s uid (review of B1)', async () => {
     await assertFails(createHousehold(as(env, 'carol'), 'h3', 'carol'));
@@ -85,11 +101,14 @@ describe('create a household', () => {
     // alice's household, deleted by its owner while bob, an eater card and a list item remain
     // (Firestore keeps subcollections when the parent doc is deleted).
     const AH = 'alice_Zq8Wn3Kd5Tj2Hs6F';
-    await assertSucceeds(createHousehold(as(env, 'alice'), AH, 'alice'));
+    await assertSucceeds(leaveBatch(as(env, 'alice'), 'h1', 'alice'));
+    await assertSucceeds(createHousehold(as(env, 'alice'), AH, 'alice', { user: 'merge' }));
     await put(env, `households/${AH}/members/bob`, { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
     await put(env, `households/${AH}/eaters/kid1`, { ...eaterCard('alice'), consentAt: Timestamp.now() });
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), `households/${AH}`)));
-    for (const uid of ['carol', 'dave', 'bob']) await assertFails(createHousehold(as(env, uid), AH, uid));
+    for (const [uid, user] of [['carol', 'create'], ['dave', 'merge'], ['bob', 'merge']]) {
+      await assertFails(createHousehold(as(env, uid), AH, uid, { user }));
+    }
     for (const uid of ['carol', 'dave']) {
       await assertFails(getDocs(collection(as(env, uid), `households/${AH}/eaters`)));
       await assertFails(getDocs(collection(as(env, uid), `households/${AH}/members`)));
@@ -231,7 +250,7 @@ describe('leave and removal', () => {
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/alice')));
   });
   test('owner removes another member', async () => {
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/bob')));
+    await assertSucceeds(removeBatch(as(env, 'alice'), 'h1', 'bob'));
   });
   test('non-owner cannot remove another member', async () => {
     await put(env, 'households/h1/members/erin', { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
@@ -246,7 +265,7 @@ describe('leave and removal', () => {
   });
   test('a removed member loses access to every household doc', async () => {
     await assertSucceeds(getDoc(doc(as(env, 'bob'), 'households/h1/list/milk')));
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/bob')));
+    await assertSucceeds(removeBatch(as(env, 'alice'), 'h1', 'bob'));
     const bob = as(env, 'bob');
     await assertFails(getDoc(doc(bob, 'households/h1')));
     await assertFails(getDocs(collection(bob, 'households/h1/members')));
@@ -262,7 +281,7 @@ describe('leave and removal', () => {
     await assertFails(setDoc(doc(alice, 'households/h1/members/alice'), member('owner')));
   });
   test('a removed member cannot write their doc back without a valid invite', async () => {
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/bob')));
+    await assertSucceeds(removeBatch(as(env, 'alice'), 'h1', 'bob'));
     const back = member('adult');
     await assertFails(setDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), back));
   });

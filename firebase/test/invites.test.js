@@ -25,6 +25,8 @@ import {
   assertSucceeds,
   days,
   inDays,
+  joinBatch,
+  removeBatch,
   makeEnv,
   member,
   put,
@@ -148,7 +150,7 @@ describe('revoking invites', () => {
 describe('joining', () => {
   test('a signed-in user joins with a valid invite for this household', async () => {
     const carol = as(env, 'carol');
-    await assertSucceeds(setDoc(doc(carol, 'households/h1/members/carol'), joinDoc(CODE_H1)));
+    await assertSucceeds(joinBatch(carol, 'h1', 'carol', joinDoc(CODE_H1)));
     // ...and is now a member.
     await assertSucceeds(getDoc(doc(carol, 'households/h1')));
     await assertSucceeds(getDocs(collection(carol, 'households/h1/list')));
@@ -156,68 +158,71 @@ describe('joining', () => {
   test('join without an invite is refused', async () => {
     const d = joinDoc(CODE_H1);
     delete d.invite;
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), d));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', d));
   });
   test('join with an expired invite is refused', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_EXPIRED)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_EXPIRED)));
   });
   test('join with a made-up code is refused', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc('MMMMMMMMMMMMMMMMMMMMMMMMM5')));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc('MMMMMMMMMMMMMMMMMMMMMMMMM5')));
   });
   test('an invite for another household does not open this one', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H2)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H2)));
     // A member of h1 cannot use h1's invite to get into h2 either.
-    await assertFails(setDoc(doc(as(env, 'bob'), 'households/h2/members/bob'), joinDoc(CODE_H1)));
+    await assertFails(joinBatch(as(env, 'bob'), 'h2', 'bob', joinDoc(CODE_H1), { user: 'merge' }));
   });
   test('an invite made by someone in two households opens only the one it names', async () => {
     // alice is also a member of h2 (one person may belong to several households).
     await put(env, 'households/h2/members/alice', { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h2/members/carol'), joinDoc(CODE_H1)));
-    await assertSucceeds(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h2', 'carol', joinDoc(CODE_H1)));
+    await assertSucceeds(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1)));
   });
   test('the same invite still opens its own household', async () => {
-    await assertSucceeds(setDoc(doc(as(env, 'carol'), 'households/h2/members/carol'), joinDoc(CODE_H2)));
+    await assertSucceeds(joinBatch(as(env, 'carol'), 'h2', 'carol', joinDoc(CODE_H2)));
   });
   test('one can only join as oneself', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/erin'), joinDoc(CODE_H1)));
-    await assertFails(setDoc(doc(anon(env), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'erin', joinDoc(CODE_H1)));
+    // Even when erin's own index already names h1 (say erin was removed earlier), carol cannot write erin's doc.
+    await put(env, 'users/erin', { createdAt: Timestamp.now(), householdId: 'h1' });
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'erin', joinDoc(CODE_H1), { user: null }));
+    await assertFails(joinBatch(anon(env), 'h1', 'carol', joinDoc(CODE_H1)));
   });
   test('joining as owner is refused', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1, { role: 'owner' })));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1, { role: 'owner' })));
   });
   test('consent and join time must be stamped by the server', async () => {
     await assertFails(
-      setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1, { consentAt: Timestamp.now() })),
+      joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1, { consentAt: Timestamp.now() })),
     );
     await assertFails(
-      setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1, { joinedAt: Timestamp.now() })),
+      joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1, { joinedAt: Timestamp.now() })),
     );
     const noConsent = joinDoc(CODE_H1);
     delete noConsent.consentAt;
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), noConsent));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', noConsent));
   });
   test('a join doc refuses forbidden fields', async () => {
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1, { weight: 70 })));
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1, { kcal: 1800 })));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1, { weight: 70 })));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1, { kcal: 1800 })));
   });
   test('an existing member cannot re-create (overwrite) their doc to change role', async () => {
-    await assertFails(setDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), joinDoc(CODE_H1, { role: 'owner' })));
+    await assertFails(joinBatch(as(env, 'bob'), 'h1', 'bob', joinDoc(CODE_H1, { role: 'owner' }), { user: 'merge' }));
   });
   test('a revoked invite no longer lets anyone join', async () => {
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), `invites/${CODE_H1}`)));
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1)));
   });
   test('a member who was removed cannot rejoin with an invite they made earlier (review of B1)', async () => {
     const BOBS = 'BBBBBBBBBBBBBBBBBBBBBBBBB2';
     await assertSucceeds(setDoc(doc(as(env, 'bob'), `invites/${BOBS}`), invite('bob', { expiresAt: inDays(2) })));
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/bob')));
-    await assertFails(setDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), joinDoc(BOBS, { name: 'Bob', initials: 'B' })));
+    await assertSucceeds(removeBatch(as(env, 'alice'), 'h1', 'bob'));
+    await assertFails(joinBatch(as(env, 'bob'), 'h1', 'bob', joinDoc(BOBS, { name: 'Bob', initials: 'B' }), { user: 'merge' }));
     // ...nor hand it to someone else.
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(BOBS)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(BOBS)));
   });
   test('an invite stops working when its maker leaves', async () => {
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'households/h1/members/alice')));
-    await assertFails(setDoc(doc(as(env, 'carol'), 'households/h1/members/carol'), joinDoc(CODE_H1)));
+    await assertFails(joinBatch(as(env, 'carol'), 'h1', 'carol', joinDoc(CODE_H1)));
   });
   test('the owner finds and revokes a removed member\'s invites', async () => {
     const BOBS = 'BBBBBBBBBBBBBBBBBBBBBBBBB2';
@@ -230,8 +235,10 @@ describe('joining', () => {
   });
   test('serverTimestamp fields satisfy the join', async () => {
     await assertSucceeds(
-      setDoc(
-        doc(as(env, 'carol'), 'households/h1/members/carol'),
+      joinBatch(
+        as(env, 'carol'),
+        'h1',
+        'carol',
         joinDoc(CODE_H1, { joinedAt: serverTimestamp(), consentAt: serverTimestamp() }),
       ),
     );

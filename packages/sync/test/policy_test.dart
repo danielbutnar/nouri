@@ -38,6 +38,28 @@ void main() {
     );
   });
 
+  test('profile fields that can reveal an Art. 9 category are health fields (F1, review of A3)', () {
+    final health = nouriKeyRules['profile']!.healthFields;
+    // Gender identity or an intersex condition (sex "other" and its reference sex); belief (eating pattern, fasting).
+    expect(health, containsAll(['sex', 'referenceSex', 'eatingPattern', 'fasting', 'pregnancy']));
+    // Kept everyday on purpose, each with its reason in policy.dart.
+    for (final f in ['name', 'birthDate', 'country', 'city', 'goals', 'whys', 'activity', 'trains', 'completedOn']) {
+      expect(health, isNot(contains(f)), reason: f);
+      expect(nouriKeyRules['profile']!.reason, contains(f == 'birthDate' ? 'birth date' : f), reason: f);
+    }
+    final redacted = policy.redact('profile', {
+      'name': 'Ana',
+      'sex': 'other',
+      'referenceSex': 'female',
+      'eatingPattern': 'vegan',
+      'goals': ['strength'],
+    }, everyday);
+    expect(redacted, {
+      'name': 'Ana',
+      'goals': ['strength'],
+    });
+  });
+
   test('every record key the app stores is classified', () {
     final appLib = Directory('../../app/lib');
     if (!appLib.existsSync()) return markTestSkipped('app/lib not found next to packages/sync');
