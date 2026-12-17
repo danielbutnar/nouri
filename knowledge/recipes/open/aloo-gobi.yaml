@@ -1,0 +1,59 @@
+# From HowToCook (vegetable_dish/印度土豆花菜.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: aloo-gobi
+name: {ro: "Aloo gobi: cartofi și conopidă cu condimente indiene", en: "Aloo gobi: spiced potatoes and cauliflower"}
+subtitle: {ro: "Cartofi și conopidă înăbușiți uscat cu ceapă, roșie, chimion și turmeric", en: "Potatoes and cauliflower cooked dry with onion, tomato, cumin and turmeric"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E5%8D%B0%E5%BA%A6%E5%9C%9F%E8%B1%86%E8%8A%B1%E8%8F%9C.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Garam masala replaced by curry powder, which is sold everywhere in Romania; the green chilli given as one chilli pepper."
+    - "The batch (for 2-3 people) written as 2 servings."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 40
+level: easy
+meals: [dinner]
+fast: oil
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 250, measure: {value: 250, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20016, taxon: cauliflower, shop: cauliflower, g: 300, measure: {value: 300, unit: g}, name: {ro: "conopidă", en: "cauliflower"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 100, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 100, measure: {value: 100, unit: g}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 8, measure: {value: 8, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 9, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20151, taxon: chili-pepper, shop: chili-pepper, g: 15, measure: {value: 1, unit: piece}, name: {ro: "ardei iute", en: "chilli pepper"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 27.6, measure: {value: 30, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 3, measure: {value: 3, unit: g}, name: {ro: "chimion boabe", en: "cumin seeds"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 3, measure: {value: 3, unit: g}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 3, measure: {value: 3, unit: g}, name: {ro: "ardei iute praf", en: "chilli powder"}, optional: false}
+  - {food: ciqual:11026, taxon: coriander, shop: coriander-seed, g: 5, measure: {value: 5, unit: g}, name: {ro: "coriandru măcinat", en: "ground coriander"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 3, measure: {value: 3, unit: g}, name: {ro: "curry", en: "curry powder"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11094, taxon: coriander, shop: coriander, g: 15, measure: {value: 15, unit: g}, name: {ro: "coriandru verde", en: "fresh coriander"}, optional: false}
+steps:
+  - ro: "Curăță cartofii și taie-i cuburi de 2 cm. Desparte conopida în buchețele egale. Toacă ceapa, roșia, usturoiul și ardeiul iute și rade ghimbirul."
+    en: "Peel the potatoes and cut them into 2 cm cubes. Break the cauliflower into even florets. Chop the onion, tomato, garlic and chilli and grate the ginger."
+    timer_min: 0
+  - ro: "Încinge uleiul la foc mediu și prăjește chimionul cam 10 secunde, până se închide la culoare și miroase (fără să se ardă)."
+    en: "Heat the oil over medium heat and fry the cumin seeds for about 10 seconds, until darker and fragrant (without burning)."
+    timer_min: 0
+  - ro: "Adaugă ceapa și călește 3-4 minute, apoi ghimbirul, usturoiul și ardeiul iute pentru un minut, apoi roșia, până se înmoaie (2-3 minute)."
+    en: "Add the onion and soften for 3 to 4 minutes, then the ginger, garlic and chilli for a minute, then the tomato until soft (2 to 3 minutes)."
+    timer_min: 8
+  - ro: "Adaugă turmericul, ardeiul iute praf, coriandrul și sarea și amestecă un minut. Pune cartofii și amestecă 2 minute, apoi conopida."
+    en: "Add the turmeric, chilli powder, ground coriander and salt and stir for a minute. Add the potatoes and stir for 2 minutes, then the cauliflower."
+    timer_min: 3
+  - ro: "Acoperă și gătește la foc mediu-mic 12-15 minute, amestecând la 3-4 minute, până cartofii se pătrund ușor. Nu adăuga apă; doar dacă se prinde, 15-30 ml."
+    en: "Cover and cook over medium-low heat for 12 to 15 minutes, stirring every 3 to 4 minutes, until the potatoes are easily pierced. Do not add water; only if it sticks, 15 to 30 ml."
+    timer_min: 15
+  - ro: "Presară curry, amestecă un minut, stinge focul și presară coriandrul verde."
+    en: "Sprinkle in the curry powder, stir for a minute, turn off the heat and scatter over the coriander leaves."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

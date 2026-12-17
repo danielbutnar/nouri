@@ -1,0 +1,14 @@
+# Stop switch for the weekly price collector (packages/engine/tool/prices/collect.dart).
+#
+# Decision 0006, "Prices: Daniel's override": the collection stops if the Competition Council (Consiliul Concurenței)
+# or a retailer objects. It also stops if the monitor blocks the collector (HTTP 403 or 429), or robots.txt starts
+# disallowing the paths it reads.
+#
+# How to stop it: set `stopped: true`, write who objected, when and how in `reason` (for example
+# "Consiliul Concurenței e-mail of 2027-01-05 asked us to stop"), set `since` to that date, commit and push. Every
+# run reads this file first and exits (code 3) before its first request; a missing or unreadable file also stops it.
+# Then delete the private packs if the objection asks for it (docs/data/prices.md, "Stopping").
+# Only a written answer from the objector that allows collection again may set it back to false.
+stopped: false
+reason: ""
+since: null

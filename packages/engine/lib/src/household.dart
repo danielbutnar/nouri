@@ -58,5 +58,10 @@ extension MemberEdits on Member {
     portions: portions ?? this.portions,
     age: age,
     seesPlan: seesPlan ?? this.seesPlan,
+    allergens: allergens,
+    eatingPattern: eatingPattern,
+    fasting: fasting,
+    conditions: conditions,
+    pregnancy: pregnancy,
   );
 }

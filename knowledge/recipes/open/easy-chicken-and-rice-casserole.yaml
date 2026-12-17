@@ -1,0 +1,49 @@
+# From based.cooking (easy-chicken-and-rice-casserole), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: easy-chicken-and-rice-casserole
+name: {ro: "Orez cu pui și legume la cuptor", en: "Easy chicken and rice casserole"}
+subtitle: {ro: "Pui gătit, orez, ciuperci și legume, coapte împreună într-un vas acoperit", en: "Cooked chicken, rice, mushrooms and vegetables baked together in a covered dish"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/easy-chicken-and-rice-casserole/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The cup of frozen peas and carrots split into half a cup of each; the teaspoon of thyme and rosemary into half a teaspoon of each."
+    - "Butter used (the source allows butter or margarine); the 10 oz can of mushrooms counted as its drained weight, 170 g, with its liquid going into the dish."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-09. No ratings."}
+servings: 4
+minutes: 45
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, oven, baking-dish]
+ingredients:
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 80, measure: {value: 0.5, unit: cup}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 50.4, measure: {value: 0.5, unit: cup}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 28.8, measure: {value: 2, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:36018, taxon: chicken-breast, shop: chicken-breast, g: 268.8, measure: {value: 2, unit: cup}, name: {ro: "piept de pui gătit", en: "cooked chicken"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 420, measure: {value: 1.75, unit: cup}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 126.7, measure: {value: 0.66, unit: cup}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:20079, taxon: button-mushroom, shop: button-mushroom, g: 170, measure: {value: 1, unit: can}, name: {ro: "ciuperci din conservă", en: "canned mushrooms"}, optional: false}
+  - {food: ciqual:20084, taxon: peas, shop: peas, g: 72, measure: {value: 0.5, unit: cup}, name: {ro: "mazăre verde", en: "peas"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 65, measure: {value: 0.5, unit: cup}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "cimbru", en: "thyme"}, optional: false}
+  - {food: ciqual:11036, taxon: rosemary, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "rozmarin", en: "rosemary"}, optional: false}
+steps:
+  - ro: "Încinge cuptorul la 175 °C."
+    en: "Heat the oven to 175 °C."
+    timer_min: 0
+  - ro: "Într-o tigaie mare, călește ceapa și țelina tocate în unt până se înmoaie."
+    en: "In a large frying pan, soften the chopped onion and celery in the butter."
+    timer_min: 5
+  - ro: "Adaugă restul ingredientelor (puiul tăiat bucăți, apa fierbinte, orezul, ciupercile cu zeama lor, mazărea, morcovul și ierburile) și amestecă."
+    en: "Stir in everything else (the chopped chicken, hot water, rice, mushrooms with their liquid, peas, carrot and herbs)."
+    timer_min: 0
+  - ro: "Pune totul într-un vas de 2 litri, acoperă-l și coace cam 30 de minute, până orezul e fiert."
+    en: "Transfer to a 2-litre baking dish, cover and bake for about 30 minutes, until the rice is cooked."
+    timer_min: 30
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

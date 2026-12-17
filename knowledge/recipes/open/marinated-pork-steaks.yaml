@@ -1,0 +1,46 @@
+# From based.cooking (marinated-pork-steaks), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: marinated-pork-steaks
+name: {ro: "Ceafă de porc marinată cu miere și soia", en: "Marinated pork steaks"}
+subtitle: {ro: "Felii de ceafă marinate în ulei de măsline, soia, miere și lămâie, la grătar", en: "Pork shoulder steaks in an olive oil, soy, honey and lime marinade, grilled"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/marinated-pork-steaks/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by ricky-linden (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The steaks are marinated in the fridge rather than at room temperature (food safety)."
+    - "Safety (0003): the leftover marinade, which was on the uncooked pork, is boiled in the pan for the last 3 minutes instead of poured over at the end; a frying pan only, since on a grill it would not boil."
+    - "Lime juice kept as an option; lemon juice (the same food in the food table) can be used instead; pepper given as an amount."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-11. No ratings."}
+servings: 4
+minutes: 55
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 82.8, measure: {value: 6, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 66, measure: {value: 0.25, unit: cup}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:31008, taxon: honey, shop: honey, g: 85.2, measure: {value: 0.25, unit: cup}, name: {ro: "miere", en: "honey"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 30.9, measure: {value: 2, unit: tbsp}, name: {ro: "zeamă de lime sau de lămâie", en: "lime or lemon juice"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:28001, taxon: pork-neck, shop: pork-neck, g: 600, measure: {value: 600, unit: g}, name: {ro: "ceafă de porc, 4 felii subțiri", en: "pork shoulder steaks, 4 thin slices"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Amestecă uleiul, sosul de soia, mierea și zeama de lime până obții o marinadă omogenă. Adaugă piperul și usturoiul pisat."
+    en: "Mix the olive oil, soy sauce, honey and lime juice into an even marinade. Add the pepper and crushed garlic."
+    timer_min: 0
+  - ro: "Pune feliile de ceafă în marinadă și ține-le la frigider 30 de minute sau puțin mai mult."
+    en: "Put the pork steaks in the marinade and leave them in the fridge for 30 minutes or a little longer."
+    timer_min: 30
+  - ro: "Încinge tigaia. Pune feliile, gătește 2 minute, întoarce-le și repetă până le-ai gătit 10 minute în total. În ultimele 3 minute toarnă restul marinadei în tigaie și las-o să clocotească cu carnea până se îngroașă: a stat pe carnea negătită, deci trebuie să fiarbă."
+    en: "Heat the frying pan. Add the steaks, cook for 2 minutes, turn and repeat until they have cooked for 10 minutes in all. For the last 3 minutes pour the rest of the marinade into the pan and let it bubble with the meat until it thickens: it has been on the uncooked pork, so it must boil."
+    timer_min: 10
+  - ro: "Lasă carnea să se odihnească 10 minute înainte de servire."
+    en: "Let the meat rest for 10 minutes before serving."
+    timer_min: 10
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,45 @@
+# From based.cooking (overnight-oats), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: overnight-oats
+name: {ro: "Ovăz înmuiat peste noapte cu banană și unt de arahide", en: "Overnight oats with banana and peanut butter"}
+subtitle: {ro: "Ovăz în lapte mixat cu banană, iaurt și unt de arahide, la frigider", en: "Oats soaked in milk blended with banana, yogurt and peanut butter"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/overnight-oats/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by Maxwell Stelmack (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The optional eggs left out."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2023-03-26. No ratings."}
+servings: 3
+minutes: 15
+level: easy
+meals: [breakfast]
+fast: none
+pregnancy_safe: true
+equipment: [blender]
+ingredients:
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 740, measure: {value: 720, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:13005, taxon: banana, shop: banana, g: 360, measure: {value: 3, unit: piece}, name: {ro: "banane coapte", en: "ripe bananas"}, optional: false}
+  - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 93, measure: {value: 6, unit: tbsp}, name: {ro: "iaurt", en: "plain yogurt"}, optional: false}
+  - {food: ciqual:15202, taxon: peanut-butter, shop: peanut-butter, g: 144, measure: {value: 9, unit: tbsp}, name: {ro: "unt de arahide", en: "peanut butter"}, optional: false}
+  - {food: ciqual:32140, taxon: oats, shop: oats, g: 275, measure: {value: 275, unit: g}, name: {ro: "fulgi de ovăz", en: "rolled oats"}, optional: false}
+steps:
+  - ro: "Toarnă laptele în blender. Adaugă bananele tăiate în câteva bucăți și mixează până se omogenizează."
+    en: "Pour the milk into the blender. Add the bananas in a few pieces and blend until smooth."
+    timer_min: 0
+  - ro: "Adaugă iaurtul și mixează, apoi untul de arahide și mixează din nou."
+    en: "Add the yogurt and blend, then the peanut butter and blend again."
+    timer_min: 0
+  - ro: "Împarte amestecul în 3 caserole și pune ovăzul în fiecare."
+    en: "Divide the mixture between 3 containers and add the oats to each."
+    timer_min: 0
+  - ro: "Amestecă bine fiecare caserolă, ca ovăzul să nu rămână cocoloașe."
+    en: "Stir each container well so the oats are evenly spread and not clumped."
+    timer_min: 0
+  - ro: "Ține-le la frigider cel puțin 12 ore înainte de a le mânca."
+    en: "Leave them in the fridge for at least 12 hours before eating."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets. Soaking time (12 hours in the fridge) is not counted in the minutes."}

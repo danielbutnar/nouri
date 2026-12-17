@@ -1,3 +1,6 @@
+import '../food/allergens.dart';
+import '../profile/profile.dart';
+
 /// How a household member takes part (0014).
 enum MemberRole {
   /// Plans and shops; the account owner on this phone.
@@ -20,6 +23,11 @@ class Member {
     required this.portions,
     this.age,
     this.seesPlan = false,
+    this.allergens = const {},
+    this.eatingPattern,
+    this.fasting,
+    this.conditions = const {},
+    this.pregnancy = Pregnancy.none,
   });
 
   final String id;
@@ -37,4 +45,26 @@ class Member {
 
   /// Sees the shared plan and shopping list.
   final bool seesPlan;
+
+  // The member's own food facts (0014 points 1 and 2: an eater card holds
+  // allergies and the avoid list; an adult's own account holds their
+  // answers). The planner applies every member's hard rules (0013 Q14,
+  // `householdEaters`). The owner's come from their profile instead, so
+  // these stay empty for the owner. No screen records them for other
+  // members yet: eater cards and invites arrive with sync (0009, 0014).
+
+  /// Allergens this member avoids.
+  final Set<Allergen> allergens;
+
+  /// Their eating pattern, when known.
+  final EatingPattern? eatingPattern;
+
+  /// Their fasting answer, when known.
+  final Fasting? fasting;
+
+  /// Diagnosed conditions that rule foods out (coeliac disease), when known.
+  final Set<Condition> conditions;
+
+  /// Pregnant or breastfeeding: the 0003 food-safety rules and caps apply.
+  final Pregnancy pregnancy;
 }

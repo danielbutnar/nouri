@@ -1,0 +1,76 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: ardei-umpluti
+name: {ro: "Ardei umpluți cu carne și orez", en: "Romanian stuffed peppers with meat and rice (ardei umpluți)"}
+subtitle: {ro: "Ardei grași umpluți cu porc și vită, orez, ceapă și mărar, lăsați o oră pe foc în sosul de roșii; smântâna se pune la masă", en: "Sweet peppers stuffed with pork and beef, rice, onion and dill, left on the heat for an hour in their tomato sauce; the sour cream goes on at the table"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#ardei-umpluti"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 6 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 6 established versions read in full (2 more read only through search summaries); amounts in grams; no source text copied."
+    - "Salt set at 6 g for the pot (about 1.2 g a serving before the salt in the meat and tomatoes); the versions give 6 to 20 g or say to taste."
+    - "Food-safety step added: the peppers simmer until the filling reaches 71 °C in the centre."
+    - "No egg in the filling (four of six versions add one; Laura Laurențiu leaves it out for a softer filling) and no flour roux (three of six thicken the sauce with flour); the sauce is reduced uncovered instead."
+    - "Rice set at 80 g for 750 g meat, the lower half of the range (about 40 to 350 g scaled to that much meat), for a meat-forward filling as Laura Laurențiu and Sanda Marin make it."
+    - "The 30 g tomato paste goes into the filling, as four of six versions put tomato in it; the passata and water make the sauce, and the liquid is stated: at least halfway up the peppers."
+    - "Sour cream served on top at the table, as all six versions bring it (Jo Cooks also whisks some into the sauce); the amount is stated, 150 g."
+    - "Meat set as 500 g pork and 250 g beef: four versions name a pork and beef mix (Gina Bradea 70 to 30), Jo Cooks uses pork alone and Sanda Marin lean meat."
+    - "A pinch of dried thyme and 2 bay leaves kept as small touches: thyme is used by Gina Bradea and listed by two more, bay by Laura Laurențiu."
+    - "Cooked in a covered pot on the hob, as Laura Laurențiu, e-retete and BZI do (Gina Bradea gives oven or hob); Jo Cooks bakes at 190 °C and also gives slow-cooker and pressure-cooker routes, and Sanda Marin bakes after frying the peppers; those routes are left out."
+    - "Food-safety step added: leftovers cooled within 2 hours, kept covered in the fridge, eaten within 3 days and reheated until boiling (cooked rice and minced meat)."
+quality: {signal: classic-consensus, note: "One of the best-known dishes of Romanian home cooking, made every summer and autumn. Read in full: Sanda Marin, Carte de bucate, no. 206 (the standard Romanian cookbook); Laura Laurențiu (rated 4.9 from 573 votes on lauralaurentiu.ro); e-retete.ro (rated 4.91 from 90 votes); Jo Cooks (rated 4.7 from 80 votes on jocooks.com); Gina Bradea, TV cook (pofta-buna.com, 5.0 from 3 reviews); and the Iași daily Bună Ziua Iași (bzi.ro). Evenimentul Zilei and The Bossy Kitchen were read only through search summaries. All fill sweet peppers with minced meat, raw rice, onion and dill and cook them slowly in a tomato sauce, with sour cream at the table."}
+servings: 5
+minutes: 100
+level: medium
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [hob, pot, pan]
+ingredients:
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "ardei grași verzi", en: "green bell peppers"}, optional: false}
+  - {food: ciqual:28001, taxon: pork-mince, shop: pork-mince, g: 500, measure: {value: 500, unit: g}, name: {ro: "carne tocată de porc", en: "minced pork"}, optional: false}
+  - {food: ciqual:6254, taxon: beef-mince, shop: beef-mince, g: 250, measure: {value: 250, unit: g}, name: {ro: "carne tocată de vită", en: "minced beef"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 80, measure: {value: 80, unit: g}, name: {ro: "orez cu bob rotund", en: "short grain rice"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 150, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 20, measure: {value: 20, unit: g}, name: {ro: "mărar", en: "fresh dill"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 10, measure: {value: 10, unit: g}, name: {ro: "pătrunjel verde", en: "parsley"}, optional: false}
+  - {food: ciqual:20170, taxon: tomato, shop: passata, g: 500, measure: {value: 500, unit: g}, name: {ro: "pasată de roșii", en: "tomato passata"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 500, measure: {value: 500, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 1, measure: {value: 1, unit: g}, name: {ro: "cimbru", en: "dried thyme"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 6, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 150, measure: {value: 150, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: false}
+steps:
+  - ro: "Toacă ceapa mărunt și călește-o în ulei, într-o tigaie, la foc mic, cam 5 minute, fără să se rumenească. Las-o să se răcească puțin."
+    en: "Chop the onion finely and soften it in the oil in a pan over low heat, about 5 minutes, without browning. Let it cool a little."
+    timer_min: 5
+  - ro: "Spală orezul în câteva ape și scurge-l bine. Toacă mărarul și pătrunjelul."
+    en: "Rinse the rice in a few changes of water and drain it well. Chop the dill and parsley."
+    timer_min: 0
+  - ro: "Într-un bol, frământă cele două feluri de carne cu ceapa, orezul, verdeața, pasta de tomate, piperul și 4 g de sare, până se leagă."
+    en: "In a bowl, work the two meats together with the onion, rice, herbs, tomato paste, pepper and 4 g of the salt until the mixture holds together."
+    timer_min: 0
+  - ro: "Taie capacul cu cotor de la cei 10 ardei și scoate semințele. Umple fiecare ardei cam pe trei sferturi, fără să apeși: orezul are nevoie de loc, crește la fiert."
+    en: "Cut the stalk end off the 10 peppers and pull out the seeds. Fill each pepper about three quarters full, without pressing: the rice needs room to grow as it cooks."
+    timer_min: 0
+  - ro: "Așază ardeii drepți, strâns unul lângă altul, într-o oală. Amestecă pasata cu apa și restul de 2 g de sare și toarnă peste ei; lichidul trebuie să ajungă cel puțin la jumătatea ardeilor, completează cu apă fierbinte dacă e nevoie. Pune cimbrul și foile de dafin."
+    en: "Stand the peppers upright, close together, in a pot. Mix the passata with the water and the remaining 2 g of salt and pour it over them; the liquid should come at least halfway up the peppers, so add hot water if needed. Add the thyme and bay leaves."
+    timer_min: 0
+  - ro: "Adu la fierbere, apoi dă focul mic, pune capacul și lasă să fiarbă încet o oră, până se înmoaie ardeii și umplutura ajunge la 71 °C în mijloc."
+    en: "Bring to the boil, then turn the heat down, cover and simmer gently for an hour, until the peppers are soft and the filling reaches 71 °C in the centre."
+    timer_min: 60
+  - ro: "Ia capacul și mai lasă 15 minute, ca sosul să scadă și să se îngroașe. Scoate foile de dafin."
+    en: "Take the lid off and simmer 15 more minutes so the sauce reduces and thickens. Remove the bay leaves."
+    timer_min: 15
+  - ro: "Servește câte doi ardei cu sos, calzi, cu o lingură de smântână deasupra."
+    en: "Serve two peppers each, hot, with their sauce and a spoonful of sour cream on top."
+    timer_min: 0
+  - ro: "Ce rămâne se răcește repede (în cel mult 2 ore), se ține la frigider, acoperit, și se mănâncă în 3 zile; se reîncălzește până dă în clocot."
+    en: "Cool leftovers quickly (within 2 hours), keep them covered in the fridge and eat within 3 days; reheat until boiling."
+    timer_min: 0
+romania: {available: true, note: "Sweet peppers are cheapest from July to October; the pale green-yellow ardei grași sold at markets are the classic choice, red ones work too. Mince, rice and passata are sold everywhere."}

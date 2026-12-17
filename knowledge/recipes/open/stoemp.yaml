@@ -1,0 +1,48 @@
+# From based.cooking (stoemp), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: stoemp
+name: {ro: "Stoemp: piure de cartofi și morcovi cu bacon", en: "Stoemp: potato and carrot mash with bacon"}
+subtitle: {ro: "Piure belgian, lăsat puțin grunjos, cu bacon rumenit și nucșoară", en: "Belgian mash, left a little chunky, with crisp bacon and nutmeg"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/stoemp/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by alpo (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt and pepper (to taste in the source) given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-21. No ratings."}
+servings: 4
+minutes: 40
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 500, measure: {value: 500, unit: g}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 300, measure: {value: 300, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 100, measure: {value: 100, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 50, measure: {value: 50, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 100, measure: {value: 100, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:11048, taxon: nutmeg, shop: nutmeg, g: 1.2, measure: {value: 0.5, unit: tsp}, name: {ro: "nucșoară", en: "nutmeg"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Taie baconul bucățele și rumenește-l bine într-o tigaie."
+    en: "Cut the bacon into small pieces and fry it in a pan until well browned."
+    timer_min: 5
+  - ro: "Curăță cartofii și taie-i cuburi mici; curăță morcovii și taie-i felii."
+    en: "Peel the potatoes and cut them into small cubes; peel the carrots and slice them."
+    timer_min: 0
+  - ro: "Fierbe cartofii și morcovii în apă cu sare 20-25 de minute, până sunt moi."
+    en: "Boil the potatoes and carrots in salted water for 20 to 25 minutes, until soft."
+    timer_min: 25
+  - ro: "Scurge legumele și zdrobește-le cu furculița, lăsând piureul puțin grunjos."
+    en: "Drain the vegetables and mash them with a fork, leaving the mash a little chunky."
+    timer_min: 0
+  - ro: "Amestecă piureul cu baconul, untul, smântâna, nucșoara, sare și piper."
+    en: "Stir in the bacon, butter, cream, nutmeg, salt and pepper."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,44 @@
+# From HowToCook (vegetable_dish/蒜蓉西兰花.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: garlic-broccoli
+name: {ro: "Broccoli cu sos de usturoi", en: "Broccoli with garlic sauce"}
+subtitle: {ro: "Broccoli opărit, stropit cu un sos iute de usturoi și soia; garnitură", en: "Blanched broccoli dressed with a quick garlic and soy sauce; a side dish"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%92%9C%E8%93%89%E8%A5%BF%E5%85%B0%E8%8A%B1.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Oyster sauce left out: it is not sold in every Romanian shop; the same amount of soy sauce is used instead."
+    - "Garlic given as 3 cloves (3-4 in the source)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 15
+level: easy
+meals: [side]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20057, taxon: broccoli, shop: broccoli, g: 200, measure: {value: 200, unit: g}, name: {ro: "broccoli", en: "broccoli"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 16.5, measure: {value: 15, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 2, measure: {value: 2, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 9.2, measure: {value: 10, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 30, measure: {value: 30, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Desparte broccoli în buchețele mici și spală-le. Curăță usturoiul și toacă-l mărunt."
+    en: "Cut the broccoli into small florets and wash them. Peel the garlic and chop it finely."
+    timer_min: 0
+  - ro: "Adu la fierbere un litru de apă, pune broccoli și fierbe-l la foc mare 2-3 minute, până devine verde aprins și se înmoaie puțin. Scoate-l, scurge-l și așază-l pe farfurie."
+    en: "Bring a litre of water to the boil, add the broccoli and boil over high heat for 2 to 3 minutes, until bright green and slightly tender. Lift it out, drain and arrange it on a plate."
+    timer_min: 3
+  - ro: "Încinge uleiul într-o tigaie, pune usturoiul și călește-l la foc mic până miroase frumos."
+    en: "Heat the oil in a pan, add the garlic and fry it over low heat until fragrant."
+    timer_min: 1
+  - ro: "Adaugă sosul de soia, zahărul și 30 ml de apă și adu la fierbere. Toarnă sosul peste broccoli."
+    en: "Add the soy sauce, sugar and 30 ml of water and bring to the boil. Pour the sauce over the broccoli."
+    timer_min: 1
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,5 +1,10 @@
 // Me › Food preferences, and one category of it. Both are full pages with a
 // back button and the undo bar.
+//
+// Behaviour evidence: the person's own choices shape the plan
+// (research/behaviour/conditions/other-and-model.md finding 8; see
+// food_prefs_state.dart). The list, search and undo bar are layout choices
+// with no behaviour evidence of their own.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

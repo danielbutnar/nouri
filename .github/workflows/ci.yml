@@ -47,6 +47,10 @@ jobs:
         run: flutter build web --release --no-web-resources-cdn
         working-directory: app
 
+      - name: Privacy check (nothing collected or private in git or the web build)
+        run: dart run tool/check_private.dart --web ../../app/build/web
+        working-directory: packages/engine
+
       - name: Upload golden failures
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

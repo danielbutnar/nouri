@@ -3,24 +3,26 @@
 // accepted design. This is seed content: it is never stored and never
 // changed by the person. What the person enters lives in records
 // (data/storage/records.dart), on top of this seed.
+//
+// Used only by tests, goldens and the demo build (`NOURI_DEMO`, the local
+// web walk and design reviews). The family build runs on the real recipe
+// catalogue (data/catalog.dart); repository.dart picks one.
 import 'package:engine/engine.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'demo_dishes.dart';
 import 'demo_shopping.dart';
+import 'repository.dart';
 
-/// State: Riverpod. One choice for the whole app because providers are
-/// compile-time safe, need no BuildContext (go_router redirects and tests
-/// can read them), and tests swap any of them with `overrides`. No code
-/// generation, so four feature agents can work in parallel without a
-/// build_runner step.
-final repositoryProvider = Provider<DemoRepository>((ref) => DemoRepository());
+export 'repository.dart' show NouriRepository, repositoryProvider, standardBowls;
 
-class DemoRepository {
+class DemoRepository extends NouriRepository {
+  @override
   Map<String, Dish> get dishes => demoDishes;
 
+  @override
   Map<String, Recipe> get recipes => demoRecipes;
 
+  @override
   Dish dish(String id) => demoDishes[id] ?? (throw ArgumentError.value(id, 'id', 'No such dish'));
 
   /// The date the weekly rotation starts on (Wednesday 16 December 2026,
@@ -29,6 +31,7 @@ class DemoRepository {
   final DateTime rotationStart = DateTime.utc(2026, 12, 16);
 
   /// A new plan runs 7 days from today.
+  @override
   final int planLength = 7;
 
   /// Default meal times.
@@ -46,17 +49,13 @@ class DemoRepository {
     {MealSlot.breakfast: 'omleta', MealSlot.lunch: 'supa', MealSlot.dinner: 'pastrav'},
   ];
 
-  /// Bowl sizes for photo logging. Factors are provisional (portions.dart).
-  final List<Portion> bowls = const [
-    Portion(id: 'small', volumeMl: 250, factor: 0.7),
-    Portion(id: 'usual', volumeMl: 400, factor: 1),
-    Portion(id: 'large', volumeMl: 550, factor: 1.3),
-  ];
-
+  /// The mockup's example shopping list (prices read on 14 Dec 2026).
+  @override
   List<ShoppingLine> get shoppingLines => demoShoppingLines;
 
   /// The household (0014): the owner, an adult with an account, and a
   /// 12-year-old with an eater card.
+  @override
   final List<Member> members = const [
     Member(id: 'you', name: 'You', initials: 'Tu', role: MemberRole.owner, portions: 1.5),
     Member(id: 'ana', name: 'Ana', initials: 'A', role: MemberRole.adult, portions: 1, seesPlan: true),

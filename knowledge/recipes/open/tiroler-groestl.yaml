@@ -1,0 +1,56 @@
+# From based.cooking (tiroler-groestl), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: tiroler-groestl
+name: {ro: "Tiroler Gröstl: cartofi prăjiți cu porc, bacon și ou", en: "Tiroler Gröstl: fried potatoes with pork, bacon and egg"}
+subtitle: {ro: "Cartofi fierți și rumeniți cu carne de porc și bacon, cu ou ochi deasupra", en: "Boiled potatoes fried with pork and bacon, with a fried egg on top"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/tiroler-groestl/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by peter-wilbrink (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Butter for frying (in the steps, no amount) counted as 3 tablespoons; parsley, marjoram, cumin and salt given as amounts."
+    - "The source's 500 g of pork chops are taken as bought on the bone (the method takes the meat off the bone): edible part 0.75 (USDA SR28 10036, center loin chops bone-in, refuse 25 %: bone 14 %, connective tissue 11 %; read from the maxsu/USDA-SR28 mirror), so nutrients are summed over 375 g and the list buys 500 g."
+    - "The eggs are fried until the whites and yolks are set (safety rule 0003)."
+    - "Salt (3 g) left out: the other ingredients bring enough, so a serving has about 2.4 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-09. No ratings."}
+servings: 5
+minutes: 50
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20238, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă roșie", en: "red onions"}, optional: false}
+  - {food: ciqual:28100, taxon: pork-chop, shop: pork-loin, g: 500, measure: {value: 500, unit: g}, name: {ro: "cotlet de porc cu os", en: "pork chops, bone-in"}, optional: false, edible: 0.75}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 400, measure: {value: 400, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 10, measure: {value: 3, unit: tbsp}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:11034, taxon: oregano, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "maghiran", en: "marjoram"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 43.2, measure: {value: 3, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+steps:
+  - ro: "Spală cartofii și fierbe-i în coajă până sunt moi."
+    en: "Scrub the potatoes and boil them in their skins until tender."
+    timer_min: 20
+  - ro: "Toacă ceapa și pisează usturoiul. Taie carnea de porc (fără os) și baconul cubulețe."
+    en: "Chop the onion and crush the garlic. Dice the pork (off the bone) and the bacon."
+    timer_min: 0
+  - ro: "Taie cartofii fierți în felii groase și prăjește-i în unt, adăugând unt pe măsură ce amesteci."
+    en: "Cut the boiled potatoes into thick wedges and fry them in butter, adding more butter as you stir."
+    timer_min: 8
+  - ro: "Adaugă carnea și baconul și prăjește până devin crocante și carnea e pătrunsă."
+    en: "Add the pork and bacon and fry until crisp and the pork is cooked through."
+    timer_min: 10
+  - ro: "Adaugă ceapa, usturoiul, pătrunjelul, maghiranul și chimionul și amestecă."
+    en: "Stir in the onion, garlic, parsley, marjoram and cumin."
+    timer_min: 3
+  - ro: "Prăjește ouăle separat până se întăresc albușul și gălbenușul și pune câte unul deasupra fiecărei porții."
+    en: "Fry the eggs separately until the whites and yolks are set and put one on top of each serving."
+    timer_min: 4
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

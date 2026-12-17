@@ -20,7 +20,11 @@
 // time it was saved and its data). A document that is not JSON is kept as
 // text, so nothing is silently left out. The one exception is a secret: the
 // AI helper's family code is a password for the family's server, so the
-// file says "(not exported)" in its place (see [exportSecrets]).
+// file says "(not exported)" in its place (see [exportSecrets]). The other
+// is a local-only record ([localOnlyKeys]: the private packs of collected
+// prices and share-alike recipes): the file holds a reference to it (kind,
+// format, source and date, no prices or recipes), because the file may be
+// shared and those packs stay private (0006, 0002 audit answer C).
 import 'dart:convert';
 
 import 'package:engine/engine.dart';
@@ -54,7 +58,7 @@ Map<String, Object?> buildExport(UserDataRepository repository, DateTime now) {
     } on FormatException {
       value = text;
     }
-    value = _withoutSecrets(key, value);
+    value = localOnlyKeys.contains(key) ? localOnlyReference(value) : _withoutSecrets(key, value);
     records['${LocalUserDataRepository.prefix}$key'] = value;
   }
   return {
@@ -67,6 +71,34 @@ Map<String, Object?> buildExport(UserDataRepository repository, DateTime now) {
     'keyPrefix': LocalUserDataRepository.prefix,
     'recordCount': records.length,
     'records': records,
+  };
+}
+
+/// What the export says in place of a local-only record: that it stays on
+/// the device, and which packs it held (kind, format, source, date; never
+/// their prices or recipes).
+Map<String, Object?> localOnlyReference(Object? value) {
+  final data = value is Map ? value['data'] : null;
+  Map<String, Object?>? pack(Object? json, String kind) {
+    if (json is! Map) return null;
+    return {
+      'kind': kind,
+      'format': json['format'],
+      if (json['source'] is String) 'source': json['source'],
+      if (json['collectedOn'] is String) 'collectedOn': json['collectedOn'],
+      if (json['recipes'] is List) 'recipeCount': (json['recipes'] as List).length,
+    };
+  }
+
+  return {
+    'localOnly': true,
+    'about':
+        'Private data (collected prices, share-alike recipes) stays on this device and is not in this file. '
+        'To restore it, load the pack file again from your private store.',
+    if (value is Map && value['savedAt'] is String) 'savedAt': value['savedAt'],
+    'packs': [
+      if (data is Map) ...[?pack(data['prices'], 'prices'), ?pack(data['recipes'], 'recipes')],
+    ],
   };
 }
 

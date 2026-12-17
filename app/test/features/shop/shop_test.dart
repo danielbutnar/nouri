@@ -38,12 +38,14 @@ Finder _inLine(String name, String text) => find.descendant(
 
 Finder _toast(String text) => find.descendant(of: find.byType(NouriToast), matching: find.text(text));
 
-/// "Left to buy" and the total in the bar, in the bar's order.
+/// "Left to buy" and the total in the bar, in the bar's order. Both are
+/// estimates with the date of the prices (0013 Q8: "≈ total with date",
+/// never "what you pay").
 void _expectTotals({required int left, required String leftLei, required String total}) {
   final texts = find.descendant(of: find.byType(TotalsBar), matching: find.byType(Text));
   expect(
     [for (final e in texts.evaluate()) (e.widget as Text).data],
-    ['LEFT TO BUY · $left', leftLei, 'TOTAL AT THE TILL', total],
+    ['LEFT TO BUY · $left', '≈ $leftLei', 'ESTIMATED TOTAL', '≈ $total', 'Prices of 14 Dec'],
   );
 }
 
@@ -74,8 +76,8 @@ void main() {
     expect(_inLine('Roșii', '1 kg, loose'), findsOneWidget);
     expect(_inLine('Roșii', 'Recipes need 750 g'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', '2 loose onions, about 300 g'), findsOneWidget);
-    expect(_inLine('Ceapă galbenă', 'You have 2 at home, subtracted'), findsOneWidget);
-    expect(_inLine('Mere', '6 for snacks'), findsOneWidget);
+    expect(_inLine('Ceapă galbenă', 'You have 2 onions at home, subtracted'), findsOneWidget);
+    expect(_inLine('Mere', '6 apples for snacks'), findsOneWidget);
 
     await reveal(tester, find.text('Iaurt grecesc'));
     expect(_inLine('Iaurt grecesc', '2 × 400 g tub'), findsOneWidget);
@@ -168,7 +170,7 @@ void main() {
     await _dismissToast(tester);
     await tapOn(tester, find.bySemanticsLabel('I have it: Ceapă galbenă'));
     expect(_toast('Ceapă galbenă covered at home'), findsOneWidget);
-    expect(_inLine('Ceapă galbenă', 'You have 2 at home, subtracted'), findsOneWidget);
+    expect(_inLine('Ceapă galbenă', 'You have 2 onions at home, subtracted'), findsOneWidget);
     expect(_inLine('Ceapă galbenă', '1,49 lei'), findsOneWidget);
     _expectTotals(left: 12, leftLei: '152,67 lei', total: '152,67 lei');
 

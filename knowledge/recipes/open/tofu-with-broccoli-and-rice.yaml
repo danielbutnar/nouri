@@ -1,0 +1,40 @@
+# From ReteteFit (content/recipes/ro/vegetarian/simple-broccoli-rice-tofu.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: tofu-with-broccoli-and-rice
+name: {ro: "Tofu cu broccoli și orez", en: "Tofu with broccoli and rice"}
+subtitle: {ro: "Tofu feliat cu sos de soia, lângă broccoli fiert și orez", en: "Sliced tofu with soy sauce, beside boiled broccoli and rice"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/vegetarian/simple-broccoli-rice-tofu.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian page."
+    - "Soy sauce \"to taste\" given as 1 tablespoon (15 ml)."
+    - "The broccoli is boiled in unsalted water (the source salts the water): the soy sauce seasons the dish, and the salt of the water cannot be counted."
+    - "The rice is counted as raw white rice (the source: basmati, or any rice)."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-07 as a breakfast \"to start your day\"; names no outside source. No ratings."}
+servings: 1
+minutes: 20
+level: easy
+meals: [breakfast, dinner, lunch]
+fast: strict
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:20904, taxon: tofu, shop: tofu, g: 200, measure: {value: 1, unit: piece}, name: {ro: "tofu natur", en: "plain tofu"}, optional: false}
+  - {food: ciqual:20204, taxon: broccoli, shop: broccoli, g: 500, measure: {value: 500, unit: g}, name: {ro: "broccoli congelat", en: "frozen broccoli"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 50, measure: {value: 50, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 300, measure: {value: 300, unit: ml}, name: {ro: "apă pentru orez", en: "water for the rice"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 16.5, measure: {value: 15, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+steps:
+  - ro: "Fierbe orezul în cei 300 ml de apă (sau cum scrie pe pachet), cam 15 minute."
+    en: "Cook the rice in the 300 ml of water (or as the packet says), about 15 minutes."
+    timer_min: 15
+  - ro: "Între timp fierbe broccoli în apă 6 minute (sau cum scrie pe pungă) și scurge-l."
+    en: "Meanwhile boil the broccoli in water for 6 minutes (or as the bag says) and drain it."
+    timer_min: 6
+  - ro: "Taie tofu în felii subțiri și stropește-l cu sosul de soia. Servește-l lângă broccoli și orez."
+    en: "Slice the tofu thinly and sprinkle it with the soy sauce. Serve it beside the broccoli and rice."
+    timer_min: 0
+romania: {available: true, note: "Plain tofu is sold in the big supermarket chains (Lidl, Kaufland, Carrefour, Mega Image); frozen broccoli, rice and soy sauce everywhere."}

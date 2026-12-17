@@ -177,6 +177,7 @@ Verification date: 2026-12-15.
 
 - EFSA NDA 2019, *DRVs for sodium*, EFSA J 17(9):e05778, PMID 32626425, DOI 10.2903/j.efsa.2019.5778. Abstract read (primary): "the Panel considers that 2.0 g sodium/day is a safe and adequate intake for the general EU population of adults. The same value applies to pregnant and lactating women." The value for ages 11–17 is also 2.0 g/day.
 - This gives the "<2 g sodium/day" target an EU primary source (EFSA), in addition to WHO and ESC. **CONFIRMED. Grade A.**
+- Children (same abstract, re-read via PubMed on 2026-12-17 for the independent review of phase 3, finding 21): "Sodium intakes that are considered safe and adequate for children are extrapolated from the value for adults, adjusting for their respective energy requirement and including a growth factor, and are as follows: 1.1 g/day for children aged 1-3 years, 1.3 g/day for children aged 4-6 years, 1.7 g/day for children aged 7-10 years and 2.0 g/day for children aged 11-17 years, respectively. For infants aged 7-11 months, an Adequate Intake (AI) of 0.2 g/day is proposed". As salt (× 2.5): 2.75 g, 3.25 g, 4.25 g, 5 g; 0.5 g for infants. Used by the engine as each child's daily salt ceiling on planned meals (`dailySaltMaxMgFor`). **CONFIRMED (abstract). Grade A.**
 
 ---
 

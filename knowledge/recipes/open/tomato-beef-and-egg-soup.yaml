@@ -1,0 +1,53 @@
+# From HowToCook (soup/番茄牛肉蛋花汤.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: tomato-beef-and-egg-soup
+name: {ro: "Supă de roșii cu vită și ou", en: "Tomato, beef and egg-drop soup"}
+subtitle: {ro: "Supă limpede cu felii subțiri de vită, roșii și fire de ou", en: "A clear soup with thin slices of beef, tomato and ribbons of egg"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/soup/%E7%95%AA%E8%8C%84%E7%89%9B%E8%82%89%E8%9B%8B%E8%8A%B1%E6%B1%A4.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Ginger, garlic and spring onion (listed without amounts) given as small amounts; water (not given) as 800 ml."
+    - "Pepper read as white pepper, as usual in Chinese cooking; lean beef topside used."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 40
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:6160, taxon: beef-steak, shop: beef-stew-meat, g: 300, measure: {value: 300, unit: g}, name: {ro: "pulpă de vită", en: "lean beef (topside)"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 240, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11019, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 1, unit: g}, name: {ro: "piper alb", en: "white pepper"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 5, measure: {value: 5, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 15, measure: {value: 1, unit: piece}, name: {ro: "ceapă verde", en: "spring onion"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 800, measure: {value: 800, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Taie carnea felii subțiri și roșiile bucăți mici. Taie ceapa verde mărunt, ghimbirul felii și pisează usturoiul."
+    en: "Slice the beef thinly and cut the tomatoes into small pieces. Chop the spring onion, slice the ginger and crush the garlic."
+    timer_min: 0
+  - ro: "Pune carnea într-un bol cu jumătate din sare și din piper și las-o 15-20 de minute."
+    en: "Put the beef in a bowl with half the salt and pepper and leave it for 15 to 20 minutes."
+    timer_min: 20
+  - ro: "Adu apa la fierbere, pune ghimbirul, usturoiul și carnea și fierbe până carnea își schimbă culoarea."
+    en: "Bring the water to the boil, add the ginger, garlic and beef and boil until the beef changes colour."
+    timer_min: 3
+  - ro: "Adaugă roșiile și fierbe până se înmoaie."
+    en: "Add the tomatoes and boil until soft."
+    timer_min: 5
+  - ro: "Bate ouăle și toarnă-le încet în supa care fierbe, amestecând cu furculița ca să facă fire; lasă-le să se închege."
+    en: "Beat the eggs and pour them slowly into the boiling soup, stirring with a fork so they form ribbons; let them set."
+    timer_min: 1
+  - ro: "Potrivește cu restul de sare și piper, presară ceapa verde și servește."
+    en: "Season with the rest of the salt and pepper, scatter over the spring onion and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,52 @@
+# From recetario (recetas/parmigiana-zucchini), MIT licence. Translated and rewritten for Nouri; see source.changes.
+id: courgette-parmigiana
+name: {ro: "Parmigiana de dovlecei", en: "Courgette parmigiana"}
+subtitle: {ro: "Felii de dovlecel pane, coapte în cuptor, apoi straturi cu sos de roșii și mozzarella", en: "Breaded courgette slices baked in the oven, then layered with tomato sauce and mozzarella"}
+source:
+  name: "recetario"
+  url: "https://github.com/peregrinogris/recetario/blob/master/recetas/parmigiana-zucchini.md"
+  licence: MIT
+  credit: "recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence"
+  changed: true
+  changes:
+    - "Translated from Spanish into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The \"simple tomato sauce\" given as passata simmered with a pinch of salt; oven temperatures and times (not given) set at 180 °C."
+    - "Breadcrumbs: the source lists 500 g, more than coats 1 kg of slices; 300 g are counted."
+    - "Salt and pepper \"as needed\" given as amounts; servings (not given) set at 6."
+quality: {signal: author-iterated, note: "The author's own collection of \"recipes I have already tried and know I liked\" (repository description); this recipe names no outside source (no \"Fuente\"). No ratings."}
+servings: 6
+minutes: 85
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pot, oven, baking-dish]
+ingredients:
+  - {food: ciqual:20170, taxon: tomato, shop: passata, g: 500, measure: {value: 500, unit: g}, name: {ro: "pasată de roșii", en: "tomato passata"}, optional: false}
+  - {food: ciqual:20020, taxon: courgette, shop: courgette, g: 1000, measure: {value: 1000, unit: g}, name: {ro: "dovlecei", en: "courgettes"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:7500, taxon: breadcrumbs, shop: breadcrumbs, g: 300, measure: {value: 300, unit: g}, name: {ro: "pesmet", en: "breadcrumbs"}, optional: false}
+  - {food: ciqual:19590, taxon: mozzarella, shop: mozzarella, g: 500, measure: {value: 500, unit: g}, name: {ro: "mozzarella", en: "mozzarella"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Fă un sos simplu: fierbe pasata 10 minute cu un vârf de sare. Dacă vrei, pasează-l ca să fie mai fin."
+    en: "Make a simple sauce: simmer the passata for 10 minutes with a pinch of salt. Blend it smooth if you like."
+    timer_min: 10
+  - ro: "Taie dovleceii pe lung, felii de circa 1 cm. Bate ouăle cu puțină sare și piper și trece feliile prin ou, apoi prin pesmet."
+    en: "Slice the courgettes lengthways about 1 cm thick. Beat the eggs with a little salt and pepper, and dip the slices in the egg, then in the breadcrumbs."
+    timer_min: 0
+  - ro: "Coace feliile pe o tavă tapetată, la 180 °C, până se rumenesc pe o parte, circa 15 minute."
+    en: "Bake the slices on a lined tray at 180 °C until golden on one side, about 15 minutes."
+    timer_min: 15
+  - ro: "Întoarce-le și coace-le încă circa 10 minute, apoi lasă-le pe hârtie de bucătărie să se usuce puțin. Între timp, rade mozzarella."
+    en: "Turn them and bake for about 10 minutes more, then let them dry a little on paper towels. Meanwhile, grate the mozzarella."
+    timer_min: 10
+  - ro: "Într-o tavă de cuptor, pune puțin sos pe fund, apoi un strat de dovlecei, sos și brânză, și repetă până umpli tava. Termină cu sos și brânză."
+    en: "In a baking dish, spread a little sauce on the bottom, then a layer of courgettes, some sauce and some cheese, and repeat until the dish is full. Finish with sauce and cheese."
+    timer_min: 0
+  - ro: "Coace la 180 °C circa 20 de minute, până se topește brânza și parmigiana se leagă."
+    en: "Bake at 180 °C for about 20 minutes, until the cheese melts and the parmigiana holds together."
+    timer_min: 20
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -35,8 +35,10 @@ void main() {
     expect(kitchenQuantity(const Amount.grams(1000)), '1 kg');
     expect(kitchenQuantity(const Amount.millilitres(30)), '30 ml');
     expect(kitchenQuantity(const Amount.millilitres(1500)), '1,5 l');
-    expect(kitchenQuantity(const Amount.pieces(2)), '2');
-    expect(kitchenQuantity(const Amount.pieces(0.5)), '0,5');
+    expect(kitchenQuantity(const Amount.pieces(2)), '2 pieces');
+    expect(kitchenQuantity(const Amount.pieces(0.5)), '0,5 piece');
+    expect(kitchenQuantity(const Amount.pieces(1.5)), '1,5 pieces');
+    expect(kitchenQuantity(const Amount.pieces(1)), '1 piece');
     expect(kitchenQuantity(const Amount(2, Unit.tbsp)), '2 tbsp');
     expect(kitchenQuantity(const Amount(1, Unit.clove)), '1 clove');
     expect(kitchenQuantity(const Amount(1.5, Unit.clove)), '1,5 cloves');

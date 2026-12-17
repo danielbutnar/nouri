@@ -1,0 +1,53 @@
+# Classic recipe, Nouri's version (phase 3b): the consensus of the established versions in REFERENCES.md, written in Nouri's own words.
+id: salata-de-vinete
+name: {ro: "Salată de vinete", en: "Romanian roasted aubergine spread (salată de vinete)"}
+subtitle: {ro: "Vinete coapte până se înmoaie de tot, tocate și bătute cu ulei de floarea-soarelui, cu ceapă tocată mărunt; merge și în post", en: "Aubergines roasted until fully soft, chopped and beaten with sunflower oil, with finely chopped onion; fine for fast days"}
+source:
+  name: "Classic recipe, Nouri's version"
+  url: "https://github.com/danielbutnar/nouri/blob/main/knowledge/recipes-classic/REFERENCES.md#salata-de-vinete"
+  licence: LicenseRef-nouri-own
+  credit: "Nouri, classic recipe, Nouri's version: the consensus of 5 established versions of the dish (listed in knowledge/recipes-classic/REFERENCES.md), written in Nouri's own words"
+  changed: true
+  changes:
+    - "Written by Nouri in its own words (RO and EN) as the consensus of 5 established versions; amounts in grams; no source text copied."
+    - "Made as the plain oil-and-onion spread; the mayonnaise and raw-egg-yolk variants (Where Is My Spoon, Laura Laurențiu) are left out for food safety, and the peppers and tomatoes Gustos serves alongside are left out."
+    - "Oil set at 120 ml for 1.2 kg of aubergines (100 ml a kilo): the bottom of the Romanian range (Laura Laurențiu 100-200 ml a kilo, Gustos about 133, Sanda Marin about 165), kept low on purpose for fat and energy; the English versions use less (Where Is My Spoon about 50-65, Cup of Yum about 30-37)."
+    - "Salt stated as 4 g for the bowl (about 0.7 g a serving): less than Gustos (20 g for 1.5 kg) and close to Cup of Yum (half a teaspoon); the others say only 'salt'."
+    - "A tablespoon of lemon juice stirred into the flesh before the oil, as Laura Laurențiu does, rather than the spoon of vinegar of Sanda Marin and Gustos, to keep the spread pale."
+    - "Roasted in a 200 °C oven (the sources that bake use 180-190 °C for about 45 min) because it is easier and less smoky; the embers, flame, hotplate or grill that Sanda Marin, Laura Laurențiu and Gustos prefer are given as the smokier alternative, with times."
+    - "In the fridge within 2 hours of roasting and eaten within 3 days, a safety step stricter than Cup of Yum's week."
+quality: {signal: classic-consensus, note: "A classic of Romanian home cooking, made every late summer and autumn and on fast days; the five versions read in full are Sanda Marin's classic cookbook (Carte de bucate, recipe 42), Laura Laurențiu's fast-day version (rated 4.9 from 225), Gustos.ro (a large Romanian recipe site), Where Is My Spoon (rated 4.5 from 12) and Cup of Yum (rated 4.8 from 80)."}
+servings: 6
+minutes: 105
+level: easy
+meals: [side, snack]
+fast: oil
+pregnancy_safe: true
+equipment: [oven, sieve]
+ingredients:
+  - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 1200, measure: {value: 1.2, unit: kg}, name: {ro: "vinete", en: "aubergines"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 110, measure: {value: 120, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 100, measure: {value: 100, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 15, measure: {value: 1, unit: tbsp}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 4, measure: {value: 4, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Încălzește cuptorul la 200 °C. Spală vinetele, șterge-le, înțeapă-le de câteva ori cu furculița și pune-le întregi pe o tavă cu hârtie de copt."
+    en: "Heat the oven to 200 °C. Wash and dry the aubergines, prick each a few times with a fork and lay them whole on a tray lined with baking paper."
+    timer_min: 0
+  - ro: "Coace-le, întorcându-le o dată la jumătate, până coaja se încrețește și se arde pe alocuri, iar miezul e moale de tot când apeși. Cuptorul face cel mai puțin fum. Pentru gust afumat, coace-le direct pe flacăra aragazului (15-25 de minute) sau pe grătar ori plită (20-40 de minute), întorcându-le des."
+    en: "Roast them, turning once halfway, until the skin wrinkles and blackens in places and the flesh is completely soft when pressed. The oven gives the least smoke. For a smoky taste, cook them straight over a gas flame (15-25 minutes) or on a grill or hotplate (20-40 minutes), turning them often."
+    timer_min: 50
+  - ro: "Imediat ce le scoți, taie codița și scoate miezul cu o lingură, fără bucăți de coajă arsă. Pune miezul într-o sită peste un castron și lasă-l să se scurgă; zeama amară nu se folosește."
+    en: "As soon as they come off the heat, cut off the stalks and scoop out the flesh with a spoon, leaving no burnt skin. Put the flesh in a sieve over a bowl and let it drain; the bitter juice is thrown away."
+    timer_min: 30
+  - ro: "Toacă mărunt miezul scurs pe un tocător, cu un cuțit de lemn sau de inox, până devine o pastă, apoi pune-l într-un castron și stropește-l cu zeama de lămâie."
+    en: "Chop the drained flesh finely on a board, with a wooden or steel knife, until it turns into a paste, then put it in a bowl and sprinkle on the lemon juice."
+    timer_min: 0
+  - ro: "Adaugă uleiul câte puțin, bătând mereu cu o lingură de lemn, cum ai face o maioneză: salata se deschide la culoare și devine pufoasă. Toacă ceapa foarte mărunt."
+    en: "Add the oil a little at a time, beating all the while with a wooden spoon, the way you would make mayonnaise: the spread turns paler and fluffy. Chop the onion very finely."
+    timer_min: 8
+  - ro: "Amestecă ceapa, cele 4 g de sare și piperul. Pune salata la frigider acoperită, în cel mult 2 ore de la coacerea vinetelor, și mănânc-o în cel mult 3 zile."
+    en: "Stir in the onion, the 4 g of salt and the pepper. Put the spread in the fridge, covered, within 2 hours of roasting the aubergines, and eat it within 3 days."
+    timer_min: 0
+romania: {available: true, note: "Aubergines are cheapest and best from late July to October; outside the season, greenhouse ones work but give less flesh."}

@@ -1,0 +1,4 @@
+# Fixture written by Nouri for tests (not the monitor's robots.txt).
+User-agent: *
+Disallow: /MonitorulPreturilor/Admin/
+Crawl-delay: 2

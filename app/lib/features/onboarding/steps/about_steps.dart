@@ -10,6 +10,7 @@ import '../../../data/storage/records.dart';
 import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/me_state.dart';
+import '../../chat_me/widgets/sheets.dart';
 import '../../chat_me/widgets/settings_rows.dart';
 import '../profile_state.dart';
 import '../setup_copy.dart';
@@ -42,6 +43,16 @@ class LanguageStep extends ConsumerWidget {
           selected: settings.language,
           onChanged: controller.setLanguage,
         ),
+        // Said where the choice is made, not only in "Why" (audit pre-pass
+        // FSD-5, BPS-5): most screens are English for now, and the form of
+        // address applies once the Romanian text exists.
+        if (settings.language == Language.romanian)
+          const NouriNote(
+            text:
+                'Only the tab bar is in Romanian so far. Setup and the rest are still in English while the Romanian '
+                'text is written and reviewed. Your choice of tu or dumneavoastră will apply to those screens as '
+                'they arrive.',
+          ),
         const StepLabel('How should Nouri address you?'),
         NouriSegmented(
           segments: const [(Address.informal, 'tu'), (Address.formal, 'dumneavoastră')],
@@ -213,14 +224,24 @@ class _BirthDateStepState extends ConsumerState<BirthDateStep> {
 
 /// Under 16: Nouri is not for them yet (0002 #4). Nothing about them is
 /// stored; a parent can add them to their household as an eater card (0014).
-class TooYoungScreen extends StatelessWidget {
+/// When the date was changed in Your answers, the stored answers stay (it
+/// may be a typo), and the person can delete them here (audit pre-pass
+/// FSD-7: there was no way to act on "I am under 16").
+class TooYoungScreen extends ConsumerWidget {
   const TooYoungScreen({super.key, required this.editing});
 
   final bool editing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     void back() => context.go(Routes.setup(SetupStep.birthDate, editing: editing));
+    // Once "Delete my data" has emptied the phone, this screen's words no
+    // longer hold: setup starts again from the first step.
+    ref.listen(profileProvider, (previous, next) {
+      if (editing && (previous?.isComplete ?? false) && !next.isComplete) {
+        context.go(Routes.setup(SetupStep.values.first));
+      }
+    });
     return Scaffold(
       backgroundColor: NouriColors.paper,
       body: Column(
@@ -247,7 +268,8 @@ class TooYoungScreen extends StatelessWidget {
                   Semantics(header: true, child: Text('Nouri is for people 16 and over', style: NouriText.display)),
                   Text(
                     editing
-                        ? 'Nouri has not saved that date. Your answers are as they were.'
+                        ? 'Nouri has not saved that date. Your answers are as they were. If you are under 16, '
+                              "Nouri can't keep them: you can delete them here. If the date was a typo, change it."
                         : 'Thank you for trying it. Nouri has not kept your date of birth or anything else about you.',
                     style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                   ),
@@ -272,11 +294,24 @@ class TooYoungScreen extends StatelessWidget {
               NouriSpace.gutter,
               NouriInsets.bottom(context),
             ),
-            child: NouriButton(
-              label: 'Change the date',
-              variant: NouriButtonVariant.secondary,
-              expand: true,
-              onPressed: back,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NouriSpace.x12,
+              children: [
+                NouriButton(
+                  label: 'Change the date',
+                  variant: NouriButtonVariant.secondary,
+                  expand: true,
+                  onPressed: back,
+                ),
+                if (editing)
+                  NouriButton(
+                    label: 'Delete my data',
+                    variant: NouriButtonVariant.destructive,
+                    expand: true,
+                    onPressed: () => showNouriSheet(context, const DeleteSheet()),
+                  ),
+              ],
             ),
           ),
         ],

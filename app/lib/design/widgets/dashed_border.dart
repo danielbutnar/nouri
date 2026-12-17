@@ -11,6 +11,7 @@ class DashedBorder extends StatelessWidget {
     this.strokeWidth = 1,
     this.dash = 3,
     this.gap = 3,
+    this.insetChild = true,
   });
 
   final Color color;
@@ -20,11 +21,16 @@ class DashedBorder extends StatelessWidget {
   final double dash;
   final double gap;
 
+  /// Whether the child sits inside the line, as a CSS border does. False
+  /// draws the dashes over the child's own edge, so a tappable child keeps
+  /// its full size (the Plan day chips: audit pre-pass A11Y-11).
+  final bool insetChild;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       foregroundPainter: _DashedPainter(color, borderRadius, strokeWidth, dash, gap),
-      child: Padding(padding: EdgeInsets.all(strokeWidth), child: child),
+      child: insetChild ? Padding(padding: EdgeInsets.all(strokeWidth), child: child) : child,
     );
   }
 }
