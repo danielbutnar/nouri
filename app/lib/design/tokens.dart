@@ -124,7 +124,12 @@ abstract final class NouriSpace {
 
 /// Fixed sizes.
 abstract final class NouriSize {
-  /// Minimum touch target (0010: 44 px).
+  /// Minimum touch target: 44 px, the iOS minimum (44 pt). WCAG 2.5.8 (AA)
+  /// asks for 24 px (research/design/03 A1.3, A1.4), but the same file
+  /// recommends 48 dp for Android and the web (03 O7), and Nouri runs as a
+  /// web app. The choice is open: no decision record sets it (audit
+  /// pre-pass A11Y-12; it was attributed to 0010, which says nothing about
+  /// it).
   static const double touch = 44;
 
   /// Status bar the mockup reserves at the top (iPhone 14/15).

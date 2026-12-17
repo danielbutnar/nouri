@@ -168,3 +168,61 @@ What this pre-pass could not check. None of it is claimed as verified.
 - **Evidence depth:** citations inside `approaches.dart` were spot-checked ([H18a], [H23], gaps P2, the adhd.md dose anchors), not all traced to their sources.
 - **Left for the evidence to decide, not reported:** the low-period auto-end after 7 days without an answer in the conditions approaches (silence lifting a protection, 0003 2.3 "silence is not a signal"). It follows research/behaviour/conditions README §7.5 as written; the combined audit should look at it.
 - **Unmerged work:** phases 3, 3b, 4 round 3, 5, 6b, 8 and 9 were not audited. Several findings above sit in files those phases are changing; re-run the probes after each merge.
+
+---
+
+## 6. Round 2: should and could fixes, and who owns the rest (2026-12-17)
+
+The orchestrator merged this report as 7e87550 and routed the must items: FSD-1 to phase 5; BC-1 and BC-4 to phase 8; FSD-4, A11Y-1 and A11Y-4 to phase 3; B4/BPS-1 and BPS-2 to phase 6b; A11Y-2 to phase 7; BPS-4 to phase 4. BPS-5 comes back to this session after phases 3, 5 and 8 merge. Round 2 fixed the should and could items whose files **no running phase touches** (phases 3, 3b, 4, 5, 6b and 8, checked with `git diff` against the integration branch; the changed files overlap none of them). An independent reviewer then checked every fix (see "Review").
+
+### Fixed in round 2
+
+| Id | What changed | Test |
+|---|---|---|
+| FSD-3 | Family build: Say it, Barcode and Type it start empty, match nothing and say so ("Nouri can't read your own words yet…", "Nouri can't scan barcodes yet…"). The old note pointed to "the meals above", which are hidden while a mode is open; that pointer is gone. Demo build: only a start of the demo words of 3 or more letters matches ("o" matched an omelette). `add_sheet.dart`, `add_parts.dart` | `today_log_test.dart`: family-build test, demo-prefix test |
+| BC-5 | "Lighter" never goes below one reminder a day: contact gets lighter and never stops (research/behaviour/README "big picture" point 10; 05 [30]). At one a day it says "Already the lightest". Welcome back and the weekly review say "until you change it in Me", not "this week", because nothing restores the count. `day_parts.dart` | `behaviour_flow_test.dart` |
+| FSD-7 | Under 16 when editing the date: "Delete my data" opens the existing delete sheet; after deleting, setup starts again. The answers are still kept by default, because the date may be a typo. `about_steps.dart` | `onboarding_flow_test.dart` |
+| FSD-5 (setup part) | Choosing Română in setup says plainly that only the tab bar is Romanian so far, and that tu / dumneavoastră will apply to the other screens as they arrive. The rest of M10 (Me, Safe, Reminders, `html lang`) stays open. `about_steps.dart` | `onboarding_flow_test.dart` |
+| A11Y-3 | The chat header is 65 px minimum, not fixed, so it grows at large text. `chat_parts.dart` | `chat_header_test.dart` (fails without the fix) |
+| A11Y-7 (Today, Plan, Shop, Me) | The screen title is a leaf heading node; the trailing control sits outside it. `section_header.dart`. The Cook step heading is in `cook_screen.dart` (phases 3 and 3b) and stays open. | `screen_header_test.dart` (fails without the fix) |
+| A11Y-10 | The guess screen's Retake / That's right row sits on a paper bar with a fade above. `guess_screen.dart`; goldens `guess.png` and `guess_own_pick.png` updated (only the fade under the last chip changed) | `today_log_test.dart` at 320×568 |
+| A11Y-11 | Draft-day chips draw their dashes over their own edge (`DashedBorder(insetChild: false)`), so they keep the 44 px target with no layout change. `dashed_border.dart`, `day_strip.dart` | `day_strip_test.dart` (fails without the fix: 42.86 px) |
+| BC-10, BC-11, A11Y-12 | Behaviour evidence is cited in the camera, guess, portion and learned screens (0011 #6; 02 S4: accuracy B−, adherence C; 02 S2 rung 4, C; 02 S5, C; one line marked as a design inference), in the Add sheet and in food preferences. The gated week ring's comment now says what it does (v2 T1). The 44 px token no longer cites 0010; it says where the figure comes from (research/design/03 A1.3, A1.4), that the same file recommends 48 for the web (03 O7), and that the choice is open. | comments only |
+
+### Not fixed here, by owner
+
+Files in brackets are the reason it waits: a running phase is changing them.
+
+| Owner | Findings |
+|---|---|
+| **Phase 3 / 3b** (`today_log_state`, `today_screen`, `plan_state`, `recipe_state`, `cook_screen`, `swap_*`, `covered_section`, `shop_line`, `plan_screen`, `shop_screen`) | BC-3 (a second photo replaces the lunch), BC-8 (tray sides not kept), FSD-8 (empty lunch card at any hour), B2 (cook mode loses step and servings on reload), B3 / BPS-11 (new plan length drops swaps), B7 / BPS-7 (plan fills three meals; 0013 Q2), BPS-6 (swap reasons claim pantry facts), BPS-12 (no "Firm up the rest?"), B8 ("Need it / Have it" without item names), A11Y-7 Cook step heading, BPS-8 citations for plan, swap, shop and stores screens |
+| **Phase 5** (`tap.dart`, `chips.dart`, `setup_page.dart`, `toast.dart`, `goal_steps.dart`, `household_screen.dart`) | B5 / BPS-9 (switch rows: add `toggled` to `NouriTap` beside phase 5's new `checked`, then `SettingsTapRow` passes it; `MergeSemantics` does not reach through `NouriTap`'s container node, tried and reverted), FSD-6 (chip and segment state as `aria-current`: same place), A11Y-5 (setup fields named by their hints), A11Y-6 (no visible focus ring, `NouriTap`), A11Y-13 (toasts take taps: `IgnorePointer`), BC-6 setup line, BPS-8 citation for household |
+| **Phase 8** (`safe_screen`, `safety_state`, `reminder_banner`, `reminders_screen`, `router`) | B1 (`/safe` opens with no emergency), BPS-3 + B6 (Safe screen "until tomorrow" and English after a Romanian emergency), BC-9 banner actions, BC-6 Reminders "why" (Bell 2023 measured app opens), BPS-8 citation for the Safe screen |
+| **Phase 4** | BC-7 together with the today-log owner: "Add as typed" needs the red-flag check on free text first |
+| **Phase 6b** | FSD-9 (Done step does not point to a ready approach), BPS-13 (no Undo when switching an approach off), BPS-14 with phase 4 (old free-text matcher) |
+| **Phase 7** | BC-9 native notification actions, A11Y-14 (desktop Tab order; `responsive_frame.dart` is free, but it is phase 7's area and A11Y-2 is already routed there) |
+| **This session, after phases 3, 5 and 8 merge** | BPS-5 (tu / dumneavoastră), the rest of FSD-5 / BPS-10 / A11Y-9 (Romanian for Me, Safe, Reminders; `MaterialApp.locale` in `app.dart`), A11Y-8 (UI boundaries below 3:1: the token change repaints `me_*`, setup and shop goldens that phases 3 and 5 rewrite) |
+| **Design (no phase yet)** | A11Y-15 (dark theme: 0011 says the dark palette is still to be designed), recording the 44 px target in 0011 (A11Y-12) |
+
+### Review
+
+Two independent reviewers checked commit 84cd105, comparing builds with and without the fixes, and reverted each `lib/` change in a scratch worktree to confirm the tests fail without it. Results:
+- **Fixed:** FSD-3, BC-5, FSD-7, A11Y-3, A11Y-10, A11Y-11, BC-10.
+- **Partly, now corrected:**
+  - FSD-5 note: it named the emergency screen, which the family build cannot reach, and said the register "applies" when it does not yet. Now: "Only the tab bar…", "will apply…".
+  - BC-11 citations: the photo is rung 4 of the ladder, not a low-effort rung; 02 S4's B− is for accuracy and its adherence evidence is C; the learned-screen line is a design inference.
+  - A11Y-12 comment: now names 03 O7's 48 px for the web.
+  - BC-5: the chooser caption now says "from now on" too, and 05 [25] is cited for gradual reduction.
+  - FSD-7: "Change the date" now comes first.
+  - A11Y-7: a comment wrongly said the change fixes Cook.
+- **Still open, by design:**
+  - A11Y-7 Cook heading: phases 3 / 3b.
+  - The A11Y-12 decision itself: design.
+  - BPS-8's guard test (a test that fails on a screen file without an evidence line): it would fail today on screens owned by phases 3, 5 and 8. Add it after they merge.
+- **Seen in passing, not caused by this change:**
+  - At 320×568 and 2× text, the chat's "Add a meal on Today" button is clipped (A11Y-4 family, phase 3).
+  - On the same Sunday, the Welcome back card and the weekly review can show together.
+  - In the family build, the Barcode card has no way forward of its own (the mode buttons remain).
+  - The gated weekly review card also shows "N of 7 days counted" with no comment.
+
+Checks after the corrections: format clean, `flutter analyze --fatal-infos` clean, 697 app tests pass, and the web walk passes in both builds (demo 86 steps, family 76, no console errors). The engine was not changed.

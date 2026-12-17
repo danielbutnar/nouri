@@ -88,7 +88,9 @@ class _DayChip extends StatelessWidget {
       ),
     );
     if (line != null) return chip;
-    return DashedBorder(color: NouriColors.outlineDraft, borderRadius: radius, child: chip);
+    // The dashes go over the chip's edge, not around it, so a draft day is as
+    // big a target as a fixed one (44 px; audit pre-pass A11Y-11).
+    return DashedBorder(color: NouriColors.outlineDraft, borderRadius: radius, insetChild: false, child: chip);
   }
 }
 
