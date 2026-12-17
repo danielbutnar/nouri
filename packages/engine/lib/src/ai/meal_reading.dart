@@ -335,11 +335,19 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy, {String
   // "3 melatonin gummies", round-3 review item 2) are the supplement's, not
   // sweets. Gummies or oil said apart from it stay food ("un sandviș și 2
   // jeleuri, și am luat vitamina D").
+  // Each is counted (round-3c review 2, finding 5): of two "jeleuri" for
+  // "jeleuri cu vitamina D și jeleuri haribo", one is the supplement's.
   if (notFood.isNotEmpty && text != null) {
-    final shapes = [
-      for (final d in drafts)
-        if (isNotFoodShapeIn(d.said, text)) d,
-    ];
+    final left = <String, int>{};
+    final shapes = <_Draft>[];
+    for (final d in drafts) {
+      if (!isNotFoodShape(d.said)) continue;
+      final key = foldForSearch(d.said);
+      final times = left[key] ??= _shapeTimesIn(d.said, text);
+      if (times == 0) continue;
+      left[key] = times - 1;
+      shapes.add(d);
+    }
     for (final d in shapes) {
       drafts.remove(d);
       notFood.add(d.said);
@@ -354,6 +362,15 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy, {String
     concerns: concerns,
     notFood: notFood,
   );
+}
+
+/// How many of the helper's items named [said], a gummy's or a pill's word
+/// alone ("jeleuri", "2 gummies"), are a supplement's in [text]: the fewest
+/// times any of its shape words is said as one (see [notFoodTimesIn]).
+int _shapeTimesIn(String said, String text) {
+  if (isNotFoodShapeIn(said, text)) return maxParsedEntries;
+  final words = foldForSearch(said).split(' ').where((w) => w.isNotEmpty && notFoodTimesIn(w, text) > 0);
+  return words.isEmpty ? 0 : words.map((w) => notFoodTimesIn(w, text)).reduce((a, b) => a < b ? a : b);
 }
 
 class _Draft {
@@ -490,6 +507,11 @@ const _stopWords = {
   for (final query in [food, foodEn]) {
     final hits = taxonomy.search(query);
     if (hits.isEmpty) continue;
+    // "whey" is in "Urdă (whey cheese)" but is no name of it: a food the
+    // reader knows the list has no entry for stays without one (round-3c
+    // finding 5).
+    final whole = foldForSearch(query);
+    if (_readerNames[whole] == '' && !hits.any((n) => _rank(n, whole) == 0)) return (null, const []);
     final (best, others) = _pick(hits, foldForSearch(query));
     // An English plural that names a group ("eggs") means its single food
     // when the singular is one ("egg": hen eggs).
@@ -510,6 +532,12 @@ const _stopWords = {
     final own = _readerNames[foldForSearch(query)];
     final node = own == null || own.isEmpty ? null : taxonomy.lookup(own);
     if (node != null) return (node, const []);
+  }
+  // A food the reader knows the list has no entry for ("whey", "protein
+  // powder") has none here either, not a near name ("Urdă (whey cheese)",
+  // round-3c finding 5).
+  for (final query in [food, foodEn]) {
+    if (_readerNames[foldForSearch(query)] == '') return (null, const []);
   }
   // The longest exact name inside either text, Romanian first.
   for (final query in [food, foodEn]) {
@@ -708,6 +736,16 @@ const _readerNames = <String, String>{
   'apa cu electroliti': 'soft-drinks', 'gatorade': 'soft-drinks', 'powerade': 'soft-drinks',
   'izotonic': 'soft-drinks', 'nutritional yeast': '', 'fulgi de drojdie': '', 'drojdie inactiva': '',
   'protein powder': '', 'pudra proteica': '', 'praf de proteine': '',
+  // Round-3c finding 5: protein powder is a food (energy, protein) the list
+  // has no entry for; creatine is a supplement (not_food.dart).
+  'whey': '', 'whey protein': '', 'proteina pudra': '', 'proteine pudra': '', 'proteina praf': '',
+  'pudra de proteine': '', 'proteina whey': '', 'protein isolate': '', 'izolat proteic': '', 'shake proteic': '',
+  'shake de proteine': '', 'protein shakes': '',
+  // Round-3c finding 4: sweets by their everyday names.
+  'drajeu': 'sweets-candy', 'drajeuri': 'sweets-candy', 'drajeurile': 'sweets-candy', 'dragee': 'sweets-candy',
+  'dragees': 'sweets-candy', 'gummy bears': 'sweets-candy', 'gummy bear': 'sweets-candy',
+  'gummy worms': 'sweets-candy', 'jelly beans': 'sweets-candy', 'haribo': 'sweets-candy',
+  'ursuleti gumati': 'sweets-candy', 'ursuletii gumati': 'sweets-candy', 'ursuleti de guma': 'sweets-candy',
   'orange': 'orange', 'iron brew': 'fizzy-drinks', 'irn bru': 'fizzy-drinks',
   'beri': 'beer', 'berica': 'beer', 'berici': 'beer', 'berea': 'beer', 'beers': 'beer',
   'red wine': 'wine', 'white wine': 'wine', 'vinul': 'wine', 'vinuri': 'wine', 'paharel de vin': 'wine',
@@ -1116,7 +1154,8 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
     // "cheese sandwich", "apple pie", "avocado toast": English puts the
     // dish last; the first food only says which kind.
     var compound = false;
-    if (!loose && i + hit.length < words.length) {
+    // "creatină în shake": "in" there is a word, not flax.
+    if (!loose && i + hit.length < words.length && words[i] != 'in') {
       final next = _lookup(index, taxonomy, words, i + hit.length);
       if (next != null && _dishHeads.contains(next.key.split(' ').last)) {
         hit = _Hit(next.food, hit.length + next.length, next.key);
@@ -1261,6 +1300,13 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
       i++;
       continue;
     }
+    // A supplement's or a medicine's own words here ("jeleuri" in "jeleuri
+    // cu vitamina D") are no food; the same word said apart from it ("și
+    // jeleuri haribo") still is (round-3c finding 2).
+    if (isNotFoodWordsAt(words, i, i + hit.length)) {
+      i = end;
+      continue;
+    }
     if (!negated && !blocked[i]) {
       if (known < 0) {
         final amountWords = amount.join(' ');
@@ -1288,14 +1334,10 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
 
   _countsSaidAfter(words, drafts, starts);
   // A supplement or a medicine is never a food item (MealReading.notFood),
-  // nor is a pill's or a gummy's word that goes with one ("gummies" in "melatonin gummies").
+  // nor is a pill's or a gummy's word that goes with one ("gummies" in
+  // "melatonin gummies"), left out where it is said, above.
   final notFood = supplementsAndMedicinesIn(text);
-  bool insideNotFood(String said) {
-    final folded = foldForSearch(said);
-    return folded.isNotEmpty && notFood.any((n) => ' $n '.contains(' $folded '));
-  }
-
-  drafts.removeWhere((d) => isSupplementOrMedicine(d.said) || insideNotFood(d.said));
+  drafts.removeWhere((d) => isSupplementOrMedicine(d.said));
 
   final ParseIntent intent;
   final firstWord = rawWords.firstWhere((w) => !_marks.contains(w), orElse: () => '');

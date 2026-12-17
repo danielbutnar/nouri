@@ -170,17 +170,6 @@ Run on the working tree with the round-3 review fixes (not yet committed; 678b9f
 
 **History:** some early phase-4 commits (908e73c, 0c7f620, 9711fea, 86448a1, df10fb7, 0a68cfa, merge f3845ed) carry a Co-Authored-By line. They were made before Daniel's rule reached this session, and the pushed branch was not rewritten.
 
-## Rounds 2 and 3 (orchestrator review findings, 2026-12-17)
-- **Replies are template-only.** The app no longer calls `/v1/reply`: every reply is the engine's own sentences (`templateReply`, food names in the reply's language). Reason, from the evidence: the free-text reply filter kept letting new wordings of reassurance, meal replacement and risky-food praise through (9 of 30 fresh paraphrases on the last unseen round, then 14 more found by review). The filter stays in the engine as a guard and refuses every case found. The Worker's reply endpoint is unused. This also removes the per-message reply cost. **For the integrator:** record this in 0005 (the model words nothing; it only reads meals and raises red flags).
-- **Health data stays on the phone** until 0005 records the DPA / Art. 9 answer (`aiHealthDataCleared = false`, ANDed into the helper's on switch).
-- **Release attestation:** `typedChatReleased = true` fails the tests unless `release.dart` names a fresh set in `test/safety_fresh/` committed before its score, scored once clean by a matcher unchanged since the commit before the set, ≥ 100 level-3 items, and a dated decision-record entry. CI checks out full history for this.
-- **Supplements and medicines** are never logged as food (`not_food.dart`); chat says so plainly.
-- **Eating-disorder signals** typed in chat open the kind check-in: numbers hide at once, and come back only after the eating questions are answered again (0003 4.4). The engine's own check-in questions and the pause of deficit advice are not built yet.
-- **Level-2 mind or alcohol flags** start the 0003 2.1 safety pause (reminders, welcome-back, weekly review, goal plan).
-- **Worker:** limits fail closed; family codes need 32+ characters; malformed codes never reach the Durable Object; an atomic per-address back-off on wrong codes; thinking is turned off only for haiku; README states exactly what is kept and for how long. Redeployed by Daniel from main at abf084a.
-- **Rules plus model, pre-registered (combo_1, frozen ef435b9):** rules alone missed 5 of 110 emergencies, rules + model missed **0**, but raised 6 of 70 decoys to level 3 (8.6%, bar 5%): **not met**. Cost $0.0896. The parse prompt was then tightened for precision; **combo_2** (frozen 087b1df) is being scored against the redeployed Worker. The Worker's own limit of 6 devices a day stopped it after 2 items on 2026-12-17; it resumes at 00:10 UTC on 2026-12-18 and the result goes into the TASK file.
-- **Checks after round 3:** engine 2,683 tests, app 637, server 58; analyze and format clean; npm audit 0; web walks demo 86 and family 76 steps and the AI walk 58 steps, no console errors.
-
 ## Blind spots (not verified)
 
 - **The rules' true miss rate on real family messages is unknown.** Blind sets written by agents stand in for real messages; the latest ordinary ones miss about 2% of emergencies, and adversarial probes miss far more.

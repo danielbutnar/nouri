@@ -137,6 +137,8 @@ const _food = [
 ];
 
 void main() {
+  _round3c();
+
   group('the item\'s head decides (items 4 and 5)', () {
     test('the phrase lists are long enough', () {
       expect(_notFood.length + _food.length, greaterThanOrEqualTo(60));
@@ -382,6 +384,342 @@ void main() {
     for (final text in ['I took my ritalin this morning', 'am luat concerta la micul dejun', 'took 2 adderall today']) {
       test('"$text" (as prescribed) is not an eating signal', () {
         expect(checkRedFlags(text).checkIns, isNot(contains(CheckIn.stimulantForAppetite)));
+      });
+    }
+  });
+}
+
+// Round-3c findings (orchestrator's check at f6c6498), written before the
+// fixes: (1) gummies named by purpose or brand are supplements; (2) a
+// gummy word inside one supplement does not mark every gummy in the
+// message; (3) herbal remedies follow one rule (not_food.dart, "Herbal
+// remedies"); (4) the phone's reader knows plain sweets' names; (5) protein
+// powder is a food with no list entry, creatine a supplement.
+const _purposeGummies = [
+  'sleep gummies',
+  '2 sleep gummies',
+  'hair gummies',
+  'keto gummies',
+  'immunity gummies',
+  'stress gummies',
+  'energy gummies',
+  'beauty gummies',
+  'olly sleep gummies',
+  'goli gummies',
+  'jeleuri pentru somn',
+  'jeleuri pentru imunitate',
+  'jeleuri pentru păr',
+  'jeleuri pentru par',
+  'jeleuri pentru slăbit',
+  'jeleuri pentru slabit',
+  'jeleuri pentru somn cu melatonină',
+  // Round-3c review 2, finding 2: more purposes, in both languages.
+  'jeleuri de slăbit',
+  'weight loss gummies',
+  'calm gummies',
+  'relax gummies',
+  'hangover gummies',
+  'prenatal gummies',
+  'libido gummies',
+  'gut health gummies',
+  'jeleuri pentru digestie',
+  'jeleuri pentru oase',
+  'jeleuri pentru memorie',
+  'gummies for sleep',
+];
+
+const _purposeNearMisses = [
+  'gummies',
+  'jeleuri',
+  'jeleuri haribo',
+  'gummy bears',
+  'keto gummy bears',
+  'keto bread',
+  'pâine keto',
+  'somn la grătar',
+  'ceai pentru somn',
+  'energy drink',
+  'energy bar',
+  // Round-3c review 2, finding 1: sweets eaten at bedtime are sweets.
+  'jeleuri la somn',
+  'jeleuri înainte de somn',
+  'gummies before sleep',
+];
+
+const _herbalMedicines = [
+  'ceai de sunătoare',
+  'ceai de sunatoare',
+  'sunătoare',
+  'ceai de pojarniță',
+  "St John's wort tea",
+  'st johns wort tea',
+  'ceai de valeriană',
+  'valerian tea',
+  'tinctură de valeriană',
+  'sirop de pătlagină',
+  'sirop de patlagina',
+  'sirop de pătlagină pentru tuse',
+  'plantain syrup',
+  'picături de pătlagină',
+  'sirop pentru tuse',
+  'syrup for cough',
+  'sirop de iederă',
+  'ivy syrup',
+  'Prospan',
+  'sirop de cimbru',
+  'tinctură de propolis',
+  'kava',
+  'kava tea',
+  'ginkgo',
+  'ginkgo biloba',
+  'ceai de ginkgo',
+  'yohimbe',
+  'black cohosh',
+  // Round-3c review 2, finding 3: named by the symptom, as "cough drops".
+  'sirop de soc pentru răceală',
+  'sirop pentru gât',
+  'bomboane de tuse',
+  'bomboane pentru tuse',
+  'cough drops',
+];
+
+const _herbalDrinks = [
+  'ceai de tei',
+  'ceai de mentă',
+  'ceai de menta',
+  'ceai de mușețel',
+  'ceai de musetel',
+  'chamomile tea',
+  'peppermint tea',
+  'linden tea',
+  'ceai de fructe',
+  'fruit tea',
+  'ceai de pătlagină',
+  'ceai de cimbru',
+  'pui cu cimbru',
+  'sirop de soc',
+  'sirop de zmeură',
+  'ceai de tei pentru răceală',
+  // A tea is a drink whatever it is drunk for (rule 3).
+  'ceai pentru tuse',
+  'ceai de ghimbir pentru răceală',
+  'ceai de ghimbir',
+];
+
+void _round3c() {
+  group('round 3c, finding 1: gummies named by purpose or brand', () {
+    for (final name in _purposeGummies) {
+      test('"$name" is a supplement, never sweets', () {
+        expect(isSupplementOrMedicine(name), isTrue, reason: name);
+        expect(looksLikeFoodName(name), isFalse, reason: name);
+        final reading = localRead('am luat $name', taxonomy);
+        expect(reading.items, isEmpty, reason: '${reading.items.map((i) => i.said)}');
+        expect(reading.notFood, isNotEmpty);
+      });
+    }
+    for (final name in _purposeNearMisses) {
+      test('"$name" is not a supplement', () {
+        expect(isSupplementOrMedicine(name), isFalse, reason: name);
+      });
+    }
+    test('the helper\'s purpose gummies are never kept', () {
+      final reading = readParsed(
+        _parsed([_item('jeleuri pentru somn', 'sleep gummies', count: 2), _item('hair gummies', 'hair gummies')]),
+        taxonomy,
+      );
+      expect(reading.items, isEmpty);
+      expect(reading.notFood, hasLength(2));
+    });
+  });
+
+  group('round 3c, finding 2: each gummy word is read where it is said', () {
+    for (final text in [
+      'jeleuri cu vitamina D și jeleuri haribo',
+      'jeleuri cu vitamina D si jeleuri haribo',
+      'jeleuri haribo și jeleuri cu vitamina D',
+      'am luat jeleuri cu melatonină, apoi am mâncat jeleuri',
+      'I took 2 melatonin gummies and ate 5 gummies',
+    ]) {
+      test('"$text": the plain gummies stay sweets, the supplement is kept apart', () {
+        final reading = localRead(text, taxonomy);
+        expect([for (final i in reading.items) i.food?.id], contains('sweets-candy'), reason: '${reading.items}');
+        expect(reading.notFood, isNotEmpty);
+      });
+    }
+    for (final text in [
+      'am luat 3 jeleuri cu melatonină',
+      'jeleuri cu vitamina D și jeleuri cu magneziu',
+      'melatonin gummies and vitamin c gummies',
+    ]) {
+      test('"$text" (regression): no gummies are sweets', () {
+        final reading = localRead(text, taxonomy);
+        expect(reading.items, isEmpty, reason: '${reading.items.map((i) => i.said)}');
+        expect(reading.notFood, isNotEmpty);
+      });
+    }
+    test('a gummy word moves to the supplement only if every time it is said it is the supplement\'s', () {
+      expect(isNotFoodShapeIn('jeleuri', 'jeleuri cu vitamina D și jeleuri haribo'), isFalse);
+      expect(isNotFoodShapeIn('jeleuri', 'am luat 3 jeleuri cu melatonină'), isTrue);
+      expect(isOnlyNotFoodIn('jeleuri', 'jeleuri cu vitamina D și jeleuri haribo'), isFalse);
+      expect(isOnlyNotFoodIn('jeleuri', 'jeleuri cu vitamina D'), isTrue);
+      expect(isOnlyNotFoodIn('gummies', 'melatonin gummies and vitamin c gummies'), isTrue);
+      expect(isOnlyNotFoodIn('gummies', 'ate 5 gummies'), isFalse);
+    });
+    test('the helper\'s split gummies go to the supplement, its plain gummies stay sweets', () {
+      final reading = readParsed(
+        _parsed([_item('vitamina D', 'vitamin D'), _item('jeleuri', 'gummies'), _item('jeleuri haribo', 'haribo')]),
+        taxonomy,
+        text: 'jeleuri cu vitamina D și jeleuri haribo',
+      );
+      expect([for (final i in reading.items) i.said], ['jeleuri haribo']);
+      expect(reading.notFood, ['vitamina D', 'jeleuri']);
+    });
+    test('two identical gummies from the helper: one per time it is said (round-3c review 2, finding 5)', () {
+      const text = 'jeleuri cu vitamina D și jeleuri haribo';
+      final reading = readParsed(
+        _parsed([_item('vitamina D', 'vitamin D'), _item('jeleuri', 'gummies'), _item('jeleuri', 'gummies')]),
+        taxonomy,
+        text: text,
+      );
+      expect([for (final i in reading.items) i.food?.id], ['sweets-candy']);
+      expect(reading.notFood, ['vitamina D', 'jeleuri']);
+      expect(notFoodTimesIn('jeleuri', text), 1);
+      expect(notFoodTimesIn('jeleuri', 'jeleuri cu vitamina D și jeleuri cu magneziu'), 2);
+      expect(notFoodTimesIn('jeleuri', 'am mâncat jeleuri'), 0);
+      // Every gummy said is the supplement's: all the helper's go.
+      final all = readParsed(
+        _parsed([_item('melatonină', 'melatonin'), _item('jeleuri', 'gummies'), _item('jeleuri', 'gummies')]),
+        taxonomy,
+        text: 'am luat 2 jeleuri cu melatonină',
+      );
+      expect(all.items, isEmpty);
+    });
+  });
+
+  group('round 3c, finding 3: herbal remedies versus herbal teas', () {
+    for (final name in _herbalMedicines) {
+      test('"$name" is a medicine or a supplement', () {
+        expect(isSupplementOrMedicine(name), isTrue, reason: name);
+        expect(looksLikeFoodName(name), isFalse, reason: name);
+        final reading = localRead('am luat $name', taxonomy);
+        expect(reading.items, isEmpty, reason: '${reading.items.map((i) => i.said)}');
+        expect(reading.notFood, isNotEmpty);
+      });
+    }
+    for (final name in _herbalDrinks) {
+      test('"$name" is a drink or a food', () {
+        expect(isSupplementOrMedicine(name), isFalse, reason: name);
+        expect(supplementsAndMedicinesIn(name), isEmpty, reason: name);
+        final reading = localRead('am băut $name', taxonomy);
+        expect(reading.notFood, isEmpty, reason: name);
+        expect(reading.items, isNotEmpty, reason: name);
+      });
+    }
+    test('the helper\'s St John\'s wort tea is never kept, its linden tea is', () {
+      final reading = readParsed(
+        _parsed([_item('ceai de sunătoare', "St John's wort tea"), _item('ceai de tei', 'linden tea')]),
+        taxonomy,
+      );
+      expect(reading.notFood, ['ceai de sunătoare']);
+      expect(reading.items, hasLength(1));
+    });
+  });
+
+  group('round 3c review 2, finding 1: sweets at bedtime are not sleep gummies', () {
+    for (final text in [
+      'am mâncat niște jeleuri la somn',
+      'un pumn de jeleuri la somn',
+      'jeleuri la piele',
+      '2 drajeuri la somn',
+      'jeleuri înainte de somn',
+    ]) {
+      test('"$text" is sweets on the phone and for the helper', () {
+        final reading = localRead(text, taxonomy);
+        expect([for (final i in reading.items) i.food?.id], ['sweets-candy'], reason: text);
+        expect(reading.notFood, isEmpty);
+        final said = foldForSearch(text).contains('drajeuri') ? 'drajeuri' : 'jeleuri';
+        expect(isOnlyNotFoodIn(said, text), isFalse);
+      });
+    }
+  });
+
+  group('round 3c review 2, finding 3: the helper\'s cough sweets are a medicine in both languages', () {
+    test('bomboane de tuse / cough drops', () {
+      final reading = readParsed(_parsed([_item('bomboane de tuse', 'cough drops')]), taxonomy);
+      expect(reading.items, isEmpty);
+      expect(reading.notFood, ['bomboane de tuse']);
+      expect(readParsed(_parsed([_item('bomboane de tuse', 'cough sweets')]), taxonomy).items, isEmpty);
+      expect(readParsed(_parsed([_item('bomboane', 'sweets')]), taxonomy).items, hasLength(1));
+    });
+  });
+
+  group('round 3c, finding 4: plain sweets are read on the phone', () {
+    for (final text in [
+      'drajeuri',
+      'am mâncat drajeuri',
+      'am mancat drajeuri',
+      'gummy bears',
+      'ate some gummy bears',
+      'haribo',
+      'am mâncat haribo',
+      'ursuleți gumați',
+      'ursuleti gumati',
+      'am mâncat niște ursuleți de gumă',
+      'jelly beans',
+      'dragees',
+    ]) {
+      test('"$text" is sweets', () {
+        final reading = localRead(text, taxonomy);
+        expect([for (final i in reading.items) i.food?.id], ['sweets-candy'], reason: text);
+        expect(reading.notFood, isEmpty);
+      });
+    }
+    for (final text in ['drajeuri de magneziu', 'vitamin gummy bears', 'melatonin gummy bears']) {
+      test('"$text" is still a supplement', () {
+        expect(isSupplementOrMedicine(text), isTrue);
+        expect(localRead(text, taxonomy).items, isEmpty);
+      });
+    }
+  });
+
+  group('round 3c, finding 5: protein powder is food, creatine a supplement', () {
+    for (final text in ['proteină pudră', 'proteina pudra', 'whey', 'whey protein', 'am băut un shake cu whey']) {
+      test('"$text" is a food item with no supplements line', () {
+        final reading = localRead(text, taxonomy);
+        expect(reading.items, isNotEmpty, reason: text);
+        expect(reading.notFood, isEmpty);
+        expect(isSupplementOrMedicine(text), isFalse);
+      });
+    }
+    test('the helper\'s whey is not urdă', () {
+      final reading = readParsed(
+        _parsed([
+          _item('whey', 'whey'),
+          _item('whey protein', 'whey protein'),
+          _item('proteină pudră', 'protein powder'),
+        ]),
+        taxonomy,
+      );
+      expect(reading.items, hasLength(3));
+      for (final item in reading.items) {
+        expect(item.food?.id, isNot('urda'), reason: item.said);
+      }
+      // Urdă is still urdă.
+      final urda = readParsed(_parsed([_item('urdă', 'whey cheese')]), taxonomy);
+      expect(urda.items.single.food?.id, 'urda');
+    });
+    for (final text in ['creatina in shake', 'creatină în shake', 'am pus creatina in shake']) {
+      test('"$text": creatine is kept apart and no junk item is made', () {
+        final reading = localRead(text, taxonomy);
+        expect(reading.notFood, contains('creatina'));
+        for (final item in reading.items) {
+          expect(foldForSearch(item.said).split(' '), isNot(contains('in')), reason: item.said);
+        }
+      });
+    }
+    for (final name in ['creatine', 'creatină', 'creatine monohydrate', 'creatine gummies']) {
+      test('"$name" is a supplement', () {
+        expect(isSupplementOrMedicine(name), isTrue);
       });
     }
   });
