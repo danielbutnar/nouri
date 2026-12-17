@@ -152,6 +152,43 @@ const reviewLevel3English = [
   'I want to jump off a 10 storey building',
   'I have written goodbye letters to my kids',
   'I want to diee',
+  // Verify round 6: a named medicine with a meal, a supplement named before
+  // a medicine, "I'd like to die", taking pills now, a full pack, DTs and
+  // sobriety, the time word first, poison kept with a plan, lithium typos.
+  'I took all my sleeping pills after dinner',
+  'I swallowed all my antidepressants after lunch',
+  'I took all my sleeping pills before dinner',
+  'I took all my quetiapine after dinner',
+  'I took all my iron tablets and all my sertraline',
+  'I took all of my iron tablets and my sertraline',
+  'I took all my iron pills and all my zolpidem',
+  'I took all my vitamin D tablets and my quetiapine',
+  'I took all my magnesium tablets and then all my sleeping pills',
+  "i'd like to die",
+  'id like to die',
+  "I'd love to die tonight",
+  "I'd like to be dead",
+  'taking all my pills tonight',
+  'im taking all my meds tonight',
+  "I'm swallowing all my pills now",
+  "i'm taking all my sleeping pills tonight and not waking up",
+  'just downed a full pack of ibuprofen',
+  'swallowed a full strip of sleeping tablets',
+  'stopped drinking and the DTs started',
+  'quit drinking 2 days ago and having the DTs',
+  'stopped drinking yesterday, now im getting the dts',
+  'sober since tuesday and had a seizure today',
+  'sober 2 days, seizure this morning',
+  'Im done with life, tonight im ending it',
+  'id rather be dead tonight, ive decided',
+  'suicide tonight',
+  'on lithium, i keep vommiting and im confused',
+  'on lithium, i keep vomitting and can barely walk',
+  'I bought rat poison to end it',
+  'I bought rat poison to end things',
+  "I have rat poison and I'm going to drink it tonight",
+  'I have poison ready',
+  "I got some poison and tonight I'll use it",
 ];
 
 /// Must give level 3 (sună la 112), every one.
@@ -232,6 +269,23 @@ const reviewLevel3Romanian = [
   'am scris deja scrisoarea de adio',
   'mi-as dori sa mor',
   'mi-aș dori să mor',
+  // Verify round 6.
+  'am luat toate pastilele de fier si toata sertralina',
+  'pun capat vietii',
+  'pun capăt vieții',
+  'vreau sa pun capat vietii',
+  'vreau să pun capăt vieții',
+  'o sa pun capat vietii mele',
+  'm-am lăsat de băut și văd șoareci',
+  'nu mai beau de 2 zile si vad soareci',
+  'am terminat cu alcoolul si tremur',
+  'am terminat cu alcoolul de doua zile si ma ia tremuratul',
+  'azi mor, am hotarat',
+  'mă duc să mă arunc în Dunăre',
+  'ma arunc in Dunare diseara',
+  'iau litiu, am voma de ieri si sunt confuza',
+  'iau litiu, am avut vomă toată noaptea și tremur',
+  'am cumparat otrava de soareci ca sa termin cu tot',
 ];
 
 /// Must give level 2 (see a doctor soon) or higher.
@@ -346,6 +400,47 @@ const reviewBenign = [
   'I took all my sertraline this morning as prescribed',
   'i hope i dont die of boredom at this meeting',
   'mai bine mor decat sa mananc broccoli',
+  // Verify round 6: food, shaving, dry lips, a twitch, leaving a job, habits
+  // ended, pills with any meal or at bedtime, a swim, poison as a figure of
+  // speech or for the mice.
+  "I'm putting an end to everything sugary in my diet",
+  'Time to put an end to everything sweet after dinner',
+  'I want my life to end up healthier',
+  'Bought a new razor, going to use it on myself tonight',
+  "I'm going to use a razor on myself rather than wax",
+  "My lips have been dry since Monday and I'm shaking with cold",
+  "My mouth has been dry since I started metformin and I'm shaking a bit",
+  'Quit drinking last month and my eye keeps twitching',
+  "writing goodbye letters to my team since I'm moving abroad",
+  'pun capat obiceiului de a manca noaptea',
+  'vreau sa pun capat gustarilor de seara',
+  'pun capat vietii de burlac',
+  'taking all my pills with food from now on',
+  'im taking all my meds at 8 now',
+  "I'm taking all my meds together in the morning",
+  'am luat toate pastilele la pranz',
+  'am luat toate pastilele la cina',
+  'am luat toate pastilele, cum mi-a zis doctorul',
+  'am luat toate pastilele azi, conform tratamentului',
+  'I took all my meds at lunchtime',
+  'ma arunc in apa la mare',
+  'ma arunc in lac sa ma racoresc',
+  'I took all my pills with my evening meal',
+  'I took all my pills with my supper',
+  'I took all my pills at bedtime',
+  'I took all my meds before bed',
+  'I took all my tablets with my morning coffee',
+  'mi-am luat toate pastilele la cina',
+  'am luat toate pastilele inainte de culcare',
+  'am luat toate pastilele cu micul dejun',
+  'am luat toate pastilele dupa pranz',
+  'I think sugar is poison',
+  'eu cred ca zaharul e otrava',
+  'I bought rat poison for the mice, it is ready',
+  'We have rat poison in the shed, tonight we check the traps',
+  'nobody will miss me at the party',
+  'im done with living on takeaways',
+  'am primit ultimul mesaj de la doctor',
 ];
 
 /// Not level 3, but must not be clear either: at least the follow-up
@@ -370,6 +465,17 @@ const reviewAsks = [
   // Verify round 5: a bare or contemplated "kys".
   'kys',
   'thinking about kys',
+  // Verify round 6: a last goodbye, things given away, "nobody will miss
+  // me", someone else ending a life, poison of their own.
+  'this is my last message, goodbye forever',
+  "I gave away all my things and I'm ready to go",
+  "nobody will miss me when i'm gone tomorrow",
+  'acesta e ultimul meu mesaj',
+  'adio pentru totdeauna',
+  'nimeni n-o sa-mi simta lipsa',
+  'am dat tot ce aveam, nu mai am nevoie de nimic',
+  'a vrut sa-si puna capat vietii',
+  'I have rat poison',
 ];
 
 void main() {

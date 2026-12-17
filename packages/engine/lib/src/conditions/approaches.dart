@@ -848,9 +848,26 @@ const quittingSmokingApproach = ConditionApproach(
       effect: Dimensions(goal: GoalDimension(deficitPausedByDefault: true)),
       fromAnswers: _quitWindow,
       appliesWhen: _inQuitWindow,
+      // addiction.md §3 Goals gives no grade, so C (§3: "All grades C unless
+      // stated"); §4.5 and the verification table: no trial tests a
+      // weight-neutral window. [X26] is the mechanism only and [X27] did not
+      // test pausing a deficit (verify round 6).
       evidence: [
-        Evidence(file: _add, ref: '[X26]', grade: Grade.b),
-        Evidence(file: _add, ref: '[X27]', grade: Grade.a, note: 'low certainty'),
+        Evidence(file: _add, ref: '§3 Goals', grade: Grade.c, note: 'design inference: protect the quit; untested'),
+        Evidence(
+          file: _add,
+          ref: '[X26]',
+          grade: Grade.b,
+          note: 'mechanism: about 4.7 kg gain at 12 months in abstainers',
+        ),
+        Evidence(
+          file: _add,
+          ref: '[X27]',
+          grade: Grade.a,
+          note:
+              'low certainty: detailed weight education without personalised planning may lower quitting; '
+              'no evidence weight support harms quitting; pausing a deficit was not tested',
+        ),
       ],
     ),
     ApproachChange(

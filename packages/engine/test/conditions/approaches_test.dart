@@ -147,6 +147,12 @@ void main() {
       ].where((e) => e.ref == '[X12]');
       expect(x12, hasLength(2));
       expect(x12.map((e) => e.grade), everyElement(Grade.c));
+      // Verify round 6: addiction.md §3 Goals gives the 3-month pause no
+      // grade (so C); [X26] is the mechanism and [X27] never tested a pause.
+      final quit = byId('smoking.protect-the-quit').evidence;
+      expect(quit.where((e) => e.grade == Grade.c && e.ref == '§3 Goals'), hasLength(1));
+      expect(quit.firstWhere((e) => e.ref == '[X26]').note, contains('mechanism'));
+      expect(quit.firstWhere((e) => e.ref == '[X27]').note, contains('not tested'));
     });
 
     test('a design choice is grade C and says so', () {
