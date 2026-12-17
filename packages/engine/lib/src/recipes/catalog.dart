@@ -230,6 +230,7 @@ class CatalogIngredient {
     required this.optional,
     this.saltFloor = false,
     this.edible,
+    this.discarded = false,
   });
 
   /// CIQUAL code (the food id everywhere, `ciqual:<code>` in YAML).
@@ -259,6 +260,12 @@ class CatalogIngredient {
   /// 100 g edible part (0006). Null when the grams are all edible.
   final double? edible;
 
+  /// True when the line is used in cooking and then thrown away (salt in
+  /// soaking water that is drained): it is bought, never eaten. Its
+  /// nutrients are not summed, and each nutrient it has becomes a floor per
+  /// serving, as an unknown part may stay in the food.
+  final bool discarded;
+
   /// The grams the nutrients are summed over: the edible part of [grams].
   double get edibleGrams => grams * (edible ?? 1);
 
@@ -272,6 +279,7 @@ class CatalogIngredient {
     'optional': optional,
     if (saltFloor) 'salt_floor': true,
     if (edible != null) 'edible': _num(edible!),
+    if (discarded) 'discarded': true,
   };
 }
 
@@ -358,6 +366,7 @@ class CatalogRecipe {
             optional: raw['optional'] as bool,
             saltFloor: raw['salt_floor'] as bool? ?? false,
             edible: (raw['edible'] as num?)?.toDouble(),
+            discarded: raw['discarded'] as bool? ?? false,
           ),
       ],
       steps: [
@@ -583,7 +592,12 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
         errors.add('$where: must be a map');
         continue;
       }
-      keys(raw, where, {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'}, {'salt_floor', 'edible'});
+      keys(
+        raw,
+        where,
+        {'food', 'taxon', 'shop', 'g', 'measure', 'name', 'optional'},
+        {'salt_floor', 'edible', 'discarded'},
+      );
       if (_foodCode(raw['food']) == null) errors.add('$where.food: must be ciqual:<code>, got "${raw['food']}"');
       for (final k in ['taxon', 'shop']) {
         final v = raw[k];
@@ -606,6 +620,11 @@ List<String> recipeSchemaErrors(Map<Object?, Object?> map) {
       if (raw['optional'] is! bool) errors.add('$where.optional: must be true or false');
       if (raw.containsKey('salt_floor') && raw['salt_floor'] != true) {
         errors.add('$where.salt_floor: must be true when present');
+      }
+      if (raw.containsKey('discarded')) {
+        if (raw['discarded'] != true) errors.add('$where.discarded: must be true when present');
+        if (raw.containsKey('edible')) errors.add('$where: a discarded line has no edible fraction');
+        if (raw['optional'] == true) errors.add('$where: a discarded line is used in cooking, so it is not optional');
       }
       final names = raw['name'];
       if (!raw.containsKey('edible') &&

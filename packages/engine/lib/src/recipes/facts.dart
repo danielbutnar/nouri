@@ -77,6 +77,14 @@ Map<String, ServingNutrient> nutrientsPerServing(
       ing.edibleGrams / recipe.servings,
       overrides: overrides[ing.food] ?? const {},
     );
+    // Thrown away after cooking (drained soaking salt): nothing is summed,
+    // and every nutrient it has makes the sum a floor (some may stay in).
+    if (ing.discarded) {
+      for (final v in values.values) {
+        if (v.kind != NutrientValueKind.missing && (v.amount ?? 0) > 0) missing[v.nutrient]!.add(i);
+      }
+      continue;
+    }
     // A stand-in without the real food's salt: its value is summed, and the
     // line counts as missing for salt and sodium, so the sum is a floor.
     if (ing.saltFloor) {

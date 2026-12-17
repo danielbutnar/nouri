@@ -11,7 +11,7 @@ source:
   changes:
     - "Rewritten in Nouri's own words and translated into Romanian."
     - "Amounts converted to grams; household measures kept beside them. Olive oil (\"2-3 tablespoons\") counted as 2.5 tablespoons; celery (\"2 sprigs\") as 2 stalks."
-    - "The teaspoon of salt the source lists goes into the soaking water and is drained away; it is still counted, so salt is an upper bound. Salt and pepper at the end are \"to taste\": pepper given as a pinch."
+    - "The teaspoon of salt the source lists goes into the soaking water and is drained away, so it is bought but not counted as eaten (`discarded`); as some may stay in the beans, salt and sodium a serving are shown as a floor. Salt and pepper at the end are \"to taste\": pepper given as a pinch."
     - "The whole apple is taken out and thrown away at the end, as the source says; it is still counted, so energy and sugars are a little high."
 quality: {signal: editor-curated, note: "A traditional Greek everyday soup (\"older and younger generations are familiar with it\"), contributed by a member of the FOODITY community and curated by the FOODITY partners (EU Horizon project) for their 2025 recipe book. No ratings."}
 servings: 5
@@ -23,7 +23,7 @@ pregnancy_safe: true
 equipment: [pot]
 ingredients:
   - {food: ciqual:20501, taxon: white-beans, shop: white-beans, g: 500, measure: {value: 500, unit: g}, name: {ro: "fasole albă uscată, bob mijlociu", en: "dried white beans, medium"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare (în apa de înmuiat)", en: "salt (in the soaking water)"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare (în apa de înmuiat)", en: "salt (in the soaking water)"}, optional: false, discarded: true}
   - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "tulpini de țelină", en: "celery stalks"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 210, measure: {value: 3, unit: piece}, name: {ro: "morcovi", en: "carrots"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}

@@ -12,6 +12,7 @@ source:
     - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
     - "Amounts converted to grams; household measures kept beside them."
     - "Butter for frying (in the steps, no amount) counted as 3 tablespoons; parsley, marjoram, cumin and salt given as amounts."
+    - "The source's 500 g of pork chops are taken as bought on the bone (the method takes the meat off the bone): edible part 0.75 (USDA SR28 10036, center loin chops bone-in, refuse 25 %: bone 14 %, connective tissue 11 %; read from the maxsu/USDA-SR28 mirror), so nutrients are summed over 375 g and the list buys 500 g."
     - "The eggs are fried until the whites and yolks are set (safety rule 0003)."
     - "Salt (3 g) left out: the other ingredients bring enough, so a serving has about 2.4 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
 quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-09. No ratings."}
@@ -25,7 +26,7 @@ equipment: [pot, pan]
 ingredients:
   - {food: ciqual:4008, taxon: potato, shop: potato, g: 1000, measure: {value: 1, unit: kg}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 220, measure: {value: 2, unit: piece}, name: {ro: "ceapă roșie", en: "red onions"}, optional: false}
-  - {food: ciqual:28100, taxon: pork-chop, shop: pork-loin, g: 500, measure: {value: 500, unit: g}, name: {ro: "cotlet de porc", en: "pork chops"}, optional: false}
+  - {food: ciqual:28100, taxon: pork-chop, shop: pork-loin, g: 500, measure: {value: 500, unit: g}, name: {ro: "cotlet de porc cu os", en: "pork chops, bone-in"}, optional: false, edible: 0.75}
   - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 400, measure: {value: 400, unit: g}, name: {ro: "bacon afumat", en: "smoked bacon"}, optional: false}
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 250, measure: {value: 5, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
   - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}

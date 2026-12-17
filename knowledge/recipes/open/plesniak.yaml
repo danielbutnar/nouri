@@ -12,7 +12,7 @@ source:
     - "Translated from Polish into Romanian and English and rewritten in Nouri's own words."
     - "Amounts converted to grams; household measures kept beside them."
     - "The chilling time (not given) set at 30 minutes; the optional nuts and raisins, given without amounts, left out."
-    - "Blackcurrant jam or plum butter counted as jam; servings set at 12."
+    - "Plum butter (powidła, the source's second choice and the usual one in Romania, magiun) counted, as CIQUAL has plum jam but no blackcurrant jam; blackcurrant jam kept as the alternative in the name. Servings set at 12."
 quality: {signal: author-iterated, note: "The author's own recipe, with a log of his bakes and what he changed (analysis file in the repository). No ratings."}
 servings: 12
 minutes: 85
@@ -27,7 +27,7 @@ ingredients:
   - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 230, measure: {value: 4, unit: piece}, name: {ro: "ouă medii", en: "medium eggs"}, optional: false}
   - {food: ciqual:18100, taxon: cocoa, shop: cocoa, g: 20, measure: {value: 2, unit: tbsp}, name: {ro: "cacao", en: "cocoa powder"}, optional: false}
   - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 110, measure: {value: 110, unit: g}, name: {ro: "zahăr", en: "sugar"}, optional: false}
-  - {food: ciqual:30990, taxon: jam, shop: jam, g: 250, measure: {value: 250, unit: g}, name: {ro: "gem de coacăze negre sau magiun de prune", en: "blackcurrant jam or plum butter"}, optional: false}
+  - {food: ciqual:31053, taxon: jam, shop: jam, g: 250, measure: {value: 250, unit: g}, name: {ro: "magiun de prune sau gem de coacăze negre", en: "plum butter or blackcurrant jam"}, optional: false}
 steps:
   - ro: "Frământă făina cu untul și gălbenușurile (păstrează albușurile)."
     en: "Knead the flour with the butter and egg yolks (keep the whites)."

@@ -86,6 +86,12 @@ RecipeFast _fastOf(FastType fast) => switch (fast) {
 const optionalNoteEn = ', optional: not in the numbers or the list';
 const optionalNoteRo = '(opțional: nu e în calcule și nici pe listă)';
 
+/// What a discarded line (`discarded`: drained soaking salt) says after its
+/// name: it is bought and used, but thrown away, so it is not counted as
+/// eaten.
+const discardedNoteEn = ', thrown away: not counted as eaten';
+const discardedNoteRo = '(se aruncă: nu e socotită ca mâncată)';
+
 /// [name] without an "(optional)" a source already wrote into it.
 String _withoutOptional(String name) =>
     name.replaceAll(RegExp(r'\s*\((optional|opțional)\)\s*$', caseSensitive: false), '');
@@ -263,8 +269,16 @@ class RecipeLibrary {
         for (final i in r.ingredients)
           Ingredient(
             id: i.shop ?? 'water',
-            name: i.optional ? '${_withoutOptional(i.name.ro)} $optionalNoteRo' : i.name.ro,
-            nameEn: i.optional ? '${_withoutOptional(i.name.en)}$optionalNoteEn' : i.name.en,
+            name: i.optional
+                ? '${_withoutOptional(i.name.ro)} $optionalNoteRo'
+                : i.discarded
+                ? '${i.name.ro} $discardedNoteRo'
+                : i.name.ro,
+            nameEn: i.optional
+                ? '${_withoutOptional(i.name.en)}$optionalNoteEn'
+                : i.discarded
+                ? '${i.name.en}$discardedNoteEn'
+                : i.name.en,
             amount: measureAmount(i.measure),
             grams: i.grams,
             food: i.taxon,

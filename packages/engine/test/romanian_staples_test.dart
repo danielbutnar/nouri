@@ -125,7 +125,11 @@ void main() {
 
   test('a salt_floor stand-in leaves salt as a floor, never a complete value under the limit', () {
     for (final id in _batchR) {
-      final hasFloor = (raw[id]!['ingredients'] as List).any((i) => (i as Map)['salt_floor'] == true);
+      // A drained-away line (`discarded`, fasolada's soaking salt) also
+      // leaves salt as a floor: some of it may stay in the food.
+      final hasFloor = (raw[id]!['ingredients'] as List).any(
+        (i) => (i as Map)['salt_floor'] == true || i['discarded'] == true && i['food'] == 'ciqual:11017',
+      );
       final salt = library.perServing(id)['salt_g']!;
       // Sour cabbage brine and smoked cures carry salt CIQUAL's raw stand-in
       // does not: the "3 g or less" above is then only a floor, and the

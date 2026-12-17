@@ -13,6 +13,7 @@ source:
     - "Amounts converted to grams; household measures kept beside them."
     - "Scaled from about 10 servings (1 kg rice, 1.5 kg meat, 1 l water) to 4."
     - "The first step's burnt onion \"to flavour the oil\" left out; tomato paste (used in the method, not listed) added at 2 tablespoons."
+    - "The source's \"coarsely chopped meat (lamb or any other kind)\" is bought boneless (lamb shoulder, CIQUAL 21504, whose values are for the edible part), so every gram bought is counted."
     - "Salt lowered from 2 tablespoons for the full pot to 2 teaspoons for 4 servings."
     - "Optional raisins and spices left out."
     - "Salt lowered from 12 g to 6.5 g, so a serving has about 1.9 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
@@ -26,7 +27,7 @@ pregnancy_safe: true
 equipment: [pot]
 ingredients:
   - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 37, measure: {value: 40, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
-  - {food: ciqual:21504, taxon: lamb, shop: lamb, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de miel", en: "lamb"}, optional: false}
+  - {food: ciqual:21504, taxon: lamb, shop: lamb, g: 400, measure: {value: 400, unit: g}, name: {ro: "carne de miel fără os (spată)", en: "boneless lamb (shoulder)"}, optional: false}
   - {food: ciqual:20034, taxon: onion, shop: onion, g: 130, measure: {value: 130, unit: g}, name: {ro: "ceapă", en: "onion"}, optional: false}
   - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 130, measure: {value: 130, unit: g}, name: {ro: "morcov", en: "carrot"}, optional: false}
   - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 32, measure: {value: 2, unit: tbsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
