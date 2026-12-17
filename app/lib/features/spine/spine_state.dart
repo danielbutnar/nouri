@@ -275,12 +275,18 @@ class PathwayController extends Notifier<Pathway> with PersistedNotifier<Pathway
   /// The habit screen saved "When I [cue], I will [action]" (03 S1): it is
   /// the plan of the active step, or, with none, the person's own if-then
   /// step ([ifThenCandidate]) when the gates let a step start.
-  void planWritten({required String cue, required String action}) {
+  ///
+  /// A paused step keeps the plan (nothing replaces it), and while a phase 8
+  /// cut-down goal runs the plan is that goal's: no second change starts
+  /// (SG-16). [cue] and [action] null (the plan stopped) clear the step's
+  /// plan.
+  void planWritten({required String? cue, required String? action}) {
     final path = state;
-    if (path.active != null) {
+    if (path.active != null || path.pausedStep != null || cue == null || action == null) {
       set(path.withPlan(cue: cue, action: action));
       return;
     }
+    if (ref.read(changeElsewhereProvider)) return;
     final outcome = path.start(
       ifThenCandidate,
       gates: ref.read(pathGatesProvider),

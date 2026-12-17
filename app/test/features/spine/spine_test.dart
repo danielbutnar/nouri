@@ -18,7 +18,9 @@ import 'package:nouri/features/onboarding/setup_flow.dart';
 import 'package:nouri/features/spine/path_cards.dart';
 import 'package:nouri/features/spine/spine_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/today_log/day_notes_state.dart';
+import 'package:nouri/features/today_log/widgets/day_parts.dart' show HabitCard;
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/router.dart';
 
@@ -401,35 +403,124 @@ void main() {
       expect(container.read(pathwayProvider).active!.action, 'drink water');
     });
 
-    testWidgets('the step card replaces the habit card; a tick is saved; "Make it easier" makes it smaller', (
+    const fruit = StepCandidate(
+      id: 'habit:fruitDaily',
+      source: StepSource.habit,
+      kind: 'fruitDaily',
+      direction: StepDirection.add,
+      impact: .7,
+      ease: .9,
+      targetDays: 3,
+    );
+
+    testWidgets('the step card replaces the habit card and saves a tick; "Make it easier" waits for a hard patch', (
       tester,
     ) async {
-      final store = setUpStore();
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            pathwayRecord,
+            Pathway(
+              observingSince: addDays(_today, -20),
+              active: ActiveStep(step: fruit, goal: const ProcessGoal.days(3), startedOn: addDays(_today, -5)),
+            ),
+          ),
+        );
+      });
       final container = await pumpOn(tester, store);
-      const fruit = StepCandidate(
-        id: 'habit:fruitDaily',
-        source: StepSource.habit,
-        kind: 'fruitDaily',
-        direction: StepDirection.add,
-        impact: .7,
-        ease: .9,
-        targetDays: 3,
-      );
-      final outcome = container
-          .read(pathwayProvider)
-          .start(fruit, gates: container.read(pathGatesProvider), today: _today);
-      container.read(pathwayProvider.notifier).set((outcome as Started).pathway);
-      await tester.pumpAndSettle();
       expect(find.byType(ActiveStepCard), findsOneWidget);
       expect(find.text('On 3 days this week'), findsOneWidget);
+      expect(find.text('Make it easier'), findsNothing);
       await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
       expect(container.read(dayNotesProvider).on(_today).habit, HabitTick.yes);
+    });
+
+    testWidgets('after 4 "Not today" in 14 days, "Make it easier" makes the step smaller', (tester) async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            pathwayRecord,
+            Pathway(
+              observingSince: addDays(_today, -20),
+              active: ActiveStep(step: fruit, goal: const ProcessGoal.days(3), startedOn: addDays(_today, -5)),
+            ),
+          ),
+        );
+        unawaited(
+          records.save(
+            dayNotesRecord,
+            DayNotes(
+              days: {for (var k = 1; k <= 4; k++) addDays(_today, -k): const DayNote(habit: HabitTick.notToday)},
+            ),
+          ),
+        );
+      });
+      final container = await pumpOn(tester, store);
       await tester.tap(find.text('Make it easier'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Make it a bit smaller'));
       await tester.pumpAndSettle();
       expect(container.read(pathwayProvider).active!.goal, const ProcessGoal.days(2));
+    });
+
+    testWidgets('under a safety pause the step card asks nothing', (tester) async {
+      final store = storeWith((records) {
+        unawaited(
+          records.save(
+            pathwayRecord,
+            Pathway(
+              observingSince: addDays(_today, -20),
+              active: ActiveStep(step: fruit, goal: const ProcessGoal.days(3), startedOn: addDays(_today, -5)),
+            ),
+          ),
+        );
+      });
+      tester.view
+        ..physicalSize = const Size(390, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testOverrides(store: store),
+            spineScreensProvider.overrideWithValue(true),
+            safetyPauseProvider.overrideWithValue(true),
+          ],
+          child: const NouriApp(initialLocation: Routes.today),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Did it happen today?'), findsNothing);
+      expect(find.text(HabitCard.pausedText), findsWidgets);
+    });
+
+    test('a plan with a paused step goes to that step; a stopped plan clears it; a cut-down goal starts nothing', () {
+      final paused = Pathway(
+        observingSince: addDays(_today, -20),
+        pausedStep: ActiveStep(step: fruit, goal: const ProcessGoal.days(3), startedOn: addDays(_today, -5)),
+        pausedOn: addDays(_today, -1),
+      );
+      final store = storeWith((records) => unawaited(records.save(pathwayRecord, paused)));
+      final container = ProviderContainer(overrides: testOverrides(store: store));
+      addTearDown(container.dispose);
+      final notifier = container.read(pathwayProvider.notifier);
+      notifier.planWritten(cue: 'sit down for lunch', action: 'have a piece of fruit');
+      expect(container.read(pathwayProvider).active, isNull);
+      expect(container.read(pathwayProvider).pausedStep!.cue, 'sit down for lunch');
+      expect(container.read(pathwayProvider).history, isEmpty);
+      notifier.planWritten(cue: null, action: null);
+      expect(container.read(pathwayProvider).pausedStep!.cue, isNull);
+
+      final busy = ProviderContainer(
+        overrides: [
+          ...testOverrides(store: setUpStore()),
+          changeElsewhereProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(busy.dispose);
+      busy.read(pathwayProvider.notifier).planWritten(cue: 'c', action: 'a');
+      expect(busy.read(pathwayProvider).active, isNull);
     });
   });
 

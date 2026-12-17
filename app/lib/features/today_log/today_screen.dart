@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 
 import '../spine/path_cards.dart';
+import '../spine/spine_state.dart' show pathwayProvider;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -159,8 +160,10 @@ class TodayScreen extends ConsumerWidget {
               children: [
                 WeekCard(week: ref.watch(weekMarksProvider), gated: ref.watch(completenessGateProvider)),
                 const _Water(),
-                // With the spine screens the step card above holds the plan.
-                if (!ref.watch(spineScreensProvider)) const HabitCard(),
+                // With the spine screens the step card above holds the plan
+                // of an active step; a plan with no active step stays here.
+                if (!ref.watch(spineScreensProvider) || ref.watch(pathwayProvider.select((p) => p.active == null)))
+                  const HabitCard(),
                 // Only with a goal, so Today is unchanged without one.
                 if (ref.watch(hasCutDownGoalProvider)) const CutDownCard(),
               ],

@@ -96,8 +96,8 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     ref.listen(todayProvider, (_, day) => ref.read(eatingLogProvider.notifier).mirrorToday(day));
     // With the spine screens, the if-then plan is the active step's plan.
     ref.listen(habitProvider, (_, habit) {
-      if (habit == null || !ref.read(spineScreensProvider)) return;
-      ref.read(pathwayProvider.notifier).planWritten(cue: habit.cue, action: habit.action);
+      if (!ref.read(spineScreensProvider)) return;
+      ref.read(pathwayProvider.notifier).planWritten(cue: habit?.cue, action: habit?.action);
     });
     // A tap on a reminder notification opens Today, where its banner is.
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));

@@ -23,6 +23,8 @@ import '../chat_me/me_state.dart';
 import '../chat_me/widgets/sheets.dart' show showNouriSheet;
 import '../reminders/reminders_state.dart';
 import '../today_log/day_notes_state.dart';
+import '../today_log/widgets/day_parts.dart' show HabitCard;
+import '../chat_me/safety_state.dart';
 import 'spine_copy.dart';
 import 'spine_state.dart';
 
@@ -177,9 +179,36 @@ class ActiveStepCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(pathwayProvider.select((p) => p.active));
     if (active == null) return const SizedBox.shrink();
+    // A safety pause (0003 part 2.1) pauses every goal: nothing to tick.
+    if (ref.watch(safetyPauseProvider)) {
+      return NouriCard(
+        padding: const EdgeInsets.all(NouriSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: NouriSpace.x8,
+          children: [
+            const Eyebrow('Your step'),
+            Text(HabitCard.pausedText, style: NouriText.body.copyWith(color: NouriColors.textSecondary)),
+          ],
+        ),
+      );
+    }
     final gates = ref.watch(pathGatesProvider);
     final today = ref.watch(currentDateProvider);
-    final tick = ref.watch(dayNotesProvider.select((n) => n.on(today).habit));
+    final notes = ref.watch(dayNotesProvider);
+    final tick = notes.on(today).habit;
+    // "Make it easier" is offered after a hard patch (0012 §3: 4 "Not
+    // today" in 14 days; 03 Measures: under 40% over 2 weeks), not from
+    // day one.
+    final ticks = {for (var d = active.startedOn; !d.isAfter(today); d = addDays(d, 1)) d: ?notes.on(d).habit};
+    final hardPatch = offersFromTicks(
+      ticks: ticks,
+      checks: const [],
+      startedOn: active.startedOn,
+      today: today,
+      mayStretch: false,
+      mayStart: false,
+    ).makeEasier;
     final cue = active.cue;
     final action = active.action;
     return NouriCard(
@@ -214,7 +243,7 @@ class ActiveStepCard extends ConsumerWidget {
                 ),
             ],
           ),
-          if (makeEasierActions(ref.watch(pathwayProvider), gates).length > 1)
+          if (hardPatch && makeEasierActions(ref.watch(pathwayProvider), gates).length > 1)
             NouriButton(
               label: 'Make it easier',
               variant: NouriButtonVariant.secondary,
@@ -222,7 +251,7 @@ class ActiveStepCard extends ConsumerWidget {
               onPressed: () => showNouriSheet(context, const StepEaseSheet()),
             ),
           Text(
-            "Habits usually take about two months, sometimes more. Missing a day doesn't reset anything.",
+            "Habits usually take about two months, sometimes more. A day off doesn't reset anything.",
             style: NouriText.caption.copyWith(color: NouriColors.textMuted),
           ),
         ],
@@ -347,8 +376,14 @@ class _SpineReviewCardState extends ConsumerState<SpineReviewCard> {
         children: [
           const Eyebrow('Your week · about a minute'),
           if (active != null) Text(stepTitle(active.step), style: NouriText.title),
-          if (progress != null && progress.betterThanBaseline)
-            Text('More than before you started. That is the step working.', style: NouriText.body),
+          // The ticks answer "did it happen?", which a ceiling step does not
+          // ask, so a reduction gets no progress line here (phase 8 words its
+          // own); and a step needs a full week before "more than before".
+          if (progress != null &&
+              !progress.goal.atMost &&
+              !active!.startedOn.isAfter(addDays(today, -6)) &&
+              progress.betterThanBaseline)
+            Text('More often than before you started. That is the step working.', style: NouriText.body),
           if (progress != null && !progress.wordsOnly && !progress.goal.atMost)
             Text(
               '${_days(progress.done)} this week.',
