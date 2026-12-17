@@ -106,6 +106,11 @@ void main() {
     expect(find.text(bingeHowOftenQuestion), findsNothing);
     await _tap(tester, _q1('Yes'));
     expect(_save(tester).onPressed, isNull, reason: 'the follow-ups were cleared');
+    // Each follow-up was cleared on its own: answering Q3 alone is not enough.
+    await _tap(tester, _chip('Less than once a month'));
+    expect(_save(tester).onPressed, isNull, reason: 'Q2 was cleared too');
+    final upsetChips = tester.widgetList<NouriChoiceChip>(_chip('No')).skip(8);
+    expect(upsetChips.any((c) => c.selected), isFalse, reason: 'no stale Q2 answer is shown');
   });
 
   testWidgets('says the last questions are Nouri\'s own and asks up to ten', (tester) async {
