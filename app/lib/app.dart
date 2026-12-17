@@ -52,6 +52,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(profileProvider.select((p) => p.isComplete), (_, _) => _setupChanged.ping());
+    // A pause that starts while the plan builder is open moves the person
+    // off it (round 3, finding L).
+    ref.listen(safetyPauseProvider, (_, _) => _setupChanged.ping());
     // A level-3 red flag holds the emergency screen (0003 part 2). Open it
     // wherever the person is: the hold can be set by a reply that arrives
     // after they left the chat. Pushed, so the page under it stays.

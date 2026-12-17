@@ -6,6 +6,7 @@
 // careful reading on the phone.
 import '../food/taxonomy.dart';
 import '../safety/red_flags.dart';
+import 'not_food.dart';
 
 enum ParseIntent { logFood, question, feeling, other }
 
@@ -76,6 +77,7 @@ class MealReading {
     required this.symptoms,
     required this.fromModel,
     this.concerns = const [],
+    this.notFood = const [],
   });
 
   final ParseIntent intent;
@@ -96,6 +98,11 @@ class MealReading {
   /// choose each. They may only raise a level, never lower or clear one the
   /// word list set (0005 part 1): see [concernsResult].
   final List<ModelConcern> concerns;
+
+  /// Supplements and medicines the person named ("melatonin", "vitamina
+  /// D"), in their words: never food items, so never in [items] and never
+  /// logged (round-3 finding E). The red-flag rules read the message itself.
+  final List<String> notFood;
 }
 
 /// One red-flag rule the model named for a message.
@@ -279,6 +286,7 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
   }
 
   final drafts = <_Draft>[];
+  final notFood = <String>[];
   for (final (index, raw) in rawItems.indexed) {
     if (raw is! Map) fail('item $index is not an object');
     final item = <String, Object?>{};
@@ -301,6 +309,10 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     final count = item['count'];
     if (count is! int || count < 0 || count > 50) fail('count in item $index');
     final slot = _slots[item['meal']] ?? fail('meal in item $index');
+    if (isSupplementOrMedicine(food) || isSupplementOrMedicine(foodEn)) {
+      notFood.add(food.trim().isEmpty ? foodEn : food);
+      continue;
+    }
     final (best, others) = _matchFood(food, foodEn, taxonomy);
     drafts.add(
       _Draft(
@@ -323,6 +335,7 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     symptoms: symptoms,
     fromModel: true,
     concerns: concerns,
+    notFood: notFood,
   );
 }
 
@@ -1243,6 +1256,15 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
   }
 
   _countsSaidAfter(words, drafts, starts);
+  // A supplement or a medicine is never a food item (MealReading.notFood),
+  // nor is a food word inside one's name ("gummies" in "fiber gummies").
+  final notFood = supplementsAndMedicinesIn(text);
+  bool insideNotFood(String said) {
+    final folded = foldForSearch(said);
+    return folded.isNotEmpty && notFood.any((n) => ' $n '.contains(' $folded '));
+  }
+
+  drafts.removeWhere((d) => isSupplementOrMedicine(d.said) || insideNotFood(d.said));
 
   final ParseIntent intent;
   final firstWord = rawWords.firstWhere((w) => !_marks.contains(w), orElse: () => '');
@@ -1260,6 +1282,7 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
     items: _finish(drafts, taxonomy),
     symptoms: const [],
     fromModel: false,
+    notFood: notFood,
   );
 }
 

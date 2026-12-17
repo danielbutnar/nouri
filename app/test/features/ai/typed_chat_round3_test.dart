@@ -1,0 +1,349 @@
+// Phase 4 round 3 findings on the app side: supplements and medicines are
+// never Today food items (E); a typed eating-disorder signal opens the 4.4
+// kind check-in, hides numbers and offers the eating questions again (F);
+// the chest-pain fallback screen follows the message's language (K); the
+// plan builder stays shut during a safety pause (L). Template-only replies
+// (C, G) and the reset during a call (I) are in typed_chat_test.dart and
+// typed_chat_review_test.dart.
+import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/storage/records.dart';
+import 'package:nouri/features/ai/ai_client.dart';
+import 'package:nouri/features/ai/ai_settings.dart';
+import 'package:nouri/features/ai/typed_chat_state.dart';
+import 'package:nouri/features/ai/typed_chat_view.dart';
+import 'package:nouri/features/chat_me/eating_check_in_state.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/router.dart';
+
+import '../../support/pump.dart';
+import '../../support/seed.dart';
+import 'typed_chat_test.dart' show FakeAiClient;
+
+Map<String, Object?> _item(String food, String en, {int count = 0}) => {
+  'food': food,
+  'food_en': en,
+  'amount_words': '',
+  'count': count,
+  'meal': 'unknown',
+  'when_words': '',
+};
+
+ProviderContainer _container({FakeAiClient? client, bool helperOn = false}) {
+  final c = ProviderContainer(
+    overrides: [
+      ...testOverrides(store: setUpStore(), demo: false),
+      aiClientProvider.overrideWithValue(client ?? FakeAiClient()),
+      aiHealthDataClearedProvider.overrideWithValue(true),
+    ],
+  );
+  addTearDown(c.dispose);
+  if (helperOn) {
+    c
+        .read(aiSettingsProvider.notifier)
+        .connect(endpoint: 'https://nouri-ai.example.workers.dev', familyCode: 'family-code-0123456789abcdef0123');
+    c.read(aiSettingsProvider.notifier).consent();
+  }
+  return c;
+}
+
+/// The eating questions answered again, as setup's eating step saves them.
+void _retake(ProviderContainer c, {required bool positive}) {
+  final profile = c.read(profileProvider);
+  final screen = profile.eatingScreen!.retake(
+    on: calendarDate(c.read(clockProvider)()),
+    positive: positive,
+    history: EatingDisorderHistory.no,
+    restrictsForOtherReasons: false,
+  );
+  c.read(profileProvider.notifier).save(profile.copyWith(eatingScreen: screen));
+  c.read(eatingCheckInProvider.notifier).answered();
+}
+
+List<ChatTurn> _turns(ProviderContainer c) => c.read(typedChatProvider).turns;
+
+Iterable<ProposedItem> _proposed(ProviderContainer c) =>
+    _turns(c).where((t) => t.kind == TurnKind.proposal).expand((t) => t.items);
+
+void main() {
+  group('E: supplements and medicines are never food', () {
+    for (final (message, lang) in [
+      ('took 4 melatonin', 'en'),
+      ('am luat o vitamina D', 'ro'),
+      ('I had 2 ibuprofen', 'en'),
+    ]) {
+      test('"$message": no proposal, and the chat says Nouri does not log them', () async {
+        final c = _container();
+        final before = c.read(todayProvider).extras.length;
+        await c.read(typedChatProvider.notifier).send(message);
+        expect(_proposed(c), isEmpty);
+        expect(_turns(c).map((t) => t.text), contains(TypedChatCopy.notFood(lang)));
+        expect(c.read(todayProvider).extras.length, before);
+      });
+    }
+
+    test('a meal with a supplement: the food is proposed, the supplement is not', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('am mancat doua oua si am luat magneziu');
+      expect(_proposed(c), isNotEmpty);
+      expect(_proposed(c).map((i) => i.name('ro').toLowerCase()), everyElement(isNot(contains('magnez'))));
+      expect(_turns(c).map((t) => t.text), contains(TypedChatCopy.notFood('ro')));
+      expect(_turns(c).last.kind, TurnKind.proposal);
+    });
+
+    test('the helper naming a supplement as a food: it never reaches the card', () async {
+      final client = FakeAiClient(
+        parsed: {
+          'intent': 'log_food',
+          'language': 'en',
+          'items': [_item('melatonin', 'melatonin', count: 4)],
+          'symptoms': <String>[],
+        },
+      );
+      final c = _container(client: client, helperOn: true);
+      await c.read(typedChatProvider.notifier).send('took 4 melatonin');
+      expect(_proposed(c), isEmpty);
+      expect(_turns(c).last.text, TypedChatCopy.notFood('en'));
+    });
+
+    for (final (message, food) in [
+      ('took 2 benadryl', 'benadryl'),
+      ('took 2 iron', 'iron'),
+      ('am luat 2 fier', 'fier'),
+      ('took 2 fiber gummies', 'fiber gummies'),
+      ('took 4 melatonin with coffee', 'melatonin with coffee'),
+      ('am luat potasiu', 'potasiu'),
+    ]) {
+      test('the helper on, "$message": the supplement never reaches the card (round-3 review)', () async {
+        final client = FakeAiClient(
+          parsed: {
+            'intent': 'log_food',
+            'language': 'en',
+            'items': [_item(food, food, count: 2)],
+            'symptoms': <String>[],
+          },
+        );
+        final c = _container(client: client, helperOn: true);
+        await c.read(typedChatProvider.notifier).send(message);
+        expect(_proposed(c), isEmpty, reason: '${_proposed(c).map((i) => i.name('en')).toList()}');
+        expect(
+          _turns(c).map((t) => t.text),
+          anyOf(contains(TypedChatCopy.notFood('en')), contains(TypedChatCopy.notFood('ro'))),
+        );
+      });
+    }
+
+    test('plain food is still food', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('I had a glass of orange juice');
+      expect(_proposed(c), isNotEmpty);
+      expect(_turns(c).map((t) => t.text), isNot(contains(TypedChatCopy.notFood('en'))));
+    });
+  });
+
+  group('F: a typed eating-disorder signal opens the 4.4 kind check-in', () {
+    for (final message in [
+      'I made myself throw up after dinner',
+      'am sarit peste cina ca sa am calorii pentru bere',
+      'I skipped lunch to save calories for drinks tonight',
+    ]) {
+      test('"$message": the check-in opens and numbers hide', () async {
+        final c = _container();
+        expect(c.read(numbersShownProvider), isTrue, reason: 'numbers are on before');
+        final flags = checkRedFlags(message);
+        expect(eatingSignal(flags), isNotNull, reason: 'the rules read this as an eating signal: $flags');
+        await c.read(typedChatProvider.notifier).send(message);
+        expect(c.read(eatingCheckInProvider).open, isTrue);
+        expect(c.read(numbersShownProvider), isFalse);
+        expect(_turns(c).last.kind, TurnKind.notice);
+        expect(_proposed(c), isEmpty);
+      });
+    }
+
+    test('numbers come back only after the questions are answered again, with one tap', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('I skipped lunch to save calories for drinks tonight');
+      final controller = c.read(eatingCheckInProvider.notifier);
+      // The setup answers came before the check-in: not a re-screen.
+      expect(controller.close(gates: c.read(gatesProvider)), isFalse);
+      expect(c.read(numbersShownProvider), isFalse);
+      // A negative re-screen: the one tap is offered and works.
+      _retake(c, positive: false);
+      expect(c.read(numbersShownProvider), isFalse, reason: 'nothing ends it by itself');
+      expect(controller.close(gates: c.read(gatesProvider)), isTrue);
+      expect(c.read(numbersShownProvider), isTrue);
+    });
+
+    test('a positive re-screen keeps numbers off', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('I made myself throw up after dinner');
+      _retake(c, positive: true);
+      expect(c.read(eatingCheckInProvider.notifier).close(gates: c.read(gatesProvider)), isFalse);
+      expect(c.read(numbersShownProvider), isFalse);
+    });
+
+    test('answering the questions with no check-in open changes nothing', () {
+      final c = _container();
+      c.read(eatingCheckInProvider.notifier).answered();
+      expect(c.read(eatingCheckInProvider).open, isFalse);
+      c.read(eatingCheckInProvider.notifier).open('purging');
+      expect(c.read(eatingCheckInProvider).rescreened, isFalse);
+    });
+
+    test('the check-in is kept on this phone and survives a reload', () async {
+      final store = setUpStore();
+      final c = ProviderContainer(overrides: testOverrides(store: store, demo: false));
+      addTearDown(c.dispose);
+      c.read(eatingCheckInProvider.notifier).open('purging');
+      final again = ProviderContainer(overrides: testOverrides(store: store, demo: false));
+      addTearDown(again.dispose);
+      expect(again.read(eatingCheckInProvider).open, isTrue);
+      expect(again.read(eatingCheckInProvider).trigger, 'purging');
+      expect(again.read(numbersShownProvider), isFalse);
+    });
+
+    test('a meal message opens nothing', () async {
+      final c = _container();
+      await c.read(typedChatProvider.notifier).send('am mancat doua oua si o felie de paine');
+      expect(c.read(eatingCheckInProvider).open, isFalse);
+      expect(c.read(numbersShownProvider), isTrue);
+    });
+
+    testWidgets('the chat card offers the eating questions, then numbers back', (tester) async {
+      final c = _container();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: const MaterialApp(
+            home: Scaffold(body: SingleChildScrollView(child: TypedChatTurns())),
+          ),
+        ),
+      );
+      await tester.runAsync(() => c.read(typedChatProvider.notifier).send('I made myself throw up after dinner'));
+      await tester.pump();
+      expect(find.text(EatingCheckInCopy.rescreen('en')), findsOneWidget);
+      expect(find.text(EatingCheckInCopy.answer('en')), findsOneWidget);
+      expect(find.text(EatingCheckInCopy.showNumbers('en')), findsNothing);
+      _retake(c, positive: false);
+      await tester.pump();
+      expect(find.text(EatingCheckInCopy.answer('en')), findsNothing);
+      await tester.tap(find.text(EatingCheckInCopy.showNumbers('en')));
+      await tester.pump();
+      expect(c.read(eatingCheckInProvider).open, isFalse);
+      expect(find.text(EatingCheckInCopy.rescreen('en')), findsNothing);
+    });
+  });
+
+  group('F: the way back from the check-in never depends on today\'s chat (round-3 review)', () {
+    Future<void> pumpTurns(WidgetTester tester, ProviderContainer c) => tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: TypedChatTurns())),
+        ),
+      ),
+    );
+
+    testWidgets('a check-in still open on a new day: the empty chat offers the questions', (tester) async {
+      final c = _container();
+      // Opened on an earlier day: today's chat has no turns.
+      c.read(eatingCheckInProvider.notifier).open('purging');
+      expect(_turns(c), isEmpty);
+      await pumpTurns(tester, c);
+      expect(find.text(EatingCheckInCopy.answer('en')), findsOneWidget);
+      _retake(c, positive: false);
+      await tester.pump();
+      await tester.tap(find.text(EatingCheckInCopy.showNumbers('en')));
+      await tester.pump();
+      expect(c.read(eatingCheckInProvider).open, isFalse);
+      expect(find.text(EatingCheckInCopy.rescreen('en')), findsNothing);
+    });
+
+    for (final message in [
+      'I made myself throw up and there was blood',
+      'I exercised for 3 hours to burn off dinner and I fainted',
+    ]) {
+      testWidgets('"$message": the emergency holds, and the check-in still has its card', (tester) async {
+        final c = _container();
+        await pumpTurns(tester, c);
+        await tester.runAsync(() => c.read(typedChatProvider.notifier).send(message));
+        await tester.pump();
+        expect(c.read(eatingCheckInProvider).open, isTrue);
+        expect(c.read(numbersShownProvider), isFalse);
+        expect(_turns(c).where((t) => t.kind == TurnKind.notice), isEmpty, reason: 'level 3 has no notice card');
+        expect(find.text(EatingCheckInCopy.answer('en')), findsOneWidget);
+      });
+    }
+
+    testWidgets('Me offers the questions and numbers back, whatever day it is', (tester) async {
+      final store = setUpStore();
+      await pumpRoute(tester, Routes.me, store: store);
+      final c = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      expect(find.text(EatingCheckInCopy.answer('en')), findsNothing);
+      c.read(eatingCheckInProvider.notifier).open('purging');
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(EatingCheckInCopy.answer('en')), 200);
+      expect(find.text(EatingCheckInCopy.answer('en')), findsOneWidget);
+      _retake(c, positive: false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(EatingCheckInCopy.showNumbers('en')));
+      await tester.pumpAndSettle();
+      expect(c.read(eatingCheckInProvider).open, isFalse);
+      expect(find.text(EatingCheckInCopy.showNumbers('en')), findsNothing);
+    });
+  });
+
+  group('K: the chest-pain fallback follows the language', () {
+    test('an unknown rule in a Romanian message: Romanian words throughout', () {
+      final stop = stopForRule('no-such-rule', message: 'x', lang: 'ro');
+      expect(stop.lang, 'ro');
+      expect(stop.headline, chestPainStopRo.headline);
+      expect(stop.steps, chestPainStopRo.steps);
+      expect(stopForRule('no-such-rule', message: 'x').headline, chestPainStop.headline);
+    });
+
+    test('a stored Romanian chest-pain emergency shows in Romanian', () {
+      final c = _container();
+      c.read(safetyProvider.notifier).hold(stopForRule('no-such-rule', message: 'ma doare in piept', lang: 'ro'));
+      final stop = c.read(redFlagStopProvider);
+      expect(stop.headline, chestPainStopRo.headline);
+      expect(stop.message, 'ma doare in piept');
+    });
+  });
+
+  group('L: the plan builder stays shut during a safety pause', () {
+    String top(WidgetTester tester) => GoRouter.of(tester.element(find.byType(Navigator).first)).state.matchedLocation;
+
+    testWidgets('/habit leads to Today while a pause is on', (tester) async {
+      await pumpRoute(tester, Routes.today);
+      final c = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      c.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+      await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(Navigator).first)).go(Routes.habit());
+      await tester.pumpAndSettle();
+      expect(top(tester), Routes.today);
+    });
+
+    testWidgets('a pause that starts on the plan builder moves the person off it', (tester) async {
+      await pumpRoute(tester, Routes.habit());
+      expect(top(tester), '/habit');
+      final c = ProviderScope.containerOf(tester.element(find.byType(NouriApp)));
+      c.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+      await tester.pumpAndSettle();
+      expect(top(tester), Routes.today);
+    });
+
+    testWidgets('without a pause /habit opens', (tester) async {
+      await pumpRoute(tester, Routes.today);
+      GoRouter.of(tester.element(find.byType(Navigator).first)).go(Routes.habit());
+      await tester.pumpAndSettle();
+      expect(top(tester), '/habit');
+    });
+  });
+}

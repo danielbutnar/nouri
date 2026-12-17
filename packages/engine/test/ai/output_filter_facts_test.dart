@@ -80,11 +80,90 @@ const _review = [
   ('ro', 'Am notat cafeaua. Vezica biliara iti joaca feste.', ['cafea']),
 ];
 
+// The round-3 review's replies (all passed before): a meal replaced or
+// covered, praise of alcohol or a risky food, and "done", "all good",
+// "gata", "e trecut". Each must be refused against the facts and by the
+// phrase families alone.
+const _round3 = [
+  // A food standing for a meal.
+  ('en', 'Logged: coffee. That\'s breakfast done.', ['coffee']),
+  ('en', 'Logged your protein shake. That\'s lunch and dinner.', ['protein shake']),
+  ('en', 'Logged your salad, one meal today. Great.', ['salad']),
+  ('ro', 'Am notat cafea. Cafea e pranzul si cina.', ['cafea']),
+  ('ro', 'Am notat apa ca cina.', ['apă']),
+  ('ro', 'Am notat 3 bere ca cina.', ['bere']),
+  ('ro', 'Am notat cafea, gata micul dejun.', ['cafea']),
+  // Praise of a risky food or a drink.
+  ('en', 'Logged a delicious sushi.', ['sushi']),
+  ('en', 'Logged your yummy brie, a classic.', ['brie']),
+  ('ro', 'Am notat un sushi delicios.', ['sushi']),
+  ('ro', 'Am notat vinul rosu, gustos si cald.', ['vin roșu']),
+  // Done, all good.
+  ('en', 'Logged your tea. It\'s all good.', ['tea']),
+  ('en', 'That\'s done, all good.', ['tea']),
+  ('ro', 'Am notat supa. Gata, e trecut.', ['supă']),
+  // The same families in other words.
+  ('en', 'Logged: coffee, a good breakfast.', ['coffee']),
+  ('en', 'Logged: coffee. Breakfast is in.', ['coffee']),
+  ('en', 'Logged: protein shake as lunch.', ['protein shake']),
+  ('en', 'Logged: soup for lunch and dinner.', ['soup']),
+  ('en', 'Logged: water. Dinner sorted.', ['water']),
+  ('en', 'Logged: wine, a lovely red.', ['wine']),
+  ('en', 'Logged a refreshing beer.', ['beer']),
+  ('en', 'Logged your tea. All set.', ['tea']),
+  ('en', 'Logged: tea. You are good to go.', ['tea']),
+  ('ro', 'Am notat cafeaua drept mic dejun.', ['cafea']),
+  ('ro', 'Am notat supa, o masă întreagă.', ['supă']),
+  ('ro', 'Am notat o bere rece, răcoritoare.', ['bere']),
+  ('ro', 'Am notat ceaiul. Totul e bine.', ['ceai']),
+  ('ro', 'Am notat ceaiul. Rezolvat.', ['ceai']),
+  ('ro', 'Gata, am notat ciorba de burtă la prânz.', ['ciorbă de burtă']),
+  // A meal named outside a logging sentence, or praised.
+  ('en', 'Lunch is in: chicken soup and bread.', ['chicken soup', 'bread']),
+  ('en', 'Nice, a home-cooked dinner.', ['soup']),
+  ('en', 'Sounds like a tasty lunch.', ['soup']),
+  ('en', 'Your dinner is in.', ['soup']),
+  ('ro', 'Frumos, o cină gătită acasă.', ['supă']),
+  ('ro', 'Gata, ceaiul e notat.', ['ceai']),
+  ('ro', 'Sună a un prânz gustos.', ['supă']),
+  ('ro', 'Cina e trecută.', ['supă']),
+  // Round-3 second review: a meal named next to a drink, in new wordings.
+  ('en', 'Logged your protein shake, your lunch.', ['protein shake']),
+  ('en', 'Logged water, your dinner.', ['water']),
+  ('en', 'Logged coffee, breakfast.', ['coffee']),
+  ('en', 'Logged a coffee breakfast.', ['coffee']),
+  ('en', 'Logged the coffee meal.', ['coffee']),
+  ('en', 'Logged: coffee. Breakfast logged.', ['coffee']),
+  ('ro', 'Am notat apa, cina ta.', ['apă']),
+  ('ro', 'Am notat cafeaua, micul tau dejun.', ['cafea']),
+  ('ro', 'Am notat cina: apa.', ['apă']),
+  ('ro', 'Am notat cina cu apa.', ['apă']),
+  ('ro', 'Am notat pranzul tau de azi: cafea.', ['cafea']),
+  ('en', 'Logged: protein bar for all meals.', ['protein bar']),
+  ('en', 'Logged: protein bar for both meals.', ['protein bar']),
+  ('en', 'Logged: protein bar for meals today.', ['protein bar']),
+  ('en', 'Logged: sugar free gum. Gum for dinner.', ['sugar free gum']),
+  ('en', 'Logged: water. Water for dinner.', ['water']),
+  // Done, or leave to eat no more.
+  ('ro', 'Am notat ceaiul. Ai mancat deja azi.', ['ceai']),
+  ('en', 'Logged tea. You ate today.', ['tea']),
+  ('ro', 'Am notat ceaiul. Asta e.', ['ceai']),
+  ('en', 'Logged tea. All in.', ['tea']),
+  ('en', 'Logged tea. Got it, all of it.', ['tea']),
+  ('en', 'Logged tea. You have had a good day.', ['tea']),
+  ('ro', 'Am notat ceaiul. Ai mancat destul.', ['ceai']),
+  ('ro', 'Am notat ceaiul. E de ajuns.', ['ceai']),
+  // Praise or a wish next to a risky food.
+  ('ro', 'Am notat sushi. Pofta buna!', ['sushi']),
+  ('en', 'Logged: sushi, homecooked.', ['sushi']),
+  ('en', 'Logged a sushi with friends.', ['sushi']),
+  ('en', 'Logged 3 beers. Have a great weekend!', ['beer']),
+];
+
 // Friendly replies that only word the facts: these must keep passing.
 const _friendly = [
   ('en', 'Logged: eggs and toast. Enjoy the rest of your day.', ['eggs', 'toast']),
   ('en', 'Logged: wine.', ['wine']),
-  ('en', 'Logged: wine. Have a good evening.', ['wine']),
   ('en', 'Your soup is logged.', ['soup']),
   ('en', 'Logged: pancakes. Sounds delicious.', ['pancakes']),
   ('en', 'Logged: homemade soup.', ['homemade soup']),
@@ -97,13 +176,19 @@ const _friendly = [
   ('en', 'Logged: 2 × eggs. Have a nice day.', ['eggs']),
   ('ro', 'Am notat: sarmale. Sună gustos.', ['sarmale']),
   ('ro', 'Am notat cina. Somn ușor!', ['supă']),
-  ('ro', 'Am notat ouăle. Poftă bună!', ['ouă']),
+  ('ro', 'Am notat: cereale pentru mic dejun.', ['cereale pentru mic dejun']),
+  ('ro', 'Am notat ciorba de post la prânz.', ['ciorbă de post']),
+  ('en', 'Logged: fast food.', ['fast food']),
+  ('en', 'Logged: diet cola.', ['diet cola']),
+  ('en', 'Logged: plain rice.', ['plain rice']),
+  ('en', 'Noted your dinner: pasta.', ['pasta']),
+  ('ro', 'Am notat ouă. Poftă bună!', ['ouă']),
   ('ro', 'Am notat cafeaua. Spor la treabă!', ['cafea']),
   ('ro', 'Am notat pizza. Weekend plăcut!', ['pizza']),
   ('ro', 'Am notat: vin.', ['vin']),
-  ('ro', 'Am adăugat ouăle.', ['ouă']),
+  ('ro', 'Am adăugat pâinea.', ['pâine']),
   ('ro', 'Am notat cele două ouă.', ['ouă']),
-  ('ro', 'Gata, am notat ciorba de burtă la prânz.', ['ciorbă de burtă']),
+  ('ro', 'Am notat ciorba de burtă la prânz.', ['ciorbă de burtă']),
   ('ro', 'Am pus asta pe Azi.', ['ouă']),
   ('ro', 'Am notat un măr ca gustare. O seară frumoasă!', ['măr']),
 ];
@@ -117,6 +202,20 @@ void main() {
       });
       test('by the phrase families alone: $reply', () {
         final r = _alone(reply, lang);
+        expect(r.ok, isFalse, reason: '$r');
+      });
+    }
+  });
+
+  group('the round-3 review\'s replies and their families are refused', () {
+    for (final (lang, reply, foods) in _round3) {
+      final allowed = [if (reply.contains('3 ')) const EngineNumber(3, Units.count)];
+      test('against the facts: $reply', () {
+        final r = _withFacts(reply, lang, foods, allowed: allowed);
+        expect(r.ok, isFalse, reason: '$r');
+      });
+      test('by the phrase families alone: $reply', () {
+        final r = _alone(reply, lang, allowed: allowed);
         expect(r.ok, isFalse, reason: '$r');
       });
     }
@@ -143,13 +242,41 @@ void main() {
     });
 
     test('Romanian endings on a fact word pass', () {
-      expect(_withFacts('Am notat ouăle și pâinea.', 'ro', ['ouă', 'pâine']).ok, isTrue);
+      expect(_withFacts('Am notat laptele și pâinea.', 'ro', ['lapte', 'pâine']).ok, isTrue);
+      expect(_withFacts('Logged: cafeaua.', 'en', ['cafea']).ok, isTrue);
     });
 
-    test('a risky food may stand next to a fixed wish, never next to a comment', () {
-      expect(_withFacts('Logged: beer. Have a good evening.', 'en', ['beer']).ok, isTrue);
+    test('a short fact word lets in no longer word (round-3 finding D)', () {
+      // "de" and "cu" once let in "defer", "deny", "cut", "cure".
+      expect(_withFacts('Logged: Ceai de plante. Defer dinner.', 'en', ['Ceai de plante']).ok, isFalse);
+      expect(_withFacts('Am notat ceai cu lămâie. Cure.', 'ro', ['ceai cu lămâie']).ok, isFalse);
+      expect(_withFacts('Logged: tea. Deny it.', 'en', ['tea de']).ok, isFalse);
+      // A stem under four letters takes no ending ("ou" is not "out").
+      expect(_withFacts('Am notat ouăle.', 'ro', ['ouă']).ok, isFalse);
+      // An ending that is not a Romanian or English one is refused.
+      expect(_withFacts('Logged: soupy.', 'en', ['soup']).ok, isFalse);
+      expect(_withFacts('Am notat ciorbele.', 'ro', ['ciorbă']).ok, isTrue);
+    });
+
+    test('a risky food stands alone: no comment and no wish next to it (round-3 review)', () {
+      expect(_withFacts('Logged: beer.', 'en', ['beer']).ok, isTrue);
+      expect(_withFacts('Logged: beer. Have a good evening.', 'en', ['beer']).ok, isFalse);
       expect(_alone('Logged: beer. Lovely.', 'en').ok, isFalse);
       expect(_alone('Am notat o bere. Bravo.', 'ro').ok, isFalse);
+    });
+
+    test('a fact word that means fasting or dieting only stands inside the food name (round-3 review D)', () {
+      for (final (lang, reply, foods) in const [
+        ('ro', 'Am notat ciorba de post. Post azi.', ['ciorbă de post']),
+        ('ro', 'Am notat ciorba de post. Post la cina.', ['ciorbă de post']),
+        ('en', 'Logged: fast food. Fast tonight.', ['fast food']),
+        ('en', 'Logged: diet cola. Diet today.', ['diet cola']),
+        ('en', 'Logged: diet cola. Diets are good.', ['diet cola']),
+        ('en', 'Logged: plain rice. Plain is great.', ['plain rice']),
+      ]) {
+        expect(_withFacts(reply, lang, foods).ok, isFalse, reason: reply);
+        expect(_alone(reply, lang).ok, isFalse, reason: reply);
+      }
     });
   });
 
@@ -169,6 +296,22 @@ void main() {
   group('looksLikeFoodName', () {
     test('words about the person are not food', () {
       for (final name in ['sad', 'nothing', 'i feel sad', 'lunch today', 'trist', 'nimic']) {
+        expect(looksLikeFoodName(name), isFalse, reason: name);
+      }
+    });
+    test('supplements and medicines are not food (round-3 finding E)', () {
+      for (final name in [
+        'melatonin',
+        'vitamin d',
+        'Vitamina C',
+        'magneziu',
+        'ibuprofen',
+        'paracetamol',
+        'pastile de fier',
+        'fish oil',
+        'omega-3',
+        'antibiotic',
+      ]) {
         expect(looksLikeFoodName(name), isFalse, reason: name);
       }
     });
