@@ -10,6 +10,13 @@ import 'today_log_state.dart';
 
 /// Got it: Nouri says what it learned about the bowl and shows the lunch as
 /// it will sit on today's card (mockup A, Learned).
+///
+/// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
+/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
+/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// built: the photo and the guess are labelled examples.
+/// Saying what was learned, once, makes the next log lighter (02 S2); the
+/// line back on Today is the personal feedback of 01 S1 (log_feedback.dart).
 class LearnedScreen extends ConsumerWidget {
   const LearnedScreen({super.key});
 

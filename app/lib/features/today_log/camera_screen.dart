@@ -9,6 +9,11 @@ import 'widgets/viewfinder.dart';
 
 /// Photo of your meal: a viewfinder with the plate in frame and a shutter
 /// (mockup A, Camera). The demo "photo" is the ciorbă illustration.
+///
+/// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
+/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
+/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// built: the photo and the guess are labelled examples.
 class CameraScreen extends ConsumerWidget {
   const CameraScreen({super.key});
 

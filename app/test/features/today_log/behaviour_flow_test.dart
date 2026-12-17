@@ -196,19 +196,38 @@ void main() {
       final container = await _open(
         tester,
         now: sunday,
-        before: (c) => c.read(reminderRecordProvider.notifier).recalled(calendarDate(DateTime(2026, 12, 24)), 3),
+        before: (c) {
+          c.read(reminderRecordProvider.notifier).recalled(calendarDate(DateTime(2026, 12, 24)), 3);
+          c.read(reminderRecordProvider.notifier).setPerDay(2);
+        },
       );
       expect(find.text('Your week · about a minute'.toUpperCase()), findsOneWidget);
       expect(find.text('1 of 7 days counted'), findsWidgets);
       expect(find.text('What made Thursday easier?'), findsOneWidget);
       final reminders = container.read(settingsProvider).reminders;
       await tapText(tester, 'Lighter');
-      expect(find.text('Lighter: one reminder fewer.'), findsOneWidget);
+      expect(find.text('Lighter: one reminder fewer, never below one a day.'), findsOneWidget);
       await tapText(tester, 'Done');
       expect(container.read(settingsProvider).reminders, reminders - 1);
-      expect(_toast('A lighter week: one reminder fewer. Change it in Me.'), findsOneWidget);
+      expect(_toast('Lighter: one reminder fewer from now on. Change it in Me.'), findsOneWidget);
       expect(find.text('Your week · about a minute'.toUpperCase()), findsNothing);
       expect(container.read(dayNotesProvider).nextWeek, NextWeek.lighter);
+    });
+
+    testWidgets('"Lighter" at one reminder a day keeps that one (contact gets lighter, never stops)', (tester) async {
+      // Audit pre-pass BC-5: at one a day, "Lighter" switched reminders off.
+      final container = await _open(
+        tester,
+        now: sunday,
+        before: (c) {
+          c.read(reminderRecordProvider.notifier).recalled(calendarDate(DateTime(2026, 12, 24)), 3);
+          c.read(reminderRecordProvider.notifier).setPerDay(1);
+        },
+      );
+      await tapText(tester, 'Lighter');
+      await tapText(tester, 'Done');
+      expect(container.read(settingsProvider).reminders, 1);
+      expect(_toast('Already the lightest: one reminder a day. Change it in Me.'), findsOneWidget);
     });
 
     testWidgets('"Not now" closes it for today; it is not there on a weekday', (tester) async {

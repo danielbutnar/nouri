@@ -11,6 +11,13 @@ import 'widgets/bowl_choice.dart';
 
 /// Step 2 of 2: how big was the bowl? Small, usual or large, preset to what
 /// the photo showed (mockup A, Portion).
+///
+/// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
+/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
+/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// built: the photo and the guess are labelled examples.
+/// The bowl is remembered so the next photo of it is one tap (v2 audit P1;
+/// 02 S2: default to the lowest rung).
 class PortionScreen extends ConsumerWidget {
   const PortionScreen({super.key});
 

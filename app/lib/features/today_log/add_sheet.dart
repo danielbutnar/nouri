@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/demo_mode.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../voice/dictation.dart';
@@ -12,6 +13,13 @@ import 'widgets/add_parts.dart';
 
 /// The Add sheet: take a photo, say it, scan a barcode, type it, or add a
 /// usual with one tap (mockup A, Add sheet).
+///
+/// Behaviour evidence: the capture ladder, many low-effort ways to log
+/// (research/behaviour/02 S2, grade C–B; 0012 "Logging"); "here's what I
+/// understood", editable before saving (02 S5, C; v2 audit A1); propose,
+/// confirm, learn (0011 #6). Saying, scanning and reading text are not built:
+/// in the family build these modes say so and add nothing (audit pre-pass
+/// FSD-3); only the demo build shows mockup A's examples.
 class AddSheet extends ConsumerStatefulWidget {
   const AddSheet({super.key});
 
@@ -21,11 +29,26 @@ class AddSheet extends ConsumerStatefulWidget {
 
 class _AddSheetState extends ConsumerState<AddSheet> {
   AddMode? _mode;
-  final _typed = TextEditingController(text: LogDemo.typedExample);
 
-  /// "Say it": the keyboard's microphone types into this field. It starts
-  /// with what the demo heard, so the field and the match agree.
-  final _said = TextEditingController(text: LogDemo.results[AddMode.say]!.label);
+  /// The demo build shows mockup A's example results; the family build
+  /// matches nothing, because nothing reads text, speech or barcodes yet.
+  late final bool _demo;
+
+  /// "Type it". In the demo it starts with the demo's words, so the field
+  /// and the match agree; in the family build it starts empty.
+  late final TextEditingController _typed;
+
+  /// "Say it": the keyboard's microphone types into this field. In the demo
+  /// it starts with what the demo heard; in the family build it is empty.
+  late final TextEditingController _said;
+
+  @override
+  void initState() {
+    super.initState();
+    _demo = ref.read(demoContentProvider);
+    _typed = TextEditingController(text: _demo ? LogDemo.typedExample : '');
+    _said = TextEditingController(text: _demo ? LogDemo.results[AddMode.say]!.label : '');
+  }
 
   @override
   void dispose() {
@@ -59,10 +82,11 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       if (!(_removed[mode]?.contains(i) ?? false)) item,
   ];
 
-  /// Whether [text] is part of the demo's [phrase].
+  /// Whether [text] is the demo's [phrase] or a start of it of at least 3
+  /// letters ("o" alone matched an omelette before: audit pre-pass FSD-3).
   static bool _demoWords(String text, String phrase) {
     final words = text.trim().toLowerCase();
-    return words.isNotEmpty && phrase.toLowerCase().contains(words);
+    return words.length >= 3 && phrase.toLowerCase().startsWith(words);
   }
 
   void _takePhoto() {
@@ -105,13 +129,18 @@ class _AddSheetState extends ConsumerState<AddSheet> {
             listenable: Listenable.merge([_typed, _said]),
             builder: (context, _) => ModeResult(
               result: LogDemo.results[mode]!,
-              // Only the demo's own words, or a start of them, have a match:
-              // nothing parses text yet.
-              matched: switch (mode) {
-                AddMode.type => _demoWords(_typed.text, LogDemo.typedExample),
-                AddMode.say => _demoWords(_said.text, LogDemo.results[AddMode.say]!.label),
-                AddMode.scan => true,
-              },
+              // Only the demo build matches, and only the demo's own words or
+              // a start of them: nothing parses text, speech or barcodes yet.
+              matched:
+                  _demo &&
+                  switch (mode) {
+                    AddMode.type => _demoWords(_typed.text, LogDemo.typedExample),
+                    AddMode.say => _demoWords(_said.text, LogDemo.results[AddMode.say]!.label),
+                    AddMode.scan => true,
+                  },
+              unmatchedNote: mode == AddMode.scan
+                  ? "Nouri can't scan barcodes yet, so nothing is added."
+                  : "Nouri can't read your own words yet, so nothing is matched or added.",
               input: switch (mode) {
                 AddMode.type => TypedInput(controller: _typed, focusNode: _field),
                 AddMode.say => Column(
