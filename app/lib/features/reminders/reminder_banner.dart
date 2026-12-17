@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../today_log/today_log_state.dart';
 import 'reminder_copy.dart';
 import 'reminders_state.dart';
 
@@ -87,10 +88,35 @@ class _Banner extends ConsumerWidget {
       context.go(Routes.add(Routes.today));
     }
 
+    // The decided one-tap "Photo" (0012 §2 moment 2 and §5: "Same as usual /
+    // Photo / Later / Not today"; audit pre-pass BC-9): it opens the photo
+    // flow the Add sheet and the lunch card open (rung 4 of the capture
+    // ladder, research/behaviour/02 S2, C). "Same as usual" waits for real
+    // usuals: the Add sheet's usuals are still mockup A's examples
+    // (LogDemo.usuals), so offering them as "usual" would be untrue.
+    void photo() {
+      controller.answer();
+      ref.read(photoLogProvider.notifier).reset();
+      context.push(Routes.camera).ignore();
+    }
+
     final actions = <Widget>[
       ...switch (reminder.winBack) {
+        // The person's own cue reminder (phase 8): it opens their plan.
+        null when reminder.isCue => [
+          _Action(
+            'Open my plan',
+            primary: true,
+            onTap: () {
+              controller.answer();
+              context.push(Routes.habit()).ignore();
+            },
+          ),
+          _Action('Later', onTap: controller.answer),
+        ],
         null => [
           _Action('Add a meal', primary: true, onTap: add),
+          _Action('Photo', onTap: photo),
           _Action('Later', onTap: controller.answer),
           _Action(
             'Not today',

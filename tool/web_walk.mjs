@@ -24,6 +24,18 @@
 // Steps marked `demo: true` or `demo: false` run in one build only; the
 // others check what each build must show.
 //
+// Cutting down (phase 8): caffeine ships in every build since release gate
+// (c) was met (2026-12-17, 0003 part 2.4), so the caffeine steps (Me ›
+// Cutting down, the caffeine setup, the Today card, the check-in, stopping
+// the goal) run in every walk, family and demo. Sweets, sweet drinks and
+// fast food still wait for the binge-eating screen (docs/phases/phase-8-
+// habits-design.md "Release"). `--cut-down` walks a build made with
+// `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`: steps
+// marked `cutDown: true` would run only there (none today), and the picker
+// must list all four.
+// Without it, every step fails if "Fewer sweets", "Fewer sweet drinks" or
+// "Less fast food" shows.
+//
 // The family build runs on the real recipe catalogue (phase 3): on the
 // mockup's day the plan's first evening is a free one, so the walk picks a
 // dinner from the swap ideas and follows that dish (its name is read from
@@ -45,7 +57,7 @@
 // Screenshots go to the git-ignored build/web-walk/ by default, so a check run
 // never touches the committed screens. To record a phase's screens on purpose,
 // pass --out-dir docs/design/build-screens/<phase> (a folder of its own).
-//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--contact contact.png]
+//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
 // WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
@@ -69,6 +81,9 @@ const buildDir = path.resolve(root, arg('--dir', webRoot));
 const base = arg('--base', '/');
 const deviceName = arg('--device', null);
 const demo = !process.argv.includes('--no-demo');
+const cutDown = process.argv.includes('--cut-down');
+// What only a build with NOURI_CUT_DOWN shows (caffeine ships in every build).
+const CUT_DOWN_NAMES = ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food'];
 
 // The public recipes (family build): Romanian and English names and
 // subtitles, and the engine's energy and salt per serving, so the walk can
@@ -143,7 +158,8 @@ const walk = [
   ['setup-goals', async (w) => {
     await w.tapAll('No', 7);
     await w.tap('Continue', { exact: true });
-  }, ['What do you want from Nouri?', 'Lose body fat'], { back: true }],
+  // No weight-loss goal until the binge-eating screen exists (0003 part 4.1; audit prepass BC-1).
+  }, ['What do you want from Nouri?', 'Weight-loss goals are off for now'], { back: true }],
   ['setup-numbers', async (w) => {
     await w.tap('Everyday health');
     await w.tap('Continue', { exact: true });
@@ -152,7 +168,8 @@ const walk = [
     await w.tap('Yes, show numbers');
     await w.tap('Continue', { exact: true });
   }, ['How active are you?'], { back: true }],
-  ['setup-reminders', (w) => w.tap('Skip', { exact: true }), ['How many reminders a day?'], { back: true }],
+  // How reminders really arrive in the browser (deliveryNote; audit prepass BC-4).
+  ['setup-reminders', (w) => w.tap('Skip', { exact: true }), ['How many reminders a day?', 'Reminders show inside Nouri'], { back: true }],
   ['setup-done', (w) => w.tap('Continue', { exact: true }), ["You're set, Daniel", 'Start using Nouri']],
 
   // Today and logging a meal by photo.
@@ -390,6 +407,67 @@ const walk = [
   ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', demo ? 'Example prices from 14 Dec at Kaufland' : 'No prices: none are loaded on this phone']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
+  // Cutting down (phase 8; in every walk, see above): Me › Cutting down
+  // shows caffeine, and with --cut-down every flagged goal; the caffeine goal's setup for a person
+  // whose medicines and eating answers are known, the Today card (a tap,
+  // the check-in, hold), then stopping the goal. Its record stays (the
+  // history), so "Delete all" below must remove it.
+  ['cut-down', async (w) => {
+    await w.tap('Me', { exact: true });
+    await w.tap('Cutting down One small goal at a time');
+  }, [
+    'ONE GOAL AT A TIME', 'Less coffee or caffeine',
+    ...(cutDown ? ['Fewer sweet drinks', 'Fewer sweets', 'Less fast food'] : []),
+  ], { back: true }],
+  ['caffeine-words', async (w) => {
+    await w.scroll(-3000);
+    // The picker lists the goals in the engine's order: caffeine is third
+    // with --cut-down, and the only one without it.
+    await w.tap('Start', { exact: true, nth: cutDown ? 2 : 0 });
+  }, ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true }],
+  ['caffeine-baseline', async (w) => {
+    await w.type(0, 'Less coffee in the afternoon');
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['A usual day', 'What do you usually drink, and when?'], { back: true }],
+  ['caffeine-baseline-added', async (w) => {
+    await w.tap('Add this drink');
+    await w.tap('Afternoon', { exact: true });
+    await w.tap('Add this drink');
+  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true }],
+  ['caffeine-goal', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Less coffee', { exact: true });
+  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true }],
+  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true }],
+  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true }],
+  ['caffeine-plan', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true }],
+  ['today-caffeine', async (w) => {
+    await w.tap('Start the goal', { wait: 4500 });
+    await w.scroll(900);
+  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong']],
+  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step']],
+  ['caffeine-check-in', (w) => w.tap('Something feels wrong'), [
+    'How are you feeling?', 'Any headache or tiredness today?', 'Very bad or unusual',
+  ], { back: true }],
+  ['caffeine-check-in-fine', async (w) => {
+    await w.tap('Fine', { exact: true });
+    await w.tap('Continue', { exact: true });
+  }, ['Good. Keep going at your pace.'], { back: true }],
+  ['today-caffeine-held', async (w) => {
+    await w.tap('Done', { exact: true });
+    await w.tap('Hold this step', { wait: 600 });
+  }, ['Holding this step. Stay as long as you need.', 'Take one back']],
+  ['cut-down-stopped', async (w) => {
+    await w.page.waitForTimeout(4000);
+    await w.tap('Me', { exact: true });
+    await w.tap('Cutting down Less coffee or caffeine');
+    await w.tap('Stop this goal');
+  }, ['Goal stopped. Start another any time.', 'Start'], { back: true }],
+  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time']],
   // The private-data path (phase 3 criteria 4 and 6), family build only:
   // a price pack and a private recipe pack, both made up by this walk at
   // run time (never collected, never committed; see privateFixtures), are
@@ -592,13 +670,18 @@ const walk = [
 
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
+    if (!(await w.stored('nouri.cutDown'))) throw new Error('no cutDown record before "Delete all"');
     await w.tap('Me', { exact: true });
     await w.scroll(3000);
     await w.tap('Delete all my data on this phone');
   }, ['Delete all my data?', 'Keep my data'], { back: true }],
   ['me-deleted', (w) => w.tap('Delete', { exact: true }), ['Deleted. Nothing of yours is left on this phone.']],
-  ['setup-after-delete', (w) => w.reload(), ['Language', '1 of 15']],
-].filter(([, , , opts = {}]) => opts.demo === undefined || opts.demo === demo);
+  ['setup-after-delete', async (w) => {
+    await w.reload();
+    if (await w.stored('nouri.cutDown')) throw new Error('the cutDown record is left after "Delete all"');
+  }, ['Language', '1 of 15']],
+].filter(([, , , opts = {}]) => (opts.demo === undefined || opts.demo === demo) &&
+  (opts.cutDown === undefined || opts.cutDown === cutDown));
 
 // Made-up private packs for the walk, written at run time to a fresh
 // folder outside the repo (the privacy check forbids price packs in git and
@@ -757,12 +840,13 @@ function walker(page) {
     // Taps the button labelled [name] (or starting with it). A finger can
     // only tap what is on screen and not covered, so when the button is
     // off screen or under a bar, the walk scrolls towards it first.
-    async tap(name, { exact = false, wait = 1200 } = {}) {
+    // [nth] picks the nth such button in screen order (0: the first).
+    async tap(name, { exact = false, wait = 1200, nth = 0 } = {}) {
       for (let scrolls = 0, waits = 0; ; scrolls++) {
-        const handle = await page.evaluateHandle(({ name, exact }) => {
+        const handle = await page.evaluateHandle(({ name, exact, nth }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ');
           const found = [...document.querySelectorAll('flt-semantics[role="button"]')]
-            .find((e) => (exact ? label(e) === name : label(e).startsWith(name)));
+            .filter((e) => (exact ? label(e) === name : label(e).startsWith(name)))[nth];
           if (!found) return null;
           const r = found.getBoundingClientRect();
           const x = r.left + r.width / 2;
@@ -774,7 +858,7 @@ function walker(page) {
           const cover = document.elementsFromPoint(x, y).find((e) => e.tagName === 'FLT-SEMANTICS');
           const covered = Boolean(cover) && !(cover === found || found.contains(cover) || cover.contains(found));
           return { found, x, y, below: y >= innerHeight / 2, visible, covered };
-        }, { name, exact });
+        }, { name, exact, nth });
         const info = await handle.evaluate((h) => h !== null);
         if (info && device.hasTouch) {
           await activate((await handle.evaluateHandle((h) => h.found)).asElement());
@@ -932,6 +1016,10 @@ function walker(page) {
       if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
     },
+    // Whether the device keeps the record stored under [key].
+    async stored(key) {
+      return page.evaluate((k) => localStorage.getItem(k) !== null, key);
+    },
     // Taps [name], which opens the browser's file chooser, and chooses [file].
     async upload(name, file) {
       const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), w.tap(name, { exact: true, wait: 300 })]);
@@ -1039,6 +1127,10 @@ try {
       if (!demo && name.startsWith('chat')) {
         if (seen.includes('Demo: send a red-flag message')) failures.push(`${name}: the red-flag demo link shows in a build without NOURI_DEMO`);
         if (await w.visibleFields()) failures.push(`${name}: the chat offers a typing box in a build without NOURI_DEMO`);
+      }
+      if (!cutDown) {
+        const shown = CUT_DOWN_NAMES.filter((t) => seen.includes(t));
+        if (shown.length) failures.push(`${name}: cutting down shows in a build without NOURI_CUT_DOWN: ${shown.join(', ')}`);
       }
       if (!demo) {
         const made = ['Ana', 'Mihai', 'pot for 3', 'Tell Ana'].filter((t) => new RegExp(`\\b${t}\\b`).test(seen));

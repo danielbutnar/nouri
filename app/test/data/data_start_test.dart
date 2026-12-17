@@ -39,7 +39,13 @@ class _DeliveringNotifications implements ReminderNotifications {
   bool get schedulesAhead => true;
 
   @override
-  Future<void> initialize({required VoidCallback onTap}) async {}
+  Future<void> initialize({
+    required void Function(NotificationAnswer answer) onAnswer,
+    VoidCallback? onStoredAnswers,
+  }) async {}
+
+  @override
+  Future<List<NotificationAnswer>> takeBackgroundAnswers() async => const [];
 
   @override
   Future<bool> requestPermission() async => true;

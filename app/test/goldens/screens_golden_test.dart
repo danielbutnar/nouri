@@ -39,7 +39,15 @@ final screens = <String, String>{
 void main() {
   for (final MapEntry(key: name, value: location) in screens.entries) {
     testWidgets(name, (tester) async {
-      await pumpRoute(tester, location, store: location == Routes.emergency ? emergencyStore() : null);
+      await pumpRoute(
+        tester,
+        location,
+        store: switch (location) {
+          Routes.emergency => emergencyStore(),
+          Routes.safe => safeStore(),
+          _ => null,
+        },
+      );
       await expectLater(find.byType(NouriApp), matchesGoldenFile('$name.png'));
     });
   }

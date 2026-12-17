@@ -52,42 +52,30 @@ class TellNouriBar extends StatelessWidget {
   }
 }
 
-/// Shown while prompts are paused for the day, with Undo.
+/// Shown on Today after the emergency screen: no prompts for the rest of
+/// the day, and no Undo (a stray tap must not bring prompts back after a
+/// 112 stop; audit pre-pass round 2). After a part 2.1 emergency
+/// ([safetyPause], 0003 part 2.1) the pause has no end date and only the
+/// person ends it, so the notice says where, by the row names shown on Me.
 class PausedNotice extends StatelessWidget {
-  const PausedNotice({super.key, required this.onUndo});
+  const PausedNotice({super.key, this.safetyPause = false});
 
-  final VoidCallback onUndo;
+  /// Whether the 0003 part 2.1 pause of reminders, welcome-back messages and
+  /// goals is on.
+  final bool safetyPause;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(NouriSpace.x16, NouriSpace.x8, NouriSpace.x8, NouriSpace.x8),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16, vertical: NouriSpace.x12),
       decoration: BoxDecoration(color: NouriColors.oliveTint, borderRadius: BorderRadius.circular(NouriRadius.medium)),
-      child: Row(
-        spacing: NouriSpace.x12,
-        children: [
-          Expanded(
-            child: Text(
-              'Prompts paused until tomorrow. Nouri stays quiet, nothing is lost.',
-              style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.oliveDeep),
-            ),
-          ),
-          SizedBox(
-            height: NouriSize.touch,
-            child: NouriTap(
-              onTap: onUndo,
-              color: NouriColors.surface,
-              borderRadius: BorderRadius.circular(NouriRadius.small),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
-                child: Center(
-                  widthFactor: 1,
-                  child: Text('Undo', style: NouriText.label.copyWith(color: NouriColors.oliveDeep)),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        safetyPause
+            ? 'Reminders, welcome-back messages and goals are paused after what you told Nouri. Turn them back on '
+                  "in Me › Reminder times and pauses › “I'm OK now”."
+            : 'Prompts paused until tomorrow. Nouri stays quiet, nothing is lost.',
+        style: NouriText.caption.copyWith(height: 1.4, color: NouriColors.oliveDeep),
       ),
     );
   }

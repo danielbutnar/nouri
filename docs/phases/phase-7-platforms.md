@@ -223,6 +223,80 @@ How it works:
 - **Daniel's key:** this is the first APK signed with his key, made on his PC with `tool/new-android-key.ps1` (alias `te-d0b97a58-…`). It matches his `ANDROID_CERT_SHA256`.
 - Still to watch: the first update triggered by an ordinary push to `main`. It uses the same token and steps as the successful re-run.
 
+### 8. Audit pre-pass items (2026-12-17; docs/audit/prepass.md section 6)
+
+**A11Y-2: the emergency screen showed the sidebar on tablet and desktop (7abb9fd).**
+- Cause: the frame read the router's base path, which is still the page underneath once `/emergency` is pushed on top of it.
+- Fix: the frame reads the top route (`_topPath`, which knows about pushed routes) and hides navigation while the emergency hold stands (`emergencyHold`, from `emergencyHoldProvider` in `app.dart`). 0003 tightened: nothing on that screen leads away from it.
+- Tests: `test/shell/responsive_test.dart`, at tablet and desktop: start on `/chat`, raise the hold, and expect the emergency screen with no sidebar or rail. Both fail without the fix.
+
+**Desktop water count: the walk's fault, not the app's (7150444).**
+- What failed: at desktop size the walk's "One more glass" clicks landed on the "Lunch added" toast (598x44 at y=570), which covered the button. The walk's check for a covered target only looked at other buttons.
+- A probe in the browser stored 4 clicks as 4 glasses, and the count survived reloads.
+- Fix in `tool/web_walk.mjs`: before a click it finds the topmost element at the target's centre; if that is not the target (or inside it), it waits up to 4 s for it to clear.
+- Walks: phone, desktop, and phone with 4x CPU throttling, 86 steps each, no console errors.
+
+**BC-9: "Later" and "Not today" on the notification (e126e06; review fixes f5163be and ba67d39).**
+- Behaviour (0012 section 5, "Actions work from the notification"): a check-in notification has two buttons, the same words as the banner. "Later" counts as an answer and nothing else. "Not today" quiets the rest of that check-in's day and records a rest day, as the banner does. Pressed after midnight on a late check-in, that is the evening's day, not the new one (now written in 0012). Neither opens the app. A welcome-back message has no buttons. The notification text stays generic (0015 #7): the buttons add no numbers or food.
+- Per platform:
+  - Android: `AndroidNotificationAction`s handled in a background isolate (`nouriNotificationBackgroundAnswer`, `ActionBroadcastReceiver` in the manifest; the Native builds job checks the APK for it). This happens even while Nouri is open. A "Not today" withdraws the day's remaining notifications at once. The answer is written under its own key (`nouriAnswer.<time>.<action>`). If Nouri is running, a port tells it, and it syncs at once. Only syncs take answers from the store, one at a time, each with the time it was pressed.
+  - iOS and macOS: a `capture` notification category with the two actions.
+  - Windows: toast buttons whose launch arguments carry `<action>:<reminder>`.
+  - Linux: actions on the notification while the app runs.
+- In the app (`reminder_delivery.dart`): the answers left in the background are read first, then the notifications that arrived are recorded as shown, then every answer is applied at the time it was pressed, and only then are prompts past their 2 hours settled. A check-in withdrawn by an earlier "Not today" on its day is not counted as shown, so it cannot count as ignored.
+- Engine: `answeredPrompt(reminder, at)` makes the prompt a button was pressed on count as answered even when the app hears of it after its 2 hours or after the banner settled it as ignored (Doze can post late; a press while closed is read only when Nouri opens). A due check-in not yet recorded as shown (Linux shows it while Nouri runs) is recorded at its time as answered. `notToday` takes the reminder for the same reason.
+- Stored: the answers sit outside the `nouri.` records (the record store keeps a cache that cannot see another isolate's writes). They live until the next sync. "Delete all my data" removes them, and the answers held in memory too (`ReminderDelivery.forgetAnswers`). `nouri.notifications` gains `detailsVersion`, so check-ins scheduled before this update are set again once, with buttons.
+- "Photo" and "Same as usual" are not built: each needs the app open with a picture or a stored usual meal, which is a later step for the reminders owner.
+- Tests: 15 delivery tests in `test/platform/reminder_delivery_test.dart`, covering:
+  - which notifications get buttons, and each platform's way of reporting a press;
+  - "Later" and "Not today" pressed while Nouri runs and while it is closed;
+  - the withdrawn check-in that is not counted;
+  - an answer read after its prompt was settled;
+  - the background handler's per-key store;
+  - the one-time reschedule;
+  - the port signal, delete-all with pending answers, and the quiet day.
+
+  There are 4 engine tests as well. Removing each review fix makes its test fail (checked).
+- An adversarial review of e126e06 found 2 high, 3 medium and 3 low issues. All are fixed in f5163be:
+  - "Not today" while closed counted the withdrawn check-ins as ignored;
+  - the banner's settle could lose a "Later";
+  - Android presses reached a running app only at the next sync;
+  - delete-all and the export missed the stored answers;
+  - old check-ins had no buttons;
+  - the 2-hour limit was applied to late answers;
+  - concurrent presses could overwrite each other;
+  - "Not today" after midnight: the day is now the check-in's (see above).
+- A second review, of f5163be, found 3 low issues and 3 nits. Fixed in ba67d39:
+  - the port and a sync could both take one answer;
+  - a Linux answer to an unrecorded check-in did nothing;
+  - delete-all kept answers held in memory;
+  - the midnight day.
+
+  Not fixed: answers stored under e126e06's old key are never read. That build was never on `main`, so no install has them.
+- Not seen on a device: every button on every platform. Android's background isolate, the port and the per-key store are tested here with in-memory stand-ins only.
+
+**A11Y-14: desktop and tablet Tab order, and the double stop on Today (7840888; review fixes f4f8fd6 and 8f030d1).**
+- Decided: the navigation first (Add, then the four tabs), then the page, then round again. This is the reading order (WCAG 2.4.3), like a web page.
+  - No "Skip to content": the navigation is five stops, and Shift+Tab reaches the page's end at once. The reasons are in `responsive_frame.dart`.
+  - The navigation is one `FocusTraversalGroup`.
+  - A newly opened page has focus on its route, not on a control. The first Tab from there goes to Add.
+  - The exception: when the page was just chosen in the navigation by keyboard, Tab goes on into it.
+- The double stop that opened `/chat`: it was not two focus nodes. The Tell Nouri bar floats over Today's list, and Flutter sorted it among the list's controls by its position on screen. Each Tab scrolls the list under the fixed bar, so the bar came round twice (bar, Water card, bar).
+  - Fix: the list is its own traversal group (`_ListUnderBar` in `today_screen.dart`, a phase 3 file, a 23-line change). The bar is now one stop, after the list, also on the phone.
+- An adversarial review found 2 medium and 1 low issue in the first commit. All are fixed:
+  - Past a sheet's last control, Tab went to the sidebar behind the scrim. Sheets and dialogs now keep Tab and Shift+Tab in a closed loop.
+  - A sheet opened by its address (a reload) left focus on the page under it. Tab now goes into the sheet.
+  - After choosing a page in the sidebar by keyboard, Tab went back to Add. It now goes into the page, and a page then chosen by mouse starts at the top again.
+- Tests: `responsive_test.dart` covers the order at desktop and tablet sizes, Shift+Tab, a sheet's loop, sheets opened by address, and keyboard versus mouse choice. `tell_nouri_focus_test.dart` checks one bar stop per round, on phone and desktop. Each fails without its fix (checked).
+- Probe (Playwright, demo build, 1440x900, 25 Tabs on Today):
+  - before: `/chat` came up at steps 7 and 9;
+  - after: the sidebar, then the page, `/chat` once, then the sidebar again.
+- Seen, left to their owners (they predate this phase):
+  - On a second round, Tab skips controls at the top of a lazily built list that scrolled away, such as "Not today" on Today and the stores on Shop.
+  - "Make a plan" can take focus under the floating bar (WCAG 2.4.11).
+  - Owner: Today and Shop screens (phase 3).
+- Not checked: a real screen reader, or a keyboard in a real browser beyond the Playwright probe.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
@@ -262,6 +336,13 @@ How it works:
 - Android: `build.gradle.kts` (compileSdk at least 37, desugaring, comment on debug-key signing), `AndroidManifest.xml` (two permissions, the plugin's scheduled-notification receiver, `NouriBootReceiver` in place of the plugin's boot receiver, label "Nouri") `app/src/main/java/com/dexterous/flutterlocalnotifications/NouriBootReceiver.java`, `res/drawable/ic_stat_nouri.xml` and `res/raw/keep.xml`.
 - iOS: `ios/Runner/AppDelegate.swift` (notification delegate; not compiled).
 - `.github/workflows/native.yml` is new. `ci.yml` and `pages.yml` are untouched.
+- Audit pass (section 8):
+  - `app/lib/features/today_log/today_screen.dart` (`_ListUnderBar`, A11Y-14)
+  - `app/lib/features/chat_me/widgets/sheets.dart` (delete-all drops pending notification answers)
+  - `app/lib/features/reminders/reminders_state.dart` (`answerAt`, `notTodayAt`, `delivered(settle:)`)
+  - `packages/engine/lib/src/reminders.dart` (`answeredPrompt`, `notToday(reminder:)`)
+  - `docs/decisions/0012-behaviour-change.md` (which day a notification's "Not today" quiets)
+  - `app/android/app/src/main/AndroidManifest.xml` (`ActionBroadcastReceiver`)
 - Commits before the merge of `claude/focused-hawking-xurfby` carry a `Co-Authored-By` line that CLAUDE.md now forbids. That rule arrived with the merge. Rewriting the pushed history needs a force-push, which was refused, so please squash this branch when merging. Later commits leave the line out.
 
 ## Blind spots (not verified)
@@ -290,7 +371,7 @@ How it works:
 3. **Cook screen in a short window (1024x600):** the "Next step" button covers the timer chip (cook screen owner).
 4. **Notification permission re-check: done** (section 2). Not seen on a device.
 5. **Android icon: done** (`ic_stat_nouri`). Not seen on a device.
-6. **Notification actions:** "Same as usual / Photo / Later / Not today" from 0012 section 5. They need the plugin's action receiver and an engine path for each action.
+6. **Notification actions:** "Later" and "Not today" are done (section 8). "Same as usual" and "Photo" from 0012 section 5 remain (reminders owner).
 7. **Desktop design:** a fuller desktop pass, such as two panes (plan list next to recipe) or Today with the week beside it, would need its own design A study. This phase gives a sound frame, not new screen compositions.
 8. **Sheets on desktop:** the dimmed barrier covers only the column, so the navigation stays usable while a sheet is open; using it closes the sheet. This was left on purpose.
 9. **Linux glibc:** done in round 3. Built on `ubuntu-22.04`, and CI fails if the bundle needs a glibc newer than 2.35.

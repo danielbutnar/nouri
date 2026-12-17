@@ -344,6 +344,7 @@ void main() {
       final container = await _open(
         tester,
         Routes.safe,
+        store: safeStore(),
         overrides: [
           dialerProvider.overrideWithValue((uri) async {
             opened.add(uri);
@@ -365,7 +366,7 @@ void main() {
     });
 
     testWidgets('Back to Today goes to Today', (tester) async {
-      await _open(tester, Routes.safe);
+      await _open(tester, Routes.safe, store: safeStore());
       await _tap(tester, find.text('Back to Today'));
       expect(_location(tester), Routes.today);
     });
@@ -684,7 +685,15 @@ void main() {
 
   testWidgets('every control on these screens is at least 44 px and labelled', (tester) async {
     for (final route in [Routes.chat, Routes.emergency, Routes.safe, Routes.me, Routes.household]) {
-      await _open(tester, route, store: route == Routes.emergency ? emergencyStore() : null);
+      await _open(
+        tester,
+        route,
+        store: switch (route) {
+          Routes.emergency => emergencyStore(),
+          Routes.safe => safeStore(),
+          _ => null,
+        },
+      );
       await tester.pump(NouriDurations.safeButtonDelay);
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
