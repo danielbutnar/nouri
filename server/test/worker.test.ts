@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 import { AUTH_BASE_WAIT_MS, AUTH_FREE_FAILS, AUTH_MAX_WAIT_MS } from '../src/budget';
-import { type Env, MIN_CODE_CHARS, authKey, readLimits } from '../src/index';
+import { type Env, MAX_CODE_CHARS, MIN_CODE_CHARS, authKey, readLimits, wellFormedCode } from '../src/index';
 import { createModelResolver, newestInFamily } from '../src/models';
 import { type Family, costUsd } from '../src/pricing';
 import {
@@ -15,7 +15,7 @@ import {
   replyRequest,
   validateParsed,
 } from '../src/tasks';
-import { CODE, fakeLister, message, newBudget, post, recordingModel, testEnv, testHandler } from './helpers';
+import { CODE, countingBudget, fakeLister, message, newBudget, post, recordingModel, testEnv, testHandler } from './helpers';
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0, 0);
 const parsedJson = JSON.stringify({
@@ -201,7 +201,7 @@ describe('worker', () => {
     const facts = Array.from({ length: 20 }, (_, i) => ({ code: `f${i}`, text: i % 2 ? wide : cjk }));
     const req = replyRequest('fake-haiku-new', 'haiku', '食'.repeat(1500), 'ro', facts);
     expect(promptTokenBound(req)).toBeGreaterThanOrEqual(promptBytes(req) + PROMPT_OVERHEAD_TOKENS);
-    expect(promptBytes(req)).toBeGreaterThan(3 * 1500 + 10 * 3 * 399);
+    expect(promptBytes(req)).toBeGreaterThan(10 * 3 * 399 + 10 * 2 * 399);
 
     // The reservation the Worker makes is at least that bound.
     const budget = newBudget();
@@ -229,6 +229,9 @@ describe('worker', () => {
     expect(content).toContain('Language: ro');
     expect(content).toContain('- [logged] Ciorbă de burtă on lunch');
     expect(content).not.toContain('bad');
+    // Only the language and the facts are sent, never the text an older app put in the request.
+    expect(content).not.toContain('am mancat');
+    expect(content).not.toContain('<message>');
   });
 });
 
@@ -527,6 +530,47 @@ describe('family codes', () => {
     expect((await handler(post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${short}` }), env)).status).toBe(401);
     expect((await handler(post('/v1/parse', { text: 'ou' }), testEnv())).status).toBe(200);
     expect(model.calls).toHaveLength(1);
+  });
+
+  // Review round 3: every request with any code reached the Durable Object,
+  // so anyone who knew the address could use up its free-plan quota.
+  it('refuses a missing, short or malformed code without touching the Durable Object', async () => {
+    const model = recordingModel(message(parsedJson));
+    const handler = testHandler(model.call, () => NOW);
+    const { ns, counter } = countingBudget();
+    const env = testEnv(newBudget(), { BUDGET: ns });
+    const bad = [
+      { Authorization: '' },
+      { Authorization: 'Bearer ' },
+      { Authorization: CODE }, // no "Bearer "
+      { Authorization: `Bearer ${CODE.slice(0, MIN_CODE_CHARS - 1)}` },
+      { Authorization: `Bearer ${'é'.repeat(32)}` },
+      { Authorization: `Bearer ${CODE.slice(0, 16)} ${CODE.slice(16)}x` },
+      { Authorization: `Bearer ${'a'.repeat(MAX_CODE_CHARS + 1)}` },
+    ];
+    for (let i = 0; i < 50; i++) {
+      for (const h of bad) {
+        const res = await handler(post('/v1/parse', { text: 'ou' }, { ...h, 'CF-Connecting-IP': '203.0.113.20' }), env);
+        expect(res.status).toBe(401);
+        expect(await res.json()).toEqual({ error: 'family_code' });
+      }
+    }
+    const status = new Request('https://nouri-ai.example.workers.dev/v1/status', { headers: { 'X-Nouri-Device': 'device-0001' } });
+    expect((await handler(status, env)).status).toBe(401);
+    expect(counter.touches).toBe(0);
+    expect(model.calls).toHaveLength(0);
+
+    // A well-formed but wrong code does reach it, for the back-off.
+    const wrong = await handler(post('/v1/parse', { text: 'ou' }, { Authorization: `Bearer ${'0'.repeat(32)}` }), env);
+    expect(wrong.status).toBe(401);
+    expect(counter.touches).toBeGreaterThan(0);
+    // And so does a right one.
+    expect((await handler(post('/v1/parse', { text: 'ou' }), env)).status).toBe(200);
+
+    expect(wellFormedCode(CODE)).toBe(true);
+    expect(wellFormedCode('A-b_c+d/e='.padEnd(32, 'x'))).toBe(true);
+    expect(wellFormedCode(CODE.slice(1))).toBe(false);
+    expect(wellFormedCode(`${CODE}!`)).toBe(false);
   });
 
   it('makes one address wait after repeated wrong codes, longer each time, and a right code clears it', async () => {

@@ -517,12 +517,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
       state = state.copyWith(busy: true);
       String? reply;
       try {
-        reply = await client.reply(
-          aiFacts.map((f) => f.text).join('\n'),
-          lang: lang,
-          hideNumbers: hideNumbers,
-          facts: aiFacts,
-        );
+        reply = await client.reply(aiFacts.map((f) => f.text).join('\n'), lang: lang, facts: aiFacts);
       } on Object {
         // AiUnavailable or anything else (review finding 10): the template.
         reply = null;

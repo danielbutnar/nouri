@@ -31,12 +31,7 @@ class FakeAiClient implements AiClient {
   }
 
   @override
-  Future<String> reply(
-    String text, {
-    required String lang,
-    required bool hideNumbers,
-    required List<AiFact> facts,
-  }) async {
+  Future<String> reply(String text, {required String lang, required List<AiFact> facts}) async {
     sent.add('reply:$text');
     this.facts.add(facts);
     if (fail) throw const AiUnavailable('offline');
