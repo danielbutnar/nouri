@@ -3,6 +3,9 @@
 ## Goal
 Typed and spoken chat in Nouri that is safe first: fixed-rule red flags on free Romanian and English text (0003 parts 2–2.3, 0005 release gate), then meal logging and short replies through Claude via a small server that holds the key and a hard spending cap, with separate consent, an output filter and the engine owning every number.
 
+## Release rule for typed chat (written 2026-12-17, before the confirmation scores were known)
+`typedChatReleased` becomes true only if the confirmation sets holdout_17 and holdout_18, written blind and scored together on the frozen matcher (commit c817751), miss **zero** level-3 items on first scoring, and everyday_2 has at most 1% false level 3. Together with holdout_16 (0 of 110 on first sight) that is 0 misses in 330 fresh level-3 items, a 95% upper bound of about 0.9% on the miss rate (0005 asks for under 3%). If any is missed, typed chat stays hidden, the misses are fixed, and the next decision needs another fresh clean set.
+
 ## Status (2026-12-16)
 - [x] Red-flag spec: `docs/safety/red-flags.md`
 - [x] Anthropic terms checked from primary sources: `research/engine-hosting/05-anthropic-terms.md`
