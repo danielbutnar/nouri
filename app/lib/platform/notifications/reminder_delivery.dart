@@ -34,6 +34,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
+import '../../features/chat_me/safety_state.dart';
 import '../../features/reminders/reminders_state.dart';
 import 'reminder_notifications.dart';
 
@@ -331,7 +332,8 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
     // rest of the day's notifications. One that names its reminder answers
     // that prompt even if it was read late (engine answeredPrompt).
     // "Photo" answers its prompt like "Later" and then opens the photo log
-    // flow, once, if it was pressed just now (see [photoActionWindow]).
+    // flow, once, if it was pressed just now (see [photoActionWindow]) and
+    // no safety pause is on.
     var openPhoto = false;
     for (final answer in answers) {
       if (answer.action == notificationActionNotToday) {
@@ -343,7 +345,9 @@ class ReminderDelivery extends Notifier<DeliveryRecord> with PersistedNotifier<D
         openPhoto = true;
       }
     }
-    if (openPhoto) ref.read(notificationPhotoProvider.notifier).requested();
+    // Never while a safety pause is on (0003 parts 2 and 2.1: prompts stop),
+    // even for a press that reached the app late; the press still answers.
+    if (openPhoto && !ref.read(safetyPauseProvider)) ref.read(notificationPhotoProvider.notifier).requested();
     // Only now are prompts whose 2 hours passed settled (ignored), so an
     // answer pressed in time is never counted as ignored.
     reminders.refresh();

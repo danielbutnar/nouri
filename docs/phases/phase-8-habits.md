@@ -330,24 +330,28 @@ Two reviews (code and probes; a person-like walk of both web builds in Playwrigh
 - Windows: a toast button with launch arguments `photo:<reminder>`, using the plugin's default foreground activation.
 - Linux: the same button while Nouri runs. The app moves to the camera, but the window may stay behind other windows.
 - Web: no notifications; the banner's "Photo" (BC-9) is unchanged.
-- Opening a route: every platform hands the press to Dart, and the app then goes to `/log/camera` itself (`notificationPhotoProvider`, app.dart). No platform deep-links natively. The router's redirects still apply: an emergency hold or unfinished setup wins. The camera's close leads to Today.
+- Opening a route: every platform hands the press to Dart, and the app then opens `/log/camera` itself (`notificationPhotoProvider`, app.dart). No platform deep-links natively. The router's redirects still apply: an emergency hold or unfinished setup wins. When Nouri already shows a page, the camera is pushed over it, so closing the camera (or Android back) returns to that page; on a cold start it goes to the camera, and the close leads to Today.
+- Never during a safety pause (0003 parts 2 and 2.1, `safetyPauseProvider`): a press that reaches the app after a pause began (a toast still in the Windows or macOS notification centre, a Linux notification, launch details) still answers its prompt, but the camera does not open. 0003 can only be tightened, so this gate is added rather than relying on the next sync withdrawing the notification.
 - A "Photo" press that reaches the app more than 10 minutes late (`photoActionWindow`) still answers its prompt but does not open the camera. This could happen if a press is written down and read at a later start. Opening the camera hours later would surprise the person.
 - `notificationDetailsVersion` is now 3, so check-ins scheduled before this update are set again once, with "Photo".
 
 **Labels.** English only ("Photo"), like the rest of the notification: phase 7's buttons and the reminder copy have no Romanian. When the reminder copy gets Romanian, the labels follow, and they need a native review (pending).
 
-**Tests** (`app/test/platform/reminder_delivery_test.dart`, 8 new or changed):
+**Tests** (`app/test/platform/reminder_delivery_test.dart`, 13 new or changed, 5 of them after the independent review):
 - "Photo" is on capture check-ins only: never on win-back messages or the cue. The lock-screen line stays generic.
 - Each platform's way of reporting the press reads the same.
 - Pressed while Nouri runs: it answers the prompt and opens the photo flow, not Today, and records no rest day.
-- A cold start from the launch details does the same.
-- A cold start through `takeBackgroundAnswers` does the same.
+- A cold start from the launch details answers and requests the photo flow; a widget test mounts `NouriApp` and checks it ends on `CameraScreen`.
+- A cold start through `takeBackgroundAnswers` does the same, also checked to end on `CameraScreen`.
+- Per-platform details: on Android only "Photo" has `showsUserInterface` ("Later" and "Not today" stay background actions); a capture prompt gets the Apple `capture` category, the cue `cue`, a win-back none (`notificationDetailsFor`, `darwinCategoryFor`, visible for testing).
+- During a part 2.1 safety pause a "Photo" press answers but does not open the camera (removing the gate makes it fail, checked).
+- Pressed while Nouri shows another page (water): the camera opens over it and closing it returns there (with `go` instead of `push` it fails, checked).
 - A press read hours later answers the prompt but does not open the camera.
 - Check-ins from version 2 are set again.
 - A widget test checks that the running app shows `CameraScreen` after a "Photo" press. Removing the app.dart listener makes it fail (checked).
 
 **What waits.**
-- "Same as usual" is not built. The only usuals are mockup A's examples (`LogDemo.usuals`), so there is nothing real to repeat. It waits on real usual meals learned from the person's own logs.
+- "Same as usual" is not built. The only usuals are mockup A's examples (`LogDemo.usuals`), so there is nothing real to repeat. It waits on real usual meals learned from the person's own logs. Android shows at most three action buttons, and capture prompts already have three, so adding it needs one of the four dropped or merged on Android (for example "Later"), decided from 0012 then.
 - Not checked on a device: no Android, Apple or Windows build ran a real notification. Whether Android 14+ lets the action start the activity from the notification shade is checked only against the plugin's code (it uses `PendingIntent.getActivity`, which is allowed from a notification action), not on a phone.
 - Noticed, not changed: the plan cue's notification offers "Not today", but its banner does not. That is phase 7's behaviour, kept as asked.
 
@@ -357,4 +361,4 @@ Two reviews (code and probes; a person-like walk of both web builds in Playwrigh
 3. **Phase 4 should review** the rules phase 8 added to its files (`L3/L2.headacheRedFlag`, `L2.pregnancyHeadache`, `L2.newHeadacheOver50`, `L2.lithiumShakingWorse`, the MAOI phrases).
 4. **Make one medicine table the source.** Phase 4's `safety/medicines.dart` and phase 6's `medicine_classes.dart` still both exist. A test keeps them in agreement on lithium and MAOI names.
 5. **Get a native-speaker review** of the new Romanian copy.
-6. **"Same as usual" on capture notifications and the banner** waits on real usual meals (today only `LogDemo.usuals`, mockup examples). Build it on the same notification answer path as "Photo" once usuals come from the person's own logs.
+6. **"Same as usual" on capture notifications and the banner** waits on real usual meals (today only `LogDemo.usuals`, mockup examples). Build it on the same notification answer path as "Photo" once usuals come from the person's own logs. Android shows at most three action buttons; adding "Same as usual" needs one of the four dropped or merged on Android (for example "Later"), decided from 0012 then.

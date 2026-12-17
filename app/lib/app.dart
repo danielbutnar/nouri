@@ -90,11 +90,16 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     ref.listen(notificationTapsProvider, (_, _) => _router.go(Routes.today));
     // "Photo" on a check-in notification opens the photo log flow, as the
     // banner's "Photo" does (0012 section 2 moment 2). The router's redirects
-    // still apply (an emergency hold or unfinished setup wins), and the
-    // camera's close leads to Today.
+    // still apply (an emergency hold or unfinished setup wins). Pushed when
+    // Nouri already shows a page, so closing the camera (or Android back)
+    // returns to it; on a cold start it goes, and the close leads to Today.
     ref.listen(notificationPhotoProvider, (_, _) {
       ref.read(photoLogProvider.notifier).reset();
-      _router.go(Routes.camera);
+      if (ref.read(appDataProvider).hasValue && _router.state.matchedLocation != Routes.camera) {
+        _router.push(Routes.camera);
+      } else {
+        _router.go(Routes.camera);
+      }
     });
     final romanian = ref.watch(settingsProvider.select((s) => s.language)) == Language.romanian;
     return MaterialApp.router(

@@ -145,7 +145,10 @@ class InAppOnlyNotifications implements ReminderNotifications {
 ///
 /// "Same as usual" is not built: the only usuals are mockup A's examples
 /// (LogDemo.usuals), so there is nothing real to repeat yet. It waits on
-/// real usual meals (docs/phases/phase-8-habits.md).
+/// real usual meals (docs/phases/phase-8-habits.md). Android shows at most
+/// three action buttons, and capture prompts already have three, so adding
+/// "Same as usual" needs one of the four dropped or merged on Android (for
+/// example "Later"), decided from 0012 then.
 const notificationActionLater = 'later';
 const notificationActionNotToday = 'not_today';
 const notificationActionPhoto = 'photo';
@@ -379,14 +382,16 @@ List<(String, String)> notificationButtons(Reminder reminder) {
 }
 
 /// The Apple category for [reminder]'s buttons, null when it has none.
-String? _darwinCategory(Reminder reminder) => notificationButtons(reminder).isEmpty
+@visibleForTesting
+String? darwinCategoryFor(Reminder reminder) => notificationButtons(reminder).isEmpty
     ? null
     : reminder.slot != null
     ? _darwinCaptureCategory
     : _darwinCueCategory;
 
 /// The notification's look and buttons, the same buttons on every platform.
-NotificationDetails _details(Reminder reminder) {
+@visibleForTesting
+NotificationDetails notificationDetailsFor(Reminder reminder) {
   final buttons = notificationButtons(reminder);
   final payload = notificationPayload(reminder);
   return NotificationDetails(
@@ -410,8 +415,8 @@ NotificationDetails _details(Reminder reminder) {
           AndroidNotificationAction(id, label, showsUserInterface: id == notificationActionPhoto),
       ],
     ),
-    iOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory(reminder)),
-    macOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory(reminder)),
+    iOS: DarwinNotificationDetails(categoryIdentifier: darwinCategoryFor(reminder)),
+    macOS: DarwinNotificationDetails(categoryIdentifier: darwinCategoryFor(reminder)),
     linux: LinuxNotificationDetails(
       actions: [for (final (id, label) in buttons) LinuxNotificationAction(key: id, label: label)],
     ),
@@ -529,7 +534,7 @@ class ScheduledNotifications implements ReminderNotifications {
     // daylight-saving change after scheduling is caught by the next sync
     // (every app start and resume), not by the system.
     scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
-    notificationDetails: _details(reminder),
+    notificationDetails: notificationDetailsFor(reminder),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     title: notificationTitle,
     body: message,
@@ -610,7 +615,7 @@ class TimedNotifications implements ReminderNotifications {
               id: id,
               title: notificationTitle,
               body: message,
-              notificationDetails: _details(reminder),
+              notificationDetails: notificationDetailsFor(reminder),
               payload: notificationPayload(reminder),
             )
             .catchError((Object error) => debugPrint('Nouri: could not show a notification ($error).')),

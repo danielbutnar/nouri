@@ -4,8 +4,10 @@ import 'dart:async';
 import 'dart:ui' show IsolateNameServer, VoidCallback;
 
 import 'package:engine/engine.dart';
+import 'package:flutter/widgets.dart' show Navigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
@@ -16,6 +18,7 @@ import 'package:nouri/features/reminders/reminder_copy.dart';
 import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/camera_screen.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/features/today_log/water_screen.dart';
 import 'package:nouri/platform/notifications/reminder_delivery.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:nouri/platform/notifications/reminder_notifications.dart';
@@ -497,6 +500,70 @@ void main() {
     expect(find.byType(CameraScreen), findsOneWidget);
   });
 
+  // A cold start from a "Photo" press, both ways the press can reach the
+  // app, ends on the camera (the routing, not only the request). The press
+  // is stamped with the app's clock (demoNow), inside photoActionWindow.
+  for (final (name, make) in <(String, FakeNotifications Function())>[
+    (
+      'launch details',
+      () => FakeNotifications(
+        launchedWith: NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: demoNow),
+      ),
+    ),
+    (
+      'takeBackgroundAnswers',
+      () =>
+          FakeNotifications()
+            ..background.add(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: demoNow)),
+    ),
+  ]) {
+    testWidgets('Photo that started Nouri ($name) opens the photo log flow', (tester) async {
+      tester.view
+        ..physicalSize = phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fake = make();
+      final container = ProviderContainer(
+        overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const NouriApp()));
+      // pumpAndSettle before runAsync: with a single pump() the test hangs.
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).settled);
+      await tester.pumpAndSettle();
+      expect(container.read(notificationPhotoProvider), 1);
+      expect(find.byType(CameraScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('Photo while Nouri shows another page opens the camera over it; closing returns there', (tester) async {
+    tester.view
+      ..physicalSize = phone
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeNotifications();
+    final container = ProviderContainer(
+      overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const NouriApp()));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).settled);
+    GoRouter router() => GoRouter.of(tester.element(find.byType(Navigator).first));
+    unawaited(router().push(Routes.water));
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterScreen), findsOneWidget);
+    fake.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: DateTime.now()));
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).sync());
+    await tester.pumpAndSettle();
+    expect(find.byType(CameraScreen), findsOneWidget);
+    router().pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(CameraScreen), findsNothing);
+    expect(find.byType(WaterScreen), findsOneWidget);
+  });
+
   test('nothing is asked or scheduled with reminders off', () async {
     final store = demoStore();
     final container = open(with_: store);
@@ -614,6 +681,36 @@ void main() {
       ]);
       // The lock-screen text stays the generic line; the button adds nothing to it.
       expect(notificationMessage(dinner16), '10-second check-in?');
+    });
+
+    test('only Photo opens Nouri on Android; each kind gets its own Apple category', () {
+      final date = DateTime.utc(2026, 12, 19);
+      // "Later" and "Not today" stay background actions (phase 7).
+      expect(notificationDetailsFor(dinner16).android!.actions!.map((a) => (a.id, a.showsUserInterface)), [
+        (notificationActionPhoto, true),
+        (notificationActionLater, false),
+        (notificationActionNotToday, false),
+      ]);
+      expect(darwinCategoryFor(dinner16), 'capture');
+      expect(darwinCategoryFor(Reminder.cue(date, 600)), 'cue');
+      expect(darwinCategoryFor(Reminder.winBack(date, 1170, WinBackStep.values.first)), isNull);
+      expect(notificationDetailsFor(dinner16).iOS!.categoryIdentifier, 'capture');
+      expect(notificationDetailsFor(Reminder.cue(date, 600)).macOS!.categoryIdentifier, 'cue');
+    });
+
+    test('Photo during a safety pause answers its check-in but never opens the camera (0003 part 2.1)', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 16, 19, 45);
+      final container = open(with_: saved);
+      await settle(container);
+      container.read(safetyProvider.notifier).startPause('L2.selfHarm', message: 'x', lang: 'en');
+      device.onAnswer!(NotificationAnswer(action: notificationActionPhoto, reminder: dinner16, at: now));
+      await settle(container);
+      expect(container.read(notificationPhotoProvider), 0);
+      expect(container.read(notificationTapsProvider), 0);
     });
 
     test('Photo reads the same from every platform', () {
