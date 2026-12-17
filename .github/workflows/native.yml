@@ -319,7 +319,7 @@ jobs:
           $iscc = Find-Iscc
           if (-not $iscc) {
             foreach ($attempt in 1..3) {
-              choco install innosetup --version 6.4.3 -y --no-progress
+              choco install innosetup --version 6.7.1 -y --no-progress
               if ($LASTEXITCODE -eq 0) { break }
               "choco attempt $attempt failed"; Start-Sleep -Seconds 15
             }
@@ -328,7 +328,7 @@ jobs:
           if (-not $iscc) { Write-Error 'Inno Setup (ISCC.exe) not found'; exit 1 }
           "Using $iscc"
           # Inno Setup comes with the runner image, or from Chocolatey (pinned
-          # to 6.4.3; Chocolatey checks the installer's checksum). ISCC.exe
+          # to 6.7.1, the version on the runner image in December 2026; Chocolatey checks the installer's checksum). ISCC.exe
           # carries no version in its file metadata, so the version is read
           # from Inno Setup's uninstall entry and logged; nouri.iss needs 6.3
           # or newer (x64compatible).
