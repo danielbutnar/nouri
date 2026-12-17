@@ -677,7 +677,7 @@ function walker(page) {
     // only tap what is on screen and not covered, so when the button is
     // off screen or under a bar, the walk scrolls towards it first.
     async tap(name, { exact = false, wait = 1200 } = {}) {
-      for (let scrolls = 0; ; scrolls++) {
+      for (let scrolls = 0, waits = 0; ; scrolls++) {
         const handle = await page.evaluateHandle(({ name, exact }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ');
           const found = [...document.querySelectorAll('flt-semantics[role="button"]')]
@@ -688,7 +688,11 @@ function walker(page) {
           const y = r.top + Math.min(r.height / 2, 20);
           const top = document.elementsFromPoint(x, y).find((e) => e.tagName === 'FLT-SEMANTICS' && e.getAttribute('role') === 'button');
           const visible = y > 0 && y < innerHeight && (!top || top === found || found.contains(top) || top.contains(found));
-          return { found, x, y, below: y >= innerHeight / 2, visible };
+          // Anything else on top of the button (a toast, which is not a
+          // button) takes the click; it is usually gone in a few seconds.
+          const cover = document.elementsFromPoint(x, y).find((e) => e.tagName === 'FLT-SEMANTICS');
+          const covered = Boolean(cover) && !(cover === found || found.contains(cover) || cover.contains(found));
+          return { found, x, y, below: y >= innerHeight / 2, visible, covered };
         }, { name, exact });
         const info = await handle.evaluate((h) => h !== null);
         if (info && device.hasTouch) {
@@ -697,7 +701,17 @@ function walker(page) {
           return;
         }
         if (info) {
-          const { x, y, visible, below } = await handle.evaluate((h) => ({ x: h.x, y: h.y, visible: h.visible, below: h.below }));
+          const { x, y, visible, below, covered } = await handle.evaluate((h) => ({ x: h.x, y: h.y, visible: h.visible, below: h.below, covered: h.covered }));
+          // Waits (up to 4 s) for a toast or another passing layer over the
+          // button to go, rather than clicking it: a click there would land on
+          // the toast, not the button (on a wide window the "added" toast can
+          // sit right over a Today button).
+          if (visible && covered && waits < 8) {
+            waits++;
+            await page.waitForTimeout(500);
+            scrolls--;
+            continue;
+          }
           if (visible || scrolls >= 8) {
             // Taps the uncovered point that was checked, not the middle of
             // the button, which a bar may cover.
