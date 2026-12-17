@@ -323,9 +323,40 @@ void main() {
       final c = await open(tester, Routes.reminders, store: store);
       expect(find.text('2'), findsNothing);
       expect(find.text('3'), findsNothing);
-      expect(find.text('Nouri keeps it to one a day for you, or none if you prefer.'), findsOneWidget);
+      expect(
+        find.text('Nouri keeps it to one a day because of what you told Nouri about eating, or none if you prefer.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('two meals'), findsNothing);
       expect(c.read(reminderContextProvider).gated, isTrue);
+    });
+
+    testWidgets('reported binge eating alone holds reminders to one and says why', (tester) async {
+      // Verify round 3: only the chip ticked, every eating answer "No".
+      final store = demoStore();
+      unawaited(
+        UserRecords(store).save(
+          profileRecord,
+          demoProfile().copyWith(
+            consent: const Consent(body: true, conditionsAndMedicines: true),
+            conditions: const {Condition.bingeEating},
+          ),
+        ),
+      );
+      final c = await open(tester, Routes.reminders, store: store);
+      expect(c.read(gatesProvider).maxReminders, 1);
+      expect(find.text('2'), findsNothing);
+      expect(
+        find.text('Nouri keeps it to one a day because of what you told Nouri about eating, or none if you prefer.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('under 18: one a day, and it says so', (tester) async {
+      final store = demoStore();
+      unawaited(UserRecords(store).save(profileRecord, demoProfile().copyWith(birthDate: DateTime.utc(2009, 6, 1))));
+      await open(tester, Routes.reminders, store: store);
+      expect(find.text('Nouri keeps it to one a day under 18, or none if you prefer.'), findsOneWidget);
     });
   });
 

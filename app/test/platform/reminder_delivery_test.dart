@@ -6,6 +6,7 @@ import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/app.dart';
 import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -15,16 +16,25 @@ import 'package:nouri/features/reminders/reminders_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/platform/notifications/reminder_delivery.dart';
 import 'package:nouri/platform/notifications/reminder_notifications.dart';
+import 'package:nouri/router.dart';
 
+import '../support/pump.dart';
 import '../support/seed.dart';
 
 /// Records what the app asks of the device.
 class FakeNotifications implements ReminderNotifications {
-  FakeNotifications({this.schedulesAhead = true, this.allow = true, this.launchedByTap = false, this.failOn});
+  FakeNotifications({this.schedulesAhead = true, this.allow = true, this.launchedByTap = false, this.failOn})
+    : allowedNow = allow;
 
   @override
   final bool schedulesAhead;
   final bool allow;
+
+  /// What the system settings say now (the person can change it there at
+  /// any time); starts as the answer to the prompt.
+  bool? allowedNow;
+  int permissionChecks = 0;
+  int settingsOpened = 0;
 
   /// The app was opened by a tap on a notification.
   final bool launchedByTap;
@@ -52,6 +62,18 @@ class FakeNotifications implements ReminderNotifications {
   Future<bool> requestPermission() async {
     permissionRequests++;
     return allow;
+  }
+
+  @override
+  Future<bool?> isAllowed() async {
+    permissionChecks++;
+    return allowedNow;
+  }
+
+  @override
+  Future<bool> openSettings() async {
+    settingsOpened++;
+    return true;
   }
 
   @override
@@ -295,6 +317,132 @@ void main() {
     expect(record.allowed, isFalse);
   });
 
+  group('permission changed later in the system settings', () {
+    test('is read again on every sync without asking again, and stored', () async {
+      final container = open(notifications: FakeNotifications(allow: false));
+      await settle(container);
+      expect(container.read(reminderDeliveryProvider).allowed, isFalse);
+
+      // Turned on in the system settings, then the app comes back.
+      device.allowedNow = true;
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(container.read(reminderDeliveryProvider).allowed, isTrue);
+      expect(storedJson(store, 'notifications')!['data'], containsPair('allowed', true));
+
+      // Turned off again.
+      device.allowedNow = false;
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(container.read(reminderDeliveryProvider).allowed, isFalse);
+
+      // A platform that cannot tell keeps the stored answer.
+      device.allowedNow = null;
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(container.read(reminderDeliveryProvider).allowed, isFalse);
+
+      expect(device.permissionRequests, 1);
+      expect(device.permissionChecks, greaterThanOrEqualTo(3));
+      // Reminders stay scheduled either way: turning notifications back on
+      // brings them back with no further step.
+      expect(device.scheduled, isNotEmpty);
+    });
+
+    test('is not read before the permission was ever asked', () async {
+      final container = open();
+      container.read(reminderRecordProvider.notifier).setPerDay(0);
+      await settle(container);
+      expect(device.permissionRequests, 0);
+      expect(device.permissionChecks, 0);
+      expect(container.read(reminderDeliveryProvider).allowed, isNull);
+    });
+
+    test('notifications turned on while the app was closed are noticed at the next start', () async {
+      final first = open(notifications: FakeNotifications(allow: false));
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      final later = FakeNotifications(allow: false)..allowedNow = true;
+      final container = open(notifications: later, with_: saved);
+      await settle(container);
+      expect(container.read(reminderDeliveryProvider).allowed, isTrue);
+      expect(later.permissionRequests, 0);
+    });
+
+    test('a reminder due while notifications were turned off is not counted as ignored', () async {
+      final first = open();
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      now = DateTime(2026, 12, 17, 8);
+      final off = FakeNotifications()..allowedNow = false;
+      final container = open(notifications: off, with_: saved);
+      await settle(container);
+      expect(container.read(reminderDeliveryProvider).allowed, isFalse);
+      expect(container.read(reminderRecordProvider).state.shown, isEmpty);
+    });
+
+    test('a reminder due while they were off is not counted once they are turned on', () async {
+      final first = open(notifications: FakeNotifications(allow: false));
+      await settle(first);
+      final saved = store;
+      first.dispose();
+      // The dinner check-in came due at 19:30 with notifications off; at
+      // 19:45 they are turned on and the app comes back.
+      now = DateTime(2026, 12, 16, 19, 45);
+      final on = FakeNotifications(allow: false)..allowedNow = true;
+      final container = open(notifications: on, with_: saved);
+      await settle(container);
+      expect(container.read(reminderDeliveryProvider).allowed, isTrue);
+      expect(container.read(reminderRecordProvider).state.shown, isEmpty);
+      // Nor at any later sync, while it would still be in its 2 hours.
+      now = DateTime(2026, 12, 16, 20);
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(container.read(reminderRecordProvider).state.shown, isEmpty);
+      expect(container.read(reminderDeliveryProvider).scheduled, isNot(contains(dinner16)));
+    });
+
+    test('a failed read keeps the stored answer and the sync goes on', () async {
+      final container = open(notifications: _ThrowingCheck());
+      await settle(container);
+      await container.read(reminderDeliveryProvider.notifier).sync();
+      expect(container.read(reminderDeliveryProvider).allowed, isTrue);
+      expect(device.scheduled, isNotEmpty);
+    });
+  });
+
+  testWidgets('Reminders says when notifications are off and offers the settings', (tester) async {
+    tester.view
+      ..physicalSize = phone
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeNotifications(allow: false);
+    final container = ProviderContainer(
+      overrides: [...testOverrides(), reminderNotificationsProvider.overrideWithValue(fake)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const NouriApp(initialLocation: Routes.reminders),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Notifications are off for Nouri in your system settings'), findsOneWidget);
+    final button = find.text('Open notification settings');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(fake.settingsOpened, 1);
+
+    // Turned on in the settings; coming back is a resume, which syncs.
+    fake.allowedNow = true;
+    await tester.runAsync(() => container.read(reminderDeliveryProvider.notifier).sync());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Notifications are off'), findsNothing);
+    expect(find.text('Open notification settings'), findsNothing);
+    expect(find.textContaining('notification at their time'), findsOneWidget);
+  });
+
   test('nothing is asked or scheduled with reminders off', () async {
     final store = demoStore();
     final container = open(with_: store);
@@ -367,7 +515,24 @@ void main() {
     expect(deliveryNote(const InAppOnlyNotifications()), contains('need a Nouri server'));
     expect(deliveryNote(FakeNotifications()), contains('notification at their time'));
     expect(deliveryNote(FakeNotifications(schedulesAhead: false)), contains('while Nouri is open'));
+    expect(deliveryNote(FakeNotifications(), allowed: true), contains('notification at their time'));
+    // Off in the system settings: said plainly, as an offer, with no blame
+    // (0012 section 5).
+    final off = deliveryNote(FakeNotifications(), allowed: false);
+    expect(off, contains('Notifications are off for Nouri in your system settings'));
+    expect(off, contains('show only inside the app'));
+    expect(off, contains('you can turn them on there any time'));
+    expect(off, isNot(matches(RegExp(r'\b(should|must|need to|failed|missed|miss)\b', caseSensitive: false))));
+    expect(deliveryNote(FakeNotifications(schedulesAhead: false), allowed: false), contains('Notifications are off'));
+    // The web never had native delivery, so nothing is "off" there.
+    expect(deliveryNote(const InAppOnlyNotifications(), allowed: false), contains('need a Nouri server'));
   });
 
   test('the demo repository has a breakfast to copy', () => expect(DemoRepository().bowls, isNotEmpty));
+}
+
+/// A device whose permission read fails.
+class _ThrowingCheck extends FakeNotifications {
+  @override
+  Future<bool?> isAllowed() => Future.error(StateError('no answer'));
 }

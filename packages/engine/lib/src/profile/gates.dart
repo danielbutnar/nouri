@@ -25,7 +25,8 @@ enum NumbersLock {
   /// Under 18.
   age,
 
-  /// A positive screen, an eating-disorder history, or "rather not say".
+  /// A positive screen, an eating-disorder history, "rather not say", or a
+  /// reported binge-eating disorder.
   eatingAnswers,
 
   /// The eating questions have not been answered yet: screening comes
@@ -96,7 +97,18 @@ class SafetyGates {
       _ => AgeGroup.older,
     };
     final screen = profile.eatingScreen;
-    final eatingAnswers = screen != null && (screen.positive || screen.history != EatingDisorderHistory.no);
+    // A reported binge-eating disorder is an eating-disorder answer: it
+    // forces numbers off, blocks deficits and gets the GP note (0003 parts
+    // 4.1–4.3; research/behaviour/conditions/README.md §3.6; 0015
+    // decision 3), whatever the screen says, for as long as it is reported.
+    // When it is unticked or its consent withdrawn, the protections stay
+    // only as an eating answer the person confirms, or 0003 part 4.1's
+    // declined-screen route applies (Profile.resolvingBingeEatingRemoval;
+    // 0003 part 6, 2026-12-17). A clinician-set target may later lift the
+    // deficit block (0003 part 7, level 1b); that path is not built.
+    final reportedBingeEating = profile.conditions.contains(Condition.bingeEating);
+    final eatingAnswers =
+        reportedBingeEating || (screen != null && (screen.positive || screen.history != EatingDisorderHistory.no));
     final young = group == AgeGroup.minor || group == AgeGroup.under16;
     final height = profile.heightCm;
     final weight = profile.weightKg;
@@ -120,7 +132,8 @@ class SafetyGates {
         if (screen == null) DeficitBlock.notScreened,
       },
       checkInOnFallingIntake: screen?.restrictsForOtherReasons ?? false,
-      suggestGp: screen != null && (screen.positive || screen.history == EatingDisorderHistory.yes),
+      suggestGp:
+          reportedBingeEating || (screen != null && (screen.positive || screen.history == EatingDisorderHistory.yes)),
     );
   }
 
@@ -143,7 +156,8 @@ class SafetyGates {
   /// A weight-loss goal (a calorie deficit) may be offered.
   bool get weightLossAllowed => deficitBlocks.isEmpty;
 
-  /// A positive screen or a reported eating-disorder history: say kindly
+  /// A positive screen, a reported eating-disorder history or a reported
+  /// binge-eating disorder: say kindly
   /// that a GP can help (0003 part 4.1). "Rather not say" keeps every
   /// protection but gets no GP note: it is a choice not to answer, and 0003
   /// asks for no reason when a person declines. Only 112 ships as a number

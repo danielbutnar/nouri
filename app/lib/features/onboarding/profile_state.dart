@@ -8,11 +8,15 @@
 // plus a rationale, 05 S1, grade A for motivation); everything not needed
 // for safety can be skipped (05 S1 "real choices"; 01 S11 asks for a short,
 // value-first onboarding); safety questions cannot be skipped (0003).
+import 'dart:async';
+
 import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
+import '../conditions/approaches_state.dart';
 
 /// The profile, version 1: [Profile.toJson].
 final profileRecord = RecordType<Profile>(
@@ -33,13 +37,45 @@ class ProfileController extends Notifier<Profile> with PersistedNotifier<Profile
 
   /// Saves [profile] (one step's answers). Withdrawn consent clears what it
   /// covered, and a pregnancy answer goes when it no longer applies, so
-  /// nothing is kept that the person did not agree to.
-  void save(Profile profile) {
-    var next = profile;
+  /// nothing is kept that the person did not agree to. When a reported binge
+  /// eating goes and the eating answers alone would not keep its
+  /// protections ([Profile.asksAboutEatingProtections]), [bingeEating] is
+  /// what the person chose on screen (saveAskingAboutEatingProtections);
+  /// without a choice, 0003 part 4.1's declined-screen route applies, which
+  /// keeps nothing derived from the condition (0003 part 6, 2026-12-17).
+  void save(Profile profile, {BingeEatingRemoval bingeEating = BingeEatingRemoval.letGo}) {
+    var next = profile.asksAboutEatingProtections(state)
+        ? profile.resolvingBingeEatingRemoval(bingeEating, ref.read(clockProvider)())
+        : profile;
     if (!next.consent.body) next = next.withoutBody();
-    if (!next.consent.conditionsAndMedicines) next = next.withoutConditionsAndMedicines();
+    final withdrawn = !next.consent.conditionsAndMedicines;
+    if (withdrawn) next = next.withoutConditionsAndMedicines();
     if (!next.asksPregnancy) next = next.withoutPregnancy();
     state = next;
+    // The approaches chosen for a condition go with the consent (0003 part
+    // 6; research/behaviour/conditions/README.md §8). Removed here, so they
+    // go even when no screen has read them; approachesProvider watches the
+    // consent and starts empty.
+    // A choice for a condition the person no longer reports goes too, so
+    // reporting it again later never switches the old approach back on
+    // without a new Start (0015 decision 2; README §7.1–7.2).
+    final records = ref.read(userRecordsProvider);
+    void logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
+    if (withdrawn) {
+      unawaited(records.remove(approachesRecord).catchError(logged));
+      return;
+    }
+    final stored = records.load(approachesRecord);
+    if (stored == null || stored.choices.keys.every(next.conditions.contains)) return;
+    final kept = ApproachState({
+      for (final e in stored.choices.entries)
+        if (next.conditions.contains(e.key)) e.key: e.value,
+    });
+    unawaited(
+      (kept.choices.isEmpty ? records.remove(approachesRecord) : records.save(approachesRecord, kept)).catchError(
+        logged,
+      ),
+    );
   }
 
   /// Setup is finished: the app opens on Today from now on.
@@ -52,9 +88,11 @@ final gatesProvider = Provider<SafetyGates>(
 );
 
 /// Whether kcal and protein ranges may show: the person's choice, unless a
-/// protection keeps them off (0002 #3, 0003 part 4.1).
+/// protection keeps them off (0002 #3, 0003 part 4.1), or an approach the
+/// person chose asks for words only (0015; README §4 D5). The gates decide
+/// first; an approach can only hide numbers, never show them.
 final numbersShownProvider = Provider<bool>(
-  (ref) => ref.watch(gatesProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
+  (ref) => ref.watch(adaptationProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
 );
 
 /// Reminders a day in force: the person's choice, within the gate (0012).
@@ -62,6 +100,23 @@ final remindersProvider = Provider<int>((ref) {
   final chosen = ref.watch(settingsProvider.select((s) => s.reminders));
   final max = ref.watch(gatesProvider).maxReminders;
   return chosen > max ? max : chosen;
+});
+
+/// The most reminders a day Nouri may offer the person: 1 by default
+/// (0012), up to 3 only with an approach the person chose and a yes to "up
+/// to 3", 1 in a low period, never above the gate (0015; README §4 D4).
+/// It limits what Nouri suggests; the person's own choice in Me and setup,
+/// within the gate, still rules.
+final reminderOfferCapProvider = Provider<int>((ref) => ref.watch(adaptationProvider).reminderOfferUpTo);
+
+/// The cap the reminder offers obey (ReminderContext.offerCap): set only
+/// while an approach holds offers down (a low period, README §4 D4; mood
+/// table, grade C), so no step-up goes above it. Otherwise null, and 0012's
+/// step-up back to the person's own earlier choice is unchanged. It can
+/// only take an offer away, never add one.
+final reminderStepUpCapProvider = Provider<int?>((ref) {
+  final adaptation = ref.watch(adaptationProvider);
+  return adaptation.dimensions.reminderCount.lowPeriod ? adaptation.reminderOfferUpTo : null;
 });
 
 /// What Nouri calls the person: their name, or "You".
