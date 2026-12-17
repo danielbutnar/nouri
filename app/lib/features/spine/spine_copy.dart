@@ -49,6 +49,7 @@ String stepTitle(StepCandidate step) => switch ((step.source, step.kind)) {
   (StepSource.habit, 'waterForSweetDrink') => 'Water or sparkling water in place of a sweet drink',
   (StepSource.habit, 'fruitFirstDessert') => 'Fruit first when you want something sweet after dinner',
   (StepSource.habit, 'plannedEveningSnack') => 'A planned evening snack, a little earlier',
+  (StepSource.habit, 'ifThen') => 'Your own plan',
   (StepSource.planLoad, 'cooking') => 'One more evening cooking at home',
   (StepSource.planLoad, 'lunchToo') => 'Plan lunch as well',
   (StepSource.planLoad, 'wholeDays') => 'Plan whole days',

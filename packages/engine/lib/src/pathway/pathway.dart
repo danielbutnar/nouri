@@ -422,13 +422,16 @@ class Pathway {
     return next;
   }
 
-  /// The active step's if-then plan set to [cue] and [action] (03 S1).
+  /// The if-then plan (03 S1) of the active step, or with none active of
+  /// the paused one, set to [cue] and [action]; both null clears it.
   /// Allowed under a hold: a plan is not a new step.
-  Pathway withPlan({required String cue, required String action}) => active == null
-      ? this
-      : _copy(
-          active: active!.copyWith(cue: cue, action: action),
-        );
+  Pathway withPlan({required String? cue, required String? action}) {
+    ActiveStep planned(ActiveStep s) =>
+        ActiveStep(step: s.step, goal: s.goal, startedOn: s.startedOn, cue: cue, action: action);
+    if (active != null) return _copy(active: planned(active!));
+    if (pausedStep != null) return _copy(pausedStep: planned(pausedStep!));
+    return this;
+  }
 
   /// The active step with a new weekly goal.
   Pathway withGoal(ProcessGoal goal) => active == null ? this : _copy(active: active!.copyWith(goal: goal));
