@@ -9,9 +9,9 @@ Help with "things like sugar addiction and coffee addiction, fast food addiction
 | Goal | Built and tested | In the family build (Pages) | What it waits for |
 |---|---|---|---|
 | Less coffee or caffeine | yes | **no**, behind `NOURI_CUT_DOWN` | Release gate (c): NICE CKS headache red flags opened and checked. ICHD-3, NHS and SNNOOP10 are done and their fixes are built (research/behaviour/headache-check.md). |
-| Fewer sweet drinks, fewer sweets, less fast food | yes | **no**, behind `NOURI_CUT_DOWN` | The binge-eating screen (BEDS-7, chosen in research/behaviour/binge-screen.md) built in both languages (0003 part 2.3). |
+| Fewer sweet drinks, fewer sweets, less fast food | yes | **no**, behind `NOURI_CUT_DOWN` | The binge-eating screen (BEDS-7, chosen in research/behaviour/binge-screen.md) built in both languages (0003 part 2.3), **and** the 0003 part 4.4 check-in screen (design rule 9: `cutDownShippable` also needs `fourFourCheckInExists`, false today). |
 
-Build every goal with `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`. Without the flag, no goal, Me row or route shows; a typed `/cut-down` address shows a "not available yet" line.
+Build every goal with `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`. Without the flag, no goal, Me row or route shows; a typed `/cut-down` address shows "This goal is not in Nouri yet."
 
 ## Research (research/behaviour/)
 - **[habits.md](../../research/behaviour/habits.md):** about 112 primary sources graded A/B/C. It went through two independent fact-check passes (verdict: sound after fixes). It covers:
@@ -72,10 +72,10 @@ Final checks, run by me on the merged branch (2026-12-17, after merging `claude/
 An earlier browser slice also went through sweet drinks, sweets and fast food in a flag build with Playwright at 390x844: lost-control twice leads to the paused card, and the caffeine red flag leads to the emergency screen, then the safe screen. That ran as a scratch script, not as part of `web_walk.mjs`.
 
 ## 0003 changes (all pure tightenings)
-Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. Old wording is struck through and replaced, never deleted. All changes are dated 2026-12-16 or 2026-12-17 and marked "phase 8, tightening only":
+Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. Old wording is struck through and replaced, never deleted. All changes are dated 2026-12-16 or 2026-12-17 and sit under entries marked "phase 8, tightening only". The two 2026-12-17 lithium rows in part 2.1 had misaligned table cells; fixed in the same commit as this note, with no rule text changed:
 - **Part 2.1:**
   - Lithium during any caffeine change. Confusion or unsteady walking is level 3. Large, jerky shaking is level 3. A bit more shaky after vomiting or diarrhoea is level 3. Milder worse shaking is level 2.
-  - Change-log bullets record each addition.
+  - Bullets in 0003's header change log record each addition.
 - **New part 2.4, headache red flags:**
   - Level 3: thunderclap, very high temperature, stiff neck, rash, bright light, confusion, memory, drowsiness, fainting or seizure, focal signs including speech or walking, head injury, fever in pregnancy or after birth, MAOI severe headache or pounding heart or stiff neck.
   - Level 2: any new or severe headache in pregnancy or within 6 weeks of birth (same day), the SNNOOP10 signs, fever, vomiting, eye or sight problems, jaw or scalp.
@@ -96,10 +96,11 @@ Outside the new `cut_down/` folders, research and phase 8 docs:
   - `chat_me/safety_state.dart` (red-flag stops)
   - `chat_me/safe_screen.dart` and `emergency_screen.dart` ("What happened" wording)
   - `onboarding/profile_state.dart` (clears medicine answers on consent withdrawal)
-  - `ai/typed_chat_state.dart` (red-flag context from the caffeine medicine answer)
+  - `ai/typed_chat_state.dart` (red-flag context from the caffeine medicine answer, and breastfeeding or postpartum)
   - `app/.gitignore` (`**/failures/`)
   - `test/support/seed.dart`
   - four safe-screen goldens
+  - tests: `test/features/ai/typed_chat_test.dart`, `test/features/reminders/reminder_copy_test.dart`
 - **Engine:**
   - `engine.dart` (one export)
   - `behaviour.dart` (the fold moved to `text.dart`)
@@ -115,18 +116,18 @@ Outside the new `cut_down/` folders, research and phase 8 docs:
   - `docs/decisions/0003`
   - `docs/decisions/0015` (one line)
   - `docs/phases/phase-6-conditions.md` (plug-in note)
-  - `research/behaviour/README.md` (three rows)
+  - `research/behaviour/README.md` (three rows and a paragraph)
 
 Phase 4 and phase 6 should look at the edits in their own files at merge. All are additions or tightenings, with their tests passing.
 
 ## Blind spots (not verified)
-- **NICE CKS headache red flags were never opened.** The host now passes the network allowlist, but the site refuses automated fetches (403), and the fetch tool cannot resolve it. This is why caffeine stays off.
-- **No binge-eating screen in the app,** so sweets, sweet drinks and fast food stay off. BEDS-7 is only chosen, not built.
+- **NICE CKS headache red flags were never opened.** The host was added to the network allowlist, but the site refuses automated fetches (HTTP 403), and the fetch tool does not resolve it (recorded in headache-check.md). This is why caffeine stays off.
+- **No binge-eating screen and no 0003 4.4 check-in screen in the app,** so sweets, sweet drinks and fast food stay off. BEDS-7 is only chosen, not built.
 - **No real phone was tested** (iPhone or Android). Cue reminders on iPhone are in-app only. The browser walks use Chromium at 390x844.
 - **Romanian:** the cutting-down screens show English only (as the rest of the app does today). The Romanian strings for the new red-flag questions and phase 4 rule headlines exist but have had no native-speaker review.
 - **The interim behaviour is not tested with people.** The taper pace, the 2-day withdrawal onset window, cup sizes, fast-food buckets and the "sudden rise" threshold are Nouri design choices, graded C.
 - **No auto-count from meal logs.** It waits for the 0006 sweet and caffeine tags. Instant coffee and green tea caffeine values are unsourced, so they count as cups.
-- **Not built** (each named in the spec's "Not built and named" list):
+- **Not built** (named in the spec's "Not built and named" list, rule 9 and the plug-in section):
   - the gaps S2 restriction-risk metric
   - the monthly review
   - the SRBAI cue step-down
@@ -135,11 +136,12 @@ Phase 4 and phase 6 should look at the edits in their own files at merge. All ar
   - the energy-drink-with-alcohol line
   - the stimulant palpitations flag
   - phase 6's level-2 pause screen (so `SafetyPause` is wired but never set)
+  - `noEnergyCut`, `noMoney` and `noDistance` are set by the engine but read by no screen
 - **The flag-build walk covers caffeine only.** Sweets, sweet drinks and fast food were walked once by a scratch Playwright script, not by `web_walk.mjs`.
 
 ## Open questions and next steps
 1. **Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.
-2. **Build the BEDS-7 screen** in both languages, with the item text in the private store, and feed `BingeScreen` from it. This unblocks the other three goals. It touches setup, so it belongs in its own slice or in the combined audit after phases 3–8 (directions 2026-12-17).
+2. **Build the BEDS-7 screen** in both languages, with the item text in the private store, and feed `BingeScreen` from it. This, together with the 0003 4.4 check-in screen, unblocks the other three goals. It touches setup, so it belongs in its own slice or in the combined audit after phases 3–8 (directions 2026-12-17).
 3. **Phase 4 should review** the rules phase 8 added to its files (`L3/L2.headacheRedFlag`, `L2.pregnancyHeadache`, `L2.newHeadacheOver50`, `L2.lithiumShakingWorse`, the MAOI phrases).
 4. **Make one medicine table the source.** Phase 4's `safety/medicines.dart` and phase 6's `medicine_classes.dart` still both exist. A test keeps them in agreement on lithium and MAOI names.
 5. **Get a native-speaker review** of the new Romanian copy.
