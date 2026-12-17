@@ -368,6 +368,10 @@ class _TimesCard extends ConsumerWidget {
             title: '${slotName(slot)} at ${clockText(settings.mealMinute(slot))}',
             subtitle: settings.isQuiet(settings.promptMinute(slot) % (24 * 60))
                 ? 'Its reminder falls in quiet hours, so it is not sent'
+                // Plain time windows only (ReminderContext.extraQuiet): the
+                // schedule drops a reminder inside one, so say so.
+                : schedule.context.extraQuietCovers(settings.promptMinute(slot))
+                ? 'Its reminder falls in a quiet time you chose, so it is not sent'
                 : !todays.contains(slot)
                 ? 'Starts ${formatShortDate(schedule.startWeeksEnd!)}, after your first two weeks'
                 : 'Reminder at ${clockText(settings.promptMinute(slot))}, only if needed',

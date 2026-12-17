@@ -308,6 +308,23 @@ void main() {
       expect(anyText('Set by your clinician'), findsOneWidget);
     });
 
+    testWidgets('chronic pain or ME/CFS: the own-level line goes when the person switches it off', (tester) async {
+      ApproachState withLevel({Set<String> off = const {}}) => ApproachState({
+        Condition.chronicPainOrMeCfs: ApproachChoice(
+          startedOn: today,
+          offChanges: off,
+          answers: InsideAnswers.limited(ownActivityLevel: 'two short walks a day'),
+        ),
+      });
+      final shown = storeFor(reporting({Condition.chronicPainOrMeCfs}), approaches: withLevel());
+      await openApp(tester, Routes.adapts, store: shown, enabled: allEleven);
+      expect(anyText('Your activity level: two short walks a day'), findsOneWidget);
+      expect(anyText('Set by your clinician'), findsNothing);
+      final off = storeFor(reporting({Condition.chronicPainOrMeCfs}), approaches: withLevel(off: {'pacing.own-level'}));
+      await openApp(tester, Routes.adapts, store: off, enabled: allEleven);
+      expect(anyText('Your activity level'), findsNothing);
+    });
+
     testWidgets('chronic pain or ME/CFS: the note keeps at most 200 characters and shows no count', (tester) async {
       final app = await openPreview(tester, Condition.chronicPainOrMeCfs);
       await tester.enterText(find.byType(TextField), 'a' * 250);
@@ -475,6 +492,30 @@ void main() {
       expect(context.extraQuietCovers(23 * 60), isTrue);
       expect(context.extraQuietCovers(3 * 60), isTrue);
       expect(context.extraQuietCovers(12 * 60), isFalse);
+    });
+
+    testWidgets('a reminder inside the sleep window is shown as not sent, in words with no condition', (tester) async {
+      // Review fix: the schedule drops the 19:30 dinner reminder (window
+      // 19:00 to 03:00), so the Reminders screen must not promise it.
+      final store = storeFor(
+        reporting({Condition.insomnia}),
+        approaches: ApproachState({
+          Condition.insomnia: ApproachChoice(
+            startedOn: today,
+            answers: InsideAnswers.limited(sleepStartMinute: 19 * 60, sleepEndMinute: 3 * 60),
+          ),
+        }),
+      );
+      final app = await openApp(tester, Routes.reminders, store: store, enabled: allEleven);
+      expect(app.read(reminderScheduleProvider).plannedFor(today), isEmpty);
+      expect(find.text('Reminder at 19:30, only if needed', skipOffstage: false), findsNothing);
+      expect(
+        find.text('Its reminder falls in a quiet time you chose, so it is not sent', skipOffstage: false),
+        findsOne,
+      );
+      // The family build: the same stored answers change nothing.
+      await openApp(tester, Routes.reminders, store: store);
+      expect(find.text('Reminder at 19:30, only if needed', skipOffstage: false), findsOne);
     });
 
     test('flag off (the family build): nothing reaches reminders', () {
