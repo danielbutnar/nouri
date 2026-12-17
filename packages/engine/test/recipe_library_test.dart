@@ -117,9 +117,16 @@ void main() {
         if (library.dish(id).nutrientSource == null) {
           expect(p.nutrients.containsKey('energy_kcal') && p.nutrients.containsKey('protein_g'), isFalse);
         }
-        for (final v in p.nutrients.values) {
-          expect(v, greaterThan(0));
+        // Energy and protein: an unknown is left out, never 0.
+        for (final id in const ['energy_kcal', 'protein_g']) {
+          if (p.nutrients[id] case final v?) expect(v, greaterThan(0));
         }
+        // Caffeine: 0 is a known value here (no caffeine source), and a
+        // recipe with a source has no value. Salt: the bound, rounded up.
+        final r = library.recipes[id]!;
+        expect(p.nutrients[caffeineNutrient], caffeineSources(r, foods).isEmpty ? 0 : isNull, reason: id);
+        final salt = saltUpperBound(r, foods);
+        expect(p.nutrients[saltNutrient], salt == null ? isNull : (salt * 1000).ceil(), reason: id);
       }
     });
   });

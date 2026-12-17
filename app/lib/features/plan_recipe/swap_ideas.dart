@@ -31,6 +31,9 @@ const swapReasons = {
 /// only those that keep the person's [rules] on [date] (eating pattern, the
 /// fast that day, allergens, conditions) and, for a main meal, the salt limit
 /// (on the tables and on the person's own values, [overrides]: the stricter).
+/// With [eaters] (everyone at the table, `planEatersProvider`) every
+/// eater's own rules and daily limits apply instead of [pregnant] and
+/// [rules] (engine `RecipeLibrary.eaterAllows`, 0013 Q14, 0014).
 /// On a weeknight, dishes within the weeknight time band come first (0013
 /// Q3: weekday sessions favour short recipes; longer cooks go to the
 /// weekend). Food preferences are applied by `swapOptions`.
@@ -41,14 +44,16 @@ List<String> catalogSwapPool(
   bool pregnant = false,
   DietRules rules = DietRules.none,
   Map<int, Map<String, double>> overrides = const {},
+  List<LibraryEater>? eaters,
 }) {
   final seed = date.year * 10000 + date.month * 100 + date.day;
   final weeknight = date.weekday <= DateTime.friday;
   final ids = [
     for (final id in library.recipes.keys)
       if (library.plannerRecipe(id).meals.contains(slot) &&
-          (!pregnant || library.pregnancySafe(id)) &&
-          library.keeps(id, rules, date) &&
+          (eaters == null
+              ? (!pregnant || library.pregnancySafe(id)) && library.keeps(id, rules, date)
+              : eaters.every((e) => library.eaterAllows(e, id, date, overrides: overrides))) &&
           (slot != MealSlot.dinner && slot != MealSlot.lunch || library.saltAllows(id, overrides: overrides)))
         id,
   ];

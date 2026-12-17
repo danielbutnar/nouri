@@ -14,6 +14,7 @@ import '../../data/current_date.dart';
 import '../../data/demo_repository.dart';
 import '../../data/private_data/private_data.dart';
 import '../../data/storage/records.dart';
+import '../chat_me/household_state.dart';
 import '../chat_me/me_state.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
@@ -196,6 +197,30 @@ final dietRulesProvider = Provider<DietRules>(
   ),
 );
 
+/// Everyone at the table, as the planner sees them (0013 Q14: "for
+/// households, every eater's hard rules"; 0014 point 6): the person first,
+/// with their own rules ([dietRulesProvider]), pregnancy, food preferences
+/// and pot share; then each other household member with the food facts
+/// recorded for them and their share (engine `householdEaters`). A dish is
+/// planned only when it passes every eater's rules and every eater's 0003
+/// daily upper limits (salt; caffeine in pregnancy and while
+/// breastfeeding), an unknown amount never counting as under a limit. A
+/// real household is the person alone until sync can invite others (0014),
+/// so for now only the person's rules act; no screen records another
+/// member's food facts yet. No medicine rule: a typed medicine name is
+/// never turned into a rule (0007's list is not in; never diagnose).
+final planEatersProvider = Provider<List<LibraryEater>>(
+  (ref) => householdEaters(
+    ref.watch(householdProvider),
+    owner: LibraryEater(
+      id: 'eater',
+      rules: ref.watch(dietRulesProvider),
+      pregnancy: ref.watch(profileProvider.select((p) => p.pregnancy)) ?? Pregnancy.none,
+      allows: ref.watch(dishAllowedProvider),
+    ),
+  ),
+);
+
 /// The plan's settings, kept on the device. A plan saved on an earlier day
 /// rolls forward to start today (engine `rollPlan`), keeping each swap (and
 /// each planned dish) on its date.
@@ -203,7 +228,7 @@ final dietRulesProvider = Provider<DietRules>(
 /// On real data the controller also makes the plan (planFromLibrary): when
 /// it opens, and again when the person swaps, changes the length, or
 /// changes something the plan depends on (food preferences, pregnancy, eating
-/// pattern, fasting, conditions, the private recipes, a loaded price pack and
+/// pattern, fasting, conditions, the household ([planEatersProvider]), the private recipes, a loaded price pack and
 /// the chosen chain: the budget tier, 0013 Q14 T5). Each slot keeps its dish while that dish still exists
 /// and is allowed; a stored id that has left the catalogue is dropped, never
 /// an error. On the web ([planInSlicesProvider]) the planner runs in time
@@ -236,9 +261,7 @@ class PlanController extends Notifier<PlanSettings> {
     final run = _start(
       settings,
       library,
-      allows: ref.watch(dishAllowedProvider),
-      pregnant: ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant)),
-      rules: ref.watch(dietRulesProvider),
+      eaters: ref.watch(planEatersProvider),
       overrides: ref.watch(foodOverridesProvider),
       meals: ref.watch(planMealsProvider).slots,
       prices: ref.watch(privateDataProvider.select((p) => p.pricePack)),
@@ -265,9 +288,7 @@ class PlanController extends Notifier<PlanSettings> {
   LibraryPlanRun _start(
     PlanSettings settings,
     RecipeLibrary library, {
-    required bool Function(String) allows,
-    required bool pregnant,
-    required DietRules rules,
+    required List<LibraryEater> eaters,
     required Map<int, Map<String, double>> overrides,
     required List<MealSlot> meals,
     required PricePack? prices,
@@ -278,9 +299,7 @@ class PlanController extends Notifier<PlanSettings> {
     length: settings.length,
     swaps: settings.swaps,
     planned: settings.planned,
-    allows: allows,
-    pregnant: pregnant,
-    rules: rules,
+    eaters: eaters,
     overrides: overrides,
     meals: meals,
     prices: prices,
@@ -325,9 +344,7 @@ class PlanController extends Notifier<PlanSettings> {
     final run = _start(
       settings,
       library,
-      allows: ref.read(dishAllowedProvider),
-      pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
-      rules: ref.read(dietRulesProvider),
+      eaters: ref.read(planEatersProvider),
       overrides: ref.read(foodOverridesProvider),
       meals: ref.read(planMealsProvider).slots,
       prices: ref.read(privateDataProvider).pricePack,

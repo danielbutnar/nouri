@@ -27,6 +27,7 @@ export 'src/prices.dart';
 export 'src/recipes/catalog.dart';
 export 'src/recipes/computed_tags.dart';
 export 'src/recipes/diet_rules.dart';
+export 'src/recipes/eaters.dart';
 export 'src/recipes/fasting.dart';
 export 'src/recipes/facts.dart';
 export 'src/recipes/library.dart';

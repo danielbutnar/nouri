@@ -24,9 +24,11 @@ import '../portions.dart';
 import '../prices/plan_shopping.dart';
 import '../models/shopping.dart';
 import '../prices/price_pack.dart';
+import '../profile/profile.dart';
 import 'catalog.dart';
 import 'computed_tags.dart';
 import 'diet_rules.dart';
+import 'eaters.dart';
 import 'facts.dart';
 import 'recipe_pack.dart';
 import 'shop_classes.dart';
@@ -328,6 +330,24 @@ class RecipeLibrary {
     return own.isEmpty || mainMealSaltRefusal(_recipe(id), foods, overrides: own) == null;
   }
 
+  /// Whether [eater] may have one serving of [id] on [date]: their food
+  /// preferences, pregnancy-safe dishes in pregnancy, their [DietRules]
+  /// (eating pattern, the fast that date, allergens, conditions, the empty
+  /// medicine predicate), and the dish alone, at their share, within each
+  /// of their daily limits, its amount known (0003: an unknown amount is
+  /// never under a limit). The planner also checks the limits over each
+  /// day's planned meals together.
+  bool eaterAllows(LibraryEater eater, String id, DateTime date, {Map<int, Map<String, double>> overrides = const {}}) {
+    if (eater.allows != null && !eater.allows!(id)) return false;
+    if (eater.pregnant && !pregnancySafe(id)) return false;
+    final nutrients = plannerRecipe(id, overrides: overrides).nutrients;
+    for (final MapEntry(key: nutrient, value: max) in eater.plannerDailyMax.entries) {
+      final value = nutrients[nutrient];
+      if (value == null || value > max) return false;
+    }
+    return keeps(id, eater.rules, date);
+  }
+
   /// Pregnancy-safe: hand-set and checked against the computed hazards
   /// (0003, 0008).
   bool pregnancySafe(String id) {
@@ -341,11 +361,37 @@ class RecipeLibrary {
   /// ([costPerServing] at [store], or the chains' median) is the budget
   /// tier's cost (0013 Q14 T5); null when a line has no price, and always
   /// null without a price pack.
-  PlannerRecipe plannerRecipe(String id, {PricePack? prices, Store? store}) {
-    final recipe = _plannerRecipe(id);
+  ///
+  /// Salt ([saltNutrient]) is the most a serving can hold, in whole mg
+  /// rounded up, and absent when it cannot be bounded; caffeine
+  /// ([caffeineNutrient]) is 0 for a recipe without a caffeine source
+  /// ([caffeineSources]) and absent otherwise (the food table has no
+  /// caffeine values). With [overrides] (one person's own values) the salt
+  /// is the higher of the tables' bound and theirs, so their values can
+  /// tighten a daily limit, never loosen it (0003).
+  PlannerRecipe plannerRecipe(
+    String id, {
+    PricePack? prices,
+    Store? store,
+    Map<int, Map<String, double>> overrides = const {},
+  }) {
+    var recipe = _plannerRecipe(id);
+    final own = ownValuesFor(id, overrides);
+    if (own.isNotEmpty) {
+      final table = recipe.nutrients[saltNutrient];
+      final theirs = _saltMg(saltUpperBound(_recipe(id), foods, overrides: own));
+      final salt = table == null || theirs == null ? null : (theirs > table ? theirs : table);
+      recipe = recipe.withNutrients({
+        for (final MapEntry(:key, :value) in recipe.nutrients.entries)
+          if (key != saltNutrient) key: value,
+        saltNutrient: ?salt,
+      });
+    }
     if (prices == null) return recipe;
     return recipe.withCost(costPerServing(id, prices, store: store)?.bani);
   }
+
+  static int? _saltMg(double? grams) => grams == null ? null : (grams * 1000).ceil();
 
   PlannerRecipe _plannerRecipe(String id) => _planner[id] ??= () {
     final r = _recipe(id);
@@ -367,7 +413,12 @@ class RecipeLibrary {
           if (_slotOf(m) case final slot? when fitsSlot(slot)) slot,
       },
       minutes: r.minutes,
-      nutrients: {'energy_kcal': ?energy, 'protein_g': ?protein},
+      nutrients: {
+        'energy_kcal': ?energy,
+        'protein_g': ?protein,
+        saltNutrient: ?_saltMg(saltUpperBound(r, foods)),
+        if (caffeineSources(r, foods, taxonomy: taxonomy).isEmpty) caffeineNutrient: 0,
+      },
       allergens: {for (final a in recipeAllergens(r, foods, taxonomy: taxonomy)) a.name},
       foods: {for (final i in r.ingredients) ?i.taxon},
       fast: _fastOf(r.fast),
@@ -508,7 +559,15 @@ class LibraryPlanRun {
 ///
 /// Hard rules: [allows] (the person's food preferences), when [pregnant]
 /// pregnancy-safe recipes only, and [rules] (eating pattern, the fast each
-/// date requires, avoided allergens, conditions, medicine rule). A dish
+/// date requires, avoided allergens, conditions, medicine rule). With
+/// [eaters] (everyone at the table, the person first: `householdEaters`,
+/// 0013 Q14, 0014) each eater's own rules apply instead, and a dish must
+/// pass every one of them; then [allows], [pregnant] and [rules] must be
+/// left out. Every eater's 0003 daily upper limits
+/// ([LibraryEater.dailyLimits]: salt, and caffeine in pregnancy and while
+/// breastfeeding) are checked on the planned meals of each day at that
+/// eater's share of the pot; an amount that is not known is never under a
+/// limit, so such a dish is refused. A dish
 /// below [mainMealMinKcal] is never the main meal. Portions never go below the
 /// standard one (`minQuarters` 4), so no plan makes a deficit 0003 does
 /// not allow. Same inputs, same plan: the seed is the start date.
@@ -526,6 +585,7 @@ LibraryPlan planFromLibrary(
   bool Function(String id)? allows,
   bool pregnant = false,
   DietRules rules = DietRules.none,
+  List<LibraryEater>? eaters,
   List<MealSlot> meals = const [MealSlot.dinner],
   int cookingSessionsPerWeek = defaultCookingSessions,
   Map<MealSlot, String> times = defaultMealTimes,
@@ -544,6 +604,7 @@ LibraryPlan planFromLibrary(
   allows: allows,
   pregnant: pregnant,
   rules: rules,
+  eaters: eaters,
   meals: meals,
   cookingSessionsPerWeek: cookingSessionsPerWeek,
   times: times,
@@ -566,6 +627,7 @@ LibraryPlanRun startLibraryPlan(
   bool Function(String id)? allows,
   bool pregnant = false,
   DietRules rules = DietRules.none,
+  List<LibraryEater>? eaters,
   List<MealSlot> meals = const [MealSlot.dinner],
   int cookingSessionsPerWeek = defaultCookingSessions,
   Map<MealSlot, String> times = defaultMealTimes,
@@ -577,13 +639,35 @@ LibraryPlanRun startLibraryPlan(
   Store? store,
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
-  bool fits(String id, MealSlot slot, int day) {
-    if (library.recipes[id] == null || !library.plannerRecipe(id).meals.contains(slot)) return false;
-    if (slot == meals.first && !library.saltAllows(id, overrides: overrides)) return false;
-    if (allows != null && !allows(id)) return false;
-    if (pregnant && !library.pregnancySafe(id)) return false;
-    return library.keeps(id, rules, addDays(start, day));
+  if (eaters != null && (allows != null || pregnant || !identical(rules, DietRules.none))) {
+    throw ArgumentError('Pass the person\'s rules either in eaters or as allows, pregnant and rules, not both');
   }
+  if (eaters != null && eaters.isEmpty) throw ArgumentError.value(eaters, 'eaters', 'A plan has at least 1 eater');
+  final table =
+      eaters ??
+      [
+        LibraryEater(
+          id: 'eater',
+          rules: rules,
+          pregnancy: pregnant ? Pregnancy.pregnant : Pregnancy.none,
+          allows: allows,
+        ),
+      ];
+  // What every eater shares: the recipe exists, takes the meal, and a main
+  // meal keeps the salt limit (on the tables and the person's own values).
+  bool common(String id, MealSlot slot) {
+    if (library.recipes[id] == null || !library.plannerRecipe(id).meals.contains(slot)) return false;
+    return slot != meals.first || library.saltAllows(id, overrides: overrides);
+  }
+
+  // One eater's own hard rules ([RecipeLibrary.eaterAllows]); the daily
+  // limits over a whole day are the planner's.
+  bool eaterFits(LibraryEater e, String id, int day) =>
+      library.eaterAllows(e, id, addDays(start, day), overrides: overrides);
+
+  // A swap or a kept dish stays only when every eater may have it (its
+  // daily limits are checked by the planner on the locked slot).
+  bool fits(String id, MealSlot slot, int day) => common(id, slot) && table.every((e) => eaterFits(e, id, day));
 
   final main = meals.first;
   final locked = <int, Map<MealSlot, String>>{};
@@ -628,26 +712,34 @@ LibraryPlanRun startLibraryPlan(
       cookingSessionsPerWeek: cookingSessionsPerWeek,
       cookingDays: cookingDays,
       wholeDay: wholeDay,
-      recipes: [for (final id in library.recipes.keys) library.plannerRecipe(id, prices: prices, store: store)],
+      recipes: [
+        for (final id in library.recipes.keys)
+          library.plannerRecipe(id, prices: prices, store: store, overrides: overrides),
+      ],
       eaters: [
-        EaterRules(
-          id: 'eater',
-          pregnant: pregnant,
-          allergens: {for (final a in rules.allAllergens) a.name},
-          fastDays: {for (var d = 0; d < length; d++) d: ?rules.fastFor(addDays(start, d))},
-          minQuarters: 4,
-          // [PlanDay] and [Meal] carry no portion, and the recipe, Today and
-          // Shop show and buy the standard serving (Shop: the household's
-          // [potQuarters]). So outside a whole day the planner keeps every
-          // portion at 4/4 and never chooses a dish for a portion nobody
-          // sees (completeness critic, 2026-12-17). No `mainMealEnergy` is
-          // passed either. A whole day may raise portions toward the 0003
-          // floor; whole days are not offered in the app (0013 Q2), and
-          // their portions must reach [PlanDay] before they are.
-          maxQuarters: wholeDay ? 6 : 4,
-          dailyEnergyFloor: dailyEnergyFloor,
-          extra: (r, day, slot) => fits(r.id, slot, day),
-        ),
+        for (final (i, e) in table.indexed)
+          EaterRules(
+            id: e.id,
+            pregnant: e.pregnant,
+            allergens: {for (final a in e.rules.allAllergens) a.name},
+            fastDays: {for (var d = 0; d < length; d++) d: ?e.rules.fastFor(addDays(start, d))},
+            // The 0003 daily upper limits on this eater's own share; a dish
+            // whose amount is not known is refused (0003).
+            dailyMax: e.plannerDailyMax,
+            minQuarters: 4,
+            // [PlanDay] and [Meal] carry no portion, and the recipe, Today and
+            // Shop show and buy the standard serving (Shop: the household's
+            // [potQuarters]). So outside a whole day the planner keeps every
+            // portion at 4/4 and never chooses a dish for a portion nobody
+            // sees (completeness critic, 2026-12-17). No `mainMealEnergy` is
+            // passed either. A whole day may raise portions toward the 0003
+            // floor; whole days are not offered in the app (0013 Q2), and
+            // their portions must reach [PlanDay] before they are.
+            maxQuarters: wholeDay ? 6 : 4,
+            // The person's floor (the first eater); others' energy is theirs to plan.
+            dailyEnergyFloor: i == 0 ? dailyEnergyFloor : null,
+            extra: (r, day, slot) => common(r.id, slot) && eaterFits(e, r.id, day),
+          ),
       ],
       goals: goals,
       locked: locked,

@@ -100,7 +100,12 @@ class PlannerRecipe {
   final Set<String> useSoon;
 
   /// This recipe with [costBani] as its cost per serving (null: unknown).
-  PlannerRecipe withCost(int? costBani) => PlannerRecipe(
+  PlannerRecipe withCost(int? costBani) => _with(costBani, nutrients);
+
+  /// This recipe with [nutrients] in place of its own.
+  PlannerRecipe withNutrients(Map<String, int> nutrients) => _with(costBani, nutrients);
+
+  PlannerRecipe _with(int? costBani, Map<String, int> nutrients) => PlannerRecipe(
     id: id,
     meals: meals,
     minutes: minutes,

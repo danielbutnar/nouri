@@ -7,7 +7,6 @@ import '../../common/format.dart';
 import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../food_prefs/food_prefs_state.dart';
-import '../onboarding/profile_state.dart';
 import 'food_detail_state.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
@@ -42,7 +41,6 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final day = plan[index];
     final current = day.meal(widget.slot)?.dishId ?? '';
     final library = repository.library;
-    final pregnant = ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant));
     // Never a dish with something the person avoids or dislikes (nor, in
     // pregnancy, one that is not pregnancy-safe); dishes with foods they
     // like first.
@@ -53,8 +51,7 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
               library,
               widget.slot,
               day.date,
-              pregnant: pregnant,
-              rules: ref.watch(dietRulesProvider),
+              eaters: ref.watch(planEatersProvider),
               overrides: ref.watch(foodOverridesProvider),
             ),
       current: current,
