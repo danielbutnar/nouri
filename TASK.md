@@ -318,7 +318,7 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | 7 Platforms: Android, Windows, macOS, Linux, desktop layout | claude/phase-7-platforms | session_01Ug2BDfd4om3zVtDQ3YJhJB | **done: rounds 1–4 merged (last 0344fa1), live; native-latest has setup.exe, AppImage, dmg, SHA256SUMS; Android signed with Daniel's key since b9678c6 (Waiting on Daniel 8 done)** |
 | 8 Habit goals: sugar, caffeine, fast food (research first) | claude/phase-8-habits | session_01Ug2BDi3v6ngU9fPpoPJzE2 |
 | Audit: whole-app flow audit + behaviour-science audit | integration branch | — | **queued: after phases 3–8 are merged, before phase 9; then regroup with Daniel** (2026-12-17) |
-| 9 Learn: profile-based education with study summaries and links (research first) | claude/phase-9-learn | (starting) | **research and content design started early (Daniel, 2026-12-17: more in parallel); app screens wait for the regroup** |
+| 9 Learn: profile-based education with study summaries and links (research first) | claude/phase-9-learn | (starting) | **research and content done 2026-12-17** (research/learn/, 28 topics in packages/engine/lib/src/learn/, 0016 Proposed; report docs/phases/phase-9-learn.md); app screens wait for the regroup |
 | 3b Classic Romanian staples (11 dishes, 0008 exception) | claude/phase-3b-staples | (starting) | **started 2026-12-17, split from phase 3 round 2** |
 | 6b Condition approaches wave 2 (0015) | claude/phase-6b-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **started 2026-12-17, flagged off** |
 | Audit pre-pass over merged work | claude/audit-prepass | (starting) | **started 2026-12-17; findings only, fixes go to the owning phase** |
