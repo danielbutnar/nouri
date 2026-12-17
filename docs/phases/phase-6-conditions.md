@@ -28,6 +28,7 @@ The engine has an approach framework for the five wave-1 conditions: binge eatin
   - `helplines.dart`: only 112 ships until a line has been phoned and verified.
   - `readiness.dart`: each rule's readiness and what is missing, in plain words.
   - `free_text.dart` (not exported from `package:engine`; tests import it by its src path), `fold.dart`: see "Free text" below.
+    - 2026-12-17 (audit BPS-14): `free_text.dart` is deleted; `fold.dart` stays (`medicine_classes.dart` uses it).
 - Engine files outside the module: see "Shared files touched".
 
 **App** (`app/lib/features/conditions/`, behind `--dart-define=NOURI_CONDITIONS=<names>`)

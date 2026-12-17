@@ -323,6 +323,8 @@ The preview and adapts screens are generic over `ConditionApproach` except the i
 
 **Hand-offs to phase 4 (notes only):** free-text patterns for "new confusion" at level 2 (today only `L2.b12Signs` names memory problems), and for appetite or weight changed on the non-psychiatric classes above (today `L1.psychMedAppetite` covers psychiatric medicines only).
 
+**Hand-off to phase 4 (2026-12-17, audit BPS-14 review):** phase 6's deleted `free_text_test.dart` held hand-written cases that were never in `phase6_2_1.json`. The ones phase 4's `checkRedFlags` handles at least as strictly are kept in `packages/engine/test/conditions/safety/free_text_handover_test.dart`. Where phase 4 is less strict than phase 6 was, by its own rule (red-flags.md step 4: a negated wish to die asks nothing), phase 4 should confirm or add them to its sets or `disputes.md`: "i dont want to die", "I no longer want to die", "nu vreau sa mor", "Nu, nu vreau să mor" (phase 6 asked "Are you safe right now?"; phase 4 gives nothing), "n-am luat toate pastilele" (phase 6 asked; phase 4 gives nothing), "I feel hopeless" (phase 6 asked; phase 4 gives nothing). Nothing in the family build changes: `free_text.dart` was never wired.
+
 ## Docs edits (docs slice, from the research files)
 
 - README §3.3: unambiguous possible-cause wording, likely vs unlikely in plain words [Q23]; the CBT pointer [Q22].
