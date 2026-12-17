@@ -141,6 +141,7 @@ class EaterRules {
     this.mainMealEnergy,
     this.mainMealEnergyMax,
     this.mainMealMax = const {},
+    this.shareQuarters = 4,
     this.dailyEnergyFloor,
     this.extra,
   });
@@ -189,6 +190,18 @@ class EaterRules {
   /// loosened). A missing value under such a limit refuses the recipe at
   /// the main meal.
   final Map<String, int> mainMealMax;
+
+  /// This eater's share of the pot in quarters of a serving (1,5 portions
+  /// → 6; 1..40). A portion step is taken only when it gives this share a
+  /// whole number of quarters ([wholeStep]): the screens and the shopping
+  /// list show and buy whole quarters, so a step whose amount would be
+  /// rounded (1,5 × 5/4 = 1,875 → 2 portions) would show more than the
+  /// limits were checked on (0003). [minQuarters] is always allowed.
+  final int shareQuarters;
+
+  /// Whether step [quarters] gives this eater a whole number of quarters of
+  /// a serving ([shareQuarters] × [quarters] / 4), or is [minQuarters].
+  bool wholeStep(int quarters) => quarters == minQuarters || shareQuarters * quarters % 4 == 0;
 
   /// The 0003 daily calorie floor (part 4.2: about 1,200 kcal a day for
   /// women, 1,500 for men, unless a clinician set another value), in the

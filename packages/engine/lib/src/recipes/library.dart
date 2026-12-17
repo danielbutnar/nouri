@@ -740,6 +740,9 @@ LibraryPlanRun startLibraryPlan(
             mainMealEnergy: energyBand?.min,
             mainMealEnergyMax: energyBand?.max,
             mainMealMax: {saltNutrient: (mainMealMaxSalt * 1000).floor()},
+            // Steps the screens and the list show exactly ([eatenQuarters]
+            // is then share × step / 4 with no rounding).
+            shareQuarters: e.shareQuarters.clamp(1, 40),
             // The person's floor (the first eater); others' energy is theirs to plan.
             dailyEnergyFloor: i == 0 ? dailyEnergyFloor : null,
             extra: (r, day, slot) => common(r.id, slot) && eaterFits(e, r.id, day),

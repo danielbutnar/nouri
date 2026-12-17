@@ -94,6 +94,18 @@ class LibraryEater {
   }
 }
 
+/// The member behind each eater of [householdEaters], in the same order:
+/// the owner's member first (null when [members] has none), then every
+/// other member. The screens name a plan's per-eater portions with it.
+List<Member?> householdEaterMembers(Iterable<Member> members) {
+  final ownerMember = members.where((m) => m.role == MemberRole.owner || m.id == ownerId).firstOrNull;
+  return [
+    ownerMember,
+    for (final m in members)
+      if (!identical(m, ownerMember)) m,
+  ];
+}
+
 /// Every household member as a [LibraryEater]: the owner is [owner] (their
 /// rules come from their profile and food preferences), with the owner's
 /// pot share; every other member gets their own recorded food facts

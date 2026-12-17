@@ -42,10 +42,12 @@
 /// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
 ///    eater's main-meal energy (a target, or a band) within every daily
 ///    upper limit and every per-main-meal limit (main meal only; other meals
-///    keep the standard portion where the limits allow).
+///    keep the standard portion where the limits allow), and only at steps
+///    that give the eater's share a whole quarter of a serving
+///    ([EaterRules.wholeStep]), so the screens show exactly what was checked.
 ///    Then the 0003 daily floor ([EaterRules.dailyEnergyFloor]), only when
 ///    the plan holds the whole day ([PlannerInput.wholeDay]) and every meal
-///    of a day is planned: portions are raised one quarter at a time (first
+///    of a day is planned: portions are raised one step at a time (first
 ///    slot first) within every daily upper limit; a day still under the
 ///    floor, or with unknown energy, is marked `belowDailyFloor`.
 /// 8. **Re-validate** every hard rule on the final plan; a slot that fails is
@@ -313,6 +315,7 @@ class _Planner {
       if (!ids.add(e.id)) throw ArgumentError.value(e.id, 'eaters', 'Duplicate eater id');
       range(e.minQuarters, 3, 6, 'minQuarters');
       range(e.maxQuarters, e.minQuarters, 6, 'maxQuarters');
+      range(e.shareQuarters, 1, 40, 'shareQuarters');
       range(e.mainMealEnergy ?? 0, 0, v, 'mainMealEnergy');
       if (e.mainMealEnergyMax case final max?) range(max, e.mainMealEnergy ?? 0, v, 'mainMealEnergyMax');
       for (final m in e.mainMealMax.values) {
@@ -792,6 +795,8 @@ class _Planner {
         int? bestQ;
         var bestKey = 0;
         for (var q = e.minQuarters; q <= e.maxQuarters; q++) {
+          // Only a step the screens can show exactly (a whole quarter of food).
+          if (!e.wholeStep(q)) continue;
           var fits = true;
           for (final MapEntry(key: id, value: max) in e.dailyMax.entries) {
             final per = _check(r.nutrients[id]! * q);
@@ -852,10 +857,16 @@ class _Planner {
             // upper limit on each day it is eaten (a leftover shares its
             // session's portion); stop when none can.
             int? raise;
+            var raiseTo = 0;
             for (final i in eatenOn(d)) {
               final q = portions[i][e.id] ?? e.minQuarters;
-              if (q >= e.maxQuarters) continue;
-              if (cookSlots[i].main && !_mainMealFits(e, recipes[values[i]], q + 1)) continue;
+              // The next step the screens can show exactly ([EaterRules.wholeStep]).
+              var next = q + 1;
+              while (next <= e.maxQuarters && !e.wholeStep(next)) {
+                next++;
+              }
+              if (next > e.maxQuarters) continue;
+              if (cookSlots[i].main && !_mainMealFits(e, recipes[values[i]], next)) continue;
               final days = {
                 cookSlots[i].day,
                 for (final MapEntry(key: t, value: j) in leftoverOf.entries)
@@ -868,16 +879,17 @@ class _Planner {
                   for (final j in eatenOn(day)) {
                     load = _check(load + recipes[values[j]].nutrients[id]! * (portions[j][e.id] ?? e.minQuarters));
                   }
-                  if (_check(load + recipes[values[i]].nutrients[id]!) > max * 4) fits = false;
+                  if (_check(load + recipes[values[i]].nutrients[id]! * (next - q)) > max * 4) fits = false;
                 }
               }
               if (fits) {
                 raise = i;
+                raiseTo = next;
                 break;
               }
             }
             if (raise == null) break;
-            portions[raise][e.id] = (portions[raise][e.id] ?? e.minQuarters) + 1;
+            portions[raise][e.id] = raiseTo;
           }
         }
       }
@@ -891,7 +903,7 @@ class _Planner {
       if (!plannerAllows(input, r, s.day, s.meal)) failed.add(i);
       for (final e in eaters) {
         final q = portions[i][e.id]!;
-        if (q < e.minQuarters || q > e.maxQuarters) failed.add(i);
+        if (q < e.minQuarters || q > e.maxQuarters || !e.wholeStep(q)) failed.add(i);
         if (s.main && !_mainMealFits(e, r, q)) failed.add(i);
       }
     }

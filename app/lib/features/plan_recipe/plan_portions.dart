@@ -46,6 +46,19 @@ String? ownPortionText(Meal meal, List<LibraryEater> eaters, {required bool roma
   return '$amount ${quarters == 4 ? 'portion' : 'portions'} for you';
 }
 
+/// "you 1½ · Ana 1¼ · Mihai ½": each eater's portion of [meal] as the plan
+/// chose it (engine `mealPotQuarters`, named by `householdEaterMembers`),
+/// or null when the plan kept everyone's usual share. A household pot then
+/// says what the servings and the shopping list are made of, not the shares
+/// the plan moved away from.
+String? plannedPotText(Meal meal, List<LibraryEater> eaters, List<Member> members) {
+  if (eaters.every((e) => meal.step(e.id) == standardQuarters)) return null;
+  final who = householdEaterMembers(members);
+  if (who.length != eaters.length) return null;
+  final quarters = mealPotQuarters(meal, eaters);
+  return [for (final (i, q) in quarters.indexed) '${i == 0 ? 'you' : who[i]!.name} ${formatQuarters(q)}'].join(' · ');
+}
+
 /// The planned meal of [dishId] from today on (the first one), or null when
 /// the dish is not on the plan or the plan is the demo's.
 final plannedMealProvider = Provider.family<Meal?, String>((ref, dishId) {
