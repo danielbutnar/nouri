@@ -705,6 +705,137 @@ void main() {
     });
   });
 
+  group('first sync with data on both sides (F2)', () {
+    test('neverSynced until the first sync, and again after consent is withdrawn', () async {
+      final a = Device('a', server);
+      await a.save('plan', {'days': 7});
+      expect(a.engine.neverSynced, isTrue);
+      await a.sync();
+      expect(a.engine.neverSynced, isFalse);
+      await a.engine.withdrawConsent();
+      expect(a.engine.neverSynced, isTrue);
+    });
+
+    test('firstSyncDifferences names the records both hold that differ, and writes nothing', () async {
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('plan', {'days': 7});
+      await a.save('settings', {'store': 'lidl'}, version: 3);
+      await a.save('water', {'glasses': 3});
+      await a.sync();
+      await b.save('plan', {'days': 7}); // The same: no question for it.
+      await b.save('settings', {'store': 'mega'}, version: 3);
+      await b.save('today', {'meals': []}); // Not in the account.
+      final writes = server.writes;
+      final r = await b.engine.firstSyncDifferences(everyday);
+      expect(r.outcome, SyncOutcome.ok);
+      expect(r.conflicts, ['settings']);
+      expect(server.writes, writes);
+      expect(b.engine.neverSynced, isTrue);
+      expect(b.data('settings'), {'store': 'mega'});
+    });
+
+    test(
+      'firstSyncDifferences ignores tombstones, records it may not sync and health fields it may not hold',
+      () async {
+        final a = Device('a', server, consent: everything), b = Device('b', server);
+        await a.save('profile', {...profile});
+        await a.save('days', {'notes': 'x'}); // A health record.
+        await a.sync();
+        await a.engine.deleteEverywhere();
+        await a.save('profile', {...profile});
+        await a.sync();
+        // B has the same everyday profile but other health answers, and its own day notes: nothing it could compare
+        // differs under everyday consent.
+        await b.save('profile', {...profile, 'weightKg': 80.0, 'conditions': <String>[]});
+        await b.save('days', {'notes': 'y'});
+        expect((await b.engine.firstSyncDifferences(everyday)).conflicts, isEmpty);
+        expect((await b.engine.firstSyncDifferences(everything)).conflicts, ['profile']);
+      },
+    );
+
+    test('firstSyncDifferences offline reports offline', () async {
+      final b = Device('b', server);
+      await b.save('plan', {'days': 7});
+      server.failWith = const FirestoreException(FirestoreErrorKind.network, 'offline');
+      expect((await b.engine.firstSyncDifferences(everyday)).outcome, SyncOutcome.offline);
+    });
+
+    test(
+      "syncPreferringRemote: the account's records replace this device's whole; its own extras are pushed",
+      () async {
+        final a = Device('a', server), b = Device('b', server);
+        await a.save('settings', {'store': 'lidl', 'language': 'ro'}, version: 3);
+        await a.save('plan', {'days': 7});
+        await a.sync();
+        await b.save('settings', {'store': 'mega', 'numbers': false}, version: 3);
+        await b.save('today', {'meals': []});
+        final r = await b.engine.syncPreferringRemote(everyday);
+        expect(r.outcome, SyncOutcome.ok);
+        // Whole record, not a merge: B's "numbers" is gone, unlike the default first sync above.
+        expect(b.data('settings'), {'store': 'lidl', 'language': 'ro'});
+        expect(b.data('plan'), {'days': 7});
+        expect(b.data('today'), {'meals': []});
+        expect(r.changedLocally, unorderedEquals(['settings', 'plan']));
+        expect(r.pushed, ['today']);
+        expect(serverData(server, 'settings'), {'store': 'lidl', 'language': 'ro'});
+        expect(b.engine.neverSynced, isFalse);
+        // From here on, ordinary syncs: idle on both, then a change on B reaches A.
+        expect((await b.sync()).writes, 0);
+        await a.sync();
+        expect(a.data('today'), {'meals': []});
+        await b.save('settings', {'store': 'penny', 'language': 'ro'}, version: 3);
+        await b.sync();
+        await a.sync();
+        expect(a.data('settings'), {'store': 'penny', 'language': 'ro'});
+      },
+    );
+
+    test('syncPreferringRemote keeps the health fields this device may not sync, and its health records', () async {
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('profile', {...profile});
+      await a.sync(); // Everyday only: the server copy has no health fields.
+      await b.save('profile', {...profile, 'name': 'Ioana', 'weightKg': 70.0});
+      await b.save('days', {'notes': 'y'});
+      await b.engine.syncPreferringRemote(everyday);
+      expect(b.data('profile')!['name'], 'Ana');
+      expect(b.data('profile')!['weightKg'], 70.0);
+      expect(b.data('days'), {'notes': 'y'});
+      expect(server.docs.containsKey('days'), isFalse);
+      expect(serverData(server, 'profile')!.containsKey('weightKg'), isFalse);
+    });
+
+    test('syncPreferringRemote: a tombstone in the account does not delete what this device never synced', () async {
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('plan', {'days': 7});
+      await a.sync();
+      await a.engine.deleteEverywhere();
+      await b.save('plan', {'days': 3});
+      await b.engine.syncPreferringRemote(everyday);
+      expect(b.data('plan'), {'days': 3});
+      expect(serverData(server, 'plan'), {'days': 3});
+      expect(server.docs['plan']!.deleted, isFalse);
+    });
+
+    test('syncPreferringRemote leaves a record newer than this app alone on both sides', () async {
+      final a = Device('a', server, versions: {...versions, 'plan': 2}), b = Device('b', server);
+      await a.save('plan', {'days': 7, 'v2': true}, version: 2);
+      await a.sync();
+      await b.save('plan', {'days': 3});
+      final r = await b.engine.syncPreferringRemote(everyday);
+      expect(r.newerRemote, ['plan']);
+      expect(b.data('plan'), {'days': 3});
+      expect(serverData(server, 'plan'), {'days': 7, 'v2': true});
+    });
+
+    test('syncPreferringRemote with everyday consent off does nothing', () async {
+      final b = Device('b', server);
+      await b.save('plan', {'days': 3});
+      expect((await b.engine.syncPreferringRemote(SyncConsent.off)).outcome, SyncOutcome.disabled);
+      expect(server.docs, isEmpty);
+      expect(server.reads, 0);
+    });
+  });
+
   group('store', () {
     test('KeyValueSyncStore keeps metadata under its prefix, apart from records', () async {
       final kv = MemoryKeyValueStore();

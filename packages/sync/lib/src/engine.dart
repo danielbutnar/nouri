@@ -204,6 +204,88 @@ class SyncEngine {
     return _push(run);
   });
 
+  /// Whether this device has never synced with the account its store belongs to: no base for any record and no pull
+  /// cursor. The 3-way merge needs a common base; without one, a conflicting field takes this device's side, so the
+  /// app asks the person first (F2, "First sync") when [firstSyncDifferences] finds any.
+  bool get neverSynced => store.lastPull == null && store.metaKeys.every((k) => !(store.readMeta(k)?.hasBase ?? false));
+
+  /// Before a first sync ([neverSynced]) under [consent]: the keys where this device and the account both hold a live
+  /// record and what they hold differs (as far as [consent] lets this device compare it), in
+  /// [SyncReport.conflicts]. Reads the account's records once; writes nothing anywhere. Errors are reported like any
+  /// other operation (offline, signed out, …).
+  Future<SyncReport> firstSyncDifferences(SyncConsent consent) => _serial((run) async {
+    final docs = await remote.all();
+    run.reads += _readCost(docs.length);
+    final differing = <String>[];
+    for (final d in docs) {
+      if (d.deleted || !policy.syncs(d.key, consent)) continue;
+      final known = policy.knownVersion(d.key);
+      if (known == null || d.version > known) continue;
+      final text = store.readRecord(d.key);
+      final local = text == null ? null : _parseLocal(text);
+      if (local == null) continue;
+      final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
+      final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
+      final l = policy.redact(d.key, local.data, mergeConsent);
+      final r = policy.redact(d.key, _withoutMarker(rawRemote), mergeConsent);
+      if (local.version != d.version || !jsonEquals(l, r)) differing.add(d.key);
+    }
+    return run.report(SyncOutcome.ok, conflicts: differing);
+  });
+
+  /// A first sync where the account's copy wins (F2: "Use my account's data", for a phone that is new to the
+  /// account). For every live record the account holds that this device may sync, the account's record replaces this
+  /// device's whole (no field-by-field merge); this device's health fields stay as they are when it may not sync them
+  /// (the account's copy has none). Records the account does not hold, or holds only as a tombstone, stay on this
+  /// device and are pushed like any first sync. Records newer than this app knows are left alone, as in [sync].
+  /// Sets [consent] first. Afterwards the device has bases, so later syncs are ordinary 3-way merges.
+  Future<SyncReport> syncPreferringRemote(SyncConsent consent) => _serial((run) async {
+    this.consent = consent;
+    if (!consent.everyday) return run.report(SyncOutcome.disabled);
+    final docs = await remote.all();
+    run.reads += _readCost(docs.length);
+    DateTime? newest;
+    for (final d in docs) {
+      final t = d.serverUpdatedAt;
+      if (t != null && (newest == null || t.isAfter(newest))) newest = t;
+      if (d.deleted || !policy.syncs(d.key, consent)) {
+        // A tombstone (or a record this device does not sync) goes through the ordinary path: a record this device
+        // never synced survives a tombstone and is pushed over it.
+        await _apply(run, d);
+        continue;
+      }
+      final known = policy.knownVersion(d.key)!;
+      if (d.version > known) {
+        await _apply(run, d);
+        continue;
+      }
+      final text = store.readRecord(d.key);
+      final local = text == null ? null : _parseLocal(text);
+      if (text != null && local == null) continue; // Unreadable here: leave both copies alone, as _apply does.
+      if (local != null && local.version > known) continue;
+      final rawRemote = _decodeData(d.data) ?? const <String, Object?>{};
+      final mergeConsent = rawRemote[healthOmittedField] == true ? SyncConsent(everyday: consent.everyday) : consent;
+      final result = policy.keepLocalHealth(
+        d.key,
+        _withoutMarker(rawRemote),
+        local?.data ?? const <String, Object?>{},
+        mergeConsent,
+      );
+      if (local == null || local.version != d.version || !jsonEquals(local.data, result)) {
+        run.changed.add(d.key);
+        await store.writeRecord(d.key, jsonEncode({'version': d.version, 'savedAt': d.savedAt, 'data': result}));
+      }
+      final pushNeeded = !jsonEquals(policy.payload(d.key, result, consent), rawRemote);
+      await store.writeMeta(
+        d.key,
+        SyncMeta(baseData: d.data, baseUpdateTime: d.updateTime, baseVersion: d.version, dirty: pushNeeded),
+      );
+    }
+    if (newest != null) await store.setLastPull(newest);
+    await _retract(run);
+    return _push(run);
+  });
+
   /// "Delete all my data" while signed in (0003 part 6): every record on the server becomes a tombstone, so other
   /// devices wipe it on their next pull, and every record on this device is deleted. Works whatever the consent.
   /// This device keeps the tombstones as its bases, so what it saves afterwards syncs again.

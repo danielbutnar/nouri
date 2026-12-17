@@ -198,6 +198,34 @@ void main() {
     expect(a.http.commits + b.http.commits, greaterThan(0));
   });
 
+  test("F2: a phone's first sync asks first; with the account's data chosen, the account's records win", () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('settings', {'language': 'ro', 'store': 'lidl'}, version: 3);
+    await a.save('plan', {'days': 7});
+    await a.sync();
+    // B went through setup on its own before signing in.
+    await b.save('settings', {'language': 'en', 'numbers': false}, version: 3);
+    await b.save('today', {'meals': <Object>[]});
+    expect(b.engine.neverSynced, isTrue);
+    final writesBefore = b.http.writes;
+    final asked = await b.engine.firstSyncDifferences(_everyday);
+    expect(asked.outcome, SyncOutcome.ok);
+    expect(asked.conflicts, ['settings']);
+    expect(b.http.writes, writesBefore, reason: 'asking writes nothing');
+    final r = await b.engine.syncPreferringRemote(_everyday);
+    expect(r.outcome, SyncOutcome.ok, reason: '$r');
+    expect(b.data('settings'), {'language': 'ro', 'store': 'lidl'});
+    expect(b.data('plan'), {'days': 7});
+    expect(await serverData('settings'), {'language': 'ro', 'store': 'lidl'});
+    expect(await serverData('today'), {'meals': <Object>[]});
+    // Ordinary syncs from here: A gets B's own record, nothing else changes.
+    await a.sync();
+    expect(a.data('today'), {'meals': <Object>[]});
+    expect(a.data('settings'), {'language': 'ro', 'store': 'lidl'});
+    expect((await b.sync()).writes, 0);
+  });
+
   test('a real precondition conflict (a write between pull and push) is merged and retried', () async {
     if (!await fresh()) return;
     final [a, b] = devices;

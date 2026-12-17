@@ -101,14 +101,153 @@ Future<bool> signInWithGoogle(BuildContext context, WidgetRef ref) async {
   return true;
 }
 
-/// After sign-in, or from "Sync is off": the consent step, with the switches as the account has them.
+/// After sign-in, or from "Sync is off": the consent step, with the switches as the account has them. When this
+/// phone holds another account's records (F2, a shared phone), the person first chooses what happens to them.
 Future<void> offerSync(BuildContext context, WidgetRef ref) async {
   final controller = ref.read(syncControllerProvider.notifier);
   await controller.ready();
+  if (!context.mounted) return;
+  if (ref.read(syncControllerProvider).foreignData) {
+    await resolveForeignData(context, ref);
+    return;
+  }
   if (ref.read(syncControllerProvider).active) return;
   final consent = await controller.fetchConsent();
   if (!context.mounted) return;
   await showNouriSheet(context, SyncConsentSheet(everyday: true, health: consent?.health ?? false));
+}
+
+/// What to do with another account's records on this phone (F2).
+enum ForeignDataChoice { remove, keep }
+
+/// Another account's records are on this phone (F2): remove them first (then the consent step, so the signed-in
+/// account's data can come in their place), or keep them on this phone only, with sync off. Removing happens whatever
+/// the person then says to sync. Reads through the [ProviderContainer], since removing the records sends the app back
+/// to setup and Me (with [ref]'s widget) is gone by then.
+Future<void> resolveForeignData(BuildContext context, WidgetRef ref) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final controller = container.read(syncControllerProvider.notifier);
+  final toast = container.read(toastProvider.notifier);
+  final choice = await showNouriSheet<ForeignDataChoice>(context, const ForeignDataSheet());
+  if (choice == ForeignDataChoice.keep) {
+    toast.show("Kept on this phone only. Sync stays off while it's here.");
+    return;
+  }
+  if (choice != ForeignDataChoice.remove) return;
+  final consent = await controller.fetchConsent();
+  if (context.mounted) {
+    await showNouriSheet(
+      context,
+      SyncConsentSheet(everyday: true, health: consent?.health ?? false, replacingPhoneData: true),
+    );
+  }
+  if (container.read(syncControllerProvider).foreignData) {
+    await controller.removeForeignData();
+    toast.show('Removed from this phone. Sync is off; you can switch it on in Me.');
+  }
+}
+
+/// "This phone has another account's data" (F2, a shared phone; research/household/README.md section 3.5: what one
+/// person keeps is never shown to or merged with another's). Pops a [ForeignDataChoice].
+class ForeignDataSheet extends StatelessWidget {
+  const ForeignDataSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return SheetScroll(
+      child: NouriSheet(
+        title: "This phone has another account's data",
+        subtitle: 'Nouri never puts it into your account.',
+        children: [
+          const _Paragraph(
+            'The answers, meals and settings on this phone were used with a different account. Sync stays off until '
+            'you choose what happens to them.',
+          ),
+          _Choice(
+            label: "Remove this phone's data",
+            detail:
+                "Deletes everything Nouri keeps on this phone. The other account's synced copy is not touched. Then "
+                'you can switch sync on and your own data comes here.',
+            variant: NouriButtonVariant.destructive,
+            onPressed: () => navigator.pop(ForeignDataChoice.remove),
+          ),
+          _Choice(
+            label: 'Keep it on this phone only',
+            detail: 'Nothing is deleted or synced. Sync stays off for your account on this phone while it is here.',
+            variant: NouriButtonVariant.secondary,
+            onPressed: () => navigator.pop(ForeignDataChoice.keep),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A button with a line under it that says what it does; one node for a screen reader (the label, then the line as
+/// its hint).
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.detail, required this.onPressed, this.variant});
+
+  final String label;
+  final String detail;
+  final VoidCallback? onPressed;
+  final NouriButtonVariant? variant;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    enabled: onPressed != null,
+    label: label,
+    hint: detail,
+    onTap: onPressed,
+    excludeSemantics: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: NouriSpace.x8,
+      children: [
+        NouriButton(label: label, variant: variant ?? NouriButtonVariant.primary, expand: true, onPressed: onPressed),
+        Text(detail, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+      ],
+    ),
+  );
+}
+
+/// The first sync of a phone that already has answers of its own, with an account that has others (F2): which to
+/// keep where they differ. Pops a [FirstSyncChoice]; closing it changes nothing. "Use my account's data" comes first:
+/// a phone new to the account usually holds only fresh setup answers. Evidence: none on this choice in research; an
+/// explicit choice with a recommended option keeps the person in control (research/behaviour/05, S1 autonomy) and
+/// nothing is overwritten silently.
+class FirstSyncSheet extends StatelessWidget {
+  const FirstSyncSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return SheetScroll(
+      child: NouriSheet(
+        title: 'Your account already has data',
+        subtitle: 'This phone and your account have different answers.',
+        children: [
+          const _Paragraph('Choose which Nouri keeps where they differ. It asks only this once, on this phone.'),
+          _Choice(
+            label: "Use my account's data",
+            detail:
+                "Recommended when this phone is new. This phone's answers are replaced where they differ; what only "
+                'this phone has is kept and synced.',
+            onPressed: () => navigator.pop(FirstSyncChoice.account),
+          ),
+          _Choice(
+            label: "Keep this phone's answers",
+            detail: "Where they differ, this phone's answers replace your account's, on all your devices.",
+            variant: NouriButtonVariant.secondary,
+            onPressed: () => navigator.pop(FirstSyncChoice.phone),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Sign in with email and password, create an account, or reset the password. Pops `true` once signed in.
@@ -332,11 +471,20 @@ class _SheetSwitches extends StatelessWidget {
 /// The sync consent step (0003 part 6; phase 5 spec, "Consent"): separate from sign-in, off until switched on, two
 /// switches, and the plain facts. [addingHealth]: only the health switch is being added to sync that is already on.
 class SyncConsentSheet extends ConsumerStatefulWidget {
-  const SyncConsentSheet({super.key, this.everyday = true, this.health = false, this.addingHealth = false});
+  const SyncConsentSheet({
+    super.key,
+    this.everyday = true,
+    this.health = false,
+    this.addingHealth = false,
+    this.replacingPhoneData = false,
+  });
 
   final bool everyday;
   final bool health;
   final bool addingHealth;
+
+  /// The person chose to remove another account's records from this phone (F2): they go once sync is on.
+  final bool replacingPhoneData;
 
   @override
   ConsumerState<SyncConsentSheet> createState() => _SyncConsentSheetState();
@@ -354,10 +502,32 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
       _error = null;
     });
     final controller = ref.read(syncControllerProvider.notifier);
-    final result = widget.addingHealth
+    final toast = ref.read(toastProvider.notifier);
+    final consent = SyncConsent(everyday: true, health: _health);
+    var result = widget.addingHealth
         ? await controller.setHealth(true)
-        : await controller.turnOn(SyncConsent(everyday: true, health: _health));
-    if (!mounted) return;
+        : await controller.turnOn(consent, removeForeignData: widget.replacingPhoneData);
+    if (result == SyncActionResult.needsChoice && mounted) {
+      // F2: this phone has never synced with the account and both have answers that differ.
+      final choice = await showNouriSheet<FirstSyncChoice>(context, const FirstSyncSheet());
+      if (!mounted) return;
+      if (choice == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      result = await controller.turnOn(consent, start: choice);
+    }
+    if (!mounted) {
+      // Removing this phone's data took the app back to setup; the person still hears how it went.
+      if (widget.replacingPhoneData) {
+        toast.show(
+          result == SyncActionResult.done
+              ? 'Sync is on. Your data is coming from your account.'
+              : _actionMessage(result),
+        );
+      }
+      return;
+    }
     if (result != SyncActionResult.done) {
       setState(() {
         _busy = false;
@@ -366,9 +536,13 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
       return;
     }
     Navigator.of(context).pop();
-    ref
-        .read(toastProvider.notifier)
-        .show(widget.addingHealth ? 'Health answers sync too now.' : 'Sync is on. Your other devices get it next.');
+    toast.show(
+      widget.addingHealth
+          ? 'Health answers sync too now.'
+          : widget.replacingPhoneData
+          ? 'Sync is on. Your data is coming from your account.'
+          : 'Sync is on. Your other devices get it next.',
+    );
   }
 
   @override
@@ -381,6 +555,12 @@ class _SyncConsentSheetState extends ConsumerState<SyncConsentSheet> {
             ? 'Only if you want them on your other devices.'
             : 'Off until you switch it on. You choose what goes to your account.',
         children: [
+          if (widget.replacingPhoneData)
+            const NouriNote(
+              text:
+                  "This phone's data is removed first, whatever you choose here. With sync on, your account's data "
+                  'comes in its place.',
+            ),
           if (!widget.addingHealth)
             _SheetSwitches(
               rows: [
@@ -661,11 +841,13 @@ class _DeleteAccountSheetState extends ConsumerState<DeleteAccountSheet> {
           const _Paragraph(
             'Google removes your sign-in data from its own backups within 180 days. Nouri keeps no backups.',
           ),
-          NouriCheckChip(
-            label: 'Also delete my data on this phone',
-            checked: _removeLocal,
-            onTap: () => setState(() => _removeLocal = !_removeLocal),
-          ),
+          // F2: another account's records on this phone are not this account's to delete.
+          if (!ref.watch(syncControllerProvider).foreignData)
+            NouriCheckChip(
+              label: 'Also delete my data on this phone',
+              checked: _removeLocal,
+              onTap: () => setState(() => _removeLocal = !_removeLocal),
+            ),
           if (_google)
             const NouriNote(text: 'To confirm it is you, choose your Google account again.')
           else

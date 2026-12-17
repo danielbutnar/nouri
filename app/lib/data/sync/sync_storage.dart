@@ -8,7 +8,10 @@
 //   nouri-account.<k>   the sign-in session (only the refresh token and who
 //                       it belongs to, never a password or an id token), this
 //                       device's name, the account's sync choices as last
-//                       read, and when this device last synced.
+//                       read, and when this device last synced; and
+//                       `dataOwner`, the account the records on this phone
+//                       belong to (F2: another account signing in never gets
+//                       them). An opaque id kept for that protection only.
 //
 // Neither is exported: the session is a credential, not the person's data,
 // and the bases are copies of records the export already holds. Both are

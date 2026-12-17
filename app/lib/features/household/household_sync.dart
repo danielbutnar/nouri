@@ -39,13 +39,15 @@ final householdServiceProvider = Provider<HouseholdService?>((ref) {
   if (ref.watch(demoContentProvider)) return null;
   final config = ref.watch(firebaseConfigProvider);
   if (!config.enabled) return null;
-  final status = ref.watch(accountStatusProvider);
-  if (status is! SignedIn || status.uid.isEmpty) return null;
+  // Only the account matters: a change of the email's verified state right after sign-in must not rebuild the client,
+  // whose close() aborts a read under way (seen in tool/sync_proof.mjs as an aborted GET users/{uid}; F2).
+  final uid = ref.watch(accountStatusProvider.select((s) => s is SignedIn ? s.uid : ''));
+  if (uid.isEmpty) return null;
   final auth = ref.watch(authRepositoryProvider);
   if (auth is! FirebaseAuthRepository) return null;
   final client = FirestoreClient(config, idToken: () => auth.client.idToken());
   ref.onDispose(client.close);
-  return HouseholdClient(client, uid: status.uid);
+  return HouseholdClient(client, uid: uid);
 });
 
 /// How often an open household screen or shop reads the household again

@@ -13,6 +13,13 @@
 //   A deletes the account (password again: recent login). B learns of it on
 //   its next sync, says so, and removes the synced copy.
 //
+// F2 (account safety): B went through setup on its own, so its first sync
+// asks whose answers to keep; it takes the account's. A third context, C, is
+// a shared phone: Mara syncs her own account there and signs out keeping her
+// data; then Daniel signs in on it. Nouri asks first, pushes nothing of
+// Mara's into Daniel's account (also after "Keep it on this phone only"),
+// and "Remove this phone's data" then sync brings Daniel's data in its place.
+//
 // The server side is checked over the emulator's REST API with its owner
 // token (rules bypassed): what A pushed has no health fields, and nothing of
 // the person is left after the deletion. Screenshots go to
@@ -23,6 +30,7 @@
 //   (cd app && flutter build web --release --no-web-resources-cdn --base-href /nouri/ \
 //      --dart-define=NOURI_FIREBASE=emulator -o build/web-emulator)
 //   tool/firebase/emulators.sh exec "node tool/sync_proof.mjs"     (or with emulators already running)
+// NOURI_PROOF_BUILD picks another build directory; NOURI_PROOF_PORT a fixed web server port.
 import { createRequire } from 'node:module';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -32,7 +40,7 @@ import { baseUrl, root, serve } from './web_serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const outDir = path.join(root, 'docs/design/build-screens/phase5');
-const buildDir = path.join(root, 'app/build/web-emulator');
+const buildDir = path.resolve(root, process.env.NOURI_PROOF_BUILD ?? 'app/build/web-emulator');
 const base = '/nouri/';
 const viewport = { width: 390, height: 844 };
 const auth = 'http://127.0.0.1:9099';
@@ -80,6 +88,17 @@ async function uidOf(mail) {
   });
   const body = await r.json();
   return body.users?.[0]?.localId ?? null;
+}
+
+// The profile name stored on a device (shared_preferences on the web keeps each value JSON-encoded).
+async function storedName(page) {
+  let value = await page.evaluate(() => localStorage.getItem('nouri.profile'));
+  try {
+    while (typeof value === 'string') value = JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+  return value?.data?.name;
 }
 
 const labels = (page) => page.evaluate(() =>
@@ -191,10 +210,10 @@ function device(page, name) {
 
 // First-run setup, short: name, birth date, keep height and weight and conditions, male, 180/80, Romania, skip
 // the rest, the eating questions answered no.
-async function setup(d) {
+async function setup(d, name = 'Daniel') {
   await d.tap('English', { exact: true });
   await d.tap('Continue', { exact: true });
-  await d.type(0, 'Daniel');
+  await d.type(0, name);
   await d.tap('Continue', { exact: true });
   await d.type(0, '1');
   await d.type(1, '5');
@@ -233,11 +252,11 @@ async function openAccount(d) {
   await d.scroll(300);
 }
 
-const server = await serve({ dir: buildDir, base });
+const server = await serve({ dir: buildDir, base, port: Number(process.env.NOURI_PROOF_PORT ?? 0) });
 const browser = await chromium.launch();
 try {
   await mkdir(outDir, { recursive: true });
-  for (const f of await readdir(outDir)) if (/^[ab]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
+  for (const f of await readdir(outDir)) if (/^[abc]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
   await emulatorReset();
 
   const open = async (name) => {
@@ -336,6 +355,12 @@ try {
   await b.expect('Sync between your devices?', 'B: the consent step asks on this device too');
   await b.shot('consent');
   await b.tap('Turn on sync', { exact: true, wait: 4000 });
+  // F2: B's own setup answers differ from the account's and B never synced: it asks before anything changes.
+  check(await b.waitFor('Your account already has data', 6000), "B: the first sync asks whose answers to keep (F2)");
+  await b.expect('This phone and your account have different answers.');
+  check(!('nouri-sync.profile' in (await b.page.evaluate(() => ({ ...localStorage })))), 'B: nothing synced before the choice');
+  await b.shot('first-sync-choice');
+  await b.tap("Use my account's data", { wait: 4000 });
   check(await b.waitFor('Synced at'), 'B: synced');
   await b.shot('synced');
   await b.tap('Today', { exact: true });
@@ -372,6 +397,58 @@ try {
   await a.scroll(-3000);
   check(await a.waitFor('„Ce ați mâncat astăzi?”'), "A: B's form of address arrived");
   await a.shot('address-arrived');
+
+  // ---- F2: a shared phone (C). Mara syncs her own account there, signs out keeping her data; Daniel signs in ----
+  const mara = 'mara.sync@example.org';
+  const c = await open('C');
+  await setup(c, 'Mara');
+  await openAccount(c);
+  await c.tap('Sign in with email and password');
+  await c.tap('New account', { exact: true });
+  await c.type(0, mara);
+  await c.type(1, password);
+  await c.tap('Create the account', { exact: true, wait: 3000 });
+  await c.tap('Turn on sync', { exact: true, wait: 4000 });
+  check(await c.waitFor('Synced at'), 'C: Mara synced her own account');
+  const maraUid = await uidOf(mara);
+  check(JSON.parse((await serverRecords(maraUid)).profile?.data?.stringValue ?? '{}').name === 'Mara', "server: Mara's profile is in her account");
+  await c.tap('Sign out');
+  await c.tap('Sign out, keep my data here', { wait: 2000 });
+  const danielBefore = JSON.stringify(await serverRecords(uid));
+  await openAccount(c);
+  await c.tap('Sign in with email and password');
+  await c.type(0, email);
+  await c.type(1, password);
+  await c.tap('Sign in', { exact: true, last: true, wait: 3000 });
+  check(await c.waitFor("This phone has another account's data", 6000), "C: Daniel's sign-in asks about Mara's data first (F2)");
+  await c.expect('Nouri never puts it into your account.');
+  check(!(await c.sees('Sync between your devices?')), 'C: no consent step before that choice');
+  await c.shot('foreign-data');
+  await c.tap('Keep it on this phone only', { wait: 1500 });
+  check(await c.waitFor("Another account's data is on this phone"), 'C: Me says another account\'s data is here, sync off');
+  await c.shot('foreign-kept');
+  await c.page.waitForTimeout(6000);
+  await c.page.bringToFront();
+  await c.page.waitForTimeout(4000);
+  const danielAfterKeep = await serverRecords(uid);
+  check(JSON.stringify(danielAfterKeep) === danielBefore, "server: nothing of the phone's reached Daniel's account after \"Keep\"");
+  check(!JSON.stringify(danielAfterKeep).includes('Mara'), "server: no trace of Mara in Daniel's account");
+  check((await storedName(c.page)) === 'Mara', "C: Mara's data is still on the phone");
+  await c.tap("Another account's data is on this phone");
+  await c.tap("Remove this phone's data", { wait: 1500 });
+  await c.expect("This phone's data is removed first", 'C: the consent step says the data goes first');
+  await c.shot('remove-then-consent');
+  await c.tap('Turn on sync', { exact: true, wait: 6000 });
+  let cName;
+  for (let i = 0; i < 20 && (cName = await storedName(c.page)) !== 'Daniel'; i++) await c.page.waitForTimeout(500);
+  check(cName === 'Daniel', `C: Daniel's data came in place of Mara's (profile name: ${cName})`);
+  check(await c.waitFor('Today', 8000), 'C: Nouri carries on (Today), no setup needed');
+  await c.tap('Today', { exact: true });
+  check(await c.waitFor('Ciorbă de burtă'), "C: Daniel's meal arrived");
+  await c.shot('own-data-arrived');
+  check(!JSON.stringify(await serverRecords(uid)).includes('Mara'), "server: still no trace of Mara in Daniel's account");
+  check(JSON.parse((await serverRecords(maraUid)).profile?.data?.stringValue ?? '{}').name === 'Mara', "server: Mara's account is untouched");
+  check(!(await c.page.evaluate(() => Object.values(localStorage).join('\n'))).includes('"Mara"'), "C: nothing of Mara's left on the phone");
 
   // ---- A deletes the account ----
   await a.tap('Delete my account');

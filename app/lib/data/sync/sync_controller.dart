@@ -10,6 +10,13 @@
 // then reads the account's consent (so every device's switches agree; review
 // of A2), then syncs. Withdrawing consent deletes the server copy; deleting
 // the account deletes everything on the server first, then the sign-in.
+//
+// F2, account safety: the records on this phone belong to one account (its
+// "owner", device-only). Another account signing in never gets them: sync
+// stays off until the person removes them or signs in as the owner again.
+// And a phone that has data of its own but has never synced with the account
+// asks once, before its first sync, whose answers to keep when the two differ
+// (the merge rule needs a common base to be fair).
 import 'dart:async';
 import 'dart:convert';
 
@@ -58,6 +65,15 @@ enum AccountNotice {
   accountDeleted,
 }
 
+/// Whose answers a phone's first sync keeps where this phone and the account differ (F2).
+enum FirstSyncChoice {
+  /// "Use my account's data": the account's records replace this phone's ([SyncEngine.syncPreferringRemote]).
+  account,
+
+  /// "Keep this phone's answers": the ordinary first sync (this phone's side wins where both differ).
+  phone,
+}
+
 @immutable
 class SyncState {
   const SyncState({
@@ -69,6 +85,7 @@ class SyncState {
     this.lastSynced,
     this.problem,
     this.notice,
+    this.foreignData = false,
   });
 
   /// The build has a backend (`NOURI_FIREBASE` set).
@@ -87,8 +104,12 @@ class SyncState {
   final String? problem;
   final AccountNotice? notice;
 
+  /// The records on this phone belong to another account than the one signed in (F2: a shared phone). Sync stays off
+  /// until the person removes them ([SyncController.removeForeignData]) or the owner signs in again.
+  final bool foreignData;
+
   /// This phone syncs.
-  bool get active => deviceOn && consent.everyday;
+  bool get active => deviceOn && consent.everyday && !foreignData;
 
   SyncState copyWith({
     SyncConsent? consent,
@@ -100,6 +121,7 @@ class SyncState {
     bool clearProblem = false,
     AccountNotice? notice,
     bool clearNotice = false,
+    bool? foreignData,
   }) => SyncState(
     configured: configured,
     consent: consent ?? this.consent,
@@ -109,6 +131,7 @@ class SyncState {
     lastSynced: lastSynced ?? this.lastSynced,
     problem: clearProblem ? null : (problem ?? this.problem),
     notice: clearNotice ? null : (notice ?? this.notice),
+    foreignData: foreignData ?? this.foreignData,
   );
 
   @override
@@ -121,15 +144,17 @@ class SyncState {
       other.phase == phase &&
       other.lastSynced == lastSynced &&
       other.problem == problem &&
-      other.notice == notice;
+      other.notice == notice &&
+      other.foreignData == foreignData;
 
   @override
-  int get hashCode => Object.hash(configured, consent, deviceOn, consentKnown, phase, lastSynced, problem, notice);
+  int get hashCode =>
+      Object.hash(configured, consent, deviceOn, consentKnown, phase, lastSynced, problem, notice, foreignData);
 
   @override
   String toString() =>
       'SyncState(${phase.name}, consent: $consent, deviceOn: $deviceOn, last: $lastSynced, problem: $problem, '
-      'notice: $notice)';
+      'notice: $notice${foreignData ? ', foreign data' : ''})';
 }
 
 /// Shown wherever the person is when another device deleted the account.
@@ -142,7 +167,15 @@ const noticeToastDuration = Duration(seconds: 8);
 const sessionEndedToast = 'You are signed out on this phone. Your data is still here; sign in again in Me.';
 
 /// How an account action that needs the server ended.
-enum SyncActionResult { done, offline, failed }
+enum SyncActionResult {
+  done,
+  offline,
+  failed,
+
+  /// [SyncController.turnOn]: this phone has never synced with the account and both hold answers that differ; ask
+  /// which to keep ([FirstSyncChoice]) and call it again with the choice. Nothing changed yet.
+  needsChoice,
+}
 
 /// Opens the server side of an account: `users/{uid}` and its records.
 typedef SyncAccountOpener = SyncAccount Function(String uid, String device);
@@ -199,6 +232,9 @@ class SyncController extends Notifier<SyncState> {
   /// The run under way, if any (the scheduler only says whether one is running).
   Future<SyncReport>? _running;
 
+  /// The person chose "Use my account's data" for this phone's first sync (F2); kept until a first sync gets through.
+  bool _startFromAccount = false;
+
   @override
   SyncState build() {
     final config = ref.watch(firebaseConfigProvider);
@@ -223,6 +259,7 @@ class SyncController extends Notifier<SyncState> {
       deviceOn: saved['deviceOn'] == true,
       lastSynced: DateTime.tryParse('${saved['lastSynced']}'),
     );
+    _startFromAccount = saved['startFromAccount'] == true;
     final status = auth.status;
     if (status is SignedIn) {
       // After build returns: the engine reads [state].
@@ -240,16 +277,26 @@ class SyncController extends Notifier<SyncState> {
     _close();
     _uid = uid;
     final storage = _storage!;
-    // Bases belong to one account: signing in as someone else starts from none.
-    if (storage.readAccount('metaUid') != uid) {
-      await clearStore(storage.meta);
-      await storage.writeAccount('metaUid', uid);
-      if (storage.readAccount('syncUid') != uid) {
-        await storage.writeAccount('sync', null);
-        state = SyncState(configured: true, notice: state.notice);
+    // F2: the records on this phone are the owner's. Records made before any sign-in (no owner yet) become the
+    // account's that signs in first; another account's records are never synced into this one. Before F2 the owner
+    // was the last account opened here (syncUid).
+    final owner = storage.readAccount('dataOwner') ?? storage.readAccount('syncUid');
+    final foreign = owner != null && owner != uid && storage.records.keys.isNotEmpty;
+    if (!foreign) {
+      if (storage.readAccount('dataOwner') != uid) await storage.writeAccount('dataOwner', uid);
+      // Bases belong to one account: signing in as someone else starts from none. While another account's records
+      // are here, their bases stay too, so that account carries on with a proper 3-way merge when it comes back.
+      if (storage.readAccount('metaUid') != uid) {
+        await clearStore(storage.meta);
+        await storage.writeAccount('metaUid', uid);
       }
     }
+    if (storage.readAccount('syncUid') != uid) {
+      await storage.writeAccount('sync', null);
+      state = SyncState(configured: true, notice: state.notice);
+    }
     await storage.writeAccount('syncUid', uid);
+    _set(state.copyWith(foreignData: foreign));
     final device = await storage.deviceName();
     if (_uid != uid) return; // Signed out or switched while opening.
     final account = _account = ref.read(syncAccountOpenerProvider)(uid, device);
@@ -378,7 +425,7 @@ class SyncController extends Notifier<SyncState> {
       // Keeps the schedule (an ok outcome), so a deletion of the account elsewhere is still noticed.
       return const SyncReport(SyncOutcome.ok);
     }
-    if (!next.deviceOn) {
+    if (!next.deviceOn || next.foreignData) {
       engine.consent = SyncConsent.off;
       _set(next.copyWith(phase: SyncPhase.off));
       await _save();
@@ -386,8 +433,14 @@ class SyncController extends Notifier<SyncState> {
     }
     engine.consent = consent;
     _set(next.copyWith(phase: SyncPhase.syncing));
-    final report = await engine.sync();
+    // "Use my account's data" (F2) holds until a first sync gets through: a run after an offline turnOn keeps it.
+    final fromAccount = _startFromAccount && engine.neverSynced;
+    final report = fromAccount ? await engine.syncPreferringRemote(consent) : await engine.sync();
     if (_uid != uid) return report;
+    if (_startFromAccount && report.outcome == SyncOutcome.ok) {
+      _startFromAccount = false;
+      await _save();
+    }
     if (report.outcome == SyncOutcome.signedOut || report.outcome == SyncOutcome.accountGone) {
       // A request failed for want of a session: ask the server why.
       return await _check(auth) ?? report;
@@ -473,6 +526,7 @@ class SyncController extends Notifier<SyncState> {
         'everyday': state.consent.everyday,
         'health': state.consent.health,
         'lastSynced': ?state.lastSynced?.toIso8601String(),
+        if (_startFromAccount) 'startFromAccount': true,
       }),
     );
   }
@@ -484,7 +538,9 @@ class SyncController extends Notifier<SyncState> {
     _leaving = true;
     try {
       _scheduler?.stop();
-      if (engine != null) {
+      // The bases here are another account's while its records are on this phone (F2): they are not this account's
+      // synced copy, so nothing is removed for this one.
+      if (engine != null && !state.foreignData) {
         final report = await engine.forgetSyncedData();
         if (report.changedLocally.isNotEmpty) ref.invalidate(userRecordsProvider);
       }
@@ -512,10 +568,21 @@ class SyncController extends Notifier<SyncState> {
     }
   }
 
-  Future<void> _forgetAccount() async {
+  /// Forgets the signed-in account on this phone. While another account's records are here (F2), their bases and
+  /// owner stay, unless [recordsGone]. Otherwise the records left here stay the gone account's (a deletion elsewhere:
+  /// someone else signing in next must not get them) unless [recordsGone] or [releaseOwner] (the person deleted the
+  /// account on this phone and kept the data: it is this phone's again, as before any sign-in).
+  Future<void> _forgetAccount({bool recordsGone = false, bool releaseOwner = false}) async {
     final storage = _storage!;
-    await clearStore(storage.meta);
-    for (final name in ['sync', 'syncUid', 'metaUid']) {
+    final keepOthers = state.foreignData && !recordsGone;
+    if (!keepOthers) await clearStore(storage.meta);
+    _startFromAccount = false;
+    for (final name in [
+      'sync',
+      'syncUid',
+      if (!keepOthers) 'metaUid',
+      if (!keepOthers && (recordsGone || releaseOwner)) 'dataOwner',
+    ]) {
       await storage.writeAccount(name, null);
     }
   }
@@ -536,22 +603,39 @@ class SyncController extends Notifier<SyncState> {
   }
 
   /// Switches sync on for this phone with [consent] (stored for the account), then syncs.
-  Future<SyncActionResult> turnOn(SyncConsent consent) async {
+  ///
+  /// F2: refused while another account's records are on this phone ([SyncState.foreignData]). A phone that has never
+  /// synced with the account and holds answers that differ from the account's gets [SyncActionResult.needsChoice]
+  /// (nothing changed) unless [start] says whose answers to keep: the merge rule lets this phone's side win conflicting
+  /// fields when there is no common base, which is right only when the person says so. With [removeForeignData] (the
+  /// person chose "Remove this phone's data"), the other account's records go once the consent is stored, and the
+  /// account's data comes in their place.
+  Future<SyncActionResult> turnOn(SyncConsent consent, {FirstSyncChoice? start, bool removeForeignData = false}) async {
     final account = _account;
     final engine = _engine;
     if (account == null || engine == null || !consent.everyday) return SyncActionResult.failed;
+    if (state.foreignData && !removeForeignData) return SyncActionResult.failed;
     await _afterRun();
     final wanted = SyncConsent(everyday: true, health: consent.health);
+    if (start == null && !state.foreignData && engine.neverSynced && _storage!.records.keys.isNotEmpty) {
+      final check = await engine.firstSyncDifferences(wanted);
+      if (check.outcome != SyncOutcome.ok) return _outcomeFailure(check.outcome);
+      if (check.conflicts.isNotEmpty) return SyncActionResult.needsChoice;
+    }
     try {
       if (!state.consentKnown || state.consent != wanted) await account.writeConsent(wanted);
     } on Object catch (e) {
       return _actionFailure(e);
     }
+    if (state.foreignData) await this.removeForeignData();
     // Switching health off here (the account had it on) also removes health data from the server.
     final healthWithdrawn = state.consentKnown && state.consent.health && !wanted.health;
+    _startFromAccount = start == FirstSyncChoice.account && engine.neverSynced;
     _set(state.copyWith(consent: wanted, consentKnown: true, deviceOn: true, clearNotice: true));
     engine.consent = wanted;
     await _save();
+    // The account's records come first, before anything of this phone's is pushed (withdrawing health pushes too).
+    if (_startFromAccount) await syncNow();
     if (healthWithdrawn) _afterEngine(await engine.withdrawHealthConsent());
     _scheduler?.start();
     await syncNow();
@@ -632,6 +716,26 @@ class SyncController extends Notifier<SyncState> {
     final storage = _storage;
     if (storage == null) return;
     await clearStore(storage.meta);
+    // Nothing of anyone's is left here: the phone is the signed-in account's again (F2).
+    final uid = _uid;
+    await storage.writeAccount('dataOwner', uid);
+    await storage.writeAccount('metaUid', uid);
+    _set(state.copyWith(foreignData: false));
+  }
+
+  /// "Remove this phone's data" (F2, a shared phone): everything Nouri keeps on this phone, which belongs to another
+  /// account, is deleted (that account's synced copy is not touched); the phone is the signed-in account's from here.
+  Future<void> removeForeignData() async {
+    final storage = _storage;
+    final uid = _uid;
+    if (storage == null || uid == null) return;
+    await _afterRun();
+    await storage.records.deleteAll();
+    await clearStore(storage.meta);
+    await storage.writeAccount('metaUid', uid);
+    await storage.writeAccount('dataOwner', uid);
+    _set(state.copyWith(foreignData: false));
+    ref.invalidate(userRecordsProvider);
   }
 
   /// Signs out. With [removeData], everything Nouri keeps on this phone is deleted too (what was synced stays in
@@ -648,7 +752,7 @@ class SyncController extends Notifier<SyncState> {
       final storage = _storage!;
       if (removeData) {
         await storage.records.deleteAll();
-        await _forgetAccount();
+        await _forgetAccount(recordsGone: true);
         ref.invalidate(userRecordsProvider);
       }
       state = SyncState(
@@ -694,9 +798,11 @@ class SyncController extends Notifier<SyncState> {
         _scheduler?.start();
         return result;
       }
+      // Another account's records on this phone are not this account's to delete (F2); the sheet does not offer it.
+      final deleteLocal = removeLocal && !state.foreignData;
+      await _forgetAccount(recordsGone: deleteLocal, releaseOwner: true);
       _close();
-      await _forgetAccount();
-      if (removeLocal) await _storage!.records.deleteAll();
+      if (deleteLocal) await _storage!.records.deleteAll();
       ref.invalidate(userRecordsProvider);
       state = const SyncState(configured: true, notice: AccountNotice.accountDeleted);
       return SignInResult.done;

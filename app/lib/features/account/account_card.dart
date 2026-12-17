@@ -147,7 +147,15 @@ class AccountCard extends ConsumerWidget {
             onTap: () => showNouriSheet(context, VerifyEmailSheet(email: email)),
           ),
         if (status is SignedIn) ...[
-          if (!sync.active)
+          if (sync.foreignData)
+            SettingsTapRow(
+              title: "Another account's data is on this phone",
+              subtitle: 'Sync stays off until you choose what happens to it',
+              titleColor: NouriColors.paprikaText,
+              trailing: Text('Choose', style: NouriText.label.inButton.copyWith(color: NouriColors.paprika)),
+              onTap: () => resolveForeignData(context, ref),
+            )
+          else if (!sync.active)
             SettingsTapRow(
               title: 'Sync is off',
               subtitle: 'Turn it on to have the same data on your devices',

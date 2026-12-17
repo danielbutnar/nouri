@@ -466,16 +466,261 @@ void main() {
     });
   }
 
-  test('signing in as someone else on the same phone starts from no bases', () async {
+  test('signing in as someone else on a phone with no data of anyone\'s starts from no bases', () async {
     final a = _Phone(FakeDevice(server));
     await a.signUp();
     await a.sync.turnOn(_everyday);
     await settle();
     expect(a.device.storage.meta.keys, isNotEmpty);
-    await a.sync.signOut(removeData: false);
+    await a.sync.signOut(removeData: true);
     await a.signUp('mihai@example.org');
     expect(a.device.storage.meta.keys.where((k) => k != '${SyncStorage.metaPrefix}@lastPull'), isEmpty);
     expect(a.state.active, isFalse);
+    expect(a.state.foreignData, isFalse);
+  });
+
+  group('a shared phone (F2)', () {
+    String uidOf(String email) => server.accounts[email]!.uid;
+
+    /// Ana syncs on this phone and signs out keeping her data; Mihai signs in on it.
+    Future<_Phone> anaThenMihai({bool mihaiHasData = false}) async {
+      if (mihaiHasData) {
+        // Mihai's own phone, synced already.
+        final m = _Phone(FakeDevice(server));
+        await m.signUp('mihai@example.org');
+        _edit(m.device.store, 'profile', (d) => {...d, 'name': 'Mihai'});
+        await m.sync.turnOn(_everyday);
+        await settle();
+        await m.sync.signOut(removeData: false);
+      }
+      final p = _Phone(FakeDevice(server));
+      await p.signUp();
+      await p.sync.turnOn(_everyday);
+      await settle();
+      await p.sync.signOut(removeData: false);
+      if (mihaiHasData) {
+        await p.signIn('mihai@example.org');
+      } else {
+        await p.signUp('mihai@example.org');
+      }
+      await settle();
+      return p;
+    }
+
+    test("another account never gets this phone's data: sync stays off, Ana's bases stay", () async {
+      final p = await anaThenMihai();
+      final mihai = uidOf('mihai@example.org');
+      expect(p.state.foreignData, isTrue);
+      expect(p.state.active, isFalse);
+      final bases = p.device.storage.meta.keys.toSet();
+      expect(bases, isNotEmpty);
+      expect(await p.sync.turnOn(_everyday), SyncActionResult.failed);
+      await p.syncNow();
+      expect(server.records(mihai), isEmpty);
+      expect(server.account(mihai).stored, isNull);
+      // A save on the phone is not pushed either.
+      p.app.read(waterLogProvider.notifier).addMl(250);
+      await settle();
+      for (final t in p.device.pending) {
+        t.fire();
+      }
+      await settle();
+      expect(server.records(mihai), isEmpty);
+      expect(p.device.storage.meta.keys.toSet(), bases);
+    });
+
+    test('Ana signing in again carries on with her bases, no question', () async {
+      final p = await anaThenMihai();
+      await p.sync.signOut(removeData: false);
+      await p.signIn();
+      expect(p.state.foreignData, isFalse);
+      expect(p.device.storage.meta.keys, isNotEmpty);
+      expect(await p.sync.turnOn(_everyday), SyncActionResult.done);
+      await settle();
+      expect(p.state.active, isTrue);
+      expect(p.state.phase, SyncPhase.idle);
+    });
+
+    test("removing this phone's data: Mihai's account data comes in its place; Ana's account is untouched", () async {
+      final p = await anaThenMihai(mihaiHasData: true);
+      final ana = uidOf('ana@example.org');
+      final anaServer = {...server.records(ana)};
+      expect(p.state.foreignData, isTrue);
+      expect(p.data('profile')!['name'], isNot('Mihai'));
+      expect(await p.sync.turnOn(_everyday, removeForeignData: true), SyncActionResult.done);
+      await settle();
+      expect(p.state.foreignData, isFalse);
+      expect(p.state.active, isTrue);
+      expect(p.data('profile')!['name'], 'Mihai');
+      expect(server.records(ana), anaServer);
+      expect(p.device.storage.readAccount('dataOwner'), uidOf('mihai@example.org'));
+    });
+
+    test('removing first, offline: nothing is removed and the choice can be made again', () async {
+      final p = await anaThenMihai();
+      final before = {...p.device.store.documents};
+      server.account(uidOf('mihai@example.org')).failWith = const FirestoreException(
+        FirestoreErrorKind.network,
+        'network',
+      );
+      expect(await p.sync.turnOn(_everyday, removeForeignData: true), SyncActionResult.offline);
+      expect(p.device.store.documents, before);
+      expect(p.state.foreignData, isTrue);
+    });
+
+    test('"Remove this phone\'s data" without sync: the phone is empty and Mihai\'s; sync can go on', () async {
+      final p = await anaThenMihai();
+      await p.sync.removeForeignData();
+      expect(p.device.store.keys, isEmpty);
+      expect(p.device.storage.meta.keys, isEmpty);
+      expect(p.state.foreignData, isFalse);
+      expect(p.device.storage.readAccount('dataOwner'), uidOf('mihai@example.org'));
+      expect(await p.sync.turnOn(_everyday), SyncActionResult.done);
+    });
+
+    test('"Delete all my data" on this phone also ends it', () async {
+      final p = await anaThenMihai();
+      await p.device.store.deleteAll();
+      await p.sync.forgetBases();
+      expect(p.state.foreignData, isFalse);
+      expect(p.device.storage.readAccount('dataOwner'), uidOf('mihai@example.org'));
+    });
+
+    test('Mihai\'s account deleted elsewhere: Ana\'s data and bases on the phone stay', () async {
+      final p = await anaThenMihai();
+      final before = {...p.device.store.documents};
+      final bases = p.device.storage.meta.keys.toSet();
+      final mihai = uidOf('mihai@example.org');
+      server.deleted.add(mihai);
+      // Sync is off on this phone: it learns when its session fails (live: USER_NOT_FOUND on refresh).
+      server.account(mihai).failWith = const AuthException(AuthErrorKind.accountGone, 'USER_NOT_FOUND');
+      await p.syncNow();
+      expect(p.state.notice, AccountNotice.accountGone);
+      expect(p.device.store.documents, before);
+      expect(p.device.storage.meta.keys.toSet(), bases);
+      // Ana is still the owner: the next account to sign in is asked too.
+      expect(p.device.storage.readAccount('dataOwner'), uidOf('ana@example.org'));
+    });
+
+    test('Mihai deleting his account here never deletes Ana\'s data, even when asked to', () async {
+      final p = await anaThenMihai();
+      final before = {...p.device.store.documents};
+      expect(await p.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+      expect(await p.sync.deleteAccount(removeLocal: true), SignInResult.done);
+      expect(p.device.store.documents, before);
+      expect(p.device.storage.meta.keys, isNotEmpty);
+      await p.signIn();
+      expect(p.state.foreignData, isFalse);
+    });
+
+    test('an older install (no owner yet) takes the last account opened as the owner', () async {
+      final p = await anaThenMihai();
+      await p.sync.signOut(removeData: false);
+      await p.device.storage.writeAccount('dataOwner', null);
+      await p.device.storage.writeAccount('syncUid', uidOf('ana@example.org'));
+      await p.signIn('mihai@example.org');
+      expect(p.state.foreignData, isTrue);
+    });
+
+    test('data made before any sign-in belongs to the first account that signs in', () async {
+      final p = _Phone(FakeDevice(server));
+      await p.signUp('mihai@example.org');
+      expect(p.state.foreignData, isFalse);
+      expect(p.device.storage.readAccount('dataOwner'), uidOf('mihai@example.org'));
+    });
+  });
+
+  group('first sync of a phone with its own answers (F2)', () {
+    /// Ana's account with a synced phone; a second phone that went through setup itself, with another name.
+    Future<(_Phone, _Phone)> twoPhones() async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      await settle();
+      final b = _Phone(FakeDevice(server));
+      _edit(b.device.store, 'profile', (d) => {...d, 'name': 'Ana on B'});
+      await b.signIn();
+      return (a, b);
+    }
+
+    test('asks before anything changes, when both have answers that differ', () async {
+      final (a, b) = await twoPhones();
+      final serverBefore = {...server.records(uid())};
+      final writes = server.account(uid()).records.writes;
+      expect(await b.sync.turnOn(_everyday), SyncActionResult.needsChoice);
+      expect(server.records(uid()), serverBefore);
+      expect(server.account(uid()).records.writes, writes);
+      expect(b.state.active, isFalse);
+      expect(b.device.storage.meta.keys.where((k) => !k.endsWith('@lastPull')), isEmpty);
+      expect(b.data('profile')!['name'], 'Ana on B');
+    });
+
+    test('"Use my account\'s data": the account\'s answers replace this phone\'s, on every device', () async {
+      final (a, b) = await twoPhones();
+      final name = a.data('profile')!['name'];
+      expect(await b.sync.turnOn(_everyday, start: FirstSyncChoice.account), SyncActionResult.done);
+      await settle();
+      expect(b.data('profile')!['name'], name);
+      expect(jsonDecode(server.records(uid())['profile']!)['name'], name);
+      expect(b.state.phase, SyncPhase.idle);
+      // Health fields this phone does not sync stay its own.
+      expect(b.data('profile')!.keys, contains('eatingScreen'));
+      await a.syncNow();
+      expect(a.data('profile')!['name'], name);
+    });
+
+    test('"Keep this phone\'s answers": this phone\'s answers win where they differ', () async {
+      final (a, b) = await twoPhones();
+      expect(await b.sync.turnOn(_everyday, start: FirstSyncChoice.phone), SyncActionResult.done);
+      await settle();
+      expect(b.data('profile')!['name'], 'Ana on B');
+      await a.syncNow();
+      expect(a.data('profile')!['name'], 'Ana on B');
+    });
+
+    test('"Use my account\'s data" offline holds until a first sync gets through, even after a restart', () async {
+      final (_, b) = await twoPhones();
+      final remote = server.account(uid()).records;
+      final name = jsonDecode(server.records(uid())['profile']!)['name'];
+      remote.failWith = const FirestoreException(FirestoreErrorKind.network, 'network');
+      expect(await b.sync.turnOn(_everyday, start: FirstSyncChoice.account), SyncActionResult.done);
+      await settle();
+      expect(b.state.phase, SyncPhase.offline);
+      expect(b.data('profile')!['name'], 'Ana on B');
+      // Nouri closed and opened again, back online.
+      b.app.dispose();
+      remote.failWith = null;
+      final again = _Phone(b.device);
+      await again.sync.ready();
+      await again.syncNow();
+      expect(again.data('profile')!['name'], name);
+      expect(jsonDecode(server.records(uid())['profile']!)['name'], name);
+      expect(again.device.storage.readAccountJson('sync')!.containsKey('startFromAccount'), isFalse);
+    });
+
+    test('no question when the answers are the same, the account is empty, or the phone synced before', () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      // Empty account.
+      expect(await a.sync.turnOn(_everyday), SyncActionResult.done);
+      await settle();
+      // Same answers (the same seed on both phones).
+      final b = _Phone(FakeDevice(server));
+      await b.signIn();
+      expect(await b.sync.turnOn(_everyday), SyncActionResult.done);
+      await settle();
+      // Synced before: switched off and on again on A keeps going without a question... after the account copy is
+      // gone (withdrawn), nothing to compare.
+      expect(await a.sync.turnOff(), SyncActionResult.done);
+      expect(await a.sync.turnOn(_everyday), SyncActionResult.done);
+    });
+
+    test('offline when asking: says offline, changes nothing', () async {
+      final (_, b) = await twoPhones();
+      server.account(uid()).records.failWith = const FirestoreException(FirestoreErrorKind.network, 'network');
+      expect(await b.sync.turnOn(_everyday), SyncActionResult.offline);
+      expect(b.state.active, isFalse);
+    });
   });
 
   test('the session stays out of the records and the export', () async {
@@ -562,4 +807,15 @@ void main() {
       expect(server.records(uid()), isNotEmpty);
     });
   });
+}
+
+/// Changes the data of one record on a device, as a save would (without marking it for sync).
+void _edit(
+  MemoryUserDataRepository store,
+  String key,
+  Map<String, Object?> Function(Map<String, Object?> data) change,
+) {
+  final env = jsonDecode(store.read(key)!) as Map<String, Object?>;
+  env['data'] = change((env['data'] as Map).cast<String, Object?>());
+  store.documents[key] = jsonEncode(env);
 }
