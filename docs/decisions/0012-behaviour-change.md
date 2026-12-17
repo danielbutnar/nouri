@@ -15,6 +15,10 @@ How Nouri uses behavioural science and behaviour therapy so that it works in rea
 5. Slips and relapses.
 6. Keeping people using Nouri long enough to reach the goal: Daniel says "almost addicted". To be weighed against the evidence on harm and against the eating-disorder protections in 0003.
 
+## The spine (Daniel, 2026-12-17)
+
+Every feature serves one path per person: observe how they really eat (baseline), agree a goal, then one evidence-based change at a time from that baseline, with conditions (0015) and habit goals or addictions (phase 8) shaping the same path. Planning defaults (0013) are starting points that the baseline overrides as soon as it is known. Gaps between this spine and the build: docs/audit/spine-gaps.md.
+
 ## What the research says (research/behaviour/README.md)
 1. Dropping out is normal (about 40% leave in app trials, more in real life): design for coming back, not for never leaving.
 2. Aim for *enough* use: the best marker so far is days with at least 2 eating occasions logged (one secondary analysis of 91 completers in two US weight-loss trials, Turner-McGrievy 2019, PMID 31155473; grade C as a target; never tested for longevity, Daniel's first goal).

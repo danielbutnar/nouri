@@ -204,7 +204,7 @@ Back-filled 2026-12-16 from research/decision-audit/scope-safety.md (S1–S33) a
 | Stimulant misuse for weight goes with disordered eating | [H29]–[H31] (adhd.md) | verified (abstracts; C) |
 | Alcohol use rises after bariatric surgery | [X33], [X34] (addiction.md) | verified (abstracts; C) |
 | The 2.1 levels and 4.4 triggers above catch the people they target | none | unresearched (app choices, C; fixed-rule matching of free text unresearched, see 0005) |
-| Romanian crisis, alcohol and quit-smoking lines are correct | area 11 section M (search summaries) | unresearched: a person phones each before wave 1 (part 2.2) |
+| Romanian crisis, alcohol and quit-smoking lines are correct | area 11 section M (search summaries) | unresearched: ~~a person phones each before wave 1~~ superseded 2026-12-17 by Daniel ("No need to call … they can be found online"): each number, operator and hours verified from the operator's official site plus one independent official source, dated, re-checked yearly; unconfirmed hours shown as "check hours" or the line left out; 112 always shown (part 2.2) |
 
 ## Open question carried to 0005 (engine)
 Whether any part of Nouri's advice uses a language model at run time, or everything comes from the rule engine. Red flags (part 2) are rule-based either way.

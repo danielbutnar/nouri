@@ -311,7 +311,7 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 
 | Phase | Branch | Session |
 |---|---|---|
-| 3 Real food data | claude/phase-3-food-data | session_01Ug2BDh3gBbeZkprzAS2mXt | **merged 2026-12-17 (908ee9c), with phase 3b's 11 staples; next pass: audit MUSTs, verification findings (alcohol-free promise, under-18 alcohol, fish cap history), audit should items** |
+| 3 Real food data | claude/phase-3-food-data | session_01Ug2BDh3gBbeZkprzAS2mXt | **merged 2026-12-17 (908ee9c), with phase 3b's 11 staples; next pass: FIRST lunch/breakfast/whole-day toggles from 0013 Q2 (Daniel's iPhone test: "only dinner"), then audit MUSTs, verification findings (alcohol-free promise, under-18 alcohol, fish cap history), audit should items** |
 | 4 AI (Anthropic API, ~$100 approved) and red-flag safety | claude/phase-4-ai | session_01Ug2BDemBwS8sEn8AMTP2gj | **rounds 1–2 merged 2026-12-17 (5ef2892, dd4d01b), live; typed chat hidden and the helper never called (aiHealthDataCleared=false); Worker live (Daniel, 6a done); round 3 fixes the round-2 verification findings, then Daniel redeploys once and the rules-plus-model blind-set evaluation runs** |
 | 5 Accounts, sync, household (Firebase emulator) | claude/phase-5-sync | session_01Ug2BDff6LqEZFyxnBUEzUv |
 | 6 Condition approaches wave 1 (flagged off) | claude/phase-6-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **done and merged 2026-12-17 (7ef88c1 + consent fix), live** |
@@ -320,6 +320,8 @@ Each phase runs in its own cloud session, from the integration branch `claude/fo
 | Audit: whole-app flow audit + behaviour-science audit | integration branch | — | **queued: after phases 3–8 are merged, before phase 9; then regroup with Daniel** (2026-12-17) |
 | 9 Learn: profile-based education with study summaries and links (research first) | claude/phase-9-learn | session_01Ug2BDieYwrEBSC9eVU6H8C | **research and content done 2026-12-17** (research/learn/, 28 topics in packages/engine/lib/src/learn/, 0016 Proposed; report docs/phases/phase-9-learn.md); app screens wait for the regroup |
 | 3b Classic Romanian staples (11 dishes, 0008 exception) | claude/phase-3b-staples | session_01Ug2BDhmNgD5cQCjPbTothG | **started 2026-12-17, split from phase 3 round 2** |
+| 3c Dish and food pictures (Daniel's iPhone test: "No photos") | claude/phase-3c-pictures | session_01Ug2BDhmNgD5cQCjPbTothG | **started 2026-12-17: openly licensed pictures for recipes and shop items, research first** |
+| 10 The spine: learn real eating, one current step (Daniel 2026-12-17) | claude/phase-10-spine | session_01Ug2BDegdbU7PBc9JdVirbR | **started 2026-12-17 from docs/audit/spine-gaps.md (28 gaps); engine first** |
 | 6b Condition approaches wave 2 (0015) | claude/phase-6b-conditions | session_01Ug2BDfk4jhxsBedBPUWq4k | **started 2026-12-17, flagged off** |
 | Audit pre-pass over merged work | claude/audit-prepass | session_01Ug2BDfg7d51uoF1bU2EwSE | **done 2026-12-17: 49 verified findings (11 must) in docs/audit/prepass.md, routed to the owning phases; checklist in docs/audit/checklist.md** |
 
