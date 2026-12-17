@@ -477,8 +477,17 @@ const depressionApproach = ConditionApproach(
     ApproachChange(
       id: 'depression.low-period-goals',
       dimension: DimensionKind.goal,
-      summary: 'In a low period: no new goals and no step-ups. Just keep the thread, with one small step like a short walk outside.',
-      summaryRo: 'Într-o perioadă grea: fără obiective noi și fără pași în plus. Doar păstrezi firul, cu un pas mic, de exemplu o plimbare scurtă afară.',
+      // The example step is never movement: the line also shows beside the
+      // ME/CFS approach, whose ban covers movement suggestions from every
+      // source (pain-fatigue.md "Pace, don't push" rule 1 names depression's;
+      // phase 6b review fix). Daylight and messaging someone are README
+      // §3.2's other activation steps.
+      summary:
+          'In a low period: no new goals and no step-ups. Just keep the thread, with one small step like some '
+          'daylight or a message to someone.',
+      summaryRo:
+          'Într-o perioadă grea: fără obiective noi și fără pași în plus. Doar păstrezi firul, cu un pas mic, de '
+          'exemplu puțină lumină de zi sau un mesaj către cineva.',
       effect: Dimensions(goal: GoalDimension(pace: GoalPace.noNewGoals)),
       appliesWhen: _lowPeriod,
       evidence: [
@@ -488,6 +497,12 @@ const depressionApproach = ConditionApproach(
           ref: '[M4]',
           grade: Grade.a,
           note: 'movement treats depression; never framed as burning food off',
+        ),
+        Evidence(
+          file: _f,
+          ref: '§3.2 Goals',
+          grade: Grade.c,
+          note: 'one activation step: a short walk outside, daylight or a message to someone',
         ),
       ],
     ),

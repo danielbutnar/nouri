@@ -603,10 +603,12 @@ const memoryApproach = ConditionApproach(
       id: 'memory.fixed-reminders',
       dimension: DimensionKind.reminderStyle,
       summary:
-          'A few reminders at fixed times, with one tap for "done". No reminder for a meal you already logged, and '
+          // Never "a few": the count stays 1 unless the person says yes to up to
+          // 3 (memory.up-to-three; 0003 part 2.3). Phase 6b B review fix.
+          'Reminders at fixed times, with one tap for "done". No reminder for a meal you already logged, and '
           'a missed one is not sent again.',
       summaryRo:
-          'Câteva mementouri la ore fixe, cu o singură atingere pentru „gata”. Niciun memento pentru o masă pe care '
+          'Mementouri la ore fixe, cu o singură atingere pentru „gata”. Niciun memento pentru o masă pe care '
           'ai notat-o deja, iar unul ratat nu se mai trimite.',
       effect: Dimensions(
         reminderStyle: ReminderStyleDimension(fixedTimes: true, oneTapDone: true, skipIfLogged: true, noRepeats: true),

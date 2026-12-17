@@ -419,6 +419,14 @@ const conditionWords = [
   'fatigue',
 ];
 
+/// A suggestion to move, in English or Romanian: walking, exercise, a gym,
+/// steps or "move more" (pain-fatigue "Pace, don't push" rule 1).
+final movementSuggestion = RegExp(
+  r'\bwalk|\bjog|\bexercis|\bworkout|\bgym\b|\bmove more\b|\bstep (goal|count)|\bsteps a day|'
+  r'plimb|exerci[tț]|alerga|sală de sport|mișcă-te|mai multă mișcare',
+  caseSensitive: false,
+);
+
 /// [change] of [condition] is on and applies for [row]'s answers.
 bool changeOn(Row row, Condition condition, String id) {
   final change = approachFor(condition)!.change(id)!;
@@ -560,6 +568,16 @@ String? brokenRule(Row row, Set<Condition> conditions, Adaptation a, SafetyGates
   };
   for (final l in a.lines) {
     if (!conditions.contains(l.condition) || !activeIds.contains(l.changeId)) return 'line ${l.changeId}';
+    // The ME/CFS ban covers movement suggestions from every source, other
+    // approaches included (pain-fatigue "Pace, don't push" rule 1, which
+    // names depression's movement suggestions; spec "Combining notes").
+    // Review fix: depression's low-period line suggested "a short walk
+    // outside" next to "Nouri never suggests exercise".
+    if (d.goal.activity.bansActivityNudges &&
+        l.condition != Condition.chronicPainOrMeCfs &&
+        (movementSuggestion.hasMatch(l.text) || movementSuggestion.hasMatch(l.textRo))) {
+      return 'movement suggested under the ME/CFS ban: ${l.changeId}';
+    }
   }
   for (final tag in a.modelTags) {
     for (final word in conditionWords) {

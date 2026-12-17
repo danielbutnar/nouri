@@ -70,6 +70,52 @@ void main() {
     }
   });
 
+  test('no approach but chronic pain or ME/CFS suggests movement: the ME/CFS ban covers every source', () {
+    // pain-fatigue.md "Pace, don't push" rule 1: the ban also switches off
+    // movement nudges other approaches add (depression's, by name). Every
+    // adapts line shows beside the ME/CFS approach when both are on, so no
+    // other approach's copy may suggest moving (phase 6b B review fix:
+    // depression's low-period line said "a short walk outside").
+    final movement = RegExp(
+      r'\bwalk|\bjog|\bexercis|\bworkout|\bgym\b|\bmove more\b|\bstep (goal|count)|\bsteps a day|'
+      r'plimb|exerci[tț]|alerga|sală de sport|mișcă-te|mai multă mișcare',
+      caseSensitive: false,
+    );
+    expect(movement.hasMatch('one small step like a short walk outside'), isTrue);
+    expect(movement.hasMatch('o plimbare scurtă afară'), isTrue);
+    expect(movement.hasMatch('respectate ca o alergie'), isFalse);
+    for (final a in allApproaches.where((a) => a.condition != Condition.chronicPainOrMeCfs)) {
+      for (final MapEntry(key: where, value: text) in copyOf(a).entries) {
+        expect(movement.hasMatch(text), isFalse, reason: '$where: $text');
+      }
+    }
+  });
+
+  test('only an "up to 3" change, applied on the person\'s own yes, speaks of more than one reminder', () {
+    // No approach raises engagement by default (0003 part 2.3): a line that
+    // shows while the count is 1 never promises "a few" reminders (phase 6b
+    // B review fix: memory.fixed-reminders said "A few reminders").
+    final several = RegExp(
+      r'\b(a few|several|some|multiple|more) (meal )?reminders|\bup to \d+ (meal )?reminders|'
+      r'câteva mementouri|mai multe mementouri|până la \d+ mementouri',
+      caseSensitive: false,
+    );
+    expect(several.hasMatch('A few reminders at fixed times'), isTrue);
+    final allowed = {'adhd.up-to-three', 'memory.up-to-three'};
+    for (final a in allApproaches) {
+      for (final c in a.changes) {
+        if (allowed.contains(c.id)) {
+          // Applies only on an explicit yes.
+          expect(c.appliesTo(InsideAnswers.none, DateTime.utc(2026, 12, 16)), isFalse, reason: c.id);
+          continue;
+        }
+        for (final text in [c.summary, c.summaryRo]) {
+          expect(several.hasMatch(text), isFalse, reason: '${c.id}: $text');
+        }
+      }
+    }
+  });
+
   test('bipolar fixed meal times are a routine aid, never a treatment', () {
     final c = bipolarApproach.change('bipolar.fixed-meal-times')!;
     for (final text in [c.summary, c.summaryRo]) {
