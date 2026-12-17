@@ -272,3 +272,27 @@ matter (independent review, 2026-12-17).
 | Fasole bătută: mashed white beans with fried onions (`fasole-batuta`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/slaitta-roumanian.md | Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), "Slaitta (Roumanian)", public domain |
 | Braised cabbage with rice (`cabbage-with-rice`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/to-stew-cabbage-and-rice.md | Estella Atrutel, An Easy and Economical Book of Jewish Cookery (London, 1874), "To Stew Cabbage and Rice", public domain |
 | Kidney beans with peppers and tomatoes (`kidney-beans-with-peppers-and-tomatoes`) | https://github.com/AdamBouhmad/open-recipe-archive/blob/main/collections/jewish-kitchen/recipes/kidney-beans-with-peppers-and-tomatoes.md | Florence Kreisler Greenbaum, The International Jewish Cook Book (New York, 1918), "Kidney Beans with Peppers and Tomatoes", public domain |
+
+## Classic recipes, Nouri's version
+
+The 11 Romanian staples no permissively licensed established collection had (phase 3 done criterion 2; Daniel's
+direction of 2026-12-17 in docs/directions.md; 0008 "Exception"). Each is a **classic recipe, Nouri's version**: the
+dish and method are traditional and free; the text is Nouri's own, written as the consensus of several well-rated
+established versions, which were read for proportions and method only and never copied. Licence
+`LicenseRef-nouri-own` (Nouri's own text; may be committed and deployed). The versions read, the consensus and every
+place Nouri departs from it are in `knowledge/recipes-classic/REFERENCES.md`, one section per dish (written in phase
+3b, docs/phases/phase-3b-staples.md).
+
+| Recipe | References | Credit |
+|---|---|---|
+| Romanian aubergine and red pepper spread (zacuscă) (`zacusca`) | ../../recipes-classic/REFERENCES.md#zacusca | Nouri, classic recipe, Nouri's version: the consensus of 7 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian chicken and mushrooms in white sauce (ciulama de pui) (`ciulama-de-pui`) | ../../recipes-classic/REFERENCES.md#ciulama-de-pui | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian white bean stew (iahnie) (`iahnie-de-fasole`) | ../../recipes-classic/REFERENCES.md#iahnie-de-fasole | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian vegetable stew (ghiveci) (`ghiveci-de-legume`) | ../../recipes-classic/REFERENCES.md#ghiveci-de-legume | Nouri, classic recipe, Nouri's version: the consensus of 5 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian carp baked on onions (plachie de crap) (`plachie-de-peste`) | ../../recipes-classic/REFERENCES.md#plachie-de-peste | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian stuffed peppers with meat and rice (ardei umpluți) (`ardei-umpluti`) | ../../recipes-classic/REFERENCES.md#ardei-umpluti | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian sour meatball soup (ciorbă de perișoare) (`ciorba-de-perisoare`) | ../../recipes-classic/REFERENCES.md#ciorba-de-perisoare | Nouri, classic recipe, Nouri's version: the consensus of 5 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian vegetable sour soup (borș de legume) (`bors-de-legume`) | ../../recipes-classic/REFERENCES.md#bors-de-legume | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian green bean stew (mâncare de fasole verde) (`mancare-de-fasole-verde`) | ../../recipes-classic/REFERENCES.md#mancare-de-fasole-verde | Nouri, classic recipe, Nouri's version: the consensus of 6 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian braised cabbage (varză călită) (`varza-calita`) | ../../recipes-classic/REFERENCES.md#varza-calita | Nouri, classic recipe, Nouri's version: the consensus of 10 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |
+| Romanian roasted aubergine spread (salată de vinete) (`salata-de-vinete`) | ../../recipes-classic/REFERENCES.md#salata-de-vinete | Nouri, classic recipe, Nouri's version: the consensus of 5 established versions, read for proportions and method only, never copied (LicenseRef-nouri-own) |

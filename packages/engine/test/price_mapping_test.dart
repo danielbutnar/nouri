@@ -41,6 +41,7 @@ const _examples = <(String, String, String, String)>[
   (_cons, 'Pasată de roșii 500 g', 'BUC', 'passata'),
   (_cons, 'Pastă de tomate 24% 140 g', 'BUC', 'tomato-paste'),
   (_cons, 'Bulion 0,5 L', 'BUC', 'tomato-paste'),
+  (_ab, 'Borș natural 1 L', 'BUC', 'bors'),
   (_l, 'Ardei gras roșu', 'KG', 'bell-pepper'),
   (_l, 'Ardei iute', 'KG', 'chili-pepper'),
   (_l, 'Dovlecei', 'KG', 'courgette'),
@@ -187,6 +188,7 @@ const _examples = <(String, String, String, String)>[
 
 /// Names that must not land in any class.
 const _outside = <(String, String)>[
+  (_ab, 'Ciorbă de burtă cu borș 400 g'),
   ('LACTATE > LAPTE', 'Lapte praf 400 g'),
   ('LACTATE > LAPTE', 'Lapte de soia 1 L'),
   ('OUA > OUA DE GAINA', 'Ouă de prepeliță 18 buc'),

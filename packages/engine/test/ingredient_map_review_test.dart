@@ -342,10 +342,12 @@ void main() {
       for (final f in open)
         for (final i in (f.map['ingredients'] as List).cast<Map>()) i,
     ];
-    // 26 pepper lines: 9 green, 12 red, 1 yellow, and 4 that name no colour
-    // (the hot-and-sour potatoes' "one green, one red" is now two lines).
+    // 35 pepper lines: 11 green, 19 red, 1 yellow, and 4 that name no colour
+    // (the hot-and-sour potatoes' "one green, one red" is now two lines). Was
+    // 9 green and 12 red before the 11 classic staples were wired in
+    // (2026-12-17): they add 2 green and 7 red lines, each on its exact food.
     int count(int code) => lines.where((i) => i['food'] == 'ciqual:$code').length;
-    expect([count(20085), count(20087), count(20168), count(20041)], [9, 12, 1, 4]);
+    expect([count(20085), count(20087), count(20168), count(20041)], [11, 19, 1, 4]);
     // Green pepper has far less vitamin C than the average of all colours.
     final green = table.nutrientsFor(20085, 100)['vit_c_mg']!.amount!;
     final average = table.nutrientsFor(20041, 100)['vit_c_mg']!.amount!;

@@ -61,6 +61,32 @@ const _retetefitSecond = {
   'flatbread-quiche',
 };
 
+/// The 11 classic staples, "classic recipe, Nouri's version" (phase 3b;
+/// docs/directions.md 2026-12-17, the exception in 0008), wired into the
+/// public set on 2026-12-17: the gap list of this criterion. Six are main
+/// meals; the spreads, the two soups and the braised cabbage are sides.
+const _classic = {
+  'zacusca',
+  'ciulama-de-pui',
+  'iahnie-de-fasole',
+  'ghiveci-de-legume',
+  'plachie-de-peste',
+  'ardei-umpluti',
+  'ciorba-de-perisoare',
+  'bors-de-legume',
+  'mancare-de-fasole-verde',
+  'varza-calita',
+  'salata-de-vinete',
+};
+const _classicDinners = {
+  'ciulama-de-pui',
+  'iahnie-de-fasole',
+  'ghiveci-de-legume',
+  'plachie-de-peste',
+  'ardei-umpluti',
+  'mancare-de-fasole-verde',
+};
+
 const _permissive = {'public-domain', 'CC0-1.0', 'Unlicense', 'MIT', 'CC-BY-3.0', 'CC-BY-4.0'};
 
 void main() {
@@ -97,15 +123,44 @@ void main() {
     }
   });
 
-  test('fast-day dinners: 16 in the public set (11 before batch r: 10 oil, 1 fish; 15 after it)', () {
+  test(
+    'the 11 classic staples are in the public set, labelled, credited; 6 are planned as a dinner, within limits',
+    () {
+      final notice = File('../../knowledge/recipes/open/NOTICE.md').readAsStringSync();
+      for (final id in _classic) {
+        expect(raw, contains(id), reason: id);
+        final source = raw[id]!['source'] as Map;
+        expect(source['licence'], 'LicenseRef-nouri-own', reason: id);
+        expect(source['name'], "Classic recipe, Nouri's version", reason: id);
+        expect(notice, contains('`$id`'), reason: id);
+        expect(isDinner(id), _classicDinners.contains(id), reason: '$id planned as a dinner?');
+      }
+      for (final id in _classicDinners) {
+        final per = library.perServing(id);
+        expect(per['energy_kcal']!.amount, greaterThanOrEqualTo(250), reason: id);
+        expect(per['salt_g']!.amount, lessThanOrEqualTo(3), reason: id);
+        expect(library.saltAllows(id), isTrue, reason: id);
+      }
+    },
+  );
+
+  test('fast-day dinners: 20 in the public set (11 before batch r: 10 oil, 1 fish; 15 after it; 4 classic)', () {
     final fastDinners = {
       for (final id in raw.keys)
         if (fast(id) != 'none' && isDinner(id)) id,
     };
     // Mămăligă, the one strict one before batch r, is a side since 2026-12-17.
-    expect(fastDinners.length, 16);
+    // 16 until the 11 classic staples were wired in (2026-12-17): iahnie,
+    // ghiveci and mâncare de fasole verde (oil) and plachie (fish) add 4.
+    expect(fastDinners.length, 20);
+    expect(fastDinners.intersection(_classic), {
+      'iahnie-de-fasole',
+      'ghiveci-de-legume',
+      'plachie-de-peste',
+      'mancare-de-fasole-verde',
+    });
     expect(fastDinners, isNot(contains('corn-polenta')));
-    final before = fastDinners.difference(_batchR).difference(_retetefitSecond);
+    final before = fastDinners.difference(_batchR).difference(_retetefitSecond).difference(_classic);
     expect(before.length, 11);
     expect({for (final id in before) fast(id)}.toList()..sort(), ['fish', 'oil']);
     expect(fastDinners.intersection(_retetefitSecond), {'tofu-with-broccoli-and-rice'});

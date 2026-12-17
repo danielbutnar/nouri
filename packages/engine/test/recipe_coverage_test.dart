@@ -54,6 +54,9 @@ const _neverShown = {
   // A side because its source says so: plain mămăligă "is not to be eaten
   // alone" (based.cooking tags it side; completeness critic, 2026-12-17).
   'corn-polenta',
+  // Classic staples, Nouri's version (phase 3b, wired 2026-12-17) that are
+  // side dishes by their own `meals` (a spread, two soups, braised cabbage).
+  'zacusca', 'ciorba-de-perisoare', 'bors-de-legume', 'varza-calita', 'salata-de-vinete',
   // Snacks and sweets only (two are also sides): snacks are never planned.
   'apple-crumble', 'beer-bread', 'carrot-cake', 'hummus-with-yogurt-and-lemon', 'plesniak', 'quarkbaellchen',
   'sernik', 'turmeric-flatbread',
@@ -79,9 +82,9 @@ void main() {
         if (!library.plannerRecipe(id).meals.any((m) => m != MealSlot.snack)) id,
     };
     expect(noSlot, _neverShown);
-    expect(library.recipes.length, 115);
+    expect(library.recipes.length, 126); // 115 plus the 11 classic staples (2026-12-17)
     expect(_breakfastOnly.length, 15, reason: '15 breakfasts are shown once the person adds breakfasts');
-    expect(_neverShown.length, 33, reason: '33 of 115 public recipes are never shown in the app yet');
+    expect(_neverShown.length, 38, reason: '38 of 126 public recipes are never shown in the app yet');
     for (final id in _breakfastAndMain) {
       expect(library.plannerRecipe(id).meals, containsAll([MealSlot.breakfast, MealSlot.dinner]), reason: id);
     }

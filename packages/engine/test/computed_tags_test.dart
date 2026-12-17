@@ -11,7 +11,7 @@ import 'package:test/test.dart';
 const _data = '../../app/assets/data';
 
 const _tyramineCount = 31;
-const _k1UnknownCount = 38;
+const _k1UnknownCount = 40; // 38 before the 11 classic staples (2026-12-17)
 const _potassiumUnknownCount = 3;
 
 Map<String, dynamic> _json(String name) => jsonDecode(File('$_data/$name').readAsStringSync()) as Map<String, dynamic>;
@@ -386,7 +386,7 @@ void main() {
   test('public set: tyramine, vitamin K1 not known and potassium not known, as the phase record says', () {
     final ids = library.recipes.keys.toList();
     final tags = [for (final id in ids) library.tags(id)];
-    expect(ids, hasLength(115));
+    expect(ids, hasLength(126)); // 115 plus the 11 classic staples (phase 3b, wired 2026-12-17)
     expect(tags.where((t) => t.hasTyramine).length, _tyramineCount);
     expect(tags.where((t) => !t.vitaminK1.isKnown).length, _k1UnknownCount);
     expect(tags.where((t) => !t.potassium.isKnown).length, _potassiumUnknownCount);

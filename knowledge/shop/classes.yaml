@@ -146,6 +146,12 @@ classes:
     perishable: false
     typical_packs: [{label: "jar", size: {value: 140, unit: g}}, {label: "tin", size: {value: 70, unit: g}}]
     monitor: {categories: ['CONSERVE > ALTELE', 'ALIMENTE DE BAZA > SOSURI/PROD TARTINABILE'], include: ['pasta (de )?(tomate|rosii)', '\bbulion\b', 'concentrat (de )?(tomate|rosii)'], exclude: [], size_from_name: true}
+  - id: bors
+    name: {ro: "Borș", en: "Borș (fermented bran sour)"}
+    aisle: canned
+    perishable: true
+    typical_packs: [{label: "bottle", size: {value: 1, unit: l}}]
+    monitor: {categories: ['ALIMENTE DE BAZA > ALTELE'], include: ['\bbors\b'], exclude: ['supa', 'ciorba'], size_from_name: true}
   - id: bell-pepper
     name: {ro: "Ardei gras", en: "Peppers"}
     aisle: produce

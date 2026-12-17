@@ -1,10 +1,10 @@
 // The 11 classic Romanian staples written by Nouri (phase 3b; docs/directions.md 2026-12-17 "Exception for classic
 // Romanian staples"; 0008): each is "classic recipe, Nouri's version", the consensus of several established
-// versions listed in knowledge/recipes-classic/REFERENCES.md. They wait in knowledge/recipes-classic/ until phase 3
-// wires them into knowledge/recipes/open/; this test holds them to the same checks as the public set (schema, food
-// table, food list, shopping classes, fast-day and pregnancy tags, main-meal limits), plus: both languages, every
-// ingredient line found through the reviewed ingredient map, nutrient totals the engine computes and that add up,
-// references, and the food-safety words each dish needs.
+// versions listed in knowledge/recipes-classic/REFERENCES.md. Phase 3 wired them into knowledge/recipes/open/
+// (2026-12-17); this test holds them to the same checks as the public set (schema, food table, food list, shopping
+// classes, fast-day and pregnancy tags, main-meal limits), plus: both languages, every ingredient line found through
+// the reviewed ingredient map, nutrient totals the engine computes and that add up, references, and the food-safety
+// words each dish needs.
 
 import 'dart:convert';
 import 'dart:io';
@@ -17,7 +17,8 @@ import '../tool/recipes/src/import_common.dart';
 import '../tool/src/recipe_build.dart';
 
 const _repo = '../..';
-const _dir = '$_repo/knowledge/recipes-classic';
+const _dir = '$_repo/knowledge/recipes/open';
+const _refs = '$_repo/knowledge/recipes-classic';
 
 /// The 11 dishes phase 3 found with no permissive established source (docs/phases/phase-3-food-data.md, Recipes,
 /// "Gaps"), by file id.
@@ -41,32 +42,14 @@ Object? _plain(Object? n) => switch (n) {
   _ => n,
 };
 
-/// The reviewed map with the staples' additions merged in (additions/ingredient_map_additions.yaml).
+/// The reviewed map (the staples' additions, borș and two extra names, were merged into it on 2026-12-17).
 IngredientMap _map() {
   final base = _plain(loadYaml(File('$_repo/knowledge/recipes/ingredient_map.yaml').readAsStringSync())) as Map;
-  final add = _plain(loadYaml(File('$_dir/additions/ingredient_map_additions.yaml').readAsStringSync())) as Map;
-  final foods = [for (final f in base['foods'] as List) Map<String, Object?>.from(f as Map)];
-  final extra = (add['names'] as Map?) ?? const {};
-  for (final f in foods) {
-    final more = extra[f['id']];
-    if (more != null) f['names'] = [...(f['names'] as List), ...(more as List)];
-  }
-  final unknown = extra.keys.where((k) => !foods.any((f) => f['id'] == k));
-  if (unknown.isNotEmpty) throw StateError('names for unknown map entries: $unknown');
-  foods.addAll([for (final f in (add['foods'] as List?) ?? const []) Map<String, Object?>.from(f as Map)]);
-  return IngredientMap.parse(jsonEncode({...base, 'foods': foods}));
+  return IngredientMap.parse(jsonEncode(base));
 }
 
-ShopBuild _shop() {
-  final base = _plain(loadYaml(File('$_repo/knowledge/shop/classes.yaml').readAsStringSync())) as Map;
-  final add = _plain(loadYaml(File('$_dir/additions/shop_classes_additions.yaml').readAsStringSync())) as Map;
-  return buildShop(
-    jsonEncode({
-      ...base,
-      'classes': [...(base['classes'] as List), ...(add['classes'] as List)],
-    }),
-  );
-}
+ShopBuild _shop() =>
+    buildShop(jsonEncode(_plain(loadYaml(File('$_repo/knowledge/shop/classes.yaml').readAsStringSync())) as Map));
 
 final _romanianLetters = RegExp('[ăâîșțĂÂÎȘȚ]');
 
@@ -76,18 +59,28 @@ void main() {
   );
   final shop = _shop();
   final map = _map();
-  final files = readRecipeDir(_dir);
-  final references = File('$_dir/REFERENCES.md').readAsStringSync();
+  final files = [
+    for (final f in readRecipeDir(_dir))
+      if (_dishes.containsKey(f.stem)) f,
+  ];
+  final references = File('$_refs/REFERENCES.md').readAsStringSync();
 
-  test('exactly the 11 staples, one file each', () {
+  test('exactly the 11 staples, one file each, all in the open set and credited in its NOTICE', () {
     expect({for (final f in files) f.stem}, _dishes.keys.toSet());
+    expect(Directory(_refs).listSync().whereType<File>().where((f) => f.path.endsWith('.yaml')), isEmpty);
+    final notice = File('$_dir/NOTICE.md').readAsStringSync();
+    final section = notice.substring(notice.indexOf("## Classic recipes, Nouri's version"));
+    for (final id in _dishes.keys) {
+      expect(section, contains('`$id`'), reason: '$id has no line in the NOTICE section');
+      expect(section, contains('REFERENCES.md#$id'), reason: '$id: link to its references');
+    }
+    expect(section, contains('LicenseRef-nouri-own'));
   });
 
   test('the additions are sound: shopping classes build, new map foods exist, stand-ins have no exact food', () {
     expect(shop.ids, contains('bors'));
-    final add = _plain(loadYaml(File('$_dir/additions/ingredient_map_additions.yaml').readAsStringSync())) as Map;
-    for (final f in ((add['foods'] as List?) ?? const []).cast<Map>()) {
-      final e = map.entries[f['id']]!;
+    for (final id in const ['bors']) {
+      final e = map.entries[id]!;
       expect(table.food(e.ciqual!), isNotNull, reason: '${e.id}: ciqual:${e.ciqual}');
       if (e.taxon != null) expect(FoodTaxonomy.standard.contains(e.taxon!), isTrue, reason: '${e.id}: ${e.taxon}');
       expect(shop.ids, contains(e.shop), reason: '${e.id}: shop ${e.shop}');
