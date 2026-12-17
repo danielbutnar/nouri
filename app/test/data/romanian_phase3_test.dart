@@ -25,6 +25,7 @@ import 'package:nouri/data/repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/widgets/sheets.dart';
 import 'package:nouri/features/plan_recipe/food_detail_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/plan_recipe/widgets/recipe_source.dart';
@@ -416,6 +417,73 @@ void main() {
       );
       expect(find.textContaining('Nouri nu a putut citi rețetele'), findsOneWidget);
       expect(_englishLeft(_texts(tester)), isEmpty);
+    });
+
+    // Review finding 8: the failure screen's Romanian buttons opened English
+    // sheets, the irreversible delete confirmation among them.
+    testWidgets('the failure screen\'s Export and Delete sheets', (tester) async {
+      final store = _romanian();
+      await _pump(
+        tester,
+        Routes.plan,
+        store,
+        extra: [dataAssetBundleProvider.overrideWithValue(_SlowBundle(fail: true))],
+        // A small phone: every Romanian label fits.
+        size: const Size(320, 640),
+      );
+      await tester.tap(find.text('Exportă datele mele'));
+      await _settle(tester);
+      final export = find.byType(ExportSheet);
+      expect(export, findsOneWidget);
+      expect(find.descendant(of: export, matching: find.text('Exportă datele mele')), findsOneWidget);
+      expect(find.descendant(of: export, matching: find.text('Descarcă fișierul')), findsOneWidget);
+      expect(find.descendant(of: export, matching: find.text('Copiază totul ca text')), findsOneWidget);
+      expect(_englishLeft(_texts(tester, export)), isEmpty);
+      await tester.tapAt(const Offset(20, 20));
+      await _settle(tester);
+      expect(export, findsNothing);
+
+      await tester.tap(find.text('Șterge toate datele mele'));
+      await _settle(tester);
+      final delete = find.byType(DeleteSheet);
+      expect(find.descendant(of: delete, matching: find.text('Ștergi toate datele tale?')), findsOneWidget);
+      expect(find.descendant(of: delete, matching: find.text('Păstrează-le')), findsOneWidget);
+      expect(_englishLeft(_texts(tester, delete)), isEmpty);
+      await tester.tap(find.descendant(of: delete, matching: find.text('Șterge')));
+      await _settle(tester);
+      expect(store.documents, isEmpty);
+      // The toast is chosen before the delete takes the language with it.
+      expect(find.text('Am șters. Nu a rămas nimic de-al tău pe acest telefon.'), findsOneWidget);
+    });
+
+    test('the Export and Delete words', () {
+      final ro = exportSheetWords(count: 3, kb: 2, name: 'nouri-export-2026-12-17.json', romanian: true);
+      expect(ro.subtitle, '3 înregistrări pe acest telefon, aproximativ 2 KB.');
+      expect(exportSheetWords(count: 1, kb: 1, name: 'f', romanian: true).subtitle, startsWith('1 înregistrare '));
+      expect(exportSheetWords(count: 21, kb: 1, name: 'f', romanian: true).subtitle, startsWith('21 de înregistrări'));
+      expect(exportSheetWords(count: 0, kb: 0, name: 'f', romanian: true).subtitle, 'Încă nu e nimic salvat.');
+      final del = deleteSheetWords(romanian: true);
+      expect(
+        _englishLeft([
+          ro.title,
+          ro.subtitle,
+          ro.body,
+          ro.download,
+          ro.copy,
+          ro.downloaded,
+          ro.downloadFailed,
+          ro.copied,
+          ro.copyFailed,
+          del.title,
+          del.body,
+          del.keep,
+          del.delete,
+          del.done,
+        ]),
+        isEmpty,
+      );
+      expect(deleteSheetWords().title, 'Delete all my data?');
+      expect(exportSheetWords(count: 3, kb: 2, name: 'f').subtitle, '3 records on this phone, about 2 KB.');
     });
 
     testWidgets('Private data: the row, the sheet, a loaded file and a refused one', (tester) async {

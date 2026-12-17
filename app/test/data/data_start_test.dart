@@ -209,9 +209,69 @@ void main() {
         (records) => records.save(settingsRecord, demoSettings().copyWith(language: Language.romanian)),
       );
       await _pump(tester, store: store, bundle: _GatedBundle(failing: true));
+      // The same sentence as in English (review finding 5): it names "Try
+      // again", the button under it, before closing the app.
+      expect(
+        find.text(
+          'Nouri nu a putut citi rețetele și datele despre alimente. Încearcă din nou sau închide aplicația și '
+          'deschide-o din nou; nimic din ce e al tău nu s-a pierdut.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Încearcă din nou'), findsOneWidget);
       expect(find.text('Exportă datele mele'), findsOneWidget);
-      expect(find.text('Șterge toate datele mele de pe acest telefon'), findsOneWidget);
+      expect(find.text('Șterge toate datele mele'), findsOneWidget);
+    });
+
+    testWidgets('the failure screen in English', (tester) async {
+      await _pump(tester, store: demoStore(), bundle: _GatedBundle(failing: true));
+      expect(
+        find.text(
+          'Nouri could not read its recipes and food data. Try again, or close the app and open it again; '
+          'nothing of yours is lost.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Try again'), findsOneWidget);
+    });
+  });
+
+  // Review finding 4: the router is not shown on the failure screen, so its
+  // back button dispatcher does not listen; the system back (Android) with a
+  // sheet open used to leave the app (SystemNavigator.pop) with the sheet
+  // still open.
+  group('finding 4: the system back on the failure screen', () {
+    testWidgets('closes the Export and the Delete sheet, not the app', (tester) async {
+      final pops = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.pop') pops.add(call);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final store = demoStore();
+      await _pump(tester, store: store, bundle: _GatedBundle(failing: true));
+
+      for (final (button, sheet) in [
+        ('Export my data', find.byType(ExportSheet)),
+        ('Delete all my data on this phone', find.byType(DeleteSheet)),
+      ]) {
+        await tester.tap(find.text(button));
+        await _frames(tester, 5);
+        expect(sheet, findsOneWidget, reason: button);
+        await tester.binding.handlePopRoute();
+        await _frames(tester, 5);
+        expect(sheet, findsNothing, reason: button);
+        expect(pops, isEmpty, reason: '$button: the back closed the sheet and did not leave the app');
+        expect(find.textContaining('Nouri could not read'), findsOneWidget);
+      }
+      // Closing the Delete sheet by back deleted nothing.
+      expect(store.documents, isNotEmpty);
+
+      // With no sheet open, back leaves the app as on any first screen.
+      await tester.binding.handlePopRoute();
+      await _frames(tester, 2);
+      expect(pops, hasLength(1));
+      expect(tester.takeException(), isNull);
     });
   });
 }
