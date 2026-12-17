@@ -58,12 +58,15 @@ class JsComparison {
   }
 }
 
-/// Compiles and runs the gate set for [dates] start dates in JavaScript
+/// Compiles and runs the gate set for [dates] start dates, then the edge
+/// cases of `edgePlanLines` (seeds, locks, empty pools, fast days, diets,
+/// leftovers, each also in slices), in JavaScript
 /// under Node, in [workDir] (made if missing), and compares it with the VM.
 /// [engineDir] is packages/engine; the data files are read from the app.
 Future<JsComparison> compareWithJs({required String engineDir, required String workDir, required int dates}) async {
   final assets = '$engineDir/../../app/assets/data';
-  final vm = gatePlanLines(loadLibrary(assets), dates: dates, exact: exactTuning());
+  final library = loadLibrary(assets);
+  final vm = [...gatePlanLines(library, dates: dates, exact: exactTuning()), ...edgePlanLines(library)];
 
   final dir = Directory(workDir)..createSync(recursive: true);
   String embed(String name) => base64Encode(File('$assets/$name').readAsBytesSync());
@@ -93,6 +96,9 @@ void main() {
     public: RecipePack.fromJson(_json(_recipes)),
   );
   for (final line in gatePlanLines(library, dates: $dates, exact: exactTuning())) {
+    print(line);
+  }
+  for (final line in edgePlanLines(library)) {
     print(line);
   }
   print('--- timing');

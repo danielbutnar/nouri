@@ -50,3 +50,142 @@ List<String> gatePlanLines(RecipeLibrary library, {required int dates, PlannerTu
   }
   return lines;
 }
+
+/// The planner tuning with leftovers on (off in the knowledge file today), so
+/// the leftover stage runs in the byte comparison too.
+PlannerTuning leftoverTuning([PlannerTuning base = defaultPlannerTuning]) => PlannerTuning(
+  tiers: base.tiers,
+  relaxOrder: base.relaxOrder,
+  maxRunDays: base.maxRunDays,
+  repeatWindowDays: base.repeatWindowDays,
+  weeknightMaxMinutes: base.weeknightMaxMinutes,
+  energyNutrient: base.energyNutrient,
+  lowCoverage: base.lowCoverage,
+  leftoversEnabled: true,
+  fridgeDays: base.fridgeDays,
+  riceDays: base.riceDays,
+  iterationBudget: base.iterationBudget,
+  exactLimit: base.exactLimit,
+  dayEnumLimit: base.dayEnumLimit,
+);
+
+/// Edge cases for determinism (review of the Q14 gates, 2026-12-17): seeds
+/// at both ends of their range, locked days, an empty pool, fast days,
+/// vegan and vegetarian people, coeliac disease, a pregnant eater, leftovers
+/// on, and every one of them also run in slices of one evaluation, which
+/// must give the same line. One line per plan.
+List<String> edgePlanLines(RecipeLibrary library) {
+  final lines = <String>[];
+  final ids = library.recipes.keys.toList();
+  final dinners = [
+    for (final id in ids)
+      if (library.plannerRecipe(id).meals.contains(MealSlot.dinner)) id,
+  ];
+  const three = [MealSlot.dinner, MealSlot.breakfast, MealSlot.lunch];
+  final easter = DateTime.utc(2027, 4, 19); // Orthodox Lent, Holy Week
+  final start = DateTime.utc(2026, 12, 16);
+
+  String text(PlannerResult r) => plannerResultText(r);
+  void both(String name, LibraryPlanRun Function() make) {
+    final whole = make().complete();
+    final sliced = make();
+    while (!sliced.step(evaluations: 1)) {}
+    lines
+      ..add('$name ${text(whole.result!)}')
+      ..add('$name-sliced ${text(sliced.plan.result!)}');
+  }
+
+  final cases = <String, LibraryPlanRun Function()>{
+    'vegan-7': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 7,
+      rules: const DietRules(eatingPattern: EatingPattern.vegan),
+    ),
+    'vegan-3meals-lent': () => startLibraryPlan(
+      library,
+      start: easter,
+      length: 7,
+      meals: three,
+      rules: const DietRules(eatingPattern: EatingPattern.vegan, fasting: Fasting.orthodoxMonastic),
+    ),
+    'vegetarian-coeliac-14': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 14,
+      rules: const DietRules(eatingPattern: EatingPattern.vegetarian, conditions: {Condition.coeliacDisease}),
+    ),
+    'pregnant-lent-14': () => startLibraryPlan(
+      library,
+      start: easter,
+      length: 14,
+      pregnant: true,
+      rules: const DietRules(fasting: Fasting.orthodoxGeneral),
+    ),
+    'empty-pool': () => startLibraryPlan(library, start: start, length: 7, allows: (_) => false),
+    'one-recipe-pool': () =>
+        startLibraryPlan(library, start: start, length: 14, meals: three, allows: (id) => id == dinners.first),
+    'locked-days': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 7,
+      swaps: {
+        0: {MealSlot.dinner: dinners[0]},
+        1: {MealSlot.dinner: dinners[0]},
+        3: {MealSlot.dinner: dinners[dinners.length ~/ 2]},
+      },
+      planned: {
+        2: {MealSlot.dinner: ''},
+        4: {MealSlot.dinner: dinners.last},
+        5: {MealSlot.dinner: 'no-such-recipe'},
+      },
+    ),
+    'all-locked': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 7,
+      swaps: {
+        for (var d = 0; d < 7; d++) d: {MealSlot.dinner: dinners[d * 3 % dinners.length]},
+      },
+    ),
+    'leftovers-3meals-floor': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 7,
+      meals: three,
+      dailyEnergyFloor: 1200,
+      tuning: leftoverTuning(),
+    ),
+  };
+  for (final MapEntry(key: name, value: make) in cases.entries) {
+    both(name, make);
+  }
+
+  // Seeds at both ends of their range, on the catalogue's dinner recipes.
+  final recipes = [for (final id in dinners) library.plannerRecipe(id)];
+  for (final seed in [0, 1, -1, 2147483646, 2147483647, -2147483648, maxSafeInteger, -maxSafeInteger]) {
+    final input = PlannerInput(
+      days: 14,
+      startWeekday: DateTime.thursday,
+      recipes: recipes,
+      eaters: [
+        EaterRules(
+          id: 'a',
+          fastDays: {for (var d = 0; d < 14; d += 3) d: RecipeFast.values[d % RecipeFast.values.length]},
+          mainMealEnergy: 650,
+        ),
+      ],
+      goals: mainMealGoals,
+      locked: {
+        6: {MealSlot.dinner: dinners[1]},
+      },
+      seed: seed,
+    );
+    final run = PlannerRun(input);
+    while (!run.step(evaluations: 1)) {}
+    lines
+      ..add('seed=$seed ${text(planMeals(input))}')
+      ..add('seed=$seed-sliced ${text(run.result)}');
+  }
+  return lines;
+}

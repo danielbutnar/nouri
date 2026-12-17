@@ -107,6 +107,44 @@ void main() {
     expect(_dinners(app.read(planProvider)).first, picks[1]);
   });
 
+  test('two quick swaps in slices give the plan the same two swaps give at once', () async {
+    // The second swap must start from the plan the first one made, as it does
+    // at once; else the web's plan would depend on how fast the person taps.
+    final sync = _open(setUpStore(), slices: false);
+    final app = _open(setUpStore(), slices: true);
+    await _settle(app);
+    final library = app.read(repositoryProvider).library!;
+    final before = _dinners(app.read(planProvider));
+    expect(before, _dinners(sync.read(planProvider)));
+    final picks = library.recipes.keys
+        .where((id) => library.recipes[id]!.meals.contains(MealType.dinner) && !before.contains(id))
+        .take(2)
+        .toList();
+    for (final c in [sync, app]) {
+      c.read(planSettingsProvider.notifier).swap(day: 0, slot: MealSlot.dinner, dishId: picks[0]);
+      c.read(planSettingsProvider.notifier).swap(day: 3, slot: MealSlot.dinner, dishId: picks[1]);
+    }
+    await _settle(app);
+    expect(_dinners(app.read(planProvider)), _dinners(sync.read(planProvider)));
+    expect(app.read(planSettingsProvider).planned, sync.read(planSettingsProvider).planned);
+  });
+
+  test('a new length then a quick swap, in slices, give the plan they give at once', () async {
+    final sync = _open(setUpStore(), slices: false);
+    final app = _open(setUpStore(), slices: true);
+    await _settle(app);
+    sync.read(planProvider);
+    final library = app.read(repositoryProvider).library!;
+    final pick = library.recipes.keys.lastWhere((id) => library.recipes[id]!.meals.contains(MealType.dinner));
+    for (final c in [sync, app]) {
+      c.read(planSettingsProvider.notifier).apply(length: 14, startOffset: 0);
+      c.read(planSettingsProvider.notifier).swap(day: 9, slot: MealSlot.dinner, dishId: pick);
+    }
+    await _settle(app);
+    expect(_dinners(app.read(planProvider)), _dinners(sync.read(planProvider)));
+    expect(app.read(planSettingsProvider).planned, sync.read(planSettingsProvider).planned);
+  });
+
   testWidgets('the plan screen shows the plan made in slices', (tester) async {
     tester.view
       ..physicalSize = phone

@@ -174,6 +174,32 @@ void main() {
       }
     });
 
+    test('edge cases (seeds at both ends, locks, empty pool, fast days, diets, leftovers): '
+        'slices of one evaluation give the same plan', () {
+      final lines = edgePlanLines(library);
+      expect(lines.length, greaterThanOrEqualTo(34));
+      for (var i = 0; i < lines.length; i += 2) {
+        final whole = lines[i], sliced = lines[i + 1];
+        final name = whole.substring(0, whole.indexOf(' '));
+        expect(sliced, startsWith('$name-sliced '));
+        expect(sliced.substring(sliced.indexOf(' ')), whole.substring(whole.indexOf(' ')), reason: name);
+      }
+      String plan(String name) => lines.firstWhere((l) => l.startsWith('$name '));
+      // An empty pool gives empty slots, never an error or a dish.
+      expect(plan('empty-pool'), isNot(contains(',cook,')));
+      expect(plan('empty-pool'), contains('nothingFits'));
+      // Locked days keep the person's dishes; a missing locked id is dropped.
+      expect(plan('locked-days'), contains('locked'));
+      expect(plan('locked-days'), isNot(contains('no-such-recipe')));
+      expect(RegExp(',locked').allMatches(plan('all-locked')).length, 7);
+      // Leftovers really ran in the leftover case.
+      expect(plan('leftovers-3meals-floor'), contains(',leftover,'));
+      // Every seed gives a full plan (a cook slot on the locked day 6 at least).
+      for (final l in lines.where((l) => l.startsWith('seed='))) {
+        expect(l, contains('6,dinner,cook,'));
+      }
+    });
+
     test('a cancelled run stops between slices and gives nothing', () async {
       var pauses = 0;
       final plan = await startLibraryPlan(library, start: DateTime.utc(2026, 12, 16), length: 14).inSlices(
