@@ -85,6 +85,10 @@ class FirestoreSyncAccount implements SyncAccount {
   @override
   Future<void> writeConsent(SyncConsent consent) async {
     final existing = await client.get(_user);
+    // Off for an account with no document is what no document already says: nothing is written, so nothing is stored
+    // for an account before its first consent (X1; 0003 part 6). Before, it created one (`createdAt` alone), e.g. when
+    // sync was switched off on a phone after the account's document was deleted from another.
+    if (!consent.everyday && existing == null) return;
     final on = consent.everyday;
     // Switching sync on ends an unfinished deletion's pause (the person chose to keep the account).
     final fields = <String, Object?>{
@@ -233,6 +237,8 @@ class MemorySyncAccount implements SyncAccount {
   @override
   Future<void> writeConsent(SyncConsent consent) async {
     _check();
+    // As over Firestore: off for an account with no document writes nothing (X1).
+    if (!consent.everyday && stored == null) return;
     if (consent.everyday && !(stored?.everyday ?? false)) _epoch++;
     if (consent.everyday) deletingStored = false;
     stored = SyncConsent(everyday: consent.everyday, health: consent.everyday && consent.health);

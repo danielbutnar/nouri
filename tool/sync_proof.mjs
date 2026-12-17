@@ -37,6 +37,16 @@
 //      --dart-define=NOURI_FIREBASE=emulator -o build/web-emulator)
 //   tool/firebase/emulators.sh exec "node tool/sync_proof.mjs"     (or with emulators already running)
 // NOURI_PROOF_BUILD picks another build directory; NOURI_PROOF_PORT a fixed web server port.
+// NOURI_PROOF_AUTH_PORT / NOURI_PROOF_FIRESTORE_PORT point the proof at emulators on other ports (the build calls
+// 9099 / 8080, fixed at build time; each browser context then forwards its requests there), so two runs on one
+// machine need not share emulators.
+//
+// X1 (pre-consent write): one run in the final round saw a users/{uid} document for the Google account before
+// consent. No app path writes it before consent; another proof run against the same emulators can: the emulator's
+// Google sign-in derives the account from the email, so two runs that both pick ana.test@example.com share one uid,
+// and the other run's "Turn on sync" lands in this run's check. So this run's Google account is its own (a run id in
+// the email, typed in the chooser's "Another test email"), and a marker document written after the reset is checked:
+// if another run resets the emulators meanwhile, the proof says so instead of reporting its effects as this app's.
 import { createRequire } from 'node:module';
 import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -49,8 +59,14 @@ const outDir = path.join(root, 'docs/design/build-screens/phase5');
 const buildDir = path.resolve(root, process.env.NOURI_PROOF_BUILD ?? 'app/build/web-emulator');
 const base = '/nouri/';
 const viewport = { width: 390, height: 844 };
-const auth = 'http://127.0.0.1:9099';
-const firestore = 'http://127.0.0.1:8080';
+const authPort = Number(process.env.NOURI_PROOF_AUTH_PORT ?? 9099);
+const firestorePort = Number(process.env.NOURI_PROOF_FIRESTORE_PORT ?? 8080);
+const builtEmulators = /^http:\/\/127\.0\.0\.1:(9099|8080)\//;
+const auth = `http://127.0.0.1:${authPort}`;
+const firestore = `http://127.0.0.1:${firestorePort}`;
+// This run's id: in its Google test account and its marker document (X1).
+const runId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const marker = `${firestore}/v1/projects/demo-nouri/databases/(default)/documents/proofRuns/sync-${runId}`;
 const project = 'demo-nouri';
 const email = 'daniel.sync@example.org';
 const password = 'proof-secret-1';
@@ -75,11 +91,27 @@ async function serverRecords(uid) {
   const body = await r.json();
   return Object.fromEntries((body.documents ?? []).map((d) => [d.name.split('/').pop(), d.fields]));
 }
+// The account document's fields: null when there is none ({} for one without fields). Any other answer is an error,
+// never "a document" (X1: an error answer read as undefined failed the "nothing stored" check without saying why).
 async function serverUser(uid) {
   const r = await fetch(`${firestore}/v1/projects/${project}/databases/(default)/documents/users/${uid}`, {
     headers: { authorization: 'Bearer owner' },
   });
-  return r.status === 404 ? null : (await r.json()).fields;
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`Reading users/${uid} answered ${r.status}: ${await r.text()}`);
+  return (await r.json()).fields ?? {};
+}
+// The marker this run writes after its reset (X1): gone means another run reset the emulators during this one.
+async function writeMarker() {
+  const r = await fetch(marker, {
+    method: 'PATCH',
+    headers: { authorization: 'Bearer owner', 'content-type': 'application/json' },
+    body: JSON.stringify({ fields: { startedAt: { stringValue: new Date().toISOString() } } }),
+  });
+  if (!r.ok) throw new Error(`Could not write the run marker: ${r.status}`);
+}
+async function markerKept() {
+  return (await fetch(marker, { headers: { authorization: 'Bearer owner' } })).status === 200;
 }
 async function accounts() {
   const r = await fetch(`${auth}/emulator/v1/projects/${project}/accounts`, { headers: { authorization: 'Bearer owner' } });
@@ -291,6 +323,12 @@ async function setup(d, name = 'Daniel') {
   check(await d.sees('Today'), `${d.name}: setup finished, Today shows`);
 }
 
+// In the emulator build's test account chooser, a test Google account by its email ("Another test email").
+async function chooseGoogle(d, mail) {
+  await d.type(0, mail);
+  await d.tap('Continue with this email', { exact: true, wait: 3000 });
+}
+
 async function openAccount(d) {
   await d.tap('Me', { exact: true });
   for (let i = 0; i < 12 && !(await d.sees('Account')); i++) await d.scroll(300);
@@ -303,9 +341,20 @@ try {
   await mkdir(outDir, { recursive: true });
   for (const f of await readdir(outDir)) if (/^[abcde]-\d\d-.*\.png$/.test(f)) await rm(path.join(outDir, f));
   await emulatorReset();
+  await writeMarker();
 
   const open = async (name) => {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    if (authPort !== 9099 || firestorePort !== 8080) {
+      await context.route(builtEmulators, async (route) => {
+        const url = route.request().url().replace(':9099/', `:${authPort}/`).replace(':8080/', `:${firestorePort}/`);
+        try {
+          await route.fulfill({ response: await route.fetch({ url }) });
+        } catch {
+          await route.abort('connectionrefused');
+        }
+      });
+    }
     const page = await context.newPage();
     // The emulators answer some requests with an error on purpose (a document that does not exist yet is a 404; a
     // deleted account's lookup is USER_NOT_FOUND, a 400). The browser logs each as "Failed to load resource", without
@@ -319,7 +368,7 @@ try {
     page.on('response', async (r) => {
       if (r.status() < 400) return;
       const url = r.url();
-      if (url.startsWith(auth) || url.startsWith(firestore)) {
+      if (builtEmulators.test(url) || url.startsWith(auth) || url.startsWith(firestore)) {
         let detail = '';
         try { detail = JSON.stringify((await r.json()).error?.message ?? (await r.json())[0]?.error?.status ?? ''); } catch {}
         console.log(`     (${name}: emulator answered ${r.status()} ${detail} to ${r.request().method()} ${url.replace(/\?.*/, '').split('/').slice(-3).join('/')})`);
@@ -352,6 +401,7 @@ try {
   await a.shot('consent');
   const uid = await uidOf(email);
   check(Boolean(uid), 'emulator: the account exists');
+  check(await markerKept(), 'emulators: no other run reset them since this one started (X1)');
   check((await serverUser(uid)) === null, 'server: nothing stored before consent');
   await a.tap('Turn on sync', { exact: true, wait: 4000 });
   check(await a.waitFor('Synced at'), 'A: status says "Synced at …"');
@@ -557,7 +607,8 @@ try {
   await b.shot('setup-again');
 
   // ---- Google sign-in (DC3): the emulator build's test account chooser, on two devices of one person ----
-  const googleMail = 'ana.test@example.com';
+  // This run's own Google test account (X1): another run against the same emulators cannot sign in to it.
+  const googleMail = `ana.${runId}@example.com`;
   const g1 = await open('D');
   await setup(g1, 'Ana');
   await openAccount(g1);
@@ -565,14 +616,16 @@ try {
   check(await g1.waitFor('Choose a test Google account', 6000), 'D: the emulator build shows its test account chooser');
   await g1.expect('Emulator build only', 'D: the chooser says it is the emulator build');
   await g1.expect('No real Google account is used', 'D: the chooser says no real Google account is used');
+  await g1.expect('ana.test@example.com', 'D: the chooser lists its test accounts');
   await g1.shot('google-chooser');
-  await g1.tap(googleMail, { exact: true, wait: 3000 });
+  await chooseGoogle(g1, googleMail);
   check(await g1.waitFor('Sync between your devices?', 8000), 'D: the consent step follows Google sign-in');
   const googleUid = await uidOf(googleMail);
   check(Boolean(googleUid), 'emulator: the Google account exists');
   const providers = ((await usersWith(googleMail))[0]?.providerUserInfo ?? []).map((p) => p.providerId);
   check(providers.includes('google.com') && !providers.includes('password'),
     'emulator: the account signs in with google.com, no password');
+  check(await markerKept(), 'emulators: no other run reset them during this one (X1)');
   const googleDoc = await serverUser(googleUid);
   check(googleDoc === null, `server: nothing stored for the Google account before consent${googleDoc ? ` (found ${JSON.stringify(googleDoc)})` : ''}`);
   await g1.tap('Turn on sync', { exact: true, wait: 4000 });
@@ -587,7 +640,7 @@ try {
   await setup(g2, 'Ana');
   await openAccount(g2);
   await g2.tap('Sign in with Google');
-  await g2.tap(googleMail, { exact: true, wait: 3000 });
+  await chooseGoogle(g2, googleMail);
   check(await g2.waitFor('Sync between your devices?', 8000), 'E: the consent step follows Google sign-in');
   check((await usersWith(googleMail)).length === 1 && (await uidOf(googleMail)) === googleUid, 'emulator: the same Google account, not a second one');
   await g2.tap('Turn on sync', { exact: true, wait: 4000 });
@@ -595,9 +648,16 @@ try {
   check(await g2.waitFor('Synced at'), 'E: synced to the same Google account');
   await g2.expect('Signed in with Google', 'E: Me says signed in with Google');
   await g2.shot('google-second-device');
+  check(await markerKept(), 'emulators: still no other run reset them (X1)');
+} catch (e) {
+  failures.push(`stopped: ${e?.stack ?? e}`);
 } finally {
   await browser.close();
   server.close();
+}
+// X1: when another run reset the emulators during this one, its failures say nothing about the app.
+if (failures.length && !(await markerKept().catch(() => true))) {
+  failures.unshift('emulators: another run reset them during this one (X1); the failures below are not evidence about the app');
 }
 if (failures.length) {
   console.error(`\n${failures.length} failed:\n${failures.join('\n')}`);

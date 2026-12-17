@@ -106,6 +106,12 @@ void main() {
     if (!await fresh()) return;
     await account.writeConsent(const SyncConsent(health: true));
     expect(await account.readConsent(), SyncConsent.off);
+    // No account document before: none is written (X1, nothing stored before consent).
+    expect(await server('users/${auth.session!.uid}'), isNull);
+    // With one (sync was on): health is stored off with sync.
+    await account.writeConsent(const SyncConsent(everyday: true));
+    await account.writeConsent(const SyncConsent(health: true));
+    expect(await account.readConsent(), SyncConsent.off);
     expect((await server('users/${auth.session!.uid}'))!.fields['healthSyncConsent'], false);
   });
 
