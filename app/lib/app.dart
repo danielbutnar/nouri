@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/catalog.dart';
+import 'data/timing/start_marks.dart';
 import 'design/design.dart';
 import 'features/chat_me/me_state.dart';
 import 'features/chat_me/safety_state.dart';
@@ -9,6 +11,7 @@ import 'features/onboarding/profile_state.dart';
 import 'platform/notifications/reminder_delivery.dart';
 import 'router.dart';
 import 'shell/app_shell.dart';
+import 'shell/data_loading.dart';
 import 'shell/responsive_frame.dart';
 
 /// The app. State lives in Riverpod providers (see data/demo_repository.dart
@@ -29,6 +32,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
   final _setupChanged = _Signal();
   late final GoRouter _router = createRouter(initialLocation: widget.initialLocation, refreshListenable: _setupChanged);
   final _theme = buildNouriTheme();
+
+  /// Whether a screen has been shown once (the cold-start mark).
+  bool _shown = false;
 
   @override
   void initState() {
@@ -57,6 +63,9 @@ class _NouriAppState extends ConsumerState<NouriApp> {
     // after they left the chat. Pushed, so the page under it stays.
     ref.listen(emergencyHoldProvider, (was, holds) {
       if (!holds || was == true) return;
+      // Not shown yet (the data files were still loading or failed): the
+      // router's redirect opens the emergency screen when it first shows.
+      if (_router.routerDelegate.currentConfiguration.isEmpty) return;
       if (_router.state.matchedLocation != Routes.emergency) _router.push(Routes.emergency);
     });
     // A tap on a reminder notification opens Today, where its banner is.
@@ -69,15 +78,31 @@ class _NouriAppState extends ConsumerState<NouriApp> {
       // The mockup hides scrollbars on every scroll area (`scrollbar-width: none`).
       scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
       routerConfig: _router,
-      // Phone, tablet or desktop frame around every screen (responsive_frame.dart).
-      builder: (context, child) => ResponsiveFrame(
-        router: _router,
-        tabs: romanian ? shellTabsRomanian : shellTabs,
-        addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
-        navigationLabel: romanian ? 'Navigare' : 'Navigation',
-        setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
-        child: Stack(children: [?child, const ToastLayer()]),
-      ),
+      // Phone, tablet or desktop frame around every screen (responsive_frame.dart),
+      // once the data the screens run on is in (data/catalog.dart).
+      // An emergency hold shows the emergency screen whatever the data state
+      // (0003 part 2; review finding 11): the router sends every address
+      // there, and that screen needs no data file. A file that cannot be
+      // read offers "Try again", Export and Delete (0003 part 6).
+      builder: (context, child) {
+        final data = ref.watch(appDataProvider);
+        if (!data.hasValue && !ref.watch(emergencyHoldProvider)) {
+          return data is AsyncError ? const DataLoadingFailure() : const DataLoadingScreen();
+        }
+        if (data.hasValue && !_shown) {
+          _shown = true;
+          // The first frame of a screen: the end of the cold start (review finding 24).
+          WidgetsBinding.instance.addPostFrameCallback((_) => startMark('nouri-app-shown'));
+        }
+        return ResponsiveFrame(
+          router: _router,
+          tabs: romanian ? shellTabsRomanian : shellTabs,
+          addLabel: romanian ? 'Adaugă o masă' : 'Add a meal',
+          navigationLabel: romanian ? 'Navigare' : 'Navigation',
+          setupComplete: ref.watch(profileProvider.select((p) => p.isComplete)),
+          child: Stack(children: [?child, const ToastLayer()]),
+        );
+      },
     );
   }
 }

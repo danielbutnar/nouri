@@ -1,0 +1,38 @@
+# From based.cooking (two-ingredient-pancakes), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: two-ingredient-pancakes
+name: {ro: "Clătite din banane și ouă", en: "Banana and egg pancakes"}
+subtitle: {ro: "Clătite mici din două ingrediente, fără făină", en: "Small two-ingredient pancakes, no flour"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/two-ingredient-pancakes/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by scj (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Whole eggs used (the source also allows egg whites); the optional oats, spices and berries, given without amounts, left out."
+    - "Oil for the pan (not listed) counted as 1 teaspoon."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-07-28. No ratings."}
+servings: 1
+minutes: 20
+level: easy
+meals: [breakfast]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:13005, taxon: banana, shop: banana, g: 240, measure: {value: 2, unit: piece}, name: {ro: "banană", en: "banana"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 4.6, measure: {value: 1, unit: tsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+steps:
+  - ro: "Bate ouăle."
+    en: "Beat the eggs."
+    timer_min: 0
+  - ro: "Zdrobește bananele în ouă. Aluatul poate rămâne puțin cocoloșos."
+    en: "Mash the bananas into the eggs. The batter can stay a little lumpy."
+    timer_min: 0
+  - ro: "Unge tigaia cu ulei și coace clătite mici la foc mediu, câte 2-3 minute pe fiecare parte, până se întăresc complet."
+    en: "Oil the pan and cook small pancakes over medium heat, 2 to 3 minutes a side, until completely set."
+    timer_min: 6
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,52 @@
+# From based.cooking (pasta-navy-style), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pasta-navy-style
+name: {ro: "Paste «ca la marinari» cu carne tocată", en: "Navy-style pasta with minced beef"}
+subtitle: {ro: "Paste rusești cu carne de vită, roșii rase și morcov", en: "Russian pasta with beef, grated tomatoes and carrot"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/pasta-navy-style/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by yaroslav-smirnov (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Ranges set to one amount (350 g beef, 3 tomatoes, 3 garlic cloves); cumin, paprika, salt and pepper given as amounts."
+    - "Olive oil for the pan (not listed) counted as 1 tablespoon."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-12. No ratings."}
+servings: 2
+minutes: 35
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, pot, grater]
+ingredients:
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 250, measure: {value: 250, unit: g}, name: {ro: "paste", en: "pasta"}, optional: false}
+  - {food: ciqual:6254, taxon: beef-mince, shop: beef-mince, g: 350, measure: {value: 350, unit: g}, name: {ro: "carne tocată de vită", en: "minced beef"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 360, measure: {value: 3, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 55, measure: {value: 0.5, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 13.8, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Încinge uleiul într-o tigaie la foc mediu-mare. Toacă ceapa și călește-o 2 minute."
+    en: "Heat the oil in a frying pan over medium-high heat. Chop the onion and soften it for 2 minutes."
+    timer_min: 2
+  - ro: "Adaugă carnea tocată, sărează-o și amestec-o cu ceapa. Când e aproape gătită, adaugă usturoiul pisat, chimionul și boiaua."
+    en: "Add the minced beef, salt it and mix it with the onion. When it is almost cooked, add the crushed garlic, cumin and paprika."
+    timer_min: 8
+  - ro: "Între timp, fierbe pastele al dente în apă cu sare."
+    en: "Meanwhile, boil the pasta al dente in salted water."
+    timer_min: 10
+  - ro: "Rade roșiile pe răzătoarea mică direct în tigaie, ca sucul să cadă peste carne, apoi rade și morcovul pe răzătoarea medie. Pune piper și mai multă sare dacă e nevoie."
+    en: "Grate the tomatoes on the fine side of the grater straight over the pan so the juice falls onto the meat, then grate in the carrot on the medium side. Add pepper, and more salt if needed."
+    timer_min: 0
+  - ro: "Gătește la foc mediu-mic 10-15 minute, până aproape tot lichidul s-a evaporat. Adaugă pastele scurse, mai gătește 2 minute amestecând și servește fierbinte."
+    en: "Cook over medium-low heat for 10 to 15 minutes, until almost all the liquid has evaporated. Add the drained pasta, cook for 2 more minutes, stirring, and serve hot."
+    timer_min: 15
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

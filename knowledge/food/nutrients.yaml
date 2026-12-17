@@ -1,0 +1,135 @@
+# The nutrients Nouri's food table carries (phase 3 shared contract). Values are per 100 g edible part.
+# Order here is the order of the `nutrients` list in app/assets/data/foods.json.
+#
+# ciqual: const_code in CIQUAL 2025 (const_2025_11_03.xml). The build checks the code exists.
+# ciqual_alternative: used only when the main code has no value for a food (see folate).
+# usda: nutrient id in FoodData Central (nutrient.csv) and its unit there; the build checks the unit.
+#   usda: null means USDA never fills this nutrient; usda_reason says why.
+#
+# Rule for USDA fills (0006): only micronutrients are filled. Energy, macronutrients and water stay from one source
+# (CIQUAL), so a food's energy, macros and water remain consistent with each other.
+
+nutrients:
+  - id: energy_kcal
+    unit: kcal
+    ciqual: 328 # Energy, Regulation EU No 1169/2011 (kcal/100g)
+    usda: null
+    usda_reason: CIQUAL uses the EU 1169/2011 factors; USDA energy uses other (Atwater) factors.
+  - id: protein_g
+    unit: g
+    ciqual: 25000 # Protein, N x Jones' factor
+    usda: null
+    usda_reason: Macronutrient; kept from one source.
+  - id: fat_g
+    unit: g
+    ciqual: 40000
+    usda: null
+    usda_reason: Macronutrient; kept from one source.
+  - id: sat_fat_g
+    unit: g
+    ciqual: 40302
+    usda: null
+    usda_reason: Part of fat; kept from the same source as fat.
+  - id: carb_g
+    unit: g
+    ciqual: 31000 # available carbohydrate
+    usda: null
+    usda_reason: CIQUAL gives available carbohydrate; USDA gives carbohydrate by difference (includes fibre).
+  - id: sugars_g
+    unit: g
+    ciqual: 32000
+    usda: null
+    usda_reason: Part of carbohydrate; kept from one source.
+  - id: fibre_g
+    unit: g
+    ciqual: 34100
+    usda: null
+    usda_reason: Macronutrient; kept from one source.
+  - id: salt_g
+    unit: g
+    ciqual: 10004
+    usda: null
+    usda_reason: USDA has no salt value (only sodium); no derived values in the table.
+  - id: sodium_mg
+    unit: mg
+    ciqual: 10110
+    usda: {id: 1093, unit: MG}
+  - id: potassium_mg
+    unit: mg
+    ciqual: 10190
+    usda: {id: 1092, unit: MG}
+  - id: calcium_mg
+    unit: mg
+    ciqual: 10200
+    usda: {id: 1087, unit: MG}
+  - id: iron_mg
+    unit: mg
+    ciqual: 10260
+    usda: {id: 1089, unit: MG}
+  - id: magnesium_mg
+    unit: mg
+    ciqual: 10120
+    usda: {id: 1090, unit: MG}
+  - id: phosphorus_mg
+    unit: mg
+    ciqual: 10150
+    usda: {id: 1091, unit: MG}
+  - id: zinc_mg
+    unit: mg
+    ciqual: 10300
+    usda: {id: 1095, unit: MG}
+  - id: iodine_ug
+    unit: µg
+    ciqual: 10530
+    usda: {id: 1100, unit: UG}
+  - id: vit_a_ug
+    unit: µg
+    ciqual: 51104 # Vitamin A activity, retinol equivalents
+    usda: null
+    usda_reason: CIQUAL gives retinol equivalents; USDA gives retinol activity equivalents (RAE), a different definition.
+  - id: vit_d_ug
+    unit: µg
+    ciqual: 52100
+    usda: {id: 1114, unit: UG} # Vitamin D (D2 + D3)
+  - id: vit_e_mg
+    unit: mg
+    ciqual: 71010 # Alpha-tocopherol, same definition as USDA 1109
+    usda: {id: 1109, unit: MG}
+  - id: vit_k1_ug
+    unit: µg
+    ciqual: 54101
+    usda: {id: 1185, unit: UG} # phylloquinone
+  - id: vit_k2_ug
+    unit: µg
+    ciqual: 54104
+    usda: null
+    usda_reason: USDA gives menaquinone-4 only; CIQUAL vitamin K2 is a different measure.
+  - id: vit_c_mg
+    unit: mg
+    ciqual: 55100
+    usda: {id: 1162, unit: MG}
+  - id: vit_b12_ug
+    unit: µg
+    ciqual: 56600
+    usda: {id: 1178, unit: UG}
+  - id: folate_ug
+    unit: µg
+    # Total folate (food folate plus any added folic acid), not DFE.
+    ciqual: 56700 # Vitamin B9 or total folates
+    ciqual_alternative:
+      # CIQUAL 2025 describes many foods with intrinsic folate + folic acid instead of total folates.
+      # Total = intrinsic (56704) + folic acid (56708) when folic acid is a positive number;
+      # otherwise total = intrinsic (folic acid 0, traces, "< x" or missing count as none added).
+      intrinsic: 56704
+      added: 56708
+    usda: {id: 1177, unit: UG} # Folate, total
+  - id: water_g
+    unit: g
+    ciqual: 400
+    usda: null
+    usda_reason: Proximate; kept from one source.
+  - id: alcohol_g
+    unit: g
+    ciqual: 60000
+    usda: null
+    usda_reason: Proximate; kept from one source.

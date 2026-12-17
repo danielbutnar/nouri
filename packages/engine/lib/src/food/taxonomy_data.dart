@@ -34,6 +34,60 @@ const _lupin = Allergen.lupin;
 const _moll = Allergen.molluscs;
 const _lactose = Allergen.lactose;
 
+/// Foods whose allergens vary by brand and recipe, so their allergen links
+/// are only what they always carry (`FoodTaxonomy.allergensVary`): stock
+/// cubes and powders (wheat, milk, soy, mustard and celery are common in
+/// them), cured meats and sausages (milk protein, soy, mustard, gluten and
+/// celery are common), bread and bakery, cakes and biscuits, chocolate bars,
+/// breakfast cereals, and ready sauces and spice mixes. A group covers every
+/// food below it. Independent review of phase 3, finding 9: the stock cube
+/// declared only celery and the smoked sausage nothing. Its independent
+/// review added the other composite shop foods whose recipe varies by brand
+/// (ready sauces and spreads, filled or egg pasta, processed cheese, ice
+/// cream, margarine (often with whey or buttermilk), plant drinks (oat:
+/// gluten unless labelled), chips and ready mash, and every ready dish).
+const labelCheckFoodIds = {
+  'stock-cube',
+  'baked-beans',
+  'hummus',
+  'falafel',
+  'egg-noodles',
+  'lasagne',
+  'gnocchi',
+  'fries',
+  'mashed-potato',
+  'processed-cheese',
+  'fruit-yogurt',
+  'ice-cream',
+  'marzipan',
+  'hazelnut-spread',
+  'margarine',
+  'horseradish-sauce',
+  'mujdei',
+  'zacusca',
+  'ajvar',
+  'tzatziki',
+  'hot-chocolate',
+  'plant-drinks',
+  'dishes',
+  'curry-powder',
+  'cured-meat',
+  'bread',
+  'breakfast-cereals',
+  'cakes',
+  'dark-chocolate',
+  'milk-chocolate',
+  'white-chocolate',
+  'mayonnaise',
+  'ketchup',
+  'mustard',
+  'soy-sauce',
+  'pesto',
+  'bechamel',
+  'surimi',
+  'fish-fingers',
+};
+
 class _Seed {
   const _Seed(this.id, this.ro, this.en, this.aka, this.allergens, this.not, this.has, this.children);
 
@@ -357,6 +411,8 @@ final _groups = <_Seed>[
       _i('rice-noodles', 'Tăiței de orez', 'Rice noodles'),
       _i('popcorn', 'Floricele', 'Popcorn', aka: 'pop corn'),
     ]),
+    _i('yeast', 'Drojdie', 'Yeast', aka: 'drojdie uscata|drojdie proaspata'),
+    _i('baking-soda', 'Bicarbonat de sodiu', 'Baking soda', aka: 'bicarbonat'),
     _g(
       'bread',
       'Pâine și produse de panificație',
@@ -413,6 +469,13 @@ final _groups = <_Seed>[
       _i('beef-mince', 'Carne tocată de vită', 'Minced beef', aka: 'carne tocata|mince'),
       _i('veal', 'Vițel', 'Veal', aka: 'vitel'),
       _i('mixed-mince', 'Carne tocată amestec', 'Mixed mince', aka: 'porc si vita|tocatura'),
+      _i(
+        'beef-stock',
+        'Supă de vită',
+        'Beef stock',
+        aka: 'supa de vita|supa de carne|bulion de vita',
+        has: ['beef-stew-meat', 'stock-cube'],
+      ),
     ]),
     _g('poultry', 'Pui și pasăre', 'Chicken and poultry', aka: 'pasare|pasari', [
       _i('chicken-breast', 'Piept de pui', 'Chicken breast'),
@@ -420,6 +483,13 @@ final _groups = <_Seed>[
       _i('chicken-wings', 'Aripi de pui', 'Chicken wings', aka: 'aripioare'),
       _i('whole-chicken', 'Pui întreg', 'Whole chicken', aka: 'pui'),
       _i('chicken-mince', 'Carne tocată de pui', 'Minced chicken'),
+      _i(
+        'chicken-stock',
+        'Supă de pui',
+        'Chicken stock',
+        aka: 'supa de pui|bulion de pui|zeama de pui',
+        has: ['whole-chicken', 'stock-cube'],
+      ),
       _i('turkey', 'Curcan', 'Turkey'),
       _i('duck', 'Rață', 'Duck', aka: 'rata'),
       _i('goose', 'Gâscă', 'Goose', aka: 'gasca'),

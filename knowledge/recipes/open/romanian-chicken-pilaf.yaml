@@ -1,0 +1,54 @@
+# From ReteteFit (content/recipes/ro/main/chicken-pilaf.md), MIT licence. Rewritten for Nouri; see source.changes.
+id: romanian-chicken-pilaf
+name: {ro: "Pilaf de pui", en: "Romanian chicken pilaf"}
+subtitle: {ro: "Orez fiert în zeama de pui cu morcovi, ardei, ceapă și ciuperci, cu carnea de pe pulpe", en: "Rice cooked in chicken broth with carrots, peppers, onion and mushrooms, with the meat from bone-in legs"}
+source:
+  name: "ReteteFit"
+  url: "https://github.com/razvantomegea/retetefit/blob/main/content/recipes/ro/main/chicken-pilaf.md"
+  licence: MIT
+  credit: "ReteteFit by Razvan Tomegea (github.com/razvantomegea/retetefit), MIT licence"
+  changed: true
+  changes:
+    - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian page."
+    - "Of the source's two choices (a whole chicken or 5 bone-in chicken legs) the legs are taken, as a whole chicken has no weight in the source; 5 legs counted at the ingredient map's 130 g a piece (650 g as bought), edible part 0.73 (USDA SR28 05075, refuse 27 % bone)."
+    - "The skin and fat the source throws away are still counted (CIQUAL's leg meat with skin), so fat and energy are an upper bound."
+    - "Cooked in an ordinary covered pot: the source gives a pressure cooker (30 minutes for the chicken, about 9 for the rice) and the pot times itself (1 hour for the chicken, 30 minutes for the rice, preferably in the oven); the pressure-cooker times are kept in the steps."
+    - "Vegeta (vegetable stock powder) counted as dehydrated vegetable stock (the source gives about 25 g); the canned mushrooms are counted as drained weight (about 300 g, as the source gives)."
+    - "The source's \"verdețuri\" in step 6 have no line in its list, so none is added."
+quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2025-11-20 as a leaner take on the traditional chicken pilaf (skin and fat thrown away, more vegetables); names no outside source. No ratings."}
+servings: 12
+minutes: 110
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, oven]
+ingredients:
+  - {food: ciqual:36002, taxon: chicken-legs, shop: chicken-legs, g: 650, edible: 0.73, measure: {value: 5, unit: piece}, name: {ro: "pulpe de pui cu os", en: "bone-in chicken legs"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 5000, measure: {value: 5, unit: l}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 200, unit: g}, name: {ro: "ceapă", en: "onions"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 500, measure: {value: 500, unit: g}, name: {ro: "morcovi", en: "carrots"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 300, measure: {value: 300, unit: g}, name: {ro: "ardei roșii", en: "red peppers"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 600, measure: {value: 600, unit: g}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:20079, taxon: button-mushroom, shop: button-mushroom, g: 300, measure: {value: 300, unit: g}, name: {ro: "ciuperci feliate din conservă, scurse", en: "canned sliced mushrooms, drained"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 0.5, measure: {value: 0.25, unit: tsp}, name: {ro: "curry", en: "curry powder"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 25, measure: {value: 25, unit: g}, name: {ro: "Vegeta (supă de legume deshidratată)", en: "Vegeta (vegetable stock powder)"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.6, measure: {value: 3, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
+steps:
+  - ro: "Taie pulpele în bucăți mai mici și aruncă pielea și grăsimea."
+    en: "Cut the legs into smaller pieces and throw away the skin and fat."
+    timer_min: 0
+  - ro: "Pune puiul într-o oală mare cu aproximativ 2 litri de apă, cât să-l acopere, și fierbe-l acoperit o oră (o oră și jumătate pentru un pui de țară; 30 de minute la oala sub presiune)."
+    en: "Put the chicken in a large pot with about 2 litres of water, enough to cover it, and simmer it covered for an hour (an hour and a half for a farm bird; 30 minutes in a pressure cooker)."
+    timer_min: 60
+  - ro: "Între timp toacă mărunt ceapa, morcovii și ardeii (merge și cu robotul de bucătărie). Scoate puiul într-un bol să se răcească puțin și ia grăsimea de pe zeamă până se vede limpede."
+    en: "Meanwhile chop the onions, carrots and peppers finely (a food processor helps). Lift the chicken into a bowl to cool a little and skim the fat off the broth until it looks clear."
+    timer_min: 0
+  - ro: "Pune în zeamă orezul, legumele tocate, ciupercile, restul de apă (până la aproximativ 5 litri), curry-ul, Vegeta, piperul și dafinul. Gătește 30 de minute, de preferat la cuptor, ca orezul să nu se prindă de fund (9 minute la oala sub presiune)."
+    en: "Add the rice, chopped vegetables, mushrooms, the rest of the water (up to about 5 litres), the curry powder, Vegeta, pepper and bay leaves to the broth. Cook for 30 minutes, best in the oven so the rice does not stick to the bottom (9 minutes in a pressure cooker)."
+    timer_min: 30
+  - ro: "Desprinde carnea de pe oase cu mâna, rupe-o în bucăți și amestec-o în orezul gătit."
+    en: "Pull the meat off the bones by hand, tear it into pieces and stir it into the cooked rice."
+    timer_min: 0
+romania: {available: true, note: "Chicken legs, rice, canned mushrooms, kapia peppers and Vegeta are sold everywhere."}

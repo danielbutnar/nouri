@@ -5,6 +5,13 @@
 // would also load everything into memory first, so reads stay synchronous.
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Keys whose documents never leave this device (review finding 25; 0006
+/// prices override; 0002 audit answer C): the private packs the person
+/// loaded (collected prices, share-alike recipes). A synced store (0009,
+/// phase 5) must never upload them, and "Export my data" writes only a
+/// reference in their place (data_export.dart).
+const localOnlyKeys = {'privateData'};
+
 /// JSON documents by key: the seam a synced store replaces.
 abstract interface class UserDataRepository {
   /// The document stored under [key], or null when there is none.

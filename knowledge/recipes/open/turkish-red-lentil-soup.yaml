@@ -1,0 +1,56 @@
+# From based.cooking (turkish-red-lentil-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: turkish-red-lentil-soup
+name: {ro: "Ciorbă turcească de linte roșie", en: "Turkish red lentil soup"}
+subtitle: {ro: "Supă cremă de linte cu morcov și ulei cu boia deasupra", en: "Smooth lentil and carrot soup with a paprika oil on top"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/turkish-red-lentil-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt set at 1.5 teaspoons (the source adds it without an amount)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-09. No ratings."}
+servings: 6
+minutes: 40
+level: easy
+meals: [side]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan, blender]
+ingredients:
+  - {food: ciqual:20535, taxon: red-lentils, shop: red-lentils, g: 190, measure: {value: 190, unit: g}, name: {ro: "linte roșie", en: "red lentils"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 69, measure: {value: 5, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 3, measure: {value: 0.5, unit: tbsp}, name: {ro: "fulgi de ardei iute", en: "chilli flakes"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20068, taxon: tomato-paste, shop: tomato-paste, g: 22, measure: {value: 4, unit: tsp}, name: {ro: "pastă de tomate", en: "tomato paste"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 4, measure: {value: 2, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11029, taxon: mint, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "mentă uscată", en: "dried mint"}, optional: false}
+  - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 0.7, measure: {value: 0.5, unit: tsp}, name: {ro: "cimbru", en: "thyme"}, optional: false}
+  - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 960, measure: {value: 960, unit: ml}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 960, measure: {value: 960, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 9, measure: {value: 1.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Pune deoparte jumătate din boia și jumătate din fulgii de ardei iute. Alege lintea, clătește-o de 2-3 ori și scurge-o."
+    en: "Set aside half the paprika and half the chilli flakes. Pick over the lentils, rinse them two or three times and drain."
+    timer_min: 0
+  - ro: "Într-o oală mare, la foc mediu-mare, călește ceapa în 2 linguri de ulei cu un praf de sare 3 minute. Adaugă morcovul și mai călește 3 minute."
+    en: "In a large pot over medium-high heat, fry the onion in 2 tablespoons of the oil with a pinch of salt for 3 minutes. Add the carrot and fry for 3 more minutes."
+    timer_min: 6
+  - ro: "Adaugă pasta de tomate și amestecă un minut. Pune chimionul, menta, cimbrul și restul de boia și ardei iute, amestecă 10 secunde, apoi adaugă imediat lintea, apa, supa și sarea. Adu la fiert."
+    en: "Add the tomato paste and stir for a minute. Add the cumin, mint, thyme and the rest of the paprika and chilli, stir for 10 seconds, then at once add the lentils, water, stock and salt. Bring to the boil."
+    timer_min: 2
+  - ro: "Dă focul la mediu, acoperă pe jumătate și fierbe 15-20 de minute, până lintea se desface și morcovul e moale."
+    en: "Turn the heat to medium, half cover and cook for 15-20 minutes, until the lentils fall apart and the carrot is soft."
+    timer_min: 18
+  - ro: "Între timp încălzește restul uleiului într-o tigăiță, pune boiaua și ardeiul iute păstrate și ia de pe foc când boiaua începe să facă bule."
+    en: "Meanwhile warm the rest of the oil in a small pan, add the reserved paprika and chilli, and take it off the heat as soon as the paprika starts to bubble."
+    timer_min: 2
+  - ro: "Pasează supa cât de fină vrei, gust-o de sare și servește cu uleiul cu boia stropit deasupra."
+    en: "Blend the soup as smooth as you like, taste for salt and serve with the paprika oil drizzled on top."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,64 @@
+# From przepisy-programisty (sernik), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: sernik
+name: {ro: "Sernik pufos (cheesecake polonez la cuptor)", en: "Fluffy Polish baked cheesecake (sernik)"}
+subtitle: {ro: "Brânză de vaci cremoasă, ouă cu albușurile bătute spumă și budincă de vanilie, pe un strat de pișcoturi, cu glazură de ciocolată", en: "Creamy curd cheese, eggs with whisked whites and vanilla pudding on a layer of sponge biscuits, with a chocolate glaze"}
+source:
+  name: "Sernik i inne przepisy programisty"
+  url: "https://github.com/jan-warchol/przepisy-programisty/tree/master/sernik"
+  licence: CC-BY-4.0
+  credit: "Sernik i inne przepisy programisty by Jan Warchoł (github.com/jan-warchol/przepisy-programisty), CC BY 4.0"
+  changed: true
+  changes:
+    - "Translated from Polish into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Polish curd cheese for cheesecake counted as quark (brânză de vaci); the brand advice left out."
+    - "The citrus extract (not in the food table) given as grated lemon zest; the coconut for the top, given without an amount, counted at 2 tablespoons and kept optional; only the chocolate glaze of the three toppings kept."
+    - "Servings set at 12."
+quality: {signal: author-iterated, note: "The author's own recipe, refined over 70+ documented bakes (an analysis log in the repository) and marked \"recommended\". No ratings."}
+servings: 12
+minutes: 330
+level: weekend
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [mixer, pot, oven, baking-dish]
+ingredients:
+  - {food: ciqual:19646, taxon: cottage-cheese, shop: cottage-cheese, g: 700, measure: {value: 700, unit: g}, name: {ro: "brânză de vaci grasă, cremoasă (pentru prăjituri)", en: "full-fat curd cheese for cheesecake"}, optional: false}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 200, measure: {value: 200, unit: g}, name: {ro: "smântână 18%", en: "sour cream (18% fat)"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 103, measure: {value: 100, unit: ml}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 270, measure: {value: 5, unit: piece}, name: {ro: "ouă medii", en: "medium eggs"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 90, measure: {value: 90, unit: g}, name: {ro: "unt (plus puțin pentru formă)", en: "butter (plus a little for the tin)"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 150, measure: {value: 150, unit: g}, name: {ro: "zahăr tos fin", en: "caster sugar"}, optional: false}
+  - {food: ciqual:9510, taxon: cornmeal, shop: pudding-powder, g: 40, measure: {value: 1, unit: piece}, name: {ro: "plic de budincă de vanilie fără zahăr", en: "sachet of sugar-free vanilla pudding powder"}, optional: false}
+  - {food: ciqual:31044, taxon: vanilla, shop: vanilla-sugar, g: 12, measure: {value: 12, unit: g}, name: {ro: "zahăr vanilat", en: "vanilla sugar"}, optional: false}
+  - {food: ciqual:13009, taxon: lemon, shop: lemon, g: 3, measure: {value: 1, unit: tsp}, name: {ro: "coajă rasă de lămâie", en: "grated lemon zest"}, optional: false}
+  - {food: ciqual:24430, taxon: biscuits, shop: biscuits, g: 110, measure: {value: 110, unit: g}, name: {ro: "pișcoturi rotunde", en: "round sponge biscuits"}, optional: false}
+  - {food: ciqual:31005, taxon: dark-chocolate, shop: dark-chocolate, g: 80, measure: {value: 80, unit: g}, name: {ro: "ciocolată neagră (50-70% cacao)", en: "dark chocolate (50-70% cocoa)"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 80, measure: {value: 80, unit: ml}, name: {ro: "smântână lichidă 30%", en: "whipping cream (30% fat)"}, optional: false}
+  - {food: ciqual:15007, taxon: coconut, shop: coconut, g: 10, measure: {value: 2, unit: tbsp}, name: {ro: "fulgi de cocos (opțional)", en: "desiccated coconut (optional)"}, optional: true}
+steps:
+  - ro: "Scoate brânza, smântâna, laptele, ouăle și untul din frigider cu 40-60 de minute înainte (e important). Încinge cuptorul la 160 °C, cu încălzire sus-jos, fără ventilator."
+    en: "Take the cheese, sour cream, milk, eggs and butter out of the fridge 40-60 minutes before (this matters). Heat the oven to 160 °C, top and bottom heat, no fan."
+    timer_min: 0
+  - ro: "Unge cu unt fundul și marginile formei și așază un strat de pișcoturi pe fund."
+    en: "Butter the base and sides of the springform tin and lay one layer of biscuits on the bottom."
+    timer_min: 0
+  - ro: "Separă cu grijă gălbenușurile de albușuri. Bate albușurile spumă tare într-un bol de metal, apoi continuă să bați adăugând zahărul câte o lingură."
+    en: "Separate the yolks from the whites carefully. Whisk the whites to a stiff foam in a metal bowl, then keep whisking while adding the sugar a spoonful at a time."
+    timer_min: 0
+  - ro: "Mixează gălbenușurile cu zahărul vanilat, untul și praful de budincă. Adaugă brânza în două tranșe, apoi smântâna, mixând de fiecare dată cât mai scurt. Adaugă coaja de lămâie și toarnă încet laptele, amestecând continuu."
+    en: "Beat the yolks with the vanilla sugar, butter and pudding powder. Add the cheese in two batches, then the sour cream, mixing as briefly as possible each time. Add the lemon zest and slowly pour in the milk while mixing."
+    timer_min: 0
+  - ro: "Adaugă albușurile bătute și amestecă ușor cu o lingură mare. Toarnă compoziția în formă și nivelează."
+    en: "Fold the whisked whites into the cheese mixture gently with a large spoon. Pour into the tin and level the top."
+    timer_min: 0
+  - ro: "Coace 10 minute la 160 °C, apoi dă focul la 125 °C și mai coace circa 60 de minute. Prăjitura trebuie să crească puțin (cam 1,5 cm) și să rămână palidă."
+    en: "Bake for 10 minutes at 160 °C, then lower to 125 °C and bake for about 60 minutes more. It should rise a little (about 1.5 cm) and stay pale."
+    timer_min: 70
+  - ro: "Lasă sernikul o oră în cuptorul închis, apoi scoate-l și lasă-l să se răcească încă 2 ore. Scoate-l din formă doar când e complet rece; e cel mai bun după o zi în frigider."
+    en: "Leave it in the closed oven for 1 hour, then take it out and let it cool for 2 more hours. Release it from the tin only when completely cold; it is best after a day in the fridge."
+    timer_min: 180
+  - ro: "Pentru glazură, încălzește smântâna lichidă într-o oală cu fund gros, pune ciocolata ruptă bucăți, dă focul la minimum și amestecă energic până se topește. Toarn-o peste prăjitura răcită, lasă 30 de minute să se întărească și presară fulgii de cocos."
+    en: "For the glaze, warm the cream in a heavy-based pot, add the broken chocolate, turn the heat to its lowest and whisk until melted. Pour over the cooled cake, leave 30 minutes to set and sprinkle with coconut."
+    timer_min: 30
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

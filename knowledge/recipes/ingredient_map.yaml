@@ -1,0 +1,323 @@
+# Ingredient map: an ingredient name as a source writes it -> one CIQUAL food (decision 0006), its food-list id
+# (engine food/taxonomy.dart: preferences and allergens), its shopping class (knowledge/shop/classes.yaml) and grams
+# per household unit. Reviewed by hand, entry by entry; the importers (packages/engine/tool/recipes/) look names up
+# exactly after folding case and diacritics and dropping the descriptor words below. Nothing is matched by
+# similarity: an unlisted name makes the importer fail the recipe ("unmapped"), it never guesses. To map a new
+# name, add it to the right entry here, or add an entry, and have it reviewed.
+#
+# Fields per food:
+#   id            stable key of this entry
+#   names         names as sources write them, in English, Romanian and Polish (folded and matched exactly)
+#   ro, en        display names for drafts
+#   ciqual        CIQUAL 2025 code (must exist in app/assets/data/foods.json; checked by a test)
+#   taxon         food-list id, or null where the list has none (only water, salt, spices, herbs, sugar)
+#   shop          shopping class id; null only for water
+#   availability  everywhere (default) | big-cities | specialty: sold everywhere in Romania, or only in big cities
+#                 or specialty shops (research/recipes/q4 §4 rule 3a). Only "everywhere" passes the quality filter.
+#   per           grams per counted unit (piece, clove, bunch, sprig, slice, can, leaf, pinch); a piece is a medium
+#                 one, edible part, as the CIQUAL food is defined
+#   density       grams per millilitre for volume measures (US cup 240 ml, tbsp 15 ml, tsp 5 ml); for chopped or
+#                 loose foods this is the weight of a loosely filled cup / 240
+#   taste_g       grams per serving used when a source says "to taste" or gives no amount; only seasonings,
+#                 herbs, spices and water have one
+#   edible        edible fraction of the weight as bought, for a food sold with bone (CIQUAL values are per 100 g
+#                 edible part, 0006): recipe lines get `edible:`, so nutrients are summed over the edible grams while
+#                 the shopping list keeps the grams as bought. The importer leaves it out when the source line says the
+#                 bone is gone (boned, boneless, dezosat, fillet). Chicken legs and thighs bought whole: 0.73, from USDA
+#                 SR28 FOOD_DES 05075 "Chicken, broilers or fryers, leg, meat and skin, raw", refuse 27 % (bone); SR28 is
+#                 public domain, read from the GitHub mirror maxsu/USDA-SR28 on 2026-12-17 (USDA's own SR28 download
+#                 was not reached from here). A piece (`per`) of such a food is its weight as bought, bone included.
+#   (baking powder has the wheat-flour id on purpose: many contain wheat starch, so it is counted as gluten.)
+#   expands       a combined line ("salt and pepper") that stands for several entries
+# Stand-ins where CIQUAL has no such food (reviewed): parsley root -> parsnip; telemea -> "Feta-type cheese, 100%
+# from cow's milk" (feta itself is CIQUAL "Feta cheese"); Swiss chard -> chard leaf and stalk, boiled (no raw leaf
+# entry); cașcaval -> Gouda; mixed and pork mince -> raw pork shoulder (unseasoned); rosemary,
+# thyme and marjoram -> their dried forms. Chicken stock -> reconstituted poultry stock and beef stock ->
+# reconstituted beef stock are exact foods, not stand-ins (their food-list ids chicken-stock and beef-stock contain
+# the meat and a stock cube, so celery is declared). Every stand-in is listed with stand_in: and the CIQUAL names
+# searched for the exact food; a test fails when one of those searches finds a food (then the exact food is used).
+# Salted capers -> capers in vinegar (CIQUAL has no salted capers; their salt is not counted, so salt_floor).
+# Rosemary and thyme map to their dried forms although CIQUAL has fresh ones: the importer drops "fresh", so a name
+# cannot say which, and the amounts are under 1 g a serving.
+# Batch c stand-ins: smoked pork ribs -> raw pork ribs (CIQUAL has no smoked ribs; the cure's salt is not counted, so
+# those recipes show salt as a floor: salt_floor); filo pastry has the wheat-flour food-list id on purpose
+# (flour-and-water dough, so gluten is declared); flatbread -> pita bread (an exact food, since 2026-12-17).
+#   stand_in      CIQUAL names searched for the exact food, lower case; a test fails when any of them is found
+#   salt_floor    true where the stand-in leaves out salt the real food has (a cure or a brine): recipes with that
+#                 line show salt and sodium as a floor, never as an exact number
+# Sources for the unit weights: common kitchen conversion values (US cup 240 ml); they are drafts' starting points,
+# and every launch recipe's grams were checked by hand against its source.
+
+units:
+  mass: {g: 1, gr: 1, gram: 1, grams: 1, grame: 1, kg: 1000, kilogram: 1000, kilograms: 1000, oz: 28.35, ounce: 28.35,
+    ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6}
+  volume_ml: {ml: 1, milliliter: 1, milliliters: 1, millilitre: 1, millilitres: 1, cl: 10, dl: 100, l: 1000,
+    liter: 1000, liters: 1000, litre: 1000, litres: 1000, litru: 1000, litri: 1000, cup: 240, cups: 240,
+    tbsp: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5, quart: 946, pint: 473,
+    glass: 200, glasses: 200, lingura: 15, linguri: 15, lingurita: 5, lingurite: 5, cana: 250, cani: 250,
+    pahar: 200, pahare: 200}
+  count: {piece: piece, pieces: piece, pcs: piece, pc: piece, bucata: piece, bucati: piece, clove: clove,
+    cloves: clove, catel: clove, catei: clove, bunch: bunch, legatura: bunch, sprig: sprig, sprigs: sprig,
+    slice: slice, slices: slice, felie: slice, felii: slice, can: can, cans: can, tin: can, tins: can, conserva: can,
+    leaf: leaf, leaves: leaf, frunza: leaf, frunze: leaf, pinch: pinch, pinches: pinch, dash: pinch, varf: pinch,
+    stalk: piece, stalks: piece, rib: piece, ribs: piece, head: piece, packet: piece, packets: piece, plic: piece,
+    plicuri: piece}
+
+# Words dropped from a name before the exact lookup ("2 large onions, finely chopped" -> "onions").
+descriptors: [chopped, diced, minced, sliced, thinly, finely, coarsely, roughly, fresh, freshly, large, medium, small,
+  big, whole, peeled, seeded, grated, crushed, pressed, ground, dried, dry, ripe, raw, cooked, boneless, skinless,
+  organic, good, quality, extra, virgin, plain, unsalted, sized, cut, into, chunks, pieces, cubed, cubes, the, of,
+  and, or, a, an, some, to, taste, for, serving, frying, garnish, optional, about, approx, pitted, packed, lightly,
+  drained, rinsed, shredded, dash, torn, wedged, cored, trimmed, halved, quartered, mashed, beaten, softened, melted,
+  tocata, tocate, tocat, taiata, taiate, maruntita, maruntit, rasa, rase, proaspat, proaspata, proaspete, mare,
+  mari, mica, mici, mijlocie, mijlocii, uscata, uscate, curatata, curatate, posiekana, posiekany, drobno, swieza,
+  swieze, swiezy, duza, duze, mala, male, startej, starta, obrane, obrana, pokrojona, pokrojone]
+
+# Names that mean different foods in different source languages are never mapped: the importer fails the line
+# ("unmapped") so a person decides. "bulion" is tomato paste in Romanian but stock in Polish (recipes batch a review).
+ambiguous: [bulion]
+
+foods:
+  # --- vegetables
+  - {id: onion, names: [onion, onions, white onion, brown onion, ceapa, ceapa uscata, cepe, cebula, cebule, cebulka], ro: ceapă, en: onion, ciqual: 20034, taxon: onion, shop: onion, per: {piece: 110}, density: 0.67}
+  - {id: yellow-onion, names: [yellow onion, yellow onions, ceapa galbena, zolta cebula, cebula zolta], ro: ceapă galbenă, en: yellow onion, ciqual: 20239, taxon: onion, shop: onion, per: {piece: 110}, density: 0.67}
+  - {id: red-onion, names: [red onion, red onions, ceapa rosie, cebula czerwona, czerwona cebula], ro: ceapă roșie, en: red onion, ciqual: 20238, taxon: onion, shop: onion, per: {piece: 110}, density: 0.67}
+  - {id: garlic, names: [garlic, garlic clove, garlic cloves, clove garlic, cloves garlic, cloves of garlic, clove of garlic, usturoi, catel de usturoi, catei de usturoi, czosnek, zabek czosnku, zabki czosnku], ro: usturoi, en: garlic, ciqual: 11000, taxon: garlic, shop: garlic, per: {clove: 5, piece: 5}, density: 0.57}
+  - {id: garlic-powder, names: [garlic powder, powdered garlic, garlic salt, granulated garlic, usturoi granulat, czosnek granulowany], ro: usturoi granulat, en: garlic powder, ciqual: 11023, taxon: garlic, shop: garlic-powder, density: 0.65, taste_g: 0.5}
+  - {id: onion-powder, names: [onion powder, ceapa granulata, cebula granulowana], ro: ceapă granulată, en: onion powder, ciqual: 20180, taxon: onion, shop: garlic-powder, density: 0.5, taste_g: 0.3}
+  - {id: shallot, names: [shallot, shallots, salota, szalotka], ro: eșalotă, en: shallot, ciqual: 20097, taxon: shallot, shop: shallot, per: {piece: 30}}
+  - {id: spring-onion, names: [spring onion, spring onions, green onion, green onions, scallion, scallions, onion greens, ceapa verde, szczypior, cebula dymka, cebula dymka ze szczypiorkiem], ro: ceapă verde, en: spring onion, ciqual: 11003, taxon: spring-onion, shop: spring-onion, per: {piece: 15, bunch: 100}, density: 0.42}
+  - {id: chives, names: [chives, arpagic, szczypiorek], ro: arpagic, en: chives, ciqual: 11003, taxon: chives, shop: chives, per: {bunch: 25}, density: 0.2, taste_g: 1}
+  - {id: leek, names: [leek, leeks, praz, por, pory], ro: praz, en: leek, ciqual: 20039, taxon: leek, shop: leek, per: {piece: 180}, density: 0.37}
+  - {id: carrot, names: [carrot, carrots, morcov, morcovi, marchew, marchewka, marchewki], ro: morcov, en: carrot, ciqual: 20009, taxon: carrot, shop: carrot, per: {piece: 70}, density: 0.54}
+  - {id: celery-stalk, names: [celery, celery stalk, celery stalks, celery stick, celery sticks, celery rib, celery ribs, ribs celery, telina apio, telina verde, seler naciowy], ro: țelină apio, en: celery stalk, ciqual: 20023, taxon: celery-stalk, shop: celery-stalk, per: {piece: 40}, density: 0.42}
+  - {id: celeriac, names: [seler korzeniowy, celeriac, celery root, telina, radacina de telina, seler, korzen selera], ro: țelină rădăcină, en: celeriac, ciqual: 20055, taxon: celeriac, shop: celeriac, per: {piece: 400}, density: 0.65}
+  - {id: parsley-root, names: [parsley root, radacina de patrunjel, pietruszka, korzen pietruszki], ro: rădăcină de pătrunjel, en: parsley root, ciqual: 20181, taxon: parsley-root, shop: parsley-root, per: {piece: 60}, stand_in: ["parsley root", "root parsley", "parsley, root"]}
+  - {id: potato, names: [potato, potatoes, waxy potatoes, floury potatoes, mealy potatoes, mealy floury potatoes, yukon potatoes, yukon gold potatoes, cartof, cartofi, ziemniak, ziemniaki, kartofle], ro: cartofi, en: potatoes, ciqual: 4008, taxon: potato, shop: potato, per: {piece: 170}, density: 0.63}
+  - {id: new-potato, names: [new potato, new potatoes, baby potatoes, cartofi noi, mlode ziemniaki], ro: cartofi noi, en: new potatoes, ciqual: 4023, taxon: potato, shop: potato, per: {piece: 60}, density: 0.63}
+  - {id: sweet-potato, names: [sweet potato, sweet potatoes, cartof dulce, cartofi dulci, batat, bataty], ro: cartof dulce, en: sweet potato, ciqual: 4101, taxon: sweet-potato, shop: sweet-potato, per: {piece: 250}, density: 0.55}
+  - {id: tomato, names: [tomato, tomatoes, plum tomato, plum tomatoes, fresh tomatoes, baby tomatoes, rosie, rosii, pomidor, pomidory], ro: roșii, en: tomatoes, ciqual: 20385, taxon: tomato, shop: tomato, per: {piece: 120}, density: 0.75}
+  - {id: cherry-tomato, names: [cherry tomato, cherry tomatoes, rosii cherry, pomidorki koktajlowe], ro: roșii cherry, en: cherry tomatoes, ciqual: 20172, taxon: tomato, shop: tomato, per: {piece: 15}, density: 0.75}
+  - {id: canned-tomatoes, names: [canned tomatoes, tinned tomatoes, chopped tomatoes, tinned chopped tomatoes, canned chopped tomatoes, diced tomatoes, peeled tomatoes, peeled tomatoes sugo, crushed tomatoes, whole peeled tomatoes, rosii din conserva, rosii decojite, pomidory z puszki, pomidory krojone z puszki], ro: roșii din conservă, en: canned tomatoes, ciqual: 20137, taxon: tomato, shop: canned-tomatoes, per: {can: 400}, density: 1.0}
+  - {id: passata, names: [passata pomidorowa, przecier pomidorowy, koncentrat pomidorowy lub passata, passata, tomato sauce, tomato puree, tomato passata, suc de rosii, pasata de rosii, przecier pomidorowy, passata pomidorowa], ro: pasată de roșii, en: tomato passata, ciqual: 20170, taxon: tomato, shop: passata, per: {can: 400}, density: 1.03}
+  - {id: tomato-paste, names: [tomato paste, concentrated tomato paste, tomato puree concentrate, pasta de tomate, pasta de rosii, koncentrat pomidorowy], ro: pastă de tomate, en: tomato paste, ciqual: 20068, taxon: tomato-paste, shop: tomato-paste, density: 1.1}
+  - {id: bell-pepper, names: [bell pepper, bell peppers, sweet pepper, sweet peppers, capsicum, ardei, ardei gras, papryka], ro: ardei, en: bell pepper, ciqual: 20041, taxon: bell-pepper, shop: bell-pepper, per: {piece: 150}, density: 0.62}
+  - {id: red-pepper, names: [red pepper, red peppers, pepper red, red bell pepper, red bell peppers, red sweet pepper, ardei rosu, ardei rosii, ardei gras rosu, ardei grasi rosii, ardei kapia, gogosari, gogosar, papryka czerwona, czerwona papryka], ro: ardei roșu, en: red pepper, ciqual: 20087, taxon: bell-pepper, shop: bell-pepper, per: {piece: 150}, density: 0.62}
+  - {id: green-pepper, names: [green pepper, green peppers, green bell pepper, green bell peppers, long green peppers, ardei verde, ardei verzi, ardei gras verde, ardei verzi lungi, papryka zielona, zielona papryka], ro: ardei verde, en: green pepper, ciqual: 20085, taxon: bell-pepper, shop: bell-pepper, per: {piece: 150}, density: 0.62}
+  - {id: yellow-pepper, names: [yellow pepper, yellow peppers, yellow bell pepper, yellow bell peppers, ardei galben, ardei galbeni, papryka zolta, zolta papryka], ro: ardei galben, en: yellow pepper, ciqual: 20168, taxon: bell-pepper, shop: bell-pepper, per: {piece: 150}, density: 0.62}
+  - {id: chili-pepper, names: [ostre papryczki, ostre papryczki czuszki, czuszki, chili, chilli, chilies, chillies, chili pepper, chilli pepper, fresh chili, fresh chilli, chopped chillies, red chili, ardei iute, papryczka chili, czerwona papryczka chili, ostra papryczka, green chilli, green chillies, hot chilli, hot cherry pepper], ro: ardei iute, en: chilli pepper, ciqual: 20151, taxon: chili-pepper, shop: chili-pepper, per: {piece: 15}}
+  - {id: courgette, names: [courgette, courgettes, zucchini, zucchinis, dovlecel, dovlecei, cukinia], ro: dovlecel, en: courgette, ciqual: 20020, taxon: courgette, shop: courgette, per: {piece: 200}, density: 0.52}
+  - {id: aubergine, names: [aubergine, aubergines, eggplant, eggplants, vanata, vinete, vinetele, baklazan, baklazany], ro: vinete, en: aubergine, ciqual: 20053, taxon: aubergine, shop: aubergine, per: {piece: 300}}
+  - {id: cucumber, names: [cucumber, cucumbers, castravete, castraveti, ogorek, ogorki, ogorek gruntowy, ogorki gruntowe], ro: castravete, en: cucumber, ciqual: 20019, taxon: cucumber, shop: cucumber, per: {piece: 300}, density: 0.55}
+  - {id: lettuce, names: [lettuce, assorted lettuce, salata verde, salata, salata zielona, salata masłowa], ro: salată verde, en: lettuce, ciqual: 20031, taxon: lettuce, shop: lettuce, per: {piece: 300}, density: 0.2}
+  - {id: chard, names: [swiss chard, chard, mangold, sfecla de frunze, botwina], ro: mangold, en: Swiss chard, ciqual: 20301, taxon: chard, shop: chard, per: {bunch: 300}, density: 0.15, stand_in: ["swiss chard, leaf and stalk, raw", "swiss chard, leaf, raw", "swiss chard, leaves, raw"]}
+  - {id: spinach, names: [spinach, baby spinach, spanac, szpinak], ro: spanac, en: spinach, ciqual: 20059, taxon: spinach, shop: spinach, density: 0.13}
+  - {id: frozen-spinach, names: [frozen spinach, spanac congelat], ro: spanac congelat, en: frozen spinach, ciqual: 20083, taxon: spinach, shop: spinach, density: 0.6}
+  - {id: white-cabbage, names: [glowka kapusty, glowka kapusty wloskiej, kapusta wloska, cabbage, white cabbage, head of cabbage, varza, varza alba, kapusta, kapusta biala], ro: varză albă, en: white cabbage, ciqual: 20116, taxon: white-cabbage, shop: white-cabbage, per: {piece: 1500}, density: 0.37}
+  - {id: green-cabbage, names: [green cabbage, varza verde], ro: varză verde, en: green cabbage, ciqual: 20069, taxon: white-cabbage, shop: white-cabbage, per: {piece: 1500}, density: 0.37}
+  - {id: beetroot, names: [beetroot, beetroots, beet, beets, red beetroots, sfecla, sfecla rosie, burak, buraki, burak czerwony, buraki czerwone], ro: sfeclă roșie, en: beetroot, ciqual: 20091, taxon: beetroot, shop: beetroot, per: {piece: 150}}
+  - {id: radish, names: [radish, radishes, ridichi, ridiche, rzodkiewka, rzodkiewki], ro: ridichi, en: radish, ciqual: 20045, taxon: radish, shop: radish, per: {piece: 12, bunch: 150}}
+  - {id: button-mushroom, names: [mushrooms, mushroom, button mushrooms, button or crimini mushrooms, champignon mushrooms, champignons, ciuperci, ciuperci champignon, pieczarki], ro: ciuperci, en: mushrooms, ciqual: 20056, taxon: button-mushroom, shop: button-mushroom, per: {piece: 20}, density: 0.3}
+  - {id: broccoli, names: [broccoli, broccoli florets, broccoli pieces, head broccoli, brocoli, brokul, brokuly], ro: broccoli, en: broccoli, ciqual: 20057, taxon: broccoli, shop: broccoli, per: {piece: 300}, density: 0.38}
+  - {id: frozen-broccoli, names: [frozen broccoli, broccoli congelat], ro: broccoli congelat, en: frozen broccoli, ciqual: 20204, taxon: broccoli, shop: broccoli, density: 0.38}
+  - {id: canned-mushrooms, names: [canned mushrooms, mushrooms with liquid, ciuperci din conserva, pieczarki marynowane z puszki], ro: ciuperci din conservă, en: canned mushrooms, ciqual: 20079, taxon: button-mushroom, shop: button-mushroom, per: {can: 170}, density: 0.65}
+  - {id: cauliflower, names: [cauliflower, cauliflower florets, conopida, kalafior], ro: conopidă, en: cauliflower, ciqual: 20016, taxon: cauliflower, shop: cauliflower, per: {piece: 600}, density: 0.45}
+  - {id: green-beans, names: [green beans, cut green beans, french beans, fasole verde, fasolka szparagowa, zielona fasolka szparagowa], ro: fasole verde, en: green beans, ciqual: 20061, taxon: green-beans, shop: green-beans, density: 0.5}
+  - {id: canned-green-beans, names: [canned green beans, cut waxed beans, waxed beans, wax beans], ro: fasole verde din conservă, en: canned green beans, ciqual: 20062, taxon: green-beans, shop: green-beans, per: {can: 240}}
+  - {id: peas, names: [peas, frozen peas, garden peas, mazare, mazare verde, groszek, groszek zielony], ro: mazăre verde, en: peas, ciqual: 20084, taxon: peas, shop: peas, density: 0.6}
+  - {id: peas-canned, names: [canned peas, tinned peas, canned garden peas, mazare din conserva, mazare verde din conserva, groszek konserwowy], ro: mazăre din conservă, en: canned peas, ciqual: 20036, taxon: peas, shop: peas, density: 0.65}
+  - {id: sweetcorn, names: [sweet corn, sweetcorn, corn, canned corn, porumb, porumb dulce, kukurydza, kukurydza konserwowa, kukurydza z puszki], ro: porumb dulce, en: sweetcorn, ciqual: 20066, taxon: sweetcorn, shop: sweetcorn, per: {can: 285}, density: 0.68}
+  - {id: gherkin, names: [gherkin, gherkins, pickled cucumber, pickled cucumbers, castraveti murati, ogorek kiszony, ogorki kiszone, ogorki konserwowe], ro: castraveți murați, en: pickled cucumbers, ciqual: 11004, taxon: pickled-cucumber, shop: pickled-cucumber, per: {piece: 40}}
+  - {id: black-olives, names: [black olives, olives, gaeta olives, pitted black olives, masline, masline negre, oliwki, czarne oliwki], ro: măsline negre, en: black olives, ciqual: 13032, taxon: black-olives, shop: black-olives, per: {piece: 4}, density: 0.56}
+  - {id: capers, names: [capers, capers in vinegar, pickled capers, capere, capere in otet, kapary], ro: capere în oțet, en: capers in vinegar, ciqual: 11040, taxon: capers, shop: capers, density: 0.6}
+  - {id: salted-capers, names: [salted capers, capers in salt, capere sarate, capere in sare], ro: capere sărate, en: salted capers, ciqual: 11040, taxon: capers, shop: capers, availability: specialty, density: 0.6, stand_in: ["salted capers", "capers in salt", "capers, in salt", "capers, preserved in salt", "capers, dry-salted"], salt_floor: true}
+  # --- herbs and spices
+  - {id: parsley, names: [parsley, fresh parsley, parsley leaves, parsley flakes, patrunjel, patrunjel verde, frunze de patrunjel, natka pietruszki, natka], ro: pătrunjel, en: parsley, ciqual: 11014, taxon: parsley, shop: parsley, per: {bunch: 50, sprig: 2}, density: 0.25, taste_g: 2}
+  - {id: dill, names: [dill, dill weed, fresh dill, marar, koperek, koper], ro: mărar, en: dill, ciqual: 11093, taxon: dill, shop: dill, per: {bunch: 40, sprig: 2}, density: 0.2, taste_g: 2}
+  - {id: coriander-leaf, names: [cilantro, fresh cilantro, coriander leaves, fresh coriander, coriandru, coriandru verde, kolendra], ro: coriandru verde, en: fresh coriander, ciqual: 11094, taxon: coriander, shop: coriander, per: {bunch: 40}, density: 0.07, taste_g: 1}
+  - {id: mint, names: [swieza mieta, mint, fresh mint, mint leaves, menta, izma, mieta], ro: mentă, en: mint, ciqual: 11027, taxon: mint, shop: mint, per: {bunch: 30, sprig: 1}, density: 0.2, taste_g: 1}
+  - {id: dried-mint, names: [dried mint, menta uscata, mieta suszona], ro: mentă uscată, en: dried mint, ciqual: 11029, taxon: mint, shop: dried-herbs, density: 0.2, taste_g: 0.2}
+  - {id: basil, names: [basil, fresh basil, busuioc, bazylia, liscie bazylii], ro: busuioc, en: basil, ciqual: 11033, taxon: basil, shop: basil, per: {bunch: 25, sprig: 1}, density: 0.1, taste_g: 1}
+  - {id: dried-basil, names: [dried basil, busuioc uscat], ro: busuioc uscat, en: dried basil, ciqual: 11032, taxon: basil, shop: dried-herbs, density: 0.15, taste_g: 0.2}
+  - {id: oregano, names: [oregano, dried oregano, oregano leaves, origan, oregano sprigs, oregano uscat, oregano suszone], ro: oregano, en: oregano, ciqual: 11035, taxon: oregano, shop: dried-herbs, per: {sprig: 1, piece: 1}, density: 0.2, taste_g: 0.3}
+  - {id: thyme, names: [tymianek suszony, thyme, dried thyme, cimbru, tymianek, czaber], ro: cimbru, en: thyme, ciqual: 11038, taxon: thyme, shop: dried-herbs, per: {sprig: 0.5}, density: 0.3, taste_g: 0.2}
+  - {id: rosemary, names: [rosemary, dried rosemary, rozmarin, rozmaryn], ro: rozmarin, en: rosemary, ciqual: 11036, taxon: rosemary, shop: dried-herbs, per: {sprig: 1}, density: 0.3, taste_g: 0.2}
+  - {id: marjoram, names: [marjoram, maghiran, majeranek], ro: maghiran, en: marjoram, ciqual: 11034, taxon: oregano, shop: dried-herbs, density: 0.2, taste_g: 0.2}
+  - {id: bay-leaf, names: [bay leaf, bay leaves, bayleaf, bayleaves, dafin, foi de dafin, frunze de dafin, frunza de dafin, lisc laurowy, liscie laurowe], ro: foi de dafin, en: bay leaves, ciqual: 11053, taxon: bay-leaf, shop: bay-leaf, per: {leaf: 0.2, piece: 0.2}, taste_g: 0.1}
+  - {id: salt, names: [salt, sea salt, kosher salt, table salt, sare, sare grunjoasa, sol, sol morska], ro: sare, en: salt, ciqual: 11017, taxon: null, shop: salt, per: {pinch: 0.4}, density: 1.2, taste_g: 1.5}
+  - {id: black-pepper, names: [pieprz czarny mielony, pieprz czarny ziarnisty, pepper, black pepper, ground black pepper, freshly ground black pepper, peppercorns, crushed peppercorns, piper, piper negru, piper macinat, boabe piper negru, boabe de piper, pieprz, pieprz czarny, pieprz mielony, czarny pieprz, pieprz czarny grubo mielony, czarny pieprz swiezo mielony, swiezo mielony czarny pieprz, pieprz ziarnisty], ro: piper negru, en: black pepper, ciqual: 11015, taxon: black-pepper, shop: black-pepper, per: {pinch: 0.2, piece: 0.05}, density: 0.46, taste_g: 0.2}
+  - {id: white-pepper, names: [white pepper, piper alb, pieprz bialy, bialy pieprz], ro: piper alb, en: white pepper, ciqual: 11019, taxon: black-pepper, shop: black-pepper, per: {pinch: 0.2}, density: 0.48, taste_g: 0.2}
+  - {id: salt-and-pepper, names: [salt and pepper, salt pepper, salt and black pepper, salt and freshly ground black pepper, sare si piper, sol i pieprz], ro: sare și piper, en: salt and pepper, expands: [salt, black-pepper]}
+  - {id: paprika, names: [papryka slodka mielona, slodka papryka mielona, paprika, sweet paprika, smoked paprika, hungarian paprika, paprika powder, powdered sweet pepper, sweet or smoked paprika, boia, boia dulce, boia afumata, papryka slodka, papryka mielona, slodka papryka w proszku, mielona papryka, papryka w proszku], ro: boia dulce, en: paprika, ciqual: 11049, taxon: paprika, shop: paprika, per: {pinch: 0.3}, density: 0.46, taste_g: 0.5}
+  - {id: cayenne, names: [papryka ostra mielona, cayenne, cayenne pepper, chili powder, red pepper flakes, chili flakes, chilli flakes, dried chilli flakes, red paper flakes, crushed red pepper, dried red chilis, boia iute, fulgi de chili, papryka ostra, chili w proszku, pieprz cayenne, ostra papryka w proszku, ostra papryka mielona, ostra papryka], ro: boia iute, en: cayenne or chilli flakes, ciqual: 11088, taxon: hot-paprika, shop: hot-paprika, per: {pinch: 0.2}, density: 0.45, taste_g: 0.1}
+  - {id: cumin, names: [cumin, ground cumin, cumin seeds, chimion, kmin rzymski, kmin rzymski mielony], ro: chimion, en: cumin, ciqual: 11042, taxon: cumin, shop: cumin, per: {pinch: 0.3}, density: 0.4, taste_g: 0.3}
+  - {id: caraway, names: [caraway, caraway seeds, chimen, kminek, kminek mielony], ro: chimen, en: caraway, ciqual: 11064, taxon: caraway, shop: caraway, density: 0.45, taste_g: 0.3}
+  - {id: coriander-seed, names: [coriander, ground coriander, coriander seeds, coriandru macinat, kolendra mielona], ro: coriandru măcinat, en: ground coriander, ciqual: 11026, taxon: coriander, shop: coriander-seed, density: 0.4, taste_g: 0.3}
+  - {id: turmeric, names: [turmeric, curcuma, ground turmeric, turmeric powder, kurkuma], ro: turmeric, en: turmeric, ciqual: 11089, taxon: turmeric, shop: turmeric, density: 0.5, taste_g: 0.3}
+  - {id: curry-powder, names: [curry powder, curry, yellow curry, mild madras, yellow curry mild madras, curry madras, przyprawa curry], ro: curry, en: curry powder, ciqual: 11005, taxon: curry-powder, shop: curry-powder, density: 0.42}
+  - {id: cinnamon, names: [cinnamon, ground cinnamon, cinnamon powder, scortisoara, cynamon], ro: scorțișoară, en: cinnamon, ciqual: 11025, taxon: cinnamon, shop: cinnamon, per: {pinch: 0.3}, density: 0.53, taste_g: 0.3}
+  - {id: nutmeg, names: [nutmeg, ground nutmeg, nucsoara, galka muszkatolowa], ro: nucșoară, en: nutmeg, ciqual: 11048, taxon: nutmeg, shop: nutmeg, per: {pinch: 0.3}, density: 0.47, taste_g: 0.1}
+  - {id: ginger-root, names: [ginger, fresh ginger, ginger root, ghimbir, ghimbir proaspat, imbir, imbir swiezy], ro: ghimbir proaspăt, en: fresh ginger, ciqual: 11074, taxon: ginger-root, shop: ginger-root, per: {piece: 30}, density: 0.6}
+  - {id: stock-cube, names: [kostka bulionowa, kostka przyprawy do zup, stock cube, bouillon cube, chicken boullion cube, vegetable stock cube, cub de supa, kostka rosolowa, kostki rosolowe, vegeta, vegeta naturala], ro: cub de supă de legume, en: vegetable stock cube, ciqual: 11041, taxon: stock-cube, shop: stock-cube, per: {piece: 10}}
+  # --- stocks and water
+  - {id: water, names: [water, hot water, very hot water, cold water, warm water, boiling water, pot of water, apa, apa calda, apa rece, woda, woda goraca], ro: apă, en: water, ciqual: 18066, taxon: null, shop: null, density: 1.0, taste_g: 0}
+  - {id: vegetable-stock, names: [bulion z kostki, vegetable broth, vegetable stock, veggie stock, stock or water, water or stock, broth, stock, supa de legume, bulion warzywny, wywar warzywny], ro: supă de legume, en: vegetable stock, ciqual: 25948, taxon: stock-cube, shop: stock-cube, density: 1.0}
+  - {id: chicken-stock, names: [bulion drobiowy, chicken stock, chicken broth, chicken stock or broth, chicken or beef broth, chicken or veggie stock, supa de pui, rosol, rosol z kurczaka, rosol drobiowy, rosol z indyka lub kury], ro: supă de pui, en: chicken stock, ciqual: 25947, taxon: chicken-stock, shop: stock-cube, density: 1.0}
+  - {id: beef-stock, names: [beef stock, beef broth, supa de vita, supa de carne], ro: supă de vită, en: beef stock, ciqual: 25930, taxon: beef-stock, shop: stock-cube, density: 1.0}
+  # --- pulses and grains
+  - {id: red-lentils, names: [red lentils, dried red lentils, linte rosie, soczewica czerwona], ro: linte roșie, en: red lentils, ciqual: 20535, taxon: red-lentils, shop: red-lentils, density: 0.8}
+  - {id: green-lentils, names: [lentils, green lentils, brown lentils, dry brown lentils, linte, linte verde, soczewica, soczewica zielona], ro: linte, en: lentils, ciqual: 20585, taxon: green-lentils, shop: green-lentils, density: 0.8}
+  - {id: tofu, names: [tofu, plain tofu, tofu natur], ro: tofu, en: tofu, ciqual: 20904, taxon: tofu, shop: tofu, per: {piece: 200}}
+  - {id: chickpeas-cooked, names: [cooked chickpeas, canned chickpeas, chickpeas, garbanzo beans, naut fiert, naut din conserva, ciecierzyca], ro: năut fiert, en: cooked chickpeas, ciqual: 20532, taxon: chickpeas, shop: chickpeas, per: {can: 240}, density: 0.68}
+  - {id: kidney-beans-canned, names: [kidney beans, red kidney beans, canned kidney beans, fasole rosie, fasole rosie din conserva, czerwona fasola], ro: fasole roșie din conservă, en: canned kidney beans, ciqual: 20524, taxon: kidney-beans, shop: kidney-beans, per: {can: 240}, density: 0.7}
+  - {id: white-beans-canned, names: [cannellini beans, white cannellini beans, white cannelini beans, white cannelini beans with their juice, canned white beans, white beans, fasole alba din conserva, biala fasola z puszki], ro: fasole albă din conservă, en: canned white beans, ciqual: 20511, taxon: white-beans, shop: white-beans, per: {can: 240}, density: 0.7}
+  - {id: white-beans-dried, names: [sucha biala fasola, dried white beans, fasole alba, fasole boabe, fasola, fasola biala, fasola jas, biala fasola sucha, sucha fasola, fasola perlowa], ro: fasole albă uscată, en: dried white beans, ciqual: 20501, taxon: white-beans, shop: white-beans, density: 0.8}
+  - {id: split-peas, names: [groch zolty suchy, groch zolty, split peas, dried split peas, peas dried green split, mazare uscata, groch, groch luskany, groch polowkowy], ro: mazăre uscată, en: split peas, ciqual: 20515, taxon: split-peas, shop: split-peas, density: 0.82}
+  - {id: rice, names: [rice, long grain rice, white rice, regular rice, risotto rice, arborio rice, porridge rice, pama porridge rice, orez, ryz, ryz dlugoziarnisty, ryz bialy, short grain rice, short-grain rice], ro: orez, en: rice, ciqual: 9100, taxon: rice, shop: rice, density: 0.8}
+  - {id: basmati-rice, names: [basmati rice, basmati, orez basmati, ryz basmati], ro: orez basmati, en: basmati rice, ciqual: 9119, taxon: rice, shop: rice, density: 0.8}
+  - {id: rice-cooked, names: [ugotowany ryz, cooked rice, cooked white or brown rice, orez fiert, ryz ugotowany], ro: orez fiert, en: cooked rice, ciqual: 9104, taxon: rice, shop: rice, density: 0.66}
+  - {id: bulgur, names: [bulgur, bulghur, cracked wheat, cracked wheat bulghur, kasza bulgur], ro: bulgur, en: bulgur, ciqual: 9690, taxon: bulgur, shop: bulgur, density: 0.58}
+  - {id: cornmeal, names: [corn flour, cornmeal, maize flour, polenta, malai, faina de porumb, maka kukurydziana], ro: mălai, en: cornmeal, ciqual: 9545, taxon: cornmeal, shop: cornmeal, density: 0.6}
+  - {id: potato-starch, names: [potato starch, maka ziemniaczana, amidon, amidon de cartofi], ro: amidon de cartofi, en: potato starch, ciqual: 4090, taxon: potato, shop: potato-starch, density: 0.6}
+  - {id: wheat-flour, names: [maka pszenna, flour, white flour, wheat flour, plain flour, all purpose flour, general purpose flour, faina, faina alba, faina de grau, maka, maka pszenna], ro: făină albă, en: wheat flour, ciqual: 9436, taxon: wheat-flour, shop: wheat-flour, density: 0.53}
+  - {id: pasta, names: [pasta, spaghetti, italian spaghetti, elbow macaroni, macaroni, penne, paste, spaghete, makaron, makaron spaghetti], ro: paste, en: pasta, ciqual: 9810, taxon: dried-pasta, shop: dried-pasta, density: 0.44}
+  - {id: oats, names: [oats, rolled oats, oat flakes, large flake oats, fulgi de ovaz, ovaz, platki owsiane], ro: fulgi de ovăz, en: rolled oats, ciqual: 32140, taxon: oats, shop: oats, density: 0.38}
+  - {id: breadcrumbs, names: [breadcrumbs, bread crumbs, italian breadcrumbs, grated bread, pesmet, bulka tarta], ro: pesmet, en: breadcrumbs, ciqual: 7500, taxon: breadcrumbs, shop: breadcrumbs, density: 0.45}
+  # --- fruit
+  - {id: lemon, names: [lemon, lemons, lamaie, lamai, cytryna, cytryny], ro: lămâie, en: lemon, ciqual: 13009, taxon: lemon, shop: lemon, per: {piece: 100}}
+  - {id: lemon-juice, names: [lemon juice, juice of lemon, juice of 1 lemon, fresh lemon juice, lemon or lime juice, lime juice, zeama de lamaie, suc de lamaie, sok z cytryny], ro: zeamă de lămâie, en: lemon juice, ciqual: 2028, taxon: lemon, shop: lemon, per: {piece: 35}, density: 1.03}
+  - {id: banana, names: [banana, bananas, banane, banan, banany], ro: banană, en: banana, ciqual: 13005, taxon: banana, shop: banana, per: {piece: 120}}
+  - {id: apple, names: [apple, apples, mar, mere, jablko, jablka], ro: mere, en: apples, ciqual: 13039, taxon: apple, shop: apple, per: {piece: 150}}
+  - {id: raisins, names: [raisins, stafide, rodzynki], ro: stafide, en: raisins, ciqual: 13046, taxon: raisins, shop: raisins, density: 0.6}
+  # --- nuts and seeds
+  - {id: walnuts, names: [walnuts, walnut, nuci, miez de nuca, orzechy wloskie, orzechy wloskie luskane], ro: miez de nucă, en: walnuts, ciqual: 15005, taxon: walnuts, shop: walnuts, per: {piece: 5}, density: 0.5}
+  - {id: peanut-butter, names: [peanut butter, unt de arahide, maslo orzechowe], ro: unt de arahide, en: peanut butter, ciqual: 15202, taxon: peanut-butter, shop: peanut-butter, density: 1.07}
+  - {id: tahini, names: [tahini, tehina, pasta de susan], ro: tahini, en: tahini, ciqual: 15203, taxon: tahini, shop: tahini, density: 1.0}
+  # --- oils, fats, dairy, eggs
+  - {id: olive-oil, names: [oliwa z oliwek, olive oil, extra virgin olive oil, extra-virgin olive oil, ulei de masline, oliwa, oliwa z oliwek], ro: ulei de măsline, en: olive oil, ciqual: 17270, taxon: olive-oil, shop: olive-oil, density: 0.92}
+  - {id: sunflower-oil, names: [oil, cooking oil, vegetable oil, sunflower oil, salad oil, neutral oil, oil for frying, ulei, ulei de floarea soarelui, olej, olej roslinny, olej slonecznikowy], ro: ulei de floarea-soarelui, en: sunflower oil, ciqual: 17440, taxon: sunflower-oil, shop: sunflower-oil, density: 0.92}
+  - {id: butter, names: [butter, unsalted butter, salted butter, clarified butter, unt, maslo], ro: unt, en: butter, ciqual: 16400, taxon: butter, shop: butter, density: 0.96}
+  - {id: milk, names: [milk, whole milk, lapte, mleko], ro: lapte, en: milk, ciqual: 19024, taxon: milk, shop: milk, density: 1.03}
+  - {id: sour-cream, names: [kwasna smietana, sour cream, creme fraiche, smantana, smietana, smietana 18, smietana kwasna, gesta smietana, smietana 12, soured cream, thick soured cream], ro: smântână, en: sour cream, ciqual: 19431, taxon: sour-cream, shop: sour-cream, density: 1.0}
+  - {id: whipping-cream, names: [heavy cream, cream, double cream, whipping cream, smantana lichida, frisca, smietanka, smietanka 30, smietanka slodka, smietanka kremowka, smietanka kremowka 30, smietana kremowka 30], ro: smântână lichidă, en: cream, ciqual: 19417, taxon: whipping-cream, shop: whipping-cream, density: 1.0}
+  - {id: plain-yogurt, names: [yogurt, yoghurt, plain yogurt, plain yoghurt, iaurt, jogurt, jogurt naturalny], ro: iaurt, en: plain yogurt, ciqual: 19593, taxon: plain-yogurt, shop: plain-yogurt, density: 1.03}
+  - {id: greek-yogurt, names: [greek yogurt, greek yoghurt, iaurt grecesc], ro: iaurt grecesc, en: Greek yogurt, ciqual: 19860, taxon: greek-yogurt, shop: greek-yogurt, density: 1.05}
+  - {id: cottage-cheese, names: [quark, cottage cheese, curd cheese, branza de vaci, twarog, ser twarogowy, ser bialy], ro: brânză de vaci, en: quark (curd cheese), ciqual: 19646, taxon: cottage-cheese, shop: cottage-cheese, density: 1.05}
+  - {id: feta, names: [feta, feta cheese], ro: feta, en: feta, ciqual: 12066, taxon: feta, shop: feta, density: 0.63}
+  - {id: telemea, names: [telemea, branza telemea], ro: telemea, en: telemea, ciqual: 12060, taxon: feta, shop: feta, density: 0.63, stand_in: ["telemea", "romanian", "white cheese in brine"]}
+  - {id: parmesan, names: [parmesan, parmesan cheese, grated parmesan, shredded parmesan, parmigiano, parmigiano reggiano, grated parmigiano cheese, parmezan, parmezan ras], ro: parmezan, en: Parmesan, ciqual: 12120, taxon: parmesan, shop: parmesan, density: 0.35}
+  - {id: pecorino, names: [pecorino, pecorino romano, grated pecorino romano], ro: pecorino, en: pecorino, ciqual: 12122, taxon: parmesan, shop: parmesan, density: 0.35}
+  - {id: cascaval, names: [cheese, shredded cheese, cascaval, cascaval ras, ser zolty, ser], ro: cașcaval, en: cheese (cașcaval), ciqual: 12736, taxon: cascaval, shop: cascaval, density: 0.4, stand_in: ["cascaval", "kashkaval", "kasseri"]}
+  - {id: egg, names: [egg, eggs, free range eggs, ou, oua, jajko, jajka, jaja], ro: ouă, en: eggs, ciqual: 22000, taxon: chicken-egg, shop: chicken-egg, per: {piece: 50}}
+  - {id: egg-yolk, names: [egg yolk, egg yolks, galbenus, galbenusuri, zoltko, zoltka, zoltka jaj, zoltko jaja], ro: gălbenuș, en: egg yolk, ciqual: 22002, taxon: chicken-egg, shop: chicken-egg, per: {piece: 18}}
+  - {id: egg-white, names: [egg white, egg whites, liquid egg whites, albus, albusuri, albus lichid], ro: albuș, en: egg white, ciqual: 22001, taxon: chicken-egg, shop: egg-white, density: 1.03}
+  # --- meat and fish
+  - {id: chicken-thighs, names: [chicken thighs, chicken thighs skin on, bone in skin on chicken thighs, chicken legs, chicken drumsticks, pulpe de pui, pulpe superioare de pui, udka z kurczaka, udka kurczaka], ro: pulpe de pui, en: chicken thighs, ciqual: 36002, taxon: chicken-legs, shop: chicken-legs, per: {piece: 130}, edible: 0.73}
+  - {id: chicken-breast, names: [chicken breast, chicken breasts, chicken fillet, piept de pui, piersi de pui, piers z kurczaka, piersi z kurczaka, filet z kurczaka, filet z piersi kurczaka], ro: piept de pui, en: chicken breast, ciqual: 36017, taxon: chicken-breast, shop: chicken-breast, per: {piece: 200}}
+  - {id: beef-stew, names: [wolowina, beef, stewing beef, beef stew meat, carne de vita, vita, wolowina, mieso wolowe, gulaszowe wolowe], ro: carne de vită pentru tocană, en: stewing beef, ciqual: 6231, taxon: beef-stew-meat, shop: beef-stew-meat}
+  - {id: beef-chuck, names: [beef chuck, chuck roast, chuck steak], ro: antricot de vită, en: beef chuck, ciqual: 6270, taxon: beef-stew-meat, shop: beef-stew-meat}
+  - {id: beef-shoulder, names: [beef shoulder, beef shoulder clod, spata de vita, umar de vita, lopatka wolowa], ro: spată de vită, en: beef shoulder, ciqual: 6002, taxon: beef-stew-meat, shop: beef-stew-meat}
+  - {id: beef-mince, names: [ground beef, beef mince, minced beef, ground beef meat, carne tocata de vita, wolowina mielona], ro: carne tocată de vită, en: minced beef, ciqual: 6254, taxon: beef-mince, shop: beef-mince}
+  - {id: pork-mince, names: [mieso wieprzowe mielone, ground pork, pork mince, minced pork, carne tocata de porc, mieso mielone, wieprzowina mielona, mieso mielone wieprzowe, mielony kark wieprzowy], ro: carne tocată de porc, en: minced pork, ciqual: 28001, taxon: pork-mince, shop: pork-mince, stand_in: ["minced pork", "pork, minced", "ground pork", "pork mince"]}
+  - {id: mixed-mince, names: [carne tocata, carne tocata mixta, mieso mielone mieszane], ro: carne tocată mixtă, en: mixed mince, ciqual: 28001, taxon: mixed-mince, shop: mixed-mince, stand_in: ["minced pork", "pork, minced", "pork and beef, minced", "mixed mince"]}
+  - {id: veal, names: [veal, veal cutlets, veal escalopes, vitel, snitel de vitel, cielecina, sznycle cielece], ro: carne de vițel, en: veal escalopes, ciqual: 6521, taxon: veal, shop: veal, per: {piece: 150}}
+  - {id: lamb, names: [lamb, lamb shoulder, minced lamb, ground lamb, meat lamb or any other kind of meat, meat, carne de miel, miel, jagniecina, jagniecina z udzca], ro: carne de miel, en: lamb, ciqual: 21504, taxon: lamb, shop: lamb}
+  - {id: pork-shoulder, names: [wieprzowina, pork, pork shoulder, pork neck, ceafa de porc, carne de porc, wieprzowina, karkowka, karkowka wieprzowa, mieso wieprzowe bez kosci, mieso wieprzowe], ro: ceafă de porc, en: pork shoulder, ciqual: 28001, taxon: pork-neck, shop: pork-neck}
+  - {id: bacon, names: [wedzonka, wedzonka boczek wedzony, bacon, bacon lardon, bacon lardons, lardons, smoked bacon, diced smoked bacon, bacon afumat, kaiser, boczek, boczek wedzony], ro: bacon afumat, en: smoked bacon, ciqual: 28720, taxon: bacon, shop: bacon}
+  - {id: back-bacon, names: [back bacon, lean bacon, lean back bacon, lean smoked bacon, smoked back bacon, file de bacon, bacon slab], ro: bacon slab (file), en: lean back bacon, ciqual: 28727, taxon: bacon, shop: bacon, per: {slice: 25}}
+  - {id: pancetta, names: [pancetta], ro: pancetta, en: pancetta, ciqual: 28858, taxon: bacon, shop: bacon, availability: big-cities}
+  - {id: smoked-sausage, names: [smoked sausage, sausage, carnati afumati, carnati, kielbasa, kielbasa wedzona], ro: cârnați afumați, en: smoked sausage, ciqual: 30102, taxon: smoked-sausage, shop: smoked-sausage}
+  - {id: pork-loin, names: [pork loin, pork tenderloin, lean pork, muschiulet de porc, muschi de porc, schab, poledwiczka wieprzowa], ro: mușchiuleț de porc, en: pork loin, ciqual: 28480, taxon: pork-loin, shop: pork-loin, per: {piece: 150}}
+  - {id: pork-chop, names: [pork chop, pork chops, porkchops, cotlet de porc, kotlet schabowy z koscia], ro: cotlet de porc, en: pork chops, ciqual: 28100, taxon: pork-chop, shop: pork-loin, per: {piece: 150}}
+  - {id: beef-topside, names: [beef topside, lean beef, beef for stir fry, pulpa de vita, wolowina z udzca], ro: pulpă de vită, en: lean beef (topside), ciqual: 6160, taxon: beef-steak, shop: beef-stew-meat}
+  - {id: beef-round, names: [beef round, round steak], ro: pulpă de vită (rotund), en: beef round, ciqual: 6102, taxon: beef-steak, shop: beef-stew-meat}
+  - {id: ham, names: [ham, cooked ham, smoked ham, sunca, sunca presata, sunca fiarta, szynka, szynka gotowana], ro: șuncă fiartă, en: cooked ham, ciqual: 28900, taxon: ham, shop: ham, per: {slice: 20}, density: 0.56}
+  - {id: cooked-chicken, names: [cooked chicken, chicken cooked, cooked chicken breast, piept de pui fiert, ugotowany kurczak], ro: piept de pui gătit, en: cooked chicken, ciqual: 36018, taxon: chicken-breast, shop: chicken-breast, density: 0.56}
+  - {id: salmon, names: [salmon, salmon fillet, salmon fillets, salmon steaks, file de somon, somon, losos, filet z lososia], ro: file de somon, en: salmon fillet, ciqual: 26036, taxon: salmon, shop: salmon, per: {piece: 150}}
+  - {id: white-fish, names: [ryba swieza, white fish, fish fillet, fish fillets, hake, pollock, file de peste, peste alb, ryba, filet rybny, filety rybne, mintaj, filet z morszczuka, filet z mintaja], ro: file de pește alb, en: white fish fillet, ciqual: 26006, taxon: pollock, shop: white-fish, per: {piece: 150}}
+  - {id: cod, names: [cod, cod fillet, cod fillets, file de cod, dorsz, filet z dorsza], ro: file de cod, en: cod fillet, ciqual: 26043, taxon: cod, shop: white-fish, per: {piece: 150}}
+  - {id: anchovies, names: [anchovies, anchovies in oil, anchovy fillets, ansoa, anchois, anchovies in olive oil], ro: file de anșoa în ulei, en: anchovies in oil, ciqual: 26694, taxon: anchovies, shop: anchovies, per: {piece: 4}}
+  # --- sweet, baking, sauces, drinks
+  - {id: sugar, names: [sugar, white sugar, caster sugar, granulated sugar, zahar, cukier], ro: zahăr, en: sugar, ciqual: 31016, taxon: sugar, shop: sugar, density: 0.83}
+  - {id: brown-sugar, names: [brown sugar, raw sugar, raw brown sugar, light brown sugar, dark brown sugar, demerara sugar, zahar brun, cukier brazowy, cukier trzcinowy], ro: zahăr brun, en: brown sugar, ciqual: 31017, taxon: sugar, shop: sugar, density: 0.9}
+  - {id: icing-sugar, names: [icing sugar, powdered sugar, zahar pudra, cukier puder], ro: zahăr pudră, en: icing sugar, ciqual: 31016, taxon: sugar, shop: sugar, density: 0.5}
+  - {id: vanilla-sugar, names: [vanilla sugar, zahar vanilat, cukier waniliowy], ro: zahăr vanilat, en: vanilla sugar, ciqual: 31044, taxon: vanilla, shop: vanilla-sugar, per: {piece: 8}}
+  - {id: honey, names: [honey, miere, miod], ro: miere, en: honey, ciqual: 31008, taxon: honey, shop: honey, density: 1.42}
+  - {id: baking-powder, names: [baking powder, praf de copt, proszek do pieczenia], ro: praf de copt, en: baking powder, ciqual: 11046, taxon: wheat-flour, shop: baking-powder, per: {piece: 10}, density: 0.9}
+  - {id: baking-soda, names: [baking soda, bicarbonate of soda, bicarbonat de sodiu, soda oczyszczona], ro: bicarbonat de sodiu, en: baking soda, ciqual: 11507, taxon: baking-soda, shop: baking-powder, density: 0.9}
+  - {id: vinegar, names: [vinegar, white wine vinegar, otet, otet de vin, ocet, ocet winny, wine vinegar, white vinegar, sherry vinegar, tarragon vinegar, ocet estragonowy], ro: oțet, en: vinegar, ciqual: 11018, taxon: vinegar, shop: vinegar, density: 1.01, taste_g: 2}
+  - {id: red-wine-vinegar, names: [red wine vinegar, otet de vin rosu, ocet z czerwonego wina], ro: oțet de vin roșu, en: red wine vinegar, ciqual: 11220, taxon: vinegar, shop: vinegar, density: 1.01, taste_g: 2}
+  - {id: cider-vinegar, names: [cider vinegar, apple cider vinegar, otet de mere, ocet jablkowy], ro: oțet de mere, en: cider vinegar, ciqual: 11090, taxon: vinegar, shop: vinegar, density: 1.01, taste_g: 2}
+  - {id: soy-sauce, names: [soy sauce, tamari, tamari soy sauce, sos de soia, sos sojowy], ro: sos de soia, en: soy sauce, ciqual: 11104, taxon: soy-sauce, shop: soy-sauce, density: 1.1}
+  - {id: ketchup, names: [ketchup, ketchup sauce], ro: ketchup, en: ketchup, ciqual: 11008, taxon: ketchup, shop: ketchup, density: 1.15}
+  - {id: mayonnaise, names: [mayonnaise, maioneza, majonez], ro: maioneză, en: mayonnaise, ciqual: 11054, taxon: mayonnaise, shop: mayonnaise, density: 0.95}
+  - {id: horseradish, names: [horseradish, prepared horseradish, hrean, chrzan], ro: hrean, en: horseradish, ciqual: 11016, taxon: horseradish, shop: horseradish, density: 1.0}
+  - {id: mustard, names: [mustard, dijon mustard, mustar, musztarda], ro: muștar, en: mustard, ciqual: 11013, taxon: mustard, shop: mustard, density: 1.05}
+  - {id: beer, names: [beer, brown beer, bere, piwo, jasne piwo, piwo jasne], ro: bere, en: beer, ciqual: 5001, taxon: beer, shop: beer, density: 1.0}
+  - {id: white-wine, names: [white wine, dry white wine, wine, vin alb, vin, wino, biale wino, biale wino wytrawne, biale wytrawne wino, wino biale wytrawne, wino biale], ro: vin alb sec, en: dry white wine, ciqual: 5215, taxon: cooking-wine, shop: cooking-wine, density: 0.99}
+  # --- batch a (2026-12-16): Central-European soups, cabbage, fish. Stand-ins (reviewed): sauerkraut -> raw white
+  # cabbage (CIQUAL has no plain sauerkraut, only versions cooked with bacon): the brine's salt is NOT counted, so salt
+  # per serving is a floor for those recipes; dried wild mushrooms -> dried shiitake (the only dried mushroom in
+  # CIQUAL); allspice -> cloves (no allspice entry; grams are tiny).
+  - {id: sauerkraut, names: [sauerkraut, varza murata, varza acra, kapusta kiszona, kiszona kapusta, whole soured cabbage, soured cabbage leaves, foi de varza murata], ro: varză murată, en: sauerkraut, ciqual: 20116, taxon: sauerkraut, shop: sauerkraut, density: 0.6, stand_in: ["sauerkraut, raw", "sauerkraut, drained, raw", "fermented cabbage"], salt_floor: true}
+  - {id: red-cabbage, names: [red cabbage, varza rosie, kapusta czerwona, czerwona kapusta, modra kapusta], ro: varză roșie, en: red cabbage, ciqual: 20014, taxon: red-cabbage, shop: red-cabbage, per: {piece: 1000}, density: 0.37}
+  - {id: dried-mushrooms, names: [dried mushrooms, dried porcini, ciuperci uscate, hribi uscati, suszone grzyby, grzyby suszone, grzyby lesne suszone], ro: ciuperci de pădure uscate, en: dried wild mushrooms, ciqual: 20211, taxon: wild-mushrooms, shop: wild-mushrooms, density: 0.12, stand_in: ["porcini", "boletus mushroom, dried", "cep or boletus mushroom, dried", "mixed mushrooms, dried"]}
+  - {id: allspice, names: [allspice, allspice berries, ienibahar, ziele angielskie], ro: ienibahar, en: allspice, ciqual: 11052, taxon: null, shop: allspice, per: {piece: 0.15}, taste_g: 0.1, stand_in: ["allspice", "pimento"]}
+  - {id: cloves, names: [cloves, whole cloves, cuisoare, gozdziki], ro: cuișoare, en: cloves, ciqual: 11052, taxon: cloves, shop: cloves, per: {piece: 0.1}, taste_g: 0.05}
+  - {id: cardamom, names: [cardamom, ground cardamom, cardamom powder, cardamom macinat, kardamon], ro: cardamom măcinat, en: ground cardamom, ciqual: 11075, taxon: cardamom, shop: cardamom, per: {pinch: 0.3}, density: 0.4, taste_g: 0.3}
+  - {id: maple-syrup, names: [maple syrup, sirop de artar, syrop klonowy], ro: sirop de arțar, en: maple syrup, ciqual: 31034, taxon: syrup, shop: maple-syrup, density: 1.32}
+  - {id: herbes-de-provence, names: [herbes de provence, provencal herbs, ierburi provensale, ziola prowansalskie], ro: ierburi provensale, en: herbes de Provence, ciqual: 11060, taxon: null, shop: dried-herbs, density: 0.2, taste_g: 0.3}
+  - {id: sage, names: [sage, dried sage, salvie, szalwia], ro: salvie uscată, en: dried sage, ciqual: 11037, taxon: sage, shop: dried-herbs, per: {leaf: 0.1, piece: 0.1}, density: 0.15, taste_g: 0.2}
+  - {id: trout, names: [trout, trout fillet, pastrav, file de pastrav, pstrag, pstragi], ro: păstrăv, en: trout, ciqual: 27008, taxon: trout, shop: trout, per: {piece: 170}}
+  - {id: carp, names: [carp, crap, file de crap, karp, filety z karpia], ro: crap, en: carp, ciqual: 27003, taxon: carp, shop: carp, per: {piece: 600}}
+  - {id: kefir, names: [kefir, chefir], ro: chefir, en: kefir, ciqual: 19865, taxon: kefir, shop: kefir, density: 1.03}
+  - {id: lard, names: [lard, untura, smalec], ro: untură, en: lard, ciqual: 16520, taxon: lard, shop: lard, density: 0.9}
+  # --- batch c (2026-12-16): whole grains, dried pulses, breads and a few shop foods for the share-alike batch
+  - {id: brown-rice, names: [brown rice, brown long grain rice, brazowy ryz, brazowy ryz dlugoziarnisty, orez brun, orez integral], ro: orez brun, en: brown rice, ciqual: 9102, taxon: brown-rice, shop: rice, density: 0.8}
+  - {id: pearl-barley, names: [pearl barley, barley, arpacas, kasza jeczmienna, kasza jeczmienna peczak, peczak, kasza peczak], ro: arpacaș, en: pearl barley, ciqual: 9321, taxon: barley, shop: barley, density: 0.8}
+  - {id: millet, names: [millet, mei, kasza jaglana], ro: mei, en: millet, ciqual: 9330, taxon: millet, shop: millet, density: 0.8}
+  - {id: kidney-beans-dried, names: [red beans, dried red beans, dried kidney beans, fasole rosie uscata, fasola czerwona sucha], ro: fasole roșie uscată, en: dried red kidney beans, ciqual: 20525, taxon: kidney-beans, shop: kidney-beans, density: 0.8}
+  - {id: chickpeas-dried, names: [dried chickpeas, naut uscat, ciecierzyca sucha], ro: năut uscat, en: dried chickpeas, ciqual: 20516, taxon: chickpeas, shop: chickpeas, density: 0.8}
+  - {id: baked-beans, names: [baked beans, fasole cu sos tomat, fasola w sosie pomidorowym], ro: fasole albă în sos de roșii, en: baked beans, ciqual: 20194, taxon: baked-beans, shop: baked-beans, per: {can: 400}}
+  - {id: chinese-cabbage, names: [chinese cabbage, napa cabbage, varza chinezeasca, kapusta pekinska], ro: varză chinezească, en: Chinese cabbage, ciqual: 20167, taxon: chinese-cabbage, shop: chinese-cabbage, per: {piece: 800}, density: 0.3}
+  - {id: mozzarella, names: [mozzarella, mozzarella cheese], ro: mozzarella, en: mozzarella, ciqual: 19590, taxon: mozzarella, shop: mozzarella, per: {piece: 125}}
+  - {id: tomato-juice, names: [tomato juice, sok pomidorowy, suc de tomate], ro: suc de roșii, en: tomato juice, ciqual: 2053, taxon: tomato, shop: tomato-juice, density: 1.03}
+  - {id: white-bread, names: [white bread, stale white bread, bread, paine, paine alba, chleb bialy], ro: pâine albă, en: white bread, ciqual: 7001, taxon: white-bread, shop: white-bread, per: {slice: 30}}
+  - {id: flatbread, names: [flatbread, flatbreads, pita, pitta, pita bread, lipie, lipii], ro: lipie, en: flatbread (pita), ciqual: 7180, taxon: white-bread, shop: white-bread, per: {piece: 60}}
+  # Wholemeal bread (2026-12-17, completeness critic: the line "brown bread, to serve" had no entry). Shopping class: the
+  # one bread class there is (white-bread) until a wholemeal class exists.
+  - {id: wholemeal-bread, names: [brown bread, wholemeal bread, whole meal bread, whole wheat bread, wholewheat bread, paine integrala, chleb razowy], ro: pâine integrală, en: wholemeal bread, ciqual: 7110, taxon: wholemeal-bread, shop: white-bread, per: {slice: 30}}
+  - {id: filo, names: [filo pastry, filo, phyllo, foi de placinta, ciasto fyllo], ro: foi de plăcintă, en: filo pastry, ciqual: 23445, taxon: wheat-flour, shop: filo, per: {piece: 25}}
+  - {id: smoked-ribs, names: [smoked ribs, smoked pork ribs, coaste afumate, zeberka wedzone], ro: coaste de porc afumate, en: smoked pork ribs, ciqual: 28400, taxon: pork-ribs, shop: pork-ribs, stand_in: ["spare-ribs, smoked", "smoked ribs", "ribs, smoked"], salt_floor: true}
+  # --- batch d (2026-12-16): small high-signal sets (hadley/recipes, recetario, the-bread-code, przepisy-programisty).
+  # Stand-ins (reviewed): jam -> blackberry jam for an unnamed or blackcurrant jam (apricot and plum jam have their own
+  # entries since 2026-12-17); mixed seeds ->
+  # dried pumpkin seeds (CIQUAL's sunflower seeds are salted); vanilla pudding powder -> maize starch (what the powder is
+  # made of; the flavouring is not counted); orange zest -> orange flesh (grams are tiny); stout -> dark beer.
+  - {id: parsnip, names: [parsnip, parsnips, pastarnac, pasternak], ro: păstârnac, en: parsnip, ciqual: 20181, taxon: parsnip, shop: parsnip, per: {piece: 150}, density: 0.55}
+  - {id: pumpkin, names: [pumpkin, pumpkin pieces, squash, butternut, butternut squash, dovleac, dovleac placintar, zapallo, calabaza, dynia], ro: dovleac, en: pumpkin, ciqual: 20044, taxon: pumpkin, shop: pumpkin, per: {piece: 1500}, density: 0.5}
+  - {id: orange, names: [orange, oranges, portocala, portocale, pomarancza], ro: portocală, en: orange, ciqual: 13034, taxon: orange, shop: orange, per: {piece: 140}}
+  - {id: orange-juice, names: [orange juice, juice of 1 orange, juice of an orange, suc de portocale, zeama de portocala, sok pomaranczowy], ro: zeamă de portocală, en: orange juice, ciqual: 2013, taxon: orange-juice, shop: orange, per: {piece: 80}, density: 1.04}
+  - {id: orange-zest, names: [orange zest, orange rind, grated orange rind, coaja de portocala, skorka pomaranczowa], ro: coajă rasă de portocală, en: orange zest, ciqual: 13034, taxon: orange, shop: orange, per: {piece: 6}, density: 0.4, stand_in: ["orange zest", "orange, zest", "orange, peel"]}
+  - {id: jam, names: [jam, blackcurrant jam, currant jam, gem, dulceata, dzem, dzem porzeczkowy], ro: gem, en: jam, ciqual: 30990, taxon: jam, shop: jam, density: 1.3, stand_in: ["jam, blackcurrant", "jam, currant", "jam, mixed", "mixed fruit jam"]}
+  - {id: apricot-jam, names: [apricot jam, gem de caise, dulceata de caise, dzem morelowy], ro: gem de caise, en: apricot jam, ciqual: 31037, taxon: jam, shop: jam, density: 1.3}
+  - {id: plum-jam, names: [plum jam, plum butter, magiun, magiun de prune, gem de prune, powidla, powidla sliwkowe], ro: magiun de prune, en: plum jam, ciqual: 31053, taxon: jam, shop: jam, density: 1.3}
+  - {id: cocoa, names: [cocoa, cocoa powder, unsweetened cocoa, cacao, kakao], ro: cacao, en: cocoa powder, ciqual: 18100, taxon: cocoa, shop: cocoa, density: 0.45}
+  - {id: coconut-milk, names: [coconut milk, coconut cream, lapte de cocos, mleczko kokosowe], ro: lapte de cocos, en: coconut milk, ciqual: 18041, taxon: coconut, shop: coconut-milk, per: {can: 400}, density: 1.0}
+  - {id: desiccated-coconut, names: [desiccated coconut, shredded coconut, coconut flakes, fulgi de cocos, wiorki kokosowe], ro: fulgi de cocos, en: desiccated coconut, ciqual: 15007, taxon: coconut, shop: coconut, density: 0.35}
+  - {id: mixed-seeds, names: [mixed seeds, pumpkin seeds, seminte de dovleac, pestki dyni], ro: semințe de dovleac, en: pumpkin seeds, ciqual: 15064, taxon: pumpkin-seeds, shop: pumpkin-seeds, density: 0.55, stand_in: ["mixed seeds", "seeds, mixed"]}
+  - {id: wholemeal-flour, names: [wholemeal flour, whole meal flour, whole wheat flour, wholewheat flour, faina integrala, harina integral, maka razowa], ro: făină integrală, en: wholemeal flour, ciqual: 9415, taxon: wholemeal-flour, shop: wholemeal-flour, density: 0.5}
+  - {id: bread-flour, names: [bread flour, strong flour, high protein flour, faina 650, faina pentru paine], ro: făină de grâu tip 650, en: bread flour, ciqual: 9435, taxon: wheat-flour, shop: wheat-flour, density: 0.53}
+  - {id: dark-chocolate, names: [dark chocolate, plain chocolate, chocolate chips, ciocolata neagra, ciocolata amaruie, czekolada deserowa, czekolada gorzka], ro: ciocolată neagră, en: dark chocolate, ciqual: 31005, taxon: dark-chocolate, shop: dark-chocolate, per: {piece: 100}, density: 0.6}
+  - {id: sponge-fingers, names: [sponge fingers, ladyfingers, sponge biscuits, piscoturi, biszkopty, petitki], ro: pișcoturi, en: sponge fingers, ciqual: 24430, taxon: biscuits, shop: biscuits, per: {piece: 6}}
+  - {id: pudding-powder, names: [vanilla pudding powder, custard powder, budinca de vanilie, budyn waniliowy, budyn], ro: budincă de vanilie (praf), en: vanilla pudding powder, ciqual: 9510, taxon: cornmeal, shop: pudding-powder, per: {piece: 40}, density: 0.6, stand_in: ["pudding powder", "custard powder", "pudding mix"]}
+  - {id: dry-yeast, names: [dry yeast, dried yeast, instant yeast, active dry yeast, drojdie uscata, drozdze suszone], ro: drojdie uscată, en: dry yeast, ciqual: 11045, taxon: yeast, shop: yeast, per: {piece: 7}, density: 0.6}
+  - {id: fresh-yeast, names: [fresh yeast, levadura fresca, drojdie proaspata, drozdze, drozdze swieze], ro: drojdie proaspătă, en: fresh yeast, ciqual: 11010, taxon: yeast, shop: yeast, per: {piece: 25}}
+  - {id: canned-pineapple, names: [crushed pineapple, canned pineapple, pineapple pieces, tinned pineapple, ananas din conserva, ananas z puszki], ro: ananas din conservă, en: canned pineapple, ciqual: 13717, taxon: pineapple, shop: pineapple, per: {can: 565}, density: 1.0}
+  - {id: red-wine, names: [red wine, dry red wine, vin rosu, vin rosu sec, vino tinto, wino czerwone], ro: vin roșu sec, en: dry red wine, ciqual: 5214, taxon: cooking-wine, shop: cooking-wine, density: 0.99}
+  - {id: stout, names: [stout, guinness, dark beer, bere bruna, piwo ciemne], ro: bere brună, en: dark beer (stout), ciqual: 5000, taxon: beer, shop: beer, density: 1.0}
+  - {id: sultanas, names: [sultanas, sultanas or raisins, stafide aurii, sultanki], ro: stafide aurii, en: sultanas, ciqual: 13046, taxon: raisins, shop: raisins, density: 0.6}
+  - {id: leg-of-lamb, names: [leg of lamb, lamb leg, boned leg of lamb, pulpa de miel, udziec jagniecy], ro: pulpă de miel, en: leg of lamb, ciqual: 21502, taxon: lamb, shop: lamb}
+  # --- batch r (2026-12-17): Romanian staples and de post dinners (ReteteFit, FOODITY Flavours, Open Recipe Archive).
+  # Stand-in (reviewed): lovage -> parsley, fresh (CIQUAL has no lovage; both are fresh leaf herbs used by the bunch).
+  - {id: lovage, names: [lovage, leustean, lubczyk], ro: leuștean, en: lovage, ciqual: 11014, taxon: lovage, shop: lovage, per: {bunch: 40, sprig: 2}, density: 0.2, taste_g: 2, stand_in: ["lovage", "levisticum"]}

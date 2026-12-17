@@ -1,0 +1,217 @@
+// The family build's start while its data files load or fail (phase 3
+// review findings 10 and 11): Today works once a slow data bundle arrives,
+// also on a device that delivers reminder notifications (Android, iOS,
+// macOS, Windows, Linux), where the reminders read today's log before the
+// catalogue exists; the emergency screen holds whatever the data state
+// (0003 part 2); a data file that cannot be read offers "Try again", and
+// Export and Delete stay reachable (0003 part 6).
+import 'dart:async';
+
+import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/app.dart';
+import 'package:nouri/data/catalog.dart';
+import 'package:nouri/data/storage/user_data_repository.dart';
+import 'package:nouri/features/chat_me/emergency_screen.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/safety_state.dart';
+import 'package:nouri/features/chat_me/widgets/sheets.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
+import 'package:nouri/platform/notifications/reminder_delivery.dart';
+import 'package:nouri/platform/notifications/reminder_notifications.dart';
+import 'package:nouri/router.dart';
+
+import '../support/pump.dart' show phone;
+import '../support/seed.dart';
+
+/// A device that delivers reminders (as on Android or the desktops).
+class _DeliveringNotifications implements ReminderNotifications {
+  final scheduled = <Reminder, String>{};
+
+  @override
+  bool get delivers => true;
+
+  @override
+  bool get schedulesAhead => true;
+
+  @override
+  Future<void> initialize({required VoidCallback onTap}) async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<bool?> isAllowed() async => true;
+
+  @override
+  Future<bool> openSettings() async => true;
+
+  @override
+  Future<void> schedule(Reminder reminder, String message) async => scheduled[reminder] = message;
+
+  @override
+  Future<void> cancel(Reminder reminder) async => scheduled.remove(reminder);
+
+  @override
+  Future<void> cancelAllExcept(Iterable<Reminder> keep) async {
+    final ids = {for (final r in keep) notificationId(r)};
+    scheduled.removeWhere((r, _) => !ids.contains(notificationId(r)));
+  }
+}
+
+/// The app's data files, held back until [release]; or failing until
+/// [heal]. Each load is counted.
+class _GatedBundle extends CachingAssetBundle {
+  _GatedBundle({this.failing = false});
+
+  final _gate = Completer<void>();
+  bool failing;
+  int loads = 0;
+
+  void release() => _gate.complete();
+
+  @override
+  Future<ByteData> load(String key) async {
+    loads++;
+    if (failing) throw FlutterError('Unable to load asset: $key');
+    await _gate.future;
+    return rootBundle.load(key);
+  }
+}
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required MemoryUserDataRepository store,
+  required AssetBundle bundle,
+  String location = Routes.today,
+  ReminderNotifications? notifications,
+}) async {
+  tester.view
+    ..physicalSize = phone
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...testOverrides(store: store, demo: false),
+        dataAssetBundleProvider.overrideWithValue(bundle),
+        if (notifications != null) reminderNotificationsProvider.overrideWithValue(notifications),
+      ],
+      child: NouriApp(initialLocation: location),
+    ),
+  );
+  await _frames(tester);
+}
+
+/// Lets the loading spinner and the plan's slices run (they never settle).
+Future<void> _frames(WidgetTester tester, [int count = 20]) async {
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+ProviderContainer _container(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(NouriApp)), listen: false);
+
+void main() {
+  group('finding 10: Today after a slow start', () {
+    testWidgets('a delivering device and a slow data bundle: Today works once the data is in', (tester) async {
+      final device = _DeliveringNotifications();
+      final bundle = _GatedBundle();
+      await _pump(tester, store: demoStore(), bundle: bundle, notifications: device);
+      // The reminders started before the catalogue: they read today's log.
+      expect(find.text('Getting your recipes ready'), findsOneWidget);
+      bundle.release();
+      await _frames(tester, 40);
+      expect(tester.takeException(), isNull);
+      final app = _container(tester);
+      // Today's stored log (the demo breakfast) is read, not an error.
+      expect(app.read(todayProvider).breakfast, isNotNull);
+      expect(find.textContaining('Getting your recipes ready'), findsNothing);
+      // The reminders were handed to the device from today's log.
+      expect(device.scheduled, isNotEmpty);
+    });
+
+    test("today's log is read without the catalogue", () {
+      final container = ProviderContainer(
+        overrides: [
+          ...testOverrides(store: demoStore(), demo: false),
+          dataAssetBundleProvider.overrideWithValue(_GatedBundle()),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(todayProvider).breakfast, isNotNull);
+    });
+  });
+
+  group('finding 11: emergency, retry, export and delete whatever the data state', () {
+    testWidgets('a stored hold and a failing data bundle still show the emergency screen', (tester) async {
+      await _pump(tester, store: emergencyStore(), bundle: _GatedBundle(failing: true));
+      expect(find.byType(EmergencyScreen), findsOneWidget);
+      expect(find.textContaining('Nouri could not read'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stored hold while the data is still loading shows the emergency screen', (tester) async {
+      await _pump(tester, store: emergencyStore(), bundle: _GatedBundle());
+      expect(find.byType(EmergencyScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a hold set while the data cannot be read opens the emergency screen', (tester) async {
+      await _pump(tester, store: demoStore(), bundle: _GatedBundle(failing: true));
+      expect(find.textContaining('Nouri could not read'), findsOneWidget);
+      _container(tester).read(safetyProvider.notifier).hold(chestPainStop);
+      await _frames(tester, 5);
+      expect(find.byType(EmergencyScreen), findsOneWidget);
+    });
+
+    testWidgets('"Try again" reads the data files again and opens the app', (tester) async {
+      final bundle = _GatedBundle(failing: true)..release();
+      await _pump(tester, store: demoStore(), bundle: bundle);
+      expect(find.textContaining('Nouri could not read'), findsOneWidget);
+      final before = bundle.loads;
+      bundle.failing = false;
+      await tester.tap(find.text('Try again'));
+      await _frames(tester, 40);
+      expect(bundle.loads, greaterThan(before));
+      expect(find.textContaining('Nouri could not read'), findsNothing);
+      expect(_container(tester).read(appDataProvider).hasValue, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Export and Delete stay reachable when the data cannot be read', (tester) async {
+      final store = demoStore();
+      await _pump(tester, store: store, bundle: _GatedBundle(failing: true));
+      await tester.tap(find.text('Export my data'));
+      await _frames(tester, 5);
+      expect(find.byType(ExportSheet), findsOneWidget);
+      expect(find.text('Copy all as text'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await _frames(tester, 5);
+      expect(find.byType(ExportSheet), findsNothing);
+
+      await tester.tap(find.text('Delete all my data on this phone'));
+      await _frames(tester, 5);
+      expect(find.byType(DeleteSheet), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await _frames(tester, 5);
+      expect(store.documents, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the failure screen in Romanian', (tester) async {
+      final store = storeWith(
+        (records) => records.save(settingsRecord, demoSettings().copyWith(language: Language.romanian)),
+      );
+      await _pump(tester, store: store, bundle: _GatedBundle(failing: true));
+      expect(find.text('Încearcă din nou'), findsOneWidget);
+      expect(find.text('Exportă datele mele'), findsOneWidget);
+      expect(find.text('Șterge toate datele mele de pe acest telefon'), findsOneWidget);
+    });
+  });
+}

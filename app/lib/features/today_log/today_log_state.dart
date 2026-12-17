@@ -14,13 +14,28 @@ import '../chat_me/me_state.dart';
 import 'log_demo.dart';
 import 'log_feedback.dart';
 
-/// Tonight's dinner: today's day of the plan, swaps included. When the plan
-/// starts later, the rotation still says what today's dinner is. Null when
-/// food preferences rule out every dinner Nouri knows.
+/// The slot of today's main meal: dinner, or lunch when the person chose
+/// "Main meal at lunch" on real data (0013 Q2). The demo plans dinner.
+/// Behaviour evidence: none of its own; following the person's main-meal
+/// slot is 0013 Q2's decision, and a free day is not a failure (0013 Q3,
+/// research/planning/03).
+final mainSlotProvider = Provider<MealSlot>((ref) {
+  if (ref.watch(repositoryProvider).library == null) return MealSlot.dinner;
+  return ref.watch(planMealsProvider.select((m) => m.mainAtLunch)) ? MealSlot.lunch : MealSlot.dinner;
+});
+
+/// Today's main meal ([mainSlotProvider]: dinner by default, lunch when the
+/// person moved it): today's day of the plan, swaps included. In the demo,
+/// when the plan starts later, the rotation still says what today's dinner
+/// is. Null when nothing is planned: a free day, a plan that starts later,
+/// or food preferences that rule out every main meal Nouri knows
+/// ([tonightOpenProvider] tells these apart).
 final tonightProvider = Provider<Meal?>((ref) {
   final repository = ref.watch(repositoryProvider);
   final today = ref.watch(currentDateProvider);
+  final slot = ref.watch(mainSlotProvider);
   final days = ref.watch(planProvider).where((day) => day.date == today);
+  if (repository is! DemoRepository) return days.isEmpty ? null : days.first.meal(slot);
   final day = days.isNotEmpty
       ? days.first
       : buildPlan(
@@ -32,7 +47,32 @@ final tonightProvider = Provider<Meal?>((ref) {
           allows: ref.watch(dishAllowedProvider),
           pools: planPools,
         ).single;
-  return day.meal(MealSlot.dinner);
+  return day.meal(slot);
+});
+
+/// Why today has no main meal on the plan.
+enum TonightOpen {
+  /// A free day (0013 Q3: three cooking days a week, the rest easy or
+  /// eaten out).
+  free,
+
+  /// The plan starts on a later day.
+  laterPlan,
+
+  /// Nothing Nouri knows fits the person's food preferences.
+  nothingFits,
+}
+
+/// Why [tonightProvider] is null; null when there is a main meal. The reason
+/// is read from the main meal's own slot.
+final tonightOpenProvider = Provider<TonightOpen?>((ref) {
+  if (ref.watch(tonightProvider) != null) return null;
+  final today = ref.watch(currentDateProvider);
+  final days = ref.watch(planProvider).where((day) => day.date == today);
+  if (days.isEmpty) {
+    return ref.watch(repositoryProvider) is DemoRepository ? TonightOpen.nothingFits : TonightOpen.laterPlan;
+  }
+  return days.first.free.contains(ref.watch(mainSlotProvider)) ? TonightOpen.free : TonightOpen.nothingFits;
 });
 
 /// Which meal card on Today shows its ranges.
@@ -163,8 +203,11 @@ final todayProvider = NotifierProvider<TodayController, TodayState>(TodayControl
 /// Today's log, kept on the device. A log stored on an earlier date is left
 /// behind: the new day starts empty.
 class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayState> {
+  /// The bowls are the same in every build ([standardBowls]), so today's
+  /// log reads without the recipe catalogue: the reminders read it at
+  /// start, before the data files are in (phase 3 review finding 10).
   @override
-  late final RecordType<TodayState> record = todayRecord(ref.read(repositoryProvider).bowls);
+  final RecordType<TodayState> record = todayRecord(standardBowls);
 
   @override
   TodayState build() {
@@ -187,8 +230,9 @@ class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayS
 
   void logDinner(LoggedMeal meal) => state = state.copyWith(dinner: meal, expanded: () => null);
 
-  /// "Done cooking": [dishId] goes on today's dinner at the person's own
-  /// bowl and the current time, with Nouri's line back.
+  /// "Done cooking": [dishId] goes on today's main meal ([mainSlotProvider]:
+  /// dinner, or lunch when the person moved the main meal there) at the
+  /// person's own bowl and the current time, with Nouri's line back.
   void logDinnerFromCooking(String dishId) {
     final repository = ref.read(repositoryProvider);
     final bowlId = ref.read(settingsProvider).usualBowl;
@@ -197,9 +241,10 @@ class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayS
     final time = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     final meal = LoggedMeal(dishId: dishId, name: repository.dish(dishId).name, portion: bowl, time: time);
     final feedback = ref.read(logFeedbackProvider);
+    final lunch = ref.read(mainSlotProvider) == MealSlot.lunch;
     feedback.log(
-      log: () => logDinner(meal),
-      added: "Enjoy. Dinner is on today's card at your usual bowl",
+      log: () => lunch ? logLunch(meal) : logDinner(meal),
+      added: "Enjoy. ${lunch ? 'Lunch' : 'Dinner'} is on today's card at your usual bowl",
       groups: feedback.dishGroups(dishId),
       bottom: ToastOffset.page,
     );

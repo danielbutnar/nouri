@@ -1,0 +1,70 @@
+# From recetario (recetas/guiso-cerdo-arroz), MIT licence. Translated and rewritten for Nouri; see source.changes.
+id: pork-stew-with-rice
+name: {ro: "Tocăniță de porc cu praz, cu orez cu legume", en: "Pork stew with leeks and vegetable rice"}
+subtitle: {ro: "Ceafă de porc înăbușită cu praz, cepe mici, ardei, boia și vin, cu un orez cremos cu morcov", en: "Pork collar braised with leeks, small onions, pepper, paprika and wine, with creamy carrot rice"}
+source:
+  name: "recetario"
+  url: "https://github.com/peregrinogris/recetario/blob/master/recetas/guiso-cerdo-arroz.md"
+  licence: MIT
+  credit: "recetario by Hernán Rodríguez Colmeiro (github.com/peregrinogris/recetario), MIT licence"
+  changed: true
+  changes:
+    - "Translated from Spanish into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts converted to grams; household measures kept beside them. A cup is counted as 240 ml."
+    - "\"Rice seasoning\" given as turmeric (one of the source's own alternatives); salt \"as needed\" given as half a teaspoon."
+    - "The canned peas and grated cheese stay optional, as in the source; servings (not given) set at 6; the stew's simmering time (not given) set at 40 minutes."
+quality: {signal: author-iterated, note: "The author's own collection of \"recipes I have already tried and know I liked\" (repository description); this recipe names no outside source (no \"Fuente\"). No ratings."}
+servings: 6
+minutes: 70
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:28001, taxon: pork-neck, shop: pork-neck, g: 500, measure: {value: 500, unit: g}, name: {ro: "ceafă de porc", en: "pork collar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 300, measure: {value: 2, unit: piece}, name: {ro: "praz mediu", en: "medium leeks"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 200, measure: {value: 200, unit: g}, name: {ro: "cepe mici", en: "small onions"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 100, measure: {value: 1, unit: piece}, name: {ro: "morcov mare", en: "large carrot"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi tocat", en: "chopped garlic"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 4, measure: {value: 1, unit: tbsp}, name: {ro: "pătrunjel tocat", en: "chopped parsley"}, optional: false}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.2, measure: {value: 1, unit: leaf}, name: {ro: "foaie de dafin", en: "bay leaf"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia dulce", en: "paprika"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 120, measure: {value: 0.5, unit: cup}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 238, measure: {value: 1, unit: cup}, name: {ro: "vin alb sec", en: "dry white wine"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 10, measure: {value: 1, unit: piece}, name: {ro: "cub de supă de legume", en: "vegetable stock cube"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 50, measure: {value: 50, unit: g}, name: {ro: "unt (orez)", en: "butter (rice)"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 70, measure: {value: 1, unit: piece}, name: {ro: "morcov ras (orez)", en: "grated carrot (rice)"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă tocată (orez)", en: "chopped onion (rice)"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 380, measure: {value: 2, unit: cup}, name: {ro: "orez", en: "rice"}, optional: false}
+  - {food: ciqual:25948, taxon: stock-cube, shop: stock-cube, g: 1080, measure: {value: 4.5, unit: cup}, name: {ro: "supă de legume", en: "vegetable stock"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:20036, taxon: peas, shop: peas, g: 280, measure: {value: 280, unit: g}, name: {ro: "mazăre din conservă, scursă (opțional)", en: "canned peas, drained (optional)"}, optional: true}
+  - {food: ciqual:12120, taxon: parmesan, shop: parmesan, g: 10, measure: {value: 2, unit: tbsp}, name: {ro: "brânză rasă (opțional)", en: "grated cheese (optional)"}, optional: true}
+steps:
+  - ro: "Taie carnea cuburi mici, sărează-o și rumenește-o în ulei, într-o oală."
+    en: "Cut the pork into small cubes, salt it and sear it in the oil in a pot."
+    timer_min: 6
+  - ro: "Adaugă prazul tăiat subțire, cepele mici curățate și lăsate întregi, morcovul tăiat bețișoare și ardeiul tăiat pătrățele. Călește 3 minute."
+    en: "Add the finely sliced leeks, the small onions peeled and left whole, the carrot cut into sticks and the pepper in small squares. Sauté for 3 minutes."
+    timer_min: 3
+  - ro: "Pune dafinul, boiaua dizolvată în apă, cubul de supă mărunțit și vinul."
+    en: "Add the bay leaf, the paprika stirred into the water, the crumbled stock cube and the wine."
+    timer_min: 0
+  - ro: "Când tocănița dă în clocot, adaugă pătrunjelul și usturoiul. Acoperă și las-o să fiarbă încet circa 40 de minute, până carnea e fragedă; între timp fă orezul."
+    en: "When the stew comes to the boil, add the parsley and garlic. Cover and cook gently for about 40 minutes until the pork is tender; make the rice meanwhile."
+    timer_min: 40
+  - ro: "Pentru orez, topește untul și călește morcovul ras și ceapa tocată mărunt."
+    en: "For the rice, melt the butter and gently fry the grated carrot and finely chopped onion."
+    timer_min: 3
+  - ro: "Adaugă orezul și amestecă până devine translucid. Toarnă supa fierbinte, pune turmericul și fierbe încet 10 minute, până supa e aproape absorbită."
+    en: "Add the rice and stir until it turns translucent. Pour in the hot stock, add the turmeric and simmer gently for 10 minutes, until the stock is almost absorbed."
+    timer_min: 10
+  - ro: "Stinge focul, acoperă oala și lasă orezul să absoarbă restul de lichid. Descoperă, piperează și adaugă, dacă vrei, mazărea și brânza. Servește alături de tocăniță."
+    en: "Turn off the heat, cover the pot and let the rice absorb the rest of the liquid. Uncover, season with pepper and stir in the peas and cheese if using. Serve with the stew."
+    timer_min: 5
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

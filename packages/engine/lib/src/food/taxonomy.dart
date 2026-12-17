@@ -90,7 +90,7 @@ class FoodMatch {
 /// groups, subgroups and items, with Romanian and English names, search
 /// aliases and allergen links.
 class FoodTaxonomy {
-  FoodTaxonomy(Iterable<FoodNode> nodes) {
+  FoodTaxonomy(Iterable<FoodNode> nodes, {Set<String> labelCheck = const {}}) : _labelCheck = labelCheck {
     for (final node in nodes) {
       if (_nodes.containsKey(node.id)) throw ArgumentError.value(node.id, 'nodes', 'Duplicate food id');
       _nodes[node.id] = node;
@@ -104,6 +104,9 @@ class FoodTaxonomy {
         if (!_nodes.containsKey(part)) throw ArgumentError.value(node.id, 'nodes', 'Unknown food $part in contains');
       }
     }
+    for (final id in labelCheck) {
+      if (!_nodes.containsKey(id)) throw ArgumentError.value(id, 'labelCheck', 'Unknown food');
+    }
     for (final node in _nodes.values) {
       _search[node.id] = [
         for (final name in [node.nameRo, node.nameEn, ...node.aliases]) foldForSearch(name),
@@ -112,7 +115,13 @@ class FoodTaxonomy {
   }
 
   /// The list Nouri ships (taxonomy_data.dart). Built once.
-  static final FoodTaxonomy standard = FoodTaxonomy(standardFoodNodes);
+  static final FoodTaxonomy standard = FoodTaxonomy(standardFoodNodes, labelCheck: labelCheckFoodIds);
+
+  final Set<String> _labelCheck;
+
+  /// The label-check foods and groups ([allergensVary]).
+  Set<String> get labelCheck => Set.unmodifiable(_labelCheck);
+  final Map<String, bool> _varyCache = {};
 
   final Map<String, FoodNode> _nodes = {};
   final Map<String?, List<FoodNode>> _children = {};
@@ -173,6 +182,21 @@ class FoodTaxonomy {
   /// The allergens [id] carries: its own and its ancestors', less those it
   /// or an ancestor marks as not carried, plus those of what it [FoodNode.contains].
   Set<Allergen> allergensOf(String id) => _allergenCache[id] ??= _computeAllergens(id, {});
+
+  /// Whether the allergens of [id] vary by product, so [allergensOf] is only
+  /// what it always carries and the rest is not known: [id] or a group above
+  /// it is a label-check food (a stock cube, a sausage, bread, a sauce;
+  /// `labelCheckFoodIds`), or it is made of one. An unknown is never taken
+  /// as absent (0003), so a dish with such a food is refused for anyone who
+  /// avoids an allergen (independent review of phase 3, finding 9); the label
+  /// is the only proof.
+  bool allergensVary(String id) => _varyCache[id] ??= _computeVary(id, {});
+
+  bool _computeVary(String id, Set<String> seen) {
+    if (!seen.add(id)) return false;
+    if (_labelCheck.contains(id) || ancestors(id).any((n) => _labelCheck.contains(n.id))) return true;
+    return this[id].contains.any((part) => _computeVary(part, seen));
+  }
 
   Set<Allergen> _computeAllergens(String id, Set<String> seen) {
     if (!seen.add(id)) return const {};

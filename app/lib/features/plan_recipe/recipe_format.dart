@@ -41,7 +41,9 @@ String dayAndDate(DateTime date) => formatShortDate(date).split(' ').take(2).joi
 String weekdayTag(DateTime date) => formatShortDate(date).split(' ').first.toUpperCase();
 
 /// An amount already rounded by the engine (kitchenAmount), as a cook reads
-/// it: "600 g", "1,2 kg", "30 ml", "2" (pieces), "1,5", "2 tbsp", "1 clove".
+/// it: "600 g", "1,2 kg", "30 ml", "2 pieces", "1,5 pieces", "2 tbsp",
+/// "1 clove". Pieces always carry the word, so a line never ends in a bare
+/// number (the name before it may be singular: "chilli pepper 1,5 pieces").
 /// Halves use a decimal comma: Instrument Sans has no "½".
 String kitchenQuantity(Amount amount) {
   final value = amount.value;
@@ -50,12 +52,19 @@ String kitchenQuantity(Amount amount) {
     case Unit.g || Unit.ml:
       final large = amount.unit == Unit.g ? 'kg' : 'l';
       return value >= 1000 ? '${formatDecimal(value / 1000)} $large' : '$number ${amount.unit.name}';
-    case Unit.piece:
-      return number;
-    case Unit.tbsp:
-      return '$number tbsp';
-    case Unit.clove || Unit.slice || Unit.sprig || Unit.jar:
-      final name = amount.unit.name;
-      return '$number ${value > 1 ? '${name}s' : name}';
+    default:
+      return '$number ${unitWord(amount.unit, value)}';
   }
+}
+
+/// A countable kitchen unit as written after its number: "tbsp", "tsp",
+/// "cloves", "leaf", "bunches", "pinch".
+String unitWord(Unit unit, double value) {
+  final many = value > 1;
+  return switch (unit) {
+    Unit.tbsp || Unit.tsp => unit.name,
+    Unit.leaf => many ? 'leaves' : 'leaf',
+    Unit.pinch || Unit.bunch => many ? '${unit.name}es' : unit.name,
+    _ => many ? '${unit.name}s' : unit.name,
+  };
 }

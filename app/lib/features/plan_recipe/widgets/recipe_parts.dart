@@ -8,6 +8,9 @@ import '../../../design/design.dart';
 import '../../../router.dart';
 import '../../chat_me/household_state.dart';
 import '../../onboarding/profile_state.dart';
+import '../plan_copy.dart';
+import '../plan_portions.dart';
+import '../plan_state.dart';
 import '../recipe_format.dart';
 
 /// Time, level and the per-portion energy range in three ruled columns.
@@ -66,6 +69,14 @@ class _RecipeFactsState extends ConsumerState<RecipeFacts> {
         value: Text('Not sourced yet', style: muted),
       );
     }
+    // A checked recipe with an ingredient the food table has no value for:
+    // the sum would be a floor, so no range is shown.
+    if (widget.dish.nutrientSource == null) {
+      return _Fact(
+        label: 'Per portion',
+        value: Text(ref.watch(romanianProvider) ? 'Necunoscut încă' : 'Not known yet', style: muted),
+      );
+    }
     return NouriTap(
       onTap: () => setState(() => _showRange = !_showRange),
       selected: _showRange,
@@ -111,9 +122,15 @@ class _Fact extends StatelessWidget {
 }
 
 /// "Household pot: you 1,5 · Ana 1 · Mihai 0,5" (or "Cooking for you: 1
-/// portion" for a household of one), opening the household.
+/// portion" for a household of one), opening the household. For a dish the
+/// plan raised to a larger portion ([dishId] on the plan), the person's own
+/// portion is said instead ("1¼ portions for you"), and a household pot
+/// the plan moved says each eater's planned portion.
 class HouseholdPotButton extends ConsumerWidget {
-  const HouseholdPotButton({super.key});
+  const HouseholdPotButton({super.key, this.dishId});
+
+  /// The recipe's dish; null shows the household's shares only.
+  final String? dishId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,9 +138,16 @@ class HouseholdPotButton extends ConsumerWidget {
     final shares = [
       for (final m in members) '${m.role == MemberRole.owner ? 'you' : m.name} ${formatDecimal(m.portions)}',
     ];
+    final own = dishId == null ? null : ref.watch(ownPortionTextProvider(dishId!));
+    final meal = dishId == null ? null : ref.watch(plannedMealProvider(dishId!));
+    // A pot the plan moved says each eater's planned portion: what the
+    // servings and the shopping list are made of.
+    final planned = meal == null ? null : plannedPotText(meal, ref.watch(planEatersProvider), members);
     final label = cooksForOthers(members)
-        ? 'Household pot: ${shares.join(' · ')}'
-        : 'Cooking for you: ${potText(members)}';
+        ? planned != null
+              ? 'Household pot, as planned: $planned'
+              : 'Household pot: ${shares.join(' · ')}'
+        : own ?? 'Cooking for you: ${potText(members)}';
     return NouriTap(
       onTap: () => context.push(Routes.household),
       color: NouriColors.oliveTint,
@@ -147,12 +171,30 @@ class HouseholdPotButton extends ConsumerWidget {
 
 /// One ingredient: name, English gloss, an "At home" tag and the amount.
 class IngredientRow extends StatelessWidget {
-  const IngredientRow({super.key, required this.ingredient});
+  const IngredientRow({super.key, required this.ingredient, this.onOpenFood, this.romanian = false});
 
   final Ingredient ingredient;
 
+  /// The app's language is Romanian: the English gloss is left out.
+  final bool romanian;
+
+  /// Opens the food's detail view (0006); null when Nouri has no food data
+  /// for the line (example recipes).
+  final VoidCallback? onOpenFood;
+
   @override
   Widget build(BuildContext context) {
+    final row = _row();
+    final open = onOpenFood;
+    if (open == null) return row;
+    return NouriTap(
+      onTap: open,
+      semanticLabel: romanian ? '${ingredient.name}: nutrienți și surse' : '${ingredient.name}: nutrients and sources',
+      child: row,
+    );
+  }
+
+  Widget _row() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
       decoration: _ruleBelow,
@@ -164,7 +206,7 @@ class IngredientRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(ingredient.name, style: NouriText.bodyStrong),
-                if (ingredient.nameEn.isNotEmpty)
+                if (ingredient.nameEn.isNotEmpty && !romanian)
                   Text(ingredient.nameEn, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
               ],
             ),

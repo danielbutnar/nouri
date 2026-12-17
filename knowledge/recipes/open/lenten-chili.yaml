@@ -1,0 +1,55 @@
+# From based.cooking (lenten-chili), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: lenten-chili
+name: {ro: "Chili de post cu fasole roșie", en: "Lenten bean chili"}
+subtitle: {ro: "Fasole roșie, roșii, porumb și orez, iute, fără carne", en: "Kidney beans, tomato, sweetcorn and rice, spicy and meat-free"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/lenten-chili/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by yorge-z (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Can sizes converted to drained grams; half a teaspoon of salt added (the source seasons \"to taste\")."
+    - "Chilli powder and crushed red pepper given as hot paprika or chilli flakes, the Romanian shop equivalents."
+    - "Salt (3 g) left out: the other ingredients bring enough, so a serving has about 2.8 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-18. No ratings."}
+servings: 4
+minutes: 45
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot]
+ingredients:
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 35, measure: {value: 2.5, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 15, measure: {value: 3, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:20524, taxon: kidney-beans, shop: kidney-beans, g: 960, measure: {value: 4, unit: can}, name: {ro: "fasole roșie din conservă", en: "canned kidney beans"}, optional: false}
+  - {food: ciqual:20170, taxon: tomato, shop: passata, g: 820, measure: {value: 820, unit: g}, name: {ro: "pasată de roșii", en: "tomato passata"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 425, measure: {value: 1, unit: can}, name: {ro: "roșii din conservă", en: "canned tomatoes"}, optional: false}
+  - {food: ciqual:20066, taxon: sweetcorn, shop: sweetcorn, g: 140, measure: {value: 0.5, unit: can}, name: {ro: "porumb dulce", en: "sweetcorn"}, optional: false}
+  - {food: ciqual:9104, taxon: rice, shop: rice, g: 160, measure: {value: 1, unit: cup}, name: {ro: "orez fiert", en: "cooked rice"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "chimion", en: "cumin"}, optional: false}
+  - {food: ciqual:11049, taxon: paprika, shop: paprika, g: 2.3, measure: {value: 1, unit: tsp}, name: {ro: "boia afumată", en: "smoked paprika"}, optional: false}
+  - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 3, measure: {value: 1, unit: tsp}, name: {ro: "usturoi granulat", en: "garlic powder"}, optional: false}
+  - {food: ciqual:20180, taxon: onion, shop: garlic-powder, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "ceapă granulată", en: "onion powder"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 7, measure: {value: 1, unit: tbsp}, name: {ro: "boia iute", en: "hot chilli powder"}, optional: false}
+steps:
+  - ro: "Toacă ceapa și usturoiul."
+    en: "Chop the onion and mince the garlic."
+    timer_min: 0
+  - ro: "Încinge uleiul într-o oală înaltă la foc mediu-mic, adaugă ceapa și amestecă 5-10 minute, până începe să se rumenească. Pune usturoiul și mai gătește 1-2 minute."
+    en: "Heat the oil in a tall pot over medium-low heat, add the onion and stir for 5-10 minutes until it starts to brown. Add the garlic and cook for 1-2 more minutes."
+    timer_min: 9
+  - ro: "Adaugă pasata, roșiile din conservă, porumbul, fasolea scursă și orezul fiert, și dă focul la mediu."
+    en: "Add the passata, canned tomatoes, sweetcorn, drained beans and cooked rice, and turn the heat up to medium."
+    timer_min: 0
+  - ro: "Pune condimentele, gustă și potrivește după plac (fasolea din conservă e deja sărată)."
+    en: "Add the spices, taste and adjust (canned beans are already salted)."
+    timer_min: 0
+  - ro: "Fierbe 20-30 de minute, amestecând din când în când. Lasă câteva minute să se răcească puțin și servește în boluri."
+    en: "Cook for 20-30 minutes, stirring now and then. Let it cool for a few minutes and serve in bowls."
+    timer_min: 25
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

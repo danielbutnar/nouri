@@ -1,0 +1,47 @@
+# From hadley/recipes (entrees/pumpkin-soup), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: pumpkin-soup
+name: {ro: "Supă cremă de dovleac", en: "Pumpkin soup"}
+subtitle: {ro: "Dovleac fiert cu ceapă călită, nucșoară și piper alb, pasat până e cremos", en: "Pumpkin boiled with softened onion, nutmeg and white pepper, blended until creamy"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/entrees/pumpkin-soup.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Pumpkin soup\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Vegetable stock powder chosen over the beef alternative, so the soup suits oil fast days."
+    - "\"Water to cover\" given as 750 ml; servings (not given) set at 4; thinning with milk or cream left out."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
+servings: 4
+minutes: 45
+level: easy
+meals: [side]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 300, measure: {value: 2, unit: piece}, name: {ro: "cepe mari", en: "large onions"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi pisat", en: "crushed garlic"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 14, measure: {value: 1, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:20044, taxon: pumpkin, shop: pumpkin, g: 480, measure: {value: 4, unit: cup}, name: {ro: "dovleac curățat, bucăți (plăcintar sau butternut)", en: "peeled pumpkin pieces (a firm, dry kind such as butternut)"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 4, measure: {value: 1, unit: tsp}, name: {ro: "supă de legume praf", en: "vegetable stock powder"}, optional: false}
+  - {food: ciqual:11048, taxon: nutmeg, shop: nutmeg, g: 0.6, measure: {value: 0.25, unit: tsp}, name: {ro: "nucșoară", en: "nutmeg"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11019, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 0.25, unit: tsp}, name: {ro: "piper alb", en: "white pepper"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 750, measure: {value: 750, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+steps:
+  - ro: "Curăță și toacă cepele și călește-le ușor cu usturoiul în ulei, până se înmoaie."
+    en: "Peel and chop the onions and cook them gently with the garlic in the oil until soft."
+    timer_min: 8
+  - ro: "Adaugă dovleacul și restul ingredientelor, cu apă cât să-l acopere, și fierbe 30 de minute, până e moale."
+    en: "Add the pumpkin and the remaining ingredients with water to cover, and boil for 30 minutes until soft."
+    timer_min: 30
+  - ro: "Pasează supa până e cremoasă; subțiaz-o cu apă dacă e prea groasă și potrivește condimentele."
+    en: "Blend until creamy; thin with water if needed and adjust the seasoning."
+    timer_min: 0
+  - ro: "Servește foarte fierbinte, cu pâine cu coajă crocantă."
+    en: "Serve piping hot with crusty bread."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri/data/private_data/private_data.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
@@ -73,6 +74,71 @@ void main() {
     expect(data['endpoint'], 'https://x.example.dev');
     expect(data['consentAt'], isNotNull);
     expect(helper['version'], isNotNull);
+  });
+
+  // Review finding 25: the private packs (collected prices, share-alike
+  // recipes) went into a file the person may share, and "never uploaded"
+  // was only a comment.
+  group('local-only records', () {
+    test('privateData is local-only: the key list a synced store must honour (phase 5)', () {
+      expect(localOnlyKeys, {'privateData'});
+      expect(localOnlyKeys, contains(privateDataRecord.key));
+    });
+
+    test('the export holds a reference to the private packs, never their prices or recipes', () {
+      final store = MemoryUserDataRepository({
+        'privateData': jsonEncode({
+          'version': 1,
+          'savedAt': '2026-12-16T09:00:00.000',
+          'data': {
+            'prices': {
+              'format': 'nouri-prices/1',
+              'source': 'Made-up source',
+              'collectedOn': '2026-12-14',
+              'area': 'TESTOPOLIS',
+              'stores': {
+                'lidl': {
+                  'milk': [
+                    {'product': 'Lapte test 1L', 'bani': 649, 'seenOn': '2026-12-13'},
+                  ],
+                },
+              },
+            },
+            'recipes': {
+              'format': 'nouri-recipes/1',
+              'private': true,
+              'recipes': [
+                {'id': 'made-up-share-alike', 'steps': 'Secret step text'},
+              ],
+            },
+          },
+        }),
+        'water': '{"version": 1, "data": {}}',
+      });
+      final text = exportText(store, demoNow);
+      expect(text, isNot(contains('Lapte test')));
+      expect(text, isNot(contains('649')));
+      expect(text, isNot(contains('Secret step text')));
+      expect(text, isNot(contains('TESTOPOLIS')));
+      final records = buildExport(store, demoNow)['records']! as Map<String, Object?>;
+      final reference = records['nouri.privateData']! as Map<String, Object?>;
+      expect(reference['localOnly'], isTrue);
+      expect(reference['about'], contains('stays on this device'));
+      expect(reference['savedAt'], '2026-12-16T09:00:00.000');
+      expect(reference['packs'], [
+        {'kind': 'prices', 'format': 'nouri-prices/1', 'source': 'Made-up source', 'collectedOn': '2026-12-14'},
+        {'kind': 'recipes', 'format': 'nouri-recipes/1', 'recipeCount': 1},
+      ]);
+      expect(records['nouri.water'], {'version': 1, 'data': <String, Object?>{}});
+    });
+
+    test('an unreadable private record still exports only the reference', () {
+      final records =
+          buildExport(MemoryUserDataRepository({'privateData': 'not json {'}), demoNow)['records']!
+              as Map<String, Object?>;
+      expect(records['nouri.privateData'], containsPair('localOnly', true));
+      expect((records['nouri.privateData']! as Map)['packs'], isEmpty);
+    });
   });
 
   test('exportText is indented JSON that reads back to the same export', () {

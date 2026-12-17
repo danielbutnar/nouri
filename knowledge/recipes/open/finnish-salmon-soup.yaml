@@ -1,0 +1,50 @@
+# From based.cooking (finnish-salmon-soup), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: finnish-salmon-soup
+name: {ro: "Supă finlandeză de somon", en: "Finnish salmon soup"}
+subtitle: {ro: "Somon, cartofi, praz și morcov într-o supă cu smântână și mărar", en: "Salmon, potato, leek and carrot in a creamy soup with dill"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/finnish-salmon-soup/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by tara-brennan (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Water used rather than stock (the source allows either); salt and pepper given as amounts."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2025-07-23. No ratings."}
+servings: 6
+minutes: 45
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: false
+equipment: [pot]
+ingredients:
+  - {food: ciqual:26036, taxon: salmon, shop: salmon, g: 300, measure: {value: 2, unit: piece}, name: {ro: "file de somon fără piele", en: "skinless salmon fillets"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 960, measure: {value: 960, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:20039, taxon: leek, shop: leek, g: 180, measure: {value: 1, unit: piece}, name: {ro: "praz", en: "leek"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 57, measure: {value: 57, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 1000, measure: {value: 6, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 105, measure: {value: 1.5, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 240, measure: {value: 240, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 9, measure: {value: 1.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 10, measure: {value: 0.5, unit: bunch}, name: {ro: "mărar", en: "dill"}, optional: false}
+steps:
+  - ro: "Spală, curăță și taie cuburi toate legumele. Scoate pielea de pe somon și taie-l cuburi."
+    en: "Wash, peel and dice all the vegetables. Remove the skin from the salmon and dice it."
+    timer_min: 0
+  - ro: "Topește untul într-o oală, adaugă prazul și călește-l la foc mediu-mare cam 5 minute, până se înmoaie."
+    en: "Melt the butter in a pot, add the leek and cook over medium-high heat for about 5 minutes, until it softens."
+    timer_min: 5
+  - ro: "Toarnă apa, adaugă cartofii și morcovul, adu la fiert și fierbe la foc mediu 10-15 minute, până sunt gata cartofii."
+    en: "Pour in the water, add the potatoes and carrot, bring to the boil and cook over medium heat for 10-15 minutes, until the potatoes are done."
+    timer_min: 13
+  - ro: "Adaugă somonul și smântâna lichidă și mai fierbe 5-10 minute, până somonul e fiert complet."
+    en: "Add the salmon and the cream and cook for 5-10 more minutes, until the salmon is cooked through."
+    timer_min: 8
+  - ro: "Potrivește de sare și piper la final și servește cu mărar tocat."
+    en: "Season with salt and pepper at the end and serve with chopped dill."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

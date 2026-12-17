@@ -1,3 +1,4 @@
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../today_log/today_log_state.dart';
 import 'recipe_format.dart';
+import 'recipe_screen.dart';
 import 'recipe_state.dart';
 import 'widgets/cook_parts.dart';
 
@@ -18,6 +20,7 @@ class CookScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hasRecipeProvider(dishId))) return const MissingRecipePage();
     final dish = ref.watch(repositoryProvider).dish(dishId);
     final steps = ref.watch(recipeProvider(dishId)).steps;
     final servings = ref.watch(servingsProvider(dishId));
@@ -84,7 +87,8 @@ class CookScreen extends ConsumerWidget {
                   child: UpNextCard(
                     label: isLast ? 'Last step' : 'Up next · step ${cook.step + 2}',
                     text: isLast
-                        ? "Serve it. Nouri puts dinner on today's card when you tap Done."
+                        ? "Serve it. Nouri puts ${ref.watch(mainSlotProvider) == MealSlot.lunch ? 'lunch' : 'dinner'} "
+                              "on today's card when you tap Done."
                         : steps[cook.step + 1].text,
                   ),
                 ),

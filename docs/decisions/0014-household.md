@@ -18,6 +18,7 @@ How Nouri handles meals cooked for, or by, other people: shared dishes, split po
 4. Splitting a dish: servings of the pot with picture steps, and "my usual" is remembered. A photo only confirms the dish.
 5. The cook enters portions. Each member confirms them, with an opt-in "auto-accept from this person".
 6. Rule conflicts: base dish plus add-ons first, then two related dishes, then a separate plate. Hard rules are never relaxed.
+   - *Implementation status (2026-12-17, phase 3; not a change to the decision):* not built. The planner refuses a dish that fails any eater's hard rules and plans another; when none passes, the slot stays free. The recipe schema has no base-and-add-on components or related-dish links yet. Recorded in docs/phases/phase-3-food-data.md (Planner).
 7. GDPR applies from the first other member: each adult gives their own explicit consent, with withdrawal, export and deletion.
 8. Shared screens are number-free. Numbers appear only in each person's private views.
    - *Confirmed by Daniel (2026-12-16, "yes, show prices on the shared list"), from 0013 Q11:* the shared shopping list shows pack prices and the till total, as Daniel's 0013 rule 4 requires, reading "number-free" as "no intake numbers (kcal, grams, nutrients, weight); money is shown". Any adult can switch "hide prices on the shared list" on for the household. ~~Until Daniel confirms, prices show by default.~~ (Confirmed; prices show by default.)

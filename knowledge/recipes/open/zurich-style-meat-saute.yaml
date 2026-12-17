@@ -1,0 +1,53 @@
+# From based.cooking (zurich-sytle-meat-saute), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: zurich-style-meat-saute
+name: {ro: "Tocăniță de vită cu ciuperci în stil Zürich", en: "Zurich-style beef and mushroom sauté"}
+subtitle: {ro: "Fâșii de vită cu ciuperci în sos de vin alb și smântână", en: "Strips of beef with mushrooms in a white wine and cream sauce"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/zurich-sytle-meat-saute/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by elias-pahls (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Butter for frying (in the steps, no amount) counted as 2 tablespoons; salt and pepper (not listed) added as amounts."
+    - "Lean beef topside used for \"beef, finely sliced\"."
+    - "\"Serve with rösti or potatoes\" (a choice) added as an optional line of potatoes, 200 g a serving: not in the numbers or the shopping list."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2023-01-06. No ratings."}
+servings: 4
+minutes: 30
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [pan]
+ingredients:
+  - {food: ciqual:6160, taxon: beef-steak, shop: beef-stew-meat, g: 600, measure: {value: 600, unit: g}, name: {ro: "pulpă de vită", en: "lean beef (topside)"}, optional: false}
+  - {food: ciqual:20056, taxon: button-mushroom, shop: button-mushroom, g: 250, measure: {value: 250, unit: g}, name: {ro: "ciuperci", en: "mushrooms"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 8, measure: {value: 1, unit: tbsp}, name: {ro: "făină albă", en: "wheat flour"}, optional: false}
+  - {food: ciqual:5215, taxon: cooking-wine, shop: cooking-wine, g: 198, measure: {value: 200, unit: ml}, name: {ro: "vin alb sec", en: "dry white wine"}, optional: false}
+  - {food: ciqual:19417, taxon: whipping-cream, shop: whipping-cream, g: 200, measure: {value: 200, unit: ml}, name: {ro: "smântână lichidă", en: "cream"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 3.8, measure: {value: 1, unit: tbsp}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 28.8, measure: {value: 2, unit: tbsp}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.6, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 800, measure: {value: 800, unit: g}, name: {ro: "cartofi sau rösti, pentru servit", en: "potatoes or rösti, to serve"}, optional: true}
+steps:
+  - ro: "Taie carnea fâșii subțiri și ciupercile felii. Toacă ceapa."
+    en: "Slice the beef into thin strips and the mushrooms thinly. Chop the onion."
+    timer_min: 0
+  - ro: "Prăjește carnea în unt la foc mare până începe să lase zeamă. Scoate-o din tigaie și pune-o deoparte."
+    en: "Fry the beef in the butter over high heat until it starts to release liquid. Take it out of the pan and set it aside."
+    timer_min: 4
+  - ro: "Călește ceapa, apoi adaugă ciupercile și călește-le. Presară făina și amestecă bine; făina îngroașă sosul, așa că nu pune mai mult."
+    en: "Soften the onion, then add the mushrooms and sauté them. Sprinkle in the flour and mix well; the flour thickens the sauce, so do not add more."
+    timer_min: 6
+  - ro: "Toarnă vinul și lasă să fiarbă câteva minute. Adaugă smântâna și fierbe până sosul devine cremos."
+    en: "Pour in the wine and let it boil for a few minutes. Add the cream and boil until the sauce is creamy."
+    timer_min: 6
+  - ro: "Pune carnea înapoi și fierbe până se încălzește bine. Potrivește de sare și piper, presară pătrunjelul și servește cu rösti sau cartofi."
+    en: "Return the beef and boil until it is hot through. Season with salt and pepper, add the parsley and serve with rösti or potatoes."
+    timer_min: 3
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

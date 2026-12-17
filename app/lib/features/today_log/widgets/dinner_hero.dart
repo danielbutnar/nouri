@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
 
-/// Tonight's dinner as a full-width picture that opens the recipe.
+/// Today's main meal (tonight's dinner, or lunch when the person moved the
+/// main meal there) as a full-width picture that opens the recipe.
 class DinnerHero extends StatelessWidget {
   const DinnerHero({
     super.key,
@@ -11,7 +12,19 @@ class DinnerHero extends StatelessWidget {
     required this.meta,
     required this.onTap,
     this.example = false,
+    this.lunch = false,
+    this.time = '19:00',
+    this.romanian = false,
   });
+
+  /// The app's language is Romanian.
+  final bool romanian;
+
+  /// The main meal is at lunch: "Today · lunch at 13:00", not "Tonight".
+  final bool lunch;
+
+  /// Local clock time of the meal, "HH:mm"; empty when unknown.
+  final String time;
 
   /// Illustration id of the dish.
   final String picture;
@@ -31,13 +44,20 @@ class DinnerHero extends StatelessWidget {
       child: NouriTap(
         onTap: onTap,
         color: NouriColors.imageWell,
-        semanticLabel: 'Tonight${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
+        semanticLabel: romanian
+            ? '${lunch ? 'Prânzul de azi' : 'Diseară'}${example ? ', un fel de exemplu' : ''}: $name, $meta. '
+                  'Deschide rețeta'
+            : '${lunch ? 'Lunch today' : 'Tonight'}${example ? ', an example dish' : ''}: $name, $meta. Open the recipe',
         child: Stack(
           fit: StackFit.expand,
           children: [
             Illustration.id(picture),
             const DecoratedBox(decoration: BoxDecoration(gradient: NouriColors.heroShade)),
-            const Positioned(top: 16, right: NouriSpace.gutter, child: _RecipeTag()),
+            Positioned(
+              top: 16,
+              right: NouriSpace.gutter,
+              child: _RecipeTag(romanian: romanian),
+            ),
             Positioned(
               left: NouriSpace.gutter,
               right: NouriSpace.gutter,
@@ -47,7 +67,7 @@ class DinnerHero extends StatelessWidget {
                 spacing: NouriSpace.x4,
                 children: [
                   Text(
-                    (example ? 'Tonight · example dinner at 19:00' : 'Tonight · dinner at 19:00').toUpperCase(),
+                    _eyebrow.toUpperCase(),
                     style: NouriText.eyebrow.inButton.copyWith(color: NouriColors.onPicture),
                   ),
                   Text(name, style: NouriText.display.copyWith(letterSpacing: 0, color: NouriColors.surface)),
@@ -62,8 +82,21 @@ class DinnerHero extends StatelessWidget {
   }
 }
 
+extension on DinnerHero {
+  String get _eyebrow {
+    if (romanian) {
+      final meal = '${lunch ? 'prânz' : 'cină'}${example ? ' de exemplu' : ''}${time.isEmpty ? '' : ' la $time'}';
+      return '${lunch ? 'Azi' : 'Diseară'} · $meal';
+    }
+    final meal = '${example ? 'example ' : ''}${lunch ? 'lunch' : 'dinner'}${time.isEmpty ? '' : ' at $time'}';
+    return '${lunch ? 'Today' : 'Tonight'} · $meal';
+  }
+}
+
 class _RecipeTag extends StatelessWidget {
-  const _RecipeTag();
+  const _RecipeTag({this.romanian = false});
+
+  final bool romanian;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +108,7 @@ class _RecipeTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: NouriSpace.x6,
         children: [
-          Text('Recipe', style: NouriText.captionStrong),
+          Text(romanian ? 'Rețetă' : 'Recipe', style: NouriText.captionStrong),
           const NouriIcon(NouriIcons.chevronRight, size: 14),
         ],
       ),

@@ -1,0 +1,55 @@
+# From based.cooking (greek-salad), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: greek-salad
+name: {ro: "Salată grecească", en: "Greek salad"}
+subtitle: {ro: "Roșii, castravete, ardei, ceapă, măsline și brânză cu dressing de lămâie", en: "Tomato, cucumber, pepper, onion, olives and feta with a lemon dressing"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/greek-salad/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by joel-maxuel (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The dried dill given as fresh dill; salt and pepper given as amounts."
+    - "Marked not for pregnancy: feta or telemea may be made from unpasteurised milk (choose a pasteurised one)."
+    - "Counted as feta (CIQUAL \"Feta cheese\", ewe's and goat's milk), as the source says; telemea is the Romanian name the shop list also takes."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2022-08-04. No ratings."}
+servings: 4
+minutes: 15
+level: easy
+meals: [lunch, dinner]
+fast: none
+pregnancy_safe: false
+equipment: []
+ingredients:
+  - {food: ciqual:20031, taxon: lettuce, shop: lettuce, g: 95, measure: {value: 2, unit: cup}, name: {ro: "salată verde ruptă", en: "torn lettuce"}, optional: false}
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 480, measure: {value: 4, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:20019, taxon: cucumber, shop: cucumber, g: 300, measure: {value: 1, unit: piece}, name: {ro: "castravete", en: "cucumber"}, optional: false}
+  - {food: ciqual:20041, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei", en: "bell pepper"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 70, measure: {value: 1, unit: piece}, name: {ro: "ceapă mică", en: "small onion"}, optional: false}
+  - {food: ciqual:13032, taxon: black-olives, shop: black-olives, g: 70, measure: {value: 70, unit: g}, name: {ro: "măsline negre", en: "black olives"}, optional: false}
+  - {food: ciqual:12066, taxon: feta, shop: feta, g: 90, measure: {value: 90, unit: g}, name: {ro: "telemea sau feta", en: "feta"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 83, measure: {value: 6, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11220, taxon: vinegar, shop: vinegar, g: 5, measure: {value: 1, unit: tsp}, name: {ro: "oțet de vin roșu", en: "red wine vinegar"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 1.5, measure: {value: 0.5, unit: tsp}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11035, taxon: oregano, shop: dried-herbs, g: 0.5, measure: {value: 0.5, unit: tsp}, name: {ro: "oregano", en: "oregano"}, optional: false}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 2, measure: {value: 1, unit: tsp}, name: {ro: "mărar", en: "dill"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 15, measure: {value: 4, unit: tbsp}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "zeamă de lămâie", en: "lemon juice"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 2, measure: {value: 5, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.5, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Pune într-un bol salata, roșiile, castravetele, ceapa și ardeiul tăiate, și măslinele."
+    en: "Put the lettuce, the cut tomatoes, cucumber, onion and pepper, and the olives in a bowl."
+    timer_min: 0
+  - ro: "Într-un bol mic, bate cu telul uleiul, oțetul, zeama de lămâie, usturoiul tocat, ierburile, sarea și piperul."
+    en: "In a small bowl, whisk the oil, vinegar, lemon juice, chopped garlic, herbs, salt and pepper."
+    timer_min: 0
+  - ro: "Toarnă dressingul peste salată."
+    en: "Drizzle the dressing over the salad."
+    timer_min: 0
+  - ro: "Sfărâmă brânza deasupra și servește."
+    en: "Crumble the cheese over and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

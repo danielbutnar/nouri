@@ -15,11 +15,20 @@ import '../../router.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import 'shop_copy.dart';
+import 'shop_state.dart';
 
-/// The chains that have at least one price in Nouri's data.
-final storesWithPricesProvider = Provider<Set<Store>>(
-  (ref) => storesWithPrices(ref.watch(repositoryProvider).shoppingLines),
-);
+/// The chains that have at least one price in Nouri's data: the demo's
+/// example list, or the loaded price pack (none in the public build).
+final storesWithPricesProvider = Provider<Set<Store>>((ref) {
+  final repository = ref.watch(repositoryProvider);
+  if (repository.library == null) return storesWithPrices(repository.shoppingLines);
+  final pack = ref.watch(listPricePackProvider);
+  if (pack == null) return const {};
+  return {
+    for (final store in Store.values)
+      if (repository.library!.shop.classes.any((c) => pack.productsAt(store, c.id).isNotEmpty)) store,
+  };
+});
 
 class StoresScreen extends ConsumerWidget {
   const StoresScreen({super.key});

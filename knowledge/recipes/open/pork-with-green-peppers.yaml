@@ -1,0 +1,53 @@
+# From HowToCook (meat_dish/辣椒炒肉.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: pork-with-green-peppers
+name: {ro: "Porc cu ardei verzi, în stil hunanez", en: "Hunan-style pork with green peppers"}
+subtitle: {ro: "Ardei rumeniți în tigaia uscată, apoi căliți cu felii de porc marinat", en: "Peppers blistered in a dry pan, then stir-fried with marinated pork"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/meat_dish/%E8%BE%A3%E6%A4%92%E7%82%92%E8%82%89.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Written for 2 servings; the sweet-pepper option of the source used (bell peppers), for people who do not eat it hot."
+    - "Oyster sauce left out: it is not sold in every Romanian shop; the same amount of soy sauce is used instead."
+    - "Chinese light and dark soy sauce both given as ordinary soy sauce, the kind sold in Romanian supermarkets."
+    - "The optional fermented black beans left out (not sold in Romania)."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
+    - "Salt lowered from 6 g to 0.5 g, so a serving has about 1.8 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 25
+level: easy
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 420, measure: {value: 6, unit: piece}, name: {ro: "ardei verzi", en: "green peppers"}, optional: false}
+  - {food: ciqual:28480, taxon: pork-loin, shop: pork-loin, g: 400, measure: {value: 400, unit: g}, name: {ro: "mușchiuleț de porc", en: "pork loin"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.5, measure: {value: 0.5, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11104, taxon: soy-sauce, shop: soy-sauce, g: 17.6, measure: {value: 16, unit: ml}, name: {ro: "sos de soia", en: "soy sauce"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11074, taxon: ginger-root, shop: ginger-root, g: 10, measure: {value: 10, unit: g}, name: {ro: "ghimbir proaspăt", en: "fresh ginger"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 14.7, measure: {value: 16, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 150, measure: {value: 150, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
+steps:
+  - ro: "Spală ardeii, scoate cotorul și semințele și taie-i bucăți oblice. Strivește usturoiul și toacă ghimbirul."
+    en: "Wash the peppers, remove the stalks and seeds and cut them into chunks. Crush the garlic and chop the ginger."
+    timer_min: 0
+  - ro: "Taie carnea felii de-a lungul fibrei, spal-o și amestec-o cu 12 ml de sos de soia; las-o 10 minute."
+    en: "Slice the pork along the grain, rinse it and mix it with 12 ml of the soy sauce; leave it for 10 minutes."
+    timer_min: 10
+  - ro: "Pune ardeii în tigaia încinsă, fără ulei, și rumenește-i la foc mare până fac pete; adaugă sarea, mai amestecă un minut și scoate-i."
+    en: "Put the peppers in the hot pan without oil and blister them over high heat; add the salt, stir for a minute more and take them out."
+    timer_min: 4
+  - ro: "Fără să speli tigaia, încinge uleiul 30 de secunde, pune usturoiul și ghimbirul pentru 15 secunde, apoi carnea, și călește 2 minute."
+    en: "Without washing the pan, heat the oil for 30 seconds, add the garlic and ginger for 15 seconds, then the pork, and stir-fry for 2 minutes."
+    timer_min: 3
+  - ro: "Pune ardeii înapoi, călește încă un minut, adaugă restul de soia, mai amestecă 30 de secunde și verifică dacă carnea e pătrunsă. Servește cu orez fiert (cât scrie pe pachet)."
+    en: "Return the peppers, stir-fry for another minute, add the rest of the soy sauce, toss for 30 seconds more and check the pork is cooked through. Serve with boiled rice (cooked as the packet says)."
+    timer_min: 2
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
