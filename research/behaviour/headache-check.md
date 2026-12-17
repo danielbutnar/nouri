@@ -1,0 +1,153 @@
+# Headache levels checked against ICHD-3 8.3.1 (and NICE CKS, unopened)
+
+Scope: phase 8 release gate (c) (docs/phases/phase-8-habits-design.md "Release"): the headache levels in `packages/engine/lib/src/cut_down/headache.dart` (0–3; SNNOOP10 red flags; pregnancy and after birth; MAO inhibitor; lithium; age 50+; day-7 follow-up) and the 0003 part 2.4 rows, checked against ICHD-3 8.3.1 (caffeine-withdrawal headache) and NICE CKS "Headache – assessment". Checked 2026-12-17. This file does not change code or 0003; it says what must change before the gate can be dated in 0003.
+
+This file builds on, and does not redo:
+- `habits.md` "Caffeine withdrawal headache: what Nouri says" (H below), [1] Juliano 2004, [2] Evans 1999, [108] Do 2019 (SNNOOP10).
+- 0003 part 2.4 (headache red flags) and part 2.1 (lithium rows); docs/safety/red-flags.md (phase 4's typed-words rules `L3.headacheRedFlag`, `L2.headacheRedFlag`, `L2.pregnancyHeadache`, `L2.newHeadacheOver50`).
+- The app wording the levels lead to: `app/lib/features/cut_down/cut_down_copy.dart` (`redFlagQuestion`, `commonLine`, `levelOneLine`) and `headache_check_in.dart`.
+
+**What was opened (2026-12-17).** ICHD-3 8.3.1, the 8.3 parent, 8.2 (medication-overuse headache) and 4.4 (primary thunderclap headache) on ichd-3.org: full criteria text. NICE CKS: **not opened**: one fetch of https://cks.nice.org.uk/topics/headache-assessment/ failed (the host does not resolve from this session's network); per the task rules it was not retried and no copy or mirror was used, so the red-flag subpages were not tried either. Supporting sources: NHS "Headaches" page (opened, full page) and Do 2019 SNNOOP10 [108] (PubMed record; abstract only, PMC gave no full text).
+
+**Grades** (as in habits.md): **A** meta-analyses; **B** RCTs or strong studies; **C** observational, expert, classification criteria, guidance pages or a Nouri choice. ICHD-3 is a diagnostic classification (expert consensus), so it is C for "what to do", but it is the reference the gate names for "what counts as caffeine-withdrawal headache".
+
+**Verdict words.** *Consistent*; *Nouri stricter (fine)*; *Nouri looser (must fix: exact change named)*; *not covered by these sources*. A gap against a supporting source (NHS, SNNOOP10 abstract) is marked "looser than a supporting source": 0003 lets the boundary be tightened, never loosened, so these are fixed too, but they are not what the gate names.
+
+---
+
+## Summary (one screen)
+
+1. **Gate (c) verdict: failed with fixes; NICE CKS unopened.** Against ICHD-3 8.3.1 the red-flag *levels* hold, the day-7 follow-up matches criterion C2b, and every red flag is checked before any withdrawal wording (criterion D). But Nouri gives the ordinary withdrawal line ("That's common in the first couple of days…") in two situations ICHD-3 8.3.1 excludes, so it can explain a headache as withdrawal when it is not: **(L1)** before any taper step (the baseline week: nothing was cut, criterion B not met) and **(L2)** a headache that first appears 3–7 days after a step (criterion C1: onset within 24 h of the last intake). Both are Nouri looser; exact fixes below.
+2. **NICE CKS was not opened** (host unreachable, not worked around). Gate (c) names it, so even after the ICHD-3 fixes the gate can be dated in 0003 only as "ICHD-3 checked; NICE CKS unopened", or after NICE CKS is opened. Until then caffeine stays behind its flag (design "Release").
+3. **Supporting sources show five more gaps, all tightenings** (NHS "Headaches"; SNNOOP10 abstract): fever alone and a stiff neck alone (**L3**), vomiting with a headache (**L4**), eye or sight problems beyond a painful red eye or double/lost vision (**L5**), jaw pain on eating or a tender scalp (**L6**), and trouble speaking, walking, balancing or remembering (**L7**). One optional: a new medicine at headache onset (SNNOOP10 item 15) (**L8**).
+4. **Intake threshold.** ICHD-3 8.3.1 needs >200 mg/day for >2 weeks. Nouri shows the withdrawal line at any intake. This is broader than the classification but not unsafe: withdrawal symptoms follow abstinence from doses as low as 100 mg/day [1] (B), and the line is a "common" statement, not a diagnosis, shown only after the red flags. **Not a must-fix**; noted.
+5. **Timing.** The day 1–2 check-in matches ICHD-3's onset within 24 h (plus a day to report) and [1]'s peak at 20–51 h. The level-1 rule "still there more than 7 days after the last step" and the day-8 follow-up match criterion C2b ("resolved within 7 days"). **Consistent.**
+6. **Stricter than the sources (fine):** age 50 (SNNOOP10 says onset after 65), any head injury (NHS: within 3 months), any rash (NHS: one that does not fade under a glass), any headache in pregnancy or after birth at level 2, MAO-inhibitor and lithium rows at level 3.
+7. **Not covered by these sources:** the MAO-inhibitor and lithium rows, the pregnancy fever row (they come from 0003 part 2.1, phase 4 and area 06, not from headache guidance), papilloedema (not self-reportable).
+
+---
+
+## ICHD-3 8.3.1 criteria (exact, opened 2026-12-17)
+
+| Criterion | Text | What Nouri does | Verdict |
+|---|---|---|---|
+| A | "Headache fulfilling criterion C" | — | — |
+| B | "Caffeine consumption of >200 mg/day for >2 weeks, which has been interrupted or delayed" | The goal starts at any baseline; the withdrawal line can show at any intake, and **before any step** (baseline week, `stepOn == null`; `daysSinceCaffeineStep` counts from `startedOn`) | Intake: broader, supported by [1] (B); not a must-fix. **Before any step: Nouri looser (L1)** |
+| C1 | "headache has developed within 24 hours after last caffeine intake" | The scheduled check-in is days 1–2 after a step (`headacheCheckInDue`). But "Something feels wrong" opens the check-in any day, and on days 3–7 a headache with no red flags is level 0 and gets `commonLine` | Days 1–2: consistent. **Days 3–7, new headache: Nouri looser (L2)** |
+| C2a | "headache is relieved within 1 hour by intake of caffeine 100 mg" | Not used as a test. "Go back one step" is offered at level 0 | Not covered (Nouri does not diagnose; no change) |
+| C2b | "headache has resolved within 7 days after total caffeine withdrawal" | Level 1 ("talk to your GP") when a headache is still there more than 7 days after the last step (`headacheDaysAfterStep = 7`); follow-up check-in due from day 8 after a bit, hard or very bad | **Consistent** (Nouri counts from the last step, since a taper never fully stops caffeine until its end) |
+| D | "Not better accounted for by another ICHD-3 diagnosis." | Red flags are asked before any withdrawal wording for hard and very bad, and for "a bit" after a yes to the screening question | **Consistent** for those answers. For "a bit" with a "no" to the screening question, no red flag is asked: acceptable only inside the withdrawal window, so L2's fix also opens the full list outside it |
+| Description | "It resolves spontaneously within 7 days in the absence of further consumption." | `commonLine`: "for most people it passes within a few days to a week" | **Consistent** |
+
+---
+
+## Levels and rules, one by one
+
+| headache.dart rule (0003 2.4 row) | Nouri level | ICHD-3 | NICE CKS | Supporting (NHS; SNNOOP10 abstract) | Verdict |
+|---|---|---|---|---|---|
+| `thunderclap`: sudden, peaks within about a minute, worst ever | 3 | 4.4: "Abrupt onset, reaching maximum intensity in <1 minute"; "frequently associated with serious vascular intracranial vascular disorders, particularly subarachnoid haemorrhage" | Unopened | NHS 999: "it started suddenly and is extremely painful"; SNNOOP10 (4) "sudden or abrupt onset" | Consistent |
+| `feverStiffNeckOrRash`: fever **with** a stiff neck, or a rash | 3 | Not in 8.3.1 | Unopened | NHS 999: "has a very high temperature, a stiff neck, or bright lights are bothering you"; "has a rash that does not fade when a glass is rolled over it". SNNOOP10 (1) "systemic symptoms including fever" | Rash: stricter (any rash). **Fever alone, stiff neck alone: looser than a supporting source (L3)** |
+| `confusionOrFainting`: confusion, drowsiness, fainting, seizure | 3 | — | Unopened | NHS 999: "has had a seizure (fit)", "are drowsy or confused"; SNNOOP10 (3) "including decreased consciousness" | Consistent; memory problems not named (L7) |
+| `neurologicalSigns`: new weakness, numbness, slurred speech, double or lost vision | 3 | — | Unopened | NHS 999: "has numbness or weakness in the body or face", "are finding it difficult to speak, balance, walk or remember things", "has loss of vision" | Mostly consistent. **Balance and walking not asked: looser than a supporting source (L7)** |
+| `headInjury`: after a head injury | 3 | — | Unopened | NHS 999: "has had a head injury within the last 3 months"; SNNOOP10 (13) | Stricter (no time limit) |
+| `pregnancySigns`; any headache in pregnancy or 6 weeks after birth | 2 (same day) | — | Unopened | SNNOOP10 (11) "pregnancy or puerperium" | Consistent; any headache at level 2 is stricter |
+| `pregnancyFever` | 3 | — | Unopened | Not headache guidance (phase 4 `L3.pregnancy`) | Not covered by these sources |
+| `coughStrainOrPosture` | 2 | — | Unopened | NHS urgent GP: "triggered or made worse by coughing, sneezing, bending down or exercising"; SNNOOP10 (7), (8) | Consistent |
+| `worseDayByDay` | 2 | — | Unopened | NHS GP: "not getting better or is getting worse"; SNNOOP10 (10) "progressive headache" | Consistent (NHS non-urgent; Nouri level 2 stricter) |
+| `newKind` at 50+ (unknown age counts as 50+) | 2 | — | Unopened | SNNOOP10 (5) "older age (onset after 65 years)", (6) "pattern change or recent onset of new headache" | 50 vs 65: stricter. Under 50: see Unverified (red vs orange flag not in the abstract); L2's fix covers a new headache outside the withdrawal window |
+| `cancerOrWeakImmunity` | 2 | — | Unopened | SNNOOP10 (2) "neoplasm history", (14) "pathology of the immune system such as HIV" | Consistent |
+| `painfulRedEye` | 2 | — | Unopened | NHS urgent GP: "a headache and vision or eye problems"; SNNOOP10 (12) "painful eye with autonomic features" | **Other eye or sight problems not asked outside pregnancy: looser than a supporting source (L5)** |
+| — (not asked) vomiting with headache | — | — | Unopened | NHS urgent GP: "has a headache and is being sick (vomiting)" | **Looser than a supporting source (L4)** |
+| — (not asked) jaw pain on eating, tender scalp | — | — | Unopened | NHS urgent GP: "a headache and jaw pain when eating or a sore or tender scalp" | **Looser than a supporting source (L6)** |
+| — (not asked) new medicine at onset | — | — | Unopened | SNNOOP10 (15) "painkiller overuse or new drug at onset of headache" | Optional (L8) |
+| `maoi` + hard or very bad, `maoiHeartOrNeck` | 3 | Not in 8.3.1 | Unopened | Not headache guidance (phase 4 `L3.maoiCrisis`) | Not covered by these sources |
+| Lithium flags | 3 / 2 | — | Unopened | Not headache guidance (0003 part 2.1) | Not covered by these sources |
+| Level 1: still there more than 7 days after the last step | 1 | 8.3.1 C2b, description (7 days) | Unopened | NHS GP: "not getting better" | Consistent |
+| Level 1: pain relievers on most days | 1 | 8.2: "regular overuse of acute or symptomatic headache medication (on 10 or more or 15 or more days/month, depending on the medication) for more than 3 months" | Unopened | NHS cause: "taking too many painkillers"; SNNOOP10 (15) | Consistent ("most days" is ≥15 days/month at once, no 3-month wait: stricter) |
+| Level 0: withdrawal wording (`commonLine`) | 0 | 8.3.1 B, C1 | Unopened | — | **Looser before any step (L1) and for a new headache on days 3–7 (L2)** |
+| "A bit": one screening question; red flags only after a yes | — | D | Unopened | — | Fine inside the window; outside it the full list must be asked (part of L2) |
+
+---
+
+## Nouri looser: the exact changes
+
+All are tightenings (0003 part 2.4 gains triggers; nothing is removed). Each also needs the matching row in docs/safety/red-flags.md (phase 4's typed-words rules), a test in `packages/engine/test/cut_down/headache_test.dart`, Romanian copy, and a dated 0003 note.
+
+**L1 and L2 (ICHD-3 8.3.1 B and C1; must fix for the gate).** In `headache.dart`:
+
+```dart
+/// ICHD-3 8.3.1 B and C1: the withdrawal wording fits only after a cut in
+/// caffeine and a headache that began within about a day of it (2 days, to
+/// allow for reporting), or one already reported for this step.
+const withdrawalOnsetDays = 2;
+
+bool inWithdrawalWindow({
+  required bool stepTaken,
+  required int daysSinceLastStep,
+  required bool earlierDiscomfortThisStep,
+}) => stepTaken && (daysSinceLastStep <= withdrawalOnsetDays || earlierDiscomfortThisStep);
+```
+
+- `headacheLevel`, `headacheUrgency` and `headacheFinding` gain `required bool inWindow`; in `headacheLevel`, after the `daysSinceLastStep > headacheDaysAfterStep` line and before `painRelieversMostDays`: `if (answer.any && !inWindow) return 1;`.
+- `_trigger`: at level 1, `answer.any && !inWindow` returns `'outside-withdrawal-window'` (checked after `after-7-days`).
+- New message key `CutDownSafetyMessages.headacheNotUsualPattern = 'cutDown.headache.notUsualPattern'`, en: "This headache doesn't follow the usual pattern after a caffeine step, so it is worth a talk with your GP." (Romanian to be written and marked for native review, as the other cut-down copy). `headacheFinding` uses it for that trigger.
+- App (`headache_check_in.dart`): pass `inWindow: inWithdrawalWindow(stepTaken: goal?.stepOn != null, daysSinceLastStep: …, earlierDiscomfortThisStep: …)` (the same `earlierDiscomfort` the check-in already tracks for `headacheCheckInDue`), and call `redFlagQuestions(…, unusual: unusual || !inWindow)` so "a bit" outside the window asks the full list.
+
+**L3 (fever alone, stiff neck alone; NHS 999, SNNOOP10 (1)).** Make `feverStiffNeckOrRash` (level 3) ask each sign alone: question "Do you have a very high temperature, a stiff neck, or a rash?". Add `RedFlag.feverOrLight` to `levelTwoFlags` and to the full list in `redFlagQuestions` after `feverStiffNeckOrRash`, question "Do you have a fever, or does bright light hurt your eyes?" (photophobia alone at level 2, not 3: see Unverified).
+
+**L4 (vomiting; NHS urgent GP).** Add `RedFlag.vomiting` to `levelTwoFlags` and the full list, question "Are you being sick (vomiting)?". Caffeine withdrawal can bring nausea, so this will route some withdrawal to "see a doctor soon"; accepted, since it only tightens.
+
+**L5 (eye or sight problems; NHS urgent GP).** Reword `painfulRedEye` (level 2): "Is one eye red and painful, or is anything new wrong with your eyes or sight?". Double or lost vision stays level 3 under `neurologicalSigns`.
+
+**L6 (jaw or scalp; NHS urgent GP).** Add `RedFlag.jawOrScalp` to `levelTwoFlags` and the full list, question "Does your jaw hurt when you eat, or is your scalp sore or tender?". Asked at every age (NHS gives no age).
+
+**L7 (speech, walking, balance, memory; NHS 999).** Reword `neurologicalSigns` (level 3): "Any new weakness, numbness, trouble speaking, walking or keeping your balance, or double or lost vision?"; reword `confusionOrFainting` (level 3): "Any confusion, trouble remembering things, drowsiness, fainting or a seizure?".
+
+**L8 (optional; SNNOOP10 (15)).** Add `RedFlag.newMedicine` at level 1, question "Did you start a new medicine just before this headache began?".
+
+---
+
+## Unverified
+
+- **NICE CKS "Headache – assessment" and its red-flag pages were not opened** (one fetch, host not reachable from this session; not worked around). Its red flags, and whether it sets levels differently (e.g. same-day versus emergency referral for fever or vomiting), are unknown. Gate (c) needs it opened, or 0003 must say plainly that the check is ICHD-3 only.
+- **SNNOOP10 red versus orange flags.** The title says "Red and orange flags"; the abstract lists 15 items without saying which are orange. Whether "pattern change or recent onset of new headache" at any age is a red flag (which would make `newKind` under 50 at level 0 looser) could not be read: PMC gave no full text.
+- **Photophobia.** NHS lists "bright lights are bothering you" in the same 999 bullet as a very high temperature and a stiff neck; whether each alone is meant as an emergency is not clear from the page. Photophobia is common in migraine. L3 puts it at level 2 alone (a Nouri choice, C).
+- **ICHD-3 8.3.1 and gradual reduction.** Criterion B speaks of consumption "interrupted or delayed"; a taper step is a partial cut. Evans 1999 [2] found withdrawal once intake fell to ≤100 mg/day; whether ICHD-3 would code a taper-step headache as 8.3.1 or 8.3.4 is not stated. It does not change any level.
+- **The 2-day onset window** (C1's 24 h plus a day to report) is a Nouri choice (C).
+- **8.3.1's own Comments and Notes** were not found on the ichd-3.org page (criteria and description only).
+
+---
+
+## Key quotes
+
+Exact text as copied on 2026-12-17.
+
+| Source | Claim it supports | Exact quote | Opened |
+|---|---|---|---|
+| [I1] ICHD-3 8.3.1 | Description | "Headache developing within 24 hours after regular consumption of caffeine in excess of 200 mg/day for more than 2 weeks, which has been interrupted. It resolves spontaneously within 7 days in the absence of further consumption." | Full page |
+| [I1] | Criterion B | "Caffeine consumption of >200 mg/day for >2 weeks, which has been interrupted or delayed" | Full page |
+| [I1] | Criterion C1 | "headache has developed within 24 hours after last caffeine intake" | Full page |
+| [I1] | Criterion C2 | "a) headache is relieved within 1 hour by intake of caffeine 100 mg" / "b) headache has resolved within 7 days after total caffeine withdrawal" | Full page |
+| [I1] | Criterion D | "Not better accounted for by another ICHD-3 diagnosis." | Full page |
+| [I2] ICHD-3 8.3 | Parent | "Headache following and caused by interruption in use of or exposure to a medication or other substance that has lasted for weeks or months." | Full page |
+| [I3] ICHD-3 8.2 | Medication overuse | "regular overuse of acute or symptomatic headache medication (on 10 or more or 15 or more days/month, depending on the medication) for more than 3 months" | Full page |
+| [I4] ICHD-3 4.4 | Thunderclap | "Abrupt onset, reaching maximum intensity in <1 minute"; "Thunderclap headache is frequently associated with serious vascular intracranial vascular disorders, particularly subarachnoid haemorrhage" | Full page |
+| [N1] NHS Headaches | 999 list | "it started suddenly and is extremely painful"; "has had a head injury within the last 3 months"; "are finding it difficult to speak, balance, walk or remember things"; "are drowsy or confused"; "has loss of vision"; "has a rash that does not fade when a glass is rolled over it"; "has a very high temperature, a stiff neck, or bright lights are bothering you" | Full page |
+| [N1] | Urgent GP list | "you or a child has a headache and vision or eye problems"; "you or a child has a headache triggered or made worse by coughing, sneezing, bending down or exercising"; "you or a child has a headache and is being sick (vomiting)"; "you have a headache and jaw pain when eating or a sore or tender scalp" | Full page |
+| [108] Do 2019 | SNNOOP10 items | "(1) systemic symptoms including fever; … (5) older age (onset after 65 years); (6) pattern change or recent onset of new headache; … (15) painkiller overuse or new drug at onset of headache" | Abstract |
+| [1] Juliano 2004 (habits [1]) | Low dose enough | "abstinence from doses as low as 100 mg/day produced symptoms." | Abstract (habits.md) |
+
+---
+
+## References
+
+Opened 2026-12-17 unless stated.
+
+- [I1] Headache Classification Committee of the International Headache Society. ICHD-3, 8.3.1 Caffeine-withdrawal headache. https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-3-headache-attributed-to-substance-withdrawal/8-3-1-caffeine-withdrawal-headache/ . Full page (description and criteria).
+- [I2] ICHD-3, 8.3 Headache attributed to substance withdrawal. https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-3-headache-attributed-to-substance-withdrawal/ . Full page.
+- [I3] ICHD-3, 8.2 Medication-overuse headache. https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-2-medication-overuse-headache-moh/ . Full page.
+- [I4] ICHD-3, 4.4 Primary thunderclap headache. https://ichd-3.org/other-primary-headache-disorders/4-4-primary-thunderclap-headache/ . Full page.
+- [K1] NICE CKS. Headache – assessment. https://cks.nice.org.uk/topics/headache-assessment/ . **Not opened** (host not reachable; one attempt).
+- [N1] NHS. Headaches. https://www.nhs.uk/symptoms/headaches/ (redirected from /conditions/headaches/). Full page; "Page last reviewed: 17 April 2024".
+- [108] Do TP, Remmers A, Schytz HW, et al. Red and orange flags for secondary headaches in clinical practice: SNNOOP10 list. Neurology. 2019;92(3):134-144. PMID 30587518. PMC6340385. DOI 10.1212/WNL.0000000000006697. Abstract (PubMed); PMC full text not available. (= habits [108])
+- [1] Juliano LM, Griffiths RR. 2004 (= habits [1]); [2] Evans SM, Griffiths RR. 1999 (= habits [2]). Not re-opened; quotes from habits.md.
