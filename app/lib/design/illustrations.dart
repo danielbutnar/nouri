@@ -3,10 +3,46 @@
 // filters that flutter_svg cannot draw.
 import 'package:flutter/widgets.dart';
 
+import 'drawn_pictures.g.dart';
 import 'tokens.dart';
 
+/// A picture file and its focal point: a [Picture] of the original library,
+/// or a [DrawnPicture] made by the generator in tool/pictures/ (phase 3c).
+abstract interface class PictureSource {
+  /// The asset path (resolution-aware: 2.0x/ and 3.0x/ variants sit beside it).
+  String get asset;
+
+  /// The focal point as a Flutter [Alignment] (CSS `object-position`).
+  Alignment get focus;
+}
+
+/// A drawing made by the generator (tool/pictures/, phase 3c) in the
+/// library's style: one per recipe (file named by the recipe id, so a dish
+/// never gets another dish's picture) and one per shopping class.
+class DrawnPicture implements PictureSource {
+  const DrawnPicture(this.asset, [this.focalX = 0.5, this.focalY = 0.5]);
+
+  /// The drawing of the recipe [id], or null when it has none yet.
+  static DrawnPicture? dish(String id) => switch (drawnDishes[id]) {
+    (final x, final y) => DrawnPicture('assets/pictures/dish/$id.webp', x, y),
+    null => null,
+  };
+
+  /// The drawing of the shopping class [id], or null when it has none yet.
+  static DrawnPicture? shop(String id) =>
+      drawnShopClasses.contains(id) ? DrawnPicture('assets/pictures/shop/$id.webp') : null;
+
+  @override
+  final String asset;
+  final double focalX;
+  final double focalY;
+
+  @override
+  Alignment get focus => Alignment(focalX * 2 - 1, focalY * 2 - 1);
+}
+
 /// One picture of the library, with its focal point from INDEX.md.
-enum Picture {
+enum Picture implements PictureSource {
   // Dishes (square, opaque).
   ciorbaBurta('ciorba-burta', 0.47, 0.53),
   sarmaleMamaliga('sarmale-mamaliga', 0.43, 0.45),
@@ -41,10 +77,12 @@ enum Picture {
   final double focalX;
   final double focalY;
 
+  @override
   String get asset => 'assets/img/$id.webp';
 
   /// The focal point as a Flutter [Alignment]. For `BoxFit.cover` this is
   /// exactly CSS `object-position: x% y%`.
+  @override
   Alignment get focus => Alignment(focalX * 2 - 1, focalY * 2 - 1);
 
   static final _byId = {for (final p in values) p.id: p};
@@ -82,10 +120,11 @@ class Illustration extends StatelessWidget {
     this.background = NouriColors.imageWell,
   });
 
-  /// The picture for a dish or grocery id such as `fasole-tocanita`. An id
-  /// the library has no picture for (most recipes until their drawings are
-  /// made, 0011 point 2) gets the neutral placeholder: an empty plate in the
-  /// library's ink, never another dish's picture.
+  /// The picture for a dish or grocery id: a library id such as
+  /// `fasole-tocanita`, a recipe id (its own drawing), or a shopping class id
+  /// (its product drawing), in that order. An id with no picture gets the
+  /// neutral placeholder: an empty plate in the library's ink, never another
+  /// dish's picture (0011 point 2; research/behaviour/15-food-images.md).
   Illustration.id(
     String id, {
     Key? key,
@@ -96,7 +135,7 @@ class Illustration extends StatelessWidget {
     BorderRadius borderRadius = BorderRadius.zero,
     Color background = NouriColors.imageWell,
   }) : this._(
-         Picture.tryById(id),
+         Picture.tryById(id) ?? DrawnPicture.dish(id) ?? DrawnPicture.shop(id),
          key: key,
          fit: fit,
          alignment: alignment,
@@ -107,7 +146,7 @@ class Illustration extends StatelessWidget {
        );
 
   /// Null draws the placeholder.
-  final Picture? picture;
+  final PictureSource? picture;
   final BoxFit fit;
 
   /// Overrides the focal point; the mockup centres some thumbnails.

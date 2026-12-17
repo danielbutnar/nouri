@@ -40,7 +40,7 @@ void main() {
       expect(library.privateIds, isEmpty);
     });
 
-    test('dishes: Romanian name, subtitle in both languages, no picture, ranges with their source', () {
+    test('dishes: Romanian name, subtitle in both languages, own picture id, ranges with their source', () {
       var withRanges = 0;
       for (final id in library.recipes.keys) {
         final r = library.recipes[id]!;
@@ -51,7 +51,7 @@ void main() {
         expect(dish.subtitleRo, r.subtitle.ro);
         expect(dish.subtitleFor(romanian: true), r.subtitle.ro);
         expect(dish.subtitleFor(romanian: false), r.subtitle.en);
-        expect(dish.picture, '', reason: 'no dish gets another dish\'s picture');
+        expect(dish.picture, id, reason: 'a dish shows its own drawing, never another dish\'s picture');
         expect(dish.checked, isTrue);
         expect(dish.isExample, isFalse);
         if (dish.nutrientSource != null) {

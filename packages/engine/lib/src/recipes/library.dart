@@ -233,9 +233,10 @@ class RecipeLibrary {
     return 'Computed by Nouri from ${names.join(' and ')}';
   }
 
-  /// The dish card for [id]: Romanian name, subtitle in both languages, no picture yet
-  /// (an empty id: the app draws a neutral placeholder, never another dish's
-  /// picture), and the per-serving ranges with their source.
+  /// The dish card for [id]: Romanian name, subtitle in both languages, its
+  /// picture id (the recipe id itself: the app shows that recipe's own drawing,
+  /// or a neutral placeholder when it has none, never another dish's picture;
+  /// phase 3c), and the per-serving ranges with their source.
   Dish dish(String id) => _dishes[id] ??= _dish(id, const {});
 
   /// [dish] with one person's own values (0006 point 1) in its ranges and
@@ -253,7 +254,7 @@ class RecipeLibrary {
       name: r.name.ro,
       subtitle: r.subtitle.en,
       subtitleRo: r.subtitle.ro,
-      picture: '',
+      picture: r.id,
       minutes: r.minutes,
       level: r.level,
       perPortion: ranges ?? const NutrientRanges(kcal: NumberRange(0, 0), proteinGrams: NumberRange(0, 0)),
