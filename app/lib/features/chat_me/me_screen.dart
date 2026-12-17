@@ -21,6 +21,7 @@ import '../onboarding/setup_flow.dart';
 import '../reminders/reminder_copy.dart';
 import '../reminders/reminders_state.dart';
 import '../shop/shop_copy.dart';
+import 'chat_state.dart';
 import 'household_state.dart';
 import 'me_state.dart';
 import 'widgets/member_avatar.dart';
@@ -226,14 +227,17 @@ class _TalkCard extends ConsumerWidget {
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.reminders),
         ),
-        SettingsTapRow(
-          title: 'AI helper',
-          subtitle: ref.watch(aiActiveProvider)
-              ? 'On: reads your chat messages'
-              : 'Off: Nouri reads messages on your phone',
-          trailing: const RowChevron(),
-          onTap: () => context.push(Routes.aiHelper),
-        ),
+        // Only where typed chat exists (review finding 9/18): the helper
+        // reads nothing else.
+        if (ref.watch(chatTypingProvider))
+          SettingsTapRow(
+            title: 'AI helper',
+            subtitle: ref.watch(aiActiveProvider)
+                ? 'On: reads your chat messages'
+                : 'Off: Nouri reads messages on your phone',
+            trailing: const RowChevron(),
+            onTap: () => context.push(Routes.aiHelper),
+          ),
       ],
     );
   }
