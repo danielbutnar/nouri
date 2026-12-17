@@ -16,9 +16,23 @@
 // It also slows down guessing of the family code: after AUTH_FREE_FAILS wrong
 // codes from one address, that address waits before it may try again, twice
 // as long after each further wrong code (up to AUTH_MAX_WAIT_MS). A right code
-// clears the count. Addresses are kept only while they have recent failures.
+// clears the count. Only a well-formed code reaches this object (index.ts,
+// wellFormedCode); a missing or malformed one is refused before it.
 //
-// Nothing about the messages is stored here: only sums and counts.
+// Nothing about the messages is stored here. What is kept, and for how long
+// (an expired row is deleted by the next request that reads that table):
+// - spend: the dollars spent per month, one row a month, kept (it names no
+//   person, device or address);
+// - reservations: one open worst-case amount per call in flight, until the
+//   call settles (at most 10 minutes, then charged in full);
+// - calls: per device id and day, the number of calls, for 3 days;
+// - known_devices: each device id that sent a right code, with its last use,
+//   for 90 days after that last use;
+// - auth_fails and auth_last: for an address that sent a well-formed but
+//   wrong code (an IPv4 address, or an IPv6 /64), the count, the time of the
+//   last one, the wait, and a short hash of the last wrong code; kept 24 hours
+//   after the last wrong code, and deleted at once when the address sends a
+//   right code while it is not waiting.
 import { DurableObject } from 'cloudflare:workers';
 
 export interface Reservation {
