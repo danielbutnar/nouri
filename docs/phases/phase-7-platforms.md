@@ -125,6 +125,18 @@ Daniel's real test (Windows 11, Romanian locale): he double-clicked `nouri.exe` 
 
   The first CI run then caught a bug they missed: the certificate check read the label instead of the digest. It is fixed in 368d360.
 
+- **Round 3 checks:** Native builds run 50021914941 at ebca2e9 is green on all four jobs; CI run 50021915045 is green. Evidence from the job logs:
+  - **Windows:** the installer was built with the runner's own Inno Setup 6. It installed silently, the installed Nouri was still running after 20 s, and the uninstall removed it. Its imports are exactly the three runtime DLLs that ship.
+  - **Linux:** needs glibc 2.34. appimagetool 1.9.0 passed its sha256 check. The AppImage was started directly through FUSE, the way a person starts it, and was still running after 20 s.
+  - **macOS:** the dmg was created, mounted and Nouri started from it.
+  - **Android:** the certificate was read correctly. It is the debug key for now, because the secrets are not set.
+  - The release job runs only on `main` and tags. Its text was rendered locally from `.github/release-notes.md`; it has not run in CI yet.
+- **Round 3 blind spots:**
+  - No real Windows PC: SmartScreen, Edge's download warning and the Romanian Windows wording are from documentation and reviewers, not seen.
+  - No phone: the install, Play Protect, and the "App not installed" refusal when the key changes.
+  - No Mac: Gatekeeper's Open Anyway on the dmg.
+  - The fixed key has signed nothing yet: it waits on the secrets.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
