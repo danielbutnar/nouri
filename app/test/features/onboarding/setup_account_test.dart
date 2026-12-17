@@ -14,6 +14,7 @@ import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/design/design.dart';
 import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/widgets/settings_rows.dart';
 import 'package:nouri/features/household/pending_invite.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/onboarding/setup_flow.dart';
@@ -386,6 +387,10 @@ void main() {
     expect(c.read(accountStatusProvider), isA<LocalOnly>());
     expect(c.read(setupRestoreProvider), isNull);
     expect(c.read(profileProvider).birthDate, isNull);
+    // An account made before this setup is not deleted from here, and the screen says it still exists (S5 review).
+    expect(server.accounts, contains(_email));
+    expect(find.textContaining('The sign-in account you used still exists'), findsOneWidget);
+    expect(find.textContaining('anything else about you.'), findsOneWidget);
   });
 
   testWidgets('a restored birth date under 16 is caught before any step (case j)', (tester) async {
@@ -397,6 +402,8 @@ void main() {
     await _signInAtStart(tester);
     await _tapText(tester, 'Bring my data');
     expect(find.byType(TooYoungScreen), findsOneWidget);
+    expect(find.textContaining('Your account still holds what another device synced to it'), findsOneWidget);
+    expect(server.accounts, contains(_email));
     expect(c.read(accountStatusProvider), isA<LocalOnly>());
     expect(c.read(profileProvider).isComplete, isFalse);
     expect(c.read(setupRestoreProvider), isNull);
@@ -463,6 +470,164 @@ void main() {
     expect(c.read(syncControllerProvider).active, isFalse);
     // Nothing was stored for the account before consent.
     expect(server.records(server.accounts['new@example.org']!.uid), isEmpty);
+  });
+
+  group('S5 review fixes', () {
+    testWidgets('a restore that fails after its consent write, then "Set up this phone instead": sync off here, and '
+        'a later scheduled sync never replaces the answers given here', (tester) async {
+      await _accountA(server, const {});
+      final uid = server.accounts[_email]!.uid;
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      final c = await _open(tester, device);
+      await _toStart(tester);
+      await _signInAtStart(tester);
+      expect(find.text('Bring your data to this phone?'), findsOneWidget);
+      // The consent write gets through, the records do not (a connection lost half-way).
+      server.account(uid).records.failWith = const FirestoreException(FirestoreErrorKind.network, 'offline', 'offline');
+      await _tapText(tester, 'Bring my data');
+      expect(find.text("Couldn't reach your account"), findsOneWidget);
+      await _tapText(tester, 'Set up this phone instead');
+      expect(_at(tester), '/setup/welcome');
+      expect(c.read(setupRestoreProvider)!.stage, RestoreStage.declined);
+      expect(c.read(syncControllerProvider).deviceOn, isFalse, reason: 'declined: sync off on this phone (S5.3)');
+      expect(c.read(syncControllerProvider.notifier).accountFirstPending, isFalse);
+      expect(c.read(accountStatusProvider), isA<SignedIn>(), reason: 'still signed in');
+      // The account's own consent is not withdrawn: its server copy stays for the other device.
+      expect(server.account(uid).stored?.everyday, isTrue);
+      expect(server.records(uid).keys, contains('profile'));
+      // The person sets this phone up with their own answers; the connection comes back; the scheduled sync runs.
+      c.read(profileProvider.notifier).save(c.read(profileProvider).copyWith(name: 'Bea'));
+      if (c.read(settingsProvider).numbers) c.read(settingsProvider.notifier).toggleNumbers();
+      await tester.pumpAndSettle();
+      server.account(uid).records.failWith = null;
+      for (final t in device.pending) {
+        t.fire();
+      }
+      await tester.pumpAndSettle();
+      await c.read(syncControllerProvider.notifier).syncNow();
+      await tester.pumpAndSettle();
+      expect(c.read(profileProvider).name, 'Bea');
+      expect(c.read(settingsProvider).numbers, isFalse);
+      expect(c.read(syncControllerProvider).deviceOn, isFalse);
+    });
+
+    testWidgets('Continue with Google at Start opens "Bring your data to this phone?"', (tester) async {
+      await _accountA(server, const {});
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      final c = await _open(tester, device);
+      await _toStart(tester);
+      await _tapText(tester, 'I already use Nouri on another device');
+      await _tapText(tester, 'Continue with Google');
+      expect(find.text('Choose a test Google account'), findsOneWidget);
+      await _type(tester, 'Another test email', _email);
+      await _tapText(tester, 'Continue with this email');
+      expect(find.text('Bring your data to this phone?'), findsOneWidget);
+      expect(c.read(setupRestoreProvider)?.stage, RestoreStage.consent);
+      await _tapText(tester, 'Bring my data');
+      expect(_at(tester), '/setup/consent');
+    });
+
+    testWidgets('after a restore, a typed #/setup/done cannot end setup before Consent was shown here', (tester) async {
+      await _accountA(server, HealthKind.values.toSet());
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      final c = await _open(tester, device);
+      await _toStart(tester);
+      await _signInAtStart(tester);
+      await _tapText(tester, 'Bring my data');
+      expect(_at(tester), '/setup/consent');
+      _router(tester).go(Routes.setup(SetupStep.done));
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'Start using Nouri');
+      expect(_at(tester), '/setup/consent');
+      expect(c.read(setupRestoreProvider), isNotNull);
+      await _tapText(tester, 'Continue');
+      expect(_at(tester), '/setup/done');
+      await _tapText(tester, 'Start using Nouri');
+      expect(_at(tester), '/today');
+      expect(c.read(setupRestoreProvider), isNull);
+    });
+
+    testWidgets('under 16 after making a new account at Start: that empty account is deleted too', (tester) async {
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      final c = await _open(tester, device);
+      await _toStart(tester);
+      await _tapText(tester, 'I already use Nouri on another device');
+      await _tapText(tester, 'Sign in with email');
+      await _tap(tester, find.text('New account'));
+      await _type(tester, 'Email', 'fay@example.org');
+      await _type(tester, 'Password', _password);
+      await _tap(tester, find.widgetWithText(NouriButton, 'Create the account'));
+      expect(find.text('Your account has no Nouri data yet'), findsOneWidget);
+      final uid = server.accounts['fay@example.org']!.uid;
+      await _tapText(tester, 'Set up this phone');
+      await _tapText(tester, 'Continue');
+      await _type(tester, 'Day', '1');
+      await _type(tester, 'Month', '5');
+      await _type(tester, 'Year', '2015');
+      await _tapText(tester, 'Continue');
+      expect(find.byType(TooYoungScreen), findsOneWidget);
+      expect(server.deleted, contains(uid));
+      expect(server.accounts, isNot(contains('fay@example.org')));
+      expect(c.read(accountStatusProvider), isA<LocalOnly>());
+      expect(find.textContaining('Nouri has not kept your date of birth or anything else about you.'), findsOneWidget);
+    });
+
+    testWidgets('the restore sheet: everyday data is not a switch, and the subtitle offers only the health kinds', (
+      tester,
+    ) async {
+      await _accountA(server, const {HealthKind.body});
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      await _open(tester, device);
+      await _toStart(tester);
+      await _signInAtStart(tester);
+      expect(find.text(restoreSheetSubtitle), findsOneWidget);
+      expect(find.textContaining(restoreEverydayLine), findsOneWidget);
+      expect(find.widgetWithText(SettingsSwitchRow, 'Everyday data'), findsNothing);
+      expect(find.widgetWithText(SettingsSwitchRow, 'Body'), findsOneWidget);
+    });
+
+    testWidgets('Consent after a restore that synced a kind does not say health answers stay on this phone', (
+      tester,
+    ) async {
+      await _accountA(server, const {HealthKind.body});
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      await _open(tester, device);
+      await _toStart(tester);
+      await _signInAtStart(tester);
+      await _tapText(tester, 'Bring my data');
+      expect(_at(tester), '/setup/consent');
+      expect(find.textContaining('Health answers stay on this phone'), findsNothing);
+      expect(find.textContaining('in your account only for the kinds it syncs'), findsOneWidget);
+    });
+
+    testWidgets('Sign out at Start keeps the language chosen on this phone', (tester) async {
+      await _accountA(server, const {});
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      final c = await _open(tester, device);
+      await _tapText(tester, 'Română');
+      await _tapText(tester, 'Continue');
+      await _signInAtStart(tester);
+      expect(find.text('Bring your data to this phone?'), findsOneWidget);
+      // Closes the sheet: Start shows the signed-in stage.
+      Navigator.of(tester.element(find.text('Bring your data to this phone?')), rootNavigator: true).pop();
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'Sign out');
+      expect(c.read(accountStatusProvider), isA<LocalOnly>());
+      expect(c.read(settingsProvider).language, Language.romanian);
+      expect(device.store.keys, contains('settings'));
+    });
+
+    testWidgets('the browser\'s Back while a Start sheet is open closes the sheet', (tester) async {
+      final device = FakeDevice(server, demo: false, store: MemoryUserDataRepository());
+      await _open(tester, device);
+      await _toStart(tester);
+      await _tapText(tester, 'I already use Nouri on another device');
+      expect(find.text('Sign in to bring your data'), findsOneWidget);
+      _router(tester).go(Routes.setup(SetupStep.language));
+      await tester.pumpAndSettle();
+      expect(_at(tester), '/setup/language');
+      expect(find.text('Sign in to bring your data'), findsNothing);
+    });
   });
 }
 

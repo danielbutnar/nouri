@@ -69,10 +69,14 @@ class FakeAuthRepository implements AuthRepository {
   final _changes = StreamController<AccountStatus>.broadcast();
   FakeAccount? _account;
 
-  void _set(FakeAccount? account) {
+  void _set(FakeAccount? account, {bool created = false}) {
     _account = account;
+    createdInThisSession = account != null && created;
     _changes.add(status);
   }
+
+  @override
+  bool createdInThisSession = false;
 
   @override
   bool get available => true;
@@ -96,8 +100,9 @@ class FakeAuthRepository implements AuthRepository {
   Future<SignInResult> signInWithGoogle(String googleIdToken) async {
     if (server.offline) return SignInResult.offline;
     final email = googleIdToken.startsWith('fake:') ? googleIdToken.substring(5) : _emailFromJwt(googleIdToken);
-    final a = server.accounts[email] ?? server._create(email, null, 'google.com');
-    _set(a);
+    final existing = server.accounts[email];
+    final a = existing ?? server._create(email, null, 'google.com');
+    _set(a, created: existing == null);
     return SignInResult.signedIn;
   }
 
@@ -121,7 +126,7 @@ class FakeAuthRepository implements AuthRepository {
     if (server.offline) return SignInResult.offline;
     if (server.accounts.containsKey(email)) return SignInResult.emailExists;
     if (password.length < 6) return SignInResult.weakPassword;
-    _set(server._create(email, password, 'password'));
+    _set(server._create(email, password, 'password'), created: true);
     server.sentVerifications++;
     return SignInResult.signedIn;
   }

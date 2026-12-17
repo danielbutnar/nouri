@@ -76,6 +76,12 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Stream<AccountStatus> get changes => _changes.stream;
 
+  @override
+  bool get createdInThisSession {
+    final created = _client.createdUid;
+    return created != null && created == _client.session?.uid;
+  }
+
   Future<SignInResult> _run(Future<void> Function() action, {SignInResult success = SignInResult.done}) async {
     try {
       await action();

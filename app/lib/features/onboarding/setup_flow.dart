@@ -122,7 +122,7 @@ final setupStepsProvider = Provider<List<SetupStep>>(
 );
 
 /// The required steps the person has moved on from in this run of setup (eating questions answered or declined,
-/// numbers chosen). Kept in memory only: after a reload those two are asked again before setup can end, which only
+/// numbers chosen, and Consent). Kept in memory only: after a reload those two are asked again before setup can end, which only
 /// ever asks more (audit pre-pass FSD-1).
 final setupPassedProvider = NotifierProvider<SetupPassed, Set<SetupStep>>(SetupPassed.new);
 
@@ -141,12 +141,21 @@ class SetupPassed extends Notifier<Set<SetupStep>> {
 /// or under 16, then Pregnancy when it applies and has no answer, the eating questions when they were neither
 /// answered (here or elsewhere) nor declined in this run, and the numbers choice when it was not made in this run.
 /// Null when setup may end. A typed `#/setup/done`, the browser's history or a restored profile can reach You're set;
-/// none of them can end setup without these.
-SetupStep? firstUnanswered(List<SetupStep> steps, Profile profile, Set<SetupStep> passed, DateTime today) {
+/// none of them can end setup without these. While a setup with an account is under way ([accountSetup]), Consent
+/// too must have been passed in this run (S5.0 D7, R1: Consent is always shown on this phone; S5 review fixes: a typed
+/// `#/setup/done` after a restore ended setup without it).
+SetupStep? firstUnanswered(
+  List<SetupStep> steps,
+  Profile profile,
+  Set<SetupStep> passed,
+  DateTime today, {
+  bool accountSetup = false,
+}) {
   final born = profile.birthDate;
   if (born == null || ageOn(born, calendarDate(today)) < minimumAge) return SetupStep.birthDate;
   for (final step in steps) {
     final missing = switch (step) {
+      SetupStep.consent => accountSetup && !passed.contains(step),
       SetupStep.pregnancy => profile.asksPregnancy && profile.pregnancy == null,
       SetupStep.eatingQuestions => !profile.answeredAnywhere && !passed.contains(step),
       SetupStep.numbers => !passed.contains(step),
@@ -165,6 +174,7 @@ void finishSetup(BuildContext context, WidgetRef ref) {
     ref.read(profileProvider),
     ref.read(setupPassedProvider),
     ref.read(clockProvider)(),
+    accountSetup: ref.read(setupRestoreProvider) != null,
   );
   if (missing != null || !ref.read(profileProvider.notifier).complete()) {
     ref.read(toastProvider.notifier).show('One answer is still needed before you start.');
@@ -213,7 +223,8 @@ void continueFrom(BuildContext context, WidgetRef ref, SetupStep step, {required
     leaveEditing(context);
     return;
   }
-  if (step.required) ref.read(setupPassedProvider.notifier).add(step);
+  // Consent counts as passed too: after a restore it must be shown in this run before setup can end (firstUnanswered).
+  if (step.required || step == SetupStep.consent) ref.read(setupPassedProvider.notifier).add(step);
   // By setup order, not by position: an answer can take its own step out of the list (after a restore, a birth date
   // or pregnancy answer given here makes that step "covered").
   for (final next in ref.read(setupStepsProvider)) {

@@ -22,6 +22,16 @@
 // again there, ends it on every device. A device without the conditions
 // kind keeps the check-in to itself, as before.
 //
+// Every signal gets an opaque random id (S5 review fixes): the hold carries
+// the id of the latest signal its device knew of, and an end carries the id
+// of the signal the questions were answered after. A device ends its own
+// check-in only for an end that answers its latest signal; an end older than
+// a signal typed on this device holds numbers again on every device, and a
+// signal from another device asks the questions again here. So an answer
+// given on one device never brings numbers back after a later signal on
+// another (0003 4.4, tighten only). The id says nothing about what the signal
+// was or when.
+//
 // Not built yet (named in the phase report): the engine-owned check-in
 // questions (eating enough, skipping meals, dizzy, exercise to make up for
 // food) and the pause of deficit advice (no deficit advice exists in the
@@ -29,6 +39,7 @@
 // stricter, never looser.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
@@ -38,7 +49,7 @@ import '../../data/storage/records.dart';
 
 @immutable
 class EatingCheckIn {
-  const EatingCheckIn({this.openedAt, this.trigger, this.rescreened = false});
+  const EatingCheckIn({this.openedAt, this.trigger, this.rescreened = false, this.signal});
 
   /// When the check-in opened (local time); null when none is open.
   final DateTime? openedAt;
@@ -50,11 +61,22 @@ class EatingCheckIn {
   /// step tells it, [EatingCheckInController.answered]).
   final bool rescreened;
 
+  /// The opaque id of the latest eating signal this check-in knows of, here or on another device ([NumbersHold]);
+  /// [rescreened] is about this one. Null for a check-in from before the ids.
+  final String? signal;
+
   bool get open => openedAt != null;
+
+  bool sameAs(EatingCheckIn other) =>
+      other.openedAt == openedAt &&
+      other.trigger == trigger &&
+      other.rescreened == rescreened &&
+      other.signal == signal;
 }
 
 /// Eating check-in, version 1: `{"openedAt": "2026-12-17T09:30:00.000",
-/// "trigger": "purging", "rescreened": false}`, or `{}` when none is open.
+/// "trigger": "purging", "rescreened": false, "signal": "3f9a…"}`, or `{}`
+/// when none is open (`signal` added by the S5 review fixes; optional).
 final eatingCheckInRecord = RecordType<EatingCheckIn>(
   key: 'eatingCheckIn',
   version: 1,
@@ -62,6 +84,7 @@ final eatingCheckInRecord = RecordType<EatingCheckIn>(
     if (c.openedAt case final at?) 'openedAt': at.toIso8601String(),
     'trigger': ?c.trigger,
     if (c.open) 'rescreened': c.rescreened,
+    if (c.open) 'signal': ?c.signal,
   },
   decode: (data) => EatingCheckIn(
     openedAt: switch (data['openedAt']) {
@@ -70,6 +93,7 @@ final eatingCheckInRecord = RecordType<EatingCheckIn>(
     },
     trigger: data['trigger'] as String?,
     rescreened: data['rescreened'] as bool? ?? false,
+    signal: data['signal'] as String?,
   ),
 );
 
@@ -84,19 +108,46 @@ String? eatingSignal(RedFlagResult flags) {
 
 const eatingDisorderRule = 'L2.eatingDisorder';
 
-/// Numbers on hold, version 1: `{"held": true}` while an eating check-in is
-/// open on this or another of the person's devices, `{"held": false}` once
-/// it ended. Never what opened it, when, or any answer: this is the one part
-/// of the check-in that syncs (phase 5 X2; packages/sync policy.dart
-/// `numbersHold`, kind "conditions"). [EatingCheckInController] writes it
-/// whenever its check-in opens or ends, and follows it when another device
-/// changed it.
-final numbersHoldRecord = RecordType<bool>(
+/// Numbers on hold: [held] while an eating check-in is open on this or
+/// another of the person's devices, not once it ended.
+@immutable
+class NumbersHold {
+  const NumbersHold({required this.held, this.signal});
+
+  final bool held;
+
+  /// Held: the opaque random id of the latest eating signal the writing
+  /// device knew of. Not held: the id of the signal the questions were
+  /// answered after. Null from a device from before the ids.
+  final String? signal;
+}
+
+/// Numbers on hold, version 1: `{"held": true, "signal": "3f9a…"}` while an
+/// eating check-in is open on this or another of the person's devices,
+/// `{"held": false, "signal": "3f9a…"}` once it ended. Never what opened it,
+/// when, or any answer: the signal id is random. This is the one part of the
+/// check-in that syncs (phase 5 X2; packages/sync policy.dart `numbersHold`,
+/// kind "conditions"). [EatingCheckInController] writes it whenever its
+/// check-in opens, takes a new signal or ends, and follows it when another
+/// device changed it. `signal` is optional (S5 review fixes): a device from
+/// before it reads `held` alone, as before.
+final numbersHoldRecord = RecordType<NumbersHold>(
   key: 'numbersHold',
   version: 1,
-  encode: (held) => {'held': held},
-  decode: (data) => data['held'] == true,
+  encode: (hold) => {'held': hold.held, 'signal': ?hold.signal},
+  decode: (data) => NumbersHold(held: data['held'] == true, signal: data['signal'] as String?),
 );
+
+final _random = () {
+  try {
+    return Random.secure();
+  } on UnsupportedError {
+    return Random();
+  }
+}();
+
+/// A new opaque signal id: random, so it says nothing about the signal.
+String _newSignal() => [for (var i = 0; i < 4; i++) _random.nextInt(1 << 16).toRadixString(16).padLeft(4, '0')].join();
 
 final eatingCheckInProvider = NotifierProvider<EatingCheckInController, EatingCheckIn>(EatingCheckInController.new);
 
@@ -107,34 +158,49 @@ class EatingCheckInController extends Notifier<EatingCheckIn> with PersistedNoti
   @override
   EatingCheckIn build() {
     final stored = loadStored() ?? const EatingCheckIn();
-    final held = ref.watch(userRecordsProvider).load(numbersHoldRecord);
-    final EatingCheckIn now;
-    if (held == null) {
+    final hold = ref.watch(userRecordsProvider).load(numbersHoldRecord);
+    var now = stored;
+    NumbersHold? tell;
+    if (hold == null) {
       // No hold written yet (a check-in opened before X2): this phone tells
       // the others now.
-      if (stored.open) _saveHold(true);
-      now = stored;
-    } else if (held && !stored.open) {
+      if (stored.open) tell = NumbersHold(held: true, signal: stored.signal);
+    } else if (hold.held && !stored.open) {
       // Opened on another device: numbers hide here too, and the questions
       // are asked again here before they may come back.
-      now = EatingCheckIn(openedAt: ref.read(clockProvider)());
-    } else if (!held && stored.open && _endedSince(stored.openedAt!)) {
-      // Ended on another device, by the person's own tap there. Only an end
-      // saved after this check-in opened counts: an older "not held" (a save
-      // of the hold that failed here) never ends it.
-      now = const EatingCheckIn();
-    } else {
-      now = stored;
+      now = EatingCheckIn(openedAt: ref.read(clockProvider)(), signal: hold.signal);
+    } else if (hold.held && hold.signal != stored.signal) {
+      // A new signal on another device while one is open here: the questions
+      // are asked again here too (an answer given before it never counts).
+      now = EatingCheckIn(openedAt: stored.openedAt, trigger: stored.trigger, signal: hold.signal);
+    } else if (!hold.held && stored.open) {
+      if (_endedSince(stored.openedAt!) && hold.signal == stored.signal) {
+        // Ended on another device, by the person's own tap there, after the
+        // questions were answered following this phone's latest signal. Only
+        // an end saved after this check-in opened counts: an older "not
+        // held" (a save of the hold that failed here) never ends it.
+        now = const EatingCheckIn();
+      } else {
+        // An end that does not answer this phone's latest signal (one typed
+        // here that the other device had not heard of yet): numbers stay
+        // hidden here, and every device is told to hold them again.
+        tell = NumbersHold(held: true, signal: stored.signal);
+      }
     }
-    if (now.open != stored.open) _saveCheckIn(now);
+    if (!now.sameAs(stored)) _saveCheckIn(now);
+    if (tell != null) _saveHold(tell);
     return now;
   }
 
   @override
   set state(EatingCheckIn value) {
-    final wasOpen = stateOrNull?.open;
+    final before = stateOrNull;
     super.state = value;
-    if (wasOpen != value.open) _saveHold(value.open);
+    if (before == null) return;
+    if (before.open != value.open || (value.open && before.signal != value.signal)) {
+      // An end carries the signal the questions were answered after.
+      _saveHold(NumbersHold(held: value.open, signal: value.open ? value.signal : before.signal));
+    }
   }
 
   bool _endedSince(DateTime openedAt) {
@@ -147,10 +213,10 @@ class EatingCheckInController extends Notifier<EatingCheckIn> with PersistedNoti
     }
   }
 
-  void _saveHold(bool held) => unawaited(
+  void _saveHold(NumbersHold hold) => unawaited(
     ref
         .read(userRecordsProvider)
-        .save(numbersHoldRecord, held)
+        .save(numbersHoldRecord, hold)
         .catchError((Object error) => debugPrint('Nouri: could not save "numbersHold" ($error).')),
   );
 
@@ -164,20 +230,27 @@ class EatingCheckInController extends Notifier<EatingCheckIn> with PersistedNoti
   /// Opens the check-in for [trigger]. A new signal while one is open keeps
   /// its date but asks for the re-screen again (0003 4.4: every signal opens
   /// the kind check-in and a SCOFF re-screen), so an earlier answer never
-  /// brings numbers back after a later signal.
+  /// brings numbers back after a later signal. Every signal gets a new id
+  /// that the hold carries, so the other devices learn of it too and an
+  /// answer given there before it no longer counts (S5 review fixes).
   void open(String trigger) {
+    final signal = _newSignal();
     if (state.open) {
-      if (state.rescreened) state = EatingCheckIn(openedAt: state.openedAt, trigger: trigger);
+      state = EatingCheckIn(
+        openedAt: state.openedAt,
+        trigger: state.rescreened ? trigger : state.trigger,
+        signal: signal,
+      );
       return;
     }
-    state = EatingCheckIn(openedAt: ref.read(clockProvider)(), trigger: trigger);
+    state = EatingCheckIn(openedAt: ref.read(clockProvider)(), trigger: trigger, signal: signal);
   }
 
   /// The eating questions were just answered again (setup's eating step).
   /// Counts only for a check-in already open.
   void answered() {
     if (!state.open || state.rescreened) return;
-    state = EatingCheckIn(openedAt: state.openedAt, trigger: state.trigger, rescreened: true);
+    state = EatingCheckIn(openedAt: state.openedAt, trigger: state.trigger, rescreened: true, signal: state.signal);
   }
 
   /// The person's one tap back to numbers. Refused unless [mayClose].

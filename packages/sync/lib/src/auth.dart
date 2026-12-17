@@ -182,10 +182,17 @@ class AuthClient {
 
   AuthSession? get session => _session;
 
+  /// The account of the current session when this client created it (an email sign-up, or a Google sign-in that made
+  /// a new account); null otherwise, after a sign-out or another sign-in, and after a restart (not persisted). The app
+  /// deletes an empty account a person under 16 made during setup (S5.3 case j, R7), and only such an account.
+  String? get createdUid => _createdUid;
+  String? _createdUid;
+
   /// Fires after every sign-in, refresh and sign-out (null), so the app can persist [AuthSession.toJson].
   Stream<AuthSession?> get sessionChanges => _changes.stream;
 
   void _setSession(AuthSession? s) {
+    if (s?.uid != _createdUid) _createdUid = null;
     _session = s;
     _changes.add(s);
   }
@@ -200,7 +207,7 @@ class AuthClient {
       'password': password,
       'returnSecureToken': true,
     });
-    return _adopt(body, provider: 'password');
+    return _adopt(body, provider: 'password', created: true);
   }
 
   Future<AuthSession> signInWithPassword({required String email, required String password}) async {
@@ -221,7 +228,7 @@ class AuthClient {
       'returnSecureToken': true,
       'returnIdpCredential': true,
     });
-    return _adopt(body, provider: 'google.com');
+    return _adopt(body, provider: 'google.com', created: body['isNewUser'] == true);
   }
 
   /// An unsigned Google-style id token. The Auth emulator does not check signatures, so this signs in (or creates)
@@ -349,7 +356,7 @@ class AuthClient {
     return next;
   }
 
-  AuthSession _adopt(Map<String, Object?> body, {required String provider}) {
+  AuthSession _adopt(Map<String, Object?> body, {required String provider, bool created = false}) {
     final s = AuthSession(
       uid: body['localId'] as String,
       email: body['email'] as String?,
@@ -358,7 +365,9 @@ class AuthClient {
       refreshToken: body['refreshToken'] as String,
       expiresAt: _expiry(body['expiresIn']),
     );
+    _createdUid = null;
     _setSession(s);
+    if (created) _createdUid = s.uid;
     return s;
   }
 

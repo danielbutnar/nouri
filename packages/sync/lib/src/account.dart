@@ -42,6 +42,11 @@ abstract interface class SyncAccount {
   /// then asks the person once to check the kinds.
   bool get healthFromSingleSwitch;
 
+  /// Whether the last [readConsent] found the account document (`users/{uid}`). False means Nouri holds nothing for
+  /// the account on the server: sync was never switched on and it is in no household (X1: nothing is stored before
+  /// the first consent). Used to delete an empty account made by a person under 16 at setup (S5.3 case j, R7).
+  bool get found;
+
   /// Stores [consent] for the account (creating the account document on first use). [SyncConsent.off] clears
   /// `syncConsentAt`; the caller removes the server copy of the records ([SyncEngine.withdrawConsent]).
   Future<void> writeConsent(SyncConsent consent);
@@ -117,8 +122,12 @@ class FirestoreSyncAccount implements SyncAccount {
   bool deleting = false;
 
   @override
+  bool found = false;
+
+  @override
   Future<SyncConsent> readConsent() async {
     final doc = await client.get(_user);
+    found = doc != null;
     deleting = doc?.fields['deleting'] == true;
     healthFromSingleSwitch = readsSingleSwitch(doc?.fields);
     final at = doc?.fields['syncConsentAt'];
@@ -301,8 +310,12 @@ class MemorySyncAccount implements SyncAccount {
   bool healthFromSingleSwitch = false;
 
   @override
+  bool found = false;
+
+  @override
   Future<SyncConsent> readConsent() async {
     _check();
+    found = doc != null;
     deleting = deletingStored;
     final at = doc?['syncConsentAt'];
     consentEpoch = at is DateTime ? at.toIso8601String() : null;

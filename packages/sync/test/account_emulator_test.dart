@@ -73,8 +73,11 @@ void main() {
     if (!await fresh()) return;
     final uid = auth.session!.uid;
     expect(await account.readConsent(), SyncConsent.off);
+    expect(account.found, isFalse, reason: 'no account document: Nouri holds nothing for it (case j)');
 
     await account.writeConsent(const SyncConsent(everyday: true));
+    await account.readConsent();
+    expect(account.found, isTrue);
     var doc = await server('users/$uid');
     expect(doc!.fields['createdAt'], isA<DateTime>());
     expect(doc.fields['syncConsentAt'], isA<DateTime>());
@@ -90,6 +93,7 @@ void main() {
     expect(account.consentEpoch, epoch);
 
     await account.writeConsent(SyncConsent.off);
+    expect((await account.readConsent(), account.found), (SyncConsent.off, true), reason: 'switched off: still found');
     doc = await server('users/$uid');
     expect(doc!.fields['syncConsentAt'], isNull);
     expect(doc.fields['healthSyncConsent'], false);

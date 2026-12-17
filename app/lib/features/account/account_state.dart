@@ -141,6 +141,11 @@ abstract interface class AuthRepository {
   /// server data first (phase 5 spec, "Account deletion").
   Future<SignInResult> deleteAccount();
 
+  /// The signed-in account was created in this session on this device (an email sign-up, or a Google sign-in that
+  /// made a new account), and the app has not restarted since. Only such an account, when empty, is deleted for a
+  /// person under 16 at setup (S5.3 case j, R7).
+  bool get createdInThisSession;
+
   Future<void> signOut();
 }
 
@@ -148,6 +153,9 @@ abstract interface class AuthRepository {
 /// It reads nothing it is given and sends nothing anywhere.
 class LocalOnlyAuthRepository implements AuthRepository {
   const LocalOnlyAuthRepository();
+
+  @override
+  bool get createdInThisSession => false;
 
   @override
   bool get available => false;

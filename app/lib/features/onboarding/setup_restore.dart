@@ -213,26 +213,50 @@ class SetupRestoreController extends Notifier<SetupRestore?> {
     return true;
   }
 
-  /// "Set up this phone instead": signed in, sync off on this phone; setup goes on as on a new phone (S5.3).
-  void decline() {
+  /// "Set up this phone instead": signed in, sync off on this phone; setup goes on as on a new phone (S5.3). After a
+  /// restore that failed half-way (its consent write got through, its records did not), sync was already on here with
+  /// the account's data set to win: it is switched off on this phone only ([SyncController.stopHere]; the account's
+  /// own consent stays), so the answers given here are never replaced in the background (S5 review fixes).
+  Future<void> decline() async {
     final current = state;
-    if (current != null) _set(current.copyWith(stage: RestoreStage.declined));
+    if (current == null) return;
+    _set(current.copyWith(stage: RestoreStage.declined));
+    await ref.read(syncControllerProvider.notifier).stopHere();
   }
 
-  /// "Sign out" during setup: sign-out with removal, as in Me (S5.2); setup starts again at Start.
+  /// "Sign out" during setup: sign-out with removal, as in Me (S5.2); setup starts again at Start. The language and
+  /// form of address chosen on this phone a moment ago are kept (S5 review: they were lost silently, since setup
+  /// resumes at Start, after the Language step).
   Future<void> signOut() async {
+    final settings = ref.read(settingsProvider);
+    final (language, address) = (settings.language, settings.address);
     await ref.read(syncControllerProvider.notifier).signOut(removeData: true);
     _set(null);
+    final notifier = ref.read(settingsProvider.notifier);
+    notifier.setLanguage(language);
+    notifier.setAddress(address);
   }
 
   /// A person under 16 signed in during setup (S5.3 case j, design review R7): this phone's records are deleted and
   /// they are signed out. Nouri keeps nothing about them (0002 #4).
+  ///
+  /// The account signed in here is deleted too when it was made in this setup and Nouri holds nothing for it on the
+  /// server (R7; S5 review fixes: the too-young screen said nothing was kept while the sign-in account with the
+  /// child's email stayed). Otherwise the person is signed out and the too-young screen says what is left
+  /// ([tooYoungAccountProvider]).
   Future<void> leaveUnderSixteen() async {
-    if (ref.read(accountStatusProvider) is SignedIn) {
-      await ref.read(syncControllerProvider.notifier).signOut(removeData: true);
+    final sync = ref.read(syncControllerProvider.notifier);
+    TooYoungAccount? left;
+    if (ref.read(authRepositoryProvider).status is SignedIn) {
+      final outcome = await sync.deleteIfEmpty();
+      if (outcome != EmptyAccountOutcome.deleted) {
+        await sync.signOut(removeData: true);
+        left = outcome == EmptyAccountOutcome.holdsData ? TooYoungAccount.holdsData : TooYoungAccount.kept;
+      }
     }
     _set(null);
     ref.read(profileProvider.notifier).save(Profile.empty);
+    ref.read(tooYoungAccountProvider.notifier).set(left);
   }
 
   /// This phone's "Start using Nouri": setup is done here.
@@ -240,6 +264,46 @@ class SetupRestoreController extends Notifier<SetupRestore?> {
     if (state != null) _set(null);
   }
 }
+
+/// What is left of an account signed in during a setup that ended on the too-young screen (S5.3 case j). Kept in
+/// memory only: this phone keeps nothing about the person, not even this.
+enum TooYoungAccount {
+  /// The account holds data synced from another device; it is not deleted from here.
+  holdsData,
+
+  /// The account holds nothing of Nouri's but was not deleted (made before this setup, or deleting it failed).
+  kept,
+}
+
+final tooYoungAccountProvider = NotifierProvider<TooYoungAccountNotifier, TooYoungAccount?>(
+  TooYoungAccountNotifier.new,
+);
+
+class TooYoungAccountNotifier extends Notifier<TooYoungAccount?> {
+  @override
+  TooYoungAccount? build() => null;
+
+  void set(TooYoungAccount? value) => state = value;
+}
+
+/// The too-young screen's words when an account is left ([TooYoungAccount]).
+String tooYoungAccountNote(TooYoungAccount left) => switch (left) {
+  TooYoungAccount.holdsData =>
+    'This phone has not kept your date of birth or anything else about you. Your account still holds what another '
+        'device synced to it; it can be deleted there, in Me › Account › Delete my account.',
+  TooYoungAccount.kept =>
+    'This phone has not kept your date of birth or anything else about you. The sign-in account you used still '
+        'exists, with your email and nothing else; it can be deleted in Me › Account › Delete my account on a device '
+        'signed in with it.',
+};
+
+/// Consent's lead line. After a restore in which a health kind syncs, "Health answers stay on this phone" is false:
+/// that kind's answers are in the account and came from it (S5 review fixes).
+String consentLead(SetupRestore? restore) =>
+    restore != null && restore.restored && restore.notSynced.length < HealthKind.values.length
+    ? 'Health answers stay on your devices, and in your account only for the kinds it syncs. Switch on what you are '
+          'happy to share with Nouri.'
+    : 'Health answers stay on this phone. Switch on what you are happy to share with Nouri.';
 
 /// Above Consent's switches after a restore (S5.2; design review R5: `profile.consent` syncs as everyday data, so it
 /// is the person's on every device, not this phone's).

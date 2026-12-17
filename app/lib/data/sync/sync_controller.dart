@@ -203,6 +203,19 @@ const noticeToastDuration = Duration(seconds: 8);
 const sessionEndedToast = 'You are signed out on this phone. Your data is still here; sign in again in Me.';
 
 /// How an account action that needs the server ended.
+/// What [SyncController.deleteIfEmpty] did.
+enum EmptyAccountOutcome {
+  /// The account held nothing on the server and is deleted, with this phone's records.
+  deleted,
+
+  /// The account holds data (synced from another device): not deleted.
+  holdsData,
+
+  /// The account holds nothing on the server but is kept: it was not created in this session, or it could not be
+  /// read or deleted (offline).
+  kept,
+}
+
 enum SyncActionResult {
   done,
   offline,
@@ -737,6 +750,20 @@ class SyncController extends Notifier<SyncState> {
     return SyncActionResult.done;
   }
 
+  /// Sync off on this phone only (S5.3 "Set up this phone instead"): the account's consent and its server copy are
+  /// not touched (unlike [turnOff]), and a pending "account first" sync is dropped, so nothing of the account later
+  /// replaces what the person sets up here (S5 review: a restore that failed after its consent write left sync on,
+  /// and the next scheduled run overwrote this phone's new answers). The scheduler keeps running: with sync off here
+  /// a run only reads the consent, so a deletion of the account elsewhere is still noticed.
+  Future<void> stopHere() async {
+    if (!state.deviceOn && !_startFromAccount) return;
+    await _afterRun();
+    _startFromAccount = false;
+    _engine?.consent = SyncConsent.off;
+    _set(state.copyWith(deviceOn: false, phase: SyncPhase.off, clearProblem: true));
+    await _save();
+  }
+
   /// The health kinds that sync, with everyday sync on (S5.5). Kinds switched off are removed from the account (their
   /// records deleted, their fields stripped from the others); every device keeps its own. The account's consent is
   /// written first, so other devices stop pushing those kinds before they are removed (the rules refuse them then).
@@ -940,6 +967,29 @@ class SyncController extends Notifier<SyncState> {
       _leaving = false;
       _deleting = false;
     }
+  }
+
+  /// A person under 16 signed in during setup (S5.3 case j, design review R7): the signed-in account is deleted, with
+  /// everything on this phone, when it was created in this session ([AuthRepository.createdInThisSession]) and Nouri
+  /// holds nothing for it on the server (no account document: sync never on, no household). A person under 16 may not
+  /// use Nouri at all, and the sign-in is all that is left of them. An account made earlier (perhaps someone else's,
+  /// or used on another device) or one that holds data is not touched. The sign-in is seconds old, so no
+  /// re-authentication is asked; when the deletion fails all the same (offline), the account is kept and the caller
+  /// signs out.
+  Future<EmptyAccountOutcome> deleteIfEmpty() async {
+    await ready();
+    final account = _account;
+    if (account == null) return EmptyAccountOutcome.kept;
+    try {
+      await account.readConsent();
+    } on Object {
+      return EmptyAccountOutcome.kept;
+    }
+    if (account.found) return EmptyAccountOutcome.holdsData;
+    if (!(_auth?.createdInThisSession ?? false)) return EmptyAccountOutcome.kept;
+    return await deleteAccount(removeLocal: true) == SignInResult.done
+        ? EmptyAccountOutcome.deleted
+        : EmptyAccountOutcome.kept;
   }
 
   void _report(Object e) => debugPrint('Nouri: sync could not start ($e)');

@@ -88,6 +88,32 @@ void main() {
       expect(s.provider, 'google.com');
     });
 
+    test('createdUid: set by a sign-up or a Google sign-in that made the account, cleared by any other sign-in or '
+        'sign-out (S5 review fixes, case j)', () async {
+      var newUser = true;
+      final auth = AuthClient(
+        _config,
+        httpClient: MockClient((r) async {
+          if (r.url.path.endsWith('signInWithIdp')) return _json({..._signInBody(uid: 'g1'), 'isNewUser': newUser});
+          return _json(_signInBody());
+        }),
+      );
+      expect(auth.createdUid, isNull);
+      await auth.signUp(email: 'ana@example.org', password: 'secret12');
+      expect(auth.createdUid, 'u1');
+      await auth.signInWithPassword(email: 'ana@example.org', password: 'secret12');
+      expect(auth.createdUid, isNull, reason: 'signed in to an account that existed');
+      await auth.signInWithGoogleIdToken(AuthClient.fakeGoogleIdToken(email: 'bea@example.org'));
+      expect(auth.createdUid, 'g1');
+      auth.signOut();
+      expect(auth.createdUid, isNull);
+      newUser = false;
+      await auth.signInWithGoogleIdToken(AuthClient.fakeGoogleIdToken(email: 'bea@example.org'));
+      expect(auth.createdUid, isNull);
+      // A restored session (a restart) is never taken for a new account.
+      expect(AuthClient(_config, session: auth.session).createdUid, isNull);
+    });
+
     test('fakeGoogleIdToken is an unsigned JWT with the claims the emulator reads', () {
       final token = AuthClient.fakeGoogleIdToken(email: 'Ana@Example.org');
       final parts = token.split('.');

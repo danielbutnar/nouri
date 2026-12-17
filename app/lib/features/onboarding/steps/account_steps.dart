@@ -63,7 +63,7 @@ class StartStep extends ConsumerStatefulWidget {
   ConsumerState<StartStep> createState() => _StartStepState();
 }
 
-class _StartStepState extends ConsumerState<StartStep> {
+class _StartStepState extends ConsumerState<StartStep> with SheetsCloseWithStep {
   bool _busy = false;
 
   SetupRestoreController get _restore => ref.read(setupRestoreProvider.notifier);
@@ -75,13 +75,19 @@ class _StartStepState extends ConsumerState<StartStep> {
       continueFrom(context, ref, SetupStep.start, editing: false);
       return;
     }
-    final method = await showNouriSheet<SignInMethod>(context, const StartSignInSheet());
+    final method = await withSheets(() => showNouriSheet<SignInMethod>(context, const StartSignInSheet()));
     if (method == null || !mounted) return;
-    final signedIn = method == SignInMethod.google
-        ? await signInWithGoogle(context, ref)
-        : await showNouriSheet<bool>(context, const EmailSignInSheet()) ?? false;
-    final status = ref.read(accountStatusProvider);
-    if (!signedIn || status is! SignedIn || !mounted) return;
+    final signedIn = await withSheets(
+      () async => method == SignInMethod.google
+          ? await signInWithGoogle(context, ref)
+          : await showNouriSheet<bool>(context, const EmailSignInSheet()) ?? false,
+    );
+    if (!signedIn || !mounted) return;
+    // The repository's own status, not accountStatusProvider: that one follows the auth stream, which may not have
+    // delivered the sign-in yet when the Google path returns (S5 review: Google at Start signed in silently and
+    // dropped back to the first Start screen).
+    final status = ref.read(authRepositoryProvider).status;
+    if (status is! SignedIn) return;
     _restore.signedIn(status.uid);
     await _offer();
   }
@@ -93,12 +99,14 @@ class _StartStepState extends ConsumerState<StartStep> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (consent == null) return; // The page now says why (failed or no data).
-    final answer = await showNouriSheet<RestoreAnswer>(context, RestoreConsentSheet(account: consent));
+    final answer = await withSheets(
+      () => showNouriSheet<RestoreAnswer>(context, RestoreConsentSheet(account: consent)),
+    );
     if (!mounted || answer == null) return;
     if (answer.consent case final wanted?) {
       await _bring(wanted);
     } else {
-      _instead();
+      await _instead();
     }
   }
 
@@ -114,8 +122,11 @@ class _StartStepState extends ConsumerState<StartStep> {
   }
 
   /// "Set up this phone instead": signed in, sync off here, setup as on a new phone.
-  void _instead() {
-    _restore.decline();
+  Future<void> _instead() async {
+    setState(() => _busy = true);
+    await _restore.decline();
+    if (!mounted) return;
+    setState(() => _busy = false);
     continueFrom(context, ref, SetupStep.start, editing: false);
   }
 
@@ -186,7 +197,7 @@ class _StartStepState extends ConsumerState<StartStep> {
         inviteNote,
         [
           button('Bring my data here', () => unawaited(_offer()), primary: true),
-          button('Set up this phone instead', _instead),
+          button('Set up this phone instead', () => unawaited(_instead())),
           button('Sign out', () => unawaited(_signOut())),
         ],
       ),
@@ -200,7 +211,10 @@ class _StartStepState extends ConsumerState<StartStep> {
         restoreFailedTitle,
         restoreFailedLead,
         inviteNote,
-        [button('Try again', () => unawaited(_retry()), primary: true), button('Set up this phone instead', _instead)],
+        [
+          button('Try again', () => unawaited(_retry()), primary: true),
+          button('Set up this phone instead', () => unawaited(_instead())),
+        ],
       ),
       RestoreStage.noData => (
         noDataTitle,
@@ -208,7 +222,7 @@ class _StartStepState extends ConsumerState<StartStep> {
         [Text(mistakenSignInNote, style: NouriText.caption.copyWith(color: NouriColors.textMuted)), ...inviteNote],
         [
           button('Try again', () => unawaited(_offer()), primary: true),
-          button('Set up this phone', _instead),
+          button('Set up this phone', () => unawaited(_instead())),
           button('Sign out', () => unawaited(_signOut())),
         ],
       ),
@@ -240,6 +254,36 @@ class _StartStepState extends ConsumerState<StartStep> {
   }
 }
 
+/// Closes the sheets a setup step opened when the step itself goes, e.g. on the browser's Back while a sheet is open
+/// (S5 review: the sign-in sheet stayed over the Language page and its buttons did nothing). Setup steps share one
+/// route (`/setup/:step`), so the router updates that page in place and the sheets above it would stay.
+mixin SheetsCloseWithStep<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  int _sheets = 0;
+  NavigatorState? _root;
+
+  /// Runs [open], which shows one or more sheets, so that they close if this step goes meanwhile.
+  Future<R> withSheets<R>(Future<R> Function() open) async {
+    _root = Navigator.of(context, rootNavigator: true);
+    _sheets++;
+    try {
+      return await open();
+    } finally {
+      _sheets--;
+    }
+  }
+
+  @override
+  void dispose() {
+    final root = _root;
+    if (_sheets > 0 && root != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (root.mounted) root.popUntil((route) => route is! PopupRoute);
+      });
+    }
+    super.dispose();
+  }
+}
+
 /// "I already use Nouri on another device": Google or email (S5.2). Pops a [SignInMethod]; Back or close return to
 /// Start with nothing stored (S5.9 R10).
 class StartSignInSheet extends StatelessWidget {
@@ -267,6 +311,13 @@ class StartSignInSheet extends StatelessWidget {
     );
   }
 }
+
+/// Under "Bring your data to this phone?" (S5.2, reworded by the S5 review: everyday data cannot be changed here).
+const restoreSheetSubtitle =
+    "These are your account's sync choices. Change any health kind here; it then changes on every device.";
+
+/// The everyday row of the restore sheet: on, and why it is not a switch.
+const restoreEverydayLine = 'On in your account: needed to bring anything here.';
 
 /// What the restore sheet answered: bring the data with [consent], or (null) set up this phone instead.
 typedef RestoreAnswer = ({SyncConsent? consent});
@@ -315,16 +366,25 @@ class _RestoreConsentSheetState extends ConsumerState<RestoreConsentSheet> {
     return SheetScroll(
       child: NouriSheet(
         title: 'Bring your data to this phone?',
-        subtitle: "These are your account's sync choices. Change any of them here; they then change on every device.",
+        subtitle: restoreSheetSubtitle,
         children: [
+          // Everyday data is what brings anything, so it is not a switch here (S5 review: an enabled switch that did
+          // nothing); "Set up this phone instead" is the way to bring nothing.
           NouriCard(
-            padding: const EdgeInsets.symmetric(horizontal: NouriSpace.x16),
-            child: SettingsSwitchRow(
-              title: 'Everyday data',
-              subtitle: '$everydaySummary. On in your account.',
-              value: true,
-              // Everyday data is what brings anything: "Set up this phone instead" is the way to bring nothing.
-              onTap: () {},
+            padding: const EdgeInsets.all(NouriSpace.x16),
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: NouriSpace.x4,
+                children: [
+                  Text('Everyday data', style: NouriText.bodyStrong),
+                  Text(
+                    '$everydaySummary. $restoreEverydayLine',
+                    style: NouriText.body.copyWith(color: NouriColors.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ),
           Text('Health answers, kind by kind', style: NouriText.bodyStrong),
@@ -383,16 +443,18 @@ class AccountStep extends ConsumerStatefulWidget {
   ConsumerState<AccountStep> createState() => _AccountStepState();
 }
 
-class _AccountStepState extends ConsumerState<AccountStep> {
+class _AccountStepState extends ConsumerState<AccountStep> with SheetsCloseWithStep {
   bool _busy = false;
 
   void _next() => continueFrom(context, ref, SetupStep.account, editing: false);
 
   Future<void> _signIn(SignInMethod method) async {
     setState(() => _busy = true);
-    final signedIn = method == SignInMethod.google
-        ? await signInWithGoogle(context, ref)
-        : await showNouriSheet<bool>(context, const EmailSignInSheet()) ?? false;
+    final signedIn = await withSheets(
+      () async => method == SignInMethod.google
+          ? await signInWithGoogle(context, ref)
+          : await showNouriSheet<bool>(context, const EmailSignInSheet()) ?? false,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (!signedIn) return;
@@ -401,7 +463,7 @@ class _AccountStepState extends ConsumerState<AccountStep> {
 
   /// The consent sheet (S5.5, every kind off on a new account); "Not now" leaves the person signed in with sync off.
   Future<void> _turnOn() async {
-    await offerSync(context, ref);
+    await withSheets(() => offerSync(context, ref));
     if (mounted) _next();
   }
 

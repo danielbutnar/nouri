@@ -72,6 +72,9 @@ class _GatedAccount implements SyncAccount {
   @override
   bool get deleting => inner.deleting;
 
+  @override
+  bool get found => inner.found;
+
   /// Called after the records are deleted and before deleteEverything returns (the household, invites and user doc
   /// requests, then the auth delete, are still to come in the real client).
   Future<void> Function()? midDelete;

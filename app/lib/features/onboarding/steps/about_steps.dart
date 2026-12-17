@@ -187,6 +187,7 @@ class _BirthDateStepState extends ConsumerState<BirthDateStep> {
           unawaited(ref.read(setupRestoreProvider.notifier).leaveUnderSixteen());
         } else {
           ref.read(profileProvider.notifier).save(Profile.empty);
+          ref.read(tooYoungAccountProvider.notifier).set(null);
         }
       }
       // Replaces this entry in the browser's history (audit pre-pass FSD-1): Back does not return to a step after
@@ -283,7 +284,13 @@ class TooYoungScreen extends ConsumerWidget {
                     editing
                         ? 'Nouri has not saved that date. Your answers are as they were. If you are under 16, '
                               "Nouri can't keep them: you can delete them here. If the date was a typo, change it."
-                        : 'Thank you for trying it. Nouri has not kept your date of birth or anything else about you.',
+                        : switch (ref.watch(tooYoungAccountProvider)) {
+                            // An account signed in during this setup is left (S5.3 case j): said, never hidden.
+                            final left? => 'Thank you for trying it. ${tooYoungAccountNote(left)}',
+                            null =>
+                              'Thank you for trying it. Nouri has not kept your date of birth or anything else about '
+                                  'you.',
+                          },
                     style: NouriText.body.copyWith(color: NouriColors.textSecondary),
                   ),
                   Text(
@@ -376,7 +383,7 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
       step: SetupStep.consent,
       editing: widget.editing,
       title: 'What may Nouri keep?',
-      lead: 'Health answers stay on this phone. Switch on what you are happy to share with Nouri.',
+      lead: consentLead(widget.editing ? null : ref.watch(setupRestoreProvider)),
       why:
           'health data has special protection under EU law (GDPR article 9), so Nouri asks before keeping each '
           'kind. Switching one off later deletes what it covered. If that includes binge eating, Nouri first asks '

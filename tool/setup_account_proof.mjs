@@ -12,6 +12,15 @@
 //   D: a join link opened before setup, then "New to Nouri" and Later: You're set opens the join screen.
 //   E: a join link opened before setup, then "I already use Nouri" (A's account) and Bring my data: You're set opens
 //      the join screen with its consent; the invite was not used by the restore.
+//   S5 review fixes:
+//   F: Continue with Google at Start (a new Google account in the emulator chooser, a fresh browser): the sign-in is
+//      followed up ("no Nouri data yet"), not dropped silently; then "Set up this phone" and a birth date under 16:
+//      the too-young screen, and the empty account made in this setup is deleted from the Auth emulator.
+//   G: email "New account" at Start, then under 16: the same, by email.
+//   H: Google at Start again, the account's sync switched on on the server: "Try again" opens "Bring your data to
+//      this phone?", whose everyday row is not a switch; "Set up this phone instead" leaves sync off on this phone.
+//   T: Română, then the browser's Back while the Start sign-in sheet is open closes the sheet; signing in, closing the
+//      restore sheet and "Sign out" keep the language chosen here.
 //
 // Screens go to docs/design/build-screens/phase5/s5-*.png. Fails on any console error, page error or unmet check.
 // Each run uses its own emails (a run id), so it never needs to reset the emulators and two runs do not collide (X1).
@@ -408,6 +417,123 @@ try {
   check(e.hash() === `#/join/${code}`, "E: You're set opens the kept invite");
   check(await e.waitFor('Someone invited you to their household', 8000), 'E: signed in, the join screen asks for consent first');
   await e.shot('s5-join-after-restore.png');
+
+  // ---- S5 review fixes ----
+  const toStart = async (dev, language = 'English') => {
+    await dev.page.goto(`${url}#/setup/language`);
+    await dev.ready();
+    await dev.tap(language, { exact: true });
+    await dev.tap('Continue', { exact: true });
+  };
+  const googleAtStart = async (dev, mail) => {
+    await dev.tap('I already use Nouri on another device');
+    await dev.tap('Continue with Google', { exact: true });
+    check(await dev.waitFor('Choose a test Google account', 5000), `${dev.name}: the emulator's Google chooser opens`);
+    await dev.type(0, mail);
+    await dev.tap('Continue with this email', { exact: true, wait: 3000 });
+  };
+  const underSixteen = async (dev, name) => {
+    await dev.tap('Set up this phone', { exact: true, wait: 2000 });
+    check(dev.hash() === '#/setup/welcome', `${dev.name}: "Set up this phone" goes on to Welcome`);
+    await dev.type(0, name);
+    await dev.tap('Continue', { exact: true });
+    await dev.type(0, '1');
+    await dev.type(1, '5');
+    await dev.type(2, '2015');
+    await dev.tap('Continue', { exact: true, wait: 4000 });
+    check(await dev.waitFor('Nouri is for people 16 and over', 8000), `${dev.name}: under 16, the too-young screen`);
+  };
+
+  // F: Google at Start, a new account, under 16.
+  const emailF = `gil.s5fix.${runId}@example.com`;
+  const f = await newDevice('F');
+  await toStart(f);
+  await googleAtStart(f, emailF);
+  check(await f.waitFor('Your account has no Nouri data yet', 10000), 'F: Google at Start is followed up, not dropped silently');
+  check((await stored(f.page, 'nouri.setupRestore'))?.stage === 'noData', 'F: the setup state says the account has no data');
+  const uidF = await uidOf(emailF);
+  check(Boolean(uidF), 'F: the emulator holds the new Google account');
+  await f.shot('s5-google-start-nodata.png');
+  await underSixteen(f, 'Fay');
+  let goneF = false;
+  for (let i = 0; i < 10 && !goneF; i++) {
+    goneF = (await uidOf(emailF)) === null;
+    if (!goneF) await f.page.waitForTimeout(800);
+  }
+  check(goneF, 'F: the empty Google account made in this setup is deleted from the Auth emulator');
+  check(await f.waitFor('Nouri has not kept your date of birth or anything else about you.', 5000), 'F: the too-young screen says nothing was kept, which is true');
+  check(!(await f.page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('nouri-account.session')))), 'F: no session stored');
+
+  // G: email "New account" at Start, under 16.
+  const emailG = `fay.s5fix.${runId}@example.org`;
+  const g = await newDevice('G');
+  await toStart(g);
+  await g.tap('I already use Nouri on another device');
+  await g.tap('Sign in with email', { exact: true });
+  await signInWithEmail(g, emailG, { create: true });
+  check(await g.waitFor('Your account has no Nouri data yet', 10000), 'G: a new email account has no data');
+  check(Boolean(await uidOf(emailG)), 'G: the emulator holds the new email account');
+  await underSixteen(g, 'Fay');
+  let goneG = false;
+  for (let i = 0; i < 10 && !goneG; i++) {
+    goneG = (await uidOf(emailG)) === null;
+    if (!goneG) await g.page.waitForTimeout(800);
+  }
+  check(goneG, 'G: the empty email account made in this setup is deleted from the Auth emulator');
+  await g.shot('s5-too-young-deleted.png');
+
+  // H: Google at Start, then the account's sync is on: the restore sheet, everyday not a switch, then "instead".
+  const emailH = `hal.s5fix.${runId}@example.com`;
+  const h = await newDevice('H');
+  await toStart(h);
+  await googleAtStart(h, emailH);
+  check(await h.waitFor('Your account has no Nouri data yet', 10000), 'H: Google at Start is followed up');
+  const uidH = await uidOf(emailH);
+  await ownerWrite(`users/${uidH}`, {
+    createdAt: { timestampValue: new Date().toISOString() },
+    syncConsentAt: { timestampValue: new Date().toISOString() },
+    healthSyncConsent: { booleanValue: false },
+    healthKinds: { arrayValue: { values: [{ stringValue: 'body' }] } },
+    healthKindsAt: { timestampValue: new Date(Date.now() + 1000).toISOString() },
+  });
+  await h.tap('Try again', { exact: true, wait: 3000 });
+  check(await h.waitFor('Bring your data to this phone?', 10000), 'H: with sync on in the account, the restore sheet opens');
+  const everydaySwitch = await h.page.evaluate(() =>
+    [...document.querySelectorAll('flt-semantics[role="switch"]')].some((e) => (e.getAttribute('aria-label') || e.textContent || '').trim().startsWith('Everyday data')));
+  check(!everydaySwitch, 'H: the everyday row is not a switch');
+  check(await h.sees('Change any health kind here'), 'H: the subtitle offers the health kinds only');
+  check(await h.sees('needed to bring anything here'), 'H: the everyday row says why it is on');
+  await h.shot('s5-restore-sheet-fixed.png');
+  await h.tap('Set up this phone instead', { exact: true, wait: 2500 });
+  check(h.hash() === '#/setup/welcome', 'H: "Set up this phone instead" goes on to Welcome');
+  const syncH = await h.page.evaluate(() => localStorage.getItem('nouri-account.sync'));
+  check(!syncH || !JSON.parse(syncH).deviceOn, `H: sync is off on this phone (${syncH})`);
+  check((await stored(h.page, 'nouri.setupRestore'))?.stage === 'declined', 'H: the setup state says declined');
+
+  // T: Română; the browser's Back with the sign-in sheet open; sign out keeps the language.
+  const t = await newDevice('T');
+  await toStart(t, 'Română');
+  await t.tap('I already use Nouri on another device');
+  check(await t.sees('Sign in to bring your data'), 'T: the sign-in sheet opens');
+  await t.page.goBack();
+  await t.page.waitForTimeout(1500);
+  check(t.hash() === '#/setup/language', 'T: the browser\'s Back returns to Language');
+  check(!(await t.sees('Sign in to bring your data')), 'T: the sign-in sheet closed with it');
+  await t.shot('s5-back-sheet-closed.png');
+  await t.tap('Continue', { exact: true });
+  await t.tap('I already use Nouri on another device');
+  await t.tap('Sign in with email', { exact: true });
+  await signInWithEmail(t, emailA);
+  check(await t.waitFor('Bring your data to this phone?', 10000), 'T: the restore sheet');
+  await t.page.keyboard.press('Escape');
+  await t.page.waitForTimeout(1200);
+  if (await t.sees('Bring your data to this phone?')) {
+    await t.page.mouse.click(viewport.width / 2, 20);
+    await t.page.waitForTimeout(1200);
+  }
+  await t.tap('Sign out', { exact: true, wait: 2500 });
+  check(!(await t.page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('nouri-account.session')))), 'T: signed out');
+  check((await stored(t.page, 'nouri.settings'))?.language === 'romanian', 'T: the language chosen here is kept through sign-out');
 } catch (err) {
   failures.push(`threw: ${err.stack ?? err}`);
   console.log(`FAIL threw: ${err.stack ?? err}`);
