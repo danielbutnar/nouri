@@ -39,6 +39,7 @@ class NouriSheet extends StatelessWidget {
     this.subtitle,
     this.gap = NouriSpace.x16,
     this.showClose = true,
+    this.scrollable = false,
   });
 
   final String title;
@@ -49,6 +50,11 @@ class NouriSheet extends StatelessWidget {
   /// The delete confirmation has no close button.
   final bool showClose;
 
+  /// The sheet scrolls when it is taller than the screen (a small phone or
+  /// large text), so its last button stays reachable. Off by default: a
+  /// sheet with a flexible child sizes it to the screen instead.
+  final bool scrollable;
+
   @override
   Widget build(BuildContext context) {
     final heading = Column(
@@ -58,7 +64,7 @@ class NouriSheet extends StatelessWidget {
         if (subtitle case final text?) Text(text, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
       ],
     );
-    return Padding(
+    final sheet = Padding(
       padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, NouriInsets.bottom(context)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -86,6 +92,7 @@ class NouriSheet extends StatelessWidget {
         ],
       ),
     );
+    return scrollable ? SingleChildScrollView(child: sheet) : sheet;
   }
 }
 

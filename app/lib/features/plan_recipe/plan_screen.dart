@@ -186,13 +186,18 @@ class _DaySection extends ConsumerWidget {
               romanian: ref.watch(romanianProvider),
             ),
           ),
-        for (final (position, item) in meals.indexed)
-          if (position == 0)
-            FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
-          else
-            MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item)),
-        for (final slot in slots)
-          if (day.free.contains(slot))
+        // The main meal first (its large card, or its free card when it is
+        // free, 0013 Q3), then the others in the order they are eaten, as on
+        // Today and in the demo's week (UX review, 2026-12-17: a lunch as
+        // the large card, then breakfast, then the free dinner read as a
+        // muddle).
+        for (final slot in [slots.first, ...slots.skip(1).toList()..sort((a, b) => a.index.compareTo(b.index))])
+          if (meals.where((item) => item.meal.slot == slot).firstOrNull case final item?)
+            if (slot == slots.first)
+              FeaturedMealCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
+            else
+              MealRowCard(item: item, onOpen: () => open(item), onSwap: () => swap(item))
+          else if (day.free.contains(slot))
             _FreeSlot(
               slot: slot,
               today: day.date == ref.watch(currentDateProvider),

@@ -447,7 +447,7 @@ const walk = [
   ['plan-what-to-plan', async (w) => {
     await w.tap('Plan', { exact: true });
     await w.scroll(-3000);
-  }, ['WHAT TO PLAN', 'Main meal: Dinner', 'Add lunch', 'Add breakfasts', 'Plan whole days'], {
+  }, ['WHAT TO PLAN', 'Main meal', 'Main meal: Dinner', 'Also plan', 'Add lunch', 'Add breakfasts', 'Plan whole days'], {
     demo: false, absent: ['BREAKFAST · 08:00', 'LUNCH · 13:00'],
   }],
   ['plan-lunch-breakfasts-on', async (w) => {
@@ -541,14 +541,18 @@ const walk = [
   // 2026-12-17): the card's line is the recipe's Romanian subtitle, the
   // recipe and the food view show no English of the app's own.
   ['plan-romana-dish', async (w) => {
-    await w.findMain('LUNCH · 13:00 ');
+    // The card names the meal in Romanian too (UX review, 2026-12-17).
+    await w.findMain('PRÂNZUL · 13:00 ');
     w.roRecipe = recipeNamed(w.roDish);
     if (!w.roRecipe) throw new Error(`"${w.roDish}" is not a public recipe`);
     await w.expect(w.roRecipe.subtitle.ro);
     if ((await labels(w.page)).join('\n').includes(w.roRecipe.subtitle.en)) throw new Error('English subtitle on the Romanian Plan');
-  }, [], { demo: false }],
+  }, [], { demo: false, absent: ['LUNCH · 13:00'] }],
   ['recipe-romana', async (w) => {
-    await w.tap(`LUNCH · 13:00 ${w.roDish}`);
+    // The open What-to-plan card pushes the dish card's top under the tab
+    // bar, where a tap lands on the bar: bring it up first.
+    await w.scroll(300);
+    await w.tap(`PRÂNZUL · 13:00 ${w.roDish}`);
     await w.expect(w.roRecipe.subtitle.ro);
     await w.scrollToText('Mod de preparare', 400);
   }, ['Ingrediente', 'Mod de preparare', 'Începe să gătești'], {

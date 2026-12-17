@@ -2,6 +2,7 @@ import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
+import '../plan_copy.dart' show slotName;
 import '../recipe_format.dart';
 import 'button_eyebrow.dart';
 
@@ -28,7 +29,9 @@ class PlannedMeal {
   /// Last night's dinner again; the card says so instead of the dish line.
   final bool leftover;
 
-  String get eyebrow => '${slotLabel(meal.slot)} · ${meal.time}';
+  /// "Lunch · 13:00", "Prânzul · 13:00": in the app's language, as the
+  /// free meal's card beside it.
+  String get eyebrow => '${slotName(meal.slot, romanian: romanian)} · ${meal.time}';
 
   /// The app's language is Română: the dish line is the recipe's Romanian
   /// subtitle (the dish name is Romanian in every language).

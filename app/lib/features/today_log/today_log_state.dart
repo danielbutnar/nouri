@@ -78,7 +78,8 @@ final alsoPlannedTodayProvider = Provider<List<({int day, Meal meal})>>((ref) {
   final index = days.indexWhere((day) => day.date == today);
   if (index < 0) return const [];
   return [
-    for (final slot in ref.watch(planMealsProvider).slots.skip(1))
+    // In the order they are eaten (breakfast before lunch), as on Plan.
+    for (final slot in ref.watch(planMealsProvider).slots.skip(1).toList()..sort((a, b) => a.index.compareTo(b.index)))
       if (days[index].meal(slot) case final meal?) (day: index, meal: meal),
   ];
 });

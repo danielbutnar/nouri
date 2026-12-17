@@ -65,26 +65,41 @@ class WhatToPlanControls extends StatelessWidget {
       ),
     ];
     if (compact) {
-      return Wrap(
-        spacing: NouriSpace.x8,
-        runSpacing: NouriSpace.x8,
+      // Each group under its own visible label: "Lunch" (the main meal)
+      // next to "Add lunch" (a second meal) read as the same thing in an
+      // unlabelled row (UX review on a phone, 2026-12-17).
+      Widget group(String label, List<Widget> chips) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: NouriSpace.x4,
         children: [
-          for (final (lunch, label) in [(false, copy.dinner), (true, copy.lunch)])
-            _Chip(
-              key: ValueKey('what-to-plan-main-${lunch ? 'lunch' : 'dinner'}'),
-              label: label,
-              semanticLabel: '${copy.mainMeal}: $label',
-              on: meals.mainAtLunch == lunch,
-              onTap: () => onChanged(meals.copyWith(mainAtLunch: lunch)),
-            ),
-          for (final t in toggles)
-            _Chip(
-              key: ValueKey('what-to-plan-${t.key}'),
-              label: t.label,
-              on: t.on,
-              toggle: true,
-              onTap: () => onChanged(t.next),
-            ),
+          Text(label, style: NouriText.captionStrong.copyWith(color: NouriColors.textSecondary)),
+          Wrap(spacing: NouriSpace.x8, runSpacing: NouriSpace.x8, children: chips),
+        ],
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: NouriSpace.x12,
+        children: [
+          group(copy.mainMeal, [
+            for (final (lunch, label) in [(false, copy.dinner), (true, copy.lunch)])
+              _Chip(
+                key: ValueKey('what-to-plan-main-${lunch ? 'lunch' : 'dinner'}'),
+                label: label,
+                semanticLabel: '${copy.mainMeal}: $label',
+                on: meals.mainAtLunch == lunch,
+                onTap: () => onChanged(meals.copyWith(mainAtLunch: lunch)),
+              ),
+          ]),
+          group(copy.alsoPlan, [
+            for (final t in toggles)
+              _Chip(
+                key: ValueKey('what-to-plan-${t.key}'),
+                label: t.label,
+                on: t.on,
+                toggle: true,
+                onTap: () => onChanged(t.next),
+              ),
+          ]),
         ],
       );
     }

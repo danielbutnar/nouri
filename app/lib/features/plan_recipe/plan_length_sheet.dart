@@ -33,6 +33,9 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
     final copy = planSettingsCopy(romanian: romanian);
     return NouriSheet(
       title: romanian ? 'Setările planului' : 'Plan settings',
+      // With What to plan the sheet is taller than a small phone (360 x 640)
+      // or a phone with large text: Apply must stay reachable.
+      scrollable: true,
       children: [
         _Group(
           label: copy.howManyDays,

@@ -208,6 +208,7 @@ String _openRo(MealSlot slot) => switch (slot) {
 typedef WhatToPlanCopy = ({
   String title,
   String mainMeal,
+  String alsoPlan,
   String dinner,
   String lunch,
   String addOther,
@@ -226,6 +227,7 @@ WhatToPlanCopy whatToPlanCopy(PlanMeals meals, {bool romanian = false}) => roman
     ? (
         title: 'Ce planifică Nouri',
         mainMeal: 'Masa principală',
+        alsoPlan: 'Planifică și',
         dinner: 'Cina',
         lunch: 'Prânzul',
         addOther: meals.mainAtLunch ? 'Adaugă cina' : 'Adaugă prânzul',
@@ -240,6 +242,7 @@ WhatToPlanCopy whatToPlanCopy(PlanMeals meals, {bool romanian = false}) => roman
     : (
         title: 'What to plan',
         mainMeal: 'Main meal',
+        alsoPlan: 'Also plan',
         dinner: 'Dinner',
         lunch: 'Lunch',
         addOther: meals.mainAtLunch ? 'Add dinner' : 'Add lunch',

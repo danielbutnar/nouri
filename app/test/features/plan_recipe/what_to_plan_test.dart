@@ -18,10 +18,12 @@ import 'package:nouri/data/demo_repository.dart';
 import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/chat_me/widgets/settings_rows.dart';
 import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_screen.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/plan_recipe/swap_ideas.dart';
+import 'package:nouri/features/plan_recipe/widgets/meal_cards.dart';
 import 'package:nouri/features/plan_recipe/widgets/what_to_plan.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/today_log_state.dart';
@@ -44,9 +46,14 @@ ProviderContainer _open(UserDataRepository store) {
 }
 
 /// Opens the family build on [location]; returns its container.
-Future<ProviderContainer> _pump(WidgetTester tester, String location, {UserDataRepository? store}) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  String location, {
+  UserDataRepository? store,
+  Size size = phone,
+}) async {
   tester.view
-    ..physicalSize = phone
+    ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -242,7 +249,8 @@ void main() {
       final today = app.read(planProvider).first;
       expect(
         [for (final p in app.read(alsoPlannedTodayProvider)) p.meal],
-        [today.meal(MealSlot.lunch), today.meal(MealSlot.breakfast)],
+        // In the order they are eaten (UX review, 2026-12-17).
+        [today.meal(MealSlot.breakfast), today.meal(MealSlot.lunch)],
       );
       app.read(planMealsProvider.notifier).set(const PlanMeals(breakfasts: true));
       expect([for (final p in app.read(alsoPlannedTodayProvider)) p.meal.slot], [MealSlot.breakfast]);
@@ -357,6 +365,33 @@ void main() {
       expect(find.textContaining('În fiecare zi e planificat și un prânz, cum ai cerut.'), findsOneWidget);
     });
 
+    // UX review on a phone (2026-12-17): "Lunch" (the main meal) next to
+    // "Add lunch" (a second meal) in one unlabelled row read as the same
+    // thing; each group now carries its own visible label.
+    testWidgets('the card labels its two groups: "Main meal" and "Also plan"', (tester) async {
+      await _pump(tester, Routes.plan);
+      final card = find.byType(WhatToPlanCard);
+      Finder inCard(Finder f) => find.descendant(of: card, matching: f);
+      expect(inCard(find.text('Main meal')), findsOneWidget);
+      expect(inCard(find.text('Also plan')), findsOneWidget);
+      // Each label sits above its own chips.
+      double top(Finder f) => tester.getTopLeft(inCard(f)).dy;
+      expect(top(find.text('Main meal')), lessThan(top(find.text('Dinner'))));
+      expect(top(find.text('Lunch')), lessThan(top(find.text('Also plan'))));
+      expect(top(find.text('Also plan')), lessThan(top(find.text('Add lunch'))));
+    });
+
+    testWidgets('the two group labels in Romanian', (tester) async {
+      await _pump(tester, Routes.plan, store: _with(const PlanMeals(), language: Language.romanian));
+      final card = find.byType(WhatToPlanCard);
+      Finder inCard(Finder f) => find.descendant(of: card, matching: f);
+      await tester.tap(inCard(find.text('Schimbă')));
+      await tester.pump();
+      expect(inCard(find.text('Masa principală')), findsOneWidget);
+      expect(inCard(find.text('Planifică și')), findsOneWidget);
+      expect(find.text('Also plan'), findsNothing);
+    });
+
     testWidgets('no card in the demo (its example week is fixed)', (tester) async {
       tester.view
         ..physicalSize = phone
@@ -370,6 +405,72 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(WhatToPlanCard), findsNothing);
+    });
+  });
+
+  group('the day on Plan', () {
+    // UX review on a phone (2026-12-17): with lunch and breakfasts on and a
+    // free dinner, the day read lunch (as the large card), breakfast, then
+    // the free dinner. The main meal comes first, the others in the order
+    // they are eaten, and only the main meal is the large card.
+    testWidgets('the main meal first, then breakfast before lunch; the lunch is never the large card', (tester) async {
+      final app = await _pump(tester, Routes.plan, store: _with(const PlanMeals().withWholeDays(true)));
+      final days = app.read(planProvider);
+      for (final index in [0, 1]) {
+        final day = days[index];
+        app.read(planSettingsProvider.notifier).select(index);
+        await _settle(tester);
+        final breakfast = find.text('BREAKFAST · ${day.meal(MealSlot.breakfast)!.time}');
+        final lunch = find.text('LUNCH · ${day.meal(MealSlot.lunch)!.time}');
+        await tester.scrollUntilVisible(breakfast, 200, scrollable: _vertical);
+        await tester.scrollUntilVisible(lunch, 200, scrollable: _vertical);
+        final dinner = find.textContaining('DINNER · ');
+        await tester.dragUntilVisible(dinner, _vertical, const Offset(0, 200));
+        expect(tester.getTopLeft(dinner.first).dy, lessThan(tester.getTopLeft(breakfast).dy), reason: 'day $index');
+        expect(tester.getTopLeft(breakfast).dy, lessThan(tester.getTopLeft(lunch).dy), reason: 'day $index');
+        expect(
+          find.ancestor(of: lunch, matching: find.byType(FeaturedMealCard)),
+          findsNothing,
+          reason: 'day $index',
+        );
+        await tester.drag(_vertical, const Offset(0, 3000));
+        await _settle(tester);
+      }
+    });
+
+    testWidgets('in Romanian the meal cards name the meal in Romanian ("PRÂNZUL · 13:00")', (tester) async {
+      final app = await _pump(
+        tester,
+        Routes.plan,
+        store: _with(const PlanMeals(second: true), language: Language.romanian),
+      );
+      final day = app.read(planProvider)[app.read(planSettingsProvider).selectedDay];
+      final lunch = find.text('PRÂNZUL · ${day.meal(MealSlot.lunch)!.time}');
+      await tester.scrollUntilVisible(lunch, 200, scrollable: _vertical);
+      expect(lunch, findsOneWidget);
+      expect(find.textContaining('LUNCH · '), findsNothing);
+    });
+  });
+
+  group('Plan settings', () {
+    // UX review at 360 x 640 (2026-12-17): with What to plan the sheet was
+    // taller than the screen and did not scroll, so "Apply to plan" was out
+    // of reach.
+    testWidgets('on a small phone the sheet scrolls to "Apply to plan", which applies', (tester) async {
+      final app = await _pump(tester, Routes.planLength, size: const Size(360, 640));
+      final row = find.byWidgetPredicate(
+        (w) => w is SettingsSwitchRow && w.key == const ValueKey('what-to-plan-breakfasts'),
+      );
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+      final apply = find.text('Apply to plan');
+      await tester.ensureVisible(apply);
+      await tester.pump();
+      await tester.tap(apply);
+      await _settle(tester);
+      expect(app.read(planMealsProvider), const PlanMeals(breakfasts: true));
     });
   });
 
@@ -393,6 +494,14 @@ void main() {
           findsOneWidget,
         );
       }
+    });
+
+    testWidgets('"Also on today\'s plan" lists breakfast before lunch, in the order they are eaten', (tester) async {
+      await _pump(tester, Routes.today, store: _with(const PlanMeals().withWholeDays(true)));
+      final breakfast = find.byKey(const ValueKey('today-planned-breakfast'));
+      final lunch = find.byKey(const ValueKey('today-planned-lunch'));
+      await tester.scrollUntilVisible(lunch, 200, scrollable: _vertical);
+      expect(tester.getTopLeft(breakfast).dy, lessThan(tester.getTopLeft(lunch).dy));
     });
 
     testWidgets('dinner only (the default): no "Also on today\'s plan"', (tester) async {
