@@ -52,15 +52,14 @@ None yet. Method as for the SCOFF (0003 part 4.1): forward translation by one bi
 New file `packages/engine/lib/src/profile/binge_screen.dart`, exported from `engine.dart`; phase 8's `BingeScreen` in `cut_down/kinds.dart` is deleted and imports this one.
 
 ```dart
-/// The binge-eating gate (research/behaviour/conditions/binge-screen.md,
-/// "Reconciled decision"). Nouri's own questions from the DSM-5 criteria,
-/// unvalidated in both languages; a gate, never a score or a diagnosis;
-/// the answers are never stored, only this value.
+/// The binge-eating screen's result, used only as a gate (0003 part 4.1):
+/// never shown as a score, never a diagnosis. Only [negative] clears it.
 enum BingeScreen { notAvailable, declined, negative, positive }
 
-/// Only a negative result clears the gate. Unanswered is not cleared.
+/// Whether the screen clears the gate: answered and negative.
 bool bingeScreenCleared(BingeScreen s) => s == BingeScreen.negative;
 ```
+(Byte-identical on both branches, as agreed with phase 8.)
 
 In a separate new file `packages/engine/lib/src/profile/binge_questions.dart` (agreed with phase 8, 17 December 2026: `binge_screen.dart` stays the two-declaration file, byte-identical on both branches):
 - `const bingeLostControlQuestion`, `bingeUpsetQuestion`, `bingeHowOftenQuestion` (English, §1.3); Romanian constants only after the translation.
