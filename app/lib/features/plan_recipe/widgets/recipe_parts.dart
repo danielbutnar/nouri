@@ -155,12 +155,23 @@ class HouseholdPotButton extends ConsumerWidget {
 
 /// One ingredient: name, English gloss, an "At home" tag and the amount.
 class IngredientRow extends StatelessWidget {
-  const IngredientRow({super.key, required this.ingredient});
+  const IngredientRow({super.key, required this.ingredient, this.onOpenFood});
 
   final Ingredient ingredient;
 
+  /// Opens the food's detail view (0006); null when Nouri has no food data
+  /// for the line (example recipes).
+  final VoidCallback? onOpenFood;
+
   @override
   Widget build(BuildContext context) {
+    final row = _row();
+    final open = onOpenFood;
+    if (open == null) return row;
+    return NouriTap(onTap: open, semanticLabel: '${ingredient.name}: nutrients and sources', child: row);
+  }
+
+  Widget _row() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
       decoration: _ruleBelow,

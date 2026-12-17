@@ -194,6 +194,38 @@ const walk = [
   }, [
     'Source and quality', 'Checked, not yet cooked: Nouri checked', 'Licence:', 'Open the source', 'Anses. 2025',
   ], { back: true, demo: false }],
+  // The engine's computed tags per serving (0008 point 3): no price without
+  // a price pack, the potassium and vitamin K1 bands, the tyramine line.
+  ['recipe-tags', (w) => w.scrollToText('Per serving', -400), [
+    'Per serving', 'Cost: no price.', 'Potassium:', 'Vitamin K1:', 'Aged, cured or fermented foods:',
+    'Nouri has no medicine rules yet',
+  ], { back: true, demo: false }],
+  // The food detail view (0006 point 1): an ingredient's nutrients per 100 g
+  // with their sources and the CIQUAL citation, and "your value", stored on
+  // this phone, labelled on the food and on the recipe, kept after a reload.
+  ['food-view', async (w) => {
+    await w.scrollToText(': nutrients and sources', -400);
+    const row = (await buttons(w.page)).find((b) => b.endsWith(': nutrients and sources'));
+    if (!row) throw new Error('No ingredient opens its food');
+    await w.tap(row, { exact: true });
+  }, ['FOOD · PER 100 G EDIBLE PART', 'In CIQUAL:', 'Each value shows where it comes from.', 'Energy', 'CIQUAL 2025'], { back: true, demo: false }],
+  ['food-own-value', async (w) => {
+    await w.tap('Energy, ');
+    await w.type(0, '123');
+    await w.tap('Save my value', { exact: true });
+  }, ['Your value · on this phone only', 'Your values are in use for 1 nutrient', 'Food table:'], { back: true, demo: false }],
+  ['food-own-value-after-reload', async (w) => {
+    await w.reload();
+    await w.scrollToText('Anses. 2025', 600);
+  }, ['Your values are in use for 1 nutrient', 'Anses. 2025'], { back: true, demo: false }],
+  // Back on the recipe (opened afresh by the reload, so the pot is 1 again).
+  ['recipe-own-values', async (w) => {
+    await w.tap('Back', { exact: true });
+    await w.scrollToText('More servings', -400);
+    await w.tap('More servings');
+    await w.tap('More servings');
+    await w.scrollToText('You have your own values for', 400);
+  }, ['You have your own values for', 'The numbers of this recipe still use the food tables'], { back: true, demo: false }],
   ['cook', (w) => w.tap('Start cooking'), (w) => [`${w.dish.toUpperCase()} · ${demo ? 5 : 3} SERVINGS`, 'Next step'], { back: true }],
   ['cook-step-2', (w) => w.tap('Next step'), ['Back'], { back: true }],
   ['plan-after-cook', async (w) => {
@@ -356,6 +388,11 @@ const walk = [
     await w.tap(`DINNER · 19:00 ${w.privateDish}`);
     for (let i = 0; i < 6; i++) await w.scroll(1200);
   }, ['A private recipe: it stays on this phone and is never in the public app.'], { back: true, demo: false }],
+  // With the price pack loaded, the recipe's cost per serving is dated and
+  // sourced (0013 Q8), at the chain chosen on Shop.
+  ['recipe-private-cost', (w) => w.scrollToText('Per serving', -400), [
+    'Cost: ', 'at Kaufland', 'prices from 14 December 2026 · Walk test pack',
+  ], { back: true, demo: false }],
   ['shop-priced-after-reload', async (w) => {
     await w.tap('Back', { exact: true });
     await w.reload();
@@ -601,6 +638,19 @@ function walker(page) {
           await w.scroll(200);
         }
       }
+    },
+    // Scrolls by [dy] until a label containing [text] is in the
+    // accessibility tree (a long screen builds only what is near the view).
+    async scrollToText(text, dy, max = 14) {
+      for (let i = 0; i < max; i++) {
+        if ((await labels(page)).some((l) => l.includes(text))) {
+          // Built just outside the view: one more scroll shows it on the screenshot.
+          await w.scroll(dy);
+          return;
+        }
+        await w.scroll(dy);
+      }
+      throw new Error(`"${text}" not found after ${max} scrolls`);
     },
     // Fails unless [text] is on screen now (a check in the middle of a step).
     async expect(text) {

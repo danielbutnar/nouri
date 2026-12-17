@@ -12,6 +12,7 @@ import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/recipe_parts.dart';
 import 'widgets/recipe_source.dart';
+import 'widgets/recipe_tags.dart';
 
 /// A recipe: picture, facts, the household pot, ingredients scaled to the
 /// chosen servings, the method, and Start cooking.
@@ -76,7 +77,20 @@ class RecipeScreen extends ConsumerWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x8, NouriSpace.gutter, 0),
-                  child: Column(children: [for (final i in recipe.ingredients) IngredientRow(ingredient: i)]),
+                  child: Column(
+                    children: [
+                      for (final (index, i) in recipe.ingredients.indexed)
+                        IngredientRow(
+                          ingredient: i,
+                          onOpenFood: switch (library?.recipes[dishId]?.ingredients) {
+                            final lines? when index < lines.length => () => context.push(
+                              Routes.recipeFood(dishId, lines[index].food),
+                            ),
+                            _ => null,
+                          },
+                        ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, 0),
@@ -89,6 +103,11 @@ class RecipeScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (library != null && library.recipes.containsKey(dishId))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, 0),
+                    child: RecipeTagsSection(library: library, recipeId: dishId),
+                  ),
                 if (library != null && library.recipes.containsKey(dishId))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x32, NouriSpace.gutter, 0),
