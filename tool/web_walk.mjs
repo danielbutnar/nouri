@@ -89,6 +89,8 @@ const keyPrefix = arg('--key-prefix', 'nouri.');
 // 2026-12-17: one storage quota is shared with the family app), so
 // `--no-private-data` skips those steps.
 const privateData = !process.argv.includes('--no-private-data');
+// The export file's name: the preview's says so (app/lib/features/chat_me/export/data_export.dart).
+const EXPORT_FILE = `${keyPrefix === 'nouri.' ? 'nouri-export' : 'nouri-preview-export'}-2026-12-16.json`;
 // What only a build with NOURI_CUT_DOWN shows (caffeine ships in every build).
 const CUT_DOWN_NAMES = ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food'];
 
@@ -330,9 +332,9 @@ const walk = [
     await w.tap('Back', { exact: true });
     await w.scroll(2000);
   }, ['Sign in with Google', 'Delete all my data on this phone']],
-  ['export', (w) => w.tap('Export my data'), ['Download the file', 'nouri-export-2026-12-16.json'], { back: true }],
-  ['export-downloaded', (w) => w.download('Download the file', 'nouri-export-2026-12-16.json'), [
-    'Download started: nouri-export-2026-12-16.json',
+  ['export', (w) => w.tap('Export my data'), ['Download the file', EXPORT_FILE], { back: true }],
+  ['export-downloaded', (w) => w.download('Download the file', EXPORT_FILE), [
+    `Download started: ${EXPORT_FILE}`,
   ]],
   // The toast goes before the next sheet opens.
   ['me-after-export', (w) => w.page.waitForTimeout(4500), ['Sign in with Google']],
@@ -515,7 +517,7 @@ const walk = [
     await w.tap('Back', { exact: true });
     await w.reload();
     await w.tap('Shop', { exact: true });
-  }, ['Prices from Walk test pack, collected 14 Dec, at Kaufland'], { demo: false }],
+  }, ['Prices from Walk test pack, collected 14 Dec, at Kaufland'], { demo: false, privateData: true }],
 
   // Which meals (0013 Q2), family build only: "Add breakfasts" and "Main
   // meal at lunch" on the Plan length sheet. The plan's note and Today then
@@ -545,13 +547,13 @@ const walk = [
     await w.scroll(2000);
     await w.tap('Date private');
   }, ['Păstrate doar pe acest telefon; niciodată în aplicația publică', 'Prețuri · Walk test pack · 14 decembrie 2026'], {
-    back: true, demo: false, absent: ['Private data', 'Load private data file', '14 Dec 2026'],
+    back: true, demo: false, privateData: true, absent: ['Private data', 'Load private data file', '14 Dec 2026'],
   }],
   ['shop-romana', async (w) => {
     await w.closeSheet();
     await w.tap('Listă', { exact: true });
   }, ['Cumpărături', 'Prețuri de la Walk test pack, culese pe 14 decembrie, la Kaufland', 'Totalul e o estimare, nu ce plătești'], {
-    demo: false, absent: ['Shopping', 'Prices from Walk test pack', 'Estimated total', 'ESTIMATED TOTAL', 'Left to buy'],
+    demo: false, privateData: true, absent: ['Shopping', 'Prices from Walk test pack', 'Estimated total', 'ESTIMATED TOTAL', 'Left to buy'],
   }],
   ['today-romana', (w) => w.tap('Azi', { exact: true }), ['AZI · PRÂNZ'], {
     demo: false, absent: ['TODAY · LUNCH', 'A free day', 'Pick a lunch'],
