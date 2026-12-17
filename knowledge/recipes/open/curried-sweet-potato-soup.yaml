@@ -1,0 +1,45 @@
+# From hadley/recipes (entrees/curried-sweet-potato-or-parsnip-soup), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: curried-sweet-potato-soup
+name: {ro: "Supă cremă de cartof dulce cu curry", en: "Curried sweet potato soup"}
+subtitle: {ro: "Cartof dulce fiert în unt cu usturoi și curry, pasat și subțiat cu lapte", en: "Sweet potato cooked in butter with garlic and curry, puréed and thinned with milk"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/entrees/curried-sweet-potato-or-parsnip-soup.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Curried sweet potato or parsnip soup\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Sweet potato chosen over the parsnip alternative; servings set at 4 (source: 4-6)."
+    - "\"1/2-1 teaspoon\" of curry taken as 1; \"stock flavouring\" given as vegetable stock powder."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source; the family note says \"Fast and delicious\". No ratings."}
+servings: 4
+minutes: 25
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, blender]
+ingredients:
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 75, measure: {value: 75, unit: g}, name: {ro: "unt", en: "butter"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 2.1, measure: {value: 1, unit: tsp}, name: {ro: "curry praf", en: "curry powder"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:4101, taxon: sweet-potato, shop: sweet-potato, g: 500, measure: {value: 500, unit: g}, name: {ro: "cartofi dulci", en: "sweet potatoes"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 240, measure: {value: 1, unit: cup}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:11041, taxon: stock-cube, shop: stock-cube, g: 8, measure: {value: 2, unit: tsp}, name: {ro: "supă de legume praf", en: "vegetable stock powder"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 742, measure: {value: 3, unit: cup}, name: {ro: "lapte", en: "milk"}, optional: false}
+steps:
+  - ro: "Topește untul într-o oală mare și adaugă curry-ul și usturoiul."
+    en: "Melt the butter in a large pot and add the curry powder and garlic."
+    timer_min: 1
+  - ro: "Curăță cartofii dulci, taie-i felii de 1 cm și gătește-i în unt 1-2 minute, fără să se rumenească."
+    en: "Peel the sweet potatoes, cut them into 1 cm slices and cook them in the butter for 1-2 minutes without browning."
+    timer_min: 2
+  - ro: "Adaugă apa și supa praf, acoperă și fierbe 10 minute, până sunt moi."
+    en: "Add the water and stock powder, cover and cook for 10 minutes until tender."
+    timer_min: 10
+  - ro: "Pasează supa și subțiaz-o cu lapte până la consistența dorită. Reîncălzește fără să fiarbă."
+    en: "Purée and thin with milk to the consistency you like. Reheat without boiling."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

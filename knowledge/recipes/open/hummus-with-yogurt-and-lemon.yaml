@@ -1,0 +1,43 @@
+# From hadley/recipes (entrees/hummus-with-yogurt-lemon), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: hummus-with-yogurt-and-lemon
+name: {ro: "Humus cu iaurt și lămâie", en: "Hummus with yogurt and lemon"}
+subtitle: {ro: "Năut pasat cu tahini, iaurt, lămâie, usturoi și chimion, mai ușor decât humusul clasic", en: "Chickpeas blended with tahini, yogurt, lemon, garlic and cumin, lighter than classic hummus"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/entrees/hummus-with-yogurt-lemon.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Hummus with yogurt & lemon\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "The 15-ounce can of chickpeas given as one can (240 g drained); non-fat yogurt counted as plain yogurt."
+    - "Salt and pepper \"to taste\" given as small amounts; servings set at 6 (the source makes 1.5 cups)."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source; the family note says \"Delicious lower fat version of an old favourite\". No ratings."}
+servings: 6
+minutes: 10
+level: easy
+meals: [snack]
+fast: none
+pregnancy_safe: true
+equipment: [blender]
+ingredients:
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 12, measure: {value: 2, unit: clove}, name: {ro: "căței mari de usturoi", en: "large garlic cloves"}, optional: false}
+  - {food: ciqual:20532, taxon: chickpeas, shop: chickpeas, g: 240, measure: {value: 1, unit: can}, name: {ro: "năut fiert din conservă, scurs", en: "canned chickpeas, drained"}, optional: false}
+  - {food: ciqual:19593, taxon: plain-yogurt, shop: plain-yogurt, g: 31, measure: {value: 2, unit: tbsp}, name: {ro: "iaurt natural", en: "plain yogurt"}, optional: false}
+  - {food: ciqual:15203, taxon: tahini, shop: tahini, g: 30, measure: {value: 2, unit: tbsp}, name: {ro: "tahini", en: "tahini"}, optional: false}
+  - {food: ciqual:2028, taxon: lemon, shop: lemon, g: 31, measure: {value: 2, unit: tbsp}, name: {ro: "zeamă proaspătă de lămâie", en: "fresh lemon juice"}, optional: false}
+  - {food: ciqual:11042, taxon: cumin, shop: cumin, g: 0.3, measure: {value: 1, unit: pinch}, name: {ro: "chimion măcinat", en: "ground cumin"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1.5, measure: {value: 0.25, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.2, measure: {value: 1, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+steps:
+  - ro: "Toacă usturoiul în robotul de bucătărie."
+    en: "Mince the garlic in a food processor."
+    timer_min: 0
+  - ro: "Adaugă restul ingredientelor și mixează, curățând din când în când pereții vasului, până obții o pastă grunjoasă. Potrivește de sare și piper."
+    en: "Add the remaining ingredients and process, scraping down the sides of the bowl now and then, until you have a coarse purée. Season with salt and pepper."
+    timer_min: 0
+  - ro: "Pune humusul într-un bol, acoperă-l și ține-l la frigider (se păstrează cel puțin trei zile). Adu-l la temperatura camerei și servește-l cu bețe de legume crude sau lipie."
+    en: "Spoon into a small bowl, cover and keep in the fridge (it keeps for at least three days). Bring to room temperature and serve with raw vegetable sticks or pita bread."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

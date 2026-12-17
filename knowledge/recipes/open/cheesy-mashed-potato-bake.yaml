@@ -1,0 +1,51 @@
+# From hadley/recipes (main-vegetarian/southern-potatoes), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: cheesy-mashed-potato-bake
+name: {ro: "Piure de cartofi gratinat cu bacon, ceapă verde și cașcaval", en: "Southern potato bake with bacon, spring onion and cheese"}
+subtitle: {ro: "Cartofi cu coajă striviți cu smântână, unt și cașcaval, cu bacon crocant, gratinați la cuptor", en: "Skin-on potatoes mashed with sour cream, butter and cheese, with crisp bacon, baked until melted"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-vegetarian/southern-potatoes.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe from Susannah Koontz Webb (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Cheddar given as cașcaval; half-and-half given as milk; 4 pounds of potatoes as 1.8 kg; servings (not given) set at 10."
+    - "Bacon slices counted at 20 g each; the optional garlic kept as garlic powder."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe is from Susannah Koontz Webb, a friend of the family. No ratings."}
+servings: 10
+minutes: 55
+level: medium
+meals: [dinner]
+fast: none
+pregnancy_safe: true
+equipment: [pan, pot, oven, baking-dish]
+ingredients:
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 1800, measure: {value: 1800, unit: g}, name: {ro: "cartofi roșii", en: "red potatoes"}, optional: false}
+  - {food: ciqual:28720, taxon: bacon, shop: bacon, g: 120, measure: {value: 6, unit: slice}, name: {ro: "felii de bacon", en: "bacon slices"}, optional: false}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 100, measure: {value: 1, unit: bunch}, name: {ro: "ceapă verde tocată", en: "chopped spring onions"}, optional: false}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 454, measure: {value: 454, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: false}
+  - {food: ciqual:12736, taxon: cascaval, shop: cascaval, g: 190, measure: {value: 2, unit: cup}, name: {ro: "cașcaval ras", en: "grated cheese (cașcaval)"}, optional: false}
+  - {food: ciqual:16400, taxon: butter, shop: butter, g: 77, measure: {value: 0.33, unit: cup}, name: {ro: "unt moale", en: "softened butter"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 62, measure: {value: 0.25, unit: cup}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1.2, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:11023, taxon: garlic, shop: garlic-powder, g: 1.6, measure: {value: 0.5, unit: tsp}, name: {ro: "usturoi granulat (opțional)", en: "garlic powder (optional)"}, optional: true}
+steps:
+  - ro: "Prăjește baconul într-o tigaie mare până e crocant, scoate-l pe hârtie de bucătărie și păstrează în tigaie 2 linguri din grăsime."
+    en: "Cook the bacon in a large frying pan until crisp, drain it on paper towels and keep 2 tablespoons of the fat in the pan."
+    timer_min: 8
+  - ro: "Călește ceapa verde un minut în grăsime, până se înmoaie, apoi adaugă baconul fărâmițat și pune deoparte."
+    en: "Cook the spring onions in the fat for 1 minute until tender, crumble the bacon back in and set aside."
+    timer_min: 1
+  - ro: "Taie cartofii (cu coajă sau curățați) bucăți mici și fierbe-i în apă cu sare 15-20 de minute, până sunt moi. Scurge-i și pune-i înapoi în oală."
+    en: "Cut the potatoes (skin on or peeled) into small pieces and boil them in salted water for 15-20 minutes until tender. Drain and return them to the pot."
+    timer_min: 20
+  - ro: "Adaugă baconul cu ceapa, smântâna, jumătate din cașcaval, untul, laptele, sarea, piperul și, dacă vrei, usturoiul, și strivește totul până se omogenizează."
+    en: "Add the bacon and onion, sour cream, half the cheese, the butter, milk, salt, pepper and the garlic if using, and mash everything together."
+    timer_min: 0
+  - ro: "Întinde piureul într-o tavă de 33 x 23 cm unsă, presară restul de cașcaval și coace 10 minute la 175 °C, până se topește brânza."
+    en: "Spread in a greased 33 x 23 cm dish, top with the remaining cheese and bake at 175 °C for 10 minutes until the cheese melts."
+    timer_min: 10
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

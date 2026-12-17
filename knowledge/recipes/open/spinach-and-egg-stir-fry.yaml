@@ -1,0 +1,49 @@
+# From HowToCook (vegetable_dish/菠菜炒鸡蛋/菠菜炒鸡蛋.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: spinach-and-egg-stir-fry
+name: {ro: "Spanac călit cu ou", en: "Spinach and egg stir-fry"}
+subtitle: {ro: "Spanac opărit și călit iute cu bucăți de omletă", en: "Blanched spinach stir-fried with pieces of omelette"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B/%E8%8F%A0%E8%8F%9C%E7%82%92%E9%B8%A1%E8%9B%8B.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Blanching time (not given) written as about one minute."
+    - "Eaten with plain rice, as Chinese home dishes are: the rice (75 g raw a serving) is a line of the recipe, so the numbers and the shopping list include it, and the last step says to serve it."
+    - "Salt lowered from 5 g to 1 g, so a serving has about 2.0 g of salt (Nouri lowers a source's salt toward 2 g a main-meal serving and never plans one above 3 g, three fifths of the 5 g a day limit)."
+    - "Minutes raised from 15 to 20 for boiling the rice."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 1
+minutes: 20
+level: easy
+meals: [dinner, lunch]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:20059, taxon: spinach, shop: spinach, g: 350, measure: {value: 350, unit: g}, name: {ro: "spanac", en: "spinach"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 100, measure: {value: 2, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 13.8, measure: {value: 15, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 1, measure: {value: 1, unit: g}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 100, measure: {value: 100, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 75, measure: {value: 75, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
+steps:
+  - ro: "Taie rădăcinile spanacului, spală-l și opărește-l în apă clocotită cam un minut; scurge-l."
+    en: "Trim the spinach roots, wash it and blanch it in boiling water for about a minute; drain."
+    timer_min: 1
+  - ro: "Bate ouăle într-un bol."
+    en: "Beat the eggs in a bowl."
+    timer_min: 0
+  - ro: "Încinge 10 ml de ulei, toarnă ouăle și gătește la foc mediu ca pe o omletă, apoi taie-o bucăți cu spatula până se întărește complet. Scoate ouăle pe o farfurie, fără să speli tigaia."
+    en: "Heat 10 ml of the oil, pour in the eggs and cook over medium heat like an omelette, then cut it into pieces with the spatula until completely set. Take the eggs out onto a plate without washing the pan."
+    timer_min: 2
+  - ro: "Pune restul de ulei, adaugă spanacul și călește-l la foc mare 15 secunde, apoi pune ouăle înapoi și amestecă."
+    en: "Add the rest of the oil, add the spinach and stir-fry over high heat for 15 seconds, then return the eggs and stir."
+    timer_min: 1
+  - ro: "Adaugă sarea și 100 ml de apă, mai amestecă 10 secunde la foc mare și servește cu orez fiert (cât scrie pe pachet)."
+    en: "Add the salt and 100 ml of water, stir for 10 seconds more over high heat and serve with boiled rice (cooked as the packet says)."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

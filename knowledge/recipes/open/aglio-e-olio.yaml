@@ -1,0 +1,49 @@
+# From based.cooking (aglio-e-olio), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: aglio-e-olio
+name: {ro: "Spaghete cu usturoi și ulei de măsline", en: "Spaghetti aglio e olio"}
+subtitle: {ro: "Spaghete cu usturoi auriu, ardei iute și pătrunjel", en: "Spaghetti with golden garlic, chilli flakes and parsley"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/aglio-e-olio/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by robert5800 (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Salt for the pasta water given as an amount (about half of it stays in the pasta)."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-03-21. No ratings."}
+servings: 4
+minutes: 20
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pot, pan]
+ingredients:
+  - {food: ciqual:9810, taxon: dried-pasta, shop: dried-pasta, g: 500, measure: {value: 500, unit: g}, name: {ro: "spaghete", en: "spaghetti"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 110, measure: {value: 120, unit: ml}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 28, measure: {value: 6, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: false}
+  - {food: ciqual:11088, taxon: hot-paprika, shop: hot-paprika, g: 0.6, measure: {value: 0.2, unit: tsp}, name: {ro: "fulgi de ardei iute", en: "chilli flakes"}, optional: false}
+  - {food: ciqual:11014, taxon: parsley, shop: parsley, g: 40, measure: {value: 1, unit: bunch}, name: {ro: "pătrunjel", en: "parsley"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Pune apa cu sare la fiert pentru paste și încinge o tigaie mare la foc mediu-mare. Fierbe pastele."
+    en: "Put salted water on to boil for the pasta and heat a large pan over medium-high heat. Cook the pasta."
+    timer_min: 10
+  - ro: "Taie usturoiul felii subțiri și toacă mărunt pătrunjelul."
+    en: "Slice the garlic thinly and chop the parsley finely."
+    timer_min: 0
+  - ro: "Pune uleiul și usturoiul în tigaie și gătește-l ușor până se aurește."
+    en: "Put the oil and garlic in the pan and cook gently until lightly golden."
+    timer_min: 3
+  - ro: "Adaugă fulgii de ardei iute și dă focul mai mic, ca uleiul să prindă aromă."
+    en: "Add the chilli flakes and lower the heat so their flavour goes into the oil."
+    timer_min: 1
+  - ro: "Scurge pastele și păstrează cam o cană din apa lor. Pune pastele în tigaie cu puțină apă și amestecă energic, ca sosul să se lege."
+    en: "Drain the pasta, keeping about a cupful of its water. Add the pasta to the pan with a little of the water and toss hard so the sauce comes together."
+    timer_min: 1
+  - ro: "Adaugă pătrunjelul în ultima clipă, gustă și servește."
+    en: "Add the parsley at the last moment, taste and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -1,0 +1,54 @@
+# From hadley/recipes (main-lamb/greek-roast-lamb), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: greek-roast-lamb
+name: {ro: "Pulpă de miel la cuptor, în stil grecesc", en: "Greek roast lamb"}
+subtitle: {ro: "Pulpă de miel coaptă cu portocală, vin și rozmarin, apoi înăbușită cu vinete, ardei și roșii", en: "Leg of lamb roasted with orange, wine and rosemary, then braised with aubergine, peppers and tomatoes"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-lamb/greek-roast-lamb.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Greek roast lamb\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Servings set at 6 (about 125 g of cooked meat each, as the source's note counts)."
+    - "The whole head of garlic, roasted and partly kept \"for another time\", given as 6 cloves, 4 of them spread on the lamb."
+    - "Salt and pepper given as amounts."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source; the family note says \"Tender and delicious\". No ratings."}
+servings: 6
+minutes: 165
+level: weekend
+meals: [dinner]
+fast: none
+pregnancy_safe: false
+equipment: [oven, baking-dish]
+ingredients:
+  - {food: ciqual:21502, taxon: lamb, shop: lamb, g: 1000, measure: {value: 1000, unit: g}, name: {ro: "pulpă de miel dezosată", en: "boned leg of lamb"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 30, measure: {value: 6, unit: clove}, name: {ro: "căței de usturoi, necurățați", en: "unpeeled garlic cloves"}, optional: false}
+  - {food: ciqual:2013, taxon: orange-juice, shop: orange, g: 80, measure: {value: 1, unit: piece}, name: {ro: "zeamă de portocală", en: "orange juice"}, optional: false}
+  - {food: ciqual:5214, taxon: cooking-wine, shop: cooking-wine, g: 99, measure: {value: 100, unit: ml}, name: {ro: "vin roșu sec", en: "dry red wine"}, optional: false}
+  - {food: ciqual:11036, taxon: rosemary, shop: dried-herbs, g: 2, measure: {value: 2, unit: sprig}, name: {ro: "crenguțe de rozmarin", en: "rosemary sprigs"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 0.4, measure: {value: 2, unit: pinch}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 110, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:20053, taxon: aubergine, shop: aubergine, g: 300, measure: {value: 1, unit: piece}, name: {ro: "vânătă", en: "aubergine"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei roșu", en: "red pepper"}, optional: false}
+  - {food: ciqual:20085, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei verde", en: "green pepper"}, optional: false}
+  - {food: ciqual:20137, taxon: tomato, shop: canned-tomatoes, g: 400, measure: {value: 1, unit: can}, name: {ro: "roșii tăiate din conservă", en: "canned chopped tomatoes"}, optional: false}
+steps:
+  - ro: "Pune mielul într-o tavă și împrăștie căței de usturoi în jur. Toarnă peste el zeama de portocală și vinul, așază rozmarinul deasupra și condimentează cu sare și piper."
+    en: "Put the lamb in a roasting pan and scatter the garlic cloves around it. Pour over the orange juice and wine, lay the rosemary on top and season with salt and pepper."
+    timer_min: 0
+  - ro: "Coace neacoperit o oră la 170 °C."
+    en: "Roast uncovered for 1 hour at 170 °C."
+    timer_min: 60
+  - ro: "Scoate tava și dă cuptorul la 140 °C. Ia grăsimea de deasupra cu o lingură, stoarce 4 căței de usturoi din coajă și întinde-i pe carne."
+    en: "Take the pan out and turn the oven down to 140 °C. Skim off the fat, squeeze 4 garlic cloves out of their skins and spread them on the lamb."
+    timer_min: 0
+  - ro: "Amestecă ceapa tăiată felii groase, vânăta și ardeii tăiați cubulețe și roșiile, și pune-le în jurul mielului. Acoperă bine tava cu folie și mai coace o oră și jumătate."
+    en: "Mix the onion wedges, diced aubergine and peppers and the tomatoes and arrange them around the lamb. Cover the pan tightly with foil and roast for a further 1.5 hours."
+    timer_min: 90
+  - ro: "Taie carnea felii și servește-o cu legumele din tavă."
+    en: "Slice the lamb and serve it with the vegetables from the pan."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

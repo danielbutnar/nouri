@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/format.dart';
 import '../../data/current_date.dart';
+import '../../data/demo_repository.dart';
 import '../../design/design.dart';
+import 'plan_copy.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 
@@ -21,6 +23,7 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
   late final PlanSettings _current = ref.read(planSettingsProvider);
   late int _length = _current.length;
   late int _startOffset = _current.startOffset;
+  late PlanMeals _meals = ref.read(planMealsProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +50,26 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
               ),
           ],
         ),
+        // Real data only: which meals the planner plans (0013 Q2). The demo's
+        // example week is fixed.
+        if (ref.watch(repositoryProvider).library != null)
+          _Group(
+            label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).label,
+            children: [
+              _StartChip(
+                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).breakfasts,
+                selected: _meals.breakfasts,
+                onTap: () =>
+                    setState(() => _meals = PlanMeals(breakfasts: !_meals.breakfasts, mainAtLunch: _meals.mainAtLunch)),
+              ),
+              _StartChip(
+                label: mealsChipsCopy(romanian: ref.watch(romanianProvider)).lunch,
+                selected: _meals.mainAtLunch,
+                onTap: () =>
+                    setState(() => _meals = PlanMeals(breakfasts: _meals.breakfasts, mainAtLunch: !_meals.mainAtLunch)),
+              ),
+            ],
+          ),
         NouriNote(text: _summary(start)),
         NouriButton(label: 'Apply to plan', expand: true, onPressed: () => _apply(start)),
       ],
@@ -58,10 +81,12 @@ class _PlanLengthSheetState extends ConsumerState<PlanLengthSheet> {
     final split = _length > fixedDays
         ? 'Days 1 to $fixedDays are fixed; days ${fixedDays + 1} to $_length stay drafts you can change.'
         : 'All $_length days are fixed.';
-    return '$dates $split';
+    if (ref.read(repositoryProvider).library == null) return '$dates $split';
+    return '$dates $split ${plannedMealsSummary(_meals, romanian: ref.read(romanianProvider))}';
   }
 
   void _apply(DateTime start) {
+    if (ref.read(repositoryProvider).library != null) ref.read(planMealsProvider.notifier).set(_meals);
     ref.read(planSettingsProvider.notifier).apply(length: _length, startOffset: _startOffset);
     ref.read(toastProvider.notifier).show('Plan set to $_length days from ${formatShortDate(start)}');
     context.pop();

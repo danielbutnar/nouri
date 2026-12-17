@@ -1,0 +1,60 @@
+# From based.cooking (ukrainian-borscht), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: ukrainian-borscht
+name: {ro: "Borș ucrainean cu sfeclă", en: "Ukrainian beetroot borscht"}
+subtitle: {ro: "Supă de sfeclă roșie cu cartofi, morcov și țelină", en: "Beetroot soup with potato, carrot and celery"}
+source:
+  name: "based.cooking"
+  url: "https://based.cooking/ukrainian-borscht/"
+  licence: Unlicense
+  credit: "based.cooking, recipe by stanislav (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them."
+    - "Optional sour cream kept optional; salt set at 2 teaspoons."
+quality: {signal: editor-curated, note: "Accepted into based.cooking after review by its maintainer (rule: \"good traditional and substantial food\"); in the collection since 2021-04-02. No ratings."}
+servings: 10
+minutes: 65
+level: medium
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [pot, pan, grater]
+ingredients:
+  - {food: ciqual:20091, taxon: beetroot, shop: beetroot, g: 450, measure: {value: 3, unit: piece}, name: {ro: "sfeclă roșie", en: "beetroot"}, optional: false}
+  - {food: ciqual:17270, taxon: olive-oil, shop: olive-oil, g: 55, measure: {value: 4, unit: tbsp}, name: {ro: "ulei de măsline", en: "olive oil"}, optional: false}
+  - {food: ciqual:25947, taxon: chicken-stock, shop: stock-cube, g: 1900, measure: {value: 1.9, unit: l}, name: {ro: "supă de pui", en: "chicken stock"}, optional: false}
+  - {food: ciqual:18066, taxon: null, shop: null, g: 480, measure: {value: 480, unit: ml}, name: {ro: "apă", en: "water"}, optional: false}
+  - {food: ciqual:4008, taxon: potato, shop: potato, g: 450, measure: {value: 3, unit: piece}, name: {ro: "cartofi", en: "potatoes"}, optional: false}
+  - {food: ciqual:20009, taxon: carrot, shop: carrot, g: 140, measure: {value: 2, unit: piece}, name: {ro: "morcov", en: "carrot"}, optional: false}
+  - {food: ciqual:20023, taxon: celery-stalk, shop: celery-stalk, g: 80, measure: {value: 2, unit: piece}, name: {ro: "țelină apio", en: "celery stalk"}, optional: false}
+  - {food: ciqual:20034, taxon: onion, shop: onion, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ceapă", en: "onion"}, optional: false}
+  - {food: ciqual:11008, taxon: ketchup, shop: ketchup, g: 69, measure: {value: 4, unit: tbsp}, name: {ro: "ketchup", en: "ketchup"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 12, measure: {value: 2, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 1, measure: {value: 0.5, unit: tsp}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
+  - {food: ciqual:20087, taxon: bell-pepper, shop: bell-pepper, g: 150, measure: {value: 1, unit: piece}, name: {ro: "ardei gras roșu", en: "red bell pepper"}, optional: true}
+  - {food: ciqual:20511, taxon: white-beans, shop: white-beans, g: 240, measure: {value: 1, unit: can}, name: {ro: "fasole albă din conservă", en: "canned white beans"}, optional: true}
+  - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.4, measure: {value: 2, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: true}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 5, measure: {value: 1, unit: clove}, name: {ro: "usturoi", en: "garlic"}, optional: true}
+  - {food: ciqual:19431, taxon: sour-cream, shop: sour-cream, g: 240, measure: {value: 240, unit: g}, name: {ro: "smântână", en: "sour cream"}, optional: true}
+  - {food: ciqual:11093, taxon: dill, shop: dill, g: 10, measure: {value: 1, unit: tbsp}, name: {ro: "mărar", en: "dill"}, optional: true}
+steps:
+  - ro: "Curăță toate legumele. Rade sfecla, taie cartofii și morcovii felii subțiri (ține cartofii în apă rece până îi folosești) și toacă ceapa și țelina."
+    en: "Peel all the vegetables. Grate the beetroot, slice the potatoes and carrots thinly (keep the potatoes in cold water until needed) and chop the onion and celery."
+    timer_min: 0
+  - ro: "Încinge 2 linguri de ulei într-o oală mare la foc mediu-mare și călește sfecla 10 minute, amestecând din când în când."
+    en: "Heat 2 tablespoons of the oil in a large pot over medium-high heat and cook the beetroot for 10 minutes, stirring now and then."
+    timer_min: 10
+  - ro: "Toarnă supa și apa, adaugă cartofii și morcovii și fierbe 10-15 minute, până se pătrund."
+    en: "Pour in the stock and water, add the potatoes and carrots and cook for 10-15 minutes, until tender."
+    timer_min: 12
+  - ro: "Între timp, într-o tigaie cu restul uleiului, călește ceapa, țelina și ardeiul 7-8 minute, până se înmoaie și se auresc ușor. Adaugă ketchupul, amestecă 30 de secunde și trece totul în oală."
+    en: "Meanwhile fry the onion, celery and pepper in the rest of the oil in a pan for 7-8 minutes, until soft and lightly golden. Add the ketchup, stir for 30 seconds and tip everything into the pot."
+    timer_min: 8
+  - ro: "Adaugă ce vrei dintre ingredientele opționale (fasole, dafin, usturoi), sare și piper, și mai fierbe 2-3 minute."
+    en: "Add whichever optional ingredients you use (beans, bay leaves, garlic), the salt and pepper, and simmer for 2-3 more minutes."
+    timer_min: 3
+  - ro: "Servește cu o lingură de smântână și mărar tocat deasupra."
+    en: "Serve with a spoonful of sour cream and chopped dill on top."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

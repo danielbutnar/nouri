@@ -1,0 +1,51 @@
+# From HowToCook (vegetable_dish/西红柿炒鸡蛋.md), public domain (Unlicense). Translated and rewritten for Nouri; see source.changes.
+id: tomato-and-egg-stir-fry
+name: {ro: "Ouă jumări cu roșii, în stil chinezesc", en: "Chinese tomato and egg stir-fry"}
+subtitle: {ro: "Ouă moi amestecate cu roșii călite, gata în 15 minute; se mănâncă cu orez", en: "Soft scrambled egg folded into softened tomatoes, ready in 15 minutes; eaten with rice"}
+source:
+  name: "HowToCook"
+  url: "https://github.com/Anduin2017/HowToCook/blob/master/dishes/vegetable_dish/%E8%A5%BF%E7%BA%A2%E6%9F%BF%E7%82%92%E9%B8%A1%E8%9B%8B.md"
+  licence: Unlicense
+  credit: "HowToCook (github.com/Anduin2017/HowToCook), Anduin2017 and contributors (public domain, Unlicense)"
+  changed: true
+  changes:
+    - "Translated from Chinese into Romanian and English and rewritten in Nouri's own words."
+    - "Amounts per serving multiplied out for the servings given; grams kept from the source."
+    - "Written for 2 servings: 2 tomatoes, 3 eggs (1.5 per serving, rounded up), 4 ml of oil per egg."
+    - "The optional sugar and spring onion kept as optional lines; the optional ketchup and water left out."
+    - "Eaten with plain rice, as Chinese home dishes are (the rice is not counted here)."
+quality: {signal: editor-curated, note: "Merged into HowToCook after pull-request review by its maintainers; a home-cooking guide written to be followed exactly, with amounts per serving. Read at commit d9766cb (2026-12-14). No ratings."}
+servings: 2
+minutes: 15
+level: easy
+meals: [side]
+fast: none
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:20385, taxon: tomato, shop: tomato, g: 360, measure: {value: 2, unit: piece}, name: {ro: "roșii", en: "tomatoes"}, optional: false}
+  - {food: ciqual:22000, taxon: chicken-egg, shop: chicken-egg, g: 150, measure: {value: 3, unit: piece}, name: {ro: "ouă", en: "eggs"}, optional: false}
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 11, measure: {value: 12, unit: ml}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 3.5, measure: {value: 0.5, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 4, measure: {value: 1, unit: tsp}, name: {ro: "zahăr", en: "sugar"}, optional: true}
+  - {food: ciqual:11003, taxon: spring-onion, shop: spring-onion, g: 10, measure: {value: 10, unit: g}, name: {ro: "ceapă verde", en: "spring onion"}, optional: true}
+steps:
+  - ro: "Spală roșiile. Dacă vrei, opărește-le, pune-le în apă rece și curăță-le de coajă."
+    en: "Wash the tomatoes. If you like, scald them, put them in cold water and peel them."
+    timer_min: 0
+  - ro: "Scoate cotorul și taie roșiile bucăți de cel mult 4 cm."
+    en: "Remove the stem end and cut the tomatoes into pieces no bigger than 4 cm."
+    timer_min: 0
+  - ro: "Bate ouăle într-un bol cu 2 g de sare."
+    en: "Beat the eggs in a bowl with 2 g of the salt."
+    timer_min: 0
+  - ro: "Încinge uleiul în tigaie, toarnă ouăle și amestecă până se întăresc complet și se rumenesc ușor. Scoate-le pe o farfurie, fără să speli tigaia."
+    en: "Heat the oil in the pan, pour in the eggs and stir until completely set and lightly golden. Tip them onto a plate without washing the pan."
+    timer_min: 2
+  - ro: "Pune roșiile în tigaie și călește-le, apăsându-le cu spatula, 20 de secunde sau până se înmoaie."
+    en: "Put the tomatoes in the pan and cook them, pressing with the spatula, for 20 seconds or until soft."
+    timer_min: 1
+  - ro: "Pune ouăle înapoi, adaugă restul de sare și, dacă vrei, zahărul și ceapa verde, amestecă și servește."
+    en: "Return the eggs, add the rest of the salt and, if you like, the sugar and spring onion, stir and serve."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

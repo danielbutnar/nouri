@@ -32,7 +32,7 @@ Back-filled 2026-12-16 from research/decision-audit/food-medicine-data.md (F1–
 | CIQUAL licence is Etalab Licence Ouverte 2.0 | recherche.data.gouv doi:10.57745/RDMHWY; Zenodo 17550133 (search results) | secondary |
 | CIQUAL lacks vitamin K | constituent list via two third-party parsers | wrong: CIQUAL 2025 has K1 and K2 (secondary); per-food coverage unresearched |
 | EU foods match Romania better than US foods | none | unresearched (low risk) |
-| USDA FoodData Central is public domain (CC0) | USDA API guide (snippet) | secondary |
+| USDA FoodData Central is public domain (CC0) | USDA API guide (snippet); read at source on fdc.nal.usda.gov, "Licensing" section, 2026-12-17, quote in knowledge/food/sources.yaml | **checked at source** (2026-12-17) |
 | Fineli is CC BY 4.0 | University of Helsinki page (snippet); fineli.fi not reachable from the 2026-12-16 sessions | secondary; the build uses Fineli only after a person records the licence from fineli.fi (decided 2026-12-16) |
 | Fineli covers the nutrients CIQUAL lacks | Aumeistere 2022, PMID 35159411 (iodine intakes computed from Fineli; abstract) | secondary, indirect; vitamin K unresearched; the first gap-count run measures it |
 | No open Romanian food composition table exists | web and PubMed searches (0 hits), INFOODS | secondary (searched; negative result) |

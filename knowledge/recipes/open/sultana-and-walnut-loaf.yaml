@@ -1,0 +1,48 @@
+# From hadley/recipes (breads/sultana-loaf), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: sultana-and-walnut-loaf
+name: {ro: "Chec cu stafide și nuci al bunicii Nancy", en: "Grandma Nancy's sultana and walnut loaf"}
+subtitle: {ro: "Chec fără ouă și fără unt, cu stafide opărite, nuci și două feluri de făină", en: "An egg-free, butter-free loaf with scalded sultanas, walnuts and two flours"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/breads/sultana-loaf.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe by Grandma Nancy (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Golden syrup (not sold everywhere in Romania) given as honey."
+    - "The tea bag steeped in the soaking water (which is then drained) left out of the list; the source's doubled \"milk\" in the method read as once."
+    - "Servings set at 10 slices."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this is Grandma Nancy's recipe, kept by the family. No ratings."}
+servings: 10
+minutes: 80
+level: easy
+meals: [breakfast, snack]
+fast: none
+pregnancy_safe: true
+equipment: [pot, sieve, oven, baking-dish]
+ingredients:
+  - {food: ciqual:13046, taxon: raisins, shop: raisins, g: 216, measure: {value: 1.5, unit: cup}, name: {ro: "stafide aurii (sau alte fructe uscate)", en: "sultanas (or other dried fruit)"}, optional: false}
+  - {food: ciqual:31008, taxon: honey, shop: honey, g: 21, measure: {value: 1, unit: tbsp}, name: {ro: "miere", en: "honey"}, optional: false}
+  - {food: ciqual:19024, taxon: milk, shop: milk, g: 247, measure: {value: 1, unit: cup}, name: {ro: "lapte", en: "milk"}, optional: false}
+  - {food: ciqual:11507, taxon: baking-soda, shop: baking-powder, g: 4.5, measure: {value: 1, unit: tsp}, name: {ro: "bicarbonat de sodiu", en: "baking soda"}, optional: false}
+  - {food: ciqual:15005, taxon: walnuts, shop: walnuts, g: 60, measure: {value: 0.5, unit: cup}, name: {ro: "nuci tocate", en: "chopped walnuts"}, optional: false}
+  - {food: ciqual:9436, taxon: wheat-flour, shop: wheat-flour, g: 127, measure: {value: 1, unit: cup}, name: {ro: "făină albă", en: "white flour"}, optional: false}
+  - {food: ciqual:9415, taxon: wholemeal-flour, shop: wholemeal-flour, g: 120, measure: {value: 1, unit: cup}, name: {ro: "făină integrală", en: "wholemeal flour"}, optional: false}
+  - {food: ciqual:31016, taxon: sugar, shop: sugar, g: 199, measure: {value: 1, unit: cup}, name: {ro: "zahăr", en: "sugar"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
+steps:
+  - ro: "Clătește stafidele într-o sită, pune-le într-o cratiță, acoperă-le cu apă și adu la fierbere. Lasă-le 5 minute, apoi scurge-le bine și pune-le înapoi în cratița curată."
+    en: "Rinse the dried fruit in a sieve, put it in a saucepan, cover with water and bring to the boil. Leave for 5 minutes, then drain well and return to the clean saucepan."
+    timer_min: 5
+  - ro: "Adaugă peste fructele calde mierea și laptele, apoi bicarbonatul și nucile."
+    en: "Add the honey and milk to the hot fruit, then the baking soda and nuts."
+    timer_min: 0
+  - ro: "Amestecă cele două feluri de făină, zahărul și sarea și încorporează-le bine în amestec."
+    en: "Stir the two flours, sugar and salt together and stir them well into the mixture."
+    timer_min: 0
+  - ro: "Pune aluatul într-o formă de chec tapetată cu hârtie de copt și coace o oră la 180 °C."
+    en: "Spoon into a paper-lined loaf tin and bake for 1 hour at 180 °C."
+    timer_min: 60
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}

@@ -51,6 +51,11 @@ build/
 .dart_tool/
 build/
 
+# Private data (prices collected from the price monitor, Food.com): never committed (0006, 0008)
+app/assets/private/*
+!app/assets/private/README.md
+/private/
+
 # Flutter golden test failure output
 **/failures/
 

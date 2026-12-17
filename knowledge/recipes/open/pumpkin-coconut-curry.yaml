@@ -1,0 +1,48 @@
+# From hadley/recipes (main-vegetarian/pumpkin-with-curry-spices-coconut-milk), CC BY 4.0. Translated and rewritten for Nouri; see source.changes.
+id: pumpkin-coconut-curry
+name: {ro: "Dovleac cu curry și lapte de cocos", en: "Pumpkin with curry spices and coconut milk"}
+subtitle: {ro: "Dovleac rumenit la foc iute, înăbușit cu usturoi, scorțișoară, turmeric și lapte de cocos", en: "Pumpkin browned over high heat, then braised with garlic, cinnamon, turmeric and coconut milk"}
+source:
+  name: "hadley/recipes"
+  url: "https://github.com/hadley/recipes/blob/main/recipes/main-vegetarian/pumpkin-with-curry-spices-coconut-milk.md"
+  licence: CC-BY-4.0
+  credit: "Wickham family recipes (github.com/hadley/recipes), recipe \"Pumpkin with curry spices & coconut milk\" (CC BY 4.0)"
+  changed: true
+  changes:
+    - "Translated into Romanian and rewritten in Nouri's own words (EN and RO)."
+    - "Amounts converted to grams; household measures kept beside them (a cup counted as 240 ml, the map's value; a New Zealand cup is 250 ml)."
+    - "Salt halved from 2 teaspoons to 1 for 4 servings (season to taste at the end)."
+    - "\"1-2 cloves\" of garlic taken as 2."
+    - "The rice the source serves it with is a line of the recipe (75 g raw a serving), so the numbers and the shopping list include it."
+quality: {signal: author-iterated, note: "A family recipe collection kept and cooked by the Wickham family, published by Hadley Wickham; this recipe names no outside source. No ratings."}
+servings: 4
+minutes: 35
+level: easy
+meals: [dinner, lunch]
+fast: oil
+pregnancy_safe: true
+equipment: [pan]
+ingredients:
+  - {food: ciqual:17440, taxon: sunflower-oil, shop: sunflower-oil, g: 41, measure: {value: 3, unit: tbsp}, name: {ro: "ulei de floarea-soarelui", en: "sunflower oil"}, optional: false}
+  - {food: ciqual:20044, taxon: pumpkin, shop: pumpkin, g: 850, measure: {value: 850, unit: g}, name: {ro: "dovleac curățat, bucăți", en: "peeled pumpkin pieces"}, optional: false}
+  - {food: ciqual:11000, taxon: garlic, shop: garlic, g: 10, measure: {value: 2, unit: clove}, name: {ro: "usturoi pisat", en: "crushed garlic"}, optional: false}
+  - {food: ciqual:11025, taxon: cinnamon, shop: cinnamon, g: 2.6, measure: {value: 1, unit: tsp}, name: {ro: "scorțișoară", en: "cinnamon"}, optional: false}
+  - {food: ciqual:11089, taxon: turmeric, shop: turmeric, g: 2.5, measure: {value: 1, unit: tsp}, name: {ro: "turmeric", en: "turmeric"}, optional: false}
+  - {food: ciqual:11005, taxon: curry-powder, shop: curry-powder, g: 4.2, measure: {value: 2, unit: tsp}, name: {ro: "curry praf", en: "curry powder"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:18041, taxon: coconut, shop: coconut-milk, g: 270, measure: {value: 270, unit: ml}, name: {ro: "lapte de cocos", en: "coconut milk"}, optional: false}
+  - {food: ciqual:9100, taxon: rice, shop: rice, g: 300, measure: {value: 300, unit: g}, name: {ro: "orez, pentru servit", en: "rice, to serve"}, optional: false}
+steps:
+  - ro: "Încinge uleiul într-o tigaie grea. Pune dovleacul și gătește-l la foc mare, întorcându-l des, până se rumenește bine, chiar puțin înnegrit pe alocuri."
+    en: "Heat the oil in a heavy frying pan. Add the pumpkin and cook over high heat, turning often, until well browned and even slightly blackened in places."
+    timer_min: 10
+  - ro: "Adaugă usturoiul și condimentele și mai gătește 2 minute, până miros frumos."
+    en: "Add the garlic and spices and cook for 2 minutes until fragrant."
+    timer_min: 2
+  - ro: "Pune sarea și laptele de cocos, amestecă și acoperă tigaia. Dă focul mic și gătește 10-15 minute, până dovleacul e moale. Dacă sosul scade prea mult, adaugă puțină apă; sosul trebuie să îmbrace dovleacul."
+    en: "Add the salt and coconut milk, stir and cover the pan. Lower the heat and cook for 10-15 minutes until the pumpkin is tender. If the sauce reduces too far, add a little water; it should coat the pumpkin."
+    timer_min: 15
+  - ro: "Servește cu orez, ca fel principal pentru 4 sau garnitură pentru 6."
+    en: "Serve with rice as a main for 4, or as a side dish for 6."
+    timer_min: 0
+romania: {available: true, note: "Every ingredient is sold in ordinary Romanian supermarkets."}
