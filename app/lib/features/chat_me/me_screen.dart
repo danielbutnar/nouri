@@ -4,24 +4,25 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/demo_repository.dart';
+import '../../data/preview_build.dart';
 import '../../data/private_data/private_data_row.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
-import '../ai/ai_settings.dart';
 import '../account/account_card.dart';
+import '../ai/ai_settings.dart';
 import '../conditions/adapts_entry.dart';
 import '../conditions/approaches_state.dart';
 import '../cut_down/cut_down_copy.dart';
 import '../cut_down/cut_down_flags.dart';
 import '../cut_down/cut_down_state.dart';
-import '../plan_recipe/plan_length_sheet.dart';
-import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
 import '../onboarding/setup_flow.dart';
+import '../plan_recipe/plan_length_sheet.dart';
+import '../plan_recipe/plan_state.dart';
 import '../reminders/reminder_copy.dart';
 import '../reminders/reminders_state.dart';
 import '../shop/shop_copy.dart';
@@ -403,7 +404,9 @@ class _DataCard extends ConsumerWidget {
             ],
           ),
         ),
-        const PrivateDataRow(),
+        // Not in the preview build: its storage quota is shared with the
+        // family app's on the same site (data/preview_build.dart).
+        if (!previewBuild) const PrivateDataRow(),
         SettingsTapRow(
           title: 'Export my data',
           subtitle: 'A file you can read and keep, your backup',

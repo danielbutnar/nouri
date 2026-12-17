@@ -32,6 +32,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../common/format.dart';
+import '../preview_build.dart';
 import '../storage/records.dart';
 
 /// Where a loaded pack came from.
@@ -203,6 +204,9 @@ class PrivateDataController extends Notifier<PrivateData> {
   /// Checks [text] and keeps it on this device. Returns the pack; throws
   /// [FormatException] with a sentence the screen can show.
   Future<PrivatePack> loadFile(String text) async {
+    // The preview build keeps no private packs (data/preview_build.dart);
+    // Me hides the row there, and this refuses anyway.
+    if (previewBuild) throw const FormatException('The preview does not keep private data files.');
     final pack = parsePrivatePackText(text, loadedAt: ref.read(clockProvider)());
     final stored = _stored;
     final next = pack.isPrices

@@ -3,6 +3,7 @@
 // before the safety rule it depends on). Approaches are named only by the
 // reported [Condition], never by approach code. This file states plainly
 // what is missing, so nothing ships by accident.
+import '../../cut_down/kinds.dart';
 import '../../profile/profile.dart';
 import 'urgency.dart';
 
@@ -322,3 +323,33 @@ List<String> missingFor(Condition condition) {
 /// The approaches on in the family build (the GitHub Pages build). Empty
 /// until each approach's safety rules are ready (0015 decision 6).
 const familyBuildApproaches = <Condition>{};
+
+/// The safety rules each flagged cut-down kind depends on: the binge-eating
+/// screen and the 0003 part 4.4 check-in (research/behaviour/habits.md "The
+/// binge-eating screen does not exist yet"; [cutDownShippable]). Caffeine
+/// ships in the family build and is not listed.
+const cutDownSafetyRules = <CutDownKind, List<String>>{
+  CutDownKind.sweets: [SafetyRuleIds.bingeEatingScreen, SafetyRuleIds.checkIn],
+  CutDownKind.sweetDrinks: [SafetyRuleIds.bingeEatingScreen, SafetyRuleIds.checkIn],
+  CutDownKind.fastFood: [SafetyRuleIds.bingeEatingScreen, SafetyRuleIds.checkIn],
+};
+
+/// Whether every rule in [ruleIds] is at least written in the engine.
+bool _inEngine(List<String> ruleIds) => ruleIds.every((id) => safetyReadiness[id]?.implementedInEngine ?? false);
+
+/// Whether the preview build (a clearly marked, unlisted test build for
+/// Daniel; his typed decision 2026-12-17, docs/directions.md and the note
+/// under 0003 part 2.3) may carry [condition]'s approach: every safety rule
+/// it depends on is at least implemented in the engine. Far weaker than
+/// [mayShip], which the family build keeps.
+bool inPreview(Condition condition) {
+  final rules = approachSafetyRules[condition];
+  return rules != null && _inEngine(rules);
+}
+
+/// Whether the preview build may carry the flagged cut-down [kind], by the
+/// same rule as [inPreview].
+bool cutDownInPreview(CutDownKind kind) {
+  final rules = cutDownSafetyRules[kind];
+  return rules != null && _inEngine(rules);
+}

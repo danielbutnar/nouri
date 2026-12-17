@@ -2,8 +2,9 @@
 # Marks a web build as the preview (app/lib/data/preview_build.dart) outside
 # the app itself: the browser tab, the iPhone home-screen name and the
 # installed app's name say "Nouri preview", so a preview added to the home
-# screen is never taken for the family app. The banner inside the app is
-# the build's own (NOURI_PREVIEW).
+# screen is never taken for the family app; and a robots "noindex" keeps it
+# out of search engines (it is unlisted: Daniel's decision, 2026-12-17). The
+# banner inside the app is the build's own (NOURI_PREVIEW).
 #
 #   tool/ci/mark-preview-web.sh app/build/preview
 #
@@ -25,6 +26,8 @@ replace() { # file, exact old text, new text
 }
 
 replace "$index" '<title>Nouri</title>' '<title>Nouri preview</title>'
+replace "$index" '<meta charset="UTF-8">' '<meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">'
 replace "$index" '<meta name="apple-mobile-web-app-title" content="Nouri">' \
   '<meta name="apple-mobile-web-app-title" content="Nouri preview">'
 replace "$manifest" '"name": "Nouri",' '"name": "Nouri preview",'

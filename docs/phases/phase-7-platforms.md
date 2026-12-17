@@ -297,6 +297,53 @@ How it works:
   - Owner: Today and Shop screens (phase 3).
 - Not checked: a real screen reader, or a keyboard in a real browser beyond the Playwright probe.
 
+### 9. Preview build at /nouri/preview/ (2026-12-17)
+
+**Why.** Daniel wants to try the features still behind their flags. Publishing them conflicts with 0003 part 2.3 ("no approach ships before the safety rule it depends on"), which the family build enforces only by leaving the flags off. Phase 7 held the build and offered options. Daniel's typed decision was "Public preview link", recorded in docs/directions.md (2026-12-17) and in the note under 0003 part 2.3, with conditions.
+
+**What it is.** `.github/workflows/pages.yml` builds a second web app at /nouri/preview/, beside the family app.
+- Flags:
+  - `NOURI_PREVIEW=true`;
+  - `NOURI_CONDITIONS=depression,anxiety,autism,quittingSmoking,insomnia,chronicPainOrMeCfs,memoryProblems`;
+  - no `NOURI_CUT_DOWN`.
+- **Only what the engine already guards.** `inPreview` (engine `conditions/safety/readiness.dart`) allows an approach only if every safety rule it depends on is at least implemented in the engine. This is far weaker than `mayShip`, which the family build keeps.
+  - **Left out today:**
+    - alcohol: alcohol on insulin or a sulfonylurea (area 05 rule 7) is not written;
+    - ADHD, binge eating and bipolar disorder: the binge-eating screen is not in the engine.
+  - **Cut-down goals:** sweets, sweet drinks and fast food are also out (`cutDownInPreview`, same screen).
+  - **Guarded:** a test checks that the list in `pages.yml` equals the engine's set.
+- **Marked.** A thin banner on every screen ("Preview: features still being checked" / "Previzualizare: funcții încă în verificare").
+  - It wraps the whole app, so it also covers setup, loading, failure and the emergency screen.
+  - The screens below are given the size that is left, and screen readers hear the banner.
+  - The page title and home-screen name are "Nouri preview".
+  - `<meta name="robots" content="noindex, nofollow">` keeps it out of search engines (`tool/ci/mark-preview-web.sh`).
+- **Its own storage.** Records are kept under `nouriPreview.`, which does not start with `nouri.`, so neither app reads, exports or deletes the other's records.
+  - The export file is named `nouri-preview-export-<date>.json`.
+  - No private price or recipe packs: Me hides the row and the loader refuses. The site's single localStorage quota (about 5 MB) is shared with the family app, and a pack can take 3.7M characters of it.
+  - Flutter 3.50's service worker is a stub that removes itself, so it controls neither page.
+- **Gates.** Every 0003 gate, the eating-disorder and binge gates, consent, self-report and the safety pause are unchanged. None reads a flag (checked by review).
+- **The family build is unchanged.**
+  - Its command is unchanged.
+  - Its bundle holds no preview file or word (source map, grep).
+  - With the storage change alone its main.dart.js was byte-identical. The banner's import only renumbers dart2js's minified names: a conditional import keyed on the define would avoid that, but Flutter's web build ignores defines for imports.
+- **Guards.**
+  - `packages/engine/test/workflows_test.dart` parses the YAML:
+    - the family build step passes no define;
+    - a preview flag appears only in the step that also has `NOURI_PREVIEW=true`, `--base-href /nouri/preview/` and its own `--output`;
+    - no other workflow passes any preview flag;
+    - the preview is marked and privacy-checked.
+  - `app/test/features/conditions/conditions_build_test.dart`: the family step, the preview step, and the list against `inPreview`. Each guard fails when broken (checked).
+- **Checks** (merged integration branch):
+  - format, analyze, engine and app tests;
+  - the family walk (`--no-demo`);
+  - the preview walk (`--dir app/build/web/preview --base /nouri/preview/ --no-demo --key-prefix nouriPreview. --no-private-data`);
+  - `check_private` on the preview alone and on both together;
+  - a same-origin Playwright probe: banner only in the preview, separate records both ways, noindex, no Private data row in the preview, the Romanian banner, no console errors.
+- **Reviews.**
+  - Two adversarial reviews of the first version found: the 0003 conflict (now covered by Daniel's decision and the left-out list), the shared quota (now no packs) and the export name (fixed).
+  - Option C, a manual Windows preview artifact, was built and reviewed but not chosen. It stays on a local branch, not pushed.
+- **Not checked:** the deploy itself (it runs on `main` only), and the preview on a real iPhone home screen.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.

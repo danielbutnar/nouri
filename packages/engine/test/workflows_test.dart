@@ -55,4 +55,59 @@ void main() {
     }
     expect(_steps(workflow).map((s) => s['uses'] ?? ''), everyElement(isNot(startsWith('actions/cache'))));
   });
+
+  // The preview's flags (app/lib/data/preview_build.dart) switch on
+  // approaches that do not ship to the family before their safety rules
+  // (0003 part 2.3). Daniel's typed decision (2026-12-17, docs/directions.md)
+  // allows them only in the marked, unlisted preview build at /nouri/preview/.
+  const previewFlags = ['NOURI_PREVIEW', 'NOURI_CONDITIONS', 'NOURI_CUT_DOWN'];
+
+  bool hasPreviewFlag(String text) => previewFlags.any(text.contains);
+
+  test('no workflow but pages.yml passes a preview flag', () {
+    for (final file in files) {
+      final name = file.uri.pathSegments.last;
+      if (name == 'pages.yml') continue;
+      expect(hasPreviewFlag(file.readAsStringSync()), isFalse, reason: name);
+    }
+  });
+
+  group('pages.yml', () {
+    final workflow = loadYaml(File('$_root/.github/workflows/pages.yml').readAsStringSync()) as YamlMap;
+    final runs = [for (final step in _steps(workflow)) (step['run'] as String?) ?? ''];
+    final builds = [
+      for (final run in runs)
+        if (run.contains('flutter build web')) run,
+    ];
+
+    test('the family build passes no define at all and is built for /nouri/', () {
+      final family = [
+        for (final run in builds)
+          if (run.contains('--base-href /nouri/ ') || run.trim().endsWith('--base-href /nouri/')) run,
+      ];
+      expect(family, hasLength(1));
+      expect(family.single, isNot(contains('--dart-define')));
+      expect(hasPreviewFlag(family.single), isFalse);
+      expect(family.single, isNot(contains('--output')), reason: 'it builds into app/build/web, as always');
+    });
+
+    test('a preview flag appears only in the preview build, beside NOURI_PREVIEW=true, for /nouri/preview/', () {
+      for (final run in runs) {
+        if (!hasPreviewFlag(run)) continue;
+        expect(run, contains('flutter build web'), reason: run);
+        expect(run, contains('--dart-define=NOURI_PREVIEW=true'), reason: run);
+        expect(run, contains('--base-href /nouri/preview/'), reason: run);
+        expect(run, contains('--output'), reason: 'built apart from the family build: $run');
+      }
+      expect([
+        for (final run in builds)
+          if (hasPreviewFlag(run)) run,
+      ], hasLength(1));
+    });
+
+    test('the preview is marked (title, home-screen name, noindex) and checked for private data', () {
+      expect(runs.any((r) => r.contains('tool/ci/mark-preview-web.sh')), isTrue);
+      expect(runs.where((r) => r.contains('check_private.dart --web')), hasLength(2));
+    });
+  });
 }

@@ -55,18 +55,22 @@ jobs:
             exit 1
           fi
       # The preview first, into a folder of its own, so the family build below
-      # is made exactly as before. Each flag takes the names its file lists:
-      # app/lib/features/conditions/conditions_flags.dart and
-      # app/lib/features/cut_down/cut_down_flags.dart (caffeine already ships).
+      # is made exactly as before. Daniel's typed decision (2026-12-17,
+      # docs/directions.md; note under 0003 part 2.3): a marked, unlisted,
+      # noindex test build, carrying only the approaches whose safety rules
+      # are at least written in the engine (engine inPreview: today alcohol,
+      # ADHD, binge eating and bipolar disorder are left out) and none of the
+      # flagged cut-down goals (cutDownInPreview: the binge-eating screen is
+      # not in the engine). app/test/shell/preview_build_test.dart checks this
+      # list against the engine.
       - name: Build the preview
         run: >-
           flutter build web --release --no-web-resources-cdn --base-href /nouri/preview/
           --output "$RUNNER_TEMP/preview"
           --dart-define=NOURI_PREVIEW=true
-          --dart-define=NOURI_CONDITIONS=adhd,depression,alcohol,bingeEating,quittingSmoking
-          --dart-define=NOURI_CUT_DOWN=sweets,sweetDrinks,fastFood
+          --dart-define=NOURI_CONDITIONS=depression,anxiety,autism,quittingSmoking,insomnia,chronicPainOrMeCfs,memoryProblems
         working-directory: app
-      - name: Mark the preview's page and home-screen name
+      - name: Mark the preview's page and home-screen name, and keep it out of search engines
         run: tool/ci/mark-preview-web.sh "$RUNNER_TEMP/preview"
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn --base-href /nouri/

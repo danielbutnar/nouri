@@ -171,4 +171,39 @@ void main() {
       expect(missingFor(Condition.insomnia).any((line) => line.startsWith('sleep-window-quiet: ')), isTrue);
     });
   });
+
+  group('the preview build (Daniel, 2026-12-17; 0003 part 2.3 note)', () {
+    test('carries an approach only if every rule it depends on is written in the engine', () {
+      for (final condition in approachSafetyRules.keys) {
+        final written = approachSafetyRules[condition]!.every((id) => safetyReadiness[id]!.implementedInEngine);
+        expect(inPreview(condition), written, reason: condition.name);
+      }
+      expect(inPreview(Condition.diabetes), isFalse, reason: 'no approach');
+    });
+
+    test('today: alcohol, ADHD, binge eating and bipolar disorder are left out, and every flagged cut-down kind', () {
+      expect(
+        {
+          for (final c in approachSafetyRules.keys)
+            if (!inPreview(c)) c,
+        },
+        {
+          Condition.alcohol, // alcohol on insulin or a sulfonylurea (area 05 rule 7) is not written
+          Condition.adhd, // the binge-eating screen is not wired into the engine
+          Condition.bingeEating,
+          Condition.bipolarDisorder,
+        },
+      );
+      for (final kind in cutDownSafetyRules.keys) {
+        expect(cutDownInPreview(kind), isFalse, reason: '${kind.name}: the binge-eating screen');
+      }
+      expect(cutDownInPreview(CutDownKind.caffeine), isFalse, reason: 'caffeine ships anyway; it is no preview flag');
+    });
+
+    test('never carries what may ship anyway less safely: mayShip implies inPreview', () {
+      for (final condition in approachSafetyRules.keys) {
+        if (mayShip(condition)) expect(inPreview(condition), isTrue, reason: condition.name);
+      }
+    });
+  });
 }

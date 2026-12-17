@@ -6,7 +6,9 @@
 //   (H "The binge-eating screen does not exist yet"; 0003 part 2.3; design
 //   rule 9). They are built and tested behind the compile-time flag
 //   `--dart-define=NOURI_CUT_DOWN=sweets,sweetDrinks,fastFood`, which the
-//   Pages and CI builds never pass.
+//   Pages and CI builds never pass, the preview build at /nouri/preview/
+//   included (engine cutDownInPreview: the binge-eating screen is not in
+//   the engine yet).
 // - Caffeine ships in the family build: design release gate (c) is met
 //   (2026-12-17). ICHD-3 8.3.1 and NICE CG150 (standing in for NICE CKS,
 //   which refuses automated fetches) were opened, headache.dart's levels

@@ -11,7 +11,13 @@
 //   preview's records, nor the preview the family app's.
 // - Nothing else changes: every 0003 safety gate stands as in the family
 //   build, and the flags only make features available as each feature's
-//   own rules allow (consent, self-report, gates).
+//   own rules allow (consent, self-report, gates). It carries only the
+//   approaches whose safety rules are at least written in the engine
+//   (engine inPreview), and no private price or recipe packs: its browser
+//   storage quota is shared with the family app's on the same site.
+//
+// Daniel's typed decision (2026-12-17, docs/directions.md; note under 0003
+// part 2.3): a marked, unlisted, noindex test build for him, not a release.
 //
 // In the family build [previewBuild] is false and all of this compiles away.
 

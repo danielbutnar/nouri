@@ -96,15 +96,53 @@ List<String> leaks(Iterable<String> texts) => [
 
 void main() {
   group('the family build', () {
-    test('pages.yml never passes NOURI_CONDITIONS', () {
-      final workflow = File('../.github/workflows/pages.yml').readAsStringSync();
-      expect(workflow, contains('flutter build web'));
-      expect(workflow, isNot(contains('NOURI_CONDITIONS')));
-      expect(workflow, isNot(contains('dart-define')));
+    // The family build at /nouri/ never passes NOURI_CONDITIONS (nor any
+    // define). Daniel's typed decision (2026-12-17, docs/directions.md; note
+    // under 0003 part 2.3) allows it only in the marked preview build at
+    // /nouri/preview/, beside NOURI_PREVIEW=true; the step-by-step YAML
+    // checks are in packages/engine/test/workflows_test.dart.
+    final pages = File('../.github/workflows/pages.yml').readAsStringSync();
+    // Each `run:` block of pages.yml that builds the web app, joined to one line.
+    final builds = [
+      for (final m in RegExp(r'run: (?:>-\n)?((?:.*flutter build web.*\n)(?:\s{10,}.*\n)*)').allMatches(pages))
+        m.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim(),
+    ];
+
+    test('pages.yml: the family build step passes no define', () {
+      final family = builds.where((b) => !b.contains('/nouri/preview/')).toList();
+      expect(family, hasLength(1));
+      expect(family.single, contains('--base-href /nouri/'));
+      expect(family.single, isNot(contains('dart-define')));
+      expect(family.single, isNot(contains('NOURI_CONDITIONS')));
     });
 
-    test('no workflow passes NOURI_CONDITIONS', () {
+    test('pages.yml: NOURI_CONDITIONS appears only in the preview step, beside NOURI_PREVIEW=true', () {
+      final withFlag = builds.where((b) => b.contains('NOURI_CONDITIONS')).toList();
+      expect(withFlag, hasLength(1));
+      expect(withFlag.single, contains('--dart-define=NOURI_PREVIEW=true'));
+      expect(withFlag.single, contains('--base-href /nouri/preview/'));
+      expect(RegExp('NOURI_CONDITIONS').allMatches(pages).length, 1, reason: 'nowhere else in pages.yml');
+    });
+
+    test('the preview carries exactly the approaches whose safety rules are written in the engine', () {
+      final value = RegExp(r'--dart-define=NOURI_CONDITIONS=(\S+)').firstMatch(pages)!.group(1)!;
+      expect(parseConditionsFlag(value), {
+        for (final c in Condition.values)
+          if (inPreview(c)) c,
+      });
+      // Every name is one the flag reads (none silently ignored).
+      expect(value.split(',').length, parseConditionsFlag(value).length);
+      // No flagged cut-down goal: none has its safety rules in the engine.
+      expect(pages, isNot(contains('NOURI_CUT_DOWN')));
+      expect([
+        for (final k in CutDownKind.values)
+          if (cutDownInPreview(k)) k,
+      ], isEmpty);
+    });
+
+    test('no other workflow passes NOURI_CONDITIONS', () {
       for (final file in Directory('../.github/workflows').listSync().whereType<File>()) {
+        if (file.uri.pathSegments.last == 'pages.yml') continue;
         expect(file.readAsStringSync(), isNot(contains('NOURI_CONDITIONS')), reason: file.path);
       }
     });

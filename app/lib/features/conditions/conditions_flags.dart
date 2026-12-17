@@ -4,9 +4,13 @@
 //
 // No approach ships before the safety rules it depends on (0003 part 2.3;
 // engine conditions/safety/readiness.dart). So every approach is behind a
-// compile-time flag, and the family build (the GitHub Pages build,
-// .github/workflows/pages.yml) defines none: nothing condition-related
-// shows there. A test build turns approaches on with
+// compile-time flag, and the family build (the GitHub Pages build at
+// /nouri/, .github/workflows/pages.yml) defines none: nothing
+// condition-related shows there. The preview build at /nouri/preview/
+// (Daniel's typed decision 2026-12-17; note under 0003 part 2.3; a marked,
+// unlisted, noindex test build) carries only the approaches the engine's
+// inPreview allows: every safety rule they depend on is at least written
+// in the engine. A test build turns approaches on with
 //
 //   --dart-define=NOURI_CONDITIONS=adhd,depression,alcohol,bingeEating,quittingSmoking,anxiety,bipolarDisorder,autism,insomnia,memoryProblems,chronicPainOrMeCfs
 //

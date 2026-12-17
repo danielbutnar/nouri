@@ -57,7 +57,7 @@
 // Screenshots go to the git-ignored build/web-walk/ by default, so a check run
 // never touches the committed screens. To record a phase's screens on purpose,
 // pass --out-dir docs/design/build-screens/<phase> (a folder of its own).
-//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--key-prefix nouriPreview.] [--contact contact.png]
+//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--key-prefix nouriPreview.] [--no-private-data] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
 // WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
@@ -85,6 +85,10 @@ const cutDown = process.argv.includes('--cut-down');
 // The records' key prefix: `nouri.`, or the preview build's `nouriPreview.`
 // (app/lib/data/preview_build.dart).
 const keyPrefix = arg('--key-prefix', 'nouri.');
+// The preview build cannot load private packs (Daniel's preview decision,
+// 2026-12-17: one storage quota is shared with the family app), so
+// `--no-private-data` skips those steps.
+const privateData = !process.argv.includes('--no-private-data');
 // What only a build with NOURI_CUT_DOWN shows (caffeine ships in every build).
 const CUT_DOWN_NAMES = ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food'];
 
@@ -470,34 +474,34 @@ const walk = [
   ['private-data', async (w) => {
     await w.tap('Me', { exact: true });
     await w.tap('Private data');
-  }, ['Kept on this phone only; never in the public app', 'Load private data file'], { back: true, demo: false }],
+  }, ['Kept on this phone only; never in the public app', 'Load private data file'], { back: true, demo: false, privateData: true }],
   ['private-prices-loaded', (w) => w.upload('Load private data file', w.fixtures.prices), [
     `Loaded ${PRICES_FILE}: Prices · Walk test pack · 14 Dec 2026. It stays on this phone.`,
-  ], { back: true, demo: false }],
+  ], { back: true, demo: false, privateData: true }],
   ['private-recipes-loaded', (w) => w.upload('Load private data file', w.fixtures.recipes), (w) => [
     `Loaded ${RECIPES_FILE}: Private recipes · ${w.fixtures.count} recipes · loaded 16 Dec 2026. It stays on this phone.`,
     'Prices · Walk test pack · 14 Dec 2026',
-  ], { back: true, demo: false }],
-  ['me-private-data', (w) => w.closeSheet(), ['Prices · Walk test pack · 14 Dec 2026'], { demo: false }],
+  ], { back: true, demo: false, privateData: true }],
+  ['me-private-data', (w) => w.closeSheet(), ['Prices · Walk test pack · 14 Dec 2026'], { demo: false, privateData: true }],
   ['shop-priced', (w) => w.tap('Shop', { exact: true }), [
     'Prices from Walk test pack, collected 14 Dec, at Kaufland (seen 13 Dec)',
-  ], { demo: false }],
+  ], { demo: false, privateData: true }],
   ['plan-private', async (w) => {
     await w.tap('Plan', { exact: true });
     await w.tap('14 days · Change');
     await w.tap('7 days', { exact: true });
     await w.tap('Apply to plan');
     await w.findPlanned(PRIVATE_MARK);
-  }, (w) => ['7 days · Change', `DINNER · 19:00 ${w.privateDish}`], { demo: false }],
+  }, (w) => ['7 days · Change', `DINNER · 19:00 ${w.privateDish}`], { demo: false, privateData: true }],
   ['recipe-private', async (w) => {
     await w.tap(`DINNER · 19:00 ${w.privateDish}`);
     for (let i = 0; i < 6; i++) await w.scroll(1200);
-  }, ['A private recipe: it stays on this phone and is never in the public app.'], { back: true, demo: false }],
+  }, ['A private recipe: it stays on this phone and is never in the public app.'], { back: true, demo: false, privateData: true }],
   // With the price pack loaded, the recipe's cost per serving is dated and
   // sourced (0013 Q8), at the chain chosen on Shop.
   ['recipe-private-cost', (w) => w.scrollToText('Per serving', -400), [
     'Cost: ', 'at Kaufland', 'prices from 14 December 2026 · Walk test pack',
-  ], { back: true, demo: false }],
+  ], { back: true, demo: false, privateData: true }],
   ['shop-priced-after-reload', async (w) => {
     await w.tap('Back', { exact: true });
     await w.reload();
@@ -609,6 +613,7 @@ const walk = [
     if (await w.stored(`${keyPrefix}cutDown`)) throw new Error('the cutDown record is left after "Delete all"');
   }, ['Language', '1 of 15']],
 ].filter(([, , , opts = {}]) => (opts.demo === undefined || opts.demo === demo) &&
+    (privateData || !opts.privateData) &&
   (opts.cutDown === undefined || opts.cutDown === cutDown));
 
 // Made-up private packs for the walk, written at run time to a fresh
