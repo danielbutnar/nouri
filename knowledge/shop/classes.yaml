@@ -406,7 +406,7 @@ classes:
     perishable: false
     typical_packs: [{label: "box of 6 cubes", size: {value: 6, unit: piece}}, {label: "carton", size: {value: 1, unit: l}}]
     grams_per_piece: 10
-    monitor: {categories: ['CONDIMENTE, CONSERVANTI', 'ALIMENTE DE BAZA > ALTELE'], include: ['supa concentrat', '\bcub(uri)? (de )?supa', 'concentrat (de )?supa', '\bbaza (de|pentru) supa', '\bvegeta\b'], exclude: [], size_from_name: true}
+    monitor: {categories: ['CONDIMENTE, CONSERVANTI', 'ALIMENTE DE BAZA > ALTELE'], include: ['supa concentrat', '\bcub(uri)? (de )?supa', 'concentrat (de )?supa', '\bbaza (de|pentru) supa', '\bvegeta\b'], exclude: ['\bmaestro\b'], size_from_name: true}
   - id: red-lentils
     name: {ro: "Linte roșie", en: "Red lentils"}
     aisle: dry-goods

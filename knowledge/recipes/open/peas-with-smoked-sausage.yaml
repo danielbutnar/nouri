@@ -12,7 +12,7 @@ source:
     - "Rewritten in Nouri's own words (RO and EN) from the author's Romanian and English pages."
     - "Cooked in an ordinary covered pot: the source cooks in a pressure cooker and says (on its bean ciorbă page) that without one the covered cooking time doubles; the pressure-cooker times are kept in the steps."
     - "\"Bulion\" (750 g; the English page says tomato paste) counted as tomato passata: Romanian bulion is a thin tomato purée, and 750 g of concentrate would not fit the dish."
-    - "Salt \"to taste\" given as 1 teaspoon for the pot (the source notes the sausage is already salted)."
+    - "Salt \"to taste\" given as a pinch for the pot, added only after tasting: the source says to salt only to taste because the smoked sausage is already salty."
     - "The fat the source skims off after boiling the sausage is still counted, so fat and energy are an upper bound."
 quality: {signal: author-iterated, note: "The author's own recipe, cooked and photographed for his bilingual blog, published 2026-09-08 (\"rețeta aia de casă\"); names no outside source. No ratings."}
 servings: 12
@@ -32,7 +32,7 @@ ingredients:
   - {food: ciqual:11038, taxon: thyme, shop: dried-herbs, g: 5, measure: {value: 5, unit: g}, name: {ro: "cimbru", en: "thyme"}, optional: false}
   - {food: ciqual:11053, taxon: bay-leaf, shop: bay-leaf, g: 0.8, measure: {value: 4, unit: leaf}, name: {ro: "foi de dafin", en: "bay leaves"}, optional: false}
   - {food: ciqual:11015, taxon: black-pepper, shop: black-pepper, g: 2, measure: {value: 2, unit: g}, name: {ro: "piper negru", en: "black pepper"}, optional: false}
-  - {food: ciqual:11017, taxon: null, shop: salt, g: 6, measure: {value: 1, unit: tsp}, name: {ro: "sare", en: "salt"}, optional: false}
+  - {food: ciqual:11017, taxon: null, shop: salt, g: 0.4, measure: {value: 1, unit: pinch}, name: {ro: "sare", en: "salt"}, optional: false}
 steps:
   - ro: "Taie cârnații în bucăți mici și fierbe-i acoperit, cu puțină apă cât să-i acopere, cam 30 de minute (15 minute la oala sub presiune). Ia cu polonicul grăsimea strânsă deasupra."
     en: "Cut the sausage into small pieces and simmer it covered in just enough water to cover, about 30 minutes (15 minutes in a pressure cooker). Ladle off the fat that collects on top."
@@ -40,10 +40,10 @@ steps:
   - ro: "Curăță morcovii și ceapa, toacă-i mărunt și pune-i în oală; toacă mărarul și adaugă-l și pe el."
     en: "Peel the carrots and onion, chop them finely and add them to the pot; chop the dill and add it too."
     timer_min: 0
-  - ro: "Adaugă mazărea, bulionul, cimbrul, foile de dafin, piperul și sarea."
-    en: "Add the peas, passata, thyme, bay leaves, pepper and salt."
+  - ro: "Adaugă mazărea, bulionul, cimbrul, foile de dafin și piperul."
+    en: "Add the peas, passata, thyme, bay leaves and pepper."
     timer_min: 0
-  - ro: "Fierbe acoperit, la foc mic, cam 40 de minute (20 de minute la oala sub presiune), până se înmoaie morcovii. Gustă de sare înainte de servire."
-    en: "Simmer covered on low heat for about 40 minutes (20 minutes in a pressure cooker), until the carrots are soft. Taste for salt before serving."
+  - ro: "Fierbe acoperit, la foc mic, cam 40 de minute (20 de minute la oala sub presiune), până se înmoaie morcovii. Gustă și pune un praf de sare doar dacă e nevoie: cârnatul e deja sărat."
+    en: "Simmer covered on low heat for about 40 minutes (20 minutes in a pressure cooker), until the carrots are soft. Taste, and add a pinch of salt only if it needs it: the sausage is already salty."
     timer_min: 40
 romania: {available: true, note: "Smoked sausages, frozen peas and bulion are sold everywhere."}

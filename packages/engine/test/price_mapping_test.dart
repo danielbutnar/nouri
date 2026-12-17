@@ -196,6 +196,7 @@ const _outside = <(String, String)>[
   ('CARNE > CARNE PROAPSPATA > PASARE', 'Șnițel de pui pane 400 g'),
   ('PESTE/FRUCTE DE MARE > CONGELATE > PESTE', 'Batoane de pește pane 300 g'),
   (_cond, 'Sos curry 250 g'),
+  (_cond, 'Vegeta Maestro condiment pentru pui 20 g'),
   ('LACTATE > LAPTE', 'Lapte cu ciocolată 250 ml'),
   (_cons, 'Fasole albă boabe în sos tomat cu cârnați 400 g'),
   ('LACTATE > BRANZETURI', 'Mozzarella sticks pane 250 g'),

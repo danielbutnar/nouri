@@ -120,4 +120,71 @@ void main() {
       expect(per['salt_g']!.amount, lessThanOrEqualTo(3), reason: id);
     }
   });
+
+  // Independent review (2026-12-17): edge cases the counts above do not catch.
+
+  test('a salt_floor stand-in leaves salt as a floor, never a complete value under the limit', () {
+    for (final id in _batchR) {
+      final hasFloor = (raw[id]!['ingredients'] as List).any((i) => (i as Map)['salt_floor'] == true);
+      final salt = library.perServing(id)['salt_g']!;
+      // Sour cabbage brine and smoked cures carry salt CIQUAL's raw stand-in
+      // does not: the "3 g or less" above is then only a floor, and the
+      // recipe screen must say "at least".
+      expect(salt.isComplete, !hasFloor, reason: id);
+    }
+    for (final id in ['sarma-sour-cabbage-rolls', 'bean-ciorba-with-smoked-ribs', 'potato-ciorba-with-smoked-ribs']) {
+      expect(library.perServing(id)['salt_g']!.isComplete, isFalse, reason: id);
+    }
+  });
+
+  test('salt the source leaves to taste over an already salty sausage is a pinch, not a teaspoon', () {
+    final salt = (raw['peas-with-smoked-sausage']!['ingredients'] as List).cast<Map>().where(
+      (i) => i['food'] == 'ciqual:11017',
+    );
+    expect(salt.single['g'], lessThanOrEqualTo(0.5));
+    expect(library.perServing('peas-with-smoked-sausage')['salt_g']!.amount, lessThan(2.5));
+  });
+
+  test('servings are the source\'s where it gives them', () {
+    const sourceServings = {
+      'bean-ciorba-with-smoked-ribs': 14,
+      'potato-ciorba-with-smoked-ribs': 14,
+      'peas-with-smoked-sausage': 12,
+      'creamy-chicken-and-mushroom-tocanita': 8,
+      'sarma-sour-cabbage-rolls': 4,
+      'fasolada': 5,
+    };
+    for (final e in sourceServings.entries) {
+      expect(raw[e.key]!['servings'], e.value, reason: e.key);
+    }
+  });
+
+  test('every public recipe with dried red kidney beans boils them hard for 10 minutes first (0003)', () {
+    final withDried = [
+      for (final r in raw.values)
+        if ((r['ingredients'] as List).any((i) => (i as Map)['food'] == 'ciqual:20525')) r,
+    ];
+    expect(withDried.map((r) => r['id']), contains('kidney-beans-with-peppers-and-tomatoes'));
+    for (final r in withDried) {
+      final steps = (r['steps'] as List).cast<Map>();
+      expect(
+        steps.any((s) => RegExp(r'boil hard for 10 minutes').hasMatch(s['en'] as String)),
+        isTrue,
+        reason: '${r['id']}: lectin',
+      );
+      expect(steps.any((s) => RegExp(r'fiarbă tare 10 minute').hasMatch(s['ro'] as String)), isTrue, reason: r['id']);
+    }
+  });
+
+  test('the pork-rib lines count only the edible part, and no smoked meat is in a fast-day dish', () {
+    for (final id in _batchR) {
+      final r = raw[id]!;
+      for (final i in (r['ingredients'] as List).cast<Map>()) {
+        if (i['taxon'] == 'pork-ribs') expect(i['edible'], 0.7, reason: id);
+        if (r['fast'] != 'none' && i['optional'] != true) {
+          expect(['pork-ribs', 'smoked-sausage', 'bacon', 'mixed-mince'], isNot(contains(i['taxon'])), reason: id);
+        }
+      }
+    }
+  });
 }

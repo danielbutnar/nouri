@@ -193,7 +193,10 @@ were taken.
 Source: https://github.com/razvantomegea/retetefit (Razvan Tomegea's bilingual Romanian and English blog; read at
 commit 471c57e on 2026-12-17). Only the author's own recipes, cooked and photographed for the blog and naming no outside
 source, were taken. Licence: the MIT License (LICENSE in the repository, read 2026-12-17; the README says "MIT — see
-LICENSE" and the recipe Markdown is part of the repository):
+LICENSE" and the recipe Markdown is part of the repository). The rendered site's footer string reads "© {year}
+MainGain. All rights reserved." (messages/en.json); that is a copyright notice by the same rights holder, not a
+restriction on the MIT grant, which covers every file in the repository, the recipe Markdown included (checked by an
+independent review on 2026-12-17). Photos are never imported:
 
 > MIT License
 >
@@ -231,7 +234,11 @@ Source of the text: https://github.com/AdamBouhmad/open-recipe-archive (read at 
 from public domain cookbooks and other copyright-safe sources"; its own work is under the Unlicense (LICENSE.md, read
 2026-12-17) and each record says `license: "public-domain"` with the book, author, year and an archive.org link. The
 books were published in 1874 (London) and 1918 (New York). Nouri takes only the dish, its ingredients and its method,
-in its own words (Law 8/1996 Art. 9(a): procedures are not protected); no wording is copied.
+in its own words (Law 8/1996 Art. 9(a): procedures are not protected); no wording is copied. Both books are also out of
+copyright where they were first published: the 1918 book is a US work published before 1930, and the 1874 London book could
+only still be protected (life plus 70) if its adult author had lived past about 100; her death year is not checked. For the US book by a non-EU author, the rule of the shorter term (Directive
+2006/116/EC Art. 7(1)) ends the EU term no later than the US one, so the 1918 author's unchecked death year does not
+matter (independent review, 2026-12-17).
 
 | Recipe | Original | Credit |
 |---|---|---|
