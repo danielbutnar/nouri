@@ -13,6 +13,8 @@
 // Behaviour evidence: see each engine file. Data kept: 28 days of rows
 // (spineWindowDays), no amounts, no photos (0015 criterion 5). Export and
 // "Delete all my data" cover these records like every other (0003 part 6).
+import 'dart:async';
+
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -214,12 +216,17 @@ class PathwayController extends Notifier<Pathway> with PersistedNotifier<Pathway
   RecordType<Pathway> get record => pathwayRecord;
 
   /// The stored path; until one is stored, observing starts on the day
-  /// setup was finished.
+  /// setup was finished. Whenever a protection changes, the path is
+  /// reconciled with it (0003: a step the gates no longer allow ends), and
+  /// that is saved at once so its end date stays the day it happened.
   @override
   Pathway build() {
     final stored = loadStored() ?? Pathway.empty;
     final done = ref.watch(profileProvider.select((p) => p.completedOn));
-    return stored.observingSince == null && done != null ? stored.startObserving(done) : stored;
+    final started = stored.observingSince == null && done != null ? stored.startObserving(done) : stored;
+    final reconciled = started.reconciled(ref.watch(pathGatesProvider), ref.watch(currentDateProvider));
+    if (reconciled != started) unawaited(ref.read(userRecordsProvider).save(record, reconciled));
+    return reconciled;
   }
 
   void set(Pathway next) {
@@ -239,11 +246,15 @@ final pathGatesProvider = Provider<PathGates>((ref) {
 });
 
 /// Where the person is now.
+/// Only the items this person is asked are estimated, and the cue map is
+/// off under the gate (SG-8).
 final baselineProvider = Provider<Baseline>(
   (ref) => Baseline.of(
     answers: ref.watch(baselineAnswersProvider),
     log: ref.watch(eatingLogProvider),
     today: ref.watch(currentDateProvider),
+    allowed: ref.watch(baselineItemsAskedProvider),
+    cueMap: !ref.watch(pathGatesProvider.select((g) => g.noRestriction)),
   ),
 );
 
@@ -257,6 +268,7 @@ final ladderProvider = Provider<List<StepCandidate>>((ref) {
     gates: gates,
     done: path.done,
     stepsClimbed: path.stepsClimbed,
+    regularMealsClimbed: path.regularMealsClimbed,
   );
 });
 

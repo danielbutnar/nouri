@@ -219,6 +219,46 @@ void main() {
     });
   });
 
+  test('a step the gates no longer allow ends when a protection switches on, and that is saved', () async {
+    const swap = StepCandidate(
+      id: 'habit:waterForSweetDrink',
+      source: StepSource.habit,
+      kind: 'waterForSweetDrink',
+      direction: StepDirection.swap,
+      impact: .8,
+      ease: .9,
+      targetDays: 1,
+    );
+    final path = Pathway(
+      observingSince: addDays(_today, -20),
+      active: ActiveStep(step: swap, goal: const ProcessGoal.days(1), startedOn: addDays(_today, -5)),
+    );
+    final store = storeWith((records) {
+      unawaited(records.save(pathwayRecord, path));
+      unawaited(
+        records.save(
+          profileRecord,
+          demoProfile().copyWith(
+            eatingScreen: EatingScreen(
+              takenOn: _today,
+              positive: true,
+              history: EatingDisorderHistory.no,
+              restrictsForOtherReasons: false,
+            ),
+          ),
+        ),
+      );
+    });
+    final container = ProviderContainer(overrides: testOverrides(store: store));
+    addTearDown(container.dispose);
+    final now = container.read(pathwayProvider);
+    expect(now.active, isNull);
+    expect(now.history.single.end, StepEnd.stopped);
+    expect(now.history.single.endedOn, _today);
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(userRecordsProvider).load(pathwayRecord)?.active, isNull);
+  });
+
   test('the demo repository is unaffected (sanity: no spine data in demo content)', () {
     expect(DemoRepository().dishes, isNotEmpty);
   });

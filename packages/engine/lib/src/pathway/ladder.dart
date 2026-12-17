@@ -309,7 +309,8 @@ double easeOf({required int? baseline, required int? target}) {
 /// [ladderMaxRungs]. [extra] are the other sources' candidates (phase 8
 /// cut-down goals, condition goal-changes). [done] are step ids already
 /// climbed or active, which are left out. Under [PathGates.regularEatingFirst]
-/// regular meals is the only rung until it is active or climbed (gaps S1).
+/// regular meals is the only rung until it is climbed
+/// ([regularMealsClimbed]; gaps S1).
 List<StepCandidate> buildLadder({
   required Baseline baseline,
   required Set<Goal> goals,
@@ -317,6 +318,7 @@ List<StepCandidate> buildLadder({
   Iterable<StepCandidate> extra = const [],
   Set<String> done = const {},
   int stepsClimbed = 0,
+  bool regularMealsClimbed = false,
 }) {
   final counted = {
     for (final g in goals)
@@ -328,7 +330,9 @@ List<StepCandidate> buildLadder({
     for (final c in all)
       if (!done.contains(c.id) && gates.allows(c) && seen.add(c.id)) c,
   ]..sort((a, b) => b.score != a.score ? b.score.compareTo(a.score) : a.id.compareTo(b.id));
-  if (gates.regularEatingFirst && !done.contains(regularMealsId)) {
+  // While regular meals is active or paused it is in [done], so the ladder
+  // is empty: the person resumes it or keeps going (start() refuses others).
+  if (gates.regularEatingFirst && !regularMealsClimbed) {
     return [...allowed.where((c) => c.id == regularMealsId)];
   }
   return allowed.take(ladderMaxRungs).toList();

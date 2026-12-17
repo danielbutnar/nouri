@@ -356,10 +356,17 @@ class Usual {
 
   @override
   bool operator ==(Object other) =>
-      other is Usual && other.slot == slot && other.key == key && other.label == label && other.days == days;
+      other is Usual &&
+      other.slot == slot &&
+      other.key == key &&
+      other.label == label &&
+      other.days == days &&
+      other.late == late &&
+      other.tags.length == tags.length &&
+      other.tags.containsAll(tags);
 
   @override
-  int get hashCode => Object.hash(slot, key, label, days);
+  int get hashCode => Object.hash(slot, key, label, days, late, Object.hashAllUnordered(tags));
 
   @override
   String toString() => 'Usual(${slot.name} $key ×$days)';

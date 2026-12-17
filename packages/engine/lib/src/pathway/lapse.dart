@@ -105,10 +105,12 @@ List<EaseAction> _available(Pathway pathway, List<EaseAction> actions) {
 }
 
 /// [pathway] after [action] on [today]. Easing is never held back by a
-/// hold.
-Pathway applyEase(Pathway pathway, EaseAction action, DateTime today) {
+/// hold. With [gates], an action the merged lapse script does not allow
+/// (for example a smaller target under the eating gate) changes nothing.
+Pathway applyEase(Pathway pathway, EaseAction action, DateTime today, {PathGates? gates}) {
   final active = pathway.active;
   if (active == null) return pathway;
+  if (gates != null && !_allowedBy(gates.lapseScript).contains(action)) return pathway;
   return switch (action) {
     EaseAction.keep => pathway,
     EaseAction.pause => pathway.pause(today),

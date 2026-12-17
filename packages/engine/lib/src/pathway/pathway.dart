@@ -15,7 +15,7 @@
 import '../dates.dart';
 import 'eating_log.dart' show dayOf;
 import '../models/plan.dart';
-import '../plan.dart' show addDays, daysBetween;
+import '../plan.dart' show daysBetween;
 import 'baseline.dart';
 import 'gates.dart';
 import 'goal.dart';
@@ -166,6 +166,15 @@ class StepRecord {
 /// monthly steps; the history holds ids and dates only (0015 criterion 5).
 const historyMax = 24;
 
+/// Whether [next] asks more than [current]: a higher floor, a lower
+/// ceiling, or a number where the goal was open.
+bool isHarder(ProcessGoal current, ProcessGoal next) {
+  if (next.open) return false;
+  if (current.open) return true;
+  if (current.atMost != next.atMost) return true;
+  return current.atMost ? next.days! < current.days! : next.days! > current.days!;
+}
+
 /// What [Pathway.start] did.
 sealed class StartOutcome {
   const StartOutcome();
@@ -243,8 +252,8 @@ class Pathway {
   /// A step the person paused; resuming restores it.
   final ActiveStep? pausedStep;
 
-  /// When [pausedStep] was paused, so resuming moves its start on by the
-  /// paused days (a pause never counts as days not done).
+  /// When [pausedStep] was paused (resuming counts from the resume day, so
+  /// a pause never counts as days not done).
   final DateTime? pausedOn;
 
   /// Finished steps, oldest first.
@@ -294,20 +303,29 @@ class Pathway {
   }) {
     if (!gates.allows(candidate)) return const NotAllowed();
     final current = active;
+    // Under words-only a goal is never a number, whoever asks for one.
+    final wanted = gates.wordsOnly ? const ProcessGoal.open() : goal;
     if (current != null && current.step.id == candidate.id) {
+      // Changing the plan of the running step: a harder goal only when the
+      // gates allow stretch (holds and slow paces block step-ups).
+      final keepGoal = wanted == null || (!gates.mayStretchStep(current.step) && isHarder(current.goal, wanted));
       return Started(
         _copy(
-          active: current.copyWith(goal: goal, cue: cue, action: action),
+          active: current.copyWith(goal: keepGoal ? null : wanted, cue: cue, action: action),
         ),
       );
     }
     if (!gates.mayStart) return HeldBack(gates.holds);
-    // Regular meals before any other step (gaps S1).
-    if (gates.regularEatingFirst && candidate.id != regularMealsId && !_hasRegularMeals) return const NotAllowed();
+    // Regular meals before any other step (gaps S1): nothing else starts,
+    // or replaces it, until it is climbed; queuing behind it is fine.
+    if (gates.regularEatingFirst && candidate.id != regularMealsId && !regularMealsClimbed) {
+      final queueingBehind = current?.step.id == regularMealsId && mode == StartMode.queue;
+      if (!queueingBehind) return const NotAllowed();
+    }
     final day = dayOf(today);
     final step = ActiveStep(
       step: candidate,
-      goal: goal ?? _defaultGoal(candidate, gates),
+      goal: wanted ?? _defaultGoal(candidate, gates),
       startedOn: day,
       cue: cue,
       action: action,
@@ -339,8 +357,8 @@ class Pathway {
     };
   }
 
-  bool get _hasRegularMeals =>
-      active?.step.id == regularMealsId || history.any((r) => r.id == regularMealsId && r.end == StepEnd.climbed);
+  /// Regular meals was climbed (gaps S1: then other steps may follow).
+  bool get regularMealsClimbed => history.any((r) => r.id == regularMealsId && r.end == StepEnd.climbed);
 
   /// The active step ends as [end] on [today]; with none active, a paused
   /// step does (03 S7: the person can stop any step). A queued step is not
@@ -361,13 +379,25 @@ class Pathway {
   Pathway pause(DateTime today) =>
       active == null ? this : _copy(active: null, pausedStep: active, pausedOn: dayOf(today));
 
-  /// Restores a paused step on [today], unless a hold is on or the gates
-  /// no longer allow it. Its start moves on by the paused days.
+  /// Restores a paused step on [today], unless a hold is on, the gates no
+  /// longer allow it, or regular meals must come first. It counts from
+  /// [today] again, so paused days never count as days not done; under
+  /// words-only its goal comes back open.
   Pathway resume(PathGates gates, DateTime today) {
     final paused = pausedStep;
     if (paused == null || active != null || !gates.mayStart || !gates.allows(paused.step)) return this;
-    final away = pausedOn == null ? 0 : daysBetween(pausedOn!, dayOf(today)).clamp(0, 1 << 20);
-    return _copy(active: paused.copyWith(startedOn: addDays(paused.startedOn, away)), pausedStep: null, pausedOn: null);
+    if (gates.regularEatingFirst && paused.step.id != regularMealsId && !regularMealsClimbed) return this;
+    return _copy(
+      active: ActiveStep(
+        step: paused.step,
+        goal: gates.wordsOnly ? const ProcessGoal.open() : paused.goal,
+        startedOn: dayOf(today),
+        cue: paused.cue,
+        action: paused.action,
+      ),
+      pausedStep: null,
+      pausedOn: null,
+    );
   }
 
   /// The path after a protection changed (0003: tighten, never loosen): an
@@ -386,6 +416,9 @@ class Pathway {
     if (gates.wordsOnly && next.active != null && !next.active!.goal.open) {
       next = next.withGoal(const ProcessGoal.open());
     }
+    if (gates.wordsOnly && next.pausedStep != null && !next.pausedStep!.goal.open) {
+      next = next._copy(pausedStep: next.pausedStep!.copyWith(goal: const ProcessGoal.open()));
+    }
     return next;
   }
 
@@ -400,9 +433,12 @@ class Pathway {
   Pathway acceptTimes(Map<MealSlot, String> times) => _copy(acceptedTimes: {...acceptedTimes, ...times});
 
   /// The cooking evenings the person set (0–7). While a cooking step is
-  /// active its goal follows (one number, the person's; 0013 Q3).
-  Pathway chooseCooking(int evenings) {
+  /// active its goal follows (one number, the person's; 0013 Q3). With
+  /// [gates] that hold step-ups (a hold, a slow pace), a raise is refused.
+  Pathway chooseCooking(int evenings, {PathGates? gates}) {
     if (evenings < 0 || evenings > 7) throw ArgumentError.value(evenings, 'evenings', 'Outside 0–7');
+    final now = cookingChosen ?? (active?.step.kind == PlanStep.cooking.name ? active?.goal.days : null);
+    if (gates != null && !gates.mayStretch && now != null && evenings > now) return this;
     final next = _copy(cookingChosen: evenings);
     final a = next.active;
     if (a != null && a.step.source == StepSource.planLoad && a.step.kind == PlanStep.cooking.name && !a.goal.open) {

@@ -101,7 +101,9 @@ class PathGates {
       // Unknown age reads as young here too, and words-only means no
       // numbers at all.
       numbersAllowed: safety.numbersAllowed && !gated && merged.feedback.form != FeedbackForm.words,
-      weightLossAllowed: safety.weightLossAllowed && !merged.goal.deficitPausedByDefault,
+      // Any eating answer, the binge screen included, blocks a deficit
+      // (0003 parts 4.1 to 4.3), as SafetyGates does for its own answers.
+      weightLossAllowed: safety.weightLossAllowed && !eating && !merged.goal.deficitPausedByDefault,
       cutDownAllowed: cutDownAllowed,
     );
   }
@@ -163,8 +165,8 @@ class PathGates {
   bool mayStretchStep(StepCandidate step) => mayStretch && !(step.direction.restricts && noRestriction);
 
   /// Whether [candidate] may be offered or kept at all. Holds are checked
-  /// apart ([mayStart]), except that a stretch candidate also needs
-  /// [mayStretch], which a hold switches off.
+  /// apart ([mayStart]); a stretch candidate also needs a pace that allows
+  /// stretch.
   bool allows(StepCandidate candidate) {
     if (candidate.direction.restricts && noRestriction) return false;
     // An alcohol step comes only from the alcohol approach (0015) or a
@@ -172,7 +174,10 @@ class PathGates {
     // be absent (pregnancy, trying to conceive, under 18, "not at all").
     if (candidate.item == BaselineItem.alcohol && alcoholAbsent) return false;
     if (candidate.source == StepSource.cutDown && !(cutDownAllowed?.call(candidate.kind) ?? false)) return false;
-    if (candidate.stretch && !mayStretch) return false;
+    // A stretch step needs a pace that allows stretch. Holds are not
+    // checked here: they block starting (mayStart), never a step already
+    // running.
+    if (candidate.stretch && pace.index > GoalPace.processOnly.index) return false;
     return true;
   }
 }
