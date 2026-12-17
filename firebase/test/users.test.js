@@ -93,28 +93,28 @@ describe('users/{uid} doc', () => {
 });
 
 describe('users/{uid}/records/{key}', () => {
-  const path = 'users/alice/records/nouri.plan';
+  const path = 'users/alice/records/plan';
 
   test('owner reads own record and lists own records', async () => {
-    await assertSucceeds(getDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+    await assertSucceeds(getDoc(doc(as(env, 'alice'), 'users/alice/records/today')));
     await assertSucceeds(getDocs(collection(as(env, 'alice'), 'users/alice/records')));
   });
   test('another user cannot read or list them', async () => {
-    await assertFails(getDoc(doc(as(env, 'carol'), 'users/alice/records/nouri.today')));
+    await assertFails(getDoc(doc(as(env, 'carol'), 'users/alice/records/today')));
     await assertFails(getDocs(collection(as(env, 'carol'), 'users/alice/records')));
   });
   test('a member of the same household cannot read or list them', async () => {
-    await assertFails(getDoc(doc(as(env, 'bob'), 'users/alice/records/nouri.today')));
+    await assertFails(getDoc(doc(as(env, 'bob'), 'users/alice/records/today')));
     await assertFails(getDocs(collection(as(env, 'bob'), 'users/alice/records')));
   });
   test('signed-out cannot read them', async () => {
-    await assertFails(getDoc(doc(anon(env), 'users/alice/records/nouri.today')));
+    await assertFails(getDoc(doc(anon(env), 'users/alice/records/today')));
   });
   test('owner writes a valid record', async () => {
     await assertSucceeds(setDoc(doc(as(env, 'alice'), path), record()));
   });
   test('owner updates a record', async () => {
-    await assertSucceeds(setDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today'), record({ data: '{"water":4}' })));
+    await assertSucceeds(setDoc(doc(as(env, 'alice'), 'users/alice/records/today'), record({ data: '{"water":4}' })));
   });
   test('another user cannot write into it', async () => {
     await assertFails(setDoc(doc(as(env, 'bob'), path), record()));
@@ -148,19 +148,19 @@ describe('users/{uid}/records/{key}', () => {
     await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/records/bad key!'), record()));
   });
   test('owner deletes own record; others cannot', async () => {
-    await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice/records/nouri.today')));
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+    await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice/records/today')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/today')));
   });
   test('records are written only while the account\'s sync is on (review round 2)', async () => {
     // Switched off (syncConsentAt null): another phone mid-run cannot put back what the person just withdrew, and a
     // run that outlasts "Delete account" cannot re-create records under the deleted uid.
     await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { syncConsentAt: null }));
     await assertFails(setDoc(doc(as(env, 'alice'), path), record()));
-    await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today'), record({ data: '{"water":4}' })));
+    await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/records/today'), record({ data: '{"water":4}' })));
     // Deleting what is there stays possible.
-    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/today')));
     // No account document at all (deleted, or never consented): no record either.
-    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol/records/nouri.plan'), record()));
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol/records/plan'), record()));
   });
   test('health records and unstripped profiles are written only with health sync on (review round 3)', async () => {
     // alice's seed: sync on, healthSyncConsent false. A phone that read "health on" before another phone switched it

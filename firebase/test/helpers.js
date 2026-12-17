@@ -130,7 +130,7 @@ export async function seed(env) {
         healthSyncConsent: false,
         householdId: 'h1',
       });
-      b.set(doc(db, `users/${uid}/records/nouri.today`), { ...record(), serverUpdatedAt: Timestamp.now() });
+      b.set(doc(db, `users/${uid}/records/today`), { ...record(), serverUpdatedAt: Timestamp.now() });
     }
     // dave's one-household index (F1); carol has no user doc yet.
     b.set(doc(db, 'users/dave'), { createdAt: Timestamp.now(), householdId: 'h2' });

@@ -85,6 +85,11 @@ const mutants = [
   ['health records written with health off', "|| (!(key in healthRecordKeys())", "|| ((true)"],
   ['unstripped profile written with health off', "(!(key in healthFieldKeys()) ||", "(true ||"],
   ['health tombstones refused with health off', "return healthOn || incoming().deleted == true", "return healthOn"],
+  // Added by X2 (only the keys policy.dart syncs; docs/phases/phase-5-sync.md "X2 rules defence and check-in").
+  ['any key carries data', '&& (key in syncedKeys() || incoming().deleted == true)', ''],
+  ['device-only key listed', "return ['today', 'plan',", "return ['safety', 'eatingCheckIn', 'today', 'plan',"],
+  ['tombstones only for synced keys', '&& (key in syncedKeys() || incoming().deleted == true)', '&& key in syncedKeys()'],
+  ['a synced key missing', "'foodPreferences', 'days',", "'days',"],
   ['catch-all open', "    // ---------- invites ----------", "    match /{p=**} { allow read, write: if signedIn(); }\n    // ---------- invites ----------"],
 ];
 

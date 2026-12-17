@@ -37,6 +37,9 @@ Map<String, Object?> _record(String data, {bool deleted = false, String device =
   'device': device,
 };
 
+// Real synced keys: the rules take record data only under the keys policy.dart syncs (X2).
+const _fiveKeys = ['today', 'plan', 'shop', 'water', 'habit'];
+
 FirestoreWrite _putRecord(String uid, String key, String data, {Precondition? precondition, bool deleted = false}) =>
     FirestoreWrite.set(
       'users/$uid/records/$key',
@@ -376,61 +379,61 @@ void main() {
     test('exists:true on a missing document is notFound', () async {
       if (!await signedIn()) return;
       await expectLater(
-        fs.commit([_putRecord(uid, 'ghost', '{}', precondition: const Precondition.exists(true))]),
+        fs.commit([_putRecord(uid, 'habit', '{}', precondition: const Precondition.exists(true))]),
         fsKind(FirestoreErrorKind.notFound),
       );
     });
 
     test('merge updates only the masked fields', () async {
       if (!await signedIn()) return;
-      await fs.commit([_putRecord(uid, 'list', 'old')]);
+      await fs.commit([_putRecord(uid, 'shop', 'old')]);
       await fs.commit([
-        FirestoreWrite.merge('users/$uid/records/list', {'data': 'new'}, serverTimestamps: const ['serverUpdatedAt']),
+        FirestoreWrite.merge('users/$uid/records/shop', {'data': 'new'}, serverTimestamps: const ['serverUpdatedAt']),
       ]);
-      final doc = (await fs.get('users/$uid/records/list'))!;
+      final doc = (await fs.get('users/$uid/records/shop'))!;
       expect(doc.fields['data'], 'new');
       expect(doc.fields['device'], 'device-a');
     });
 
     test('deletes: with a precondition, stale precondition conflicts, missing doc is fine', () async {
       if (!await signedIn()) return;
-      await fs.commit([_putRecord(uid, 'a', '1')]);
-      final base = (await fs.get('users/$uid/records/a'))!;
-      await fs.commit([_putRecord(uid, 'a', '2')]);
+      await fs.commit([_putRecord(uid, 'water', '1')]);
+      final base = (await fs.get('users/$uid/records/water'))!;
+      await fs.commit([_putRecord(uid, 'water', '2')]);
       await expectLater(
         fs.commit([
-          FirestoreWrite.delete('users/$uid/records/a', precondition: Precondition.updateTime(base.updateTime)),
+          FirestoreWrite.delete('users/$uid/records/water', precondition: Precondition.updateTime(base.updateTime)),
         ]),
         fsKind(FirestoreErrorKind.conflict),
       );
-      final current = (await fs.get('users/$uid/records/a'))!;
+      final current = (await fs.get('users/$uid/records/water'))!;
       await fs.commit([
-        FirestoreWrite.delete('users/$uid/records/a', precondition: Precondition.updateTime(current.updateTime)),
+        FirestoreWrite.delete('users/$uid/records/water', precondition: Precondition.updateTime(current.updateTime)),
       ]);
-      expect(await fs.get('users/$uid/records/a'), isNull);
+      expect(await fs.get('users/$uid/records/water'), isNull);
       final r = await fs.commit([FirestoreWrite.delete('users/$uid/records/never')]);
       expect(r.writeResults, hasLength(1));
     });
 
     test('commit is atomic: one failing precondition applies none of the writes', () async {
       if (!await signedIn()) return;
-      await fs.commit([_putRecord(uid, 'x', 'exists')]);
+      await fs.commit([_putRecord(uid, 'settings', 'exists')]);
       await expectLater(
         fs.commit([
-          _putRecord(uid, 'y', 'new'),
-          _putRecord(uid, 'x', 'again', precondition: const Precondition.exists(false)),
+          _putRecord(uid, 'reminders', 'new'),
+          _putRecord(uid, 'settings', 'again', precondition: const Precondition.exists(false)),
         ]),
         fsKind(FirestoreErrorKind.conflict),
       );
-      expect(await fs.get('users/$uid/records/y'), isNull);
-      final r = await fs.commit([_putRecord(uid, 'y', 'new'), _putRecord(uid, 'z', 'new')]);
+      expect(await fs.get('users/$uid/records/reminders'), isNull);
+      final r = await fs.commit([_putRecord(uid, 'reminders', 'new'), _putRecord(uid, 'household', 'new')]);
       expect(r.writeResults, hasLength(2));
     });
 
     test('runQuery: serverUpdatedAt > lastPull, ordered, limited', () async {
       if (!await signedIn()) return;
       final times = <DateTime>[];
-      for (final key in ['k1', 'k2', 'k3', 'k4', 'k5']) {
+      for (final key in ['today', 'plan', 'shop', 'water', 'habit']) {
         final r = await fs.commit([_putRecord(uid, key, key)]);
         times.add(r.writeResults.single.transformResults.single as DateTime);
       }
@@ -440,7 +443,7 @@ void main() {
         where: FieldFilter('serverUpdatedAt', FilterOp.greaterThan, times[1]),
         orderBy: const [OrderBy('serverUpdatedAt')],
       );
-      expect(after.map((d) => d.id), ['k3', 'k4', 'k5']);
+      expect(after.map((d) => d.id), ['shop', 'water', 'habit']);
       final limited = await fs.runQuery(
         parent: 'users/$uid',
         collection: 'records',
@@ -448,14 +451,14 @@ void main() {
         orderBy: const [OrderBy('serverUpdatedAt')],
         limit: 2,
       );
-      expect(limited.map((d) => d.id), ['k3', 'k4']);
+      expect(limited.map((d) => d.id), ['shop', 'water']);
       final latestFirst = await fs.runQuery(
         parent: 'users/$uid',
         collection: 'records',
         orderBy: const [OrderBy('serverUpdatedAt', descending: true)],
         limit: 1,
       );
-      expect(latestFirst.single.id, 'k5');
+      expect(latestFirst.single.id, 'habit');
       final none = await fs.runQuery(
         parent: 'users/$uid',
         collection: 'records',
@@ -466,10 +469,10 @@ void main() {
 
     test('listDocuments returns every document across pages', () async {
       if (!await signedIn()) return;
-      await fs.commit([for (var i = 0; i < 5; i++) _putRecord(uid, 'r$i', '$i')]);
+      await fs.commit([for (final (i, key) in _fiveKeys.indexed) _putRecord(uid, key, '$i')]);
       final docs = await fs.listDocuments('users/$uid/records', pageSize: 2);
-      expect(docs.map((d) => d.id).toList()..sort(), ['r0', 'r1', 'r2', 'r3', 'r4']);
-      await fs.commit([for (var i = 0; i < 5; i++) FirestoreWrite.delete('users/$uid/records/r$i')]);
+      expect(docs.map((d) => d.id).toList()..sort(), [..._fiveKeys]..sort());
+      await fs.commit([for (final key in _fiveKeys) FirestoreWrite.delete('users/$uid/records/$key')]);
       expect(await fs.listDocuments('users/$uid/records'), isEmpty);
     });
 

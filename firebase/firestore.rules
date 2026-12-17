@@ -218,6 +218,7 @@ service cloud.firestore {
         // the server copy is deleted, and account deletion does the same first, so a run still under way on another
         // phone (or this one) cannot write records back. One get() of the account doc per write request.
         allow create, update: if isSelf(uid) && key.matches('^[A-Za-z0-9._-]{1,100}$') && validRecord()
+          && (key in syncedKeys() || incoming().deleted == true)
           && get(userPath(uid)).data.get('syncConsentAt', null) != null
           && healthAllowed(get(userPath(uid)).data.get('healthSyncConsent', false) == true);
 
@@ -253,6 +254,18 @@ service cloud.firestore {
             && (d.deleted == false || d.data == '')
             && d.serverUpdatedAt == request.time
             && isText(d.device, 1, 64);
+        }
+
+        // Defence in depth (X2): only the keys packages/sync/lib/src/policy.dart nouriKeyRules syncs, everyday or
+        // health, may carry data here. A device-only key (safety, the eating check-in, the AI helper's family code,
+        // eater cards, notifications, ...) or a key nobody classified is refused, so a buggy client cannot upload it.
+        // A tombstone (deleted, data '') carries nothing and stays allowed for any key: "Delete all my data" turns
+        // every server record into one, including a key reclassified since it was synced (0003 part 6).
+        // packages/sync/test/rules_keys_test.dart and firebase/test/keys.test.js fail when this list and policy.dart
+        // disagree.
+        function syncedKeys() {
+          return ['today', 'plan', 'shop', 'settings', 'water', 'habit', 'reminders', 'household', 'profile',
+            'foodPreferences', 'days', 'chat', 'typedChat', 'approaches'];
         }
       }
     }
