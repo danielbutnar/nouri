@@ -223,6 +223,50 @@ How it works:
 - **Daniel's key:** this is the first APK signed with his key, made on his PC with `tool/new-android-key.ps1` (alias `te-d0b97a58-…`). It matches his `ANDROID_CERT_SHA256`.
 - Still to watch: the first update triggered by an ordinary push to `main`. It uses the same token and steps as the successful re-run.
 
+### 8. Audit pre-pass items (2026-12-17; docs/audit/prepass.md section 6)
+
+**A11Y-2: the emergency screen showed the sidebar on tablet and desktop (7abb9fd).**
+- Cause: the frame read the router's base path, which is still the page underneath once `/emergency` is pushed on top of it.
+- Fix: the frame reads the top route (`_topPath`, which knows about pushed routes) and hides navigation while the emergency hold stands (`emergencyHold`, from `emergencyHoldProvider` in `app.dart`). 0003 tightened: nothing on that screen leads away from it.
+- Tests: `test/shell/responsive_test.dart`, at tablet and desktop: start on `/chat`, raise the hold, and expect the emergency screen with no sidebar or rail. Both fail without the fix.
+
+**Desktop water count: the walk's fault, not the app's (7150444).**
+- What failed: at desktop size the walk's "One more glass" clicks landed on the "Lunch added" toast (598x44 at y=570), which covered the button. The walk's check for a covered target only looked at other buttons.
+- A probe in the browser stored 4 clicks as 4 glasses, and the count survived reloads.
+- Fix in `tool/web_walk.mjs`: before a click it finds the topmost element at the target's centre; if that is not the target (or inside it), it waits up to 4 s for it to clear.
+- Walks: phone, desktop, and phone with 4x CPU throttling, 86 steps each, no console errors.
+
+**BC-9: "Later" and "Not today" on the notification (e126e06, review fixes f5163be).**
+- Behaviour (0012 section 5, "Actions work from the notification"): a check-in notification has two buttons, the same words as the banner. "Later" counts as an answer and nothing else. "Not today" quiets the rest of that day and records a rest day, as the banner does. Neither opens the app. A welcome-back message has no buttons. The notification text stays generic (0015 #7): the buttons add no numbers or food.
+- Per platform:
+  - Android: `AndroidNotificationAction`s handled in a background isolate (`nouriNotificationBackgroundAnswer`, `ActionBroadcastReceiver` in the manifest; the Native builds job checks the APK for it). A "Not today" withdraws the day's remaining notifications at once. The answer is written under its own key (`nouriAnswer.<time>.<action>`) for the app. If Nouri is running, it also arrives at once through a port.
+  - iOS and macOS: a `capture` notification category with the two actions.
+  - Windows: toast buttons whose launch arguments carry `<action>:<reminder>`.
+  - Linux: actions on the notification while the app runs.
+- In the app (`reminder_delivery.dart`): the answers left in the background are read first, then the notifications that arrived are recorded as shown, then every answer is applied at the time it was pressed, and only then are prompts past their 2 hours settled. A check-in withdrawn by an earlier "Not today" on its day is not counted as shown, so it cannot count as ignored.
+- Engine: `answeredPrompt(reminder, at)` makes the prompt a button was pressed on count as answered even when the app hears of it after its 2 hours or after the banner settled it as ignored (Doze can post late; a press while closed is read only when Nouri opens). `notToday` takes the reminder for the same reason.
+- Stored: the answers sit outside the `nouri.` records (the record store keeps a cache that cannot see another isolate's writes). They live until the next sync, and "Delete all my data" removes them too. `nouri.notifications` gains `detailsVersion`, so check-ins scheduled before this update are set again once, with buttons.
+- "Photo" and "Same as usual" are not built: each needs the app open with a picture or a stored usual meal, which is a later step for the reminders owner.
+- Tests: 12 delivery tests in `test/platform/reminder_delivery_test.dart`, covering:
+  - which notifications get buttons, and each platform's way of reporting a press;
+  - "Later" and "Not today" pressed while Nouri runs and while it is closed;
+  - the withdrawn check-in that is not counted;
+  - an answer read after its prompt was settled;
+  - the background handler's per-key store;
+  - the one-time reschedule.
+
+  There are 3 engine tests as well. Removing each review fix makes its test fail (checked).
+- An adversarial review of e126e06 found 2 high, 3 medium and 3 low issues. All are fixed in f5163be:
+  - "Not today" while closed counted the withdrawn check-ins as ignored;
+  - the banner's settle could lose a "Later";
+  - Android presses reached a running app only at the next sync;
+  - delete-all and the export missed the stored answers;
+  - old check-ins had no buttons;
+  - the 2-hour limit was applied to late answers;
+  - concurrent presses could overwrite each other;
+  - "Not today" after midnight quieted the wrong day.
+- Not seen on a device: every button on every platform. Android's background isolate, the port and the per-key store are tested here with in-memory stand-ins only.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
@@ -290,7 +334,7 @@ How it works:
 3. **Cook screen in a short window (1024x600):** the "Next step" button covers the timer chip (cook screen owner).
 4. **Notification permission re-check: done** (section 2). Not seen on a device.
 5. **Android icon: done** (`ic_stat_nouri`). Not seen on a device.
-6. **Notification actions:** "Same as usual / Photo / Later / Not today" from 0012 section 5. They need the plugin's action receiver and an engine path for each action.
+6. **Notification actions:** "Later" and "Not today" are done (section 8). "Same as usual" and "Photo" from 0012 section 5 remain (reminders owner).
 7. **Desktop design:** a fuller desktop pass, such as two panes (plan list next to recipe) or Today with the week beside it, would need its own design A study. This phase gives a sound frame, not new screen compositions.
 8. **Sheets on desktop:** the dimmed barrier covers only the column, so the navigation stays usable while a sheet is open; using it closes the sheet. This was left on purpose.
 9. **Linux glibc:** done in round 3. Built on `ubuntu-22.04`, and CI fails if the bundle needs a glibc newer than 2.35.
