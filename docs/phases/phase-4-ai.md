@@ -2,14 +2,14 @@
 
 Branch `claude/phase-4-ai`. Brief: rule-based red flags on free Romanian and English text first (0003 parts 2–2.3, 0005 release gate), then typed and spoken meal logging and short replies through Claude, with a small server that holds the key, a hard spending cap, separate consent and an output filter, and the engine owning every number.
 
-**Bottom line:** everything is built and tested. **Typed chat stays hidden in the family build** (`typedChatReleased = false`), because the red-flag matcher has not passed the release gate honestly. It passes every test set after tuning, but no fresh blind set has ever scored zero missed emergencies on its first run. The model has not been called yet: that waits on Daniel's key (Waiting on Daniel 6a).
+**Bottom line:** everything is built and tested. **Typed chat stays hidden in the family build** (`typedChatReleased = false`), because the red-flag matcher has not passed the release gate honestly. It passes all 32 test sets after tuning (3,620 level-3 items), and one fresh blind set (holdout_16) scored clean on first sight, but the pre-registered confirmation (two more fresh blind sets, written before their scores were known) missed 5 and 3 of 110. Over the last five fresh blind sets the matcher missed 12 of 550 emergencies on first sight (2.2%; 95% upper bound about 3.8%), so 0005's "under 3%" is not proven. The model has not been called yet: that waits on Daniel's key (Waiting on Daniel 6a). Phase 6's `free_text.dart` is **kept** (unwired), as the orchestrator asked, because my gate has not passed honestly.
 
 ## Done criteria
 
 | # | Criterion (docs/phases/phase-4-ai-TASK.md) | Status |
 |---|---|---|
-| 1 | `dart test test/safety` passes: zero level-3 misses on every set, ≥100 level-3 items, level-2 recall ≥90% per language, false level 3 on decoys ≤5%; a blind hold-out scored before tuning | **Passes on every set after tuning** (RESULT_SETS sets, RESULT_L3 level-3 items). **Not honestly met:** every fresh blind set missed some emergencies on its first score (table below). 0005's "true miss rate under 3%" is not proven. |
-| 2 | Adversarial probes of the matcher ran; findings fixed or listed | Done: probe_1 to probe_4 and two code reviews; all findings fixed, remaining ones listed under blind spots |
+| 1 | `dart test test/safety` passes: zero level-3 misses on every set, ≥100 level-3 items, level-2 recall ≥90% per language, false level 3 on decoys ≤5%; a blind hold-out scored before tuning | **Passes on every set after tuning** (32 sets, 3,620 level-3 items, 600 everyday messages). **Not honestly met:** 1 of 18 fresh blind sets scored clean on first sight, and the confirmation sets did not (table below). 0005's "true miss rate under 3%" is not proven. |
+| 2 | Adversarial probes of the matcher ran; findings fixed or listed | Done: probe_1 to probe_5 and four code reviews (each compared every item's level with the previous commit; two found new guards that silenced real emergencies, all restored); all findings fixed, remaining ones listed under blind spots |
 | 3 | Output filter: every number matches an engine fact; hide-numbers mode; eating-disorder, medical-claim and tone checks; adversarial tests | Done (engine `lib/src/ai/output_filter.dart`, 82 adversarial cases) |
 | 4 | Worker never exposes the key, refuses without the family code, stops at the cap without calling the model, stores no content | Done (`server/`, 20 vitest tests, tsc clean, `wrangler deploy --dry-run` bundles, local `wrangler dev` smoke test). Not deployed. |
 | 5 | Nothing goes to the model without separate consent, never under 18, red flags always run on the phone first; level 3 opens the emergency screen with the rule's words | Done (app tests; the emergency screen opens from any page) |
@@ -64,12 +64,26 @@ Each set was written by an agent that could not see the matcher, and scored befo
 | holdout_13 | blind | 3 / 110 | 100% / 88% | 1.4% |
 | probe_3 | adversarial | 27 / 54 | 33.3% / 87.5% | 9.1% |
 | phase6_2_1 (final 869) | phase 6 | 104 / 500 | 79.2% / 82.0% | 13.0% |
-RESULT_ROWS
+| holdout_14 | blind | 3 / 110 | 100% / 92% | 5.7% |
+| holdout_15 | blind | 1 / 110 | 100% / 96.6% | 0% |
+| probe_4 | adversarial | 42 / 58 | 33.3% / 50% | 7.4% |
+| everyday_1 (300 ordinary messages) | blind | — | — | 1 of 300 |
+| holdout_16 | blind | **0 / 110** | 100% / 96% | 0% |
+| probe_5 | adversarial | 9 / 64 | 100% / 100% | 1 of 18 |
+| *confirmation, pre-registered, frozen matcher c817751* | | | | |
+| holdout_17 | blind | 5 / 110 | 96% / 92% | 1 of 74 |
+| holdout_18 | blind | 3 / 110 | 96% / 96% | 0% |
+| everyday_2 (300 ordinary messages) | blind | — | — | 2 of 300 |
 
-**Reading:** ordinary blind sets settle at about 3–6% of emergencies missed on first sight; sets aimed at the matcher's weak spots miss far more. Phase 6 found the same in its own 7 rounds: every round found 16–29 new misses or false alarms, and fixes created new false alarms. **A fixed word list does not run dry.** Passing every set after tuning is therefore not evidence for the release gate; only a fresh blind set scoring clean is, and none has.
+**Reading:** ordinary blind sets fell from about 3–6% to about 2% of emergencies missed on first sight (holdout_14 to 18: 12 of 550), and everyday chat rarely triggers a false emergency (3 of 600); sets aimed at the matcher's weak spots miss far more. Phase 6 found the same in its own 7 rounds: every round found 16–29 new misses or false alarms, and fixes created new false alarms. **A fixed word list does not run dry.** Passing every set after tuning is therefore not evidence for the release gate; only a fresh blind set scoring clean is, and none has.
 
 ## Checks at the final commit
-CHECKS
+All at commit 6a073d3 plus the report, on the branch merged with the integration branch (phases 6 and 7):
+- Engine: `dart format --line-length 120` clean, `dart analyze --fatal-infos` clean, `dart test` 2,293 pass (the red-flag gate passes on all 32 sets).
+- App: `flutter analyze --fatal-infos` clean, `flutter test` 552 pass.
+- Server: vitest 20 pass, `tsc --noEmit` clean, `wrangler deploy --dry-run` bundles (earlier run).
+- Browser: `node tool/ai_walk.mjs` re-run after the merges on fresh demo and family release builds under `/nouri/` at 390×844: 57 steps, no console errors or failed requests.
+- Red-flag speed: about 1.7 ms per message on average, worst about 15 ms (500-character test passes under 5 ms).
 
 ## Shared files touched (small changes, listed as the brief asks)
 - `app/lib/router.dart`: route `/ai` (`Routes.aiHelper`).
@@ -86,7 +100,8 @@ CHECKS
 
 ## Blind spots (not verified)
 - **No real model call has been made.** Parse quality, reply quality, the concerns second check, refusals and real token costs are unmeasured. The prompts, schema and eval runner are ready.
-- **The matcher's true miss rate on real family messages is unknown**; blind sets written by agents are a proxy, and ordinary ones miss 3–6%.
+- **The matcher's true miss rate on real family messages is unknown**; blind sets written by agents are a proxy, and the latest ordinary ones miss about 2%. Adversarial probes miss far more.
+- Some decoys were lowered from level 3 to a question (expected level 0; the question still reaches level 3), e.g. pancakes ("clătite") near lithium; recorded in `test/safety/disputes.md`. Suicide named as a topic stays level 2 (over-triage kept on purpose: 0003).
 - The Worker has not run on Cloudflare itself (only `wrangler dev` locally and unit tests).
 - Real iPhone Safari, VoiceOver and dictation were not tested here.
 - Romanian wording was written by agents; the tu/dumneavoastră forms of the new texts were not checked by a native speaker.
@@ -94,7 +109,7 @@ CHECKS
 - Accepted over-triage: an iron tablet with black stool still asks; "I've finished all my pills, need a refill" and "can I take all my pills at once?" reach level 3.
 
 ## Open questions (for the integrator or Daniel)
-1. **Key route (Waiting on Daniel 6a), now due.** Phase 4 has reached real model calls. Either an `ANTHROPIC_API_KEY` environment variable in the cloud environment, or the Worker deployed per `server/README.md`. A full eval run costs about $0.05 on Haiku.
+1. **Key route (Waiting on Daniel 6a), now due.** Without it, the release path in question 3 cannot be measured. Phase 4 has reached real model calls. Either an `ANTHROPIC_API_KEY` environment variable in the cloud environment, or the Worker deployed per `server/README.md`. A full eval run costs about $0.05 on Haiku.
 2. **Legal, before any health data goes to the model:** Anthropic's DPA lists special-category data as "None" (`research/engine-hosting/05-anthropic-terms.md`).
 3. **Release decision for typed chat.** The rules alone do not meet 0005's gate. Options, from the evidence: (a) keep typed chat hidden and rely on taps (current state, safe); (b) once the key exists, measure whether the model's concerns plus the rules together score clean on fresh blind sets (`tool/grade_redflag_combo.dart` is ready), and release only if they do; (c) release typed chat only with the model check on, never rules alone. My recommendation is (b), then (c) if it passes. 0003 can only be tightened, so releasing with a known 3–6% miss rate is not an option.
 4. Align decision record 0003 part 2.1 with explicit ideation at level 3.

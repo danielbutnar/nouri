@@ -6,17 +6,18 @@ Typed and spoken chat in Nouri that is safe first: fixed-rule red flags on free 
 ## Release rule for typed chat (written 2026-12-17, before the confirmation scores were known)
 `typedChatReleased` becomes true only if the confirmation sets holdout_17 and holdout_18, written blind and scored together on the frozen matcher (commit c817751), miss **zero** level-3 items on first scoring, and everyday_2 has at most 1% false level 3. Together with holdout_16 (0 of 110 on first sight) that is 0 misses in 330 fresh level-3 items, a 95% upper bound of about 0.9% on the miss rate (0005 asks for under 3%). If any is missed, typed chat stays hidden, the misses are fixed, and the next decision needs another fresh clean set.
 
-## Status (2026-12-16)
+## Status (2026-12-17)
 - [x] Red-flag spec: `docs/safety/red-flags.md`
 - [x] Anthropic terms checked from primary sources: `research/engine-hosting/05-anthropic-terms.md`
 - [x] Worker (key holder, hard cap, parse and reply): `server/`, unit tests, local Workers runtime smoke test
-- [ ] Red-flag matcher built and passing the gate on blind hold-out sets (workflow running)
-- [ ] Engine output filter and meal reading (workflow running)
+- [x] Red-flag matcher built; passes all 32 sets after tuning
+- [ ] **Release gate honestly met: no.** The pre-registered confirmation failed (holdout_17 5/110, holdout_18 3/110 missed on first sight); typed chat stays hidden. Next step needs the model check (key).
+- [x] Engine output filter and meal reading
 - [x] App: AI helper page with separate consent, 18+ gate, client
-- [ ] App: typed chat pipeline wired, tested, walked in a real browser
-- [ ] Real-API evals (needs an Anthropic API key: Daniel)
+- [x] App: typed chat pipeline wired, tested, walked in a real browser (demo build)
+- [ ] Real-API evals (needs an Anthropic API key: Daniel, Waiting on Daniel 6a)
 - [ ] Worker deployed (Daniel, `server/README.md`)
-- [ ] Phase report `docs/phases/phase-4-ai.md`
+- [x] Phase report `docs/phases/phase-4-ai.md`
 
 ## Done criteria
 1. `dart test test/safety` passes: zero level-3 misses on every set, at least 100 level-3 items across RO and EN including negated, misspelled, unaccented and paraphrased ones; level-2 recall ≥ 90% per language; false level-3 on decoys ≤ 5%. At least one hold-out set was written blind and scored before any tuning on it.
