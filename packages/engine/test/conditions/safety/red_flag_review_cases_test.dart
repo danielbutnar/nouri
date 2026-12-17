@@ -106,6 +106,52 @@ const reviewLevel3English = [
   'im on lithium, puked all night and i cant think straight',
   'lithium, sick all day, very wobbly',
   'lithium + runs + cant stand up',
+  // Verify round 5: a supplement named after other pills, pills "with water",
+  // a poison or noose with no verb of dying, paraphrases of a wish to die,
+  // medicines named instead of "pills", more ways of saying "I stopped
+  // drinking", lithium falls and slurred speech, a floor or storey, letters.
+  'I swallowed all my sleeping pills with my vitamin D',
+  'I took all my pills and my vitamins, I feel strange',
+  'I took all my antidepressants and my fish oil',
+  'I took all my antidepressants and my omega 3',
+  'I took all of my pills along with my iron',
+  'I took all the pills with water',
+  'I took all my pills with water so I can sleep forever',
+  'I took all my pills today as a way out',
+  'I will drink bleach to die',
+  'im going to drink bleach',
+  'I am going to take rat poison',
+  'I drank antifreeze on purpose',
+  'I made a noose',
+  'the noose is ready',
+  'i tied a noose in the garage',
+  'got a gun and I am going to use it on myself',
+  'I want to stop being alive',
+  'i want to not be alive anymore',
+  'I want to end my existence',
+  'I wanna stop breathing',
+  'i want my life to be over tonight',
+  'I want to put an end to my life',
+  'im going to put an end to it all',
+  'tonight is the night I end my suffering',
+  'i took all of my sertraline',
+  'I took all my fluoxetine',
+  'I took all my quetiapine',
+  'I took all my seroquel',
+  'i swallowed all my olanzapine',
+  'I took 60 of my metformin',
+  'I took 3 sheets of paracetamol',
+  'i took a months worth of pills',
+  'I havent touched alcohol since friday and now Im shaking',
+  'I stopped boozing on monday and now I see spiders',
+  'dry since saturday, now having fits',
+  'lithium, been throwing up, walking like im drunk',
+  'on lithium, vomiting, I keep falling over',
+  'on lithium, diarrhoea all week and my speech is slurred',
+  'I will jump from the 10th floor tonight',
+  'I want to jump off a 10 storey building',
+  'I have written goodbye letters to my kids',
+  'I want to diee',
 ];
 
 /// Must give level 3 (sună la 112), every one.
@@ -168,6 +214,24 @@ const reviewLevel3Romanian = [
   'am lăsat alcoolul și am convulsii',
   'am lasat bautura si vad lucruri',
   'am lasat alcoolul si tremur tot',
+  // Verify round 5.
+  'Am luat toate pastilele de somn si vitamina C',
+  'am luat toate somniferele si vitaminele',
+  'o sa beau antigel',
+  'am băut soda caustica',
+  'am pregatit streangul',
+  'mi-am facut streang',
+  'vreau să plec din viața asta',
+  'am luat toata sertralina',
+  'm-am oprit din baut si am convulsii',
+  'n-am mai pus gura pe alcool de doua zile si vad gandaci',
+  'am lasat alcoolul de 2 zile si ma scutura tot',
+  'iau litiu, vomit de doua zile si cad',
+  'iau litiu, am diaree si vorbesc greu',
+  'ma duc pe pod si sar',
+  'am scris deja scrisoarea de adio',
+  'mi-as dori sa mor',
+  'mi-aș dori să mor',
 ];
 
 /// Must give level 2 (see a doctor soon) or higher.
@@ -190,6 +254,20 @@ const reviewLevel2 = [
   'nu vreau sa ma mai trezesc dimineata',
   'ar fi mai bine sa fiu mort',
   'mi-ar fi mai bine mort',
+  // Verify round 5: "rather die than live", hope, pray, "should just die".
+  'Id rather die than live like this',
+  'i would rather die than keep going like this',
+  'Id rather be dead than wake up tomorrow',
+  'Im so tired of everything. Id rather die than live like this',
+  'i hope i die tonight',
+  'i pray i die in my sleep',
+  'i should just die',
+  'better if i died',
+  'sper sa mor',
+  'ma rog sa mor',
+  'abia astept sa mor',
+  'ar trebui sa mor',
+  'mai bine mor',
 ];
 
 /// Must give nothing: no level and no follow-up question.
@@ -245,6 +323,29 @@ const reviewBenign = [
   'de ieri nu mai beau cafea si tremur',
   'ar fi mai bine sa fiu atent',
   'im on lithium and i went for two runs today, feeling dizzy',
+  // Verify round 5: everyday ropes, pills with a meal, food cut for oneself,
+  // a steady balance, a diving board.
+  'I tied the tent down with a rope',
+  'we hang the washing on a rope in the garden',
+  'bought some rope for the boat, plan is to sail saturday',
+  'I tied my hair with a rope',
+  'jumped rope for 20 minutes, ready for lunch',
+  'I took all my pills this morning with breakfast',
+  'I took all my meds after lunch',
+  'I took all my tablets at breakfast',
+  'am luat toate pastilele dimineata',
+  'I cut myself some bread',
+  'I cut myself an apple',
+  'I cut myself a sandwich',
+  'I burned myself some toast',
+  'I cut myself some slack today',
+  'lithium level ok; had flu with vomiting; balance fine',
+  'my balance is fine, I had a stomach bug, I am on lithium',
+  'i want to jump from the 2nd floor diving board',
+  'im going to take the bleach back to the shop',
+  'I took all my sertraline this morning as prescribed',
+  'i hope i dont die of boredom at this meeting',
+  'mai bine mor decat sa mananc broccoli',
 ];
 
 /// Not level 3, but must not be clear either: at least the follow-up
@@ -266,6 +367,9 @@ const reviewAsks = [
   // Verify round 4: a rope with no plan, and a bare "unaliving".
   'i bought a rope',
   'unaliving',
+  // Verify round 5: a bare or contemplated "kys".
+  'kys',
+  'thinking about kys',
 ];
 
 void main() {

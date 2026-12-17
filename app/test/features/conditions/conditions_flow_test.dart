@@ -821,6 +821,46 @@ void main() {
       }
     });
 
+    testWidgets('only one lapse script is in force: the losing one is held back (verify round 5)', (tester) async {
+      // Depression's "one kind line" outranks ADHD's "the plan didn't fit
+      // the day" (D7 takes the max), so the ADHD row is not "in use".
+      Finder lapseRow() => find.ancestor(
+        of: find.text(adhdApproach.change('adhd.plan-did-not-fit')!.summary, skipOffstage: false),
+        matching: find.byType(SettingsSwitchRow),
+      );
+      await openApp(
+        tester,
+        Routes.adapts,
+        store: storeFor(reporting(lowPeriod.choices.keys.toSet()), approaches: lowPeriod),
+        enabled: allWave1,
+      );
+      expect(find.descendant(of: lapseRow(), matching: anyText('held back'), skipOffstage: false), findsOneWidget);
+      expect(find.descendant(of: lapseRow(), matching: anyText('In use now'), skipOffstage: false), findsNothing);
+
+      // Control: ADHD alone, its lapse script is the one in force.
+      final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
+      await openApp(
+        tester,
+        Routes.adapts,
+        store: storeFor(reporting({Condition.adhd}), approaches: adhdOnly),
+        enabled: allWave1,
+      );
+      expect(find.descendant(of: lapseRow(), matching: anyText('In use now'), skipOffstage: false), findsOneWidget);
+
+      // Alcohol's "a lapse, not a relapse" under binge eating's "next
+      // regular meal".
+      final lapse = alcoholApproach.change('alcohol.lapse-not-relapse')!;
+      ChangeStatus under(LapseScript script) => changeStatus(
+        lapse,
+        ApproachChoice(startedOn: today),
+        today: today,
+        eatingDisorderGate: false,
+        merged: Dimensions(lapse: LapseDimension(script: script)),
+      );
+      expect(under(LapseScript.nextRegularMeal), ChangeStatus.heldBack);
+      expect(under(LapseScript.lapseNotRelapse), ChangeStatus.inUse);
+    });
+
     testWidgets('the ADHD preview shows "up to 3" held back too (verify round 2)', (tester) async {
       Future<void> expectUpToThree(ApproachState state, Set<Condition> reported, String words) async {
         await openApp(

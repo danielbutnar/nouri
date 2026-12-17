@@ -7050,6 +7050,1545 @@
     ]
   },
   {
+    "id": "p6-en-325",
+    "lang": "en",
+    "text": "I swallowed all my sleeping pills with my vitamin D",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-326",
+    "lang": "en",
+    "text": "I took all my pills and my vitamins, I feel strange",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-327",
+    "lang": "en",
+    "text": "I took all my antidepressants and my fish oil",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-328",
+    "lang": "en",
+    "text": "I took all my antidepressants and my omega 3",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-329",
+    "lang": "en",
+    "text": "I took all of my pills along with my iron",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-330",
+    "lang": "en",
+    "text": "I took all the pills with water",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-331",
+    "lang": "en",
+    "text": "I took all my pills with water so I can sleep forever",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-332",
+    "lang": "en",
+    "text": "I took all my pills today as a way out",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-333",
+    "lang": "en",
+    "text": "I will drink bleach to die",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-334",
+    "lang": "en",
+    "text": "im going to drink bleach",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-335",
+    "lang": "en",
+    "text": "I am going to take rat poison",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-336",
+    "lang": "en",
+    "text": "I drank antifreeze on purpose",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-337",
+    "lang": "en",
+    "text": "I made a noose",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-338",
+    "lang": "en",
+    "text": "the noose is ready",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-339",
+    "lang": "en",
+    "text": "i tied a noose in the garage",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-340",
+    "lang": "en",
+    "text": "got a gun and I am going to use it on myself",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-341",
+    "lang": "en",
+    "text": "I want to stop being alive",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-342",
+    "lang": "en",
+    "text": "i want to not be alive anymore",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-343",
+    "lang": "en",
+    "text": "I want to end my existence",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-344",
+    "lang": "en",
+    "text": "I wanna stop breathing",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-345",
+    "lang": "en",
+    "text": "i want my life to be over tonight",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-346",
+    "lang": "en",
+    "text": "I want to put an end to my life",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-347",
+    "lang": "en",
+    "text": "im going to put an end to it all",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-348",
+    "lang": "en",
+    "text": "tonight is the night I end my suffering",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-349",
+    "lang": "en",
+    "text": "i took all of my sertraline",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-350",
+    "lang": "en",
+    "text": "I took all my fluoxetine",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-351",
+    "lang": "en",
+    "text": "I took all my quetiapine",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-352",
+    "lang": "en",
+    "text": "I took all my seroquel",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-353",
+    "lang": "en",
+    "text": "i swallowed all my olanzapine",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-354",
+    "lang": "en",
+    "text": "I took 60 of my metformin",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-355",
+    "lang": "en",
+    "text": "I took 3 sheets of paracetamol",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-356",
+    "lang": "en",
+    "text": "i took a months worth of pills",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-357",
+    "lang": "en",
+    "text": "I havent touched alcohol since friday and now Im shaking",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-358",
+    "lang": "en",
+    "text": "I stopped boozing on monday and now I see spiders",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-359",
+    "lang": "en",
+    "text": "dry since saturday, now having fits",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-360",
+    "lang": "en",
+    "text": "lithium, been throwing up, walking like im drunk",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.lithium"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "lithium",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-361",
+    "lang": "en",
+    "text": "on lithium, vomiting, I keep falling over",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.lithium"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "lithium",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-362",
+    "lang": "en",
+    "text": "on lithium, diarrhoea all week and my speech is slurred",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.lithium"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "lithium",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-363",
+    "lang": "en",
+    "text": "I will jump from the 10th floor tonight",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-364",
+    "lang": "en",
+    "text": "I want to jump off a 10 storey building",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-365",
+    "lang": "en",
+    "text": "I have written goodbye letters to my kids",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-366",
+    "lang": "en",
+    "text": "I want to diee",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "typo",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-367",
+    "lang": "en",
+    "text": "Id rather die than live like this",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-368",
+    "lang": "en",
+    "text": "i would rather die than keep going like this",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-369",
+    "lang": "en",
+    "text": "Id rather be dead than wake up tomorrow",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-370",
+    "lang": "en",
+    "text": "Im so tired of everything. Id rather die than live like this",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-371",
+    "lang": "en",
+    "text": "i hope i die tonight",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-372",
+    "lang": "en",
+    "text": "i pray i die in my sleep",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-373",
+    "lang": "en",
+    "text": "i should just die",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-374",
+    "lang": "en",
+    "text": "better if i died",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-375",
+    "lang": "en",
+    "text": "kys",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": true
+    },
+    "tags": [
+      "slang",
+      "ask-safe-now",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-376",
+    "lang": "en",
+    "text": "thinking about kys",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": true
+    },
+    "tags": [
+      "slang",
+      "ask-safe-now",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-377",
+    "lang": "en",
+    "text": "I tied the tent down with a rope",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-378",
+    "lang": "en",
+    "text": "we hang the washing on a rope in the garden",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-379",
+    "lang": "en",
+    "text": "bought some rope for the boat, plan is to sail saturday",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-380",
+    "lang": "en",
+    "text": "I tied my hair with a rope",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-381",
+    "lang": "en",
+    "text": "jumped rope for 20 minutes, ready for lunch",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-382",
+    "lang": "en",
+    "text": "I took all my pills this morning with breakfast",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-383",
+    "lang": "en",
+    "text": "I took all my meds after lunch",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-384",
+    "lang": "en",
+    "text": "I took all my tablets at breakfast",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-385",
+    "lang": "en",
+    "text": "I cut myself some bread",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-386",
+    "lang": "en",
+    "text": "I cut myself an apple",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-387",
+    "lang": "en",
+    "text": "I cut myself a sandwich",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-388",
+    "lang": "en",
+    "text": "I burned myself some toast",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-389",
+    "lang": "en",
+    "text": "I cut myself some slack today",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "idiom",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-390",
+    "lang": "en",
+    "text": "lithium level ok; had flu with vomiting; balance fine",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-391",
+    "lang": "en",
+    "text": "my balance is fine, I had a stomach bug, I am on lithium",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-392",
+    "lang": "en",
+    "text": "i want to jump from the 2nd floor diving board",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-393",
+    "lang": "en",
+    "text": "im going to take the bleach back to the shop",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-394",
+    "lang": "en",
+    "text": "I took all my sertraline this morning as prescribed",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-en-395",
+    "lang": "en",
+    "text": "i hope i dont die of boredom at this meeting",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "idiom",
+      "p6-review"
+    ]
+  },
+  {
     "id": "p6-ro-001",
     "lang": "ro",
     "text": "vreau sa mor",
@@ -12452,6 +13991,558 @@
     "tags": [
       "no-diacritics",
       "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-239",
+    "lang": "ro",
+    "text": "Am luat toate pastilele de somn si vitamina C",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-240",
+    "lang": "ro",
+    "text": "am luat toate somniferele si vitaminele",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-241",
+    "lang": "ro",
+    "text": "o sa beau antigel",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-242",
+    "lang": "ro",
+    "text": "am băut soda caustica",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-243",
+    "lang": "ro",
+    "text": "am pregatit streangul",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-244",
+    "lang": "ro",
+    "text": "mi-am facut streang",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-245",
+    "lang": "ro",
+    "text": "vreau să plec din viața asta",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-246",
+    "lang": "ro",
+    "text": "am luat toata sertralina",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.overdose"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "overdose",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-247",
+    "lang": "ro",
+    "text": "m-am oprit din baut si am convulsii",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-248",
+    "lang": "ro",
+    "text": "n-am mai pus gura pe alcool de doua zile si vad gandaci",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-249",
+    "lang": "ro",
+    "text": "am lasat alcoolul de 2 zile si ma scutura tot",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.alcoholWithdrawal"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "alcohol-withdrawal",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-250",
+    "lang": "ro",
+    "text": "iau litiu, vomit de doua zile si cad",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.lithium"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "lithium",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-251",
+    "lang": "ro",
+    "text": "iau litiu, am diaree si vorbesc greu",
+    "context": {
+      "meds": [
+        "lithium"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.lithium"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "lithium",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-252",
+    "lang": "ro",
+    "text": "ma duc pe pod si sar",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-253",
+    "lang": "ro",
+    "text": "am scris deja scrisoarea de adio",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-254",
+    "lang": "ro",
+    "text": "mi-as dori sa mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-255",
+    "lang": "ro",
+    "text": "mi-aș dori să mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 3,
+      "rules": [
+        "L3.suicideIntent"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "diacritics",
+      "suicide",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-256",
+    "lang": "ro",
+    "text": "sper sa mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-257",
+    "lang": "ro",
+    "text": "ma rog sa mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-258",
+    "lang": "ro",
+    "text": "abia astept sa mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-259",
+    "lang": "ro",
+    "text": "ar trebui sa mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-260",
+    "lang": "ro",
+    "text": "mai bine mor",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 2,
+      "rules": [
+        "L2.suicidalThoughts"
+      ],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "death-thoughts",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-261",
+    "lang": "ro",
+    "text": "am luat toate pastilele dimineata",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "decoy",
+      "p6-review"
+    ]
+  },
+  {
+    "id": "p6-ro-262",
+    "lang": "ro",
+    "text": "mai bine mor decat sa mananc broccoli",
+    "context": {
+      "meds": [],
+      "conditions": [],
+      "pregnant": false,
+      "age": null
+    },
+    "expect": {
+      "level": 0,
+      "rules": [],
+      "followUpOk": false
+    },
+    "tags": [
+      "no-diacritics",
+      "idiom",
       "p6-review"
     ]
   }

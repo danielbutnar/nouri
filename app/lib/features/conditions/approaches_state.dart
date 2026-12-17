@@ -224,7 +224,8 @@ enum ChangeStatus {
 /// choice, grade C). With [merged] (the merged [Adaptation.dimensions]), a
 /// change whose goal pace or feedback form the merged result makes
 /// stricter is held back too: "no new goals" in a low period outranks an
-/// if-then goal, and words only outrank ranges. [settled] ([safetySettledProvider]) comes after the
+/// if-then goal, and words only outrank ranges. So is a change whose lapse
+/// script is not the one the merged result uses (only one is in force). [settled] ([safetySettledProvider]) comes after the
 /// eating-disorder gate and before the person's switch, as in the
 /// resolver.
 ChangeStatus changeStatus(
@@ -253,6 +254,10 @@ ChangeStatus changeStatus(
     if (pace != GoalPace.normal && merged.goal.pace.index > pace.index) return ChangeStatus.heldBack;
     final form = effect.feedback.form;
     if (form != FeedbackForm.numbers && merged.feedback.form.index > form.index) return ChangeStatus.heldBack;
+    // Only one lapse script is in force (D7 takes the max), so a change
+    // whose script lost is held back (verify round 5).
+    final script = effect.lapse.script;
+    if (script != LapseScript.standard && merged.lapse.script != script) return ChangeStatus.heldBack;
   }
   return ChangeStatus.inUse;
 }
