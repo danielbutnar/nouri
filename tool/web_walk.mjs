@@ -24,12 +24,17 @@
 // Steps marked `demo: true` or `demo: false` run in one build only; the
 // others check what each build must show.
 //
-// Cutting down (phase 8) ships in no build yet: caffeine waits for release
-// gate (c), the others for the binge-eating screen (docs/phases/phase-8-
+// Cutting down (phase 8): caffeine ships in every build since release gate
+// (c) was met (2026-12-17, 0003 part 2.4), so the caffeine steps (Me ›
+// Cutting down, the caffeine setup, the Today card, the check-in, stopping
+// the goal) run in every walk, family and demo. Sweets, sweet drinks and
+// fast food still wait for the binge-eating screen (docs/phases/phase-8-
 // habits-design.md "Release"). `--cut-down` walks a build made with
 // `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`: steps
-// marked `cutDown: true` run only there. Without it, every step fails if a
-// cutting-down goal or the Me row shows.
+// marked `cutDown: true` would run only there (none today), and the picker
+// must list all four.
+// Without it, every step fails if "Fewer sweets", "Fewer sweet drinks" or
+// "Less fast food" shows.
 //
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
@@ -63,10 +68,8 @@ const base = arg('--base', '/');
 const deviceName = arg('--device', null);
 const demo = !process.argv.includes('--no-demo');
 const cutDown = process.argv.includes('--cut-down');
-// What only a build with NOURI_CUT_DOWN shows.
-const CUT_DOWN_NAMES = [
-  'Cutting down One small goal at a time', 'Less coffee or caffeine', 'Fewer sweets', 'Fewer sweet drinks', 'Less fast food',
-];
+// What only a build with NOURI_CUT_DOWN shows (caffeine ships in every build).
+const CUT_DOWN_NAMES = ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food'];
 const dump = Boolean(process.env.WALK_DEBUG);
 
 // The mockup's phone (390 x 844, 1x), or a Playwright device profile.
@@ -300,70 +303,71 @@ const walk = [
   ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Example prices from 14 Dec at Kaufland']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
-  // Cutting down (phase 8; only with --cut-down, see above): Me › Cutting
-  // down shows every flagged goal; the caffeine goal's setup for a person
+  // Cutting down (phase 8; in every walk, see above): Me › Cutting down
+  // shows caffeine, and with --cut-down every flagged goal; the caffeine goal's setup for a person
   // whose medicines and eating answers are known, the Today card (a tap,
   // the check-in, hold), then stopping the goal. Its record stays (the
-  // history), so "Delete all" below must remove it. Late in the walk, so
-  // only the delete screenshots renumber between the builds.
+  // history), so "Delete all" below must remove it.
   ['cut-down', async (w) => {
     await w.tap('Me', { exact: true });
     await w.tap('Cutting down One small goal at a time');
   }, [
-    'ONE GOAL AT A TIME', 'Less coffee or caffeine', 'Fewer sweet drinks', 'Fewer sweets', 'Less fast food',
-  ], { back: true, cutDown: true }],
+    'ONE GOAL AT A TIME', 'Less coffee or caffeine',
+    ...(cutDown ? ['Fewer sweet drinks', 'Fewer sweets', 'Less fast food'] : []),
+  ], { back: true }],
   ['caffeine-words', async (w) => {
     await w.scroll(-3000);
-    // The picker lists the goals in the engine's order: caffeine is third.
-    await w.tap('Start', { exact: true, nth: 2 });
-  }, ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true, cutDown: true }],
+    // The picker lists the goals in the engine's order: caffeine is third
+    // with --cut-down, and the only one without it.
+    await w.tap('Start', { exact: true, nth: cutDown ? 2 : 0 });
+  }, ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true }],
   ['caffeine-baseline', async (w) => {
     await w.type(0, 'Less coffee in the afternoon');
     await w.tap('Next', { exact: true });
     await w.tap('Next', { exact: true });
-  }, ['A usual day', 'What do you usually drink, and when?'], { back: true, cutDown: true }],
+  }, ['A usual day', 'What do you usually drink, and when?'], { back: true }],
   ['caffeine-baseline-added', async (w) => {
     await w.tap('Add this drink');
     await w.tap('Afternoon', { exact: true });
     await w.tap('Add this drink');
-  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true, cutDown: true }],
+  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true }],
   ['caffeine-goal', async (w) => {
     await w.tap('Next', { exact: true });
     await w.tap('Less coffee', { exact: true });
-  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true, cutDown: true }],
-  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true, cutDown: true }],
-  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true, cutDown: true }],
+  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true }],
+  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true }],
+  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true }],
   ['caffeine-plan', async (w) => {
     await w.tap('Next', { exact: true });
     await w.tap('Next', { exact: true });
-  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true, cutDown: true }],
+  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true }],
   ['today-caffeine', async (w) => {
     await w.tap('Start the goal', { wait: 4500 });
     await w.scroll(900);
-  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong'], { cutDown: true }],
-  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step'], { cutDown: true }],
+  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong']],
+  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step']],
   ['caffeine-check-in', (w) => w.tap('Something feels wrong'), [
     'How are you feeling?', 'Any headache or tiredness today?', 'Very bad or unusual',
-  ], { back: true, cutDown: true }],
+  ], { back: true }],
   ['caffeine-check-in-fine', async (w) => {
     await w.tap('Fine', { exact: true });
     await w.tap('Continue', { exact: true });
-  }, ['Good. Keep going at your pace.'], { back: true, cutDown: true }],
+  }, ['Good. Keep going at your pace.'], { back: true }],
   ['today-caffeine-held', async (w) => {
     await w.tap('Done', { exact: true });
     await w.tap('Hold this step', { wait: 600 });
-  }, ['Holding this step. Stay as long as you need.', 'Take one back'], { cutDown: true }],
+  }, ['Holding this step. Stay as long as you need.', 'Take one back']],
   ['cut-down-stopped', async (w) => {
     await w.page.waitForTimeout(4000);
     await w.tap('Me', { exact: true });
     await w.tap('Cutting down Less coffee or caffeine');
     await w.tap('Stop this goal');
-  }, ['Goal stopped. Start another any time.', 'Start'], { back: true, cutDown: true }],
-  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time'], { cutDown: true }],
+  }, ['Goal stopped. Start another any time.', 'Start'], { back: true }],
+  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time']],
 
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
-    if (cutDown && !(await w.stored('nouri.cutDown'))) throw new Error('no cutDown record before "Delete all"');
+    if (!(await w.stored('nouri.cutDown'))) throw new Error('no cutDown record before "Delete all"');
     await w.tap('Me', { exact: true });
     await w.scroll(3000);
     await w.tap('Delete all my data on this phone');

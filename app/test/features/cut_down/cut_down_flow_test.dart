@@ -127,31 +127,32 @@ CutDownRecord sweetsGoal({List<DateTime> lostControl = const []}) => CutDownReco
 
 void main() {
   group('which goals show', () {
-    // Release gate (c), the NICE CKS and ICHD-3 check of the headache
-    // levels, is still open: caffeine waits behind the flag too (design
-    // "Release").
-    testWidgets('the family build (no flag) shows no goal: Me and Today are unchanged', (tester) async {
+    // Release gate (c) is met (2026-12-17: ICHD-3 8.3.1 and NICE CG150,
+    // standing in for NICE CKS, dated in 0003 part 2.4), so the family build
+    // shows caffeine and only caffeine (design "Release", D.Test).
+    testWidgets('the family build (no flag) shows caffeine only, and Me has the row', (tester) async {
       final app = await open(tester, Routes.cutDown, demo: false, cutDown: const {});
-      expect(app.read(visibleCutDownKindsProvider), isEmpty);
-      expect(find.text(notAvailableLine), findsOneWidget);
-      for (final name in [
-        'Less coffee or caffeine',
-        'Fewer sweets',
-        'Fewer sweet drinks',
-        'Less fast food or takeaway',
-      ]) {
+      expect(app.read(visibleCutDownKindsProvider), [CutDownKind.caffeine]);
+      expect(find.text(notAvailableLine), findsNothing);
+      expect(find.text('Less coffee or caffeine'), findsOneWidget);
+      for (final name in ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food or takeaway']) {
         expect(find.text(name, skipOffstage: false), findsNothing);
       }
       await open(tester, Routes.me, demo: false, cutDown: const {});
-      expect(find.text(pickerTitle, skipOffstage: false), findsNothing);
+      expect(find.text(pickerTitle, skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('a typed address for a hidden goal opens nothing', (tester) async {
-      for (final kind in [CutDownKind.sweets, CutDownKind.caffeine]) {
+      for (final kind in [CutDownKind.sweets, CutDownKind.sweetDrinks, CutDownKind.fastFood]) {
         await open(tester, Routes.cutDownKind(kind), demo: false, cutDown: const {});
         expect(find.text(notAvailableLine), findsOneWidget);
         expect(find.text(nextLabel), findsNothing);
       }
+    });
+
+    testWidgets('the family build opens the caffeine setup by its address', (tester) async {
+      await open(tester, Routes.cutDownKind(CutDownKind.caffeine), demo: false, cutDown: const {});
+      expect(find.text(notAvailableLine), findsNothing);
     });
 
     testWidgets('the caffeine flag shows caffeine only', (tester) async {

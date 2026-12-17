@@ -63,10 +63,10 @@ enum BingeScreen { notAvailable, declined, negative, positive }
 /// Whether [kind] may ship in the family build.
 ///
 /// Caffeine: only once its rules are in the engine (they are), the 0003
-/// rows are added (they are) and [headacheLevelsChecked]: NICE CKS headache
-/// red flags and ICHD-3 8.3.1 opened and headache.dart's levels checked
-/// against them, with the date in 0003 (design "Release" gate (c): "Until
-/// (c) is done, caffeine also stays behind the flag").
+/// rows are added (they are) and [headacheLevelsChecked]: ICHD-3 8.3.1 and
+/// NICE CG150 (standing in for NICE CKS) opened and headache.dart's levels
+/// checked against them, with the date in 0003 part 2.4 (design "Release"
+/// gate (c), met 2026-12-17; the app passes true).
 ///
 /// Sweets, sweet drinks and fast food: only when the binge-eating screen
 /// exists in both languages (H "The binge-eating screen does not exist
