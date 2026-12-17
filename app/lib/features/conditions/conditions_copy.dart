@@ -88,6 +88,12 @@ abstract final class ConditionsCopy {
     en: 'On. Used when your answers fit',
     ro: 'Pornit. Folosit când se potrivește cu răspunsurile tale',
   );
+  // The answers rule it out and nothing applies it yet: no promise of use
+  // (verify round 1, R1-1; 0015 criterion 3; design choice, grade C).
+  static const notBuiltNotFits = (
+    en: 'Not used with your answers. The screen that needs it is not built yet',
+    ro: 'Nu se folosește cu răspunsurile tale. Ecranul de care are nevoie nu e gata încă',
+  );
   static const heldBack = (
     en: 'On, but held back for now: a low period or a safety rule comes first',
     ro: 'Pornit, dar limitat deocamdată: o perioadă mai grea sau o regulă de siguranță are prioritate',

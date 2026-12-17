@@ -378,12 +378,12 @@ void main() {
         of: find.text(adhdApproach.change('adhd.dose-anchors')!.summary, skipOffstage: false),
         matching: find.byType(SettingsSwitchRow),
       );
-      // Not "used with your answers" either: nothing in the app reads dose
-      // anchors, so "on when it fits" would promise too much (review of
-      // audit B4 / BPS-1).
+      // No medicine times yet: not used with these answers, and never "On.
+      // Nouri will use this" (verify round 1, R1-1).
+      expect(find.descendant(of: row, matching: anyText('Not used with your answers above')), findsOneWidget);
       expect(
         find.descendant(of: row, matching: anyText('On. Nouri will use this when the screen that needs it is built')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.descendant(of: row, matching: anyText('In use now')), findsNothing);
       await tapOn(tester, find.bySemanticsLabel('Starts working: Later'));

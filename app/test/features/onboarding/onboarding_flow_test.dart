@@ -538,6 +538,21 @@ void main() {
       return c;
     }
 
+    testWidgets('eating answers without the binge-eating questions are prompted, and answering clears it', (
+      tester,
+    ) async {
+      // demoProfile: saved before the binge-eating questions existed.
+      final c = await openAnswers(tester, profile: demoProfile());
+      expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.notAvailable);
+      expect(find.textContaining('the last three are not answered yet'), findsOneWidget);
+      await tapText(tester, 'Questions about eating');
+      await answerEatingQuestions(tester);
+      await tapText(tester, 'Save');
+      expect(c.read(profileProvider).eatingScreen!.binge, BingeScreen.negative);
+      expect(find.textContaining('the last three are not answered yet'), findsNothing);
+      expect(find.textContaining('take them again'), findsOneWidget);
+    });
+
     testWidgets('a changed name shows on Me and the household; Back leaves without saving', (tester) async {
       final c = await openAnswers(tester);
       await tapText(tester, 'Name');
@@ -668,6 +683,56 @@ void main() {
       gates = c.read(gatesProvider);
       expect(gates.numbersAllowed, isTrue);
       expect(gates.weightLossAllowed, isTrue);
+    });
+
+    testWidgets('a "rather not say" to the binge-eating questions is kept on letting go, and the sheet says so', (
+      tester,
+    ) async {
+      final c = await openAnswers(
+        tester,
+        profile: reportedBingeEating().copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 1),
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+            binge: BingeScreen.declined,
+          ),
+        ),
+      );
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsOneWidget);
+      expect(find.textContaining('Your "Rather not say" answer still keeps numbers off'), findsOneWidget);
+      expect(find.textContaining('Your earlier eating answers are cleared too'), findsNothing);
+      await tapText(tester, 'Let them go');
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingScreen?.binge, BingeScreen.declined);
+    });
+
+    testWidgets('a positive binge-eating screen already keeps the protections: nothing is asked', (tester) async {
+      final c = await openAnswers(
+        tester,
+        profile: reportedBingeEating().copyWith(
+          eatingScreen: EatingScreen(
+            takenOn: DateTime.utc(2026, 12, 1),
+            positive: false,
+            history: EatingDisorderHistory.no,
+            restrictsForOtherReasons: false,
+            binge: BingeScreen.positive,
+          ),
+        ),
+      );
+      await tapText(tester, 'Conditions');
+      await tapText(tester, 'Binge eating');
+      await tapText(tester, 'Save');
+      expect(find.text('Keep the eating protections?'), findsNothing);
+      expect(find.text('Your eating answers keep the eating protections on.'), findsOneWidget);
+      final profile = c.read(profileProvider);
+      expect(profile.conditions, isEmpty);
+      expect(profile.eatingScreen?.binge, BingeScreen.positive);
     });
 
     testWidgets('a positive screen already keeps the protections: nothing is asked, and the toast says why', (

@@ -136,7 +136,14 @@ const anxietyApproach = ConditionApproach(
           'Mementourile folosesc cuvinte liniștite, nu vin niciodată imediat după ce te cântărești și nu se mai '
           'trimit dacă le-ai ratat.',
       effect: Dimensions(reminderStyle: ReminderStyleDimension(notAfterWeighing: true, noRepeats: true)),
-      evidence: [Evidence(file: _f, ref: '§3.3 Reminders', grade: Grade.c)],
+      evidence: [
+        Evidence(file: _f, ref: '§3.3 Reminders', grade: Grade.c),
+        Evidence.designChoice(
+          file: _f,
+          ref: '§3.3 Reminders',
+          note: 'design choice: no repeat of a missed reminder is not in the source',
+        ),
+      ],
     ),
     ApproachChange(
       id: 'anxiety.weight-trend',

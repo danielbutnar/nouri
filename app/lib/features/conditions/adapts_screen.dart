@@ -300,14 +300,15 @@ class _ChangeRow extends ConsumerWidget {
 }
 
 /// Where a change stands, in words. A fixed change says so. In the
-/// preview ([preview]), "on when it fits" reads "not used with your answers
-/// above", since the answers are on the same screen.
+/// preview ([preview]), "on when it fits" (built or not) reads "not used
+/// with your answers above", since the answers are on the same screen.
 Words statusWords(ChangeStatus status, {required bool fixed, bool preview = false}) {
   final words = switch (status) {
     ChangeStatus.inUse => ConditionsCopy.inUse,
     ChangeStatus.partlyInUse => ConditionsCopy.partlyInUse,
     ChangeStatus.notBuilt => ConditionsCopy.notBuilt,
     ChangeStatus.onWhenFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.onWhenFits,
+    ChangeStatus.notBuiltNotFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.notBuiltNotFits,
     ChangeStatus.heldBack => ConditionsCopy.heldBack,
     ChangeStatus.off => ConditionsCopy.off,
     ChangeStatus.offByDefault => ConditionsCopy.offByDefault,

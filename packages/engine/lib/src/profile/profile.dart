@@ -151,8 +151,11 @@ class EatingScreen {
 
   /// These answers alone switch on every protection a reported binge-eating
   /// disorder does (gates.dart): numbers off, no deficit, one reminder a day
-  /// and the GP note. "Rather not say" keeps all but the GP note.
-  bool get keepsAllEatingProtections => positive || history == EatingDisorderHistory.yes;
+  /// and the GP note, as does a positive binge-eating screen
+  /// (binge-screen.md, engine contract). "Rather not say", to the history
+  /// question or the binge-eating questions, keeps all but the GP note.
+  bool get keepsAllEatingProtections =>
+      positive || history == EatingDisorderHistory.yes || binge == BingeScreen.positive;
 
   /// The screen taken again on [on]. Protections never relax through a
   /// retake: a positive screen stays positive and an eating-disorder answer
@@ -375,8 +378,14 @@ class Profile {
           binge: screen?.binge ?? BingeScreen.notAvailable,
         ),
       ),
-      // "Rather not say" or a positive screen still protects: kept.
-      BingeEatingRemoval.letGo when screen != null && (screen.positive || screen.history != EatingDisorderHistory.no) =>
+      // "Rather not say" or a positive screen still protects: kept. So does
+      // a positive or declined binge-eating screen (binge-screen.md §1.6).
+      BingeEatingRemoval.letGo
+          when screen != null &&
+              (screen.positive ||
+                  screen.history != EatingDisorderHistory.no ||
+                  screen.binge == BingeScreen.positive ||
+                  screen.binge == BingeScreen.declined) =>
         this,
       BingeEatingRemoval.letGo => _rebuild(eatingScreen: null),
     };

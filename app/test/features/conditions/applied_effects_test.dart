@@ -154,7 +154,7 @@ void main() {
       // "on when it fits".
       for (final change in [adhdApproach.change('adhd.up-to-three')!, memoryApproach.change('memory.up-to-three')!]) {
         final status = changeStatus(change, ApproachChoice(startedOn: today), today: today, eatingDisorderGate: false);
-        expect(status, ChangeStatus.notBuilt, reason: change.id);
+        expect(status, ChangeStatus.notBuiltNotFits, reason: change.id);
       }
       // Control: words only outside a low period can be used once it fits.
       expect(
@@ -282,14 +282,82 @@ void main() {
       );
     });
 
-    testWidgets('not built yet, unanswered: "up to 3" is not "used when your answers fit"', (tester) async {
+    testWidgets('not built yet, unanswered: "up to 3" is neither "used when your answers fit" nor "will use"', (
+      tester,
+    ) async {
       await expectStatus(
         tester,
         profile: reporting({Condition.adhd}),
         approaches: ApproachState({Condition.adhd: ApproachChoice(startedOn: today)}),
         change: adhdApproach.change('adhd.up-to-three')!,
-        words: ConditionsCopy.notBuilt,
+        words: ConditionsCopy.notBuiltNotFits,
       );
+    });
+
+    // R1-1: an unbuilt change the answers rule out never says "On. Nouri
+    // will use this", on the adapts screen or in the preview.
+    final ruledOut = <(Condition, ApproachChange, InsideAnswers)>[
+      (
+        Condition.bipolarDisorder,
+        bipolarApproach.change('bipolar.fixed-meal-times')!,
+        const InsideAnswers(wantsFixedMealTimes: false),
+      ),
+      (
+        Condition.anxiety,
+        anxietyApproach.change('anxiety.worth-checking-list')!,
+        const InsideAnswers(possibleCausesWhen: PossibleCausesWhen.straightAway),
+      ),
+    ];
+
+    testWidgets('not built and ruled out by the answers: "not used with your answers"', (tester) async {
+      for (final (condition, change, answers) in ruledOut) {
+        await expectStatus(
+          tester,
+          profile: reporting({condition}),
+          approaches: ApproachState({condition: ApproachChoice(startedOn: today, answers: answers)}),
+          change: change,
+          words: ConditionsCopy.notBuiltNotFits,
+        );
+        // expectStatus ends on the last language.
+        final language = Language.values.last;
+        final row = find.ancestor(
+          of: find.text(language == Language.romanian ? change.summaryRo : change.summary, skipOffstage: false),
+          matching: find.byType(SettingsSwitchRow),
+        );
+        expect(row, findsOneWidget, reason: change.id);
+        expect(
+          find.descendant(of: row, matching: anyText(ConditionsCopy.notBuilt.of(language))),
+          findsNothing,
+          reason: change.id,
+        );
+      }
+    });
+
+    testWidgets('not built and ruled out by the answers: the preview says "not used with your answers above"', (
+      tester,
+    ) async {
+      for (final (condition, change, answers) in ruledOut) {
+        await openApp(
+          tester,
+          Routes.adaptsPreview(condition),
+          store: storeFor(
+            reporting({condition}),
+            approaches: ApproachState({condition: ApproachChoice(startedOn: today, answers: answers)}),
+          ),
+          enabled: allEleven,
+        );
+        final row = find.ancestor(
+          of: find.text(change.summary, skipOffstage: false),
+          matching: find.byType(SettingsSwitchRow),
+        );
+        expect(row, findsOneWidget, reason: change.id);
+        expect(find.descendant(of: row, matching: anyText(ConditionsCopy.notWithAnswers.en)), findsOneWidget);
+        expect(
+          find.descendant(of: row, matching: anyText(ConditionsCopy.notBuilt.en)),
+          findsNothing,
+          reason: change.id,
+        );
+      }
     });
 
     testWidgets('partly in use: "Low energy today" caps reminder step-ups, the rest waits', (tester) async {

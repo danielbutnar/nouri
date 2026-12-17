@@ -125,7 +125,7 @@ Format per approach: changes (id, dimension, effect, default, switch, evidence),
 |---|---|---|---|---|---|
 | `anxiety.process-goals` | D1 | `pace: processOnly`. A weight goal the person sets stays (0015 decision 3) | on | yes | README §3.3 Goals (C) |
 | `anxiety.predictable-week` | D2 | `predictableWeek` | on | yes | README §3.3 Planning (C) |
-| `anxiety.calm-reminders` | D3 | `notAfterWeighing`, `noRepeats` | on | yes | README §3.3 Reminders (C) |
+| `anxiety.calm-reminders` | D3 | `notAfterWeighing`, `noRepeats` | on | yes | README §3.3 Reminders (C) for `notAfterWeighing`; `noRepeats` design choice (C), not in the source |
 | `anxiety.weight-trend` | D5 | `form: trend`, `minTrendWeeks: 4` | on | yes | README §3.3 Feedback (C) |
 | `anxiety.numbers-worry` | D5 | `form: words` (the hide-numbers mode); applies when `numbersFeel == makeWorried` | on | yes | README §3.3 inside question (C) |
 | `anxiety.worth-checking-list` | D5 | `possibleCausesOnRequest`; applies when `possibleCausesWhen == whenIAsk` | on | yes | README §3.3 Possible causes; [N18], [N19], [Q20], [Q21] (C); 0015 decision 5 |

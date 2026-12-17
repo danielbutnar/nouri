@@ -300,6 +300,11 @@ enum ChangeStatus {
   /// On, but used only when the answers fit (a low period, medicine times).
   onWhenFits,
 
+  /// On, but the answers do not fit, and nothing in the app applies it yet
+  /// either. Never says Nouri will use it: with these answers it would not
+  /// (verify round 1, R1-1; 0015 criterion 3).
+  notBuiltNotFits,
+
   /// On and its answers fit, but a stricter rule in the merged result
   /// keeps it from taking full effect now (a low period or a gate holding
   /// the reminder offer below what this change offers, or another
@@ -391,7 +396,10 @@ ChangeStatus changeStatus(
   if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
   // "Used when your answers fit" is a promise too: a change nothing in the
   // app applies is not built, whatever the answers (review of audit B4).
-  if (!change.appliesTo(choice.answers, today)) return usable ? ChangeStatus.onWhenFits : ChangeStatus.notBuilt;
+  // Nor is it "on, will be used" when the answers rule it out (R1-1).
+  if (!change.appliesTo(choice.answers, today)) {
+    return usable ? ChangeStatus.onWhenFits : ChangeStatus.notBuiltNotFits;
+  }
   if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;
   if (merged != null) {
     final pace = effect.goal.pace;
@@ -420,6 +428,7 @@ bool changeIsOn(ChangeStatus status) => switch (status) {
   ChangeStatus.partlyInUse ||
   ChangeStatus.notBuilt ||
   ChangeStatus.onWhenFits ||
+  ChangeStatus.notBuiltNotFits ||
   ChangeStatus.heldBack => true,
   ChangeStatus.off ||
   ChangeStatus.offByDefault ||

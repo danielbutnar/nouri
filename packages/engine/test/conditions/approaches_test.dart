@@ -291,6 +291,14 @@ void main() {
       }
     });
 
+    // README §3.3 Reminders says "never right after weighing" but nothing
+    // about missed reminders, so the no-repeat part is a design choice.
+    test('anxiety calm reminders mark "not sent again if missed" as a design choice', () {
+      final change = changes.singleWhere((c) => c.id == 'anxiety.calm-reminders');
+      expect(change.effect.reminderStyle.noRepeats, isTrue);
+      expect(change.evidence.where((e) => e.note.startsWith('design choice') && e.grade == Grade.c), isNotEmpty);
+    });
+
     test('wave 2 cites the files this phase added (spec ground rule 12)', () {
       final files = {
         for (final a in wave2Approaches) ...a.evidence.map((e) => e.file),

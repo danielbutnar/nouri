@@ -144,10 +144,15 @@ String _summary(SetupStep step, Profile p, SafetyGates gates) => switch (step) {
   SetupStep.medicines => p.noMedicines ? 'None' : (p.medicines.isEmpty ? _notGiven : p.medicines.join(', ')),
   SetupStep.limits =>
     p.noLimits ? 'None' : (p.limits.isEmpty ? _notGiven : joinAnd([for (final l in p.limits) limitLabels[l.kind]!])),
-  SetupStep.eatingQuestions =>
-    p.eatingScreen == null
-        ? 'Not answered yet'
-        : 'Answered ${formatFullDate(p.eatingScreen!.takenOn)} · take them again',
+  // A screen without the binge-eating questions (saved before they existed,
+  // or "Not now") is not cleared until they are answered: a quiet prompt
+  // here, where they can be (binge-screen.md, "Setup (app)" item 4).
+  SetupStep.eatingQuestions => switch (p.eatingScreen) {
+    null => 'Not answered yet',
+    final s when s.binge == BingeScreen.notAvailable =>
+      'Answered ${formatFullDate(s.takenOn)} · the last three are not answered yet',
+    final s => 'Answered ${formatFullDate(s.takenOn)} · take them again',
+  },
   SetupStep.goals =>
     gates.allowedGoals(p.goals).isEmpty
         ? _notGiven
