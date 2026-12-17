@@ -141,6 +141,10 @@ String sourceLabel(NutrientValue v, {required bool overridden}) {
   };
 }
 
+/// Where a value comes from when the person picked the other available
+/// source on the food view (0006 point 1).
+String pickedSourceLabel(NutrientValue other) => 'Your pick: ${_sourceName(other.source)} · on this phone only';
+
 String _sourceName(String? source) => switch (source) {
   'ciqual' => 'CIQUAL 2025',
   final s? when s.startsWith('usda:') => 'USDA FoodData Central (FDC ${s.substring(5)}), reviewed pair',

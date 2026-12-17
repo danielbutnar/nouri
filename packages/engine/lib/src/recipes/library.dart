@@ -315,9 +315,20 @@ class RecipeLibrary {
   /// floor (a line without a salt value, or a `salt_floor` stand-in) above
   /// the limit is surely above it and is refused; a floor below it cannot be
   /// told apart and is allowed (the recipe screen shows it as a floor).
-  bool saltAllows(String id) {
-    final salt = perServing(id)['salt_g']?.amount;
-    return salt == null || salt <= mainMealMaxSalt;
+  ///
+  /// With [overrides] (one person's own values, 0006 point 1) the stricter
+  /// of the two decides: the dish must pass on the food tables and on the
+  /// person's values, so their value can tighten the limit, never loosen it
+  /// (0003).
+  bool saltAllows(String id, {Map<int, Map<String, double>> overrides = const {}}) {
+    bool within(Map<String, ServingNutrient> per) {
+      final salt = per['salt_g']?.amount;
+      return salt == null || salt <= mainMealMaxSalt;
+    }
+
+    if (!within(perServing(id))) return false;
+    final own = ownValuesFor(id, overrides);
+    return own.isEmpty || within(perServing(id, overrides: own));
   }
 
   /// Pregnancy-safe: hand-set and checked against the computed hazards
@@ -491,6 +502,11 @@ class LibraryPlanRun {
 /// below [mainMealMinKcal] is never the main meal. Portions never go below the
 /// standard one (`minQuarters` 4), so no plan makes a deficit 0003 does
 /// not allow. Same inputs, same plan: the seed is the start date.
+///
+/// [overrides] (the person's own values, 0006 point 1) only tighten the
+/// main-meal salt limit (the stricter of the tables and their values,
+/// [RecipeLibrary.saltAllows]); the planner's energy and protein goals stay
+/// on the food tables.
 LibraryPlan planFromLibrary(
   RecipeLibrary library, {
   required DateTime start,
@@ -506,6 +522,7 @@ LibraryPlan planFromLibrary(
   List<NutrientGoal> goals = mainMealGoals,
   int? dailyEnergyFloor,
   PlannerTuning tuning = defaultPlannerTuning,
+  Map<int, Map<String, double>> overrides = const {},
 }) => startLibraryPlan(
   library,
   start: start,
@@ -521,6 +538,7 @@ LibraryPlan planFromLibrary(
   goals: goals,
   dailyEnergyFloor: dailyEnergyFloor,
   tuning: tuning,
+  overrides: overrides,
 ).complete();
 
 /// Starts [planFromLibrary] as a [LibraryPlanRun] (same inputs, same plan)
@@ -540,11 +558,12 @@ LibraryPlanRun startLibraryPlan(
   List<NutrientGoal> goals = mainMealGoals,
   int? dailyEnergyFloor,
   PlannerTuning tuning = defaultPlannerTuning,
+  Map<int, Map<String, double>> overrides = const {},
 }) {
   if (length < 1) throw ArgumentError.value(length, 'length', 'A plan has at least 1 day');
   bool fits(String id, MealSlot slot, int day) {
     if (library.recipes[id] == null || !library.plannerRecipe(id).meals.contains(slot)) return false;
-    if (slot == meals.first && !library.saltAllows(id)) return false;
+    if (slot == meals.first && !library.saltAllows(id, overrides: overrides)) return false;
     if (allows != null && !allows(id)) return false;
     if (pregnant && !library.pregnancySafe(id)) return false;
     return library.keeps(id, rules, addDays(start, day));

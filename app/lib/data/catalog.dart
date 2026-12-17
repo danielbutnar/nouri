@@ -90,12 +90,16 @@ final appDataProvider = Provider<AsyncValue<void>>((ref) {
 
 /// The family build's repository: every dish and recipe from the catalogue.
 class CatalogRepository extends NouriRepository {
-  CatalogRepository(this.library);
+  CatalogRepository(this.library, {this.overrides = const {}});
 
   @override
   final RecipeLibrary library;
 
-  late final Map<String, Dish> _dishes = {for (final id in library.recipes.keys) id: library.dish(id)};
+  /// The person's own values per food (0006 point 1: "their value wins for
+  /// them"): every dish range uses them.
+  final Map<int, Map<String, double>> overrides;
+
+  late final Map<String, Dish> _dishes = {for (final id in library.recipes.keys) id: library.dishFor(id, overrides)};
   late final Map<String, Recipe> _recipes = {for (final id in library.recipes.keys) id: library.recipe(id)};
 
   @override

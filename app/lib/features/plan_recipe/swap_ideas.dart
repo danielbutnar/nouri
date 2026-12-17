@@ -29,7 +29,8 @@ const swapReasons = {
 /// with [date] (the engine's seed hash), so each day offers other ideas:
 /// recipes for that meal, pregnancy-safe ones only when [pregnant] (0003),
 /// only those that keep the person's [rules] on [date] (eating pattern, the
-/// fast that day, allergens, conditions) and, for a main meal, the salt limit.
+/// fast that day, allergens, conditions) and, for a main meal, the salt limit
+/// (on the tables and on the person's own values, [overrides]: the stricter).
 /// On a weeknight, dishes within the weeknight time band come first (0013
 /// Q3: weekday sessions favour short recipes; longer cooks go to the
 /// weekend). Food preferences are applied by `swapOptions`.
@@ -39,6 +40,7 @@ List<String> catalogSwapPool(
   DateTime date, {
   bool pregnant = false,
   DietRules rules = DietRules.none,
+  Map<int, Map<String, double>> overrides = const {},
 }) {
   final seed = date.year * 10000 + date.month * 100 + date.day;
   final weeknight = date.weekday <= DateTime.friday;
@@ -47,7 +49,7 @@ List<String> catalogSwapPool(
       if (library.plannerRecipe(id).meals.contains(slot) &&
           (!pregnant || library.pregnancySafe(id)) &&
           library.keeps(id, rules, date) &&
-          (slot != MealSlot.dinner && slot != MealSlot.lunch || library.saltAllows(id)))
+          (slot != MealSlot.dinner && slot != MealSlot.lunch || library.saltAllows(id, overrides: overrides)))
         id,
   ];
   int band(String id) => weeknight && library.recipes[id]!.minutes > defaultPlannerTuning.weeknightMaxMinutes ? 1 : 0;

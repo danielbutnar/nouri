@@ -637,6 +637,12 @@ class BuiltFood {
 
   /// Nutrient id -> guard rule ids that kept this empty cell empty.
   final Map<String, Set<String>> guarded = {};
+
+  /// Nutrient id -> the reviewed pair's value where CIQUAL already has one
+  /// (0006 point 1: the person may "pick the other available source"). Never
+  /// a guarded nutrient or one the pair skips; never used by the table
+  /// itself.
+  final Map<String, Cell> alternatives = {};
 }
 
 class BuildResult {
@@ -769,10 +775,16 @@ void _fillFromUsda(
     }
     final filled = <String>[];
     for (final n in k.nutrients) {
-      if (n.usdaId == null || b.cells.containsKey(n.id) || pair.skip.contains(n.id)) continue;
+      if (n.usdaId == null || pair.skip.contains(n.id)) continue;
       if (k.guards.any((g) => g.blocks(b.food, n.id, 'usda'))) continue;
       final amount = u.amounts[n.usdaId];
       if (amount == null) continue;
+      if (b.cells.containsKey(n.id)) {
+        // CIQUAL has this one: the pair's value is only offered as the other
+        // available source on the food view.
+        b.alternatives[n.id] = Cell(CellKind.value, amount, source: 'usda:${pair.usda}');
+        continue;
+      }
       b.cells[n.id] = Cell(CellKind.value, amount, source: 'usda:${pair.usda}');
       filled.add(n.id);
     }
@@ -821,6 +833,11 @@ Map<String, Object?> _toJson(List<BuiltFood> foods, CiqualData ciqual, FoodKnowl
           for (final n in k.nutrients)
             if (b.guarded.containsKey(n.id)) n.id,
         ],
+      if (b.alternatives.isNotEmpty)
+        'a': {
+          for (final n in k.nutrients)
+            if (b.alternatives[n.id] case final c?) n.id: [roundValue(c.value!), c.source],
+        },
     });
   }
   final groupCodes = ciqual.groups.keys.where(usedGroups.contains).toList()..sort();
@@ -829,7 +846,9 @@ Map<String, Object?> _toJson(List<BuiltFood> foods, CiqualData ciqual, FoodKnowl
     'about':
         'Per 100 g edible part. v: one value per nutrient, a number, "tr" (traces), "<x" (below x) or null (missing). '
         'q: CIQUAL confidence code per nutrient (A best .. D, - none). s: nutrient -> source where not CIQUAL. '
-        'gd: empty cells kept empty by the fortification guard (0006).',
+        'gd: empty cells kept empty by the fortification guard (0006). '
+        'a: nutrient -> [value, source] from a reviewed pair where CIQUAL also has a value, offered only as the '
+        'other available source on the food view (0006 point 1), never used by the table.',
     'sources': {
       for (final s in k.order)
         if (k.sources[s]!.usable)

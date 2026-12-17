@@ -13,6 +13,7 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/plan_recipe/food_detail_state.dart';
 import 'catalog.dart';
 import 'demo_mode.dart';
 import 'demo_repository.dart';
@@ -61,5 +62,7 @@ final repositoryProvider = Provider<NouriRepository>((ref) {
   if (ref.watch(demoContentProvider)) return DemoRepository();
   final library = ref.watch(recipeLibraryProvider);
   if (library == null) throw StateError('The recipe catalogue is not loaded yet');
-  return CatalogRepository(library);
+  // The person's own food values (0006 point 1) win in every dish range
+  // they see: Plan, Today, the recipe.
+  return CatalogRepository(library, overrides: ref.watch(foodOverridesProvider));
 });

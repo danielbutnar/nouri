@@ -64,6 +64,7 @@ class Food {
     required this.subgroupCode,
     required this.subsubgroupCode,
     required this.cells,
+    this.alternatives = const {},
   });
 
   final int code;
@@ -77,6 +78,11 @@ class Food {
 
   /// Nutrient id -> cell, for every nutrient of the table.
   final Map<String, FoodCell> cells;
+
+  /// Nutrient id -> the other available source's value per 100 g (a
+  /// reviewed USDA pair where CIQUAL also has a value). Never summed by the
+  /// table; the person may pick it as their own value (0006 point 1).
+  final Map<String, FoodCell> alternatives;
 }
 
 /// A nutrient for an amount of food, with where it came from.
@@ -173,6 +179,29 @@ class FoodTable {
           guarded: guarded.contains(id),
         );
       }
+      final alternatives = <String, FoodCell>{};
+      for (final MapEntry(:key, :value) in ((f['a'] as Map?) ?? const {}).entries) {
+        final id = key as String;
+        if (!ids.contains(id)) throw FormatException('Food $code names unknown nutrient $id');
+        if (cells[id]!.kind == NutrientValueKind.missing) {
+          throw FormatException('Food $code: an alternative for $id, which has no table value to stand beside');
+        }
+        final pair = value as List;
+        final amount = pair[0];
+        final source = pair[1];
+        final m = source is String ? RegExp(r'^([a-z]+):\d+$').firstMatch(source) : null;
+        if (m == null || m[1] == 'ciqual' || m[1] == userSource || !sources.containsKey(m[1])) {
+          throw FormatException('Food $code: alternative source "$source" is not a cited source');
+        }
+        if (amount is! num || !amount.isFinite || amount < 0) {
+          throw FormatException('Food $code: alternative $id is not an amount');
+        }
+        alternatives[id] = FoodCell(
+          kind: NutrientValueKind.value,
+          per100g: amount.toDouble(),
+          source: source as String,
+        );
+      }
       final groups = (f['g'] as List).cast<String>();
       if (foods.containsKey(code)) throw FormatException('Duplicate food $code');
       foods[code] = Food(
@@ -183,6 +212,7 @@ class FoodTable {
         subgroupCode: groups.length > 1 ? groups[1] : '',
         subsubgroupCode: groups.length > 2 ? groups[2] : '',
         cells: Map.unmodifiable(cells),
+        alternatives: Map.unmodifiable(alternatives),
       );
     }
     return FoodTable._(List.unmodifiable(nutrients), Map.unmodifiable(foods), Map.unmodifiable(sources));

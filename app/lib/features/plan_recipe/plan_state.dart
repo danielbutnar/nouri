@@ -15,6 +15,7 @@ import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
+import 'food_detail_state.dart';
 import 'swap_ideas.dart';
 
 @immutable
@@ -150,7 +151,9 @@ class PlanController extends Notifier<PlanSettings> {
   PlanSettings build() {
     _today = ref.watch(currentDateProvider);
     final stored = ref.watch(userRecordsProvider).load(planRecord);
-    final library = ref.watch(repositoryProvider).library;
+    // The library, not the repository: the repository is rebuilt when the
+    // person's own food values change, which do not change the library.
+    final library = ref.watch(repositoryProvider.select((r) => r.library));
     PlanSettings settings;
     if (stored == null) {
       settings = PlanSettings(length: ref.read(repositoryProvider).planLength);
@@ -171,6 +174,7 @@ class PlanController extends Notifier<PlanSettings> {
       allows: ref.watch(dishAllowedProvider),
       pregnant: ref.watch(profileProvider.select((p) => p.pregnancy == Pregnancy.pregnant)),
       rules: ref.watch(dietRulesProvider),
+      overrides: ref.watch(foodOverridesProvider),
     );
     // Keep what the planner chose, so the next opening shows the same plan.
     bool changed(PlanSettings made) => stored == null || _key(made.planned) != _key(stored.planned);
@@ -193,6 +197,7 @@ class PlanController extends Notifier<PlanSettings> {
     required bool Function(String) allows,
     required bool pregnant,
     required DietRules rules,
+    required Map<int, Map<String, double>> overrides,
   }) => startLibraryPlan(
     library,
     start: addDays(_today, settings.startOffset),
@@ -202,6 +207,7 @@ class PlanController extends Notifier<PlanSettings> {
     allows: allows,
     pregnant: pregnant,
     rules: rules,
+    overrides: overrides,
   );
 
   static PlanSettings _made(PlanSettings settings, LibraryPlan plan) =>
@@ -245,6 +251,7 @@ class PlanController extends Notifier<PlanSettings> {
       allows: ref.read(dishAllowedProvider),
       pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
       rules: ref.read(dietRulesProvider),
+      overrides: ref.read(foodOverridesProvider),
     );
     if (ref.read(planInSlicesProvider)) {
       _inSlices(run, save: (_) => true);

@@ -8,7 +8,6 @@ import '../../design/design.dart';
 import '../../router.dart';
 import '../food_prefs/food_copy.dart';
 import '../food_prefs/food_prefs_state.dart';
-import 'food_detail_state.dart';
 import 'recipe_format.dart';
 import 'recipe_state.dart';
 import 'widgets/recipe_parts.dart';
@@ -66,12 +65,9 @@ class RecipeScreen extends ConsumerWidget {
                 _PreferenceNote(dishId: dishId),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),
-                  // The person's own food values win for them (0006 point 1).
-                  child: RecipeFacts(
-                    dish: library != null && library.recipes.containsKey(dishId)
-                        ? library.dishFor(dishId, ref.watch(foodOverridesProvider))
-                        : dish,
-                  ),
+                  // The person's own food values win for them (0006 point 1):
+                  // the repository's dishes already use them.
+                  child: RecipeFacts(dish: dish),
                 ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(NouriSpace.gutter, NouriSpace.x16, NouriSpace.gutter, 0),

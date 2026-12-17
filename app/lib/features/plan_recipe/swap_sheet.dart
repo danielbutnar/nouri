@@ -8,6 +8,7 @@ import '../../data/demo_repository.dart';
 import '../../design/design.dart';
 import '../food_prefs/food_prefs_state.dart';
 import '../onboarding/profile_state.dart';
+import 'food_detail_state.dart';
 import 'plan_state.dart';
 import 'recipe_format.dart';
 import 'swap_ideas.dart';
@@ -48,7 +49,14 @@ class _SwapSheetState extends ConsumerState<SwapSheet> {
     final ideas = swapOptions(
       pool: library == null
           ? swapPool(widget.slot)
-          : catalogSwapPool(library, widget.slot, day.date, pregnant: pregnant, rules: ref.watch(dietRulesProvider)),
+          : catalogSwapPool(
+              library,
+              widget.slot,
+              day.date,
+              pregnant: pregnant,
+              rules: ref.watch(dietRulesProvider),
+              overrides: ref.watch(foodOverridesProvider),
+            ),
       current: current,
       allows: ref.watch(dishAllowedProvider),
       score: ref.watch(dishLikesProvider),

@@ -83,7 +83,8 @@ class FoodDetailScreen extends ConsumerWidget {
                           'it is yours only, kept on this phone.'
                     : 'Your values are in use for ${own.length} '
                           '${own.length == 1 ? 'nutrient' : 'nutrients'} of this food, on this phone only. '
-                          "The recipe's numbers use them too; your plan still uses the food tables.",
+                          "Every dish's numbers use them too. The plan's salt limit uses the stricter of the food tables "
+                          'and your value; its energy and protein goals use the food tables.',
               ),
             ],
           ),
@@ -99,6 +100,7 @@ class FoodDetailScreen extends ConsumerWidget {
                   value: values[n.id]!,
                   table: tableValues[n.id]!,
                   overridden: own.containsKey(n.id),
+                  alternative: food.alternatives[n.id],
                   numbers: numbers,
                 ),
             ],
@@ -135,10 +137,15 @@ class NutrientRow extends ConsumerStatefulWidget {
     required this.value,
     required this.table,
     required this.overridden,
+    this.alternative,
     this.numbers = true,
   });
 
   final int code;
+
+  /// The other available source's value per 100 g (a reviewed USDA pair
+  /// beside CIQUAL's), which the person may pick (0006 point 1).
+  final FoodCell? alternative;
 
   /// The value in use (the person's when [overridden]).
   final NutrientValue value;
@@ -193,11 +200,30 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
     _error = null;
   });
 
+  /// The other source's value as a nutrient value, or null when there is
+  /// none.
+  NutrientValue? get _other => switch (widget.alternative) {
+    final c? => NutrientValue(
+      nutrient: widget.value.nutrient,
+      unit: widget.value.unit,
+      kind: NutrientValueKind.value,
+      amount: c.per100g,
+      source: c.source,
+    ),
+    null => null,
+  };
+
+  void _pickOther() =>
+      ref.read(foodOverridesProvider.notifier).set(widget.code, widget.value.nutrient, widget.alternative!.per100g!);
+
   @override
   Widget build(BuildContext context) {
     final v = widget.value;
     final muted = NouriText.caption.copyWith(color: NouriColors.textMuted);
     final editing = _editing;
+    final other = _other;
+    // The person's value is the other source's, picked on this view.
+    final picked = widget.overridden && other != null && v.amount == other.amount;
     final row = Container(
       padding: const EdgeInsets.symmetric(vertical: NouriSpace.x12),
       decoration: const BoxDecoration(
@@ -212,17 +238,28 @@ class _NutrientRowState extends ConsumerState<NutrientRow> {
             spacing: NouriSpace.x12,
             children: [
               Expanded(child: Text(_name, style: NouriText.bodyStrong)),
-              if (widget.overridden) const NouriTag('Your value', style: TagStyle.small),
+              if (widget.overridden) NouriTag(picked ? 'Your pick' : 'Your value', style: TagStyle.small),
               if (widget.numbers)
                 Text(valueLabel(v), style: NouriText.bodyStrong.copyWith(fontFeatures: tabularFigures)),
             ],
           ),
-          Text(sourceLabel(v, overridden: widget.overridden), style: muted),
+          Text(picked ? pickedSourceLabel(other) : sourceLabel(v, overridden: widget.overridden), style: muted),
           if (widget.overridden && widget.numbers)
             Text(
               'Food table: ${valueLabel(widget.table)} (${sourceLabel(widget.table, overridden: false)})',
               style: muted,
             ),
+          if (!widget.overridden && widget.numbers && other != null && editing == null) ...[
+            Text('Also: ${valueLabel(other)} (${sourceLabel(other, overridden: false)})', style: muted),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: NouriPill(
+                key: ValueKey('pick-${v.nutrient}'),
+                label: const Text('Use this source'),
+                onPressed: _pickOther,
+              ),
+            ),
+          ],
           if (editing == null && widget.overridden)
             Align(
               alignment: Alignment.centerLeft,

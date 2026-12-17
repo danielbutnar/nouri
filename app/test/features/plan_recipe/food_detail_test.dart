@@ -218,6 +218,58 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('the other available source (a reviewed USDA pair) can be picked, and is labelled as the pick', (
+    tester,
+  ) async {
+    const pasta = 9810;
+    final store = setUpStore();
+    final app = await _pump(tester, Routes.recipeFood('aglio-e-olio', pasta), store);
+    final food = app.read(repositoryProvider).library!.foods.food(pasta)!;
+    final other = food.alternatives['potassium_mg']!;
+    expect(other.source, startsWith('usda:'));
+    final row = find.byKey(const ValueKey('nutrient-potassium_mg'));
+    await _scrollTo(tester, row);
+    await Scrollable.ensureVisible(tester.element(row), alignment: 0.3);
+    await _settle(tester);
+    expect(find.descendant(of: row, matching: find.textContaining('Also: ')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.textContaining('reviewed pair')), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('pick-potassium_mg')));
+    await _settle(tester);
+    expect(app.read(foodOverridesProvider), {
+      pasta: {'potassium_mg': other.per100g},
+    });
+    expect(find.descendant(of: row, matching: find.text('Your pick')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(
+          'Your pick: USDA FoodData Central (FDC ${other.source!.substring(5)}), reviewed pair · on this phone only',
+        ),
+      ),
+      findsOneWidget,
+    );
+    // A nutrient with no other source offers no pick.
+    expect(food.alternatives.containsKey('energy_kcal'), isFalse);
+    expect(find.byKey(const ValueKey('pick-energy_kcal')), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('your value wins in every dish range (Plan, Today), not only on the recipe', (tester) async {
+    final store = setUpStore();
+    final app = await _pump(tester, Routes.recipe('aglio-e-olio'), store);
+    final library = app.read(repositoryProvider).library!;
+    final table = library.dish('aglio-e-olio');
+    app.read(foodOverridesProvider.notifier).set(9810, 'energy_kcal', 600);
+    await _settle(tester);
+    final mine = app.read(repositoryProvider).dish('aglio-e-olio');
+    expect(mine.perPortion.kcal.max, greaterThan(table.perPortion.kcal.max));
+    expect(mine.nutrientSource, contains('your own values'));
+    expect(app.read(repositoryProvider).dishes['aglio-e-olio']!.perPortion.kcal, mine.perPortion.kcal);
+    // The library's shared numbers stay the table's.
+    expect(library.dish('aglio-e-olio').perPortion.kcal, table.perPortion.kcal);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('a food code Nouri does not have says so', (tester) async {
     await _pump(tester, Routes.recipeFood(_sarma, 999999999), setUpStore());
     expect(find.text('Nouri has no data for this food'), findsOneWidget);
