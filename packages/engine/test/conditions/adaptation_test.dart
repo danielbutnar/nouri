@@ -299,16 +299,36 @@ void main() {
     );
 
     final alcohol = person(conditions: {Condition.alcohol});
-    final zeroAlcohol = <String, Profile>{
-      'pregnant': alcohol.copyWith(pregnancy: Pregnancy.pregnant),
-      'breastfeeding': alcohol.copyWith(pregnancy: Pregnancy.breastfeeding),
-      'aged 17': alcohol.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
-      'liver disease': alcohol.copyWith(conditions: {Condition.alcohol, Condition.liverDisease}),
+    final noBirthDate = Profile(
+      sex: alcohol.sex,
+      heightCm: alcohol.heightCm,
+      weightKg: alcohol.weightKg,
+      consent: alcohol.consent,
+      conditions: alcohol.conditions,
+      eatingScreen: alcohol.eatingScreen,
+    );
+    final zeroAlcohol = <String, (Profile, ZeroAlcohol)>{
+      'pregnant': (alcohol.copyWith(pregnancy: Pregnancy.pregnant), ZeroAlcohol.pregnancy),
+      'breastfeeding': (alcohol.copyWith(pregnancy: Pregnancy.breastfeeding), ZeroAlcohol.breastfeeding),
+      // Area 04 L3 and rule 6, grade A; 0003 part 5 (2026-12-17).
+      'trying to conceive': (alcohol.copyWith(pregnancy: Pregnancy.tryingToConceive), ZeroAlcohol.tryingToConceive),
+      'aged 17': (alcohol.copyWith(birthDate: DateTime.utc(2009, 6, 1)), ZeroAlcohol.age),
+      // Unknown age fails closed as under 18 (design choice, C).
+      'no birth date': (noBirthDate, ZeroAlcohol.unknownAge),
+      'liver disease': (
+        alcohol.copyWith(conditions: {Condition.alcohol, Condition.liverDisease}),
+        ZeroAlcohol.liverDisease,
+      ),
     };
 
     test('zero alcohol: "drink less" never applies, alcohol stays out, whatever the goal or switches', () {
-      for (final MapEntry(key: who, value: profile) in zeroAlcohol.entries) {
-        expect(zeroAlcoholFor(profile, SafetyGates.of(profile, today)), isNotNull, reason: who);
+      for (final MapEntry(key: who, value: (profile, why)) in zeroAlcohol.entries) {
+        final gates = SafetyGates.of(profile, today);
+        expect(zeroAlcoholFor(profile, gates), why, reason: who);
+        final settled = settledBySafety(profile, gates);
+        expect(settled, containsPair('alcohol.not-at-all', SafetySettles.keptOn), reason: who);
+        expect(settled, containsPair('alcohol.drink-less-goal', SafetySettles.keptOff), reason: who);
+        expect(settled, containsPair('alcohol.food-before-drinks', SafetySettles.keptOff), reason: who);
         for (final goal in [AlcoholGoal.drinkLess, AlcoholGoal.notAtAll, null]) {
           for (final off in [
             const <String>{},
@@ -338,6 +358,10 @@ void main() {
 
     test('an adult without those reasons keeps "drink less"', () {
       expect(zeroAlcoholFor(alcohol, SafetyGates.of(alcohol, today)), isNull);
+      expect(settledBySafety(alcohol, SafetyGates.of(alcohol, today)), isEmpty);
+      // Pregnancy is not asked of men, so a stored answer does not count.
+      final man = alcohol.copyWith(sex: Sex.male, pregnancy: Pregnancy.tryingToConceive);
+      expect(zeroAlcoholFor(man, SafetyGates.of(man, today)), isNull);
       final a = resolveFor(
         alcohol,
         ApproachState({

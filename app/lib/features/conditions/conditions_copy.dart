@@ -91,14 +91,20 @@ abstract final class ConditionsCopy {
   );
 
   /// The alcohol goal when alcohol must be zero ([ZeroAlcohol]: 0003 part 5
-  /// for pregnancy and breastfeeding; area 01 rule 12, via addiction.md
-  /// "Already covered", for under 18 and liver disease, applied as a
-  /// tightening).
+  /// for pregnancy, breastfeeding and trying to conceive (area 04 L3, A);
+  /// area 01 rule 12, via addiction.md "Already covered", for under 18 and
+  /// liver disease, applied as a tightening; unknown age fails closed as
+  /// under 18, design choice C).
   static Words zeroAlcohol(ZeroAlcohol reason) {
     final (en, ro) = switch (reason) {
       ZeroAlcohol.pregnancy => ('in pregnancy', 'în sarcină'),
       ZeroAlcohol.breastfeeding => ('while breastfeeding', 'cât alăptezi'),
+      ZeroAlcohol.tryingToConceive => ('while trying for a baby', 'cât încerci să ai un copil'),
       ZeroAlcohol.age => ('under 18', 'sub 18 ani'),
+      ZeroAlcohol.unknownAge => (
+        'until your birth date is filled in, as for under 18',
+        'până completezi data nașterii, ca sub 18 ani',
+      ),
       ZeroAlcohol.liverDisease => ('with liver disease', 'cu o boală de ficat'),
     };
     return (

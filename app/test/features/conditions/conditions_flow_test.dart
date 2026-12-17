@@ -292,6 +292,42 @@ void main() {
       expect(anyText('a safety rule'), findsNothing);
     });
 
+    testWidgets('alcohol when trying to conceive or with no birth date: "Drink less" is not offered (0003 part 5)', (
+      tester,
+    ) async {
+      final state = ApproachState({
+        Condition.alcohol: ApproachChoice(
+          startedOn: today,
+          answers: const InsideAnswers(alcoholGoal: AlcoholGoal.drinkLess),
+        ),
+      });
+      final trying = reporting({Condition.alcohol}).copyWith(sex: Sex.female, pregnancy: Pregnancy.tryingToConceive);
+      // Unknown age fails closed as under 18 (design choice, C).
+      final noBirthDate = Profile.fromJson(
+        {
+          ...reporting({Condition.alcohol}).toJson(),
+        }..remove('birthDate'),
+      );
+      expect(noBirthDate.birthDate, isNull);
+      for (final (profile, words) in [
+        (trying, '"Drink less" is not offered while trying for a baby'),
+        (noBirthDate, '"Drink less" is not offered until your birth date is filled in'),
+      ]) {
+        final app = await openApp(
+          tester,
+          Routes.adaptsPreview(Condition.alcohol),
+          store: storeFor(profile, approaches: state),
+          enabled: allWave1,
+        );
+        expect(anyText(words), findsOneWidget, reason: words);
+        expect(find.text('Drink less', skipOffstage: false), findsNothing, reason: words);
+        expect(anyText('In use now: a safety rule asks for it'), findsOneWidget, reason: words);
+        final adaptation = app.read(adaptationProvider);
+        expect(adaptation.dimensions.foodRange.alcoholAbsent, isTrue, reason: words);
+        expect(adaptation.dimensions.planning.foodBeforeDrinks, isFalse, reason: words);
+      }
+    });
+
     testWidgets('quitting smoking with reported binge eating claims no deficit and no weight trend (verify round 3)', (
       tester,
     ) async {

@@ -46,13 +46,23 @@ class AdaptationLine {
 /// allows. Area 05 asks for full abstinence only in advanced fibrosis or
 /// cirrhosis (C7, rule 17) and only discourages alcohol in MASLD, so
 /// "zero for any liver disease" is the more protective reading.
-enum ZeroAlcohol { pregnancy, breastfeeding, age, liverDisease }
+/// Trying to conceive: research/areas/04-who-you-are.md L3 ("No alcohol in
+/// pregnancy or when trying to conceive", grade A: WHO Europe, no known
+/// safe amount, type or timing [56]; Danish cohort [55]) and its rule 6
+/// ("IF pregnant OR trying to conceive THEN alcohol target = 0"); area 01
+/// lists the same group with "alcohol zero" as essential [69]. Added to
+/// 0003 part 5 as a tightening (2026-12-17). Unknown age: no birth date
+/// fails closed as under 18 (design choice, grade C; a tightening, as the
+/// deficit block already does for unknown age).
+enum ZeroAlcohol { pregnancy, breastfeeding, tryingToConceive, age, unknownAge, liverDisease }
 
 /// The first [ZeroAlcohol] reason that holds, or null.
 ZeroAlcohol? zeroAlcoholFor(Profile profile, SafetyGates gates) {
   if (profile.asksPregnancy && profile.pregnancy == Pregnancy.pregnant) return ZeroAlcohol.pregnancy;
   if (profile.asksPregnancy && profile.pregnancy == Pregnancy.breastfeeding) return ZeroAlcohol.breastfeeding;
+  if (profile.asksPregnancy && profile.pregnancy == Pregnancy.tryingToConceive) return ZeroAlcohol.tryingToConceive;
   if (gates.ageGroup == AgeGroup.minor || gates.ageGroup == AgeGroup.under16) return ZeroAlcohol.age;
+  if (gates.ageGroup == null) return ZeroAlcohol.unknownAge;
   if (profile.conditions.contains(Condition.liverDisease)) return ZeroAlcohol.liverDisease;
   return null;
 }
@@ -72,8 +82,9 @@ enum SafetySettles {
 /// and criterion 3; 0003 part 7: an approach never outranks a level-1
 /// rule, and a tightening is always allowed). Design choice, grade C.
 ///
-/// - Zero alcohol ([zeroAlcoholFor]; 0003 part 5 for pregnancy and
-///   breastfeeding, area 01 rule 12 for under 18 and liver disease):
+/// - Zero alcohol ([zeroAlcoholFor]; 0003 part 5 for pregnancy,
+///   breastfeeding and trying to conceive, area 01 rule 12 for under 18
+///   and liver disease, unknown age failing closed as under 18, C):
 ///   alcohol stays out of everything, and the drink-less goal and the
 ///   drinking-evening plan never apply.
 /// - No deficit allowed (any 0003 deficit block): "you can keep a deficit"
